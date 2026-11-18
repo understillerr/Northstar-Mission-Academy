@@ -1,0 +1,25 @@
+REVIEW RECORD tls (Lesson 9.5, TLS)
+DATE: 2026-11-17
+CHECK 1: FIXED 18 facts sourced in this chat (RFC 8446 incl. Appendix B.4, RFC 9849, RFC 6797, RFC 8996, RFC 9325, RFC 9525, OpenSSL 3.5 notes, Google Security Blog, Chrome's CA/B Forum PQC slides, OpenSSL ecx.h, SSL_CTX_set_ciphersuites and s_client/s_server man pages, Python ssl docs, TLSRef and Mozilla's wiki note); RFC 9325 allows CBC suites with encrypt-then-MAC, and Chrome's default is on desktop: two sentences corrected
+CHECK 2: PASS 8 bash blocks run in WSL2 as learner (wsl-out\out-09-05-tls.txt): 7 match exactly (portal.crt: OK, the six handshake lines with X25519 253 bits and TLS_AES_256_GCM_SHA384, the three tlscheck.py results, the insecure run, Try it Parts 3, 5 and 6); Part 4 differs only in the error line's run ID
+CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 6, 24 choice and 5 fill items); no wrong key; quiz 0:9 1:5 2:5 3:5 (unchanged); module test 0:1 2:1 3:1
+CHECK 4: FIXED comments true (s_server -naccept, -cert_chain, -quiet and s_client's Q command from their man pages); no em dash; 21 links (20 returned 200 to PowerShell, the added CA/B Forum PDF opened in WebFetch); minutes 90 plausible; 0 broken spans; picture added
+CHECK 5: PASS module check, see data-encryption.txt
+CHECK 6: FIXED row 18 for this lesson: "P-256, 256 bits" and "RSA, 3072 bits" as Server Temp Key are wrong for the lab, whose run printed X25519, 253 bits (OpenSSL 3.0 ecx.h X25519_BITS 253); RSA isn't a TLS 1.3 key-exchange group at all (RFC 8446: key exchange is (EC)DHE or PSK), so neither is accidentally true
+FIXES:
+- 09-05-tls.md Common mistakes: "RFC 9325 recommends ECDHE key exchange with AES-GCM suites: no RSA key transport ... and no CBC-mode suites" became "..., no RSA key transport (it has no forward secrecy), and CBC-mode suites only where the encrypt-then-MAC extension is negotiated"
+- 09-05-tls.md: "Chrome (since version 131)" became "Chrome on desktop (since version 131)"; Sources gain Chrome's CA/B Forum presentation ("Chrome offers hybrid ML-KEM by default on desktop platforms since Chrome 131 and Android since Chrome 133")
+- 09-05-tls.md: picture assets/09-05-tls13-handshake.svg before "A **cipher suite** is the named bundle", alt text and a lead-in
+SOURCES:
+- TLS 1.3: messages after ServerHello encrypted; HelloRetryRequest for an unacceptable key_share; all AEAD; PSK-only loses forward secrecy; 0-RTT not forward secret, no replay guarantee; five suites in Appendix B.4: https://www.rfc-editor.org/rfc/rfc8446.txt
+- ECH is RFC 9849, March 2026: https://www.rfc-editor.org/rfc/rfc9849.html
+- OpenSSL 3.0 default TLS 1.3 suites "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256": SSL_CTX_set_cipher_list(3ssl) from the noble libssl-doc deb (ls9.txt)
+- s_client: verification "continues after errors ... the connection will never fail due to a server certificate verify failure"; -verify_return_error aborts: openssl-s_client(1ssl); -verify_hostname matches the SAN or CN: openssl-verification-options(1ssl)
+- X25519_BITS 253, X25519_SECURITY_BITS 128: https://github.com/openssl/openssl/blob/openssl-3.0/include/crypto/ecx.h
+- OpenSSL 3.5.0 (April 8, 2025) default key shares include X25519MLKEM768: https://openssl-library.org/news/openssl-3.5-notes/ ; Chrome 131 switches to ML-KEM: https://security.googleblog.com/2024/09/a-new-path-for-kyber-on-web.html ; on by default on desktop since 131: https://cabforum.org/2025/06/10/2025-06-10-minutes-of-the-forum-toronto-f2f/Chrome_PQC_CABF_F2F_Toronto_2025_EXTERNAL.pdf
+- Python ssl: create_default_context sets CERT_REQUIRED, PROTOCOL_TLS_CLIENT enables check_hostname; VERIFY_DEFAULT doesn't check CRLs; SSLCertVerificationError subclasses SSLError: https://docs.python.org/3.12/library/ssl.html
+- HSTS, November 2012: http links rewritten to https, no click-through on errors: https://www.rfc-editor.org/rfc/rfc6797.html
+- TLS 1.0 and 1.1 deprecated, March 2021: https://www.rfc-editor.org/rfc/rfc8996.html ; RFC 9325 (BCP 195, November 2022): ECDHE with AES-GCM, no static RSA, CBC only with encrypt-then-MAC: https://www.rfc-editor.org/rfc/rfc9325.html
+- Server-Side TLS guidelines moved from Mozilla to a community working group: https://wiki.mozilla.org/Security/Server_Side_TLS ; TLSRef modern = TLS 1.3 only: https://docs.tlsref.org/server-side-tls.html
+FOR OWNER: none
+VERIFY LATER: none

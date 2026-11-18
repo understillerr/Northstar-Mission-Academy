@@ -1,0 +1,394 @@
+{
+  "lesson": "secure-sdlc",
+  "sections": {
+    "Requirements and lifecycle": [
+      {
+        "type": "choice",
+        "prompt": "Why is \"make exports secure\" not enough as a development requirement?",
+        "options": [
+          "It isn't testable: a reviewer can't compare evidence with it",
+          "It names no programming language for the export code",
+          "It is too strict, so every export would be blocked",
+          "It only covers authentication, not input handling"
+        ],
+        "answer": 0,
+        "explanation": "State accepted representations, range, rejection behavior and scope."
+      },
+      {
+        "type": "choice",
+        "prompt": "Can the lesson's checker prove that a recorded passing test actually ran?",
+        "options": [
+          "Yes: a pass field is only written by the test runner",
+          "Yes, as long as the record names the test file",
+          "No: it never reads the evidence field at all",
+          "No: it trusts the fields in a JSON record"
+        ],
+        "answer": 3,
+        "explanation": "A real reviewer inspects the test result and its link to the proposed revision."
+      },
+      {
+        "type": "choice",
+        "prompt": "What must a reviewer connect a passing test result to?",
+        "options": [
+          "The developer who wrote the test file",
+          "The exact code revision proposed for release",
+          "The date the requirement was first written",
+          "The ASVS chapter the ticket belongs to"
+        ],
+        "answer": 1,
+        "explanation": "Evidence counts only for the revision it ran against."
+      }
+    ],
+    "Secure coding and review": [
+      {
+        "type": "choice",
+        "prompt": "Why run the old function against the same test cases before trusting the correction?",
+        "options": [
+          "To show the tests are sensitive to the defect",
+          "To measure how much faster the correction runs",
+          "To prove the old function had no other bugs",
+          "To create the evidence record for the gate"
+        ],
+        "answer": 0,
+        "explanation": "The original fails five cases, so a pass on the correction means something for those behaviors."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which review question checks whether the corrected function matters to the real interface?",
+        "options": [
+          "Does the function have a docstring and type hints?",
+          "Do the callers actually use it and handle rejection?",
+          "Was the function written by the requirement owner?",
+          "Does the function pass on every Python version?"
+        ],
+        "answer": 1,
+        "explanation": "Check that each relevant entry point uses this validation."
+      },
+      {
+        "type": "choice",
+        "prompt": "Python's int() accepts '+5', '1_0' and '1\\n'. Why does that matter for REQ-1?",
+        "options": [
+          "int() rejects those, so the old check was correct",
+          "Those inputs crash the export with a traceback",
+          "REQ-1 explicitly lists those forms as accepted",
+          "The old check accepted forms REQ-1 doesn't allow"
+        ],
+        "answer": 3,
+        "explanation": "int() allows a sign, underscores between digits and surrounding whitespace."
+      }
+    ],
+    "Verification and disclosure": [
+      {
+        "type": "choice",
+        "prompt": "Why should the report stay open after the local tests pass?",
+        "options": [
+          "Deployment is still pending on the reporter's system",
+          "The reporter hasn't confirmed the CVSS score yet",
+          "Local tests never count as any kind of evidence",
+          "Reports must stay open for 90 days by policy"
+        ],
+        "answer": 0,
+        "explanation": "The affected system hasn't been shown to run the corrected version."
+      },
+      {
+        "type": "choice",
+        "prompt": "Does writing the report's JSON record notify the reporter?",
+        "options": [
+          "Yes: the gate emails the reporter on save",
+          "Yes, once the status field says fixed",
+          "No: it is a local teaching record only",
+          "No: only the RSX server can write it"
+        ],
+        "answer": 2,
+        "explanation": "A real process needs an actual channel and an acknowledgement."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which word should a status update avoid while the release is pending?",
+        "options": [
+          "Fixed",
+          "Tested",
+          "Pending",
+          "Owner"
+        ],
+        "answer": 0,
+        "explanation": "\"Fixed\", \"resolved\" or \"closed\" overclaims before the release."
+      }
+    ],
+    "Tickets and acceptance criteria": [
+      {
+        "type": "choice",
+        "prompt": "Why list authorization in the ticket's exclusions but keep it in the release requirements?",
+        "options": [
+          "Authorization was already proved last year",
+          "Authorization can't be tested at all",
+          "Ticket scope and release scope differ",
+          "The ticket owner doesn't handle access"
+        ],
+        "answer": 2,
+        "explanation": "This change proves one behavior; the release still needs authorization evidence."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is a bare test filename missing as durable review evidence?",
+        "options": [
+          "The revision, inputs, results and review decision",
+          "The name of the editor used to write the test",
+          "The number of lines in the test file",
+          "The operating system the developer used"
+        ],
+        "answer": 0,
+        "explanation": "Later readers need to inspect exactly what ran and what it showed."
+      },
+      {
+        "type": "choice",
+        "prompt": "In Part 3, REQ-1 has passing evidence but no owner. What does the gate print?",
+        "options": [
+          "PASS",
+          "BLOCK: evidence",
+          "WARN: owner",
+          "BLOCK: owner"
+        ],
+        "answer": 3,
+        "explanation": "Passing evidence alone doesn't satisfy the gate."
+      }
+    ],
+    "OWASP ASVS as a requirements checklist": [
+      {
+        "type": "choice",
+        "prompt": "Why include v5.0.0 in a requirement reference?",
+        "options": [
+          "It tells the reader which Python version to use",
+          "A later version can reuse or change an identifier",
+          "It shows the requirement is at the highest level",
+          "ASVS refuses references without a version tag"
+        ],
+        "answer": 1,
+        "explanation": "The version binds the reference to the intended requirement."
+      },
+      {
+        "type": "choice",
+        "prompt": "Do passing count tests establish compliance with the whole Input Validation section?",
+        "options": [
+          "No: one function and nine cases don't cover all inputs",
+          "Yes: the section has only one requirement in it",
+          "Yes, once the tests run on the release revision",
+          "No: ASVS sections can't be tested at all"
+        ],
+        "answer": 0,
+        "explanation": "They don't cover every input path or every requirement there."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which ASVS requirement does the 1 to 100 export bound speak to?",
+        "options": [
+          "v5.0.0-2.3.1, step order",
+          "v5.0.0-2.3.2, business logic limits",
+          "v5.0.0-2.3.4, locking",
+          "v5.0.0-2.3.5, multi-user approval"
+        ],
+        "answer": 1,
+        "explanation": "It is a business logic limit, implemented as documented."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Test leading zeros": [
+      {
+        "type": "choice",
+        "prompt": "What happens to 001?",
+        "options": [
+          "Rejected as too long",
+          "Rejected as not digits",
+          "Accepted as 001",
+          "Accepted as 1"
+        ],
+        "answer": 3,
+        "explanation": "The length check allows three characters."
+      },
+      {
+        "type": "choice",
+        "prompt": "What happens to 0001?",
+        "options": [
+          "Rejected by the length check",
+          "Accepted as 1",
+          "Rejected by the range check",
+          "Accepted as 0001"
+        ],
+        "answer": 0,
+        "explanation": "Four characters is too long."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should you do about leading zeros?",
+        "options": [
+          "Reject them, since that's obviously right",
+          "Accept them, since int() does",
+          "Clarify the policy with the owner",
+          "Leave them out of the requirement"
+        ],
+        "answer": 2,
+        "explanation": "The code shows the actual policy, not the product intent."
+      }
+    ],
+    "Part 2: Probe more representations that int accepts": [
+      {
+        "type": "fill",
+        "prompt": "The old function accepts '1_0'. As what number?",
+        "accepted": [
+          "10",
+          "ten"
+        ],
+        "explanation": "int() allows underscores between digits."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does the corrected function reject '00'?",
+        "options": [
+          "count outside 1..100",
+          "count must be ASCII decimal digits",
+          "representation too long",
+          "It accepts '00' as 0"
+        ],
+        "answer": 0,
+        "explanation": "00 is digits, but 0 is outside the range."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does it reject '+5', '1_0' and '1\\n'?",
+        "options": [
+          "count outside 1..100",
+          "representation too long",
+          "count must be ASCII decimal digits",
+          "It accepts all three of them"
+        ],
+        "answer": 2,
+        "explanation": "The character check."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where should these four inputs go next?",
+        "options": [
+          "Into test_counts.py as cases",
+          "Into requirements.json",
+          "Into the ASVS CSV",
+          "Into report.json"
+        ],
+        "answer": 0,
+        "explanation": "So the next change can't quietly widen the accepted forms."
+      }
+    ],
+    "Part 3: Remove an owner": [
+      {
+        "type": "choice",
+        "prompt": "What does REQ-1 print with its owner emptied?",
+        "options": [
+          "PASS",
+          "BLOCK: evidence",
+          "WARN: owner",
+          "BLOCK: owner"
+        ],
+        "answer": 3,
+        "explanation": "Even though its evidence is pass."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why do REQ-2 and REQ-3 still block?",
+        "options": [
+          "Missing owners",
+          "Missing passing evidence",
+          "Wrong ASVS version",
+          "A broken JSON file"
+        ],
+        "answer": 1,
+        "explanation": "Nothing changed for them."
+      }
+    ],
+    "Part 4: Map the bound to ASVS": [
+      {
+        "type": "fill",
+        "prompt": "How many requirements does the block print?",
+        "accepted": [
+          "5",
+          "five"
+        ],
+        "explanation": "v5.0.0-2.3.1 to v5.0.0-2.3.5."
+      },
+      {
+        "type": "choice",
+        "prompt": "At what level is v5.0.0-2.3.2?",
+        "options": [
+          "Level 1",
+          "Level 2",
+          "Level 3"
+        ],
+        "answer": 1,
+        "explanation": "Levels 1, 2, 2, 2 and 3."
+      },
+      {
+        "type": "choice",
+        "prompt": "What evidence shows jlee's change meets v5.0.0-2.3.2?",
+        "options": [
+          "The count tests alone, with no documented limit at all",
+          "The documented 1 to 100 limit plus tests that show it's enforced",
+          "The documented limit alone, with no tests behind it",
+          "A reviewer's signature on the ASVS spreadsheet row"
+        ],
+        "answer": 1,
+        "explanation": "It needs both halves."
+      }
+    ],
+    "Part 5: Rewrite REQ-1 as a testable requirement": [
+      {
+        "type": "choice",
+        "prompt": "On the first run, what do the six lines print?",
+        "options": [
+          "All six lines print MISSING",
+          "All six lines print filled",
+          "Requirement MISSING, the others filled",
+          "Requirement filled, the other five MISSING"
+        ],
+        "answer": 3,
+        "explanation": "Only the Requirement line starts filled."
+      },
+      {
+        "type": "choice",
+        "prompt": "What can the check judge about your text?",
+        "options": [
+          "Only whether a line has text after its colon",
+          "Whether your wording is testable",
+          "Whether the range is correct",
+          "Whether the owner exists"
+        ],
+        "answer": 0,
+        "explanation": "Compare your wording with the model yourself."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your testable REQ-1.",
+        "expected": "Owner: jlee, with dana as reviewer. Accepted representation: one to three ASCII digits 0 to 9, no sign, spaces, separators or other characters; state the leading-zero decision (the current code accepts 001, so rejecting leading zeros means a code change and a new test). Range: 1 to 100 inclusive. Rejection: no export runs, and the caller returns a safe error that doesn't echo internal details. Evidence: test_counts.py cases, including the Part 2 inputs, failing on old_count and passing on the exact revision proposed for release, with retained results.",
+        "explanation": "Owner, representation, range, rejection and evidence."
+      }
+    ],
+    "Part 6: Write the status update to the reporter": [
+      {
+        "type": "choice",
+        "prompt": "What must the note not claim?",
+        "options": [
+          "That a correction passed local tests",
+          "That jlee owns the case",
+          "That the issue is fixed in the service they use",
+          "That an update will follow"
+        ],
+        "answer": 2,
+        "explanation": "The release is still pending."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your status update.",
+        "expected": "Thanks for your report on export counts (case RSX-DEV-20). We reproduced the behavior in a training copy and have a corrected check that passes our local tests, which also fail on the old code. The correction hasn't been released, so the service you use still behaves as before. jlee owns this case and will update you by November 13, 2026, or sooner when the release happens, including how you can confirm the fix.",
+        "explanation": "What was tested, what's pending, the owner and the date, and no claim that it's fixed."
+      }
+    ]
+  }
+}

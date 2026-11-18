@@ -1,0 +1,23 @@
+# Module 21: Web and API security
+
+Part: Building and testing securely · Level: Intermediate
+
+## Lessons
+
+1. [Lesson 21.1: The browser security model](21-01_browser-security.md)
+2. [Lesson 21.2: Using an intercepting proxy](21-02_intercepting-proxy.md)
+3. [Lesson 21.3: Broken access control](21-03_broken-access-control.md)
+4. [Lesson 21.4: Cross-site scripting](21-04_xss.md)
+5. [Lesson 21.5: CSRF and SSRF](21-05_csrf-and-ssrf.md)
+6. [Lesson 21.6: Uploads, traversal and deserialization](21-06_file-handling-flaws.md)
+7. [Lesson 21.7: Business logic and race conditions](21-07_business-logic.md)
+8. [Lesson 21.8: API inventory and design](21-08_api-design.md)
+9. [Lesson 21.9: Errors, headers and verification](21-09_web-hardening.md)
+
+## Mission 21
+
+Prevent one researcher from reading another researcher’s record. The Mission comes after the last lesson and uses only what the lessons taught.
+
+[Open Mission 21](99_Mission.md)
+
+[Back to the course map](../00_Course_map.md)

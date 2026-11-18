@@ -1,0 +1,332 @@
+{
+  "lesson": "injection",
+  "sections": {
+    "Shells and command injection": [
+      {
+        "type": "choice",
+        "prompt": "In grep -c 203.0.113.45; echo INJECTED auth.log, what did the shell treat as an instruction?",
+        "options": [
+          "The dots in the address, which split it into two grep commands",
+          "The semicolon, ending grep and starting echo INJECTED auth.log",
+          "The word echo, which the shell always runs before grep",
+          "The file name auth.log, which the shell ran as a command"
+        ],
+        "answer": 1,
+        "explanation": "grep -c 203.0.113.45 had no file, so it counted empty input and printed 0."
+      },
+      {
+        "type": "choice",
+        "prompt": "A colleague says \"I'll just strip out semicolons before calling shell=True.\" Why is that weaker than an argument list?",
+        "options": [
+          "Semicolons are needed in IPv6 addresses and can't be removed",
+          "Python strips semicolons by itself before the shell ever runs",
+          "shell=True ignores semicolons, so stripping them does nothing",
+          "Many other characters start commands, and every future editor must remember"
+        ],
+        "answer": 3,
+        "explanation": "|, &, $( ), backticks and newlines all start commands; an argument list removes the shell entirely."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does ipaddress.ip_address() count as allowlist validation?",
+        "options": [
+          "It accepts only text that parses as an address and rejects the rest",
+          "It lists the characters that attackers are known to use",
+          "It removes dangerous characters before the address is used",
+          "It checks the address against a list of blocked networks"
+        ],
+        "answer": 0,
+        "explanation": "Unknown tricks are rejected by default."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the one gap in ip_address() that the script covers separately?",
+        "options": [
+          "IPv4 addresses written with leading zeros in each part",
+          "Addresses written in hexadecimal instead of dotted form",
+          "The IPv6 scope after %, so the script also checks scope_id",
+          "Host names that resolve to more than one address"
+        ],
+        "answer": 2,
+        "explanation": "Everything else that doesn't parse raises ValueError."
+      }
+    ],
+    "Injection and parameter binding": [
+      {
+        "type": "choice",
+        "prompt": "Which text did the input supply to the unsafe query ... WHERE username = '' OR '1'='1?",
+        "options": [
+          "' OR '1'='1",
+          "'' OR '1'='1'",
+          "OR '1'='1",
+          "' OR 1=1 --"
+        ],
+        "answer": 0,
+        "explanation": "Its first quote closed the empty value, and the script's own closing quote finished '1'."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did that query return every row?",
+        "options": [
+          "The empty user name matches every row in the table",
+          "SQLite ignores WHERE as soon as it sees a quote",
+          "'1'='1' is true for every row, so OR made the clause true everywhere",
+          "The OR keyword tells SQLite to return all columns"
+        ],
+        "answer": 2,
+        "explanation": "The input became SQL instead of data."
+      },
+      {
+        "type": "choice",
+        "prompt": "With parameter binding, ' OR '1'='1 returned 0 rows. What did the database search for?",
+        "options": [
+          "A user whose name is literally ' OR '1'='1",
+          "Every user whose name is empty or equal to 1",
+          "The first user in the table, as a fallback",
+          "Nothing: the database rejected the query"
+        ],
+        "answer": 0,
+        "explanation": "The quotes were just characters in the name; no such user exists."
+      },
+      {
+        "type": "choice",
+        "prompt": "The user may sort by name or role. Why can't a ? placeholder hold the column?",
+        "options": [
+          "Placeholders can't hold text longer than one word",
+          "SQLite forbids ORDER BY in any query that has a ?",
+          "Column names must be escaped with doubled quotes first",
+          "Placeholders stand for values; map choices to column names you own"
+        ],
+        "answer": 3,
+        "explanation": "For example {\"name\": \"full_name\", \"role\": \"role\"}, rejecting anything not in the map."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Break a role lookup": [
+      {
+        "type": "choice",
+        "prompt": "What does by_role.py return for researcher?",
+        "options": [
+          "4 rows: every staff member",
+          "2 rows: jlee and jdoe",
+          "1 row: jlee only",
+          "0 rows: an empty list"
+        ],
+        "answer": 1,
+        "explanation": "The proof input returns more."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many rows does ' OR '1'='1 return?",
+        "accepted": [
+          "4",
+          "four"
+        ],
+        "explanation": "Every row in the table, including admin and svc-backup."
+      }
+    ],
+    "Part 2: Fix it with binding and a read-only connection": [
+      {
+        "type": "fill",
+        "prompt": "How many rows does ' OR '1'='1 return from by_role_safe.py?",
+        "accepted": [
+          "0",
+          "zero"
+        ],
+        "explanation": "researcher still returns 2."
+      },
+      {
+        "type": "choice",
+        "prompt": "The proof input still returns every row. Why?",
+        "options": [
+          "The query text still contains {role}",
+          "You wrote (role) without the comma",
+          "The database was opened read-only",
+          "make_db.py wasn't run first"
+        ],
+        "answer": 0,
+        "explanation": "The value must travel only in the tuple."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does writing (role) instead of (role,) cause?",
+        "options": [
+          "An OperationalError about opening the database",
+          "A ProgrammingError about the number of bindings",
+          "A TypeError about adding str and int",
+          "No error, but every row comes back"
+        ],
+        "answer": 1,
+        "explanation": "(role) is a plain string, not a tuple."
+      }
+    ],
+    "Part 3: Comment out the rest of a shell command": [
+      {
+        "type": "choice",
+        "prompt": "Which output line proves a second command ran?",
+        "options": [
+          "The INJECTED line",
+          "The line with 3",
+          "The running: line"
+        ],
+        "answer": 0,
+        "explanation": "echo ran after the semicolon."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did the # in the input do?",
+        "options": [
+          "Turned the script's own auth.log into a comment",
+          "Made grep count only comment lines in the log",
+          "Stopped echo from printing anything at all",
+          "Told the shell to run grep a second time"
+        ],
+        "answer": 0,
+        "explanation": "So the first command still worked and the output looked normal."
+      }
+    ],
+    "Part 4: An argument list alone, and an option smuggled in": [
+      {
+        "type": "choice",
+        "prompt": "What happens to the ; input with the argument list?",
+        "options": [
+          "The shell still runs echo as a second command",
+          "Python refuses the semicolon with an error",
+          "grep gets it as one pattern, so no second command runs",
+          "grep counts 3 lines for the address in it"
+        ],
+        "answer": 2,
+        "explanation": "No INJECTED line appears."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does -e. count every line of auth.log?",
+        "options": [
+          "Argument injection: grep read -e. as its -e option with pattern .",
+          "Command injection: the shell ran a second program",
+          "SQL injection: the query matched every row",
+          "A typo: grep treats every unknown word as ."
+        ],
+        "answer": 0,
+        "explanation": "No shell was involved."
+      }
+    ],
+    "Part 5: Close the gap with `--`": [
+      {
+        "type": "choice",
+        "prompt": "Where must -- go in the command list?",
+        "options": [
+          "After address, so -e. is an option",
+          "At the end, after auth.log",
+          "Before address, so -e. is a pattern",
+          "In place of -c, to stop counting"
+        ],
+        "answer": 2,
+        "explanation": "If -e. still counts every line, -- is after address."
+      },
+      {
+        "type": "fill",
+        "prompt": "What count does -e. give after the -- fix?",
+        "accepted": [
+          "0",
+          "zero"
+        ],
+        "explanation": "No line contains -e followed by another character; grep exits 1."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which exit status does the safe helper give for -e.?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "It refuses it as not an IP address before running anything."
+      }
+    ],
+    "Part 6: Refuse input that isn't an address": [
+      {
+        "type": "choice",
+        "prompt": "What does the safe helper do with portal.lab.test?",
+        "options": [
+          "Prints error: not an IP address and exits 2",
+          "Counts the lines that mention portal.lab.test",
+          "Looks up the address and counts that instead",
+          "Exits 0 with a count of 0 and no message"
+        ],
+        "answer": 0,
+        "explanation": "A host name is refused rather than passed on."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is refusing the right behavior here?",
+        "options": [
+          "Host names can never appear in an auth.log line",
+          "Resolving a name would take too long for this tool",
+          "grep can't search for a dot inside a pattern",
+          "Refusing unexpected input is safer than guessing what was meant"
+        ],
+        "answer": 3,
+        "explanation": "Host names would be a new, deliberate feature with its own validation."
+      }
+    ],
+    "Part 7: Judge the warnings you left": [
+      {
+        "type": "choice",
+        "prompt": "Which WARNING line is a false positive?",
+        "options": [
+          "The line with ; in an address field",
+          "The O'Brien line: a real name with an apostrophe",
+          "The line with ' OR '1'='1 in a name field",
+          "The line with # in an address field"
+        ],
+        "answer": 1,
+        "explanation": "That's why the safe script logs and binds rather than rejecting quotes."
+      },
+      {
+        "type": "choice",
+        "prompt": "Each worked example ran once, plus the O'Brien lookup. How many WARNING lines are there?",
+        "options": [
+          "5",
+          "4",
+          "6",
+          "2"
+        ],
+        "answer": 0,
+        "explanation": "Two from count_fails_safe.py, two from who_safe.py, one for O'Brien."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why do Parts 1 to 6 add no warnings?",
+        "options": [
+          "Only Part 7's command writes warnings to the log",
+          "The unsafe scripts don't log, and -e. and portal.lab.test hold no watched characters",
+          "The log is cleared at the start of every part",
+          "Parts 1 to 6 ran as a different user account"
+        ],
+        "answer": 1,
+        "explanation": "A higher count only means some examples ran more than once."
+      }
+    ],
+    "Part 8: Write it from blank": [
+      {
+        "type": "choice",
+        "prompt": "The o'brien case reports an OperationalError. Why?",
+        "options": [
+          "You opened the database read-only",
+          "You forgot to check scope_id",
+          "You returned a tuple, not a role",
+          "You built the query by joining strings"
+        ],
+        "answer": 3,
+        "explanation": "The quote in a real name broke your SQL: the same bug as injection."
+      },
+      {
+        "type": "self",
+        "prompt": "How many runs did it take, and which case held out longest?",
+        "expected": "Per learner. The last line should read 12 of 12 passed. The case that held out longest is the one to practise.",
+        "explanation": "Neither function in the sample contains a list of bad characters."
+      }
+    ]
+  }
+}

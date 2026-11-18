@@ -1,0 +1,359 @@
+{
+  "lesson": "privileged-access",
+  "sections": {
+    "PAM, JIT and conditional access": [
+      {
+        "type": "choice",
+        "prompt": "Why is standing privileged access riskier than JIT, if both can do the same admin tasks?",
+        "options": [
+          "Standing privilege can be stolen on any day; JIT exists only in a short window",
+          "JIT accounts can't be phished, because they have no password at all",
+          "Standing accounts can do more admin tasks than JIT accounts can",
+          "JIT privilege is logged, while standing privilege can't be logged"
+        ],
+        "answer": 0,
+        "explanation": "With JIT there is usually nothing privileged to steal."
+      },
+      {
+        "type": "choice",
+        "prompt": "jlee authenticates correctly but is blocked from an unmanaged device. What principle is that?",
+        "options": [
+          "Least privilege: jlee's role lacks the action",
+          "Separation of duties: a second person must approve",
+          "Zero trust: judge each request on current evidence",
+          "Defense in depth: two firewalls blocked it"
+        ],
+        "answer": 2,
+        "explanation": "Conditional access decides on context, not identity alone."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a separate admin account, apart from the daily account, protect against?",
+        "options": [
+          "A phished everyday account handing over admin rights",
+          "An admin forgetting the daily account's password",
+          "Two admins changing the same setting at once",
+          "An attacker guessing the admin account's name"
+        ],
+        "answer": 0,
+        "explanation": "Privilege lives only on the more tightly controlled admin account."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which pair are habits of privileged access management?",
+        "options": [
+          "Sharing admin passwords and logging nothing",
+          "Standing admin rights and per-user grants",
+          "Vaulting accounts and recording their sessions",
+          "Disabling MFA and lengthening sessions"
+        ],
+        "answer": 2,
+        "explanation": "PAM also rotates passwords after use."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Check your starting files": [
+      {
+        "type": "choice",
+        "prompt": "ls reports a file doesn't exist. What do you do?",
+        "options": [
+          "Run the three worked-example blocks again, in order",
+          "Install the missing file with apt from Ubuntu",
+          "Run ls with sudo so it can see every file",
+          "Skip to Part 2, which recreates the files"
+        ],
+        "answer": 0,
+        "explanation": "They recreate everything from scratch."
+      },
+      {
+        "type": "self",
+        "prompt": "Run Part 1. What does ls print?",
+        "expected": "The four file names, with no error.",
+        "explanation": "Any error means a worked example wasn't run, or was run in another folder."
+      }
+    ],
+    "Part 2: Send requests with missing signals": [
+      {
+        "type": "fill",
+        "prompt": "What decision does the engine give both requests?",
+        "accepted": [
+          "block",
+          "blocked"
+        ],
+        "explanation": "The reason is device not compliant (unmanaged)."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which rule decided both requests?",
+        "options": [
+          "The network rule",
+          "The risk rule",
+          "The admin MFA rule",
+          "The device rule"
+        ],
+        "answer": 3,
+        "explanation": "It requires device_compliant to be True."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is that rule safe when the signal is missing?",
+        "options": [
+          "It blocks every request that comes from outside the office",
+          "It requires True instead of looking for False, so it fails safe",
+          "It asks the user to confirm the device on every request",
+          "It reads the device signal from the operating system"
+        ],
+        "answer": 1,
+        "explanation": "That's the only rule written that way."
+      },
+      {
+        "type": "choice",
+        "prompt": "ModuleNotFoundError: No module named 'condaccess'. What's wrong?",
+        "options": [
+          "You aren't in ~/m10lab/privileged-access or the file is missing",
+          "condaccess.py has lost its __main__ guard",
+          "show needs every signal present to run",
+          "The device signal was misspelled"
+        ],
+        "answer": 0,
+        "explanation": "Go back to Part 1."
+      }
+    ],
+    "Part 3: Find and close a fail-open gap": [
+      {
+        "type": "choice",
+        "prompt": "What does the original engine do with a request that has no risk signal?",
+        "options": [
+          "Blocks it",
+          "Allows it",
+          "Steps up to MFA",
+          "Raises a TypeError"
+        ],
+        "answer": 1,
+        "explanation": "A missing risk isn't \"high\", and the last line of evaluate returns allow."
+      },
+      {
+        "type": "choice",
+        "prompt": "What reason does the strict version give for the first request?",
+        "options": [
+          "unknown risk value: unknown",
+          "device not compliant (unmanaged)",
+          "off corporate network: step up to MFA",
+          "missing signal: risk"
+        ],
+        "answer": 3,
+        "explanation": "The second request gets unknown risk value: unknown."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is allowing a request with no risk signal dangerous?",
+        "options": [
+          "The risk feed is what notices a stolen session; strip it and all looks safe",
+          "Risk signals are required by law in every access log",
+          "A request without risk can't be written to the log",
+          "Missing risk signals make every request run twice"
+        ],
+        "answer": 0,
+        "explanation": "Block or step up when a needed signal is missing or unrecognized."
+      },
+      {
+        "type": "choice",
+        "prompt": "The original column blocks the first request. What's wrong?",
+        "options": [
+          "You lost a quote or bracket when copying",
+          "KNOWN_RISK is missing the value unknown",
+          "Your condaccess.py isn't the worked example's",
+          "evaluate_strict ran before evaluate"
+        ],
+        "answer": 2,
+        "explanation": "A SyntaxError would point at copying instead."
+      }
+    ],
+    "Part 4: See rule order decide the reason": [
+      {
+        "type": "fill",
+        "prompt": "What decision does jdoe's admin action off the corporate network get?",
+        "accepted": [
+          "MFA",
+          "step up to MFA"
+        ],
+        "explanation": "With the off-network reason."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which rule decided it?",
+        "options": [
+          "The network rule, checked before the admin rule",
+          "The admin rule, checked before the network rule",
+          "The device rule, since the device was compliant",
+          "The risk rule, since risk was low"
+        ],
+        "answer": 0,
+        "explanation": "Rule order decides which rule fires first."
+      },
+      {
+        "type": "choice",
+        "prompt": "What changes if the admin rule is moved above the network rule?",
+        "options": [
+          "The decision: it becomes allow",
+          "The decision: it becomes block",
+          "The reason logged: admin action requires fresh MFA",
+          "Nothing at all changes"
+        ],
+        "answer": 2,
+        "explanation": "The decision stays MFA; the reason matters to whoever reads the log later."
+      },
+      {
+        "type": "choice",
+        "prompt": "A TypeError appears. What's the cause?",
+        "options": [
+          "A signal is missing from the request you typed",
+          "The network rule is above the admin rule",
+          "condaccess.py is missing from the folder",
+          "jdoe has no recent MFA on record"
+        ],
+        "answer": 0,
+        "explanation": "show needs all of them."
+      }
+    ],
+    "Part 5: Harden the JIT request": [
+      {
+        "type": "choice",
+        "prompt": "Which request is granted?",
+        "options": [
+          "The eight-hour request approved by someone else",
+          "jdoe's own request, approved by jdoe",
+          "The request with no approver at all",
+          "The 30-minute request approved by security-oncall"
+        ],
+        "answer": 3,
+        "explanation": "It's still active 10 minutes later."
+      },
+      {
+        "type": "fill",
+        "prompt": "What reason does the eight-hour request get?",
+        "accepted": [
+          "ttl 28800 s is over the 3600 s maximum",
+          "refused: ttl 28800 s is over the 3600 s maximum"
+        ],
+        "explanation": "The cap is one hour."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which requests would the original request_elevation have granted?",
+        "options": [
+          "Only the 30-minute request approved by security-oncall",
+          "The self-approved one, the eight-hour one and the 30-minute one",
+          "Every one of the four, including no approver",
+          "None of them, because it had no approver rule"
+        ],
+        "answer": 1,
+        "explanation": "Only the None approver was refused."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't importing jit rerun its demo?",
+        "options": [
+          "The if __name__ == \"__main__\": guard",
+          "jit2.py imports only two names",
+          "Python caches the demo's output",
+          "The demo needs a command-line flag"
+        ],
+        "answer": 0,
+        "explanation": "Code under the guard runs only when the file itself is run."
+      }
+    ],
+    "Part 6: Issue and read a time-boxed SSH certificate": [
+      {
+        "type": "fill",
+        "prompt": "What Key ID does the certificate show?",
+        "accepted": [
+          "jdoe-jit-4822",
+          "Key ID jdoe-jit-4822"
+        ],
+        "explanation": "The ticket number lands in the audit trail."
+      },
+      {
+        "type": "choice",
+        "prompt": "How long is the certificate valid?",
+        "options": [
+          "Thirty minutes",
+          "One hour",
+          "Eight hours",
+          "One day"
+        ],
+        "answer": 1,
+        "explanation": "From 14:00 to 15:00 UTC on 30 October 2026."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which field does an OpenSSH server log when the certificate is used?",
+        "options": [
+          "The Valid window",
+          "The Extensions",
+          "The Critical Options",
+          "The Key ID"
+        ],
+        "answer": 3,
+        "explanation": "That's why the ticket number goes in it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Besides time, what two things does a server need before accepting it?",
+        "options": [
+          "ca.pub in TrustedUserCAKeys, and the account among the principals",
+          "jdoe.pub in authorized_keys, and a matching Key ID in its config",
+          "The CA's private key, and jdoe's password on file",
+          "A DNS record for jdoe, and an open port 2222"
+        ],
+        "answer": 0,
+        "explanation": "Here the principal is jdoe."
+      },
+      {
+        "type": "choice",
+        "prompt": "The times are shifted by some hours. Why?",
+        "options": [
+          "ca can't be loaded",
+          "ssh-keygen is missing",
+          "You left off TZ=UTC",
+          "jdoe.pub was replaced"
+        ],
+        "answer": 2,
+        "explanation": "The window is written in UTC."
+      }
+    ],
+    "Part 7: Explain how the pieces fit": [
+      {
+        "type": "choice",
+        "prompt": "What does JIT change compared with standing privilege?",
+        "options": [
+          "Privilege exists only for an approved, time-boxed task",
+          "Privilege lasts longer but needs a stronger password",
+          "Every user gets admin rights, but only on weekdays",
+          "Admins share one account so there's less to steal"
+        ],
+        "answer": 0,
+        "explanation": "On an ordinary day there's nothing privileged to steal."
+      },
+      {
+        "type": "choice",
+        "prompt": "Together, PAM, JIT and conditional access apply which idea to identity?",
+        "options": [
+          "Security through obscurity",
+          "Defense by perimeter",
+          "Zero trust",
+          "Trust on first use"
+        ],
+        "answer": 2,
+        "explanation": "They stop trusting a credential just because it authenticated."
+      },
+      {
+        "type": "self",
+        "prompt": "Write five or six sentences on how PAM, JIT and conditional access fit together.",
+        "expected": "PAM keeps master-key accounts vaulted and brokered, records their sessions and rotates their passwords after use. JIT grants privilege only for an approved, time-boxed task, then it expires (Part 5: only the 30-minute request with another approver got through). Conditional access re-judges each request on device, network, risk and action, and must treat a missing signal as a reason to block or step up (Part 3). Together they stop trusting a credential just because it authenticated: zero trust for identity.",
+        "explanation": "Compare with the Part 7 answer."
+      }
+    ]
+  }
+}

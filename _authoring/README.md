@@ -1,0 +1,55 @@
+# Authoring workspace (not learner-facing)
+
+Source and tooling for rebuilding Northstar Mission Academy. Learners never need this folder.
+
+## lessons/
+Lesson source in Markdown, one file per lesson, following the Lesson Standard:
+`lessons/<module folder>/<file id>-<lesson id>.md` with YAML front matter (id, title, module, uses, concepts, minutes, status, verified).
+Cross-lesson links use `[text](lesson:<id>)`; the build pipeline (not written yet) must resolve them to real file links.
+
+## tools/curriculum/
+- `curriculum_map.py`: v2 source map (missions, topics, cards, new concepts, splits). THE source of the map: add or change a lesson here.
+- `restructure.py`: turns v2 into v3 (Parts > Modules > Lessons, permanent slugs). Run: `python restructure.py` -> writes `curriculum_v3.json`. `python restructure.py --check` compares and writes nothing; test_all runs it, so a hand edit of curriculum_v3.json fails the map check.
+- `slugs.json`: short slug overrides used by restructure.py.
+- `check_v3.py`: validates curriculum_v3.json against `inventory.json` (every existing concept card placed exactly once, `uses` only point backward, numbering correct). Run after any map change; must print MAP VALID.
+- `inventory.json`: the 61 old lessons and their 377 concept cards, extracted from the original course.
+- `curriculum_v3.json`: current generated map. Do not edit it by hand (fixed November 15, 2026: the generator reproduces it byte for byte again).
+
+## tools/render/
+- `mdrender.py`: Markdown -> HTML matching the app's embedded doc HTML (validated on 216 of 255 existing docs). `render(markdown_text, doc_dir)`.
+
+## tools/phase1/
+Phase 1 fix scripts, already applied to this course. Kept for reference: `phase1.py` (applies fixes), `content.py`, `flashcard_purposes.json`, `verify.py` (18 checks).
+
+## App data format notes
+- `07_App/academy-data.js` = `const ACADEMY = {json};` + CRLF, json.dumps(ensure_ascii=False, default separators).
+- Docs keyed by `.html` path with title, text (LF markdown), html. Old paths map through `documentAliases`.
+- Answer files must match `/\d+_Answers\.html/` (named `99_Answers.md`).
+- `Content_Source_Hashes.json` = sha256 of LF-normalized markdown. `SHA256_Manifest.json`: indent 2, CRLF, no trailing newline. Markdown files use CRLF.
+
+## tools/build/
+One command does everything: `python test_all.py` (map, lessons, render, package, app, release). Exit code 0 means ready to ship.
+- `skeleton.py`: creates one authoring folder per module from the map. Safe to rerun.
+- `build.py [--check]`: lessons -> `08_Lessons/<NN_Module_title>/<file-id>_<slug>.md` (CRLF) + module overviews + `08_Lessons/00_Course_map.md`, the docs in `academy-data.js`, `Content_Source_Hashes.json`, and the manifest entries it owns (08_Lessons, app data, hashes, `academy.js`, `search-experience.js`). `--check` writes nothing.
+- `build.py --release DEST` (S6): writes a separate learner package to DEST (outside the course folder, empty or new) with only the lessons whose front-matter `status` is `reviewed` or `published`. Other lessons stay in the course map as "not yet released", links to them (also from capstones and other copied pages) become plain text, their quizzes and glossary terms are left out, a module test ships only when its whole module is released, learner files (progress.json, hand-ins, 07_App/Local) are not copied. Exit 3, nothing written, while no lesson is reviewed or published. The working folder is never written. test_all step 6 (`test_release.py`) checks both paths in scratch folders under the home folder. Phase 4 P0 added fixture tests that keep working after real lessons are reviewed: a standalone copy under the home folder (statuses set in the copy only) checks the refusal with every lesson draft and a whole Module 1 release (7 lessons, Mission, module test, app pure-function tests on the release), and prints a REPORT line (not a failure) of em dashes in copied 05_Reference_Library pages.
+  - `[text](lesson:<id>)` becomes `[text](path) (Lesson N)`; a link to an unwritten lesson becomes plain text "text (Lesson N, not yet written)".
+  - `build/lesson_paths.json` records every path a lesson has had; renumbered lessons keep old paths through `documentAliases`.
+  - Never deletes files; stale files in 08_Lessons are reported (exit code 2).
+- `test_lessons.py`: 17 tests of every lesson against the map and the Lesson Standard.
+- `lessonlib.py`: shared map, path and front-matter helpers (no third-party packages).
+- App entry points: Portfolio page button "Course map (new lessons)"; search type "Lessons" covers 08_Lessons.
+
+## tools/lab/
+Namespace lab helpers for writing networking lessons with real output and no root (`nslab.sh`, `pcapture.py`, `pcapture_vlan.py`). See `tools/lab/README.md`.
+
+## Quiz file format (Phase 3 S4; rules and validation in tools/build/quizlib.py)
+Beside its lesson as `<file id>-<lesson id>.quiz.json`:
+`{"lesson": "<id>", "sections": {"<## concept heading>": [2 or more questions]}, "tryit": {"Try it" or "Part N: label": [boxes]}}`
+Module test as `<module folder>/module-test.json`: `{"module": "<number>", "questions": [question + "lesson": "<id>"]}`, every lesson covered.
+Question: `{"type": "choice", "prompt", "options": [3 to 5], "answer": <index>, "explanation"}` or `{"type": "fill", "prompt", "accepted": [2 or 3], "explanation"}`.
+Try it box: choice or fill (auto-graded), `{"type": "format", "prompt", "pattern": "^...$", "example", "explanation"}` (format check, not scored) or `{"type": "self", "prompt", "expected", "explanation"}` (self-check, not scored).
+build.py validates and embeds them in 07_App/course-v3.js and fails on a bad file. Fill answers are compared with app.js normalize().
+Try it Parts (S5 M3): every bold Part lead-in inside ## Try it is written `**Part N: label**` (letters allowed; an optional `(...)` and a full stop may follow the label inside the bold). The app shows each Part's boxes right after that Part. A lesson with Parts puts every box under its Part key; "Try it" is only for lessons without Parts. quizlib rejects any other lead-in form.
+Presence (S5): every module in `quizlib.REQUIRED_MODULES` (now `['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', 'A', 'B']`) must have every lesson's quiz file and its module test; a missing one fails build.py, test_lessons.py and verify.py. Each S5 session appends its modules; never remove one. Part labels must use a colon (`**Part 1: ...**`); see Try it Parts above (since S5 M3 no lesson keeps its boxes under one `"Try it"` key when it has Parts).
+
+Command comments (S5C): every module in `lessonlib.COMMENTED_MODULES` (now `['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', 'A', 'B']`) must have a plain-English comment line directly above every command in every bash/PowerShell block of each lesson and its mission.md (continuations, here-document bodies and bare closers like `done` or `}` excepted; one comment per command). A miss fails test_lessons.py and verify.py. Each S5C session appends its modules; never remove one.

@@ -1,0 +1,22 @@
+REVIEW RECORD active-directory (Lesson 11.1, Active Directory structure)
+DATE: 2026-11-17
+CHECK 1: FIXED facts sourced in this chat: Microsoft Learn security groups (scope table, AdminSDHolder), security identifiers (RIDs 512, 513, 519, S-1-5-11, SID history), FSMO roles (3 per domain, 2 per forest, PDC emulator duties), RODC (own computer account and krbtgt, Password Replication Policy), forest design models (the forest is the security boundary), Entra compare page (AD DS since Windows 2000), global catalog training page, primary group, Get-ADGroupMember -Recursive, Appendix C (SDProp every 60 minutes on the PDC emulator); NSA-hosted PDF of the joint guide (17 techniques in order); CISA bulletin of September 15, 2026. The '18 techniques since the September 2026 update' claim could only be found on cyber.gov.au, which can't be opened: replaced by CISA's wording (17 techniques, expanded DCSync and Shadow Credentials sections)
+CHECK 2: PASS Owner's WSL2 Ubuntu 24.04 as learner (phase4-m11-backup\wsl-out\out-11-01-active-directory.txt): 10 blocks, 8 match exactly, 2 create files only (NOEXP) and are proved by the blocks that run them
+CHECK 3: PASS answers re-derived (quiz and section checks); quiz positions 0:8 1:4 2:4 3:4 (unchanged); module test active-directory 2,0,3 (was 2,0,2: the AGDLP question's options reordered, wording unchanged)
+CHECK 4: FIXED comments true; no em dash; PC link check 200 (phase4-m11-backup\m11-linkstatus.txt; 102 of 107 URLs 200, the 4 bot-blocked 403s were opened in this chat, cyber.gov.au timed out and is no longer linked); mdrender check 0 broken spans, numbered lists keep their numbers, 0 bad hrefs after the (v=ws.10) fix; minutes 105 plausible; picture added and seen in the Edge print (reviews\phase4\look-2026-11-17-m11)
+CHECK 5: PASS module check, see ad-attacks.txt
+CHECK 6: PASS module carried items closed in ad-attacks.txt
+FIXES:
+- 11-01-active-directory.md: line 18 rewritten to 17 techniques with the September 2026 update's expanded sections; Sources: joint guide now links the NSA-hosted PDF, ASD 'Updated guidance' item replaced by the CISA bulletin, Appendix C added for SDProp
+- 11-01-active-directory.md: two (v=ws.10) links percent-encoded so the renderer stops cutting them at the parenthesis
+- 11-01-active-directory.md: picture assets/11-01-agdlp.svg before the token worked example, alt text and lead-in
+- module-test.json: AGDLP question answer moves from position 2 to 3 (options swapped)
+SOURCES:
+- Joint guide (17 techniques, AD most widely used, privileged access first): https://media.defense.gov/2024/Sep/25/2003553985/-1/-1/0/CTR-Detecting-and-Mitigating-AD-Compromises.PDF
+- September 2026 update, still 17 techniques: https://content.govdelivery.com/accounts/USDHSCISA/bulletins/42acb6e
+- SDProp every 60 minutes by default on the PDC emulator, resets protected objects to AdminSDHolder: https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory
+- Group scopes, AdminSDHolder: https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups
+- RIDs, well-known SIDs, SID history: https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-identifiers
+- FSMO, RODC, forest model, GC, primary group and -Recursive pages as listed in the lesson's Sources
+FOR OWNER: none
+VERIFY LATER: none

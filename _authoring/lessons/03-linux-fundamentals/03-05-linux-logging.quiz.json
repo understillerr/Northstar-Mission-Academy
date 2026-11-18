@@ -1,0 +1,249 @@
+{
+ "lesson": "linux-logging",
+ "sections": {
+  "Linux logs and the journal": [
+   {
+    "type": "choice",
+    "prompt": "On current Ubuntu, a copied awk command prints the address where the account should be in /var/log/auth.log. Why?",
+    "options": [
+     "auth.log stores the account name in a separate file",
+     "One RFC 3339 timestamp replaced three fields, so later fields moved left",
+     "sshd writes the address before the account on Ubuntu",
+     "awk counts fields from the end of each line by default"
+    ],
+    "answer": 1,
+    "explanation": "The classic format had month, day and time as three fields. On current Ubuntu the account is field 7, the address field 9 and the method field 5."
+   },
+   {
+    "type": "choice",
+    "prompt": "A log line reads Oct 28 02:33:52 .... Which two facts are missing for an evidence note?",
+    "options": [
+     "The year and the time zone",
+     "The host name and the process ID",
+     "The account and the address",
+     "The facility and the priority"
+    ],
+    "answer": 0,
+    "explanation": "The year comes from context such as file dates or rotation. For the zone, check timedatectl or compare with a UTC source such as journalctl --utc."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why is \"jlee logged in at 02:33\" a statement about an account and not a person?",
+    "options": [
+     "Ubuntu doesn't record the user name for SSH logins",
+     "A login proves the password was used, not who typed it",
+     "The log could be in a different time zone",
+     "jlee could be a service account with no password"
+    ],
+    "answer": 1,
+    "explanation": "The password could have been stolen. You confirm the person separately, for example by asking them."
+   },
+   {
+    "type": "choice",
+    "prompt": "journalctl -p err counts 27 lines and -p warning counts 39. Why can the err count never be larger?",
+    "options": [
+     "-p err reads only the current boot",
+     "-p warning also counts lines from other users",
+     "The journal stores errors in a separate file",
+     "-p warning shows levels 0 to 4 and includes every level err shows"
+    ],
+    "answer": 3,
+    "explanation": "-p err shows levels 0 to 3, so every line it counts is also counted by -p warning."
+   }
+  ],
+  "Auditing with auditd": [
+   {
+    "type": "choice",
+    "prompt": "Why choose -p wa instead of -p rwa when watching /etc/shadow?",
+    "options": [
+     "Reads happen constantly and would bury the changes you care about",
+     "auditd can't record reads of files owned by root",
+     "Writes are recorded twice when reads are also watched",
+     "The r flag records the file's contents into the log"
+    ],
+    "answer": 0,
+    "explanation": "Logins and many programs read /etc/shadow all the time. Writes and attribute changes are what reveal tampering."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which command finds every event carrying the search key hosts? (command, option and key)",
+    "accepted": [
+     "ausearch -k hosts",
+     "ausearch -k hosts -i",
+     "sudo ausearch -k hosts"
+    ],
+    "explanation": "A search key labels events from a rule so ausearch -k returns only those."
+   },
+   {
+    "type": "choice",
+    "prompt": "An analyst finds no audit record of anyone changing /etc/passwd last week. What must they check before writing \"nobody changed it\"?",
+    "options": [
+     "Whether /etc/passwd is owned by root today",
+     "Whether the file's size changed since last week",
+     "Whether the rule existed and auditd was running then",
+     "Whether journalctl -p err shows any errors"
+    ],
+    "answer": 2,
+    "explanation": "No record only means nothing was recorded. Check the rules, the log's coverage and whether rotation removed older files."
+   },
+   {
+    "type": "choice",
+    "prompt": "In an audit event, which record and field name the person who logged in?",
+    "options": [
+     "auid in the type=SYSCALL record",
+     "name in the type=PATH record",
+     "exe in the type=SYSCALL record",
+     "cwd in the type=CWD record"
+    ],
+    "answer": 0,
+    "explanation": "auid in SYSCALL is the person who logged in; exe is the program and name in PATH is the file."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Extend the sample log": [
+   {
+    "type": "fill",
+    "prompt": "What does wc -l sample-auth.log print after the append?",
+    "accepted": [
+     "16 sample-auth.log",
+     "16"
+    ],
+    "explanation": "Twelve original lines plus four. >> appends; a single > would have replaced the file."
+   }
+  ],
+  "Part 2: Count the failed logins for root": [
+   {
+    "type": "fill",
+    "prompt": "How many failed password attempts for root does the file hold?",
+    "accepted": [
+     "3",
+     "three"
+    ],
+    "explanation": "grep -c \"Failed password for root\" sample-auth.log prints 3: two from 203.0.113.45 and one from 192.0.2.77."
+   },
+   {
+    "type": "format",
+    "prompt": "Write your one grep -c command.",
+    "pattern": "^grep -c ['\"]?Failed password for root['\"]? (\\./)?sample-auth\\.log$",
+    "example": "grep -c \"Failed password for root\" sample-auth.log",
+    "explanation": "Any grep -c on that phrase and the file gives 3."
+   }
+  ],
+  "Part 3: Count the attempts on accounts that don't exist": [
+   {
+    "type": "fill",
+    "prompt": "How many lines have the words the SSH server uses for an account that doesn't exist?",
+    "accepted": [
+     "3",
+     "three"
+    ],
+    "explanation": "grep -c \"invalid user\" sample-auth.log prints 3: two for admin, one for test."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which real account was the one failure left over for?",
+    "accepted": [
+     "jlee",
+     "jlee at 02:33:40"
+    ],
+    "explanation": "7 failures minus 3 for root minus 3 invalid users leaves one, for jlee at 02:33:40."
+   }
+  ],
+  "Part 4: List every session that was opened": [
+   {
+    "type": "fill",
+    "prompt": "How many session opened lines does your pipeline print?",
+    "accepted": [
+     "3",
+     "three"
+    ],
+    "explanation": "grep \"session opened\" sample-auth.log | awk '{print $1, $2, $3, $11}' prints jlee, mpatel, then jlee again."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which awk field number holds the account on these session opened lines?",
+    "options": [
+     "$9",
+     "$7",
+     "$11",
+     "$5"
+    ],
+    "answer": 2,
+    "explanation": "The answer key's pipeline prints $1, $2, $3 and $11, giving lines such as Oct 28 02:33:52 jlee(uid=1004)."
+   }
+  ],
+  "Part 5: Find out how long your machine keeps its authentication log": [
+   {
+    "type": "fill",
+    "prompt": "The file says weekly and rotate 4. About how many weeks of old auth.log files does the machine keep?",
+    "accepted": [
+     "4",
+     "four"
+    ],
+    "explanation": "About four weeks of old files plus the current one. Anything older is gone unless it was copied elsewhere."
+   },
+   {
+    "type": "self",
+    "prompt": "Record the rotation word and rotate N from your own file, and the weeks it works out to.",
+    "expected": "The word that sets how often (daily, weekly or monthly) multiplied by the rotate N line. WSL2 Ubuntu 24.04 shows weekly and rotate 4.",
+    "explanation": "Multiply the period by the number of old copies kept."
+   }
+  ],
+  "Part 6: Query the journal by priority, unit and time": [
+   {
+    "type": "fill",
+    "prompt": "What offset does the fourth command print, and why?",
+    "accepted": [
+     "+00:00",
+     "+00:00, because --utc"
+    ],
+    "explanation": "--utc displays every time in UTC whatever the machine's own zone is."
+   },
+   {
+    "type": "self",
+    "prompt": "Record your three counts and explain why the second can't be larger than the first.",
+    "expected": "-p warning shows levels 0 to 4 and -p err only 0 to 3, so every line the second counts is also in the first. The third is at least 1 because the journal service logs its own start.",
+    "explanation": "Your counts will differ; the pattern shouldn't."
+   }
+  ],
+  "Part 7: Write the evidence note": [
+   {
+    "type": "self",
+    "prompt": "Write the seven-heading evidence note about 203.0.113.45.",
+    "expected": "Five failed logins from 203.0.113.45 between 02:31:05 and 02:31:26 on Oct 28 (server local time, zone unknown), against admin, test and root; found with the Step 1 commands; looks like automated guessing; no successful login from it in this excerpt; unknown: zone, other servers, whether the excerpt is complete; next: check other servers and whether SSH password logins are needed.",
+    "explanation": "Every time carries \"zone unknown\", and \"how I found it\" names the file and commands."
+   }
+  ],
+  "Part 8: Watch a file with an audit rule": [
+   {
+    "type": "format",
+    "prompt": "Write the rule that watches /etc/hosts for writes with the key hosts.",
+    "pattern": "^(sudo )?auditctl -w /etc/hosts -p w -k hosts$",
+    "example": "sudo auditctl -w /etc/hosts -p w -k hosts",
+    "explanation": "-p w is enough because the task asks only about writes."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which field of which record names the program that touched the file?",
+    "options": [
+     "exe in the type=SYSCALL record",
+     "name in the type=PATH record",
+     "proctitle in the PROCTITLE record",
+     "cwd in the type=CWD record"
+    ],
+    "answer": 0,
+    "explanation": "exe in SYSCALL is the program, name in PATH is the file, and auid in SYSCALL is the person who logged in."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which command removes the rule by its key? (command and options)",
+    "accepted": [
+     "sudo auditctl -D -k hosts",
+     "auditctl -D -k hosts"
+    ],
+    "explanation": "Then sudo auditctl -l shows it's gone."
+   }
+  ]
+ }
+}

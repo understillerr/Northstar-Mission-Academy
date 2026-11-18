@@ -1,0 +1,289 @@
+{
+  "lesson": "fab-security",
+  "sections": {
+    "Securing a fab": [
+      {
+        "type": "choice",
+        "prompt": "A fab's security team wants its endpoint agent on every tool's equipment computer this quarter. Why can't it simply do that?",
+        "options": [
+          "SEMI E187 forbids endpoint protection on tools, so only the vendor may watch what runs on the equipment",
+          "Agents need internet access, which tools never have, so the fab should scan each tool weekly instead",
+          "The agent licence covers only the business levels, so the fab must buy a level 2 licence first",
+          "The software is the vendor's and the tool may not tolerate it; require it by purchase terms and use network controls"
+        ],
+        "answer": 3,
+        "explanation": "Meanwhile: segmentation, an allowlist of who may talk to the tool, and passive monitoring."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which standard covers each: (a) a tool delivered on an operating system whose maker ended support last year; (b) a field engineer fits a disk from his own stock?",
+        "options": [
+          "(a) E187, (b) E188",
+          "(a) E188, (b) E187",
+          "Both fall under E187",
+          "Both fall under E188"
+        ],
+        "answer": 0,
+        "explanation": "E187 is how the tool is built; E188 is the moments when a tool is touched, such as restoration work and media."
+      },
+      {
+        "type": "choice",
+        "prompt": "A report says an attacker \"used T0855\". What makes that citation usable a year from now?",
+        "options": [
+          "The tactic's number and the date of the attack",
+          "The sub-technique ID and the vendor's name",
+          "The technique's name and the ATT&CK version",
+          "The matrix's address and the analyst's name"
+        ],
+        "answer": 2,
+        "explanation": "A reader can find the technique even after its ID has changed, as this one's did."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where should a vendor's remote support session end?",
+        "options": [
+          "On a jump host in the level 3.5 zone, which opens a second, separately allowed connection to one tool",
+          "On the tool's own equipment computer at level 2, over the vendor's own VPN to the fab",
+          "On the MES at level 3, which hands the session to whichever tool the vendor needs",
+          "On an engineering workstation at level 4, where the fab's IT team can watch it"
+        ],
+        "answer": 0,
+        "explanation": "No direct path: a tool never connects to the internet or to the vendor."
+      }
+    ],
+    "Detecting Modbus writes": [
+      {
+        "type": "choice",
+        "prompt": "fab.rules on a new sensor, last week's capture replayed, no alerts. Besides \"no unauthorized writes,\" what could explain it, and what tells them apart?",
+        "options": [
+          "The capture is too old for the rules; replay this week's capture through the sensor instead",
+          "The sensor is too slow for the capture; run Suricata twice and compare the alert counts",
+          "The rules did not load, or the parser is off or on another port; replay a capture known to hold a write",
+          "The writes were encrypted on the wire; ask the vendor for the session keys and replay"
+        ],
+        "answer": 2,
+        "explanation": "Replay fab1.pcapng through the same configuration: if that is silent too, the silence was the sensor's."
+      },
+      {
+        "type": "choice",
+        "prompt": "Rule 1000612 fired on the vendor laptop. Why keep rule 1000614 as well?",
+        "options": [
+          "They fail differently: the allowlist goes quiet for an approved source; the value rule does not",
+          "1000614 is faster, so it alerts on the laptop before the allowlist rule has a chance",
+          "1000614 also catches coil writes from the laptop, which the allowlist rule misses",
+          "Suricata raises an alert only when two rules match the same write in a capture"
+        ],
+        "answer": 0,
+        "explanation": "Part 2 shows exactly that case."
+      },
+      {
+        "type": "choice",
+        "prompt": "The laptop's single command changed loops 1 and 2. Which change did the value rules see?",
+        "options": [
+          "Loop 2 only: the value rule matched the last register the command wrote",
+          "Both: a value rule covers every register that a single command writes",
+          "Neither: value rules ignore any write that comes from the vendor laptop",
+          "Loop 1 only: 1000614 names one register, and a value test cannot take a range"
+        ],
+        "answer": 3,
+        "explanation": "Suricata 7.0.3 refused an address range with a value; loop 2's -25.0 raised no value alert."
+      },
+      {
+        "type": "choice",
+        "prompt": "Run 1's rule failed to load, yet Suricata's exit code was 0. What does that teach?",
+        "options": [
+          "Exit code 0 means Suricata skipped the rule on purpose, safely",
+          "A script that checks only the exit code would report success",
+          "Suricata returns non-zero only when it finds an alert to raise",
+          "The rule loaded on a second pass, so the exit code was right"
+        ],
+        "answer": 1,
+        "explanation": "Read the count of rules that failed to load, then prove the rules with a known write."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Predict, then run, on a capture you know": [
+      {
+        "type": "fill",
+        "prompt": "How many alerts does the run print in total?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "1000611 for ews-1, and 1000612 and 1000614 for office-ws."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which rules fire for office-ws's write?",
+        "options": [
+          "1000612 and 1000614",
+          "1000611 and 1000612",
+          "1000613 and 1000615",
+          "1000612 alone"
+        ],
+        "answer": 0,
+        "explanation": "A write from the wrong source that set loop 1 to -25.0."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does rule 1000615 stay quiet?",
+        "options": [
+          "Nobody wrote a coil that morning",
+          "No value written was zero or above",
+          "Its address points at the wrong loop",
+          "It failed to load on the sensor"
+        ],
+        "answer": 1,
+        "explanation": "1000613 stays quiet because nobody wrote a coil."
+      }
+    ],
+    "Part 2: Find what the rules miss": [
+      {
+        "type": "fill",
+        "prompt": "How many writes does fab2.pcapng hold?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "ews-1, ews-2 and the vendor laptop."
+      },
+      {
+        "type": "choice",
+        "prompt": "ews-1 set loop 3 to -50.0. What did the rules do?",
+        "options": [
+          "A priority 1 value alert, which is right",
+          "A priority 1 source alert, for the wrong reason",
+          "Nothing at all, since ews-1 is allowed",
+          "Only the priority 3 audit record: a miss"
+        ],
+        "answer": 3,
+        "explanation": "Dangerous, and only audited."
+      },
+      {
+        "type": "choice",
+        "prompt": "What was the alert on ews-2's write of -79.5 to loop 4?",
+        "options": [
+          "A priority 1 false positive on an approved, harmless write",
+          "A priority 3 audit record, the same as for ews-1's writes",
+          "A correct priority 1 alert on a dangerous setpoint",
+          "No alert at all, because ews-2 is on the allowlist"
+        ],
+        "answer": 0,
+        "explanation": "1000612 still allowed only ews-1."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did the vendor laptop's alert leave out?",
+        "options": [
+          "The source: it was reported as a write from ews-2 by mistake",
+          "The register: it was reported as loop 1 instead of loop 4",
+          "The value: it set loop 4 to 5.0, and only its source was alerted",
+          "Nothing: it raised both a source alert and a value alert"
+        ],
+        "answer": 2,
+        "explanation": "One miss, one false alarm and one half-described alert from three writes."
+      }
+    ],
+    "Part 3: Write the missing rules from blank": [
+      {
+        "type": "choice",
+        "prompt": "Which header makes writes from both workstations the priority 3 audit rule?",
+        "options": [
+          "alert modbus [127.0.2.20,127.0.2.21] any -> 127.0.0.1 15020",
+          "alert modbus ![127.0.2.20,127.0.2.21] any -> 127.0.0.1 15020",
+          "alert modbus 127.0.2.20 127.0.2.21 any -> 127.0.0.1 15020",
+          "alert modbus any any -> [127.0.2.20,127.0.2.21] 15020"
+        ],
+        "answer": 0,
+        "explanation": "The ! form belongs on 1000612, the priority 1 rule for any other source."
+      },
+      {
+        "type": "choice",
+        "prompt": "Loop 3 is register 2 on the wire. What address does its rule use?",
+        "options": [
+          "address 2",
+          "address 1",
+          "address 3",
+          "address 4"
+        ],
+        "answer": 2,
+        "explanation": "In this lab, rule address N matched wire address N minus 1."
+      },
+      {
+        "type": "fill",
+        "prompt": "1000611 and 1000612 were changed. What rev number does each get?",
+        "accepted": [
+          "2",
+          "two",
+          "rev:2"
+        ],
+        "explanation": "Raise rev by one when you change a rule."
+      }
+    ],
+    "Part 4: Map the second morning to ATT&CK for ICS": [
+      {
+        "type": "self",
+        "prompt": "Write a five-line triage note for May 19. Name each finding, give the technique ID and name from this lesson's table for it, state the ATT&CK version, and for each finding say what you can't tell from the capture alone and who you would ask.",
+        "expected": "A sound note: (1) ews-1 set loop 3 to -50.0, T0836 Modify Parameter; the capture can't say whether it was an approved change, so check the change record and ask the engineer. (2) vendor-laptop set loop 4 to 5.0, T0864 Transient Cyber Asset and T1692.001 Command Message, plus T0836; the capture can't say who or what on the laptop sent it, so call the vendor's engineer and have the laptop examined. (3) ews-2's write was approved and normal, recorded for audit. (4) All IDs from ATT&CK for ICS version 20.1. (5) Loops 3 and 4 need their setpoints checked against the approved values now.",
+        "explanation": "At least two findings, the approved workstation's warm setpoint and the laptop's write, with different techniques and next steps."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which technique from the lesson's table fits ews-1's warm setpoint on loop 3?",
+        "options": [
+          "T0836 Modify Parameter",
+          "T0864 Transient Cyber Asset",
+          "T0828 Loss of Productivity and Revenue",
+          "T0822 External Remote Services"
+        ],
+        "answer": 0,
+        "explanation": "A setpoint or other setting is changed."
+      },
+      {
+        "type": "choice",
+        "prompt": "What can't the capture tell you about ews-1's write?",
+        "options": [
+          "Which register it wrote: ask the vendor to read the controller's memory",
+          "Whether it reached the PLC: ask the historian team for a second copy",
+          "Which tool sent it: ask the MES team which recipe was running then",
+          "Whether it was an approved change: check the change record, ask the engineer"
+        ],
+        "answer": 3,
+        "explanation": "ews-1 is allowed to write; the question is whether this write was approved."
+      }
+    ],
+    "Part 5: An acceptance checklist, and a date check": [
+      {
+        "type": "self",
+        "prompt": "A FAKE etch tool is arriving at the Fab Annex next month, and its vendor will install it and support it remotely. Write a checklist of eight to twelve items the fab should have evidence for before the tool is connected to the production network. Label each item E187, E188 or site rule, according to this lesson's summaries. Then open SEMI's cybersecurity standards page from this lesson's sources and write two dated sentences: which revision of E187 is current, and whether anything on the page contradicts this lesson.",
+        "expected": "a checklist that covers the operating system's support status, malware and vulnerability scan reports, an isolated first connection, the vendor's laptops and media, remote access, and logs. Two sentences with today's date and the address you read. Compare with the Expected line. On November 15, 2026 SEMI's page listed E187 as published January 2022 and didn't mention a revision; a separate SEMI article from August 2026 described a major revision with three security levels. Your date check should say which of those the page shows now.",
+        "explanation": "Never scored: SEMI's page may have changed since November 15, 2026."
+      },
+      {
+        "type": "choice",
+        "prompt": "Every item on a checklist is labeled E187. What has it skipped?",
+        "options": [
+          "How the tool is built and delivered, which is E188's area",
+          "How the tool is installed and serviced, which is E188's area",
+          "The site's rules for vendor laptops, which E187 covers too",
+          "Nothing, since E187 covers both building and servicing"
+        ],
+        "answer": 1,
+        "explanation": "Which is where 2018 went wrong."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of E187's four areas covers \"no tool shipped on an unsupported operating system\"?",
+        "options": [
+          "Operating system support",
+          "Network security",
+          "Endpoint protection",
+          "Security monitoring"
+        ],
+        "answer": 0,
+        "explanation": "SEMI's article gives it as the plainest example."
+      }
+    ]
+  }
+}

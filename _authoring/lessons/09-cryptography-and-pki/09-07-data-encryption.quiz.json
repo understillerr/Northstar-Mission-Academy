@@ -1,0 +1,379 @@
+{
+  "lesson": "data-encryption",
+  "sections": {
+    "At rest, in transit and agility": [
+      {
+        "type": "choice",
+        "prompt": "A company uses TLS for all web traffic but stores uploads unencrypted. What attack does TLS not prevent?",
+        "options": [
+          "Theft of the stored files from the server's disk or backups",
+          "Interception of an upload as it crosses the network",
+          "A fake server presenting a certificate for the site",
+          "Replay of an old upload request to the web server"
+        ],
+        "answer": 0,
+        "explanation": "Anyone who images that disk reads them. The server needs encryption at rest too."
+      },
+      {
+        "type": "choice",
+        "prompt": "Your encrypted laptop is stolen while running and logged in. Does full-disk encryption protect your files?",
+        "options": [
+          "Yes: the disk stays encrypted until the thief types the key",
+          "Yes, as long as the screen locks before the thief reaches it",
+          "No: a running, logged-in machine has already decrypted the disk",
+          "No: full-disk encryption only protects files on USB drives"
+        ],
+        "answer": 2,
+        "explanation": "FDE guards against physical loss of an off device, not a live one."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is cryptographic agility?",
+        "options": [
+          "The ability to change algorithms without rebuilding the system",
+          "The ability to encrypt data faster on newer hardware",
+          "The ability to pick a different key for every file",
+          "The ability to run two ciphers on the same data at once"
+        ],
+        "answer": 0,
+        "explanation": "It matters when an algorithm has to be retired."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does data at rest make agility harder than data in transit?",
+        "options": [
+          "It's encrypted with longer keys that take time to replace",
+          "It can't be encrypted with more than one algorithm at a time",
+          "It was encrypted once and still sits under the old algorithm",
+          "It uses public keys, while data in transit uses shared keys"
+        ],
+        "answer": 2,
+        "explanation": "Migrating means re-encrypting stored data and supporting both old and new during the change."
+      }
+    ],
+    "BitLocker and keys": [
+      {
+        "type": "choice",
+        "prompt": "An unmodified laptop's BitLocker drive is moved into a different computer. What happens?",
+        "options": [
+          "It won't unlock: the key is sealed to the original TPM",
+          "It unlocks, because the drive itself holds the key",
+          "It asks for the user's Windows password and unlocks",
+          "It unlocks once, then encrypts itself a second time"
+        ],
+        "answer": 0,
+        "explanation": "The other computer has a different TPM and boot measurements, so the key is never released."
+      },
+      {
+        "type": "choice",
+        "prompt": "A volume shows FullyEncrypted but ProtectionStatus: Off. Is it protected against a stolen-disk attack?",
+        "options": [
+          "Yes: FullyEncrypted means every sector is encrypted, which is enough",
+          "Yes, as long as the laptop's TPM chip is still present and working",
+          "No: Off means the volume was decrypted back to plaintext",
+          "No: no protector guards the key, which sits on the disk in the clear"
+        ],
+        "answer": 3,
+        "explanation": "The data is only truly protected when protection is On."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is where the BitLocker recovery key is stored such an important decision?",
+        "options": [
+          "It decides which cipher BitLocker uses for the volume's data",
+          "It decides whether a locked-out user can recover or loses the data forever",
+          "It decides how fast the laptop boots after each update",
+          "It decides whether the TPM will ever release the key"
+        ],
+        "answer": 1,
+        "explanation": "After a firmware update or hardware change the TPM may refuse to release the key."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where should an organization escrow BitLocker recovery keys?",
+        "options": [
+          "An account the organization controls, such as Entra ID or AD DS",
+          "A sticky note kept inside the laptop's carrying case",
+          "A text file on the same encrypted drive",
+          "Nowhere: escrowing a key weakens BitLocker"
+        ],
+        "answer": 0,
+        "explanation": "Lost, the data is gone, with the encryption working as designed."
+      }
+    ],
+    "Linux disk encryption with LUKS": [
+      {
+        "type": "choice",
+        "prompt": "In LUKS, what is stored in each key slot?",
+        "options": [
+          "The passphrase itself, hashed with a salt",
+          "The volume key, encrypted under one passphrase",
+          "A copy of the disk's data, encrypted again",
+          "The cipher name and the data offset"
+        ],
+        "answer": 1,
+        "explanation": "The data is encrypted under the volume key, not the passphrase."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can you add a passphrase without re-encrypting the disk?",
+        "options": [
+          "LUKS re-encrypts the disk in the background without telling you",
+          "Each passphrase encrypts its own small part of the disk",
+          "The new passphrase is written over the old one in slot 0",
+          "Adding one only adds a slot holding another copy of the volume key"
+        ],
+        "answer": 3,
+        "explanation": "The data is never touched."
+      },
+      {
+        "type": "choice",
+        "prompt": "Slot 0 (the original passphrase) is removed after a recovery passphrase was added. Can the volume still be opened?",
+        "options": [
+          "Yes, with the recovery passphrase",
+          "No, since slot 0 held the volume key",
+          "Yes, with the original passphrase",
+          "No, until the disk is re-encrypted"
+        ],
+        "answer": 0,
+        "explanation": "Both slots held the same volume key."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does destroying only the LUKS header make the whole disk unrecoverable?",
+        "options": [
+          "The header holds the encrypted data for the whole disk",
+          "Without a header, the disk can no longer be mounted read-only",
+          "The volume key exists only inside the header's key slots",
+          "The header holds the passphrases in plaintext"
+        ],
+        "answer": 2,
+        "explanation": "The data, though physically present, can never be decrypted."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Make and format a container": [
+      {
+        "type": "fill",
+        "prompt": "What is the last line after luksFormat?",
+        "accepted": [
+          "exit 0",
+          "0"
+        ],
+        "explanation": "luksFormat succeeds quietly."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which key slot holds original.txt's passphrase?",
+        "accepted": [
+          "0",
+          "slot 0"
+        ],
+        "explanation": "The container is formatted with original.txt in key slot 0."
+      },
+      {
+        "type": "choice",
+        "prompt": "You see command not found. What's wrong?",
+        "options": [
+          "cryptsetup isn't installed",
+          "try.img doesn't exist yet",
+          "You're not in the try folder",
+          "The passphrase file is empty"
+        ],
+        "answer": 0,
+        "explanation": "See Before you start."
+      }
+    ],
+    "Part 2: Read the header": [
+      {
+        "type": "fill",
+        "prompt": "What cipher does the dump show?",
+        "accepted": [
+          "aes-xts-plain64",
+          "aes xts plain64"
+        ],
+        "explanation": "With a 512-bit key: AES-256 in XTS."
+      },
+      {
+        "type": "choice",
+        "prompt": "What sector size does the dump show, and why?",
+        "options": [
+          "4096 bytes, the same as the worked example",
+          "512 bytes: the file is smaller than 64 MB",
+          "512 bytes: the data area isn't a multiple of 4096",
+          "4096 bytes: XTS needs 4096-byte sectors"
+        ],
+        "answer": 2,
+        "explanation": "The 32,000,000-byte file leaves a 15,222,784-byte data area."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is the data offset, in bytes?",
+        "accepted": [
+          "16777216",
+          "16,777,216"
+        ],
+        "explanation": "16 MiB, the same as the 64 MB example."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the data offset the same as for the 64 MB example?",
+        "options": [
+          "The header and key-slot area have a fixed default size",
+          "The offset is always a quarter of the file's size",
+          "cryptsetup rounds every file up to 64 MB first",
+          "The offset depends only on the cipher's key size"
+        ],
+        "answer": 0,
+        "explanation": "A smaller file just leaves a smaller data area."
+      }
+    ],
+    "Part 3: Add a recovery passphrase, then remove the original": [
+      {
+        "type": "choice",
+        "prompt": "Which slots does the first dump list?",
+        "options": [
+          "0 only",
+          "1 only",
+          "0, 1 and 2",
+          "0 and 1"
+        ],
+        "answer": 3,
+        "explanation": "After luksAddKey both appear."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which slot is left after luksKillSlot?",
+        "options": [
+          "0",
+          "1",
+          "None",
+          "2"
+        ],
+        "answer": 1,
+        "explanation": "Killing a slot needed a passphrase that stays."
+      },
+      {
+        "type": "choice",
+        "prompt": "luksKillSlot fails. What do you check?",
+        "options": [
+          "That you passed recovery.txt, the passphrase that remains",
+          "That you passed original.txt, the passphrase being removed",
+          "That try.img is unlocked and mounted before the command",
+          "That you ran luksFormat a second time first"
+        ],
+        "answer": 0,
+        "explanation": "If slot 1 never appeared, luksAddKey failed."
+      }
+    ],
+    "Part 4: Test both passphrases": [
+      {
+        "type": "fill",
+        "prompt": "What exit status does the original passphrase now give?",
+        "accepted": [
+          "2",
+          "exit 2"
+        ],
+        "explanation": "No key available with this passphrase."
+      },
+      {
+        "type": "fill",
+        "prompt": "What exit status does the recovery passphrase give?",
+        "accepted": [
+          "0",
+          "exit 0"
+        ],
+        "explanation": "That's question 8, answered by experiment."
+      },
+      {
+        "type": "choice",
+        "prompt": "Both give exit 2. What do you check?",
+        "options": [
+          "That slot 0 was removed in Part 3",
+          "That recovery.txt holds exactly the passphrase, no extra newline",
+          "That the header was backed up first",
+          "That the data offset is 16 MiB"
+        ],
+        "answer": 1,
+        "explanation": "If both give exit 0, slot 0 wasn't removed."
+      }
+    ],
+    "Part 5: Look at the raw bytes": [
+      {
+        "type": "fill",
+        "prompt": "What ASCII magic does the file begin with?",
+        "accepted": [
+          "LUKS",
+          "LUKS magic"
+        ],
+        "explanation": "Then BA BE, version 0002 and header size 0x4000."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the header readable before anything is unlocked?",
+        "options": [
+          "It was written before luksFormat encrypted the file",
+          "cryptsetup stores the header in plaintext by mistake",
+          "The header holds only the cipher name, nothing secret",
+          "It's metadata cryptsetup needs to find the key slots"
+        ],
+        "answer": 3,
+        "explanation": "It has to be read to unlock anything."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the data area show zeros?",
+        "options": [
+          "luksFormat doesn't encrypt existing contents",
+          "The data area is erased when a slot is killed",
+          "Zeros are what AES-XTS produces for empty data",
+          "The data area is only created when unlocked"
+        ],
+        "answer": 0,
+        "explanation": "Only data written through the unlocked device is encrypted."
+      }
+    ],
+    "Part 6: Read BitLocker status and write the note": [
+      {
+        "type": "choice",
+        "prompt": "What does ProtectionStatus: On mean?",
+        "options": [
+          "The whole volume is encrypted",
+          "The TPM has a PIN set",
+          "A key protector guards the key",
+          "The recovery key is escrowed"
+        ],
+        "answer": 2,
+        "explanation": "FullyEncrypted means the whole volume is encrypted."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which property shows TPM-only versus TPM+PIN?",
+        "accepted": [
+          "KeyProtector",
+          "Key Protector"
+        ],
+        "explanation": "EncryptionMethod XtsAes128 is AES-128 in XTS mode."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does EncryptionMethod XtsAes128 mean?",
+        "options": [
+          "AES-128 in XTS mode",
+          "AES-256 in GCM mode",
+          "128 sectors are encrypted",
+          "XTS with a 128-bit TPM"
+        ],
+        "answer": 0,
+        "explanation": "XTS is the disk mode."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the note: for a Windows laptop and a Linux server, the mechanism, where its key lives, and the recovery plan.",
+        "expected": "Windows laptop: BitLocker, key sealed to the TPM (TPM+PIN for high-risk laptops), recovery key escrowed to the organization's Entra ID or AD DS. Linux server: LUKS, passphrase (or a key file protected by the system), with a recovery passphrase and a header backup kept in the organization's secret store.",
+        "explanation": "Your note should name BitLocker and LUKS."
+      }
+    ]
+  }
+}

@@ -1,0 +1,308 @@
+{
+  "lesson": "risk-management",
+  "sections": {
+    "Risk registers and ownership": [
+      {
+        "type": "choice",
+        "prompt": "R-03 has the same residual score as R-01. Why is R-03 the more urgent governance problem?",
+        "options": [
+          "Nobody owns it, so nothing will change its score and its review is already overdue",
+          "Its residual score is higher than R-01's once the review date is counted",
+          "It is the only one of the nine risks that sits above tolerance",
+          "Its inherent rating was never recorded, so its residual is a guess"
+        ],
+        "answer": 0,
+        "explanation": "R-01 has an owner and a planned response. Naming an owner for R-03 lets that person choose the response, cost it and set the next review."
+      },
+      {
+        "type": "choice",
+        "prompt": "R-04 is rated 9 and the tolerance for research data is 8. What is the register saying?",
+        "options": [
+          "It is unacceptable, so lims-samples must be shut down until the score drops",
+          "It is within tolerance, because tolerance allows a margin of one point",
+          "Nothing yet: tolerance is only checked at the next annual review",
+          "It is above the line: the owner must add mitigation or get a documented, time-limited acceptance"
+        ],
+        "answer": 3,
+        "explanation": "Above tolerance means action or a decision is required. dana, as risk owner, chooses."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does the lesson separate risk appetite from risk tolerance?",
+        "options": [
+          "Appetite is a measurable limit per risk; tolerance is the board's general attitude to risk",
+          "Appetite is how much risk leaders will take overall; tolerance is a measurable limit on a risk after treatment",
+          "Appetite applies only to inherent risk; tolerance applies only to vendor risks",
+          "They are two names for the same number in the register's score column"
+        ],
+        "answer": 1,
+        "explanation": "Northstar's appetite statement becomes numbers in its tolerance: 8 or less for research data, 12 or less for everything else."
+      },
+      {
+        "type": "fill",
+        "prompt": "What residual score is Northstar's FAKE tolerance for risks to everything other than research data (the maximum allowed)?",
+        "accepted": [
+          "12",
+          "twelve"
+        ],
+        "explanation": "8 or less for risks to research data, 12 or less for everything else."
+      }
+    ],
+    "Risk treatment": [
+      {
+        "type": "choice",
+        "prompt": "The three-point ALE for accepting R-01 tops out at $1,800,000, but the simulated P90 is $915,000. Why the difference?",
+        "options": [
+          "The high end multiplies the worst frequency by the worst loss, which rarely happen together",
+          "The simulation drops every event above the insurance deductible",
+          "The three-point estimate counts two years of losses instead of one",
+          "The P90 uses the mitigation option's inputs, not accepting's"
+        ],
+        "answer": 0,
+        "explanation": "The simulation mixes values across many years, so its P90 is a realistic bad year. Show the board the P50 and P90, labeled as estimates."
+      },
+      {
+        "type": "choice",
+        "prompt": "Insurance lowers R-01's likely yearly loss. Why does Northstar still hold most of a likely $150,000 event?",
+        "options": [
+          "The policy pays only once a year, whatever the number of events",
+          "The policy pays 60 percent of each loss minus a $50,000 deductible, so it pays $40,000",
+          "Insurers pay nothing for phishing, so only forensics costs are covered",
+          "The premium is larger than the likely loss, so it cancels the payout"
+        ],
+        "answer": 1,
+        "explanation": "The uninsurable 40 percent and the deductible stay with Northstar: delayed research and partner trust have no claim form."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which response means stopping the activity that creates the risk?",
+        "options": [
+          "Risk mitigation",
+          "Risk transfer",
+          "Risk acceptance",
+          "Risk avoidance"
+        ],
+        "answer": 3,
+        "explanation": "Mitigation applies controls, transfer shifts consequences to another party, acceptance lives with the risk. Count the lost opportunity when you avoid."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is annualized loss expectancy (ALE)?",
+        "options": [
+          "The loss per event (single loss expectancy) times the number of events expected per year",
+          "The largest loss a single event could cause, before any insurance pays out",
+          "The premium a cyber insurer charges per year divided by the deductible",
+          "The residual score multiplied by the number of assets the risk touches"
+        ],
+        "answer": 0,
+        "explanation": "A single ALE number hides how unsure the inputs are, so the lesson gives ranges and a simulation."
+      }
+    ],
+    "Exceptions and business impact": [
+      {
+        "type": "choice",
+        "prompt": "PE-2026-09 was valid when approved. Why is svc-backup2 now a finding rather than an exception?",
+        "options": [
+          "Its approver left Northstar, which cancels every exception they signed",
+          "It never named a compensating control, so it was invalid from the start",
+          "It expired on January 31 and the account still runs, so nothing approves the deviation",
+          "Service accounts cannot hold exceptions under Northstar's standard"
+        ],
+        "answer": 2,
+        "explanation": "Fix it by rotating the password and restricting the account, or by making a new, dated exception decision with pwalsh's approval."
+      },
+      {
+        "type": "choice",
+        "prompt": "R-04's residual impact was 3 in the register and 4 in the BIA. What did the register's author confuse?",
+        "options": [
+          "Likelihood and impact: the approval step makes an export less likely, not a disclosure cheaper",
+          "Inherent and residual risk: the BIA rated the risk before any controls",
+          "Appetite and tolerance: 3 is the board's appetite, 4 its tolerance",
+          "Two systems: the BIA rated arctic-seq, the register rated lims-samples"
+        ],
+        "answer": 0,
+        "explanation": "The board should see 4 for impact, backed by dana's BIA, which puts R-04's residual score at 12."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is PE-2026-11 INVALID whatever its dates say?",
+        "options": [
+          "It expired before it was approved, so its dates are reversed",
+          "It links to a risk that has no owner in the register",
+          "jdoe both requested and approved it, and it names no compensating control",
+          "It covers more than one asset, which the rules do not allow"
+        ],
+        "answer": 2,
+        "explanation": "An exception with any problem is INVALID whatever its dates say."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: The exceptions two weeks later": [
+      {
+        "type": "choice",
+        "prompt": "Run as of March 1, 2027, what does the PE-2027-01 line say?",
+        "options": [
+          "EXPIRED, expired 2027-02-20 (9 days ago)",
+          "EXPIRING, expires 2027-02-20 (in 5 days)",
+          "INVALID, expired 2027-02-28 (1 day ago)",
+          "VALID, expires 2027-03-31 (in 30 days)"
+        ],
+        "answer": 0,
+        "explanation": "On February 15 it was EXPIRING with 5 days left."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does that expiry mean for the portal admin accounts?",
+        "options": [
+          "They were locked out when the exception expired",
+          "Their hardware keys were issued automatically on expiry",
+          "Nothing until the audit committee meets again",
+          "They have run on SMS codes without approval for nine days"
+        ],
+        "answer": 3,
+        "explanation": "The fix is a renewal decision or the hardware keys, recorded before the date, not after."
+      },
+      {
+        "type": "choice",
+        "prompt": "PE-2026-11 has also passed its date. Why is it not counted as a new expiry?",
+        "options": [
+          "It was renewed on February 28 by jdoe",
+          "It was never valid, so it stays INVALID",
+          "Expired exceptions for apps are not counted",
+          "Its date is after March 1, so it is still valid"
+        ],
+        "answer": 1,
+        "explanation": "The counts line reads VALID=1 EXPIRING=0 EXPIRED=2 INVALID=2."
+      }
+    ],
+    "Part 2: A cheaper insurance quote": [
+      {
+        "type": "choice",
+        "prompt": "What P50 total did the $9,000 policy with a $150,000 deductible give?",
+        "options": [
+          "$292,000",
+          "$317,000",
+          "$203,000",
+          "$283,000"
+        ],
+        "answer": 0,
+        "explanation": "Accepting gives $317,000 and the $14,000 policy $203,000."
+      },
+      {
+        "type": "choice",
+        "prompt": "Is the cheaper policy worth buying?",
+        "options": [
+          "Yes: it lowers the middle year below accepting",
+          "No: it is cheaper, but it buys much less cover",
+          "Yes: the premium saving beats the $14,000 policy",
+          "No: it costs more per year than accepting"
+        ],
+        "answer": 1,
+        "explanation": "$5,000 more premium for the $14,000 policy takes about $89,000 off the middle year."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does this policy pay so rarely?",
+        "options": [
+          "It covers only events in the first half of each policy year",
+          "It excludes every phishing event, whatever the loss",
+          "It pays only the uninsurable 40 percent of each loss",
+          "An event pays only once its loss passes $250,000, and most losses stay below that"
+        ],
+        "answer": 3,
+        "explanation": "60 percent of $250,000 is the $150,000 deductible."
+      }
+    ],
+    "Part 3: Score the vendor risks": [
+      {
+        "type": "choice",
+        "prompt": "Which vendor entry needs attention first?",
+        "options": [
+          "R-11, the shared LIMS vendor support account",
+          "R-10, the portal hosting provider's staff",
+          "R-12, the participant contact spreadsheet",
+          "None: ABOVE-TOLERANCE is 0 for all three"
+        ],
+        "answer": 0,
+        "explanation": "R-11 has no owner, no response and a passed review date."
+      },
+      {
+        "type": "choice",
+        "prompt": "R-11 scores 12, at the third-party line. Why does that not settle it?",
+        "options": [
+          "A score of 12 is above the third-party tolerance of 8",
+          "Vendor risks are always above tolerance in this register",
+          "Tolerance does not make ownership optional; an unowned risk has no one watching it",
+          "The score is wrong because the review date has passed"
+        ],
+        "answer": 2,
+        "explanation": "Its flags are NO-OWNER NO-RESPONSE REVIEW-OVERDUE."
+      }
+    ],
+    "Part 4: Renew or refuse the portal admin exception": [
+      {
+        "type": "self",
+        "prompt": "As pwalsh on February 15, write three or four sentences that renew or refuse PE-2027-01.",
+        "expected": "I approve PE-2027-02 for the portal01 admin accounts until April 30, 2027. SMS codes are not phishing-resistant, so the real protection is that admin logins come only from the IT VLAN. It links to R-01, owned by pwalsh, whose residual score of 16 stays above tolerance until the hardware keys are in use. If the keys are not in use by April 30, the exception ends and the decision goes to the audit committee. (Refusing is also sound if you say what replaces it.)",
+        "explanation": "Name the decision, the compensating control, the new expiry and the linked risk with its owner."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the exception tool check about PE-2027-02?",
+        "options": [
+          "The approver, compensating control, 180-day limit and the linked risk's owner",
+          "Whether SMS codes are strong enough for portal admin accounts",
+          "Whether the hardware keys have been ordered from the vendor",
+          "The board's tolerance for the linked risk's residual score"
+        ],
+        "answer": 0,
+        "explanation": "Whether SMS codes are adequate is your judgment, not the tool's."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the longest expiry Northstar's rules allow for a renewal?",
+        "options": [
+          "30 days after the old expiry date",
+          "One year after the first request",
+          "180 days after the new approval",
+          "Until the linked risk is closed"
+        ],
+        "answer": 2,
+        "explanation": "PE-2027-02, approved February 16 and expiring April 30, 2027, is well inside it."
+      }
+    ],
+    "Part 5: One paragraph for the audit committee": [
+      {
+        "type": "self",
+        "prompt": "Write three sentences about R-04 for the audit committee.",
+        "expected": "R-04, research data exported without approval, is rated 12 after dana's impact review, above the board's tolerance of 8 for research data. dana estimates a disclosure from lims-samples would likely cost $120,000 and could cost $300,000. As risk owner she asks the committee to choose between funding more mitigation and a documented, time-limited acceptance; whether any notification duty would apply is a question for rmorales, Northstar's counsel.",
+        "explanation": "Every number traces to an output in the lesson."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is R-04's corrected residual score against the research-data tolerance?",
+        "options": [
+          "12, above the tolerance of 8",
+          "9, above the tolerance of 8",
+          "12, at the tolerance of 12",
+          "8, at the tolerance of 8"
+        ],
+        "answer": 0,
+        "explanation": "Impact 4 from dana's BIA replaces the register's 3."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should the paragraph say about whether a law applies?",
+        "options": [
+          "That a notification duty applies to every research data disclosure",
+          "That no law applies because the data is FAKE scenario data",
+          "That dana, as risk owner, decides which laws apply",
+          "Nothing itself; say the question is for rmorales, Northstar's counsel"
+        ],
+        "answer": 3,
+        "explanation": "Name who answers the legal question rather than answering it."
+      }
+    ]
+  }
+}

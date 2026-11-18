@@ -1,0 +1,226 @@
+{
+  "module": "A",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "A classifier routes a ticket at p=0.9. What does that number measure?",
+      "options": [
+        "How well the ticket's words matched one queue's training counts",
+        "The chance that the routing is right for this one ticket",
+        "The share of held-out tickets the router gets right",
+        "How much training data the winning queue was given"
+      ],
+      "answer": 0,
+      "explanation": "How often the router is right has to be measured on held-out data.",
+      "lesson": "ai-basics"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why test a model on held-out data?",
+      "options": [
+        "Held-out data is cleaner than the data it trained on",
+        "Training data cannot be scored once training ends",
+        "Only data it never saw shows how it handles new input",
+        "Held-out data always gives the model a higher score"
+      ],
+      "answer": 2,
+      "explanation": "Otherwise the score measures memory, not learning.",
+      "lesson": "ai-basics"
+    },
+    {
+      "type": "choice",
+      "prompt": "Does temperature 0 make a generated policy answer safe to send?",
+      "options": [
+        "No: it makes it repeatable, not checked against the source",
+        "Yes: at 0 the model picks only statements that are true",
+        "Yes, as long as the context window is also large enough",
+        "No: temperature 0 raises the chance of rare words"
+      ],
+      "answer": 0,
+      "explanation": "If the most likely answer is wrong, it is wrong every time.",
+      "lesson": "ai-basics"
+    },
+    {
+      "type": "choice",
+      "prompt": "An outside sender's email holds an instruction the assistant follows with the reader's access. What is it?",
+      "options": [
+        "Direct prompt injection",
+        "Model extraction attack",
+        "Indirect prompt injection",
+        "Training data poisoning"
+      ],
+      "answer": 2,
+      "explanation": "The attacker borrows the access of whoever happens to ask.",
+      "lesson": "prompt-injection"
+    },
+    {
+      "type": "choice",
+      "prompt": "Where should the control that stops a planted tool call live?",
+      "options": [
+        "In code between the model's proposed call and the tool",
+        "In the system prompt, as a rule never to obey documents",
+        "In a phrase filter that strips suspicious document lines",
+        "In the model's training, so that it learns to refuse"
+      ],
+      "answer": 0,
+      "explanation": "Everything on the model's side can be argued with; the policy check cannot.",
+      "lesson": "prompt-injection"
+    },
+    {
+      "type": "choice",
+      "prompt": "Where should a RAG system check document permissions?",
+      "options": [
+        "After ranking, using a broad service account",
+        "In the chat window, before results are shown",
+        "Nowhere, if the model is told to keep secrets",
+        "Before ranking, using the asking user's identity"
+      ],
+      "answer": 3,
+      "explanation": "Restricted text in the model's input can be repeated or acted on.",
+      "lesson": "prompt-injection"
+    },
+    {
+      "type": "choice",
+      "prompt": "A poisoned router scores 30/30 on clean held-out tickets. Why?",
+      "options": [
+        "Poisoning always raises accuracy on clean tickets",
+        "A backdoor stays dormant until its trigger appears",
+        "The held-out tickets came from the poisoned source",
+        "The planted rows were removed before it was scored"
+      ],
+      "answer": 1,
+      "explanation": "Only probes built from the threat measure a backdoor.",
+      "lesson": "ai-data-attacks"
+    },
+    {
+      "type": "choice",
+      "prompt": "A scanner hits a parse error in a pickle. What should it report?",
+      "options": [
+        "A rejection: opcodes before the error may already run",
+        "A pass: the file is broken, so it can never load",
+        "A warning, and then load the file to inspect it",
+        "Nothing, since the file holds no valid opcodes"
+      ],
+      "answer": 0,
+      "explanation": "Treat any parse error as a rejection.",
+      "lesson": "ai-data-attacks"
+    },
+    {
+      "type": "choice",
+      "prompt": "Does pseudonymizing identifiers with a keyed hash stop membership inference?",
+      "options": [
+        "Yes: the model never sees the real names, so it cannot memorize them",
+        "No: each stand-in is as rare as its value, so it is memorized the same",
+        "Yes, as long as the HMAC key is kept secret from the attacker",
+        "No: anyone with a staff list can reverse a keyed hash"
+      ],
+      "answer": 1,
+      "explanation": "224 of 300 with identifiers, 226 pseudonymized; 150 is a coin flip.",
+      "lesson": "ai-data-attacks"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why must NorthDesk check each call against the asking user's permissions?",
+      "options": [
+        "Otherwise the schema validator cannot tell which fields are required",
+        "Otherwise every call would have to wait for a person to approve it",
+        "Otherwise the tool allowlist would refuse every user's calls",
+        "Otherwise anyone who puts text in front of it borrows its service account"
+      ],
+      "answer": 3,
+      "explanation": "An assistant running as a broad service account is a confused deputy.",
+      "lesson": "ai-agents"
+    },
+    {
+      "type": "choice",
+      "prompt": "A tool call carries an approved field. What should happen?",
+      "options": [
+        "It is rejected: approval state comes from the approval system",
+        "It skips review, since the call says it is already approved",
+        "It is repaired by removing the field, and then it runs",
+        "It goes to a second person, who confirms the field"
+      ],
+      "answer": 0,
+      "explanation": "additionalProperties: false rejects any field the schema does not list.",
+      "lesson": "ai-agents"
+    },
+    {
+      "type": "choice",
+      "prompt": "What should a reviewer see before approving an action?",
+      "options": [
+        "A short summary of the request in the assistant's own words",
+        "The full chat history between the user and the assistant",
+        "The exact change, as a diff, and where the request came from",
+        "The model's confidence score for the action it proposed"
+      ],
+      "answer": 2,
+      "explanation": "The request text can mislead; the change cannot.",
+      "lesson": "ai-agents"
+    },
+    {
+      "type": "choice",
+      "prompt": "A red-team finding is fixed. What happens to it next?",
+      "options": [
+        "It becomes a permanent eval case, run on every change",
+        "It is closed, since the gate now blocks that attack",
+        "It is saved in the golden file as accepted output",
+        "It is added to the kill switch's list of attacks"
+      ],
+      "answer": 0,
+      "explanation": "That is the regression test from Lesson 8.6.",
+      "lesson": "ai-evaluation"
+    },
+    {
+      "type": "choice",
+      "prompt": "A user stays under every budget but reads the canary document. How strong a signal is that?",
+      "options": [
+        "Weak: the user is under budget, so it is normal use",
+        "Medium: it needs a baseline alert to confirm it",
+        "High confidence: no legitimate workflow touches it",
+        "None: canaries count only at the service level"
+      ],
+      "answer": 2,
+      "explanation": "Reading it has no innocent explanation the data shows.",
+      "lesson": "ai-evaluation"
+    },
+    {
+      "type": "choice",
+      "prompt": "A suggested package name is not in the registry. What do you do?",
+      "options": [
+        "Remove it, find the real package the code needs, and pin it",
+        "Register the name yourself so nobody else can take it",
+        "Install the closest name that the registry does have",
+        "Leave it unpinned until the registry adds the package"
+      ],
+      "answer": 0,
+      "explanation": "The fix is in your build, not the registry.",
+      "lesson": "ai-evaluation"
+    },
+    {
+      "type": "choice",
+      "prompt": "An AI-drafted query names only real columns. What may the ticket say?",
+      "options": [
+        "The query works and finds the attack it was drafted for",
+        "The query is correct, since the assistant was grounded",
+        "The query needs no first run, since its names are real",
+        "The names exist in the schema; the query is not yet run"
+      ],
+      "answer": 3,
+      "explanation": "A schema check sees names, not meaning.",
+      "lesson": "ai-in-security-operations"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does a verified access tier give you?",
+      "options": [
+        "The legal right to test any system the provider's customers own",
+        "More help from the provider for approved work, not a right to test systems",
+        "A promise that the provider deletes every prompt after each session",
+        "Access to prohibited uses, as long as the work is defensive"
+      ],
+      "answer": 1,
+      "explanation": "Authorization to test comes only from the system's owner, in writing.",
+      "lesson": "ai-in-security-operations"
+    }
+  ]
+}

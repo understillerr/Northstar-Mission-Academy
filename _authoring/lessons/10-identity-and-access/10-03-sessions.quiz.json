@@ -1,0 +1,338 @@
+{
+  "lesson": "sessions",
+  "sections": {
+    "Sessions and revocation": [
+      {
+        "type": "choice",
+        "prompt": "After jlee clicks \"log out\", the browser still has the session cookie. Why can't it reach the authenticated page?",
+        "options": [
+          "Logout changed the cookie's value in the browser",
+          "Logout deleted the server-side record the cookie pointed to",
+          "The cookie expires the moment the tab is closed",
+          "The server blocks every cookie older than a minute"
+        ],
+        "answer": 1,
+        "explanation": "The cookie is only a key into the store; with the record gone the lookup fails."
+      },
+      {
+        "type": "choice",
+        "prompt": "A site has a 15-minute idle timeout but no absolute timeout. What risk is left open?",
+        "options": [
+          "A session that keeps being used can live forever",
+          "An unused session never expires at all",
+          "Users are logged out every 15 minutes",
+          "Session IDs become easy to guess"
+        ],
+        "answer": 0,
+        "explanation": "The absolute timeout forces periodic re-authentication however active the session is."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is a stateless signed token harder to revoke than a server-side session?",
+        "options": [
+          "Its signature can't be checked after login",
+          "There's no record on the server to delete",
+          "It's stored in the browser in plain text",
+          "It never carries an expiry time of its own"
+        ],
+        "answer": 1,
+        "explanation": "Revoking it needs extra machinery: short lifetimes, a revocation list or a server-side check."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which one resets when a session is used?",
+        "options": [
+          "The absolute clock only",
+          "Both clocks",
+          "Neither clock",
+          "The idle clock only"
+        ],
+        "answer": 3,
+        "explanation": "Activity resets the idle clock, never the absolute one."
+      }
+    ],
+    "Recovery, logout and sessions": [
+      {
+        "type": "choice",
+        "prompt": "jlee resets a password on the laptop while an attacker is logged in on another device. What should the reset do?",
+        "options": [
+          "Log out everywhere, revoking all of jlee's sessions",
+          "Log out the laptop session only, as usual",
+          "Rotate the laptop's session ID and keep the rest",
+          "Lengthen the idle timeout on every session"
+        ],
+        "answer": 0,
+        "explanation": "A local logout leaves the attacker's session alive."
+      },
+      {
+        "type": "choice",
+        "prompt": "An attacker plants a known session ID in jlee's browser and waits for jlee to log in. What is this called?",
+        "options": [
+          "Session hijacking by guessing",
+          "Cross-site request forgery",
+          "Session fixation",
+          "Credential stuffing"
+        ],
+        "answer": 2,
+        "explanation": "Rotating the ID at login discards the planted one."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does rotating the session ID at login defeat that attack?",
+        "options": [
+          "The planted ID is discarded and a fresh one issued at login",
+          "The planted ID is kept but marked as untrusted",
+          "The attacker's browser is logged out instead",
+          "The new ID is copied into the attacker's cookie"
+        ],
+        "answer": 0,
+        "explanation": "The attacker's known ID never becomes a logged-in session."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why should an account-recovery flow revoke all sessions, not just set a new password?",
+        "options": [
+          "Old sessions stop working once the password changes",
+          "The new password can't be saved while sessions exist",
+          "A new password doesn't evict an attacker already logged in",
+          "Revoking sessions sends the user the new password"
+        ],
+        "answer": 2,
+        "explanation": "The account may have been in hostile hands."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Try to guess a session ID": [
+      {
+        "type": "fill",
+        "prompt": "What status code does the guessed cookie get?",
+        "accepted": [
+          "401",
+          "(401, 'no valid session')"
+        ],
+        "explanation": "The server accepts only IDs it issued."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many random bits does the session ID carry?",
+        "accepted": [
+          "144",
+          "144 bits"
+        ],
+        "explanation": "18 bytes from token_urlsafe, 18 x 8."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does 144 bits compare with OWASP's minimum?",
+        "options": [
+          "More than twice the 64-bit minimum",
+          "Exactly the 128-bit minimum",
+          "Just under the 160-bit minimum",
+          "Half of the 288-bit minimum"
+        ],
+        "answer": 0,
+        "explanation": "No realistic way to guess a live ID."
+      },
+      {
+        "type": "choice",
+        "prompt": "The ID's length isn't 24 characters. What's wrong?",
+        "options": [
+          "Your valid accepts IDs not in SESSIONS",
+          "IDLE was set on an imported copy",
+          "The script was run outside the folder",
+          "The argument to token_urlsafe isn't 18"
+        ],
+        "answer": 3,
+        "explanation": "A 200 for the guess would point at valid instead."
+      }
+    ],
+    "Part 2: Make the idle timeout fire": [
+      {
+        "type": "choice",
+        "prompt": "Which timeout fired?",
+        "options": [
+          "The absolute cap",
+          "The idle timeout",
+          "Neither: the session survived",
+          "Both at the same moment"
+        ],
+        "answer": 1,
+        "explanation": "Three seconds with no request passed the 2-second limit."
+      },
+      {
+        "type": "fill",
+        "prompt": "What does the line after dropped for: read?",
+        "accepted": [
+          "idle timeout",
+          "dropped for: idle timeout"
+        ],
+        "explanation": "The 8-hour absolute cap was nowhere near."
+      },
+      {
+        "type": "choice",
+        "prompt": "You get a 200 the second time and then a KeyError. What happened?",
+        "options": [
+          "Your script changed its own copy of IDLE, not sessiondemo.IDLE",
+          "The lab clock moved backwards instead of forwards",
+          "sessiondemo.py is missing from the folder",
+          "The idle timeout was set to 3 seconds"
+        ],
+        "answer": 0,
+        "explanation": "Use import sessiondemo and assign to sessiondemo.IDLE."
+      }
+    ],
+    "Part 3: Make the absolute cap fire on a busy session": [
+      {
+        "type": "choice",
+        "prompt": "Which requests succeed?",
+        "options": [
+          "Those at 4, 8 and 12 seconds",
+          "Those at 4 and 8 seconds",
+          "All four requests",
+          "Only the one at 4 seconds"
+        ],
+        "answer": 1,
+        "explanation": "At 12 seconds the session is past the 10-second cap."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the request at 12 seconds fail, when it's only 4 seconds after the last one?",
+        "options": [
+          "It's past the 15-minute idle timeout",
+          "The session ID was rotated at 8 seconds",
+          "Every fourth request is refused",
+          "It's 12 seconds after login, past the 10-second cap"
+        ],
+        "answer": 3,
+        "explanation": "Activity resets the idle clock, never the absolute one."
+      },
+      {
+        "type": "fill",
+        "prompt": "What does the last line read after dropped for:?",
+        "accepted": [
+          "absolute cap",
+          "dropped for: absolute cap"
+        ],
+        "explanation": "The 16-second request failed because the record was already gone."
+      },
+      {
+        "type": "choice",
+        "prompt": "You see dropped for: None with four 200s. What do you check?",
+        "options": [
+          "That you assigned sessiondemo.ABSOLUTE",
+          "That the clock steps are under 4 seconds",
+          "That IDLE is larger than ABSOLUTE",
+          "That DROPPED is imported by name"
+        ],
+        "answer": 0,
+        "explanation": "The cap never fired."
+      }
+    ],
+    "Part 4: Revoke one session, then all of them": [
+      {
+        "type": "choice",
+        "prompt": "After the laptop logs out, what does the phone get?",
+        "options": [
+          "(401, 'no valid session')",
+          "(403, 'forbidden')",
+          "(200, 'welcome jlee')",
+          "A KeyError traceback"
+        ],
+        "answer": 2,
+        "explanation": "A local logout ends only that session."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many sessions does log out everywhere report revoking?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "The laptop's was already gone."
+      },
+      {
+        "type": "choice",
+        "prompt": "Log out everywhere reports 2. What does that mean?",
+        "options": [
+          "The laptop's record survived its logout",
+          "The phone was logged in twice",
+          "post_logout deleted every session",
+          "The count includes the cookie"
+        ],
+        "answer": 0,
+        "explanation": "A phone 401 straight after the laptop logout would mean post_logout deletes too much."
+      }
+    ],
+    "Part 5: Break login on purpose": [
+      {
+        "type": "choice",
+        "prompt": "What does the planted ID get without rotation?",
+        "options": [
+          "(401, 'no valid session')",
+          "A KeyError traceback",
+          "(200, 'welcome jlee')",
+          "(403, 'forbidden')"
+        ],
+        "answer": 2,
+        "explanation": "It became jlee's logged-in session."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the planted ID get with rotation?",
+        "options": [
+          "(401, 'no valid session')",
+          "(200, 'welcome jlee')",
+          "A KeyError traceback",
+          "(403, 'forbidden')"
+        ],
+        "answer": 0,
+        "explanation": "It was deleted at login."
+      },
+      {
+        "type": "choice",
+        "prompt": "login_no_rotation raises a KeyError. What's wrong?",
+        "options": [
+          "post_login doesn't drop cookie_sid at login",
+          "sessiondemo.py was imported twice in the script",
+          "The attacker's cookie was rotated too early",
+          "The planted ID wasn't in SESSIONS: keep the new_session() line"
+        ],
+        "answer": 3,
+        "explanation": "The fixation needs the planted ID to exist first."
+      }
+    ],
+    "Part 6: Write the reset plan": [
+      {
+        "type": "choice",
+        "prompt": "Which of these is NOT part of a good reset plan?",
+        "options": [
+          "Revoking all other sessions for the user",
+          "Keeping the other devices' sessions so the user isn't annoyed",
+          "Issuing a fresh session ID at the next login",
+          "Telling the browser to drop its cookie with Max-Age=0"
+        ],
+        "answer": 1,
+        "explanation": "Every other session has to go, in case an attacker holds one."
+      },
+      {
+        "type": "choice",
+        "prompt": "What else should the reset cancel?",
+        "options": [
+          "Outstanding reset links or codes",
+          "The user's MFA enrollment",
+          "All other users' sessions",
+          "The account's audit history"
+        ],
+        "answer": 0,
+        "explanation": "An old link could reset the password again."
+      },
+      {
+        "type": "self",
+        "prompt": "Write three or four sentences: every session action a password reset should take, and why.",
+        "expected": "End the current session (local logout) and drop the browser's cookie with Max-Age=0; revoke all other sessions for the user (log out everywhere) so no device keeps access; cancel any outstanding reset links or codes; and make sure the post-reset login issues a fresh session ID (rotation). Together these evict any attacker and prevent fixation.",
+        "explanation": "Compare with the Part 6 answer."
+      }
+    ]
+  }
+}

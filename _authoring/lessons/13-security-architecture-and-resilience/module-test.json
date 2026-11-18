@@ -1,0 +1,239 @@
+{
+  "module": "13",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "\"Uploads from tablets are accepted only over TLS 1.2 or later from enrolled devices.\" What is it?",
+      "options": [
+        "A security requirement",
+        "A business requirement",
+        "An acceptance criterion",
+        "A risk acceptance"
+      ],
+      "answer": 0,
+      "explanation": "It says what must be true to make tablet uploads safe.",
+      "lesson": "security-architecture"
+    },
+    {
+      "type": "choice",
+      "prompt": "A firewall rule exists that traces to no requirement. Which traceability direction failed?",
+      "options": [
+        "Forward",
+        "Both",
+        "Backward",
+        "Neither"
+      ],
+      "answer": 2,
+      "explanation": "Find who created it and why; remove it or document it in an ADR.",
+      "lesson": "security-architecture"
+    },
+    {
+      "type": "choice",
+      "prompt": "Who approves a new postdoc's read access to all research projects?",
+      "options": [
+        "The data owner",
+        "The system owner",
+        "The help desk",
+        "The postdoc's peers"
+      ],
+      "answer": 0,
+      "explanation": "The system owner carries out the change once the data owner approves.",
+      "lesson": "security-architecture"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does management flow one way, from the jump host to servers?",
+      "options": [
+        "So servers can update the jump host's software",
+        "So the jump host can be reached from the staff zone",
+        "So a compromised server can't attack the system admins use to repair it",
+        "So administrators don't need MFA on servers"
+      ],
+      "answer": 2,
+      "explanation": "The jump host is in the most trusted zone.",
+      "lesson": "trust-zones"
+    },
+    {
+      "type": "choice",
+      "prompt": "What would ZTNA change for remote researchers who now land in the staff zone by VPN?",
+      "options": [
+        "Connect them to the portal only",
+        "Remove the need for MFA",
+        "Move them to the management zone",
+        "Let unmanaged devices in freely"
+      ],
+      "answer": 0,
+      "explanation": "A compromised laptop couldn't reach anything else.",
+      "lesson": "trust-zones"
+    },
+    {
+      "type": "choice",
+      "prompt": "A path passes the static review but shows odd 3 a.m. sign-ins. What should catch that?",
+      "options": [
+        "Another static path review",
+        "The firewall's catch-all drop",
+        "The architecture decision record",
+        "Conditional access and sign-in monitoring at the IdP"
+      ],
+      "answer": 3,
+      "explanation": "A static review checks design, not current use.",
+      "lesson": "trust-zones"
+    },
+    {
+      "type": "choice",
+      "prompt": "A webhook signs only the body, not a timestamp. What attack is left open?",
+      "options": [
+        "Spoofing",
+        "Replay",
+        "Downgrade",
+        "Injection"
+      ],
+      "answer": 1,
+      "explanation": "The receiver can record processed event IDs and reject repeats.",
+      "lesson": "third-party-integrations"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why must the hash chain's anchor be kept where the log writer can't change it?",
+      "options": [
+        "A writer who can change the log can recompute every hash",
+        "The anchor is too large to store beside the log",
+        "The writer needs the anchor to append records",
+        "Anchors expire after a day"
+      ],
+      "answer": 0,
+      "explanation": "A full rewrite verifies perfectly.",
+      "lesson": "third-party-integrations"
+    },
+    {
+      "type": "choice",
+      "prompt": "An attacker copies every wrapped DEK. What else do they need to read the data?",
+      "options": [
+        "The storage admin's password",
+        "The KEK, or permission to make the KMS unwrap them",
+        "Nothing more than the wrapped DEKs",
+        "The hash chain's anchor file"
+      ],
+      "answer": 1,
+      "explanation": "Stealing the data isn't enough to read it.",
+      "lesson": "third-party-integrations"
+    },
+    {
+      "type": "choice",
+      "prompt": "Two IdP tenants run by the same people and scripts still share which failure domain?",
+      "options": [
+        "Power and cooling",
+        "Network cabling",
+        "None at all",
+        "Administrative and automation"
+      ],
+      "answer": 3,
+      "explanation": "One bad script can break both.",
+      "lesson": "availability"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is \"show all projects read-only when authorization is down\" unsafe?",
+      "options": [
+        "It fails open",
+        "It fails closed",
+        "It is too slow",
+        "It hides the outage"
+      ],
+      "answer": 0,
+      "explanation": "A safe fallback denies protected data with a clear message.",
+      "lesson": "availability"
+    },
+    {
+      "type": "choice",
+      "prompt": "What's the difference between a rate limit and load shedding?",
+      "options": [
+        "Shedding caps each client; a rate limit protects the service",
+        "A rate limit drops all traffic at once when busy",
+        "A rate limit caps each client; shedding protects the whole service",
+        "They are two names for the same control"
+      ],
+      "answer": 2,
+      "explanation": "Both belong on the login endpoint.",
+      "lesson": "availability"
+    },
+    {
+      "type": "choice",
+      "prompt": "Backups every 4 hours; an incident 3 h 50 min after the last one, which survives. Achieved RPO?",
+      "options": [
+        "3 hours 50 minutes",
+        "7 hours 50 minutes",
+        "4 hours",
+        "50 minutes"
+      ],
+      "answer": 0,
+      "explanation": "7 hours 50 minutes if that one was destroyed.",
+      "lesson": "backups"
+    },
+    {
+      "type": "choice",
+      "prompt": "Full on Sunday, incrementals Monday to Saturday; the portal fails Thursday afternoon. Which comes first?",
+      "options": [
+        "Wednesday's incremental",
+        "Monday's incremental",
+        "Sunday's full backup",
+        "Thursday's incremental"
+      ],
+      "answer": 2,
+      "explanation": "Then Monday, Tuesday and Wednesday in order.",
+      "lesson": "backups"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why must the KMS be restored before the portal database?",
+      "options": [
+        "The database's data is encrypted with keys the KMS holds",
+        "The KMS stores the database's backups",
+        "The database needs the KMS to boot",
+        "The KMS is the smaller system to restore"
+      ],
+      "answer": 0,
+      "explanation": "Until the KMS can unwrap the data keys, the files can't be read.",
+      "lesson": "backups"
+    },
+    {
+      "type": "choice",
+      "prompt": "An emergency change blocks a port at 2 a.m. during an attack. What must still happen?",
+      "options": [
+        "Nothing: emergencies are exempt",
+        "Roll it back at 9 a.m. without review",
+        "Mention it in chat the next day",
+        "Record it with a change ID and review it afterward"
+      ],
+      "answer": 3,
+      "explanation": "Then make it permanent or remove it.",
+      "lesson": "change-control"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does validate.sh compare the live policy with main?",
+      "options": [
+        "main is always newer than any branch",
+        "main holds the approved, reviewed version",
+        "The live policy is built from a branch",
+        "main is faster to read"
+      ],
+      "answer": 1,
+      "explanation": "Comparing against an unreviewed branch would approve drift.",
+      "lesson": "change-control"
+    },
+    {
+      "type": "choice",
+      "prompt": "How do you test that a validation job isn't giving false comfort?",
+      "options": [
+        "Break each control in a test environment and confirm the job fails",
+        "Run the job twice and compare the output",
+        "Read the job's log once a year",
+        "Increase how often the job runs"
+      ],
+      "answer": 0,
+      "explanation": "Also feed it unreadable state and confirm it reports FAIL.",
+      "lesson": "change-control"
+    }
+  ]
+}

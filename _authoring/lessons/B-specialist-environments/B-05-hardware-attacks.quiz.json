@@ -1,0 +1,259 @@
+{
+  "lesson": "hardware-attacks",
+  "sections": {
+    "Hardware and side channels": [
+      {
+        "type": "choice",
+        "prompt": "In the worked example, the early-exit check rejected both wrong guesses. Why is it still unsafe?",
+        "options": [
+          "It accepts any guess that matches only the first 24 bytes of the token",
+          "The time it takes depends on the secret, so timing finds it byte by byte",
+          "It logs every wrong guess where an attacker on the same host can read it",
+          "It rejects slowly, so an attacker can flood it with guesses to crash it"
+        ],
+        "answer": 1,
+        "explanation": "At most 256 tries per byte instead of guessing all 32 bytes at once."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which split of side-channel defenses is right?",
+        "options": [
+          "Designer: custody and fast revocation; buyer: masking; carrier: glitch sensors on the chip",
+          "Designer: evaluated chips; buyer: constant-time code; carrier: a spare and masking",
+          "Designer: fast revocation; buyer: glitch sensors; carrier: constant-time code",
+          "Designer: constant-time code or masking; buyer: evaluated chips; carrier: custody and fast revocation"
+        ],
+        "answer": 3,
+        "explanation": "Yubico's EUCLEAK advice was in the carrier's group, because the keys could not be patched."
+      },
+      {
+        "type": "choice",
+        "prompt": "The sensor hub record passed every rule but came out WARN. Why is that right?",
+        "options": [
+          "Its record is a vendor statement, not an inspection, so the gap is reported",
+          "One rule was skipped because the hub has no debug interface to check",
+          "WARN is the audit's word for a pass on an older firmware version",
+          "The hub's JTAG is locked, which the audit always reports as a warning"
+        ],
+        "answer": 0,
+        "explanation": "Bench-check a sample if the device matters."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is fault injection usually aimed at?",
+        "options": [
+          "The power a chip draws while it runs one key operation",
+          "The time a comparison takes to reject a wrong guess",
+          "A single decision, such as whether a firmware signature is valid",
+          "The electromagnetic field near the chip while it computes"
+        ],
+        "answer": 2,
+        "explanation": "A voltage or clock glitch, a pulse or a laser makes the chip skip an instruction or compute a wrong result."
+      }
+    ],
+    "Supply chain and tamper evidence": [
+      {
+        "type": "choice",
+        "prompt": "The edited event log showed only known-good digests. Why did the verifier still reject it?",
+        "options": [
+          "The edited log no longer replayed to the quoted PCR 4",
+          "The TPM signs the event log, so any edit breaks that signature",
+          "The verifier compares the log with its copy from yesterday",
+          "The edit changed the nonce, so the quote check returned rc 1"
+        ],
+        "answer": 0,
+        "explanation": "The TPM extended the real boot loader's digest and the quote signed that value; changing the log changes the replay, not the PCR."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why must the verifier's nonce be fresh for every quote?",
+        "options": [
+          "So the TPM can extend a new PCR for every quote it signs",
+          "So the event log is cleared before each new boot is measured",
+          "So an old quote from a healthy boot cannot be replayed",
+          "So each quote is encrypted with a different key every time"
+        ],
+        "answer": 2,
+        "explanation": "In the lab, the quote checked with yesterday's nonce failed (rc 1)."
+      },
+      {
+        "type": "choice",
+        "prompt": "The replacement switch's label serial matched the purchase order. Why is that not enough?",
+        "options": [
+          "Labels are the easiest part to fake; check the serial the device reports",
+          "The purchase order's serial is typed by the buyer, so it proves nothing",
+          "Most vendors reuse serials across product lines, so they never match",
+          "The label can be read only after the tamper-evident seal is broken"
+        ],
+        "answer": 0,
+        "explanation": "The serial the device itself reported was different, and the seal, the seller and the image also failed."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a tamper-evident seal do?",
+        "options": [
+          "Stops anyone opening the device without the vendor's own tool",
+          "Proves the device was made by the genuine manufacturer",
+          "Records who opened the device, and at what time they did",
+          "Shows an opening, if its ID was recorded and is checked later"
+        ],
+        "answer": 3,
+        "explanation": "It does not stop tampering; it shows it."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Audit a replacement panel's record": [
+      {
+        "type": "choice",
+        "prompt": "What verdict does cs-hmi-02 get?",
+        "options": [
+          "WARN",
+          "FAIL",
+          "PASS",
+          "QUARANTINE"
+        ],
+        "answer": 1,
+        "explanation": "Two FAIL lines and a NOTE."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two lines FAIL?",
+        "options": [
+          "JTAG open, and flash readout protection off",
+          "JTAG open, and a root shell on the console",
+          "Console root shell, and readout protection off",
+          "Readout protection off, and an unsigned image"
+        ],
+        "answer": 0,
+        "explanation": "Its console needs a login, so no uart line appears."
+      },
+      {
+        "type": "choice",
+        "prompt": "May it be installed?",
+        "options": [
+          "Yes: its console needs a login, which is all the debug policy asks for",
+          "Not yet: get the production debug settings in writing and bench-check it",
+          "Yes, once the vendor's own statement clears the NOTE line about the bench",
+          "No, never: any panel shipped with JTAG open must go back for a refund"
+        ],
+        "answer": 1,
+        "explanation": "NOTE not checked on the bench (source: not documented)."
+      }
+    ],
+    "Part 2: Check the switch against an emailed manifest": [
+      {
+        "type": "choice",
+        "prompt": "Which check does cs-sw-02 pass against the emailed manifest?",
+        "options": [
+          "it came from an authorized reseller",
+          "its reported serial matches the label",
+          "seal S-4427 is still intact",
+          "the image is listed in the manifest",
+          "the manifest signature is good"
+        ],
+        "answer": 3,
+        "explanation": "Listed only because someone added the line after signing; cs-sw-02: QUARANTINE."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the signature check fail?",
+        "options": [
+          "The added line changed the file the signature covers",
+          "The vendor's pinned key expired before the email came",
+          "The emailed signature file was made for another switch",
+          "The manifest arrived as plain text, with no signature"
+        ],
+        "answer": 0,
+        "explanation": "The original signature file no longer matches the edited copy."
+      },
+      {
+        "type": "choice",
+        "prompt": "What rule does Part 2 teach?",
+        "options": [
+          "Trust the listing if the vendor emailed it from a known address",
+          "Check the listing first, and the signature only for new images",
+          "Check the signature first, then trust what the file lists",
+          "Trust either check, since both of them come from the vendor"
+        ],
+        "answer": 2,
+        "explanation": "The listing check alone would have been fooled."
+      }
+    ],
+    "Part 3: Attest a workstation with a changed kernel": [
+      {
+        "type": "choice",
+        "prompt": "What do the two PCR lines show?",
+        "options": [
+          "Both MATCH the log",
+          "PCR 0 matches, PCR 4 differs",
+          "PCR 4 matches, PCR 0 differs",
+          "Neither matches the log"
+        ],
+        "answer": 0,
+        "explanation": "One PROBLEM line names nsb-os-5.0.img; VERDICT: NOT TRUSTED."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does that result mean?",
+        "options": [
+          "The log was edited to hide the changed kernel",
+          "The TPM was swapped, so its quote cannot be trusted",
+          "The log is honest, and it shows the kernel changed",
+          "The nonce was stale, so the quote check failed"
+        ],
+        "answer": 2,
+        "explanation": "Compare Part 3 with the edited-log run, where the replay did not match."
+      },
+      {
+        "type": "choice",
+        "prompt": "If the new kernel turns out to be an approved update, what happens?",
+        "options": [
+          "The reference is updated through change control",
+          "The new digest is trusted, since the log is honest",
+          "The verdict is marked TRUSTED for this one boot",
+          "The kernel is rolled back before anyone asks"
+        ],
+        "answer": 0,
+        "explanation": "Never by trusting the new digest because it showed up."
+      }
+    ],
+    "Part 4: Write the receiving decision": [
+      {
+        "type": "self",
+        "prompt": "In four or five sentences, write jdoe's note to pwalsh on cs-sw-02, using the outputs of the replacement-switch worked example and Part 2. State the decision first (accept or quarantine), list each failed check with the value that failed, say what happens to the switch now and what you ask polar-vendor.",
+        "expected": "**Quarantine cs-sw-02.** A good note: \"cs-sw-02, the replacement shipped on May 12, is quarantined. It failed four of seven receiving checks: it was bought from QuickParts Broker (FAKE), not an authorized reseller; the device reports serial FKS2019X9921 while its label and the purchase order say FKS2027A0177; seal S-4427 shows the VOID pattern; and its running image is not in the vendor's signed manifest (the emailed manifest that lists it fails the signature check). kokafor's team will pull it and install a spare bought from an authorized reseller, and I have asked polar-vendor, under our contract, where this unit came from.\" Decision first, evidence for each failed check, an owner for the next step.",
+        "explanation": "Decision first, evidence for each failed check, an owner for the next step."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many of the seven receiving checks did cs-sw-02 fail in the worked example?",
+        "accepted": [
+          "4",
+          "four"
+        ],
+        "explanation": "Reseller, reported serial, seal, and the image not in the signed manifest."
+      }
+    ],
+    "Part 5: Answer a question about the door controller": [
+      {
+        "type": "self",
+        "prompt": "pwalsh writes: \"The vendor switched the token check to hmac.compare_digest. Is cs-door-01 safe to keep in service now?\" Reply in three or four sentences, citing the audit output.",
+        "expected": "**No.** The constant-time check stops only an attacker who times guesses. The audit failed cs-door-01 three ways: JTAG open, a root shell on the UART console with no password, and flash readout protection off, so anyone who opens the cover can copy the firmware and the token in it. Before the answer is yes, the vendor must disable or lock JTAG and the console and turn readout protection on, and jdoe must confirm that on the bench.",
+        "explanation": "A direct answer, the three FAIL lines for cs-door-01, and what must change before the answer is yes."
+      },
+      {
+        "type": "choice",
+        "prompt": "Is cs-door-01 safe to keep in service now?",
+        "options": [
+          "Yes: hmac.compare_digest removes the timing leak, the only finding against the controller",
+          "Yes, once the vendor confirms in writing that the cover cannot be opened on site",
+          "No: hmac.compare_digest still leaks timing on a processor as slow as the door's",
+          "No: JTAG is open, the console gives root with no password, and readout protection is off"
+        ],
+        "answer": 3,
+        "explanation": "Anyone who opens the cover can copy the firmware and the token in it."
+      }
+    ]
+  }
+}

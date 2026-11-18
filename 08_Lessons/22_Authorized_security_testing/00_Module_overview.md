@@ -1,0 +1,19 @@
+# Module 22: Authorized security testing
+
+Part: Building and testing securely · Level: Intermediate
+
+## Lessons
+
+1. [Lesson 22.1: Rules of engagement and safety](22-01_rules-of-engagement.md)
+2. [Lesson 22.2: Reconnaissance and enumeration](22-02_recon.md)
+3. [Lesson 22.3: Manual and automated testing](22-03_test-methods.md)
+4. [Lesson 22.4: Exploitation fundamentals](22-04_exploitation.md)
+5. [Lesson 22.5: Proving impact and reporting](22-05_pentest-reporting.md)
+
+## Mission 22
+
+Run an authorized test from scope to report. The Mission comes after the last lesson and uses only what the lessons taught.
+
+[Open Mission 22](99_Mission.md)
+
+[Back to the course map](../00_Course_map.md)

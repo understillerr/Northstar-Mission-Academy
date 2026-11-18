@@ -1,0 +1,286 @@
+{
+  "lesson": "sigma-and-yara",
+  "sections": {
+    "Sigma and YARA": [
+      {
+        "type": "choice",
+        "prompt": "What does a Sigma rule's logsource section do?",
+        "options": [
+          "Says what kind of events the rule applies to, so a converter maps it to the right data",
+          "Names the SIEM the rule was written for, so other tools skip it",
+          "Lists the hosts the rule should run on, by name or address",
+          "Records who wrote the rule and when it was last changed"
+        ],
+        "answer": 0,
+        "explanation": "Without it, the SIEM wouldn't know which events to search."
+      },
+      {
+        "type": "choice",
+        "prompt": "In selection_child, how are the Image and CommandLine conditions combined?",
+        "options": [
+          "OR: any one field in the selection may match",
+          "AND: fields in one selection must all match",
+          "NOT: the second field excludes the first",
+          "They aren't combined until the condition line"
+        ],
+        "answer": 1,
+        "explanation": "Fields in one selection must all match."
+      },
+      {
+        "type": "choice",
+        "prompt": "And how are the two CommandLine values combined?",
+        "options": [
+          "AND: every value in the list must match",
+          "In order: the first, then the second",
+          "By count: at least two must match",
+          "OR: any value in a list may match"
+        ],
+        "answer": 3,
+        "explanation": "Any value in a list may match."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which is something detection-as-code gives a SOC that console-typed rules don't?",
+        "options": [
+          "Automatic tests that prove a rule still catches its samples",
+          "Faster searches, because rules run outside the SIEM",
+          "No need for any review before a rule goes live",
+          "Rules that never need changing once they're written"
+        ],
+        "answer": 0,
+        "explanation": "Also: a history of every change, review before go-live, one rule for several tools, easy sharing."
+      }
+    ],
+    "YARA and false matches": [
+      {
+        "type": "choice",
+        "prompt": "Why did awareness-training.md match the first YARA draft?",
+        "options": [
+          "It contained real macro code copied from the invoice sample",
+          "Its file name contained the word macro, which the rule checked",
+          "It mentioned AutoOpen, powershell and -enc, and any of them needed only one",
+          "It started with the two bytes MZ, like a Windows program"
+        ],
+        "answer": 2,
+        "explanation": "A warning sentence about macros contains the same words."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which change in the second draft stopped it?",
+        "options": [
+          "Requiring all four strings, including Sub AutoOpen and vbHide",
+          "Adding nocase to every string so case can't vary",
+          "Checking for MZ at offset 0 before the other strings",
+          "Excluding any file whose name ends in .md"
+        ],
+        "answer": 0,
+        "explanation": "Sub AutoOpen and vbHide only appear in actual macro code."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is $mz at 0 on its own a weak test for a Windows program?",
+        "options": [
+          "MZ appears at offset 0 only in 32-bit programs",
+          "YARA can't read the first bytes of a file",
+          "It checks only two bytes; any file can start with MZ",
+          "Windows programs start with PE, not MZ"
+        ],
+        "answer": 2,
+        "explanation": "A better rule also checks for the PE header at the offset given in the MZ header."
+      }
+    ],
+    "Testing a Sigma rule against positive and negative samples": [
+      {
+        "type": "choice",
+        "prompt": "Why didn't POWERSHELL -ENC need its own value in the rule?",
+        "options": [
+          "Sigma string values are case-insensitive by default",
+          "The converter adds an upper-case copy of each value",
+          "Sysmon writes every command line in lower case",
+          "The -enc value is written with a wildcard"
+        ],
+        "answer": 0,
+        "explanation": "So ' -enc ' matches -ENC."
+      },
+      {
+        "type": "choice",
+        "prompt": "The administrator's encoded command from Explorer is a negative sample. What does it test?",
+        "options": [
+          "That the rule ignores any command run by an administrator account",
+          "That Explorer is never a parent of a PowerShell process",
+          "That encoded PowerShell is always an attack wherever it runs",
+          "That the rule depends on the Office parent, not just encoded PowerShell"
+        ],
+        "answer": 3,
+        "explanation": "If it matched, selection_parent would be broken or missing, and the rule would fire on every administrator."
+      },
+      {
+        "type": "choice",
+        "prompt": "The rule passes all its tests. Why could it still miss real attacks?",
+        "options": [
+          "Passing tests prove it catches every attack in the wild",
+          "Attackers use a flag, parent or renamed binary not in the samples",
+          "Sigma rules stop working once they've been converted",
+          "The negatives can't detect a missed attack"
+        ],
+        "answer": 1,
+        "explanation": "Find out by adding positives from threat reports, adversary emulation (Lesson 15.5) and investigations of misses."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Cover a flag variant the rule misses": [
+      {
+        "type": "choice",
+        "prompt": "Which value is missing from the second version of the rule?",
+        "options": [
+          " -en ",
+          " -e ",
+          " -enc ",
+          " -ec "
+        ],
+        "answer": 0,
+        "explanation": "The new positive is powershell -nop -en JABzAD0A."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many tests pass after the third version adds -en?",
+        "accepted": [
+          "8",
+          "eight",
+          "all eight"
+        ],
+        "explanation": "0 failed: none of the four negatives contains -en as a separate word."
+      }
+    ],
+    "Part 2: Tighten, then loosen, a YARA rule with evidence": [
+      {
+        "type": "choice",
+        "prompt": "Is invoice-macro-2.txt matched by the second rule?",
+        "options": [
+          "Yes: it still contains Sub AutoOpen and powershell",
+          "No: vbHide is required and the variant has 0 instead",
+          "Yes, but only when yara runs with the -s flag",
+          "No: the sed command corrupted the file's header"
+        ],
+        "answer": 1,
+        "explanation": "Only invoice-macro.txt matched."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does 3 of them keep the training document unmatched?",
+        "options": [
+          "It contains no strings from the rule at all",
+          "3 of them excludes any file in samples/good",
+          "It contains all four strings, but in another order",
+          "It contains only powershell and -enc, two of the four"
+        ],
+        "answer": 3,
+        "explanation": "The admin script also has only those two."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why not replace vbHide with \"Shell\" nocase?",
+        "options": [
+          "It's found inside every powershell, so it adds nothing",
+          "nocase isn't allowed in a YARA string",
+          "Shell would match the training document only",
+          "It would make the rule miss the original macro"
+        ],
+        "answer": 0,
+        "explanation": "The cost of 3 of them: any three strings fire it, so keep adding goodware and re-running."
+      }
+    ],
+    "Part 3: Run the real tools": [
+      {
+        "type": "choice",
+        "prompt": "At which offset did yara -s find $auto?",
+        "options": [
+          "0x4a, byte 74",
+          "0x63, byte 99",
+          "0x1e, byte 30",
+          "0x80, byte 128"
+        ],
+        "answer": 2,
+        "explanation": "$ps at 0x4a, $enc at 0x63, $hide at 0x80."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the Splunk search, what became of logsource?",
+        "options": [
+          "EventID=1",
+          "EventID=4688",
+          "sourcetype=sysmon",
+          "index=windows"
+        ],
+        "answer": 0,
+        "explanation": "Sysmon's process-creation event, from the Sysmon pipeline."
+      },
+      {
+        "type": "choice",
+        "prompt": "How did the converter write endswith and contains?",
+        "options": [
+          "endswith as a trailing *, contains as a leading *",
+          "Both as regular expressions with an anchor",
+          "endswith as a leading *, contains as * on both sides",
+          "Both as exact matches with no wildcards"
+        ],
+        "answer": 2,
+        "explanation": "Lists became IN (...) and the two selections are combined with AND."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did sigma check report, and why?",
+        "options": [
+          "Two HIGH issues: the two files share one id and one title",
+          "No issues at all, since both rules convert cleanly",
+          "One error: the windash modifier isn't defined",
+          "A warning that the logsource has no product"
+        ],
+        "answer": 0,
+        "explanation": "Version 3 is a revision of version 2; in a repository only one file with that id exists."
+      }
+    ],
+    "Part 4: Decide which gap to close first": [
+      {
+        "type": "choice",
+        "prompt": "Which gap do you close first?",
+        "options": [
+          "/enc: it's the more common flag form in threat reports",
+          "Neither: ship the third version as it is this week",
+          "Both together, tested only by the teaching evaluator",
+          "pwsh.exe: a small change, provable with the teaching evaluator"
+        ],
+        "answer": 3,
+        "explanation": "Make Image|endswith a list with \\powershell.exe and \\pwsh.exe; the negatives still guard precision."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the teaching evaluator still report 1 failed on the fourth version?",
+        "options": [
+          "The pwsh.exe positive has a typo in its parent",
+          "sigmatest.py silently ignores windash, so the /enc positive fails",
+          "windash is wrong for /enc and the real query fails too",
+          "One of the four negatives now matches the rule"
+        ],
+        "answer": 1,
+        "explanation": "The real query passes every test (0 failed)."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many forms of the enc flag does the converted query write?",
+        "accepted": [
+          "5",
+          "five"
+        ],
+        "explanation": "Hyphen, slash, en dash, em dash and horizontal bar, as the specification defines windash."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your two- or three-sentence note to the SOC lead.",
+        "expected": "The Office-to-encoded-PowerShell rule catches powershell.exe with -e, -en, -enc, -ec and -EncodedCommand. This week's change adds PowerShell 7 (pwsh.exe). It doesn't yet catch flags written with /, so no alert from this rule doesn't rule that out; that fix follows once it's tested.",
+        "explanation": "Run the real tests before you ship a modifier your quick tool doesn't support."
+      }
+    ]
+  }
+}

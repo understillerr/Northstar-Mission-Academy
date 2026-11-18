@@ -1,0 +1,29 @@
+REVIEW RECORD windows-permissions (Lesson 7.3, Windows permissions)
+DATE: 2026-11-17
+CHECK 1: PASS 23 facts sourced in this chat
+CHECK 2: PASS 8 read-only blocks run on the author's PC in a normal window (out\l3.txt): icacls C:\ and (Get-Acl C:\).Access match the lesson's root DACL line for line (capability SID, Authenticated Users (OI)(CI)(IO)(M) and (AD), -536805376), '{0:X8}' gives 10000000 and E0010000, Get-SmbShare lists ADMIN$, C$, D$, IPC$ with the lesson's descriptions, UAC values EnableLUA 1, ConsentPromptBehaviorAdmin 0, ConsentPromptBehaviorUser 3, PromptOnSecureDesktop 0 (the lesson's finding), normal window Medium label, Documents ACL all (I) except one explicit software-group entry; the lab blocks (create C:\NorthstarLab, icacls changes, New-SmbShare, cleanup) need an Administrator window and change the PC: FOR OWNER (optional)
+CHECK 3: PASS answers re-derived (8 section items and Try it Parts 1 to 9: 30 choice, 5 fill, 2 self; Part 4 walked entry by entry, Part 5 share/NTFS by the most-restrictive rule, Part 3 hex checked by running it); no wrong key; quiz 0:12 1:6 2:6 3:6; module test (this lesson) 0,1 plus one fill, unchanged
+CHECK 4: FIXED comments true; no em dash; 25 links open (Dell 403 to the script, read in WebFetch); minutes 100 plausible (Try it 45); 0 broken spans; restore point wording; picture added
+CHECK 5: PASS module check, see windows-baselines.txt
+CHECK 6: PASS row 18: this quiz's wrong options state no outside fact that isn't taught in the lesson; no other carried item
+FIXES:
+- 07-03-windows-permissions.md restore point note: a second Checkpoint-Computer call "only prints a message saying so" (was "a warning")
+- picture assets/07-03-ace-evaluation.svg before "Compare this with Linux", alt text and a lead-in
+SOURCES:
+- Rights codes F M RX R W D N, flags (I)(OI)(CI)(IO)(NP), AD, WDAC, GA, /inheritancelevel e|d|r (accepted as /inheritance), /grant[:r], /remove[:g|:d]: icacls (WebFetch)
+- Preferred ACE order, caller's responsibility, order decides the result: Order of ACEs in a DACL (WebFetch)
+- Three conditions that end the access check, implicit deny: How AccessCheck Works (WebFetch)
+- GENERIC_READ 0x80000000, WRITE 0x40000000, EXECUTE 0x20000000, ALL 0x10000000, DELETE 0x00010000: ACCESS_MASK and Generic Access Rights; file mapping of GENERIC_READ incl. SYNCHRONIZE: Generic Access Rights (WebFetch); 0xE0010000 as signed = -536805376: '{0:X8}' run on the PC
+- OWNER RIGHTS S-1-3-4 removes the owner's implicit READ_CONTROL and WRITE_DAC: Security identifiers (WebFetch)
+- More restrictive of share and NTFS applies: Share and NTFS Permissions on a File Server (WebFetch); Dell kbdoc 000137238 (WebFetch); Azure Files page link opens (200)
+- C$, ADMIN$, IPC$ purposes: Remove administrative shares (WebFetch)
+- Local admin filtered token over the network, domain admins not, LocalAccountTokenFilterPolicy 1: UAC and remote restrictions (WebFetch)
+- Two tokens, explorer.exe with the standard token, consent vs credential prompt, Admin Approval Mode, secure desktop: How UAC works (WebFetch)
+- Registry names and values ConsentPromptBehaviorAdmin 0-5 (default 5), ConsentPromptBehaviorUser 0,1,3 (default 3), EnableLUA 1, PromptOnSecureDesktop 1, "Use this option only in the most constrained environments": UAC settings and configuration, raw page (WebFetch) and Policy CSP LocalPoliciesSecurityOptions
+- UAC is a defense-in-depth feature, not serviced by default: MSRC Windows Security Servicing Criteria (WebFetch)
+- Administrator protection off by default, baselines enable it from the October 2026 update, page updated 2026-10-13: Administrator protection (WebFetch)
+FOR OWNER:
+- Part 8 in an Administrator window: whoami /groups | findstr /i /c:"Mandatory Label"; expect High Mandatory Level S-1-16-12288 (your normal window showed Medium S-1-16-8192 today)
+- (optional, changes the PC) worked example Steps 1 to 5 and Part 9 in an Administrator window; expect the lesson's icacls listings
+VERIFY LATER: none
+HOW: as powershell.txt.

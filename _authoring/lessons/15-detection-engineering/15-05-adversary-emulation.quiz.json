@@ -1,0 +1,301 @@
+{
+  "lesson": "adversary-emulation",
+  "sections": {
+    "Atomic Red Team in an isolated lab": [
+      {
+        "type": "choice",
+        "prompt": "How does purple teaming differ from a red team assessment like CISA's?",
+        "options": [
+          "The red team runs in a lab; the purple team runs only on production hosts",
+          "The red team tries not to be noticed; the purple team wants to be seen and tuned against",
+          "The red team tests people; the purple team tests only the firewall rules",
+          "There's no difference except who pays for the engagement"
+        ],
+        "answer": 1,
+        "explanation": "Purple: attackers and defenders run a technique together, check what was logged and tune until the detection fires."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which is one of the things to check in an atomic test's definition before running it?",
+        "options": [
+          "Its author's job title",
+          "The date it was last run",
+          "Its ATT&CK tactic color",
+          "Its cleanup commands"
+        ],
+        "answer": 3,
+        "explanation": "Also: the commands, admin rights, prerequisites, platforms, input arguments and defaults."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which is another?",
+        "options": [
+          "What its prerequisites download or install",
+          "How many stars the repository has",
+          "Which SIEM vendor wrote the test",
+          "Whether its name is in title case"
+        ],
+        "answer": 0,
+        "explanation": "The prerequisites are what -GetPrereqs fetches."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is running a test with logging or EDR turned off pointless for detection engineering?",
+        "options": [
+          "The test refuses to start unless the EDR agent is running",
+          "It's against Atomic Red Team's license to run without EDR",
+          "A rule can't fire, so it tells you nothing about your real configuration",
+          "The cleanup commands need the EDR agent to work"
+        ],
+        "answer": 2,
+        "explanation": "The question is whether the detection stack sees the technique."
+      }
+    ],
+    "Mapping detection coverage to ATT&CK": [
+      {
+        "type": "choice",
+        "prompt": "The map shows Scheduled Task/Job as covered. Why might a scheduled-task persistence still be missed?",
+        "options": [
+          "The rule watches only schtasks.exe, so cmdlet, WMI or registry tasks slip by",
+          "The map only counts techniques that were seen in the last week",
+          "Covered means a rule exists in the vendor's library, not in the SIEM",
+          "Scheduled tasks can only be detected on domain controllers"
+        ],
+        "answer": 0,
+        "explanation": "It's also only partly validated, and logging gaps on some hosts leave it blind there."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can nine detections cover more than nine cells of the tactic table?",
+        "options": [
+          "Each detection is counted once per host",
+          "Sub-techniques are counted as separate rules",
+          "Many techniques belong to several tactics",
+          "The table counts planned rules as well"
+        ],
+        "answer": 2,
+        "explanation": "Scheduled Task counts under execution, persistence and privilege escalation."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's wrong with a goal of 50% coverage in every tactic?",
+        "options": [
+          "It rewards easy, noisy or untested rules and treats all techniques as equal",
+          "Fifty percent is too low; the goal should be one hundred percent",
+          "ATT&CK forbids percentage goals in its terms of use",
+          "Some tactics have no techniques, so the goal can't be measured"
+        ],
+        "answer": 0,
+        "explanation": "Instead: the techniques relevant threats use, log sources confirmed, top few per important tactic, each validated with emulation."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Read one tactic's coverage": [
+      {
+        "type": "fill",
+        "prompt": "How many lateral movement techniques does grep -c count?",
+        "accepted": [
+          "9",
+          "nine"
+        ],
+        "explanation": "T1021, T1072, T1080, T1091, T1210, T1534, T1550, T1563, T1570."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many of them are covered?",
+        "accepted": [
+          "0",
+          "none",
+          "zero"
+        ],
+        "explanation": "Every line ends in -."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which is a sensible one to start with?",
+        "options": [
+          "T1534 Internal Spearphishing: mail logs already cover it",
+          "T1091 Replication Through Removable Media: USB is common",
+          "T1210 Exploitation of Remote Services: it has the most rules",
+          "T1021 Remote Services: logons not from the jump host are high-value and low-noise"
+        ],
+        "answer": 3,
+        "explanation": "Administrators use RDP and SSH through the jump host (Lesson 13.2)."
+      },
+      {
+        "type": "choice",
+        "prompt": "The tool prints nothing for defense-evasion. Why?",
+        "options": [
+          "The tool needs the tactic name in capital letters",
+          "That tactic name doesn't exist in v20.0, and the tool doesn't warn",
+          "No technique in v20.0 belongs to more than one tactic",
+          "The ATT&CK file was downloaded only partly"
+        ],
+        "answer": 1,
+        "explanation": "Use the short names from the coverage table."
+      }
+    ],
+    "Part 2: Read test 4 and plan its run": [
+      {
+        "type": "choice",
+        "prompt": "Why can't a process-creation rule for schtasks.exe see test 4?",
+        "options": [
+          "It registers the task with PowerShell cmdlets; no schtasks.exe runs",
+          "It runs only on Linux, where schtasks.exe doesn't exist",
+          "It deletes the Sysmon log before it creates the task",
+          "It creates the task on a remote host, not the lab VM"
+        ],
+        "answer": 0,
+        "explanation": "New-ScheduledTaskAction, New-ScheduledTaskTrigger, Register-ScheduledTask AtomicTask."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which Windows Security event ID records \"A scheduled task was created\"?",
+        "accepted": [
+          "4698",
+          "event 4698"
+        ],
+        "explanation": "It needs the Audit Other Object Access Events policy."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's the alternative event, and its catch on a default Windows 11 PC?",
+        "options": [
+          "Event 4688 in the Security log, which never names the task",
+          "Event 106 in the Task Scheduler operational log, which was found disabled",
+          "Sysmon event 1, which can't see task creation at all",
+          "Event 7045 in the System log, which logs services only"
+        ],
+        "answer": 1,
+        "explanation": "Lesson 14.1's inventory found that log disabled. DET0441 also lists Sysmon file-creation and registry events."
+      },
+      {
+        "type": "choice",
+        "prompt": "The test's admin flag is false. What should the run plan still say?",
+        "options": [
+          "Run it as a standard user, because the flag says no admin is needed",
+          "Skip it: a test without an admin flag can't be trusted",
+          "Run it twice, once as each user, and keep the noisier result",
+          "Run it elevated: the task's principal is Administrators at the highest level"
+        ],
+        "answer": 3,
+        "explanation": "A standard user may not be allowed to register a task for that group; confirm in the lab."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your three-line run plan: what the VM needs, which events you expect, and how you'll clean up.",
+        "expected": "Snapshotted, isolated Windows VM with Sysmon, auditing and forwarding on; no prerequisites to fetch; run elevated. Expect 4698 (or 106) for AtomicTask and a powershell.exe process. Run Unregister-ScheduledTask, confirm the task is gone, then revert the snapshot.",
+        "explanation": "Compare with Try it answer 2."
+      }
+    ],
+    "Part 3: Record a proven fix": [
+      {
+        "type": "choice",
+        "prompt": "What does grep -c print for the two files?",
+        "options": [
+          "detections.json:1 and detections-fixed.json:0",
+          "detections.json:0 and detections-fixed.json:1",
+          "detections.json:1 and detections-fixed.json:1",
+          "detections.json:9 and detections-fixed.json:9"
+        ],
+        "answer": 0,
+        "explanation": "One partial value, changed in the copy."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which rows change, and in which column?",
+        "options": [
+          "persistence only, covered 1 to 2",
+          "Every tactic, covered and validated both up by 1",
+          "execution, persistence and privilege-escalation, validated 1 to 2",
+          "None: a proven fix doesn't change the table"
+        ],
+        "answer": 2,
+        "explanation": "Covered doesn't change: the technique was already covered; only the evidence improved."
+      }
+    ],
+    "Part 4: Remap a rule after an ATT&CK change": [
+      {
+        "type": "choice",
+        "prompt": "Why does the first run end in a KeyError?",
+        "options": [
+          "T1562.001 is revoked in v20.0, replaced by T1685",
+          "The rule file has a typo in its technique ID",
+          "coverage.py can't read rules written in 2025",
+          "T1562.001 was never in any version of ATT&CK"
+        ],
+        "answer": 0,
+        "explanation": "Replaced when v19 split Defense Evasion."
+      },
+      {
+        "type": "choice",
+        "prompt": "After the remap, where does T1685 appear?",
+        "options": [
+          "Under defense-evasion, with the rule marked [yes]",
+          "Under persistence, with the rule marked [no]",
+          "Under defense-impairment, with the rule marked [no]",
+          "Nowhere: T1685 isn't in v20.0 either"
+        ],
+        "answer": 2,
+        "explanation": "One line for T1685 Disable or Modify Tools."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does this mean for Northstar's mappings at every ATT&CK release?",
+        "options": [
+          "Check each mapping against the new data; a test that fails on non-live IDs catches it",
+          "Nothing: technique IDs never change once published",
+          "Rewrite every rule from scratch for each release",
+          "Stay on v20.0 forever so mappings can't break"
+        ],
+        "answer": 0,
+        "explanation": "In a detection-as-code pipeline (Lesson 15.4), before it reaches a report."
+      }
+    ],
+    "Part 5: Decide what to build next": [
+      {
+        "type": "choice",
+        "prompt": "Shipping the first two candidates untested: what happens to the table?",
+        "options": [
+          "lateral-movement and discovery go 0 to 1 in both columns",
+          "Only validated moves, since the logs are in the SIEM",
+          "Nothing changes until the rules have fired once",
+          "lateral-movement and discovery go 0 to 1 in covered; validated doesn't move"
+        ],
+        "answer": 3,
+        "explanation": "covered rises without validated."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which pair is a defensible choice?",
+        "options": [
+          "Domain account discovery and the Defender rule",
+          "The RDP rule and the MFA-device emulation run",
+          "The Defender rule and the RDP rule",
+          "Domain account discovery and the RDP rule"
+        ],
+        "answer": 1,
+        "explanation": "There's no single right answer, but this pair fills an empty tactic and turns a claim into evidence."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why defer the Defender rule?",
+        "options": [
+          "Its log isn't forwarded yet: log source first",
+          "It would flood the queue with IT scripts",
+          "T1685 has been revoked in ATT&CK v20.0",
+          "It's already deployed and never tested"
+        ],
+        "answer": 0,
+        "explanation": "Lesson 14.1. Defer discovery until there's an allowlist."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your three sentences to the SOC lead: what you'll ship, why, and what you're deferring.",
+        "expected": "We'll ship the RDP rule for logons not from the jump host, and prove the New MFA device rule with an emulation run. The RDP rule fills an empty tactic with low noise from logs we have, and proving the MFA rule turns a claim into evidence. Domain account discovery waits for an allowlist and the Defender rule for its log to be forwarded; each new rule ships with an emulation run and a precision check.",
+        "explanation": "Shipping new rules untested raises covered without raising validated."
+      }
+    ]
+  }
+}

@@ -1,0 +1,158 @@
+﻿PS> icacls C:\NorthstarLab\Reports
+C:\NorthstarLab\Reports BUILTIN\Administrators:(I)(OI)(CI)(F)
+                        NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+                        BUILTIN\Users:(I)(OI)(CI)(RX)
+                        NT AUTHORITY\Authenticated Users:(I)(M)
+                        NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+PS> icacls C:\NorthstarLab\Reports\Q3\results.txt
+C:\NorthstarLab\Reports\Q3\results.txt BUILTIN\Administrators:(I)(F)
+                                       NT AUTHORITY\SYSTEM:(I)(F)
+                                       BUILTIN\Users:(I)(RX)
+                                       NT AUTHORITY\Authenticated Users:(I)(M)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+PS> Get-Acl C:\NorthstarLab\Reports | Format-List Owner, Group, AccessToString
+
+
+Owner          : BUILTIN\Administrators
+Group          : NSLAB-PC\learner
+AccessToString : BUILTIN\Administrators Allow  FullControl
+                 NT AUTHORITY\SYSTEM Allow  FullControl
+                 BUILTIN\Users Allow  ReadAndExecute, Synchronize
+                 NT AUTHORITY\Authenticated Users Allow  Modify, Synchronize
+                 NT AUTHORITY\Authenticated Users Allow  -536805376
+
+
+
+
+
+PS> (Get-Acl C:\NorthstarLab\Reports).Access | Select-Object IdentityReference, FileSystemRights, AccessControlType, IsInherited, InheritanceFlags, PropagationFlags
+
+IdentityReference                           FileSystemRights AccessControlType IsInherited                InheritanceFlags PropagationFlags
+-----------------                           ---------------- ----------------- -----------                ---------------- ----------------
+BUILTIN\Administrators                           FullControl             Allow        True ContainerInherit, ObjectInherit             None
+NT AUTHORITY\SYSTEM                              FullControl             Allow        True ContainerInherit, ObjectInherit             None
+BUILTIN\Users                    ReadAndExecute, Synchronize             Allow        True ContainerInherit, ObjectInherit             None
+NT AUTHORITY\Authenticated Users         Modify, Synchronize             Allow        True                            None             None
+NT AUTHORITY\Authenticated Users                  -536805376             Allow        True ContainerInherit, ObjectInherit      InheritOnly
+
+
+
+
+PS> icacls C:\NorthstarLab\Reports\Q3 /inheritance:d
+processed file: C:\NorthstarLab\Reports\Q3
+Successfully processed 1 files; Failed processing 0 files
+
+
+PS> icacls C:\NorthstarLab\Reports\Q3 /remove:g "BUILTIN\Users"
+processed file: C:\NorthstarLab\Reports\Q3
+Successfully processed 1 files; Failed processing 0 files
+
+
+PS> icacls C:\NorthstarLab\Reports\Q3 /grant "nslab-user:(OI)(CI)R"
+processed file: C:\NorthstarLab\Reports\Q3
+Successfully processed 1 files; Failed processing 0 files
+
+
+PS> icacls C:\NorthstarLab\Reports\Q3
+C:\NorthstarLab\Reports\Q3 NSLAB-PC\nslab-user:(OI)(CI)(R)
+                           BUILTIN\Administrators:(OI)(CI)(F)
+                           NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+                           NT AUTHORITY\Authenticated Users:(M)
+                           NT AUTHORITY\Authenticated Users:(OI)(CI)(IO)(M)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+PS> icacls C:\NorthstarLab\Reports\Q3\results.txt
+C:\NorthstarLab\Reports\Q3\results.txt NSLAB-PC\nslab-user:(I)(R)
+                                       BUILTIN\Administrators:(I)(F)
+                                       NT AUTHORITY\SYSTEM:(I)(F)
+                                       NT AUTHORITY\Authenticated Users:(I)(M)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+PS> icacls C:\NorthstarLab\Reports\Q3 /deny "nslab-user:(W)" ; icacls C:\NorthstarLab\Reports\Q3
+processed file: C:\NorthstarLab\Reports\Q3
+Successfully processed 1 files; Failed processing 0 files
+C:\NorthstarLab\Reports\Q3 NSLAB-PC\nslab-user:(DENY)(W)
+                           NSLAB-PC\nslab-user:(OI)(CI)(R)
+                           BUILTIN\Administrators:(OI)(CI)(F)
+                           NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+                           NT AUTHORITY\Authenticated Users:(M)
+                           NT AUTHORITY\Authenticated Users:(OI)(CI)(IO)(M)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+PS> New-SmbShare -Name NSLabReports -Path C:\NorthstarLab\Reports -ReadAccess Everyone
+
+
+Name        : NSLabReports
+Path        : C:\NorthstarLab\Reports
+Description : 
+
+
+
+
+
+PS> Get-SmbShareAccess -Name NSLabReports
+
+Name         AccountName AccessControlType AccessRight
+----         ----------- ----------------- -----------
+NSLabReports Everyone                Allow        Read
+
+
+
+
+PS> Get-SmbShare | Select-Object Name, Path, Description
+
+Name         Path                    Description  
+----         ----                    -----------  
+ADMIN$       C:\WINDOWS              Remote Admin 
+C$           C:\                     Default share
+D$           D:\                     Default share
+IPC$                                 Remote IPC   
+NSLabReports C:\NorthstarLab\Reports              
+
+
+
+
+PS> UAC settings (HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System)
+
+
+EnableLUA                  : 1
+ConsentPromptBehaviorAdmin : 0
+ConsentPromptBehaviorUser  : 3
+PromptOnSecureDesktop      : 0
+FilterAdministratorToken   : 
+
+
+
+
+
+PS> whoami /groups | findstr /i "Mandatory"
+Mandatory Label\High Mandatory Level                          Label            S-1-16-12288                                                                                                                                                                
+Everyone                                                      Well-known group S-1-1-0                                                                                                      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Local account and member of Administrators group Well-known group S-1-5-114                                                                                                    Mandatory group, Enabled by default, Enabled group             
+BUILTIN\Administrators                                        Alias            S-1-5-32-544                                                                                                 Mandatory group, Enabled by default, Enabled group, Group owner
+BUILTIN\Users                                                 Alias            S-1-5-32-545                                                                                                 Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\INTERACTIVE                                      Well-known group S-1-5-4                                                                                                      Mandatory group, Enabled by default, Enabled group             
+CONSOLE LOGON                                                 Well-known group S-1-2-1                                                                                                      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Authenticated Users                              Well-known group S-1-5-11                                                                                                     Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\This Organization                                Well-known group S-1-5-15                                                                                                     Mandatory group, Enabled by default, Enabled group             
+MicrosoftAccount\learner@example.com                        User             S-1-11-96-3623454863-58364-18864-2661722203-1597581903-2049882146-3254289476-3546519435-2935585296-817551007 Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Local account                                    Well-known group S-1-5-113                                                                                                    Mandatory group, Enabled by default, Enabled group             
+LOCAL                                                         Well-known group S-1-2-0                                                                                                      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Cloud Account Authentication                     Well-known group S-1-5-64-36                                                                                                  Mandatory group, Enabled by default, Enabled group             
+
+
+
+

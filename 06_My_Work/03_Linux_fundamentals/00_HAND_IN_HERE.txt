@@ -1,0 +1,7 @@
+Module 3: Linux fundamentals
+Mission 3: Find the overprivileged service on a Linux host without breaking it.
+
+Put your hand-in for this Mission in this folder: the files its "What to hand in" section asks for.
+Keep any file you add here. The app never deletes or overwrites files in this folder.
+Start and close attempts on the Mission page in the app; Progress & backup > Save to course folder writes
+your record to 06_My_Work\progress.json.

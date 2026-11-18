@@ -1,0 +1,283 @@
+{
+  "lesson": "zero-trust",
+  "sections": {
+    "Segmentation and microsegmentation": [
+      {
+        "type": "choice",
+        "prompt": "In a flat network, why does one compromised laptop matter more than in a segmented one?",
+        "options": [
+          "Flat networks share one password across every laptop",
+          "Nothing limits where it can go, so it can reach every server",
+          "Flat networks can't log which laptop sent a packet",
+          "Flat networks send all traffic through one firewall"
+        ],
+        "answer": 1,
+        "explanation": "In a segmented network, the rules between zones restrict it to the few flows its zone is allowed."
+      },
+      {
+        "type": "choice",
+        "prompt": "After the zone rule loaded, the backup server could still reach the database. Why couldn't the router stop it?",
+        "options": [
+          "The router's zone rule allowed every port to the database",
+          "The backup server used a VPN tunnel around the router",
+          "The router's forward chain was set to policy accept",
+          "They share a subnet, so the traffic never crossed the router"
+        ],
+        "answer": 3,
+        "explanation": "Their packets went through the switch and never reached the router's forward chain."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did stop the backup server from reaching the database?",
+        "options": [
+          "The database's own host firewall",
+          "The router's catch-all drop rule",
+          "The switch's bridge filtering",
+          "The portal's reverse proxy"
+        ],
+        "answer": 0,
+        "explanation": "db.nft allowed only the portal's address on port 5432."
+      },
+      {
+        "type": "choice",
+        "prompt": "The catch-all counter showed 4 packets for 2 blocked connections. Where did the extra 2 come from?",
+        "options": [
+          "Each connection also sent a reset after the SYN",
+          "The router counted each packet on two interfaces",
+          "Each SYN was retransmitted once before nc gave up",
+          "The database answered each SYN with a reject"
+        ],
+        "answer": 2,
+        "explanation": "The resend came after Linux's 1-second retransmission timeout; the next would have come no sooner than 2 seconds in."
+      }
+    ],
+    "Zero trust and explicit decisions": [
+      {
+        "type": "choice",
+        "prompt": "Which idea in NIST SP 800-207 rejects the old \"trusted inside the network\" model?",
+        "options": [
+          "No implicit trust based solely on physical or network location",
+          "Every device must sit behind a perimeter firewall",
+          "Users inside the network must sign in once a day",
+          "Network location is the strongest signal for access"
+        ],
+        "answer": 0,
+        "explanation": "Being on the internal network earns nothing by itself; every request has to be decided."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the segmentation worked example, which component acted like a policy enforcement point for the database?",
+        "options": [
+          "The router's zone ruleset, zones.nft",
+          "The switch between the two servers",
+          "The database's host firewall, db.nft",
+          "The backup server's own firewall"
+        ],
+        "answer": 2,
+        "explanation": "Every connection to the database passed through it, and it allowed only one flow."
+      },
+      {
+        "type": "fill",
+        "prompt": "How big was that PEP's implicit trust zone?",
+        "accepted": [
+          "one server",
+          "the database itself",
+          "1 server"
+        ],
+        "explanation": "One server: the database itself."
+      },
+      {
+        "type": "choice",
+        "prompt": "A vendor says its product \"makes you zero trust.\" What's wrong with that?",
+        "options": [
+          "Zero trust is an approach applied resource by resource, not a product",
+          "Zero trust products only work for wireless networks",
+          "Zero trust requires replacing every firewall first",
+          "Nothing; a PDP product makes the whole network zero trust"
+        ],
+        "answer": 0,
+        "explanation": "A product can provide a PDP or PEP, but someone still decides what each resource allows and for whom."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Write the rule": [
+      {
+        "type": "choice",
+        "prompt": "Which command adds the backup server's rule at the top of the database's input chain?",
+        "options": [
+          "ip netns exec db nft add rule inet dbhost input ip saddr 10.20.40.60 tcp dport 5432 counter accept",
+          "ip netns exec db nft insert rule inet dbhost input ip daddr 10.20.40.60 tcp dport 5432 counter accept",
+          "ip netns exec db nft insert rule inet dbhost input ip saddr 10.20.40.50 tcp dport 5432 counter accept",
+          "ip netns exec db nft insert rule inet dbhost input ip saddr 10.20.40.60 tcp dport 5432 counter accept"
+        ],
+        "answer": 3,
+        "explanation": "insert puts the rule at the top; add puts it at the end."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does nft add do differently from nft insert?",
+        "options": [
+          "Puts the rule at the top of the chain",
+          "Puts the rule at the end of the chain",
+          "Replaces the chain's existing rules",
+          "Checks the rule without loading it"
+        ],
+        "answer": 1,
+        "explanation": "insert puts it at the top, which is where this part wants it."
+      }
+    ],
+    "Part 2: Predict": [
+      {
+        "type": "choice",
+        "prompt": "Which of the three tests time out?",
+        "options": [
+          "Only workstation to database",
+          "Only backup to database",
+          "Backup and workstation",
+          "None of the three"
+        ],
+        "answer": 0,
+        "explanation": "Backup succeeds (the new rule), portal succeeds (its existing rule), and no rule allows the workstation."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does your new rule count more than the opening SYN?",
+        "options": [
+          "nc sends each SYN four times before it connects",
+          "It sits above the established rule, so it matches every backup packet",
+          "The database counts its replies on the same rule",
+          "The router copies each packet to the database twice"
+        ],
+        "answer": 1,
+        "explanation": "The portal rule, below established, counts only its SYN."
+      }
+    ],
+    "Part 3: Run your rule and explain every counter": [
+      {
+        "type": "fill",
+        "prompt": "How many packets does your new rule show?",
+        "accepted": [
+          "4",
+          "four",
+          "4 packets"
+        ],
+        "explanation": "The backup server's whole short connection."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many packets does the portal rule show?",
+        "accepted": [
+          "1",
+          "one",
+          "1 packet"
+        ],
+        "explanation": "The SYN; the rest of that connection matched established."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many packets does the catch-all show?",
+        "accepted": [
+          "2",
+          "two",
+          "2 packets"
+        ],
+        "explanation": "The workstation's SYN and its retransmission."
+      },
+      {
+        "type": "choice",
+        "prompt": "Your rule shows up last with a counter of 1. What happened?",
+        "options": [
+          "You used insert, which puts a rule at the end",
+          "You typed the database's address as the source",
+          "You loaded zones.nft on the router as well",
+          "You used add, which puts a rule at the end"
+        ],
+        "answer": 3,
+        "explanation": "A cleaner design puts new allow rules below established on purpose, so counters count connections."
+      }
+    ],
+    "Part 4: Write the change record": [
+      {
+        "type": "format",
+        "prompt": "Write the change record sentence: source, destination, protocol and port, reason, owner and date.",
+        "pattern": "^.*10\\.20\\.40\\.60.*10\\.20\\.40\\.50.*5432.*$",
+        "example": "Allow backup (10.20.40.60) to db (10.20.40.50) on TCP 5432 for the nightly database backup; owner: IT lead; added 2026-10-30.",
+        "explanation": "Checks only that both addresses and the port appear in order. Check the reason, owner and date yourself."
+      }
+    ],
+    "Part 5: Compare with the reference run": [
+      {
+        "type": "fill",
+        "prompt": "How many bytes does the reference run's new rule show?",
+        "accepted": [
+          "216",
+          "216 bytes"
+        ],
+        "explanation": "4 packets: a 60-byte SYN and three smaller packets."
+      },
+      {
+        "type": "choice",
+        "prompt": "Your rule is at the bottom with 1 packet and a bigger catch-all count. Why?",
+        "options": [
+          "You used add, so the catch-all counted the SYN first",
+          "You used insert, so the SYN skipped your rule",
+          "Your rule matched the wrong source address",
+          "The reference run used a different db.nft"
+        ],
+        "answer": 0,
+        "explanation": "The catch-all counted the backup server's SYN on its way down before your rule accepted it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the database host, not the router, drop the workstation's attempt?",
+        "options": [
+          "The router's catch-all forwards drops to the host",
+          "The workstation shares the database's subnet",
+          "zones.nft wasn't loaded, so the router forwarded it",
+          "db.nft is loaded on both the router and the host"
+        ],
+        "answer": 2,
+        "explanation": "Only db.nft was loaded this time."
+      }
+    ],
+    "Part 6: Decide a zero trust request": [
+      {
+        "type": "choice",
+        "prompt": "What is the decision for request 5?",
+        "options": [
+          "Deny",
+          "Allow",
+          "Allow read-only",
+          "Allow with MFA"
+        ],
+        "answer": 0,
+        "explanation": "The device's security checks failed, and the policy requires checks that passed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which signal decides it?",
+        "options": [
+          "The IT group membership",
+          "The office network",
+          "The failed device check",
+          "The 07:50 MFA sign-in"
+        ],
+        "answer": 2,
+        "explanation": "Identity is fine; the office network counts for nothing."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which component makes the decision and which enforces it?",
+        "options": [
+          "The policy engine in the PDP decides; the gateway (PEP) refuses",
+          "The gateway (PEP) decides; the policy engine in the PDP refuses",
+          "The laptop's security software decides and enforces both",
+          "The office network's firewall decides; the portal enforces"
+        ],
+        "answer": 0,
+        "explanation": "Once the device passes its checks, a new request can be allowed."
+      }
+    ]
+  }
+}

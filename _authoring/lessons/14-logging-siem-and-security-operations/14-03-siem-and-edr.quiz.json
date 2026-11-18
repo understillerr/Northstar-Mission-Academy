@@ -1,0 +1,442 @@
+{
+  "lesson": "siem-and-edr",
+  "sections": {
+    "SIEM, EDR, NDR and XDR": [
+      {
+        "type": "choice",
+        "prompt": "Which sensor could the attacker switch off most easily once they had administrator rights on ws07?",
+        "options": [
+          "NDR, since it sits on the same network segment",
+          "EDR on ws07, since it runs on the machine the attacker controlled",
+          "The identity provider's sign-in log",
+          "The firewall, since ws07 can reach it"
+        ],
+        "answer": 1,
+        "explanation": "An attacker with administrator rights may try to stop or tamper with it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which sensor would still have recorded the 1.9 GB upload?",
+        "options": [
+          "NDR, because it watches the network, not the host",
+          "EDR, because it records every connection",
+          "The identity provider's sign-in log",
+          "The Office audit log on ws07"
+        ],
+        "answer": 0,
+        "explanation": "It doesn't depend on the host the attacker controls."
+      },
+      {
+        "type": "choice",
+        "prompt": "A vendor says their XDR \"replaces your SIEM.\" What do you ask about the firewall, portal export log and backup server?",
+        "options": [
+          "How many endpoints can one XDR licence cover?",
+          "How will it collect, store and alert on sources outside its product family, and for how long?",
+          "Does it remove the need for MFA on the portal?",
+          "Can it run on the same server as the backups?"
+        ],
+        "answer": 1,
+        "explanation": "If it can't ingest and retain them, Northstar still needs a SIEM or log store for them."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did only the network sensor see step 5, the beacon?",
+        "options": [
+          "The beacon used a port that EDR doesn't monitor",
+          "The beacon was encrypted, and only NDR reads TLS",
+          "Sign-in logs record beacons, but weren't collected",
+          "A beacon is a pattern across many connections over time"
+        ],
+        "answer": 3,
+        "explanation": "NDR sees every connection and can notice the regular 300-second rhythm."
+      }
+    ],
+    "Running a SIEM in the lab": [
+      {
+        "type": "choice",
+        "prompt": "Why wasn't the successful sign-in at 09:14:40 alerted by the teaching rule engine?",
+        "options": [
+          "No rule matches a single success; the meaning is in the sequence",
+          "It came from an inside address, so it was trusted",
+          "Its rule's level was 0, so it was hidden",
+          "Sign-in events weren't loaded into the engine"
+        ],
+        "answer": 0,
+        "explanation": "Failures, then a success, from one outside address: a correlation rule (Lesson 15.1)."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which Wazuh component receives agent data, decodes it, applies rules and manages agents?",
+        "options": [
+          "The indexer",
+          "The dashboard",
+          "The server",
+          "The agent"
+        ],
+        "answer": 2,
+        "explanation": "The indexer stores and searches; the dashboard is the web interface."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which Wazuh component stores events and alerts and makes them searchable?",
+        "options": [
+          "The indexer",
+          "The server",
+          "The dashboard",
+          "The agent"
+        ],
+        "answer": 0,
+        "explanation": "The server applies the rules; the indexer keeps the results."
+      },
+      {
+        "type": "choice",
+        "prompt": "Your laptop has 8 GB of RAM in total. What's the realistic way to practice with a SIEM this week?",
+        "options": [
+          "Give the Wazuh VM all 8 GB and close everything else",
+          "Run Wazuh with 2 GB of RAM and accept slow searches",
+          "Use the teaching rule engine and supplied events, or a hosted lab",
+          "Install the Wazuh server straight into WSL2 instead"
+        ],
+        "answer": 2,
+        "explanation": "Return to Wazuh when you have a machine that meets the requirements."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Only identity logs": [
+      {
+        "type": "choice",
+        "prompt": "What does the identity-only run print?",
+        "options": [
+          "Only the Failed sign-ins alert",
+          "Failed sign-ins and Office started PowerShell",
+          "Failed sign-ins and the 1.9 GB upload",
+          "No alerts for any rule at all"
+        ],
+        "answer": 0,
+        "explanation": "A level-5 alert about failed sign-ins."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which steps of the intrusion would the SOC have missed?",
+        "options": [
+          "Only the beacon; the upload alerted at level 5",
+          "Only the failed sign-ins",
+          "Nothing; identity logs see every step",
+          "The attachment, the beacon and the 1.9 GB upload"
+        ],
+        "answer": 3,
+        "explanation": "Identity logs see sign-ins, not hosts or connections."
+      }
+    ],
+    "Part 2: Identity and network, no EDR": [
+      {
+        "type": "choice",
+        "prompt": "What does the run print?",
+        "options": [
+          "ws07 dc01",
+          "10.20.30.71 dc01",
+          "10.20.30.71 ws07 dc01",
+          "198.51.100.77 dc01"
+        ],
+        "answer": 1,
+        "explanation": "The analyst sees an address, not ws07."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would the analyst need to name the machine and the program?",
+        "options": [
+          "The DHCP lease log, and EDR or host forensics",
+          "Only the firewall log, which records program names",
+          "The identity provider's device list alone",
+          "Nothing; the address is enough to act on"
+        ],
+        "answer": 0,
+        "explanation": "EDR or forensics would find powershell.exe and rclone.exe."
+      }
+    ],
+    "Part 3: Tune a noisy rule": [
+      {
+        "type": "fill",
+        "prompt": "What number does the run print?",
+        "accepted": [
+          "4",
+          "four"
+        ],
+        "explanation": "Down from 5."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do you lose by setting rule 100140 to level 0?",
+        "options": [
+          "The failed sign-in alert for jlee",
+          "The 09:15:40 hint that ws07 talked to a new destination",
+          "The 1.9 GB upload alert entirely",
+          "Nothing, since the rule never fired"
+        ],
+        "answer": 1,
+        "explanation": "You gain a quieter queue. It may be worth keeping at a low level for searching."
+      }
+    ],
+    "Part 4: Make the analyst's decision": [
+      {
+        "type": "choice",
+        "prompt": "(a) Real problem or not, and how confident?",
+        "options": [
+          "Probably benign: Outlook often runs PowerShell for add-ins",
+          "Can't tell until the 09:52 upload record arrives",
+          "A false positive from the NDR's first-seen rule",
+          "Real, high confidence: Office ran encoded PowerShell that connected out"
+        ],
+        "answer": 3,
+        "explanation": "It follows a suspicious sign-in for the same user a minute earlier."
+      },
+      {
+        "type": "choice",
+        "prompt": "(b) Hand it on now, or wait?",
+        "options": [
+          "Hand it on now; waiting let the files leave at 09:52",
+          "Wait for a second alert to confirm it first",
+          "Isolate ws07 yourself before telling anyone",
+          "Close it and add jlee to a watch list"
+        ],
+        "answer": 0,
+        "explanation": "Isolating ws07 is the responder's call under the organization's procedure (Lesson 14.4)."
+      },
+      {
+        "type": "choice",
+        "prompt": "(d) Which rule would have flagged 09:14:40?",
+        "options": [
+          "A single-event rule on every successful sign-in",
+          "A rule on any PowerShell process at all",
+          "Failed sign-ins then a success from the same outside address in a short window",
+          "A rule on uploads larger than 1 GB only"
+        ],
+        "answer": 2,
+        "explanation": "Or raise the level when an endpoint alert follows a suspicious sign-in by the same user."
+      },
+      {
+        "type": "self",
+        "prompt": "(c) Name three things you'd collect next.",
+        "expected": "Any three of: the decoded PowerShell command and process tree from EDR; proxy and DNS logs for cdn-update.example and 198.51.100.77, and whether other machines talk to it; jlee's recent sign-ins and sessions at the identity provider; the email that carried the attachment and who else received it.",
+        "explanation": "Not scored."
+      }
+    ],
+    "Part 5: Enrich addresses with host names": [
+      {
+        "type": "choice",
+        "prompt": "What changed for the analyst?",
+        "options": [
+          "Alerts name ws07 instead of 10.20.30.71, so one search finds both kinds",
+          "Alerts now name the program as well as the host",
+          "The beacon alert now appears in the queue",
+          "Nothing; the lease table only covers servers"
+        ],
+        "answer": 0,
+        "explanation": "The endpoint and network alerts point at one machine."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's the limit of a static table?",
+        "options": [
+          "It can hold only ten addresses at once",
+          "jq can't read files larger than 1 MB",
+          "It ignores lease times, so a moved address gets the wrong host",
+          "Lookups slow the rule engine to a stop"
+        ],
+        "answer": 2,
+        "explanation": "Leases change; the table doesn't."
+      }
+    ],
+    "Part 6: Stand up Wazuh and enroll your Linux terminal as an agent": [
+      {
+        "type": "choice",
+        "prompt": "What does the plan give the Wazuh VM?",
+        "options": [
+          "4 CPU cores, 8 GB of RAM and 50 GB of disk",
+          "2 CPU cores, 4 GB of RAM and 20 GB of disk",
+          "8 CPU cores, 16 GB of RAM and 100 GB of disk",
+          "1 CPU core, 2 GB of RAM and 10 GB of disk"
+        ],
+        "answer": 0,
+        "explanation": "And leaves the host enough memory for itself and one small agent VM."
+      },
+      {
+        "type": "choice",
+        "prompt": "When do you take the snapshot?",
+        "options": [
+          "Before importing the OVA",
+          "After every agent is enrolled",
+          "Only if the VM fails to start",
+          "After the first clean start"
+        ],
+        "answer": 3,
+        "explanation": "Then a restore returns to a working server."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the agent's version pin matter on the course's run?",
+        "options": [
+          "The OVA accepts only agents older than 4.0",
+          "The repository offered 4.14.10, but the server was 4.14.5",
+          "The agent must be newer than the server",
+          "The pin picked the Windows agent automatically"
+        ],
+        "answer": 1,
+        "explanation": "The course's server listed ID: 002, Name: nslab-wsl, IP: any, Active."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your five-line plan.",
+        "expected": "Host RAM, cores and free disk; Wazuh VM 4 cores, 8 GB, 50 GB; what else runs at once (never every VM at full size); snapshot after the first clean start; which machines get agents. On an 8 GB laptop the plan is where you stop.",
+        "explanation": "Not scored."
+      }
+    ],
+    "Part 7: Ingest, write two rules, plant five events and find them": [
+      {
+        "type": "choice",
+        "prompt": "What makes rule 5712 different from rule 5710?",
+        "options": [
+          "It counts: frequency, timeframe and the same source address",
+          "It fires on any single failed SSH login",
+          "It watches files under /opt/nslab/watched",
+          "It checks the Event Log service's start type"
+        ],
+        "answer": 0,
+        "explanation": "Seven 5710s, then the eighth line raised 5712."
+      },
+      {
+        "type": "choice",
+        "prompt": "Rule 100201's alert carries two times. Which one does the dashboard's time picker use?",
+        "options": [
+          "data.UtcTime, when it happened on the machine",
+          "Wazuh's timestamp, when the server received it",
+          "Whichever of the two times is earlier",
+          "The agent's local clock at enrollment"
+        ],
+        "answer": 1,
+        "explanation": "Ingestion time and event time, from Lesson 14.2."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do the nine sshd lines prove?",
+        "options": [
+          "That someone guessed SSH passwords from 203.0.113.77",
+          "That sshd is misconfigured on your terminal",
+          "That the agent replayed the recording twice",
+          "Only that something wrote them; any local user can with logger"
+        ],
+        "answer": 3,
+        "explanation": "A single log line isn't proof of what happened."
+      },
+      {
+        "type": "fill",
+        "prompt": "At which level did rule 100201 fire?",
+        "accepted": [
+          "12",
+          "twelve"
+        ],
+        "explanation": "payload.exe setting the Event Log service's start type."
+      }
+    ],
+    "Part 8: Tune one noisy rule": [
+      {
+        "type": "fill",
+        "prompt": "How many alerts did the replay raise after tuning?",
+        "accepted": [
+          "1,384",
+          "1384"
+        ],
+        "explanation": "Down from 3,687; rule 100201 still fires once."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did you give up?",
+        "options": [
+          "Process-access events no longer appear as alerts at all",
+          "The single rule 100201 alert",
+          "Every Sysmon event from the replay",
+          "Searching any Wazuh field by name"
+        ],
+        "answer": 0,
+        "explanation": "Acceptable for a queue; keep them searchable another way if needed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is rule 100203 not finished?",
+        "options": [
+          "It never fires on access to lsass.exe",
+          "It still raises 2,322 alerts, as before",
+          "All 19 alerts are ordinary VBoxService.exe and svchost.exe queries",
+          "It has no level, so Wazuh ignores it"
+        ],
+        "answer": 2,
+        "explanation": "Exclude those sources, or alert only on rights that allow reading memory."
+      }
+    ],
+    "Part 9: Save the queries": [
+      {
+        "type": "choice",
+        "prompt": "What makes a good name for a saved query?",
+        "options": [
+          "It says what the search finds",
+          "It repeats the query text exactly",
+          "It includes the date of the run",
+          "It names the rule's level only"
+        ],
+        "answer": 0,
+        "explanation": "\"Password guessing run, rule 5712\"."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why also write the queries into queries.txt?",
+        "options": [
+          "The dashboard saves only three queries",
+          "Wazuh reads it at startup to build rules",
+          "It's the copy that survives a snapshot restore",
+          "Saved queries are deleted every night"
+        ],
+        "answer": 2,
+        "explanation": "The course's counts were 1, 1, 2, 1, 7 and 2,322."
+      }
+    ],
+    "Part 10: Add the Windows lab VM": [
+      {
+        "type": "choice",
+        "prompt": "On the course's run, what did the encoded command raise?",
+        "options": [
+          "Rule 92057 at level 12",
+          "Rule 60109 at level 8",
+          "Rule 60111 at level 8",
+          "Rule 92213 at level 15"
+        ],
+        "answer": 0,
+        "explanation": "The account raised 60109 (events 4720 and 4722); its deletion raised 60111."
+      },
+      {
+        "type": "choice",
+        "prompt": "What was the sound verdict for rule 92213 (level 15) on the course's VM?",
+        "options": [
+          "True positive and malicious in fact",
+          "Can't tell from the rule alone",
+          "True positive, benign: you ran it yourself",
+          "False positive: PowerShell's own __PSScriptPolicyTest files"
+        ],
+        "answer": 3,
+        "explanation": "Every file was PowerShell's own policy test file."
+      },
+      {
+        "type": "choice",
+        "prompt": "And for rule 92057 (level 12)?",
+        "options": [
+          "False positive, since the command only printed a word",
+          "True positive for the rule, benign in fact, because you ran it",
+          "Malicious: encoded commands are always attacks",
+          "Can't tell without the parent process"
+        ],
+        "answer": 1,
+        "explanation": "Lesson 14.4 gives true-positive-benign and false positive their own names."
+      }
+    ]
+  }
+}

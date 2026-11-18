@@ -1,0 +1,32 @@
+REVIEW RECORD windows-identity (Lesson 7.2, Windows identity: users, SIDs and tokens)
+DATE: 2026-11-17
+CHECK 1: FIXED 24 facts sourced in this chat; one claim (why Cloud Account Authentication appears) had no source and is now worded as an observation
+CHECK 2: FIXED 12 read-only blocks run on the author's PC in a normal window (out\l2.txt, x1.txt): whoami /user shape, Get-LocalUser list (built-in RIDs 500, 501, 503, 504; three software accounts as the lesson's trim note says), well-known SID loop matches line for line, Get-LocalGroup 22 built-in groups plus one software group, whoami /groups Medium with Administrators and S-1-5-114 "Group used for deny only", whoami /priv short list, findstr Debug prints nothing; FIXED: Get-LocalGroupMember's real default columns are ObjectClass, Name, PrincipalSource, so the two outputs shown (with a SID column) came from a Select-Object the commands lacked; Select-Object added, and the Administrators form run on the PC prints exactly the lesson's table; the account-creation blocks (admin, change the PC) and Part 5 are under FOR OWNER
+CHECK 3: PASS answers re-derived (8 section items and Try it Parts 1 to 7: 21 choice, 4 fill, 1 format, 3 self); no wrong key; quiz 0:8 1:4 2:4 3:5; module test (this lesson) 0,3,1, unchanged
+CHECK 4: FIXED comments true; no em dash; 20 links open; minutes 90 plausible (Try it 40); 0 broken spans; two command comments updated with the Select-Object; picture added
+CHECK 5: PASS module check, see windows-baselines.txt
+CHECK 6: FIXED row 18: the Low S-1-16-4096 and System S-1-16-16384 labels used in wrong options are now sourced (4688 page's Mandatory Label table and the Well-known SIDs RID table); "Windows locks a name for 30 days" and similar distractors state no documented fact and are wrong by the lesson's own SID rule
+FIXES:
+- 07-02-windows-identity.md Administrators block: Get-LocalGroupMember -Group Administrators | Select-Object Name, ObjectClass, PrincipalSource, SID (comment updated); output unchanged, now matching the command
+- 07-02-windows-identity.md Step 3: Get-LocalGroupMember -Group "Remote Desktop Users" | Select-Object Name, ObjectClass, SID (comment updated)
+- 07-02-windows-identity.md: "Cloud Account Authentication (S-1-5-64-36) appears because this account signed in with a Microsoft account" now says it is in this token, whose account signs in with a Microsoft account, and that Microsoft's Security identifiers page doesn't list the SID, so the link is an observation
+- 07-02-windows-identity.md restore point note: a second Checkpoint-Computer call "only prints a message saying so" (was "a warning"; Microsoft's page calls it an error, the course capture shows a warning line)
+- picture assets/07-02-logon-token.svg before the whoami /groups paragraph, alt text and a lead-in
+SOURCES:
+- SIDs never reused, rehire example, S-1-5-32 is Builtin, domain identifier, S-1-5-113/114 purpose, Interactive/Network/Remote Interactive Logon, S-1-5-64-10 NTLM, Authenticated Users excludes Guest, S-1-5-32-555 grants sign-in remotely; S-1-5-64-36 not listed: Security identifiers (WebFetch)
+- Administrator disabled by setup, can't be deleted, can be renamed; Guest disabled; DefaultAccount 503 standard user disabled on desktop; WDAGUtilityAccount 504 in no groups; local accounts rights only on that device; UAC treats admins as standard users: Local accounts (WebFetch)
+- Allow Administrator account lockout from October 11, 2022 updates; default only on new 22H2 PCs or PCs with the October 2022 updates before first setup: KB5020282 (WebFetch)
+- Application Guard no longer available from 24H2: removed-features (WebFetch)
+- Integrity RIDs Untrusted 0, Low 0x1000, Medium 0x2000, Medium Plus +0x100, High 0x3000, System 0x4000, Protected 0x5000: Well-known SIDs; S-1-16-4096/8192/8448/12288/16384/20480 labels: 4688 event page (WebFetch)
+- Four levels, low can't write up, administrator running a low program, standard medium/elevated high: Mandatory Integrity Control (WebFetch)
+- Privileges in the token, present and enabled checks, most disabled by default: Privileges (WebFetch)
+- Back up files and directories bypasses permissions, data copied and read elsewhere: security policy page (WebFetch); Impersonate a client: attacker tricks a client into connecting and elevates: security policy page (WebFetch)
+- Token theft, admin to SYSTEM, SeDebugPrivilege in procedure examples, detection of new process under another context: T1134 (WebFetch)
+- Administrator protection: hidden system-generated account, off by default, enabled by the security baselines from the October 2026 update: Administrator protection page (WebFetch)
+- Restore point once per 24 hours, client Windows only, MODIFY_SETTINGS: Checkpoint-Computer 5.1 (WebFetch)
+- Medium label, deny-only Administrators and S-1-5-114, no SeDebugPrivilege in a normal window: run on the author's PC
+FOR OWNER:
+- Part 5 in an Administrator Windows PowerShell window: whoami /groups | Select-String 'Mandatory Label','S-1-5-32-544','S-1-5-114' and whoami /priv | findstr /i Debug; expect High Mandatory Level (S-1-16-12288), both groups "Mandatory group, Enabled by default, Enabled group" (Administrators also "Group owner") and SeDebugPrivilege Enabled; whoami /user shows your normal SID unless Administrator protection is on
+- (optional, changes the PC) the nslab-user worked example: the outputs are the course's October 30 capture; nothing to compare unless you run it
+VERIFY LATER: none
+HOW: as powershell.txt (PC run in a normal window, WebFetch, link check).

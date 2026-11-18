@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The DHCP lease exchange between the workstation, which has no address yet, and the server at 10.20.30.1. Discover from 0.0.0.0 port 68 to 255.255.255.255 port 67; Offer from 10.20.30.1 port 67 to 255.255.255.255 port 68 with Your-IP 10.20.30.120 and a 3600-second lease; Request, still from 0.0.0.0, naming the address and Server-ID 10.20.30.1; ACK from the server. All four carry the same transaction ID. The lease line below shows T1 at 1800 seconds, when the client asks the same server to renew, T2 at 3150 seconds, when it asks any server, and the end at 3600 seconds.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<rect x="0" y="0" width="900" height="520" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">DORA: four broadcasts, one lease</text>
+<rect x="70" y="50" width="200" height="56" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="170" y="74" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Client ws</text>
+<text x="170" y="94" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">02:00:00:00:30:70</text>
+<rect x="630" y="50" width="200" height="56" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="730" y="74" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">DHCP server rtr</text>
+<text x="730" y="94" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">10.20.30.1</text>
+<line x1="170" y1="106" x2="170" y2="372" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="730" y1="106" x2="730" y2="372" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="170" y1="145" x2="728" y2="145" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="450" y="135" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">1 Discover</text>
+<text x="450" y="167" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">0.0.0.0:68 &gt; 255.255.255.255:67</text>
+<line x1="730" y1="218" x2="172" y2="218" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="450" y="208" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">2 Offer</text>
+<text x="450" y="240" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Your-IP 10.20.30.120, lease 3600 s</text>
+<line x1="170" y1="291" x2="728" y2="291" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="450" y="281" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">3 Request</text>
+<text x="450" y="313" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Requested-IP .120, Server-ID 10.20.30.1</text>
+<line x1="730" y1="364" x2="172" y2="364" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="450" y="354" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">4 ACK</text>
+<text x="450" y="386" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">10.20.30.120 now leased to this MAC</text>
+<text x="450" y="418" font-size="13" text-anchor="middle" font-weight="normal" fill="#667085">Same xid in all four; broadcasts because the client has no address yet</text>
+<line x1="120" y1="468" x2="780" y2="468" stroke="#344054" stroke-width="3"/>
+<circle cx="120.0" cy="468" r="7" fill="#175cd3"/>
+<text x="120.0" y="496" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">ACK: lease starts</text>
+<circle cx="450.0" cy="468" r="7" fill="#067647"/>
+<text x="450.0" y="452" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">T1 = 1800 s: renew with same server</text>
+<circle cx="697.5" cy="468" r="7" fill="#b54708"/>
+<text x="697.5" y="496" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">T2 = 3150 s: ask any server</text>
+<circle cx="780.0" cy="468" r="7" fill="#b42318"/>
+<text x="780.0" y="452" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">3600 s: stop using it</text>
+</svg>

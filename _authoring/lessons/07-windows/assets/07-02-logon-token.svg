@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>A user signs in and the Local Security Authority, lsass.exe, checks the password and builds an access token. The token holds the user's SID, the SIDs of the user's groups such as Everyone, Users and INTERACTIVE, the user's privileges, each marked enabled or disabled, and an integrity label such as Medium. Windows starts the desktop, explorer.exe, with the token, and every program started from it, such as powershell.exe, gets a copy. When a program opens a file, Windows compares the SIDs in its token with the file's permission list. An administrator also gets a second, full token that is used only after an elevation is approved.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<rect x="0" y="0" width="900" height="520" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Sign-in builds a token; every process carries a copy</text>
+<rect x="30" y="70" width="170" height="74" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="115" y="100" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Sign-in</text>
+<text x="115" y="124" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">learner + password</text>
+<rect x="30" y="200" width="170" height="74" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="115" y="228" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">lsass.exe</text>
+<text x="115" y="252" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">checks, builds token</text>
+<line x1="115" y1="144" x2="115" y2="198" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="260" y="60" width="380" height="300" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="450" y="86" font-size="16" text-anchor="middle" font-weight="bold" fill="#1d2939">Access token</text>
+<text x="276" y="116" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">User SID</text>
+<text x="390" y="116" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">S-1-5-21-...-1001</text>
+<text x="276" y="146" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">Group SIDs</text>
+<text x="390" y="146" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Everyone  S-1-1-0</text>
+<text x="390" y="176" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Users  S-1-5-32-545</text>
+<text x="390" y="206" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">INTERACTIVE  S-1-5-4</text>
+<text x="390" y="236" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Administrators: deny only</text>
+<text x="276" y="266" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">Privileges</text>
+<text x="390" y="266" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">SeChangeNotify  Enabled</text>
+<text x="390" y="296" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">SeShutdown  Disabled</text>
+<text x="276" y="326" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">Integrity</text>
+<text x="390" y="326" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Medium  S-1-16-8192</text>
+<line x1="200" y1="237" x2="258" y2="210" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="700" y="70" width="170" height="64" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="785" y="98" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">explorer.exe</text>
+<text x="785" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">copy of the token</text>
+<rect x="700" y="190" width="170" height="64" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="785" y="218" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">powershell.exe</text>
+<text x="785" y="240" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">copy of the token</text>
+<line x1="640" y1="102" x2="698" y2="102" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="785" y1="134" x2="785" y2="188" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="700" y="310" width="170" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="785" y="336" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">results.txt</text>
+<text x="785" y="358" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">permission list</text>
+<line x1="785" y1="254" x2="785" y2="308" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="795" y="288" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">open file</text>
+<text x="560" y="404" font-size="13" text-anchor="middle" font-weight="normal" fill="#667085">Windows compares the token's SIDs with the file's entries.</text>
+<rect x="30" y="420" width="840" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="450" y="448" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Administrator account: Windows also builds a full token (Administrators enabled, High integrity, more privileges).</text>
+<text x="450" y="472" font-size="13" text-anchor="middle" font-weight="normal" fill="#667085">It is used only after an elevation is approved (Lesson 7.3).</text>
+</svg>

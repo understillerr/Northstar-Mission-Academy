@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="380" viewBox="0 0 860 380" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Northstar risks A, B and C on a likelihood and impact grid</title>
+<rect x="0" y="0" width="860" height="380" fill="#ffffff"/>
+<rect x="120" y="264" width="80" height="56" fill="#e8f3ec" stroke="#98a2b3"/>
+<text x="126" y="280" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">1</text>
+<rect x="200" y="264" width="80" height="56" fill="#e8f3ec" stroke="#98a2b3"/>
+<text x="206" y="280" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">2</text>
+<rect x="280" y="264" width="80" height="56" fill="#e8f3ec" stroke="#98a2b3"/>
+<text x="286" y="280" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">3</text>
+<rect x="360" y="264" width="80" height="56" fill="#e8f3ec" stroke="#98a2b3"/>
+<text x="366" y="280" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">4</text>
+<rect x="440" y="264" width="80" height="56" fill="#fdf3d8" stroke="#98a2b3"/>
+<text x="446" y="280" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">5</text>
+<rect x="120" y="208" width="80" height="56" fill="#e8f3ec" stroke="#98a2b3"/>
+<text x="126" y="224" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">2</text>
+<rect x="200" y="208" width="80" height="56" fill="#e8f3ec" stroke="#98a2b3"/>
+<text x="206" y="224" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">4</text>
+<rect x="280" y="208" width="80" height="56" fill="#fdf3d8" stroke="#98a2b3"/>
+<text x="286" y="224" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">6</text>
+<rect x="360" y="208" width="80" height="56" fill="#fdf3d8" stroke="#98a2b3"/>
+<text x="366" y="224" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">8</text>
+<rect x="440" y="208" width="80" height="56" fill="#fdf3d8" stroke="#98a2b3"/>
+<text x="446" y="224" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">10</text>
+<rect x="120" y="152" width="80" height="56" fill="#e8f3ec" stroke="#98a2b3"/>
+<text x="126" y="168" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">3</text>
+<rect x="200" y="152" width="80" height="56" fill="#fdf3d8" stroke="#98a2b3"/>
+<text x="206" y="168" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">6</text>
+<rect x="280" y="152" width="80" height="56" fill="#fdf3d8" stroke="#98a2b3"/>
+<text x="286" y="168" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">9</text>
+<rect x="360" y="152" width="80" height="56" fill="#fdf3d8" stroke="#98a2b3"/>
+<text x="366" y="168" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">12</text>
+<rect x="440" y="152" width="80" height="56" fill="#fbe0dc" stroke="#98a2b3"/>
+<text x="446" y="168" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">15</text>
+<rect x="120" y="96" width="80" height="56" fill="#e8f3ec" stroke="#98a2b3"/>
+<text x="126" y="112" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">4</text>
+<rect x="200" y="96" width="80" height="56" fill="#fdf3d8" stroke="#98a2b3"/>
+<text x="206" y="112" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">8</text>
+<rect x="280" y="96" width="80" height="56" fill="#fdf3d8" stroke="#98a2b3"/>
+<text x="286" y="112" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">12</text>
+<rect x="360" y="96" width="80" height="56" fill="#fbe0dc" stroke="#98a2b3"/>
+<text x="366" y="112" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">16</text>
+<rect x="440" y="96" width="80" height="56" fill="#fbe0dc" stroke="#98a2b3"/>
+<text x="446" y="112" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">20</text>
+<rect x="120" y="40" width="80" height="56" fill="#fdf3d8" stroke="#98a2b3"/>
+<text x="126" y="56" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">5</text>
+<rect x="200" y="40" width="80" height="56" fill="#fdf3d8" stroke="#98a2b3"/>
+<text x="206" y="56" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">10</text>
+<rect x="280" y="40" width="80" height="56" fill="#fbe0dc" stroke="#98a2b3"/>
+<text x="286" y="56" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">15</text>
+<rect x="360" y="40" width="80" height="56" fill="#fbe0dc" stroke="#98a2b3"/>
+<text x="366" y="56" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">20</text>
+<rect x="440" y="40" width="80" height="56" fill="#fbe0dc" stroke="#98a2b3"/>
+<text x="446" y="56" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">25</text>
+<text x="160" y="340" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">1</text>
+<text x="108" y="297" font-size="14" text-anchor="end" font-weight="normal" fill="#1d2939">1</text>
+<text x="240" y="340" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">2</text>
+<text x="108" y="241" font-size="14" text-anchor="end" font-weight="normal" fill="#1d2939">2</text>
+<text x="320" y="340" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">3</text>
+<text x="108" y="185" font-size="14" text-anchor="end" font-weight="normal" fill="#1d2939">3</text>
+<text x="400" y="340" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">4</text>
+<text x="108" y="129" font-size="14" text-anchor="end" font-weight="normal" fill="#1d2939">4</text>
+<text x="480" y="340" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">5</text>
+<text x="108" y="73" font-size="14" text-anchor="end" font-weight="normal" fill="#1d2939">5</text>
+<text x="320" y="364" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Impact (1 to 5)</text>
+<text x="40" y="180" font-size="15" font-weight="bold" text-anchor="middle" fill="#1d2939" transform="rotate(-90 40 180)">Likelihood (1 to 5)</text>
+<circle cx="480" cy="128" r="16" fill="#1d2939"/>
+<text x="480" y="134" font-size="17" text-anchor="middle" font-weight="bold" fill="#ffffff">C</text>
+<circle cx="400" cy="128" r="16" fill="#1d2939"/>
+<text x="400" y="134" font-size="17" text-anchor="middle" font-weight="bold" fill="#ffffff">A</text>
+<circle cx="240" cy="240" r="16" fill="#1d2939"/>
+<text x="240" y="246" font-size="17" text-anchor="middle" font-weight="bold" fill="#ffffff">B</text>
+<text x="560" y="60" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">Score = likelihood x impact</text>
+<rect x="560" y="80" width="22" height="22" fill="#fbe0dc" stroke="#98a2b3"/>
+<text x="592" y="96" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939">15 to 25: highest</text>
+<rect x="560" y="114" width="22" height="22" fill="#fdf3d8" stroke="#98a2b3"/>
+<text x="592" y="130" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939">5 to 12: middle</text>
+<rect x="560" y="148" width="22" height="22" fill="#e8f3ec" stroke="#98a2b3"/>
+<text x="592" y="164" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939">1 to 4: lowest</text>
+<text x="560" y="210" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">C: remote login, password only (20)</text>
+<text x="560" y="234" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">A: portal two months unpatched (16)</text>
+<text x="560" y="258" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">B: printer default password (4)</text>
+<text x="560" y="300" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">Ranked: C, then A, then B.</text>
+</svg>

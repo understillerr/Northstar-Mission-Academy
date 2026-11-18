@@ -1,0 +1,275 @@
+{
+  "module": "7",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "Why is Where-Object Status -eq Running better than Out-String | Select-String Running for finding running services?",
+      "options": [
+        "It's faster because it reads less text",
+        "It tests each object's Status property, so it's exact",
+        "It also finds services named Running",
+        "It works the same in every display width"
+      ],
+      "answer": 1,
+      "explanation": "Out-String makes the table one string, so Select-String returns the whole table.",
+      "lesson": "powershell"
+    },
+    {
+      "type": "choice",
+      "prompt": "LocalMachine is RemoteSigned and Process is Bypass. Which policy applies to that session?",
+      "options": [
+        "Bypass",
+        "RemoteSigned",
+        "Restricted",
+        "Undefined"
+      ],
+      "answer": 0,
+      "explanation": "Process has higher precedence than LocalMachine.",
+      "lesson": "powershell"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why isn't the execution policy a security boundary?",
+      "options": [
+        "It only runs on Windows PowerShell 5.1",
+        "It can only be set by Group Policy",
+        "It checks script files only, and users can override it per session",
+        "It blocks commands but never scripts"
+      ],
+      "answer": 2,
+      "explanation": "Code piped into powershell.exe -Command - isn't a script file. Use application control and logging.",
+      "lesson": "powershell"
+    },
+    {
+      "type": "choice",
+      "prompt": "An account called itadmin has a SID ending in -500. What is it?",
+      "options": [
+        "The built-in Administrator, renamed",
+        "A new admin account",
+        "The Guest account, renamed",
+        "A domain service account"
+      ],
+      "answer": 0,
+      "explanation": "RID 500 is always the built-in Administrator.",
+      "lesson": "windows-identity"
+    },
+    {
+      "type": "choice",
+      "prompt": "whoami /priv lists SeBackupPrivilege as Disabled. Can a program with this token use it?",
+      "options": [
+        "No, never",
+        "Only after a reboot",
+        "Only as SYSTEM",
+        "Yes, once it enables it"
+      ],
+      "answer": 3,
+      "explanation": "Disabled means held but not switched on.",
+      "lesson": "windows-identity"
+    },
+    {
+      "type": "choice",
+      "prompt": "A rehired employee's new account has the same name but can't open her old folders. Why?",
+      "options": [
+        "The name is locked for 30 days",
+        "The new account has a new SID",
+        "Her password changed",
+        "The folders are owned by SYSTEM"
+      ],
+      "answer": 1,
+      "explanation": "Windows never reuses a SID.",
+      "lesson": "windows-identity"
+    },
+    {
+      "type": "choice",
+      "prompt": "A folder has an inherited deny and an explicit allow for Contractors, both for Modify. Can a contractor modify files?",
+      "options": [
+        "Yes; the explicit allow is checked first",
+        "No; a deny always wins",
+        "No; inherited entries come first",
+        "Only over the network"
+      ],
+      "answer": 0,
+      "explanation": "Explicit entries are evaluated before inherited ones.",
+      "lesson": "windows-permissions"
+    },
+    {
+      "type": "choice",
+      "prompt": "A share grants Everyone: Full; NTFS grants Researchers: Read. What can a researcher do over the network?",
+      "options": [
+        "Full control",
+        "Read only",
+        "Modify",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Over the network, the more restrictive of the two layers applies.",
+      "lesson": "windows-permissions"
+    },
+    {
+      "type": "fill",
+      "prompt": "What is the default value of ConsentPromptBehaviorAdmin?",
+      "accepted": [
+        "5",
+        "five"
+      ],
+      "explanation": "The test machine's 0 meant administrators were elevated without a prompt.",
+      "lesson": "windows-permissions"
+    },
+    {
+      "type": "choice",
+      "prompt": "What is the difference between a service's state and its start type?",
+      "options": [
+        "State is configured; start type is current",
+        "They are the same setting",
+        "State applies only to tasks",
+        "State is current; start type is configured behavior"
+      ],
+      "answer": 3,
+      "explanation": "A manual service can be running; an automatic service can be stopped.",
+      "lesson": "windows-services"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why inspect a scheduled task's action and trigger rather than its name?",
+      "options": [
+        "A familiar label can hide a different command or condition",
+        "Task names are random and meaningless",
+        "Only administrators can read task names",
+        "Windows renames tasks on every run"
+      ],
+      "answer": 0,
+      "explanation": "The action shows what runs and the trigger when.",
+      "lesson": "windows-services"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which WMI consumer types should you look at first?",
+      "options": [
+        "NTEventLogEventConsumer only",
+        "Any consumer named SCM",
+        "CommandLineEventConsumer and ActiveScriptEventConsumer",
+        "Bindings with no filter"
+      ],
+      "answer": 2,
+      "explanation": "Those run a program or a script.",
+      "lesson": "windows-services"
+    },
+    {
+      "type": "choice",
+      "prompt": "The Security log is Circular with a 20 MB maximum. What happens to three-week-old events on a busy machine?",
+      "options": [
+        "They're compressed",
+        "They're archived to a new file",
+        "They're kept and new events refused",
+        "They're likely overwritten"
+      ],
+      "answer": 3,
+      "explanation": "Raise the maximum size or, better, forward events to a central collector.",
+      "lesson": "windows-logging"
+    },
+    {
+      "type": "choice",
+      "prompt": "A 4625 shows Logon Type 3 and Sub Status 0xC0000064. What happened?",
+      "options": [
+        "A keyboard logon with a wrong password",
+        "An account was locked out after many tries",
+        "A network logon with a user name that doesn't exist",
+        "A service failed to start under its account"
+      ],
+      "answer": 2,
+      "explanation": "Many in a row with different names suggest user-name guessing.",
+      "lesson": "windows-logging"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is \"event 7045\" alone not a precise description?",
+      "options": [
+        "IDs are unique only within a provider",
+        "7045 changes between builds",
+        "The System log has no fixed IDs",
+        "It is only used by Sysmon"
+      ],
+      "answer": 0,
+      "explanation": "\"System log, Service Control Manager, 7045\" is precise.",
+      "lesson": "windows-logging"
+    },
+    {
+      "type": "choice",
+      "prompt": "AMRunningMode is Passive and no other antivirus is installed. Is the laptop protected?",
+      "options": [
+        "Yes; Passive still remediates",
+        "Yes; Passive is the default",
+        "Only until the next update",
+        "No; nothing is blocking malware"
+      ],
+      "answer": 3,
+      "explanation": "Passive means Defender expects another product to be primary.",
+      "lesson": "endpoint-protection"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why might allowlisting stop a brand-new program that antivirus missed?",
+      "options": [
+        "It updates signatures faster",
+        "It blocks anything not approved",
+        "It checks behavior after start",
+        "It asks the cloud for a verdict"
+      ],
+      "answer": 1,
+      "explanation": "It doesn't need to recognize the program.",
+      "lesson": "endpoint-protection"
+    },
+    {
+      "type": "choice",
+      "prompt": "A laptop on a coffee shop's Wi-Fi shows NetworkCategory : Private. Why is that a problem?",
+      "options": [
+        "Private applies looser rules meant for trusted networks",
+        "Private turns the firewall off",
+        "Private blocks internet access",
+        "Private hides the PC from updates"
+      ],
+      "answer": 0,
+      "explanation": "An untrusted network should be Public.",
+      "lesson": "endpoint-protection"
+    },
+    {
+      "type": "choice",
+      "prompt": "Get-HotFix doesn't list an update. What should you check instead of concluding it's missing?",
+      "options": [
+        "The Defender signature date",
+        "The build against release health, and the update history",
+        "The size of the Windows folder",
+        "The list of running services"
+      ],
+      "answer": 1,
+      "explanation": "Get-HotFix lists only updates installed through Component Based Servicing.",
+      "lesson": "windows-baselines"
+    },
+    {
+      "type": "choice",
+      "prompt": "A laptop missed last month's security update. What must it install?",
+      "options": [
+        "Last month's update first",
+        "Every missed update in order",
+        "Only the next preview",
+        "This month's cumulative update"
+      ],
+      "answer": 3,
+      "explanation": "Each monthly security update contains all earlier fixes.",
+      "lesson": "windows-baselines"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does Server Core remove, and why does that help?",
+      "options": [
+        "The desktop and unneeded parts: less to patch and attack",
+        "All network roles: nothing can listen at all",
+        "PowerShell: no scripts can run on the server",
+        "Remote management: nobody can log in remotely"
+      ],
+      "answer": 0,
+      "explanation": "You manage the server remotely instead.",
+      "lesson": "windows-baselines"
+    }
+  ]
+}

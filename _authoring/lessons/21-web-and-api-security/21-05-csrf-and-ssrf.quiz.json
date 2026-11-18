@@ -1,0 +1,191 @@
+{
+  "lesson": "csrf-and-ssrf",
+  "sections": {
+    "CSRF and SSRF": [
+      {
+        "type": "choice",
+        "prompt": "The forged share had a valid cookie and valid fields. What could the server check that the attacker's page couldn't supply?",
+        "options": [
+          "The user's password on every request",
+          "An anti-CSRF token from its own form",
+          "The order of the form fields",
+          "The browser's version string"
+        ],
+        "answer": 1,
+        "explanation": "The other site's page can't read that form, so it can't include the value."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did SameSite=Lax stop the forged POST?",
+        "options": [
+          "The server refused every POST request",
+          "Lax cookies expire after one minute",
+          "The form fields were stripped by the browser",
+          "The browser left the cookie out of the cross-site POST"
+        ],
+        "answer": 3,
+        "explanation": "A cross-site POST isn't a safe top-level navigation."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why isn't SameSite=Lax enough on its own?",
+        "options": [
+          "GET still carries Lax cookies, and same-site requests aren't cross-site",
+          "Lax is ignored by every current browser",
+          "Lax only applies to cookies over plain http",
+          "Lax blocks the user's own form submissions"
+        ],
+        "answer": 0,
+        "explanation": "Browser behavior and defaults vary too, and an XSS flaw is same-site."
+      },
+      {
+        "type": "choice",
+        "prompt": "The blocklist refused 127.0.0.1 but imported from 2130706433. Why doesn't the allowlist share this weakness?",
+        "options": [
+          "It blocks every number in a URL",
+          "It resolves every name to 127.0.0.1",
+          "It compares parsed scheme, host and port with approved values",
+          "It has a longer list of blocked spellings"
+        ],
+        "answer": 2,
+        "explanation": "It must also refuse redirects, as the partner's /redirect showed."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Send the forged share without a browser": [
+      {
+        "type": "choice",
+        "prompt": "What does curl print?",
+        "options": [
+          "forbidden HTTP 403",
+          "sign in HTTP 401",
+          "shared HTTP 200",
+          "not found HTTP 404"
+        ],
+        "answer": 0,
+        "explanation": "The token isn't only for browsers."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is it refused even with a valid cookie?",
+        "options": [
+          "The cookie belongs to the wrong user",
+          "curl isn't a real browser",
+          "The request lacks the session's token",
+          "SameSite=Lax dropped the cookie"
+        ],
+        "answer": 2,
+        "explanation": "The request got past the session check."
+      },
+      {
+        "type": "choice",
+        "prompt": "sign in HTTP 401 appears. What's wrong?",
+        "options": [
+          "The Cookie header didn't match",
+          "The token was sent twice",
+          "The server is in open mode",
+          "Port 21501 is in use"
+        ],
+        "answer": 0,
+        "explanation": "The app compares the whole Cookie header."
+      }
+    ],
+    "Part 2: Fetch a local file through the import service": [
+      {
+        "type": "choice",
+        "prompt": "What does open mode do with the file:// URL?",
+        "options": [
+          "Refuses it as not approved",
+          "Fails with fetch failed",
+          "Redirects it to the partner",
+          "Imports the marker file's text"
+        ],
+        "answer": 3,
+        "explanation": "urllib opens file:// URLs by default."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does allowlist mode refuse it?",
+        "options": [
+          "The file is too large",
+          "The scheme isn't approved",
+          "The host is 127.0.0.1",
+          "The marker is made up"
+        ],
+        "answer": 1,
+        "explanation": "Only https is allowed."
+      }
+    ],
+    "Part 3: Test how exact the allowlist is": [
+      {
+        "type": "choice",
+        "prompt": "What happens to localhost?",
+        "options": [
+          "Refused: not an approved source",
+          "Imported, like 127.0.0.1",
+          "fetch failed",
+          "Redirected to 127.0.0.1"
+        ],
+        "answer": 0,
+        "explanation": "Exact means exact."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should an allowlist list?",
+        "options": [
+          "Every name for each host",
+          "Each real source, exactly",
+          "Only IP addresses",
+          "Only blocked hosts"
+        ],
+        "answer": 1,
+        "explanation": "Strict, one entry per real source."
+      }
+    ],
+    "Part 4: Write the fix recommendation for the import feature": [
+      {
+        "type": "choice",
+        "prompt": "Why not fix it by blocking 127.0.0.1?",
+        "options": [
+          "127.0.0.1 is needed by the partner",
+          "Blocking breaks the file:// scheme",
+          "Blocklists are slower than allowlists",
+          "127.1 and 2130706433 still got through"
+        ],
+        "answer": 3,
+        "explanation": "A text blocklist missed two spellings."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why connect to the address you checked?",
+        "options": [
+          "DNS can change between check and connection",
+          "It is faster than resolving twice",
+          "The partner only accepts IP addresses",
+          "Redirects need a fixed address"
+        ],
+        "answer": 0,
+        "explanation": "Resolve, refuse loopback, private and link-local, then connect to that address."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the network layer add?",
+        "options": [
+          "It replaces the allowlist",
+          "It allows file:// safely",
+          "A missed check isn't fatal",
+          "It removes redirect checks"
+        ],
+        "answer": 2,
+        "explanation": "The segment can't reach internal admin services or the metadata endpoint."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your import fix note.",
+        "expected": "Request: GET /import?url=http://127.0.0.1:21512/ to the import service. Evidence: in open mode the import returned the internal service's FAKE-internal-0001 token, directly and through the partner's /redirect, and read marker.txt through file://; in blocklist mode, 127.1 and 2130706433 still returned the token. Impact: anyone who can use the import can read internal services and local files the server can reach. Fix: (1) allow exactly one source, scheme https, host data.partner.example, port 443, compared on parsed values; (2) allow only https, which also refuses file://; (3) refuse redirects, because /redirect sent an approved fetch to the internal service; (4) resolve the host name, refuse loopback, private and link-local addresses, and connect to the address you checked; (5) put the import service on a segment that can't reach internal admin services or the metadata endpoint. Re-test: rerun every URL from block 4 and Part 2; all must be refused except the partner's data.",
+        "explanation": "Five layers, each tied to a lab line, and a re-test."
+      }
+    ]
+  }
+}

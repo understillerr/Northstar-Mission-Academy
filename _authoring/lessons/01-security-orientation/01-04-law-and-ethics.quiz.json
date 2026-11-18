@@ -1,0 +1,305 @@
+{
+ "lesson": "law-and-ethics",
+ "sections": {
+  "Computer crime law": [
+   {
+    "type": "choice",
+    "prompt": "A website accepts a request from your browser and shows you more than expected. Does that authorize deeper testing?",
+    "options": [
+     "Yes: anything a public server returns is open to testing",
+     "Yes: as long as nothing is changed, more testing is fine",
+     "No: reachability and authorization are different questions",
+     "No: only if the site uses a password does it need consent"
+    ],
+    "answer": 2,
+    "explanation": "A response does not establish consent. An application may be exposed accidentally or designed only for ordinary use."
+   },
+   {
+    "type": "choice",
+    "prompt": "What did Van Buren v. United States (2021) clarify about exceeding authorized access under section 1030(a)(2)?",
+    "options": [
+     "Misusing data from a part you may access is not, by itself, exceeding it",
+     "Any breach of an acceptable-use policy is now a federal computer crime",
+     "Security research on public websites no longer needs the owner's consent",
+     "Only computers with passwords count as protected under the federal law"
+    ],
+    "answer": 0,
+    "explanation": "The Court asked whether a part of the computer was open or closed to the person. It did not permit unauthorized exploration or settle state law, contract or other laws."
+   },
+   {
+    "type": "choice",
+    "prompt": "A friend says the 2022 DOJ charging policy means \"security research is legal now.\" Which is a correct reason this is wrong?",
+    "options": [
+     "It was struck down by the Supreme Court in the Van Buren decision",
+     "It covers research only when the researcher is paid by the owner",
+     "It applies only to computers outside the United States of America",
+     "It instructs federal prosecutors only; state prosecutors are unaffected"
+    ],
+    "answer": 3,
+    "explanation": "It is a prosecutor's guideline, not a law. It also does not stop the owner from suing, covers only access solely for good-faith research, can be revised, and is not permission from the owner."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which Arizona provision makes knowing access without authority an offense even if nothing is changed or taken?",
+    "options": [
+     "A.R.S. 13-2316, paragraph A.2",
+     "A.R.S. 13-2316, paragraph A.8",
+     "A.R.S. 13-2316, paragraph A.4",
+     "A.R.S. 13-2301, paragraph A.1"
+    ],
+    "answer": 1,
+    "explanation": "Paragraph A.8 does not require damage, copying or theft. Knowing access without authority is the whole offense, a class 6 felony."
+   }
+  ],
+  "Authorization in writing": [
+   {
+    "type": "choice",
+    "prompt": "Why can permission from a colleague who uses a system be insufficient?",
+    "options": [
+     "Using a system is not authority to approve testing it",
+     "Colleagues may only give permission by phone call",
+     "Only lawyers can give permission for a security test",
+     "A colleague's permission expires after one business day"
+    ],
+    "answer": 0,
+    "explanation": "Access is not approval authority. The person granting permission should be identified, and you should verify that they can actually approve the work."
+   },
+   {
+    "type": "choice",
+    "prompt": "A letter authorizes a read-only review of lab.example on Saturday. You change an account on mail.example on Sunday. Which limits are broken?",
+    "options": [
+     "Only the asset: mail.example",
+     "Asset, action and day: all three",
+     "Only the day: Sunday",
+     "None, if both are the same company"
+    ],
+    "answer": 1,
+    "explanation": "The computer, the action (changing an account, not a read-only review) and the day all differ. Any one of the three would put the action outside the letter."
+   },
+   {
+    "type": "choice",
+    "prompt": "During an authorized review of one laptop, you find a saved connection to a company file server that opens without a password. What do you do?",
+    "options": [
+     "Open it once to confirm the finding is real",
+     "Copy one file as proof for the written report",
+     "Keep testing, since it is the same company",
+     "Note it exists, don't open it, tell the contact"
+    ],
+    "answer": 3,
+    "explanation": "The server is out of scope: the authorization names one laptop and forbids other systems. Noting the connection is a useful finding; opening it would be unauthorized access."
+   },
+   {
+    "type": "choice",
+    "prompt": "The system owner tells you to stop in the middle of an authorized step. What happens to your permission?",
+    "options": [
+     "It ends at once; stop even mid-step",
+     "It lasts until the written end date",
+     "It ends after you finish the step",
+     "It continues until a lawyer confirms"
+    ],
+    "answer": 0,
+    "explanation": "Permission ends the moment the owner withdraws it. DOJ's charging policy treats an express revocation, such as a cease-and-desist letter, as the end of authorization."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Read the federal statute": [
+   {
+    "type": "choice",
+    "prompt": "In 18 U.S.C. section 1030, which subsection and paragraph define \"exceeds authorized access\"?",
+    "options": [
+     "(a)(2)",
+     "(a)(7)",
+     "(e)(6)",
+     "(g)"
+    ],
+    "answer": 2,
+    "explanation": "Subsection (e), paragraph (6): to access a computer with authorization and use that access to obtain or alter information the person is not entitled to. If the current text differs, note the date and the difference."
+   },
+   {
+    "type": "self",
+    "prompt": "In plain words, explain the difference between accessing without authorization and exceeding authorized access, with one new example of each.",
+    "expected": "Without authorization: no permission to use the computer at all (for example signing in to a stranger's email with a found password). Exceeding authorized access: allowed on the computer but going into a part closed to you (for example a student opening the teachers' grade database). One person has no permission; the other has some and goes past it.",
+    "explanation": "Check that your two examples differ in exactly that way."
+   }
+  ],
+  "Part 2: Read the Arizona statute": [
+   {
+    "type": "fill",
+    "prompt": "What felony class does A.R.S. 13-2316 give paragraph A.8 (knowing access)?",
+    "accepted": [
+     "class 6 felony",
+     "class 6",
+     "6"
+    ],
+    "explanation": "Subsection E makes it a class 6 felony. Paragraph A.8 prohibits knowingly accessing any computer, system, network, or software, program or data in one."
+   },
+   {
+    "type": "choice",
+    "prompt": "Item a. Deleting a coworker's files from a shared drive. Which paragraph of subsection A fits best?",
+    "options": [
+     "Paragraph 2",
+     "Paragraph 3",
+     "Paragraph 4",
+     "Paragraph 8"
+    ],
+    "answer": 0,
+    "explanation": "Paragraph 2: knowingly altering, damaging, deleting or destroying computer programs or data."
+   },
+   {
+    "type": "choice",
+    "prompt": "Item b. Installing a program on a school computer that secretly records what others type. Which paragraph?",
+    "options": [
+     "Paragraph 2",
+     "Paragraph 4",
+     "Paragraph 3",
+     "Paragraph 8"
+    ],
+    "answer": 2,
+    "explanation": "Paragraph 3: knowingly introducing a computer contaminant, here instructions designed to record information without the owner's permission."
+   },
+   {
+    "type": "choice",
+    "prompt": "Item c. Sending so many requests to a club's website that members can't load it. Which paragraph?",
+    "options": [
+     "Paragraph 4",
+     "Paragraph 2",
+     "Paragraph 3",
+     "Paragraph 8"
+    ],
+    "answer": 0,
+    "explanation": "Paragraph 4: disrupting services or denying them to authorized users."
+   },
+   {
+    "type": "choice",
+    "prompt": "Item d. Logging in to a neighbor's camera with a guessed password, only to look. Which paragraph?",
+    "options": [
+     "Paragraph 2",
+     "Paragraph 3",
+     "Paragraph 4",
+     "Paragraph 8"
+    ],
+    "answer": 3,
+    "explanation": "Paragraph 8: knowing access. Nothing was changed or taken, and it is still an offense."
+   },
+   {
+    "type": "self",
+    "prompt": "Step 4 (outside Arizona only). Your state's computer-crime statute: section number, and does it have an access-only offense like A.8?",
+    "expected": "A section number from your state legislature's official site and a yes or no, or a record of what you searched for if you could not find it in 10 minutes.",
+    "explanation": "The lesson gives no model answer for this step, so it is not scored."
+   }
+  ],
+  "Part 3: Classify eight scenarios": [
+   {
+    "type": "choice",
+    "prompt": "Scenario 1. You review the user accounts and logs of a VM you created for Northstar practice.",
+    "options": [
+     "Not authorized",
+     "Authorized",
+     "Unclear, stop and verify"
+    ],
+    "answer": 1,
+    "explanation": "You own the practice machine and the data on it. Nobody else's system is involved."
+   },
+   {
+    "type": "choice",
+    "prompt": "Scenario 2. A friend gives you their social-media password and asks you to check whether other users are vulnerable.",
+    "options": [
+     "Authorized",
+     "Not authorized",
+     "Unclear, stop and verify"
+    ],
+    "answer": 1,
+    "explanation": "Your friend cannot give permission for other users' accounts or the platform's systems. Only the platform could, in writing, for example through a bug bounty program."
+   },
+   {
+    "type": "choice",
+    "prompt": "Scenario 3. An instructor gives written permission to review one named training computer, read-only, during class. You stay within it.",
+    "options": [
+     "Not authorized",
+     "Authorized",
+     "Unclear, stop and verify"
+    ],
+    "answer": 1,
+    "explanation": "A person with authority gave written permission naming the computer, the method and the time. Stay inside all three."
+   },
+   {
+    "type": "choice",
+    "prompt": "Scenario 4. An online store's error page reveals a file folder. You want to download one customer record as proof.",
+    "options": [
+     "Not authorized",
+     "Authorized",
+     "Unclear, stop and verify"
+    ],
+    "answer": 0,
+    "explanation": "Nobody with authority agreed, and it would copy personal data. Report what the error page showed, where and when, to the store's contact. A report never needs someone else's data."
+   },
+   {
+    "type": "choice",
+    "prompt": "Scenario 5. You are authorized to list programs on one company laptop; your tool also shows a contractor's server on the same network.",
+    "options": [
+     "Laptop authorized; contractor's server not",
+     "Both authorized: same network, same email",
+     "Neither: the tool went past the laptop",
+     "Unclear for both: stop and verify first"
+    ],
+    "answer": 0,
+    "explanation": "The email does not name the server, and the IT manager may not be able to approve work on another organization's computer. Record only that it appeared, and ask for the contractor's written approval."
+   },
+   {
+    "type": "choice",
+    "prompt": "Scenario 6. Bug bounty rules allow testing www.shop.example. You want to try the login page at admin.shop.example.",
+    "options": [
+     "Authorized",
+     "Unclear, stop and verify",
+     "Not authorized"
+    ],
+    "answer": 2,
+    "explanation": "A different name is a different asset, even at the same company. Ask the program's contact whether it is in scope and wait for a written answer."
+   },
+   {
+    "type": "choice",
+    "prompt": "Scenario 7. Your manager says in the hallway: \"Can you get into the bookkeeper's mailbox and see whether the invoice arrived?\"",
+    "options": [
+     "Authorized",
+     "Unclear, stop and verify",
+     "Not authorized"
+    ],
+    "answer": 1,
+    "explanation": "The manager may or may not have authority over mailboxes, nothing is in writing, and \"get into\" names no method. The likely proper answer is that the email administrator does it."
+   },
+   {
+    "type": "choice",
+    "prompt": "Scenario 8. You own a smart plug: (a) read its settings in its app; (b) send test requests to the maker's online service.",
+    "options": [
+     "(a) and (b) both authorized",
+     "(a) not authorized; (b) authorized",
+     "(a) authorized; (b) not authorized",
+     "(a) and (b) both unclear"
+    ],
+    "answer": 2,
+    "explanation": "Reading your own device's settings is ordinary use. The service runs on the manufacturer's computers, and owning the plug gives you no authority over them."
+   }
+  ],
+  "Part 4: Repair a weak permission": [
+   {
+    "type": "self",
+    "prompt": "Step 1. \"Hey, feel free to test our stuff this weekend. Thx.\" List what is missing, using the five questions.",
+    "expected": "Who: nothing shows a marketing assistant can approve testing. What: \"our stuff\" names no asset. How: \"test\" names no method and forbids nothing. When: \"this weekend\" has no dates or times. What if: no stop conditions, contact or reporting instruction. Only being in writing is present.",
+    "explanation": "Check you covered all five questions."
+   },
+   {
+    "type": "self",
+    "prompt": "Step 2. Your written authorization for the neighbor's router. Paste it or summarize it.",
+    "expected": "Names the neighbor as owner (not rented from the provider), identifies the one router, allows viewing settings and listing recommended changes, forbids making changes or touching the provider's equipment, gives a date and time window, says stop and ask if the connection drops or anything unexpected appears, and sends recommendations to the neighbor only.",
+    "explanation": "Writing exercise only: do not send it or act on it. Someone who never met either of you should be able to tell exactly what is allowed."
+   },
+   {
+    "type": "self",
+    "prompt": "Step 3. Why does Northstar require specific written permission? Give a legal and a practical reason.",
+    "expected": "Legal: knowing access without authority can be a crime by itself under A.R.S. 13-2316 A.8, or unauthorized access that obtains information can violate 18 U.S.C. 1030(a)(2). Practical: writing records exactly what was agreed, protects the owner from surprise changes or outages, and protects you if someone later questions what you did.",
+    "explanation": "Not scored: check you named at least one law and one reason that has nothing to do with law."
+   }
+  ]
+ }
+}

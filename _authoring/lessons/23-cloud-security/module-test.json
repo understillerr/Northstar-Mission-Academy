@@ -1,0 +1,226 @@
+{
+  "module": "23",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "A component moves from IaaS to PaaS. Who now owns its guest OS?",
+      "options": [
+        "The provider",
+        "The customer",
+        "Both, as a shared layer",
+        "Nobody until named"
+      ],
+      "answer": 0,
+      "explanation": "On IaaS the guest OS is a customer duty; on PaaS the provider owns it.",
+      "lesson": "shared-responsibility"
+    },
+    {
+      "type": "choice",
+      "prompt": "A layer shows `owner + provider`. What does that mean for the named owner?",
+      "options": [
+        "The provider handles everything on that layer",
+        "The layer is a gap with no named owner",
+        "They still decide and maintain how it is set",
+        "They only review the provider's settings"
+      ],
+      "answer": 2,
+      "explanation": "Treating shared as provider creates a gap.",
+      "lesson": "shared-responsibility"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does surviving a regional failure need?",
+      "options": [
+        "A copy in another region",
+        "A second zone in the region",
+        "Zone IDs instead of zone names",
+        "A larger instance in one zone"
+      ],
+      "answer": 0,
+      "explanation": "A regional failure removes every zone in it.",
+      "lesson": "shared-responsibility"
+    },
+    {
+      "type": "choice",
+      "prompt": "How do NSG rules decide, compared with security group rules?",
+      "options": [
+        "NSG: any allow matches; SG: first match by priority",
+        "Both stop at the first rule in display order",
+        "NSG: first match by priority; SG: any allow matches",
+        "Both combine every rule and any deny wins"
+      ],
+      "answer": 2,
+      "explanation": "That is why the allow at 300 beat the deny at 4000.",
+      "lesson": "cloud-networking"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why give each plane its own credentials?",
+      "options": [
+        "A leaked app credential can't do management actions",
+        "Data tokens can't be stored in the same vault",
+        "The management API rejects any second factor",
+        "Each plane is billed to a separate account"
+      ],
+      "answer": 0,
+      "explanation": "Deleting snapshots is a control-plane action the data token can't perform.",
+      "lesson": "cloud-networking"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does an Allow statement with NotAction iam:* and Resource * grant?",
+      "options": [
+        "Only IAM actions, on every resource",
+        "Nothing until a Deny is added",
+        "Every IAM action except the listed ones",
+        "Every action not listed, on every resource"
+      ],
+      "answer": 3,
+      "explanation": "The deployer could read cohort.csv from the research bucket.",
+      "lesson": "cloud-iam"
+    },
+    {
+      "type": "choice",
+      "prompt": "An Owner role is assigned at a management group. Where does it apply?",
+      "options": [
+        "Only at the management group itself",
+        "At that scope and every scope below it",
+        "Only where a second assignment is made",
+        "Only to resources created after it"
+      ],
+      "answer": 1,
+      "explanation": "Azure inherits assignments down the hierarchy.",
+      "lesson": "cloud-iam"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why can't the holder of a signed link extend its expiry?",
+      "options": [
+        "The expiry is part of what is signed",
+        "The store keeps a list of used links",
+        "Links work only from one IP address",
+        "The expiry is checked by the browser"
+      ],
+      "answer": 0,
+      "explanation": "Only someone with the signing secret can issue a longer link.",
+      "lesson": "cloud-storage"
+    },
+    {
+      "type": "choice",
+      "prompt": "Who can restore a snapshot shared with all?",
+      "options": [
+        "Only Northstar's accounts",
+        "Any AWS account",
+        "Only the database owner",
+        "Nobody without the network"
+      ],
+      "answer": 1,
+      "explanation": "That gives them the data without touching Northstar's database or network.",
+      "lesson": "cloud-storage"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which record answers who made a change and exactly when?",
+      "options": [
+        "Configuration history",
+        "The posture score",
+        "The exceptions file",
+        "The audit log"
+      ],
+      "answer": 3,
+      "explanation": "Configuration history answers what the setting was.",
+      "lesson": "cloud-logging"
+    },
+    {
+      "type": "choice",
+      "prompt": "What should happen when a posture exception expires?",
+      "options": [
+        "The finding comes back",
+        "The check is silenced",
+        "The score is reset",
+        "The rule is deleted"
+      ],
+      "answer": 0,
+      "explanation": "Renewal is a recorded decision, not a change to the check.",
+      "lesson": "cloud-logging"
+    },
+    {
+      "type": "choice",
+      "prompt": "When are errorCode and errorMessage present in a CloudTrail record?",
+      "options": [
+        "On every management event",
+        "Only on data events",
+        "Only when the call failed",
+        "Only on console sign-ins"
+      ],
+      "answer": 2,
+      "explanation": "A short list of failed calls is high value.",
+      "lesson": "cloud-logging"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is an S3 object key in a Lambda event untrusted?",
+      "options": [
+        "The uploader chose the file name",
+        "S3 rewrites keys before sending them",
+        "Lambda drops the encoding on purpose",
+        "The key is signed by the uploader"
+      ],
+      "answer": 0,
+      "explanation": "Decode it, then validate it against an allowlist.",
+      "lesson": "iac-and-serverless"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does marking a Terraform value sensitive change?",
+      "options": [
+        "What is stored, not what is printed",
+        "Both what is printed and stored",
+        "What is printed, not what is stored",
+        "Neither, unless state is remote"
+      ],
+      "answer": 2,
+      "explanation": "terraform.tfstate still held the password in plain text.",
+      "lesson": "iac-and-serverless"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is deactivation the first step for a leaked key?",
+      "options": [
+        "It is reversible and keeps the key ID searchable",
+        "It also ends every session made from the key",
+        "It is faster to apply than deletion",
+        "It removes the attacker's backup-svc user"
+      ],
+      "answer": 0,
+      "explanation": "Deletion is permanent; temporary sessions still need their own deny.",
+      "lesson": "cloud-ir"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is billing a backup signal and not the main detection?",
+      "options": [
+        "Billing never shows a new region",
+        "Cost alerts can't name a service",
+        "Billing needs 90 days of history",
+        "Billing data lags by up to 24 hours"
+      ],
+      "answer": 3,
+      "explanation": "Audit-log and posture checks catch misuse sooner.",
+      "lesson": "cloud-ir"
+    },
+    {
+      "type": "choice",
+      "prompt": "When is a teardown finished?",
+      "options": [
+        "When the responder says every resource is removed",
+        "When only expected resources and labeled evidence remain",
+        "When the billing alert for the region has stopped",
+        "When the attacker's key has been deleted for good"
+      ],
+      "answer": 1,
+      "explanation": "Verified against a fresh all-region inventory.",
+      "lesson": "cloud-ir"
+    }
+  ]
+}

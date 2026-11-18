@@ -1,0 +1,375 @@
+{
+  "lesson": "bash-scripting",
+  "sections": {
+    "Variables, loops and conditionals in Bash": [
+      {
+        "type": "choice",
+        "prompt": "A script contains count = 5. What goes wrong?",
+        "options": [
+          "Bash sets count to the text 5 with a space in front",
+          "Bash compares count with 5 and only sets a status",
+          "Bash skips the line silently and leaves count empty",
+          "Bash runs count as a command with the arguments = and 5"
+        ],
+        "answer": 3,
+        "explanation": "The real run printed count: command not found. Write count=5 with no spaces."
+      },
+      {
+        "type": "choice",
+        "prompt": "A user runs ./per-file.sh \"q3 report.log\". How often does the loop run with for f in \"$@\", and with for f in $@?",
+        "options": [
+          "Twice with \"$@\", once with $@",
+          "Once with \"$@\", twice with $@",
+          "Once with either form",
+          "Twice with either form"
+        ],
+        "answer": 1,
+        "explanation": "Unquoted, the name splits at the space into q3 and report.log."
+      },
+      {
+        "type": "choice",
+        "prompt": "In by-source.sh, what changes if [[ $ip == 10.* ]] is written [[ $ip == \"10.*\" ]]?",
+        "options": [
+          "It becomes literal text, so every address is labeled external",
+          "Nothing: it still matches any address starting with 10.",
+          "It now matches only addresses that end in .10",
+          "Bash rejects it with a syntax error inside [[ ]]"
+        ],
+        "answer": 0,
+        "explanation": "An unquoted right side of == inside [[ ]] is a wildcard pattern."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does users-by-source.sh read its loop with done < \"$tmp\" instead of a pipe?",
+        "options": [
+          "Reading from a file is faster than reading a pipe",
+          "A piped loop runs in a subshell, so its count is lost",
+          "A pipe can carry only one line at a time to read",
+          "while read can't read from a pipe in Bash at all"
+        ],
+        "answer": 1,
+        "explanation": "Reading from the file keeps the loop in the main shell, so external survives it."
+      }
+    ],
+    "Turning a one-liner into a safe script": [
+      {
+        "type": "choice",
+        "prompt": "A script pipes grep into wc -l and checks $? to see whether the log was read. Why can't it trust that?",
+        "options": [
+          "grep never sets a status inside a pipe; set -e fixes it",
+          "wc -l fails whenever grep fails; set -u fixes it",
+          "$? holds the first command's status; $! fixes it",
+          "The status is wc -l's, which succeeds anyway; set -o pipefail fixes it"
+        ],
+        "answer": 3,
+        "explanation": "With pipefail, the pipeline returns grep's status 2 for a missing log."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does failed-logins.sh wrap its first grep in { ... || true; }?",
+        "options": [
+          "grep exits 1 on no match, which kills the script under set -e",
+          "grep prints its errors to standard output without it",
+          "It makes grep count lines instead of printing them",
+          "It hides permission errors from the person running it"
+        ],
+        "answer": 0,
+        "explanation": "Without it, noguard.sh returned status 1 on a log with no failed logins, which means flagged."
+      },
+      {
+        "type": "choice",
+        "prompt": "A root cleanup script runs rm $dir/* and $dir is unset. What happens, and what is the fix?",
+        "options": [
+          "It removes nothing, because rm needs a folder name",
+          "It deletes only the script's own folder by default",
+          "It becomes rm /*; use set -u and check the variable first",
+          "Bash refuses to run rm while a variable is empty"
+        ],
+        "answer": 2,
+        "explanation": "Also check it is a directory before deleting, and quote it: \"$dir\"/*."
+      },
+      {
+        "type": "choice",
+        "prompt": "A script runs cd \"$dir\" and then rm *, and a user's file is named -rf. What is the fix?",
+        "options": [
+          "Use rm -- * or rm ./*",
+          "Use rm -f * instead",
+          "Run the script as root",
+          "Quote the star as \"*\""
+        ],
+        "answer": 0,
+        "explanation": "Otherwise the file name becomes options to rm."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Write a counting script": [
+      {
+        "type": "choice",
+        "prompt": "What must count-users.sh start with?",
+        "options": [
+          "set -e, then the line #!/bin/sh",
+          "#!/usr/bin/python3, then import sys",
+          "#!/usr/bin/env bash, then set -euo pipefail",
+          "set -x, then #!/usr/bin/env bash"
+        ],
+        "answer": 2,
+        "explanation": "The shebang must be the first line."
+      },
+      {
+        "type": "fill",
+        "prompt": "With no arguments, which status does the script exit with?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "It prints a usage line to standard error first."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is grep -c guarded with || true?",
+        "options": [
+          "grep -c exits 1 when the count is 0",
+          "grep -c prints nothing when the count is 0",
+          "grep -c needs it to read more than one file",
+          "grep -c fails on any file name with a space"
+        ],
+        "answer": 0,
+        "explanation": "Under set -e, that exit 1 would stop the script."
+      }
+    ],
+    "Part 2: Run it three ways": [
+      {
+        "type": "fill",
+        "prompt": "What count does the script print for auth.log?",
+        "accepted": [
+          "11",
+          "eleven"
+        ],
+        "explanation": "A different count means the pattern isn't exactly invalid user."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which statuses do the auth.log and clean.log runs give?",
+        "options": [
+          "0, then 1",
+          "1 for both",
+          "2 for both",
+          "0 for both"
+        ],
+        "answer": 3,
+        "explanation": "clean.log prints clean.log: 0."
+      },
+      {
+        "type": "choice",
+        "prompt": "clean.log prints nothing and gives status 1. What is missing?",
+        "options": [
+          "The chmod +x step",
+          "The || true guard",
+          "The usage line",
+          "The set -u option"
+        ],
+        "answer": 1,
+        "explanation": "set -e stopped the script on grep's no match."
+      }
+    ],
+    "Part 3: Watch two silent failures": [
+      {
+        "type": "choice",
+        "prompt": "What does the unquoted $f do with the folder path portal logs/auth.log?",
+        "options": [
+          "Splits into portal and logs/auth.log, so grep exits 2",
+          "Counts 11, the same as the quoted form does",
+          "Counts 0 and returns status 0 without errors",
+          "Makes Bash refuse to start the loop at all"
+        ],
+        "answer": 0,
+        "explanation": "Quoted, it counts 11 with status 0."
+      },
+      {
+        "type": "choice",
+        "prompt": "Without pipefail, what does the pipeline give for the missing log?",
+        "options": [
+          "A grep error and status 2 from the pipe",
+          "A grep error, a count of 0 and status 0",
+          "No output at all and status 1",
+          "A hang while it waits for input"
+        ],
+        "answer": 1,
+        "explanation": "A confident wrong answer."
+      },
+      {
+        "type": "fill",
+        "prompt": "With pipefail, which status does that pipeline return?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "grep's status comes through."
+      }
+    ],
+    "Part 4: Feed it a hostile file name": [
+      {
+        "type": "choice",
+        "prompt": "With -- in place, what line does the script print for the empty file -c?",
+        "options": [
+          "-c: 1",
+          "-c: 11",
+          "No line for -c",
+          "-c: 0"
+        ],
+        "answer": 3,
+        "explanation": "auth.log still prints 11."
+      },
+      {
+        "type": "choice",
+        "prompt": "Without --, why does the line change to -c: 1?",
+        "options": [
+          "grep took -c as its count option and counted the piped line",
+          "The empty file named -c holds one hidden line",
+          "grep counted the file name itself as one match",
+          "The script counted auth.log twice by mistake"
+        ],
+        "answer": 0,
+        "explanation": "The report was on data that wasn't the file it was given."
+      },
+      {
+        "type": "choice",
+        "prompt": "The run seems to hang. What did you leave out?",
+        "options": [
+          "The -- before the pattern",
+          "The copy of auth.log",
+          "The printf ... | part",
+          "The chmod +x step"
+        ],
+        "answer": 2,
+        "explanation": "Press Ctrl+C and run it with the printf part."
+      }
+    ],
+    "Part 5: Close the hole that `|| true` leaves": [
+      {
+        "type": "choice",
+        "prompt": "Before the fix, what does the script give for missing.log?",
+        "options": [
+          "missing.log: with no number, and status 0",
+          "An error message and status 2",
+          "missing.log: 0 and status 1",
+          "No output at all and status 0"
+        ],
+        "answer": 0,
+        "explanation": "Success reported on a file the script never read."
+      },
+      {
+        "type": "fill",
+        "prompt": "After the fix, which status does missing.log give?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "Part 2's results stay unchanged."
+      },
+      {
+        "type": "choice",
+        "prompt": "The fixed script still gives status 0. What is wrong?",
+        "options": [
+          "The trap removed the file too early",
+          "pipefail was turned off inside the loop",
+          "The check is after the grep line or lacks a !",
+          "The usage line goes to standard output"
+        ],
+        "answer": 2,
+        "explanation": "The check must refuse the file before grep runs."
+      }
+    ],
+    "Part 6: Add a function, a temporary file and an exit-status answer": [
+      {
+        "type": "fill",
+        "prompt": "What count does 203.0.113.45 get on auth.log?",
+        "accepted": [
+          "7",
+          "seven"
+        ],
+        "explanation": "192.0.2.77 gets 4; together the 11 from part 2."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which exit status does the auth.log run give?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "Both addresses are external, so external ends at 1 and that is the status."
+      },
+      {
+        "type": "choice",
+        "prompt": "auth.log prints the right lines but status 0. What is wrong?",
+        "options": [
+          "The loop read from a pipe, so its variable was lost",
+          "The temporary file was removed too early",
+          "The grep guard is missing from the script",
+          "The pattern matched Failed password instead"
+        ],
+        "answer": 0,
+        "explanation": "Read from the temporary file with done < \"$tmp\"."
+      }
+    ],
+    "Part 7: Check your scripts with ShellCheck": [
+      {
+        "type": "choice",
+        "prompt": "ShellCheck reports SC2086. What does it mean?",
+        "options": [
+          "A variable set inside a piped loop",
+          "A missing shebang line at the top",
+          "A command that isn't installed yet",
+          "An unquoted variable: add double quotes"
+        ],
+        "answer": 3,
+        "explanation": "Fix and run it again."
+      },
+      {
+        "type": "choice",
+        "prompt": "ShellCheck gives status 0 for count-users-nodash.sh. Does that prove it correct?",
+        "options": [
+          "Yes: ShellCheck catches every option bug",
+          "No: the missing -- bug from part 4 remains",
+          "Yes: status 0 means the script is safe",
+          "No: ShellCheck can't read Bash scripts"
+        ],
+        "answer": 1,
+        "explanation": "A clean report isn't proof."
+      }
+    ],
+    "Part 8: Write it from blank, against a test": [
+      {
+        "type": "choice",
+        "prompt": "What does the first run of the checker print at the end?",
+        "options": [
+          "A FAIL line: no down-hosts.sh yet",
+          "7 of 7 passed on the first run",
+          "A SyntaxError in the checker",
+          "0 of 7 passed, then a summary"
+        ],
+        "answer": 0,
+        "explanation": "When your code is right, the last line is 7 of 7 passed."
+      },
+      {
+        "type": "choice",
+        "prompt": "The case with the host downtown01 fails. Why?",
+        "options": [
+          "Your script is missing set -euo pipefail",
+          "Your pattern matches down anywhere on the line",
+          "ShellCheck wasn't run before the test file",
+          "The temporary file wasn't removed at exit"
+        ],
+        "answer": 1,
+        "explanation": "Match the status at the end of the line."
+      },
+      {
+        "type": "self",
+        "prompt": "How many runs did it take, and which case held out longest?",
+        "expected": "Per learner. The last line should read 7 of 7 passed and ShellCheck should report nothing. The case that held out longest is the one to practise.",
+        "explanation": "The sample answer uses grep, cut and sort with || true and no loop."
+      }
+    ]
+  }
+}

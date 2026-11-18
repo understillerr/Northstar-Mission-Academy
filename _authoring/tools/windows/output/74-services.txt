@@ -1,0 +1,222 @@
+﻿PS> Parent chain of this PowerShell process (Win32_Process)
+powershell.exe               PID 17732   parent 8676
+powershell.exe               PID 8676    parent 15196
+explorer.exe                 PID 15196   parent 15124
+
+
+PS> Get-CimInstance Win32_Process -Filter "Name='lsass.exe' OR Name='services.exe' OR Name='wininit.exe' OR Name='smss.exe'" | Select-Object Name, ProcessId, ParentProcessId
+
+Name         ProcessId ParentProcessId
+----         --------- ---------------
+smss.exe           964               4
+wininit.exe       1420            1320
+services.exe      1536            1420
+lsass.exe         1604            1420
+
+
+
+
+PS> Get-CimInstance Win32_Process -Filter "Name='svchost.exe'" | Group-Object ParentProcessId | Select-Object Count, Name
+
+Count Name
+----- ----
+   90 1536
+
+
+
+
+PS> Get-Service -Name NSLabTestSvc, EventLog, WinDefend | Select-Object Name, Status, StartType
+
+Name          Status StartType
+----          ------ ---------
+EventLog     Running Automatic
+NSLabTestSvc Stopped    Manual
+WinDefend    Running Automatic
+
+
+
+
+PS> Get-CimInstance Win32_Service -Filter "Name='NSLabTestSvc' OR Name='EventLog' OR Name='Spooler'" | Select-Object Name, StartMode, StartName, PathName
+
+
+Name      : EventLog
+StartMode : Auto
+StartName : NT AUTHORITY\LocalService
+PathName  : C:\WINDOWS\System32\svchost.exe -k LocalServiceNetworkRestricted -p
+
+Name      : Spooler
+StartMode : Auto
+StartName : LocalSystem
+PathName  : C:\WINDOWS\System32\spoolsv.exe
+
+Name      : NSLabTestSvc
+StartMode : Manual
+StartName : LocalSystem
+PathName  : C:\Windows\System32\cmd.exe /c exit 0
+
+
+
+
+
+PS> sc.exe qc NSLabTestSvc
+[SC] QueryServiceConfig SUCCESS
+
+SERVICE_NAME: NSLabTestSvc
+        TYPE               : 10  WIN32_OWN_PROCESS 
+        START_TYPE         : 3   DEMAND_START
+        ERROR_CONTROL      : 1   NORMAL
+        BINARY_PATH_NAME   : C:\Windows\System32\cmd.exe /c exit 0
+        LOAD_ORDER_GROUP   : 
+        TAG                : 0
+        DISPLAY_NAME       : Northstar lab test service
+        DEPENDENCIES       : 
+        SERVICE_START_NAME : LocalSystem
+
+
+PS> Get-CimInstance Win32_Service | Group-Object StartName | Sort-Object Count -Descending | Select-Object Count, Name
+
+Count Name                       
+----- ----                       
+  227 LocalSystem                
+   70 NT AUTHORITY\LocalService  
+   24                            
+   23 NT AUTHORITY\NetworkService
+    1 NT SERVICE\McmSvc          
+
+
+
+
+PS> Services outside C:\Windows whose path has a space and no quotes
+
+
+Name      : DigiRefresh
+StartMode : Auto
+PathName  : C:\Program Files\Avid\Pro Tools\MMERefresh.exe -s
+
+Name      : NTKDaemonService
+StartMode : Auto
+PathName  : C:\Program Files\Common Files\Native Instruments\NTK\NTKDaemon.exe
+
+Name      : Parsec
+StartMode : Auto
+PathName  : C:\Program Files\Parsec\pservice.exe
+
+
+
+
+
+PS> Get-ScheduledTask | Group-Object State | Select-Object Name, Count
+
+Name     Count
+----     -----
+Ready      237
+Running      3
+Disabled    46
+
+
+
+
+PS> Get-ScheduledTask -TaskName ScheduledDefrag: State, Actions, Principal
+
+TaskName        State
+--------        -----
+ScheduledDefrag Ready
+
+
+
+
+Execute   : %windir%\system32\defrag.exe
+Arguments : -c -h -o -$
+
+
+
+
+
+UserId   : SYSTEM
+RunLevel : Highest
+
+
+
+
+
+PS> Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
+
+
+SecurityHealth          : C:\WINDOWS\system32\SecurityHealthSystray.exe
+RtkAudUService          : "C:\WINDOWS\System32\RtkAudUService64.exe" -background
+Autodesk Access         : "C:\Program Files\Autodesk\AdODIS\V1\Access\AdskAccessCore.exe" --minimizedUi --autoLaunch
+Autodesk Access Service : "C:\Program Files\Autodesk\AdODIS\V1\Setup\AdskAccessService.exe" --autoLaunch
+DigidesignMMERefresh    : "C:\Program Files\Avid\Pro Tools\MMERefresh.exe"
+Desktop Connector       : C:\Program Files\Autodesk\Desktop Connector\DesktopConnector.Applications.Tray.exe StartType:Auto
+Focusrite Notifier      : "C:\Program Files\Focusrite\Drivers\Focusrite Notifier.exe"
+Corsair iCUE5 Software  : "C:\Program Files\Corsair\Corsair iCUE5 Software (1)\iCUE Launcher.exe" --autorun
+
+
+
+
+
+PS> Get-ItemProperty HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
+
+
+Discord                                                  : "C:\Users\learner\AppData\Local\Discord\Update.exe" --processStart Discord.exe
+LGHUB                                                    : "C:\Program Files\LGHUB\system_tray\lghub_system_tray.exe" --minimized
+RiotClient                                               : C:\Riot Games\Riot Client\RiotClientServices.exe --launch-background-mode
+Grass                                                    : C:\Program Files\Grass\Grass.exe --flag1 --flag2
+Kryptex                                                  : "C:\Program Files\Kryptex\Kryptex.exe" --from-startup
+EADM                                                     : "C:\Program Files\Electronic Arts\EA Desktop\EA Desktop\EALauncher.exe" -silent
+Parsec.App.0                                             : C:\Program Files\Parsec\parsecd.exe app_silent=1
+OneDrive                                                 : "C:\Program Files\Microsoft OneDrive\OneDrive.exe" /background
+electron.app.Notion                                      : C:\Users\learner\AppData\Local\Programs\Notion\Notion.exe --open-at-login
+Teams                                                    : "C:\Users\learner\AppData\Local\Microsoft\WindowsApps\MSTeams_8wekyb3d8bbwe\ms-teams.exe" msteams:system-initiated
+Grammarly                                                : "C:\Users\learner\AppData\Local\Grammarly\DesktopIntegrations\Grammarly.Desktop.exe" --autostart
+MicrosoftEdgeAutoLaunch_C2560D5A7B6C36EC1BC6467CFFF49671 : "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --no-startup-window --win-session-start
+
+
+
+
+
+PS> Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\NSLabTestSvc | Select-Object DisplayName, ImagePath, Start, Type, ObjectName
+
+
+DisplayName : Northstar lab test service
+ImagePath   : C:\Windows\System32\cmd.exe /c exit 0
+Start       : 3
+Type        : 16
+ObjectName  : LocalSystem
+
+
+
+
+
+PS> WMI event subscriptions: Get-CimInstance -Namespace root\subscription -ClassName __EventFilter, __EventConsumer, __FilterToConsumerBinding
+__EventFilter count: 1
+
+
+Name                : SCM Event Log Filter
+Query               : select * from MSFT_SCMEventLogEvent
+CommandLineTemplate : 
+
+
+
+__EventConsumer count: 1
+
+
+Name                : SCM Event Log Consumer
+Query               : 
+CommandLineTemplate : 
+
+
+
+__FilterToConsumerBinding count: 1
+
+
+Name                : 
+Query               : 
+CommandLineTemplate : 
+
+
+
+
+
+
+

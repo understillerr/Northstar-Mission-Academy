@@ -1,0 +1,386 @@
+{
+  "lesson": "tokens",
+  "sections": {
+    "Token validation": [
+      {
+        "type": "choice",
+        "prompt": "A service checks a token's signature but ignores exp. What does that enable?",
+        "options": [
+          "Anyone can forge new tokens",
+          "Tokens for other services work",
+          "The token's claims become secret",
+          "A stolen or old token works forever"
+        ],
+        "answer": 3,
+        "explanation": "A token captured at any point stays valid, though its signature is genuine."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the aud claim protect against?",
+        "options": [
+          "A token issued for one service being replayed against another",
+          "A token being read by anyone who intercepts it",
+          "A token being used after its expiry time",
+          "A token signed with a key nobody trusts"
+        ],
+        "answer": 0,
+        "explanation": "Each service checks that aud names it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why isn't \"the request has a bearer token\" enough to let it through?",
+        "options": [
+          "Bearer tokens are always sent in plain text over the network",
+          "A bearer token can only be used once per session",
+          "The token could be forged, expired, for another service or lack scope",
+          "Bearer tokens never carry the user's identity"
+        ],
+        "answer": 2,
+        "explanation": "A token must be validated, not merely present."
+      },
+      {
+        "type": "choice",
+        "prompt": "A token has a perfect signature from the real key but iss is evil.example. What should the portal do?",
+        "options": [
+          "Reject it: every check is separate",
+          "Accept it: the signature proves it",
+          "Accept it if aud names the portal",
+          "Reject it only if exp has passed"
+        ],
+        "answer": 0,
+        "explanation": "Only the issuer check rejects it."
+      }
+    ],
+    "JWT and token claims": [
+      {
+        "type": "choice",
+        "prompt": "A JWT's claims are base64url that anyone can decode. Why is it still safe for the client to hold it?",
+        "options": [
+          "base64url is encrypted with the server's secret key",
+          "The client can't read the token's middle part at all",
+          "The signature stops anyone changing or forging claims without the key",
+          "The token is only valid on the client's own device"
+        ],
+        "answer": 2,
+        "explanation": "The signature guarantees integrity and origin, not confidentiality: no secret data in the payload."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which rule defeats the \"alg:none\" attack?",
+        "options": [
+          "Pin the algorithm in the verifier's own configuration",
+          "Check that the typ header says JWT",
+          "Check the exp claim before the signature",
+          "Decode the header with base64url first"
+        ],
+        "answer": 0,
+        "explanation": "Never trust the header's alg."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is a stateless JWT harder to revoke than a server-side session?",
+        "options": [
+          "Its signature can't be checked once it's issued",
+          "It's encrypted, so the server can't read its jti",
+          "It's stored in the browser, out of the server's reach",
+          "It isn't stored on the server, so there's no record to delete"
+        ],
+        "answer": 3,
+        "explanation": "It stays valid until exp."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two mitigations help with JWT revocation?",
+        "options": [
+          "Longer lifetimes, and a second signature on each token",
+          "Short lifetimes with refresh tokens, and a jti denylist",
+          "Removing exp, and checking iss twice on each request",
+          "Encrypting the payload, and rotating the aud claim"
+        ],
+        "answer": 1,
+        "explanation": "The denylist is kept for sensitive systems."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Reject a token from the wrong issuer": [
+      {
+        "type": "choice",
+        "prompt": "What does the check print for the token from evil.example?",
+        "options": [
+          "(False, \"untrusted iss 'evil.example'\")",
+          "(True, {'sub': 'jlee', 'iss': 'evil.example'})",
+          "(False, 'bad signature')",
+          "(False, 'expired (exp)')"
+        ],
+        "answer": 0,
+        "explanation": "The signature is genuine; only the issuer check fails."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the result show?",
+        "options": [
+          "The real secret key has leaked to evil.example",
+          "A good signature is not enough; every check is separate",
+          "HS256 can't sign tokens for other issuers",
+          "The issuer check runs before the signature check"
+        ],
+        "answer": 1,
+        "explanation": "The token was signed with the real key."
+      },
+      {
+        "type": "choice",
+        "prompt": "You get ModuleNotFoundError naming jwt_demo. What's wrong?",
+        "options": [
+          "Your verify_hs256 has lost its iss check",
+          "openssl isn't Ubuntu 24.04's OpenSSL 3",
+          "issuer.key hasn't been created yet",
+          "You're not in ~/m10lab/tokens or jwt_demo.py is missing"
+        ],
+        "answer": 3,
+        "explanation": "True instead would mean verify_hs256 lost its iss check."
+      }
+    ],
+    "Part 2: Read a token's claims without any key": [
+      {
+        "type": "choice",
+        "prompt": "What does the decoded first part show?",
+        "options": [
+          "{\"alg\": \"HS256\", \"typ\": \"JWT\"}",
+          "{\"sub\": \"jlee\", \"iss\": \"id.lab.test\"}",
+          "The signature bytes in hex",
+          "An error: the part is encrypted"
+        ],
+        "answer": 0,
+        "explanation": "The second part is every claim."
+      },
+      {
+        "type": "fill",
+        "prompt": "What exp value do the decoded claims show?",
+        "accepted": [
+          "1793360900",
+          "\"exp\": 1793360900"
+        ],
+        "explanation": "No key was needed to read it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the loop add = signs before decoding?",
+        "options": [
+          "The = signs mark where each claim ends",
+          "basenc needs one = per JSON field",
+          "JWTs drop base64url padding and basenc needs it",
+          "The = signs replace the dots between parts"
+        ],
+        "answer": 2,
+        "explanation": "It pads to a multiple of 4."
+      },
+      {
+        "type": "choice",
+        "prompt": "basenc reports invalid input. What do you check?",
+        "options": [
+          "The padding loop's % 4 and -ne 0",
+          "That jwt_demo.py matches the example",
+          "That token.txt holds two lines",
+          "That you used cut -d, not cut -f"
+        ],
+        "answer": 0,
+        "explanation": "The padding loop didn't run."
+      }
+    ],
+    "Part 3: Break an unpinned verifier with alg:none": [
+      {
+        "type": "choice",
+        "prompt": "What does the unpinned verifier return for the alg:none forgery?",
+        "options": [
+          "False, with alg mismatch",
+          "False, with bad signature",
+          "True, with 'scope': 'admin'",
+          "True, with 'scope': 'reports:read'"
+        ],
+        "answer": 2,
+        "explanation": "Letting the token choose its algorithm switched verification off."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the pinned verifier return?",
+        "options": [
+          "(False, \"alg mismatch: got 'none', expected 'HS256'\")",
+          "(True, {'sub': 'jlee', 'scope': 'admin'})",
+          "(False, \"untrusted iss 'evil.example'\")",
+          "(False, 'expired (exp)')"
+        ],
+        "answer": 0,
+        "explanation": "It refuses before looking at the signature."
+      },
+      {
+        "type": "choice",
+        "prompt": "Both lines say False. What do you check?",
+        "options": [
+          "That jwt_demo.py still has its alg check in place",
+          "That the forgery's scope claim says admin",
+          "That the token has three parts split by dots",
+          "That verify_unpinned returns True for none before calling verify_hs256"
+        ],
+        "answer": 3,
+        "explanation": "If the pinned line says True, jwt_demo.py lost its alg check."
+      },
+      {
+        "type": "self",
+        "prompt": "Write one sentence on what you just demonstrated.",
+        "expected": "Letting the token choose its own algorithm let it switch verification off, so a forged admin token was accepted; pinning the algorithm in the verifier refuses it.",
+        "explanation": "Compare with the Part 3 answer."
+      }
+    ],
+    "Part 4: Verify with the wrong public key": [
+      {
+        "type": "choice",
+        "prompt": "What do the two verifications print?",
+        "options": [
+          "bad signature, then valid: jlee",
+          "valid: jlee, then bad signature",
+          "valid: jlee on both lines",
+          "bad signature on both lines"
+        ],
+        "answer": 1,
+        "explanation": "The issuer's public key first, then the unrelated one."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is it safe to hand the public key to many services?",
+        "options": [
+          "It can only verify, not sign, so nobody can forge tokens",
+          "It's encrypted with each service's own password",
+          "It expires after the first token it verifies",
+          "It only works on the host that generated it"
+        ],
+        "answer": 0,
+        "explanation": "Every service can validate; none can mint."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would be unsafe to distribute with HS256?",
+        "options": [
+          "The token's header with alg set to HS256",
+          "The shared secret, which also signs tokens",
+          "The public half of an Ed25519 key",
+          "The list of trusted issuers"
+        ],
+        "answer": 1,
+        "explanation": "Every holder of the secret could mint tokens."
+      },
+      {
+        "type": "choice",
+        "prompt": "bad signature appears on both lines. What fixes it?",
+        "options": [
+          "Add -rawin to every openssl pkeyutl line",
+          "Generate other.key with RSA instead of Ed25519",
+          "Move to a folder outside ~/m10lab/tokens",
+          "Rerun python3 eddsa_jwt.py so issuer.pub matches issuer.key"
+        ],
+        "answer": 3,
+        "explanation": "issuer.pub doesn't match issuer.key."
+      },
+      {
+        "type": "self",
+        "prompt": "Explain in two or three sentences why distributing the public key is safe, and what would be unsafe with HS256.",
+        "expected": "The public key can only verify, not sign, so distributing it to many services lets them all validate tokens while none can forge them. With HS256 the verifying secret is also the signing secret, so distributing it would let every holder mint tokens.",
+        "explanation": "Compare with the Part 4 answer."
+      }
+    ],
+    "Part 5: Enforce scope and find the exact expiry second": [
+      {
+        "type": "choice",
+        "prompt": "Why is the write at NOW denied, though the token is valid?",
+        "options": [
+          "Its scope reports:read lacks reports:write",
+          "The token expired before NOW",
+          "The issuer isn't trusted for writes",
+          "The audience names another service"
+        ],
+        "answer": 0,
+        "explanation": "Scope is a separate decision the endpoint makes after validation."
+      },
+      {
+        "type": "choice",
+        "prompt": "What happens for a read at exp - 1 and at exactly exp?",
+        "options": [
+          "Denied, then allowed",
+          "Allowed both times",
+          "Allowed, then denied as expired",
+          "Denied both times"
+        ],
+        "answer": 2,
+        "explanation": "exp is the first second the token is dead, not the last it lives."
+      },
+      {
+        "type": "choice",
+        "prompt": "The read at exp is allowed. What's wrong?",
+        "options": [
+          "verify_hs256 uses > where it needs >=",
+          "The not in line is missing",
+          "The scope string isn't split",
+          "NOW is set one second late"
+        ],
+        "answer": 0,
+        "explanation": "An allowed write would point at the not in line."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does .split() do to the scope claim?",
+        "options": [
+          "Splits the token into header, payload and signature",
+          "Removes the reports: prefix from each scope",
+          "Turns the space-separated scopes into a list of words",
+          "Joins all scopes into one string with commas"
+        ],
+        "answer": 2,
+        "explanation": "OAuth puts several scopes in one string."
+      }
+    ],
+    "Part 6: Revoke one token before it expires": [
+      {
+        "type": "choice",
+        "prompt": "Which token is rejected as revoked?",
+        "options": [
+          "lab-jti-0002",
+          "lab-jti-0001",
+          "Both of them",
+          "Neither of them"
+        ],
+        "answer": 0,
+        "explanation": "Both have good signatures and 840 seconds left."
+      },
+      {
+        "type": "choice",
+        "prompt": "Both tokens are accepted. What do you check?",
+        "options": [
+          "The tokens' exp values",
+          "The signing secret",
+          "The scope of each token",
+          "The jti spelling in REVOKED"
+        ],
+        "answer": 3,
+        "explanation": "Another rejection reason names the check that failed."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the denylist cost a stateless design?",
+        "options": [
+          "A second signature on every token issued",
+          "A shared store checked on every request until exp",
+          "Longer token lifetimes for every user",
+          "Re-entering the password on every request"
+        ],
+        "answer": 1,
+        "explanation": "That's the state a JWT was meant to avoid, so short lifetimes do most of the work."
+      },
+      {
+        "type": "self",
+        "prompt": "Write two sentences: what the service must store and check on every request, and why that gives up statelessness.",
+        "expected": "The service must keep the denylist, share it with every server that validates tokens, and look up each token's jti on every request until that token's exp passes. That shared store is exactly the state a JWT was meant to avoid.",
+        "explanation": "Compare with the Part 6 answer."
+      }
+    ]
+  }
+}

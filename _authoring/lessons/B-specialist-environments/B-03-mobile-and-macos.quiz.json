@@ -1,0 +1,285 @@
+{
+  "lesson": "mobile-and-macos",
+  "sections": {
+    "Mobile and macOS contexts": [
+      {
+        "type": "choice",
+        "prompt": "The iPad profile never mentioned allowUIAppInstallation, yet the linter failed it. Why?",
+        "options": [
+          "The MDM writes the key as false into every profile it installs, so the two disagree",
+          "Absent means default, and Apple's default is true, so App Store installs stay allowed",
+          "The key belongs to the device's user, so a profile cannot rely on it being set",
+          "Apple retired the key, so any profile that leaves it out is refused on install"
+        ],
+        "answer": 1,
+        "explanation": "Review any configuration for the settings your policy depends on, including those not written down."
+      },
+      {
+        "type": "choice",
+        "prompt": "ColdView is signed and notarized. Which of Gatekeeper, SIP and TCC would have stopped the Polar job's script being replaced?",
+        "options": [
+          "None: ColdView's signature does not cover a script in /Users/Shared",
+          "SIP, since it keeps every folder under /Users read-only for all",
+          "TCC, since it asks the user before any app edits a shell script",
+          "Gatekeeper, since it checks every script each time it is run"
+        ],
+        "answer": 0,
+        "explanation": "SIP does not protect /Users, and TCC gates private data, not who edits a script; hence the linter checks the path."
+      },
+      {
+        "type": "choice",
+        "prompt": "Kaspersky found Operation Triangulation through Wi-Fi monitoring and backups. What should a defender set up before an incident?",
+        "options": [
+          "An agent on every phone that can read the phone's whole file system",
+          "Evidence from outside the device: network logs, backups or MDM reports",
+          "A jailbreak tool kept ready to open managed phones after an incident",
+          "A rule that every phone is wiped at once after any odd behaviour"
+        ],
+        "answer": 1,
+        "explanation": "A separate Wi-Fi network for phones helps; know MVT and triangle_check before you need them."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does notarization tell you about Mac software?",
+        "options": [
+          "Apple's App Review approved what the software does with private data",
+          "The software may open the camera without asking for TCC consent",
+          "The software's files are kept read-only by SIP once it is installed",
+          "Apple's automated scan found no malicious content or signing problems"
+        ],
+        "answer": 3,
+        "explanation": "Apple is explicit that notarization is not App Review."
+      }
+    ],
+    "Sector-specific operations": [
+      {
+        "type": "choice",
+        "prompt": "Why does R2 get its patch deadline from research but its audit trail from cold-chain?",
+        "options": [
+          "The strictest rule wins per parameter, from whichever sector is strictest for it",
+          "R2 is mostly research data, so research sets every rule but the audit trail",
+          "Cold-chain rules cover only evidence and never say anything about patching",
+          "The two sectors' rules were averaged for R2, then rounded to the stricter"
+        ],
+        "answer": 0,
+        "explanation": "Research has the shorter patch deadline (30 days against 90); cold-chain requires the audit trail."
+      },
+      {
+        "type": "choice",
+        "prompt": "The ipad-app line says CONFLICT. Which resolution keeps the patch?",
+        "options": [
+          "Raise the research patch deadline on the iPads to 90 days, to match cold-chain",
+          "Mark the custody register as research data, so cold-chain rules stop applying",
+          "Validate iPad app updates in advance, or move the custody register off the iPads",
+          "Let the MDM patch the app straight away and turn the audit trail off meanwhile"
+        ],
+        "answer": 2,
+        "explanation": "Prepare or separate: a validated change within 30 days, or iPads that carry only research data."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does running a validated system mean for patching it?",
+        "options": [
+          "A change means revalidation, so it is not patched like a laptop",
+          "It is exempt from patching for as long as its records are kept",
+          "It must be patched within 24 hours of the vendor's release",
+          "Only the vendor may decide when the system is patched"
+        ],
+        "answer": 0,
+        "explanation": "21 CFR 11.10: tested and documented to perform as intended; change control with evidence attached."
+      },
+      {
+        "type": "choice",
+        "prompt": "HIPAA sets 60 calendar days for notifying individuals. How should you read that?",
+        "options": [
+          "As the target date that every notice should aim to meet",
+          "As the time legal has to decide whether to notify anyone",
+          "As an outer limit for a breach of unsecured PHI, not a target",
+          "As how long breach records must be kept after a loss"
+        ],
+        "answer": 2,
+        "explanation": "GDPR, PCI DSS and the SEC rule each have their own clocks."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Lint a request to relax auto-lock": [
+      {
+        "type": "choice",
+        "prompt": "What finding does the linter print for the lab's copy?",
+        "options": [
+          "FAIL passcode: maxInactivity is 15 minutes, want 5 or less",
+          "FAIL passcode: maxInactivity is 15 minutes, over Apple's limit",
+          "FAIL passcode: maxInactivity is missing from the profile",
+          "PASS passcode: Apple allows 0 to 15 minutes for this key"
+        ],
+        "answer": 0,
+        "explanation": "result: FAIL (1 finding); everything else in the profile still passes."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who refuses the 15 minutes?",
+        "options": [
+          "Apple, since 15 is over the device's own maximum",
+          "The MDM, which caps auto-lock at 5 minutes itself",
+          "The lab's counting procedure, which needs 2 minutes",
+          "Only Northstar's policy; a device would accept 15"
+        ],
+        "answer": 3,
+        "explanation": "Apple allows 0 to 15 minutes for maxInactivity."
+      },
+      {
+        "type": "choice",
+        "prompt": "Should pwalsh just approve it?",
+        "options": [
+          "Yes: Apple allows 15 minutes, so the request is within the rules",
+          "No: at most a documented, time-limited exception with a risk owner",
+          "Yes, as long as the lab team promises to lock iPads by hand",
+          "No: the linter's verdict cannot be overridden by anyone at all"
+        ],
+        "answer": 1,
+        "explanation": "These iPads hold cold-chain and research records and get lost."
+      }
+    ],
+    "Part 2: Re-run the notices when the scope grows": [
+      {
+        "type": "fill",
+        "prompt": "How many notices does notify.py list now?",
+        "accepted": [
+          "4",
+          "four"
+        ],
+        "explanation": "Instead of 2."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which sector did the cached R3 bring in?",
+        "options": [
+          "Health",
+          "Cold-chain",
+          "Research",
+          "Payment cards"
+        ],
+        "answer": 0,
+        "explanation": "Both new lines are marked (health): rmorales, legal (FAKE) and affected individuals."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the 60-day line for affected individuals?",
+        "options": [
+          "A target the Cold Store should plan to meet exactly",
+          "An outer limit, not a target; legal is told within a day",
+          "A deadline that starts when rmorales calls it a breach",
+          "How long the iPad's data must be kept after the loss"
+        ],
+        "answer": 1,
+        "explanation": "It counts from the discovery time, 2027-05-14 09:30 UTC, and lands on July 13."
+      },
+      {
+        "type": "choice",
+        "prompt": "Whose call is it whether the loss is a notifiable breach at all?",
+        "options": [
+          "jdoe's",
+          "pwalsh's",
+          "the QA lead's",
+          "rmorales's"
+        ],
+        "answer": 3,
+        "explanation": "notify.py lists every clock that could apply; how the iPad's data was protected matters."
+      }
+    ],
+    "Part 3: Lint a second vendor app": [
+      {
+        "type": "fill",
+        "prompt": "How many findings does the LabelPrint manifest get?",
+        "accepted": [
+          "4",
+          "four"
+        ],
+        "explanation": "A2, C3, C1 and P1: result: FAIL (4 findings)."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which finding comes from a default rather than anything in the file?",
+        "options": [
+          "A2: cleartext traffic, true by default at API level 27",
+          "C3: a permission at the normal protection level",
+          "C1: .LabelProvider exported with no permission",
+          "P1: it requests REQUEST_INSTALL_PACKAGES"
+        ],
+        "answer": 0,
+        "explanation": "The manifest never sets usesCleartextTraffic."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does C3 matter, when a permission does guard the print service?",
+        "options": [
+          "Normal level lets any app read the print service's files on disk",
+          "Normal level makes the user approve each print job by hand",
+          "Normal level does not limit callers to apps signed with the same key",
+          "Normal level is refused for apps that target API level 27"
+        ],
+        "answer": 2,
+        "explanation": "A signature-level permission would."
+      }
+    ],
+    "Part 4: Lint a launch agent outside a user folder": [
+      {
+        "type": "choice",
+        "prompt": "Which rules fired on net.example.coldview.helper?",
+        "options": [
+          "L3 only",
+          "L1 only",
+          "L1 and L3",
+          "L1, L2 and L3"
+        ],
+        "answer": 0,
+        "explanation": "FAIL L3 program is not inside an app bundle in /Applications: 1 finding."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did L1 not fire for a program in /usr/local/bin?",
+        "options": [
+          "SIP keeps /usr/local read-only, so L1 never checks it",
+          "L1 checks only launch agents that have KeepAlive true",
+          "USER_WRITABLE names /Users/ and the temporary folders only",
+          "The helper is signed, so L1 trusts the folder it is in"
+        ],
+        "answer": 2,
+        "explanation": "Apple's SIP page lists /usr/local as a place third-party installers can still write: a rule list is only as good as its folders."
+      },
+      {
+        "type": "choice",
+        "prompt": "On a real Mac, what else would you check?",
+        "options": [
+          "Who owns /usr/local/bin and whether the helper is signed",
+          "Whether TCC has granted the helper camera access",
+          "Whether Gatekeeper has notarized /usr/local itself",
+          "Whether the plist is stored as XML or as binary"
+        ],
+        "answer": 0,
+        "explanation": "L3 is the rule meant to catch a program outside an app bundle."
+      }
+    ],
+    "Part 5: Write the reply on the auto-lock request": [
+      {
+        "type": "self",
+        "prompt": "Write four to six sentences from pwalsh to the lab team that (a) say whether the 15-minute auto-lock from Part 1 is approved, (b) name the risk from the records the iPads hold (R2 and R5, and what Part 2 showed when R3 was cached too), (c) offer at least one alternative that keeps the counts moving, and (d) if you allow any exception, name its risk owner, its end date and the check someone can rerun to see it is still in place.",
+        "expected": "**Decline the 15 minutes as asked, offer a way forward.** A reply that works: \"We can't set a 15-minute auto-lock on the Cold Store iPads: they hold the custody register and the inventory cache, and a lost, unlocked iPad that has cached a donor manifest means a legal notice within a day and possibly notices to the people affected. Two options: we pilot one dedicated counting iPad that never leaves the counting room, or we raise the lock to 5 minutes, the policy maximum. If you still need 15 minutes, send a policy exception request; the lab lead who asks would sign as risk owner, it would end on a date we agree, and jdoe would confirm monthly that lint_profile.py still shows only the agreed maxInactivity finding.\" Any reply with a decision, the risk in terms of the records, an alternative, and an owner, end date and check for any exception is right.",
+        "explanation": "A good reply does not just say no, and any exception has an owner, an end date and a check."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the policy maximum the reply can offer for auto-lock?",
+        "options": [
+          "2 minutes",
+          "15 minutes",
+          "10 minutes",
+          "5 minutes"
+        ],
+        "answer": 3,
+        "explanation": "Or a pilot of one dedicated counting iPad that never leaves the counting room."
+      }
+    ]
+  }
+}

@@ -1,0 +1,225 @@
+{
+  "lesson": "cloud-networking",
+  "sections": {
+    "Virtual networking": [
+      {
+        "type": "choice",
+        "prompt": "Which three conditions does reach.py require before the internet can reach an instance?",
+        "options": [
+          "A public IP, a DNS record and an allowing security group rule",
+          "A route to an internet gateway, a NAT gateway and a public IP",
+          "An allowing NSG rule, a private subnet and an internet gateway",
+          "A route to an internet gateway, a public IP and an allowing rule"
+        ],
+        "answer": 3,
+        "explanation": "All three must hold; removing any one blocks the internet in this model."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the web server's access to the database go through the 0.0.0.0/0 rule before the fix?",
+        "options": [
+          "The 0.0.0.0/0 rule had the lowest priority number",
+          "Security group rules combine and any match allows",
+          "Security group rules are read top to bottom only",
+          "The sg-web rule was written after the open rule"
+        ],
+        "answer": 1,
+        "explanation": "The 0.0.0.0/0 rule matched the web server's address, so the result named it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the NSG deny at priority 4000 not stop internet traffic to 5432?",
+        "options": [
+          "Processing stops at the first match, the allow at 300",
+          "Deny rules only apply to outbound NSG traffic",
+          "Priority 4000 is outside the range NSGs accept",
+          "The deny rule named the wrong destination port"
+        ],
+        "answer": 0,
+        "explanation": "Lower numbers are evaluated first."
+      }
+    ],
+    "Control and data planes": [
+      {
+        "type": "choice",
+        "prompt": "Why did stopping the data service not prevent the snapshot deletion?",
+        "options": [
+          "The snapshot was stored in another region",
+          "The deletion was a control-plane call",
+          "The data token had delete rights on backups",
+          "The second factor was switched off at the time"
+        ],
+        "answer": 1,
+        "explanation": "It went to the management API, which the data-plane block does not touch."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of these is a data-plane action for a managed database?",
+        "options": [
+          "Deleting the database",
+          "Changing its firewall",
+          "Sharing a snapshot",
+          "Reading or writing rows"
+        ],
+        "answer": 3,
+        "explanation": "The other three change the resource; the data plane uses it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the 403 for the data token on the management API show about credential design?",
+        "options": [
+          "Use separate credentials for each plane",
+          "Every credential needs a second factor",
+          "Data tokens should expire within minutes",
+          "Management APIs should be on a private IP"
+        ],
+        "answer": 0,
+        "explanation": "A leaked application credential cannot perform management actions."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Check the fixed web server": [
+      {
+        "type": "choice",
+        "prompt": "What does reach.py print for portal-web-1 on 443?",
+        "options": [
+          "blocked: no security group rule allows it",
+          "blocked: no route to an internet gateway",
+          "REACHABLE via rule sg-web from 0.0.0.0/0",
+          "REACHABLE via rule sg-db from 0.0.0.0/0"
+        ],
+        "answer": 2,
+        "explanation": "443 is intended."
+      },
+      {
+        "type": "choice",
+        "prompt": "Port 22 is blocked. Which layer alone keeps SSH closed?",
+        "options": [
+          "The security group",
+          "The route table",
+          "The public IP setting",
+          "The internet gateway"
+        ],
+        "answer": 0,
+        "explanation": "The web subnet still routes to the internet gateway and has a public IP. Management access should use a controlled path."
+      }
+    ],
+    "Part 2: Reorder an NSG rule": [
+      {
+        "type": "choice",
+        "prompt": "What does nsg.py print for internet traffic to 5432 on the reordered copy?",
+        "options": [
+          "ALLOW by AllowPostgresFromAnywhere (priority 300)",
+          "ALLOW by AllowPostgresFromAnywhere (priority 4100)",
+          "DENY by DenyPostgresFromInternet (priority 4000)",
+          "DENY by the default rule at the end of the list"
+        ],
+        "answer": 2,
+        "explanation": "The deny now comes first."
+      },
+      {
+        "type": "choice",
+        "prompt": "What changed to flip the decision?",
+        "options": [
+          "Only the priority number of one rule",
+          "The deny rule's source address range",
+          "The destination port of the allow rule",
+          "The order the rules are listed in the file"
+        ],
+        "answer": 0,
+        "explanation": "Priority numbers, not display order, decide an NSG; that is why NSG reviews sort by priority."
+      }
+    ],
+    "Part 3: Wrong credential plus a valid code": [
+      {
+        "type": "choice",
+        "prompt": "What does the DELETE with the data token and a valid code get?",
+        "options": [
+          "401 second factor required",
+          "200 and the snapshot is deleted",
+          "404 no such snapshot",
+          "403 not a management credential"
+        ],
+        "answer": 3,
+        "explanation": "The MFA check only applies after the management credential is accepted."
+      },
+      {
+        "type": "choice",
+        "prompt": "How many snapshots does the list show afterwards?",
+        "options": [
+          "One",
+          "Both",
+          "None",
+          "Three"
+        ],
+        "answer": 1,
+        "explanation": "Nothing was deleted."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does this show about the second factor?",
+        "options": [
+          "It adds to the credential check, not replaces it",
+          "It replaces the credential check once it passes",
+          "It only protects the data plane, not management",
+          "It is checked before the credential is checked"
+        ],
+        "answer": 0,
+        "explanation": "A second factor does not upgrade the wrong credential."
+      }
+    ],
+    "Part 4: Write the design-review finding": [
+      {
+        "type": "choice",
+        "prompt": "Which reach.py line in the evidence shows the problem?",
+        "options": [
+          "internet -> research-db-1:5432  blocked: no security group rule allows it",
+          "internet -> research-db-1:5432  REACHABLE via rule sg-db from 0.0.0.0/0",
+          "internet -> portal-web-1:443  REACHABLE via rule sg-web from 0.0.0.0/0",
+          "internet -> research-db-1:5432  blocked: no route to an internet gateway"
+        ],
+        "answer": 1,
+        "explanation": "The db subnet also routes 0.0.0.0/0 to igw-EXAMPLE and has a public IP."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your five-line finding.",
+        "expected": "Rule: a database port must not be open to 0.0.0.0/0, and a database subnet should not route to the internet gateway or carry a public IP. Evidence: `internet -> research-db-1:5432  REACHABLE via rule sg-db from 0.0.0.0/0`, the db subnet on rt-main with a 0.0.0.0/0 route to igw-EXAMPLE, and a public IP. Risk: anyone on the internet can try to log in to the research database or exploit its server software. Fix: keep only the sg-web source, move the subnet to rt-private and remove the public IP. Owner: jdoe, with a date by which the migration rule goes.",
+        "explanation": "Rule, quoted evidence, risk, fix and owner."
+      }
+    ],
+    "Part 5: Answer jdoe's claim that the database is safe": [
+      {
+        "type": "choice",
+        "prompt": "What does the network fix leave unprotected?",
+        "options": [
+          "The data path to read or write rows",
+          "Internet traffic to port 5432",
+          "The web tier's access to the database",
+          "The management path to delete snapshots"
+        ],
+        "answer": 3,
+        "explanation": "The fix protects the data path, not the management path."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which controls come first on the management path?",
+        "options": [
+          "MFA and a limit on who can delete backups",
+          "Logging of every management API call",
+          "Moving the database to a private subnet",
+          "A new security group for the database"
+        ],
+        "answer": 0,
+        "explanation": "They stop the Code Spaces path; logging tells you afterwards but prevents nothing."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your note back to jdoe.",
+        "expected": "The fix stops internet traffic to 5432, but snapshots can still be deleted through the management API, as the DELETE with the management token showed while the data service was blocked. Please require MFA on every identity that can change or delete the database and its snapshots, limit delete rights on backups to as few identities as possible, and log management calls. MFA and the delete limit come first because they stop the Code Spaces path; logging tells us afterwards but prevents nothing.",
+        "explanation": "Names the control plane as a separate path, asks for MFA and a delete limit, gives an order with a reason."
+      }
+    ]
+  }
+}

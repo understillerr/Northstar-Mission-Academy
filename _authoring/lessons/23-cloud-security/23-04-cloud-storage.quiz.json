@@ -1,0 +1,158 @@
+{
+  "lesson": "cloud-storage",
+  "sections": {
+    "Storage and databases": [
+      {
+        "type": "choice",
+        "prompt": "Why did moving a valid signature from cohort.csv to index.html fail?",
+        "options": [
+          "The signature covers the object key",
+          "The signature expired before the move",
+          "index.html needs a separate secret",
+          "The store blocks every second request"
+        ],
+        "answer": 0,
+        "explanation": "The store recomputed the HMAC for index.html and it did not match."
+      },
+      {
+        "type": "choice",
+        "prompt": "moto accepted a public bucket policy with BlockPublicPolicy on. What should a reviewer conclude?",
+        "options": [
+          "Real S3 would accept the same public policy",
+          "moto doesn't enforce it; that says nothing about S3",
+          "BlockPublicPolicy doesn't apply to bucket policies",
+          "The policy was not public after all"
+        ],
+        "answer": 1,
+        "explanation": "AWS documents that real S3 rejects public policies when BlockPublicPolicy is on; the emulator is the wrong source for that behavior."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is a public database snapshot a data exposure even when the database itself is not publicly accessible?",
+        "options": [
+          "The snapshot opens the database's network",
+          "A public snapshot disables encryption",
+          "The snapshot shares the master password",
+          "Any AWS account can restore its own copy"
+        ],
+        "answer": 3,
+        "explanation": "That gives them the data without touching Northstar's database or network."
+      },
+      {
+        "type": "choice",
+        "prompt": "Once the database is encrypted, what does an approved snapshot share need?",
+        "options": [
+          "A customer managed key that the other account may use",
+          "Nothing: encrypted snapshots share like any other",
+          "The default key, shared along with the snapshot",
+          "A public flag set on the snapshot for one day"
+        ],
+        "answer": 0,
+        "explanation": "Snapshots encrypted with the default key cannot be shared."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Try to extend a signed link": [
+      {
+        "type": "choice",
+        "prompt": "What does the extended link get?",
+        "options": [
+          "The cohort.csv row (HTTP 200)",
+          "AccessDenied (HTTP 401)",
+          "SignatureDoesNotMatch (HTTP 403)",
+          "RequestExpired (HTTP 403)"
+        ],
+        "answer": 2,
+        "explanation": "The link as issued returns the row with HTTP 200."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does extending the expiry break the link?",
+        "options": [
+          "The expiry is part of what is signed",
+          "The store refuses links over a day",
+          "Each link can be fetched only once",
+          "The regular expression broke the URL"
+        ],
+        "answer": 0,
+        "explanation": "Only someone with the signing secret can issue a longer link."
+      }
+    ],
+    "Part 2: Review an improved database description": [
+      {
+        "type": "fill",
+        "prompt": "Which check still prints FAIL? (the setting name)",
+        "accepted": [
+          "StorageEncrypted",
+          "FAIL StorageEncrypted"
+        ],
+        "explanation": "Encryption still needs a snapshot copy and restore; it cannot be switched on in place."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the INFO line about the shared snapshot ask a person to do?",
+        "options": [
+          "Delete the snapshot before the review ends",
+          "Encrypt the snapshot with the default key",
+          "Confirm whether 111122223333 should have the data",
+          "Nothing: one named account is safe to share"
+        ],
+        "answer": 2,
+        "explanation": "The tool cannot know; dana, as data owner, decides."
+      }
+    ],
+    "Part 3: Check a policy that names one account": [
+      {
+        "type": "choice",
+        "prompt": "What does the policy status call return?",
+        "options": [
+          "{'IsPublic': False}",
+          "{'IsPublic': True}",
+          "AccessDenied",
+          "NoSuchBucketPolicy"
+        ],
+        "answer": 0,
+        "explanation": "Naming one account is not public."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a reviewer still have to do with this grant?",
+        "options": [
+          "Nothing, since the status call says it is not public",
+          "Turn on BlockPublicPolicy so moto enforces it",
+          "Replace the account with \"*\" to simplify it",
+          "Get the data owner's approval for the cross-account grant"
+        ],
+        "answer": 3,
+        "explanation": "It should also appear in the review."
+      }
+    ],
+    "Part 4: Write the findings and the emulator note": [
+      {
+        "type": "self",
+        "prompt": "Write the snapshot finding: rule, evidence, risk, fix, person to ask.",
+        "expected": "Rule: manual snapshots are shared only with accounts the data owner has approved. Evidence: `INFO snapshot research-db-premigration shared with 111122223333`. Risk: anyone in that account can restore a full copy of the research data outside Northstar's network and logs. Fix: dana confirms the account, the reason and an end date, or the share is removed; once the database is encrypted, an approved share needs a customer managed key whose key policy lets that account use it. Ask: dana, the data owner.",
+        "explanation": "Approved accounts only; the INFO line; restore outside Northstar; confirm or remove; dana."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the encryption finding.",
+        "expected": "Rule: the research database is encrypted at rest. Evidence: `FAIL StorageEncrypted`. Risk: the stored data and every new snapshot are unencrypted, and this cannot be switched on in place. Fix: plan a snapshot copy with encryption and a restore, or a blue/green deployment, with a cutover window. Ask: the database's system owner.",
+        "explanation": "The FAIL line; not switchable in place; copy and restore or blue/green; system owner."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does moto's {'IsPublic': False} prove about Northstar's real bucket?",
+        "options": [
+          "That the real bucket has no public statements",
+          "Nothing: the real bucket needs the call run against AWS",
+          "That Block Public Access is on for the real bucket",
+          "That the bucket's ACLs grant no public access"
+        ],
+        "answer": 1,
+        "explanation": "It matches AWS's documented rule and shows how to make and read the call, nothing more."
+      }
+    ]
+  }
+}

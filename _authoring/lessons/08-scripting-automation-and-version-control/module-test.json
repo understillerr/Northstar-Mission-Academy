@@ -1,0 +1,306 @@
+{
+  "module": "8",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "What happens when a script runs port + 1 on the string \"51122\"?",
+      "options": [
+        "Python raises a TypeError",
+        "Python prints 511221",
+        "Python prints 51123",
+        "Python prints 1"
+      ],
+      "answer": 0,
+      "explanation": "Convert first: int(port) + 1.",
+      "lesson": "programming-basics"
+    },
+    {
+      "type": "choice",
+      "prompt": "Two addresses tie in a sort with reverse=True. Which comes first?",
+      "options": [
+        "The one that appeared last in the input",
+        "The larger address compared as text",
+        "The one that appeared first in the input",
+        "A random one, different on each run"
+      ],
+      "answer": 2,
+      "explanation": "Python's sort is stable.",
+      "lesson": "programming-basics"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why use with open(...) for a file?",
+      "options": [
+        "It reads the file faster than open() alone",
+        "It closes the file when the block ends, even after an error",
+        "It stops other programs from reading the file",
+        "It converts every line to a number"
+      ],
+      "answer": 1,
+      "explanation": "Without it, writes might not all reach the disk.",
+      "lesson": "programming-basics"
+    },
+    {
+      "type": "choice",
+      "prompt": "How many times does for f in $@ run for the single argument \"q3 report.log\"?",
+      "options": [
+        "Once",
+        "Three times",
+        "Not at all",
+        "Twice"
+      ],
+      "answer": 3,
+      "explanation": "Unquoted, it splits at the space; \"$@\" runs once.",
+      "lesson": "bash-scripting"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which setting makes a pipeline return grep's failure instead of wc -l's success?",
+      "options": [
+        "set -u",
+        "set -o pipefail",
+        "set -x",
+        "set +e"
+      ],
+      "answer": 1,
+      "explanation": "A pipeline's status is otherwise its last command's.",
+      "lesson": "bash-scripting"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does failed-logins.sh guard grep with || true?",
+      "options": [
+        "grep exits 1 on no match, which set -e treats as fatal",
+        "grep prints its errors to standard output otherwise",
+        "It makes grep count lines instead of printing them",
+        "It hides permission errors from whoever runs it"
+      ],
+      "answer": 0,
+      "explanation": "No match is a valid answer, not a failure.",
+      "lesson": "bash-scripting"
+    },
+    {
+      "type": "choice",
+      "prompt": "How does RFC 4180 write the field Lab 3, \"north\" door?",
+      "options": [
+        "Lab 3, \"north\" door",
+        "\"Lab 3, \"\"north\"\" door\"",
+        "\"Lab 3, \\\"north\\\" door\"",
+        "'Lab 3, \"north\" door'"
+      ],
+      "answer": 1,
+      "explanation": "Enclose it in double quotes and double each inner quote.",
+      "lesson": "data-formats"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which clause filters groups after GROUP BY?",
+      "options": [
+        "WHERE",
+        "ORDER BY",
+        "LIMIT",
+        "HAVING",
+        "SELECT"
+      ],
+      "answer": 3,
+      "explanation": "WHERE filters rows before grouping.",
+      "lesson": "data-formats"
+    },
+    {
+      "type": "choice",
+      "prompt": "What should a tool do with a line it can't parse?",
+      "options": [
+        "Skip it, count it, report it on standard error and exit non-zero",
+        "Skip it silently so the report stays clean",
+        "Stop at once and print nothing at all",
+        "Guess the missing fields and carry on"
+      ],
+      "answer": 0,
+      "explanation": "Silence hides the lines you most need to see.",
+      "lesson": "data-formats"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why not put an API key in the URL's query string?",
+      "options": [
+        "Query strings can't hold more than a few characters",
+        "HTTPS refuses URLs that contain a key",
+        "The server ignores keys sent in the query string",
+        "It gets recorded in access logs, proxy logs and shell history"
+      ],
+      "answer": 3,
+      "explanation": "Send it in a header from an environment variable.",
+      "lesson": "apis"
+    },
+    {
+      "type": "choice",
+      "prompt": "A client gets 404 for a resource. Should it retry?",
+      "options": [
+        "No: asking again gives the same answer",
+        "Yes, after waiting 30 seconds",
+        "Yes, with backoff until the cap",
+        "Yes, once, straight away"
+      ],
+      "answer": 0,
+      "explanation": "The resource doesn't exist.",
+      "lesson": "apis"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does jitter change when many clients back off at once?",
+      "options": [
+        "Every client waits exactly the same time as the others",
+        "The wait doubles twice as fast as plain backoff does",
+        "Retries spread across the interval instead of arriving in waves",
+        "Clients stop retrying after the very first 503"
+      ],
+      "answer": 2,
+      "explanation": "The service sees a steady trickle it can handle.",
+      "lesson": "apis"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is an argument list stronger than stripping semicolons before shell=True?",
+      "options": [
+        "It removes the shell, so there is nothing left to filter",
+        "It runs faster than any command given to the shell",
+        "It encrypts the arguments before the program sees them",
+        "It strips every metacharacter, not just semicolons"
+      ],
+      "answer": 0,
+      "explanation": "|, &, $( ), backticks and newlines all start commands too.",
+      "lesson": "injection"
+    },
+    {
+      "type": "choice",
+      "prompt": "With parameter binding, what does the input ' OR '1'='1 search for?",
+      "options": [
+        "Every user in the table",
+        "Users with an empty name",
+        "Nothing: it raises an error",
+        "A user literally named ' OR '1'='1"
+      ],
+      "answer": 3,
+      "explanation": "The value is bound as data.",
+      "lesson": "injection"
+    },
+    {
+      "type": "choice",
+      "prompt": "How do you let a user choose the sort column safely?",
+      "options": [
+        "Put the column name in a ? placeholder",
+        "Map the choice to column names your code owns",
+        "Escape the column name with doubled quotes",
+        "Strip spaces and semicolons from the name"
+      ],
+      "answer": 1,
+      "explanation": "Placeholders only stand in for values.",
+      "lesson": "injection"
+    },
+    {
+      "type": "choice",
+      "prompt": "A new test passes before any code changes. What should you do?",
+      "options": [
+        "Break the code on purpose and confirm the test fails",
+        "Trust it, since passing tests mean the code works",
+        "Delete it, since tests should fail the first time",
+        "Run it ten times to be sure it keeps passing"
+      ],
+      "answer": 0,
+      "explanation": "A test you've never seen fail might not test anything.",
+      "lesson": "reliable-tools"
+    },
+    {
+      "type": "choice",
+      "prompt": "A tool appends daily counts to a file, and a rerun doubles the totals. Which property was missing?",
+      "options": [
+        "Concurrency",
+        "Idempotence",
+        "Portability",
+        "Jitter"
+      ],
+      "answer": 1,
+      "explanation": "Overwrite the whole result instead of appending.",
+      "lesson": "reliable-tools"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which file shows other users a token passed as a command-line argument?",
+      "options": [
+        "/proc/PID/environ",
+        "/etc/environment",
+        "/proc/PID/maps",
+        "/proc/PID/cmdline"
+      ],
+      "answer": 3,
+      "explanation": "environ is readable only by the process's owner.",
+      "lesson": "reliable-tools"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why can't you change an old commit's message and keep its ID?",
+      "options": [
+        "Only the newest commit has a fixed ID",
+        "IDs are assigned by the server when you push",
+        "Git stores the message outside the commit",
+        "The ID is computed from content, and the message is content"
+      ],
+      "answer": 3,
+      "explanation": "Every later ID changes too.",
+      "lesson": "git"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does git fetch do that git pull doesn't?",
+      "options": [
+        "Merges the remote branch into your own branch",
+        "Uploads your local commits to the remote",
+        "Downloads without merging, so you can inspect first",
+        "Deletes branches the remote no longer has"
+      ],
+      "answer": 2,
+      "explanation": "New commits sit under names like origin/main.",
+      "lesson": "git"
+    },
+    {
+      "type": "choice",
+      "prompt": "A key in commit 3 of a pull request is removed in commit 6. What must happen?",
+      "options": [
+        "Rotate the key: revoke it and replace it",
+        "Nothing: commit 6 removed it",
+        "Squash the commits before merging",
+        "Add the file to .gitignore"
+      ],
+      "answer": 0,
+      "explanation": "The key is still in history and every clone.",
+      "lesson": "git"
+    },
+    {
+      "type": "choice",
+      "prompt": "sha256sum -c reports FAILED for the shipped sample. What can you conclude?",
+      "options": [
+        "The tool has a bug and must be fixed first",
+        "The published copy is proven authentic",
+        "The sample isn't the published one, so the counts prove nothing",
+        "The checksum file is always the one at fault"
+      ],
+      "answer": 2,
+      "explanation": "It doesn't say why the file changed.",
+      "lesson": "documentation"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which README section stops readers turning zero results into \"no attacks\"?",
+      "options": [
+        "Known limitations",
+        "Scope and authorization",
+        "Requirements",
+        "Usage example",
+        "Changelog"
+      ],
+      "answer": 0,
+      "explanation": "The result supports only zero failures in that one file.",
+      "lesson": "documentation"
+    }
+  ]
+}

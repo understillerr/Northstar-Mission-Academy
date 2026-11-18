@@ -1,0 +1,434 @@
+{
+  "lesson": "ad-trusts-and-adcs",
+  "sections": {
+    "Directory trusts and replication": [
+      {
+        "type": "choice",
+        "prompt": "\"Northstar trusts partner.example.\" Whose users can be granted access to whose resources?",
+        "options": [
+          "Northstar's users, to partner.example's resources",
+          "partner.example's users, to Northstar's resources",
+          "Both sides' users, to each other's resources",
+          "Neither side, until the trust is made two-way"
+        ],
+        "answer": 1,
+        "explanation": "Access flows against the arrow: the resource side trusts the account side."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does SID filtering matter across forests but not between domains of one forest?",
+        "options": [
+          "SID history can only be written by a domain in the same forest",
+          "Domains in one forest don't use SIDs to grant access",
+          "Forest trusts send passwords, but domain trusts send only SIDs",
+          "The forest is the security boundary, so inside it there's no line to defend"
+        ],
+        "answer": 3,
+        "explanation": "Across forests, the other side's admins could forge SID history with your privileged SIDs."
+      },
+      {
+        "type": "choice",
+        "prompt": "Two admins change one user's phone number on two DCs at nearly the same moment, each the first change since creation. Which value survives?",
+        "options": [
+          "The later change, because the versions tie",
+          "The earlier change, because it came first",
+          "The change on the PDC emulator, always",
+          "Neither: the attribute is left empty"
+        ],
+        "answer": 0,
+        "explanation": "The tie on version number is broken by timestamp."
+      }
+    ],
+    "AD CS and certificates": [
+      {
+        "type": "choice",
+        "prompt": "bad.crt and good.crt both verify against the CA. Why isn't a valid signature enough to trust the UPN in a certificate?",
+        "options": [
+          "The UPN is outside the signed part of the certificate",
+          "Signatures from an enterprise CA expire after one day",
+          "The signature proves which CA issued it, not that the name is right",
+          "Only the SID extension is covered by the signature"
+        ],
+        "answer": 2,
+        "explanation": "The CA signs whatever its template tells it to."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of these is one of the five ESC1 template conditions?",
+        "options": [
+          "The enrollee supplies the subject",
+          "The template is published to one CA",
+          "The certificate is valid for one year",
+          "The CA uses an RSA 2048-bit key"
+        ],
+        "answer": 0,
+        "explanation": "Also: client authentication EKU, low-privileged enrollment, no manager approval, no authorized signatures."
+      },
+      {
+        "type": "choice",
+        "prompt": "What fixes the \"enrollee supplies the subject\" condition?",
+        "options": [
+          "Require a longer key for the template",
+          "Shorten the certificate's validity",
+          "Build the name from the directory",
+          "Publish the template to a second CA"
+        ],
+        "answer": 2,
+        "explanation": "Restrict enrollment, require approval or signatures, and drop client authentication where unneeded fix the other conditions."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does Microsoft's tier model put AD CS CAs in Tier 0?",
+        "options": [
+          "The CA's key can issue logon certificates for any account, Domain Admins too",
+          "CAs hold a full writable copy of the directory database",
+          "CAs run the KDC service for every domain in the forest",
+          "CAs store every user's password-derived secrets"
+        ],
+        "answer": 0,
+        "explanation": "Controlling the CA is controlling every identity."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Make the forest trust two-way": [
+      {
+        "type": "fill",
+        "prompt": "How many of the five path lines change?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "Exactly one."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which line changes?",
+        "options": [
+          "The old-svc line",
+          "The partner user's line",
+          "The eu.ad.lab.test line",
+          "The jlee line"
+        ],
+        "answer": 3,
+        "explanation": "Instead of no trust path it shows partner.example trusts ad.lab.test."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why only that line?",
+        "options": [
+          "The new trust replaces the old one, so partner users lose access",
+          "The new trust lets Northstar's users be granted access in the partner domain",
+          "Two-way trusts also cover external trusts",
+          "The new trust makes eu.ad.lab.test reachable"
+        ],
+        "answer": 1,
+        "explanation": "The other four lines are about other directions."
+      }
+    ],
+    "Part 2: Where an external trust stops": [
+      {
+        "type": "choice",
+        "prompt": "What does can_authenticate(\"legacy.example\", \"ad.lab.test\") return?",
+        "options": [
+          "A two-domain path, ad.lab.test then legacy.example",
+          "None, because external trusts don't work",
+          "A path through eu.ad.lab.test",
+          "A path through partner.example"
+        ],
+        "answer": 0,
+        "explanation": "The external trust was made by ad.lab.test itself."
+      },
+      {
+        "type": "fill",
+        "prompt": "What does the question about eu.ad.lab.test return?",
+        "accepted": [
+          "None",
+          "None (no path)"
+        ],
+        "explanation": "No path."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is there no path to eu.ad.lab.test?",
+        "options": [
+          "Child domains never accept any trust",
+          "External trusts don't chain after the parent-child trust",
+          "legacy.example blocks its own users",
+          "SID filtering removes every child SID"
+        ],
+        "answer": 1,
+        "explanation": "Reaching it would need chaining the external trust."
+      }
+    ],
+    "Part 3: A third forest": [
+      {
+        "type": "choice",
+        "prompt": "Before the fix, what does the model answer for third.example?",
+        "options": [
+          "None, because there's no trust at all",
+          "A direct path from ad.lab.test",
+          "An error: third.example is unknown",
+          "A path through partner.example into third.example"
+        ],
+        "answer": 3,
+        "explanation": "It treats the forest trust as an ordinary transitive link."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is that wrong for real AD?",
+        "options": [
+          "A forest trust doesn't extend to a third forest",
+          "third.example has no domain controllers",
+          "Forest trusts are never transitive at all",
+          "Real AD needs SID filtering turned off"
+        ],
+        "answer": 0,
+        "explanation": "Northstar would need its own trust with third.example."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the fix make every legitimate path do?",
+        "options": [
+          "Cross every forest boundary in alphabetical order",
+          "Avoid every external trust in the list",
+          "Cross a forest boundary at most once, from the resource's forest",
+          "Stop at the first parent-child trust"
+        ],
+        "answer": 2,
+        "explanation": "After the fix the answer is None and trusts.py prints the part 1 lines."
+      }
+    ],
+    "Part 4: A SID that only looks like the partner's": [
+      {
+        "type": "choice",
+        "prompt": "Which run keeps the made-up SID?",
+        "options": [
+          "The first, before the fix",
+          "The second, after the fix",
+          "Both runs",
+          "Neither run"
+        ],
+        "answer": 0,
+        "explanation": "As text it starts with the partner's domain SID."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the fixed test need straight after the domain SID?",
+        "options": [
+          "A 1 digit",
+          "A space",
+          "A - character",
+          "The RID 500"
+        ],
+        "answer": 2,
+        "explanation": "So ...-60000000061 no longer passes."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does real SID filtering compare domain SIDs?",
+        "options": [
+          "Part by part, never as text prefixes",
+          "As text prefixes, like the old model",
+          "By the last number only",
+          "By the domain's DNS name"
+        ],
+        "answer": 0,
+        "explanation": "The three token lines above don't change, because the real partner SIDs still match."
+      }
+    ],
+    "Part 5: The earlier edit": [
+      {
+        "type": "choice",
+        "prompt": "Which value do both controllers converge on?",
+        "options": [
+          "('Lead Analyst', 2), dc02's value",
+          "('Senior Analyst', 1), the original",
+          "('Lead Analyst', 3), a merged value",
+          "('Senior Analyst', 2), dc01's value"
+        ],
+        "answer": 3,
+        "explanation": "dc01's edit at 200 is now the later edit."
+      },
+      {
+        "type": "choice",
+        "prompt": "Does the order of the pulls matter?",
+        "options": [
+          "Yes: the first pull always wins",
+          "No: the later edit wins either way",
+          "Yes: the last pull always wins",
+          "Only for the dc02 pull"
+        ],
+        "answer": 1,
+        "explanation": "The tie is broken by the time of the edit."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which controller applied a partner's change this time?",
+        "options": [
+          "dc02, so its local USN ends one higher",
+          "dc01, so its local USN ends one higher",
+          "Both, so their USNs end equal",
+          "Neither, so the USNs don't move"
+        ],
+        "answer": 0,
+        "explanation": "dc02's local USN ends one higher than dc01's."
+      }
+    ],
+    "Part 6: An exact tie": [
+      {
+        "type": "choice",
+        "prompt": "Do the two controllers agree?",
+        "options": [
+          "Yes: both hold Senior Analyst",
+          "No: dc01 keeps Senior Analyst, dc02 Lead Analyst",
+          "Yes: both hold Lead Analyst",
+          "Yes: both clear the title"
+        ],
+        "answer": 1,
+        "explanation": "Neither takes the other's value."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does neither controller take the other's value?",
+        "options": [
+          "pull only runs on the controller that edited last",
+          "The model refuses to replicate the title attribute",
+          "Both edits have version 1, so both are ignored",
+          "(2, 200) > (2, 200) is false in both directions"
+        ],
+        "answer": 3,
+        "explanation": "The comparison in pull decides."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does real AD use to break such a tie?",
+        "options": [
+          "The originating DC's GUID",
+          "The DC's IP address",
+          "The user's SID",
+          "The PDC emulator's clock"
+        ],
+        "answer": 0,
+        "explanation": "So every domain controller picks the same winner."
+      }
+    ],
+    "Part 7: A web server template": [
+      {
+        "type": "choice",
+        "prompt": "What does web.crt's SAN hold?",
+        "options": [
+          "administrator@ad.lab.test, as a UPN",
+          "jlee@ad.lab.test, as a UPN",
+          "The DNS name intranet.ad.lab.test, with no UPN",
+          "Nothing: web.crt has no SAN"
+        ],
+        "answer": 2,
+        "explanation": "The subject still says CN = jlee."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which EKU does web.crt have?",
+        "options": [
+          "TLS web server authentication",
+          "TLS web client authentication",
+          "Smart card logon",
+          "Any purpose"
+        ],
+        "answer": 0,
+        "explanation": "Server authentication."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is letting the requester supply the name less dangerous here?",
+        "options": [
+          "The CA checks every DNS name against the directory first",
+          "Web server certificates expire after a single day",
+          "A server-authentication certificate can't log on to the domain as a user",
+          "Web certificates are never trusted by domain members"
+        ],
+        "answer": 2,
+        "explanation": "At worst it impersonates a website, so such templates should still restrict enrollment."
+      }
+    ],
+    "Part 8: A CA that really copies the request": [
+      {
+        "type": "fill",
+        "prompt": "Which UPN does copied.crt's SAN show?",
+        "accepted": [
+          "administrator@ad.lab.test",
+          "administrator"
+        ],
+        "explanation": "Copied from jlee's request."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where did the SAN come from, though eku-only.ext named none?",
+        "options": [
+          "jlee's request, copied by -copy_extensions copy",
+          "The CA's own configuration file",
+          "The directory entry for administrator",
+          "openssl's default extension set"
+        ],
+        "answer": 0,
+        "explanation": "That's ESC1 in one certificate."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does a safe template handle the name?",
+        "options": [
+          "It copies the request but checks the signature",
+          "It accepts only DNS names in the request",
+          "It lets the requester name only themselves",
+          "It ignores the request and builds it from the directory"
+        ],
+        "answer": 3,
+        "explanation": "As from-directory.ext modelled."
+      }
+    ],
+    "Part 9: Read the real Windows side": [
+      {
+        "type": "choice",
+        "prompt": "(a) Besides CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT, which of these do you check before calling a template ESC1?",
+        "options": [
+          "Whether the CA runs Server Core",
+          "Whether low-privileged groups may enroll",
+          "Whether the template's name is unique",
+          "Whether the key length is 4096 bits"
+        ],
+        "answer": 1,
+        "explanation": "Also authentication EKUs, manager approval off and no authorized signatures required."
+      },
+      {
+        "type": "choice",
+        "prompt": "(b) In Full Enforcement, what happens to a bad.crt-style logon with no SID extension or explicit mapping?",
+        "options": [
+          "The DC can't map it strongly, so it refuses the logon",
+          "The DC accepts it, since the signature is valid",
+          "The DC accepts it but logs a warning only",
+          "The DC maps it by the UPN and lets it in"
+        ],
+        "answer": 0,
+        "explanation": "Per KB5014754."
+      },
+      {
+        "type": "fill",
+        "prompt": "(b) Which KDC event number documents a valid certificate that couldn't be mapped strongly?",
+        "accepted": [
+          "39",
+          "event 39"
+        ],
+        "explanation": "Event 41 is for a certificate whose SID doesn't match the account."
+      },
+      {
+        "type": "fill",
+        "prompt": "(c) Which repadmin option shows per-attribute version numbers?",
+        "accepted": [
+          "/showobjmeta",
+          "repadmin /showobjmeta"
+        ],
+        "explanation": "Real AD settles a version-and-time tie with the originating DC's GUID."
+      }
+    ]
+  }
+}

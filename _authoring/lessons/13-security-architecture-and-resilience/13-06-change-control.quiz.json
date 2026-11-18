@@ -1,0 +1,292 @@
+{
+  "lesson": "change-control",
+  "sections": {
+    "Observability and change control": [
+      {
+        "type": "choice",
+        "prompt": "What's the difference between a log and a metric?",
+        "options": [
+          "A log is a number over time; a metric records individual events",
+          "Logs are for security; metrics are only for performance",
+          "Metrics are kept forever; logs are deleted daily",
+          "A log records individual events; a metric is a number over time"
+        ],
+        "answer": 3,
+        "explanation": "Log: one failed export. Metric: exports per minute."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which is a metric for the portal's export feature?",
+        "options": [
+          "The percentage of exports that failed each minute",
+          "One JSON line for a single failed export",
+          "The commit that changed the export code",
+          "The ticket number for the export release"
+        ],
+        "answer": 0,
+        "explanation": "A log line records one event."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why keep review.sh when a reviewer reads every pull request anyway?",
+        "options": [
+          "It replaces the need for a ticket on each change",
+          "It makes pull requests merge faster",
+          "It checks every change, never tires, and blocks the merge automatically",
+          "It removes the reviewer from emergency changes"
+        ],
+        "answer": 2,
+        "explanation": "It also encodes the design rule as code for new reviewers."
+      },
+      {
+        "type": "choice",
+        "prompt": "An emergency change blocks a port at 2 a.m. during an attack. What must still happen?",
+        "options": [
+          "Record it with a change ID and review it afterward",
+          "Nothing: emergency changes are exempt from change control",
+          "Roll it back at 9 a.m. without review",
+          "Only tell the team by chat the next morning"
+        ],
+        "answer": 0,
+        "explanation": "Otherwise it becomes an unexplained rule nobody owns."
+      }
+    ],
+    "Control validation over time": [
+      {
+        "type": "choice",
+        "prompt": "The validation job passes every day for a year. How could that be false comfort?",
+        "options": [
+          "It could be running too often to notice drift",
+          "It could be too strict and fail on good changes",
+          "It could be checking a stale copy instead of the live state",
+          "It could be using the main branch as its baseline"
+        ],
+        "answer": 2,
+        "explanation": "Test the job by deliberately breaking each control and confirming it fails."
+      },
+      {
+        "type": "choice",
+        "prompt": "How do you confirm a check that can't run reports FAIL?",
+        "options": [
+          "Feed it unreadable state or remove jq and see it fail",
+          "Run it twice and compare the outputs",
+          "Read its source code line by line",
+          "Disable it for a day and see if anyone notices"
+        ],
+        "answer": 0,
+        "explanation": "A check that can't run must fail loudly."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does validate.sh compare the live policy with main, not jdoe's working copy?",
+        "options": [
+          "jdoe's copy is always newer than main",
+          "main is faster to read than a working copy",
+          "The live firewall is built from jdoe's copy",
+          "main holds the approved, reviewed version"
+        ],
+        "answer": 3,
+        "explanation": "Comparing against an unreviewed branch would approve the drift."
+      },
+      {
+        "type": "choice",
+        "prompt": "pwalsh asks for proof the backup control worked November 5 but not November 7. What makes the evidence stronger?",
+        "options": [
+          "Printing the evidence files and signing them by hand",
+          "Sending evidence and hashes to a separate hash-chained log store at each run",
+          "Rerunning the job for both dates today",
+          "Keeping the evidence on the same server as the job"
+        ],
+        "answer": 1,
+        "explanation": "Then nobody could have edited them later."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Fix only the paperwork": [
+      {
+        "type": "fill",
+        "prompt": "How many problems remain after the ticket is added?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "The SSH rule, with exit 1."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does that tell you?",
+        "options": [
+          "A process check is easy to satisfy; the design check protects the zones",
+          "The ticket check was the only one that mattered",
+          "review.sh is broken and should be removed",
+          "The SSH rule is fine once it has a ticket"
+        ],
+        "answer": 0,
+        "explanation": "Is there a ticket? versus does this follow the management path?"
+      }
+    ],
+    "Part 2: Test the checker with a rule it should catch": [
+      {
+        "type": "choice",
+        "prompt": "What does review.sh report for the tcp dport ssh rule?",
+        "options": [
+          "One FAIL line and exit 1",
+          "No FAIL line and exit 0",
+          "Two FAIL lines and exit 1",
+          "An error and exit 2"
+        ],
+        "answer": 1,
+        "explanation": "The same hole as chg-1042, missed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does it miss the rule?",
+        "options": [
+          "nftables doesn't accept service names",
+          "The ticket number hides the rule",
+          "The branch was made from main",
+          "It looks for the exact text tcp dport 22, and ssh means port 22"
+        ],
+        "answer": 3,
+        "explanation": "A check that passes a known-bad change gives false comfort."
+      }
+    ],
+    "Part 3: Which pages failed?": [
+      {
+        "type": "choice",
+        "prompt": "What does the failure count by path print?",
+        "options": [
+          "/browse 76 and /export 43",
+          "/export 76 and /browse 43",
+          "/export 119 only",
+          "/browse 43 and /export 76"
+        ],
+        "answer": 0,
+        "explanation": "Including the single errors at 10:01 and 10:08."
+      },
+      {
+        "type": "choice",
+        "prompt": "Was the problem limited to exports?",
+        "options": [
+          "Yes: only exports failed, so disable exports",
+          "No: only browse failed",
+          "No: both pages failed, so roll back the release",
+          "Yes: browse errors were from other days"
+        ],
+        "answer": 2,
+        "explanation": "The problem was the release as a whole."
+      }
+    ],
+    "Part 4: See what drifted": [
+      {
+        "type": "choice",
+        "prompt": "What does the one line marked > show?",
+        "options": [
+          "The temporary staff-zone SSH rule, in the live copy only",
+          "The approved portal rule, in main only",
+          "A deleted backup rule, in both copies",
+          "The ticket number for CHG-1042"
+        ],
+        "answer": 0,
+        "explanation": "Added outside git and never reviewed."
+      },
+      {
+        "type": "fill",
+        "prompt": "What exit status does diff return?",
+        "accepted": [
+          "1",
+          "exit 1"
+        ],
+        "explanation": "The files differ."
+      }
+    ],
+    "Part 5: Fix both problems and run the check for November 8": [
+      {
+        "type": "choice",
+        "prompt": "What does the November 8 run print?",
+        "options": [
+          "Two PASS lines and one FAIL, exit 1",
+          "Three FAIL lines, exit 1",
+          "Three PASS lines, 0 failed, exit 0",
+          "No output, exit 2"
+        ],
+        "answer": 2,
+        "explanation": "evidence: evidence/2026-11-08.txt (0 failed)."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many records does the index hold?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "November 5, 7 and 8."
+      }
+    ],
+    "Part 6: Make the architect's decision": [
+      {
+        "type": "choice",
+        "prompt": "Which fix to review.sh is strongest?",
+        "options": [
+          "Load the ruleset into a test namespace and run the 13.2 matrix",
+          "Add ssh to the text the check looks for",
+          "Ask reviewers to read each rule more carefully",
+          "Require two ticket numbers on every commit"
+        ],
+        "answer": 0,
+        "explanation": "It tests behavior whatever the spelling; nft -j with an approved list is a good second."
+      },
+      {
+        "type": "choice",
+        "prompt": "Both checks fail at 06:00 on November 7. Which do most teams fix first?",
+        "options": [
+          "The missed backup, since data matters most",
+          "Neither until the auditor arrives",
+          "Both at the same moment",
+          "The unreviewed SSH path, an open exposure now"
+        ],
+        "answer": 3,
+        "explanation": "Restart the backup job straight after; either order is defensible if argued."
+      },
+      {
+        "type": "choice",
+        "prompt": "How is putting back the approved policy recorded?",
+        "options": [
+          "It isn't: restoring approved policy needs no record",
+          "As an emergency change with a CHG- number, reviewed afterward",
+          "As a new ADR replacing ADR 0003",
+          "As a comment in zones.nft only"
+        ],
+        "answer": 1,
+        "explanation": "Restoring is itself a change."
+      },
+      {
+        "type": "self",
+        "prompt": "Name one risk that remains after Part 5 and the control you'd add.",
+        "expected": "Whoever added the rule outside git can still do it: limit who can change the firewall directly (just-in-time access) and alert on any direct change. Others: drift can live up to 24 hours between daily runs; the backup check proves success was reported, not that the backup restores.",
+        "explanation": "Not scored. More than one defensible answer."
+      }
+    ],
+    "Part 7: Extend the job on paper": [
+      {
+        "type": "self",
+        "prompt": "Write one sentence for a 13.2 control and one for a 13.3 control.",
+        "expected": "13.2: run the zone test matrix with matrix.sh and FAIL if any line fails. 13.3: FAIL if any integration in integrations.json has extra scopes or a credential older than a year, using that lesson's jq review.",
+        "explanation": "Not scored. Each sentence must say what makes it FAIL."
+      },
+      {
+        "type": "choice",
+        "prompt": "What must each extension name?",
+        "options": [
+          "The control, what the job reads, and what makes it FAIL",
+          "Only the control's name and its owner",
+          "The commit that added the control",
+          "The date the control was designed"
+        ],
+        "answer": 0,
+        "explanation": "If you can't name what makes it FAIL, it can't fail loudly."
+      }
+    ]
+  }
+}

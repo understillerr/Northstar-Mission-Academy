@@ -1,0 +1,229 @@
+{
+  "lesson": "memory-forensics",
+  "sections": {
+    "Analyzing a memory image with Volatility 3": [
+      {
+        "type": "choice",
+        "prompt": "A strings search finds 203.0.113.77 in an HTTP header. What does that hit alone show?",
+        "options": [
+          "That updater.exe sent a request to 203.0.113.77",
+          "That the text was somewhere in physical memory at capture",
+          "That the request was answered by 203.0.113.77",
+          "That the header was written within the last minute"
+        ],
+        "answer": 1,
+        "explanation": "It doesn't say which process held it, whether the request was sent, received or just built, or when."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which plugin would show connections to 203.0.113.77 and the process that owned them?",
+        "options": [
+          "windows.cmdline",
+          "windows.info",
+          "windows.malware.malfind",
+          "windows.netscan"
+        ],
+        "answer": 3,
+        "explanation": "Then pslist or pstree (and psscan) to identify the process, and cmdline for its command line."
+      },
+      {
+        "type": "choice",
+        "prompt": "windows.psscan finds a process that windows.pslist doesn't, and its record has no exit time. What does that point to?",
+        "options": [
+          "A running process unlinked from the list, if other plugins corroborate it",
+          "A process that exited normally and whose record wasn't reused",
+          "A process created after the capture finished",
+          "A process that pslist hides because it belongs to SYSTEM"
+        ],
+        "answer": 0,
+        "explanation": "Innocent causes: an exited process (it would have an exit time) or memory smear during capture."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why would a Linux image from files02 be harder for Volatility 3 than portal01's?",
+        "options": [
+          "Volatility 3 can't read any Linux memory images at all",
+          "Linux images are always compressed and must be unpacked first",
+          "It needs a symbol table from that exact kernel's debugging information",
+          "Linux kernels hide every process from list-walking plugins"
+        ],
+        "answer": 2,
+        "explanation": "Before the next incident: keep the debug info, build symbol tables with dwarf2json, repeat after every kernel update."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: What the minimum length costs you": [
+      {
+        "type": "fill",
+        "prompt": "How many ASCII strings did -n 30 find in the real run?",
+        "accepted": [
+          "0",
+          "zero"
+        ],
+        "explanation": "And -n 8 found 994."
+      },
+      {
+        "type": "choice",
+        "prompt": "How many ASCII strings did -n 8 find in the real run?",
+        "options": [
+          "994",
+          "30",
+          "18",
+          "0"
+        ],
+        "answer": 0,
+        "explanation": "The UTF-16 search at -n 30 still found the PowerShell command line and the updater.exe path."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a long minimum cost you?",
+        "options": [
+          "It doubles the noise that random bytes produce",
+          "It stops strings from reading UTF-16 text at all",
+          "It drops short real strings, like the 18-character Host line",
+          "It changes the image, so the hash no longer matches"
+        ],
+        "answer": 2,
+        "explanation": "Analysts filter with grep for what they're looking for rather than raising the minimum blindly."
+      }
+    ],
+    "Part 2: Hide a running process": [
+      {
+        "type": "choice",
+        "prompt": "What does the model report for 4412?",
+        "options": [
+          "NO exit time; running but unlinked: investigate",
+          "exited; found only by scanning",
+          "running and found by walking the list",
+          "no record found by either method"
+        ],
+        "answer": 0,
+        "explanation": "5208 is reported as exited."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does 4412 differ from 5208?",
+        "options": [
+          "5208 has no exit time; 4412 exited normally",
+          "Both exited, but 4412 exited later than 5208",
+          "Both are running, but only 4412 is listed",
+          "4412 has no exit time; 5208 exited normally"
+        ],
+        "answer": 3,
+        "explanation": "On a real image, look for its threads, handles and connections before calling it hiding."
+      }
+    ],
+    "Part 3: Hide a parent instead": [
+      {
+        "type": "choice",
+        "prompt": "In the walk, which processes name a parent the walk doesn't show?",
+        "options": [
+          "wininit.exe (404) and services.exe (612)",
+          "svchost.exe (1040) and updater.exe (4412), parent 612",
+          "updater.exe (4412) and the exited process 5208",
+          "None: hiding a parent leaves every child unlisted"
+        ],
+        "answer": 1,
+        "explanation": "The scan reports 612: NO exit time; running but unlinked: investigate."
+      },
+      {
+        "type": "choice",
+        "prompt": "Is wininit.exe's missing parent, 404, suspicious too?",
+        "options": [
+          "Not by itself: wininit's parent exits during normal startup",
+          "Yes: every missing parent is a sign of hiding",
+          "Yes: 404 should always appear in the scan",
+          "Not if wininit.exe was started by a user"
+        ],
+        "answer": 0,
+        "explanation": "What makes 612 worth investigating is that the scan shows it still running."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many processes does the walk list?",
+        "accepted": [
+          "5",
+          "five"
+        ],
+        "explanation": "The scan lists the same seven records as the worked example."
+      }
+    ],
+    "Part 4: Write the finding": [
+      {
+        "type": "choice",
+        "prompt": "Which sentence is an observation?",
+        "options": [
+          "Process 4412 was hidden by malware on portal01",
+          "A record tagged Proc at offset 64000 for PID 4412 has no exit time",
+          "The intruder unlinked updater.exe to avoid detection",
+          "updater.exe is a rootkit that hides from pslist"
+        ],
+        "answer": 1,
+        "explanation": "\"Hidden\" is an inference that needs corroboration."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's the model answer's confidence on this record alone?",
+        "options": [
+          "High, because the record has no exit time",
+          "Medium, because the offset is 64000",
+          "None, because model runs can't be cited",
+          "Low, raised by the service and the netstat connection"
+        ],
+        "answer": 3,
+        "explanation": "Memory smear or a damaged record could leave the same gap."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your four-to-six-sentence evidence note about process 4412.",
+        "expected": "Observation: in model-hide4412.txt (SHA-256 in model-hide4412.sha256), scanning found a record tagged Proc at offset 64000 for PID 4412, updater.exe, parent 612, created 2026-11-03 11:40:05 UTC with no exit time, and walking the active-process list from its head didn't reach it. Inference: a running process removed from the list, the pattern of deliberate hiding; memory smear or a damaged record could leave the same gap. Confidence: low on this record alone, raised by the PortalUpdater service and the netstat connection from process 4412. Next: run windows.cmdline and windows.netscan for 4412, look for its threads and handles, and request the service's executable from the disk image with its hash.",
+        "explanation": "Check: one observation with file and hash, one inference with another explanation, a confidence with its reason, next steps."
+      }
+    ],
+    "Part 5: Five plugins on your own image": [
+      {
+        "type": "choice",
+        "prompt": "On the course's image, how many processes did windows.pslist list?",
+        "options": [
+          "104",
+          "53",
+          "13",
+          "26100"
+        ],
+        "answer": 0,
+        "explanation": "windows.cmdline listed the same 104, with full paths."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which process held every windows.malware.malfind hit on the course's image?",
+        "options": [
+          "VBoxService.exe, the VirtualBox guest service",
+          "wininit.exe, whose parent isn't in the list",
+          "MsMpEng.exe, Microsoft Defender's engine",
+          "svchost.exe, hosting the PortalUpdater service"
+        ],
+        "answer": 2,
+        "explanation": "13 regions, all in process 3068. Name an owner for every hit."
+      },
+      {
+        "type": "choice",
+        "prompt": "windows.netscan printed nothing on the course's image. What did the course do?",
+        "options": [
+          "Ran windows.netstat, which found 53 endpoints",
+          "Concluded the VM had no network connections",
+          "Re-captured the image with networking off",
+          "Treated the empty table as proof of hiding"
+        ],
+        "answer": 0,
+        "explanation": "An empty table is a question, not an answer."
+      },
+      {
+        "type": "self",
+        "prompt": "Write two lines per plugin for your own image: what it shows, and one thing it doesn't show or got wrong.",
+        "expected": "On the course's image: windows.info build 26100, one processor, SystemTime 2026-11-14 18:13:45 UTC. windows.pslist 104 processes; wininit.exe names parent 532, not in the list. windows.cmdline the same 104 with full paths where pslist cut names to 14 characters; System, Registry and MemCompression have no command line. windows.netstat 53 endpoints, 27 TCP and 26 UDP, where netscan printed none. windows.malware.malfind 13 regions, all in process 3068, MsMpEng.exe. Your counts will differ.",
+        "explanation": "Check: the image's SHA-256 is at the top, and every malfind hit has a named owner."
+      }
+    ]
+  }
+}

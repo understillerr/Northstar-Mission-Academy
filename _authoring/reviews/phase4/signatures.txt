@@ -1,0 +1,29 @@
+REVIEW RECORD signatures (Lesson 9.3, Signatures, key exchange and randomness)
+DATE: 2026-11-17
+CHECK 1: FIXED 26 facts sourced in this chat (RFC 8032, FIPS 186-5 and its PDF, FIPS 204, FIPS 205, RFC 7748, RFC 5869, RFC 8446, RFC 7914, RFC 9106, NIST glossary, SP 800-90A, SP 800-63B-4, OWASP Password Storage, PyPI bcrypt, Python random, secrets and hashlib docs, login.defs from noble); SP 800-63B-4 says verifiers SHOULD accept 64 characters, not must: two sentences corrected
+CHECK 2: PASS 9 bash blocks run in WSL2 as learner (wsl-out\out-09-03-signatures.txt): 3 match exactly (the signing run, the two rejected replacements, the pam_unix lines); the X25519 secrets, CSPRNG values, salted scrypt records, timings and an error run ID differ every run, as the lesson says, and kept their shape (equal secrets, prediction matches True, unsalted lines equal, salted records differ, same-salt verification True, 600 tried 1 hit, ratio 8.4, False)
+CHECK 3: PASS answers re-derived (7 section checks, Try it Parts 1 to 5, 27 choice and 5 fill items; 128 x 2^17 x 8 = 128 MiB; scrypt cost scales with N, so about 8, measured 8.4 and the lesson's 9.4); no wrong key; quiz 0:11 1:6 2:5 3:5 (unchanged); module test 0:1 1:1 3:1
+CHECK 4: FIXED comments true; no em dash; 26 links 200; minutes 95 plausible; 0 broken spans; the Try it said "steps 1 and 2" and "Step N:" while its headings say Part (PHASE3-LOG S5 M9 item 4): now "parts" and "Part N:" throughout; picture added
+CHECK 5: PASS module check, see data-encryption.txt
+CHECK 6: FIXED row 18 for this lesson: "Argon2id at m=64 KiB, t=1, p=8" and "scrypt at N=2^10, r=1, p=1" are wrong options for "a sound choice": OWASP's lowest Argon2id setting is m=7168 KiB with t=5 and its lowest scrypt setting N=2^13 with r=8, p=10, so neither is accidentally true; the real fact each uses (Argon2id's m, t, p and scrypt's N, r, p parameters) is from RFC 9106 and RFC 7914
+FIXES:
+- 09-03-signatures.md: "Verifiers must accept passwords of at least 64 characters, check every ..." became "Verifiers should accept passwords of at least 64 characters. They must check every ..." (SP 800-63B-4 3.1.1.2: SHOULD)
+- 09-03-signatures.md: "the 64 characters NIST requires verifiers to accept" became "the 64 characters NIST says verifiers should accept"
+- 09-03-signatures.md Try it: "Steps 1 and 2 need those files; steps 3 and 4 need none", "One way to do steps 1 and 2", "One way to do steps 3 and 4" and the answers' "Step 1:" to "Step 5:" now say parts and "Part 1:" to "Part 5:", matching the Part headings
+- 09-03-signatures.md: picture assets/09-03-sign-verify.svg before "Now simulate an unauthorized replacement", alt text and a lead-in
+SOURCES:
+- Ed25519 keys 32 octets, signatures 64; PureEdDSA signs the message itself: https://www.rfc-editor.org/rfc/rfc8032.txt sections 4, 5.1, 7; OpenSSL 3.0 -rawin "must be used with the Ed25519 and Ed448 algorithms": openssl-pkeyutl(1ssl)
+- FIPS 186-5 published February 3, 2023, approves EdDSA including Ed25519: https://csrc.nist.gov/pubs/fips/186-5/final and https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf
+- FIPS 204 and FIPS 205 published August 13, 2024: https://csrc.nist.gov/pubs/fips/204/final , https://csrc.nist.gov/pubs/fips/205/final ; quantum-vulnerable signatures (EdDSA included) deprecated after 2030: NIST IR 8547 PDF
+- X25519 implementations MAY check for an all-zero shared secret and abort: https://www.rfc-editor.org/rfc/rfc7748 section 6.1 ; HKDF is HMAC-based: https://www.rfc-editor.org/rfc/rfc5869
+- TLS 1.3 PSK-only loses forward secrecy for application data: https://www.rfc-editor.org/rfc/rfc8446.txt section 2
+- Digital signature: origin authentication, data integrity, signatory non-repudiation: https://csrc.nist.gov/glossary/term/digital_signature ; SP 800-90A specifies deterministic random bit generation: https://csrc.nist.gov/pubs/sp/800/90/a/r1/final
+- random "should not be used for security purposes": https://docs.python.org/3.12/library/random.html ; secrets over random, token_urlsafe about 1.3 characters per byte, randbelow: https://docs.python.org/3.12/library/secrets.html
+- hashlib.scrypt n, r, p, maxmem (OpenSSL 1.1.0 defaults to 32 MiB): https://docs.python.org/3.12/library/hashlib.html ; N a power of 2, V holds N blocks of 128r bytes: https://www.rfc-editor.org/rfc/rfc7914.txt
+- OWASP: Argon2id m=19456 t=2 p=1 and m=47104 t=1 and the other equal settings; scrypt N=2^17 r=8 p=1 and its equals; bcrypt cost 10 or more, 72 bytes, pre-hashing warning; PBKDF2-HMAC-SHA256 600,000 for FIPS-140; pepper: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+- RFC 9106 section 4: first choice t=1, p=4, 2 GiB; second t=3, p=4, 64 MiB; Argon2id: https://www.rfc-editor.org/rfc/rfc9106.txt
+- bcrypt 5.0.0: over 72 bytes raises ValueError, previously silently truncated: https://pypi.org/project/bcrypt/
+- SP 800-63B-4 final July 31, 2025: https://csrc.nist.gov/pubs/sp/800/63/b/4/final ; 15 single-factor, 8 with MFA, SHOULD permit 64, SHALL blocklist, SHALL NOT other composition rules or periodic changes, SHALL force change on compromise, no more than 100 consecutive failures, keyed hash key SHOULD be in an HSM or a TEE such as a TPM: https://pages.nist.gov/800-63-4/sp800-63b.html
+- login.defs ENCRYPT_METHOD "only affect the generation of group passwords. The generation of user passwords is done by PAM": login.defs(5) from the noble login deb (ls9.txt); pam_unix line with yescrypt: run in WSL2
+FOR OWNER: none
+VERIFY LATER: none

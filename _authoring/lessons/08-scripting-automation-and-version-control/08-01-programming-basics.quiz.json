@@ -1,0 +1,394 @@
+{
+  "lesson": "programming-basics",
+  "sections": {
+    "Types and control flow": [
+      {
+        "type": "choice",
+        "prompt": "A script reads the port \"51122\" from a log line and runs port + 1. What happens?",
+        "options": [
+          "Python raises a TypeError; convert with int(port) first",
+          "Python joins them and prints the text 511221",
+          "Python adds them and prints 51123 by itself",
+          "Python treats the text as zero and prints 1"
+        ],
+        "answer": 0,
+        "explanation": "Python won't add a string and an integer. int(port) + 1 gives 51123."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does source_of in first_pass.py return None instead of the word after on?",
+        "options": [
+          "None is faster to return than a string in Python",
+          "The word after on is always a port number",
+          "Every Python function must return None at its end",
+          "A guess could look like a real address; None honestly says not found"
+        ],
+        "answer": 3,
+        "explanation": "It only knows how to find an address after from; the caller decides what to do with None."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which loop suits checking for a file up to three times until it appears?",
+        "options": [
+          "A for loop over every line of the log file",
+          "A while loop, which runs until its test is false",
+          "An if statement with an else branch after it",
+          "A sorted() call with a key function on it"
+        ],
+        "answer": 1,
+        "explanation": "A for loop runs once per item; a while loop runs until its test is false."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does int(\"51122\") + 1 give?",
+        "options": [
+          "51123",
+          "511221",
+          "TypeError",
+          "51122"
+        ],
+        "answer": 0,
+        "explanation": "Convert first, then add."
+      }
+    ],
+    "Collections and algorithms": [
+      {
+        "type": "choice",
+        "prompt": "You need the number of failed logins for each user name. Which collection fits?",
+        "options": [
+          "A list of user names",
+          "A dictionary keyed by user name",
+          "A set of user names",
+          "A tuple of counts",
+          "A single string of names"
+        ],
+        "answer": 1,
+        "explanation": "One count per user, found directly; a list would need a search every time."
+      },
+      {
+        "type": "choice",
+        "prompt": "A report prints a set of distinct addresses and the order changes between runs. What's going on?",
+        "options": [
+          "The log file changes order each time it is read",
+          "Python shuffles sets on purpose to save memory",
+          "The addresses compare as numbers, not as text",
+          "Sets have no order; print sorted(unique) for a stable one"
+        ],
+        "answer": 3,
+        "explanation": "sorted() gives the same alphabetical order every time."
+      },
+      {
+        "type": "choice",
+        "prompt": "Two addresses tie with 4 failures each. After sorted(..., key=lambda pair: pair[1], reverse=True), which comes first?",
+        "options": [
+          "The one that appeared first in the input",
+          "The one that appeared last in the input",
+          "The one with the larger address as text",
+          "Python picks one at random on each run"
+        ],
+        "answer": 0,
+        "explanation": "Python's sort is stable, and reverse=True keeps that stability."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is a set the right choice for the Part 6 blocklist?",
+        "options": [
+          "A set keeps addresses in the order they were added",
+          "A set stores a count beside each address it holds",
+          "The only question is membership, and a set answers it fast",
+          "A set is the only collection that can hold strings"
+        ],
+        "answer": 2,
+        "explanation": "Membership checks take roughly constant time however long the blocklist grows."
+      }
+    ],
+    "Modules, classes and files": [
+      {
+        "type": "choice",
+        "prompt": "A colleague saves a script as csv.py, and another script in that folder doing import csv prints strange output. Why?",
+        "options": [
+          "Module shadowing: the folder is searched before the standard library",
+          "Python can import only one module from each folder",
+          "The name csv is reserved and can't be used in scripts",
+          "A broken csv copy in __pycache__ always loads first"
+        ],
+        "answer": 0,
+        "explanation": "Rename the file. The __pycache__ copy is ignored once its .py file is gone."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why use with open(...) rather than open(...) on its own?",
+        "options": [
+          "It opens the file faster than open() alone does",
+          "It locks the file so no other program can read it",
+          "It closes the file when the block ends, even after an error",
+          "It reads the whole file into memory in one step"
+        ],
+        "answer": 2,
+        "explanation": "Without it you must remember close(), and writes might not all reach the disk."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does self refer to inside describe?",
+        "options": [
+          "The instance the method was called on",
+          "The class the method was defined in",
+          "The module that holds the class",
+          "The first line of the log file"
+        ],
+        "answer": 0,
+        "explanation": "For events[0].describe(), self is events[0], so self.user is admin."
+      },
+      {
+        "type": "choice",
+        "prompt": "In Part 2, why must parse_line set invalid before it replaces user?",
+        "options": [
+          "Python needs attributes set in alphabetical order",
+          "The constructor fails if invalid is the last argument",
+          "The log line is deleted as soon as user is set",
+          "Once user holds the real name, the word invalid is gone"
+        ],
+        "answer": 3,
+        "explanation": "invalid is set while user still holds the word invalid."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Set up a copy to work on": [
+      {
+        "type": "choice",
+        "prompt": "Which two files does ls list in the tryit folder?",
+        "options": [
+          "auth.log and guessers.py",
+          "auth.log and authlog.py",
+          "authlog.py and guessers.txt",
+          "auth.log and blocklist.py"
+        ],
+        "answer": 1,
+        "explanation": "cp copied the lesson's two files."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many lines does wc -l report for auth.log?",
+        "accepted": [
+          "12",
+          "twelve"
+        ],
+        "explanation": "The same 12 as the lesson's log; more means the log was changed earlier."
+      }
+    ],
+    "Part 2: Teach the module about invalid users": [
+      {
+        "type": "choice",
+        "prompt": "What does check_invalid.py print for the log's first and third lines?",
+        "options": [
+          "admin True, then root False",
+          "admin False, then root True",
+          "admin True, then root True",
+          "root True, then admin False"
+        ],
+        "answer": 0,
+        "explanation": "The first line is an invalid user; the third is root."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is root False?",
+        "options": [
+          "authlog.py filters root out of every result on purpose",
+          "root exists on the server, so sshd didn't write invalid user",
+          "root logins are never recorded in auth.log at all",
+          "The third line has no from field for the parser"
+        ],
+        "answer": 1,
+        "explanation": "invalid user appears only for names that don't exist."
+      },
+      {
+        "type": "choice",
+        "prompt": "An AttributeError says the object has no attribute invalid. What does it mean?",
+        "options": [
+          "invalid = True is missing from inside the if",
+          "The log file has more than 12 lines in it",
+          "parse_line doesn't pass invalid at the end",
+          "The old authlog.py is still in the folder"
+        ],
+        "answer": 3,
+        "explanation": "Run the first block of Part 2 again."
+      }
+    ],
+    "Part 3: Count the guessers": [
+      {
+        "type": "choice",
+        "prompt": "Which address does guessers.py print first?",
+        "options": [
+          "203.0.113.45",
+          "192.0.2.77",
+          "198.51.100.99"
+        ],
+        "answer": 0,
+        "explanation": "It has the most invalid-user failures."
+      },
+      {
+        "type": "fill",
+        "prompt": "What count does 203.0.113.45 have?",
+        "accepted": [
+          "5",
+          "five"
+        ],
+        "explanation": "Not 6."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the count for 203.0.113.45 not 6?",
+        "options": [
+          "One of its six lines is a successful login",
+          "Python skips the sixth line as a duplicate",
+          "One of its six failures was for root, which exists",
+          "The count starts at zero, so 6 prints as 5"
+        ],
+        "answer": 2,
+        "explanation": "A 6 means your test catches every failure, not only invalid users."
+      }
+    ],
+    "Part 4: Add a new guesser to the log": [
+      {
+        "type": "fill",
+        "prompt": "How many lines does auth.log have after the append?",
+        "accepted": [
+          "13",
+          "thirteen"
+        ],
+        "explanation": ">> appended one line; run the block once only."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does 198.51.100.99 print after 192.0.2.77?",
+        "options": [
+          "The sort is stable and it appeared later in the log",
+          "It has more failures than 192.0.2.77 has",
+          "Addresses are sorted by their last number",
+          "Python lists new lines at the end of any sort"
+        ],
+        "answer": 0,
+        "explanation": "Both have 1 failure; the tie keeps input order."
+      },
+      {
+        "type": "choice",
+        "prompt": "The log shows 14 lines, or 198.51.100.99 with 2. What happened?",
+        "options": [
+          "You used > instead of >>",
+          "You ran guessers.py twice",
+          "You appended the line twice",
+          "You copied a fresh log first"
+        ],
+        "answer": 2,
+        "explanation": "Copy a fresh log with cp ../auth.log . and run the block once."
+      }
+    ],
+    "Part 5: Text versus numbers": [
+      {
+        "type": "choice",
+        "prompt": "Which port does the text version of biggest pick?",
+        "options": [
+          "9999",
+          "51122",
+          "They tie",
+          "An error"
+        ],
+        "answer": 0,
+        "explanation": "The number version picks 51122."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does \"9999\" beat \"51122\" as text?",
+        "options": [
+          "Longer strings always compare as the smaller value",
+          "Python turns both into numbers before it compares",
+          "The while loop stops before it reaches 51122",
+          "Strings compare character by character, and 9 comes after 5"
+        ],
+        "answer": 3,
+        "explanation": "The length doesn't matter in a string comparison."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which error ends the run of int(\"port\")?",
+        "options": [
+          "TypeError",
+          "ValueError",
+          "NameError",
+          "KeyError",
+          "IndexError"
+        ],
+        "answer": 1,
+        "explanation": "port isn't a whole number; convert only the piece you know is a number."
+      }
+    ],
+    "Part 6: A blocklist as a set": [
+      {
+        "type": "fill",
+        "prompt": "How many log lines does blocklist.py count?",
+        "accepted": [
+          "8",
+          "eight"
+        ],
+        "explanation": "Six from 203.0.113.45, one from 192.0.2.77, one from 198.51.100.99."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why are all six lines from 203.0.113.45 counted, including the root failure?",
+        "options": [
+          "The blocklist matches the address, not the user",
+          "The root line is counted twice by mistake",
+          "Root failures are always added to blocklists",
+          "The set stores user names as well as addresses"
+        ],
+        "answer": 0,
+        "explanation": "Part 3 counted invalid users; Part 6 counts addresses."
+      },
+      {
+        "type": "choice",
+        "prompt": "blocked: lists three addresses but the count is 0. What is the usual cause?",
+        "options": [
+          "guessers.py wasn't run again after Part 4",
+          ".strip() is missing, so items still end in a newline",
+          "The log was copied fresh before this part",
+          "sorted() was left out of the print line"
+        ],
+        "answer": 1,
+        "explanation": "Each set item still ends with a newline and never matches."
+      }
+    ],
+    "Part 7: Write it from blank": [
+      {
+        "type": "choice",
+        "prompt": "What does the first run of the test file print at the end?",
+        "options": [
+          "7 of 7 passed on the first run",
+          "A SyntaxError in the test file",
+          "0 of 7 passed, then a summary",
+          "A FAIL line: no guesses.py yet"
+        ],
+        "answer": 3,
+        "explanation": "The first run should fail; when you're done it reads 7 of 7 passed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the tie-break in the sample top_user work?",
+        "options": [
+          "Names are visited alphabetically; only a strictly higher count replaces the best",
+          "The dictionary sorts its names by count automatically",
+          "Python's max always returns the first name in the file",
+          "The test file breaks ties before it calls top_user"
+        ],
+        "answer": 0,
+        "explanation": "Equal counts never replace the earlier name."
+      },
+      {
+        "type": "self",
+        "prompt": "How many runs did it take, and which case held out longest?",
+        "expected": "Per learner. The last line should read 7 of 7 passed. The case that held out longest is the one to practise.",
+        "explanation": "Compare your code with the sample for what each makes easy to read."
+      }
+    ]
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "lesson": "browser-security",
+  "sections": {
+    "Same-origin policy and CORS": [
+      {
+        "type": "choice",
+        "prompt": "Why does changing only the scheme change two parts of the origin?",
+        "options": [
+          "The default port follows the scheme",
+          "The host name changes with the scheme",
+          "Browsers add a path to http origins",
+          "The cookie becomes part of the origin"
+        ],
+        "answer": 0,
+        "explanation": "http means port 80 and https means 443 without an explicit port."
+      },
+      {
+        "type": "choice",
+        "prompt": "With no CORS headers, the API still processed the request with dana's cookie. What does that show?",
+        "options": [
+          "The API was misconfigured to allow it",
+          "The browser blocked the request entirely",
+          "Cookies are never sent cross-origin",
+          "The policy protects reads, not actions"
+        ],
+        "answer": 3,
+        "explanation": "An action that changes data needs its own protection, such as an anti-forgery token."
+      },
+      {
+        "type": "choice",
+        "prompt": "Firefox refused the wildcard response but accepted the reflected one. Which is more dangerous?",
+        "options": [
+          "The wildcard: browsers accept it everywhere",
+          "The reflected origin: it lets every site read",
+          "Both are equally dangerous in practice",
+          "Neither: credentials were never sent"
+        ],
+        "answer": 1,
+        "explanation": "Browsers refuse * on credentialed responses; a reflected origin looks explicit."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why are localhost and 127.0.0.1 different origins?",
+        "options": [
+          "The browser compares names, not addresses",
+          "They use different default ports",
+          "localhost always means https",
+          "127.0.0.1 has no host part"
+        ],
+        "answer": 0,
+        "explanation": "They reach the same server but are different hosts."
+      }
+    ],
+    "OWASP Top 10 as a map of this module": [
+      {
+        "type": "choice",
+        "prompt": "Why is the Top 10 a poor checklist for declaring an application secure?",
+        "options": [
+          "It covers only mobile applications",
+          "It lists categories, not the app's own requirements",
+          "It is updated every month, so it's unstable",
+          "It only applies to APIs, not web pages"
+        ],
+        "answer": 1,
+        "explanation": "An app can avoid all ten and still be broken."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which 2025 category holds this lesson's CORS misconfiguration?",
+        "options": [
+          "A05:2025 Injection",
+          "A08:2025 Software or Data Integrity Failures",
+          "A02:2025 Security Misconfiguration",
+          "A01:2025 Broken Access Control"
+        ],
+        "answer": 3,
+        "explanation": "Cross-site scripting maps to A05:2025 Injection."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which 2025 category is cross-site scripting mapped to?",
+        "options": [
+          "A05:2025 Injection",
+          "A01:2025 Broken Access Control",
+          "A08:2025 Software or Data Integrity Failures"
+        ],
+        "answer": 0,
+        "explanation": "CORS misconfiguration is under A01."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Compare the lab's origins": [
+      {
+        "type": "choice",
+        "prompt": "How do the first two tuples differ?",
+        "options": [
+          "Only in the host",
+          "Only in the scheme",
+          "Only in the port",
+          "In host and port"
+        ],
+        "answer": 2,
+        "explanation": "21101 and 21103."
+      },
+      {
+        "type": "choice",
+        "prompt": "How do the first and third differ?",
+        "options": [
+          "Only in the host",
+          "Only in the port",
+          "Only in the scheme",
+          "They are the same"
+        ],
+        "answer": 0,
+        "explanation": "localhost versus 127.0.0.1."
+      }
+    ],
+    "Part 2: Read the reflecting API's answer": [
+      {
+        "type": "choice",
+        "prompt": "What does Access-Control-Allow-Origin say?",
+        "options": [
+          "The dashboard's origin only",
+          "A wildcard, *",
+          "The lookalike origin, by name",
+          "Nothing: no CORS headers"
+        ],
+        "answer": 2,
+        "explanation": "https://portal.lab.test.account-verify.example."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does Access-Control-Allow-Credentials say?",
+        "options": [
+          "true",
+          "false",
+          "*",
+          "It's absent"
+        ],
+        "answer": 0,
+        "explanation": "So it trusts whoever asks, with the cookie."
+      },
+      {
+        "type": "choice",
+        "prompt": "With SameSite=None and Secure over HTTPS, which pages could read records as the user?",
+        "options": [
+          "Only the dashboard",
+          "Only port 21103",
+          "No page at all",
+          "Every website"
+        ],
+        "answer": 3,
+        "explanation": "Any page that receives the session cookie."
+      }
+    ],
+    "Part 3: Check the allowlist's answers": [
+      {
+        "type": "choice",
+        "prompt": "What comes back for the lookalike?",
+        "options": [
+          "Allow-Origin and Vary: Origin",
+          "Only Vary: Origin",
+          "Allow-Origin, credentials and Vary",
+          "No headers at all"
+        ],
+        "answer": 1,
+        "explanation": "It starts with the dashboard's origin but isn't equal to it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What comes back for null?",
+        "options": [
+          "Only Vary: Origin",
+          "Allow-Origin: null",
+          "Allow-Origin: *",
+          "No headers at all"
+        ],
+        "answer": 0,
+        "explanation": "null isn't on the list."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does Vary: Origin come back on every response?",
+        "options": [
+          "So the browser sends credentials",
+          "So a cache keeps the answers apart",
+          "So the lookalike is refused",
+          "So null is treated as allowed"
+        ],
+        "answer": 1,
+        "explanation": "Allowed or not."
+      }
+    ],
+    "Part 4: Place a lesson on the Top 10 map": [
+      {
+        "type": "choice",
+        "prompt": "Which categories does 21.6 appear under?",
+        "options": [
+          "A01 and A05",
+          "A05 and A08",
+          "A01 only",
+          "A01 and A08"
+        ],
+        "answer": 3,
+        "explanation": "Path traversal A01, deserialization A08."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where does the map place uploads?",
+        "options": [
+          "Nowhere: the map doesn't place them",
+          "Under A01 Broken Access Control",
+          "Under A05 Injection",
+          "Under A08 Integrity Failures"
+        ],
+        "answer": 0,
+        "explanation": "Like the rest of the map, that's the course's choice, not OWASP's."
+      },
+      {
+        "type": "choice",
+        "prompt": "All ten lines print. What's wrong?",
+        "options": [
+          "21.6 is misspelled",
+          "The map file is empty",
+          "The argument is missing",
+          "Python is too old"
+        ],
+        "answer": 2,
+        "explanation": "With no argument, every category matches."
+      }
+    ],
+    "Part 5: Write the CORS decision for the dashboard": [
+      {
+        "type": "choice",
+        "prompt": "How many origins should the record API allow?",
+        "options": [
+          "Exactly one, the dashboard's, in full",
+          "Any origin under portal.lab.test",
+          "Any origin, with credentials off",
+          "The dashboard's, plus null for frames"
+        ],
+        "answer": 0,
+        "explanation": "Never * and never a reflected origin."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is a prefix or suffix test refused?",
+        "options": [
+          "It's slower than a full match",
+          "Browsers don't send full origins",
+          "It accepts lookalike origins",
+          "It breaks Vary: Origin caching"
+        ],
+        "answer": 2,
+        "explanation": "Such as http://127.0.0.1:21101.account-verify.example."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your CORS note for jdoe.",
+        "expected": "The record API allows exactly one origin, the dashboard's, written out in full (http://127.0.0.1:21101 in the lab; in production the dashboard's own https origin and nothing else). Credentials are allowed, because the dashboard reads with the researcher's session cookie, so the API names the origin and never sends *. Vary: Origin goes on every response, allowed or not. The comparison is the whole string, because a prefix or suffix test accepts lookalikes such as http://127.0.0.1:21101.account-verify.example. null is refused, because any page can produce it from a sandboxed frame. And the API still checks the session and the user's right to each record, because CORS only limits what browsers let scripts read.",
+        "explanation": "One exact origin, credentials, Vary, no prefix or null, server-side checks."
+      }
+    ]
+  }
+}

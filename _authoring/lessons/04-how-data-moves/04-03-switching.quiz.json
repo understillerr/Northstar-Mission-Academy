@@ -1,0 +1,337 @@
+{
+ "lesson": "switching",
+ "sections": {
+  "MAC, ARP and Neighbor Discovery": [
+   {
+    "type": "choice",
+    "prompt": "A frame arrives with source MAC 0a:1b:2c:3d:4e:5f. What does its first byte say?",
+    "options": [
+     "Burned in by a manufacturer: the lowest bit of 0a is 0",
+     "Locally administered, individual: the second-lowest bit of 0a is 1",
+     "Multicast: the second-lowest bit of 0a is 1",
+     "Locally administered, multicast: both low bits of 0a are 1"
+    ],
+    "answer": 1,
+    "explanation": "0a is 00001010. The second-lowest bit (local) is 1 and the lowest bit (group) is 0."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does an ARP request go to ff:ff:ff:ff:ff:ff while the reply goes to one MAC?",
+    "options": [
+     "The asker has an IP but no MAC yet; the owner learns the asker's MAC from the request",
+     "Requests must reach the router first, and only the router answers them by broadcast",
+     "Broadcast keeps the request secret, and the reply is short enough to send directly",
+     "The switch rewrites the reply's destination after learning it from the request"
+    ],
+    "answer": 0,
+    "explanation": "It must ask everyone because it doesn't yet know who to send to. The owner of the address replies directly."
+   },
+   {
+    "type": "choice",
+    "prompt": "The gateway's MAC in your neighbor table changed between morning and afternoon, with no hardware change. What should you suspect?",
+    "options": [
+     "A normal refresh: gateways change their MAC address every few hours",
+     "ARP spoofing: hosts accept ARP replies with no check of who owns the address",
+     "VLAN hopping: the gateway moved into a different VLAN overnight",
+     "A spanning tree change: the new root bridge took over the address"
+    ],
+    "answer": 1,
+    "explanation": "Another device may be sending forged replies claiming the gateway's IP address. Receivers update their tables from ARP packets without checking ownership."
+   }
+  ],
+  "Switching and VLANs": [
+   {
+    "type": "choice",
+    "prompt": "A frame's destination MAC isn't in the switch's forwarding table. What does the switch do?",
+    "options": [
+     "Drops it and sends an ARP request to find the destination MAC first",
+     "Sends it only to the router's port and learns nothing from the frame",
+     "Floods it out of every port and learns the destination MAC from replies only",
+     "Floods it out of every other port and learns the source MAC on the incoming port"
+    ],
+    "answer": 3,
+    "explanation": "Unknown destinations are flooded to every port except the one the frame came in on. The source MAC is recorded against the incoming port."
+   },
+   {
+    "type": "choice",
+    "prompt": "During the lesson's ping, why did the DNS server see the ARP request but not the ping?",
+    "options": [
+     "The request was broadcast and flooded; the ping went to a MAC already learned",
+     "The DNS server only listens to ARP and ignores every ICMP message it gets",
+     "The ping was sent on a different VLAN from the one the DNS server is in",
+     "The switch blocks pings to every port except the one the router is on"
+    ],
+    "answer": 0,
+    "explanation": "The ping was addressed to the router's MAC, which the switch had learned, so it left by the router's port only."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which port type should the jack behind Northstar's coffee machine be?",
+    "options": [
+     "Trunk: several VLANs with 802.1Q tags, so any device can join",
+     "Trunk, but with the native VLAN set to the server network",
+     "Access: one untagged VLAN, limited for visitors, with port security",
+     "Access, but placed in the same VLAN as the server network"
+    ],
+    "answer": 2,
+    "explanation": "An access port carries one VLAN with untagged frames; a trunk carries several with 802.1Q tags. A jack facing whoever plugs in gets an access port."
+   },
+   {
+    "type": "fill",
+    "prompt": "In an 802.1Q tag, how many bits hold the VLAN ID?",
+    "accepted": [
+     "12",
+     "12 bits"
+    ],
+    "explanation": "The two bytes after 8100 split into a 3-bit priority, a 1-bit DEI and a 12-bit VLAN ID."
+   }
+  ],
+  "Loops and spanning tree": [
+   {
+    "type": "choice",
+    "prompt": "Why do Ethernet frames on a loop circle forever while IP packets in a routing loop disappear?",
+    "options": [
+     "IP packets carry a hop counter that routers lower; Ethernet frames don't",
+     "Switches drop frames after a few seconds, but only after flooding them",
+     "Ethernet frames are smaller, so the loop can carry more of them",
+     "Routers remember every packet they forwarded and refuse repeats"
+    ],
+    "answer": 0,
+    "explanation": "Every router lowers the IP packet's counter and discards it at zero. Nothing in a flooded Ethernet frame changes."
+   },
+   {
+    "type": "choice",
+    "prompt": "Three switches have the default STP priority; their MACs end in :3c, :0a and :51. Which becomes root?",
+    "options": [
+     "The switch ending :3c",
+     "The switch ending :51",
+     "The switch ending :0a",
+     "None of them until one is set"
+    ],
+    "answer": 2,
+    "explanation": "With equal priorities the lowest MAC gives the lowest bridge ID."
+   },
+   {
+    "type": "choice",
+    "prompt": "What happens to the ports that would complete a loop?",
+    "options": [
+     "They block: forwarding nothing, still listening to BPDUs",
+     "They shut down until an administrator turns them back on",
+     "They forward only broadcast frames and drop everything else",
+     "They become trunk ports and carry every VLAN with tags"
+    ],
+    "answer": 0,
+    "explanation": "Ports that would complete a loop are put into the blocking state, forwarding nothing but still listening to BPDUs."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Run the experiment": [
+   {
+    "type": "fill",
+    "prompt": "How many file names does ls print, counting try-it.sh?",
+    "accepted": [
+     "5",
+     "five"
+    ],
+    "explanation": "try-fdb.txt, try-it.sh, try-monitor.txt, try-rtr.pcap and try-ws.pcap. The block itself printed nothing, because every output went into a file or /dev/null."
+   }
+  ],
+  "Part 2: Classify the frames": [
+   {
+    "type": "fill",
+    "prompt": "How many frames are in try-ws.pcap?",
+    "accepted": [
+     "4",
+     "four"
+    ],
+    "explanation": "ARP request, ARP reply, echo request, echo reply."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which frame did the switch flood?",
+    "options": [
+     "Frame 2, the DNS server's ARP reply",
+     "Frame 3, the echo request to the DNS server",
+     "Frame 4, the echo reply to the workstation",
+     "Frame 1, the ARP request to ff:ff:ff:ff:ff:ff"
+    ],
+    "answer": 3,
+    "explanation": "Broadcasts are flooded. The other three went to MAC addresses the switch already knew."
+   },
+   {
+    "type": "fill",
+    "prompt": "EtherType of frame 3, the echo request, in hex.",
+    "accepted": [
+     "0x0800",
+     "0800"
+    ],
+    "explanation": "0x0800 is IPv4; the two ARP frames carry 0x0806."
+   }
+  ],
+  "Part 3: Check what reached the router": [
+   {
+    "type": "choice",
+    "prompt": "Which of the Part 2 frames reached the router's port?",
+    "options": [
+     "Frames 1 and 2, both ARP frames",
+     "Only frame 1, the broadcast ARP request",
+     "All four, since the router is the gateway",
+     "None, since none was addressed to it"
+    ],
+    "answer": 1,
+    "explanation": "The router got a copy of the flooded request and ignored it, since it asked for someone else's address."
+   }
+  ],
+  "Part 4: Predict the forwarding table": [
+   {
+    "type": "fill",
+    "prompt": "How many entries does try-fdb.txt hold?",
+    "accepted": [
+     "3",
+     "three"
+    ],
+    "explanation": "The workstation on p-ws, the router on p-rtr and the DNS server on p-dns (order may differ)."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why is the DNS server in the table now?",
+    "options": [
+     "Its ARP reply passed through the switch",
+     "It was in the table before the ping started",
+     "The router told the switch where it was",
+     "The switch read its address from DNS"
+    ],
+    "answer": 0,
+    "explanation": "A switch learns a MAC from the source of a frame that passes through it."
+   }
+  ],
+  "Part 5: Read the neighbor-table changes": [
+   {
+    "type": "fill",
+    "prompt": "In which state does the workstation's entry for 10.20.30.65 end?",
+    "accepted": [
+     "REACHABLE",
+     "reachable state"
+    ],
+    "explanation": "An INCOMPLETE line, if your file has one, is the moment before the answer came."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which frame in try-ws.pcap filled the entry in?",
+    "options": [
+     "Frame 1, the ARP request",
+     "Frame 2, the ARP reply",
+     "Frame 3, the echo request",
+     "Frame 4, the echo reply"
+    ],
+    "answer": 1,
+    "explanation": "The entry was created when the workstation asked and filled in by the reply."
+   }
+  ],
+  "Part 6: Decode two MAC addresses": [
+   {
+    "type": "choice",
+    "prompt": "a4:bb:6d:12:34:56?",
+    "options": [
+     "Locally administered; individual",
+     "Not locally administered; multicast",
+     "Locally administered; multicast",
+     "Not locally administered; individual"
+    ],
+    "answer": 3,
+    "explanation": "a4 is 10100100: the local bit and the group bit are both 0."
+   },
+   {
+    "type": "choice",
+    "prompt": "01:00:5e:00:00:fb?",
+    "options": [
+     "Not locally administered; multicast",
+     "Not locally administered; individual",
+     "Locally administered; individual",
+     "Locally administered; multicast"
+    ],
+    "answer": 0,
+    "explanation": "01 is 00000001: the group bit is 1 (multicast) and the local bit 0."
+   }
+  ],
+  "Part 7: Find the 802.1Q tag in the raw bytes": [
+   {
+    "type": "fill",
+    "prompt": "The two bytes after 8100, in hex.",
+    "accepted": [
+     "001e",
+     "0x001e"
+    ],
+    "explanation": "0000 0000 0001 1110 in binary."
+   },
+   {
+    "type": "fill",
+    "prompt": "The VLAN ID, in decimal.",
+    "accepted": [
+     "30",
+     "vlan 30"
+    ],
+    "explanation": "The last twelve bits, 0000 0001 1110."
+   },
+   {
+    "type": "fill",
+    "prompt": "The priority value.",
+    "accepted": [
+     "0",
+     "p 0"
+    ],
+    "explanation": "The first three bits, 000. The next bit, the DEI, is also 0."
+   },
+   {
+    "type": "fill",
+    "prompt": "The EtherType after the tag, in hex.",
+    "accepted": [
+     "0806",
+     "0x0806"
+    ],
+    "explanation": "ARP."
+   }
+  ],
+  "Part 8: Change the root bridge": [
+   {
+    "type": "fill",
+    "prompt": "Which bridge becomes root?",
+    "accepted": [
+     "s2",
+     "switch s2"
+    ],
+    "explanation": "Its bridge ID starts with priority 4096, lower than s1's 32768."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why doesn't s1's lower MAC address keep it as root?",
+    "options": [
+     "s2's MAC is lower once the priority changes",
+     "The bridge changed last always becomes root",
+     "Priority is compared before the MAC address",
+     "s2 now has the most forwarding ports"
+    ],
+    "answer": 2,
+    "explanation": "The MAC only breaks a tie between equal priorities."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which port blocks?",
+    "accepted": [
+     "a2",
+     "port a2"
+    ],
+    "explanation": "s1 has two equal paths to the root; the tie is broken at the root's end, and b1 has the lower port ID, so a1 forwards and a2 blocks."
+   }
+  ],
+  "Part 9: Match each attack to its defense": [
+   {
+    "type": "self",
+    "prompt": "Name each of the lobby laptop's three tricks, the defense, and where it is configured.",
+    "expected": "Claiming to be the router: ARP spoofing; Dynamic ARP Inspection with DHCP snooping on the user VLANs, lobby port untrusted. Flooding fake addresses: MAC flooding; port security on the lobby port. Reaching the server network: VLAN hopping; static access lobby port, static trunks, native VLAN moved off the default with no user ports. BPDU Guard on the lobby port also stops a fake root bridge.",
+    "explanation": "One line per trick."
+   }
+  ]
+ }
+}

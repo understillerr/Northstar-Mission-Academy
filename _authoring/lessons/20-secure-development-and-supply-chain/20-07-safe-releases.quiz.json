@@ -1,0 +1,383 @@
+{
+  "lesson": "safe-releases",
+  "sections": {
+    "Environment separation": [
+      {
+        "type": "choice",
+        "prompt": "Staging and production run the same artifact. Why isn't that enough to make staging safe?",
+        "options": [
+          "Staging shares production's database, token and data",
+          "Staging runs on slower hardware than production",
+          "The artifact was built for production only",
+          "Staging tests always run after the release"
+        ],
+        "answer": 0,
+        "explanation": "Its tests change production and its weaker controls expose production data."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why promote by digest instead of rebuilding the release for production?",
+        "options": [
+          "Rebuilds take too long during a release window",
+          "Digests are required by the change record",
+          "Production can't run a build tool at all",
+          "A rebuild is a different, untested artifact"
+        ],
+        "answer": 3,
+        "explanation": "Promotion by digest guarantees production runs what staging tested."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the environment checker never read?",
+        "options": [
+          "The database names",
+          "The admins lists",
+          "The token names",
+          "The data settings"
+        ],
+        "answer": 1,
+        "explanation": "mkhan still administers staging and production."
+      }
+    ],
+    "Release notes and change records": [
+      {
+        "type": "choice",
+        "prompt": "Which two commit lines would an operator most need explained?",
+        "options": [
+          "The log field rename and the column rename",
+          "The row clamp and the fix comment",
+          "The row clamp and the column rename",
+          "The fix comment and the log field rename"
+        ],
+        "answer": 0,
+        "explanation": "One breaks readers of export_count; the other changes the database and rollback."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the change record check reject a self-approved change?",
+        "options": [
+          "Authors are never allowed to see the record",
+          "Approval is a second check the author can't give",
+          "The checker can't read the author field",
+          "Self-approval skips the staging tests"
+        ],
+        "answer": 1,
+        "explanation": "A missing second review was part of what went wrong at Knight."
+      },
+      {
+        "type": "choice",
+        "prompt": "CHG-1042 prints ready for approval. What does that mean?",
+        "options": [
+          "The change has been approved for release",
+          "The release has passed staging",
+          "The rollback plan was tested",
+          "The record is complete, not approved"
+        ],
+        "answer": 3,
+        "explanation": "The checker only confirms an approver can now review it."
+      }
+    ],
+    "Rollback and state": [
+      {
+        "type": "choice",
+        "prompt": "Why did plan A's rollback fail with the 1.3.0 code unchanged?",
+        "options": [
+          "The state changed: the count column was gone",
+          "The 1.3.0 artifact was rebuilt with a new digest",
+          "The token used by 1.3.0 had been revoked",
+          "The rollback ran before the release finished"
+        ],
+        "answer": 0,
+        "explanation": "1.3.0's query needs count."
+      },
+      {
+        "type": "choice",
+        "prompt": "When is the contract step safe to run?",
+        "options": [
+          "Straight after the expand step succeeds",
+          "Before the new release is deployed",
+          "When nothing uses the old form any more",
+          "During the same window as the release"
+        ],
+        "answer": 2,
+        "explanation": "After 1.4.0 has proven itself and rollback to 1.3.0 is no longer planned."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can't the contract step be rolled back by redeploying code?",
+        "options": [
+          "It removes data or structure the old version needs",
+          "Contract steps are always run by hand",
+          "The old artifact is deleted with it",
+          "Redeploying code is blocked for a week"
+        ],
+        "answer": 0,
+        "explanation": "Code can come back; removed structure doesn't."
+      }
+    ],
+    "Ownership and decommissioning": [
+      {
+        "type": "choice",
+        "prompt": "The endpoint was disabled on October 1. Why is the active API token still a risk?",
+        "options": [
+          "It expires and breaks other services",
+          "It's needed to re-enable the endpoint",
+          "It still works, and nobody is watching it",
+          "It's logged in plain text every day"
+        ],
+        "answer": 2,
+        "explanation": "Revoke it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does \"no owner\" matter for an item that's supposed to be removed?",
+        "options": [
+          "Nobody is accountable for removing it",
+          "Items without owners delete themselves",
+          "Owners are needed only for billing",
+          "The checker can't read ownerless items"
+        ],
+        "answer": 0,
+        "explanation": "So it stays, unpatched and unwatched."
+      },
+      {
+        "type": "choice",
+        "prompt": "Marking items removed in the inventory gives a clean report. What does that prove?",
+        "options": [
+          "That the DNS record and token are gone",
+          "That the job has been stopped for good",
+          "That research-eng finished the removal",
+          "That the records say removed, not the systems"
+        ],
+        "answer": 3,
+        "explanation": "Each real removal needs its own change, done first and then checked."
+      }
+    ],
+    "Configuration and detection versioning": [
+      {
+        "type": "choice",
+        "prompt": "Why is a missed detection harder to notice than a failed deployment?",
+        "options": [
+          "Detections only run once a week",
+          "Nothing visibly fails: it looks like a quiet day",
+          "The SOC isn't told about deployments",
+          "Failed rules are deleted automatically"
+        ],
+        "answer": 1,
+        "explanation": "The rule runs and finds no matches."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should the 1.4.0 release process have done about the rename?",
+        "options": [
+          "Run the detection tests and tell the SOC in the notes",
+          "Rename the field back after the release",
+          "Disable the large-export rule during the window",
+          "Ship the rename without any release notes"
+        ],
+        "answer": 0,
+        "explanation": "Tests for rules that read the export log field."
+      },
+      {
+        "type": "choice",
+        "prompt": "When can version 3 of the rule drop export_count?",
+        "options": [
+          "As soon as 1.4.0 is deployed",
+          "Once no 1.3.0 events remain",
+          "Before the 1.4.0 release window",
+          "Never: it must keep both fields"
+        ],
+        "answer": 1,
+        "explanation": "That's expand and contract for detections."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Separate staging from production": [
+      {
+        "type": "choice",
+        "prompt": "What do dev and staging print after the fix?",
+        "options": [
+          "shares production database",
+          "production data in staging",
+          "no admin list",
+          "separate from production"
+        ],
+        "answer": 3,
+        "explanation": "And the last line still says matches."
+      },
+      {
+        "type": "choice",
+        "prompt": "Is mkhan administering staging and production covered by the check?",
+        "options": [
+          "No: ask for separate admins or record why",
+          "Yes: the checker flagged and fixed it",
+          "Yes, since staging is now separate",
+          "No: mkhan must be removed from both"
+        ],
+        "answer": 0,
+        "explanation": "The checker never reads the admins lists."
+      },
+      {
+        "type": "choice",
+        "prompt": "Staging still reports production data. What's likely wrong?",
+        "options": [
+          "The token's name in the copy",
+          "The order of the environments",
+          "The data='masked copy' part of the command",
+          "The checker's Python version"
+        ],
+        "answer": 2,
+        "explanation": "Any value containing the word production is flagged."
+      }
+    ],
+    "Part 2: Complete the change record": [
+      {
+        "type": "choice",
+        "prompt": "What does the check print after the fix?",
+        "options": [
+          "CHG-1042: ready for approval",
+          "CHG-1042: approved",
+          "CHG-1042: approver is the author",
+          "CHG-1042: missing rollback plan"
+        ],
+        "answer": 0,
+        "explanation": "Complete, not approved."
+      },
+      {
+        "type": "choice",
+        "prompt": "Under plan B, which field is now wrong?",
+        "options": [
+          "approver",
+          "rollback",
+          "artifact",
+          "author"
+        ],
+        "answer": 2,
+        "explanation": "It names the build whose migrate.sql renames the column."
+      }
+    ],
+    "Part 3: Version the detection rule": [
+      {
+        "type": "fill",
+        "prompt": "What does rule v2 print on the 1.4.0 event?",
+        "accepted": [
+          "ALERT",
+          "rule v2 on 1.4.0 event: ALERT"
+        ],
+        "explanation": "It reads both field names, so both events alert."
+      },
+      {
+        "type": "choice",
+        "prompt": "The 1.4.0 event prints MISSED (no matching field). What's missing?",
+        "options": [
+          "rows_requested in the field list",
+          "export_count in the field list",
+          "events.json in the folder",
+          "The 1.3.0 event"
+        ],
+        "answer": 0,
+        "explanation": "1.4.0 renamed the field."
+      }
+    ],
+    "Part 4: Finish decommissioning export-v1": [
+      {
+        "type": "choice",
+        "prompt": "What does the check print after the fix?",
+        "options": [
+          "no owner, for the DNS name and the job",
+          "still active after retirement, for the token",
+          "removed, for all three export-v1 items",
+          "ok on every line, so neither check fires"
+        ],
+        "answer": 3,
+        "explanation": "Neither check fires."
+      },
+      {
+        "type": "choice",
+        "prompt": "In what order should the DNS name be handled?",
+        "options": [
+          "Delete the target before removing the record",
+          "Remove the record before deleting its target",
+          "Remove both at exactly the same time",
+          "Leave the record, since the target is off"
+        ],
+        "answer": 1,
+        "explanation": "So there's no window for a takeover."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which team owns removing the disabled endpoint's code?",
+        "accepted": [
+          "research-eng",
+          "research eng"
+        ],
+        "explanation": "In a later release."
+      }
+    ],
+    "Part 5: Write the 1.4.0 release notes": [
+      {
+        "type": "choice",
+        "prompt": "What must the SOC do before the release window?",
+        "options": [
+          "Update rules reading export_count to read rows_requested too",
+          "Disable the large-export rule until 1.4.0 is live",
+          "Drop the count column from the exports table",
+          "Nothing: the rename only affects operators"
+        ],
+        "answer": 0,
+        "explanation": "Keep reading both until no 1.3.0 events remain."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the rollback plan in the notes?",
+        "options": [
+          "Rebuild 1.3.0 and run the contract step",
+          "Redeploy 1.3.0 by digest, no schema step",
+          "Restore the database from last night",
+          "Rename max_rows back to count"
+        ],
+        "answer": 1,
+        "explanation": "count stays until a later contract release."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your release notes.",
+        "expected": "Operators: export requests are capped at 100 rows (NS-412), so larger requests return at most 100. The exports table gets a new max_rows column beside count; count stays until a later contract release. Rollback is redeploying 1.3.0 by digest, with no schema step. SOC: the export log field export_count becomes rows_requested from 1.4.0; update every rule and dashboard that reads it before the release window, and keep reading both until no 1.3.0 events remain (version 2 of the large-export rule does). \"Fix comment\" is left out.",
+        "explanation": "Cap, field rename and SOC action, column change, rollback."
+      }
+    ],
+    "Part 6: Decide on CHG-1042": [
+      {
+        "type": "choice",
+        "prompt": "What should mkhan decide on change-fixed.json?",
+        "options": [
+          "Approve it, since it's ready for approval",
+          "Approve it, then fix the artifact later",
+          "Reject it, since mkhan is the author",
+          "Send it back: it names the wrong build"
+        ],
+        "answer": 3,
+        "explanation": "It must name the rebuilt plan B build, tested in separated staging."
+      },
+      {
+        "type": "choice",
+        "prompt": "What triggers the rollback?",
+        "options": [
+          "Exports fail or the large-export rule stops matching",
+          "Any warning in the build log during the window",
+          "The SOC asks for more time to update rules",
+          "The contract step finishes running"
+        ],
+        "answer": 0,
+        "explanation": "Then redeploy 1.3.0 by digest."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your decision on CHG-1042.",
+        "expected": "Send it back, then approve the corrected record. The approver is now separate from the author, but the record still names the build that renames the column. It must name the rebuilt plan B build, tested in the separated staging, and version 2 of the detection rule must be live before the window. Rollback plan: if exports fail or the large-export rule stops matching during the window, redeploy 1.3.0 by digest; no schema rollback is needed because count is kept. The contract step gets its own change record later.",
+        "explanation": "Decision, reasons, rollback plan and its trigger."
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+REVIEW RECORD sessions (Lesson 10.3, Sessions and logout)
+DATE: 2026-11-17
+CHECK 1: PASS 15 facts sourced in this chat (Uber security update, Microsoft AiTM blog, OWASP Session Management and Forgot Password cheat sheets, OWASP session fixation page, SP 800-63B-4 reauthentication and session sections, MDN Set-Cookie, rfc6265bis datatracker status, Python secrets docs); nothing changed
+CHECK 2: PASS 9 bash blocks run in Owner's WSL2 as learner (wsl-out\out-10-03-sessions.txt): all 9 match the captured outputs exactly (24-char ids, idle and absolute drops, revoked 3 then 1, fixation 200 then 401)
+CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 6, 22 choice and 6 fill items; 18 bytes = 144 bits, 24 characters); no wrong key; quiz 0:9 1:5 2:4 3:4 (unchanged); module test 0:1 1:1 3:1
+CHECK 4: FIXED comments true; no em dash; 11 URLs open (PC link check 200; uber.com 406 to scripts and OWASP's session fixation page 308-redirects to community.owasp.org, both opened in WebFetch); minutes 95 plausible; 0 broken spans; picture added
+CHECK 5: PASS module check, see identity-lifecycle.txt
+CHECK 6: PASS no carried item for this lesson; nothing newer in PHASE4-LOG.txt
+FIXES:
+- 10-03-sessions.md: picture assets/10-03-session-lifecycle.svg before "### Worked example: login, use, revoke", alt text and a lead-in
+SOURCES:
+- Uber (September 2022): password "likely purchased" after malware on the contractor's personal device; repeated two-factor requests until the contractor accepted one: https://www.uber.com/newsroom/security-update/ (WebFetch)
+- AiTM phishing steals the session cookie so attackers skip authentication even with MFA: https://www.microsoft.com/en-us/security/blog/2022/07/12/from-cookie-theft-to-bec-attackers-use-aitm-phishing-sites-as-entry-point-to-further-financial-fraud/
+- OWASP Session Management: at least 64 bits of entropy; idle 2-5 minutes high-value, 15-30 minutes low risk; absolute "between 4 and 8 hours"; __Host- recommended; renew the ID after any privilege change: https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+- OWASP Forgot Password: after recovery from suspected compromise, invalidate existing sessions and outstanding reset links or codes: https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html ; session fixation: app vulnerable when it doesn't assign a new ID at authentication: https://community.owasp.org/attacks/Session_fixation
+- SP 800-63B-4: session secrets at least 64 bits from an approved RBG; cookies SHALL be HTTPS-only, SHOULD be HttpOnly; AAL1 overall SHOULD be no more than 30 days; AAL2 overall SHOULD be no more than 24 hours, inactivity SHOULD be no more than 1 hour; AAL3 overall SHALL be no more than 12 hours, inactivity SHOULD be no more than 15 minutes: https://pages.nist.gov/800-63-4/sp800-63b.html
+- __Host- needs Secure, Path=/ and no Domain; omitting Domain makes a host-only cookie; zero or negative Max-Age expires it immediately: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie
+- rfc6265bis: still an Internet-Draft (-22), IESG state RFC Ed Queue, last updated 2026-10-19: https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/
+- token_urlsafe(18) is 24 characters, (24) 32, (32) 43: run in WSL2 (localsrc10.sh)
+FOR OWNER: none
+VERIFY LATER: none

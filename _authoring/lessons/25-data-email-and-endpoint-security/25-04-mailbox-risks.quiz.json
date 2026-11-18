@@ -1,0 +1,335 @@
+{
+  "lesson": "mailbox-risks",
+  "sections": {
+    "Forwarding and mailbox delegation": [
+      {
+        "type": "choice",
+        "prompt": "jdoe's \"Personal copy\" rule had an approval, yet the review flags it HIGH. Why?",
+        "options": [
+          "The approval named a different outside address",
+          "The rule also marks the forwarded mail as read",
+          "Rules that forward outside can never be approved",
+          "Approval A-112 ended on December 31 and the rule kept forwarding"
+        ],
+        "answer": 3,
+        "explanation": "Nothing removes a rule when its approval ends."
+      },
+      {
+        "type": "choice",
+        "prompt": "What are two ways to close that finding?",
+        "options": [
+          "Reset jdoe's password and require MFA",
+          "Remove the rule and set external forwarding to Off",
+          "Rename the rule and move it to RSS Feeds",
+          "Add Send on Behalf so the copy shows jdoe"
+        ],
+        "answer": 1,
+        "explanation": "Or get a new dated approval if the need is real; Off stops an unapproved forward from working at all."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which permission lets a delegate read dana's mail but not send as her?",
+        "options": [
+          "Full Access",
+          "Send as",
+          "Send on Behalf",
+          "Owner"
+        ],
+        "answer": 0,
+        "explanation": "Full Access opens the mailbox but cannot send from it."
+      },
+      {
+        "type": "choice",
+        "prompt": "A delegate holds both Send as and Send on Behalf on dana's mailbox. What do recipients see?",
+        "options": [
+          "\"delegate on behalf of dana\" on the From line",
+          "Mail that looks exactly like dana's own",
+          "Both names on the From line",
+          "Only the delegate's own address"
+        ],
+        "answer": 1,
+        "explanation": "If a delegate has both, Send as wins."
+      }
+    ],
+    "Sharing and delegated apps": [
+      {
+        "type": "choice",
+        "prompt": "Both apps hold Files.Read.All. Whose files can PDF Toolbox Pro read?",
+        "options": [
+          "Every file in the tenant",
+          "Only files shared with an Anyone link",
+          "No files until an admin assigns sites",
+          "Only files mpatel can read"
+        ],
+        "answer": 3,
+        "explanation": "Its permission is delegated, so it never reaches more than the user can."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can Research Backup Helper's Files.Read.All read every file in the tenant?",
+        "options": [
+          "It is an application permission that works with no user",
+          "jdoe shared every site with the app by hand",
+          "It was consented to by mpatel at 08:41",
+          "Files.Read.All always covers the whole tenant"
+        ],
+        "answer": 0,
+        "explanation": "Generally only an administrator can grant application permissions."
+      },
+      {
+        "type": "choice",
+        "prompt": "mpatel's password is reset this morning. Can PDF Toolbox Pro still read his mail?",
+        "options": [
+          "No: a reset cancels every app's tokens",
+          "No: MFA blocks the app at its next call",
+          "Yes: revoke the grant and remove the app",
+          "Yes, but only until offline_access expires"
+        ],
+        "answer": 2,
+        "explanation": "Microsoft's playbook says a password reset or MFA does not stop an app's consent grant."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does an app consented to Sites.Selected reach before an admin assigns any site?",
+        "options": [
+          "No site in the tenant at all",
+          "Every site the consenting user can read",
+          "Only the user's own OneDrive",
+          "Every site in the tenant, read-only"
+        ],
+        "answer": 0,
+        "explanation": "An administrator grants it access to specific sites, one at a time."
+      }
+    ],
+    "Phishing reporting and response": [
+      {
+        "type": "choice",
+        "prompt": "r4 had a different sender and Message-ID from r1. What put it in C1?",
+        "options": [
+          "The same subject line as r1",
+          "The same DMARC result as r1",
+          "The same link host and attachment hash",
+          "The same reporter as r1"
+        ],
+        "answer": 2,
+        "explanation": "Clustering by sender alone would have missed that jdoe and pwalsh also received the second wave."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the purge list for C1 have 10 rows when the external messages reached 6 mailboxes?",
+        "options": [
+          "mpatel's account sent its own lure to 4 more people",
+          "Each external message was delivered twice",
+          "The list adds every reporter a second time",
+          "The proxy log added the 4 people who visited"
+        ],
+        "answer": 0,
+        "explanation": "A purge built only from the reported Message-IDs would have missed the internal Fwd: MFA renewal form."
+      },
+      {
+        "type": "choice",
+        "prompt": "Every message in C1 passed DMARC. What does that tell you?",
+        "options": [
+          "That the messages came from Kestrel",
+          "That the link hosts are trusted",
+          "That nobody needs to be told",
+          "Which domain sent it, not whether it is safe"
+        ],
+        "answer": 3,
+        "explanation": "Attackers who want to pass authentication send from a domain they own."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Turn external forwarding Off on a copy": [
+      {
+        "type": "choice",
+        "prompt": "What changes for the three external forwards?",
+        "options": [
+          "They are removed from the export",
+          "They gain policy Off: bounces with 5.7.520",
+          "They drop from HIGH to MED",
+          "They gain an approval note"
+        ],
+        "answer": 1,
+        "explanation": "The counts stay HIGH=4, MED=1, INFO=2, OK=6."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does Off not do?",
+        "options": [
+          "Remove rules that hide mail, such as \".\"",
+          "Block forwards to outside addresses",
+          "Send a non-delivery report to the sender",
+          "Apply to mailbox (SMTP) forwarding"
+        ],
+        "answer": 0,
+        "explanation": "The reviewer still lists every rule to clean up."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which approved setting would break?",
+        "options": [
+          "jdoe's Personal copy rule",
+          "The lab-bench pager forward",
+          "dana's Full Access grant",
+          "mpatel's rule \"..\""
+        ],
+        "answer": 1,
+        "explanation": "The approval and the technical setting have to agree before the switch."
+      }
+    ],
+    "Part 2: Review dana's replacement link": [
+      {
+        "type": "choice",
+        "prompt": "Is dana's replacement link fixed?",
+        "options": [
+          "Fixed: it needs a sign-in and expires on a date",
+          "Not better: it is still an Anyone link",
+          "Fixed, since A-115 covers the research folder",
+          "Better, not fixed: Restricted data still goes out unapproved"
+        ],
+        "answer": 3,
+        "explanation": "A-115 covers only s1-summary.xlsx."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who approves whatever sharing remains?",
+        "options": [
+          "pwalsh",
+          "dana",
+          "jlee",
+          "the ethics board"
+        ],
+        "answer": 0,
+        "explanation": "dana should first ask whether the board needs the raw folder at all."
+      }
+    ],
+    "Part 3: Triage and scope a new report": [
+      {
+        "type": "choice",
+        "prompt": "Which kind of attack is r5?",
+        "options": [
+          "A credential lure like C1",
+          "A malicious attachment",
+          "A BEC payment-change attempt",
+          "An illicit consent grant"
+        ],
+        "answer": 2,
+        "explanation": "The link text shows Kestrel's billing site but goes to example.net, and the Reply-To differs from the sender."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does nobody visited the link hosts not settle it?",
+        "options": [
+          "The danger is a reply or a payment, which the proxy log cannot show",
+          "The proxy log covers only the last 24 hours",
+          "Visits to example.net are never logged",
+          "The cluster has no attachment to hash"
+        ],
+        "answer": 0,
+        "explanation": "pwalsh calls Kestrel on a number already on file; someone searches the mail log for the Reply-To address."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who received r5's message?",
+        "options": [
+          "pwalsh only",
+          "mpatel and dana",
+          "jdoe and pwalsh",
+          "All six C1 recipients"
+        ],
+        "answer": 2,
+        "explanation": "purge-C3.csv: 2 rows, with 3 actions."
+      }
+    ],
+    "Part 4: Write the removal note for Research Backup Helper": [
+      {
+        "type": "choice",
+        "prompt": "What does approval A-121 cover?",
+        "options": [
+          "Sites.Selected only",
+          "Files.Read.All only",
+          "Mail.Read and Files.Read.All",
+          "Every file in the research sites"
+        ],
+        "answer": 0,
+        "explanation": "jdoe granted Files.Read.All and Mail.Read as application permissions instead."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does this teaching model's HIGH prove?",
+        "options": [
+          "That the app read every mailbox",
+          "That jdoe acted for the attacker",
+          "Nothing about the grant at all",
+          "The grant was wider than approved, not misuse"
+        ],
+        "answer": 3,
+        "explanation": "The tenant's own records of the grant and of the app's activity still need checking."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the four to six sentence note to pwalsh.",
+        "expected": "pwalsh, Research Backup Helper must lose its Files.Read.All and Mail.Read application permissions today. jdoe granted them with admin consent at 15:22:48 UTC on December 10, 2026, the day after you approved A-121, which covers only Sites.Selected. Application permissions work with no user signed in, so together they reach every file and every mailbox in the tenant, far beyond what you approved. jlee will remove the two permissions; if the backup is still needed, the app keeps Sites.Selected with the research sites assigned one at a time, as A-121 says. This finding comes from a teaching model comparing a FAKE record with our approvals: it shows the grant was wider than approved, not that the app misused it.",
+        "explanation": "Names both application permissions, A-121's scope, jdoe's consent and time, the decision, and the limit."
+      }
+    ],
+    "Part 5: Preserve the rules before anyone removes them": [
+      {
+        "type": "choice",
+        "prompt": "What order does the block follow?",
+        "options": [
+          "Remove the rules, then copy the audit lines",
+          "Preserve and hash, then log the removal",
+          "Remove the rules, then hash the export",
+          "Hash the export only, then remove the rules"
+        ],
+        "answer": 1,
+        "explanation": "Only after the hashes verify does it log the removal as a containment action."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who created both rules, and from where, according to the audit lines?",
+        "options": [
+          "The account mpatel, from 198.51.100.40",
+          "mpatel himself, from his usual device",
+          "jdoe, from 198.51.100.40",
+          "The account mpatel, from 203.0.113.77"
+        ],
+        "answer": 0,
+        "explanation": "client not recorded, and later changes on record: 0."
+      },
+      {
+        "type": "choice",
+        "prompt": "The mail log shows 0 deliveries to mpatel after the first rule. What does that prove?",
+        "options": [
+          "That the rules never acted on mail",
+          "Nothing about whether the rules ran",
+          "That the attacker deleted the log",
+          "That the rules were made after 07:58"
+        ],
+        "answer": 1,
+        "explanation": "The mail log holds subjects and not bodies, so zero deliveries does not prove the rules never ran."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do the five OK lines prove?",
+        "options": [
+          "The rules are the rules as created",
+          "Nobody else read the mailbox",
+          "The case can be closed",
+          "The files are unchanged since they were hashed"
+        ],
+        "answer": 3,
+        "explanation": "Their value comes later, when someone checks the same list again."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the note, keeping Observed, Inferred and Not established apart.",
+        "expected": "Observed: at 09:05 UTC on January 6, 2027, jlee copied the two inbox rules owned by mpatel@lab.test out of the 07:00 UTC admin export, with the two audit lines for them; sources, collector, time and SHA-256 for all five files are in acquired-C1.csv. The audit lines record New-InboxRule for '.' at 08:34:22 UTC and '..' at 08:35:01 UTC on January 5, both by the account mpatel from 198.51.100.40, and no later rule operation. The mail log holds no delivery to mpatel from 08:34:22 UTC on January 5 to its last line at 07:58:40 UTC on January 6. Inferred: someone other than mpatel created the rules with the password posted to the lure page at 08:20:02; likely, but not shown by these files. Not established: whether either rule acted on any message, and whether the rules as exported are the rules as created. The rules were removed at 09:20 UTC by jdoe, approved by jlee.",
+        "explanation": "Three groups kept apart; nothing claimed beyond the files."
+      }
+    ]
+  }
+}

@@ -1,0 +1,255 @@
+{
+ "lesson": "linux-hardening",
+ "sections": {
+  "Mandatory access control with SELinux and AppArmor": [
+   {
+    "type": "choice",
+    "prompt": "A file's owner can change its permissions at will. Which kind of access control is that?",
+    "options": [
+     "Discretionary",
+     "Mandatory",
+     "Role-based",
+     "Capability-based"
+    ],
+    "answer": 0,
+    "explanation": "The owner decides. When a program running as that owner is compromised, the attacker gets every permission the owner has, because nothing above the owner limits it."
+   },
+   {
+    "type": "choice",
+    "prompt": "A colleague puts the web server's AppArmor profile into complain mode and forgets it. What has the server lost?",
+    "options": [
+     "The logging: violations are blocked silently",
+     "The blocking: violations are logged but allowed",
+     "The profile: it is unloaded from the kernel",
+     "Nothing: complain mode still blocks root"
+    ],
+    "answer": 1,
+    "explanation": "In complain mode a compromised web server can do whatever its account's ordinary permissions allow."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why is \"the AppArmor module is loaded\" not enough evidence that the web server is confined?",
+    "options": [
+     "The module only confines programs started at boot",
+     "AppArmor confines only processes running as root",
+     "The module must also be listed in /etc/apparmor.conf",
+     "A service with no profile, or one not in enforce mode, isn't confined"
+    ],
+    "answer": 3,
+    "explanation": "The module proves the mechanism exists. You still check that the web server has a profile and that it's in enforce mode."
+   },
+   {
+    "type": "fill",
+    "prompt": "In WSL2, what does cat /sys/module/apparmor/parameters/enabled print?",
+    "accepted": [
+     "N",
+     "N (not enabled)"
+    ],
+    "explanation": "WSL2 shows no lsm file and N: MAC isn't running there, which is a finding. A typical Ubuntu guest prints Y."
+   }
+  ],
+  "Linux capabilities": [
+   {
+    "type": "choice",
+    "prompt": "Why is giving ping cap_net_raw safer than making it run as root?",
+    "options": [
+     "A flaw then gives raw packets, not every power root has",
+     "cap_net_raw is checked by AppArmor before every use",
+     "ping drops cap_net_raw as soon as it starts",
+     "Capabilities can't be used by a compromised program"
+    ],
+    "answer": 0,
+    "explanation": "With only cap_net_raw, a compromised ping can send raw packets but can't, for example, read any file."
+   },
+   {
+    "type": "choice",
+    "prompt": "getcap shows cap_net_bind_service=ep on a web server's program file. What do e and p mean?",
+    "options": [
+     "Enabled and protected",
+     "Executable and privileged",
+     "Effective and permitted",
+     "Elevated and persistent"
+    ],
+    "answer": 2,
+    "explanation": "p puts the capability in the permitted set when the program runs; e switches it on immediately. The server can claim a port below 1024, such as 443, as an ordinary account."
+   },
+   {
+    "type": "choice",
+    "prompt": "A custom backup script's program file holds cap_sys_admin. Why is that serious?",
+    "options": [
+     "cap_sys_admin is close to full root",
+     "cap_sys_admin lets it bind port 443",
+     "cap_sys_admin turns off AppArmor",
+     "cap_sys_admin hides it from getcap"
+    ],
+    "answer": 0,
+    "explanation": "The manual calls it overloaded. A flaw in that script could give an attacker most of root's power, so it needs a clear justification or removal."
+   }
+  ],
+  "Updates and rollback": [
+   {
+    "type": "choice",
+    "prompt": "On a default Ubuntu system, why might a kernel security fix be installed but not yet protecting the machine?",
+    "options": [
+     "Kernel fixes install only after apt update runs twice",
+     "Security fixes wait for a hold to be released first",
+     "Automatic reboots are off, so the old kernel keeps running",
+     "The fix is only downloaded until someone approves it"
+    ],
+    "answer": 2,
+    "explanation": "The new kernel is installed, but the machine runs the old one until it restarts."
+   },
+   {
+    "type": "choice",
+    "prompt": "Your team holds a package because its update breaks the portal. What two things should be recorded with the hold?",
+    "options": [
+     "An owner and an end or review date",
+     "The package size and its checksum",
+     "The snapshot name and the port it uses",
+     "The repository and its Signed-By key"
+    ],
+    "answer": 0,
+    "explanation": "Every held package is a fix you're not getting. Without someone responsible and a deadline, the hold becomes a permanent unpatched vulnerability."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which apt-get option previews an upgrade without changing anything? (one letter, with its dash)",
+    "accepted": [
+     "-s",
+     "--simulate"
+    ],
+    "explanation": "apt-get -s upgrade prints an Inst line for each package it would upgrade and does nothing."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Is MAC running here?": [
+   {
+    "type": "self",
+    "prompt": "Record what lsm and the enabled file showed, and the aa-status counts per mode (or why you skipped it).",
+    "expected": "WSL2: no lsm file, then N; record that MAC isn't running. Ubuntu guest: apparmor in the list and Y; the course's 24.04 Desktop guest reported 156 profiles: 60 enforce, 5 complain, 91 unconfined. Counts vary.",
+    "explanation": "Without sudo, aa-status refuses to read the profile set."
+   },
+   {
+    "type": "choice",
+    "prompt": "aa-status lists profiles in unconfined mode. What do they restrict?",
+    "options": [
+     "Only network access",
+     "Only writes to /etc",
+     "Everything except reads",
+     "Nothing"
+    ],
+    "answer": 3,
+    "explanation": "The answer key says the unconfined ones restrict nothing."
+   }
+  ],
+  "Part 2: What's switched on?": [
+   {
+    "type": "self",
+    "prompt": "For three enabled services, write what each is for and whether the portal server needs it.",
+    "expected": "No single right answer. A strong line names the job and makes a call, such as \"keeps the clock correct: needed\" or \"can't tie this to serving the portal: candidate to turn off after checking what depends on it\".",
+    "explanation": "A listening socket on an address that doesn't start with 127. deserves the same question."
+   },
+   {
+    "type": "choice",
+    "prompt": "In the ss -tln table, a local address starts with 127.. Who can reach that socket?",
+    "options": [
+     "Any machine on the same network",
+     "Only the machine itself",
+     "Any machine on the internet",
+     "Only the root account"
+    ],
+    "answer": 1,
+    "explanation": "An address that starts with 127. can be reached only from the machine itself."
+   }
+  ],
+  "Part 3: Which files carry capabilities?": [
+   {
+    "type": "fill",
+    "prompt": "In the lesson's WSL2 Ubuntu 24.04 run, which program was the only one holding a capability?",
+    "accepted": [
+     "ping",
+     "/usr/bin/ping"
+    ],
+    "explanation": "It holds cap_net_raw. Other systems add mtr-packet and a few other tools."
+   },
+   {
+    "type": "choice",
+    "prompt": "CapPrm and CapEff are all zeros for your shell. What does that mean?",
+    "options": [
+     "Your shell holds no capabilities, as wanted",
+     "Your shell is a root or privileged shell",
+     "Capabilities are switched off on this kernel",
+     "The grep command couldn't read the file"
+    ],
+    "answer": 0,
+    "explanation": "All zeros is what you want for everyday work. Anything else means a privileged shell: close it before going on."
+   }
+  ],
+  "Part 4: Are security updates automatic, and what's waiting?": [
+   {
+    "type": "choice",
+    "prompt": "The file 20auto-upgrades has a value of \"0\". What should you do here?",
+    "options": [
+     "Change it to \"1\" with sudo now",
+     "Record it as a finding, not fix it",
+     "Delete the file to restore defaults",
+     "Run apt upgrade to reset the value"
+    ],
+    "answer": 1,
+    "explanation": "A missing file or a \"0\" means automatic updates are off for that action. Record it; don't fix it in this exercise."
+   },
+   {
+    "type": "self",
+    "prompt": "Record how many waiting packages have -security in their line.",
+    "expected": "Your count depends on when the system was last updated. An empty list right after Mission 1's updates is a valid result.",
+    "explanation": "Count the lines from apt list --upgradable that contain -security."
+   }
+  ],
+  "Part 5: Is a reboot pending, and did the last run work?": [
+   {
+    "type": "choice",
+    "prompt": "ls /var/run/reboot-required prints the file's path back. What does that mean?",
+    "options": [
+     "No reboot is pending",
+     "Automatic reboots are switched on",
+     "The last update run failed",
+     "A reboot is pending"
+    ],
+    "answer": 3,
+    "explanation": "If the file exists, a reboot is pending. No such file means none is pending; both are valid results."
+   },
+   {
+    "type": "self",
+    "prompt": "Record the reboot result and the date of the last unattended-upgrades run, compared with today.",
+    "expected": "Either reboot answer is valid if recorded. A last run several days old on a machine that's been switched on is worth a line in your note. A permission error means you're not in adm: record it as unchecked.",
+    "explanation": "A setting that says on doesn't prove the last run succeeded."
+   }
+  ],
+  "Part 6: Plan an update with a way back": [
+   {
+    "type": "self",
+    "prompt": "Write your five-line rollback plan for the portal server.",
+    "expected": "Specific lines, for example: checked 3 security updates waiting, no holds, no reboot pending; snapshot before-portal-update taken with the guest shut down; install on the test copy first; load the upload page and check the service status and journal; if it breaks, restore the snapshot and hold the package, owned by me, review in 7 days.",
+    "explanation": "Line 5 names who owns any hold and when it ends."
+   },
+   {
+    "type": "fill",
+    "prompt": "What does apt-mark showhold print right after sudo apt-mark hold nano?",
+    "accepted": [
+     "nano",
+     "nano (held)"
+    ],
+    "explanation": "After the unhold, showhold prints nothing. Don't leave the hold in place."
+   }
+  ],
+  "Part 7: Write the evidence note": [
+   {
+    "type": "self",
+    "prompt": "Write the five-line note: MAC, services and sockets, capabilities, updates and reboot, and one thing you couldn't check.",
+    "expected": "Each line separates what you observed from what you conclude, and the last names a real gap, for example \"Couldn't run sudo aa-status in WSL2 because AppArmor isn't enabled there, so I have no profile counts.\"",
+    "explanation": "A line that is only a conclusion, such as \"updates are fine\", needs its observation added."
+   }
+  ]
+ }
+}

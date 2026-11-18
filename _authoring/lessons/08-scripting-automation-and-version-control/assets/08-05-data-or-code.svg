@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Where input stops being data. Top: with shell=True the program pastes the input into one command string, and the shell reads the semicolon as the end of a command, so echo INJECTED runs. With an argument list there is no shell: grep receives the whole input as one argument and searches for it. Bottom: an f-string pastes the input into the SQL text, so its quote closes the value and OR 1=1 becomes part of the query. With a ? placeholder the query text is fixed and the input travels separately as a value.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<rect x="0" y="0" width="900" height="470" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Pasted input becomes code; separated input stays data</text>
+<text x="30" y="66" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">Shell</text>
+<text x="110" y="66" font-size="13" text-anchor="start" font-weight="normal" fill="#667085" font-family="Consolas, Courier New, monospace">input:  203.0.113.45; echo INJECTED</text>
+<rect x="30" y="80" width="400" height="120" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="230" y="104" font-size="14" text-anchor="middle" font-weight="bold" fill="#b42318">shell=True: one string</text>
+<text x="50" y="132" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">grep -c 203.0.113.45; echo INJECTED auth.log</text>
+<text x="50" y="158" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">command 1: grep -c 203.0.113.45</text>
+<text x="50" y="180" font-size="12" text-anchor="start" font-weight="normal" fill="#b42318" font-family="Consolas, Courier New, monospace">command 2: echo INJECTED auth.log</text>
+<rect x="470" y="80" width="400" height="120" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="670" y="104" font-size="14" text-anchor="middle" font-weight="bold" fill="#067647">argument list: no shell</text>
+<text x="490" y="132" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">["grep", "-c", "203.0.113.45; echo INJECTED",</text>
+<text x="490" y="152" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace"> "auth.log"]</text>
+<text x="490" y="180" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">one program, one argument: a pattern</text>
+<line x1="30" y1="226" x2="870" y2="226" stroke="#667085" stroke-width="2"/>
+<text x="30" y="262" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">SQL</text>
+<text x="110" y="262" font-size="13" text-anchor="start" font-weight="normal" fill="#667085" font-family="Consolas, Courier New, monospace">input:  ' OR '1'='1</text>
+<rect x="30" y="276" width="400" height="130" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="230" y="300" font-size="14" text-anchor="middle" font-weight="bold" fill="#b42318">f-string: input inside the SQL text</text>
+<text x="50" y="330" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">WHERE username = '' OR '1'='1'</text>
+<text x="50" y="356" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">the quote closes the value;</text>
+<text x="50" y="378" font-size="12" text-anchor="start" font-weight="normal" fill="#b42318">OR '1'='1' is now SQL: every row</text>
+<rect x="470" y="276" width="400" height="130" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="670" y="300" font-size="14" text-anchor="middle" font-weight="bold" fill="#067647">? placeholder: two separate parts</text>
+<text x="490" y="330" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">query:  WHERE username = ?</text>
+<text x="490" y="354" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">value:  "' OR '1'='1"</text>
+<text x="490" y="380" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">searched for as a name: 0 rows</text>
+<text x="450" y="448" font-size="13" text-anchor="middle" font-weight="normal" fill="#667085">The fix is structural: keep the code fixed and pass the input beside it, never inside it.</text>
+</svg>

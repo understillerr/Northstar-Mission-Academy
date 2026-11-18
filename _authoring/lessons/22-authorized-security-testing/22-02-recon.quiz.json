@@ -1,0 +1,234 @@
+{
+  "lesson": "recon",
+  "sections": {
+    "Reconnaissance and enumeration": [
+      {
+        "type": "choice",
+        "prompt": "An approved response names another service. Why may you not connect to it?",
+        "options": [
+          "The service is probably offline",
+          "Its port is always filtered",
+          "Only passive work is allowed",
+          "References do not amend scope"
+        ],
+        "answer": 3,
+        "explanation": "Record the reference and request a decision before contacting it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What can the two different fake HTTP bodies establish that a port lookup cannot?",
+        "options": [
+          "They prove each program's identity cryptographically",
+          "They support the expected application roles",
+          "They show both services are patched",
+          "They prove the ports are in scope"
+        ],
+        "answer": 1,
+        "explanation": "A port number alone does not show the content a running service returns."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which note is the most precise?",
+        "options": [
+          "Enumerated three TCP ports",
+          "Enumerated the server",
+          "Enumerated the host fully",
+          "Enumerated every service"
+        ],
+        "answer": 0,
+        "explanation": "The broad version wrongly suggests every service and protocol was examined."
+      },
+      {
+        "type": "choice",
+        "prompt": "The readiness loop opens TCP connections to approved ports. How should that traffic be treated?",
+        "options": [
+          "As invisible setup, outside the review",
+          "As active traffic, part of the technique review",
+          "As passive work, since nothing is scanned",
+          "As out of scope, since no tool runs"
+        ],
+        "answer": 1,
+        "explanation": "A successful attempt is a full handshake with an approved port."
+      }
+    ],
+    "Nmap: host discovery, port and service scans": [
+      {
+        "type": "choice",
+        "prompt": "Why does adding -sV need a technique review even when the ports stay the same?",
+        "options": [
+          "It scans a wider port range",
+          "It needs root privileges",
+          "It skips host discovery",
+          "It adds application probes"
+        ],
+        "answer": 3,
+        "explanation": "The same destination can face a different, more intrusive technique."
+      },
+      {
+        "type": "fill",
+        "prompt": "Does the closed result for 22202 justify saying the whole host has no exposed services? Answer yes or no.",
+        "accepted": [
+          "no",
+          "no, only that port was closed"
+        ],
+        "explanation": "Only that approved TCP port was observed closed; two other approved ports were open."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the discovery example use -PS22202 instead of the default probes?",
+        "options": [
+          "The default contacts ports 80 and 443, outside scope",
+          "The default needs a public DNS resolver",
+          "The default only works over IPv6",
+          "The default runs a full port scan"
+        ],
+        "answer": 0,
+        "explanation": "Without root, Nmap's default discovery probes are TCP connections to 80 and 443."
+      },
+      {
+        "type": "choice",
+        "prompt": "The connect scan printed a dash for the service. Why?",
+        "options": [
+          "The services refused the connection",
+          "Nmap crashed before probing",
+          "None of the ports has an nmap-services entry",
+          "The XML file was empty"
+        ],
+        "answer": 2,
+        "explanation": "Without -sV Nmap only looks the port number up in its table."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Read the reserved port from the saved scan": [
+      {
+        "type": "choice",
+        "prompt": "What state does the saved XML report for 22202?",
+        "options": [
+          "closed",
+          "open",
+          "filtered",
+          "not listed"
+        ],
+        "answer": 0,
+        "explanation": "Approved, with no listener."
+      },
+      {
+        "type": "choice",
+        "prompt": "You get AttributeError: 'NoneType' object has no attribute 'find'. What does it mean?",
+        "options": [
+          "connect.xml doesn't exist yet",
+          "Nmap isn't installed",
+          "The file has no port 22202",
+          "The port was filtered"
+        ],
+        "answer": 2,
+        "explanation": "It came from a different command: rerun the second worked example."
+      }
+    ],
+    "Part 2: Refuse a proposal that mixes in an excluded port": [
+      {
+        "type": "choice",
+        "prompt": "What does the checker print?",
+        "options": [
+          "OUT-OF-SCOPE",
+          "IN-SCOPE",
+          "IN-SCOPE for 22200",
+          "An error"
+        ],
+        "answer": 0,
+        "explanation": "Refused before any connection, so nothing was sent to either port."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the whole proposal refused?",
+        "options": [
+          "8834 was found open earlier",
+          "The proposal used a range",
+          "The window has already closed",
+          "One port in it isn't approved"
+        ],
+        "answer": 3,
+        "explanation": "Port 8834 is excluded."
+      }
+    ],
+    "Part 3: Rescan with the services stopped": [
+      {
+        "type": "choice",
+        "prompt": "What state do the ports read in the later scan?",
+        "options": [
+          "All open",
+          "All closed",
+          "22200 and 22201 open",
+          "All filtered"
+        ],
+        "answer": 1,
+        "explanation": "Including the two that were open before."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the change show?",
+        "options": [
+          "A port state is an observation at one time",
+          "The authorization changed between scans",
+          "The first scan was wrong",
+          "Nmap's table was updated"
+        ],
+        "answer": 0,
+        "explanation": "It depends on whether a program is running; the authorization stayed the same."
+      },
+      {
+        "type": "choice",
+        "prompt": "22201 still reads open in the later scan. What should you do?",
+        "options": [
+          "Kill whatever program is listening there",
+          "Close lesson terminals, wait, rerun; else record and stop",
+          "Scan neighboring ports to find the service",
+          "Treat it as the teaching service and carry on"
+        ],
+        "answer": 1,
+        "explanation": "Don't kill a program you can't identify."
+      }
+    ],
+    "Part 4: Fill the worksheet and write a coverage statement": [
+      {
+        "type": "choice",
+        "prompt": "Why do the connect scan's rows show no service label?",
+        "options": [
+          "The services were stopped",
+          "The XML file was missing",
+          "Nmap refused the ports",
+          "That scan sent no service probes"
+        ],
+        "answer": 3,
+        "explanation": "Only the version scan probed."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your coverage statement for jdoe.",
+        "expected": "At 10:00 UTC on 2026-12-01 (scenario time) I ran a TCP connect scan and a light service-detection scan against 127.0.0.1, TCP ports 22200, 22201 and 22202 only, as approved. 22200 and 22201 were open and both answered as HTTP; 22202 was closed. I didn't test authentication, authorization, patch state, UDP, IPv6, external reachability or resilience, and an HTTP label is not a vulnerability finding.",
+        "explanation": "What was tested, what was observed, what wasn't tested."
+      }
+    ],
+    "Part 5: Decide what to do about a reference you weren't approved to follow": [
+      {
+        "type": "choice",
+        "prompt": "May you connect to 5432 to confirm the reference?",
+        "options": [
+          "No: don't connect, ask the signer",
+          "Yes, once, with a short timeout",
+          "Yes, with a readiness check only",
+          "Yes, if it's on the same machine"
+        ],
+        "answer": 0,
+        "explanation": "The reference doesn't amend scope."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your scope question to the signer.",
+        "expected": "While enumerating 127.0.0.1:22200 at 10:00 UTC on 2026-12-01 (scenario time), the catalog response named a database at 127.0.0.1:5432. Port 5432 is excluded from our authorization and I have not contacted it. Do you want it added, and if so with which techniques and window? Until you reply in writing, it stays out of scope.",
+        "explanation": "What you saw, where and when, what you haven't done, the decision you need."
+      }
+    ]
+  }
+}

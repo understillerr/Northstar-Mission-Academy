@@ -1,0 +1,274 @@
+{
+ "lesson": "filesystems",
+ "sections": {
+  "Files, links and metadata": [
+   {
+    "type": "choice",
+    "prompt": "A suspicious file has a modification time of March 2023 and a change time of last night. Which pair of explanations fits?",
+    "options": [
+     "Created in 2023, or only read by someone last night",
+     "Edited in 2023, or its birth time was reset last night",
+     "Backdated by its owner, or copied with cp -p last night",
+     "The clock was wrong in 2023, or the disk failed"
+    ],
+    "answer": 2,
+    "explanation": "Malicious: the owner set the mtime to look old. Harmless: unpacking an archive, installing or cp -p keeps the original mtime. Other evidence has to decide between them."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why can't the user who backdated the mtime simply set the change time too?",
+    "options": [
+     "The system sets ctime to the current time; the caller can't choose it",
+     "Only root can set ctime, and only once per file",
+     "ctime is stored in the directory, not the inode",
+     "touch can set ctime, but only to a later date"
+    ],
+    "answer": 0,
+    "explanation": "So the recent ctime shows when the inode last changed. It is only as honest as the system clock, though."
+   },
+   {
+    "type": "choice",
+    "prompt": "Two names in a folder show the same inode number in ls -li. What does that tell you, and what happens to the data if you delete one?",
+    "options": [
+     "Symbolic links; deleting one leaves the other dangling",
+     "Two copies; deleting one removes only that copy's data",
+     "A naming error; deleting one deletes both of the names",
+     "Hard links to one file; the data stays while a name remains"
+    ],
+    "answer": 3,
+    "explanation": "Deleting a name lowers the link count by one; the data stays as long as at least one name, or an open program, still uses it."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why is \"check for alternate data streams\" part of examining a suspicious file on Windows?",
+    "options": [
+     "Streams record who opened the file and when",
+     "Named streams can hold data that ordinary views overlook",
+     "Every named stream is a program that can run",
+     "Streams are where NTFS keeps the change time"
+    ],
+    "answer": 1,
+    "explanation": "A file can look normal by its default contents while carrying extra data in a named stream, so an examiner checks on purpose (dir /r, or Get-Item -Stream *)."
+   }
+  ],
+  "Partitions, filesystems and mounts": [
+   {
+    "type": "choice",
+    "prompt": "lsblk shows a brand-new, blank partition, sdb1, with no mount point. What must happen before it can hold files?",
+    "options": [
+     "Format it with a filesystem, then mount it",
+     "Mount it, then mark it read-only with ro",
+     "Add it to PATH, then give it a drive letter",
+     "Make a symlink to it from the root folder"
+    ],
+    "answer": 0,
+    "explanation": "Formatting writes a filesystem such as ext4 or NTFS into the region; mounting attaches that filesystem to a directory so programs can reach it."
+   },
+   {
+    "type": "choice",
+    "prompt": "An attacker can write files to a directory mounted with noexec. What does the option stop?",
+    "options": [
+     "Writing files to it, but not running programs",
+     "Running programs directly from it, not writing to it",
+     "Both writing to it and running anything from it",
+     "Only set-user-ID programs that are stored on it"
+    ],
+    "answer": 1,
+    "explanation": "The attacker can still store files there, copy a tool elsewhere, or hand a script to an interpreter, as in sh /tmp/x.sh. One layer, not a complete defense."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why might evidence on a tmpfs filesystem need to be collected before the machine is rebooted?",
+    "options": [
+     "The kernel wipes every tmpfs once an hour",
+     "A reboot remounts tmpfs as read-only",
+     "tmpfs files lose their timestamps at reboot",
+     "tmpfs lives in memory, so its contents are lost at shutdown"
+    ],
+    "answer": 3,
+    "explanation": "Anything on tmpfs must be collected before a reboot or it is lost."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which mount option makes the set-user-ID and set-group-ID bits be ignored on a filesystem?",
+    "accepted": [
+     "nosuid",
+     "-o nosuid"
+    ],
+    "explanation": "nosuid. Don't put it on a normal root filesystem: sudo and passwd live there and need their set-user-ID bit."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Three names, one file": [
+   {
+    "type": "fill",
+    "prompt": "Which name shares an inode number with report.txt?",
+    "accepted": [
+     "copy.txt",
+     "copy"
+    ],
+    "explanation": "copy.txt was made with plain ln, so it is a second name for the same inode."
+   },
+   {
+    "type": "fill",
+    "prompt": "What link count do those two names show?",
+    "accepted": [
+     "2",
+     "two"
+    ],
+    "explanation": "One file, two names."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does the listing show for link.txt?",
+    "options": [
+     "Its own inode, starts with l, ends in -> report.txt",
+     "The same inode as report.txt, link count 2",
+     "Its own inode, starts with -, link count 2",
+     "No inode number, because a symlink isn't a file"
+    ],
+    "answer": 0,
+    "explanation": "A symlink is a small separate file whose contents are a path to another name."
+   }
+  ],
+  "Part 2: Backdate a file and write it up": [
+   {
+    "type": "choice",
+    "prompt": "After touch -m -d \"2024-06-01 08:00\" report.txt, what does the ctime show?",
+    "options": [
+     "2024-06-01 08:00, the same as mtime",
+     "The moment report.txt was first made",
+     "Today, the moment you ran touch",
+     "Nothing; touch clears the change time"
+    ],
+    "answer": 2,
+    "explanation": "The mtime reads the date you gave, but the system moved the ctime to the moment of the touch."
+   },
+   {
+    "type": "self",
+    "prompt": "Write one sentence an investigator could put in an evidence note about report.txt, with both times and their time zone.",
+    "expected": "report.txt shows a modification time of 2024-06-01 08:00:00 -0700 but a change time of 2026-11-08 19:47:12 -0700, so its modification time was set after the fact.",
+    "explanation": "Your times and zone will differ; the gap between the two is the point."
+   }
+  ],
+  "Part 3: Delete a name": [
+   {
+    "type": "choice",
+    "prompt": "After rm report.txt, which cat works?",
+    "options": [
+     "cat copy.txt prints quarterly numbers",
+     "cat link.txt prints quarterly numbers",
+     "Both print quarterly numbers",
+     "Neither; both of them report an error"
+    ],
+    "answer": 0,
+    "explanation": "The data still has one name, copy.txt. link.txt points to the name report.txt, which no longer exists."
+   },
+   {
+    "type": "fill",
+    "prompt": "What link count does copy.txt show now?",
+    "accepted": [
+     "1",
+     "one"
+    ],
+    "explanation": "Removing the name report.txt lowered the count from 2 to 1."
+   }
+  ],
+  "Part 4: A harmless mismatch": [
+   {
+    "type": "choice",
+    "prompt": "Why did the ctime of copy.txt move in part 3, although you never touched that name?",
+    "options": [
+     "cat copy.txt in part 3 updated its change time",
+     "cp -p in part 4 set its change time back",
+     "Removing report.txt lowered the inode's link count",
+     "The symlink link.txt was redirected to it"
+    ],
+    "answer": 2,
+    "explanation": "A link count change is an inode change, and any inode change moves ctime."
+   },
+   {
+    "type": "choice",
+    "prompt": "What do the three times of kept.txt claim after cp -p?",
+    "options": [
+     "mtime 2024; ctime and birth the moment of the copy",
+     "All three times show 2024-06-01 08:00",
+     "mtime and ctime 2024; birth the moment of the copy",
+     "mtime the moment of the copy; ctime and birth 2024"
+    ],
+    "answer": 0,
+    "explanation": "An old mtime with a recent ctime, and nobody backdated anything. Ask how a file arrived before calling it backdated."
+   }
+  ],
+  "Part 5: Bring a dangling link back to life": [
+   {
+    "type": "fill",
+    "prompt": "After echo \"fake numbers\" > report.txt, what does cat link.txt print?",
+    "accepted": [
+     "fake numbers",
+     "it prints fake numbers"
+    ],
+    "explanation": "The symlink follows the name report.txt, so whoever creates a file with that name decides what the link opens."
+   },
+   {
+    "type": "choice",
+    "prompt": "Is the new report.txt the same file as copy.txt?",
+    "options": [
+     "Yes: same inode number, link count 2",
+     "Yes: the symlink joined them into one file",
+     "No: copy.txt was deleted when it was made",
+     "No: different inode numbers, each link count 1"
+    ],
+    "answer": 3,
+    "explanation": "In the real run, copy.txt is inode 66801 and the new report.txt is 66807. copy.txt still holds the old contents."
+   }
+  ],
+  "Part 6: Map your own storage": [
+   {
+    "type": "fill",
+    "prompt": "On the lesson's WSL2 machine, which filesystem type holds the root, /?",
+    "accepted": [
+     "ext4",
+     "ext4 filesystem"
+    ],
+    "explanation": "The root is /dev/sdd with ext4, a whole virtual disk with no partitions."
+   },
+   {
+    "type": "self",
+    "prompt": "Name the device that holds / on your machine, its filesystem type, how full it is, and any read-only disk.",
+    "expected": "On WSL2 Ubuntu 24.04: /dev/sdd, ext4, 2 percent full; sda and sdb are read-only (1 under RO). On a VM or a PC you'll usually see a partition such as /dev/sda1.",
+    "explanation": "Different names and sizes are normal. Look for the row whose MOUNTPOINTS column shows / on a line by itself."
+   }
+  ],
+  "Part 7: Audit the mount options": [
+   {
+    "type": "fill",
+    "prompt": "How many mounts did the lesson's WSL2 run list with noexec?",
+    "accepted": [
+     "11",
+     "eleven"
+    ],
+    "explanation": "All system locations, such as /proc, /sys, /dev/pts, /run/lock and /run/user."
+   },
+   {
+    "type": "choice",
+    "prompt": "Is /dev/shm in the lesson's noexec list?",
+    "options": [
+     "Yes: it is mounted noexec by default",
+     "No: its options are rw,nosuid,nodev,noatime",
+     "Yes, along with every other tmpfs",
+     "No: /dev/shm isn't mounted on WSL2"
+    ],
+    "answer": 1,
+    "explanation": "Any program can write to /dev/shm and still run what it wrote there, so it is a good candidate for noexec."
+   },
+   {
+    "type": "self",
+    "prompt": "Name one world-writable location you'd consider adding noexec to, and say why.",
+    "expected": "/dev/shm: any program can write there and still run what it wrote. /tmp is another where it has its own mount (on WSL2 it is part of /). No noexec mounts at all is a finding to write down.",
+    "explanation": "Yours may differ; check you named a location anyone can write to."
+   }
+  ]
+ }
+}

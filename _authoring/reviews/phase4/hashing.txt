@@ -1,0 +1,24 @@
+REVIEW RECORD hashing (Lesson 9.1, Encoding, hashing and encryption)
+DATE: 2026-11-17
+CHECK 1: PASS 19 facts sourced in this chat (Linux Mint blog, RFC 7617, RFC 6151, NIST SHA-1 retirement, SHAttered, SHA-1 is a Shambles, FIPS 180-4, Git docs, Python hmac docs, openssl-enc man page, a length-extension forgery run on the device VM); nothing changed
+CHECK 2: PASS 21 bash blocks run in WSL2 as learner (phase4-m9-backup\wsl-out\out-09-01-hashing.txt): 10 match exactly (every digest, the base64 round trip, both bits.py counts, the HMAC tag, every sha256sum -c line); the encrypted hex dump differs only after Salted__ (random salt, as the lesson says) and the bad decrypt line only in its run ID; Try it Parts 1 to 7 printed exactly the answers' outputs (Tm9y..., 24/48 bytes, ca8959.../966c66..., 131 and 0 bits, tag 8e6d43...)
+CHECK 3: FIXED answers re-derived (3 + 3 section checks, Try it Parts 1 to 7, 22 choice and 13 fill items; 28-byte plaintext + 4 padding = 32, 16 + 32 = 48 by counting); no wrong key; quiz 0:9 1:4 2:4 3:5 (unchanged); module test was 0:1 2:2 (2 of 3 at index 2), the SHA256SUMS item rotated 2 to 1 (options reordered only), now 0:1 1:1 2:1
+CHECK 4: FIXED comments true (each checked by its run or the man page); no em dash; 23 links (22 returned 200 to PowerShell from the PC, blog.linuxmint.com 403 there and opened in WebFetch); minutes 90 plausible (reading plus the stated 35-minute Try it); 0 broken spans; picture added
+CHECK 5: PASS module check, see data-encryption.txt
+CHECK 6: PASS no carried item for this lesson (row 18 items are in 9.2, 9.3, 9.5 and 9.6)
+FIXES:
+- 09-01-hashing.md: picture assets/09-01-hash-avalanche.svg before "### Which hash functions to use", alt text from its title and a lead-in sentence; its digests are the lesson's own (recomputed with hashlib in this chat)
+- module-test.json: "An attacker controls the server hosting a file and its SHA256SUMS" options reordered, answer index 2 to 1, no wording change
+SOURCES:
+- Linux Mint hack, February 20, 2016, 17.3 Cinnamon only, MD5 check, Clem's comment pointing to a mirror "along with signed sha256sums": https://blog.linuxmint.com/?p=2994 (WebFetch; PowerShell got 403)
+- Basic credentials are user-id, colon, password, Base64: https://www.rfc-editor.org/rfc/rfc7617.html section 2
+- MD5 collisions "in about one minute on a standard notebook PC" and "10 seconds or less", "no longer acceptable where collision resistance is required": https://www.rfc-editor.org/rfc/rfc6151.txt
+- NIST retires SHA-1, December 15, 2022, phase out by December 31, 2030, migrate to SHA-2 or SHA-3: https://www.nist.gov/news-events/news/2022/12/nist-retires-sha-1-cryptographic-algorithm
+- First practical SHA-1 collision, CWI Amsterdam and Google, 2017, two PDFs: https://shattered.io/ ; first chosen-prefix SHA-1 collision (Leurent and Peyrin, eprint 2020/014): https://sha-mbles.github.io/
+- FIPS 180-4 specifies SHA-1, SHA-224, SHA-256, SHA-384, SHA-512 (and the 512/t forms): https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf section 1
+- git init: sha1 is the default object format, sha256 if enabled: https://git-scm.com/docs/git-init ; Git 3.0 makes sha256 the default for new repositories, "no planned release date": https://git-scm.com/docs/BreakingChanges ; hardened SHA-1 by default since Git 2.13: https://git-scm.com/docs/hash-function-transition
+- hmac.new digestmod required since 3.8; compare_digest "designed to prevent timing analysis", different lengths may reveal lengths but not values: https://docs.python.org/3.12/library/hmac.html ; hmac.py raises "Missing required argument 'digestmod'" (/usr/lib/python3.12/hmac.py line 56 in WSL2)
+- openssl enc: -pbkdf2 default 10000 iterations, -salt is the default, PKCS#5 padding and "better than 1 in 256", AEAD not supported; no -pbkdf2 prints "*** WARNING : deprecated key derivation used.": openssl-enc(1ssl) from the noble openssl 3.0.13 deb and runs in WSL2 (phase4-m9-backup\ls9.txt, ls9b.txt)
+- sha256(key + message) can be extended without the key, HMAC can't: ~/m9/lenext.py on the device VM (pure-Python SHA-256 checked against hashlib; forged tag valid True, same trick against HMAC False)
+FOR OWNER: none
+VERIFY LATER: none

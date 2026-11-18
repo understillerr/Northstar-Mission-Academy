@@ -1,0 +1,264 @@
+{
+  "lesson": "web-hardening",
+  "sections": {
+    "Errors, headers and logs": [
+      {
+        "type": "choice",
+        "prompt": "A user reports ns-00001. How does jdoe find out what went wrong?",
+        "options": [
+          "Ask the user for the full traceback",
+          "Search the server's log for that ID",
+          "Rerun the request with debug mode on",
+          "Read the error response's body"
+        ],
+        "answer": 1,
+        "explanation": "The log entry records the path, exception type and user."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the fixed API send default-src 'none'?",
+        "options": [
+          "An API response loads nothing, so allowing nothing costs nothing",
+          "It's the only CSP value browsers accept for JSON",
+          "It lets the portal's pages load their own scripts",
+          "It hides the Server banner from responses"
+        ],
+        "answer": 0,
+        "explanation": "It stops any content from running if the response is ever rendered."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why would default-src 'none' be wrong for the portal's HTML pages?",
+        "options": [
+          "HTML pages can't carry a CSP header",
+          "Pages need their own scripts and styles",
+          "Browsers ignore CSP on HTML pages",
+          "It would allow inline scripts there"
+        ],
+        "answer": 1,
+        "explanation": "A page needs a policy that allows exactly those."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does escaping on the way into the log stop a forged line?",
+        "options": [
+          "The log file refuses any line longer than 80 characters",
+          "Escaping removes the username from the entry",
+          "JSON logs can only hold one field per line",
+          "The line break becomes the two characters \\n in one field"
+        ],
+        "answer": 3,
+        "explanation": "JSON gives every value a field and escapes control characters."
+      }
+    ],
+    "Verification breadth": [
+      {
+        "type": "choice",
+        "prompt": "jlee's header test on /api/records/8 passed. What was wrong with concluding the service sends headers?",
+        "options": [
+          "It tested one route",
+          "It used the wrong port",
+          "It ran without a session",
+          "It checked only the banner"
+        ],
+        "answer": 0,
+        "explanation": "Only routes that used the helper got the headers."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did both failures land on /api/export/status?",
+        "options": [
+          "It's the only route that returns JSON",
+          "It runs on a different port",
+          "It bypassed the shared code for headers and sessions",
+          "It was added after the test ran"
+        ],
+        "answer": 2,
+        "explanation": "The old handler built its own response."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where else should you look in a real codebase?",
+        "options": [
+          "Handlers that build responses themselves",
+          "Only the routes in the documentation",
+          "Only routes that return HTML pages",
+          "Routes that already pass the check"
+        ],
+        "answer": 0,
+        "explanation": "Legacy routes, health and status checks, file downloads and error pages."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Find an error by its correlation ID": [
+      {
+        "type": "choice",
+        "prompt": "Which error type does the log line show?",
+        "options": [
+          "ValueError",
+          "PermissionError",
+          "KeyError",
+          "TypeError"
+        ],
+        "answer": 2,
+        "explanation": "For /api/records/999."
+      },
+      {
+        "type": "choice",
+        "prompt": "Is a 500 the right answer for a missing record?",
+        "options": [
+          "No: it should be a 404",
+          "Yes: the record caused an error",
+          "Yes, since the ID was logged",
+          "No: it should be a 401"
+        ],
+        "answer": 0,
+        "explanation": "An example of A10:2025 Mishandling of Exceptional Conditions."
+      },
+      {
+        "type": "choice",
+        "prompt": "The ID shown is higher than ns-00001 and grep finds nothing. Why?",
+        "options": [
+          "The log was rotated mid-run",
+          "mpatel's cookie was wrong",
+          "The record exists after all",
+          "A leftover copy of the app answered"
+        ],
+        "answer": 3,
+        "explanation": "Stop leftovers and rerun."
+      }
+    ],
+    "Part 2: Run the breadth check on the service as found": [
+      {
+        "type": "fill",
+        "prompt": "How many checks fail?",
+        "accepted": [
+          "10 of 16",
+          "10"
+        ],
+        "explanation": "failed checks: 10 of 16."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two columns fail on every row?",
+        "options": [
+          "errors and auth",
+          "headers and banner",
+          "headers and auth",
+          "banner and errors"
+        ],
+        "answer": 1,
+        "explanation": "The found service never adds headers and always announces its version."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does errors fail only on /api/records/abc?",
+        "options": [
+          "It shows a traceback for abc",
+          "It's the only route with errors",
+          "abc needs a session",
+          "abc is an unknown route"
+        ],
+        "answer": 0,
+        "explanation": "auth fails only on the status route."
+      }
+    ],
+    "Part 3: Look at the evidence for the failing route": [
+      {
+        "type": "choice",
+        "prompt": "What does headers.py show for /api/export/status?",
+        "options": [
+          "All four present, Server northstar",
+          "All four headers MISSING, Server northstar",
+          "All four MISSING, Server BaseHTTP",
+          "Two present, two MISSING"
+        ],
+        "answer": 1,
+        "explanation": "Half fixed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the banner fix reach this route but the headers didn't?",
+        "options": [
+          "The banner is set in the route's own handler",
+          "Headers are only added to HTML pages",
+          "The banner check was skipped for this route",
+          "version_string() runs for every response; reply() doesn't"
+        ],
+        "answer": 3,
+        "explanation": "Where a control is implemented decides where it applies."
+      }
+    ],
+    "Part 4: Forge a log line with a different payload": [
+      {
+        "type": "choice",
+        "prompt": "How many lines does each log have?",
+        "options": [
+          "found.log 2, fixed.log 1",
+          "found.log 1, fixed.log 1",
+          "found.log 2, fixed.log 2",
+          "found.log 1, fixed.log 2"
+        ],
+        "answer": 0,
+        "explanation": "The plain-text writer copies \\r\\n straight in."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does fixed.log hold instead of the session value?",
+        "options": [
+          "The raw session value",
+          "Nothing at all",
+          "A 12-character hash",
+          "The username only"
+        ],
+        "answer": 2,
+        "explanation": "grep -c reports fixed.log:0."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does logging the raw session value from found.log also mean?",
+        "options": [
+          "The log fills with guessed or stolen values",
+          "The session becomes valid for jdoe",
+          "The log can't be parsed",
+          "The cookie is encrypted"
+        ],
+        "answer": 0,
+        "explanation": "The found service logs whatever value arrives."
+      }
+    ],
+    "Part 5: Write the re-test request to jdoe": [
+      {
+        "type": "choice",
+        "prompt": "What fix should the note expect?",
+        "options": [
+          "Add the four headers to this one route by hand",
+          "Remove the route from the inventory",
+          "Route the handler through the session check and reply()",
+          "Change the Server banner on this route"
+        ],
+        "answer": 2,
+        "explanation": "Fix the shared path, not the one route."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the re-test's pass condition?",
+        "options": [
+          "failed checks: 0 of 16 across every route",
+          "/api/export/status passes headers",
+          "failed checks: 2 of 16 or fewer",
+          "The route returns a queue length"
+        ],
+        "answer": 0,
+        "explanation": "Checking only the route again repeats jlee's mistake."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your re-test request.",
+        "expected": "To jdoe. Re-test request: /api/export/status, portal, fixed build. What failed: breadth.py on the fixed service reported failed checks: 2 of 16, both on this route: none of the four security headers, and a request with no session got 200 instead of 401. Evidence: the matrix row /api/export/status FAIL FAIL pass pass and headers.py showing all four headers MISSING on 127.0.0.1:21902, run at (date and time, UTC). Impact: today the route only returns a queue length, but it sits outside both the session check and the header helper, so anything added to it later is public and unprotected. Fix expected: move the handler after the session check and build its response with reply(). Please don't copy headers into the old handler by hand. If the route must stay public for monitoring, tell me and record that decision, and I'll add it to the public list. Re-test: I'll rerun breadth.py against every route in the inventory and expect failed checks: 0 of 16. Please also tell me of any other handler that builds its own response.",
+        "explanation": "What failed, evidence, impact, the layer to fix, the public decision, the re-test."
+      }
+    ]
+  }
+}

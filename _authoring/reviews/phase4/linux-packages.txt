@@ -1,0 +1,27 @@
+REVIEW RECORD linux-packages (Lesson 3.3, Software and package trust)
+DATE: 2026-11-17
+CHECK 1: PASS 34 facts sourced in this chat; nothing wrong found. Re-opened on review day: noble, noble-updates and noble-security InRelease still carry no Valid-Until line (noble-updates Date: Tue, 17 Nov 2026 13:41:46 UTC); main/binary-amd64/Packages SHA-256 in noble InRelease still 8f6f71ae839c...30e5
+CHECK 2: PASS 19 bash blocks run in Owner's WSL2: the signature-chain block prints Good signature (2018 key), the same checksums and match; dpkg -S, apt-cache policy (1:9.6p1-3ubuntu13.20 installed and candidate), dpkg -L, dpkg -V coreutils (lines=0) and dpkg-query -W liblzma5 (5.6.1+really5.4.5-1ubuntu0.4) match exactly; package count, list dates and the extra repositories differ because Owner's WSL2 has changed since November 12 (see CHECK 6 and FOR OWNER)
+CHECK 3: PASS answers re-derived (6 section checks, 8 Try it parts, 25 quiz items, 2 module-test items); quiz 0:6 1:4 2:2 3:4 (16 choice), unchanged; module test (this lesson) 0,2
+CHECK 4: FIXED comments true (gpgv, awk, sha256sum, grep -r -i checked by running); no em dash; links resolve; minutes 80 plausible (Try it 40); 0 broken spans, list starts at 4; picture added (trust chain and its limits)
+CHECK 5: OPEN module check, see linux-hardening.txt (Mission 3 needs root and systemd: its full run is under FOR OWNER there)
+CHECK 6: PASS no carried items for Module 3. NEW, for Module 6 (carried in REVIEW-CHECKLIST.txt, not changed here): Owner's WSL2 trusts /etc/apt/trusted.gpg.d/security_zeek.gpg globally with no signed-by on security:zeek.list. That comes from Lesson 6.6 (06-06-ids-ips.md lines 796 and 798: gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/security_zeek.gpg), which is the practice this lesson tells learners to treat as a finding; Module 6's review should move the key to /etc/apt/keyrings and add [signed-by=...]
+FIXES:
+- 03-03-linux-packages.md after "think of them as tamper seals": picture assets/03-03-trust-chain.svg (drawn in this chat), alt text and a lead-in sentence
+SOURCES:
+- apt-secure(8), noble apt 2.8.4: unsigned Release refused by default in update; chain maintainer -> Packages checksums -> Release checksums -> archive key; protects against man-in-the-middle and mirror compromise, not master server or key compromise; no per-package signature check; Signed-By limits keys
+- apt.conf(5): Check-Valid-Until prevents replay attacks over a long timescale
+- sources.list(5): Signed-By; recommended /usr/share/keyrings (packages) and /etc/apt/keyrings (operator); default trusted.gpg and trusted.gpg.d
+- apt-key(8): deprecated; "will last be available in Debian 12 and Ubuntu 24.04"
+- apt_preferences(5): installed 100, uninstalled 500; highest priority, then the newest
+- dpkg(1): --verify only md5sum check, "should not be considered as any kind of security verification"; dpkg-query(1): -S doesn't list maintainer-script files or alternatives; -W prints name and version
+- ubuntu-archive-keyring.gpg holds three keys (2012 archive, 2012 CD image, 2018 archive) and the package installs the two /etc/apt/trusted.gpg.d files: gpg --show-keys and dpkg-deb -c on noble ubuntu-keyring
+- InRelease Date and Valid-Until: http://archive.ubuntu.com/ubuntu/dists/noble{,-updates,-security}/InRelease fetched on the VM today
+- CVE-2024-3094 not affected in any released Ubuntu; bad version only in noble-proposed: https://ubuntu.com/security/CVE-2024-3094 (WebFetch)
+- Fedora Rawhide and Fedora 40 beta affected, no RHEL: Red Hat blog (WebFetch); Freund's post, CISA alert, noble-changes revert upload: links 200 from the author's PC
+- components main/restricted (Canonical), universe/multiverse (community), release pocket never updated, backports no security support: https://ubuntu.com/project/docs/how-ubuntu-is-made/concepts/package-archive/ (WebFetch)
+- Ubuntu Pro free on up to 5 physical machines, covers Main and Universe: https://ubuntu.com/pro (WebFetch)
+- snap assertions, pip/dpkg separate databases: Snapcraft and PyPA pages (links 200)
+FOR OWNER: none required. Note for your own WSL2 (not a lesson change): it now trusts the Zeek key globally (see CHECK 6) and has a commented-out wazuh.list plus wazuh.gpg and wazuh.gpg~ in /usr/share/keyrings
+VERIFY LATER: none
+HOW: blocks run by reviews\phase4-m3-backup\runblocks3.py (every ```bash block of a lesson in one bash process, in order, as one terminal), on the device VM (Ubuntu 22.04.5, no systemd, sandboxed users) and in Owner's WSL2 Ubuntu 24.04 as learner with HOME in /tmp/m3rev (wslrun3.sh; outputs in phase4-m3-backup\wsl-out). Man pages read from Ubuntu 24.04 (noble) packages downloaded from archive.ubuntu.com and extracted with dpkg-deb -x on the VM (nothing installed). Web pages through WebFetch (summaries). Links: 134 URLs requested from the author's PC (PowerShell Invoke-WebRequest, read-only, phase4-m3-backup\m3-linkstatus.txt); the 11 the PC script could not open (gnu.org x7, docs.redhat.com x2 with 403, help.ubuntu.com LinuxLogFiles with 404) opened through WebFetch; packages.mozilla.org/apt and http:// are text in outputs, not links.

@@ -1,0 +1,337 @@
+{
+  "lesson": "trust-zones",
+  "sections": {
+    "Trust zones and management paths": [
+      {
+        "type": "choice",
+        "prompt": "Why allow \"jump host to servers on port 22\" but no rule letting servers reach the jump host?",
+        "options": [
+          "Servers don't run SSH clients, so the rule would never be used",
+          "The jump host has no IP address that servers can route to",
+          "Rules in that direction are blocked by the IdP anyway",
+          "Management flows one way, so a compromised server can't attack the admin system"
+        ],
+        "answer": 3,
+        "explanation": "The jump host is the most trusted zone and must reach servers to manage them."
+      },
+      {
+        "type": "choice",
+        "prompt": "Letting the staff zone reach the management zone \"only on port 22, with MFA\" loses what?",
+        "options": [
+          "Nothing, because MFA on the jump host covers the same risk",
+          "The PAW step and the admin zone: any phished workstation can attack the jump host",
+          "Only logging, since staff SSH sessions aren't recorded",
+          "The ability to reach servers from the jump host"
+        ],
+        "answer": 1,
+        "explanation": "The design's point was that ordinary workstations can't even try."
+      },
+      {
+        "type": "choice",
+        "prompt": "What separates true out-of-band management from a dedicated management zone?",
+        "options": [
+          "A separate network or channel, not production switches separated by firewall rules",
+          "A separate VLAN on the same switches with its own firewall",
+          "A management zone that only admins can reach with MFA",
+          "A jump host that records every administrator's session"
+        ],
+        "answer": 0,
+        "explanation": "It still works when production is down or compromised."
+      },
+      {
+        "type": "choice",
+        "prompt": "When does that difference matter most?",
+        "options": [
+          "When administrators work from the office",
+          "When the production network is down or compromised",
+          "When vendors need just-in-time access",
+          "When the jump host is being patched"
+        ],
+        "answer": 1,
+        "explanation": "NSA rates a virtual one that shares production links less secure."
+      }
+    ],
+    "Identity, endpoint and remote-access architecture": [
+      {
+        "type": "choice",
+        "prompt": "Remote researchers use a full-tunnel VPN into the staff zone. What would ZTNA change?",
+        "options": [
+          "Remove the need for MFA at the identity provider",
+          "Put them in the management zone instead",
+          "Let their devices skip the health check",
+          "Connect them to the portal only, not to the staff zone"
+        ],
+        "answer": 3,
+        "explanation": "A compromised laptop couldn't scan or reach anything else."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which rule do both the VPN and ZTNA designs still need?",
+        "options": [
+          "Phishing-resistant MFA through the central IdP",
+          "A standing vendor account for support",
+          "A rule from servers to the jump host",
+          "Full-tunnel routing of all traffic"
+        ],
+        "answer": 0,
+        "explanation": "And a device check."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does rule 5 allow an unmanaged vendor device at all?",
+        "options": [
+          "Vendor laptops are always managed by their own IdP",
+          "Unmanaged devices are safer because they hold no Northstar data",
+          "Northstar can't manage another company's laptops but needs vendor support",
+          "The vendor contract forbids device checks"
+        ],
+        "answer": 2,
+        "explanation": "Acceptable because the device is never trusted: recorded, just-in-time jump-host sessions only."
+      },
+      {
+        "type": "choice",
+        "prompt": "A path passes pathcheck.py, but the IdP shows 3 a.m. sign-ins from an unexpected country. What should catch that?",
+        "options": [
+          "Conditional access and sign-in monitoring at the identity provider",
+          "A second static path review run each night",
+          "The trust-zone firewall's catch-all drop rule",
+          "The architecture decision record for that path"
+        ],
+        "answer": 0,
+        "explanation": "A static review checks design, not current use."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Check the baseline": [
+      {
+        "type": "choice",
+        "prompt": "What does the baseline run show?",
+        "options": [
+          "Two FAIL lines; seven passed",
+          "Five FAIL lines; ten passed",
+          "No FAIL lines; nine passed, none failed",
+          "No output, since nft isn't loaded"
+        ],
+        "answer": 2,
+        "explanation": "The same count as the worked example's policy run."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why check the baseline first?",
+        "options": [
+          "If it were broken, every later result would be meaningless",
+          "The lab won't start the second time otherwise",
+          "It loads zones.nft permanently for later parts",
+          "It removes old nc listeners from earlier runs"
+        ],
+        "answer": 0,
+        "explanation": "A later failure should mean your change, not a broken setup."
+      }
+    ],
+    "Part 2: Test a \"temporary\" exception": [
+      {
+        "type": "fill",
+        "prompt": "How many matrix lines fail with the temporary rule?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "Seven passed, two failed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two flows fail?",
+        "options": [
+          "Outside to the portal's web port, and PAW to the portal",
+          "Jump host to servers, and admin zone to the jump host",
+          "Staff to the portal's web port, and outside to the jump host",
+          "Staff to the portal's SSH port, and staff to the jump host"
+        ],
+        "answer": 3,
+        "explanation": "No administration from an ordinary workstation; workstations can't reach the management zone."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the rule give an attacker who phishes a staff member?",
+        "options": [
+          "Nothing, since the jump host still needs MFA",
+          "SSH attempts on every server and the jump host from that workstation",
+          "Read access to the portal's uploaded files only",
+          "A route to the internet that bypasses the proxy"
+        ],
+        "answer": 1,
+        "explanation": "The temporary rule undid the whole management path."
+      }
+    ],
+    "Part 3: Close a gap in the matrix": [
+      {
+        "type": "choice",
+        "prompt": "Why is deny the right expectation for internet to jump host on port 22?",
+        "options": [
+          "Administrators reach the jump host only from the admin zone",
+          "The jump host doesn't run an SSH server",
+          "Port 22 is blocked by the ISP by default",
+          "The internet zone has no route to the router"
+        ],
+        "answer": 0,
+        "explanation": "Nothing outside should reach the management zone at all."
+      },
+      {
+        "type": "choice",
+        "prompt": "Without the policy, what does the new line show?",
+        "options": [
+          "PASS, expect deny got deny; no failures",
+          "FAIL, expect deny got allow; six failures",
+          "FAIL, expect allow got deny; one failure",
+          "PASS, expect allow got allow; five failures"
+        ],
+        "answer": 1,
+        "explanation": "Without the policy the router forwards everything."
+      },
+      {
+        "type": "choice",
+        "prompt": "With zones.nft loaded, how does the matrix end?",
+        "options": [
+          "Nine passed and one failure",
+          "Six passed and four failures",
+          "Five passed and five failures",
+          "Ten passed and no failures"
+        ],
+        "answer": 3,
+        "explanation": "The catch-all drops it: expect deny got deny."
+      }
+    ],
+    "Part 4: Make the portal rule say what its comment says": [
+      {
+        "type": "choice",
+        "prompt": "Why does the PAW line fail before the fix?",
+        "options": [
+          "The portal rule has no source, so it accepts 443 from every zone",
+          "The PAW has no route to the portal server",
+          "The portal only listens on port 8443",
+          "The PAW's firewall blocks outbound 443"
+        ],
+        "answer": 0,
+        "explanation": "expect deny got allow."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why match iifname instead of a source address?",
+        "options": [
+          "Interface names are shorter to type than addresses",
+          "Source addresses aren't logged by nftables",
+          "A sender can't forge which link its packet arrived on",
+          "iifname also checks the device's health"
+        ],
+        "answer": 2,
+        "explanation": "Each zone has its own link on the router."
+      },
+      {
+        "type": "choice",
+        "prompt": "After the fix, what proves the business requirement still works?",
+        "options": [
+          "The staff and outside portal lines still pass",
+          "The PAW line now passes as allow",
+          "No line mentions the portal any more",
+          "The catch-all counter stays at zero"
+        ],
+        "answer": 0,
+        "explanation": "A rule should match exactly what its comment says."
+      }
+    ],
+    "Part 5: Fix an access path and review again": [
+      {
+        "type": "fill",
+        "prompt": "How many of the 6 paths still break the architecture?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "2 of 6 paths break the architecture."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which paths remain?",
+        "options": [
+          "P2 and P5",
+          "P1 and P4",
+          "P3 and P6",
+          "P4 and P6"
+        ],
+        "answer": 2,
+        "explanation": "P2 is fixed by phishing-resistant MFA."
+      }
+    ],
+    "Part 6: List the privileged paths": [
+      {
+        "type": "choice",
+        "prompt": "Which privileged path has standing access?",
+        "options": [
+          "P6 kestrel-shared",
+          "P3 jdoe",
+          "P4 jdoe",
+          "P5 kestrel engineers"
+        ],
+        "answer": 0,
+        "explanation": "On an unmanaged device."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which ADR from Lesson 13.1 says what to do about it?",
+        "options": [
+          "ADR 0001",
+          "ADR 0002",
+          "ADR 0004",
+          "ADR 0003"
+        ],
+        "answer": 3,
+        "explanation": "Delete the shared account; named, MFA, 8-hour access through the jump host."
+      }
+    ],
+    "Part 7: Make the architect's decision": [
+      {
+        "type": "choice",
+        "prompt": "Where should the management controller go?",
+        "options": [
+          "The server zone, beside the portal it manages",
+          "The management zone, or better a separate out-of-band network",
+          "The staff zone, so admins can reach it from desks",
+          "The outside zone, so the vendor can reach it in outages"
+        ],
+        "answer": 1,
+        "explanation": "It can power off or reinstall the server, so it's at least as trusted as the jump host."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do you do with the vendor's rule ip daddr 10.20.40.0/24 tcp dport 443 accept?",
+        "options": [
+          "Refuse it: with no source it opens every server's 443 to every zone",
+          "Accept it for one week, then review",
+          "Accept it with a comment naming the vendor",
+          "Refuse it only for the staff zone"
+        ],
+        "answer": 0,
+        "explanation": "Including the internet."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does the vendor reach the console?",
+        "options": [
+          "A shared vendor account with a long password and standing access",
+          "Named IdP account, phishing-resistant MFA, just in time, through a recorded jump-host session",
+          "A direct VPN to the server zone during outages only",
+          "The vendor's own remote tool installed on the controller"
+        ],
+        "answer": 1,
+        "explanation": "The P5 pattern."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your six answers: zone, flows in, the vendor's rule, first change, vendor access, remaining risk.",
+        "expected": "Management zone or separate out-of-band network; 443 only from the jump host; refuse the rule; first confirm it's not reachable from the internet (BOD 23-02), then move it and add matrix lines; P5-style named just-in-time vendor access; the jump host is now the one way in, and a management zone on production switches fails with them.",
+        "explanation": "Not scored. Your wording will differ; the reasoning should match."
+      }
+    ]
+  }
+}

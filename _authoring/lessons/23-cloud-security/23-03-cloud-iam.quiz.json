@@ -1,0 +1,179 @@
+{
+  "lesson": "cloud-iam",
+  "sections": {
+    "Reading and evaluating AWS IAM and Azure RBAC policies offline, without a cloud account": [
+      {
+        "type": "choice",
+        "prompt": "What is the difference between an explicit deny and an implicit deny?",
+        "options": [
+          "Explicit is set by AWS; implicit is set by the account owner",
+          "Explicit is a matching Deny; implicit is no matching allow",
+          "Explicit applies to users; implicit applies to roles only",
+          "Explicit needs MFA; implicit applies when MFA is missing"
+        ],
+        "answer": 1,
+        "explanation": "An implicit deny is the absence of any allow."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of these wins over a matching allow?",
+        "options": [
+          "Only an explicit deny",
+          "Only an implicit deny",
+          "Either kind of deny",
+          "Neither kind of deny"
+        ],
+        "answer": 0,
+        "explanation": "An implicit deny is overturned by any matching allow."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why could deployer-temp.json read the research bucket although it was written to exclude something?",
+        "options": [
+          "NotAction with Allow denies every listed resource",
+          "NotAction with Allow grants every action not listed",
+          "Resource * applies only to the IAM service there",
+          "s3:GetObject is never covered by a NotAction list"
+        ],
+        "answer": 1,
+        "explanation": "Only iam:* was excluded, so s3:GetObject on any resource was allowed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can vendor-svc write role assignments in the research resource group when nobody assigned it anything there?",
+        "options": [
+          "The resource group has no deny assignment at all",
+          "Owner rights are granted to every service principal",
+          "Its role was assigned at the research resource group",
+          "Its Owner role at the management group is inherited"
+        ],
+        "answer": 3,
+        "explanation": "Azure applies an assignment to every scope below it, and Owner has no NotActions."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Close the MFA gap for access keys": [
+      {
+        "type": "choice",
+        "prompt": "What does the jdoe-fixed line end in?",
+        "options": [
+          "DENY (explicit: jdoe-ops-fixed/NoDeleteWithoutMFA)",
+          "ALLOW (jdoe-ops/PortalObjects)",
+          "DENY (implicit: no statement allows it)",
+          "DENY (explicit: jdoe-ops/NoDeleteWithoutMFA)"
+        ],
+        "answer": 0,
+        "explanation": "The original policy printed ALLOW (jdoe-ops/PortalObjects)."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the original Bool condition let the delete through?",
+        "options": [
+          "Bool only checks requests made from the console",
+          "The Bool deny was listed after the allow statement",
+          "The request had no MFA key, so the deny never matched",
+          "Access keys always carry an MFA key set to true"
+        ],
+        "answer": 2,
+        "explanation": "A missing key defeats Bool but not BoolIfExists; a stolen access key could delete objects without MFA."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who must decide on the fix, and why?",
+        "options": [
+          "pwalsh: it also blocks scripts that use access keys",
+          "jdoe: only the policy owner may edit a deny",
+          "AWS: BoolIfExists needs a support request",
+          "jlee: reviewers approve every IAM change"
+        ],
+        "answer": 0,
+        "explanation": "AWS warns that the fix blocks access-key scripts."
+      }
+    ],
+    "Part 2: Check what Reader can and cannot see": [
+      {
+        "type": "choice",
+        "prompt": "What does rbac_eval.py print for jlee reading the storage account's settings?",
+        "options": [
+          "DENY (no role assignment grants it)",
+          "ALLOW (research-blob-reader, assigned at research)",
+          "ALLOW (Reader, inherited from northstar)",
+          "DENY (deny assignment at research)"
+        ],
+        "answer": 2,
+        "explanation": "Reader at the management group is inherited."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does it print for jlee reading a blob?",
+        "options": [
+          "DENY (no role assignment grants it)",
+          "ALLOW (Reader, inherited from northstar)",
+          "DENY (deny assignment at research)",
+          "ALLOW (Owner, inherited from northstar)"
+        ],
+        "answer": 0,
+        "explanation": "Reader is management read only; it doesn't grant data reads."
+      }
+    ],
+    "Part 3: Change the policy in both models": [
+      {
+        "type": "choice",
+        "prompt": "What do moto and the evaluator return for the delete after s3:DeleteObject is added?",
+        "options": [
+          "DENIED and DENY (implicit: no statement allows it)",
+          "ALLOWED and DENY (implicit: no statement allows it)",
+          "DENIED and ALLOW (jdoe-portal/PortalRead)",
+          "ALLOWED and ALLOW (jdoe-portal/PortalRead)"
+        ],
+        "answer": 3,
+        "explanation": "Both models changed together."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the agreement show?",
+        "options": [
+          "AWS would decide the same way in every case",
+          "Both apply the same simple rule to this policy",
+          "The policy is safe to use in production now",
+          "moto checks every layer AWS evaluates"
+        ],
+        "answer": 1,
+        "explanation": "It does not show that AWS would decide the same way in every case."
+      }
+    ],
+    "Part 4: Write the finding for the vendor's deployer policy": [
+      {
+        "type": "choice",
+        "prompt": "What does the evaluator print for deployer-new reading the research bucket's cohort.csv?",
+        "options": [
+          "DENY (implicit: no statement allows it)",
+          "ALLOW (deployer-scoped/DeployPortal)",
+          "DENY (explicit: deployer-scoped/DeployPortal)",
+          "ALLOW (deployer-temp/EverythingButIAM)"
+        ],
+        "answer": 0,
+        "explanation": "No statement in deployer-scoped.json matches the research bucket."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which deployer-new request is allowed?",
+        "options": [
+          "s3:GetObject on the research cohort.csv",
+          "s3:PutObject on the portal bucket's app.js",
+          "s3:DeleteBucket on the portal bucket",
+          "None of the three requests"
+        ],
+        "answer": 1,
+        "explanation": "The scoped policy allows only object reads and writes in the portal bucket."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your finding: Rule, Evidence, Risk, Fix, and a proof line.",
+        "expected": "Rule: a vendor deployer may act only on the portal bucket (least privilege). Evidence: statement EverythingButIAM in deployer-temp.json (Allow, NotAction iam:*, Resource *); iam_eval.py printed `ALLOW (deployer-temp/EverythingButIAM)` for s3:GetObject on the research bucket's cohort.csv. Risk: anyone holding the deployer's credentials can read, change or delete research data and every other bucket. Fix: replace it with deployer-scoped.json, owned by jdoe with the vendor, and confirm with AWS's own tools before go-live. Proof line: the evaluator shows the new policy has no allow for research data under the subset of IAM it models; it does not show what AWS would decide with resource-based policies, SCPs or other layers in place.",
+        "explanation": "Rule, quoted evidence, risk, fix with owner and confirmation, and the limit of the proof."
+      }
+    ]
+  }
+}

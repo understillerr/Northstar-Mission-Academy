@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Programs run in user mode and reach files and hardware only through system calls; the kernel in kernel mode checks each request, opening note.txt returns file descriptor 3 and opening /etc/shadow returns EACCES</title>
+<rect x="0" y="0" width="860" height="470" fill="#ffffff"/>
+<rect x="30" y="20" width="800" height="150" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="50" y="46" font-size="14" text-anchor="start" font-weight="bold" fill="#175cd3">User mode: every ordinary program, including ones run as root or Administrator</text>
+<rect x="70" y="70" width="200" height="56" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="1"/>
+<text x="170" y="104" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">cat note.txt</text>
+<rect x="330" y="70" width="200" height="56" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="1"/>
+<text x="430" y="104" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">cat /etc/shadow</text>
+<rect x="590" y="70" width="200" height="56" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="1"/>
+<text x="690" y="104" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">your browser</text>
+<line x1="30" y1="210" x2="830" y2="210" stroke="#b42318" stroke-width="2" stroke-dasharray="10 6"/>
+<text x="820" y="200" font-size="13" text-anchor="end" font-weight="bold" fill="#b42318">system call interface: the only door</text>
+<rect x="30" y="250" width="800" height="110" rx="6" fill="#f2f4f7" stroke="#1d2939" stroke-width="2"/>
+<text x="50" y="346" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">Kernel mode: the kernel checks the caller's identity against the file's permissions</text>
+<line x1="150" y1="126" x2="150" y2="292" stroke="#667085" stroke-width="2"/>
+<polygon points="144,292 156,292 150,300" fill="#667085"/>
+<text x="142" y="236" font-size="11" text-anchor="end" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">openat("note.txt")</text>
+<line x1="230" y1="300" x2="230" y2="138" stroke="#067647" stroke-width="2"/>
+<polygon points="224,138 236,138 230,130" fill="#067647"/>
+<text x="240" y="286" font-size="13" text-anchor="start" font-weight="bold" fill="#067647" font-family="Consolas, Courier New, monospace">= 3</text>
+<text x="240" y="304" font-size="11" text-anchor="start" font-weight="normal" fill="#067647">(file descriptor)</text>
+<line x1="410" y1="126" x2="410" y2="292" stroke="#667085" stroke-width="2"/>
+<polygon points="404,292 416,292 410,300" fill="#667085"/>
+<text x="402" y="236" font-size="11" text-anchor="end" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">openat("/etc/shadow")</text>
+<line x1="490" y1="300" x2="490" y2="138" stroke="#b42318" stroke-width="2"/>
+<polygon points="484,138 496,138 490,130" fill="#b42318"/>
+<text x="500" y="286" font-size="13" text-anchor="start" font-weight="bold" fill="#b42318" font-family="Consolas, Courier New, monospace">= -1 EACCES</text>
+<text x="500" y="304" font-size="11" text-anchor="start" font-weight="normal" fill="#b42318">(permission denied)</text>
+<rect x="70" y="400" width="200" height="44" rx="6" fill="#ffffff" stroke="#667085" stroke-width="1"/>
+<text x="170" y="428" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">disk</text>
+<line x1="170" y1="360" x2="170" y2="400" stroke="#667085" stroke-width="2"/>
+<rect x="330" y="400" width="200" height="44" rx="6" fill="#ffffff" stroke="#667085" stroke-width="1"/>
+<text x="430" y="428" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">network card</text>
+<line x1="430" y1="360" x2="430" y2="400" stroke="#667085" stroke-width="2"/>
+<rect x="590" y="400" width="200" height="44" rx="6" fill="#ffffff" stroke="#667085" stroke-width="1"/>
+<text x="690" y="428" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">other processes' memory</text>
+<line x1="690" y1="360" x2="690" y2="400" stroke="#667085" stroke-width="2"/>
+<text x="430" y="462" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Only the kernel touches the hardware and other processes' memory.</text>
+</svg>

@@ -1,0 +1,191 @@
+{
+  "lesson": "vendor-risk",
+  "sections": {
+    "Vendors and contracts": [
+      {
+        "type": "choice",
+        "prompt": "Kestrel's data is only Internal. Why is it Tier 1?",
+        "options": [
+          "Kestrel holds Restricted research data on its own servers",
+          "kestrel-support has admin rights, and Tier 1 includes any vendor with admin access",
+          "Its yearly review is overdue, which raises it a tier",
+          "It is a fourth party behind Quillfield's data center"
+        ],
+        "answer": 1,
+        "explanation": "Access, not data. Replacing that access with named just-in-time accounts moves Kestrel to Tier 2."
+      },
+      {
+        "type": "choice",
+        "prompt": "Larkspur answered yes to seven of eight questions and scored 44%. Why?",
+        "options": [
+          "Four yes answers had no evidence, so for a Tier 1 vendor they scored 0",
+          "Its yes answers counted half because Larkspur is a renewal",
+          "The score is weighted by the vendor's yearly contract value",
+          "Every partial answer cancels one of its yes answers"
+        ],
+        "answer": 0,
+        "explanation": "Q2, Q4, Q5 and Q7 had no evidence, and Q6 was partial."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does survey.example's 94% mean less than Quillfield's 88%?",
+        "options": [
+          "survey.example answered fewer questions, so its percentage is inflated",
+          "94% is self-attested; Quillfield's 88% has evidence behind every answer",
+          "Quillfield's questionnaire was the longer SIG, which is scored harder",
+          "survey.example was scored before its contract was signed"
+        ],
+        "answer": 1,
+        "explanation": "A self-attested score measures what the vendor says."
+      },
+      {
+        "type": "choice",
+        "prompt": "Quillfield's SOC 2 report has an unmodified opinion. Which is one reason it still does not show lims-samples would be protected?",
+        "options": [
+          "An unmodified opinion means the auditor refused to test any controls",
+          "SOC 2 reports cover only on-premises systems, not cloud services",
+          "The report was written by Quillfield's own security team",
+          "The export API and the Confidentiality category are outside the report's scope"
+        ],
+        "answer": 3,
+        "explanation": "Also: the period ended 138 days before the review, Tallgrass's data center was carved out, two exceptions were found, and C-3 has no owner at Northstar."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Tier Kestrel again after an access change": [
+      {
+        "type": "choice",
+        "prompt": "After kestrel-support is replaced with just-in-time accounts, what does the tier line say?",
+        "options": [
+          "Tier 2: jit access, review due 2027-06-10",
+          "Tier 1: admin access, review OVERDUE",
+          "Tier 3: Internal data, review due 2028-06-10",
+          "Tier 2: jit access, review due 2027-02-15"
+        ],
+        "answer": 0,
+        "explanation": "No OVERDUE flag: the two-year cycle runs from its last review."
+      },
+      {
+        "type": "choice",
+        "prompt": "What moved Kestrel down a tier?",
+        "options": [
+          "Its data was reclassified as Public",
+          "Its overdue review was completed",
+          "Its access changed; its data did not",
+          "Its contract was moved to Quillfield"
+        ],
+        "answer": 2,
+        "explanation": "Access alone can set a vendor's tier."
+      }
+    ],
+    "Part 2: Rescore Larkspur with new evidence": [
+      {
+        "type": "choice",
+        "prompt": "What is Larkspur's score once Q2 and Q5 carry evidence?",
+        "options": [
+          "11/16 points (69%)",
+          "7/16 points (44%)",
+          "14/16 points (88%)",
+          "15/16 points (94%)"
+        ],
+        "answer": 0,
+        "explanation": "Evidence turned two claims into points."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which answers are still claimed without evidence?",
+        "options": [
+          "Q2 and Q5",
+          "Q6 and Q7",
+          "Q4 and Q7",
+          "Q4 and Q6"
+        ],
+        "answer": 2,
+        "explanation": "Patching (Q6) is still partial."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should diff show between answers.csv and answers-v2.csv?",
+        "options": [
+          "Exactly two changed lines, 3 and 6",
+          "Nothing, because the files are the same",
+          "Every line, because of Windows line endings",
+          "One changed line, the header row"
+        ],
+        "answer": 0,
+        "explanation": "If diff prints nothing, the sed patterns matched no line."
+      }
+    ],
+    "Part 3: Read Larkspur's new SOC 2 summary": [
+      {
+        "type": "choice",
+        "prompt": "Does Larkspur's SOC 2 Type 1 report close questionnaire item Q7?",
+        "options": [
+          "Yes: any SOC 2 report with an ok age line closes Q7",
+          "Yes, once the CUEC L-1 line reads ok",
+          "No: the report is more than 90 days old",
+          "No: Q7 asks for a report covering the last 12 months, and a Type 1 covers one date"
+        ],
+        "answer": 3,
+        "explanation": "It is better than nothing for design."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a Type 1 report not test?",
+        "options": [
+          "Whether controls were designed at one date",
+          "Whether controls operated over a period",
+          "Whether the system description is accurate",
+          "Which CUECs the customer must carry out"
+        ],
+        "answer": 1,
+        "explanation": "The ISSUE line: Type 1 describes design at one date."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should jlee do next about Larkspur?",
+        "options": [
+          "Ask when its first Type 2 period ends and keep L-1 on jdoe's list",
+          "Close Q7 and move Larkspur down to Tier 2",
+          "Ask for a bridge letter covering the last 12 months",
+          "Drop Larkspur, since a Type 1 report is a failure"
+        ],
+        "answer": 0,
+        "explanation": "Keep L-1 on jdoe's list like any CUEC."
+      }
+    ],
+    "Part 4: Write the decision for Quillfield": [
+      {
+        "type": "self",
+        "prompt": "Write three to five sentences for pwalsh on whether Quillfield (V-02) can be signed.",
+        "expected": "Quillfield's draft gives incident notice in 120 hours against our 72, and returns data in 30 days but gives no written proof of deletion; both must change before signing. We accept reports-only audit rights as exception EX-273-01, expiring 2027-12-31, because Quillfield offers on-site audits to no customer; the compensating control is a current SOC 2 Type 2 each year, a bridge letter for any gap and a quarterly review of CUEC owners. Before signing, ask for a bridge letter from October 1, 2026 to today, because the report period ended 138 days before this review.",
+        "explanation": "Name the clauses, the dated exception with its control, and the next evidence."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two clauses must change before signing?",
+        "options": [
+          "Insurance (2,000,000 USD) and subprocessor change notice",
+          "Incident notice (120 hours against 72) and written proof of deletion",
+          "Data return in 90 days and the missing audit clause",
+          "Reports-only audit rights and the SOC 2 report age"
+        ],
+        "answer": 1,
+        "explanation": "The insurance, 90-day return and missing audit clause are Larkspur's draft, not Quillfield's."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which limit can be accepted as a dated exception?",
+        "options": [
+          "Incident notice in 120 hours, as EX-273-01 until 2027-12-31",
+          "No proof of deletion, until Quillfield's next SOC 2",
+          "The Tallgrass carve-out, until the bridge letter arrives",
+          "Reports-only audit rights, as EX-273-01 until 2027-12-31"
+        ],
+        "answer": 3,
+        "explanation": "Quillfield offers on-site audits to no customer; the compensating control is a current SOC 2 Type 2 each year."
+      }
+    ]
+  }
+}

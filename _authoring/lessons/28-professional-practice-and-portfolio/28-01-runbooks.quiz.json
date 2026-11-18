@@ -1,0 +1,261 @@
+{
+  "lesson": "runbooks",
+  "sections": {
+    "Tickets and collaboration": [
+      {
+        "type": "choice",
+        "prompt": "T-102 is closed, owned by jdoe, with runbook RB-01. Which items of the definition of done does it fail?",
+        "options": [
+          "No evidence ID, and a closure note of one word (\"done\")",
+          "Two owners, and a runbook ID that is not in the register",
+          "An unknown evidence ID, and it is open past its P2 target",
+          "Only the closure note; an evidence ID is optional once closed"
+        ],
+        "answer": 0,
+        "explanation": "Being sure is not proof. It goes back to jdoe until the review export is filed and the note says what was reviewed and the result."
+      },
+      {
+        "type": "choice",
+        "prompt": "What makes Northstar's P3 target of 15 days a service level agreement and not only an SLO?",
+        "options": [
+          "The target is written down in the team's ticket queue",
+          "Fifteen days is longer than any SLO the team publishes",
+          "Each P3 ticket is checked by dod.py every morning",
+          "Every miss is reported monthly to the audit committee"
+        ],
+        "answer": 3,
+        "explanation": "Ask what happens if the target is missed. With no explicit consequence, it is almost certainly an SLO."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does jlee's handoff hold T-103 instead of transferring it to avega, who is already one of its owners?",
+        "options": [
+          "It is a P2 ticket, and handoffs transfer only P3 tickets",
+          "It has two owners; pwalsh names one owner before it moves",
+          "It is closed, and closed tickets never move in a handoff",
+          "It is past its SLA, so only the audit committee may move it"
+        ],
+        "answer": 1,
+        "explanation": "Moving it would leave each owner assuming the other still had part of it."
+      },
+      {
+        "type": "choice",
+        "prompt": "When is a shift handoff complete, and who owns a ticket until then?",
+        "options": [
+          "When the receiver acknowledges each ticket; the giver owns it until then",
+          "When the note is sent; the receiver owns every ticket from that moment",
+          "At the fixed shift change time; the team lead owns tickets in between",
+          "When the receiver reads the note; both own each ticket until it closes"
+        ],
+        "answer": 0,
+        "explanation": "The two silent failures are work nobody picks up and work two people think the other picked up."
+      }
+    ],
+    "On-call and runbooks": [
+      {
+        "type": "choice",
+        "prompt": "The --max-days 9 run with --apply hit the guard (4 selected, limit 2, exit code 3). What should the operator do next?",
+        "options": [
+          "Raise --limit to 4 so the run can finish the selected accounts",
+          "Check the inputs, see 9 instead of 90, and rerun the dry run",
+          "Restore the rollback file and run the same command once more",
+          "Split the four accounts into two approved runs of two each"
+        ],
+        "answer": 1,
+        "explanation": "The guard does not know which input was wrong; it only refuses. Raising the limit removes the safety."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does RB-02 write the rollback file before it changes the inventory, not after?",
+        "options": [
+          "So the dry run can compare its output against it",
+          "So the guard can count the accounts it selected",
+          "So the ticket has an evidence ID before closing",
+          "So the undo exists before anything can go wrong"
+        ],
+        "answer": 3,
+        "explanation": "A rollback written after a failure halfway would capture the damaged state, or nothing at all."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the week of March 22, pwalsh is primary. Why is tier 3 jdoe and not pwalsh?",
+        "options": [
+          "The rule skips anyone already on the path and takes the next free name",
+          "pwalsh is on leave that week, so the next senior analyst covers tier 3",
+          "Tier 3 always goes to the newest qualified analyst on the team",
+          "jdoe asked for tier 3 that week at the March shift handoff"
+        ],
+        "answer": 0,
+        "explanation": "A path that lists pwalsh twice has one fewer step than it claims and can end with nobody awake."
+      },
+      {
+        "type": "choice",
+        "prompt": "The same disk alert is acknowledged every night. What does the lesson call this, and what is the fix?",
+        "options": [
+          "An SLA breach: report it monthly to the audit committee",
+          "A SEV3 page: move it to the secondary after 15 minutes",
+          "Toil: remove the alert's cause or automate the response",
+          "Shadowing: have a new analyst watch it before the pager"
+        ],
+        "answer": 2,
+        "explanation": "Toil is manual, repetitive, automatable work with no enduring value."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Catch an evidence ID that only looks right": [
+      {
+        "type": "choice",
+        "prompt": "Why does dod.py mark T-108 NOT DONE?",
+        "options": [
+          "Its evidence ID has a capital O where a zero belongs, so no record matches",
+          "Its closure note has fewer than the six words the definition requires",
+          "It names two owners, so nobody answers for the VPN review",
+          "Its runbook ID is not listed in the runbook register"
+        ],
+        "answer": 0,
+        "explanation": "The checker compares IDs with the evidence register, so a typo cannot hide behind a filled-in field."
+      },
+      {
+        "type": "fill",
+        "prompt": "With T-108 added, how many tickets does the totals line count with problems?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "8 tickets: 3 with problems, 1 open past SLA."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is correcting the letter O to a zero not enough on its own?",
+        "options": [
+          "dod.py keeps the old ID until the next scheduled morning run",
+          "A corrected ID needs pwalsh to approve the closed ticket again",
+          "The register holds no EV-281-03 yet; the export must be filed first",
+          "The closure note must be rewritten whenever the ID changes"
+        ],
+        "answer": 2,
+        "explanation": "avega files the VPN review export as an evidence record, then points T-108 at that ID (Part 4)."
+      }
+    ],
+    "Part 2: Cover an absence in the rotation": [
+      {
+        "type": "choice",
+        "prompt": "With jdoe away the week of March 29, who is secondary that week?",
+        "options": [
+          "avega",
+          "jlee",
+          "pwalsh",
+          "jdoe"
+        ],
+        "answer": 0,
+        "explanation": "The row reads jlee, avega, pwalsh: three different people."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why may the rule put avega on the rotation that week?",
+        "options": [
+          "She volunteered at the handoff",
+          "jdoe named her as his own cover",
+          "pwalsh added her for that week only",
+          "She is qualified from March 15"
+        ],
+        "answer": 3,
+        "explanation": "The rule uses only qualified names."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who decides whether a new analyst should be secondary in her fifth week?",
+        "options": [
+          "The script, as she is qualified",
+          "pwalsh, not the script",
+          "avega, by acknowledging the page",
+          "jdoe, before his week away"
+        ],
+        "answer": 1,
+        "explanation": "The script can check the rule; the judgment is pwalsh's."
+      }
+    ],
+    "Part 3: Run RB-02 on a new inventory": [
+      {
+        "type": "fill",
+        "prompt": "How many stale accounts does RB-02 select from the new LIMS inventory?",
+        "accepted": [
+          "5",
+          "five"
+        ],
+        "explanation": "GUARD: 5 accounts selected, limit is 2 per run. Nothing changed."
+      },
+      {
+        "type": "choice",
+        "prompt": "The inputs were right and the guard still fired. What should avega do?",
+        "options": [
+          "Confirm each account with dana, then split into approved runs of at most two",
+          "Rerun with --limit 5, since the inputs were checked and are correct",
+          "Restore the earlier rollback file and run RB-02 again without --apply",
+          "Close the ticket, as the guard shows the accounts are already safe"
+        ],
+        "answer": 0,
+        "explanation": "Raising the limit to 5 would remove the safety the guard exists for."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why were the two svc-newpipe accounts not selected?",
+        "options": [
+          "They are owned by dana, not jlee",
+          "They were used the day before",
+          "The guard took them out of the run",
+          "They are missing from the inventory"
+        ],
+        "answer": 1,
+        "explanation": "Only accounts unused for longer than the limit are stale."
+      }
+    ],
+    "Part 4: Make T-108 done": [
+      {
+        "type": "choice",
+        "prompt": "After the fix in the copy, T-108 is DONE. Why does dod.py still end with exit code 1?",
+        "options": [
+          "T-108's closure note is still shorter than the six-word minimum",
+          "The copied runbook register has no entry for RB-02 at all",
+          "sed changed T-102's evidence ID as well as the one on T-108",
+          "T-102, T-103 and T-106 are unchanged and still have problems"
+        ],
+        "answer": 3,
+        "explanation": "The totals line reads 8 tickets: 2 with problems, 1 open past SLA."
+      },
+      {
+        "type": "choice",
+        "prompt": "In real work, what is the evidence record behind EV-281-03?",
+        "options": [
+          "The actual review export filed under its own ID",
+          "A register line typed in so the check will pass",
+          "The ticket's closure note copied into the register",
+          "The dod.py output pasted into the closed ticket"
+        ],
+        "answer": 0,
+        "explanation": "Never a line typed to make a check pass."
+      }
+    ],
+    "Part 5: Write the ticket comment after the guard fired": [
+      {
+        "type": "self",
+        "prompt": "Using your Part 3 output, write a ticket comment of three to five lines: the command and inventory hash, what the guard reported and the exit code, that nothing changed, the next step and its owner, and who must approve the split.",
+        "expected": "A comment that would do: \"2027-03-15, avega: ran disable-stale.py inventory-lims-FAKE.csv --as-of 2027-03-15 --apply (inventory hash 175128b7c2558c3c). GUARD: 5 accounts selected, limit 2 per run; exit code 3; hash unchanged, nothing changed. I skipped RB-02 step 1, the dry run; next time I start there. Next: avega asks dana to confirm all five are retired pipeline accounts. Held: splitting into runs of at most two needs pwalsh's approval under change control; the limit stays at 2.\" A reviewer can check every claim in it against the output.",
+        "explanation": "\"Guard fired, will retry\" names no hash, no next step and no decider."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which step must the comment hold for someone else's approval?",
+        "options": [
+          "Asking dana to confirm the five accounts",
+          "Rerunning RB-02 starting from the dry run",
+          "Splitting the work into runs of at most two",
+          "Recording the inventory hash in the ticket"
+        ],
+        "answer": 2,
+        "explanation": "The split needs pwalsh's approval under change control."
+      }
+    ]
+  }
+}

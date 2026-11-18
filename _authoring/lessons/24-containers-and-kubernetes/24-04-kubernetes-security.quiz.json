@@ -1,0 +1,364 @@
+{
+  "lesson": "kubernetes-security",
+  "sections": {
+    "Network and admission policy": [
+      {
+        "type": "choice",
+        "prompt": "dana's policies blocked research-api from research-db. Why?",
+        "options": [
+          "default-deny-ingress selected research-db, and nothing allowed the API in",
+          "research-api runs in a namespace the policy cannot see",
+          "The network plugin blocks database ports unless told otherwise",
+          "research-db's Service had no port 5432 defined"
+        ],
+        "answer": 0,
+        "explanation": "An empty Pod selector selected every Pod in research, which made research-db isolated for ingress."
+      },
+      {
+        "type": "choice",
+        "prompt": "A cluster has NetworkPolicy objects in every namespace, but every connection still works. Most likely cause?",
+        "options": [
+          "Every policy is missing a namespace selector",
+          "The network plugin does not enforce NetworkPolicy",
+          "NetworkPolicy applies only to egress traffic",
+          "The API server rejected all of the policies"
+        ],
+        "answer": 1,
+        "explanation": "A NetworkPolicy has no effect without a controller that implements it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why was the plain Deployment admitted with a warning instead of rejected?",
+        "options": [
+          "It met restricted, which is enforced; baseline only warns",
+          "The namespace enforces nothing until a policy is labeled",
+          "pss.py only warns and never rejects a Deployment",
+          "It met baseline, which is enforced; restricted only warns"
+        ],
+        "answer": 3,
+        "explanation": "An empty security context violates restricted but not baseline."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which Pod Security Standards profile is described as unrestricted?",
+        "options": [
+          "Privileged",
+          "Baseline",
+          "Restricted",
+          "Default"
+        ],
+        "answer": 0,
+        "explanation": "Baseline prevents known privilege escalations; Restricted follows current Pod hardening practice."
+      }
+    ],
+    "Secrets, images and provenance": [
+      {
+        "type": "choice",
+        "prompt": "A teammate says the portal-db Secret is safe because the value is encoded. What does the documentation say?",
+        "options": [
+          "It is encrypted in etcd, but base64 is shown to every reader",
+          "Only cluster administrators can decode base64 values",
+          "It is unencrypted in etcd, and Pod creators in the namespace can read it",
+          "It is safe unless the Secret is mounted into a Pod"
+        ],
+        "answer": 2,
+        "explanation": "Anyone with API or etcd access can read it by default, and anyone who can create a Pod in the namespace can read any Secret in it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does sign.py refuse portal-export:1.4.0 without even looking for a signature?",
+        "options": [
+          "A tag has no fixed content to verify",
+          "The tag was signed with an untrusted key",
+          "sign.py only reads signatures from cosign",
+          "Tags must be signed twice before admission"
+        ],
+        "answer": 0,
+        "explanation": "A signature covers one digest; a tag can point to a different manifest after any push."
+      },
+      {
+        "type": "choice",
+        "prompt": "A digest pins one exact image. What does it not say?",
+        "options": [
+          "Which layers it holds",
+          "Which config it uses",
+          "Who built it",
+          "Whether it changed since"
+        ],
+        "answer": 2,
+        "explanation": "An image signature from a trusted build key adds that."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does cosign not do by itself?",
+        "options": [
+          "Stop an unsigned image from running",
+          "Verify a signature against a key",
+          "Write a bundle with the signature",
+          "Refuse a stranger's signature"
+        ],
+        "answer": 0,
+        "explanation": "In a cluster, a policy controller makes this check at admission and rejects the Pod."
+      }
+    ],
+    "Auditing, runtime visibility and upgrades": [
+      {
+        "type": "choice",
+        "prompt": "The audit log showed get research/research-db with code 200. Which fields tell you who did it and from where?",
+        "options": [
+          "verb and objectRef",
+          "stage and responseStatus",
+          "requestURI and userAgent",
+          "user and sourceIPs"
+        ],
+        "answer": 3,
+        "explanation": "user.username was system:serviceaccount:portal:portal-export and sourceIPs was 10.244.1.17, inside the Pod network."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which action by a compromised container would the Kubernetes audit log never show?",
+        "options": [
+          "Listing Secrets in another namespace",
+          "Connecting straight to research-db over the network",
+          "Reading a Secret by name through the API",
+          "Asking the API server for /version"
+        ],
+        "answer": 1,
+        "explanation": "Anything that does not call the API, such as starting a shell or writing a file, is invisible to it."
+      },
+      {
+        "type": "choice",
+        "prompt": "node-b's kubelet is within the skew policy. Why is it still a finding?",
+        "options": [
+          "Its version no longer gets security fixes",
+          "It is newer than the API server",
+          "Its kubectl is outside the skew policy",
+          "Skew within one minor breaks workloads"
+        ],
+        "answer": 0,
+        "explanation": "Skew only says the components can work together; 1.34 reached end of life on October 27, 2026."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Open one path through default deny": [
+      {
+        "type": "choice",
+        "prompt": "After adding netpol-db.yaml, what does the evaluation show at the database?",
+        "options": [
+          "research-api and both portal Pods allowed on 5432",
+          "research-api allowed on 5432; both portal Pods blocked",
+          "research-api still blocked; the portal Pods allowed",
+          "Every Pod in research allowed; portal still blocked"
+        ],
+        "answer": 1,
+        "explanation": "The new policy selects only research-db and allows only research-api on 5432."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can't this podSelector peer open the database to portal?",
+        "options": [
+          "The default deny policy always wins over a later allow policy",
+          "The portal Pods have no labels for the selector to match",
+          "Ports below 10000 cannot be opened across namespaces",
+          "Without a namespace selector it matches only the policy's own namespace"
+        ],
+        "answer": 3,
+        "explanation": "A podSelector peer without a namespaceSelector matches Pods in the policy's namespace."
+      }
+    ],
+    "Part 2: Admit or reject a backup job": [
+      {
+        "type": "choice",
+        "prompt": "What happens to the backup job in portal?",
+        "options": [
+          "Rejected by enforce=baseline: hostPath volume",
+          "Admitted with no warning",
+          "Admitted with a warning on restricted only",
+          "Rejected by enforce=restricted: seccomp"
+        ],
+        "answer": 0,
+        "explanation": "Every container setting was restricted-clean, but Baseline forbids hostPath volumes."
+      },
+      {
+        "type": "choice",
+        "prompt": "How should the job collect the logs instead?",
+        "options": [
+          "Add hostPath to a warn-only exception",
+          "Run the job with the privileged profile",
+          "Another way, such as the node's log agent",
+          "Mount /var/log read-only to pass baseline"
+        ],
+        "answer": 2,
+        "explanation": "The key suggests collecting the logs another way, for example from the node's log agent."
+      }
+    ],
+    "Part 3: Sign with the wrong key": [
+      {
+        "type": "choice",
+        "prompt": "What does the admission check print for the attacker's signature?",
+        "options": [
+          "REJECT ... no valid signature from a trusted key",
+          "ADMIT: the signature verifies against its key",
+          "REJECT: the image is pinned by tag, not digest",
+          "ADMIT: the digest matches the reviewed image"
+        ],
+        "answer": 0,
+        "explanation": "The attacker's key is not in trusted.json."
+      },
+      {
+        "type": "choice",
+        "prompt": "What decides whether a signature counts?",
+        "options": [
+          "Who pushed the image",
+          "When it was published",
+          "Whose key made it",
+          "Which tool made it"
+        ],
+        "answer": 2,
+        "explanation": "Anyone can sign anything; what matters is whose key."
+      }
+    ],
+    "Part 4: Triage a second night of audit events": [
+      {
+        "type": "choice",
+        "prompt": "portal-export's get portal/portal-db is flagged only SECRET. Alert or expected?",
+        "options": [
+          "Expected: its own Secret, which needs a documented exception",
+          "Alert: every Secret read by a service account is a breach",
+          "Alert: the source IP is outside the Pod network",
+          "Expected: the request was refused with 403"
+        ],
+        "answer": 0,
+        "explanation": "Its own namespace and its own Secret."
+      },
+      {
+        "type": "choice",
+        "prompt": "research-sync's request into portal is flagged CROSS-NAMESPACE. What happened, and what next?",
+        "options": [
+          "Read with 200; rotate portal-settings now",
+          "Refused with 401; its token has expired",
+          "Read with 200; it is research-sync's own Secret",
+          "Refused with 403; find out why it reached into portal"
+        ],
+        "answer": 3,
+        "explanation": "Nothing was read, but a research service account reached into another team's namespace."
+      },
+      {
+        "type": "choice",
+        "prompt": "The anonymous /version request from 198.51.100.23 succeeded. What is it?",
+        "options": [
+          "A breach: an anonymous user read a Secret",
+          "An exposure finding: another outside address reaches the API",
+          "Expected noise: the address is inside the Pod network",
+          "Nothing: UNAUTHENTICATED is only shown for 403s"
+        ],
+        "answer": 1,
+        "explanation": "Not a breach, but a second outside address can reach the API server."
+      },
+      {
+        "type": "self",
+        "prompt": "Write one triage sentence per flagged line.",
+        "expected": "portal-export reading its own portal/portal-db is flagged only SECRET: its own namespace and its own Secret, which is expected, so the pair needs a documented exception, not an alert. research-sync's request into portal is flagged CROSS-NAMESPACE and was refused with 403: nothing was read, but find out why a research service account reached into another team's namespace. The anonymous /version request from 198.51.100.23 is flagged UNAUTHENTICATED and succeeded: not a breach, but a second outside address can reach the API server, which is an exposure finding.",
+        "explanation": "One expected, two worth a ticket."
+      }
+    ],
+    "Part 5: Decide on an upgrade plan": [
+      {
+        "type": "choice",
+        "prompt": "Which line decides the plan?",
+        "options": [
+          "node-a: -1 minor(s) behind: OUTSIDE SKEW POLICY",
+          "node-b: 1 minor(s) behind: skew ok",
+          "kubectl 1.36.6: skew ok",
+          "node-c: 1 minor(s) behind: skew ok"
+        ],
+        "answer": 0,
+        "explanation": "-1 means node-a's kubelet is one minor ahead of the API server."
+      },
+      {
+        "type": "choice",
+        "prompt": "Approve or reject the January plan?",
+        "options": [
+          "Approve: every kubelet is within one minor of it",
+          "Reject: a kubelet must never be newer than the API server",
+          "Reject: kubectl must match the API server exactly",
+          "Approve: node-a is ahead, which the policy allows"
+        ],
+        "answer": 1,
+        "explanation": "node-a's kubelet 1.37.2 would be newer than the 1.36.6 API server."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the corrected order?",
+        "options": [
+          "Kubelets first, then the API server, then kubectl",
+          "kubectl first, then the kubelets, then the API server",
+          "All components at once in a single maintenance window",
+          "API server first, then kubelets, kubectl within one minor"
+        ],
+        "answer": 3,
+        "explanation": "Upgrade the API server first, then the kubelets."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the three sentences for pwalsh, including what skew.py does not prove.",
+        "expected": "Reject the January plan: node-a's kubelet 1.37.2 would be newer than the 1.36.6 API server, which the Kubernetes skew policy does not allow. Upgrade the API server first, then the kubelets, with kubectl within one minor of the API server. skew.py compared version numbers from an inventory; it cannot show that the inventory matches the real nodes, that the nodes have the newest patch, or that the workloads keep running after the upgrade.",
+        "explanation": "Reject, node-a's line and the never-newer rule, the order, and the limits of an inventory check."
+      }
+    ],
+    "Part 6: Write and test a Sigma rule for the cross-namespace Secret read": [
+      {
+        "type": "choice",
+        "prompt": "Which event does version 1 get wrong?",
+        "options": [
+          "FAKE-0101: portal-export reading portal/portal-db",
+          "FAKE-0003: portal-export listing research secrets",
+          "The anonymous /version request from 198.51.100.23",
+          "research-sync's refused request into portal"
+        ],
+        "answer": 0,
+        "explanation": "Version 1 alerts on any service account reading Secrets, including a workload reading its own."
+      },
+      {
+        "type": "choice",
+        "prompt": "How do the two versions end?",
+        "options": [
+          "Version 1: 0 failed; version 2: 1 failed",
+          "Both versions end with 0 failed",
+          "Version 1: 1 failed; version 2: 0 failed",
+          "Both versions end with 1 failed"
+        ],
+        "answer": 2,
+        "explanation": "Version 1 also prints sigmasql.py exit status 1."
+      },
+      {
+        "type": "choice",
+        "prompt": "Is version 2 ready for the shared cluster?",
+        "options": [
+          "No: its filter covers only the portal namespace",
+          "Yes: it passes all nine graded events",
+          "No: it still fails one of the two positives",
+          "Yes: once it runs in the SIEM's backend"
+        ],
+        "answer": 0,
+        "explanation": "Next step: one filter per namespace from the namespace list, then a backtest on a day of the real audit log."
+      },
+      {
+        "type": "fill",
+        "prompt": "Besides get and list, which verb that Lesson 24.3 showed returns Secrets does neither version look for?",
+        "accepted": [
+          "watch",
+          "the watch verb"
+        ],
+        "explanation": "Lesson 24.3 showed that watch returns Secrets too."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the note for pwalsh: ready or not, the evidence, and what the test does not prove.",
+        "expected": "sa-secrets-v2 passes its two positives and seven negatives, so its logic is right for these nine events. It is not ready for the shared cluster, because its filter covers one namespace. Next step: generate one filter per namespace from the namespace list, then backtest on a day of the real audit log. The pass does not prove the rule fits a real cluster's log (field names depend on the pipeline), it tests neither stage nor responseStatus.code, and it does not look for watch.",
+        "explanation": "Not ready; nine events pass; one-namespace filter; field names, stage, status code and watch untested."
+      }
+    ]
+  }
+}

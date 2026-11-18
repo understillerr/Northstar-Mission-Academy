@@ -1,0 +1,521 @@
+"""App checks:  python test_app.py   (run by test_all.py as step 5, "app")
+
+07_App/course-v3.js is the course index the app reads. These tests prove it is:
+  - framed and parseable (const COURSE_V3 = {...};CRLF, one line, no em dash),
+  - current (byte-identical to what build.py generates now from the sources),
+  - the map (same parts, modules, lessons, order, slugs, numbers as curriculum_v3.json),
+  - wired (every doc key is a doc in academy-data.js; every module has its overview and ends in its Mission),
+  - listed in SHA256_Manifest.json with its real hash,
+  - loadable by node, with the same counts (30 modules, 191 lessons).
+Phase 3 S2 adds checks on the new app shell (07_App/app.js, app.css, 00_START_HERE.html, 00_READ_ME_FIRST.txt):
+  - the app files exist, carry no em dash and are in the manifest with their real hashes,
+  - the page loads academy-data.js, course-v3.js, Local/pc-readiness.js and app.js only, its header counts match the course,
+    and it has no Simulations tab (note N4),
+  - app.css never cuts words (note N1),
+  - the glossary is every lesson's Key terms list and the lab table is lab_tools.json, every doc it names exists,
+  - every view renders in node for every module, lesson, Mission and doc, every link the app draws resolves,
+    lesson pages have one card per section and one concept card per concept (app_render_check.js),
+  - the read-me's counts match the course.
+Phase 3 S7 adds Mission 6's seeded generator (mission6.py, as the page ships it): same seed -> byte-identical
+  files, no seed = seed 0 = the S6 page's scripts, table, policy and task commands, other seeds change only the
+  plug/svc/try lines, out-of-range seeds refused, and course-v3.js marks Missions 6, 8 to 28, A and B seeded.
+Read-only: writes nothing to the course.
+"""
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import lessonlib as L  # noqa: E402
+import build  # noqa: E402
+
+EXPECT_MODULES = 30
+EXPECT_LESSONS = 191
+
+
+def course_path():
+    return os.path.join(L.COURSE, build.COURSE_JS_REL)
+
+
+class AppTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with open(course_path(), 'rb') as f:
+            cls.raw = f.read()
+        cls.text = cls.raw.decode('utf-8')
+        cls.course = None
+        if cls.text.startswith(build.COURSE_JS_PREFIX) and cls.text.endswith(';\r\n'):
+            cls.course = json.loads(cls.text[len(build.COURSE_JS_PREFIX):-3])
+        cls.cur, _ = L.load_map()
+        cls.modules = [m for part in (cls.course or {}).get('parts', []) for m in part['modules']]
+        raw = open(os.path.join(L.COURSE, build.DATA_REL), encoding='utf-8').read()
+        cls.docs = json.loads(raw[len(build.PREFIX):raw.rindex(';')])['docs']
+
+    @staticmethod
+    def course_json():
+        with open(course_path(), encoding='utf-8', newline='') as f:
+            text = f.read()
+        return json.loads(text[len(build.COURSE_JS_PREFIX):-3])
+
+    def test_01_framing(self):
+        self.assertTrue(self.text.startswith(build.COURSE_JS_PREFIX), 'missing "const COURSE_V3 = " prefix')
+        self.assertTrue(self.text.endswith(';\r\n'), 'must end with ";" + CRLF')
+        self.assertEqual(self.text.count('\n'), 1, 'must be exactly one line')
+        self.assertNotIn(L.EM_DASH, self.text)
+        self.assertIsNotNone(self.course)
+        # S4 (replaces S1's "quizzes stay empty until S4"): quizzes and module tests are exactly the validated
+        # source files, and nothing else rides along.
+        b = build.Build()
+        self.assertEqual(b.problems, [])
+        self.assertEqual(self.course['quizzes'], b.quizzes, 'course-v3.js quizzes != the .quiz.json files')
+        self.assertEqual({m['number']: m['test'] for m in self.modules if 'test' in m},
+                         {n: t['questions'] for n, t in b.tests.items()}, 'module tests != the module-test.json files')
+        self.assertEqual(set(self.course), {'version', 'map_version', 'course_map', 'parts', 'quizzes', 'glossary', 'lab'})
+
+    def test_02_current(self):
+        b = build.Build()
+        b.generate()
+        self.assertEqual(b.problems, [])
+        self.assertEqual(self.raw, b.course_js.encode('utf-8'), 'course-v3.js is stale: run build.py')
+
+    def test_03_matches_map(self):
+        self.assertEqual([p['title'] for p in self.course['parts']], [p['title'] for p in self.cur['parts']])
+        for part in self.course['parts']:
+            for m in part['modules']:
+                self.assertEqual(m['level'], part['level'], 'module %s level' % m['number'])
+        self.assertEqual(len(self.modules), EXPECT_MODULES)
+        self.assertEqual(len(self.cur['modules']), EXPECT_MODULES)
+        got = [(m['number'], m['slug'], m['title']) for m in self.modules]
+        want = [(m['number'], m['slug'], m['title']) for m in self.cur['modules']]
+        self.assertEqual(got, want, 'modules differ from the map (set or order)')
+        for cm, mm in zip(self.modules, self.cur['modules']):
+            self.assertEqual([p['title'] for p in self.course['parts'] if cm in p['modules']], [mm['part']])
+            self.assertEqual([(l['slug'], l['number']) for l in cm['lessons']],
+                             [(l['slug'], l['number']) for l in mm['lessons']], 'module %s lessons' % cm['number'])
+            self.assertEqual(cm['mission']['title'], mm['mission']['title'])
+        n = sum(len(m['lessons']) for m in self.modules)
+        self.assertEqual(n, EXPECT_LESSONS)
+        slugs = [l['slug'] for m in self.modules for l in m['lessons']]
+        self.assertEqual(len(slugs), len(set(slugs)), 'duplicate lesson slug')
+
+    def test_04_lesson_fields(self):
+        for m in self.modules:
+            for l in m['lessons']:
+                self.assertIn(l['status'], L.STATUSES, l['slug'])
+                self.assertIsInstance(l['minutes'], int, l['slug'])
+                self.assertTrue(l['concepts'], '%s: no concepts' % l['slug'])
+                self.assertTrue(l['title'], l['slug'])
+
+    def test_05_doc_keys_exist(self):
+        keys = [self.course['course_map']]
+        for m in self.modules:
+            keys += [m['overview'], m['mission']['doc']] + [l['doc'] for l in m['lessons']]
+        missing = [k for k in keys if k is None or k not in self.docs]
+        self.assertEqual(missing, [], 'doc keys missing from academy-data.js')
+
+    def test_06_overview_and_mission_order(self):
+        for m in self.modules:
+            self.assertTrue(m['overview'].endswith('/00_Module_overview.html'), m['number'])
+            mdoc = m['mission']['doc']
+            self.assertTrue(mdoc.endswith('/99_Mission.html'), m['number'])
+            folder = mdoc.rsplit('/', 1)[0]
+            self.assertEqual(m['overview'].rsplit('/', 1)[0], folder, 'module %s overview folder' % m['number'])
+            for l in m['lessons']:
+                self.assertEqual(l['doc'].rsplit('/', 1)[0], folder, l['slug'])
+            # the module ends in its Mission: the last lesson's Next goes to it, the overview links it
+            last = self.docs[m['lessons'][-1]['doc']]['text']
+            self.assertIn('Next: [%s](99_Mission.md)' % m['mission']['title'], last, 'module %s last lesson' % m['number'])
+            for l in m['lessons'][:-1]:
+                self.assertNotIn('](99_Mission.md)', self.docs[l['doc']]['text'], l['slug'])
+            self.assertIn('(99_Mission.md)', self.docs[m['overview']]['text'], 'module %s overview' % m['number'])
+
+    def test_07_seeded(self):
+        for m in self.modules:
+            path = os.path.join(L.LESSONS_DIR, L.mission_source_rel(next(x for x in self.cur['modules'] if x['number'] == m['number'])))
+            with open(path, encoding='utf-8') as f:
+                want = build.SEED_MARK in f.read()
+            self.assertIs(m['mission']['seeded'], want, 'module %s seeded' % m['number'])
+
+    def test_08_manifest(self):
+        man = json.load(open(os.path.join(L.COURSE, build.MANIFEST_REL), encoding='utf-8'))
+        self.assertEqual(man.get(build.COURSE_JS_REL), hashlib.sha256(self.raw).hexdigest())
+
+    def test_09_node_smoke(self):
+        node = shutil.which('node')
+        self.assertIsNotNone(node, 'node not found')
+        js = r"""
+const fs = require('fs'), vm = require('vm');
+const ctx = {}; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(process.argv[1], 'utf8') + ';this.C = COURSE_V3;', ctx);
+const C = ctx.C, mods = C.parts.flatMap(p => p.modules), lessons = mods.flatMap(m => m.lessons);
+const bad = mods.filter(m => !m.overview || !m.mission || !m.mission.doc || !m.lessons.length).map(m => m.number);
+console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, quizzes: Object.keys(C.quizzes).length,
+  tests: mods.filter(m => Array.isArray(m.test) && m.test.length).length, seeded: mods.filter(m => m.mission.seeded).length}));
+"""
+        r = subprocess.run([node, '-e', js, course_path()], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads(r.stdout)
+        seeded = sum(1 for m in self.modules if m['mission']['seeded'])
+        b = build.Build()
+        self.assertEqual(out, {'modules': EXPECT_MODULES, 'lessons': EXPECT_LESSONS, 'bad': [], 'quizzes': len(b.quizzes),
+                               'tests': len(b.tests), 'seeded': seeded})
+
+    # ------------------------------------------------------------ Phase 3 S2: the app shell
+    APP_SHELL = ['07_App/app.js', '07_App/app.css', '00_START_HERE.html', '00_READ_ME_FIRST.txt']
+
+    def read_course(self, rel):
+        with open(os.path.join(L.COURSE, rel), 'rb') as f:
+            return f.read()
+
+    def test_10_app_files(self):
+        man = json.load(open(os.path.join(L.COURSE, build.MANIFEST_REL), encoding='utf-8'))
+        for rel in self.APP_SHELL:
+            self.assertIn(rel, build.APP_FILES, '%s not hashed by build.py' % rel)
+            raw = self.read_course(rel)
+            self.assertNotIn(L.EM_DASH, raw.decode('utf-8'), '%s contains an em dash' % rel)
+            self.assertEqual(man.get(rel), hashlib.sha256(raw).hexdigest(), '%s manifest hash' % rel)
+
+    def test_10b_launcher_marker(self):
+        """S5 M3 fix: Northstar Mission Academy.exe accepts the course folder only if the paths it checks exist
+        (it looks for 00_START_HERE.html, 07_App, a marker script in 07_App, and 06_My_Work). S2b removed its old marker
+        07_App/academy.js and broke it; the marker was patched to app.js. Reads the exe's UTF-16 strings; every path must exist."""
+        exe = 'Northstar Mission Academy.exe'
+        self.assertIn(exe, build.APP_FILES, 'exe not hashed by build.py')
+        man = json.load(open(os.path.join(L.COURSE, build.MANIFEST_REL), encoding='utf-8'))
+        raw = self.read_course(exe)
+        self.assertEqual(man.get(exe), hashlib.sha256(raw).hexdigest(), 'exe manifest hash')
+        words = [w.decode('utf-16-le') for w in re.findall(rb'(?:[\x20-\x7e]\x00){4,}', raw)]
+        i = words.index('00_START_HERE.html')
+        self.assertEqual(words[i:i + 4], ['00_START_HERE.html', '07_App', 'app.js', '06_My_Work'])
+        for rel in ('00_START_HERE.html', '07_App', '07_App/app.js', '06_My_Work'):
+            self.assertTrue(os.path.exists(os.path.join(L.COURSE, rel)), 'launcher needs %s' % rel)
+        self.assertNotIn('academy.js', words)
+
+    def test_10c_brand_icons(self):
+        """S5 M3b: the Northstar Research logo is wired in. The favicon and header mark are hashed by build.py and
+        referenced by 00_START_HERE.html; the favicon is a 7-image PNG icon; every image of
+        _authoring/brand/northstar-exe.ico sits inside the launcher exe (its icon resources)."""
+        import struct
+        page = self.read_course('00_START_HERE.html').decode('utf-8')
+        for rel, ref in (('07_App/assets/northstar.ico', 'href="assets/northstar.ico"'),
+                         ('07_App/assets/northstar-mark.png', 'src="assets/northstar-mark.png"')):
+            self.assertIn(rel, build.APP_FILES, '%s not hashed by build.py' % rel)
+            self.assertIn(ref, page, '00_START_HERE.html does not use %s' % rel)
+        self.assertEqual(self.read_course('07_App/assets/northstar-mark.png')[:8], b'\x89PNG\r\n\x1a\n')
+        self.assertIn('07_App/assets/northstar-logo.png', build.APP_FILES, 'full logo not hashed by build.py')
+        self.assertIn('src="assets/northstar-logo.png"', self.read_course('07_App/app.js').decode('utf-8'),
+                      'home page does not show the full logo')
+        self.assertEqual(self.read_course('07_App/assets/northstar-logo.png')[:8], b'\x89PNG\r\n\x1a\n')
+        def images(raw):
+            n = struct.unpack('<HHH', raw[:6])[2]
+            out = []
+            for i in range(n):
+                size, off = struct.unpack('<II', raw[14 + 16 * i:22 + 16 * i])
+                out.append(raw[off:off + size])
+            return out
+        fav = images(self.read_course('07_App/assets/northstar.ico'))
+        self.assertEqual(len(fav), 7, 'favicon should hold 7 sizes')
+        self.assertTrue(all(i[:8] == b'\x89PNG\r\n\x1a\n' for i in fav), 'favicon images must be PNG')
+        exe = self.read_course('Northstar Mission Academy.exe')
+        src = images(self.read_course('_authoring/brand/northstar-exe.ico'))
+        self.assertEqual(len(src), 7)
+        for img in src:
+            self.assertTrue(img in exe, 'an icon image of northstar-exe.ico is missing from the exe')
+
+    def test_11_page(self):
+        page = self.read_course('00_START_HERE.html').decode('utf-8')
+        self.assertIn('<base href="07_App/">', page)
+        self.assertEqual(re.findall(r'<script\b[^>]*\bsrc="([^"]+)"', page),
+                         ['academy-data.js', 'course-v3.js', 'Local/pc-readiness.js', 'app.js'], 'page must load these four scripts only')
+        self.assertEqual(len(re.findall(r'<script\b', page)), 4, 'no inline scripts')
+        self.assertEqual(re.findall(r'<link rel="stylesheet" href="([^"]+)"', page), ['app.css'])
+        for ref in re.findall(r'(?:href|src)="([^"#:]+)"', page):
+            if ref in ('07_App/', 'Local/pc-readiness.js'):
+                continue   # base; the launcher writes the PC report on each start
+            target = os.path.normpath(os.path.join(L.COURSE, '07_App', ref))
+            self.assertTrue(os.path.exists(target), 'page links a missing file: %s' % ref)
+        modules = [m for m in self.modules if m['number'].isdigit()]
+        electives = [m for m in self.modules if not m['number'].isdigit()]
+        lessons = sum(len(m['lessons']) for m in self.modules)
+        missions = sum(1 for m in self.modules if m['mission']['doc'])
+        head = '%d MODULES, %d ELECTIVES, %d LESSONS, %d MISSIONS' % (len(modules), len(electives), lessons, missions)
+        self.assertIn(head, page, 'header counts do not match the course')
+        self.assertNotIn('LEGACY', page.upper().replace('LEGACY_', ''))
+        self.assertEqual(re.findall(r'data-nav="([^"]+)"', page),
+                         ['home', 'portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab'])
+        self.assertNotIn('simulation', page.lower(), 'Simulations tab is dropped (note N4)')
+        for name in ('00_START_HERE.html', '07_App', '06_My_Work'):   # the launcher checks these names
+            self.assertTrue(os.path.exists(os.path.join(L.COURSE, name)), name)
+
+    def test_12_no_word_cutting(self):
+        css = self.read_course('07_App/app.css').decode('utf-8')
+        body = re.search(r'html, body \{([^}]*)\}', css)
+        self.assertIsNotNone(body, 'app.css must style html, body')
+        for rule in ('overflow-wrap: normal', 'word-break: normal', 'hyphens: none'):
+            self.assertIn(rule, body.group(1), 'N1: %s' % rule)
+        for bad in ('break-all', 'break-word', 'anywhere', 'hyphens: auto', 'hyphens:auto'):
+            self.assertNotIn(bad, css, 'N1: app.css must not cut words (%s)' % bad)
+
+    def test_13_glossary_and_lab(self):
+        b = build.Build()
+        b.generate()
+        want = b.glossary()
+        self.assertEqual(self.course['glossary'], want, 'glossary is not every lesson Key terms list')
+        self.assertGreater(len(want), len(self.cur['modules']) * 10)
+        terms = [r[0].lower() for r in want]
+        self.assertEqual(len(terms), len(set(terms)), 'duplicate glossary term')
+        slugs = {l['slug'] for m in self.modules for l in m['lessons']}
+        for term, definition, slug in want:
+            self.assertIn(slug, slugs)
+            self.assertTrue(term.strip() and definition.strip(), slug)
+        for m in self.modules:   # every written lesson contributes at least one card
+            for l in m['lessons']:
+                self.assertTrue(any(r[2] == l['slug'] for r in want), '%s has no key terms' % l['slug'])
+        lab = self.course['lab']
+        src = json.load(open(build.LAB_TOOLS, encoding='utf-8'))
+        self.assertEqual(lab['setupDoc'], src['setupDoc'])
+        self.assertEqual([t['id'] for t in lab['tools']], [t['id'] for t in src['tools']])
+        self.assertIn(lab['setupDoc'], self.docs)
+        ids = [t['id'] for t in lab['tools']]
+        self.assertEqual(len(ids), len(set(ids)), 'duplicate lab tool id')
+        for t in lab['tools']:
+            self.assertIn(t['doc'], self.docs, t['id'])
+            self.assertIn(t['where'], ('host', 'guest', 'web'), t['id'])
+            self.assertTrue(t['url'].startswith('https://') and t['setup'].startswith('https://'), t['id'])
+
+    def test_13b_lab_packages_match_lessons(self):
+        """Phase 4 P3: every package a lesson or Mission installs (labneeds.scan: apt, pip, Install-Module, wsl --install,
+        curl | sh in code) is in the PC & lab setup data under the page that first installs it, and nothing else is; every
+        curated platform and card names a real page whose text names the tool."""
+        import labneeds as N
+        src = json.load(open(build.LAB_TOOLS, encoding='utf-8'))
+        pages = N.course_pages(L)
+        order = [p[0] for p in pages]
+        self.assertEqual(len(pages), EXPECT_LESSONS + EXPECT_MODULES, 'a lesson or Mission page is missing from the scan')
+        found = N.scan(L.LESSONS_DIR, pages)
+        self.assertGreaterEqual(len(found), 100, 'the install scan stopped finding the course installs')
+        have = {(p['via'], p['name']): p for p in src['packages']}
+        self.assertEqual(len(have), len(src['packages']), 'duplicate package in lab_tools.json')
+        missing = sorted(set(found) - set(have))
+        extra = sorted(set(have) - set(found))
+        self.assertFalse(missing, 'installed by a lesson or Mission but not in the setup view: %s' % missing)
+        self.assertFalse(extra, 'in the setup view but no lesson or Mission installs it: %s' % extra)
+        for k, r in found.items():
+            self.assertEqual((have[k]['first'], have[k]['module']), (r['first'], r['module']), 'first page for %s' % (k,))
+        sources = {'ubuntu', 'mozilla', 'wazuh', 'zeek-obs', 'kali', 'pypi', 'psgallery', 'microsoft', 'ollama'}
+        for p in src['packages']:
+            self.assertIn(p['source'], sources, p['name'])
+        lab = self.course['lab']
+        self.assertEqual(lab['packages'], [{k: p[k] for k in ('via', 'name', 'first', 'module', 'source')} for p in src['packages']],
+                         'course-v3.js lab packages are stale: run build.py')
+        self.assertEqual([n['id'] for n in lab['needs']], [n['id'] for n in src['needs']], 'course-v3.js lab needs are stale')
+        ids = {t['id'] for t in src['tools']}
+        for n in src['needs'] + [t for t in src['tools'] if t.get('first')]:
+            self.assertIn(n['first'], order, n['id'])
+            with open(os.path.join(L.LESSONS_DIR, pages[order.index(n['first'])][2]), encoding='utf-8') as f:
+                self.assertRegex(f.read(), n['match'], '%s: its first page does not name it' % n['id'])
+        for n in src['needs']:
+            self.assertTrue(n['name'].strip() and n['what'].strip(), n['id'])
+            self.assertTrue(n['tool'] == '' or n['tool'] in ids, n['id'])
+            self.assertTrue(n['url'] == '' or n['url'].startswith('https://'), n['id'])
+        for t in src['tools']:
+            self.assertTrue(t['use'].strip(), t['id'])
+
+    def test_14_every_view_renders(self):
+        node = shutil.which('node')
+        self.assertIsNotNone(node, 'node not found')
+        js = open(os.path.join(HERE, 'app_render_check.js'), encoding='utf-8').read()
+        r = subprocess.run([node, '-e', js, L.COURSE], capture_output=True, text=True, timeout=170)
+        self.assertEqual(r.returncode, 0, r.stderr[-2000:])
+        out = json.loads(r.stdout)
+        for k in ('errors', 'badLinks', 'badDocs', 'lessonProblems', 'pure'):
+            self.assertEqual(out[k], [], '%s: %s' % (k, out[k][:10]))
+        c = out['counts']
+        self.assertEqual((c['modules'], c['lessons']), (EXPECT_MODULES, EXPECT_LESSONS))
+        self.assertEqual(c['rendered'], 2 * c['routes'], 'some routes did not render')
+        self.assertGreaterEqual(c['routes'], 1 + EXPECT_MODULES * 2 + EXPECT_LESSONS * 2)
+        self.assertEqual(c['glossary'], len(self.course['glossary']))
+        self.assertLess(c['noMarks'], 20, 'key-term highlighting stopped working: %s' % out['noMarks'])
+        self.assertGreater(c['searchPhishing'], 0)
+
+    def test_15_read_me(self):
+        text = self.read_course('00_READ_ME_FIRST.txt').decode('utf-8')
+        lessons = sum(len(m['lessons']) for m in self.modules)
+        self.assertIn('%d modules and %d lessons' % (len(self.modules), lessons), text)
+        self.assertNotIn('Simulations', text)
+        self.assertIn('00_START_HERE.html', text)
+
+
+    def test_16_my_work_folders(self):
+        """S3: 06_My_Work holds one hand-in folder per module (the 08_Lessons folder name), README.md and templates, nothing else."""
+        work = os.path.join(L.COURSE, '06_My_Work')
+        folders = [m['overview'].split('/')[1] for m in self.modules]
+        self.assertEqual(len(set(folders)), len(self.modules))
+        for m, f in zip(self.modules, folders):
+            self.assertEqual(m['overview'], '08_Lessons/%s/00_Module_overview.html' % f)
+            self.assertTrue(os.path.isdir(os.path.join(L.COURSE, '08_Lessons', f)), f)
+        top = sorted(os.listdir(work))
+        extra = sorted(set(top) - set(folders) - {'README.md', 'templates', 'progress.json'})
+        self.assertEqual(extra, [], 'not a module folder: %s' % extra)
+        self.assertEqual(sorted(set(folders) - set(top)), [], 'module without a hand-in folder')
+        man = json.loads(self.read_course('07_App/Verification/SHA256_Manifest.json'))
+        for rel in ['06_My_Work/README.md'] + ['06_My_Work/%s/00_HAND_IN_HERE.txt' % f for f in folders]:
+            self.assertIn(rel, man)
+            self.assertEqual(man[rel], hashlib.sha256(self.read_course(rel)).hexdigest(), rel)
+        for f in folders:
+            text = self.read_course('06_My_Work/%s/00_HAND_IN_HERE.txt' % f).decode('utf-8')
+            self.assertNotIn('\u2014', text)
+        legacy = [r for r, _, fs in os.walk(work) for x in fs if x == 'practice-answers.md' or '02_Study' in r]
+        self.assertEqual(legacy, [], 'legacy 06_My_Work layout is back')
+
+
+# ------------------------------------------------------------ Phase 3 S7: Mission 6's seeded lab generator
+M6_SOURCE = os.path.join(L.LESSONS_DIR, '06-network-defenses', 'mission.md')
+M6_SEED0 = os.path.join(HERE, '..', 'lab', 'mission6-seed0')   # the S6 page's two scripts, byte for byte
+M6_BODY = re.compile(r"^cat > mission6\.py <<'M6'\n(.*?)^M6$", re.S | re.M)
+M6_FILES = ['setup-mission-6.sh', 'test-matrix.sh', 'zones.txt']
+M6_SEEDED_LINE = re.compile(r'(plug|svc|try) ')
+
+
+def m6_values(zones):
+    """{host: address} and the two ports, read back from a zones.txt."""
+    hosts = dict(re.findall(r'\b(ws|adm|portal|db|guest|instr|inet) (\d+\.\d+\.\d+\.\d+)', zones))
+    ports = (int(re.search(r'collector on (\d+)', zones).group(1)), int(re.search(r'database on (\d+)', zones).group(1)))
+    return hosts, ports
+
+
+class Mission6GeneratorTests(unittest.TestCase):
+    """mission6.py exactly as the Mission page ships it (the body of its cat > mission6.py <<'M6' block)."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(M6_SOURCE, encoding='utf-8') as f:
+            cls.page = f.read()
+        m = M6_BODY.search(cls.page)
+        cls.body = m.group(1) if m else None
+        cls.tmp = tempfile.mkdtemp(prefix='s7-m6-', dir=os.path.expanduser('~'))
+        cls.gen = os.path.join(cls.tmp, 'mission6.py')
+        with open(cls.gen, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(cls.body or '')
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def run_gen(self, *args):
+        return subprocess.run([sys.executable, '-I', self.gen, 'make'] + list(args), capture_output=True, text=True,
+                              timeout=60)
+
+    def make(self, seed=None):
+        Mission6GeneratorTests.n += 1
+        out = os.path.join(self.tmp, 'out%d' % self.n)
+        r = self.run_gen(*(['--out', out] + ([] if seed is None else ['--seed', str(seed)])))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(sorted(os.listdir(out)), M6_FILES)
+        files = {}
+        for name in M6_FILES:
+            with open(os.path.join(out, name), 'rb') as f:
+                files[name] = f.read()
+        return files
+
+    def test_s7_1_page_ships_generator(self):
+        self.assertIsNotNone(self.body, "mission.md has no cat > mission6.py <<'M6' block")
+        self.assertIn('python3 mission6.py make --seed 0\n', self.page)
+        self.assertNotIn(L.EM_DASH, self.body)
+        # the app shows the same generator (academy-data.js doc of Module 6's Mission)
+        course = AppTests.course_json()
+        m6 = next(m for p in course['parts'] for m in p['modules'] if m['number'] == '6')
+        raw = open(os.path.join(L.COURSE, build.DATA_REL), encoding='utf-8').read()
+        doc = json.loads(raw[len(build.PREFIX):raw.rindex(';')])['docs'][m6['mission']['doc']]['text']
+        shipped = M6_BODY.search(doc.replace('\r\n', '\n'))
+        self.assertIsNotNone(shipped, 'the app copy of Mission 6 lost the generator')
+        self.assertEqual(shipped.group(1), self.body)
+
+    def test_s7_2_same_seed_byte_identical(self):
+        for seed in (0, 1, 6, 734215, 999999, 2147483647):
+            self.assertEqual(self.make(seed), self.make(seed), 'seed %d' % seed)
+
+    def test_s7_3_default_seed_is_the_page(self):
+        s0 = self.make(0)
+        self.assertEqual(self.make(), s0, 'no --seed must mean seed 0')
+        for name in ('setup-mission-6.sh', 'test-matrix.sh'):
+            with open(os.path.join(M6_SEED0, name), 'rb') as f:
+                self.assertEqual(s0[name], f.read(), 'seed 0 %s != the S6 page script' % name)
+        zones = s0['zones.txt'].decode('utf-8')
+        # zone table: every Hosts cell on the page is the zones.txt row's Hosts text
+        rows = re.findall(r'^\| (Staff|Servers|Guest Wi-Fi|Lab instruments|Internet) \|.*\| (.+) \|$', self.page, re.M)
+        self.assertEqual(len(rows), 5)
+        for zone, hosts in rows:
+            self.assertIn('  %s\n' % hosts.replace('`', ''), zones, zone)
+        # policy: the page's six lines, word for word (emphasis marks dropped)
+        policy = re.findall(r'^([1-6]\. .+)$', self.page.split("**Northstar's policy.**")[1].split('Two notes')[0], re.M)
+        self.assertEqual(len(policy), 6)
+        for line in policy:
+            self.assertIn(line.replace('*', '') + '\n', zones)
+        # the task commands zones.txt fills in are the page's own, for seed 0
+        cmds = re.findall(r'^(?:Task \d:| ) +(.+)$', zones.split('filled in:\n')[1], re.M)
+        self.assertEqual(len(cmds), 4)
+        for c in cmds:
+            self.assertIn(c, self.page)
+
+    def test_s7_4_seeds_differ_only_where_the_page_says(self):
+        base = self.make(0)
+        b_setup = base['setup-mission-6.sh'].decode().split('\n')
+        b_matrix = base['test-matrix.sh'].decode().split('\n')
+        seen = set()
+        for seed in list(range(1, 61)) + [999999, 2147483647]:
+            f = self.make(seed)
+            hosts, (collector, dbport) = m6_values(f['zones.txt'].decode())
+            self.assertEqual(len(hosts), 7, seed)
+            nets = {'ws': '10.20.30.', 'adm': '10.20.30.', 'portal': '10.20.40.', 'db': '10.20.40.',
+                    'guest': '10.20.50.', 'instr': '10.20.60.', 'inet': '198.51.100.'}
+            for h, a in hosts.items():
+                self.assertTrue(a.startswith(nets[h]), (seed, h, a))
+                self.assertTrue(2 <= int(a.rsplit('.', 1)[1]) <= 254, (seed, h, a))
+            self.assertNotEqual(hosts['ws'], hosts['adm'], seed)
+            self.assertNotEqual(hosts['portal'], hosts['db'], seed)
+            self.assertTrue(9000 <= collector <= 9999 and 5400 <= dbport <= 5499, seed)
+            setup, matrix = f['setup-mission-6.sh'].decode().split('\n'), f['test-matrix.sh'].decode().split('\n')
+            for new, old in ((setup, b_setup), (matrix, b_matrix)):
+                self.assertEqual(len(new), len(old), seed)
+                for x, y in zip(new, old):
+                    if x != y:
+                        self.assertRegex(y, M6_SEEDED_LINE, 'seed %d changed a line that is not seeded: %r' % (seed, y))
+            self.assertNotEqual(setup, b_setup, 'seed %d gives the seed 0 lab' % seed)
+            tries = [l for l in matrix if l.startswith('try ')]
+            self.assertEqual((len(tries), sum(' allow "' in l for l in tries)), (20, 8), seed)
+            for h, a in hosts.items():   # every plug line carries that seed's address
+                self.assertTrue(all(a in l for l in setup if l.startswith('plug %-6s ' % h)), (seed, h))
+            seen.add(f['setup-mission-6.sh'])
+            if seed in (1, 999999):
+                for name in ('setup-mission-6.sh', 'test-matrix.sh'):
+                    p = os.path.join(self.tmp, 'syntax.sh')
+                    with open(p, 'wb') as out:
+                        out.write(f[name])
+                    r = subprocess.run(['bash', '-n', p], capture_output=True, text=True)
+                    self.assertEqual(r.returncode, 0, (seed, name, r.stderr))
+        self.assertEqual(len(seen), 62, 'two seeds gave the same lab')
+
+    def test_s7_5_rejects_seeds_outside_the_app_range(self):
+        for bad in ('-1', '2147483648', 'x'):
+            r = self.run_gen('--out', os.path.join(self.tmp, 'bad'), '--seed', bad)
+            self.assertNotEqual(r.returncode, 0, bad)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, 'bad')))
+
+    def test_s7_6_build_marks_it_seeded(self):
+        course = AppTests.course_json()
+        seeded = sorted(m['number'] for p in course['parts'] for m in p['modules'] if m['mission']['seeded'])
+        want = sorted(['6'] + [str(n) for n in range(8, 29)] + ['A', 'B'])
+        self.assertEqual(seeded, want)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

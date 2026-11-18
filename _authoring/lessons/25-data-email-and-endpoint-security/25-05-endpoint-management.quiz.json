@@ -1,0 +1,229 @@
+{
+  "lesson": "endpoint-management",
+  "sections": {
+    "MDM and device compliance": [
+      {
+        "type": "choice",
+        "prompt": "jdoe's laptop failed checkin_days=34 though nothing on it may have changed. Why is an old report a failure?",
+        "options": [
+          "Old reports are signed with expired keys",
+          "A report is only as current as its date",
+          "Intune deletes reports after 30 days",
+          "The laptop was retired at 30 days"
+        ],
+        "answer": 1,
+        "explanation": "After 34 days it could be unpatched, unencrypted or in someone else's hands; Intune's validity period is 30 days by default."
+      },
+      {
+        "type": "choice",
+        "prompt": "This machine reported encrypted=false, yet its files might be encrypted. How?",
+        "options": [
+          "Linux sees no crypt device, but BitLocker may encrypt the Windows drive",
+          "The agent read the wrong disk inside the Linux system",
+          "The flag means encryption is pending a reboot",
+          "Linux encrypts files one by one, which the agent skips"
+        ],
+        "answer": 0,
+        "explanation": "An agent reports what its own layer can observe; a compliance rule must say which layer it means."
+      },
+      {
+        "type": "choice",
+        "prompt": "By default, what does Intune's tenant-wide setting call a device with no compliance policy?",
+        "options": [
+          "Not compliant",
+          "Compliant",
+          "Unknown",
+          "Pending"
+        ],
+        "answer": 1,
+        "explanation": "Microsoft says to change it to Not compliant when you use conditional access."
+      },
+      {
+        "type": "choice",
+        "prompt": "What can an MDM never see on an enrolled device?",
+        "options": [
+          "The device's OS version",
+          "The serial number",
+          "The model name",
+          "The user's photos and messages"
+        ],
+        "answer": 3,
+        "explanation": "Also never visible: call and browsing history, contacts, calendar, passwords and document content."
+      }
+    ],
+    "Remote work and personal devices": [
+      {
+        "type": "choice",
+        "prompt": "Why is retire, not a full wipe, right for dana's personal phone?",
+        "options": [
+          "It removes the work profile and keeps her personal data",
+          "It works without the phone checking in",
+          "It also locates the phone for the police",
+          "A full wipe needs her password first"
+        ],
+        "answer": 0,
+        "explanation": "A full wipe would erase her photos, messages and personal accounts too."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a selective app wipe leave that retire removes?",
+        "options": [
+          "Her personal photos and messages",
+          "The managed apps' data",
+          "Wi-Fi, VPN settings and certificates",
+          "Her personal accounts"
+        ],
+        "answer": 2,
+        "explanation": "The selective app wipe removed only the managed apps' data."
+      },
+      {
+        "type": "choice",
+        "prompt": "jlee's Mac was set to wipe at 20:40. Why does the runbook open an incident at 19:40?",
+        "options": [
+          "The wipe may never run, and the disk is unencrypted",
+          "Wipes always fail on corporate Macs",
+          "The incident must open before the wipe is sent",
+          "The Mac was reported lost over 24 hours ago"
+        ],
+        "answer": 0,
+        "explanation": "The wipe runs only when the Mac checks in; the data is treated as exposed now."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is jdoe's home PC browser blocked from research mail?",
+        "options": [
+          "Browsers can never reach Microsoft 365 mail",
+          "His home network is shared with a smart TV",
+          "It is unmanaged: nothing protects the data it downloads",
+          "It reached mail through the managed app instead"
+        ],
+        "answer": 2,
+        "explanation": "His unenrolled iPhone gets mail through the managed app, which is the MAM design working."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: clear a failure with new facts": [
+      {
+        "type": "choice",
+        "prompt": "What do compliance and access print for NS-LT-031 after the update and check-in?",
+        "options": [
+          "COMPLIANT, and GRANT for research-share",
+          "NONCOMPLIANT, and BLOCK for research-share",
+          "COMPLIANT, but BLOCK until approved",
+          "NONCOMPLIANT checkin_days=0, and GRANT"
+        ],
+        "answer": 0,
+        "explanation": "The update fixed the OS rule and the new check-in fixed the age rule."
+      },
+      {
+        "type": "choice",
+        "prompt": "Was an exception needed?",
+        "options": [
+          "Yes: pwalsh approved the OS version",
+          "Yes: the 30-day rule needs a waiver",
+          "No: compliance was turned off for jdoe",
+          "No: new facts cleared facts about the device"
+        ],
+        "answer": 3,
+        "explanation": "Both failures were facts about the device."
+      }
+    ],
+    "Part 2: try a fail-open policy": [
+      {
+        "type": "choice",
+        "prompt": "Under the fail-open copy, what keeps THIS-WSL out?",
+        "options": [
+          "The four unknown values, still failing",
+          "The one fact the probe read: encrypted=false",
+          "The access policy, which ignores compliance",
+          "Nothing: access changes to GRANT"
+        ],
+        "answer": 1,
+        "explanation": "Four unknowns silently became passes; access stays BLOCK."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would a machine with a crypt device and no agent at all get under fail-open?",
+        "options": [
+          "COMPLIANT and GRANT, on nothing",
+          "NONCOMPLIANT for every unknown",
+          "BLOCK until an agent reports",
+          "COMPLIANT but BLOCK on access"
+        ],
+        "answer": 0,
+        "explanation": "It would have passed on nothing: every unknown is waved through."
+      }
+    ],
+    "Part 3: run the runbook for a personal phone": [
+      {
+        "type": "choice",
+        "prompt": "What is the wipe decision for dana's phone?",
+        "options": [
+          "wipe: factory reset after 120 minutes",
+          "retire: remove the work profile, keep personal data",
+          "app selective wipe of the mail app only",
+          "no action, since the phone was encrypted"
+        ],
+        "answer": 1,
+        "explanation": "Same timeline as jlee's, different actions."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the locate line read?",
+        "options": [
+          "last seen at the reported location",
+          "pending the next check-in",
+          "visible to pwalsh only",
+          "not visible for personal devices"
+        ],
+        "answer": 3,
+        "explanation": "The organization removes only its own data and cannot track her phone."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is no exposure assumed for dana's phone?",
+        "options": [
+          "It was encrypted at its last check-in",
+          "It was retired within 15 minutes",
+          "It has no managed apps",
+          "It was locked by dana herself"
+        ],
+        "answer": 0,
+        "explanation": "encrypted at last check-in: yes."
+      }
+    ],
+    "Part 4: write the wipe decision for jdoe's iPhone": [
+      {
+        "type": "choice",
+        "prompt": "Which action fits JDOE-IPHONE?",
+        "options": [
+          "Retire, to remove the work profile",
+          "A full wipe, since the phone is lost",
+          "App selective wipe plus an immediate session revoke",
+          "No action until the phone checks in"
+        ],
+        "answer": 2,
+        "explanation": "It was never enrolled, so retire and full wipe do not apply."
+      },
+      {
+        "type": "choice",
+        "prompt": "When does the app selective wipe take effect?",
+        "options": [
+          "When the app next opens, up to 30 minutes after",
+          "At once, whatever the phone does",
+          "At the next MDM check-in",
+          "After 24 hours, with the full report"
+        ],
+        "answer": 0,
+        "explanation": "Until then it is pending, so revoke sessions and refresh tokens at once."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the three to five sentences to pwalsh.",
+        "expected": "Request an app selective wipe of the managed mail app plus an immediate revoke of jdoe's sessions and refresh tokens. JDOE-IPHONE was never enrolled, so a full wipe and MDM selective wipe need an enrollment it does not have, and retire removes an enrollment he never had. The app wipe removes company data only when the app next opens, up to 30 minutes after the request, so it stays pending until then; the revoke works whatever the phone does. It leaves his photos and personal accounts alone, as it should. The lesson's models show the decision logic on FAKE data; they do not prove what a real tenant's policies, enrollment types or timings are.",
+        "explanation": "App selective wipe plus revoke, why not retire or full wipe, pending until opened, and the models' limits."
+      }
+    ]
+  }
+}

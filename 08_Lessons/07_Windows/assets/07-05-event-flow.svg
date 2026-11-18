@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Where Windows events come from and where they go. The audit policy decides which security actions reach the Security log, such as 4624 logons and 4720 new accounts. The Service Control Manager writes 7045 service installs to the System log. Programs write to the Application log. PowerShell writes 4104 script blocks to its Operational log, and Sysmon, once installed, writes Event ID 1 and others to its own Operational log. Each log is an evtx file in Windows System32 winevt Logs with a maximum size; a circular log overwrites its oldest records when full. Get-WinEvent and Event Viewer read the logs, and forwarding events to a central collector keeps them after the local file wraps.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<rect x="0" y="0" width="900" height="520" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Event sources, logs and where the evidence ends up</text>
+<rect x="30" y="62" width="230" height="60" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="145" y="88" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Audit policy (auditpol)</text>
+<text x="145" y="108" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">4624, 4625, 4688, 4720 ...</text>
+<rect x="320" y="62" width="330" height="60" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="485" y="97" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Security</text>
+<line x1="260" y1="92" x2="318" y2="92" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="30" y="138" width="230" height="60" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="145" y="164" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Service Control Manager</text>
+<text x="145" y="184" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">7045 service installed</text>
+<rect x="320" y="138" width="330" height="60" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="485" y="173" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">System</text>
+<line x1="260" y1="168" x2="318" y2="168" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="30" y="214" width="230" height="60" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="145" y="240" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Installed programs</text>
+<text x="145" y="260" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">their own IDs</text>
+<rect x="320" y="214" width="330" height="60" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="485" y="249" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Application</text>
+<line x1="260" y1="244" x2="318" y2="244" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="30" y="290" width="230" height="60" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="145" y="316" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">PowerShell</text>
+<text x="145" y="336" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">4104 script block</text>
+<rect x="320" y="290" width="330" height="60" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="485" y="325" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Microsoft-Windows-PowerShell/Operational</text>
+<line x1="260" y1="320" x2="318" y2="320" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="30" y="366" width="230" height="60" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="145" y="392" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Sysmon (if installed)</text>
+<text x="145" y="412" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">1 process creation, 5 ...</text>
+<rect x="320" y="366" width="330" height="60" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="485" y="401" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Microsoft-Windows-Sysmon/Operational</text>
+<line x1="260" y1="396" x2="318" y2="396" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="700" y="62" width="170" height="364" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="785" y="92" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">.evtx files</text>
+<text x="785" y="116" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">System32\winevt\Logs</text>
+<text x="785" y="160" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">each has a</text>
+<text x="785" y="182" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">maximum size</text>
+<text x="785" y="204" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939"></text>
+<text x="785" y="226" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Circular: when</text>
+<text x="785" y="248" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">full, the oldest</text>
+<text x="785" y="270" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">records are</text>
+<text x="785" y="292" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">overwritten</text>
+<line x1="650" y1="92" x2="698" y2="92" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="650" y1="168" x2="698" y2="168" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="650" y1="244" x2="698" y2="244" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="650" y1="320" x2="698" y2="320" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="650" y1="396" x2="698" y2="396" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="30" y="448" width="380" height="52" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="220" y="472" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Get-WinEvent, Event Viewer</text>
+<text x="220" y="490" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">read the logs (Security needs admin)</text>
+<rect x="490" y="448" width="380" height="52" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="680" y="472" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Forward to a central collector</text>
+<text x="680" y="490" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">keeps evidence after the file wraps (Module 14)</text>
+<line x1="800" y1="426" x2="800" y2="446" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<polyline points="720,426 720,436 220,436 220,446" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+</svg>

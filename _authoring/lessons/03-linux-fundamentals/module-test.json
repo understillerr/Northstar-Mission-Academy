@@ -1,0 +1,189 @@
+{
+ "module": "3",
+ "questions": [
+  {
+   "type": "fill",
+   "prompt": "You are in /var/log and run cd ../tmp. Which directory are you in now?",
+   "accepted": [
+    "/var/tmp",
+    "/var/tmp/"
+   ],
+   "explanation": "`..` goes up to /var, then tmp is inside it. Not /tmp, which is a different directory.",
+   "lesson": "linux-shell"
+  },
+  {
+   "type": "choice",
+   "prompt": "grep -c \"10.20.0.1\" counts three more lines than expected. What is the likeliest cause?",
+   "options": [
+    "grep -c counts every line of the file, not just matches",
+    "It also matched 10.20.0.15, since grep matches anywhere in a line",
+    "The log repeats each line once for every login attempt",
+    "grep ignores the dots and matches any digits there"
+   ],
+   "answer": 1,
+   "explanation": "A count hides that. Print the matching lines first, read them, then switch to -c.",
+   "lesson": "linux-shell"
+  },
+  {
+   "type": "choice",
+   "prompt": "A script treats grep's exit status as \"no failed logins\" whenever it isn't 0. What goes wrong?",
+   "options": [
+    "grep returns 0 when nothing matches, so it never reports",
+    "grep returns 1 for every match after the first",
+    "The status is lost because grep runs in a pipe",
+    "A missing or unreadable log (status 2) reads as no failed logins"
+   ],
+   "answer": 3,
+   "explanation": "Report \"no failed logins\" only for status 1 and raise an error for status 2.",
+   "lesson": "linux-shell"
+  },
+  {
+   "type": "fill",
+   "prompt": "A program requests mode 666 and the umask is 077. What mode does the file get?",
+   "accepted": [
+    "600",
+    "0600"
+   ],
+   "explanation": "077 removes every group and others bit, leaving rw-------.",
+   "lesson": "linux-permissions"
+  },
+  {
+   "type": "choice",
+   "prompt": "Why does /tmp carry the sticky bit?",
+   "options": [
+    "To stop users deleting each other's files there",
+    "To keep files there from being executed",
+    "To delete every file there at each reboot",
+    "To make new files there inherit the group"
+   ],
+   "answer": 0,
+   "explanation": "Without it, anyone could delete or rename anyone's files in a folder everyone can write to.",
+   "lesson": "linux-permissions"
+  },
+  {
+   "type": "choice",
+   "prompt": "chmod -R 644 project leaves nobody able to enter its subfolders. Why?",
+   "options": [
+    "644 removes read permission from the owner",
+    "-R skips directories and changes files only",
+    "Directories lost their execute bit, which is permission to enter",
+    "644 turns on the sticky bit for each folder"
+   ],
+   "answer": 2,
+   "explanation": "chmod -R u=rwX,go=rX project would have worked: capital X adds execute only to directories and already-executable files.",
+   "lesson": "linux-permissions"
+  },
+  {
+   "type": "choice",
+   "prompt": "A vendor publishes a malicious update signed with its real key. Which of APT's checks fail?",
+   "options": [
+    "None: the chain proves who delivered it, not that it's honest",
+    "The Release file signature fails on every machine",
+    "The package list checksum fails after download",
+    "The .deb checksum fails when APT installs it"
+   ],
+   "answer": 0,
+   "explanation": "Every signature and checksum matches because the vendor really published it. That's the xz pattern.",
+   "lesson": "linux-packages"
+  },
+  {
+   "type": "choice",
+   "prompt": "What does Signed-By add to a repository entry?",
+   "options": [
+    "Each .deb file is signed separately by its vendor",
+    "Downloads from that repository must use https",
+    "Only keys in one named file may sign that repository",
+    "Old Release files from that repository are refused"
+   ],
+   "answer": 2,
+   "explanation": "Without it, any key in the global keyrings could vouch for any repository.",
+   "lesson": "linux-packages"
+  },
+  {
+   "type": "fill",
+   "prompt": "A worker process exits with status 137. Which signal ended it? (name)",
+   "accepted": [
+    "SIGKILL",
+    "KILL",
+    "signal 9"
+   ],
+   "explanation": "137 is 128 + 9.",
+   "lesson": "linux-services"
+  },
+  {
+   "type": "choice",
+   "prompt": "A system service file has no User= line. Which account runs it?",
+   "options": [
+    "The root account",
+    "The nobody account",
+    "The user who enabled it",
+    "The account that installed it"
+   ],
+   "answer": 0,
+   "explanation": "For system services the default is root, unless something like DynamicUser=yes says otherwise. A missing User= line is worth checking.",
+   "lesson": "linux-services"
+  },
+  {
+   "type": "choice",
+   "prompt": "Why watch /etc/shadow with -p wa rather than -p rwa?",
+   "options": [
+    "auditd can't record reads of root-owned files",
+    "Reads are already logged in /var/log/auth.log",
+    "-p r records the password hashes in the log",
+    "Constant reads would bury the changes you care about"
+   ],
+   "answer": 3,
+   "explanation": "Logins and many programs read /etc/shadow all the time; writes and attribute changes reveal tampering.",
+   "lesson": "linux-logging"
+  },
+  {
+   "type": "choice",
+   "prompt": "No audit record shows anyone changing /etc/passwd last week. What must you check before writing \"nobody changed it\"?",
+   "options": [
+    "Whether today's file still matches its package",
+    "Whether the rule existed and auditd was running then",
+    "Whether journalctl --utc shows the same week",
+    "Whether the file is still owned by root today"
+   ],
+   "answer": 1,
+   "explanation": "No record only means nothing was recorded. Also check whether rotation removed older files.",
+   "lesson": "linux-logging"
+  },
+  {
+   "type": "choice",
+   "prompt": "A colleague put the web server's AppArmor profile into complain mode and forgot it. What is lost?",
+   "options": [
+    "The blocking: violations are logged but allowed",
+    "The logging: violations are blocked silently",
+    "The profile, which is unloaded at reboot",
+    "Nothing, as long as the module is loaded"
+   ],
+   "answer": 0,
+   "explanation": "A compromised web server can then do whatever its account's ordinary permissions allow.",
+   "lesson": "linux-hardening"
+  },
+  {
+   "type": "choice",
+   "prompt": "A kernel security fix is installed on a default Ubuntu system. Why might it not be protecting the machine yet?",
+   "options": [
+    "The fix waits for the next apt update to activate",
+    "Automatic reboots are off, so the old kernel still runs",
+    "Kernel fixes apply only to new user accounts",
+    "Unattended upgrades installs kernels as held"
+   ],
+   "answer": 1,
+   "explanation": "The machine runs the old kernel until it restarts; /var/run/reboot-required shows a reboot is pending.",
+   "lesson": "linux-hardening"
+  },
+  {
+   "type": "fill",
+   "prompt": "A backup script's program file holds which capability that the lesson calls close to full root?",
+   "accepted": [
+    "cap_sys_admin",
+    "sys_admin"
+   ],
+   "explanation": "The manual calls it overloaded; it needs a clear justification or removal.",
+   "lesson": "linux-hardening"
+  }
+ ]
+}

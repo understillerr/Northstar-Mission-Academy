@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The path of one message. Dana's mail program submits it with a login on port 587 to Northstar's submission server. A transfer agent looks up the recipient domain's MX record in DNS, then relays the message on port 25 to the receiving organization's server, which stores it in the recipient's mailbox. The recipient's mail program reads it with IMAP on port 993. Each server that accepts the message adds a Received header at the top.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<rect x="0" y="0" width="900" height="430" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">One message, several servers</text>
+<rect x="20" y="140" width="145" height="70" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="92" y="170" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Dana's MUA</text>
+<text x="92" y="192" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">mail program</text>
+<rect x="200" y="140" width="145" height="70" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="272" y="170" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">MSA</text>
+<text x="272" y="192" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Northstar submission</text>
+<rect x="380" y="140" width="145" height="70" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="452" y="170" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">MTA</text>
+<text x="452" y="192" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">relays toward the MX</text>
+<rect x="560" y="140" width="145" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="632" y="170" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Receiving MTA</text>
+<text x="632" y="192" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">recipient's org</text>
+<rect x="740" y="140" width="145" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="812" y="170" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Mailbox</text>
+<text x="812" y="192" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">stored by the MDA</text>
+<line x1="165" y1="175" x2="198" y2="175" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="182" y="132" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">587, login</text>
+<line x1="345" y1="175" x2="378" y2="175" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="362" y="132" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939"></text>
+<line x1="525" y1="175" x2="558" y2="175" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="542" y="132" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">25, SMTP</text>
+<line x1="705" y1="175" x2="738" y2="175" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="722" y="132" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939"></text>
+<rect x="380" y="270" width="145" height="60" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="452" y="296" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">DNS</text>
+<text x="452" y="316" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">MX for the domain?</text>
+<line x1="452" y1="210" x2="452" y2="268" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="470" y="245" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">lookup</text>
+<rect x="740" y="270" width="145" height="60" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="812" y="296" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Recipient's MUA</text>
+<text x="812" y="316" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">IMAP, port 993</text>
+<line x1="812" y1="210" x2="812" y2="268" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="450" y="80" font-size="13" text-anchor="middle" font-weight="normal" fill="#667085">Each server that accepts the message adds a Received header at the top,</text>
+<text x="450" y="100" font-size="13" text-anchor="middle" font-weight="normal" fill="#667085">so the bottom Received line is the oldest hop and the top one is your own server's.</text>
+<text x="450" y="390" font-size="13" text-anchor="middle" font-weight="normal" fill="#667085">SMTP covers submission and relay; reading the mailbox is a different protocol (IMAP or POP3).</text>
+</svg>

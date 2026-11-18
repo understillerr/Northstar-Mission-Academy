@@ -1,0 +1,22 @@
+REVIEW RECORD routing-and-nat (Lesson 4.5, Routing and translation)
+DATE: 2026-11-17
+CHECK 1: PASS 30 facts sourced in this chat; ASPA re-checked today, still a draft
+CHECK 2: PASS 26 bash blocks run in Owner's WSL2 Ubuntu 24.04 as learner and on the device VM: route tables, ip route get, longest-prefix match, forwarding off and on with captures, the return route, rp_filter 2, masquerade and port translation (second port-40000 connection moved), destination NAT, tracepath pmtu 1400, Frag needed (mtu = 1400), the black hole and all Try it parts match once per-run values are set aside. The VM's own proxy variables had to be unset for curl to reach the documentation addresses (VM artifact, not a lesson problem)
+CHECK 3: PASS answers re-derived (9 section checks, Try it Parts 1 to 5, 11 choice items, 1 module-test choice and 2 fills; 1,472 and 1,392 by arithmetic and by the pings); quiz 0:4 1:3 2:2 3:2 (11 choice), unchanged; module test (this lesson) 0
+CHECK 4: FIXED comments true; no em dash; the nftables wiki link was broken in the rendered page (the href stopped at "(NAT", a 404), now percent-encoded; other links 200; minutes 85 plausible (Try it 30); 0 broken spans, lists restart with their own numbers; picture added
+CHECK 5: PASS module check, see packet-capture.txt
+CHECK 6: PASS no carried items for Module 4; nothing newer in PHASE4-LOG.txt
+FIXES:
+- 04-05-routing-and-nat.md Sources: nftables wiki URL "..._(NAT)" now "..._%28NAT%29" so the link renders whole
+- 04-05-routing-and-nat.md before the NAT worked example: picture assets/04-05-nat-translation.svg, alt text and a lead-in sentence
+SOURCES:
+- YouTube hijack: 18:47 UTC Pakistan Telecom /24 via PCCW, YouTube /22 normally, 20:07 YouTube announces the /24, 20:18 more specifics, 21:01 withdrawal: RIPE NCC case study (WebFetch)
+- ASPA verification still an Internet-Draft (version 29, October 16, 2026, AD Evaluation): datatracker.ietf.org (WebFetch, today)
+- RFC 4632 "Forwarding in the Internet is done on a longest-match basis"; RFC 1812 TTL reduced by at least one; RFC 4271; RFC 6811; RFC 7426 (IRTF, Informational); RFC 3022 "potentially makes debugging problems (including security violations) more difficult"; RFC 4787; RFC 1191 type 3 code 4; RFC 8201 Packet Too Big; RFC 8200 1280; RFC 2923 "Bulk transfers fail with the first large packet and the connection eventually times out"; RFC 4821, 8899: rfc-editor.org text files
+- nft priorities dstnat -100, srcnat 100, frag-needed code 4, masquerade: nft(8) noble nftables 1.0.9; only a flow's first packet meets the nat chain: nftables wiki (WebFetch)
+- rp_filter 0/1/2 and max of all and interface; tcp_mtu_probing: docs.kernel.org ip-sysctl (WebFetch); Ubuntu's 10-network-security.conf sets rp_filter=2: file in noble procps, extracted on the VM
+- ping -M do, -s plus 8-byte ICMP header, -W: ping(8) noble; tracepath needs no superuser rights: tracepath(8) noble
+- WSL noble image has no nftables or iputils-tracepath: WSL manifest (WebFetch)
+FOR OWNER: none
+VERIFY LATER: none
+HOW: see packet-capture.txt

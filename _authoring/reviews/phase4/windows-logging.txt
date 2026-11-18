@@ -1,0 +1,29 @@
+REVIEW RECORD windows-logging (Lesson 7.5, Windows logging and Sysmon)
+DATE: 2026-11-17
+CHECK 1: PASS 30 facts sourced in this chat
+CHECK 2: PASS 8 blocks that a normal window can run, run on the author's PC (out\l5.txt): -ListLog gives the Security-log error the lesson warns about and lists System, Application and PowerShell/Operational at 20971520, 20971520 and 15728640 bytes, Circular; wevtutil gl Security matches (path, retention false, autoBackup false, maxSize 20971520); auditpol refuses without elevation (0x522); Part 2's 7045 filter lists service names; the marker cmd lines print as shown. The Administrator-only reads (auditpol, Security log) and the changing Parts 5 and 6 are under FOR OWNER
+CHECK 3: PASS answers re-derived (12 section items and Try it Parts 1 to 6: 26 choice, 6 fill, 1 self; MB conversions and the UTC timeline checked by arithmetic); no wrong key; quiz 0:10 1:5 2:6 3:5; module test (this lesson) was 0,2,0 (index 0 held 2 of 3), now 3,2,0 (circular-log question, options reordered only)
+CHECK 4: FIXED comments true; no em dash; 21 links open; minutes 120 plausible (Try it 60); 0 broken spans; restore point wording; picture added
+CHECK 5: PASS module check, see windows-baselines.txt
+CHECK 6: FIXED row 18: logon type 10 RemoteInteractive (4625 page logon type table) and Sysmon Event ID 3 Network connection and 11 FileCreate (Sysmon page) used in wrong options are now sourced
+FIXES:
+- 07-05-windows-logging.md restore point note: "only prints a message saying so" (was "a warning")
+- picture assets/07-05-event-flow.svg before "Here are the four logs this lesson uses", alt text and a lead-in
+- module-test.json: circular-log question's answer moved from index 0 to 3 (options reordered only)
+SOURCES:
+- Event names and logs for 4624, 4625, 4688, 4720, 4732, 4726, 4697, 4698, 4657 (Security), 1116, 1117, 5001, 5007, 5013 (Defender/Operational), 4104 (PowerShell/Operational "Creating Scriptblock text (%1 of %2)"): provider manifests read on the PC (out\ev.txt); 7045 "A service was installed in the system." from Service Control Manager: a real System-log event on the PC (out\m7.txt)
+- Logon types 2 to 11 incl. type 8 wording, 0xC000006D, 0xC000006A, 0xC0000064 and the enumeration warning: event 4625 page (WebFetch)
+- Elevated Token monitoring, NTLM V2 and key length 128, Logon ID correlation: event 4624 page (WebFetch)
+- Token elevation types 1 to 3, Process Command Line empty by default, Mandatory Label values: event 4688 page (WebFetch)
+- ProcessCreationIncludeCmdLine_Enabled under ...\Policies\System\Audit and the password warning: ADMX_AuditSettings Policy CSP (WebFetch)
+- 4697 needs Audit Security System Extension: event 4697 page (WebFetch); Audit Logon Success and Failure by default since 1809, Process Creation no default: System Audit Policy recommendations (WebFetch)
+- Script block logging records "the content of all script blocks that it processes", 4104, EnableScriptBlockLogging key, Protected Event Logging: about_Logging 5.1 (WebFetch); automatic logging of suspicious blocks as a record of last resort: PowerShell Team blog June 9, 2015 (WebFetch)
+- Sysmon v15.22 published September 10, 2026, Windows 11 and higher, ProcessGUID, schemaversion independent of the binary, IDs 1, 4, 5, 16, -c, -u force: Sysmon page (WebFetch)
+- Built-in Sysmon off by default, Enable-WindowsOptionalFeature then sysmon -i, check Get-Service sysmon*, no coexistence: how-to-enable-sysmon (WebFetch); 24H2 and 25H2 in KB5077241, February 24, 2026, Settings path: KB5077241 (WebFetch)
+- Invoke-WebRequest prompt from the December 9, 2025 updates, Enter cancels, -UseBasicParsing avoids it: KB5074596 (WebFetch)
+- 1102 and auditpol backup pages open (200, titles match)
+FOR OWNER:
+- Part 3 in an Administrator window (read-only): auditpol /get /category:"Detailed Tracking"; Get-WinEvent -ListLog Security | Select-Object LogName, MaximumSizeInBytes, RecordCount, LogMode; and the 4624 logon-type grouping; expect Process Creation "No Auditing" unless changed, Security 20971520 Circular, and a few logon-type rows you can name
+- (optional, changes the PC) Parts 5 and 6; expect Count 1 or more after the auditpol change, then the restore; two Sysmon Event ID 1s
+VERIFY LATER: none
+HOW: as powershell.txt.

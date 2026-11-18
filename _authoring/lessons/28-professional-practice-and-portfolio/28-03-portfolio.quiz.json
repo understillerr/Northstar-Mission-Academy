@@ -1,0 +1,380 @@
+{
+  "lesson": "portfolio",
+  "sections": {
+    "Network and host projects": [
+      {
+        "type": "choice",
+        "prompt": "The host service project gave the right answer before the fix. Why is an unlabeled data file still a failure?",
+        "options": [
+          "Without the label the script reads the file wrongly and reports a different port",
+          "A reader can't tell a typed lab list from a real inventory, so they ask where it came from",
+          "GitHub refuses to host data files that lack a FAKE marker in their name",
+          "The reproduce command cannot find a data file without FAKE in its name"
+        ],
+        "answer": 1,
+        "explanation": "The label answers where it came from and whether you had permission before anyone asks."
+      },
+      {
+        "type": "choice",
+        "prompt": "What could the firewall rule review include as evidence that a screenshot could not?",
+        "options": [
+          "The ruleset file, the allow-any script with its expected output, and the saved capture",
+          "A second screenshot taken a week later that shows the same firewall settings",
+          "A signed note from the lab owner confirming that the settings are correct",
+          "A photo of the screen with the date and time clearly visible in the corner"
+        ],
+        "answer": 0,
+        "explanation": "A screenshot shows one moment and cannot be checked."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does portfolio-check.py's reproduce check test?",
+        "options": [
+          "Every command anywhere in the README runs and exits without an error",
+          "The first command under Reproduce runs and prints exactly what expected-output.txt holds",
+          "The project's skill claims are true of the system the project describes",
+          "A stranger can follow the README to the result in under ten minutes"
+        ],
+        "answer": 1,
+        "explanation": "The checker tests structure and evidence, not whether claims are true."
+      }
+    ],
+    "Automation and detection projects": [
+      {
+        "type": "choice",
+        "prompt": "What does the negative sample prove that the positive sample cannot?",
+        "options": [
+          "The rule fires on the attack it targets",
+          "The test script reruns in under a second",
+          "The rule works in a real production SOC",
+          "The rule stays quiet on normal activity"
+        ],
+        "answer": 3,
+        "explanation": "Without it, a rule that alerts on every line would pass."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why was adding \"(E1)\" to the production claim not an acceptable fix?",
+        "options": [
+          "The ID would cite evidence that cannot support the claim",
+          "E1 is the positive sample, so it may be cited only once",
+          "The checker needs the evidence ID before the claim, not after",
+          "Skill lines in a detection project may cite only E2 or E3"
+        ],
+        "answer": 0,
+        "explanation": "Remove the claim and state something the evidence does show."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does the lesson tell a rule with no test from a rule with a test?",
+        "options": [
+          "A draft versus a release",
+          "Sigma versus plain text",
+          "A claim versus evidence",
+          "A lab versus production"
+        ],
+        "answer": 2,
+        "explanation": "The evidence is the test: a positive sample, a negative sample and a script that runs both."
+      }
+    ],
+    "Cloud and application projects": [
+      {
+        "type": "choice",
+        "prompt": "Why did the checker stop before running the reproduce command?",
+        "options": [
+          "A file the command names, review_policies.py, does not exist",
+          "The command needs network access to a real cloud account",
+          "expected-output.txt was older than the policy file",
+          "The Evidence section named an ID with no matching file"
+        ],
+        "answer": 0,
+        "explanation": "The checker looks for every path-like argument first."
+      },
+      {
+        "type": "choice",
+        "prompt": "A project built on your own real cloud account needs changes before it goes in a portfolio. Which two?",
+        "options": [
+          "Make the repository private, and add a license so others can reuse the code",
+          "Add a screenshot of the console, and note the date the account was opened",
+          "Replace account IDs and resource names with FAKE ones; remove keys after rotating them",
+          "Keep the real IDs, and add a note that the account has since been closed"
+        ],
+        "answer": 2,
+        "explanation": "Leave out anything you do not own."
+      },
+      {
+        "type": "choice",
+        "prompt": "For an application project, what must the write-up say about the test?",
+        "options": [
+          "Whose system was tested and under what permission",
+          "Which scanner was used and how many requests it sent",
+          "The date of each test and the browser that ran it",
+          "How long each request took and the server's version"
+        ],
+        "answer": 0,
+        "explanation": "\"My own lab app on localhost\" is enough."
+      }
+    ],
+    "Response and analysis projects": [
+      {
+        "type": "choice",
+        "prompt": "Why is regenerating expected-output.txt the right fix only after reading the diff?",
+        "options": [
+          "The diff is the only evidence the checker accepts for that project",
+          "Git refuses to commit an output file that has not been diffed first",
+          "Regenerating without a diff resets the evidence IDs in the README",
+          "The difference might be a bug, and saving the output would hide it"
+        ],
+        "answer": 3,
+        "explanation": "Here the diff showed one new web event and a count of 5, matching the added log line."
+      },
+      {
+        "type": "choice",
+        "prompt": "A CTF write-up shows the flag and one command. What would make it portfolio evidence?",
+        "options": [
+          "A screenshot of the scoreboard showing the team's final rank in the event",
+          "The method: steps, reasoning, commands with output, what failed, and limits",
+          "The flag again in a code block, together with the date it was found",
+          "A link to the event's own published solution for the same puzzle"
+        ],
+        "answer": 1,
+        "explanation": "Published only if the event's rules allow it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Sam's write-up says 203.0.113.9 logged in as svc-web. What kind of statement is that?",
+        "options": [
+          "An observation: the logs show it",
+          "An inference that goes past the logs",
+          "A limit on what the project shows",
+          "A claim that needs production data"
+        ],
+        "answer": 0,
+        "explanation": "Keep observations and inferences apart, as Lesson 1.5 taught."
+      }
+    ],
+    "Risk and AI projects": [
+      {
+        "type": "choice",
+        "prompt": "Why did the \"safe to use for triage\" line pass all six checks?",
+        "options": [
+          "E1 shows that all four summaries were checked and found correct",
+          "The checker only tests that E1 exists, not whether E1 supports the claim",
+          "The skills check skips any claim about an AI system's output",
+          "The line cites two evidence IDs, so it was checked twice over"
+        ],
+        "answer": 1,
+        "explanation": "E1 shows two of four claims unsupported; only a human reader catches that."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the project say its summaries are hand-written FAKE text?",
+        "options": [
+          "Hand-written text is the only kind the checker can read without a model",
+          "NIST AI 600-1 forbids publishing model output in a portfolio project",
+          "The label lets the checker skip the reproduce step for AI projects",
+          "No model was called; without it, it would imply it measured a real AI system"
+        ],
+        "answer": 3,
+        "explanation": "That is a claim its evidence cannot support."
+      },
+      {
+        "type": "choice",
+        "prompt": "Risk evidence is mostly writing. What makes it checkable?",
+        "options": [
+          "A named owner, a stated treatment, and a test that shows the treatment works",
+          "A score above the team's tolerance and a date for the next review",
+          "A citation to AI RMF 1.0 and to the Generative AI Profile",
+          "A board signature and an exception number kept on file"
+        ],
+        "answer": 0,
+        "explanation": "Sam's evaluation script is the test of the treatment."
+      }
+    ],
+    "Portfolio selection": [
+      {
+        "type": "choice",
+        "prompt": "Sam's working tree had no notes folder, yet the scan found a key. Where was it?",
+        "options": [
+          "In the working tree, inside a file under a hidden dot folder",
+          "On a draft branch, which a push of main would never send",
+          "In commit af4787c of the history, which publishing would expose",
+          "In the reflog only, which Git cleans up before any push"
+        ],
+        "answer": 2,
+        "explanation": "git rm made a new commit without the file; it did not change af4787c."
+      },
+      {
+        "type": "choice",
+        "prompt": "Using the Toyota timeline, why does rotating the key come before rebuilding the history?",
+        "options": [
+          "Rebuilding can't reach clones and forks; rotating makes those copies useless",
+          "git-filter-repo will not run until the key has been rotated first",
+          "Rebuilding history changes the key's value, so it must be saved first",
+          "GitHub deletes any repository holding a key that was never rotated"
+        ],
+        "answer": 0,
+        "explanation": "Toyota made the code private on September 15 but changed the key on September 17."
+      },
+      {
+        "type": "choice",
+        "prompt": "select.py skipped host-services for SOC analyst. Should Sam delete it?",
+        "options": [
+          "Yes: a project one target skips is a weak project to keep around",
+          "Yes: select.py skips only the projects that failed a check",
+          "No: it failed nothing and may lead a portfolio for another target",
+          "No, but rewrite its README so it scores for SOC analyst"
+        ],
+        "answer": 2,
+        "explanation": "Keyword matching is crude, so read the reasons and decide yourself."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did the clean rebuild into one commit cost Sam?",
+        "options": [
+          "The working record of when each project was built",
+          "Every project's 6/6 score until it is rechecked",
+          "The key, which then had to be rotated a second time",
+          "The 31 files, which had to be written again by hand"
+        ],
+        "answer": 0,
+        "explanation": "Keep the original repository private if you want that record."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Select for a GRC analyst target": [
+      {
+        "type": "choice",
+        "prompt": "Which project is the only strong GRC match?",
+        "options": [
+          "host-services",
+          "iam-review",
+          "ssh-rule",
+          "summary-eval"
+        ],
+        "answer": 3,
+        "explanation": "The other two picks scored 2 each on a single keyword."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should Sam's next project be for this target?",
+        "options": [
+          "Another detection rule, as ssh-rule scores the highest on keywords overall",
+          "A real GRC piece, such as a risk register scorer or a control test with evidence",
+          "A rewrite of host-services so that its README uses more GRC keywords",
+          "A CTF log-puzzle write-up, since analysis matches every target equally"
+        ],
+        "answer": 1,
+        "explanation": "Module 27 gives material for both."
+      }
+    ],
+    "Part 2: Watch a failing project drop out": [
+      {
+        "type": "choice",
+        "prompt": "Which checks does ssh-rule fail with expected-output.txt moved away?",
+        "options": [
+          "reproduce and evidence",
+          "label and sections",
+          "skills and limits",
+          "sections and evidence"
+        ],
+        "answer": 0,
+        "explanation": "There is nothing to compare the run with, and evidence E1 is gone."
+      },
+      {
+        "type": "choice",
+        "prompt": "ssh-rule still scores 9. Why is it not picked?",
+        "options": [
+          "Its score of 9 is over the cap for any single project",
+          "A failing project is never picked, however well it scores",
+          "The SOC target ignores detection projects by default",
+          "Two projects with higher scores filled the three places"
+        ],
+        "answer": 1,
+        "explanation": "Only two projects were picked."
+      },
+      {
+        "type": "fill",
+        "prompt": "After the restore, how many files changed?",
+        "accepted": [
+          "0",
+          "zero"
+        ],
+        "explanation": "files changed after the restore: 0."
+      }
+    ],
+    "Part 3: Scan a repository with an unmerged branch": [
+      {
+        "type": "choice",
+        "prompt": "Why does git log on main not show the commit with the key?",
+        "options": [
+          "git rm deleted it, so no commit holds the key any more",
+          "scan.py redacts it, so git log cannot print that commit",
+          "It sits in the reflog, which git log never reads at all",
+          "It is on the draft branch, which git log on main does not read"
+        ],
+        "answer": 3,
+        "explanation": "git log -p --all reads every branch."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should Sam push?",
+        "options": [
+          "Only main, after rotating any real key and rescanning",
+          "All branches, as the scanner found just one finding",
+          "The draft branch first, so the key can be reviewed",
+          "All branches, after deleting challenge-FAKE.key on main"
+        ],
+        "answer": 0,
+        "explanation": "Pushing all branches would publish the key."
+      }
+    ],
+    "Part 4: Delete the branch and scan again": [
+      {
+        "type": "choice",
+        "prompt": "After the branch is deleted, scan.py finds 0. Is f4093cc gone from the disk?",
+        "options": [
+          "Yes: deleting a branch removes its commits from the disk straight away",
+          "Yes: --all still reads it, and now finds no key in that commit",
+          "No: the HEAD reflog still reaches it until Git's cleanup removes old entries",
+          "No: the commit was merged into main and is hidden behind the merge"
+        ],
+        "answer": 2,
+        "explanation": "scan.py reads only what refs point at."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which action would still send f4093cc to someone else?",
+        "options": [
+          "Copying the whole folder with its .git",
+          "A push of main to a private repository",
+          "A push of main to a public repository",
+          "Running scan.py on the folder once more"
+        ],
+        "answer": 0,
+        "explanation": "A push of main does not send it."
+      }
+    ],
+    "Part 5: Write the publish decision": [
+      {
+        "type": "self",
+        "prompt": "Using Parts 3 and 4, write three lines for Sam's CTF notes repository: Decision (publish everything, publish main only, or not yet), What must happen first, and one line for What it does not show.",
+        "expected": "One good answer. Decision: publish main only. First: rotate the key if it were real, keep the draft branch out of every push, and rescan what you will push. Limits: the flag proves the puzzle was solved, not that the method works on an incident with no answer key, and the logs are FAKE course data.",
+        "explanation": "Rotate first, push only what you scanned, and say what the flag does not prove."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the flag prove, by the limits line?",
+        "options": [
+          "The method works on any incident with logs like the challenge's",
+          "The logs are real, because a live event ran the challenge",
+          "The puzzle was solved, not that the method works on a real incident",
+          "Nothing, so the write-up should leave the flag out entirely"
+        ],
+        "answer": 2,
+        "explanation": "A flag proves you found an answer."
+      }
+    ]
+  }
+}

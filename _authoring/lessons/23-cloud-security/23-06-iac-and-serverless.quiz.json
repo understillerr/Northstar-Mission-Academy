@@ -1,0 +1,268 @@
+{
+  "lesson": "iac-and-serverless",
+  "sections": {
+    "Serverless and events": [
+      {
+        "type": "choice",
+        "prompt": "Why is an S3 object key untrusted input, even though S3 created the event?",
+        "options": [
+          "S3 events are sent unsigned",
+          "Lambda decodes keys incorrectly",
+          "The key passes through a shell",
+          "The uploader chose the file name"
+        ],
+        "answer": 3,
+        "explanation": "The event carries user-controlled text no matter which service delivers it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two changes in handler_v2.py each stop the injection?",
+        "options": [
+          "Allowlist validation and running without a shell",
+          "Decoding the key and logging every event",
+          "A narrower role and a longer timeout",
+          "Encrypting the bucket and signing the event"
+        ],
+        "answer": 0,
+        "explanation": "Either one blocks the ; payload; together they cover each other's mistakes."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the execution role matter if the handler code is fixed?",
+        "options": [
+          "The role decides how the key is decoded",
+          "A fixed handler still needs dynamodb:*",
+          "Other flaws may still let code run",
+          "The role replaces input validation"
+        ],
+        "answer": 2,
+        "explanation": "The role limits what any injected or buggy code can reach."
+      }
+    ],
+    "IaC, state and drift": [
+      {
+        "type": "choice",
+        "prompt": "Why does marking a Terraform value sensitive not solve the state finding?",
+        "options": [
+          "It only hides the value in output",
+          "It encrypts the value with a weak key",
+          "It removes the value from plan files only",
+          "It works only with a remote backend"
+        ],
+        "answer": 0,
+        "explanation": "HashiCorp documents that it still goes into state; ephemeral values or write-only arguments keep it out."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a scheduled plan with exit code 2 tell you?",
+        "options": [
+          "The plan failed with a syntax error",
+          "The state file holds a secret value",
+          "The real resources no longer match the code",
+          "No changes are needed right now"
+        ],
+        "answer": 2,
+        "explanation": "With -detailed-exitcode, 2 means changes are present."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who decides whether to revert the drift or adopt it into the code?",
+        "options": [
+          "pwalsh, the owner of risk decisions",
+          "The engineer who ran the plan",
+          "OpenTofu, at the next apply",
+          "jlee, who found the state file"
+        ],
+        "answer": 0,
+        "explanation": "The reviewer's note makes it an informed decision."
+      },
+      {
+        "type": "choice",
+        "prompt": "After the apply, what does a second plan with no changes exit with?",
+        "options": [
+          "2",
+          "1",
+          "3",
+          "0"
+        ],
+        "answer": 3,
+        "explanation": "The quiet result a scheduled drift check wants."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Decode before you use the key": [
+      {
+        "type": "choice",
+        "prompt": "What does v1 print for the key q4+report.csv?",
+        "options": [
+          "1 uploads/q4 report.csv",
+          "wc: uploads/q4+report.csv: No such file or directory",
+          "rejected: q4+report.csv",
+          "1 uploads/q4+report.csv"
+        ],
+        "answer": 1,
+        "explanation": "v1 never decoded the key."
+      },
+      {
+        "type": "choice",
+        "prompt": "What turned + back into a space in v2?",
+        "options": [
+          "unquote_plus",
+          "fullmatch",
+          "shell=False",
+          "the allowlist"
+        ],
+        "answer": 0,
+        "explanation": "Correct decoding is a correctness issue as well as a security one."
+      }
+    ],
+    "Part 2: Test the allowlist's edges": [
+      {
+        "type": "choice",
+        "prompt": "How many result: lines does the run print?",
+        "options": [
+          "One",
+          "None",
+          "Two",
+          "Four"
+        ],
+        "answer": 1,
+        "explanation": "Four rejected: lines; nothing reached wc."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why must the key be decoded before it is validated?",
+        "options": [
+          "fullmatch can't read percent signs",
+          "Decoding removes the NUL byte",
+          "The allowlist accepts any encoding",
+          "Checking encoded text checks %2F, not /"
+        ],
+        "answer": 3,
+        "explanation": "Decode first, then validate the whole key."
+      }
+    ],
+    "Part 3: A second day of drift": [
+      {
+        "type": "choice",
+        "prompt": "Which drift item does the check report?",
+        "options": [
+          "ns-research-example.versioning is False, want True",
+          "sg-db extra rule from 0.0.0.0/0, plan: remove",
+          "ns-research-example.encryption is off, want on",
+          "No drift: actual-2.json matches desired.json"
+        ],
+        "answer": 0,
+        "explanation": "The rule removal returned that resource to its desired state; the versioning change is new drift."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why ask about it before a plan turns versioning back on?",
+        "options": [
+          "A plan can't change versioning on its own",
+          "Versioning is required for the state file",
+          "Versioning protects against overwrites and deletes",
+          "Turning it on deletes the old objects"
+        ],
+        "answer": 2,
+        "explanation": "Worth asking about before a plan turns it back on."
+      }
+    ],
+    "Part 4: Review a proposed role": [
+      {
+        "type": "choice",
+        "prompt": "Which two flags does the check print for role-v3.json?",
+        "options": [
+          "Resource * on two S3 actions, and dynamodb:*",
+          "NotAction on iam:*, and Resource *",
+          "s3:* as a service, and dynamodb:*",
+          "Resource * on dynamodb, and iam:*"
+        ],
+        "answer": 0,
+        "explanation": "Both are broader than the job."
+      },
+      {
+        "type": "choice",
+        "prompt": "How would you narrow them?",
+        "options": [
+          "Add a Deny of s3:* on every resource",
+          "Replace both with NotAction for iam:*",
+          "Uploads bucket only; just the table actions used",
+          "Move both actions into one statement"
+        ],
+        "answer": 2,
+        "explanation": "Limit S3 actions to the uploads bucket and the table actions to the few the function calls."
+      }
+    ],
+    "Part 5: A grant written the other way round": [
+      {
+        "type": "choice",
+        "prompt": "What does statement 0 actually allow?",
+        "options": [
+          "Every action outside IAM, on every resource",
+          "Only IAM actions, on every resource",
+          "Only s3:* actions, on every resource",
+          "Nothing, since the Deny overrides it"
+        ],
+        "answer": 0,
+        "explanation": "It is broader than s3:*."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the checker skip statement 1?",
+        "options": [
+          "It names no Resource at all",
+          "It uses Action, not NotAction",
+          "It comes after the Allow statement",
+          "It is a Deny, which removes permission"
+        ],
+        "answer": 3,
+        "explanation": "A real review still reads it: an explicit deny wins over any allow."
+      }
+    ],
+    "Part 6: Search a real state file": [
+      {
+        "type": "fill",
+        "prompt": "How many SECRET IN STATE lines does the run print? (number)",
+        "accepted": [
+          "4",
+          "four"
+        ],
+        "explanation": "Two of 25 characters and two of 6."
+      },
+      {
+        "type": "choice",
+        "prompt": "What are the two 6-character hits?",
+        "options": [
+          "Half of the password, split in two",
+          "The word string, stored under type",
+          "The provider's version number",
+          "The password's last six characters"
+        ],
+        "answer": 1,
+        "explanation": "The checker reads key names only, so a person still reads each hit."
+      },
+      {
+        "type": "choice",
+        "prompt": "A checker that walked only objects printed nothing here. Why is that dangerous?",
+        "options": [
+          "It looks exactly like a clean result",
+          "It stops the plan with exit code 2",
+          "It deletes the state file to be safe",
+          "It prints the password in plain text"
+        ],
+        "answer": 0,
+        "explanation": "OpenTofu keeps resources in lists, so the password sits several levels down."
+      }
+    ],
+    "Part 7: Write the drift decision note for pwalsh": [
+      {
+        "type": "self",
+        "prompt": "Write your five-line drift note.",
+        "expected": "Drift: sg-db allows 5432 from 0.0.0.0/0 (drift.py: extra rule, plan: remove; OpenTofu plan exit code 2). Added in the console during the December 10 outage, outside review. Risk: the research database port is open to the internet. Options: revert to the reviewed rule, or adopt a rule limited to what needed access, through a pull request. Question for the person who made the change, before pwalsh decides: what needed access during the outage, and does it still?",
+        "explanation": "What changed, evidence, risk, two options, the open question; the decision is pwalsh's."
+      }
+    ]
+  }
+}

@@ -1,0 +1,293 @@
+{
+  "lesson": "smb-and-ldap",
+  "sections": {
+    "SMB file sharing": [
+      {
+        "type": "choice",
+        "prompt": "A user opens \\\\files.lab.test\\finance\\2026\\budget.xlsx. Which two separate permission checks must they pass?",
+        "options": [
+          "The SMB signing check and the SMB encryption check",
+          "The share permissions and the file-system permissions on the server",
+          "The DNS lookup and the Kerberos ticket check",
+          "The NetBIOS name check and the port 445 firewall rule"
+        ],
+        "answer": 1,
+        "explanation": "May they connect to finance at all, and may they open budget.xlsx? Both must allow it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does SMB signing protect, and what does encryption add?",
+        "options": [
+          "Signing: confidentiality; encryption adds integrity in transit",
+          "Signing: files at rest; encryption adds files in transit",
+          "Signing: the password; encryption adds the share name",
+          "Signing: integrity; encryption adds confidentiality in transit"
+        ],
+        "answer": 3,
+        "explanation": "The receiver can tell if a signed message was changed; encryption stops anyone on the path reading it, and includes signing."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does neither SMB signing nor SMB encryption protect?",
+        "options": [
+          "Files at rest on the server's disk",
+          "Messages crossing the network",
+          "The share's contents while being copied",
+          "The integrity of each SMB message"
+        ],
+        "answer": 0,
+        "explanation": "Files at rest need disk encryption."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which defense would have reduced the harm WannaCry caused?",
+        "options": [
+          "Requiring SMB signing on every share",
+          "Moving file shares from port 445 to 139",
+          "Applying MS17-010 and disabling SMBv1",
+          "Turning on guest read access for backups"
+        ],
+        "answer": 2,
+        "explanation": "Any of: apply MS17-010, disable SMBv1, block port 445 from the internet and networks with no reason to reach it, replace unsupported Windows versions."
+      }
+    ],
+    "LDAP directories": [
+      {
+        "type": "fill",
+        "prompt": "Write the DN for a group named admins (cn) in organizational unit Groups under dc=lab,dc=test.",
+        "accepted": [
+          "cn=admins,ou=Groups,dc=lab,dc=test",
+          "cn=admins, ou=Groups, dc=lab, dc=test"
+        ],
+        "explanation": "The entry's own name first, then its organizational unit, then the domain components."
+      },
+      {
+        "type": "choice",
+        "prompt": "\"Our app uses a simple bind, but it's on the internal network, so it's fine.\" What's wrong?",
+        "options": [
+          "A simple bind sends the password unencrypted; anyone capturing that network can read it",
+          "A simple bind only works over the internet, so internal apps fail",
+          "A simple bind locks the account after one wrong password",
+          "A simple bind sends no password at all, so anyone can bind"
+        ],
+        "answer": 0,
+        "explanation": "RFC 4513 says the mechanism isn't suitable without confidentiality protection. An attacker on a compromised laptop can capture it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the fix for that simple bind?",
+        "options": [
+          "LDAP on port 389 with a longer password",
+          "StartTLS after the bind succeeds",
+          "LDAPS on port 636, or StartTLS before the bind",
+          "An anonymous bind instead of a simple bind"
+        ],
+        "answer": 2,
+        "explanation": "The password must be protected before it is sent."
+      },
+      {
+        "type": "fill",
+        "prompt": "Write a filter matching objectClass person AND uid akim.",
+        "accepted": [
+          "(&(objectClass=person)(uid=akim))",
+          "(&(uid=akim)(objectClass=person))"
+        ],
+        "explanation": "Search base ou=People,dc=lab,dc=test with scope sub (one also works if every person sits directly under ou=People)."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Walk down a DN": [
+      {
+        "type": "fill",
+        "prompt": "Which of the four printed lines is the entry's own name?",
+        "accepted": [
+          "uid=akim",
+          "uid = akim"
+        ],
+        "explanation": "The lines walk down the tree: dc=test, dc=lab, ou=People, uid=akim."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why do real tools use a proper DN parser instead of splitting at commas?",
+        "options": [
+          "A real value can contain an escaped comma",
+          "DNs never contain commas in real directories",
+          "Commas mean OR in a DN, so splitting changes it",
+          "Python can't split text that contains an equals sign"
+        ],
+        "answer": 0,
+        "explanation": "Splitting works for these simple DNs only."
+      }
+    ],
+    "Part 2: See why filter input must be escaped": [
+      {
+        "type": "choice",
+        "prompt": "What does the careless line's (uid=*) match?",
+        "options": [
+          "Only a user whose uid is literally a star",
+          "No entries, because * is not a valid uid",
+          "Only the first user in the directory",
+          "Every entry that has a uid, which means every user"
+        ],
+        "answer": 3,
+        "explanation": "It's a presence filter."
+      },
+      {
+        "type": "fill",
+        "prompt": "What does the escaped line print for the input *?",
+        "accepted": [
+          "(uid=\\2a)",
+          "uid=\\2a"
+        ],
+        "explanation": "\\2a matches only a uid that really is a star. RFC 4515 replaces \\, *, (, ) and NUL with a backslash and two hex digits."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would the careless line build if the attacker typed jdoe)(uid=*?",
+        "options": [
+          "(uid=jdoe\\29\\28uid=\\2a), one harmless value",
+          "(uid=jdoe)(uid=*), the attacker's own filter pieces",
+          "(uid=jdoe), because the rest is ignored",
+          "An error, because the parentheses don't match"
+        ],
+        "answer": 1,
+        "explanation": "The escaped line would build (uid=jdoe\\29\\28uid=\\2a) instead."
+      }
+    ],
+    "Part 3: Build a DN and filters": [
+      {
+        "type": "fill",
+        "prompt": "(a) Write Alex Kim's DN.",
+        "accepted": [
+          "uid=akim,ou=People,dc=lab,dc=test",
+          "uid=akim, ou=People, dc=lab, dc=test"
+        ],
+        "explanation": "Four comma-separated parts, most specific first."
+      },
+      {
+        "type": "fill",
+        "prompt": "(b) Write a filter for all person entries whose mail ends in @lab.test.",
+        "accepted": [
+          "(&(objectClass=person)(mail=*@lab.test))",
+          "(&(mail=*@lab.test)(objectClass=person))"
+        ],
+        "explanation": "The * wildcard matches anything before @lab.test."
+      },
+      {
+        "type": "fill",
+        "prompt": "(c) Write a filter matching the entry for akim or the entry for jdoe.",
+        "accepted": [
+          "(|(uid=akim)(uid=jdoe))",
+          "(|(uid=jdoe)(uid=akim))"
+        ],
+        "explanation": "| comes first, then each condition in its own parentheses."
+      }
+    ],
+    "Part 4: Review an SMB server": [
+      {
+        "type": "fill",
+        "prompt": "Name the share in the UNC path \\\\nas.lab.test\\backups.",
+        "accepted": [
+          "backups",
+          "\\\\nas.lab.test\\backups"
+        ],
+        "explanation": "The server is nas.lab.test and the share is backups."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which problem ranks first?",
+        "options": [
+          "SMBv1 allowed on the box",
+          "Port 139 open on the box",
+          "Port 445 open to staff only",
+          "Nightly copies of research"
+        ],
+        "answer": 0,
+        "explanation": "SMBv1 leaves the box open to its flaws, including the class WannaCry used. Fix: disable it; update or replace anything that needs it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is guest read access to backups serious?",
+        "options": [
+          "Guests can delete the backups but can't read them",
+          "Anyone on the staff network can read every research file without logging in",
+          "Guest access turns off SMB encryption for every share",
+          "Guest access opens port 445 to the internet"
+        ],
+        "answer": 1,
+        "explanation": "Fix: remove guest access; allow only the backup account and named administrators."
+      },
+      {
+        "type": "choice",
+        "prompt": "Signing, encryption or both for backups?",
+        "options": [
+          "Signing only: backups are copies, so confidentiality doesn't matter",
+          "Encryption only: signing would break guest access the share needs",
+          "Neither: port 445 is limited to the staff network already",
+          "Both: it carries unpublished research, needing integrity and confidentiality"
+        ],
+        "answer": 3,
+        "explanation": "Requiring signing also ends guest access. Port 139 open means NetBIOS session support is still on: disable it if nothing needs it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the setup do right?",
+        "options": [
+          "Port 445 is reachable only from the staff network, not the internet",
+          "It allows both SMBv1 and SMB 2 for compatibility",
+          "It gives guests read-only rather than full access",
+          "It keeps port 139 open for legacy clients"
+        ],
+        "answer": 0,
+        "explanation": "Even so, least privilege suggests only the backup server should reach it."
+      }
+    ],
+    "Part 5: Spot the bind-order mistake": [
+      {
+        "type": "choice",
+        "prompt": "What is the risk in binding before StartTLS?",
+        "options": [
+          "StartTLS fails because the session is already authenticated",
+          "The bind is rejected because port 389 needs LDAPS",
+          "The password crosses the network readable on every connection",
+          "Only the search results are exposed, not the password"
+        ],
+        "answer": 2,
+        "explanation": "Encrypting what comes after doesn't help. RFC 4513 says StartTLS should come first."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the fix?",
+        "options": [
+          "StartTLS before the bind (refuse to bind if it fails), or ldaps:// on 636",
+          "A second simple bind after StartTLS to replace the first",
+          "Moving the tool to ldap:// on port 636",
+          "An anonymous bind followed by StartTLS"
+        ],
+        "answer": 0,
+        "explanation": "Change the order or the port."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would a domain controller in a new Windows Server 2025 AD deployment do with that bind?",
+        "options": [
+          "Accept it and log a warning, since signing is optional by default",
+          "Upgrade it to Kerberos automatically before checking the password",
+          "Reject it: LDAP signing is enforced by default, so simple binds over unencrypted connections fail",
+          "Accept it, because port 389 is always trusted inside a domain"
+        ],
+        "answer": 2,
+        "explanation": "The bind would fail."
+      }
+    ],
+    "Part 6: Try your own Samba and OpenLDAP": [
+      {
+        "type": "self",
+        "prompt": "If you ran the two lab commands against your own servers, was anything revealed without a password?",
+        "expected": "Your recorded commands and real output, with a yes or no and what was shown. If you only have WSL2, skip this part.",
+        "explanation": "Parts 1 to 5 practise every outcome of this lesson; this part is optional."
+      }
+    ]
+  }
+}

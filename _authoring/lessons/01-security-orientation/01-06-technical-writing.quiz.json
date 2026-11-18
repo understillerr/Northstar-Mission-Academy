@@ -1,0 +1,236 @@
+{
+  "lesson": "technical-writing",
+  "sections": {
+    "Technical and executive writing": [
+      {
+        "type": "choice",
+        "prompt": "A note says \"Checked the firewall, nothing suspicious.\" Which three evidence-note fields are missing?",
+        "options": [
+          "What I saw, Where, What it means",
+          "Author, note number, time written",
+          "When, How I found it, What I don't know",
+          "None: it is short but complete"
+        ],
+        "answer": 2,
+        "explanation": "Any three of: when (with a time zone), where (which firewall, which logs), how I found it, what I don't know, next step. \"Nothing suspicious\" is a conclusion, not an observation."
+      },
+      {
+        "type": "choice",
+        "prompt": "A pop-up appeared at 18:50 on October 23 in Phoenix (UTC-07:00). The log shows a login at 01:47 UTC on October 24. Which came first?",
+        "options": [
+          "The login, by 3 minutes",
+          "The pop-up, by 3 minutes",
+          "The pop-up, by 7 hours",
+          "The login, by 7 hours"
+        ],
+        "answer": 0,
+        "explanation": "18:50 at UTC-07:00 plus 7 hours is 01:50 UTC on October 24, so the login at 01:47 UTC came first. Read unconverted, the times look seven hours apart and in the wrong order."
+      },
+      {
+        "type": "fill",
+        "prompt": "Convert 02:40 Phoenix time (UTC-07:00) to UTC. Answer as HH:MM.",
+        "accepted": [
+          "09:40",
+          "9:40",
+          "09:40 UTC"
+        ],
+        "explanation": "For a minus offset, add the hours: 02:40 plus 7 hours is 09:40 UTC."
+      },
+      {
+        "type": "choice",
+        "prompt": "An executive summary says \"Correlation of auth.log events with the 203.0.113.45 IOC yielded one true positive.\" What's wrong?",
+        "options": [
+          "It is too short to count as an executive summary",
+          "It should include the exact log commands used",
+          "It uses active voice where passive is required",
+          "It is written in jargon the executive does not use"
+        ],
+        "answer": 3,
+        "explanation": "Better: \"One login to the portal came from the same outside address as the attempted break-in, and we're checking what that session did.\""
+      }
+    ],
+    "Diagrams and handoffs": [
+      {
+        "type": "choice",
+        "prompt": "A diagram has five unlabeled boxes joined by plain lines. What do you add first?",
+        "options": [
+          "Colors for each box and a company logo",
+          "Labels on the boxes and labels on the arrows",
+          "More boxes for every device on the network",
+          "A paragraph explaining the whole network"
+        ],
+        "answer": 1,
+        "explanation": "Box names let a reader find the real systems; arrow labels say what flows, with each arrow pointing from the system that starts the connection. Then mark trust boundaries."
+      },
+      {
+        "type": "choice",
+        "prompt": "What makes a trust boundary worth marking on a security diagram?",
+        "options": [
+          "Data changes trust level there, so attacks and controls cluster there",
+          "It shows where the network cables physically enter the building",
+          "It marks which systems are owned by the same department",
+          "It is required on every diagram by NIST SP 800-61"
+        ],
+        "answer": 0,
+        "explanation": "Attacks typically cross at trust boundaries, and controls such as firewalls and authentication sit there. Marking them shows where to look and where to defend."
+      },
+      {
+        "type": "choice",
+        "prompt": "In this course's diagrams, which way does an arrow point?",
+        "options": [
+          "From the system that holds the data to the one that receives a copy",
+          "From the system that starts the connection to the one that accepts it",
+          "From the most trusted system toward the least trusted system",
+          "From the newest system toward the oldest system on the network"
+        ],
+        "answer": 1,
+        "explanation": "That is what a firewall rule controls. If data mainly moves back the other way, as with a backup server copying from a database, the label says so."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the test of a good handoff note?",
+        "options": [
+          "It repeats every evidence note in full detail",
+          "It fits in one line with no actions listed",
+          "It is approved by the director before sending",
+          "The next person can continue without contacting you"
+        ],
+        "answer": 3,
+        "explanation": "Its four parts: status in one line, what's done (linked to evidence notes), what's next with owners, and what to watch for."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: an evidence note about your own computer": [
+      {
+        "type": "format",
+        "prompt": "Windows: the Version number printed by Get-CimInstance (form 10.0. plus five digits).",
+        "pattern": "^10\\.0\\.[0-9]{5}$",
+        "example": "10.0.26300",
+        "explanation": "On a Windows 11 Pro test VM it printed 10.0.26300; yours depends on your release. The five digits should match the first part of the OS build row. On macOS or Linux, skip this box."
+      },
+      {
+        "type": "format",
+        "prompt": "The UTC time printed by the ToUniversalTime command (yyyy-MM-dd HH:mm).",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}$",
+        "example": "2026-11-12 17:51",
+        "explanation": "Your time will differ. It should equal your local time with the offset applied (allow a minute)."
+      },
+      {
+        "type": "fill",
+        "prompt": "The lesson's Step 4 output was 2026-11-12 10:51 -07:00. What UTC time should Step 5 print? Answer as HH:MM.",
+        "accepted": [
+          "17:51",
+          "17:51 UTC"
+        ],
+        "explanation": "A minus offset means UTC is later: 10:51 plus 7 hours is 17:51, which matches the sample Step 5 output."
+      },
+      {
+        "type": "self",
+        "prompt": "Paste your evidence note (header line plus the seven fields).",
+        "expected": "Header with note number, name and time written. What I saw: exact edition, version and build. When: UTC and local time with the offset, agreeing. How I found it: the Settings path and the exact commands. What I don't know: for example whether updates are pending.",
+        "explanation": "Not scored. If a command failed, a note from the Settings page alone with the error under What I don't know is legitimate."
+      }
+    ],
+    "Part 2: rebuild a bad note": [
+      {
+        "type": "fill",
+        "prompt": "The first call came at 08:10 Phoenix time (UTC-07:00). What is that in UTC? Answer as HH:MM.",
+        "accepted": [
+          "15:10",
+          "15:10 UTC"
+        ],
+        "explanation": "08:10 plus 7 hours is 15:10 UTC. The reports ran 15:10 to 15:25 UTC, and 3 of 4 users worked again by 15:40 UTC."
+      },
+      {
+        "type": "choice",
+        "prompt": "Three of four users could connect after restarting. What confidence does \"the restart fixed it\" deserve?",
+        "options": [
+          "Low",
+          "High",
+          "Certain"
+        ],
+        "answer": 0,
+        "explanation": "Restarting was followed by success, but there is no evidence it was the cause, rlee never called back, and the log was not opened."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which belongs under \"What I don't know\"?",
+        "options": [
+          "Four staff saw \"Authentication failed\"",
+          "The analyst told each caller to restart",
+          "What vpn-01 logged between 15:10 and 15:40 UTC",
+          "Three of the four callers called back"
+        ],
+        "answer": 2,
+        "explanation": "The analyst did not open the vpn-01 log. Other unknowns: whether rlee can connect, how many were affected last Tuesday, and whether others failed without calling. The other three options are things the analyst saw or did."
+      },
+      {
+        "type": "self",
+        "prompt": "Paste your rebuilt evidence note.",
+        "expected": "EN-01 header; What I saw: 4 staff could not connect, all saw \"Authentication failed\"; When in UTC with Phoenix time and offset; Where: VPN service on vpn-01, reports by phone; How: phone reports only, log not opened; What it means: low confidence the restart was the cause, likely repeating (last Tuesday); at least three unknowns; Next step: call rlee by 16:30 UTC, network team reviews the vpn-01 log for both Tuesdays.",
+        "explanation": "Not scored. Check that \"prob fine\" is gone and that nothing is invented."
+      }
+    ],
+    "Part 3: the executive summary": [
+      {
+        "type": "choice",
+        "prompt": "Which may NOT appear in your summary for the manager?",
+        "options": [
+          "The server name vpn-01",
+          "\"Tuesday morning\"",
+          "\"Three were working again\"",
+          "A specific request with a time"
+        ],
+        "answer": 0,
+        "explanation": "The check: no server names, no error text, no time more precise than \"Tuesday morning\", and a last sentence that asks for something specific."
+      },
+      {
+        "type": "self",
+        "prompt": "Paste your three-to-five sentence summary.",
+        "expected": "\"On Tuesday morning four staff could not use the secure connection that lets them work from outside the office, and three were working again within half an hour. We have not yet confirmed that the fourth person is connected or found the cause, and the same thing happened last Tuesday. We need the network team to spend an hour this week reviewing the connection service's records for both mornings.\"",
+        "explanation": "Not scored: check for all five parts and a specific ask."
+      }
+    ],
+    "Part 4: a diagram that answers one question": [
+      {
+        "type": "choice",
+        "prompt": "Where does the trust boundary usually sit in \"How does my computer reach a website?\"",
+        "options": [
+          "Between your keyboard and your computer's screen",
+          "Between the website and its own database server",
+          "Between your home network and the internet, at the router",
+          "Between two browser tabs on your own computer"
+        ],
+        "answer": 2,
+        "explanation": "Every arrow points away from your computer toward the website, because your computer starts the connection. Add the date and \"drawn from general knowledge, not from a configuration.\""
+      },
+      {
+        "type": "self",
+        "prompt": "Paste your text diagram with its date line.",
+        "expected": "Your computer, router, internet provider and website; labeled boxes and arrows (for example \"Wi-Fi\", \"HTTPS 443\") pointing toward the website; a marked trust boundary; a date and a based-on line.",
+        "explanation": "Not scored."
+      }
+    ],
+    "Part 5: the handoff": [
+      {
+        "type": "choice",
+        "prompt": "Which is a specific next action with an owner, as a handoff needs?",
+        "options": [
+          "T. Nguyen: call rlee by 16:30 UTC and confirm they connect",
+          "Keep an eye on the VPN and see how it goes this week",
+          "Someone should probably look at the logs at some point",
+          "Restart vpn-01 if anything else seems a bit strange"
+        ],
+        "answer": 0,
+        "explanation": "Each next step names who does what and by when. The second example action: the network team reviews the vpn-01 log for 15:10 to 15:40 UTC today and last Tuesday morning."
+      },
+      {
+        "type": "self",
+        "prompt": "Paste your handoff note.",
+        "expected": "\"HANDOFF 2026-11-03 16:00 UTC, (your name) to T. Nguyen. Status: OPEN, not contained (cause unknown), low priority, 3 of 4 users working. Done: 4 failure reports recorded in EN-01; users told to restart. Next: 1. T. Nguyen: call rlee by 16:30 UTC. 2. Network team: review the vpn-01 log. Watch for: more than 4 users failing at once, or a failure that survives a restart; then raise priority and call the network team lead.\"",
+        "explanation": "Not scored. The test is whether T. Nguyen could act without calling you."
+      }
+    ]
+  }
+}

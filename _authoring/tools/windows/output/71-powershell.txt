@@ -1,0 +1,216 @@
+﻿PS> $PSVersionTable
+
+Name                           Value                                                                                                                                                                                        
+----                           -----                                                                                                                                                                                        
+PSVersion                      5.1.26100.9711                                                                                                                                                                               
+PSEdition                      Desktop                                                                                                                                                                                      
+PSCompatibleVersions           {1.0, 2.0, 3.0, 4.0...}                                                                                                                                                                      
+BuildVersion                   10.0.26100.9711                                                                                                                                                                              
+CLRVersion                     4.0.30319.42000                                                                                                                                                                              
+WSManStackVersion              3.0                                                                                                                                                                                          
+PSRemotingProtocolVersion      2.3                                                                                                                                                                                          
+SerializationVersion           1.1.0.1                                                                                                                                                                                      
+
+
+
+
+PS> Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber
+
+
+Caption     : Microsoft Windows 11 Pro
+Version     : 10.0.26300
+BuildNumber : 26300
+
+
+
+
+
+PS> Get-Command -Verb Get | Measure-Object
+
+Count
+-----
+  498
+
+
+
+
+PS> Get-Verb | Measure-Object
+
+Count
+-----
+   98
+
+
+
+
+PS> Get-Service -Name WinDefend, EventLog, Spooler
+
+Status   Name               DisplayName                           
+------   ----               -----------                           
+Running  EventLog           Windows Event Log                     
+Running  Spooler            Print Spooler                         
+Running  WinDefend          Microsoft Defender Antivirus Service  
+
+
+
+
+PS> Get-Service -Name EventLog | Get-Member -MemberType Property
+
+
+   TypeName: System.ServiceProcess.ServiceController
+
+Name                MemberType Definition                                                         
+----                ---------- ----------                                                         
+CanPauseAndContinue Property   bool CanPauseAndContinue {get;}                                    
+CanShutdown         Property   bool CanShutdown {get;}                                            
+CanStop             Property   bool CanStop {get;}                                                
+Container           Property   System.ComponentModel.IContainer Container {get;}                  
+DependentServices   Property   System.ServiceProcess.ServiceController[] DependentServices {get;} 
+DisplayName         Property   string DisplayName {get;set;}                                      
+MachineName         Property   string MachineName {get;set;}                                      
+ServiceHandle       Property   System.Runtime.InteropServices.SafeHandle ServiceHandle {get;}     
+ServiceName         Property   string ServiceName {get;set;}                                      
+ServicesDependedOn  Property   System.ServiceProcess.ServiceController[] ServicesDependedOn {get;}
+ServiceType         Property   System.ServiceProcess.ServiceType ServiceType {get;}               
+Site                Property   System.ComponentModel.ISite Site {get;set;}                        
+StartType           Property   System.ServiceProcess.ServiceStartMode StartType {get;}            
+Status              Property   System.ServiceProcess.ServiceControllerStatus Status {get;}        
+
+
+
+
+PS> Get-Service | Where-Object Status -eq Running | Measure-Object
+
+Count
+-----
+  152
+
+
+
+
+PS> Get-Service | Group-Object Status | Select-Object Name, Count
+
+Name    Count
+----    -----
+Stopped   192
+Running   152
+
+
+
+
+PS> Get-Process -Name svchost | Measure-Object
+
+Count
+-----
+   90
+
+
+
+
+PS> Get-Process -Name explorer, lsass, svchost -ErrorAction SilentlyContinue | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, Id, @{n="WorkingSetMB";e={[math]::Round($_.WorkingSet64/1MB,1)}}
+
+Name        Id WorkingSetMB
+----        -- ------------
+explorer 15196        484.3
+svchost   5764         57.8
+svchost  10756         47.5
+svchost   5776         43.8
+svchost  23832         41.8
+
+
+
+
+PS> "text" | Get-Member | Select-Object -First 3 ; (Get-Date) | Get-Member -MemberType Method | Select-Object -First 5
+
+
+   TypeName: System.String
+
+Name      MemberType Definition                                                                                                                                                   
+----      ---------- ----------                                                                                                                                                   
+Clone     Method     System.Object Clone(), System.Object ICloneable.Clone()                                                                                                      
+CompareTo Method     int CompareTo(System.Object value), int CompareTo(string strB), int IComparable.CompareTo(System.Object obj), int IComparable[string].CompareTo(string other)
+Contains  Method     bool Contains(string value)                                                                                                                                  
+
+
+   TypeName: System.DateTime
+
+Name            MemberType Definition                            
+----            ---------- ----------                            
+Add             Method     datetime Add(timespan value)          
+AddDays         Method     datetime AddDays(double value)        
+AddHours        Method     datetime AddHours(double value)       
+AddMilliseconds Method     datetime AddMilliseconds(double value)
+AddMinutes      Method     datetime AddMinutes(double value)     
+
+
+
+
+PS> Get-Service -Name EventLog | Select-Object Name, Status, StartType, DisplayName | ConvertTo-Json
+{
+    "Name":  "EventLog",
+    "Status":  4,
+    "StartType":  2,
+    "DisplayName":  "Windows Event Log"
+}
+
+
+PS> Get-ExecutionPolicy -List
+
+        Scope ExecutionPolicy
+        ----- ---------------
+MachinePolicy       Undefined
+   UserPolicy       Undefined
+      Process          Bypass
+  CurrentUser       Undefined
+ LocalMachine       Undefined
+
+
+
+
+PS> $ExecutionContext.SessionState.LanguageMode
+FullLanguage
+
+
+PS> powershell.exe -NoProfile -ExecutionPolicy Restricted -File C:\NorthstarLab\hello.ps1
+powershell.exe : File C:\NorthstarLab\hello.ps1 cannot be loaded because running scripts is disabled on this system. For more 
+At C:\Users\learner\Desktop\Cybersecurity Engineering - Mission Academy\_authoring\tools\windows\capture-module7.ps1:111 char:100
++ ... ello.ps1' { & powershell.exe -NoProfile -ExecutionPolicy Restricted - ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (File C:\Northst...stem. For more :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.
+    + CategoryInfo          : SecurityError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : UnauthorizedAccess
+
+
+PS> powershell.exe -NoProfile -ExecutionPolicy Restricted -Command (Get-Content C:\NorthstarLab\hello.ps1 -Raw)
+hello
+from
+a
+script
+file
+
+
+PS> Get-Content C:\NorthstarLab\hello.ps1 | powershell.exe -NoProfile -ExecutionPolicy Restricted -Command -
+hello from a script file
+
+
+PS> Get-Help Get-Service | Select-Object Name, Synopsis
+
+
+Name     : Get-Service
+Synopsis : 
+           Get-Service [[-Name] <string[]>] [-ComputerName <string[]>] [-DependentServices] [-RequiredServices] [-Include <string[]>] [-Exclude <string[]>] [<CommonParameters>]
+           
+           Get-Service -DisplayName <string[]> [-ComputerName <string[]>] [-DependentServices] [-RequiredServices] [-Include <string[]>] [-Exclude <string[]>] [<CommonParameters>]
+           
+           Get-Service [-ComputerName <string[]>] [-DependentServices] [-RequiredServices] [-Include <string[]>] [-Exclude <string[]>] [-InputObject <ServiceController[]>] [<CommonParameters>]
+           
+
+
+
+
+
+
+

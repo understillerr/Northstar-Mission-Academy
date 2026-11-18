@@ -1,0 +1,176 @@
+**********************
+Windows PowerShell transcript start
+Start time: 20261109155409
+Username: NSLAB-PC\learner
+RunAs User: NSLAB-PC\learner
+Configuration Name: 
+Machine: NSLAB-PC (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\system32\WindowsPowerShell\v1.0\PowerShell.exe -NoProfile -ExecutionPolicy Bypass -File C:\nsvm\capture-module7-vm.ps1 -Part Elevated
+Process ID: 6272
+PSVersion: 5.1.26100.9711
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9711
+BuildVersion: 10.0.26100.9711
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+=== Part Elevated 2026-11-09 15:54:09 -08:00
+PS> whoami /groups | findstr /i /c:"Mandatory Label"
+Mandatory Label\High Mandatory Level                          Label            S-1-16-12288
+PS> whoami /groups | findstr /i "Mandatory Label"
+Everyone                                                      Well-known group S-1-1-0      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Local account and member of Administrators group Well-known group S-1-5-114    Mandatory group, Enabled by default, Enabled group             
+BUILTIN\Administrators                                        Alias            S-1-5-32-544 Mandatory group, Enabled by default, Enabled group, Group owner
+BUILTIN\Users                                                 Alias            S-1-5-32-545 Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\INTERACTIVE                                      Well-known group S-1-5-4      Mandatory group, Enabled by default, Enabled group             
+CONSOLE LOGON                                                 Well-known group S-1-2-1      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Authenticated Users                              Well-known group S-1-5-11     Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\This Organization                                Well-known group S-1-5-15     Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Local account                                    Well-known group S-1-5-113    Mandatory group, Enabled by default, Enabled group             
+LOCAL                                                         Well-known group S-1-2-0      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\NTLM Authentication                              Well-known group S-1-5-64-10  Mandatory group, Enabled by default, Enabled group             
+Mandatory Label\High Mandatory Level                          Label            S-1-16-12288
+PS> whoami /priv | findstr /i Debug
+SeDebugPrivilege                          Debug programs                                                     Enabled
+PS> $PSVersionTable.PSVersion.ToString(); $PSVersionTable.BuildVersion.ToString()
+5.1.26100.9711
+10.0.26100.9711
+PS> (Get-Item C:\Windows\System32\ntoskrnl.exe).VersionInfo.FileVersion
+10.0.26100.9711 (WinBuild.160101.0800)
+PS> (Get-Item C:\Windows\System32\ntoskrnl.exe).VersionInfo.ProductVersion
+10.0.26100.9711
+PS> (Get-Item C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe).VersionInfo.FileVersion
+10.0.26100.8972 (WinBuild.160101.0800)
+PS> Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | Select-Object ProductName, EditionID, DisplayVersion, CurrentBuild, UBR | Format-List
+
+
+ProductName    : Windows 10 Pro
+EditionID      : Professional
+DisplayVersion : 26H2
+CurrentBuild   : 26300
+UBR            : 9711
+PS> Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System | Select-Object EnableLUA, ConsentPromptBehaviorAdmin, ConsentPromptBehaviorUser, PromptOnSecureDesktop | Format-List
+
+
+EnableLUA                  : 1
+ConsentPromptBehaviorAdmin : 5
+ConsentPromptBehaviorUser  : 3
+PromptOnSecureDesktop      : 1
+PS> Get-WindowsOptionalFeature -Online -FeatureName Sysmon
+
+
+FeatureName      : Sysmon
+DisplayName      : Sysmon
+Description      : Enables the Sysmon tool that monitors and logs specified system activity to the Windows event log
+RestartRequired  : Possible
+State            : Disabled
+CustomProperties : 
+                   ServerComponent\Description : Enables the Sysmon tool that monitors and logs specified system activity to the Windows event log
+                   ServerComponent\DisplayName : Sysmon
+                   ServerComponent\Id : 1337
+                   ServerComponent\Type : Feature
+                   ServerComponent\UniqueName : Sysmon
+                   ServerComponent\Deploys\Update\Name : Sysmon
+PS> Get-WindowsOptionalFeature -Online | Where-Object FeatureName -like '*ysmon*' | Select-Object FeatureName, State
+
+FeatureName       State
+-----------       -----
+Sysmon         Disabled
+Sysmon-Service Disabled
+--- Mission 7 step 6, elevated, with SilentlyContinue: counts
+PS> Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624,4625,4688; StartTime=(Get-Date).AddDays(-7)} -ErrorAction SilentlyContinue | Group-Object Id | Select-Object Name, Count
+
+Name Count
+---- -----
+4624   546
+4688    91
+--- 7.3 setup and worked example
+PS> New-Item -ItemType Directory -Force -Path C:\NorthstarLab\Reports\Q3 | Out-Null
+
+PS> Set-Content -Path C:\NorthstarLab\Reports\Q3\results.txt -Value 'Q3 test figures'
+
+PS> Get-LocalUser -Name nslab-user | Select-Object Name, Enabled
+
+Name       Enabled
+----       -------
+nslab-user    True
+PS> icacls C:\NorthstarLab\Reports
+C:\NorthstarLab\Reports BUILTIN\Administrators:(I)(OI)(CI)(F)
+                        NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+                        BUILTIN\Users:(I)(OI)(CI)(RX)
+                        NT AUTHORITY\Authenticated Users:(I)(M)
+                        NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+
+Successfully processed 1 files; Failed processing 0 files
+PS> icacls C:\NorthstarLab\Reports\Q3\results.txt
+C:\NorthstarLab\Reports\Q3\results.txt BUILTIN\Administrators:(I)(F)
+                                       NT AUTHORITY\SYSTEM:(I)(F)
+                                       BUILTIN\Users:(I)(RX)
+                                       NT AUTHORITY\Authenticated Users:(I)(M)
+
+Successfully processed 1 files; Failed processing 0 files
+PS> icacls C:\NorthstarLab\Reports\Q3 /inheritance:d
+processed file: C:\NorthstarLab\Reports\Q3
+Successfully processed 1 files; Failed processing 0 files
+PS> icacls C:\NorthstarLab\Reports\Q3 /remove:g "BUILTIN\Users"
+processed file: C:\NorthstarLab\Reports\Q3
+Successfully processed 1 files; Failed processing 0 files
+PS> icacls C:\NorthstarLab\Reports\Q3 /grant "nslab-user:(OI)(CI)R"
+processed file: C:\NorthstarLab\Reports\Q3
+Successfully processed 1 files; Failed processing 0 files
+PS> icacls C:\NorthstarLab\Reports\Q3
+C:\NorthstarLab\Reports\Q3 NSLAB-PC\nslab-user:(OI)(CI)(R)
+                           BUILTIN\Administrators:(OI)(CI)(F)
+                           NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+                           NT AUTHORITY\Authenticated Users:(M)
+                           NT AUTHORITY\Authenticated Users:(OI)(CI)(IO)(M)
+
+Successfully processed 1 files; Failed processing 0 files
+PS> icacls C:\NorthstarLab\Reports\Q3\results.txt
+C:\NorthstarLab\Reports\Q3\results.txt NSLAB-PC\nslab-user:(I)(R)
+                                       BUILTIN\Administrators:(I)(F)
+                                       NT AUTHORITY\SYSTEM:(I)(F)
+                                       NT AUTHORITY\Authenticated Users:(I)(M)
+
+Successfully processed 1 files; Failed processing 0 files
+PS> icacls C:\NorthstarLab\Reports\Q3 /deny "nslab-user:(W)"
+processed file: C:\NorthstarLab\Reports\Q3
+Successfully processed 1 files; Failed processing 0 files
+PS> icacls C:\NorthstarLab\Reports\Q3
+C:\NorthstarLab\Reports\Q3 NSLAB-PC\nslab-user:(DENY)(W)
+                           NSLAB-PC\nslab-user:(OI)(CI)(R)
+                           BUILTIN\Administrators:(OI)(CI)(F)
+                           NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+                           NT AUTHORITY\Authenticated Users:(M)
+                           NT AUTHORITY\Authenticated Users:(OI)(CI)(IO)(M)
+
+Successfully processed 1 files; Failed processing 0 files
+PS> icacls C:\NorthstarLab\Reports\Q3 /remove:g "NT AUTHORITY\Authenticated Users"
+processed file: C:\NorthstarLab\Reports\Q3
+Successfully processed 1 files; Failed processing 0 files
+PS> icacls C:\NorthstarLab\Reports\Q3
+C:\NorthstarLab\Reports\Q3 NSLAB-PC\nslab-user:(DENY)(W)
+                           NSLAB-PC\nslab-user:(OI)(CI)(R)
+                           BUILTIN\Administrators:(OI)(CI)(F)
+                           NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+
+Successfully processed 1 files; Failed processing 0 files
+--- cleanup
+PS> Remove-Item C:\NorthstarLab -Recurse -Force
+
+PS> Remove-LocalUser -Name nslab-user
+
+PS> Test-Path C:\NorthstarLab
+False
+PS> Get-LocalUser -Name nslab-user -ErrorAction SilentlyContinue | Measure-Object | Select-Object Count
+
+Count
+-----
+    0
+**********************
+Windows PowerShell transcript end
+End time: 20261109155428
+**********************
+

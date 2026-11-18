@@ -1,0 +1,30 @@
+REVIEW RECORD firewalls (Lesson 6.1, Firewalls)
+DATE: 2026-11-17
+CHECK 1: FIXED 24 facts sourced in this chat; the SYN retransmission timing was wrong for current kernels (see FIXES)
+CHECK 2: PASS 10 bash blocks run in WSL2 as learner (wsl-out\out-06-01-firewalls.txt): every output matches except two counters that differ by one packet run to run (port 80 rule 6 or 7 packets, established rule 11 or 12), now said in the lesson; Try it Parts 2 to 6 give exactly the answers' outputs (diff 20c20; 200 then curl 28 and 000; counters 1 and 3; 0% loss; order-a 200, order-b 000 with counter 3). The ufw block and the Windows PowerShell examples are described, not run, by design (they change a real firewall)
+CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 7, 7 choice and 1 fill quiz items); no wrong key; quiz 0:3 1:2 2:0 3:2 (7 choice), unchanged; module test (this lesson) 0:1 2:1
+CHECK 4: FIXED Try it Part 3's block comment said "run Part 2"; comments otherwise true; no em dash; links 200 (see HOW); minutes 100 plausible (Try it 45); 0 broken spans; picture added
+CHECK 5: PASS module check, see ids-ips.txt
+CHECK 6: PASS no carried items for this lesson; PHASE4-LOG.txt has nothing newer
+FIXES:
+- 06-01-firewalls.md point 2 under "Now read the counters": "Linux waits about 1 second ... doubles the wait each time, so the copies left at about 1 and 3 seconds" -> 1 second, then on kernels with tcp_syn_linear_timeouts (WSL2's 6.18 has it, value 4) 1 second again, so copies at about 1 and 2 seconds; on kernels without it the wait doubles (about 3 seconds); either way 3 packets
+- 06-01-firewalls.md Check your answers 5 and quiz item 6's explanation: same correction
+- 06-01-firewalls.md after Step 1's reading guide: one sentence that the port 80 and established counters can differ by one or two run to run, while the counts the lesson explains (1 and 3) don't
+- 06-01-firewalls.md Before you start: the nft line now says Lesson 4.5 installed nftables and to install only if nft --version says it isn't found
+- 06-01-firewalls.md Try it Part 3 block comment "run Part 2" -> "run the Part 3 test"
+- 06-01-firewalls.md Sources: added the kernel IP Sysctl page for tcp_syn_linear_timeouts
+- picture assets/06-01-rule-order.svg before "Stateless and stateful" (first match, the policy for the rest), alt text and a lead-in
+SOURCES:
+- Firewall definition, deny by default, few stateless-only firewalls, egress source filtering, September 2009: nvlpubs.nist.gov SP 800-41r1 PDF (WebFetch)
+- ct state new, established, related, invalid: wiki.nftables.org Matching connection tracking (WebFetch); RELATED includes an ICMP error: iptables-extensions(8) noble 1.8.10
+- nft -c checks without applying; add appends; iif/iifname; priority filter for 0: nft(8) noble 1.0.9 and the lesson's own nft list output in WSL2
+- RFC 4890 4.4.1 lists Destination Unreachable and Packet Too Big as must-not-drop: rfc4890.txt lines 967 to 975
+- 1-second initial RTO, doubling: rfc6298.txt lines 124, 157, 261; tcp_syn_linear_timeouts default 4, RTOs 1,1,1,1,1,2,4: docs.kernel.org ip-sysctl (WebFetch); value 4: /proc/sys/net/ipv4/tcp_syn_linear_timeouts in WSL2
+- nftables backend since 20.10, service disabled by default, ufw available but disabled: documentation.ubuntu.com security firewall (WebFetch)
+- nftables.service ExecStart=/usr/sbin/nft -f /etc/nftables.conf: nftables 1.0.9-1ubuntu0.1 deb; /etc/default/ufw INPUT DROP, OUTPUT ACCEPT: ufw 0.36.2-6 deb; ufw delete RULE: ufw(8)
+- nft in server image, not WSL image; install adds 3 packages (nftables, libnftables1, libnftnl11; libjansson4, libxtables12, libedit2 already in the WSL image): server.manifest, wsl.manifest; nftables and ufw in Desktop 24.04.4 and 24.04.5.1: desktop manifests
+- Windows Firewall name, Windows Defender Firewall in Services, defaults, Domain/Private/Public profiles: learn.microsoft.com windows-firewall (WebFetch); New-NetFirewallRule -DisplayName -Direction -Protocol -LocalPort -RemoteAddress (subnets) -Action: learn.microsoft.com (WebFetch)
+- unshare -r -n -m: the lab ran as learner in WSL2
+FOR OWNER: none
+VERIFY LATER: none
+HOW: blocks run by runblocks6.py through wslrun6.sh in Owner's WSL2 Ubuntu 24.04 (kernel 6.18.58) as learner, each lesson in its own HOME under /tmp/m6rev, sudo lines printed not run (reviews\phase4-m6-backup\wsl-out); 06-01, 06-04 and 06-05 also on the device VM (Ubuntu 22.04, nft 1.0.2; recorded, judged in WSL2). Man pages and package files from noble debs (apt download + dpkg-deb -x in WSL /tmp, nothing installed: wsl-out\man6.txt, man6b.txt); 19 RFC text files and the WSL, server and Desktop 24.04.4 and 24.04.5.1 manifests downloaded on the author's PC; Suricata 7.0.3 doc sources from the suricata-7.0.3 tag and kernel/hostap/squid sources from GitHub in the cloud workspace; web pages through WebFetch (summaries). 95 URLs requested from the author's PC (m6-linkstatus.txt): 88 returned 200, the 7 that returned 403 (cisco.com x3, nsa.gov, media.defense.gov, fcc.gov, gao.gov) opened in WebFetch.

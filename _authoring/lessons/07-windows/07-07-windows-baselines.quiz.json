@@ -1,0 +1,371 @@
+{
+  "lesson": "windows-baselines",
+  "sections": {
+    "Patching and security baselines": [
+      {
+        "type": "choice",
+        "prompt": "Get-HotFix doesn't list a particular update. Why can't you conclude it's missing?",
+        "options": [
+          "It lists only updates installed through Component Based Servicing",
+          "It lists only updates from the last 30 days",
+          "It lists only optional preview updates",
+          "It needs an Administrator window to list security updates"
+        ],
+        "answer": 0,
+        "explanation": "Updates installed by Windows Installer or the Windows Update site aren't returned."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should you check instead?",
+        "options": [
+          "The size of the Windows folder against last month",
+          "The date of the newest Defender signature file",
+          "The build against release health, and the update history",
+          "The list of services that are running now"
+        ],
+        "answer": 2,
+        "explanation": "Get-HotFix reads Win32_QuickFixEngineering, which shows only part of the picture."
+      },
+      {
+        "type": "choice",
+        "prompt": "A laptop missed last month's security update. What must it install?",
+        "options": [
+          "This month's update; it contains every earlier fix",
+          "Last month's first, then this month's",
+          "Every missed update, oldest first",
+          "Nothing until next month's preview"
+        ],
+        "answer": 0,
+        "explanation": "Monthly security updates are cumulative, because installing only some fixes causes reliability and security problems."
+      },
+      {
+        "type": "choice",
+        "prompt": "SMB signing isn't required on NSLAB-PC though Microsoft documents it as required on Windows 11 Pro 24H2. What should the review do?",
+        "options": [
+          "Turn signing on everywhere at once",
+          "Ignore it, since the documentation is wrong",
+          "Record it as a deviation, find the cause and decide after testing",
+          "Mark it Pass, because signing is optional"
+        ],
+        "answer": 2,
+        "explanation": "The output shows what is configured, not why. Assign someone to find the cause."
+      }
+    ],
+    "Server roles and features": [
+      {
+        "type": "choice",
+        "prompt": "Why is one role per server a security decision?",
+        "options": [
+          "It limits what one compromise can reach",
+          "It makes the server boot faster",
+          "It lets one license cover more roles",
+          "It removes the need for monthly patches"
+        ],
+        "answer": 0,
+        "explanation": "Fewer services and ports, less to attack and patch, and an attacker gets one job, not the domain controller too."
+      },
+      {
+        "type": "choice",
+        "prompt": "A colleague wants the web server role on the file server \"in case it's handy later\". Why not?",
+        "options": [
+          "Windows can't run both roles on one server",
+          "The web server role disables file sharing",
+          "It needs its own license per user",
+          "Least functionality: it's extra code, ports and patches for no benefit"
+        ],
+        "answer": 3,
+        "explanation": "\"Handy later\" roles are often the ones nobody remembers to secure."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does Server Core remove?",
+        "options": [
+          "Every network role except file sharing",
+          "The graphical desktop and components common roles don't need",
+          "The ability to patch the server",
+          "PowerShell and remote management"
+        ],
+        "answer": 1,
+        "explanation": "Less code means fewer vulnerabilities, fewer things to patch and a smaller attack surface. You manage it remotely."
+      },
+      {
+        "type": "fill",
+        "prompt": "Least functionality says a system should provide only the capabilities it ____.",
+        "accepted": [
+          "needs",
+          "needs to do its job"
+        ],
+        "explanation": "An unused role is attack surface with no benefit."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Read your version and build": [
+      {
+        "type": "fill",
+        "prompt": "Write the worked example's build as CurrentBuild.UBR.",
+        "accepted": [
+          "26300.9711",
+          "26300.9711 build"
+        ],
+        "explanation": "DisplayVersion 26H2, CurrentBuild 26300, UBR 9711."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the worked example, what did the registry product name say, unlike the Caption?",
+        "options": [
+          "Windows 10",
+          "Windows 11 Home",
+          "Windows Server 2025",
+          "Windows 11 Enterprise"
+        ],
+        "answer": 0,
+        "explanation": "That's why you read the Caption and the build, not the product name."
+      },
+      {
+        "type": "format",
+        "prompt": "Write your own build as CurrentBuild.UBR.",
+        "pattern": "^\\d{5}\\.\\d+$",
+        "example": "26300.9711",
+        "explanation": "Yours depends on your machine. 25H2 is build 26200, 24H2 26100."
+      }
+    ],
+    "Part 2: Compare with Microsoft's list": [
+      {
+        "type": "choice",
+        "prompt": "In the supplied data, is 26300.9711 current?",
+        "options": [
+          "Yes; it was the October security update",
+          "No; it's behind the November 10, 2026 update, a deviation",
+          "Yes; 26H2 is still serviced",
+          "No; 26H2 has reached end of updates"
+        ],
+        "answer": 1,
+        "explanation": "It was current when captured on October 30, 2026, but behind KB5132061 (26300.9974) by today's page."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which KB is the November 10, 2026 security update?",
+        "accepted": [
+          "KB5132061",
+          "5132061"
+        ],
+        "explanation": "Builds 26100.9974, 26200.9974 and 26300.9974."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which rows don't count when deciding whether a build is current?",
+        "options": [
+          "B monthly security updates",
+          "Rows for your own version",
+          "Rows from the current month",
+          "D previews and OOB out-of-band updates"
+        ],
+        "answer": 3,
+        "explanation": "The missing October preview and out-of-band update don't matter."
+      },
+      {
+        "type": "choice",
+        "prompt": "Until when does 26H2 Pro get updates?",
+        "options": [
+          "October 10, 2028",
+          "October 14, 2025",
+          "December 8, 2026",
+          "November 10, 2026"
+        ],
+        "answer": 0,
+        "explanation": "So the version is still serviced."
+      }
+    ],
+    "Part 3: Read the update record two ways": [
+      {
+        "type": "fill",
+        "prompt": "What ResultCode does a succeeded update show in the history?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "A ResultCode of 4 means an install failed: record it."
+      },
+      {
+        "type": "choice",
+        "prompt": "A KB appears in the history but not in Get-HotFix. What is it?",
+        "options": [
+          "A failed update that must be reinstalled",
+          "A preview that was rolled back",
+          "The Get-HotFix blind spot, not a missing update",
+          "An update for a different PC"
+        ],
+        "answer": 2,
+        "explanation": "Get-HotFix shows only part of the picture."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does this part filter the history for '????-?? Security Update*'?",
+        "options": [
+          "To skip the many Defender and app lines",
+          "To show only failed updates",
+          "To show only updates from this month",
+          "To hide updates installed as UTC times"
+        ],
+        "answer": 0,
+        "explanation": "The eight-entry history in Step 2 showed only Defender and app updates."
+      }
+    ],
+    "Part 4: Read the baseline settings": [
+      {
+        "type": "choice",
+        "prompt": "Get-WindowsOptionalFeature stops with \"The requested operation requires elevation.\" Why?",
+        "options": [
+          "SMB1 is already removed",
+          "The PC runs Home edition",
+          "The window isn't an Administrator window",
+          "The feature name is misspelled"
+        ],
+        "answer": 2,
+        "explanation": "Every command here still only reads."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did the worked example's test machine show for SMB1 and client signing?",
+        "options": [
+          "SMBv1 Disabled, client signing not required",
+          "SMBv1 Enabled, client signing required",
+          "SMBv1 Disabled, client signing required",
+          "SMBv1 Enabled, client signing not required"
+        ],
+        "answer": 0,
+        "explanation": "Plus insecure guest logons off, fDenyTSConnections 1, Guest and Administrator disabled, RunAsPPL 0."
+      },
+      {
+        "type": "fill",
+        "prompt": "What RunAsPPL value did the worked example's test machine show?",
+        "accepted": [
+          "0",
+          "zero"
+        ],
+        "explanation": "The clean VM showed 2: on without a UEFI lock."
+      },
+      {
+        "type": "choice",
+        "prompt": "RunAsPPL is blank. What do you record?",
+        "options": [
+          "0, off",
+          "2, on",
+          "Pass",
+          "Not set"
+        ],
+        "answer": 3,
+        "explanation": "Don't guess."
+      }
+    ],
+    "Part 5: Record the result": [
+      {
+        "type": "fill",
+        "prompt": "How many rows should the baseline table have?",
+        "accepted": [
+          "6",
+          "six"
+        ],
+        "explanation": "Update level, SMBv1, SMB client signing, Remote Desktop, Guest and Administrator, LSA protection."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the supplied data, which checks pass?",
+        "options": [
+          "SMB signing and LSA protection",
+          "SMBv1, Remote Desktop, Guest and Administrator",
+          "Update level and SMB signing",
+          "Every check passes"
+        ],
+        "answer": 1,
+        "explanation": "Deviations: SMB signing, LSA protection and, after November 10, 2026, the update level."
+      },
+      {
+        "type": "choice",
+        "prompt": "A command failed, so a row can't be filled. What goes in it?",
+        "options": [
+          "Not checked, and the reason",
+          "Pass, since nothing failed",
+          "Deviation, with no reason",
+          "The worked example's value"
+        ],
+        "answer": 0,
+        "explanation": "Don't mark it Pass."
+      }
+    ],
+    "Part 6: Decide the next steps": [
+      {
+        "type": "choice",
+        "prompt": "Which deviations should be tested before changing them on every machine?",
+        "options": [
+          "The update level only",
+          "SMB signing and LSA protection",
+          "None; change everything at once",
+          "Remote Desktop and Guest"
+        ],
+        "answer": 1,
+        "explanation": "Requiring SMB signing can break old file servers or devices; LSA protection can block old drivers and plug-ins."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the update deviation need no long test cycle?",
+        "options": [
+          "Updates can always be rolled back",
+          "Updates never break drivers",
+          "The update is already installed",
+          "Monthly security updates are the normal, mandatory path"
+        ],
+        "answer": 3,
+        "explanation": "Each deviation still gets an owner and a date."
+      }
+    ],
+    "Part 7: Plan a server": [
+      {
+        "type": "choice",
+        "prompt": "Which installation option fits the DHCP server, and why?",
+        "options": [
+          "Server Core, because nobody sits at it",
+          "Desktop Experience, for easier management",
+          "Server Core, because DHCP needs no network",
+          "Desktop Experience, because DHCP needs a GUI"
+        ],
+        "answer": 0,
+        "explanation": "Administrators manage it remotely with PowerShell."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why leave out the DNS Server role?",
+        "options": [
+          "DHCP and DNS can't run together",
+          "DNS needs a graphical desktop",
+          "Another server already provides it",
+          "DNS is installed by DHCP anyway"
+        ],
+        "answer": 2,
+        "explanation": "Web Server (IIS) is out because nobody asked for a website; Remote Desktop Services because admins manage it remotely."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which address is the only one allowed to manage the server?",
+        "accepted": [
+          "10.20.30.5",
+          "10.20.30.5/32"
+        ],
+        "explanation": "Enforced by the firewall."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which command does next month's check run?",
+        "options": [
+          "Get-WindowsFeature | Where-Object Installed",
+          "Get-HotFix | Sort-Object InstalledOn",
+          "Get-WindowsOptionalFeature -Online",
+          "Get-Service | Where-Object Status -eq Running"
+        ],
+        "answer": 0,
+        "explanation": "Any extra role is treated as drift."
+      }
+    ]
+  }
+}

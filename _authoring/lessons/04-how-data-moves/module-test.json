@@ -1,0 +1,185 @@
+{
+ "module": "4",
+ "questions": [
+  {
+   "type": "choice",
+   "prompt": "Which OSI layer and TCP/IP layer is \"a layer 2 issue\"?",
+   "options": [
+    "Data link, inside TCP/IP's link layer",
+    "Network, inside TCP/IP's internet layer",
+    "Physical, inside TCP/IP's link layer",
+    "Transport, inside TCP/IP's transport layer"
+   ],
+   "answer": 0,
+   "explanation": "Layer numbers come from OSI. TCP/IP's link layer covers OSI layers 1 and 2.",
+   "lesson": "network-layers"
+  },
+  {
+   "type": "fill",
+   "prompt": "Ethernet, IP and TCP headers of 14, 20 and 32 bytes wrap a 74-byte HTTP request. How big is the frame, in bytes?",
+   "accepted": [
+    "140",
+    "140 bytes"
+   ],
+   "explanation": "74 + 14 + 20 + 32 = 140.",
+   "lesson": "network-layers"
+  },
+  {
+   "type": "fill",
+   "prompt": "Shorten 2001:0db8:0000:0000:0000:0000:0000:0001.",
+   "accepted": [
+    "2001:db8::1",
+    "2001:db8::1/128"
+   ],
+   "explanation": "Drop leading zeros, then replace the long run of zero groups with ::.",
+   "lesson": "ip-addressing"
+  },
+  {
+   "type": "fill",
+   "prompt": "Broadcast address of 10.20.30.64/27?",
+   "accepted": [
+    "10.20.30.95",
+    "broadcast 10.20.30.95"
+   ],
+   "explanation": "A /27 is a block of 32 addresses: .64 to .95.",
+   "lesson": "ip-addressing"
+  },
+  {
+   "type": "choice",
+   "prompt": "A login comes from 169.254.40.2. What kind of address is that?",
+   "options": [
+    "Shared address space",
+    "Private-use",
+    "IPv4 link-local",
+    "Documentation"
+   ],
+   "answer": 2,
+   "explanation": "169.254.0.0/16. A host usually picks one only when it failed to get a real address.",
+   "lesson": "ip-addressing"
+  },
+  {
+   "type": "choice",
+   "prompt": "A switch gets a frame for a MAC it hasn't learned. What happens?",
+   "options": [
+    "It floods the frame and learns the sender's MAC",
+    "It drops the frame and sends an ARP request",
+    "It sends the frame to the router's port only",
+    "It holds the frame until the MAC is learned"
+   ],
+   "answer": 0,
+   "explanation": "Copies go out of every port except the incoming one; the source MAC is recorded against that port.",
+   "lesson": "switching"
+  },
+  {
+   "type": "choice",
+   "prompt": "Equal STP priorities; MACs end :3c, :0a and :51. Which is root?",
+   "options": [
+    "The switch ending :3c",
+    "The switch ending :51",
+    "The switch ending :0a",
+    "The first switch to boot"
+   ],
+   "answer": 2,
+   "explanation": "The lowest MAC gives the lowest bridge ID when priorities are equal.",
+   "lesson": "switching"
+  },
+  {
+   "type": "choice",
+   "prompt": "The gateway's MAC in your neighbor table changed with no hardware change. What do you suspect?",
+   "options": [
+    "MAC flooding",
+    "ARP spoofing",
+    "VLAN hopping",
+    "A spanning tree loop"
+   ],
+   "answer": 1,
+   "explanation": "ARP receivers update their tables without checking that the sender owns the address.",
+   "lesson": "switching"
+  },
+  {
+   "type": "choice",
+   "prompt": "A SYN gets a RST back. What have you learned?",
+   "options": [
+    "The host is down and the last router answered on its behalf",
+    "A firewall on the path dropped the SYN before it arrived",
+    "The service is stopped and must be started again on the host",
+    "The host is up and nothing accepted a connection at that port and address"
+   ],
+   "answer": 3,
+   "explanation": "The reset comes from the host's own TCP software. The program may be bound to another address, such as loopback.",
+   "lesson": "tcp-udp"
+  },
+  {
+   "type": "choice",
+   "prompt": "Hundreds of CLOSE-WAIT connections on a server never go away. Who is at fault?",
+   "options": [
+    "The clients, which never sent their FIN packets",
+    "The server's application, which isn't closing its sockets",
+    "The network, which is dropping the final ACKs",
+    "The server's kernel, which ran out of ports"
+   ],
+   "answer": 1,
+   "explanation": "CLOSE-WAIT: the other side sent its FIN and the local application hasn't closed.",
+   "lesson": "tcp-udp"
+  },
+  {
+   "type": "fill",
+   "prompt": "Routes: default via .1, 10.20.40.0/24 via 10.20.30.5, 10.20.40.128/25 via 10.20.30.9. Next hop for 10.20.40.200?",
+   "accepted": [
+    "10.20.30.9",
+    "via 10.20.30.9"
+   ],
+   "explanation": "Longest prefix wins: /25 over /24 over the default.",
+   "lesson": "routing-and-nat"
+  },
+  {
+   "type": "choice",
+   "prompt": "An outside site logs an attack from your public address. What maps it to an internal host?",
+   "options": [
+    "The router's translation log, with accurate time",
+    "The outside site's log, which has the inside address",
+    "The internal hosts' browser histories",
+    "A traceroute from the outside site"
+   ],
+   "answer": 0,
+   "explanation": "PAT makes every internal host share the public address; only the translation record maps the port back.",
+   "lesson": "routing-and-nat"
+  },
+  {
+   "type": "fill",
+   "prompt": "Largest ping -M do -s payload across a 1,500-byte MTU?",
+   "accepted": [
+    "1472",
+    "1,472"
+   ],
+   "explanation": "1,500 minus 20 bytes of IPv4 header minus 8 bytes of ICMP header.",
+   "lesson": "routing-and-nat"
+  },
+  {
+   "type": "choice",
+   "prompt": "Unsure what's wrong, which filter should you keep narrow?",
+   "options": [
+    "The capture filter",
+    "The display filter",
+    "Both filters",
+    "Neither filter"
+   ],
+   "answer": 1,
+   "explanation": "A too-narrow capture filter loses packets for good; a display filter only hides them.",
+   "lesson": "packet-capture"
+  },
+  {
+   "type": "choice",
+   "prompt": "Ping works but curl to the web port fails. What next?",
+   "options": [
+    "Check the cable and the link light on the server",
+    "Check the workstation's default route with ip route",
+    "Check the server's address with ip -br addr",
+    "Check what listens on that port, with ss -tln on the server"
+   ],
+   "answer": 3,
+   "explanation": "Link, address, route and basic reachability are already proven.",
+   "lesson": "packet-capture"
+  }
+ ]
+}

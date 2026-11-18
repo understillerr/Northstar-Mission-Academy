@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="430" viewBox="0 0 860 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The Linux directory tree from the root /: etc for configuration, var/log for logs, home for users, root for the superuser, tmp writable by everyone, usr/bin for programs, and bin as a symbolic link to usr/bin. Blue arrows show the relative path ../tmp from /var/log going up to /var and down to /var/tmp, not /tmp.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="430" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">One tree from the root, and a relative path inside it</text>
+<rect x="400" y="48" width="60" height="34" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="430" y="70" font-size="16" text-anchor="middle" font-weight="bold" fill="#175cd3" font-family="Consolas, Courier New, monospace">/</text>
+<line x1="430" y1="82" x2="70" y2="128" stroke="#667085" stroke-width="1.5"/>
+<rect x="40" y="128" width="60" height="32" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="2"/>
+<text x="70" y="149" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">etc</text>
+<text x="70" y="178" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">configuration</text>
+<line x1="430" y1="82" x2="190" y2="128" stroke="#667085" stroke-width="1.5"/>
+<rect x="160" y="128" width="60" height="32" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="2"/>
+<text x="190" y="149" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">var</text>
+<line x1="430" y1="82" x2="310" y2="128" stroke="#667085" stroke-width="1.5"/>
+<rect x="280" y="128" width="60" height="32" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="2"/>
+<text x="310" y="149" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">home</text>
+<text x="310" y="178" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">users' homes</text>
+<line x1="430" y1="82" x2="430" y2="128" stroke="#667085" stroke-width="1.5"/>
+<rect x="400" y="128" width="60" height="32" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="2"/>
+<text x="430" y="149" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">root</text>
+<text x="430" y="178" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">superuser's home</text>
+<line x1="430" y1="82" x2="550" y2="128" stroke="#667085" stroke-width="1.5"/>
+<rect x="520" y="128" width="60" height="32" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="2"/>
+<text x="550" y="149" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">tmp</text>
+<text x="550" y="178" font-size="11" text-anchor="middle" font-weight="normal" fill="#b42318">anyone can write</text>
+<line x1="430" y1="82" x2="670" y2="128" stroke="#667085" stroke-width="1.5"/>
+<rect x="640" y="128" width="60" height="32" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="2"/>
+<text x="670" y="149" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">usr</text>
+<line x1="430" y1="82" x2="790" y2="128" stroke="#667085" stroke-width="1.5"/>
+<rect x="760" y="128" width="60" height="32" rx="6" fill="#ffffff" stroke="#b54708" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="790" y="149" font-size="13" text-anchor="middle" font-weight="normal" fill="#b54708" font-family="Consolas, Courier New, monospace">bin</text>
+<text x="790" y="178" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">symlink to usr/bin</text>
+<line x1="190" y1="160" x2="130" y2="228" stroke="#667085" stroke-width="1.5"/>
+<line x1="190" y1="160" x2="250" y2="228" stroke="#667085" stroke-width="1.5"/>
+<rect x="100" y="228" width="60" height="32" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="2"/>
+<text x="130" y="249" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">log</text>
+<text x="130" y="278" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">logs: look here first</text>
+<rect x="220" y="228" width="60" height="32" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="2"/>
+<text x="250" y="249" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">tmp</text>
+<line x1="310" y1="160" x2="330" y2="300" stroke="#667085" stroke-width="1.5"/>
+<rect x="290" y="300" width="80" height="32" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="2"/>
+<text x="330" y="321" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">analyst</text>
+<line x1="330" y1="332" x2="330" y2="360" stroke="#667085" stroke-width="1.5"/>
+<rect x="280" y="360" width="100" height="32" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="2"/>
+<text x="330" y="381" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">shelldemo</text>
+<line x1="670" y1="160" x2="670" y2="228" stroke="#667085" stroke-width="1.5"/>
+<rect x="640" y="228" width="60" height="32" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="2"/>
+<text x="670" y="249" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">bin</text>
+<text x="670" y="278" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">programs users run</text>
+<path d="M800,190 C800,230 750,244 704,244" fill="none" stroke="#b54708" stroke-width="2" marker-end="url(#ar)" stroke-dasharray="6 4"/>
+<path d="M112,228 C80,200 150,170 178,162" fill="none" stroke="#175cd3" stroke-width="2" marker-end="url(#ar)"/>
+<text x="70" y="205" font-size="14" text-anchor="middle" font-weight="bold" fill="#175cd3" font-family="Consolas, Courier New, monospace">..</text>
+<path d="M205,162 C240,180 252,200 252,226" fill="none" stroke="#175cd3" stroke-width="2" marker-end="url(#ar)"/>
+<text x="262" y="205" font-size="12" text-anchor="start" font-weight="bold" fill="#175cd3" font-family="Consolas, Courier New, monospace">tmp</text>
+<rect x="470" y="320" width="360" height="86" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="1"/>
+<text x="650" y="344" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Working directory: /var/log</text>
+<text x="650" y="366" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">relative ../tmp = up to /var, then tmp = /var/tmp</text>
+<text x="650" y="388" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">absolute /tmp = always the tmp under the root</text>
+</svg>

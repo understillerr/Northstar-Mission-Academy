@@ -1,0 +1,566 @@
+---
+id: alert-triage
+title: Alert triage and the SOC workflow
+module: 14
+uses: [ids-ips, siem-and-edr]
+concepts:
+  - Triage and lifecycle
+  - SOC tiers, queues, playbooks and shift handoff
+minutes: 100
+status: draft
+verified: 2026-11-05
+---
+
+# Alert triage and the SOC workflow
+
+## Why this matters
+
+At 23:18 UTC on January 20, 2022, Okta's security team received an alert that a new factor had been added to the Okta account of a support engineer who worked for Sitel, one of Okta's contractors, from a new location. Okta's own timeline shows what happened next: 28 minutes later the team had investigated the alert and escalated it to a security incident, and at 00:28 on January 21 the Service Desk terminated the user's sessions and suspended the account. That's fast, well-run triage.
+
+Then the case left the SOC's hands. Okta notified Sitel, Sitel hired a forensic firm, and Okta waited. Sitel's report later showed a five-day window, January 16 to 21, when the attacker had access to Sitel's environment. Okta received that summary report on March 17, and only after the Lapsus$ group posted screenshots on March 22 did Okta connect them to the January alert. Okta's final investigation, concluded in April 2022, found that the attacker had controlled the Sitel engineer's workstation for 25 consecutive minutes on January 21 and had accessed two active customer tenants. Okta's chief security officer later wrote that once Okta received the Sitel summary report, "we should have moved more swiftly to understand its implications," and the company acknowledged it should have more actively compelled information from Sitel.
+
+The alert was triaged in minutes. What failed was what happens after triage: who owns the follow-up, when it's checked, and when a case is truly closed. This lesson covers both halves: deciding quickly what an alert means and how urgent it is, and running the queue, escalations and handoffs so that nothing important is left waiting on someone else.
+
+## Before you start
+
+This lesson builds on these:
+
+- True positives and false positives, and alert fatigue, from [Intrusion detection and prevention](lesson:ids-ips).
+- The SOC and the SOC analyst role, from [Security roles and career paths](lesson:careers), and handoff notes, from [Writing up your work](lesson:technical-writing).
+- Alerts with levels from a SIEM, from [SIEM, EDR, NDR and XDR](lesson:siem-and-edr), and source health, from [The collection pipeline](lesson:log-pipeline).
+- Change records and emergency changes, from [Change control and control validation](lesson:change-control).
+- Insider and third-party access, from [Insiders and third parties](lesson:insider-threats).
+- Your terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The worked examples need `python3` and `jq`. If `jq --version` fails, install jq first (about 64 kB); it's the same tool as in [Working with data: CSV, JSON, regex and SQL](lesson:data-formats). The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, jq 1.7.1; on Ubuntu 24.04 `jq --version` prints `jq-1.7` for that package) in November 2026. The install command below changes the system: run it only in WSL2 or the lab guest. If you can't install software, read the jq commands and compare with the captured outputs.
+
+```
+sudo apt install jq
+```
+
+## What you'll be able to do
+
+- Triage an alert: decide whether it's real, what it affects, and how urgent it is.
+- Rank an alert queue by priority using rule severity, asset criticality and confidence.
+- Close alerts with the right disposition, including benign true positives, and say what evidence supports it.
+- Describe SOC tiers, escalation and playbooks, and measure a queue against its service levels.
+- Write a shift handoff that leaves no alert without an owner.
+
+## Triage and lifecycle
+
+### The problem
+
+A SOC receives far more alerts than it can investigate deeply. Most are noise, some are expected activity, and a few are the start of an intrusion. Treat every alert the same and the important ones wait behind the trivial ones; skim them all and the important ones get closed by mistake. Triage is the skill of spending the first few minutes on each alert well.
+
+### What triage is
+
+**Triage** is the quick first assessment of an alert to decide whether it reflects real activity, what it affects, how urgent it is, and what happens next: close it, keep investigating, or escalate. The word comes from emergency medicine, and the idea is the same: sort first, treat in order.
+
+A good triage answers four questions, usually in this order, using the alert itself and quick lookups (the SIEM search, the asset inventory, the change calendar):
+
+1. **Is it real?** Does the evidence show the activity the rule claims? Is the data trustworthy (source healthy, time correct, not a duplicate, as in Lesson 14.2)?
+2. **What does it affect?** Which host, user and data, and how important are they?
+3. **Is it expected?** Is there a change record, a known administrator task, a scheduled scan, a test?
+4. **What next?** Close with a reason, gather more evidence, or escalate now.
+
+### Priority and disposition
+
+Rules carry a severity, but severity alone isn't urgency. The same "admin group changed" alert matters more on a domain controller than on a lab printer. **Alert priority** is the urgency assigned to an alert for handling, usually combining the rule's severity with the importance of the affected asset and the confidence that the alert is accurate. Priority decides the order of the queue and the time allowed to respond.
+
+When triage or investigation ends, the alert gets a recorded outcome. An **alert disposition** is the recorded conclusion for an alert: typically true positive (escalated or handled), false positive, benign true positive, or duplicate, with the evidence that supports it. Two kinds are easy to confuse:
+
+- A false positive, from Lesson 6.6, is an alert on harmless activity that didn't actually happen the way the rule thought: the rule matched the wrong thing.
+- A **benign true positive** is an alert that correctly detected the activity it was written for, but the activity was authorized or expected, such as an administrator's approved change or a scheduled security test.
+
+The difference matters for tuning. A false positive means the rule is wrong and should be fixed. A benign true positive means the rule is right, and the fix (if any) is an exception tied to a change record, never silencing the rule. Measuring a rule's accuracy precisely is Lesson 15.3's subject.
+
+Products name these outcomes differently. Microsoft Sentinel, for example, closes an incident as True Positive (suspicious activity), Benign Positive (suspicious but expected), False Positive (incorrect alert logic, or incorrect data) or Undetermined. Undetermined is an honest outcome when the evidence runs out; it isn't a false positive. Whatever the labels, the questions are the same: did the activity happen as the rule describes, and was it authorized?
+
+An alert's life looks like this: *new* (in the queue), *acknowledged* (someone owns it), *in triage*, then either *closed* with a disposition, or *escalated* to an investigation, which may become an incident under the response process in Lesson 16.1. Okta's alert went from new to escalated in 28 minutes. Its weakness was afterwards: an escalated case needs an owner and a next check date, or it can sit "with the vendor" for two months.
+
+### Worked example: ranking Northstar's queue
+
+Northstar's overnight queue has seven alerts. Their times are in UTC, like every normalized event since Lesson 14.2; Northstar is in Phoenix (UTC-7 all year), so 09:15 UTC is 02:15 local, in the middle of jlee's night shift. This teaching model scores each alert as rule severity (1 to 3) times asset criticality (1 to 3, from the asset list) times the rule's confidence (0 to 1), and maps scores to P1 (5 and above), P2 (3 to just under 5) and P3 (below 3). The alerts and scores are made up for this lesson; real SOCs tune the weights to their own environment.
+
+**Linux**
+
+```bash
+# Make the lab folder and move into it
+mkdir -p ~/m14lab/alert-triage && cd ~/m14lab/alert-triage
+# Write assets.json: each host's criticality from 1 to 3 (sample data)
+cat > assets.json <<'EOF'
+{"dc01": 3, "dc02": 3, "fs01": 3, "portal01": 3, "ws07": 2, "ws12": 2, "jump01": 3, "lab-printer": 1}
+EOF
+# Write queue.jsonl: seven alerts with rule, severity, confidence, host and user (sample data)
+cat > queue.jsonl <<'EOF'
+{"id": "A-301", "time": "2026-11-05T09:15:03Z", "rule": "Office app started PowerShell", "severity": 3, "confidence": 0.9, "host": "ws07", "user": "jlee"}
+{"id": "A-302", "time": "2026-11-05T09:16:10Z", "rule": "Failed sign-ins", "severity": 1, "confidence": 0.5, "host": "dc01", "user": "dana"}
+{"id": "A-303", "time": "2026-11-05T09:18:44Z", "rule": "New scheduled task", "severity": 2, "confidence": 0.6, "host": "jump01", "user": "jdoe"}
+{"id": "A-304", "time": "2026-11-05T09:19:30Z", "rule": "Port scan from inside", "severity": 2, "confidence": 0.7, "host": "lab-printer", "user": null}
+{"id": "A-305", "time": "2026-11-05T09:20:41Z", "rule": "Regular connections to one address", "severity": 2, "confidence": 0.8, "host": "ws07", "user": null}
+{"id": "A-306", "time": "2026-11-05T09:21:05Z", "rule": "Admin group membership changed", "severity": 3, "confidence": 0.9, "host": "dc02", "user": "jdoe"}
+{"id": "A-307", "time": "2026-11-05T09:22:00Z", "rule": "Antivirus test file detected", "severity": 1, "confidence": 1.0, "host": "ws12", "user": "pwalsh"}
+EOF
+# Write triage.py: scores each alert as severity x asset criticality x confidence, gives it P1, P2 or P3 and sorts the queue
+cat > triage.py <<'EOF'
+#!/usr/bin/env python3
+"""Order an alert queue by priority (teaching model).
+priority score = rule severity (1-3) x asset criticality (1-3) x confidence (0-1)"""
+import json, sys
+
+crit = json.load(open(sys.argv[1]))
+alerts = [json.loads(l) for l in open(sys.argv[2])]
+for a in alerts:
+    a['score'] = round(a['severity'] * crit.get(a['host'], 1) * a['confidence'], 1)
+    a['priority'] = 'P1' if a['score'] >= 5 else 'P2' if a['score'] >= 3 else 'P3'
+for a in sorted(alerts, key=lambda a: (-a['score'], a['time'])):
+    print('%s  %s  score %4.1f  %-11s %-36s %s' % (a['priority'], a['id'], a['score'],
+          a['host'], a['rule'], a['user'] or '-'))
+EOF
+# Order the queue
+python3 triage.py assets.json queue.jsonl
+```
+
+```text
+P1  A-306  score  8.1  dc02        Admin group membership changed       jdoe
+P1  A-301  score  5.4  ws07        Office app started PowerShell        jlee
+P2  A-303  score  3.6  jump01      New scheduled task                   jdoe
+P2  A-305  score  3.2  ws07        Regular connections to one address   -
+P3  A-307  score  2.0  ws12        Antivirus test file detected         pwalsh
+P3  A-302  score  1.5  dc01        Failed sign-ins                      dana
+P3  A-304  score  1.4  lab-printer Port scan from inside                -
+```
+
+The queue is now in the order jlee, the night-shift analyst, should work it. A change to an admin group on a domain controller (A-306) comes first, because a domain controller is the most critical kind of asset and the rule is reliable. Office starting PowerShell on jlee's own workstation (A-301), the alert you met in Lesson 14.3, is also P1. A port scan from the lab printer (A-304) comes last: it's real-looking, but the printer has little to lose. Notice that the alert generated earliest isn't first. Queues are worked by priority, not arrival.
+
+Here's how the script does it. `json.load(open(sys.argv[1]))` reads the whole asset file as one JSON object, a dictionary from host name to criticality. The queue is JSON Lines, one JSON object per line, so the next line reads it with `json.loads(l)` once per line. `crit.get(a['host'], 1)` looks up the host's criticality and returns 1 if the host isn't in the list. That default is a teaching shortcut with a real danger: a new server nobody added to the asset list is scored as the least important asset in the building. A real SOC treats an unknown asset as a finding in itself and ranks it as if it were critical until someone checks; Try it part 2 shows the effect.
+
+`round(..., 1)` keeps one decimal, and the priority is set from that rounded score. The line `'P1' if ... else 'P2' if ... else 'P3'` is a chained conditional expression: Python tests the conditions left to right and uses the first one that's true. `sorted(alerts, key=lambda a: (-a['score'], a['time']))` sorts by a tuple. A `lambda` is a one-line function without a name; here it returns the sort key for each alert. Tuples compare item by item, so alerts are ordered by the first item and only ties fall through to the second. The minus sign puts the highest score first. The second item breaks ties by the earlier time, which works because ISO 8601 times written in the same format and the same zone (UTC, the `Z`) sort as text in time order. In the `print` line, `%4.1f` prints a number four characters wide with one decimal, and `%-11s` pads text to 11 characters, left-aligned, which lines up the columns.
+
+The multiplication and the cut-offs at 5 and 3 are this lesson's choice, not a standard. Real SIEM products each compute severity or risk scores their own way, and many SOCs add other factors, such as whether the user is an administrator.
+
+### Worked example: choosing dispositions
+
+jlee triages three alerts. No tool is needed; the reasoning is the skill.
+
+| Alert | What triage found | Disposition |
+| --- | --- | --- |
+| A-306: jdoe added to Domain Admins on dc02 | Change record CHG-1043 approves jdoe's temporary admin rights for an overnight DC upgrade window, 09:00 to 12:00 UTC (02:00 to 05:00 in Phoenix). The change came from jdoe's PAW, through the jump host, at 09:21. | **Benign true positive.** The rule worked; the change was authorized. Close it with the change ID, and add a check that the rights are removed at 12:00. |
+| A-304: port scan from lab-printer | The flagged traffic is the print server polling the printer's status on ports 9100 and 515 every night at 09:19 UTC. The rule counted the printer's replies as connections the printer started; the printer itself contacted no other host. | **False positive.** No scan happened: the rule matched the wrong thing by reading replies as outgoing connections. Close it and ask the detection team to fix the rule so it counts only connections the host starts. |
+| A-301: outlook.exe started PowerShell with an encoded command on ws07 | jlee hasn't run scripts from Outlook before; the command is encoded; the next alert on ws07 (A-305) shows a five-minute beacon to a new address (a connection repeated on a fixed timer, a common sign of command and control from [From foothold to impact](lesson:attack-progression)). | **True positive, escalate now.** Enough evidence to act: isolate ws07 with EDR and hand the case to Tier 2 with the evidence above. |
+
+The first row is the one beginners close wrongly in both directions: either they call it a false positive and tune the rule away, or they escalate an approved change. The change record decides it. And the A-306 disposition still includes a follow-up check, because "temporary admin rights" is exactly the kind of exception that quietly becomes permanent.
+
+The A-301 row also takes an action: isolating ws07 is containment, not triage, so the playbook must say in advance that Tier 1 may do it without waiting for approval, and for which alerts. EDR isolation (Lesson 14.3) blocks the host's network traffic, except its connection to the EDR service, and leaves it running. That protects evidence: RFC 3227, the classic guide to collecting evidence, ranks memory as more volatile than disk and says "Don't shutdown until you've completed evidence collection." Isolation still has a cost. It stops the user's work, and the same RFC warns that cutting a system off from the network can set off code written to destroy evidence when the connection is lost. That's why the playbook decides, in advance, which alerts justify it. Choosing between containment options is Lesson 16.3's subject.
+
+### Before you close an alert as benign
+
+Closing is the riskiest triage decision, because a closed alert gets no second look. CISA's federal incident response playbooks ask for procedures to "deconflict potential incidents with authorized activity", and NIST SP 800-61r3 says to apply incident criteria while considering known false positives. Before you close an alert as a benign true positive, check that:
+
+- **The record matches every detail.** The change record, ticket or test plan names the same account, the same asset, the same action and a window that covers the event time. Compare times in one zone: CHG-1043 is written in UTC, like the alert. A record for a different program, host or day doesn't count.
+- **The activity stayed inside what was approved.** jdoe was approved to join Domain Admins. Adding a second account, or working from a laptop instead of the PAW, falls outside it.
+- **Nothing nearby points the other way.** Look at the same user and host in the minutes around the alert. An approved change on a host that also raised an alert like A-301 isn't routine.
+- **The data can be trusted.** The source was healthy and its clock right (Lesson 14.2); a wrong clock can move an event into or out of a change window.
+- **The evidence is written down.** The disposition names the record and what you checked, so a reviewer can repeat it.
+
+If any check fails, it isn't benign yet: keep investigating or escalate. If the evidence runs out, record it as undetermined where your process allows that and say what's missing; never close an alert as benign to empty the queue.
+
+### Check your understanding
+
+1. Why did the domain controller alert rank above the workstation alert even though the workstation alert turned out to be the real attack? Is that a flaw in the model?
+2. A rule alerts every night when the backup service account reads every file on fs01. The backup is approved and expected. Which disposition is that, and what's the right long-term fix?
+3. What was strong about Okta's triage on January 20, 2022, and what lifecycle step was weak?
+
+## SOC tiers, queues, playbooks and shift handoff
+
+### The problem
+
+Triage is one person's skill. A SOC is a team working in shifts, around the clock, with too many alerts and finite expertise. Without structure, the easy alerts get done, the hard ones bounce between people, and alerts acknowledged at 16:55 are forgotten at 17:00. Structure is what makes speed repeatable.
+
+### Tiers and escalation
+
+Many SOCs organize work in levels. A **SOC tier** is a level of a SOC's escalation structure, defined by the work and expertise at that level. A common shape:
+
+- **Tier 1** monitors the queue, triages alerts, closes clear false positives and benign true positives, and escalates the rest with evidence.
+- **Tier 2** investigates escalated alerts in depth, scopes what happened and starts containment.
+- **Tier 3** handles the hardest investigations, hunts for threats no rule caught, and improves detections (Modules 15 and 19).
+
+**Escalation** is formally handing an alert or case to a higher tier, a specialist team or management, with the evidence gathered so far, because it needs more expertise, authority or urgency than the current owner has. Good escalation is a transfer of ownership, not a forwarded email: the receiver acknowledges it, and the sender knows who has it. The criteria are written down before they're needed. NIST's incident response guide, SP 800-61 Revision 3 (2025), says incidents are declared when adverse events meet defined incident criteria, and that escalation generally means increasing the resources or time frames given to an incident. NIST uses a separate word, elevation, for bringing in a higher level of management; many SOCs call both escalation, as this lesson does. A playbook line that starts "escalate if" is that criterion, written where the analyst will find it.
+
+Small teams like Northstar's often don't have three tiers. The functions still exist; jlee simply wears more than one hat, and pwalsh reviews their closed alerts.
+
+### Playbooks and service levels
+
+A **playbook** is a documented, step-by-step procedure for handling a specific type of alert or situation: what to check, what evidence to collect, what actions are allowed, when to escalate and to whom. A playbook for "Office app started PowerShell" might say: check the parent process and command line in EDR, check the user's recent sign-ins, search for other hosts contacting the same address, and if two of three are suspicious, isolate the host and escalate to Tier 2. Playbooks make triage consistent across analysts and shifts, and they're the starting point for automation in Lesson 14.6.
+
+Queues have time targets. A service level for a SOC queue typically sets how fast an alert of each priority must be acknowledged and resolved, for example P1 within 15 minutes, P2 within an hour, P3 within four hours. These are the SLO idea from Lesson 13.4 applied to people. Many SOCs call them SLAs (service level agreements) even when they're internal targets; strictly, an agreement is a commitment to a customer, often in a contract. The next example's output uses the short label SLA for Northstar's targets. Measuring them shows where the process breaks, as the next example does.
+
+Averaged over many alerts, time to acknowledge becomes mean time to acknowledge (MTTA). Teams also report mean time to detect (MTTD, from when the activity began to the first alert) and mean time to respond or resolve (MTTR; the R is used both ways, so check which one a report means). A single very slow alert pulls a mean up, and alerts nobody has acknowledged are left out of it entirely, so read these numbers with the queue beside them.
+
+### Shift handoff
+
+The most dangerous moment in a SOC is the end of a shift. A shift handoff is a handoff note, from [Writing up your work](lesson:technical-writing), with a specific job: every open alert or case is listed with its state, its owner and its next action, and nothing is left unowned. It's how Okta-style follow-up stops depending on someone remembering.
+
+### Worked example: measuring the queue
+
+Here is what happened to the seven alerts by the end of jlee's night shift at 13:00 UTC, which is 06:00 in Phoenix, when the day shift takes over. The record is made up for this lesson. A `jq` command measures time to acknowledge against Northstar's service levels (P1 15 minutes, P2 60, P3 240) and flags breaches; for alerts nobody acknowledged, it measures how long they've been waiting at 13:00.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m14lab/alert-triage
+# Write worked.jsonl: what happened to each alert during the shift, when it was acknowledged and closed (sample data)
+cat > worked.jsonl <<'EOF'
+{"id": "A-301", "priority": "P1", "created": "2026-11-05T09:15:03Z", "acked": "2026-11-05T09:19:40Z", "closed": null, "disposition": "escalated", "owner": "jlee"}
+{"id": "A-306", "priority": "P1", "created": "2026-11-05T09:21:05Z", "acked": "2026-11-05T09:58:12Z", "closed": "2026-11-05T10:20:00Z", "disposition": "benign true positive", "owner": "jlee"}
+{"id": "A-305", "priority": "P2", "created": "2026-11-05T09:20:41Z", "acked": "2026-11-05T09:31:02Z", "closed": null, "disposition": "escalated", "owner": "jlee"}
+{"id": "A-303", "priority": "P2", "created": "2026-11-05T09:18:44Z", "acked": "2026-11-05T10:40:15Z", "closed": null, "disposition": null, "owner": "jlee"}
+{"id": "A-304", "priority": "P3", "created": "2026-11-05T09:19:30Z", "acked": "2026-11-05T11:02:00Z", "closed": "2026-11-05T11:10:00Z", "disposition": "false positive", "owner": "jlee"}
+{"id": "A-302", "priority": "P3", "created": "2026-11-05T09:16:10Z", "acked": null, "closed": null, "disposition": null, "owner": null}
+{"id": "A-307", "priority": "P3", "created": "2026-11-05T09:22:00Z", "acked": "2026-11-05T09:40:00Z", "closed": "2026-11-05T09:41:00Z", "disposition": "benign true positive", "owner": "jlee"}
+EOF
+# For each alert, minutes until it was acknowledged (or still waiting at 13:00), against the SLA for its priority, marking BREACH
+jq -r --argjson sla '{"P1": 15, "P2": 60, "P3": 240}' '
+  def mins(a; b): ((b | fromdateiso8601) - (a | fromdateiso8601)) / 60 | floor;
+  (if .acked then mins(.created; .acked) else mins(.created; "2026-11-05T13:00:00Z") end) as $m
+  | "\(.id) \(.priority)  \(if .acked then "acknowledged after" else "still waiting after" end) \($m) min (SLA \($sla[.priority]))\(if $m > $sla[.priority] then "  BREACH" else "" end)"' worked.jsonl
+```
+
+```text
+A-301 P1  acknowledged after 4 min (SLA 15)
+A-306 P1  acknowledged after 37 min (SLA 15)  BREACH
+A-305 P2  acknowledged after 10 min (SLA 60)
+A-303 P2  acknowledged after 81 min (SLA 60)  BREACH
+A-304 P3  acknowledged after 102 min (SLA 240)
+A-302 P3  still waiting after 223 min (SLA 240)
+A-307 P3  acknowledged after 18 min (SLA 240)
+```
+
+The real attack (A-301) was picked up in 4 minutes. But two alerts breached: the domain controller change (A-306) waited 37 minutes because jlee was busy with A-301 and A-305, and the jump host's new scheduled task (A-303) waited 81 minutes. With one analyst and two P1s at once, a 15-minute target can't be met; that's a staffing or escalation-path finding, not a personal failing, and it's exactly the kind of evidence a SOC lead needs. A-302 hasn't breached yet, but its 240 minutes run out at 13:16, 16 minutes into the next shift, unless someone picks it up.
+
+Here's how the filter works. `-r` prints plain text instead of JSON strings in quotes. `--argjson sla '{...}'` hands the filter a JSON object as the variable `$sla`, so `$sla[.priority]` looks up the target for this alert's priority (15 for P1). `def mins(a; b): ...;` defines a small helper function with two arguments. Inside it, `fromdateiso8601` turns a time written exactly like `2026-11-05T09:15:03Z` into a count of seconds since January 1, 1970 UTC, so subtracting two of them gives the seconds between. `/ 60` turns that into minutes and `floor` drops the fraction, so 4 minutes 37 seconds becomes 4. `if .acked then ... else ... end` uses the acknowledgment time if there is one (a null counts as false) or the fixed shift-end time 13:00 if there isn't. `... as $m` saves the result under the name `$m` for the rest of the filter. The output line is one string, and each `\(...)` inside it is replaced by the value of the expression in the parentheses: that's jq's string interpolation.
+
+Two shortcuts are worth knowing. The shift-end time is typed into the filter instead of read from the clock, so every run gives the same answer. And dropping the seconds means an alert acknowledged after 15 minutes 59 seconds counts as 15, not a breach; a real case tool compares exact times.
+
+### Worked example: drafting the handoff
+
+This teaching tool drafts the handoff from the same record: open items first, with state and owner, then what was closed. One simplification first: in `worked.jsonl` the `disposition` field also holds `escalated`, so one field does two jobs, the alert's state and its outcome, and `handoff.py` prints it as the state. Escalated is a stage in the alert's life, not a conclusion. Real case tools keep a status (new, acknowledged, escalated, closed) separate from the disposition, which is set only when the case closes, by whoever closes it.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m14lab/alert-triage
+# Write handoff.py: drafts a shift handoff listing open items with their owner and the items closed this shift
+cat > handoff.py <<'EOF'
+#!/usr/bin/env python3
+"""Draft a shift handoff from the worked queue (teaching tool). Usage: handoff.py worked.jsonl"""
+import json, sys
+items = [json.loads(l) for l in open(sys.argv[1])]
+print('# Shift handoff, night shift to day shift, 2026-11-05 13:00 UTC (06:00 Phoenix)\n')
+print('## Open, needs action')
+for a in items:
+    if a['closed'] is None:
+        state = a['disposition'] or ('in triage' if a['acked'] else 'NOT STARTED')
+        print('- %s (%s): %s, owner %s' % (a['id'], a['priority'], state, a['owner'] or 'NONE'))
+print('\n## Closed this shift')
+for a in items:
+    if a['closed']:
+        print('- %s (%s): %s' % (a['id'], a['priority'], a['disposition']))
+EOF
+# Draft the handoff
+python3 handoff.py worked.jsonl
+```
+
+```text
+# Shift handoff, night shift to day shift, 2026-11-05 13:00 UTC (06:00 Phoenix)
+
+## Open, needs action
+- A-301 (P1): escalated, owner jlee
+- A-305 (P2): escalated, owner jlee
+- A-303 (P2): in triage, owner jlee
+- A-302 (P3): NOT STARTED, owner NONE
+
+## Closed this shift
+- A-306 (P1): benign true positive
+- A-304 (P3): false positive
+- A-307 (P3): benign true positive
+```
+
+The draft is a start, not the handoff. jlee still has to do three things a script can't:
+
+- **Reassign.** A-301 and A-305 are escalated but still list jlee as owner; they're going home. Each needs a named owner on the next shift (or in Tier 2) who acknowledges it.
+- **Add next actions.** "Escalated" says nothing about what's next. A good line reads: "A-301: ws07 isolated at 09:31; Tier 2 (pwalsh) scoping fs01 access; next check 14:00."
+- **Fix the orphan.** A-302 has no owner at all and will breach at 13:16. The handoff must give it one.
+
+And one closed item needs a follow-up: A-306's temporary admin rights end at 12:00. Did they? The handoff should say "checked at 12:05, removed" or carry it forward as open.
+
+### Check your understanding
+
+4. What's the difference between escalating an alert and forwarding it?
+5. Two P1 alerts arrive at once and there's one analyst. What should the playbook or process say, so the second doesn't simply breach?
+6. Why is a handoff line like "A-301: escalated" not good enough, and what should it contain instead?
+
+## Common mistakes
+
+**Working the queue in arrival order.** The oldest alert isn't the most urgent. Rank by priority (severity, asset criticality and confidence) and work from the top.
+
+**Calling expected activity a false positive.** If the rule detected exactly what it was written for, it's a benign true positive. Close it with the change or task reference; don't tune away a correct rule.
+
+**Closing an escalated case because someone else has it.** A case with a vendor, another team or Tier 2 still needs an owner who checks on it by a set time. Okta's January alert was handled in minutes; the follow-up drifted for weeks.
+
+**Letting playbooks live in people's heads.** Without written steps, two analysts handle the same alert two ways and a new analyst handles it neither way. Write playbooks for common alerts and update them after each incident.
+
+**Ending a shift with unowned alerts.** Every open alert needs a named owner, a state and a next action in the handoff, or it will breach unseen overnight.
+
+## Try it
+
+This exercise takes about 45 minutes and has seven parts. Each part says what it's for, what to do, what you should see and what to do if you see something else. Answers are under "Check your answers".
+
+**Before you start.** Stand in the lab folder and check that the worked-example files are there.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m14lab/alert-triage
+# Check the five files from the worked examples are here
+ls
+```
+
+You need `assets.json`, `queue.jsonl`, `triage.py`, `worked.jsonl` and `handoff.py`. If any is missing, or `cd` says there's no such directory, run the three worked-example blocks of this lesson again in order; each one rebuilds its files from scratch. Parts 1, 3 and 4 need `jq`. If you can't install it, read the commands, work the numbers by hand as the answers do, and compare with the captured outputs.
+
+**Part 1: Re-rate the printer.**
+
+**Purpose:** see that asset criticality alone can change an alert's priority.
+
+**Do:** suppose the lab printer is the one in the room where research samples are labeled, and Northstar rates it critical. Make a copy of the asset list with that one value changed, then score the queue against it. In the filter, `.["lab-printer"] = 3` sets the key `lab-printer` to 3; the key needs the quoted form in brackets because it contains a hyphen. `grep A-304` keeps only that alert's line.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m14lab/alert-triage
+# Copy the asset list with the printer rated 3 (critical)
+jq '.["lab-printer"] = 3' assets.json > assets-v2.json
+# Order the queue again and show only A-304
+python3 triage.py assets-v2.json queue.jsonl | grep A-304
+```
+
+**Expected:** one line for A-304. Note its score and priority and compare them with the worked example, where it was P3 with 1.4.
+
+**If it differs:** if nothing prints, run `cat assets-v2.json`; a jq error leaves the file empty, so check the quotes in the filter. If jq is missing, use the captured line in the answer.
+
+**Part 2: Find the asset the model forgets.**
+
+**Purpose:** see what the scorer does with a host that isn't in the asset list, and decide what to fix.
+
+**Do:** a new domain controller, dc03, went live last week, but nobody added it to `assets.json`. An alert arrives for it. Copy the queue, append the new alert with a heredoc and rank the queue again. Then add dc03 to a copy of the asset list and rank once more. `cp` makes a fresh copy each time you run the block, and `>>` appends to the copy instead of overwriting it.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m14lab/alert-triage
+# Copy the queue
+cp queue.jsonl queue-v3.jsonl
+# Append a new alert on dc03, a host the asset list doesn't know (>> appends)
+cat >> queue-v3.jsonl <<'EOF'
+{"id": "A-308", "time": "2026-11-05T09:23:12Z", "rule": "Admin group membership changed", "severity": 3, "confidence": 0.9, "host": "dc03", "user": "svc-deploy"}
+EOF
+# Order the new queue
+python3 triage.py assets.json queue-v3.jsonl
+# Copy the asset list with dc03 rated 3
+jq '.dc03 = 3' assets.json > assets-v3.json
+# Order the queue again and show only A-308
+python3 triage.py assets-v3.json queue-v3.jsonl | grep A-308
+```
+
+```text
+P1  A-306  score  8.1  dc02        Admin group membership changed       jdoe
+P1  A-301  score  5.4  ws07        Office app started PowerShell        jlee
+P2  A-303  score  3.6  jump01      New scheduled task                   jdoe
+P2  A-305  score  3.2  ws07        Regular connections to one address   -
+P3  A-308  score  2.7  dc03        Admin group membership changed       svc-deploy
+P3  A-307  score  2.0  ws12        Antivirus test file detected         pwalsh
+P3  A-302  score  1.5  dc01        Failed sign-ins                      dana
+P3  A-304  score  1.4  lab-printer Port scan from inside                -
+P1  A-308  score  8.1  dc03        Admin group membership changed       svc-deploy
+```
+
+**Expected:** the first run lists eight alerts; find A-308 and note where it ranks. The last line shows A-308 again, scored with dc03 rated critical. Work out both scores by hand from the formula and check they match. Then decide: what should change so this can't happen silently next time?
+
+**If it differs:** if A-308 is missing, the heredoc didn't finish: `EOF` must be alone on its line. If you see a `JSONDecodeError`, compare the alert line with the block above character by character.
+
+**Part 3: Measure the queue at 13:30.**
+
+**Purpose:** see an unowned alert breach, and learn to rerun a measurement for a different time without editing the filter by hand.
+
+**Do:** save the worked example's filter in a file, with the shift-end time replaced by a variable `$now` that you pass in with `--arg` (which passes text, where `--argjson` passes JSON). `-f ack.jq` tells jq to read the filter from that file. Run it first for 13:00, which must reproduce the worked example, then for 13:30, as if nobody had picked up A-302 by then.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m14lab/alert-triage
+# Write ack.jq: the SLA filter from the worked example, with the "now" time taken from $now
+cat > ack.jq <<'EOF'
+def mins(a; b): ((b | fromdateiso8601) - (a | fromdateiso8601)) / 60 | floor;
+(if .acked then mins(.created; .acked) else mins(.created; $now) end) as $m
+| "\(.id) \(.priority)  \(if .acked then "acknowledged after" else "still waiting after" end) \($m) min (SLA \($sla[.priority]))\(if $m > $sla[.priority] then "  BREACH" else "" end)"
+EOF
+# Check the SLAs as of 13:00 (--arg now passes the time, -f reads the filter file)
+jq -r --argjson sla '{"P1": 15, "P2": 60, "P3": 240}' --arg now 2026-11-05T13:00:00Z -f ack.jq worked.jsonl
+# Check them again as of 13:30
+jq -r --argjson sla '{"P1": 15, "P2": 60, "P3": 240}' --arg now 2026-11-05T13:30:00Z -f ack.jq worked.jsonl
+```
+
+```text
+A-301 P1  acknowledged after 4 min (SLA 15)
+A-306 P1  acknowledged after 37 min (SLA 15)  BREACH
+A-305 P2  acknowledged after 10 min (SLA 60)
+A-303 P2  acknowledged after 81 min (SLA 60)  BREACH
+A-304 P3  acknowledged after 102 min (SLA 240)
+A-302 P3  still waiting after 223 min (SLA 240)
+A-307 P3  acknowledged after 18 min (SLA 240)
+A-301 P1  acknowledged after 4 min (SLA 15)
+A-306 P1  acknowledged after 37 min (SLA 15)  BREACH
+A-305 P2  acknowledged after 10 min (SLA 60)
+A-303 P2  acknowledged after 81 min (SLA 60)  BREACH
+A-304 P3  acknowledged after 102 min (SLA 240)
+A-302 P3  still waiting after 253 min (SLA 240)  BREACH
+A-307 P3  acknowledged after 18 min (SLA 240)
+```
+
+**Expected:** the first seven lines match the worked example's output exactly. In the second seven, only one line changes. Which one, and why don't the others change?
+
+**If it differs:** if the first seven lines don't match the worked example, `worked.jsonl` or `ack.jq` has changed; rerun the worked example's block and this part's block. An error mentioning `$now` or `$sla` means one of the `--arg` or `--argjson` options is missing.
+
+**Part 4: Compute MTTA and see what it hides.**
+
+**Purpose:** compute a queue metric and judge what it leaves out.
+
+**Do:** `-s` (slurp) reads every line of the file into one array, so the filter can work across all alerts at once. `.[]` takes the alerts one by one, `select(.acked)` keeps only those with an acknowledgment time, and the square brackets around the whole expression collect the results back into an array of minutes. `add` sums the array and `length` counts it. The second command lists the IDs of alerts nobody acknowledged.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m14lab/alert-triage
+# Count the acknowledged alerts and their mean time to acknowledge in minutes (MTTA)
+jq -s '[.[] | select(.acked) | ((.acked | fromdateiso8601) - (.created | fromdateiso8601)) / 60] | {acknowledged: length, mtta_min: (add / length | floor)}' worked.jsonl
+# List the alerts nobody acknowledged
+jq -s '[.[] | select(.acked == null) | .id]' worked.jsonl
+```
+
+```text
+{
+  "acknowledged": 6,
+  "mtta_min": 42
+}
+[
+  "A-302"
+]
+```
+
+**Expected:** a small JSON object with the number of acknowledged alerts and their mean time to acknowledge in whole minutes, then a list of unacknowledged IDs. Decide: if you reported only the MTTA to the SOC lead, what would they not see?
+
+**If it differs:** if `acknowledged` isn't 6, `worked.jsonl` has changed; rebuild it from the worked example. Without `-s`, jq runs the filter on each line separately and `add` fails.
+
+**Part 5: Make the call.**
+
+**Purpose:** practise the analyst's decision, not the script.
+
+**Do:** three more alerts reach jlee's queue. For each one, write down the disposition (or why it can't have one yet), whether you close or escalate and to whom, what evidence you'd collect next, and what, if anything, should be tuned.
+
+| Alert | What triage found |
+| --- | --- |
+| A-309: "Failed sign-ins" on dc01 | 212 failed sign-ins in 4 minutes from 10.20.30.41, against 180 different accounts, one or two attempts each. The asset list doesn't name 10.20.30.41, and there's no change record or scheduled test. Two of the accounts signed in successfully from the same address a minute later. |
+| A-310: "Regular connections to one address" on ws07 | Same host, rule, event time (09:20:41) and source event ID as A-305. It reached the SIEM at 11:05, after the log forwarder on ws07 reconnected. |
+| A-311: "New scheduled task" on fs01, created by the backup service account | Change record CHG-0988 from last month installed the backup agent with a nightly task. This task runs C:\Users\Public\b.exe, not the agent's installed program, and was created at 10:52 UTC, outside any change window. |
+
+**Expected:** three short written decisions, each naming the evidence it rests on.
+
+**If it differs:** if you closed A-311 because a change record exists, reread "Before you close an alert as benign": a record only decides the case when its details match.
+
+**Part 6: Finish the handoff.**
+
+**Purpose:** turn the draft into a handoff that leaves nothing unowned.
+
+**Do:** count the open items with no owner, then save the draft to a file and rewrite it in any text editor (for example `nano handoff-final.md`) as jlee should leave it.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m14lab/alert-triage
+# Count the handoff lines that have no owner (NONE)
+python3 handoff.py worked.jsonl | grep -c NONE
+# Save the draft handoff to handoff-final.md, to rewrite by hand
+python3 handoff.py worked.jsonl > handoff-final.md
+```
+
+**Expected:** the first command prints a single number, the count of lines containing NONE. Your rewritten handoff gives every open item a named owner on the day shift, its state, what's been done with times, and a next action with a check time.
+
+**If it differs:** if the count is 0, `worked.jsonl` was edited; rebuild it from the worked example. If your rewrite still says just "escalated" anywhere, add who has it and what happens next.
+
+**Part 7: Write a playbook.**
+
+**Purpose:** write down the steps so the next analyst handles A-303 the same way.
+
+**Do:** write a five-step playbook for alert A-303 ("New scheduled task" on the jump host). Include what to check, which change records to look for, when to close as a benign true positive, and when to escalate.
+
+**Expected:** five numbered steps, each one an action an analyst can do, with a clear close condition and a clear escalate condition.
+
+**If it differs:** if a step says "investigate" without saying what to look at, replace it with the specific field, log or record to check.
+
+## Summary
+
+- Triage is the quick first assessment of an alert: is it real, what does it affect, is it expected, and what happens next.
+- Alert priority combines rule severity, asset criticality and confidence; queues are worked by priority, not arrival.
+- Every alert closes with a disposition and its evidence; a benign true positive is correct detection of authorized activity, closed with a change reference, not by tuning the rule away.
+- An alert moves from new to acknowledged, in triage, then closed or escalated; escalated cases still need an owner and a next check.
+- SOC tiers divide triage, investigation and hunting; escalation transfers ownership with evidence; playbooks make handling consistent.
+- Measuring time to acknowledge against service levels shows where the process breaks.
+- A shift handoff lists every open item with owner, state and next action, and leaves nothing unowned.
+
+### Key terms
+
+- **Triage:** The quick first assessment of an alert to decide whether it reflects real activity, what it affects, how urgent it is and what happens next.
+- **Alert priority:** The urgency assigned to an alert for handling, combining rule severity with asset importance and confidence.
+- **Alert disposition:** The recorded conclusion for an alert, such as true positive, false positive, benign true positive or duplicate, with its supporting evidence.
+- **Benign true positive:** An alert that correctly detected the activity it was written for, where the activity was authorized or expected.
+- **SOC tier:** A level of a SOC's escalation structure, defined by the work and expertise at that level.
+- **Escalation:** Formally handing an alert or case to a higher tier, specialist or manager, with the evidence so far, so that ownership transfers.
+- **Playbook:** A documented, step-by-step procedure for handling a specific type of alert or situation.
+
+## Check your answers
+
+1. **Because priority is decided before the facts are known, from the rule, the asset and the confidence.** A change to admin rights on a domain controller is the more dangerous *kind* of alert, so it's right to look first. It isn't a flaw: triage of A-306 took minutes (the change record answered it), and A-301 was still a P1 handled within its target. A model that ranked by hindsight would be impossible.
+2. **Benign true positive:** the rule correctly detected mass file reads, and they were authorized. The long-term fix is a narrow, documented exception for the backup service account at its scheduled time, tied to the backup's change or system record, not disabling the rule.
+3. **Strong:** acknowledgment and triage were fast (escalated within 28 minutes, the account suspended within about 70 minutes of the alert). **Weak:** follow-up after escalation. The case passed to the vendor without an Okta owner actively driving it to closure, so the full picture arrived two months later.
+4. **Escalating transfers ownership, with evidence, to someone who acknowledges it;** forwarding just sends a message. After a forward, both people may assume the other is handling it.
+5. It should define an **escalation path for overload**: page a second analyst or the on-call Tier 2 when two P1s are open at once, and say which kinds of P1 take precedence. Service levels are only realistic if the process says what to do when the queue exceeds one person.
+6. **Because it doesn't say who has it now, what's been done, or what happens next.** A good line names the current owner, the actions taken with times, the open questions and the next check, for example: "A-301: ws07 isolated 09:31; Tier 2 (pwalsh) scoping fs01; next check 14:00."
+
+**Try it answers.**
+
+1. The real run printed `P2  A-304  score  4.2  lab-printer Port scan from inside                -`. With criticality 3, the same alert moves from P3 to P2: asset importance changes urgency even though the rule and evidence are identical.
+2. With dc03 missing, the script uses criticality 1: 3 x 1 x 0.9 = 2.7, so A-308 is P3, below both P2 alerts and in the same band as the antivirus test file. With dc03 rated 3: 3 x 3 x 0.9 = 8.1, P1, the same score as A-306; the tie goes to the earlier time, so A-306 (09:21:05) stays first and A-308 (09:23:12) comes second. Add dc03 to the asset list now, but also fix the cause: change the script's default so a missing host is scored as critical and flagged for the inventory, and make "add it to the asset list" a step in building any new server. And triage A-308 itself: a service account changing admin group membership on a domain controller needs a matching change record.
+3. 09:16:10 to 13:30:00 is 253 minutes 50 seconds, which the filter rounds down to 253, above 240, so A-302's line now ends in BREACH. The other six alerts were acknowledged, so their times come from `acked` and don't depend on `$now`.
+4. Six alerts were acknowledged, after 277, 2,227, 621, 4,891, 6,150 and 1,080 seconds: 15,246 seconds in all, a mean of 2,541 seconds, about 42.35 minutes, shown as 42. The second command lists A-302. The mean hides two things: A-302, the one alert nobody picked up, isn't in it at all, and it mixes a 4-minute P1 with a 102-minute P3. Report MTTA per priority, next to the count of unacknowledged alerts and the breaches.
+5. **A-309: true positive, escalate now.** Many accounts, one or two tries each, from one source is password spraying (Lesson 12.2), and two successes mean two accounts are probably compromised. Escalate to Tier 2 at P1, whatever the rule's severity 1 said. Collect what the two accounts did after signing in, which device had 10.20.30.41 at the time (DHCP lease records, Lesson 5.2) and which process sent the sign-ins (EDR). Tune nothing, but the severity of a "many accounts from one source" pattern deserves review, and the unknown address is an inventory gap. **A-310: duplicate** of A-305. Close it with a link to A-305; at-least-once delivery (Lesson 14.2) means some events arrive twice. The fix is in the pipeline or SIEM, deduplicating on the source event ID, not in the rule. **A-311: no disposition yet, escalate.** The change record covers a different program, so it doesn't make this benign. Collect the task definition, the file's hash, where the backup account signed in from when it created the task, and whether other hosts have the same task. Tune nothing.
+6. The real run printed `1` (A-302). A good rewritten handoff gives A-302 a day-shift owner with a note that it breaches at 13:16, reassigns A-301 and A-305 to named owners with their latest actions and next check times, keeps A-303 open with what's been checked so far, and records whether A-306's admin rights were removed at 12:00.
+7. A good playbook: (1) identify the task's name, command, trigger and creating account in the event or EDR; (2) check for a change record or known automation by that account on the jump host; (3) check the creating account's sign-in (from a PAW, through the expected path, with MFA); (4) close as a benign true positive if an approved change matches all three, recording its ID; (5) otherwise escalate to Tier 2 at P1, because persistence on a management-zone host is high risk (Lesson 13.2), and preserve the task definition.
+
+## Sources and further reading
+
+Sources and facts checked as of November 5, 2026.
+
+- Okta, [Okta's Investigation of the January 2022 Compromise](https://www.okta.com/blog/2022/03/oktas-investigation-of-the-january-2022-compromise/) (David Bradbury, March 2022, with updates; rechecked November 14, 2026): the five-day window, January 16 to 21, 2022, when the threat actor had access to the Sitel environment; the timeline (alert 23:18 UTC January 20, escalated 23:46, Service Desk added 00:18, sessions terminated and account suspended 00:28 January 21; summary report March 17; screenshots March 22) and "we should have moved more swiftly to understand its implications."
+- Okta, [Frequently Asked Questions Regarding January 2022 Compromise](https://support.okta.com/help/s/article/Frequently-Asked-Questions-Regarding-January-2022-Compromise), as reported by CyberScoop, [Lack of speedy notification was 'a mistake,' Okta says](https://cyberscoop.com/lack-of-speedy-notification-was-a-mistake-okta-says/) (March 2022): "We should have more actively and forcefully compelled information from Sitel."
+- Microsoft Learn, [Navigate, triage, and manage Microsoft Sentinel incidents in the Azure portal](https://learn.microsoft.com/en-us/azure/sentinel/incident-navigate-triage) (updated July 2, 2026; fetched November 14, 2026): the closing classifications True Positive (suspicious activity), Benign Positive (suspicious but expected), False Positive (incorrect alert logic, or incorrect data) and Undetermined.
+- NIST, [SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management: A CSF 2.0 Community Profile](https://csrc.nist.gov/pubs/sp/800/61/r3/final) (April 2025; fetched November 14, 2026): DE.AE-08, "Incidents are declared when adverse events meet the defined incident criteria", with the recommendation to "consider known false positives"; RS.MA-04, "Escalation generally refers to increasing resources or time frames", while elevation means involving a higher level of management.
+- CISA, [Federal Government Cybersecurity Incident and Vulnerability Response Playbooks](https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf) (November 2021; fetched November 14, 2026): "Ensure there are procedures to deconflict potential incidents with authorized activity."
+- Microsoft Learn, [Take response actions on a device](https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts) (updated July 23, 2026; fetched November 14, 2026): isolation disconnects the device from the network but keeps its connection to the Defender for Endpoint service, which goes on monitoring it; the device can be released from isolation at any time.
+- IETF, [RFC 3227: Guidelines for Evidence Collection and Archiving](https://www.rfc-editor.org/rfc/rfc3227) (February 2002; fetched November 14, 2026): section 2.1, the order of volatility (memory before disk), and section 2.2, "Don't shutdown until you've completed evidence collection" and the warning that disconnecting a system from the network may trigger "deadman switches" that wipe evidence.
+- Okta, [Okta Concludes its Investigation Into the January 2022 Compromise](https://www.okta.com/blog/company-and-culture/okta-concludes-its-investigation-into-the-january-2022-compromise/) (David Bradbury, April 2022): control of the Sitel workstation "for 25 consecutive minutes on January 21, 2022", and the threat actor "accessed two active customer tenants."

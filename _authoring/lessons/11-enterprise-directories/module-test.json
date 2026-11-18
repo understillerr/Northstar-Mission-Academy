@@ -1,0 +1,278 @@
+{
+  "module": "11",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "Northstar's EU office needs administrators who can never reach the US accounts. What does that need?",
+      "options": [
+        "A child domain in the same forest",
+        "A new OU with its own delegation",
+        "A separate forest",
+        "A new global group for EU admins"
+      ],
+      "answer": 2,
+      "explanation": "The forest, not the domain, is the security boundary.",
+      "lesson": "active-directory"
+    },
+    {
+      "type": "choice",
+      "prompt": "A share's ACL grants Modify to a distribution group, and its members get access denied. Why?",
+      "options": [
+        "Distribution groups have no SID, so they never reach a token",
+        "Distribution groups grant Read but never Modify rights",
+        "The share needs a universal group, not a domain local one",
+        "The members must be added to Domain Admins as well"
+      ],
+      "answer": 0,
+      "explanation": "Use a security group, following AGDLP.",
+      "lesson": "active-directory"
+    },
+    {
+      "type": "choice",
+      "prompt": "Using AGDLP, where does a new analyst go to get Modify on the research share?",
+      "options": [
+        "The group DL-FS01-Research-Modify",
+        "The share's ACL, as a user entry",
+        "The distribution list All-Staff-Mail",
+        "The global group GG-Analysts"
+      ],
+      "answer": 3,
+      "explanation": "GG-Analysts is nested in the DL group that holds the permission.",
+      "lesson": "active-directory"
+    },
+    {
+      "type": "choice",
+      "prompt": "Under LSDOU, the domain sets a 15-minute screen lock and an OU-linked GPO sets 5. Which wins on a computer in that OU?",
+      "options": [
+        "5, because OU-linked GPOs are applied after the domain",
+        "15, because domain GPOs are applied after OUs",
+        "15, because the Default Domain Policy is special",
+        "The shorter value always wins, whatever the order"
+      ],
+      "answer": 0,
+      "explanation": "The last writer wins.",
+      "lesson": "group-policy"
+    },
+    {
+      "type": "choice",
+      "prompt": "Block Inheritance on OU=Lab to allow USB drives. What's the better way?",
+      "options": [
+        "Enforce the lab's GPO at the domain root",
+        "Remove the baseline GPO from the domain",
+        "Move the lab computers to the Computers container",
+        "A narrow GPO allowing only USB, linked at OU=Lab"
+      ],
+      "answer": 3,
+      "explanation": "Block Inheritance also drops the guest disable, SMBv1 block, screen lock and RDP disable.",
+      "lesson": "group-policy"
+    },
+    {
+      "type": "choice",
+      "prompt": "The baseline link is Enforced, yet rdp stays enabled. Why?",
+      "options": [
+        "Enforced links are always processed first and overwritten",
+        "Enforced only guarantees settings inside the enforced GPO",
+        "Enforced does nothing on a domain-level link",
+        "RDP is a user setting, which GPOs can't change"
+      ],
+      "answer": 1,
+      "explanation": "The GPO that disables RDP is still blocked; put the setting in the baseline.",
+      "lesson": "group-policy"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why can't jlee edit the group list in their own TGT?",
+      "options": [
+        "It's sealed with the krbtgt key, which only the KDC has",
+        "It's stored on the DC, never on jlee's machine",
+        "It's signed with jlee's password, which jlee forgot",
+        "Kerberos tickets carry no group list at all"
+      ],
+      "answer": 0,
+      "explanation": "Any change fails the integrity check.",
+      "lesson": "kerberos"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does a stolen NT hash give the same NTLM access as the password?",
+      "options": [
+        "The hash can be reversed to the password in seconds",
+        "NTLM's response is computed from the NT hash itself",
+        "NTLM sends the password in plain text after the hash",
+        "The DC stores only the hash, so it can't check passwords"
+      ],
+      "answer": 1,
+      "explanation": "The DC can't tell the two answers apart.",
+      "lesson": "kerberos"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why do defenders audit NTLM before blocking it?",
+      "options": [
+        "Blocking NTLM needs the audit log to be full first",
+        "NTLM audit events are needed to install Kerberos",
+        "Auditing NTLM also turns on SMB signing",
+        "Negotiate's silent fallback hides what depends on NTLM"
+      ],
+      "answer": 3,
+      "explanation": "Auditing first shows which applications to fix.",
+      "lesson": "kerberos"
+    },
+    {
+      "type": "choice",
+      "prompt": "How does a gMSA fix svc-sql's password problems?",
+      "options": [
+        "240 random bytes nobody knows, rotated every 30 days by default",
+        "A password that only the domain admins know and type",
+        "A password that never changes, so it can't be phished",
+        "No password at all: it logs on with a certificate"
+      ],
+      "answer": 0,
+      "explanation": "It can't leak from people or be cracked from a ticket.",
+      "lesson": "service-accounts"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is unconstrained delegation on app01 dangerous before any attack?",
+      "options": [
+        "It makes app01 a domain controller",
+        "It disables Kerberos on app01",
+        "Every connecting user leaves a usable TGT there",
+        "It gives every user admin on app01"
+      ],
+      "answer": 2,
+      "explanation": "The day app01 falls, the attacker inherits every stored TGT.",
+      "lesson": "service-accounts"
+    },
+    {
+      "type": "choice",
+      "prompt": "jdoe-t0 opens a share on fs01 (type 3) and Remote Desktops to ws-0142 (type 10). Which is the tier violation?",
+      "options": [
+        "Only the type 3 logon",
+        "Only the type 10 logon",
+        "Both of the logons",
+        "Neither of the logons"
+      ],
+      "answer": 1,
+      "explanation": "Type 10 leaves reusable credentials on ws-0142.",
+      "lesson": "service-accounts"
+    },
+    {
+      "type": "choice",
+      "prompt": "\"Northstar trusts partner.example.\" Who can be granted access to what?",
+      "options": [
+        "Northstar's users, to the partner's resources",
+        "Both sides, to each other's resources",
+        "The partner's users, to Northstar's resources",
+        "Only domain admins, on both sides"
+      ],
+      "answer": 2,
+      "explanation": "Access flows against the arrow.",
+      "lesson": "ad-trusts-and-adcs"
+    },
+    {
+      "type": "choice",
+      "prompt": "Two first-time edits to the same attribute on two DCs tie on version. What decides the winner?",
+      "options": [
+        "The timestamp: the later change wins",
+        "The DC that replicates first",
+        "The PDC emulator's copy",
+        "The lower USN on either DC"
+      ],
+      "answer": 0,
+      "explanation": "Then every DC holds the same value once they replicate.",
+      "lesson": "ad-trusts-and-adcs"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does Microsoft's tier model put AD CS certificate authorities in Tier 0?",
+      "options": [
+        "The CA stores every account's password hash",
+        "The CA runs the KDC for every domain",
+        "The CA replicates the directory schema",
+        "The CA can issue logon certificates for any account"
+      ],
+      "answer": 3,
+      "explanation": "Controlling the CA is controlling every identity.",
+      "lesson": "ad-trusts-and-adcs"
+    },
+    {
+      "type": "choice",
+      "prompt": "A vendor app wants to bind to Entra ID with LDAP. What's the problem?",
+      "options": [
+        "Entra ID needs LDAP over UDP, not TCP",
+        "Entra ID is read through Microsoft Graph, not LDAP",
+        "Entra ID answers LDAP only for joined devices",
+        "Entra ID allows LDAP only for admins"
+      ],
+      "answer": 1,
+      "explanation": "Options include Microsoft Entra Domain Services.",
+      "lesson": "entra-id"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which sign-in method keeps cloud sign-in working when the on-premises network is down?",
+      "options": [
+        "Password hash synchronization",
+        "Pass-through authentication",
+        "Federation with AD FS",
+        "Kerberos constrained delegation"
+      ],
+      "answer": 0,
+      "explanation": "Entra ID checks the password itself.",
+      "lesson": "entra-id"
+    },
+    {
+      "type": "choice",
+      "prompt": "Sign-in is blocked and sessions revoked at 09:06. Why does pwalsh keep access until 10:00?",
+      "options": [
+        "The block waits for the next Entra Connect sync",
+        "Revocation only applies after the user signs out",
+        "The 09:00 access token stays valid for its full hour",
+        "Entra ID rechecks tokens only once a day"
+      ],
+      "answer": 2,
+      "explanation": "Blocking stops new tokens, not tokens already issued.",
+      "lesson": "entra-id"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does Kerberoasting never trigger account lockout?",
+      "options": [
+        "Service accounts are exempt from every lockout policy",
+        "Kerberoasting uses NTLM, which has no lockout",
+        "The attacker resets the lockout counter each time",
+        "The guessing happens offline; the DC never sees a wrong password"
+      ],
+      "answer": 3,
+      "explanation": "The attacker already holds the ticket.",
+      "lesson": "ad-attacks"
+    },
+    {
+      "type": "choice",
+      "prompt": "Accounts have \"Do not require Kerberos preauthentication\" set. Which attack does that enable?",
+      "options": [
+        "AS-REP roasting",
+        "Kerberoasting",
+        "DCSync",
+        "Golden ticket"
+      ],
+      "answer": 0,
+      "explanation": "Event 4768 with Pre-Authentication Type 0 shows it.",
+      "lesson": "ad-attacks"
+    },
+    {
+      "type": "choice",
+      "prompt": "After the first attack-path fix, a different path appears. What's the general lesson?",
+      "options": [
+        "Fix the longest path first, then stop",
+        "One fix per graph is always enough",
+        "Search again after each fix until no path is left",
+        "Remove every member of Domain Users"
+      ],
+      "answer": 2,
+      "explanation": "Breaking the shortest path doesn't remove the others.",
+      "lesson": "ad-attacks"
+    }
+  ]
+}

@@ -1,0 +1,317 @@
+{
+  "lesson": "session-theft",
+  "sections": {
+    "Session and token theft": [
+      {
+        "type": "choice",
+        "prompt": "The portal requires a passkey at login. Why doesn't that protect dana once an infostealer copies her session cookie?",
+        "options": [
+          "The infostealer also copies the passkey's private key from her browser",
+          "The passkey protects only the login; the cookie proves she is logged in on every request",
+          "Passkeys stop working once a session cookie has been issued",
+          "The portal checks the passkey only on the first request of the day"
+        ],
+        "answer": 1,
+        "explanation": "Replaying the cookie skips the login, unless the session is bound to her device."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the capture, which part of the HTTPS connection could the cafe observer still read?",
+        "options": [
+          "The TLS ClientHello's server name, portal.lab.test",
+          "The request path and the session cookie",
+          "The response body, but not the request",
+          "Nothing at all beyond the IP addresses"
+        ],
+        "answer": 0,
+        "explanation": "Also addresses, ports, timing and sizes; the cookie appeared zero times."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which control makes a replayed session cookie fail on another machine?",
+        "options": [
+          "A longer password policy at login",
+          "A sender-constrained or device-bound session",
+          "Turning off LLMNR on the server",
+          "A stricter spam filter on the mail gateway"
+        ],
+        "answer": 1,
+        "explanation": "The copied cookie doesn't work without the device it was bound to."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which control stops a replayed session from running the export or admin pages?",
+        "options": [
+          "A short password-reset window",
+          "DHCP snooping on the office switches",
+          "HSTS on the login page",
+          "Re-authentication (step-up) before those pages"
+        ],
+        "answer": 3,
+        "explanation": "Short lifetimes and conditional access also help."
+      }
+    ],
+    "Adversary-in-the-middle and local-network abuse": [
+      {
+        "type": "choice",
+        "prompt": "Why doesn't TLS stop AitM phishing, when it does stop a cafe eavesdropper?",
+        "options": [
+          "The proxy is the other end of the victim's valid TLS connection, to the wrong site",
+          "AitM proxies break TLS by downgrading it to plain HTTP",
+          "The victim's browser skips TLS for sites it has visited before",
+          "TLS only protects the login page, not the pages after it"
+        ],
+        "answer": 0,
+        "explanation": "It holds a real certificate for its own lookalike domain and relays everything."
+      },
+      {
+        "type": "choice",
+        "prompt": "A laptop mistypes a server name, DNS has no answer, and an unknown device answers the LLMNR query. What attack is it?",
+        "options": [
+          "AitM phishing",
+          "Token replay",
+          "LLMNR poisoning",
+          "Rogue DHCP"
+        ],
+        "answer": 2,
+        "explanation": "The device on the same network answers the multicast query."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which settings prevent or blunt that attack?",
+        "options": [
+          "Turn off LLMNR and NetBIOS over TCP/IP; require SMB signing",
+          "Turn on HSTS and shorten session lifetimes",
+          "Require number matching on push prompts",
+          "Add a DMARC reject policy to the domain"
+        ],
+        "answer": 0,
+        "explanation": "Disabling NTLM where possible also stops captured authentication being reused."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which control in the AitM table breaks the chain earliest without anyone noticing anything?",
+        "options": [
+          "Mail filtering at step 1",
+          "User training at step 2",
+          "Phishing-resistant MFA at step 3",
+          "Session revocation at step 6"
+        ],
+        "answer": 2,
+        "explanation": "The browser won't use the lab.test passkey on the lookalike domain, so no session is issued."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Read one session's whole story": [
+      {
+        "type": "fill",
+        "prompt": "How many requests from the outside address followed a fresh MFA?",
+        "accepted": [
+          "0",
+          "none"
+        ],
+        "explanation": "The outside address never authenticated."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does that tell you?",
+        "options": [
+          "It only presented the existing session: token replay",
+          "It logged in with a stolen password and code",
+          "It was dana's phone on the hotspot",
+          "It was a second login with MFA turned off"
+        ],
+        "answer": 0,
+        "explanation": "203.0.113.80 sent two requests with mfa=false."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which outside address appears in s-41c7?",
+        "options": [
+          "203.0.113.45",
+          "10.20.30.22",
+          "10.20.60.10",
+          "203.0.113.80"
+        ],
+        "answer": 3,
+        "explanation": "The login came from 10.20.30.22."
+      }
+    ],
+    "Part 2: Capture a cookie you chose": [
+      {
+        "type": "fill",
+        "prompt": "How many times does your cookie value appear in the HTTPS capture?",
+        "accepted": [
+          "0",
+          "zero"
+        ],
+        "explanation": "Encrypted inside TLS."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the cookie show up in the HTTP capture?",
+        "options": [
+          "The lab value is a special test cookie",
+          "Any cookie sent over plain HTTP is readable",
+          "tcpdump decrypts HTTP by default",
+          "The Secure attribute was set on it"
+        ],
+        "answer": 1,
+        "explanation": "That's why the Secure attribute and HSTS matter."
+      },
+      {
+        "type": "self",
+        "prompt": "In two sentences, say what the observer learned from the HTTPS connection and what they didn't.",
+        "expected": "The observer learned that 10.20.60.10 connected to portal.lab.test on port 8443 and roughly how much data moved. They could not see the path, the response or the session cookie, which appeared zero times in the HTTPS packets.",
+        "explanation": "Not scored. Compare with answer 2."
+      }
+    ],
+    "Part 3: Two sessions change address: which one is stolen?": [
+      {
+        "type": "choice",
+        "prompt": "Which session do you treat as stolen?",
+        "options": [
+          "jlee's s-7e15",
+          "dana's s-52d0",
+          "Both of them",
+          "Neither of them"
+        ],
+        "answer": 0,
+        "explanation": "dana's change matches her hotspot story; jlee's has sensitive actions from outside."
+      },
+      {
+        "type": "choice",
+        "prompt": "What gives jlee's session away?",
+        "options": [
+          "A change of browser agent part-way through the session",
+          "A new outside address together with an export and the admin page",
+          "A login with mfa=false from the office address",
+          "Requests sent more than a day after the login"
+        ],
+        "answer": 1,
+        "explanation": "Both sessions kept the same agent, so the agent alone would have cleared it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which outside address did jlee's session move to?",
+        "options": [
+          "203.0.113.80",
+          "10.20.30.31",
+          "10.20.30.22",
+          "203.0.113.45"
+        ],
+        "answer": 3,
+        "explanation": "About four hours after the 09:00:12 login."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the first three things you'd do about it.",
+        "expected": "Revoke all of jlee's sessions and require sign-in again with phishing-resistant MFA; check her device for an infostealer; review what the export took and whether anything changed on the admin page.",
+        "explanation": "Not scored. Compare with answer 3."
+      }
+    ],
+    "Part 4: A sharper filter": [
+      {
+        "type": "choice",
+        "prompt": "Why isn't dana's 08:41 hotspot request flagged?",
+        "options": [
+          "Its path isn't sensitive",
+          "It came from the login address",
+          "It carried a fresh MFA",
+          "It is older than an hour"
+        ],
+        "answer": 0,
+        "explanation": "The filter flags only exports and admin pages."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which replay would this filter miss?",
+        "options": [
+          "One that exports a project from an outside address",
+          "One that opens the admin page from a new address",
+          "One that only reads data, such as mail or project pages",
+          "One whose session has no /login record in the log"
+        ],
+        "answer": 2,
+        "explanation": "A session with no /login record has every sensitive request flagged."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which other replay would it miss?",
+        "options": [
+          "One from the same address the session signed in from",
+          "One from a cloud address in another country",
+          "One that opens the admin page twice",
+          "One that runs a second export a day later"
+        ],
+        "answer": 0,
+        "explanation": "For example, an attacker using a proxy on the victim's own network."
+      }
+    ],
+    "Part 5: Check your own Windows PC": [
+      {
+        "type": "self",
+        "prompt": "Record whether the policy key exists, EnableMulticast, TcpipNetbiosOptions and UDP 5355, and what they mean.",
+        "expected": "No policy key, TcpipNetbiosOptions 0 and a listener on UDP 5355 means LLMNR and NetBIOS name resolution are on, like the sample. EnableMulticast 0 means LLMNR is off; TcpipNetbiosOptions 2 means NetBIOS over TCP/IP is off on that adapter.",
+        "explanation": "Not scored. Answers vary by PC."
+      },
+      {
+        "type": "choice",
+        "prompt": "A policy key exists but has no EnableMulticast value. What does that mean?",
+        "options": [
+          "LLMNR is off",
+          "NetBIOS is off",
+          "LLMNR is still on",
+          "The PC is broken"
+        ],
+        "answer": 2,
+        "explanation": "Only a value of 0 turns it off."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a TcpipNetbiosOptions value of 2 mean?",
+        "options": [
+          "NetBIOS over TCP/IP is off on that adapter",
+          "NetBIOS is set by DHCP on that adapter",
+          "LLMNR is off for every adapter",
+          "NetBIOS is on and answers queries"
+        ],
+        "answer": 0,
+        "explanation": "Compare with answer 5."
+      }
+    ],
+    "Part 6: Decide the controls": [
+      {
+        "type": "choice",
+        "prompt": "What does a rogue DHCP server give the attacker?",
+        "options": [
+          "The victim's passkey private key",
+          "A valid certificate for lab.test",
+          "Domain admin rights on the guest Wi-Fi",
+          "A place in the middle, as the victim's gateway or DNS server"
+        ],
+        "answer": 3,
+        "explanation": "Everything the victim sends goes through them."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which control stops the fake offers in the first place?",
+        "options": [
+          "HTTPS with certificate validation and HSTS",
+          "DHCP snooping on the guest network's switches and access points",
+          "Phishing-resistant MFA on the portal",
+          "Turning off LLMNR on every laptop"
+        ],
+        "answer": 1,
+        "explanation": "HTTPS with validation keeps cookies unreadable; snooping stops the offers."
+      },
+      {
+        "type": "self",
+        "prompt": "Name the two controls and one sentence on why each works.",
+        "expected": "HTTPS with proper certificate validation (plus HSTS) keeps the cookies unreadable; DHCP snooping stops the fake offers. Phishing-resistant MFA also stops a DNS redirect to a fake login from yielding a session.",
+        "explanation": "Not scored. Compare with answer 6."
+      }
+    ]
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "lesson": "ot-ics",
+  "sections": {
+    "OT and ICS": [
+      {
+        "type": "choice",
+        "prompt": "The office reaches the PLC through C4 and C5. Why does map.py report only function code 3 for that path?",
+        "options": [
+          "A code survives only if every hop allows it, and both allow only 3",
+          "The office runs read-only software that cannot send any writes",
+          "The PLC answers every other code from the office with an exception",
+          "Function code 3 is the only code that Modbus/TCP carries over TCP"
+        ],
+        "answer": 0,
+        "explanation": "C4 allows only code 3 office to DMZ, C5 only code 3 DMZ to PLC: the intersection is {3}."
+      },
+      {
+        "type": "choice",
+        "prompt": "A colleague proposes a weekly active vulnerability scan of the Cold Store network, \"same as the office.\" What do you say?",
+        "options": [
+          "Accept it, as long as the scan skips the safety controller sis-1 every week",
+          "Accept it, but run it at night while the chillers are idle and nobody is on shift",
+          "Decline it, since passive captures already prove that every device is patched",
+          "Decline it; build the inventory passively and schedule checks with kokafor in a window"
+        ],
+        "answer": 3,
+        "explanation": "Old controllers may not handle scan traffic, and a stalled controller stops the process."
+      },
+      {
+        "type": "choice",
+        "prompt": "The PLC accepted office-ws's write. Where should it have been stopped, and which did the lab build?",
+        "options": [
+          "On the PLC's login and on the HMI; the lab built the PLC's login",
+          "At the zone boundary and on the conduit proxy; the lab built the proxy",
+          "At the zone boundary and by passive monitoring; the lab built the firewall",
+          "On the conduit proxy and a data diode; the lab built the data diode"
+        ],
+        "answer": 1,
+        "explanation": "No conduit runs office to control, so a firewall should drop it; relay-1 is the proxy. Monitoring shows a write, it does not stop it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does OT security usually rank integrity and availability ahead of confidentiality?",
+        "options": [
+          "A setpoint is not secret; it must be correct, and the process must keep running",
+          "OT data is encrypted by default, so confidentiality is already covered",
+          "Regulators forbid OT owners from treating any process data as secret",
+          "Confidentiality matters only inside the SIS, which runs on its own network"
+        ],
+        "answer": 0,
+        "explanation": "The difference from office IT is consequence: a wrong command thaws samples or hurts people."
+      }
+    ],
+    "Legacy and vendor constraints": [
+      {
+        "type": "choice",
+        "prompt": "Why is \"install the EDR agent on hmi-1 anyway\" not an acceptable answer to LC-01?",
+        "options": [
+          "LC-01 forbids any monitoring of the HMI, from inside the host or from the network outside it",
+          "An untested agent can change timing or crash the HMI, and the vendor certifies only its image",
+          "The agent would need a licence the Cold Store does not own, and the vendor will not supply one",
+          "Detection on hmi-1 adds nothing, since the HMI never talks to the PLC over any conduit"
+        ],
+        "answer": 1,
+        "explanation": "Detection has to come from outside the host: passive monitoring of C1, the image hash, no office path."
+      },
+      {
+        "type": "choice",
+        "prompt": "relay-1 blocked the office write. Why also run monitor.py on port 15020?",
+        "options": [
+          "The relay's log is cleared every time relay-1 is restarted by ns-run.sh",
+          "monitor.py cannot read the relay's port 15021 without the PLC's port",
+          "Port 15020 is where relay-1 writes its own BLOCK decisions to disk",
+          "Only the PLC's port proves no office-zone write reached the controller"
+        ],
+        "answer": 3,
+        "explanation": "The relay's log says what it refused; the PLC's port shows what arrived. That is LC-05's verification step."
+      },
+      {
+        "type": "choice",
+        "prompt": "LC-02 allows PLC firmware changes only in a quarterly window. What does that mean for a serious PLC vulnerability?",
+        "options": [
+          "Up to three months exposed; tighter conduits and monitoring fill the gap, or an owned emergency change",
+          "No gap: a serious vulnerability always justifies patching the PLC the next morning",
+          "Up to a year exposed, and nothing can be done until the vendor ships a new image",
+          "Up to three months exposed; a weekly active scan of the PLC fills the gap meanwhile"
+        ],
+        "answer": 0,
+        "explanation": "An emergency change is a decision with owners (kokafor and the vendor), not a default."
+      },
+      {
+        "type": "choice",
+        "prompt": "What keeps a compensating control in the constraint table from being a wish?",
+        "options": [
+          "It is approved by the vendor and listed in the inventory",
+          "It names a NIST control and covers more than one asset",
+          "It has an owner and a verification step someone can run",
+          "It was written into the table before the risk was found"
+        ],
+        "answer": 2,
+        "explanation": "The other rule: every constraint names the office control it breaks, so nothing is quietly dropped."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: List every Modbus write with tshark alone": [
+      {
+        "type": "fill",
+        "prompt": "How many Modbus writes does tshark list in the first capture?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "Both are function code 6."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of those writes does a conduit allow?",
+        "options": [
+          "127.0.2.20 (ews-1) to register 1, over C2 in a maintenance window",
+          "127.0.4.21 (office-ws) to register 0, over conduits C4 and C5",
+          "Both, since function code 6 changes only one register at a time",
+          "Neither, since no conduit at the Cold Store carries code 6"
+        ],
+        "answer": 0,
+        "explanation": "127.0.4.21 is office-ws, and no conduit runs from office to control."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does coldstore-FAKE.json add to tshark's output?",
+        "options": [
+          "The function code of each Modbus request",
+          "The register that each write request changed",
+          "Names and zones for the source addresses",
+          "The time at which each packet was captured"
+        ],
+        "answer": 2,
+        "explanation": "The raw tool gives addresses; the asset list turns them into names and zones."
+      }
+    ],
+    "Part 2: Give LC-04 a verification step": [
+      {
+        "type": "choice",
+        "prompt": "What does check.py's last line read after the change?",
+        "options": [
+          "rows that cannot be checked: none",
+          "rows that cannot be checked: LC-04 verify",
+          "decisions: adapt 2, replace 3",
+          "rows that cannot be checked: LC-05 verify"
+        ],
+        "answer": 0,
+        "explanation": "Every row now has a verification step."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is LC-04's new verification step?",
+        "options": [
+          "Named accounts with MFA for each polar-vendor engineer",
+          "A new capture showing no office write reaches port 15020",
+          "A weekly active scan of the vendor's shared support account",
+          "A monthly review of the session record against change tickets"
+        ],
+        "answer": 3,
+        "explanation": "Concrete enough that someone can do it and someone else can see it was done."
+      }
+    ],
+    "Part 3: A new morning with two new write types": [
+      {
+        "type": "choice",
+        "prompt": "What did relay-1 do with office-ws's two new writes?",
+        "options": [
+          "Passed fc 16 and blocked fc 5",
+          "Blocked both, fc 16 and fc 5",
+          "Blocked fc 16 and passed fc 5",
+          "Passed both of them to the PLC"
+        ],
+        "answer": 1,
+        "explanation": "BLOCK fc 16 and BLOCK fc 5 from 127.0.4.21; its port showed exceptions for both."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which write reached the PLC and was accepted?",
+        "options": [
+          "vendor-laptop's fc 5, sent straight to port 15020",
+          "office-ws's fc 5, sent through relay-1 on 15021",
+          "office-ws's fc 16, sent through relay-1 on 15021",
+          "hmi-1's fc 5, sent over conduit C1 as usual"
+        ],
+        "answer": 0,
+        "explanation": "The PLC's report: vendor-laptop, zone office, fc 5, ALERT: no conduit allows this."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did hmi-1's coil read show afterwards?",
+        "options": [
+          "ON ON ON ON: the relay kept F1 running",
+          "OFF ON ON ON: compressor F1 was stopped",
+          "ON ON ON ON: the PLC refused the laptop",
+          "No reply: hmi-1 could not read the coils"
+        ],
+        "answer": 1,
+        "explanation": "The proxy protects only traffic that goes through it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the fix for the laptop's path?",
+        "options": [
+          "A stricter ALLOWED set on relay-1 for the office conduit",
+          "A passive monitor on port 15020 to catch the next write",
+          "An EDR agent on hmi-1 to watch for any coil changes",
+          "A firewall at the zone boundary that drops office to control"
+        ],
+        "answer": 3,
+        "explanation": "Plus a vendor-access process that does not involve plugging a laptop into the office network."
+      }
+    ],
+    "Part 4: Write the conduit decision": [
+      {
+        "type": "self",
+        "prompt": "Write five short lines for jdoe, who owns LC-05: (1) which function codes C4 and C5 should carry, and why; (2) the change to relay-1 or to the conduit list that makes them agree; (3) the finding about the direct office-to-control path, with the evidence from Part 3 (capture file, source, function code, what hmi-1 read afterwards); (4) who owns and who approves each change; (5) the verification step someone can run after the change.",
+        "expected": "**C4 and C5 carry function code 3 only, and relay-1 must enforce exactly that.** A model answer: (1) C4 and C5 carry Modbus function code 3, Read Holding Registers, because the office needs the setpoints and nothing else. (2) Change relay-1's ALLOWED set from 1, 2, 3 and 4 to 3 alone, under a change ticket; if the office later needs compressor status, add code 1 to C4 and C5 first, then to the relay, so the list and the proxy always say the same thing. (3) Finding: in cap3.pcapng, vendor-laptop (127.0.4.66, zone office) sent function code 5 straight to the PLC on port 15020, the PLC accepted it, and hmi-1 then read compressor F1 OFF; the office-to-control path is open, and the fix is a rule at the zone boundary that drops office traffic to control, plus a vendor-access process that does not need a laptop on the office network. (4) jdoe owns both changes, as owner of LC-05; kokafor approves them as operations lead, because they touch the site. (5) Verify with a new capture after the change: monitor.py on port 15021 shows ok only for function code 3, and on port 15020 relay-1 appears only with function code 3 and no office-zone source appears at all.",
+        "explanation": "A line with no owner, or no check someone can run, is a wish."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which function codes should C4 and C5 carry?",
+        "options": [
+          "3 only, Read Holding Registers",
+          "1 to 4, as relay-1 passes now",
+          "3 and 6, reads and single writes",
+          "5 and 6, coil and register writes"
+        ],
+        "answer": 0,
+        "explanation": "The office needs the setpoints and nothing else; relay-1's ALLOWED set should become 3 alone."
+      }
+    ]
+  }
+}

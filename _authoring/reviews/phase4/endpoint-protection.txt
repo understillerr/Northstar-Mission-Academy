@@ -1,0 +1,35 @@
+REVIEW RECORD endpoint-protection (Lesson 7.6, Endpoint protection and application control)
+DATE: 2026-11-17
+CHECK 1: FIXED 33 facts sourced in this chat; "memory integrity is on by default for most new Windows 11 devices" corrected to Microsoft's "many ... that meet hardware and compatibility requirements"; two facts got Sources lines
+CHECK 2: FIXED 19 read-only blocks run on the author's PC in a normal window (out\l6.txt, x1.txt, x2.txt): Defender status all True, Normal, tamper on, platform 4.18.26100.4; Get-MpPreference in a normal window gives the "N/A: Must be an administrator to view exclusions" line the lesson warns about (counted as 1); 5007 x200; DeviceGuard, Smart App Control 0, empty AppLocker policy, FullLanguage; Public network, profiles, active store Block/Allow, rule groups. FIXED: two outputs had layouts PowerShell can't print: Get-NetFirewallProfile with six properties prints a list (lesson showed a table) and Win32_DeviceGuard with four prints a table (lesson showed a list); both re-laid out with the same values. The EICAR, firewall-rule and Administrator exclusion blocks are under FOR OWNER. Today's PC differs from the October capture: SecurityServicesRunning {2} (memory integrity now running), exclusions not readable here
+CHECK 3: PASS answers re-derived (11 section items and Try it Parts 1 to 8: 27 choice, 5 fill, 2 self); no wrong key; quiz 0:11 1:4 2:6 3:6; module test (this lesson) 3,1,0, unchanged
+CHECK 4: FIXED comments true; no em dash; 32 links open; minutes 100 plausible (Try it 45); 0 broken spans; the new archive link written with %28 %29 so the href isn't cut; picture added
+CHECK 5: PASS module check, see windows-baselines.txt
+CHECK 6: PASS row 18: this quiz's wrong options state no outside fact beyond the lesson (checked item by item); no other carried item
+FIXES:
+- 07-06-endpoint-protection.md: memory integrity "on by default on many new Windows 11 devices that meet its hardware and compatibility requirements" (was "most new Windows 11 devices"); the driver block rules Sources line no longer credits that page with the memory integrity claim
+- 07-06-endpoint-protection.md: Get-NetFirewallProfile output as a list; Win32_DeviceGuard output as a table (values unchanged)
+- 07-06-endpoint-protection.md Sources: Windows security book (App Control previously called Windows Defender Application Control); Configure the Windows Firewall Log (default 4,096 KB) with the PC's LogMaxSizeKilobytes 4096
+- 07-06-endpoint-protection.md restore point note: "only prints a message saying so"
+- picture assets/07-06-defense-layers.svg after the first paragraph of Why this matters, alt text and a lead-in
+SOURCES:
+- Normal, Passive, EDR Block Mode; passive doesn't remediate, onboarded devices; disabled mode with other AV; Smart App Control exception: Defender compatibility (WebFetch)
+- IoavProtectionEnabled "Scan all downloaded files and attachments": MSFT_MpComputerStatus (WebFetch)
+- MAPS name, cloud: Cloud protection (WebFetch); block at first sight needs cloud protection and automatic samples, Never send prevents it: Configure block at first sight (WebFetch)
+- Tamper protection settings protected, exclusions only under managed conditions: Tamper protection overview (WebFetch)
+- MAPSReporting 0/1/2, SubmitSamplesConsent 0-3 (1 send safe samples): Set-MpPreference (WebFetch); "You usually don't need to define exclusions", HideExclusionsFromLocalAdmins: Configure custom exclusions (WebFetch)
+- Monthly platform updates: Defender security intelligence and product updates (WebFetch)
+- 1116, 1117, 5001, 5007 ("may be the result of malware"), 5013: Defender provider manifest on the PC (out\ev.txt)
+- EICAR and CARO, not a virus, products react as if it were: eicar.org (WebFetch)
+- T1685 Disable or Modify Tools, current, exclusion lists in detection and mitigation: attack.mitre.org (WebFetch)
+- App Control a security feature, any client edition, recommended; AppLocker not a security feature, fixes only, per user or group: App Control and AppLocker overview (WebFetch); AppLocker all Windows 11 editions: Requirements to use AppLocker (WebFetch); previously WDAC: Windows security book (search result, learn.microsoft.com)
+- Smart App Control cloud then signature, turned off for some users, no clean install needed now: Smart App Control FAQ (WebFetch); 0 Off, 1 On, 2 Evaluation: Test your app with Smart App Control and App Control page (WebFetch)
+- VBS 0/1/2, SecurityServicesRunning 1 Credential Guard, 2 memory integrity, code integrity 0/1/2, "many new Windows 11 devices", 22H2 warning: Enable memory integrity (WebFetch)
+- Vulnerable driver blocklist on by default since the Windows 11 2022 update: Microsoft recommended driver block rules (WebFetch)
+- CLM under AppLocker and WDAC: about_Language_Modes; App Control covers interactive PowerShell in CLM: App Control page (WebFetch)
+- Firewall defaults block inbound unless solicited or ruled, allow outbound; Public default for unidentified networks: Windows Firewall overview (WebFetch); ActiveStore "sum of all policy stores", default PersistentStore: Get-NetFirewallProfile (WebFetch); 4,096 KB: Configure the Windows Firewall Log (WebFetch) and LogMaxSizeKilobytes on the PC
+FOR OWNER:
+- Part 2 in an Administrator window (read-only): the Get-MpPreference block; expect the two counts (the October capture had 11 and 1; yours today may differ) and MAPSReporting 2, SubmitSamplesConsent 1
+- (optional, changes the PC) Parts 6 and 8 (firewall test rule, EICAR); expect the lesson's outputs. Note: Defender quarantined the course's own _authoring\tools\lab\data\atomics\T1059.001.yaml as Trojan:Script/Wacatac.H!ml on November 5 (FastPath, real-time protection); not a Module 7 file, flagged for the lab-data owner
+VERIFY LATER: none
+HOW: as powershell.txt.

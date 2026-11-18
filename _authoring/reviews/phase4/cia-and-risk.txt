@@ -1,0 +1,34 @@
+REVIEW RECORD cia-and-risk (Lesson 1.1, What security protects)
+DATE: 2026-11-17
+CHECK 1: FIXED 18 facts sourced in this chat; confidentiality quote corrected; March 10 now credited to GAO with the House report's caveat; Colonial route reworded to Colonial's own page
+CHECK 2: PASS no runnable blocks
+CHECK 3: FIXED answers re-derived from the lesson text; quiz positions were 0:13 1:2 2:4, now 0:4 1:7 2:6 3:2 (19 choice); module test (this lesson) was 1,0, now 1,2; GAO fill prompt now says "According to GAO"
+CHECK 4: PASS no commands; no em dash; lesson link resolves (build render step); every Sources URL opened; minutes 80 plausible (Try it 35)
+CHECK 5: OPEN module check, see practice-lab.txt
+CHECK 6: FIXED row 10 (answer positions) closed for 01-01's quiz and the Module 1 test, see CHECK 3
+FIXES:
+- 01-01-cia-and-risk.md: confidentiality quote "restrictions on access and disclosure" -> "restrictions on information access and disclosure" (NIST glossary, FIPS 200 wording)
+- 01-01-cia-and-risk.md: The exploit paragraph: "GAO reports that on March 10 ..." plus one sentence: the House report calls March 10 the first sign of the flaw used against Equifax and found no direct link to the attack that followed; "attackers went back in" -> "attackers got in through the portal again"
+- 01-01-cia-and-risk.md: "which carries fuel from Gulf Coast refineries to the U.S. East Coast" -> "a fuel pipeline system that runs from Houston to New York Harbor"
+- 01-01-cia-and-risk.md: Sources date line October 29 -> November 17, 2026; Insurance Journal line now says what it supports; 3 source lines added (Senate written testimony, Colonial's page, Apache announcements and S2-045)
+- 01-01-cia-and-risk.md: picture after "Ranked: C (20), A (16), B (4)": assets/01-01-risk-grid.svg (drawn in this chat, 5x5 grid, A, B, C plotted), alt text written, one lead-in sentence
+- 01-01-cia-and-risk.quiz.json: 10 choice items reordered (options moved, wording unchanged); GAO fill prompt reworded
+- module-test.json: the "Risk C scores 20" question reordered
+SOURCES:
+- confidentiality, integrity, availability definitions (FIPS 200, 44 U.S.C. 3542): https://csrc.nist.gov/glossary/term/confidentiality , /integrity , /availability
+- 44 U.S.C. 3552(b)(3) defines information security with integrity, confidentiality, availability: https://www.law.cornell.edu/uscode/text/44/3552
+- threat, vulnerability, risk (SP 800-30 Rev. 1): https://csrc.nist.gov/glossary/term/threat , /vulnerability , /risk
+- Apache Struts 2.3.32 and 2.5.10.1 released March 7, 2017: https://struts.apache.org/announce-2017 ; CVE-2017-5638 and fixed versions: https://cwiki.apache.org/confluence/display/WW/S2-045
+- March 10 access, May 13 extraction, about 76 days, July 29 detection, 145.5 million, the four factors: https://www.gao.gov/assets/gao-18-559.pdf (pp. 11 to 16, 19); https://www.gao.gov/products/gao-18-559
+- disclosed and patched March 7; March 10 first evidence, no direct link to the May 13 attack: https://oversight.house.gov/wp-content/uploads/2018/12/Equifax-Report.pdf (WebFetch summary, first 100,000 characters)
+- 147 million: https://www.ftc.gov/enforcement/refunds/equifax-data-breach-settlement
+- February 10, 2020, four PLA members charged, Apache Struts: https://www.justice.gov/archives/opa/pr/chinese-military-personnel-charged-computer-fraud-economic-espionage-and-wire-fraud-hacking
+- 75 bitcoins paid, 63.7 seized, about $2.3 million, attack on or about May 7, 2021: https://www.justice.gov/archives/opa/pr/department-justice-seizes-23-million-cryptocurrency-paid-ransomware-extortionists-darkside
+- legacy VPN profile; shut down May 7, back May 12: https://www.hsgac.senate.gov/wp-content/uploads/imo/media/doc/Testimony-Blount-2021-06-08.pdf
+- password-only, no second factor (CEO's answers at the hearing, Reuters via Insurance Journal): https://www.insurancejournal.com/news/national/2021/06/09/617870.htm
+- Houston to New York Harbor: https://www.colpipe.com/about-us/our-company
+- SP 800-30 Rev. 1 link resolves: https://doi.org/10.6028/NIST.SP.800-30r1 (302 to nvlpubs)
+- All WebFetch results are summaries of the page, not the page itself.
+FOR OWNER:
+- Look at the risk grid picture under "Ranked: C (20), A (16), B (4)" in the app; say if it is unclear or wrong.
+VERIFY LATER: none

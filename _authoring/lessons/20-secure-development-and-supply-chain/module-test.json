@@ -1,0 +1,187 @@
+{
+  "module": "20",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "Why must a security requirement be testable?",
+      "options": [
+        "So a reviewer can compare evidence with it",
+        "So the developer can skip writing tests",
+        "So ASVS can assign it a level number",
+        "So the ticket can close before release"
+      ],
+      "answer": 0,
+      "explanation": "State representations, range, rejection behavior and scope.",
+      "lesson": "secure-sdlc"
+    },
+    {
+      "type": "choice",
+      "prompt": "Local tests pass but the release is pending. What should the reporter be told?",
+      "options": [
+        "The issue is fixed and the case is now closed",
+        "Nothing until the release has happened",
+        "Tested locally, not yet released, owner and next date",
+        "The full reproduction steps and the patch"
+      ],
+      "answer": 2,
+      "explanation": "Don't call it fixed before the release.",
+      "lesson": "secure-sdlc"
+    },
+    {
+      "type": "choice",
+      "prompt": "What can a clean AddressSanitizer run establish?",
+      "options": [
+        "No error in the cases that actually ran",
+        "No memory errors on any possible input",
+        "That the program can't be exploited",
+        "That every code path was executed"
+      ],
+      "answer": 0,
+      "explanation": "Unexecuted paths stay outside it.",
+      "lesson": "memory-safety"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why must a lock cover the read as well as the write?",
+      "options": [
+        "Reads are slower than writes",
+        "The barrier needs the lock first",
+        "The old value is part of the transaction",
+        "Python can't lock a single write"
+      ],
+      "answer": 2,
+      "explanation": "Otherwise both workers compute from the same stale value.",
+      "lesson": "memory-safety"
+    },
+    {
+      "type": "choice",
+      "prompt": "An SCA report says \"no known vulnerabilities\" for an internal library. What does that mean?",
+      "options": [
+        "Almost nothing: public databases don't know it",
+        "The library was checked and found clean",
+        "The library is pinned to a safe version",
+        "The library has no dependencies"
+      ],
+      "answer": 0,
+      "explanation": "Nothing matched; it needs its own review.",
+      "lesson": "sast-dast-sca"
+    },
+    {
+      "type": "choice",
+      "prompt": "A matcher meets 2.32.0rc1 and can't order it. What should it do?",
+      "options": [
+        "Treat it as 2.32.0, the fixed release",
+        "Drop the rc1 and compare the numbers",
+        "Mark it not affected and move on",
+        "Refuse and ask for manual review"
+      ],
+      "answer": 3,
+      "explanation": "A confident wrong answer is a silent false negative.",
+      "lesson": "sast-dast-sca"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does a lockfile need hashes as well as == versions?",
+      "options": [
+        "Hashes make the install run faster",
+        "A version is a name; the hash ties it to the bytes",
+        "pip-audit needs hashes to find advisories",
+        "The SBOM schema requires lock hashes"
+      ],
+      "answer": 1,
+      "explanation": "Two files can claim the same version.",
+      "lesson": "sbom"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which tool refused the tampered lock?",
+      "options": [
+        "pip in hash-checking mode",
+        "pip-audit 2.10.1",
+        "The CycloneDX schema",
+        "The SBOM generator"
+      ],
+      "answer": 0,
+      "explanation": "pip-audit checks advisories, not bytes.",
+      "lesson": "sbom"
+    },
+    {
+      "type": "choice",
+      "prompt": "A token was committed, then removed with git rm --cached. What must still happen?",
+      "options": [
+        "Nothing more",
+        "Rotate the token",
+        "Add it to .gitignore",
+        "Squash the commits"
+      ],
+      "answer": 1,
+      "explanation": "History and clones still hold it.",
+      "lesson": "secrets-in-code"
+    },
+    {
+      "type": "choice",
+      "prompt": "The runner masked the token, yet the log leaked it. Why?",
+      "options": [
+        "The masker was turned off for that job",
+        "The token was printed before masking began",
+        "The log was saved before the runner started",
+        "Transformed forms didn't match the registered text"
+      ],
+      "answer": 3,
+      "explanation": "Base64 and split forms printed unredacted.",
+      "lesson": "secrets-in-code"
+    },
+    {
+      "type": "choice",
+      "prompt": "A statement has a valid signature but names an untrusted builder. What's the decision?",
+      "options": [
+        "Reject, and rotate the signing key",
+        "Accept, since the signature is valid",
+        "Accept, if the subject digest matches",
+        "Reject, but keep using the same key"
+      ],
+      "answer": 0,
+      "explanation": "The key is in the wrong hands.",
+      "lesson": "build-integrity"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is fetching by digest safe from a registry you can't fully trust?",
+      "options": [
+        "The registry signs every digest it serves",
+        "Digests can't be moved like tags",
+        "The client hashes what it gets and compares",
+        "The registry logs every download"
+      ],
+      "answer": 2,
+      "explanation": "Different bytes are detected.",
+      "lesson": "build-integrity"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why did plan A's rollback to unchanged 1.3.0 code fail?",
+      "options": [
+        "The count column it needs no longer existed",
+        "The 1.3.0 artifact had been deleted",
+        "The rollback used a revoked token",
+        "The 1.3.0 tag was moved"
+      ],
+      "answer": 0,
+      "explanation": "The state changed, not the code.",
+      "lesson": "safe-releases"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is a missed detection after a release hard to notice?",
+      "options": [
+        "Detections only run once a month",
+        "The SOC can't see release notes",
+        "Nothing visibly fails: it looks like a quiet day",
+        "Missed rules are deleted"
+      ],
+      "answer": 2,
+      "explanation": "Run detection tests with the release.",
+      "lesson": "safe-releases"
+    }
+  ]
+}

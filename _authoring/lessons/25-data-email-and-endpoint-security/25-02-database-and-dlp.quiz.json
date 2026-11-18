@@ -1,0 +1,231 @@
+{
+  "lesson": "database-and-dlp",
+  "sections": {
+    "Database roles and auditing": [
+      {
+        "type": "choice",
+        "prompt": "portal_export's SELECT * was refused, but SELECT study, participant, score worked. Which grant explains both?",
+        "options": [
+          "SELECT on the whole table, minus email",
+          "Membership in the research_read group",
+          "Ownership of the study schema",
+          "SELECT on those three columns only"
+        ],
+        "answer": 3,
+        "explanation": "SELECT * asked for email, which portal_export does not hold."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does revoking email from a role with a table-wide SELECT not narrow it?",
+        "options": [
+          "The table-level grant is unaffected, so every column stays",
+          "Column revokes apply only to group roles, not users",
+          "The revoke waits until the next server restart",
+          "Column revokes need FORCE ROW LEVEL SECURITY first"
+        ],
+        "answer": 0,
+        "explanation": "The GRANT documentation says this will not do what one might wish."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did the statement log show that one shared login never could?",
+        "options": [
+          "Which rows each statement returned to the client",
+          "Which columns were encrypted on disk",
+          "Which role connected and which statement each ran",
+          "Which files the export wrote on the client side"
+        ],
+        "answer": 2,
+        "explanation": "Including the refused attempt by portal_export."
+      },
+      {
+        "type": "choice",
+        "prompt": "jlee built the table name from two strings inside a DO block. Why did only pgAudit's line name study.responses?",
+        "options": [
+          "pgAudit records what the server read, not the text sent",
+          "The statement log drops DO blocks entirely",
+          "pgAudit decodes the strings before logging",
+          "log_statement logs only DDL by default"
+        ],
+        "answer": 0,
+        "explanation": "The table name exists only once the block runs."
+      }
+    ],
+    "Exports and tenant isolation": [
+      {
+        "type": "choice",
+        "prompt": "After ENABLE ROW LEVEL SECURITY with no policies, jlee saw no rows but dana saw five. Why?",
+        "options": [
+          "jlee lacks SELECT; dana holds BYPASSRLS",
+          "jlee's group was dropped; dana is a superuser",
+          "Default deny for jlee; dana owns the table and bypasses it",
+          "Row security applies only to group roles, not to dana"
+        ],
+        "answer": 2,
+        "explanation": "Owners bypass row security unless it is forced."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is a policy on current_setting('app.study') weaker than one written TO portal_export?",
+        "options": [
+          "The client can set app.study to any value",
+          "current_setting is evaluated only once a day",
+          "Session settings are ignored after FORCE",
+          "TO policies also encrypt the rows they return"
+        ],
+        "answer": 0,
+        "explanation": "A TO portal_export policy is tied to the authenticated role, which the client cannot change after logging in."
+      },
+      {
+        "type": "choice",
+        "prompt": "Two permissive policies apply to the same role. How do they combine?",
+        "options": [
+          "With AND, so the narrower one always wins",
+          "The policy created last replaces the first",
+          "They conflict, and the role sees no rows",
+          "With OR, so one broad policy undoes a narrow one"
+        ],
+        "answer": 3,
+        "explanation": "Restrictive policies combine with AND and can only narrow what permissive ones allow."
+      }
+    ],
+    "DLP and movement": [
+      {
+        "type": "choice",
+        "prompt": "m3 removed one row from the export. Which detector missed it and which caught it?",
+        "options": [
+          "Exact data match missed; fingerprint caught it",
+          "Fingerprint missed; exact data match caught it",
+          "Pattern missed; fingerprint caught it",
+          "All three missed it, and it passed"
+        ],
+        "answer": 1,
+        "explanation": "The file hash changed, but two real participant IDs were still in the hashed list."
+      },
+      {
+        "type": "choice",
+        "prompt": "m5 passed as ALLOW. Which control would still have limited the damage?",
+        "options": [
+          "The column grant and row security on the export",
+          "The DLP pattern detector's keyword list",
+          "The fingerprint of the original file",
+          "Allowing every internal message by default"
+        ],
+        "answer": 0,
+        "explanation": "Only S1 rows without emails left; the manifest records exactly what was exported."
+      },
+      {
+        "type": "choice",
+        "prompt": "m6 tripped the pattern detector but not exact data match. Why?",
+        "options": [
+          "Its IDs were encoded in base64 before sending",
+          "Its dummy IDs look right but are not in the hashed list",
+          "It was sent to an internal address",
+          "Exact data match runs only on attachments"
+        ],
+        "answer": 1,
+        "explanation": "It is a false positive: the stronger detector stays silent."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: See what row security hides": [
+      {
+        "type": "choice",
+        "prompt": "What does the S1 query as s2_analyst return?",
+        "options": [
+          "permission denied for table responses",
+          "The three S1 rows",
+          "An error naming the policy",
+          "An empty table: (0 rows)"
+        ],
+        "answer": 3,
+        "explanation": "Row security hides rows instead of raising an error."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does that mean for spotting a policy mistake?",
+        "options": [
+          "It shows up as missing data, not as an alert",
+          "It shows up as a permission error in the log",
+          "It shows up as a duplicate row in the export",
+          "It cannot happen once FORCE is set on the table"
+        ],
+        "answer": 0,
+        "explanation": "To the S2 analyst, S1 data simply does not exist."
+      }
+    ],
+    "Part 2: Verify an export against its manifest": [
+      {
+        "type": "choice",
+        "prompt": "What does the check print for the two files?",
+        "options": [
+          "OK for both files",
+          "CHANGED for both files",
+          "OK for the export; CHANGED for the copy",
+          "CHANGED for the export; OK for the copy"
+        ],
+        "answer": 2,
+        "explanation": "One changed score changes the whole hash."
+      },
+      {
+        "type": "choice",
+        "prompt": "What can the manifest not tell you about the copy?",
+        "options": [
+          "What changed in it",
+          "Whether it changed",
+          "Which file is the original",
+          "The original's hash"
+        ],
+        "answer": 0,
+        "explanation": "It proves which copy is the original; it cannot say what changed."
+      }
+    ],
+    "Part 3: Test exact data match against odd formats": [
+      {
+        "type": "choice",
+        "prompt": "What does the DLP engine print for m7?",
+        "options": [
+          "ALLOW: no keyword appears",
+          "BLOCK with pattern=3 and no edm",
+          "BLOCK with edm=3 and no pattern",
+          "NOTIFY with edm=1"
+        ],
+        "answer": 2,
+        "explanation": "Normalization turned the odd formats into the canonical form before hashing."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the pattern detector stay silent?",
+        "options": [
+          "No keyword appears in the message",
+          "The IDs were hashed before matching",
+          "Internal messages are never checked",
+          "Normalization removed the pattern"
+        ],
+        "answer": 0,
+        "explanation": "Without normalization, exact data match would have missed them too."
+      }
+    ],
+    "Part 4: Decide on a requested grant": [
+      {
+        "type": "choice",
+        "prompt": "What should dana answer to GRANT SELECT ON study.responses TO portal_export?",
+        "options": [
+          "Yes: a table grant is what pg_dump needs",
+          "Yes, if email is revoked right after it",
+          "No: only labadmin may run any pg_dump",
+          "No: it adds email and would not fix pg_dump anyway"
+        ],
+        "answer": 3,
+        "explanation": "A later column revoke could not take email back, and pg_dump would still stop on row security."
+      },
+      {
+        "type": "self",
+        "prompt": "Write dana's reply in three to five sentences.",
+        "expected": "No. A table-wide SELECT would add the email column, and a later column revoke could not take it back, because a column-level revoke leaves a table-level grant in place. It would not fix pg_dump either: portal_export does not bypass row security, and pg_dump turns row security off by default, so it would still stop with the row-level security error dana got. Keep the three-column grant and export with the approved \\copy query and its manifest, as the S1 export did.",
+        "explanation": "Refuses, names the email column and the row security error, and offers the controlled export."
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+REVIEW RECORD apis (Lesson 8.4, Talking to APIs)
+DATE: 2026-11-17
+CHECK 1: PASS 20 facts sourced in this chat (RFC 6750, 6585, 9110, the AWS blog and its backoff simulator, curl's option docs, Python http.server and urllib.error docs, CPython 3.12 source in WSL2, /etc/skel/.bashrc, proc_pid_environ(5), Fielding's dissertation, packages.ubuntu.com curl)
+CHECK 2: FIXED 24 bash blocks run in WSL2 as learner against the lesson's own server on 127.0.0.1 (wsl-out\out-08-04-apis.txt): outputs match once dates and the home path are masked; the runner pastes faster than a person, and in Step 4 one retry reached the server a moment early and was refused again with Retry-After: 1 (20.4 s instead of 20.1 s), so Try it Part 4 counted 3 and 18 instead of 2 and 17; the Part 4 answer already says counts may differ, Step 4 now says so too; Step 6's jitter values differ as the lesson says; Part 6's check_retrypolicy.py fails first and passes 12 of 12 with the lesson's answer
+CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 6, 21 choice and 4 fill items: 15 needed requests, 401 before 404, 405 with Allow: GET); no wrong key; quiz 0:8 1:4 2:4 3:4 4:1 (unchanged); module test was 2:2 0:1, now 0:1 2:1 3:1 (the query-string item rotated, options reordered only)
+CHECK 4: FIXED comments true; no em dash; 22 links 200; minutes 135 plausible; Before you start named jq as needed but the WSL image lacks it and the lesson gave no install line; picture added
+CHECK 5: PASS module check, see documentation.txt
+CHECK 6: PASS row 18 items for this lesson checked: Part 1's wrong options (dc01, ns-portal web server, backup as domain controller) are false against the lesson's own asset list and use no outside fact
+FIXES:
+- 08-04-apis.md Before you start: Python 3 and curl come with WSL2 Ubuntu 24.04, jq doesn't; install it as Lesson 8.3 showed (sudo apt install jq), in WSL2 or the lab guest only
+- 08-04-apis.md Step 4: a run may show one more retry_client line, a retry refused again with waiting 1.0s, and why; the review run did that once
+- 08-04-apis.md: picture assets/08-04-retry-decision.svg before "Backoff, jitter and a cap", alt text and a lead-in
+- module-test.json: "Why not put an API key in the URL's query string?" options reordered so the answer moves from index 2 to 3 (wording unchanged)
+SOURCES:
+- Authorization: Bearer (2.1); query parameter SHOULD NOT be used, URLs are logged (2.3); don't pass tokens in page URLs; clients MUST use TLS (5.3): https://www.rfc-editor.org/rfc/rfc6750.html
+- 429 MAY include Retry-After; the RFC doesn't define how requests are counted: https://www.rfc-editor.org/rfc/rfc6585.html
+- safe methods GET HEAD OPTIONS TRACE; PUT, DELETE and safe methods idempotent; automatic repeat after a communication failure (9.2.1, 9.2.2); Retry-After seconds or HTTP-date, with 503 and 3xx (10.2.3); 408 "the client MAY repeat that request" (15.5.9): https://www.rfc-editor.org/rfc/rfc9110.txt (WebFetch by offset)
+- Marc Brooker, March 4, 2015, updated 2023; jittered approaches cut work substantially: https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/; full jitter is random.uniform(0, min(cap, base * 2**n)): https://raw.githubusercontent.com/awslabs/aws-arch-backoff-simulator/master/src/backoff_simulator.py
+- -H @- reads headers from stdin "(Added in 7.55.0)": https://raw.githubusercontent.com/curl/curl/master/docs/cmdline-opts/header.md; sensitive data "never used in clear text in a command line": .../user.md; curl 8.5.0 in noble: https://packages.ubuntu.com/noble/curl and the WSL image manifest
+- http.server "not recommended for production"; log_message writes to stderr: https://docs.python.org/3/library/http.server.html; log_date_time_string uses time.localtime, date_time_string formats GMT: /usr/lib/python3.12/http/server.py lines 609 to 614 (WSL2)
+- do_open wraps an OSError from h.request in URLError, getresponse is outside that try: /usr/lib/python3.12/urllib/request.py (WSL2)
+- HTTPError is a URLError subclass with code and headers: https://docs.python.org/3/library/urllib.error.html
+- HISTCONTROL=ignoreboth: /etc/skel/.bashrc line 13 (WSL2)
+- /proc/PID/environ access is a PTRACE_MODE_READ_FSCREDS check: https://man7.org/linux/man-pages/man5/proc_pid_environ.5.html
+- REST an architectural style, stateless constraint, 2000: https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm
+FOR OWNER: none
+VERIFY LATER: none

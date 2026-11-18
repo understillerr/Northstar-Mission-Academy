@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Group Policy processing order for ws-0142: Local, then Site, then Domain, then each OU from the top down to OU=Workstations. Each later GPO overwrites earlier settings, so the one closest to the computer wins, unless a link is Enforced, which makes it win over lower links and pass through Block Inheritance.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="330" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">LSDOU: applied in this order, and the last GPO to write a setting wins</text>
+<rect x="20" y="70" width="160" height="90" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="100.0" y="111.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Local</text>
+<text x="100.0" y="129.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">local policy</text>
+<line x1="182" y1="115" x2="196" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="196" y="70" width="160" height="90" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="276.0" y="111.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Site</text>
+<text x="276.0" y="129.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">site:Phoenix</text>
+<line x1="358" y1="115" x2="372" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="372" y="70" width="160" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="452.0" y="102.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Domain</text>
+<text x="452.0" y="120.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">Default Domain Policy,</text>
+<text x="452.0" y="138.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">Northstar Baseline</text>
+<line x1="534" y1="115" x2="548" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="548" y="70" width="160" height="90" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="628.0" y="111.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">OU</text>
+<text x="628.0" y="129.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">OU=Northstar</text>
+<line x1="710" y1="115" x2="724" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="724" y="70" width="160" height="90" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="804.0" y="102.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">OU</text>
+<text x="804.0" y="120.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">OU=Workstations</text>
+<text x="804.0" y="138.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">Workstations GPO</text>
+<line x1="40" y1="190" x2="860" y2="190" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<text x="450" y="212" font-size="13" text-anchor="middle" font-weight="normal" fill="#067647">applied first  ...  applied last: wins a conflict</text>
+<rect x="40" y="235" width="390" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="235.0" y="266.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Enforced link</text>
+<text x="235.0" y="284.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">wins over lower links; Block Inheritance can't stop it</text>
+<rect x="470" y="235" width="390" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="665.0" y="266.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Block Inheritance (on an OU)</text>
+<text x="665.0" y="284.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">drops GPOs linked above, except Enforced ones</text>
+</svg>

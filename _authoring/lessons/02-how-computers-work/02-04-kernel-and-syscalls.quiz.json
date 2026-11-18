@@ -1,0 +1,273 @@
+{
+ "lesson": "kernel-and-syscalls",
+ "sections": {
+  "User mode, kernel mode and system calls": [
+   {
+    "type": "choice",
+    "prompt": "Why can't a user-mode program read another program's memory directly, even when it runs as an administrator?",
+    "options": [
+     "Administrator programs run in kernel mode, but every access is logged",
+     "The other program encrypts its memory with a key of its own",
+     "Administrator is a user permission; the program still runs in user mode",
+     "The scheduler never lets two programs run at the same time"
+    ],
+    "answer": 2,
+    "explanation": "The processor enforces user mode. The program can only reach other processes' memory by asking the kernel, which checks the request."
+   },
+   {
+    "type": "choice",
+    "prompt": "In the /etc/shadow trace, which part of the system made the decision to refuse?",
+    "options": [
+     "The kernel: openat returned -1 EACCES",
+     "cat: it printed Permission denied",
+     "strace: it blocked the openat call",
+     "The shell: it exited with status 1"
+    ],
+    "answer": 0,
+    "explanation": "The -1 EACCES return value comes from the kernel. cat only printed the message afterward; it had no other way in."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why are kernel updates treated as security updates?",
+    "options": [
+     "Kernel updates also change every account's password",
+     "Only kernel updates are signed by the vendor",
+     "The kernel is the only code an attacker can read",
+     "A kernel bug can let a program bypass permission checks"
+    ],
+    "answer": 3,
+    "explanation": "The kernel enforces every other control, so fixing kernel bugs closes holes beneath every other defense."
+   },
+   {
+    "type": "fill",
+    "prompt": "In the cat trace, openat returned 3, a small number the kernel gives a process to refer to an open file. What is it called?",
+    "accepted": [
+     "file descriptor",
+     "a file descriptor"
+    ],
+    "explanation": "cat then read from descriptor 3 and wrote to descriptor 1, standard output."
+   }
+  ],
+  "PATH, environment and dependencies": [
+   {
+    "type": "choice",
+    "prompt": "Two folders in your PATH both contain a program called backup. Which one runs?",
+    "options": [
+     "The one in the folder that comes last in PATH",
+     "The one in the folder that comes first in PATH",
+     "The newer of the two files",
+     "Neither; Bash reports an ambiguous name"
+    ],
+    "answer": 1,
+    "explanation": "Bash searches the PATH folders in order and runs the first executable file with that name."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which Bash command lists every match for a command name in search order, with the one that runs first?",
+    "accepted": [
+     "type -a",
+     "type -a backup"
+    ],
+    "explanation": "type -a shows aliases, builtins and files; the first line is what runs."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does the Linux dynamic linker ignore LD_LIBRARY_PATH for set-user-ID programs?",
+    "options": [
+     "To stop users making privileged programs load their own libraries",
+     "Because set-user-ID programs never use shared libraries",
+     "Because that variable is only read on Windows systems",
+     "To make privileged programs start up a little faster"
+    ],
+    "answer": 0,
+    "explanation": "Without secure-execution mode, anyone could point a set-user-ID program at a library they wrote and have it run with raised privileges."
+   },
+   {
+    "type": "choice",
+    "prompt": "A lab account's PATH prints as .:/usr/local/bin:/usr/bin:/bin. What is the risk, and what would you change?",
+    "options": [
+     "/usr/local/bin is writable by all; move it to the end",
+     "The current folder is searched first; remove the . entry",
+     "/bin is listed after /usr/bin; swap the two of them",
+     "The PATH is too short; add /tmp at the very end"
+    ],
+    "answer": 1,
+    "explanation": "A file named like a common command in whatever folder the user is in runs in place of the real one. To run a program from the current folder on purpose, type ./name."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: List your PATH in order": [
+   {
+    "type": "choice",
+    "prompt": "The PATH list has an empty line in it. What does that mean?",
+    "options": [
+     "A folder named in PATH has been deleted from the disk",
+     "The command was mistyped and should be copied again",
+     "The Windows folders under /mnt/c failed to load",
+     "PATH has an empty entry: the current folder is searched"
+    ],
+    "answer": 3,
+    "explanation": "An empty entry, like a line holding only ., puts the current folder in the search. Record its position as a finding."
+   },
+   {
+    "type": "self",
+    "prompt": "Write your PATH folders in order, and any empty or . entry with its position.",
+    "expected": "System folders such as /usr/local/bin, /usr/bin and /bin near the top, any personal folder at the end; on WSL2 the Windows folders under /mnt/c/ come after the Linux ones. An empty line or a . is a finding wherever it appears.",
+    "explanation": "Your list will vary."
+   }
+  ],
+  "Part 2: Check who can write to each folder": [
+   {
+    "type": "choice",
+    "prompt": "Which permission string on a folder early in PATH is a finding?",
+    "options": [
+     "drwxrwxrwx",
+     "drwxr-xr-x",
+     "dr-xr-xr-x",
+     "drwx------"
+    ],
+    "answer": 0,
+    "explanation": "A w in the second or third group means people other than the owner can add files there."
+   },
+   {
+    "type": "fill",
+    "prompt": "In the lesson's WSL2 run, how many of the 33 Windows folders showed drwxrwxrwx?",
+    "accepted": [
+     "7",
+     "seven"
+    ],
+    "explanation": "7 were drwxrwxrwx and 4 didn't exist. They come after the ten Linux folders, so they are lower risk than a writable folder at the start."
+   },
+   {
+    "type": "self",
+    "prompt": "List each folder with a w in the second or third group, and say whether it comes before or after the Linux system folders.",
+    "expected": "For example: 7 Windows folders under /mnt/c/ show drwxrwxrwx, all after the Linux system folders, which are owned by root and writable only by root.",
+    "explanation": "Yours will differ. A line starting with l is a link; check the folder it points to."
+   }
+  ],
+  "Part 3: See what a command name really runs": [
+   {
+    "type": "fill",
+    "prompt": "What does type -a cd print?",
+    "accepted": [
+     "cd is a shell builtin",
+     "shell builtin"
+    ],
+    "explanation": "cd isn't a file at all: Bash runs it itself, so no PATH folder can replace it."
+   },
+   {
+    "type": "self",
+    "prompt": "Write what type -a python3 printed and one sentence on what is different about cd.",
+    "expected": "python3 is /usr/bin/python3 and python3 is /bin/python3 (one file found twice, because /bin links to /usr/bin); cd is a shell builtin, so Bash runs it itself and no file in PATH is used.",
+    "explanation": "If the first line names an alias, that alias runs; the file lines under it are the PATH matches."
+   }
+  ],
+  "Part 4: Prove the order rule with a controlled test": [
+   {
+    "type": "choice",
+    "prompt": "With pathlab first in PATH, what does date print?",
+    "options": [
+     "The real date and time",
+     "date: command not found",
+     "fake date from pathlab",
+     "Permission denied"
+    ],
+    "answer": 2,
+    "explanation": "The fake file is the first match, so it runs in place of the real date."
+   },
+   {
+    "type": "choice",
+    "prompt": "With pathlab last in PATH, which file is the first match in the lesson's run?",
+    "options": [
+     "/home/learner/pathlab/date",
+     "/usr/bin/date",
+     "/bin/date"
+    ],
+    "answer": 1,
+    "explanation": "Same files, different order: now the real date wins. A folder you can write to is harmless at the end of PATH and dangerous at the start."
+   }
+  ],
+  "Part 5: Read a system call that succeeded": [
+   {
+    "type": "format",
+    "prompt": "What number follows = on the /etc/hostname openat line?",
+    "pattern": "^-?[0-9]{1,4}$",
+    "example": "3",
+    "explanation": "It is the file descriptor; 3 is common because 0, 1 and 2 are already used for input, output and errors."
+   }
+  ],
+  "Part 6: Tell a refusal from an ordinary failure": [
+   {
+    "type": "fill",
+    "prompt": "Which error name does openat give for /etc/shadow?",
+    "accepted": [
+     "EACCES",
+     "-1 EACCES"
+    ],
+    "explanation": "EACCES, Permission denied: the file exists and the kernel checked your identity and said no."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which error name does openat give for /etc/northstar-missing?",
+    "accepted": [
+     "ENOENT",
+     "-1 ENOENT"
+    ],
+    "explanation": "ENOENT, No such file or directory: nothing was refused, because there was nothing to open."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which of the two is the kernel refusing you?",
+    "options": [
+     "ENOENT on the missing file",
+     "Both of them, equally",
+     "EACCES on /etc/shadow",
+     "Neither; cat refused both"
+    ],
+    "answer": 2,
+    "explanation": "A burst of EACCES on sensitive files deserves a look; a scattering of ENOENT is usually a program looking in several places."
+   }
+  ],
+  "Part 7: Check the library search for the same weakness": [
+   {
+    "type": "fill",
+    "prompt": "On a fresh Ubuntu install, what does the LD_PRELOAD line print?",
+    "accepted": [
+     "LD_PRELOAD=not set",
+     "not set"
+    ],
+    "explanation": "Both variables print not set on a fresh install, as in the lesson's real run."
+   },
+   {
+    "type": "fill",
+    "prompt": "In the lesson's real run, what permission string does /lib/x86_64-linux-gnu show?",
+    "accepted": [
+     "drwxr-xr-x",
+     "drwxr-xr-x root /lib/x86_64-linux-gnu"
+    ],
+    "explanation": "Owned by root with a w only in the first group: no early folder an ordinary user controls."
+   },
+   {
+    "type": "choice",
+    "prompt": "LD_PRELOAD has a value on a machine you are auditing. What does that mean?",
+    "options": [
+     "It needs an explanation: note it and check who can write there",
+     "It proves the machine has been attacked",
+     "It is normal and can be ignored",
+     "The linker is running in secure mode"
+    ],
+    "answer": 0,
+    "explanation": "Some software sets it on purpose. The finding is the value, the file that sets it, and who can write to the places it names."
+   }
+  ],
+  "Part 8: Write the evidence note": [
+   {
+    "type": "self",
+    "prompt": "Write your five-to-eight-line evidence note.",
+    "expected": "Date, time and time zone; the machine; the commands run; what parts 1, 2 and 7 showed; whether this PATH is safe; and for each risky folder its position, permission string and fix (move it to the end, or remove it). No finding, backed by what you checked, is a valid result.",
+    "explanation": "Yours will differ; check a teammate could repeat every observation by running the same commands."
+   }
+  ]
+ }
+}

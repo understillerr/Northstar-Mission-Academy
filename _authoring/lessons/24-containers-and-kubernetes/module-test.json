@@ -1,0 +1,161 @@
+{
+  "module": "24",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "pids.max is 10 and pids.py started 9 children. Why not 10?",
+      "options": [
+        "The parent process counts toward the limit",
+        "One child became a zombie",
+        "The kernel keeps one task spare",
+        "The limit counts threads twice"
+      ],
+      "answer": 0,
+      "explanation": "pids.max counts every task in the group, including the parent.",
+      "lesson": "container-isolation"
+    },
+    {
+      "type": "choice",
+      "prompt": "A later layer deletes app/.env with a whiteout. Can someone who pulls the image read it?",
+      "options": [
+        "No: the whiteout removes it from every layer",
+        "Only if the container runs as root",
+        "Yes: the earlier layer still ships with the image",
+        "Only from the finished root filesystem"
+      ],
+      "answer": 2,
+      "explanation": "Never copy the secret into any layer; rotate what shipped.",
+      "lesson": "container-isolation"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which image reference should a deployment record?",
+      "options": [
+        "The manifest digest",
+        "The version tag",
+        "The latest tag",
+        "The registry name"
+      ],
+      "answer": 0,
+      "explanation": "A digest names exactly one manifest; a tag can be moved by any later push.",
+      "lesson": "container-isolation"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does no_new_privs stop?",
+      "options": [
+        "Creating any new user namespace",
+        "Reading files owned by root",
+        "Gaining privileges through a setuid program",
+        "Adding capabilities at build time"
+      ],
+      "answer": 2,
+      "explanation": "With the flag set, execve grants nothing from the setuid bit.",
+      "lesson": "container-hardening"
+    },
+    {
+      "type": "choice",
+      "prompt": "jdoe asks for NET_ADMIN so the export can fix its routes. What is the right answer?",
+      "options": [
+        "No: fix the route outside and keep all capabilities dropped",
+        "Yes: NET_ADMIN is narrower than SYS_ADMIN",
+        "Yes, with seccomp set to unconfined for safety",
+        "No: add SYS_ADMIN instead, which covers routes"
+      ],
+      "answer": 0,
+      "explanation": "A compromised export process could reconfigure networking for its whole network namespace.",
+      "lesson": "container-hardening"
+    },
+    {
+      "type": "choice",
+      "prompt": "A test fails under the default seccomp profile. What should you do?",
+      "options": [
+        "Set seccomp to unconfined for the container",
+        "Run the container with --privileged",
+        "Switch the container to run as root",
+        "Find the call it needs and allow only that"
+      ],
+      "answer": 3,
+      "explanation": "unconfined gives back the namespace creation an exploit relied on.",
+      "lesson": "container-hardening"
+    },
+    {
+      "type": "choice",
+      "prompt": "A teammate wants to add a deny rule for research secrets in RBAC. What should be done instead?",
+      "options": [
+        "Add a ClusterRole that lists no verbs",
+        "Remove or narrow the binding that grants it",
+        "Bind the research secrets to system:anonymous",
+        "Move the secrets into the default namespace"
+      ],
+      "answer": 1,
+      "explanation": "RBAC is purely additive; there is nothing to deny with.",
+      "lesson": "kubernetes-basics"
+    },
+    {
+      "type": "choice",
+      "prompt": "A Pod's app never calls the Kubernetes API. Which setting removes its token?",
+      "options": [
+        "automountServiceAccountToken: false",
+        "serviceAccountName: default",
+        "readOnlyRootFilesystem: true",
+        "runAsNonRoot: true"
+      ],
+      "answer": 0,
+      "explanation": "Automount is on by default, and the token works whether or not the app uses it.",
+      "lesson": "kubernetes-basics"
+    },
+    {
+      "type": "choice",
+      "prompt": "A RoleBinding grants a ClusterRole to a group. Where do its rules apply?",
+      "options": [
+        "In every namespace in the cluster",
+        "Only in the binding's namespace",
+        "Only in the group's home namespace",
+        "Only in kube-system"
+      ],
+      "answer": 1,
+      "explanation": "A ClusterRoleBinding would grant it in every namespace.",
+      "lesson": "kubernetes-basics"
+    },
+    {
+      "type": "choice",
+      "prompt": "NetworkPolicies exist everywhere, yet every connection works. Most likely cause?",
+      "options": [
+        "The policies need a restart to load",
+        "Only egress policies are enforced",
+        "Policies apply only to new Pods",
+        "The network plugin does not enforce them"
+      ],
+      "answer": 3,
+      "explanation": "A NetworkPolicy has no effect without a controller that implements it.",
+      "lesson": "kubernetes-security"
+    },
+    {
+      "type": "choice",
+      "prompt": "By default, who can read a Kubernetes Secret's value?",
+      "options": [
+        "Anyone with API or etcd access, or who can create a Pod there",
+        "Only cluster administrators holding the encryption key",
+        "Only the Pod that mounts the Secret",
+        "No one: base64 is decoded only by the kubelet"
+      ],
+      "answer": 0,
+      "explanation": "Secrets are stored unencrypted in etcd by default.",
+      "lesson": "kubernetes-security"
+    },
+    {
+      "type": "choice",
+      "prompt": "A kubelet is within the version skew policy but on a release past end of life. Why is that a finding?",
+      "options": [
+        "It cannot talk to the API server",
+        "Its Pods are rejected at admission",
+        "It no longer gets security fixes",
+        "The audit log stops recording it"
+      ],
+      "answer": 2,
+      "explanation": "Skew only says the components can work together.",
+      "lesson": "kubernetes-security"
+    }
+  ]
+}

@@ -1,0 +1,703 @@
+# Lesson 23.7: Cloud incident response and cleanup
+
+Module 23: Cloud security · about 100 minutes · status: draft · facts checked 2026-11-07
+
+## Why this matters
+
+In April 2018 the U.S. Federal Trade Commission published a revised complaint against Uber. It alleged that between October 13 and November 15, 2016, intruders used an AWS access key that an Uber engineer had posted to a private GitHub repository to download files from Uber's Amazon S3 datastore, including tens of millions of rider and driver names with email addresses or phone numbers. The intruders reached the repository through engineers' personal GitHub accounts, using passwords exposed in earlier breaches. The FTC also alleged that Uber had allowed engineers to share a single administrative access key until about September 2014, that it did not require multi-factor authentication for programmatic access until at least November 2016, and that the data was stored unencrypted. Uber learned of the breach when one of the intruders demanded payment.
+
+One long-lived key, found in the wrong place, was enough. Cloud incidents often start this way, and the response is different from the on-premises cases in Module 16: there is no server to unplug, the attacker uses the same API you do, and every minute of their access may be running up your bill in a region you never use. This lesson works through a leaked-key incident at Northstar from containment to evidence to cleanup.
+
+## Before you start
+
+- Recall preparation, roles and the response life cycle from [Preparing for incidents](../16_Incident_response/16-01_ir-preparation.md) (Lesson 16.1), and containment trade-offs from [Containment decisions](../16_Incident_response/16-03_containment.md) (Lesson 16.3).
+- Recall evidence preservation and chain of custody from [Handling evidence you can defend](../17_Digital_forensics/17-01_evidence-handling.md) (Lesson 17.1).
+- Complete [Cloud logging and posture](23-05_cloud-logging.md) (Lesson 23.5); this lesson reads CloudTrail-format records the same way.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and the venv from Lesson 23.3's Before you start (moto 5.2.5 and boto3 1.43.126). The outputs were confirmed on November 13, 2026 in WSL2 Ubuntu 24.04.5 LTS with Python 3.12.3, moto 5.2.5 and boto3 1.43.126 (boto3 is pinned, not the newest: it releases almost daily). The lesson was first tested on Kali Rolling with Python 3.13.12.
+
+The scenario runs December 10 to 11, 2026 (UTC) and is made up. 203.0.113.77 is the lab's attacker address from earlier modules; nothing here claims a link to the portal incident of November 3 to 4. Key IDs in the sample records are fake and deliberately the wrong length; moto's generated keys are never printed. No provider is contacted.
+
+## What you'll be able to do
+
+- Put cloud containment steps in a safe order and explain why a leaked key is deactivated, not deleted.
+- Build an evidence summary for one access key: when, from where, in which regions, and what it changed.
+- Spot cost and quota signals of abuse, and know the limits of a threshold rule.
+- Verify teardown against an all-region inventory, keeping evidence on purpose.
+
+## Cloud response and recovery
+
+### The problem
+
+On December 11 at 07:40 UTC, jdoe gets a billing alert and finds unfamiliar instances in a region Northstar does not use. The CI system's upload key, `ci-uploader`, is the suspect. jdoe's first instinct is to delete the key and terminate everything. pwalsh, who owns incident decisions, asks for a plan first.
+
+### What changes in the cloud
+
+An **access key** is a long-term credential pair, an access key ID and a secret, that signs API requests for an IAM user. Anyone holding a copy can make every call that user's policies allow, from anywhere, until the key stops working. The holder can also use the key to get temporary credentials, for example with the `GetSessionToken` or `GetFederationToken` API calls. Those come with their own key ID and keep working until they expire, even after the long-term key is deactivated. AWS documents that a user can have at most two keys, and that the secret can be retrieved only when the key is created.
+
+That makes containment an API operation, and it brings choices Module 16 did not have:
+
+- Deactivate or delete. AWS's key-rotation guidance recommends deactivating a key rather than deleting it, because a deactivated key can be reactivated if something legitimate breaks, while deletion is permanent. AWS's customer playbook for compromised IAM credentials says to disable but not delete the key during containment, and to keep a record of deleted keys so CloudTrail searches can continue. The key ID is your search term for the whole investigation, together with the IDs of any temporary credentials made from it.
+- Revoke sessions made from the key. Deactivation stops the long-term key, not temporary credentials already issued from it. The AWS Security Incident Response Guide gives two ways to end those for an IAM user: attach an inline policy that denies everything with a condition on `aws:TokenIssueTime` (the time a temporary credential was issued), set to the time you apply it, or delete and recreate the user. AWS documents that this condition key exists only on requests signed with temporary credentials, so the policy does not touch the user's long-term keys. For a role, the IAM console's Revoke active sessions option attaches the same kind of deny policy, named `AWSRevokeOlderSessions`, and the playbook has you revoke the active sessions of any role involved.
+- Preserve before you destroy. CloudTrail event history keeps 90 days, as Lesson 23.5 showed; export the relevant window before anyone makes destructive changes. Snapshot an attacker's instance before terminating it if its disk may matter, because termination can destroy it.
+- Check every region. The playbook says to check all AWS regions, including ones you never launch resources in. Attackers like them precisely because nobody looks.
+- Look for persistence. A careful attacker creates a second way in, such as a new IAM user with its own key, before the first one is cut off. Other ways in include a new role, a changed role trust policy that lets an outside account assume a role, a console password (a login profile) added to an existing user, and temporary credentials made from the stolen key. The playbook's list of CloudTrail events to search includes `CreateUser`, `CreateRole`, `UpdateLoginProfile` and `GetFederationToken`.
+
+Recovery follows Lesson 16.5: remove what the attacker created, rotate anything the key could reach, restore from clean backups where data changed, and replace the long-term key with a safer mechanism, such as a role assumed by the CI system. AWS's IAM best practices describe two ways for workloads outside AWS to get temporary credentials instead: web identity federation, where the CI system's OpenID Connect token is exchanged for a role session, and IAM Roles Anywhere, which uses an X.509 certificate.
+
+### Worked example: check the containment plan's order
+
+`plan_check.py` applies Northstar's response rules, made up for this exercise and based on the AWS playbook, to a plan file. `plan-draft.txt` is jdoe's first instinct; `plan-v2.txt` is the revised plan. Block 1 checks the venv for the next example.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Stop with a message if the venv from Lesson 23.3's Before you start is missing (-x: the venv's python exists and can run)
+[ -x ~/m23lab/venv/bin/python ] || { echo 'No venv yet: run the install commands from Before you start in Lesson 23.3.'; exit 1; }
+# Work in the lab folder
+cd ~/m23lab
+# Use the venv's Python to import moto and boto3 and print their versions
+venv/bin/python -c 'import moto, boto3; print("moto", moto.__version__, "boto3", boto3.__version__)'
+)
+```
+```text
+moto 5.2.5 boto3 1.43.126
+```
+
+If block 1 printed `No venv yet: ...` instead, it stopped inside its subshell, so your terminal is still open. Every other block in this lesson runs without the venv except `key_contain.py` in the next example, which stops with `bash: ../venv/bin/python: No such file or directory`; read its captured output instead, or build the venv from Lesson 23.3 and rerun that block.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Make the lab folder ~/m23lab/ir if it is not there yet, then work in it
+mkdir -p ~/m23lab/ir && cd ~/m23lab/ir
+# Write plan_check.py: checks a containment plan's step order against Northstar's made-up cloud response rules
+cat > plan_check.py <<'EOF'
+"""Check a containment plan's order against Northstar's cloud response rules (made-up teaching rules
+based on the AWS customer playbook for compromised IAM credentials)."""
+import sys
+steps = [l.split('#')[0].strip() for l in open(sys.argv[1]) if l.split('#')[0].strip()]
+pos = {s.split()[0]: i for i, s in enumerate(steps)}
+problems = []
+def before(a, b, why):
+    if a in pos and b in pos and pos[a] > pos[b]: problems.append('%s must come before %s: %s' % (a, b, why))
+if 'delete-key' in pos: problems.append('delete-key during containment: deactivate instead; deletion is permanent')
+if 'deactivate-key' not in pos: problems.append('missing deactivate-key')
+before('export-logs', 'terminate-instance', 'keep the record before destroying anything')
+before('snapshot-instance', 'terminate-instance', 'terminating destroys the disk you need as evidence')
+if 'terminate-instance' in pos and 'snapshot-instance' not in pos: problems.append('terminate-instance without snapshot-instance')
+if 'check-all-regions' not in pos: problems.append('missing check-all-regions: attackers use regions you never use')
+for i, s in enumerate(steps, 1): print('%d. %s' % (i, s))
+print('plan check: %s' % ('OK' if not problems else '%d problem(s)' % len(problems)))
+for p in problems: print('  - ' + p)
+EOF
+# Write jdoe's first draft plan: delete the key, terminate the instance, then export the logs
+cat > plan-draft.txt <<'EOF'
+delete-key AKIAFAKEEXAMPLE0042      # jdoe's first draft, December 11
+terminate-instance i-EXAMPLE0007
+export-logs cloudtrail 2026-12-01..2026-12-11
+EOF
+# Write the second plan: export logs, deactivate the key, check all regions, snapshot, then terminate
+cat > plan-v2.txt <<'EOF'
+export-logs cloudtrail 2026-12-01..2026-12-11
+deactivate-key AKIAFAKEEXAMPLE0042
+check-all-regions
+snapshot-instance i-EXAMPLE0007
+terminate-instance i-EXAMPLE0007
+EOF
+# Check the first draft
+python3 plan_check.py plan-draft.txt
+# Check the second plan
+python3 plan_check.py plan-v2.txt
+)
+```
+```text
+1. delete-key AKIAFAKEEXAMPLE0042
+2. terminate-instance i-EXAMPLE0007
+3. export-logs cloudtrail 2026-12-01..2026-12-11
+plan check: 5 problem(s)
+  - delete-key during containment: deactivate instead; deletion is permanent
+  - missing deactivate-key
+  - export-logs must come before terminate-instance: keep the record before destroying anything
+  - terminate-instance without snapshot-instance
+  - missing check-all-regions: attackers use regions you never use
+1. export-logs cloudtrail 2026-12-01..2026-12-11
+2. deactivate-key AKIAFAKEEXAMPLE0042
+3. check-all-regions
+4. snapshot-instance i-EXAMPLE0007
+5. terminate-instance i-EXAMPLE0007
+plan check: OK
+```
+
+The draft fails five ways. It deletes the key, losing reactivation and making the record harder to follow; it never deactivates; it terminates the instance before exporting logs and without a snapshot; and it never looks in other regions. The revised plan exports first, deactivates the key, checks every region, snapshots and only then terminates. The tool only checks order and presence. It cannot tell whether the export actually succeeded, which is pwalsh's sign-off question. It also has no rule for revoking sessions made from the key, so `plan check: OK` does not mean the attacker's access has ended; Try it Part 4 adds that step.
+
+### Worked example: deactivate a key in the emulator
+
+`key_contain.py` creates the leaked key and an incident-response admin in moto's local IAM, uses the admin to set the leaked key to `Inactive`, and tries the leaked key before and after. moto skips authentication completely unless told otherwise, so the line `@set_initial_no_auth_action_count(8)` lets the eight setup calls through unchecked and checks every call after them.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the lab folder
+cd ~/m23lab/ir
+# Write key_contain.py: deactivates a leaked key in moto's local IAM emulator and shows it stops working but still exists (key IDs never printed)
+cat > key_contain.py <<'EOF'
+"""Deactivate a leaked key in moto's local IAM emulator and show the key stops working but still exists.
+Real key IDs are generated by moto in AWS format, so this script never prints them."""
+import json, boto3, botocore
+from moto import mock_aws
+from moto.core import set_initial_no_auth_action_count
+FAKE = dict(region_name='us-east-1', aws_access_key_id='FAKE-SETUP', aws_secret_access_key='FAKE-SETUP')
+ALL = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "*", "Resource": "*"}]}
+S3R = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "s3:ListAllMyBuckets", "Resource": "*"}]}
+def client(svc, k): return boto3.client(svc, region_name='us-east-1', aws_access_key_id=k['AccessKeyId'], aws_secret_access_key=k['SecretAccessKey'])
+def try_list(s3):
+    try: s3.list_buckets(); return 'ALLOWED'
+    except botocore.exceptions.ClientError as e: return e.response['Error']['Code']
+@set_initial_no_auth_action_count(8)
+@mock_aws
+def main():
+    iam = boto3.client('iam', **FAKE)
+    for user, doc in [('ci-uploader', S3R), ('ir-admin', ALL)]:
+        iam.create_user(UserName=user)
+        arn = iam.create_policy(PolicyName=user + '-policy', PolicyDocument=json.dumps(doc))['Policy']['Arn']
+        iam.attach_user_policy(UserName=user, PolicyArn=arn)
+    leaked = iam.create_access_key(UserName='ci-uploader')['AccessKey']
+    admin = iam.create_access_key(UserName='ir-admin')['AccessKey']
+    print('setup: ci-uploader (leaked key) and ir-admin created; keys not printed')
+    print('leaked key before containment:', try_list(client('s3', leaked)))
+    a_iam = client('iam', admin)
+    a_iam.update_access_key(UserName='ci-uploader', AccessKeyId=leaked['AccessKeyId'], Status='Inactive')
+    print('leaked key after deactivation:', try_list(client('s3', leaked)))
+    keys = a_iam.list_access_keys(UserName='ci-uploader')['AccessKeyMetadata']
+    print('keys still on record for ci-uploader:', len(keys), '| status:', keys[0]['Status'])
+main()
+EOF
+# Run it with the venv's Python, where moto and boto3 are installed
+../venv/bin/python key_contain.py
+)
+```
+```text
+setup: ci-uploader (leaked key) and ir-admin created; keys not printed
+leaked key before containment: ALLOWED
+leaked key after deactivation: ALLOWED
+keys still on record for ci-uploader: 1 | status: Inactive
+```
+
+The key is still on record and its status is `Inactive`, which is what a reviewer checks. But moto 5.2.5 still accepted the inactive key for an S3 call. AWS documents that applications using a deactivated key stop working, so this is an emulator gap, not AWS behavior, and a good example of why an incident runbook is tested against the real provider. moto's documentation calls its access control "very basic", and moto 5.2.5's access-control code finds a key by its ID without checking its status. The emulator still lets you practice the API calls and their order.
+
+### Check your understanding
+
+1. Why deactivate a leaked access key instead of deleting it?
+2. Why must logs be exported and the instance snapshotted before it is terminated?
+3. What did the emulator get wrong, and how should that change your trust in a runbook tested only there?
+
+## Cloud and identity evidence
+
+### The problem
+
+The key is deactivated. pwalsh now needs the facts for her report and for the decision about notifying anyone: when did the attacker start, what did they do with the key, and did they leave another way in?
+
+### Evidence in an identity-driven attack
+
+In the cloud, the attacker's actions are API calls, so the audit log is the primary evidence, and the credential is the thread that ties it together. Lesson 17.1's rules still apply: preserve the original records, work on copies, and record what you did. The AWS playbook's analysis steps search CloudTrail for the compromised key's activity and for events such as `CreateAccessKey`, then use IAM Access Advisor, the IAM console's record of which services a principal last used, to see what the key's user touched.
+
+For one key, the useful summary is short:
+
+- First and last use, which bound the incident window. The first use from an unfamiliar address is usually the start of the attacker's access, not the start of the leak.
+- Source addresses, regions and clients. A change from the CI system's address and SDK to a different address and the CLI is the signature of a stolen key.
+- Identity and logging actions: new users, new keys, policy changes, role trust changes, and any attempt to stop or change logging. These are persistence and cover-up, and each needs its own follow-up.
+- Failed calls. A denied `StopLogging` means the attacker tried; something, such as a service control policy protecting the trail, stopped it.
+
+The records only show what the key did through logged APIs. If data events were not enabled, as Lesson 23.5 explained, `GetObject` reads of bucket contents will not appear, and "no evidence of data access" must be reported as "data access was not logged," not as "no data was accessed."
+
+### Worked example: summarize one key's activity
+
+`trail-incident.json` holds seven CloudTrail-format records for December 10 to 11. `key_evidence.py` takes the key ID and the regions Northstar uses, prints the window, sources, regions and clients, and marks identity, logging, region and failure signals.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the lab folder
+cd ~/m23lab/ir
+# Write trail-incident.json: made-up CloudTrail-format records for the December 10-11 scenario
+cat > trail-incident.json <<'EOF'
+{"_note": "EXAMPLE CloudTrail-format records for the December 10-11, 2026 scenario. Made up; 203.0.113.77 is the lab attacker address.",
+ "Records": [
+  {"eventTime": "2026-12-10T09:12:00Z", "eventSource": "s3.amazonaws.com", "eventName": "PutObject", "awsRegion": "us-west-2",
+   "sourceIPAddress": "198.51.100.30", "userAgent": "Boto3/1.x ci-runner",
+   "userIdentity": {"type": "IAMUser", "arn": "arn:aws:iam::111122223333:user/ci-uploader", "accessKeyId": "AKIAFAKEEXAMPLE0042"}},
+  {"eventTime": "2026-12-10T22:41:07Z", "eventSource": "sts.amazonaws.com", "eventName": "GetCallerIdentity", "awsRegion": "us-east-1",
+   "sourceIPAddress": "203.0.113.77", "userAgent": "aws-cli/2.x",
+   "userIdentity": {"type": "IAMUser", "arn": "arn:aws:iam::111122223333:user/ci-uploader", "accessKeyId": "AKIAFAKEEXAMPLE0042"}},
+  {"eventTime": "2026-12-10T22:43:55Z", "eventSource": "iam.amazonaws.com", "eventName": "CreateUser", "awsRegion": "us-east-1",
+   "sourceIPAddress": "203.0.113.77", "userAgent": "aws-cli/2.x", "requestParameters": {"userName": "backup-svc"},
+   "userIdentity": {"type": "IAMUser", "arn": "arn:aws:iam::111122223333:user/ci-uploader", "accessKeyId": "AKIAFAKEEXAMPLE0042"}},
+  {"eventTime": "2026-12-10T22:44:10Z", "eventSource": "iam.amazonaws.com", "eventName": "CreateAccessKey", "awsRegion": "us-east-1",
+   "sourceIPAddress": "203.0.113.77", "userAgent": "aws-cli/2.x", "requestParameters": {"userName": "backup-svc"},
+   "userIdentity": {"type": "IAMUser", "arn": "arn:aws:iam::111122223333:user/ci-uploader", "accessKeyId": "AKIAFAKEEXAMPLE0042"}},
+  {"eventTime": "2026-12-10T22:51:30Z", "eventSource": "ec2.amazonaws.com", "eventName": "RunInstances", "awsRegion": "ap-southeast-2",
+   "sourceIPAddress": "203.0.113.77", "userAgent": "aws-cli/2.x", "requestParameters": {"instanceType": "c5.4xlarge", "count": 4},
+   "userIdentity": {"type": "IAMUser", "arn": "arn:aws:iam::111122223333:user/ci-uploader", "accessKeyId": "AKIAFAKEEXAMPLE0042"}},
+  {"eventTime": "2026-12-10T23:02:14Z", "eventSource": "cloudtrail.amazonaws.com", "eventName": "StopLogging", "awsRegion": "us-west-2",
+   "sourceIPAddress": "203.0.113.77", "userAgent": "aws-cli/2.x", "errorCode": "AccessDenied", "requestParameters": {"name": "org-trail"},
+   "userIdentity": {"type": "IAMUser", "arn": "arn:aws:iam::111122223333:user/ci-uploader", "accessKeyId": "AKIAFAKEEXAMPLE0042"}},
+  {"eventTime": "2026-12-11T08:05:00Z", "eventSource": "iam.amazonaws.com", "eventName": "UpdateAccessKey", "awsRegion": "us-east-1",
+   "sourceIPAddress": "198.51.100.10", "userAgent": "console.amazonaws.com", "requestParameters": {"userName": "ci-uploader", "status": "Inactive"},
+   "userIdentity": {"type": "IAMUser", "arn": "arn:aws:iam::111122223333:user/jdoe", "accessKeyId": "ASIAFAKEEXAMPLE0007"}}]}
+EOF
+# Write key_evidence.py: summarizes everything one access key did (first and last use, sources, regions, clients, and identity, persistence or logging actions)
+cat > key_evidence.py <<'EOF'
+"""Summarize everything one access key did: first and last use, sources, regions, clients, and
+identity, persistence or logging actions worth investigating."""
+import json, sys
+recs = sorted(json.load(open(sys.argv[1]))['Records'], key=lambda r: r['eventTime'])
+key, approved = sys.argv[2], set(sys.argv[3].split(','))
+WATCH = {'CreateUser', 'CreateAccessKey', 'CreateLoginProfile', 'AttachUserPolicy', 'PutUserPolicy',
+         'CreateRole', 'UpdateAssumeRolePolicy', 'StopLogging', 'DeleteTrail', 'UpdateTrail', 'DeactivateMFADevice'}
+mine = [r for r in recs if r['userIdentity'].get('accessKeyId') == key]
+print('key %s: %d calls, first %s, last %s' % (key, len(mine), mine[0]['eventTime'], mine[-1]['eventTime']))
+for field in ('sourceIPAddress', 'awsRegion', 'userAgent'):
+    print('  %-16s %s' % (field, ', '.join(sorted({r[field] for r in mine}))))
+for r in mine:
+    notes = []
+    if r['eventName'] in WATCH: notes.append('identity/logging action')
+    if r['awsRegion'] not in approved: notes.append('region not in use by Northstar')
+    if 'errorCode' in r: notes.append('failed: ' + r['errorCode'])
+    if notes: print('  ! %s %-16s %-15s %s' % (r['eventTime'], r['eventName'], r['sourceIPAddress'], '; '.join(notes)))
+EOF
+# Summarize the leaked key's activity; the last argument lists the approved regions
+python3 key_evidence.py trail-incident.json AKIAFAKEEXAMPLE0042 us-west-2,us-east-1
+)
+```
+```text
+key AKIAFAKEEXAMPLE0042: 6 calls, first 2026-12-10T09:12:00Z, last 2026-12-10T23:02:14Z
+  sourceIPAddress  198.51.100.30, 203.0.113.77
+  awsRegion        ap-southeast-2, us-east-1, us-west-2
+  userAgent        Boto3/1.x ci-runner, aws-cli/2.x
+  ! 2026-12-10T22:43:55Z CreateUser       203.0.113.77    identity/logging action
+  ! 2026-12-10T22:44:10Z CreateAccessKey  203.0.113.77    identity/logging action
+  ! 2026-12-10T22:51:30Z RunInstances     203.0.113.77    region not in use by Northstar
+  ! 2026-12-10T23:02:14Z StopLogging      203.0.113.77    identity/logging action; failed: AccessDenied
+```
+
+The key's legitimate use was the CI system's `PutObject` from 198.51.100.30 with its usual client. At 22:41 it was used from 203.0.113.77 with the AWS CLI, starting with `GetCallerIdentity`, the classic "whose key is this?" call. Within about three minutes the attacker created a user named `backup-svc` and gave it an access key: persistence that survives the original key's deactivation. Then came instances in `ap-southeast-2`, a region Northstar does not use, and a denied attempt to stop the trail. The report should say all of that, plus that `backup-svc`'s key must be deactivated and investigated the same way, and the user removed once its records are kept. The tool's watch list is short on purpose: it does not include `GetSessionToken`, `GetFederationToken` or `UpdateLoginProfile`, so a real search adds those and any other identity call the playbook lists. jdoe's 08:05 deactivation on December 11 is in the file too, under a different key, and is not part of the attacker's activity. The report also needs the root cause: an upload key that could create IAM users, access keys and instances. Its policy should have allowed only `PutObject` on the uploads bucket (Lesson 23.3).
+
+### Check your understanding
+
+4. Why is `backup-svc` the most important finding in the key summary?
+5. If data events were off, what can the report honestly say about the research bucket?
+6. Suppose the leaked key's records included a `GetSessionToken` call. What does that change about containment, and about the key IDs you search for?
+
+## Cost, quotas and teardown
+
+### The problem
+
+The billing alert started this incident. pwalsh wants to know why it took until the next morning, what stopped the attacker launching more, and how Northstar will prove that nothing the attacker made, and nothing from the cleanup itself, is still running.
+
+### Spend and quotas as security signals
+
+A **cost anomaly** is spending that departs sharply from a resource's normal pattern, used as a signal of misuse or misconfiguration. The AWS playbook lists billing spikes as a detection source for compromised credentials. AWS Cost Anomaly Detection documents its own limits: it runs about three times a day, can lag usage by up to 24 hours, and needs 10 days of history for a new service before it can flag anomalies there. A billing alert is a late signal. It should back up, not replace, the audit-log and posture checks from Lesson 23.5.
+
+A **service quota** is a provider-set maximum on resources or operations per account or per region. AWS documents that quotas are the maximum values for resources, actions and items in an account, some account-wide and some per region, and that many can be raised on request. Quotas are an accidental security control: they cap how much an attacker can launch with one stolen key, which is why raising them should go through the same approval as any other access change.
+
+**Teardown** is the deliberate removal of cloud resources when they are no longer needed, verified against an inventory, so nothing is left running, billing or open to attack. After an incident, it covers what the attacker created and what responders left behind, such as stopped instances, detached volumes and unused addresses. It also has an exception: evidence held for the case stays, tagged and with an owner, until the case closes.
+
+### Worked example: spend and quota check
+
+`billing.csv` is made-up daily EC2 spend by region. `cost_check.py` flags a day that is more than three times its region and service's previous seven-day average, and any spend in a region with no history, then compares the attacker's launch with a regional vCPU quota. A vCPU is a virtual processor; AWS counts On-Demand instance quotas in vCPUs, per Region and per group of instance families, so the 64 here is a made-up value for Northstar, not an AWS default.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the lab folder
+cd ~/m23lab/ir
+# Write billing.csv: example daily spend per region and service
+cat > billing.csv <<'EOF'
+date,region,service,usd
+2026-12-03,us-west-2,EC2,41.10
+2026-12-04,us-west-2,EC2,40.80
+2026-12-05,us-west-2,EC2,42.30
+2026-12-06,us-west-2,EC2,39.90
+2026-12-07,us-west-2,EC2,41.50
+2026-12-08,us-west-2,EC2,43.00
+2026-12-09,us-west-2,EC2,42.20
+2026-12-10,us-west-2,EC2,41.90
+2026-12-10,ap-southeast-2,EC2,63.40
+2026-12-11,us-west-2,EC2,42.60
+2026-12-11,ap-southeast-2,EC2,522.70
+EOF
+# Write cost_check.py: flags a day over 3x its region and service's previous-7-day average, or any spend in a region with no history
+cat > cost_check.py <<'EOF'
+"""Flag a day whose spend for a region and service is more than 3x its previous-7-day average,
+or any spend in a region with no history. A simple rule, not machine learning. EXAMPLE figures."""
+import csv, sys
+from collections import defaultdict
+rows = list(csv.DictReader(open(sys.argv[1])))
+hist = defaultdict(list)
+for r in sorted(rows, key=lambda r: r['date']):
+    k = (r['region'], r['service']); usd = float(r['usd']); past = hist[k][-7:]
+    if not past: verdict = 'NEW REGION/SERVICE' if len(hist) > 1 else ''
+    else:
+        avg = sum(past) / len(past)
+        verdict = 'ANOMALY (%.1fx 7-day average)' % (usd / avg) if usd > 3 * avg else ''
+    if verdict: print('%s %-15s %-4s $%8.2f  %s' % (r['date'], r['region'], r['service'], usd, verdict))
+    hist[k].append(usd)
+quota, used = 64, 4 * 16
+print('vCPU in ap-southeast-2: %d used of quota %d -> %s' % (used, quota,
+      'at quota: the limit capped how much the key could launch' if used >= quota else 'within quota'))
+EOF
+# Check the spend
+python3 cost_check.py billing.csv
+)
+```
+```text
+2026-12-10 ap-southeast-2  EC2  $   63.40  NEW REGION/SERVICE
+2026-12-11 ap-southeast-2  EC2  $  522.70  ANOMALY (8.2x 7-day average)
+vCPU in ap-southeast-2: 64 used of quota 64 -> at quota: the limit capped how much the key could launch
+```
+
+The new region showed up on December 10 at $63.40, the first day of attacker spend, and the next day's $522.70 is more than eight times its short history. The quota line shows why it was not worse: four 16-vCPU instances hit the 64-vCPU regional quota, so the stolen key could not launch more there. That is a real benefit of leaving quotas at what you need.
+
+### Worked example: verify teardown across regions
+
+`inventory-after.json` lists resources across all regions after the first cleanup pass, as a cross-region search would show them. `teardown_check.py` compares it with what should exist, keeps tagged evidence, and marks everything else for removal.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the lab folder
+cd ~/m23lab/ir
+# Write inventory-after.json: an example all-region inventory after the first cleanup (tag project=portal marks Northstar resources)
+cat > inventory-after.json <<'EOF'
+{"_note": "EXAMPLE inventory across all regions after cleanup on December 11. Tag project=portal marks Northstar resources.",
+ "resources": [
+  {"id": "i-EXAMPLE0001", "type": "instance", "region": "us-west-2", "state": "running", "tags": {"project": "portal"}},
+  {"id": "i-EXAMPLE0007", "type": "instance", "region": "ap-southeast-2", "state": "stopped", "tags": {}},
+  {"id": "vol-EXAMPLE0007", "type": "volume", "region": "ap-southeast-2", "state": "available", "tags": {}},
+  {"id": "snap-EXAMPLE0007", "type": "snapshot", "region": "ap-southeast-2", "state": "completed", "tags": {"case": "NS-IR-2026-12"}},
+  {"id": "eipalloc-EXAMPLE0003", "type": "elastic-ip", "region": "us-west-2", "state": "unassociated", "tags": {"project": "portal"}},
+  {"id": "user/backup-svc", "type": "iam-user", "region": "global", "state": "active", "tags": {}},
+  {"id": "user/ci-uploader", "type": "iam-user", "region": "global", "state": "key-inactive", "tags": {"project": "portal"}}]}
+EOF
+# Write teardown_check.py: compares the inventory with what should exist; evidence held for the case is kept on purpose
+cat > teardown_check.py <<'EOF'
+"""Compare an all-region inventory with what should exist. Evidence held for the case is kept on purpose."""
+import json, sys
+inv = json.load(open(sys.argv[1]))['resources']
+expected = {'i-EXAMPLE0001', 'user/ci-uploader'}
+for r in inv:
+    if r['id'] in expected: verdict = 'KEEP (expected)'
+    elif r['tags'].get('case'): verdict = 'KEEP (evidence for case %s; delete when the case closes)' % r['tags']['case']
+    elif r['state'] in ('available', 'unassociated', 'stopped'): verdict = 'REMOVE (orphaned or idle, still billed or attackable)'
+    else: verdict = 'REMOVE (not in the expected list)'
+    print('%-22s %-11s %-15s %s' % (r['id'], r['type'], r['region'], verdict))
+EOF
+# Check the inventory
+python3 teardown_check.py inventory-after.json
+)
+```
+```text
+i-EXAMPLE0001          instance    us-west-2       KEEP (expected)
+i-EXAMPLE0007          instance    ap-southeast-2  REMOVE (orphaned or idle, still billed or attackable)
+vol-EXAMPLE0007        volume      ap-southeast-2  REMOVE (orphaned or idle, still billed or attackable)
+snap-EXAMPLE0007       snapshot    ap-southeast-2  KEEP (evidence for case NS-IR-2026-12; delete when the case closes)
+eipalloc-EXAMPLE0003   elastic-ip  us-west-2       REMOVE (orphaned or idle, still billed or attackable)
+user/backup-svc        iam-user    global          REMOVE (not in the expected list)
+user/ci-uploader       iam-user    global          KEEP (expected)
+```
+
+The attacker's stopped instance and its detached volume are still there, still billed for storage and still a copy of whatever ran on them. An unassociated address from the portal project is idle. The `backup-svc` user still exists. The case snapshot is kept on purpose, with an owner and a deletion condition. A cleanup is finished when this list shows only expected resources and labeled evidence, not when someone says it is done.
+
+### Real account extension (optional, AWS Free plan)
+
+If you did the earlier extensions, use your Free plan account for two final checks. First, in IAM, create a test user with an access key and no permissions, then deactivate the key and check from a scratch machine that requests signed with it now fail. Because the user has no permissions, test with `aws sts get-caller-identity`, which AWS documents needs no permissions: it should return the user's ARN while the key is active and fail after you deactivate it; then delete the user. Second, open the Resource Groups Tag Editor, choose every region the selector offers and all resource types, and search; AWS documents that Tag Editor can search one or more regions and all resource types. Delete anything left from the 23.4 and 23.5 extensions, and check your Free plan credit balance in Billing. The course has not run these steps. Anything you leave running uses your Free plan credits, so delete what you create the same day.
+
+### Check your understanding
+
+7. Why did the billing signal arrive late, and what should catch this kind of misuse sooner?
+8. Why does the teardown check keep `snap-EXAMPLE0007` but remove `vol-EXAMPLE0007`?
+
+## Common mistakes
+
+**Deleting the leaked key first.** Deactivate it, keep the ID, and delete only after the investigation. Then deny the sessions issued from it: deactivation alone does not end them.
+
+**Checking only your usual regions.** Attackers launch where nobody looks; search every region.
+
+**Stopping at the original key.** Look for users, keys, roles, trust policy changes, login profiles and temporary credentials the attacker created, and investigate each.
+
+**Reporting "no data accessed" without data events.** Say what was not logged.
+
+**Calling cleanup done without an inventory.** Verify against an all-region list and keep evidence deliberately, with an owner.
+
+## Try it
+
+This exercise takes about 25 minutes. Work in `~/m23lab/ir`, where the worked examples left `plan_check.py`, `trail-incident.json`, `key_evidence.py`, `billing.csv`, `cost_check.py`, `inventory-after.json` and `teardown_check.py`. If any of them is missing, rerun the worked examples' blocks in order first. No part needs the venv or the network. Each part writes only its own labeled copy, so you can repeat any part safely.
+
+**Part 1: Catch an order problem**
+
+Purpose: see that a plan can contain every step and still destroy evidence.
+
+Do: a teammate's plan deactivates and checks regions first, but terminates the instance before snapshotting it and exports logs last. Check it.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the lab folder
+cd ~/m23lab/ir
+# Write a third plan: deactivate, check all regions, terminate, snapshot, then export logs
+cat > plan-v3.txt <<'EOF'
+deactivate-key AKIAFAKEEXAMPLE0042
+check-all-regions
+terminate-instance i-EXAMPLE0007
+snapshot-instance i-EXAMPLE0007
+export-logs cloudtrail 2026-12-01..2026-12-11
+EOF
+# Check it
+python3 plan_check.py plan-v3.txt
+)
+```
+```text
+1. deactivate-key AKIAFAKEEXAMPLE0042
+2. check-all-regions
+3. terminate-instance i-EXAMPLE0007
+4. snapshot-instance i-EXAMPLE0007
+5. export-logs cloudtrail 2026-12-01..2026-12-11
+plan check: 2 problem(s)
+  - export-logs must come before terminate-instance: keep the record before destroying anything
+  - snapshot-instance must come before terminate-instance: terminating destroys the disk you need as evidence
+```
+
+Expected: all five steps listed, then `plan check: 2 problem(s)`, both saying a step must come before `terminate-instance`. No line says a step is missing.
+
+If it differs: `No such file or directory` for `plan_check.py` means you are not in `~/m23lab/ir` or skipped the first worked example; rerun it. Extra problems mean `plan-v3.txt` differs from the block; rerun the whole block, which rewrites it.
+
+**Part 2: Separate the responder from the attacker**
+
+Purpose: practice telling a responder's actions apart from the attacker's in the same records.
+
+Do: summarize the activity of jdoe's key (an `ASIA...` ID, a temporary credential from jdoe's console sign-in) from the same records. Is it part of the attacker's activity?
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the lab folder
+cd ~/m23lab/ir
+# Summarize a second key's activity with the same approved regions
+python3 key_evidence.py trail-incident.json ASIAFAKEEXAMPLE0007 us-west-2,us-east-1
+)
+```
+```text
+key ASIAFAKEEXAMPLE0007: 1 calls, first 2026-12-11T08:05:00Z, last 2026-12-11T08:05:00Z
+  sourceIPAddress  198.51.100.10
+  awsRegion        us-east-1
+  userAgent        console.amazonaws.com
+```
+
+Expected: one call from 198.51.100.10 in us-east-1 with the console client, and no `!` lines.
+
+If it differs: a traceback ending in `IndexError: list index out of range` means no record matched the key ID you typed, because the tool assumes at least one match; check the ID letter by letter.
+
+**Part 3: Test the cost rule's blind spot**
+
+Purpose: see what a fixed threshold misses.
+
+Do: add a December 12 day where us-west-2 EC2 spend jumps to $118.00 and run the cost check for that date. What happens and what does it show about the rule?
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the lab folder
+cd ~/m23lab/ir
+# Copy the billing file
+cp billing.csv billing-2.csv
+# Add a December 12 row to the copy (>> appends)
+printf '2026-12-12,us-west-2,EC2,118.00\n' >> billing-2.csv
+# Check the copy and show the December 12 line, or say it was not flagged
+python3 cost_check.py billing-2.csv | grep 2026-12-12 || echo 'no flag for 2026-12-12'
+)
+```
+```text
+no flag for 2026-12-12
+```
+
+Expected: `no flag for 2026-12-12`.
+
+If it differs: a 2026-12-12 line means the amount you appended is not 118.00. The block starts from a fresh copy of `billing.csv` each time, so rerunning it is safe.
+
+**Part 4: Decide the containment order and write it down**
+
+Purpose: add the session step the checker does not know about, and write the decision for pwalsh.
+
+Do: run the block, which checks a plan with a `revoke-sessions` step placed right after the key is deactivated, set to the time the deny policy is applied. Then write three or four sentences for pwalsh: the order, why `revoke-sessions` comes right after `deactivate-key`, and what the tool's verdict does and does not prove.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the lab folder
+cd ~/m23lab/ir
+# Write a fourth plan that also revokes ci-uploader's sessions issued before 08:10 UTC on December 11
+cat > plan-v4.txt <<'EOF'
+export-logs cloudtrail 2026-12-01..2026-12-11
+deactivate-key AKIAFAKEEXAMPLE0042
+revoke-sessions ci-uploader issued-before 2026-12-11T08:10:00Z
+check-all-regions
+snapshot-instance i-EXAMPLE0007
+terminate-instance i-EXAMPLE0007
+EOF
+# Check it
+python3 plan_check.py plan-v4.txt
+)
+```
+```text
+1. export-logs cloudtrail 2026-12-01..2026-12-11
+2. deactivate-key AKIAFAKEEXAMPLE0042
+3. revoke-sessions ci-uploader issued-before 2026-12-11T08:10:00Z
+4. check-all-regions
+5. snapshot-instance i-EXAMPLE0007
+6. terminate-instance i-EXAMPLE0007
+plan check: OK
+```
+
+Expected: the six steps in the order you wrote them, then the verdict line. Compare it with the verdict for `plan-v2.txt` in the worked example: `plan_check.py` has no rule that mentions `revoke-sessions`, so the verdict cannot tell you whether the step is there.
+
+If it differs: a `missing` line means a step name was mistyped; the tool reads only the first word of each line.
+
+**Part 5: Verify the teardown and sign it off**
+
+Purpose: check a second cleanup pass against the expected list and write the sign-off.
+
+Do: the block writes `inventory-final.json`, a labeled copy of the inventory without the four resources marked REMOVE, and runs the teardown check on it. Then write a two- or three-sentence teardown sign-off for pwalsh.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the lab folder
+cd ~/m23lab/ir
+# Write make_final.py: writes inventory-final.json, the inventory with four cleaned-up resources removed
+cat > make_final.py <<'EOF'
+"""Write a labeled copy of the inventory as it would look after the second cleanup pass."""
+import json
+d = json.load(open('inventory-after.json'))
+gone = {'i-EXAMPLE0007', 'vol-EXAMPLE0007', 'eipalloc-EXAMPLE0003', 'user/backup-svc'}
+d['resources'] = [r for r in d['resources'] if r['id'] not in gone]
+json.dump(d, open('inventory-final.json', 'w'), indent=1)
+EOF
+# Make the final inventory
+python3 make_final.py
+# Check the final inventory
+python3 teardown_check.py inventory-final.json
+)
+```
+```text
+i-EXAMPLE0001          instance    us-west-2       KEEP (expected)
+snap-EXAMPLE0007       snapshot    ap-southeast-2  KEEP (evidence for case NS-IR-2026-12; delete when the case closes)
+user/ci-uploader       iam-user    global          KEEP (expected)
+```
+
+Expected: only KEEP lines, one of them the case snapshot.
+
+If it differs: a REMOVE line means an ID in `gone` was mistyped. `No such file or directory` for `inventory-after.json` means the teardown worked example has not run in this folder; rerun it. `inventory-after.json` itself is never changed, so you can rerun the block.
+
+## Summary
+
+- Cloud containment is API work: deactivate the key, keep its ID, revoke sessions issued from it, export logs, snapshot before destroying, check every region.
+- A long-term access key works for anyone who holds it; replace keys with roles where possible.
+- The audit log is the primary evidence; summarize one key's window, sources, regions, clients and identity actions.
+- Look for persistence such as new users and keys, and report unlogged data access as unlogged.
+- Cost anomalies and quotas are late but useful signals; quotas cap what a stolen key can launch.
+- Teardown is verified against an all-region inventory, with evidence kept on purpose.
+
+### Key terms
+
+- **Access key:** a long-term credential pair that signs API requests for an IAM user, usable by anyone who holds it until it is deactivated.
+- **Cost anomaly:** cloud spending that departs sharply from a resource's normal pattern, used as a signal of misuse or misconfiguration.
+- **Service quota:** a provider-set maximum on resources or operations per account or region, many of them adjustable on request.
+- **Teardown:** the deliberate removal of cloud resources no longer needed, verified against an inventory so nothing is left running, billing or exposed.
+
+## Check your answers
+
+1. **Deactivation is reversible and keeps the key as a search term.** AWS recommends deactivating first; deletion is permanent.
+2. **Termination can destroy the evidence.** The logs and the disk are the record of what happened; destroy only after they are preserved.
+3. **moto accepted the inactive key.** AWS documents that inactive keys stop working, so a runbook tested only in the emulator needs a real-provider test.
+4. **It is persistence.** The attacker gave the new user its own key, which still works after the original key is deactivated.
+5. **That data access was not logged.** The records cannot show reads of objects, so the report must not claim none happened.
+6. **The attacker may hold temporary credentials that outlive the deactivation.** Deny the sessions issued before containment (for an IAM user, a deny-all policy on `aws:TokenIssueTime`), and search for the temporary key's ID as well as the original one.
+7. **Billing data lags.** AWS documents runs about three times a day with up to 24 hours of delay; audit-log and posture checks catch it sooner.
+8. **The snapshot is tagged evidence for the case; the volume is untagged and idle.** Evidence is kept with an owner until the case closes; everything else unneeded is removed.
+
+**Try it answers.**
+
+1. The run printed two problems: export-logs and snapshot-instance must both come before terminate-instance. **Order matters as much as presence.** Every step was there, but in that order the evidence would be gone before anyone kept it.
+2. The run printed one call from 198.51.100.10 with the console client, in us-east-1, and no flagged lines; the records file shows that call is jdoe's `UpdateAccessKey` that deactivated the leaked key. **It is the response, not the attack.** Separating responders' actions from the attacker's keeps the timeline honest.
+3. The run printed `no flag for 2026-12-12`. **$118.00 is under three times the seven-day average.** Spend nearly tripled and the rule stayed silent; any threshold trades missed cases against false alarms, which is why billing is a backup signal.
+4. **The checker's OK is not proof that access ended.** A good note: "Export the CloudTrail window, deactivate AKIAFAKEEXAMPLE0042, then deny every session issued to ci-uploader before 08:10 UTC, because temporary credentials made from the key keep working after deactivation. Then check every region, snapshot i-EXAMPLE0007 and only then terminate it. The plan check has no rule about sessions, so its verdict shows the order of the steps it knows, not that the attacker is out; CloudTrail showing no calls from the key or its sessions after the policy time is the evidence."
+5. **Done means only expected resources and labeled evidence remain.** If your run shows only KEEP lines, a good sign-off is: "Teardown checked against a new all-region inventory: only i-EXAMPLE0001 and ci-uploader remain as expected, and snap-EXAMPLE0007 is kept as evidence for NS-IR-2026-12, to be deleted when the case closes." In this lab you built the second inventory yourself, so the check proves only that your list is clean; in a real response the list must come from a fresh all-region search.
+
+## Sources and further reading
+
+Sources checked November 13, 2026. The incident, records, plans, billing and inventory are made-up teaching data.
+
+- U.S. Federal Trade Commission, [Uber Agrees to Expanded Settlement with FTC Related to Privacy, Security Claims](https://www.ftc.gov/news-events/press-releases/2018/04/uber-agrees-expanded-settlement-ftc-related-privacy-security) (April 2018) and [Analysis of Proposed Consent Order](https://www.ftc.gov/es/system/files/documents/cases/1523054_uber_technologies_revised_analysis.pdf): the 2016 access-key breach, shared admin key, missing MFA and unencrypted data.
+- AWS IAM User Guide, [Manage access keys for IAM users](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html) and [Update access keys](https://docs.aws.amazon.com/IAM/latest/UserGuide/id-credentials-access-keys-update.html): two keys per user, secret shown once, deactivate before delete, reactivation.
+- AWS Samples, [Compromised IAM Credentials playbook](https://github.com/aws-samples/aws-customer-playbook-framework/blob/main/docs/Compromised_IAM_Credentials.md): disable but do not delete, check all regions, billing spikes, CloudTrail analysis.
+- AWS, [AWS Security Incident Response Guide](https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/aws-security-incident-response-guide.html): deactivate or delete a compromised key, revoking temporary credentials issued to an IAM user, EBS snapshots before decommissioning an instance.
+- AWS Security Token Service API Reference, [GetCallerIdentity](https://docs.aws.amazon.com/STS/latest/APIReference/API_GetCallerIdentity.html): no permissions are required to call it.
+- AWS IAM User Guide, [Revoke IAM role temporary security credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html) and [Disabling permissions for temporary security credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_disable-perms.html): the `aws:TokenIssueTime` deny policy and `AWSRevokeOlderSessions`.
+- AWS IAM User Guide, [Security best practices in IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html): temporary credentials for workloads, web identity federation and IAM Roles Anywhere.
+- Moto documentation, [IAM-like Access Control](https://docs.getmoto.org/en/latest/docs/iam.html): authentication off by default, a very basic implementation.
+- AWS Billing, [Detecting unusual spend with AWS Cost Anomaly Detection](https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html): run frequency, 24-hour lag and history needed.
+- Service Quotas User Guide, [What is Service Quotas?](https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html): quotas per account and region, adjustable values.
+- Amazon EC2, [Amazon EC2 instance type quotas](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-instance-quotas.html): On-Demand instance quotas counted in vCPUs, per Region.
+- Tagging AWS Resources, [Finding resources to tag](https://docs.aws.amazon.com/tag-editor/latest/userguide/find-resources-to-tag.html): Tag Editor searches across regions and resource types.
+
+---
+
+Previous: [Serverless and infrastructure as code](23-06_iac-and-serverless.md) (Lesson 23.6)
+
+[Module 23 overview](00_Module_overview.md)
+
+Next: [Mission 23](99_Mission.md)

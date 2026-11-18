@@ -1,0 +1,30 @@
+REVIEW RECORD ssh-and-rdp (Lesson 5.4, Remote access: SSH and RDP)
+DATE: 2026-11-17
+CHECK 1: FIXED 31 facts sourced in this chat; two removed because no source in this chat supports them: "(Ubuntu's cloud images already set no.)" after the PasswordAuthentication default, and "the only version in use today" after SSH version 2
+CHECK 2: PASS 19 bash blocks run in Owner's WSL2 Ubuntu 24.04 as learner (wsl-out\out-05-04-ssh-and-rdp.txt); outputs match once keys, fingerprints and randomart are masked. Parts 1 and 3 ask for a passphrase at a prompt: the run answered with -N and -P (a substitution in wslrun5.sh). Parts 7 to 9 ran with sshd from the noble openssh-server package 1:9.6p1-3ubuntu13.20, extracted with dpkg-deb, not installed: exit status 0, line 6 unsupported option "sometimes" with 255, and the five sshd -T values all match. The guest-only outputs printed in the lesson were reproduced the same way inside unshare -rnm (private /run and passwd overlay, nothing on Owner's system changed): nc banner on 22 and the "Invalid SSH identification string." line, the loopback capture line (length 43, SSH: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20), sshd -t as root with no /run/sshd printing "Missing privilege separation directory: /run/sshd", sshd -t on a file with "maybe", and the hardened sshd -T lines (wsl-out\extra5.txt, extra5b.txt)
+CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 10, 24 choice items); no wrong key; quiz 0:10 1:5 2:4 3:5 (24 choice), unchanged; module test (this lesson) 0, 1
+CHECK 4: FIXED comments true (ssh, ssh-keygen, ssh-agent, ssh-add, nc, stat, sshd read against noble man pages and run); no em dash; 17 links 200; minutes 95 plausible (Try it 40); 0 broken spans; picture added
+CHECK 5: OPEN module check, see service-identification.txt (Mission 5 Part 2 is FOR OWNER)
+CHECK 6: PASS no carried items for Lesson 5.4
+FIXES:
+- 05-04-ssh-and-rdp.md Hardening the server: removed "(Ubuntu's cloud images already set no.)" (the bug report the lesson cites says nothing about cloud images)
+- 05-04-ssh-and-rdp.md banner bullets: "SSH version 2, the only version in use today" -> "SSH version 2"
+- 05-04-ssh-and-rdp.md before "Passwords and public-key authentication": picture assets/05-04-host-key-check.svg (known_hosts check, TOFU with out-of-band verification, same key connects, changed key refuses), alt text and a lead-in
+SOURCES:
+- Port 22, the SSH-protoversion-softwareversion SP comments CR LF line, 255 characters: RFC 4253 lines 206, 214, 235
+- TOFU "vulnerable to active man-in-the-middle attacks", fingerprints verified by telephone: RFC 4251 lines 249 and 268
+- Agent forwarding "should be enabled with caution", cannot obtain key material, jump host alternative; -L, -J; "server spoofing or man-in-the-middle attacks"; private keys "not accessible by others": ssh(1) noble 9.6p1
+- StrictHostKeyChecking ask, ForwardAgent no, BatchMode no: ssh_config(5) noble
+- First obtained value wins, Include, StrictModes quote and yes, PermitRootLogin prohibit-password, PasswordAuthentication yes, KbdInteractiveAuthentication yes, MaxAuthTries 6, AllowAgentForwarding yes, AllowUsers, AllowTcpForwarding, DebianBanner yes: sshd_config(5) noble
+- sshd -t and -T: sshd(8) noble; ssh-keygen -l, -y, -P, -F, -H (original kept as .old), -q, -N, -C, -p: ssh-keygen(1) noble
+- /run/sshd check only when getuid() or geteuid() is 0; unsupported option checked before "already set": sshd.c lines 1819 and 1986, servconf.c lines 1462 to 1465 at V_9_6_P1 (raw.githubusercontent.com, cloud workspace)
+- 50-cloud-init.conf with PasswordAuthentication yes on Ubuntu Server 24.04 from the ISO overrides sshd_config: Launchpad bug 2088207 list page (WebFetch); sshd -t "Missing privilege separation directory: /run/sshd" with the service stopped: bug 2107356 (WebFetch)
+- OpenSSH 8.0 (2019-04-17) accepts a fingerprint as a synonym for yes: openssh.org release notes (WebFetch)
+- 3389 ms-wbt-server tcp and udp: IANA ports CSV and search page
+- BlueKeep: "pre-authentication and requires no user interaction", wormable, Windows 7, 2008, 2008 R2, XP, 2003, NLA partial, valid credentials still pass: MSRC blog, May 14, 2019 (WebFetch)
+- NLA "authenticate themselves before a remote session is established": learn.microsoft.com (WebFetch)
+- AA23-061A BlackSuit: RDP compromise second most common vector, about 13.3 percent, updated August 27, 2024, MFA, disable unused ports, segment networks: cisa.gov (WebFetch)
+- openssh-server is its own package, 1:9.6p1-3ubuntu13.20 in noble-updates: noble Packages.gz
+FOR OWNER: none (the guest-only outputs were reproduced; the guest install and systemctl lines were read, not run)
+VERIFY LATER: none
+HOW: as dns.txt, plus the extracted sshd (wslextra5.sh, wslextra5b.sh in phase4-m5-backup).

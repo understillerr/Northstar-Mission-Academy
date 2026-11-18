@@ -1,0 +1,874 @@
+﻿Credential checks: three wrong passwords returned: False, False, False. The right password returned: True
+
+PS> auditpol /get /category:"Logon/Logoff","Account Management","Detailed Tracking"
+System audit policy
+
+Category/Subcategory                      Setting
+Logon/Logoff
+  Logon                                   Success and Failure
+
+  Logoff                                  Success
+
+  Account Lockout                         Success
+
+  IPsec Main Mode                         No Auditing
+
+  IPsec Quick Mode                        No Auditing
+
+  IPsec Extended Mode                     No Auditing
+
+  Special Logon                           Success
+
+  Other Logon/Logoff Events               No Auditing
+
+  Network Policy Server                   Success and Failure
+
+  User / Device Claims                    No Auditing
+
+  Group Membership                        No Auditing
+
+  Access Rights                           No Auditing
+
+Detailed Tracking
+  Token Right Adjusted Events             No Auditing
+
+  Plug and Play Events                    No Auditing
+
+  RPC Events                              No Auditing
+
+  DPAPI Activity                          No Auditing
+
+  Process Termination                     No Auditing
+
+  Process Creation                        Success
+
+Account Management
+  Application Group Management            No Auditing
+
+  Distribution Group Management           No Auditing
+
+  Security Group Management               Success
+
+  Computer Account Management             No Auditing
+
+  User Account Management                 Success
+
+  Other Account Management Events         No Auditing
+
+
+
+######## 4720 user account created
+---- Security  Event ID 4720  2026-10-30 11:31:14 -07:00  (Microsoft-Windows-Security-Auditing)
+A user account was created.
+
+Subject:
+	Security ID:		S-1-5-21-1000000001-2000000002-3000000003-1001
+	Account Name:		learner
+	Account Domain:		NSLAB-PC
+	Logon ID:		0x1864F4
+
+New Account:
+	Security ID:		S-1-5-21-1000000001-2000000002-3000000003-1006
+	Account Name:		nslab-user
+	Account Domain:		NSLAB-PC
+
+Attributes:
+	SAM Account Name:	nslab-user
+	Display Name:		<value not set>
+	User Principal Name:	-
+	Home Directory:		<value not set>
+	Home Drive:		<value not set>
+	Script Path:		<value not set>
+	Profile Path:		<value not set>
+	User Workstations:	<value not set>
+	Password Last Set:	<never>
+	Account Expires:		<never>
+	Primary Group ID:	513
+	Allowed To Delegate To:	-
+	Old UAC Value:		0x0
+	New UAC Value:		0x15
+	User Account Control:	
+		Account Disabled
+		'Password Not Required' - Enabled
+		'Normal Account' - Enabled
+	User Parameters:	<value not set>
+	SID History:		-
+	Logon Hours:		All
+
+Additional Information:
+	Privileges		-
+-- EventData fields:
+  TargetUserName = nslab-user
+  TargetDomainName = NSLAB-PC
+  TargetSid = S-1-5-21-1000000001-2000000002-3000000003-1006
+  SubjectUserSid = S-1-5-21-1000000001-2000000002-3000000003-1001
+  SubjectUserName = learner
+  SubjectDomainName = NSLAB-PC
+  SubjectLogonId = 0x1864f4
+  PrivilegeList = -
+  SamAccountName = nslab-user
+  DisplayName = %%1793
+  UserPrincipalName = -
+  HomeDirectory = %%1793
+  HomePath = %%1793
+  ScriptPath = %%1793
+  ProfilePath = %%1793
+  UserWorkstations = %%1793
+  PasswordLastSet = %%1794
+  AccountExpires = %%1794
+  PrimaryGroupId = 513
+  AllowedToDelegateTo = -
+  OldUacValue = 0x0
+  NewUacValue = 0x15
+  UserAccountControl = 
+		%%2080
+		%%2082
+		%%2084
+  UserParameters = %%1793
+  SidHistory = -
+  LogonHours = %%1797
+
+######## 4732 member added to a security-enabled local group
+---- Security  Event ID 4732  2026-10-30 11:31:14 -07:00  (Microsoft-Windows-Security-Auditing)
+A member was added to a security-enabled local group.
+
+Subject:
+	Security ID:		S-1-5-21-1000000001-2000000002-3000000003-1001
+	Account Name:		learner
+	Account Domain:		NSLAB-PC
+	Logon ID:		0x1864F4
+
+Member:
+	Security ID:		S-1-5-21-1000000001-2000000002-3000000003-1006
+	Account Name:		-
+
+Group:
+	Security ID:		S-1-5-32-555
+	Group Name:		Remote Desktop Users
+	Group Domain:		Builtin
+
+Additional Information:
+	Privileges:		-
+-- EventData fields:
+  MemberName = -
+  MemberSid = S-1-5-21-1000000001-2000000002-3000000003-1006
+  TargetUserName = Remote Desktop Users
+  TargetDomainName = Builtin
+  TargetSid = S-1-5-32-555
+  SubjectUserSid = S-1-5-21-1000000001-2000000002-3000000003-1001
+  SubjectUserName = learner
+  SubjectDomainName = NSLAB-PC
+  SubjectLogonId = 0x1864f4
+  PrivilegeList = -
+
+######## 4625 failed logon
+---- Security  Event ID 4625  2026-10-30 11:31:27 -07:00  (Microsoft-Windows-Security-Auditing)
+An account failed to log on.
+
+Subject:
+	Security ID:		S-1-0-0
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		S-1-0-0
+	Account Name:		nslab-user
+	Account Domain:		NSLAB-PC
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	NSLAB-PC
+	Source Network Address:	fe80::c2e1:61e9:8831:178
+	Source Port:		63772
+
+Detailed Authentication Information:
+	Logon Process:		NtLmSsp 
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0
+
+This event is generated when a logon request fails. It is generated on the computer where access was attempted.
+
+The Subject fields indicate the account on the local system which requested the logon. This is most commonly a service such as the Server service, or a local process such as Winlogon.exe or Services.exe.
+
+The Logon Type field indicates the kind of logon that was requested. The most common types are 2 (interactive) and 3 (network).
+
+The Process Information fields indicate which account and process on the system requested the logon.
+
+The Network Information fields indicate where a remote logon request originated. Workstation name is not always available and may be left blank in some cases.
+
+The authentication information fields provide detailed information about this specific logon request.
+	- Transited services indicate which intermediate services have participated in this logon request.
+	- Package name indicates which sub-protocol was used among the NTLM protocols.
+	- Key length indicates the length of the generated session key. This will be 0 if no session key was requested.
+-- EventData fields:
+  SubjectUserSid = S-1-0-0
+  SubjectUserName = -
+  SubjectDomainName = -
+  SubjectLogonId = 0x0
+  TargetUserSid = S-1-0-0
+  TargetUserName = nslab-user
+  TargetDomainName = NSLAB-PC
+  Status = 0xc000006d
+  FailureReason = %%2313
+  SubStatus = 0xc000006a
+  LogonType = 3
+  LogonProcessName = NtLmSsp 
+  AuthenticationPackageName = NTLM
+  WorkstationName = NSLAB-PC
+  TransmittedServices = -
+  LmPackageName = -
+  KeyLength = 0
+  ProcessId = 0x0
+  ProcessName = -
+  IpAddress = fe80::c2e1:61e9:8831:178
+  IpPort = 63772
+
+---- Security  Event ID 4625  2026-10-30 11:31:25 -07:00  (Microsoft-Windows-Security-Auditing)
+An account failed to log on.
+
+Subject:
+	Security ID:		S-1-0-0
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		S-1-0-0
+	Account Name:		nslab-user
+	Account Domain:		NSLAB-PC
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	NSLAB-PC
+	Source Network Address:	fe80::c2e1:61e9:8831:178
+	Source Port:		63770
+
+Detailed Authentication Information:
+	Logon Process:		NtLmSsp 
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0
+
+This event is generated when a logon request fails. It is generated on the computer where access was attempted.
+
+The Subject fields indicate the account on the local system which requested the logon. This is most commonly a service such as the Server service, or a local process such as Winlogon.exe or Services.exe.
+
+The Logon Type field indicates the kind of logon that was requested. The most common types are 2 (interactive) and 3 (network).
+
+The Process Information fields indicate which account and process on the system requested the logon.
+
+The Network Information fields indicate where a remote logon request originated. Workstation name is not always available and may be left blank in some cases.
+
+The authentication information fields provide detailed information about this specific logon request.
+	- Transited services indicate which intermediate services have participated in this logon request.
+	- Package name indicates which sub-protocol was used among the NTLM protocols.
+	- Key length indicates the length of the generated session key. This will be 0 if no session key was requested.
+-- EventData fields:
+  SubjectUserSid = S-1-0-0
+  SubjectUserName = -
+  SubjectDomainName = -
+  SubjectLogonId = 0x0
+  TargetUserSid = S-1-0-0
+  TargetUserName = nslab-user
+  TargetDomainName = NSLAB-PC
+  Status = 0xc000006d
+  FailureReason = %%2313
+  SubStatus = 0xc000006a
+  LogonType = 3
+  LogonProcessName = NtLmSsp 
+  AuthenticationPackageName = NTLM
+  WorkstationName = NSLAB-PC
+  TransmittedServices = -
+  LmPackageName = -
+  KeyLength = 0
+  ProcessId = 0x0
+  ProcessName = -
+  IpAddress = fe80::c2e1:61e9:8831:178
+  IpPort = 63770
+
+######## 4624 successful logon
+---- Security  Event ID 4624  2026-10-30 11:31:29 -07:00  (Microsoft-Windows-Security-Auditing)
+An account was successfully logged on.
+
+Subject:
+	Security ID:		S-1-0-0
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Remote Credential Guard:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		S-1-5-21-1000000001-2000000002-3000000003-1006
+	Account Name:		nslab-user
+	Account Domain:		NSLAB-PC
+	Logon ID:		0x2E0B341
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	NSLAB-PC
+	Source Network Address:	fe80::c2e1:61e9:8831:178
+	Source Port:		63774
+
+Detailed Authentication Information:
+	Logon Process:		NtLmSsp 
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	NTLM V2
+	Key Length:		128
+
+This event is generated when a logon session is created. It is generated on the computer that was accessed.
+
+The subject fields indicate the account on the local system which requested the logon. This is most commonly a service such as the Server service, or a local process such as Winlogon.exe or Services.exe.
+
+The logon type field indicates the kind of logon that occurred. The most common types are 2 (interactive) and 3 (network).
+
+The New Logon fields indicate the account for whom the new logon was created, i.e. the account that was logged on.
+
+The network fields indicate where a remote logon request originated. Workstation name is not always available and may be left blank in some cases.
+
+The impersonation level field indicates the extent to which a process in the logon session can impersonate.
+
+The authentication information fields provide detailed information about this specific logon request.
+	- Logon GUID is a unique identifier that can be used to correlate this event with a KDC event.
+	- Transited services indicate which intermediate services have participated in this logon request.
+	- Package name indicates which sub-protocol was used among the NTLM protocols.
+	- Key length indicates the length of the generated session key. This will be 0 if no session key was requested.
+-- EventData fields:
+  SubjectUserSid = S-1-0-0
+  SubjectUserName = -
+  SubjectDomainName = -
+  SubjectLogonId = 0x0
+  TargetUserSid = S-1-5-21-1000000001-2000000002-3000000003-1006
+  TargetUserName = nslab-user
+  TargetDomainName = NSLAB-PC
+  TargetLogonId = 0x2e0b341
+  LogonType = 3
+  LogonProcessName = NtLmSsp 
+  AuthenticationPackageName = NTLM
+  WorkstationName = NSLAB-PC
+  LogonGuid = {00000000-0000-0000-0000-000000000000}
+  TransmittedServices = -
+  LmPackageName = NTLM V2
+  KeyLength = 128
+  ProcessId = 0x0
+  ProcessName = -
+  IpAddress = fe80::c2e1:61e9:8831:178
+  IpPort = 63774
+  ImpersonationLevel = %%1833
+  RestrictedAdminMode = -
+  RemoteCredentialGuard = -
+  TargetOutboundUserName = -
+  TargetOutboundDomainName = -
+  VirtualAccount = %%1843
+  TargetLinkedLogonId = 0x0
+  ElevatedToken = %%1843
+
+######## 4688 process created
+---- Security  Event ID 4688  2026-10-30 11:31:29 -07:00  (Microsoft-Windows-Security-Auditing)
+A new process has been created.
+
+Creator Subject:
+	Security ID:		S-1-5-21-1000000001-2000000002-3000000003-1001
+	Account Name:		learner
+	Account Domain:		NSLAB-PC
+	Logon ID:		0x1864F4
+
+Target Subject:
+	Security ID:		S-1-0-0
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Process Information:
+	New Process ID:		0x24c4
+	New Process Name:	C:\Windows\System32\cmd.exe
+	Token Elevation Type:	TokenElevationTypeFull (2)
+	Mandatory Label:		S-1-16-12288
+	Creator Process ID:	0x4544
+	Creator Process Name:	C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+	Process Command Line:	"C:\Windows\system32\cmd.exe" /c "echo NorthstarLabMarker process test"
+
+Token Elevation Type indicates the type of token that was assigned to the new process in accordance with User Account Control policy.
+
+Type 1 is a full token with no privileges removed or groups disabled.  A full token is only used if User Account Control is disabled or if the user is the built-in Administrator account or a service account.
+
+Type 2 is an elevated token with no privileges removed or groups disabled.  An elevated token is used when User Account Control is enabled and the user chooses to start the program using Run as administrator.  An elevated token is also used when an application is configured to always require administrative privilege or to always require maximum privilege, and the user is a member of the Administrators group.
+
+Type 3 is a limited token with administrative privileges removed and administrative groups disabled.  The limited token is used when User Account Control is enabled, the application does not require administrative privilege, and the user does not choose to start the program using Run as administrator.
+-- EventData fields:
+  SubjectUserSid = S-1-5-21-1000000001-2000000002-3000000003-1001
+  SubjectUserName = learner
+  SubjectDomainName = NSLAB-PC
+  SubjectLogonId = 0x1864f4
+  NewProcessId = 0x24c4
+  NewProcessName = C:\Windows\System32\cmd.exe
+  TokenElevationType = %%1937
+  ProcessId = 0x4544
+  CommandLine = "C:\Windows\system32\cmd.exe" /c "echo NorthstarLabMarker process test"
+  TargetUserSid = S-1-0-0
+  TargetUserName = -
+  TargetDomainName = -
+  TargetLogonId = 0x0
+  ParentProcessName = C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  MandatoryLabel = S-1-16-12288
+
+######## 7045 service installed
+(no matching events in System for IDs 7045)
+######## 4104 PowerShell script block
+---- Microsoft-Windows-PowerShell/Operational  Event ID 4104  2026-10-30 11:31:12 -07:00  (Microsoft-Windows-PowerShell)
+Creating Scriptblock text (1 of 3):
+<#
+Northstar Mission Academy: Module 7 capture script (authoring only).
+
+Runs the Windows commands that Lessons 7.1 to 7.7 (and a few items owed by
+5.4, 5.5 and 6.1) show, and saves their real output for the lesson writers.
+
+What it changes, all undone in the cleanup step at the end:
+  - creates a restore point first (if System Protection is on)
+  - creates a local test user "nslab-user" and adds it to "Remote Desktop Users"
+  - temporarily enables Process Creation auditing, command lines in 4688,
+    and PowerShell script block logging (saved and restored exactly)
+  - creates C:\NorthstarLab, a test SMB share and a test firewall rule
+  - registers a test service "NSLabTestSvc" (it never runs)
+  - downloads Sysmon from Microsoft Sysinternals, installs it with a tiny
+    config, generates one event, then uninstalls it
+  - writes the harmless EICAR antivirus test string to a file, which
+    Microsoft Defender should detect and quarantine (that's the point)
+
+Privacy: your computer name, user name, full name, email addresses and
+machine SID are replaced in every output file before it's saved.
+Review the files in .\output before telling Assistant they're ready.
+
+Run it from an Administrator PowerShell window, in this folder:
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\capture-module7.ps1
+#>
+
+$ErrorActionPreference = 'Continue'
+$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$out = Join-Path $here 'output'
+$lab = 'C:\NorthstarLab'
+$raw = Join-Path $env:TEMP 'nslab-raw'
+New-Item -ItemType Directory -Force -Path $out, $lab, $raw | Out-Null
+$start = Get-Date
+$marker = 'NorthstarLabMarker'
+
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $isAdmin) { Write-Host 'Please run this from an Administrator PowerShell window.' -ForegroundColor Red; exit 1 }
+
+# ---------- helpers ----------
+function Save-Section($name, [scriptblock]$body) {
+    $file = Join-Path $raw ($name + '.txt')
+    Write-Host "== $name"
+    try {
+        $result = & $body 2>&1 | Out-String -Width 220
+    } catch {
+        $result = "SECTION ERROR: " + $_.Exception.Message
+    }
+    $result | Out-File -FilePath $file -Encoding utf8
+}
+function Show($label, [scriptblock]$cmd) {
+    "PS> $label"
+    try { & $cmd 2>&1 | Out-String -Width 220 } catch { "ERROR: " + $_.Exception.Message }
+    ""
+}
+function Show-Events($log, $ids, $max = 3, [string]$contains = '') {
+    $f = @{ LogName = $log; Id = $ids; StartTime = $start }
+    $ev = Get-WinEvent -FilterHashtable $f -ErrorAction SilentlyContinue
+    if ($contains) { $ev = $ev | Where-Object { $_.Message -like "*$contains*" } }
+    if (-not $ev) { "(no matching events in $log for IDs $($ids -join ','))"; return }
+    foreach ($e in ($ev | Select-Object -First $max)) {
+        "---- $log  Event ID $($e.Id)  $($e.TimeCreated.ToString('yyyy-MM-dd HH:mm:ss zzz'))  ($($e.ProviderName))"
+        $e.Message
+        "-- EventData fields:"
+        try {
+            $x = [xml]$e.ToXml()
+            foreach ($d in $x.Event.EventData.Data) { "  {0} = {1}" -f $d.Name, $d.'#text' }
+        } catch { "  (could not parse XML)" }
+        ""
+    }
+}
+
+# ---------- restore point first ----------
+Save-Section '00-restore-point' {
+    Show 'Checkpoint-Computer -Description "Northstar Module 7 before" -RestorePointType MODIFY_SETTINGS' {
+        Checkpoint-Computer -Description 'Northstar Module 7 before' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop
+        'Restore point request completed (Windows skips it silently if one was made in the last 24 hours).'
+    }
+    Show 'Get-ComputerRestorePoint | Select-Object -Last 3' { Get-ComputerRestorePoint | Select-Object -Last 3 | Format-Table SequenceNumber, CreationTime, Description -AutoSize }
+}
+
+# ---------- save state we will change, so cleanup can restore it exactly ----------
+$auditBackup = Join-Path $raw 'auditpol-backup.csv'
+auditpol /backup /file:"$auditBackup" | Out-Null
+$cmdKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit'
+$cmdOld = (Get-ItemProperty -Path $cmdKey -Name ProcessCreationIncludeCmdLine_Enabled -ErrorAction SilentlyContinue).ProcessCreationIncludeCmdLine_Enabled
+$sbKey = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging'
+$sbKeyExisted = Test-Path $sbKey
+$sbOld = (Get-ItemProperty -Path $sbKey -Name EnableScriptBlockLogging -ErrorAction SilentlyContinue).EnableScriptBlockLogging
+
+try {
+# ---------- 7.1 PowerShell ----------
+Save-Section '71-powershell' {
+    Show '$PSVersionTable' { $PSVersionTable }
+    Show 'Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber' { Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber | Format-List }
+    Show 'Get-Command -Verb Get | Measure-Object' { Get-Command -Verb Get | Measure-Object | Select-Object Count }
+    Show 'Get-Verb | Measure-Object' { Get-Verb | Measure-Object | Select-Object Count }
+    Show 'Get-Service -Name WinDefend, EventLog, Spooler' { Get-Service -Name WinDefend, EventLog, Spooler }
+    Show 'Get-Service -Name EventLog | Get-Member -MemberType Property' { Get-Service -Name EventLog | Get-Member -MemberType Property }
+    Show 'Get-Service | Where-Object Status -eq Running | Measure-Object' { Get-Service | Where-Object Status -eq Running | Measure-Object | Select-Object Count }
+    Show 'Get-Service | Group-Object Status | Select-Object Name, Count' { Get-Service | Group-Object Status | Select-Object Name, Count }
+    Show 'Get-Process -Name svchost | Measure-Object' { Get-Process -Name svchost | Measure-Object | Select-Object Count }
+    Show 'Get-Process -Name explorer, lsass, svchost -ErrorAction SilentlyContinue | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, Id, @{n="WorkingSetMB";e={[math]::Round($_.WorkingSet64/1MB,1)}}' {
+        Get-Process -Name explorer, lsass, svchost -ErrorAction SilentlyContinue | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, Id, @{n='WorkingSetMB'; e={[math]::Round($_.WorkingSet64/1MB,1)}} }
+    Show '"text" | Get-Member | Select-Object -First 3 ; (Get-Date) | Get-Member -MemberType Method | Select-Object -First 5' {
+        'text' | Get-Member | Select-Object -First 3
+        (Get-Date) | Get-Member -MemberType Method | Select-Object -First 5 }
+    Show 'Get-Service -Name EventLog | Select-Object Name, Status, StartType, DisplayName | ConvertTo-Json' { Get-Service -Name EventLog | Select-Object Name, Status, StartType, DisplayName | ConvertTo-Json }
+    Show 'Get-ExecutionPolicy -List' { Get-ExecutionPolicy -List }
+    Show '$ExecutionContext.SessionState.LanguageMode' { $ExecutionContext.SessionState.LanguageMode }
+    Set-Content -Path "$lab\hello.ps1" -Value 'Write-Output "hello from a script file"' -Encoding ascii
+    Show 'powershell.exe -NoProfile -ExecutionPolicy Restricted -File C:\NorthstarLab\hello.ps1' { & powershell.exe -NoProfile -ExecutionPolicy Restricted -File "$lab\hello.ps1" 2>&1 }
+    Show 'powershell.exe -NoProfile -ExecutionPolicy Restricted -Command (Get-Content C:\NorthstarLab\hello.ps1 -Raw)' { & powershell.exe -NoProfile -ExecutionPolicy Restricted -Command (Get-Content "$lab\hello.ps1" -Raw) 2>&1 }
+    Show 'Get-Content C:\NorthstarLab\hello.ps1 | powershell.exe -NoProfile -ExecutionPolicy Restricted -Command -' { Get-Content "$lab\hello.ps1" | & powershell.exe -NoProfile -ExecutionPolicy Restricted -Command - 2>&1 }
+    Show 'Get-Help Get-Service | Select-Object Name, Synopsis' { Get-Help Get-Service | Select-Object Name, Synopsis | Format-List }
+}
+
+# ---------- 7.2 Identity ----------
+Save-Section '72-identity' {
+    Show 'whoami' { whoami }
+    Show 'whoami /user' { whoami /user }
+    Show 'whoami /groups' { whoami /groups }
+    Show 'whoami /priv' { whoami /priv }
+    Show 'Get-LocalUser | Select-Object Name, Enabled, SID, LastLogon' { Get-LocalUser | Select-Object Name, Enabled, SID, LastLogon | Format-Table -AutoSize }
+    Show 'Get-LocalGroup | Select-Object Name, SID' { Get-LocalGroup | Select-Object Name, SID | Format-Table -AutoSize }
+    Show 'Get-LocalGroupMember -Group Administrators' { Get-LocalGroupMember -Group Administrators | Format-Table Name, ObjectClass, PrincipalSource, SID -AutoSize }
+    Show '[System.Security.Principal.WindowsIdentity]::GetCurrent() | Select-Object Name, AuthenticationType, ImpersonationLevel, IsSystem, Owner' {
+        [System.Security.Principal.WindowsIdentity]::GetCurrent() | Select-Object Name, AuthenticationType, ImpersonationLevel, IsSystem, Owner | Format-List }
+    Show '([System.Security.Principal.WindowsIdentity]::GetCurrent()).Groups.Count' { ([System.Security.Principal.WindowsIdentity]::GetCurrent()).Groups.Count }
+    Show 'Well-known SIDs translated to names' {
+        foreach ($s in 'S-1-1-0','S-1-5-18','S-1-5-19','S-1-5-20','S-1-5-32-544','S-1-5-32-545','S-1-5-32-555','S-1-5-11','S-1-16-12288','S-1-16-8192') {
+            try { '{0,-14} {1}' -f $s, ((New-Object System.Security.Principal.SecurityIdentifier($s)).Translate([System.Security.Principal.NTAccount]).Value) } catch { '{0,-14} (no name)' -f $s }
+        } }
+    Show 'net accounts' { net accounts }
+}
+
+# ---------- turn on the auditing the lessons need (restored at the end) ----------
+auditpol /set /subcategory:"Process Creation" /success:enable | Out-Null
+auditpol /set /subcategory:"Logon" /success:enable /failure:enable | Out-Null
+auditpol /set /subcategory:"User Account Management" /success:enable | Out-Null
+auditpol /set /subcategory:"Security Group Management" /success:enable | Out-Null
+if (-not (Test-Path $cmdKey)) { New-Item -Path $cmdKey -Force | Out-Null }
+Set-ItemProperty -Path $cmdKey -Name ProcessCreationIncludeCmdLine_Enabled -Value 1 -Type DWord
+if (-not $sbKeyExisted) { New-Item -Path $sbKey -Force | Out-Null }
+Set-ItemProperty -Path $sbKey -Name EnableScriptBlockLogging -Value 1 -Type DWord
+
+# ---------- test account; events 4720, 4732, 4625, 4624, 4688, 7045, 4104 ----------
+$pwChars = [char[]]((48..57) + (65..90) + (97..122))
+$plain = (-join (1..24 | ForEach-Object { $pwChars | Get-Random })) + '!a1'
+$secure = ConvertTo-SecureString $plain -AsPlainText -Force
+Save-Section '72b-test-user' {
+    Show 'New-LocalUser -Name nslab-user -Password $secure -Description "Northstar lab test account" -AccountNeverExpires' {
+        New-LocalUser -Name 'nslab-user' -Password $secure -Description 'Northstar lab test account' -AccountNeverExpires }
+    Show 'Add-LocalGroupMember -Group "Remote Desktop Users" -Member nslab-user' { Add-LocalGroupMember -Group 'Remote Desktop Users' -Member 'nslab-user'; 'done' }
+    Show 'Get-LocalUser -Name nslab-user | Select-Object Name, Enabled, SID, PasswordLastSet, Description' { Get-LocalUser -Name 'nslab-user' | Select-Object Name, Enabled, SID, PasswordLastSet, Description | Format-List }
+    Show 'Get-LocalGroupMember -Group "Remote Desktop Users"' { Get-LocalGroupMember -Group 'Remote Desktop Users' | Format-Table Name, ObjectClass, SID -AutoSize }
+}
+$badResults = @(); $goodResult = $null
+try {
+    Add-Type -AssemblyName System.DirectoryServices.AccountManagement
+    $ctx = New-Object System.DirectoryServices.AccountManagement.PrincipalContext([System.DirectoryServices.AccountManagement.ContextType]::Machine)
+    foreach ($i in 1..3) { $badResults += $ctx.ValidateCredentials('nslab-user', 'wrong-password-' + $i) }
+    $goodResult = $ctx.ValidateCredentials('nslab-user', $plain)
+} catch { $badResults += ('error: ' + $_.Exception.Message) }
+$plain = $null
+& cmd.exe /c "echo $marker process test" | Out-Null
+& whoami.exe /user | Out-Null
+Invoke-Expression "Write-Output '$marker script block test' | Out-Null"
+& sc.exe create NSLabTestSvc binPath= "C:\Windows\System32\cmd.exe /c exit 0" start= demand DisplayName= "Northstar lab test service" | Out-Null
+Start-Sleep -Seconds 3
+
+Save-Section '75-security-events' {
+    "Credential checks: three wrong passwords returned: $($badResults -join ', '). The right password returned: $goodResult"
+    ""
+    Show 'auditpol /get /category:"Logon/Logoff","Account Management","Detailed Tracking"' { auditpol /get /category:"Logon/Logoff","Account Management","Detailed Tracking" }
+    "######## 4720 user account created"; Show-Events 'Security' 4720 2 'nslab-user'
+    "######## 4732 member added to a security-enabled local group"; Show-Events 'Security' 4732 2
+    "######## 4625 failed logon"; Show-Events 'Security' 4625 2 'nslab-user'
+    "######## 4624 successful logon"; Show-Events 'Security' 4624 2 'nslab-user'
+    "######## 4688 process created"; Show-Events 'Security' 4688 2 $marker
+    "######## 7045 service installed"; Show-Events 'System' 7045 1 'NSLabTestSvc'
+    "######## 4104 PowerShell script block"; Show-Events 'Microsoft-Windows-PowerShell/Operational' 4104 1 $marker
+    Show 'Get-WinEvent -FilterHashtable @{LogName="Security"; Id=4625; StartTime=$start} | Measure-Object' {
+        Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625; StartTime=$start} -ErrorAction SilentlyContinue | Measure-Object | Select-Object Count }
+    Show 'Get-WinEvent -ListLog Security, System, Application, "Microsoft-Windows-PowerShell/Operational" | Select-Object LogName, IsEnabled, MaximumSizeInByte
+
+ScriptBlock ID: da3fbfc2-375f-43a9-a614-909842acbebc
+Path: C:\Users\learner\Desktop\Cybersecurity Engineering - Mission Academy\_authoring\tools\windows\capture-module7.ps1
+-- EventData fields:
+  MessageNumber = 1
+  MessageTotal = 3
+  ScriptBlockText = <#
+Northstar Mission Academy: Module 7 capture script (authoring only).
+
+Runs the Windows commands that Lessons 7.1 to 7.7 (and a few items owed by
+5.4, 5.5 and 6.1) show, and saves their real output for the lesson writers.
+
+What it changes, all undone in the cleanup step at the end:
+  - creates a restore point first (if System Protection is on)
+  - creates a local test user "nslab-user" and adds it to "Remote Desktop Users"
+  - temporarily enables Process Creation auditing, command lines in 4688,
+    and PowerShell script block logging (saved and restored exactly)
+  - creates C:\NorthstarLab, a test SMB share and a test firewall rule
+  - registers a test service "NSLabTestSvc" (it never runs)
+  - downloads Sysmon from Microsoft Sysinternals, installs it with a tiny
+    config, generates one event, then uninstalls it
+  - writes the harmless EICAR antivirus test string to a file, which
+    Microsoft Defender should detect and quarantine (that's the point)
+
+Privacy: your computer name, user name, full name, email addresses and
+machine SID are replaced in every output file before it's saved.
+Review the files in .\output before telling Assistant they're ready.
+
+Run it from an Administrator PowerShell window, in this folder:
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\capture-module7.ps1
+#>
+
+$ErrorActionPreference = 'Continue'
+$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$out = Join-Path $here 'output'
+$lab = 'C:\NorthstarLab'
+$raw = Join-Path $env:TEMP 'nslab-raw'
+New-Item -ItemType Directory -Force -Path $out, $lab, $raw | Out-Null
+$start = Get-Date
+$marker = 'NorthstarLabMarker'
+
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $isAdmin) { Write-Host 'Please run this from an Administrator PowerShell window.' -ForegroundColor Red; exit 1 }
+
+# ---------- helpers ----------
+function Save-Section($name, [scriptblock]$body) {
+    $file = Join-Path $raw ($name + '.txt')
+    Write-Host "== $name"
+    try {
+        $result = & $body 2>&1 | Out-String -Width 220
+    } catch {
+        $result = "SECTION ERROR: " + $_.Exception.Message
+    }
+    $result | Out-File -FilePath $file -Encoding utf8
+}
+function Show($label, [scriptblock]$cmd) {
+    "PS> $label"
+    try { & $cmd 2>&1 | Out-String -Width 220 } catch { "ERROR: " + $_.Exception.Message }
+    ""
+}
+function Show-Events($log, $ids, $max = 3, [string]$contains = '') {
+    $f = @{ LogName = $log; Id = $ids; StartTime = $start }
+    $ev = Get-WinEvent -FilterHashtable $f -ErrorAction SilentlyContinue
+    if ($contains) { $ev = $ev | Where-Object { $_.Message -like "*$contains*" } }
+    if (-not $ev) { "(no matching events in $log for IDs $($ids -join ','))"; return }
+    foreach ($e in ($ev | Select-Object -First $max)) {
+        "---- $log  Event ID $($e.Id)  $($e.TimeCreated.ToString('yyyy-MM-dd HH:mm:ss zzz'))  ($($e.ProviderName))"
+        $e.Message
+        "-- EventData fields:"
+        try {
+            $x = [xml]$e.ToXml()
+            foreach ($d in $x.Event.EventData.Data) { "  {0} = {1}" -f $d.Name, $d.'#text' }
+        } catch { "  (could not parse XML)" }
+        ""
+    }
+}
+
+# ---------- restore point first ----------
+Save-Section '00-restore-point' {
+    Show 'Checkpoint-Computer -Description "Northstar Module 7 before" -RestorePointType MODIFY_SETTINGS' {
+        Checkpoint-Computer -Description 'Northstar Module 7 before' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop
+        'Restore point request completed (Windows skips it silently if one was made in the last 24 hours).'
+    }
+    Show 'Get-ComputerRestorePoint | Select-Object -Last 3' { Get-ComputerRestorePoint | Select-Object -Last 3 | Format-Table SequenceNumber, CreationTime, Description -AutoSize }
+}
+
+# ---------- save state we will change, so cleanup can restore it exactly ----------
+$auditBackup = Join-Path $raw 'auditpol-backup.csv'
+auditpol /backup /file:"$auditBackup" | Out-Null
+$cmdKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit'
+$cmdOld = (Get-ItemProperty -Path $cmdKey -Name ProcessCreationIncludeCmdLine_Enabled -ErrorAction SilentlyContinue).ProcessCreationIncludeCmdLine_Enabled
+$sbKey = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging'
+$sbKeyExisted = Test-Path $sbKey
+$sbOld = (Get-ItemProperty -Path $sbKey -Name EnableScriptBlockLogging -ErrorAction SilentlyContinue).EnableScriptBlockLogging
+
+try {
+# ---------- 7.1 PowerShell ----------
+Save-Section '71-powershell' {
+    Show '$PSVersionTable' { $PSVersionTable }
+    Show 'Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber' { Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber | Format-List }
+    Show 'Get-Command -Verb Get | Measure-Object' { Get-Command -Verb Get | Measure-Object | Select-Object Count }
+    Show 'Get-Verb | Measure-Object' { Get-Verb | Measure-Object | Select-Object Count }
+    Show 'Get-Service -Name WinDefend, EventLog, Spooler' { Get-Service -Name WinDefend, EventLog, Spooler }
+    Show 'Get-Service -Name EventLog | Get-Member -MemberType Property' { Get-Service -Name EventLog | Get-Member -MemberType Property }
+    Show 'Get-Service | Where-Object Status -eq Running | Measure-Object' { Get-Service | Where-Object Status -eq Running | Measure-Object | Select-Object Count }
+    Show 'Get-Service | Group-Object Status | Select-Object Name, Count' { Get-Service | Group-Object Status | Select-Object Name, Count }
+    Show 'Get-Process -Name svchost | Measure-Object' { Get-Process -Name svchost | Measure-Object | Select-Object Count }
+    Show 'Get-Process -Name explorer, lsass, svchost -ErrorAction SilentlyContinue | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, Id, @{n="WorkingSetMB";e={[math]::Round($_.WorkingSet64/1MB,1)}}' {
+        Get-Process -Name explorer, lsass, svchost -ErrorAction SilentlyContinue | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, Id, @{n='WorkingSetMB'; e={[math]::Round($_.WorkingSet64/1MB,1)}} }
+    Show '"text" | Get-Member | Select-Object -First 3 ; (Get-Date) | Get-Member -MemberType Method | Select-Object -First 5' {
+        'text' | Get-Member | Select-Object -First 3
+        (Get-Date) | Get-Member -MemberType Method | Select-Object -First 5 }
+    Show 'Get-Service -Name EventLog | Select-Object Name, Status, StartType, DisplayName | ConvertTo-Json' { Get-Service -Name EventLog | Select-Object Name, Status, StartType, DisplayName | ConvertTo-Json }
+    Show 'Get-ExecutionPolicy -List' { Get-ExecutionPolicy -List }
+    Show '$ExecutionContext.SessionState.LanguageMode' { $ExecutionContext.SessionState.LanguageMode }
+    Set-Content -Path "$lab\hello.ps1" -Value 'Write-Output "hello from a script file"' -Encoding ascii
+    Show 'powershell.exe -NoProfile -ExecutionPolicy Restricted -File C:\NorthstarLab\hello.ps1' { & powershell.exe -NoProfile -ExecutionPolicy Restricted -File "$lab\hello.ps1" 2>&1 }
+    Show 'powershell.exe -NoProfile -ExecutionPolicy Restricted -Command (Get-Content C:\NorthstarLab\hello.ps1 -Raw)' { & powershell.exe -NoProfile -ExecutionPolicy Restricted -Command (Get-Content "$lab\hello.ps1" -Raw) 2>&1 }
+    Show 'Get-Content C:\NorthstarLab\hello.ps1 | powershell.exe -NoProfile -ExecutionPolicy Restricted -Command -' { Get-Content "$lab\hello.ps1" | & powershell.exe -NoProfile -ExecutionPolicy Restricted -Command - 2>&1 }
+    Show 'Get-Help Get-Service | Select-Object Name, Synopsis' { Get-Help Get-Service | Select-Object Name, Synopsis | Format-List }
+}
+
+# ---------- 7.2 Identity ----------
+Save-Section '72-identity' {
+    Show 'whoami' { whoami }
+    Show 'whoami /user' { whoami /user }
+    Show 'whoami /groups' { whoami /groups }
+    Show 'whoami /priv' { whoami /priv }
+    Show 'Get-LocalUser | Select-Object Name, Enabled, SID, LastLogon' { Get-LocalUser | Select-Object Name, Enabled, SID, LastLogon | Format-Table -AutoSize }
+    Show 'Get-LocalGroup | Select-Object Name, SID' { Get-LocalGroup | Select-Object Name, SID | Format-Table -AutoSize }
+    Show 'Get-LocalGroupMember -Group Administrators' { Get-LocalGroupMember -Group Administrators | Format-Table Name, ObjectClass, PrincipalSource, SID -AutoSize }
+    Show '[System.Security.Principal.WindowsIdentity]::GetCurrent() | Select-Object Name, AuthenticationType, ImpersonationLevel, IsSystem, Owner' {
+        [System.Security.Principal.WindowsIdentity]::GetCurrent() | Select-Object Name, AuthenticationType, ImpersonationLevel, IsSystem, Owner | Format-List }
+    Show '([System.Security.Principal.WindowsIdentity]::GetCurrent()).Groups.Count' { ([System.Security.Principal.WindowsIdentity]::GetCurrent()).Groups.Count }
+    Show 'Well-known SIDs translated to names' {
+        foreach ($s in 'S-1-1-0','S-1-5-18','S-1-5-19','S-1-5-20','S-1-5-32-544','S-1-5-32-545','S-1-5-32-555','S-1-5-11','S-1-16-12288','S-1-16-8192') {
+            try { '{0,-14} {1}' -f $s, ((New-Object System.Security.Principal.SecurityIdentifier($s)).Translate([System.Security.Principal.NTAccount]).Value) } catch { '{0,-14} (no name)' -f $s }
+        } }
+    Show 'net accounts' { net accounts }
+}
+
+# ---------- turn on the auditing the lessons need (restored at the end) ----------
+auditpol /set /subcategory:"Process Creation" /success:enable | Out-Null
+auditpol /set /subcategory:"Logon" /success:enable /failure:enable | Out-Null
+auditpol /set /subcategory:"User Account Management" /success:enable | Out-Null
+auditpol /set /subcategory:"Security Group Management" /success:enable | Out-Null
+if (-not (Test-Path $cmdKey)) { New-Item -Path $cmdKey -Force | Out-Null }
+Set-ItemProperty -Path $cmdKey -Name ProcessCreationIncludeCmdLine_Enabled -Value 1 -Type DWord
+if (-not $sbKeyExisted) { New-Item -Path $sbKey -Force | Out-Null }
+Set-ItemProperty -Path $sbKey -Name EnableScriptBlockLogging -Value 1 -Type DWord
+
+# ---------- test account; events 4720, 4732, 4625, 4624, 4688, 7045, 4104 ----------
+$pwChars = [char[]]((48..57) + (65..90) + (97..122))
+$plain = (-join (1..24 | ForEach-Object { $pwChars | Get-Random })) + '!a1'
+$secure = ConvertTo-SecureString $plain -AsPlainText -Force
+Save-Section '72b-test-user' {
+    Show 'New-LocalUser -Name nslab-user -Password $secure -Description "Northstar lab test account" -AccountNeverExpires' {
+        New-LocalUser -Name 'nslab-user' -Password $secure -Description 'Northstar lab test account' -AccountNeverExpires }
+    Show 'Add-LocalGroupMember -Group "Remote Desktop Users" -Member nslab-user' { Add-LocalGroupMember -Group 'Remote Desktop Users' -Member 'nslab-user'; 'done' }
+    Show 'Get-LocalUser -Name nslab-user | Select-Object Name, Enabled, SID, PasswordLastSet, Description' { Get-LocalUser -Name 'nslab-user' | Select-Object Name, Enabled, SID, PasswordLastSet, Description | Format-List }
+    Show 'Get-LocalGroupMember -Group "Remote Desktop Users"' { Get-LocalGroupMember -Group 'Remote Desktop Users' | Format-Table Name, ObjectClass, SID -AutoSize }
+}
+$badResults = @(); $goodResult = $null
+try {
+    Add-Type -AssemblyName System.DirectoryServices.AccountManagement
+    $ctx = New-Object System.DirectoryServices.AccountManagement.PrincipalContext([System.DirectoryServices.AccountManagement.ContextType]::Machine)
+    foreach ($i in 1..3) { $badResults += $ctx.ValidateCredentials('nslab-user', 'wrong-password-' + $i) }
+    $goodResult = $ctx.ValidateCredentials('nslab-user', $plain)
+} catch { $badResults += ('error: ' + $_.Exception.Message) }
+$plain = $null
+& cmd.exe /c "echo $marker process test" | Out-Null
+& whoami.exe /user | Out-Null
+Invoke-Expression "Write-Output '$marker script block test' | Out-Null"
+& sc.exe create NSLabTestSvc binPath= "C:\Windows\System32\cmd.exe /c exit 0" start= demand DisplayName= "Northstar lab test service" | Out-Null
+Start-Sleep -Seconds 3
+
+Save-Section '75-security-events' {
+    "Credential checks: three wrong passwords returned: $($badResults -join ', '). The right password returned: $goodResult"
+    ""
+    Show 'auditpol /get /category:"Logon/Logoff","Account Management","Detailed Tracking"' { auditpol /get /category:"Logon/Logoff","Account Management","Detailed Tracking" }
+    "######## 4720 user account created"; Show-Events 'Security' 4720 2 'nslab-user'
+    "######## 4732 member added to a security-enabled local group"; Show-Events 'Security' 4732 2
+    "######## 4625 failed logon"; Show-Events 'Security' 4625 2 'nslab-user'
+    "######## 4624 successful logon"; Show-Events 'Security' 4624 2 'nslab-user'
+    "######## 4688 process created"; Show-Events 'Security' 4688 2 $marker
+    "######## 7045 service installed"; Show-Events 'System' 7045 1 'NSLabTestSvc'
+    "######## 4104 PowerShell script block"; Show-Events 'Microsoft-Windows-PowerShell/Operational' 4104 1 $marker
+    Show 'Get-WinEvent -FilterHashtable @{LogName="Security"; Id=4625; StartTime=$start} | Measure-Object' {
+        Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625; StartTime=$start} -ErrorAction SilentlyContinue | Measure-Object | Select-Object Count }
+    Show 'Get-WinEvent -ListLog Security, System, Application, "Microsoft-Windows-PowerShell/Operational" | Select-Object LogName, IsEnabled, MaximumSizeInByte
+  ScriptBlockId = da3fbfc2-375f-43a9-a614-909842acbebc
+  Path = C:\Users\learner\Desktop\Cybersecurity Engineering - Mission Academy\_authoring\tools\windows\capture-module7.ps1
+
+PS> Get-WinEvent -FilterHashtable @{LogName="Security"; Id=4625; StartTime=$start} | Measure-Object
+
+Count
+-----
+    3
+
+
+
+
+PS> Get-WinEvent -ListLog Security, System, Application, "Microsoft-Windows-PowerShell/Operational" | Select-Object LogName, IsEnabled, MaximumSizeInBytes, RecordCount, LogMode
+
+LogName                                  IsEnabled MaximumSizeInBytes RecordCount  LogMode
+-------                                  --------- ------------------ -----------  -------
+Security                                      True           20971520       33895 Circular
+System                                        True           20971520       37837 Circular
+Application                                   True           20971520       29107 Circular
+Microsoft-Windows-PowerShell/Operational      True           15728640       34449 Circular
+
+
+
+
+PS> wevtutil gl Security
+name: Security
+enabled: true
+type: Admin
+owningPublisher: 
+isolation: Custom
+channelAccess: O:BAG:SYD:(A;;0xf0005;;;SY)(A;;0x5;;;BA)(A;;0x1;;;S-1-5-32-573)
+logging:
+  logFileName: %SystemRoot%\System32\Winevt\Logs\Security.evtx
+  retention: false
+  autoBackup: false
+  maxSize: 20971520
+publishing:
+  fileMax: 1
+
+
+
+

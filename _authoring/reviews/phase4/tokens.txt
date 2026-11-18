@@ -1,0 +1,26 @@
+REVIEW RECORD tokens (Lesson 10.6, Tokens and JWTs)
+DATE: 2026-11-17
+CHECK 1: FIXED 20 facts sourced in this chat (RFC 7515/7516 links, RFC 7518 3.1 and 3.2, RFC 7519 4.1 and 4.1.3/4.1.4, RFC 8725 2.1, 3.1, 3.10, 3.11, RFC 9864, RFC 9700 2.2.1 and 4.14.2, RFC 7662, RFC 9449, Tim McLean's Auth0 post, OWASP JWT Cheat Sheet, rfc8725bis datatracker); one fix: the lesson said "never fetch" a jku/x5u key "(RFC 8725, section 3.10)", but 3.10 asks to guard such URLs (for example an allowlist) against server-side request forgery; the sentence now says don't fetch unless the URL is on an allowlist you control, and credits the attacker-hosted-key risk to OWASP's JWT Cheat Sheet
+CHECK 2: PASS 11 bash blocks run in Owner's WSL2 as learner (wsl-out\out-10-06-tokens.txt): all 11 match the captured outputs exactly, including the HS256 token string, the basenc decode, the EdDSA lines and the denylist
+CHECK 3: FIXED answers re-derived (6 section checks, Try it Parts 1 to 6, 28 choice and 1 fill item); "Which rule defeats the alg:none attack?" had "Check that the signature part isn't empty" as a wrong option in the quiz and the module test, which would also stop the lesson's forgery: replaced by "Check that the typ header says JWT" (the forgery carries typ JWT, so it stops nothing); quiz 0:11 1:5 2:6 3:6 (unchanged); module test 0:1 1:1 3:1
+CHECK 4: FIXED PHASE3-LOG S5 M10 item (4): the intro and two body references said "steps" and the answer key "Step N:" under "Part N:" headings; now parts throughout ("Try it Part 2", "Every part ...", "Part 1:" to "Part 6:" in the key, and the three quiz explanations "Compare with the Part N answer"); comments true; no em dash; 12 URLs open (PC link check 200); minutes 110 plausible; 0 broken spans; picture added
+CHECK 5: PASS module check, see identity-lifecycle.txt
+CHECK 6: PASS no carried item for this lesson; rfc8725bis status rechecked (RFC Ed Queue, -10 of 21 August 2026, not yet an RFC), the lesson's note stands
+FIXES:
+- 10-06-tokens.md: "step(s)" wording made "Part" in the Try it intro, two body references and the six answer-key lines
+- 10-06-tokens.md: the jku/x5u sentence (see CHECK 1)
+- 10-06-tokens.quiz.json: option "Check that the signature part isn't empty" became "Check that the typ header says JWT"; "Compare with the Step N answer" became "Part N" (three explanations)
+- module-test.json: tokens option "Check that the signature isn't empty" became "Check that the typ header says JWT" (answer index unchanged)
+- 10-06-tokens.md: picture assets/10-06-jwt-parts.svg before "### Reading the encoding code in jwt_demo.py", alt text and a lead-in
+SOURCES:
+- RFC 7519: exp "on or after which the JWT MUST NOT be accepted"; leeway "usually no more than a few minutes"; aud an array or a single string; registered claims iss, sub, aud, exp, nbf, iat, jti; NumericDate seconds since 1970-01-01T00:00:00Z: https://www.rfc-editor.org/rfc/rfc7519.txt
+- RFC 8725: alg none and RS256-to-HS256 with the public key as HMAC secret (2.1); libraries MUST let the caller specify algorithms, each key MUST be used with exactly one algorithm (3.1); kid validated, jku/x5u can enable SSRF (3.10); explicit typing with typ (3.11): https://www.rfc-editor.org/rfc/rfc8725.txt
+- RFC 7518: HS256 HMAC SHA-256, RS256 RSASSA-PKCS1-v1_5 SHA-256, ES256 ECDSA P-256 SHA-256, none; HMAC key at least the hash size (256 bits for HS256): https://www.rfc-editor.org/rfc/rfc7518.txt
+- RFC 9864 (October 2025, Standards Track): JOSE "EdDSA" set to Deprecated, Ed25519 and Ed448 registered: https://www.rfc-editor.org/rfc/rfc9864.html
+- RFC 9700 2.2.1: SHOULD sender-constrain access tokens (mTLS, DPoP); 4.14.2: rotation issues a new refresh token each time, reuse of an invalidated one makes the server revoke the active one: https://www.rfc-editor.org/rfc/rfc9700.txt ; RFC 7662 "active" boolean: https://www.rfc-editor.org/rfc/rfc7662.txt ; RFC 9449 DPoP abstract: https://www.rfc-editor.org/rfc/rfc9449.txt
+- Tim McLean (Auth0): libraries accepted alg none; RSA public key used as HMAC secret; node-jsonwebtoken, pyjwt, namshi/jose, php-jwt, jsjwt affected: https://auth0.com/blog/critical-vulnerabilities-in-json-web-token-libraries/
+- OWASP JWT Cheat Sheet: unsecured JWTs, key type confusion, jku/x5u pointed at an attacker-hosted key, issuer and audience confusion, token type confusion, denylist on jti and iss, signed JWTs not confidential: https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html
+- rfc8725bis: draft -10 (21 August 2026), RFC Ed Queue: https://datatracker.ietf.org/doc/draft-ietf-oauth-rfc8725bis/
+- basenc --base64url (coreutils 9.4), json.dumps default ", " and ": " separators, -10 % 4 = 2, Ed25519 signature 64 bytes: runs in WSL2 (localsrc10.sh)
+FOR OWNER: none
+VERIFY LATER: none

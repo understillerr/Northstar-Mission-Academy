@@ -1,0 +1,338 @@
+{
+  "lesson": "aaa",
+  "sections": {
+    "Authentication, authorization and accounting": [
+      {
+        "type": "choice",
+        "prompt": "A web app checks for a valid login cookie before every page, including the admin dashboard, but never checks roles. Which A is missing?",
+        "options": [
+          "Authorization",
+          "Authentication",
+          "Accounting"
+        ],
+        "answer": 0,
+        "explanation": "It authenticates but never decides what the user may do, so anyone who can log in reaches the admin dashboard."
+      },
+      {
+        "type": "choice",
+        "prompt": "jlee is denied manage_users even though the system knows exactly who jlee is. What's doing the denying?",
+        "options": [
+          "Authentication: jlee's login was not strong enough",
+          "Accounting: the audit log blocked the request",
+          "Enrollment: jlee's account was never proofed",
+          "Authorization: the identity isn't permitted that action"
+        ],
+        "answer": 3,
+        "explanation": "Who jlee is was settled already; what an analyst may do is a separate decision."
+      },
+      {
+        "type": "choice",
+        "prompt": "Authentication and authorization are perfect, but nothing is logged. Why is that still serious after a breach?",
+        "options": [
+          "Attackers can log in without any password",
+          "Nobody can say which accounts did what, or when",
+          "Every user can reach the admin pages",
+          "Roles can't be assigned without a log"
+        ],
+        "answer": 1,
+        "explanation": "The damage can't be scoped and no identity can be held accountable."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which fields of an access record are the accounting part?",
+        "options": [
+          "The whole line: who, what, when and the outcome",
+          "Only the decision field, allow or deny",
+          "Only the user field, from authentication",
+          "Only the timestamp, since it shows when"
+        ],
+        "answer": 0,
+        "explanation": "user comes from authentication and decision from authorization; the full record of who, what, when and outcome is accounting."
+      }
+    ],
+    "Enrollment and recovery": [
+      {
+        "type": "choice",
+        "prompt": "Why does weak identity proofing at enrollment undermine strong authentication later?",
+        "options": [
+          "Strong authentication only works on new accounts",
+          "The account may belong to an impostor from the start",
+          "Proofing sets the password length for the account",
+          "Weak proofing turns off MFA for the account"
+        ],
+        "answer": 1,
+        "explanation": "Authentication proves the credential matches the account, not that the account belongs to the right person."
+      },
+      {
+        "type": "choice",
+        "prompt": "jlee has a long password and an authenticator app. Why might an attacker go after the password-reset flow instead?",
+        "options": [
+          "Reset flows never write anything to the audit log",
+          "Resets always disable the authenticator app first",
+          "The login page locks attackers out after one try",
+          "It's another way in that may be far weaker than the login"
+        ],
+        "answer": 3,
+        "explanation": "Attackers take the weakest path to the same goal."
+      },
+      {
+        "type": "choice",
+        "prompt": "A portal resets passwords on a security question alone. Which change strengthens it most?",
+        "options": [
+          "Also require a code from a pre-registered authenticator",
+          "Make the answer case-sensitive",
+          "Let users pick their own question",
+          "Ask the same question twice"
+        ],
+        "answer": 0,
+        "explanation": "The answer is static, often discoverable and never changes after it leaks; a second verified factor fixes that."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which is a reason a security-question reset is weak?",
+        "options": [
+          "The answer changes too often for users to remember",
+          "The answer is hashed, so the help desk can't read it",
+          "The answer is often discoverable from public information",
+          "The answer expires after 30 seconds like a TOTP code"
+        ],
+        "answer": 2,
+        "explanation": "It also can't be changed once it leaks."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Re-run the access check": [
+      {
+        "type": "choice",
+        "prompt": "How many records does python3 access.py print, and with which decisions?",
+        "options": [
+          "Three: allow, deny, allow",
+          "Three: allow, allow, deny",
+          "Two: allow, deny",
+          "Five: allow, deny, allow, allow, deny"
+        ],
+        "answer": 0,
+        "explanation": "They match the worked example's output."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why do all three records share the same ts?",
+        "options": [
+          "They ran within the same second",
+          "Python rounds timestamps to the minute",
+          "The timestamp is fixed in the code",
+          "The log merges records with one time"
+        ],
+        "answer": 2,
+        "explanation": "The worked example hard-codes it so the output is repeatable."
+      },
+      {
+        "type": "choice",
+        "prompt": "python3 says can't open file. What's the cause?",
+        "options": [
+          "You're in the wrong folder or access.py is missing",
+          "The heredoc was only partly pasted into the file",
+          "Your Python version is older than 3.12",
+          "The script needs to be run with sudo"
+        ],
+        "answer": 0,
+        "explanation": "A partly pasted heredoc gives a SyntaxError instead."
+      }
+    ],
+    "Part 2: Predict, then test, two new requests": [
+      {
+        "type": "fill",
+        "prompt": "What decision does the record for jdoe attempting manage_users show?",
+        "accepted": [
+          "allow",
+          "allowed"
+        ],
+        "explanation": "admin has manage_users."
+      },
+      {
+        "type": "fill",
+        "prompt": "What does the role field show for attacker?",
+        "accepted": [
+          "null",
+          "None"
+        ],
+        "explanation": "ROLES.get(\"attacker\") returns None, which json.dumps writes as null."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is attacker denied read_reports?",
+        "options": [
+          "attacker is on a blocklist in the script",
+          "read_reports is reserved for the admin role",
+          "The script rejects names it can't authenticate",
+          "Deny by default: an unknown user has no role"
+        ],
+        "answer": 3,
+        "explanation": "No role means no permitted actions."
+      },
+      {
+        "type": "choice",
+        "prompt": "You see seven records instead of five. Why?",
+        "options": [
+          "The script ran with python",
+          "The >> append ran twice",
+          "The prediction was wrong",
+          "access.py was replaced by >"
+        ],
+        "answer": 1,
+        "explanation": "Recreate the file with the worked example's first block and run the append once."
+      }
+    ],
+    "Part 3: Add a role and split allows from denies": [
+      {
+        "type": "fill",
+        "prompt": "How many lines does allow.jsonl get?",
+        "accepted": [
+          "2",
+          "2 lines"
+        ],
+        "explanation": "audit01 reading logs and jlee reading reports."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many lines does deny.jsonl get?",
+        "accepted": [
+          "3",
+          "3 lines"
+        ],
+        "explanation": "audit01 reading reports, mchen managing users, attacker reading reports."
+      },
+      {
+        "type": "choice",
+        "prompt": "Denied records appear on screen when python3 runs. What was left off?",
+        "options": [
+          "The 2> deny.jsonl redirect",
+          "The > allow.jsonl redirect",
+          "The import sys line",
+          "The wc -l command"
+        ],
+        "answer": 0,
+        "explanation": "Without 2>, standard error still goes to the terminal."
+      },
+      {
+        "type": "choice",
+        "prompt": "A NameError about sys appears. What's missing?",
+        "options": [
+          "The 2> redirect",
+          "The import sys line",
+          "The file=sys.stderr argument",
+          "The wc -l count"
+        ],
+        "answer": 1,
+        "explanation": "print(..., file=sys.stderr) needs the sys module imported."
+      }
+    ],
+    "Part 4: Read the accounting records like an investigator": [
+      {
+        "type": "choice",
+        "prompt": "Which denied user has null as their role?",
+        "options": [
+          "audit01",
+          "mchen",
+          "jlee",
+          "attacker"
+        ],
+        "answer": 3,
+        "explanation": "The name isn't a provisioned account at all."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did audit01 try that was denied?",
+        "options": [
+          "read_reports",
+          "read_logs",
+          "manage_users",
+          "write_reports"
+        ],
+        "answer": 0,
+        "explanation": "The auditor role only has read_logs."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which denied users are real accounts asking for something outside their role?",
+        "options": [
+          "attacker and mchen",
+          "attacker and audit01",
+          "audit01 and mchen",
+          "jlee and audit01"
+        ],
+        "answer": 2,
+        "explanation": "Worth a question to them or their manager; a pattern of it is a sign of probing."
+      },
+      {
+        "type": "choice",
+        "prompt": "read_audit.py raises FileNotFoundError. What do you do?",
+        "options": [
+          "Run Part 3 in this folder first",
+          "Rerun the worked example's first block",
+          "Install the json module with pip",
+          "Run read_audit.py with sudo"
+        ],
+        "answer": 0,
+        "explanation": "It reads allow.jsonl and deny.jsonl, which Part 3 writes."
+      }
+    ],
+    "Part 5: Write it up": [
+      {
+        "type": "choice",
+        "prompt": "In this script, which A rejected the attacker request?",
+        "options": [
+          "Authentication, since the name is unknown",
+          "Accounting, because the record was written",
+          "Authorization, through deny by default",
+          "None: the request was allowed"
+        ],
+        "answer": 2,
+        "explanation": "In a real system a name not in the directory would normally fail earlier, at authentication."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which recovery method is strongest?",
+        "options": [
+          "C: a saved recovery code plus a code sent to her manager",
+          "B: a reset link sent to her personal email address",
+          "D: calling the help desk with her name, ID and manager",
+          "A: answering her enrollment security question"
+        ],
+        "answer": 0,
+        "explanation": "It needs two random codes obtained by different methods."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two methods are weakest?",
+        "options": [
+          "B and C",
+          "A and B",
+          "C and D",
+          "D and A"
+        ],
+        "answer": 3,
+        "explanation": "D relies on discoverable facts and a human who can be talked round; A is a static, often discoverable answer."
+      },
+      {
+        "type": "choice",
+        "prompt": "What must happen after any successful recovery?",
+        "options": [
+          "Disable her account until her manager signs off",
+          "Notify jlee through existing contact details and log it",
+          "Reset every other user's password as a precaution",
+          "Send her a new security question to set up"
+        ],
+        "answer": 1,
+        "explanation": "So a fraudulent recovery is noticed."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your ranking of A to D from weakest to strongest, one reason each, and what makes D stronger.",
+        "expected": "D and A weakest (D: name, ID and manager are discoverable and a human can be talked round; A: static, often discoverable answer), B in the middle (random, expiring token, but only as strong as the personal mailbox), C strongest (two random codes by different methods). C is what 63B-4 accepts at AAL2. D gets much stronger if the help desk calls back a number from the HR record and the manager confirms.",
+        "explanation": "Compare with the Part 5 answer."
+      }
+    ]
+  }
+}

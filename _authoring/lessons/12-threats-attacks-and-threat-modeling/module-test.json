@@ -1,0 +1,349 @@
+{
+  "module": "12",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "A targeted email names the finance manager and the auditors' real visit, and asks for the vendor list. Which levers does it use?",
+      "options": [
+        "Fear and urgency",
+        "Greed and curiosity",
+        "Familiarity and authority",
+        "Helpfulness and a reward"
+      ],
+      "answer": 2,
+      "explanation": "Spear phishing with a pretext makes the request seem routine.",
+      "lesson": "phishing"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does a passkey defeat a lookalike login page that a password plus authenticator code doesn't?",
+      "options": [
+        "The browser won't offer it on the wrong origin, and its signature names the origin",
+        "Passkeys expire after one use, so a relayed one is useless",
+        "The lookalike page can't display a passkey prompt at all",
+        "Passkeys are stored on a server the attacker can't reach"
+      ],
+      "answer": 0,
+      "explanation": "A typed code can be relayed within its lifetime; a passkey signature can't.",
+      "lesson": "phishing"
+    },
+    {
+      "type": "choice",
+      "prompt": "A supplier's real mailbox asks Northstar to pay a real invoice into a new account. Which control stops the loss?",
+      "options": [
+        "A DMARC reject policy on Northstar's own domain",
+        "Blocking any message that contains a new bank account",
+        "Asking the supplier to reply to confirm the change",
+        "Out-of-band verification of the change, using contact details already on file"
+      ],
+      "answer": 3,
+      "explanation": "A reply goes back to the compromised mailbox.",
+      "lesson": "phishing"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does a five-failure lockout miss password spraying?",
+      "options": [
+        "Spraying uses valid passwords on the first try",
+        "Each account sees only one or two failures",
+        "Lockouts reset every five minutes",
+        "Spraying only targets disabled accounts"
+      ],
+      "answer": 1,
+      "explanation": "Group by source, or by failure rate across the organization.",
+      "lesson": "credential-attacks"
+    },
+    {
+      "type": "choice",
+      "prompt": "In the breached-password check, what leaves the machine?",
+      "options": [
+        "The first five hex characters of the SHA-1 hash",
+        "The full SHA-1 hash of the password",
+        "The password, over an encrypted link",
+        "Only a yes or no about the password"
+      ],
+      "answer": 0,
+      "explanation": "The service returns the whole range of matching suffixes.",
+      "lesson": "credential-attacks"
+    },
+    {
+      "type": "choice",
+      "prompt": "With text-message codes, which two attacks get past the second factor without touching the phone?",
+      "options": [
+        "Push bombing and SIM swapping",
+        "SIM swapping and recovery abuse",
+        "Push bombing and spraying",
+        "Stuffing and recovery abuse"
+      ],
+      "answer": 1,
+      "explanation": "Push bombing doesn't apply to text-message codes.",
+      "lesson": "credential-attacks"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why doesn't a passkey at login protect a session whose cookie an infostealer copied?",
+      "options": [
+        "Passkeys only protect the first visit each day",
+        "The infostealer copies the passkey too",
+        "Cookies are re-signed with the passkey on every request",
+        "Replaying the cookie skips the login entirely"
+      ],
+      "answer": 3,
+      "explanation": "Unless the session is bound to the device.",
+      "lesson": "session-theft"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why doesn't TLS stop AitM phishing?",
+      "options": [
+        "The victim's TLS connection is valid, just to the wrong site",
+        "AitM proxies switch the victim to plain HTTP",
+        "TLS only protects the login page",
+        "The proxy steals the server's private key"
+      ],
+      "answer": 0,
+      "explanation": "The proxy is the other end of the connection and relays everything.",
+      "lesson": "session-theft"
+    },
+    {
+      "type": "choice",
+      "prompt": "An unknown device on the network answers a laptop's LLMNR query. Which settings prevent or blunt it?",
+      "options": [
+        "Turn on HSTS and use device-bound sessions",
+        "Turn on number matching for push prompts",
+        "Turn off LLMNR and NetBIOS over TCP/IP; require SMB signing",
+        "Turn off DHCP snooping on the guest network"
+      ],
+      "answer": 2,
+      "explanation": "Disabling NTLM where possible also helps.",
+      "lesson": "session-theft"
+    },
+    {
+      "type": "choice",
+      "prompt": "An admin's account exports the HR database from abroad while the admin sleeps. What kind of insider is it in the lesson?",
+      "options": [
+        "Malicious",
+        "Compromised",
+        "Negligent"
+      ],
+      "answer": 1,
+      "explanation": "Under CISA's definitions the person acting is an outsider.",
+      "lesson": "insider-threats"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which two measures caught tkaur when her median downloads per day didn't?",
+      "options": [
+        "Her median and her login country",
+        "Her MFA method and her account age",
+        "Her busiest day and her downloads outside her projects",
+        "Her upload count and her password age"
+      ],
+      "answer": 2,
+      "explanation": "217 on her busiest day and 859 outside her projects.",
+      "lesson": "insider-threats"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which is one change that makes kestrel-support acceptable?",
+      "options": [
+        "One named account per engineer instead of a shared one",
+        "A longer password on the shared account",
+        "A second shared account for weekends",
+        "Full portal admin for faster support"
+      ],
+      "answer": 0,
+      "explanation": "Also MFA, just-in-time access, narrower scope, and disabling it now.",
+      "lesson": "insider-threats"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why must dana reset passwords and end sessions after an infostealer is removed?",
+      "options": [
+        "Removal tools wipe saved passwords, so she needs new ones",
+        "The infostealer comes back unless the passwords change",
+        "Session cookies hold a copy of the malware",
+        "The secrets were already sent and still work until reset or revoked"
+      ],
+      "answer": 3,
+      "explanation": "Removing it doesn't un-steal anything.",
+      "lesson": "malware-types"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why might nightly backups on a share every domain admin can write to fail in ransomware?",
+      "options": [
+        "Nightly backups can't hold encrypted files",
+        "An attacker with domain admin can delete or encrypt them",
+        "Shares can't be restored while ransomware runs",
+        "Domain admins never have write access to shares"
+      ],
+      "answer": 1,
+      "explanation": "Keep one copy offline or immutable, with credentials outside the domain.",
+      "lesson": "malware-types"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why isn't entropy above 7.9 a good ransomware alert alone?",
+      "options": [
+        "Compressed and media files are high-entropy too",
+        "Encrypted files always stay below 7.9",
+        "Entropy can only be measured on text",
+        "Ransomware lowers file entropy"
+      ],
+      "answer": 0,
+      "explanation": "Combine it with how many files, how fast and which process.",
+      "lesson": "malware-types"
+    },
+    {
+      "type": "choice",
+      "prompt": "A cache only the local app uses listens on 0.0.0.0:6379. What's the fix?",
+      "options": [
+        "Move it to port 16379 so scanners miss it",
+        "Bind it to 127.0.0.1, with a firewall rule as a second layer",
+        "Add a login banner to the cache service",
+        "Restart it nightly to clear stolen data"
+      ],
+      "answer": 1,
+      "explanation": "It was reachable on every address the server has.",
+      "lesson": "attack-progression"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does the setuid audit compare against a baseline?",
+      "options": [
+        "Listing setuid files needs root access",
+        "The baseline is the only place setuid files are recorded",
+        "Setuid files hide from find unless a baseline exists",
+        "Setuid files are normal, so only new ones need explaining"
+      ],
+      "answer": 3,
+      "explanation": "Ubuntu ships about 14 of them for good reasons.",
+      "lesson": "attack-progression"
+    },
+    {
+      "type": "fill",
+      "prompt": "60-byte queries draw about 3,000-byte replies. What is the amplification factor?",
+      "accepted": [
+        "50",
+        "50 times"
+      ],
+      "explanation": "About 3,000 / 60.",
+      "lesson": "attack-progression"
+    },
+    {
+      "type": "choice",
+      "prompt": "Classify Lateral Movement in ATT&CK.",
+      "options": [
+        "Tactic",
+        "Technique",
+        "Sub-technique",
+        "Procedure"
+      ],
+      "answer": 0,
+      "explanation": "Remote Services is the technique; T1021.006 is a sub-technique.",
+      "lesson": "attack-frameworks"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why are technique-based detections more durable than IP-based ones?",
+      "options": [
+        "Techniques are logged by every firewall by default",
+        "IP addresses are hidden by TLS from defenders",
+        "Changing how you work is harder than changing where you work from",
+        "Attackers can't change techniques once ATT&CK lists them"
+      ],
+      "answer": 2,
+      "explanation": "IPs and hashes change in minutes.",
+      "lesson": "attack-frameworks"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why might an authorization bypass never show in authentication logs or EDR?",
+      "options": [
+        "Every request is properly authenticated",
+        "The attacker never logs in at all",
+        "EDR only watches servers, not browsers",
+        "Authentication logs are deleted first"
+      ],
+      "answer": 0,
+      "explanation": "Only the application's own logs reveal it.",
+      "lesson": "attack-frameworks"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does STRIDE per element apply only tampering, information disclosure and denial of service to a data flow?",
+      "options": [
+        "Flows are always encrypted in transit",
+        "Flows have no trust boundary",
+        "A flow is data in transit, not an actor",
+        "Flows are never logged"
+      ],
+      "answer": 2,
+      "explanation": "Spoofing, repudiation and elevation belong to the elements at either end.",
+      "lesson": "threat-modeling"
+    },
+    {
+      "type": "choice",
+      "prompt": "An admin deletes audit logs so nobody can prove what they did. Which STRIDE category?",
+      "options": [
+        "Repudiation",
+        "Tampering",
+        "Spoofing",
+        "Information disclosure",
+        "Elevation of privilege"
+      ],
+      "answer": 0,
+      "explanation": "Without logs, nobody can prove what the admin did.",
+      "lesson": "threat-modeling"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is an OR node's cost the minimum of its children?",
+      "options": [
+        "The attacker must pay for every child",
+        "OR nodes always sit at the leaves",
+        "The script ignores the other children's costs by mistake",
+        "The attacker needs only one child, so picks the cheapest"
+      ],
+      "answer": 3,
+      "explanation": "An AND node's cost is the sum.",
+      "lesson": "threat-modeling"
+    },
+    {
+      "type": "choice",
+      "prompt": "A token check accepts every token when it can't fetch the signing keys. What is that?",
+      "options": [
+        "Failing safe",
+        "Failing open",
+        "Secure by default",
+        "Defense in depth"
+      ],
+      "answer": 1,
+      "explanation": "An attacker can block the key download and present any token.",
+      "lesson": "control-design"
+    },
+    {
+      "type": "choice",
+      "prompt": "EDR alerts go to a mailbox nobody reads. Which kind of ineffectiveness is it?",
+      "options": [
+        "Design",
+        "Operation",
+        "Implementation"
+      ],
+      "answer": 1,
+      "explanation": "A control test would trigger a harmless alert and check whether anyone responded.",
+      "lesson": "control-design"
+    },
+    {
+      "type": "fill",
+      "prompt": "Likelihood 4 and impact 5. What is the inherent risk score?",
+      "accepted": [
+        "20",
+        "twenty"
+      ],
+      "explanation": "4 x 5; residual with controls of 50% and 80% is 2.0.",
+      "lesson": "control-design"
+    }
+  ]
+}

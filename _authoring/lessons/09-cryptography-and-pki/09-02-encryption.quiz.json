@@ -1,0 +1,347 @@
+{
+  "lesson": "encryption",
+  "sections": {
+    "Symmetric and asymmetric systems": [
+      {
+        "type": "choice",
+        "prompt": "Why do identical plaintext blocks give identical ciphertext blocks in ECB mode?",
+        "options": [
+          "ECB reuses the previous ciphertext block as its key",
+          "ECB skips encryption for blocks it has seen before",
+          "ECB compresses the plaintext before it encrypts it",
+          "ECB encrypts every block separately with the same key"
+        ],
+        "answer": 3,
+        "explanation": "Equal inputs give equal outputs."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does an observer learn from ECB ciphertext without decrypting it?",
+        "options": [
+          "The key, after collecting enough repeated blocks",
+          "Which blocks repeat and where the data changed",
+          "The plaintext of every block that appears twice",
+          "Nothing at all, if the key is 256 bits long"
+        ],
+        "answer": 1,
+        "explanation": "That can reveal structure, repeated records or an image's outline."
+      },
+      {
+        "type": "choice",
+        "prompt": "A colleague wants to encrypt a 2 GB disk image with RSA \"because asymmetric is more secure\". What should they do?",
+        "options": [
+          "Encrypt it with a random AES key and wrap that key with RSA",
+          "Split it into RSA-sized chunks and encrypt each one in turn",
+          "Use a 16384-bit RSA key so the whole image fits in one go",
+          "Hash the image with SHA-256 and encrypt the hash with RSA"
+        ],
+        "answer": 0,
+        "explanation": "RSA refuses data too large for the key size, and chunks would be extremely slow."
+      },
+      {
+        "type": "choice",
+        "prompt": "In hybrid encryption, what protects the session key?",
+        "options": [
+          "The sender's private key",
+          "The recipient's public key",
+          "The recipient's private key",
+          "The sender's public key"
+        ],
+        "answer": 1,
+        "explanation": "The data is encrypted with a fresh random session key; only the recipient's private key can unwrap it."
+      }
+    ],
+    "Authenticated encryption and nonces": [
+      {
+        "type": "choice",
+        "prompt": "An attacker changed an encrypted order from block to allow without the key. Which property was missing?",
+        "options": [
+          "Confidentiality: the key was too short",
+          "Availability: the order arrived too late",
+          "Secrecy: the nonce was sent in the clear",
+          "Integrity: the encryption wasn't authenticated"
+        ],
+        "answer": 3,
+        "explanation": "Authenticated encryption such as AES-GCM would have failed decryption instead of returning the edited order."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the GCM example the header was sent unencrypted. Why did changing it still make decryption fail?",
+        "options": [
+          "It was associated data, so the tag covered it",
+          "GCM encrypts the header a second time on its own",
+          "The header holds the key, so the key changed too",
+          "The nonce is computed from the header's bytes"
+        ],
+        "answer": 0,
+        "explanation": "Changing any authenticated byte, encrypted or not, makes the tag check fail."
+      },
+      {
+        "type": "choice",
+        "prompt": "Two messages were encrypted with AES-GCM under the same key and nonce. Are they safe?",
+        "options": [
+          "Yes: GCM's tag protects them even when a nonce repeats",
+          "Yes: the attacker still needs the key to read either one",
+          "No: XORing the ciphertexts gives the XOR of the plaintexts",
+          "No: the key itself can be read from the two tags"
+        ],
+        "answer": 2,
+        "explanation": "Predictable parts can be recovered piece by piece."
+      },
+      {
+        "type": "choice",
+        "prompt": "Besides leaking plaintext, what else can GCM nonce reuse let an attacker do?",
+        "options": [
+          "Forge tags",
+          "Read the key",
+          "Change the nonce",
+          "Shorten the key"
+        ],
+        "answer": 0,
+        "explanation": "The same key and nonce give the same keystream, and reuse can also break the tag."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Set up the lab folder and a key": [
+      {
+        "type": "fill",
+        "prompt": "How many bytes should lab.key be?",
+        "accepted": [
+          "65",
+          "65 bytes"
+        ],
+        "explanation": "64 hex digits and a newline."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many bytes should lab.iv be?",
+        "accepted": [
+          "33",
+          "33 bytes"
+        ],
+        "explanation": "32 hex digits and a newline."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did umask 077 do to both files?",
+        "options": [
+          "Made them executable by everyone",
+          "Encrypted them with the lab key",
+          "Made them readable only by you",
+          "Hid them from the ls command"
+        ],
+        "answer": 2,
+        "explanation": "Keys and IVs stay private."
+      }
+    ],
+    "Part 2: See ECB leak a pattern": [
+      {
+        "type": "fill",
+        "prompt": "How many bytes is the orders file?",
+        "accepted": [
+          "64",
+          "64 bytes"
+        ],
+        "explanation": "Four 16-byte orders."
+      },
+      {
+        "type": "choice",
+        "prompt": "With ECB, which hex lines are identical?",
+        "options": [
+          "Offsets 00000000 and 00000020",
+          "Offsets 00000010 and 00000030",
+          "All four lines are identical",
+          "None: all four lines differ"
+        ],
+        "answer": 0,
+        "explanation": "The first and third orders are identical."
+      },
+      {
+        "type": "choice",
+        "prompt": "With CBC, which lines match?",
+        "options": [
+          "Offsets 00000000 and 00000020",
+          "Offsets 00000010 and 00000030",
+          "All four lines are identical",
+          "None: all four lines differ"
+        ],
+        "answer": 3,
+        "explanation": "CBC chains each block into the next."
+      },
+      {
+        "type": "choice",
+        "prompt": "openssl prints an error instead of hex lines. What's the likely cause?",
+        "options": [
+          "The key file holds 65 bytes, not 64",
+          "An order isn't exactly 16 characters, trailing space included",
+          "CBC mode needs root to run in openssl",
+          "The IV file is missing its newline"
+        ],
+        "answer": 1,
+        "explanation": "Retype the printf line so the file is a whole number of 16-byte blocks."
+      }
+    ],
+    "Part 3: Hybrid encryption for an imaginary partner": [
+      {
+        "type": "fill",
+        "prompt": "evidence.txt is 3,893 bytes. How many bytes is evidence.enc?",
+        "accepted": [
+          "3920",
+          "3,920"
+        ],
+        "explanation": "16 bytes of Salted__ and salt, then 3,893 bytes padded up to 3,904."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many bytes is sess.key.enc?",
+        "accepted": [
+          "384",
+          "384 bytes"
+        ],
+        "explanation": "The size of a 3072-bit key."
+      },
+      {
+        "type": "fill",
+        "prompt": "What word should the last line print?",
+        "accepted": [
+          "identical",
+          "It prints identical"
+        ],
+        "explanation": "cmp printed nothing and exited 0: the decrypted file is byte for byte the original."
+      },
+      {
+        "type": "choice",
+        "prompt": "pkeyutl says data too large for key size. What happened?",
+        "options": [
+          "You passed the big file, not sess.key, to pkeyutl",
+          "The partner key is 2048 bits, not 3072 bits",
+          "Both enc commands are missing -pbkdf2",
+          "You used partner.pub where partner.key goes"
+        ],
+        "answer": 0,
+        "explanation": "RSA wraps only the small session secret."
+      },
+      {
+        "type": "choice",
+        "prompt": "openssl enc -d prints bad decrypt. What do you check?",
+        "options": [
+          "That evidence.txt is still over 1 KB and holds the numbers 1 to 1000",
+          "That you used partner.key and sess.key.enc, and both enc lines have -pbkdf2",
+          "That cmp ran before the decrypt step and printed nothing",
+          "That the partner key pair was made with genpkey as root"
+        ],
+        "answer": 1,
+        "explanation": "The session secret didn't come back exactly."
+      }
+    ],
+    "Part 4: Watch AES-GCM reject a wrong nonce and a tampered message": [
+      {
+        "type": "fill",
+        "prompt": "What exception does gcm.py raise for the flipped bit and the changed header?",
+        "accepted": [
+          "InvalidTag",
+          "cryptography.exceptions.InvalidTag"
+        ],
+        "explanation": "Both changes break the tag check."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does nonce.py print when decrypting with the same nonce?",
+        "options": [
+          "InvalidTag, because nonces must differ",
+          "b'vault code for jlee is 4417-22'",
+          "Meaningless bytes, as in Part 5",
+          "b'Q4 findings: 3 hosts flagged'"
+        ],
+        "answer": 3,
+        "explanation": "A different random nonce raises InvalidTag."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why must the receiver use the exact nonce the sender used?",
+        "options": [
+          "The nonce is part of what the tag checks, so it travels with the ciphertext",
+          "The nonce is the AES key, so a different nonce is a different key",
+          "The nonce sets the padding length for the last block of the message",
+          "The nonce is secret, so only the sender and receiver can know it"
+        ],
+        "answer": 0,
+        "explanation": "A wrong nonce fails the tag check."
+      },
+      {
+        "type": "choice",
+        "prompt": "ModuleNotFoundError: No module named 'cryptography'. You can't use sudo. What do you do?",
+        "options": [
+          "Install the package from a website as root",
+          "Skip the part and leave its answer blank",
+          "Answer from the lesson's captured gcm.py output",
+          "Rewrite gcm.py to use the openssl command"
+        ],
+        "answer": 2,
+        "explanation": "Installing it changes the system; do it only in WSL2 or the lab guest, and only if allowed."
+      }
+    ],
+    "Part 5: Recover a message from a reused nonce, then fix it": [
+      {
+        "type": "fill",
+        "prompt": "How many bytes is each message?",
+        "accepted": [
+          "30",
+          "30 bytes"
+        ],
+        "explanation": "The two messages must be the same length."
+      },
+      {
+        "type": "fill",
+        "prompt": "What does the first xorpair.py run print?",
+        "accepted": [
+          "b'vault code for jlee is 4417-22'",
+          "vault code for jlee is 4417-22"
+        ],
+        "explanation": "With the same key and IV, XORing the two ciphertexts cancels the keystream."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the second run print garbage?",
+        "options": [
+          "A fresh IV gave a different keystream",
+          "The second message was a different length",
+          "xorpair.py only works on the first run",
+          "The key was changed between the two runs"
+        ],
+        "answer": 0,
+        "explanation": "The nonce didn't repeat, so nothing cancels."
+      },
+      {
+        "type": "choice",
+        "prompt": "The first run prints only part of the message. What's the likely cause?",
+        "options": [
+          "The IV was too short for AES-CTR to use",
+          "xorpair.py was given the files in the wrong folder",
+          "The messages differ in length or n1.txt doesn't match",
+          "The key file had a trailing newline in it"
+        ],
+        "answer": 2,
+        "explanation": "Check the wc -c line."
+      }
+    ],
+    "Part 6: Explain the two families": [
+      {
+        "type": "self",
+        "prompt": "Write three or four sentences: which key encrypted evidence.txt, which protected that key, which step was slow, and why not RSA alone.",
+        "expected": "The file was encrypted with a fresh random symmetric key (the 65-byte sess.key turned into an AES key), and only that small secret was encrypted with the partner's RSA public key, giving 384 bytes. The RSA step is slow and ran once; AES handled the 3,893 bytes. RSA alone can't carry the file: with OAEP and SHA-1 a 3072-bit key takes at most 342 bytes.",
+        "explanation": "Compare your note with the Part 6 answer."
+      },
+      {
+        "type": "fill",
+        "prompt": "With OAEP and SHA-1, what is the most a 3072-bit RSA key can encrypt, in bytes?",
+        "accepted": [
+          "342",
+          "342 bytes"
+        ],
+        "explanation": "pkeyutl refuses anything larger."
+      }
+    ]
+  }
+}

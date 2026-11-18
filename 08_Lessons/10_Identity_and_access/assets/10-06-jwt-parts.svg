@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="460" viewBox="0 0 900 460" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The token jwt_demo.py prints, split at its two dots. The header decodes to alg HS256 and typ JWT. The payload decodes to the claims sub jlee, iss id.lab.test, aud portal, scope reports:read, iat 1793360000 and exp 1793360900. Both are base64url, encoded but not encrypted, so anyone holding the token can read them. The signature is HMAC-SHA256 over header.payload with the shared secret. verify_hs256 checks in order: the alg is the one the verifier is configured for, the signature matches, now is before exp and not before nbf, iss is the trusted issuer, and aud names this service. Only then are the claims trusted; the endpoint checks scope last.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="460" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">A JWT: three base64url parts, and what verifying checks</text>
+<rect x="20" y="55" width="200" height="120" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="120.0" y="78" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">header</text>
+<text x="120.0" y="104" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">{"alg": "HS256",</text>
+<text x="120.0" y="124" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace"> "typ": "JWT"}</text>
+<rect x="240" y="55" width="400" height="120" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="440.0" y="78" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">payload (claims)</text>
+<text x="440.0" y="104" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">{"sub": "jlee", "iss": "id.lab.test",</text>
+<text x="440.0" y="124" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace"> "aud": "portal", "scope": "reports:read",</text>
+<text x="440.0" y="144" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace"> "iat": 1793360000, "exp": 1793360900}</text>
+<rect x="660" y="55" width="220" height="120" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="770.0" y="78" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">signature</text>
+<text x="770.0" y="104" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">HMAC-SHA256 over</text>
+<text x="770.0" y="124" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">header.payload</text>
+<text x="770.0" y="144" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">with the shared secret</text>
+<text x="230" y="120" font-size="28" text-anchor="middle" font-weight="bold" fill="#1d2939">.</text>
+<text x="650" y="120" font-size="28" text-anchor="middle" font-weight="bold" fill="#1d2939">.</text>
+<text x="450" y="200" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467" font-family="Consolas, Courier New, monospace">eyJhbGciOiAiSFMyNTYi... . eyJzdWIiOiAiamxlZSIs... . 9gAF0ro1D4NiSeW-...</text>
+<text x="450" y="222" font-size="12.5" text-anchor="middle" font-weight="normal" fill="#475467">header and payload are encoded, not encrypted: anyone holding the token can read them</text>
+<rect x="20" y="250" width="164" height="90" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="102" y="274" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">1. alg</text>
+<text x="102" y="298" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">== HS256 from config</text>
+<text x="102" y="322" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">token can't choose</text>
+<line x1="184" y1="295" x2="192" y2="295" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="194" y="250" width="164" height="90" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="276" y="274" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">2. signature</text>
+<text x="276" y="298" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">HMAC matches</text>
+<text x="276" y="322" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">not forged or edited</text>
+<line x1="358" y1="295" x2="366" y2="295" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="368" y="250" width="164" height="90" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="450" y="274" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">3. exp / nbf</text>
+<text x="450" y="298" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">now &lt; exp, now &gt;= nbf</text>
+<text x="450" y="322" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">not expired</text>
+<line x1="532" y1="295" x2="540" y2="295" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="542" y="250" width="164" height="90" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="624" y="274" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">4. iss</text>
+<text x="624" y="298" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">== id.lab.test</text>
+<text x="624" y="322" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">trusted issuer</text>
+<line x1="706" y1="295" x2="714" y2="295" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="716" y="250" width="164" height="90" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="798" y="274" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">5. aud</text>
+<text x="798" y="298" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">== portal</text>
+<text x="798" y="322" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">meant for this service</text>
+<text x="450" y="372" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">verify_hs256 returns at the first failed check: (False, reason).</text>
+<text x="450" y="396" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Only after all five pass are the claims trusted; the endpoint then checks scope.</text>
+<text x="450" y="430" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">alg:none forgery: refused at check 1. Edited payload: refused at check 2.</text>
+</svg>

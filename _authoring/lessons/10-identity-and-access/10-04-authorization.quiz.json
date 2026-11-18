@@ -1,0 +1,403 @@
+{
+  "lesson": "authorization",
+  "sections": {
+    "RBAC and ABAC": [
+      {
+        "type": "choice",
+        "prompt": "Why does granting permissions to roles instead of users make a growing system easier to audit?",
+        "options": [
+          "You read one role to see what everyone in that job can do",
+          "Roles hide each user's permissions from the auditors",
+          "Roles stop new permissions from ever being added",
+          "Each user gets a private copy of every permission"
+        ],
+        "answer": 0,
+        "explanation": "Access is managed per job function, not per person."
+      },
+      {
+        "type": "choice",
+        "prompt": "jdoe is denied user:manage at 23:00 from the internal network, though RBAC said yes. What overrode it?",
+        "options": [
+          "A role that lacks user:manage (RBAC)",
+          "An attribute-based rule on the hour (ABAC)",
+          "A separation-of-duties check on jdoe",
+          "An emergency grant that had expired"
+        ],
+        "answer": 1,
+        "explanation": "A role decision plus contextual rules is ABAC on top of RBAC."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which rule can ABAC express but RBAC alone cannot?",
+        "options": [
+          "\"Allow report:read for anyone in the analyst role\"",
+          "\"Give the finance role the payment:approve permission\"",
+          "\"Remove the admin role from users who leave\"",
+          "\"Allow user:manage only from the internal network\""
+        ],
+        "answer": 3,
+        "explanation": "It depends on an attribute, the source network, that RBAC can't see."
+      },
+      {
+        "type": "choice",
+        "prompt": "A new hire joins, a job function changes, and someone leaves. With RBAC, what changes in each case?",
+        "options": [
+          "Assign a role, update one role, remove the role",
+          "Grant each permission to each person by hand",
+          "Rewrite every user's permission list each time",
+          "Create a new role for every single user"
+        ],
+        "answer": 0,
+        "explanation": "One role change applies to everyone who holds it."
+      }
+    ],
+    "Least privilege and emergency access": [
+      {
+        "type": "choice",
+        "prompt": "How does least privilege limit the damage of a phished account?",
+        "options": [
+          "The attacker is locked out after the first wrong action",
+          "The account's password is changed automatically",
+          "The attacker gets only that account's small slice of access",
+          "Phished accounts lose all their roles at once"
+        ],
+        "answer": 2,
+        "explanation": "An account that gathered broad access over years hands over everything it can reach."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is privilege creep?",
+        "options": [
+          "Access piling up as people change jobs, with nothing removed",
+          "A role slowly losing permissions as software updates",
+          "Attackers adding permissions to an account bit by bit",
+          "Emergency grants that never reach their expiry"
+        ],
+        "answer": 0,
+        "explanation": "A periodic access review is what reverses it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is a periodic access review the main defense against privilege creep?",
+        "options": [
+          "It stops users from changing jobs within the organization",
+          "It alerts security every time any permission is used",
+          "It re-checks access against current need and removes the rest",
+          "It replaces RBAC with per-user grants that are simpler"
+        ],
+        "answer": 2,
+        "explanation": "It's the only thing that reverses the accumulation."
+      },
+      {
+        "type": "choice",
+        "prompt": "On-call engineers keep standing admin access \"for emergencies\". What does this miss?",
+        "options": [
+          "Per-use alerting and review, and it's used routinely",
+          "A long enough password and an MFA prompt",
+          "A separate admin role for each engineer",
+          "An idle timeout on the admin session"
+        ],
+        "answer": 0,
+        "explanation": "Misuse becomes invisible: there's no record of when emergency power was actually used."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: add a finance role": [
+      {
+        "type": "choice",
+        "prompt": "Who can approve payments after the change?",
+        "options": [
+          "jdoe and jlee",
+          "jlee and mchen",
+          "Nobody yet",
+          "jdoe only"
+        ],
+        "answer": 3,
+        "explanation": "One role change, no per-user grant."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the next script start without the finance role?",
+        "options": [
+          "Python deletes new dictionary keys when a script exits",
+          "The change lived only in memory; authz.py wasn't rewritten",
+          "rbac_allows resets ROLE_PERMS before each check",
+          "The finance role expires after one hour"
+        ],
+        "answer": 1,
+        "explanation": "That's why the later parts repeat the change."
+      },
+      {
+        "type": "choice",
+        "prompt": "jdoe shows False. What do you check?",
+        "options": [
+          "That both assignment lines are in the file",
+          "That you're in ~/m10lab/authorization",
+          "That abac.py is in the folder",
+          "That jdoe holds the admin role"
+        ],
+        "answer": 0,
+        "explanation": "A missing authz.py gives ModuleNotFoundError instead."
+      }
+    ],
+    "Part 2: list effective permissions and catch a separation-of-duties conflict": [
+      {
+        "type": "fill",
+        "prompt": "Which user does perms.py flag with SOD CONFLICT?",
+        "accepted": [
+          "jdoe",
+          "jdoe only"
+        ],
+        "explanation": "admin plus finance gives one person both user:manage and payment:approve."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is holding both user:manage and payment:approve a problem?",
+        "options": [
+          "The two permissions can't be checked in the same run",
+          "One person could create an account and approve a payment to it",
+          "payment:approve automatically grants user:manage",
+          "Auditors can't read users who hold two roles"
+        ],
+        "answer": 1,
+        "explanation": "That's what separation of duties forbids."
+      },
+      {
+        "type": "choice",
+        "prompt": "How do you fix the conflict?",
+        "options": [
+          "Give every user both permissions so nobody is flagged",
+          "Rename user:manage so it's no longer in CONFLICT",
+          "Move the finance role into the admin role",
+          "Split the duties between two people, or drop admin for finance"
+        ],
+        "answer": 3,
+        "explanation": "A periodic review of effective permissions catches it in a real organization."
+      },
+      {
+        "type": "choice",
+        "prompt": "jdoe's line lacks payment:approve. Why?",
+        "options": [
+          "The finance lines didn't run",
+          "authz.py differs from the example",
+          "CONFLICT has a typing mistake",
+          "sorted() dropped one permission"
+        ],
+        "answer": 0,
+        "explanation": "Missing user:manage would point at authz.py instead."
+      }
+    ],
+    "Part 3: guard payments by network": [
+      {
+        "type": "fill",
+        "prompt": "What does the hour-23 internal-network request print?",
+        "accepted": [
+          "True (allowed)",
+          "True"
+        ],
+        "explanation": "The new rule ignores the hour for payments."
+      },
+      {
+        "type": "choice",
+        "prompt": "A user without the finance role asks from off the network. Which reason do they get?",
+        "options": [
+          "Role lacks permission",
+          "Outside business hours",
+          "The network reason",
+          "No reason: allowed"
+        ],
+        "answer": 2,
+        "explanation": "The network rule runs before the role check."
+      },
+      {
+        "type": "choice",
+        "prompt": "The hour-23 line says False (role lacks permission). What's missing?",
+        "options": [
+          "The two lines that add the finance role",
+          "The abac.py file in this folder",
+          "The network rule in abac2_allows",
+          "The hour check in abac_allows"
+        ],
+        "answer": 0,
+        "explanation": "A missing abac.py gives ModuleNotFoundError."
+      }
+    ],
+    "Part 4: find the exact edge of the time box": [
+      {
+        "type": "fill",
+        "prompt": "What expires value does the grant record show?",
+        "accepted": [
+          "1793363600",
+          "\"expires\": 1793363600"
+        ],
+        "explanation": "One hour after the lab time."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do now+3599 and now+3600 return?",
+        "options": [
+          "True, then True",
+          "False, then False",
+          "True, then False",
+          "False, then True"
+        ],
+        "answer": 2,
+        "explanation": "The check is now < g[\"expires\"]."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would changing < to <= do?",
+        "options": [
+          "Leave access open for the expiry second too",
+          "End access one second early",
+          "Make the grant last two hours",
+          "Change nothing at all"
+        ],
+        "answer": 0,
+        "explanation": "Decide the boundary on purpose and test it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Both lines say True. What's the cause?",
+        "options": [
+          "The grant line never ran",
+          "The clock moved backwards",
+          "The expiry is in milliseconds",
+          "The comparison in breakglass.py is <="
+        ],
+        "answer": 3,
+        "explanation": "Both False would point at the grant line."
+      }
+    ],
+    "Part 5: require a second person and end the grant early": [
+      {
+        "type": "choice",
+        "prompt": "What happens when jlee approves her own grant?",
+        "options": [
+          "A break_glass_granted record and True",
+          "A break_glass_refused record and False",
+          "An ImportError naming GRANTS",
+          "A grant that lasts only one minute"
+        ],
+        "answer": 1,
+        "explanation": "Self-approval is refused."
+      },
+      {
+        "type": "fill",
+        "prompt": "At what time is the break_glass_ended record written?",
+        "accepted": [
+          "1793360900",
+          "1793360900 (15 minutes after the lab time)"
+        ],
+        "explanation": "Then the early revoke returns False."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does GRANTS.pop(user, None) do?",
+        "options": [
+          "Removes jlee's grant and returns it, or None",
+          "Adds a new empty grant for the user",
+          "Checks whether the grant has expired",
+          "Raises KeyError if there's no grant"
+        ],
+        "answer": 0,
+        "explanation": "The None default avoids the KeyError."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't Part 6 import Part 5's script?",
+        "options": [
+          "It's saved in a different folder from approver.py",
+          "It has no __main__ guard, so importing runs all of it",
+          "It overwrites breakglass.py when imported",
+          "Python can't import a file with a hyphen"
+        ],
+        "answer": 1,
+        "explanation": "Importing a file runs its top-level code."
+      }
+    ],
+    "Part 6: close the gap in the approval rule": [
+      {
+        "type": "choice",
+        "prompt": "What gap did the Part 5 rule leave?",
+        "options": [
+          "It allowed jlee to approve herself",
+          "It never wrote an approval record",
+          "It let grants last past one hour",
+          "It never checked who the approver was"
+        ],
+        "answer": 3,
+        "explanation": "approver=\"mchen\" or \"nobody\" would pass."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which approver opens the grant?",
+        "options": [
+          "jdoe",
+          "mchen",
+          "nobody",
+          "jlee"
+        ],
+        "answer": 0,
+        "explanation": "Only another user who holds the permission being granted."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is mchen refused as an approver?",
+        "options": [
+          "Not a provisioned user at all",
+          "The same person as the requester",
+          "A contractor without user:manage",
+          "Approved too late in the hour"
+        ],
+        "answer": 2,
+        "explanation": "nobody is refused as an unknown user, by deny by default."
+      },
+      {
+        "type": "choice",
+        "prompt": "mchen is approved. What do you check?",
+        "options": [
+          "The not rbac_allows(approver, perm) condition",
+          "That authz.py gives jdoe the admin role",
+          "That the approver isn't None",
+          "That the grant ends at the hour"
+        ],
+        "answer": 0,
+        "explanation": "A refused jdoe would point at authz.py."
+      }
+    ],
+    "Part 7: think about the alert": [
+      {
+        "type": "choice",
+        "prompt": "The alert field only goes to a log file nobody watches. Why is that a problem?",
+        "options": [
+          "The log file fills the disk within a few minutes",
+          "The grant can't start until someone reads the log",
+          "Emergency access could be misused for the whole hour unnoticed",
+          "Log files can't hold JSON records like this one"
+        ],
+        "answer": 2,
+        "explanation": "An alert nobody sees is no alert."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which addition fixes it?",
+        "options": [
+          "Send it where people act in real time, like a page to on-call",
+          "Write the alert to a second log file as a backup copy",
+          "Shorten the grant from one hour to fifty minutes",
+          "Remove the alert field so the log stays smaller"
+        ],
+        "answer": 0,
+        "explanation": "Also review every grant afterward and keep the second-person approval."
+      },
+      {
+        "type": "self",
+        "prompt": "Write three or four sentences on the unwatched alert: why it's a problem and what you'd add.",
+        "expected": "An alert that only lands in a file nobody watches is no alert, so emergency access could be misused for the whole hour before anyone notices. Send it where people act on it in real time (a page to on-call, a ticket for security), review every grant afterward, and keep the second-person approval from Parts 5 and 6.",
+        "explanation": "Compare with the Part 7 answer."
+      }
+    ]
+  }
+}

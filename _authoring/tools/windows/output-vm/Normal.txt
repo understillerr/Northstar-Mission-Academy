@@ -1,0 +1,127 @@
+**********************
+Windows PowerShell transcript start
+Start time: 20261109155206
+Username: NSLAB-PC\learner
+RunAs User: NSLAB-PC\learner
+Configuration Name: 
+Machine: NSLAB-PC (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\nsvm\capture-module7-vm.ps1 -Part Normal
+Process ID: 3648
+PSVersion: 5.1.26100.9711
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9711
+BuildVersion: 10.0.26100.9711
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+=== Part Normal 2026-11-09 15:52:06 -08:00
+PS> whoami /groups | findstr /i /c:"Mandatory Label"
+Mandatory Label\Medium Mandatory Level                        Label            S-1-16-8192
+PS> whoami /groups | findstr /i "Mandatory Label"
+Everyone                                                      Well-known group S-1-1-0      Mandatory group, Enabled by default, Enabled group
+BUILTIN\Users                                                 Alias            S-1-5-32-545 Mandatory group, Enabled by default, Enabled group
+NT AUTHORITY\INTERACTIVE                                      Well-known group S-1-5-4      Mandatory group, Enabled by default, Enabled group
+CONSOLE LOGON                                                 Well-known group S-1-2-1      Mandatory group, Enabled by default, Enabled group
+NT AUTHORITY\Authenticated Users                              Well-known group S-1-5-11     Mandatory group, Enabled by default, Enabled group
+NT AUTHORITY\This Organization                                Well-known group S-1-5-15     Mandatory group, Enabled by default, Enabled group
+NT AUTHORITY\Local account                                    Well-known group S-1-5-113    Mandatory group, Enabled by default, Enabled group
+NT AUTHORITY\NTLM Authentication                              Well-known group S-1-5-64-10  Mandatory group, Enabled by default, Enabled group
+Mandatory Label\Medium Mandatory Level                        Label            S-1-16-8192
+PS> whoami /priv | findstr /i Debug
+
+PS> $PSVersionTable.PSVersion.ToString(); $PSVersionTable.BuildVersion.ToString()
+5.1.26100.9711
+10.0.26100.9711
+PS> (Get-Item C:\Windows\System32\ntoskrnl.exe).VersionInfo.FileVersion
+10.0.26100.9711 (WinBuild.160101.0800)
+PS> (Get-Item C:\Windows\System32\ntoskrnl.exe).VersionInfo.ProductVersion
+10.0.26100.9711
+PS> (Get-Item C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe).VersionInfo.FileVersion
+10.0.26100.8972 (WinBuild.160101.0800)
+PS> Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | Select-Object ProductName, EditionID, DisplayVersion, CurrentBuild, UBR | Format-List
+
+
+ProductName    : Windows 10 Pro
+EditionID      : Professional
+DisplayVersion : 26H2
+CurrentBuild   : 26300
+UBR            : 9711
+PS> Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System | Select-Object EnableLUA, ConsentPromptBehaviorAdmin, ConsentPromptBehaviorUser, PromptOnSecureDesktop | Format-List
+
+
+EnableLUA                  : 1
+ConsentPromptBehaviorAdmin : 5
+ConsentPromptBehaviorUser  : 3
+PromptOnSecureDesktop      : 1
+PS> Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version | Format-List
+
+
+Caption : Microsoft Windows 11 Pro
+Version : 10.0.26300
+PS> Get-TimeZone | Select-Object Id, BaseUtcOffset | Format-List
+
+
+Id            : Pacific Standard Time
+BaseUtcOffset : -08:00:00
+PS> Get-Service | Group-Object StartType | Select-Object Name, Count
+Group-Object : Exception getting "StartType": "Cannot open McmSvc service on computer '.'."
+At line:1 char:15
++ Get-Service | Group-Object StartType | Select-Object Name, Count
++               ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidResult: (McmSvc:PSObject) [Group-Object], GetValueInvocationException
+    + FullyQualifiedErrorId : ExpressionEvaluation,Microsoft.PowerShell.Commands.GroupObjectCommand
+
+Name      Count
+----      -----
+Manual      172
+Disabled     10
+Automatic    61
+              1
+PS> Get-Service | Group-Object Status | Select-Object Name, Count
+
+Name    Count
+----    -----
+Stopped   182
+Running    62
+--- Mission 7 step 6 as written
+PS> Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624,4625,4688; StartTime=(Get-Date).AddDays(-7)} -ErrorAction SilentlyContinue | Select-Object -First 30 TimeCreated, Id, Message | Measure-Object | Select-Object Count
+
+Count
+-----
+    0
+PS> Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045; StartTime=(Get-Date).AddDays(-30)} -ErrorAction SilentlyContinue | Select-Object -First 20 TimeCreated, Id | Measure-Object | Select-Object Count
+
+Count
+-----
+   11
+--- Mission 7 step 6 without -ErrorAction SilentlyContinue
+PS> Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624,4625,4688; StartTime=(Get-Date).AddDays(-7)} | Select-Object -First 3 TimeCreated, Id
+Get-WinEvent : No events were found that match the specified selection criteria.
+At line:1 char:1
++ Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624,4625,4688 ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (:) [Get-WinEvent], Exception
+    + FullyQualifiedErrorId : NoMatchingEventsFound,Microsoft.PowerShell.Commands.GetWinEventCommand
+
+PS> Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045; StartTime=(Get-Date).AddDays(-30)} | Select-Object -First 3 TimeCreated, Id
+
+TimeCreated            Id
+-----------            --
+11/9/2026 3:33:53 PM 7045
+11/9/2026 3:33:52 PM 7045
+11/9/2026 3:33:52 PM 7045
+PS> Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045; StartTime=(Get-Date).AddMinutes(-1)}
+Get-WinEvent : No events were found that match the specified selection criteria.
+At line:1 char:1
++ Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045; StartTime= ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (:) [Get-WinEvent], Exception
+    + FullyQualifiedErrorId : NoMatchingEventsFound,Microsoft.PowerShell.Commands.GetWinEventCommand
+
+**********************
+Windows PowerShell transcript end
+End time: 20261109155208
+**********************
+

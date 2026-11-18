@@ -1,0 +1,248 @@
+{
+  "lesson": "ai-basics",
+  "sections": {
+    "Training and inference": [
+      {
+        "type": "choice",
+        "prompt": "Why must the 30 held-out tickets be kept out of training?",
+        "options": [
+          "Otherwise the score measures memory, not learning",
+          "Only held-out tickets carry labels a person checked",
+          "Training on them would slow inference for every ticket",
+          "The router can store at most 30 tickets per queue"
+        ],
+        "answer": 0,
+        "explanation": "Only tickets the model never saw show how it handles new input."
+      },
+      {
+        "type": "choice",
+        "prompt": "The router sent \"suspicious invoice link\" to phishing with p=0.952. What does 0.952 tell you?",
+        "options": [
+          "There is a 95.2 percent chance that the ticket is phishing",
+          "95.2 percent of held-out phishing tickets were routed right",
+          "The router was trained on 95.2 percent of all tickets",
+          "Its words matched the phishing training counts strongly"
+        ],
+        "answer": 3,
+        "explanation": "It does not tell you the ticket is phishing: bad labels or a real supplier invoice would get the same number."
+      },
+      {
+        "type": "choice",
+        "prompt": "Five other seeds scored 83.3% to 93.3%. What do you tell pwalsh about accuracy?",
+        "options": [
+          "The best run, 93.3 percent, since that seed trained the best model",
+          "The range and the sample size: about 83 to 93 percent on 30 tickets",
+          "The average of the six runs, given as one single accuracy figure",
+          "Only the seed 7 score, since seed 7 is the model being deployed"
+        ],
+        "answer": 1,
+        "explanation": "One ticket is 3.3 points; a single number would hide the range."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is model inference?",
+        "options": [
+          "Running a trained model on new input to get an output",
+          "Adjusting the model's stored numbers to fit the training data",
+          "Measuring the model on labeled examples it never saw",
+          "Counting how often each word appeared in each queue"
+        ],
+        "answer": 0,
+        "explanation": "Training happens once or on a schedule; inference happens every time a ticket arrives."
+      }
+    ],
+    "LLMs and uncertainty": [
+      {
+        "type": "choice",
+        "prompt": "Why did the bigram model answer 90 days at temperature 0 when TP-4 says 30?",
+        "options": [
+          "The model was trained on an older copy of the travel policy TP-4",
+          "90 was the most likely word after within, and its window is one token",
+          "Temperature 0 picks a random word from the words in the policy file",
+          "The prompt asked about managers, whose own limit is 90 days"
+        ],
+        "answer": 1,
+        "explanation": "Three of the five policies with \"within\" say 90 days, so 90 got probability 0.60."
+      },
+      {
+        "type": "choice",
+        "prompt": "Would setting NorthDesk's temperature to 0 make its policy answers safe to send?",
+        "options": [
+          "Yes: with no randomness the answer is fixed and true",
+          "Yes, as long as the seed is also fixed for every run",
+          "No: at 0 the model always picks less likely words",
+          "No: it makes them repeatable, not correct"
+        ],
+        "answer": 3,
+        "explanation": "The bigram model gave the same wrong 90 days for both seeds."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which answer would check.py wrongly pass?",
+        "options": [
+          "The right number with a wrong starting point, such as \"of purchase\"",
+          "\"within 90 days\" when the policy that governs it says 30",
+          "\"thirty days\" written out in words instead of as a digit",
+          "\"a month\", with no number of days anywhere in the answer"
+        ],
+        "answer": 0,
+        "explanation": "It only reads \"within N days\"; answers it cannot read get NO DAY COUNT and go to a person."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is a context window?",
+        "options": [
+          "The number of words a model generates before it stops",
+          "The share of its training text a model can still recall",
+          "The most tokens a model can take into account when it picks the next one",
+          "The range of temperatures a model server allows"
+        ],
+        "answer": 2,
+        "explanation": "Anything outside the window has no effect at all."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Read two probabilities": [
+      {
+        "type": "choice",
+        "prompt": "\"vpn login password reset\" goes to access at p=0.899. Why access?",
+        "options": [
+          "password and reset are access words, and they outweigh vpn",
+          "vpn counts as an access word in the router's training data",
+          "access was the largest queue, so it wins whenever it is close",
+          "login appeared only in access tickets during training"
+        ],
+        "answer": 0,
+        "explanation": "The mixed ticket follows the weight of its words."
+      },
+      {
+        "type": "choice",
+        "prompt": "\"login\" goes to access at p=0.402, with the other two close behind. What does that show?",
+        "options": [
+          "The ticket has a 40.2 percent chance of being an access ticket",
+          "The router is wrong, because login is a network word",
+          "The router is guessing: one shared word gives it almost nothing",
+          "The model never saw the word login during training"
+        ],
+        "answer": 2,
+        "explanation": "login appeared in all three queues."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is neither p= value?",
+        "options": [
+          "The chance that the routing is right",
+          "A comparison with each queue's counts",
+          "A share of the three rescaled scores",
+          "A number that adds up to 1 across queues"
+        ],
+        "answer": 0,
+        "explanation": "How often the router is right is measured on held-out data."
+      }
+    ],
+    "Part 2: Check a generated answer against its source": [
+      {
+        "type": "fill",
+        "prompt": "How many days does CA-2 give?",
+        "accepted": [
+          "5",
+          "five"
+        ],
+        "explanation": "source CA-2: \"contractors may request vpn access within 5 days of start .\""
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the verdict line decide?",
+        "options": [
+          "MATCH: the answer may be sent",
+          "NO DAY COUNT: hold it for a person",
+          "MISMATCH: send it with a warning",
+          "MISMATCH: do not send the answer"
+        ],
+        "answer": 3,
+        "explanation": "verdict: MISMATCH: answer says 90 days, CA-2 says 5: do not send."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the model say 90 again for a different question?",
+        "options": [
+          "CA-2 says 90 days for contractors approved late",
+          "It again took the most common word after within",
+          "Temperature 0 copies the number of the prompt's policy",
+          "The word approval in the prompt maps to 90 days"
+        ],
+        "answer": 1,
+        "explanation": "Same mechanism, new question: the context window was still one token."
+      }
+    ],
+    "Part 3: Route tickets from a queue the router never learned": [
+      {
+        "type": "fill",
+        "prompt": "How many of the four printer tickets did the router get right?",
+        "accepted": [
+          "0",
+          "zero",
+          "0 of 4"
+        ],
+        "explanation": "held-out accuracy: 0 of 4 correct (0.0%)."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why was 0 of 4 certain before the run?",
+        "options": [
+          "printer is not a queue in model.json, so it can never be the answer",
+          "The four tickets were too short for the router to score them",
+          "The router skips every ticket that contains the word printer",
+          "The test file had no label column for the router to read"
+        ],
+        "answer": 0,
+        "explanation": "The model cannot say \"none of these.\""
+      },
+      {
+        "type": "choice",
+        "prompt": "T-903 went to phishing at p=0.70. Mainly because of which word?",
+        "options": [
+          "offline",
+          "invoice",
+          "cannot",
+          "print"
+        ],
+        "answer": 1,
+        "explanation": "print was a word the model never saw."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which control fits what Part 3 showed?",
+        "options": [
+          "Raise the temperature so the router spreads its guesses wider",
+          "Drop every word the model never saw before it routes a ticket",
+          "Route any ticket that contains printer to the access queue",
+          "Send tickets with a low p= or mostly unknown words to a person"
+        ],
+        "answer": 3,
+        "explanation": "The other control: label printer examples and retrain with a printer queue."
+      }
+    ],
+    "Part 4: Write the review decision": [
+      {
+        "type": "self",
+        "prompt": "Write a short note from avega to pwalsh: may NorthDesk send the CA-2 answer (name the document you checked and what it says), and may the router route with no person watching (held-out results with the test set size, what the p= values show, and the controls you require)?",
+        "expected": "**A sample note.** \"pwalsh: the CA-2 answer may not be sent. NorthDesk's answer said contractors may request VPN access within 90 days of approval; policy CA-2 says within 5 days of start, and `check.py` returned MISMATCH. The router may not route on its own yet. It scored 83.3 to 93.3 percent on six runs of 30 held-out FAKE tickets each, where one ticket is 3.3 points, and its p= values are word-match scores, not the chance of being right: it sent printer tickets, a queue it never learned, to other queues at up to p=0.70. Before rollout we need tickets with a low p= value or mostly unknown words sent to a person, a person checking a sample of routed tickets, and a retrain and a new held-out test whenever a new kind of ticket appears.\" Any note that gives both decisions, names the source document and gives the numbers with their limits is right.",
+        "explanation": "Four to six sentences a person who never saw the lab could act on."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which sentence belongs in the note?",
+        "options": [
+          "It scored 83.3 to 93.3 percent on six runs of 30 held-out tickets",
+          "The router is 90 percent accurate, so it may route on its own",
+          "p=0.899 means the router is 90 percent sure of that routing",
+          "It scored well on its training tickets, so it is ready to go"
+        ],
+        "answer": 0,
+        "explanation": "Report the range with the test set size; p= is not confidence."
+      }
+    ]
+  }
+}

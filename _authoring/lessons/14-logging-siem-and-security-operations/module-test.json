@@ -1,0 +1,239 @@
+{
+  "module": "14",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "A host's PowerShell log holds only 3 days. What's the real fix so last Monday's script can still be investigated?",
+      "options": [
+        "Forward its events to a central log store within minutes",
+        "Clear the log every Friday so it never fills",
+        "Read it only from an administrator window",
+        "Turn on the log's overwrite-when-full setting"
+      ],
+      "answer": 0,
+      "explanation": "Then the local file's size no longer matters.",
+      "lesson": "log-sources"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why doesn't redundancy between firewall and proxy logs remove the need for DNS query logs?",
+      "options": [
+        "DNS logs record the full content of web pages",
+        "DNS logs are the only ones with accurate times",
+        "DNS logs show lookups that never became a connection",
+        "DNS logs replace the proxy when traffic is encrypted"
+      ],
+      "answer": 2,
+      "explanation": "Such as malware checking whether its command server's name resolves.",
+      "lesson": "log-sources"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why must the pseudonymization key be held by someone other than the analysts who search the logs?",
+      "options": [
+        "So unmasking needs a recorded request with a reason",
+        "So the key can be rotated every week",
+        "So analysts can't run the HMAC function",
+        "So only one copy of each log exists"
+      ],
+      "answer": 0,
+      "explanation": "If analysts held it, the pseudonyms would be a formality.",
+      "lesson": "log-sources"
+    },
+    {
+      "type": "choice",
+      "prompt": "A syslog message starts with <86>. What does that encode?",
+      "options": [
+        "Facility 8, severity 6 (informational)",
+        "Facility 6, severity 10",
+        "Facility 10 (authpriv), severity 6 (informational)",
+        "Facility 10 (authpriv), severity 8"
+      ],
+      "answer": 2,
+      "explanation": "86 = 10 x 8 + 6.",
+      "lesson": "log-pipeline"
+    },
+    {
+      "type": "choice",
+      "prompt": "A source's events consistently arrive with a delay of minus 30 seconds. What's wrong?",
+      "options": [
+        "Its clock is about 30 seconds fast",
+        "Its clock is about 30 seconds slow",
+        "The collector buffers for 30 seconds",
+        "The network adds 30 seconds of delay"
+      ],
+      "answer": 0,
+      "explanation": "Fix its time synchronization; correct its times before correlation until then.",
+      "lesson": "log-pipeline"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does the duplicate check leave the ingestion time out of the hash?",
+      "options": [
+        "Ingestion time is identical for every event",
+        "The hash function can't read timestamps",
+        "Ingestion time must be kept private",
+        "A retry of the same event arrives at a different ingestion time"
+      ],
+      "answer": 3,
+      "explanation": "Including it would make every retry look unique.",
+      "lesson": "log-pipeline"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which sensor would still have recorded the 1.9 GB upload after the attacker gained administrator rights on ws07?",
+      "options": [
+        "EDR on ws07, because it records every connection",
+        "NDR, because it watches the network, not the host",
+        "The identity provider's sign-in log",
+        "The Office audit log on ws07"
+      ],
+      "answer": 1,
+      "explanation": "EDR on ws07 is the sensor the attacker could most easily stop.",
+      "lesson": "siem-and-edr"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why wasn't the successful sign-in at 09:14:40 alerted, and what would catch it?",
+      "options": [
+        "No single-event rule matches; a correlation rule across several events would",
+        "Its level was 0; raising the level would",
+        "It came from inside; an outside-only rule would",
+        "It was a duplicate; deduplication would"
+      ],
+      "answer": 0,
+      "explanation": "Failures, then a success, from the same outside address in a short window.",
+      "lesson": "siem-and-edr"
+    },
+    {
+      "type": "choice",
+      "prompt": "In Wazuh, which component receives agent data, decodes it and applies rules?",
+      "options": [
+        "The indexer",
+        "The server",
+        "The dashboard",
+        "The agent"
+      ],
+      "answer": 1,
+      "explanation": "The indexer stores and searches; the dashboard is the web interface.",
+      "lesson": "siem-and-edr"
+    },
+    {
+      "type": "choice",
+      "prompt": "A rule alerts every night on the approved backup account reading every file. Which disposition is it?",
+      "options": [
+        "False positive",
+        "True positive, malicious",
+        "Duplicate",
+        "Benign true positive"
+      ],
+      "answer": 3,
+      "explanation": "Fix it with a narrow, documented exception, not by disabling the rule.",
+      "lesson": "alert-triage"
+    },
+    {
+      "type": "choice",
+      "prompt": "What's the difference between escalating and forwarding an alert?",
+      "options": [
+        "Escalating transfers ownership, with evidence, to someone who acknowledges it",
+        "Forwarding is for P1s; escalating is for P3s",
+        "Escalating sends email; forwarding opens a ticket",
+        "There's no difference once both are logged"
+      ],
+      "answer": 0,
+      "explanation": "After a forward, both people may assume the other is handling it.",
+      "lesson": "alert-triage"
+    },
+    {
+      "type": "choice",
+      "prompt": "Okta's triage on January 20, 2022 was fast. Which step was weak?",
+      "options": [
+        "Acknowledgment of the alert",
+        "Initial triage and ranking",
+        "Follow-up after escalation",
+        "Detection of the session"
+      ],
+      "answer": 2,
+      "explanation": "No Okta owner drove the case to closure; the full picture arrived two months later.",
+      "lesson": "alert-triage"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why get the original .eml rather than a forwarded copy?",
+      "options": [
+        "A forward replaces the sender, path, results and Message-ID",
+        "A forward would run the macro on the reporter's PC",
+        "The analyzer can't open forwarded mail",
+        "The .eml is smaller and faster to search"
+      ],
+      "answer": 0,
+      "explanation": "The original keeps them all.",
+      "lesson": "phishing-analysis"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which host does https://account-verify.example/portal.lab.test/mfa go to?",
+      "options": [
+        "portal.lab.test",
+        "login.lab.test",
+        "account-verify.example",
+        "portal.lab.test.account-verify.example"
+      ],
+      "answer": 2,
+      "explanation": "portal.lab.test there is just part of the path.",
+      "lesson": "phishing-analysis"
+    },
+    {
+      "type": "choice",
+      "prompt": "A vendor invoice passes SPF, DKIM and DMARC. What does that prove?",
+      "options": [
+        "It came from systems authorized to send for that domain, nothing more",
+        "The vendor's mailbox hasn't been compromised",
+        "The request for payment is legitimate",
+        "The attachment contains no macro"
+      ],
+      "answer": 0,
+      "explanation": "Check that the invoice is expected through a known contact.",
+      "lesson": "phishing-analysis"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why do most SOCs automate enrichment long before response?",
+      "options": [
+        "Enrichment needs no extra licence",
+        "Response can't be scripted on most platforms",
+        "Response is too slow to be worth automating",
+        "Enrichment reads and changes nothing"
+      ],
+      "answer": 3,
+      "explanation": "A wrong lookup wastes seconds; a wrong response can lock people out.",
+      "lesson": "soar"
+    },
+    {
+      "type": "choice",
+      "prompt": "Disabling the CFO's account after one impossible-travel alert should be:",
+      "options": [
+        "Automatic: impossible travel means compromise",
+        "Behind approval: one alert is weak evidence",
+        "Automatic, but only in business hours",
+        "Never done for an executive's account"
+      ],
+      "answer": 1,
+      "explanation": "A person should check first; perhaps the CFO is using a VPN.",
+      "lesson": "soar"
+    },
+    {
+      "type": "choice",
+      "prompt": "In the bad-intelligence run, which guardrail closes the gap?",
+      "options": [
+        "Refuse any action, purges included, whose target is in a protected domain",
+        "Raise the cap to 10 actions per run",
+        "Remove lab.test from the protected list",
+        "Run every playbook with --execute"
+      ],
+      "answer": 0,
+      "explanation": "Test it dry with the bad intelligence file and keep that run in the playbook's tests.",
+      "lesson": "soar"
+    }
+  ]
+}

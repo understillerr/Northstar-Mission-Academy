@@ -1,0 +1,159 @@
+﻿PS> Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 8 HotFixID, Description, InstalledOn
+
+HotFixID  Description     InstalledOn           
+--------  -----------     -----------           
+KB5121794 Update          10/15/2026 12:00:00 AM
+KB5127648 Security Update 10/15/2026 12:00:00 AM
+KB5127694 Update          10/15/2026 12:00:00 AM
+KB5127647 Security Update 10/14/2026 12:00:00 AM
+KB5054156 Update          10/17/2025 12:00:00 AM
+
+
+
+
+PS> Windows Update history (Microsoft.Update.Session, last 8)
+
+Date                  ResultCode Title                                                                                                                   
+----                  ---------- -----                                                                                                                   
+10/30/2026 5:49:26 PM          2 Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.463.41.0) - Current Channel (Broad)
+10/30/2026 3:54:29 PM          2 Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.463.39.0) - Current Channel (Broad)
+10/30/2026 1:01:51 PM          2 Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.463.36.0) - Current Channel (Broad)
+10/30/2026 5:44:53 AM          2 Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.463.33.0) - Current Channel (Broad)
+10/30/2026 2:47:06 AM          2 9NRZT3Q9R3DL-Microsoft.WindowsAppRuntime.2                                                                              
+10/30/2026 2:47:06 AM          2 9NRZT3Q9R3DL-Microsoft.WindowsAppRuntime.2                                                                              
+10/30/2026 2:47:06 AM          2 9NRZT3Q9R3DL-Microsoft.WindowsAppRuntime.2                                                                              
+10/30/2026 2:47:05 AM          2 9NRZT3Q9R3DL-Microsoft.WindowsAppRuntime.2                                                                              
+
+
+
+
+PS> Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion" | Select-Object ProductName, EditionID, DisplayVersion, CurrentBuild, UBR
+
+
+ProductName    : Windows 10 Pro
+EditionID      : Professional
+DisplayVersion : 26H2
+CurrentBuild   : 26300
+UBR            : 9711
+
+
+
+
+
+PS> Get-WindowsOptionalFeature -Online -FeatureName SMB1Protocol | Select-Object FeatureName, State
+
+
+FeatureName : SMB1Protocol
+State       : Disabled
+
+
+
+
+
+PS> Get-SmbServerConfiguration | Select-Object EnableSMB1Protocol, EnableSMB2Protocol, RequireSecuritySignature, EnableSecuritySignature, EncryptData, RejectUnencryptedAccess
+
+
+EnableSMB1Protocol       : False
+EnableSMB2Protocol       : True
+RequireSecuritySignature : False
+EnableSecuritySignature  : False
+EncryptData              : False
+RejectUnencryptedAccess  : True
+
+
+
+
+
+PS> Get-SmbClientConfiguration | Select-Object RequireSecuritySignature, EnableSecuritySignature, EnableInsecureGuestLogons
+
+
+RequireSecuritySignature  : False
+EnableSecuritySignature   : True
+EnableInsecureGuestLogons : False
+
+
+
+
+
+PS> Remote Desktop: fDenyTSConnections, and NLA (UserAuthentication) and PortNumber on RDP-Tcp
+
+fDenyTSConnections
+------------------
+                 1
+                  
+
+
+
+
+PS> Get-NetFirewallRule -DisplayGroup "Remote Desktop" | Select-Object DisplayName, Enabled, Direction, Profile
+
+DisplayName                         Enabled Direction Profile
+-----------                         ------- --------- -------
+Remote Desktop - User Mode (TCP-In)   False   Inbound     Any
+Remote Desktop - User Mode (UDP-In)   False   Inbound     Any
+Remote Desktop - Shadow (TCP-In)      False   Inbound     Any
+
+
+
+
+PS> Get-LocalUser -Name Guest, Administrator | Select-Object Name, Enabled
+
+Name          Enabled
+----          -------
+Guest           False
+Administrator   False
+
+
+
+
+PS> Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\Lsa | Select-Object NoLMHash, LmCompatibilityLevel, RunAsPPL
+
+
+NoLmHash             : 1
+LmCompatibilityLevel : 
+RunAsPPL             : 0
+
+
+
+
+
+PS> Get-BitLockerVolume -MountPoint C: | Select-Object MountPoint, VolumeStatus, ProtectionStatus, EncryptionMethod
+
+
+MountPoint       : C:
+VolumeStatus     : FullyEncrypted
+ProtectionStatus : On
+EncryptionMethod : XtsAes128
+
+
+
+
+
+PS> Get-ComputerRestorePoint | Select-Object -Last 3 SequenceNumber, CreationTime, Description
+
+SequenceNumber CreationTime              Description         
+-------------- ------------              -----------         
+           291 20261029204842.459271-000 Scheduled Checkpoint
+
+
+
+
+PS> vssadmin list shadowstorage
+vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool
+(C) Copyright 2001-2013 Microsoft Corp.
+
+Shadow Copy Storage association
+   For volume: (C:)\\?\Volume{879d047f-7357-4ad7-bca8-a91a213db525}\
+   Shadow Copy Storage volume: (C:)\\?\Volume{879d047f-7357-4ad7-bca8-a91a213db525}\
+   Used Shadow Copy Storage space: 12.1 GB (1%)
+   Allocated Shadow Copy Storage space: 12.5 GB (1%)
+   Maximum Shadow Copy Storage space: 18.6 GB (1%)
+
+
+
+PS> Get-WindowsFeature (Windows Server only)
+Get-WindowsFeature: The term 'Get-WindowsFeature' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+
+
+
+

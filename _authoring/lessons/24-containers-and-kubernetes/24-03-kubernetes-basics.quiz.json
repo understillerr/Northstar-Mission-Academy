@@ -1,0 +1,264 @@
+{
+  "lesson": "kubernetes-basics",
+  "sections": {
+    "Cluster objects": [
+      {
+        "type": "choice",
+        "prompt": "The Deployment asks for 2 replicas. Which object actually creates the two Pods?",
+        "options": [
+          "The Deployment",
+          "The ReplicaSet",
+          "The ServiceAccount",
+          "The Service"
+        ],
+        "answer": 1,
+        "explanation": "Creating the Deployment creates a ReplicaSet, and the ReplicaSet brings up the Pods."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the review flag image: registry.lab.test/portal/portal-export:1.4.0 in a valid manifest?",
+        "options": [
+          "A tag can point to a different image after any push",
+          "The registry name is not allowed in Kubernetes",
+          "Kubernetes refuses images that carry a version",
+          "The image is pulled before the Namespace exists"
+        ],
+        "answer": 0,
+        "explanation": "What runs is not fixed by what was reviewed. Pin the digest."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the API do with a Deployment whose selector does not match its template's labels?",
+        "options": [
+          "Accepts it and creates no Pods",
+          "The API rejects it",
+          "Accepts it and fixes the labels",
+          "Accepts it and warns in the log"
+        ],
+        "answer": 1,
+        "explanation": "The Deployment finds its Pods by label, so the documentation says a mismatched selector is rejected."
+      },
+      {
+        "type": "choice",
+        "prompt": "In portal-export's file, which object has no namespace of its own?",
+        "options": [
+          "The Deployment",
+          "The ServiceAccount",
+          "The ConfigMap",
+          "The Namespace"
+        ],
+        "answer": 3,
+        "explanation": "objects.py shows - for the Namespace; everything else lives in portal."
+      }
+    ],
+    "API access and authorization": [
+      {
+        "type": "choice",
+        "prompt": "The service account could read research-db though no Role mentions research. Which object made that possible?",
+        "options": [
+          "The jdoe-debug ClusterRoleBinding",
+          "The portal-export Role",
+          "dana's data-reader Role",
+          "The default service account"
+        ],
+        "answer": 0,
+        "explanation": "It grants the read-everything ClusterRole in every namespace to the group system:serviceaccounts:portal."
+      },
+      {
+        "type": "choice",
+        "prompt": "A teammate says add a deny rule for research secrets. Why will that not work?",
+        "options": [
+          "Deny rules work only in ClusterRoles, not in Roles",
+          "Deny rules apply only to users, not service accounts",
+          "RBAC is additive: remove the binding that grants the access",
+          "A deny rule needs the escalate verb to be created"
+        ],
+        "answer": 2,
+        "explanation": "Access exists only because something grants it; here remove or narrow jdoe-debug."
+      },
+      {
+        "type": "choice",
+        "prompt": "A request with no token reaches an API server with default settings. What happens?",
+        "options": [
+          "It becomes system:anonymous and authorization answers 403",
+          "It is rejected at authentication with HTTP 401",
+          "It is treated as the default service account",
+          "It is allowed to read only public objects"
+        ],
+        "answer": 0,
+        "explanation": "A 401 means a credential was presented and rejected, or anonymous access was turned off."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which verb does the documentation require to bind a role you do not hold?",
+        "options": [
+          "escalate",
+          "impersonate",
+          "bind",
+          "create"
+        ],
+        "answer": 2,
+        "explanation": "escalate is for creating a role with more power than you hold."
+      }
+    ],
+    "Namespaces and service accounts": [
+      {
+        "type": "choice",
+        "prompt": "portal-export never calls the Kubernetes API. Why did its Pod still carry a usable token?",
+        "options": [
+          "Automount is on by default",
+          "jdoe mounted the token by hand",
+          "The image copied a token into a layer",
+          "The Service object adds a token to Pods"
+        ],
+        "answer": 0,
+        "explanation": "Kubernetes gives each Pod its service account's token unless told otherwise."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which Pod spec setting, set to false, stops the token from being mounted?",
+        "accepted": [
+          "automountServiceAccountToken",
+          "automountServiceAccountToken: false"
+        ],
+        "explanation": "Set it on the Pod spec for workloads that never call the API."
+      },
+      {
+        "type": "choice",
+        "prompt": "Two teams share a node in different Kubernetes namespaces. What does the namespace not separate?",
+        "options": [
+          "Object names",
+          "RoleBindings",
+          "Quotas",
+          "The node's kernel"
+        ],
+        "answer": 3,
+        "explanation": "It separates names and policy, not the kernel, and by default not the network between their Pods."
+      },
+      {
+        "type": "choice",
+        "prompt": "A Pod names no service account. Which one does it run as?",
+        "options": [
+          "system:anonymous",
+          "default",
+          "portal-export",
+          "kube-system"
+        ],
+        "answer": 1,
+        "explanation": "Kubernetes creates a default service account in every namespace."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: What dana can read": [
+      {
+        "type": "choice",
+        "prompt": "What does can-i answer for listing all secrets in research as dana?",
+        "options": [
+          "no (nothing grants her list)",
+          "yes via RoleBinding research/dana-reader",
+          "yes via ClusterRoleBinding jdoe-debug",
+          "yes via RoleBinding portal/jdoe-deployer"
+        ],
+        "answer": 0,
+        "explanation": "Her rule grants only get, and resourceNames limits it to research-db."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does dana get research-db but not the list?",
+        "options": [
+          "Her RoleBinding is in the wrong namespace",
+          "Her rule grants only get, limited to research-db",
+          "list on secrets is denied by a deny rule",
+          "Users can never list secrets in Kubernetes"
+        ],
+        "answer": 1,
+        "explanation": "Nothing grants her list; she reads the one secret she owns without seeing what else exists."
+      }
+    ],
+    "Part 2: Who can change and watch portal-export": [
+      {
+        "type": "choice",
+        "prompt": "Who can delete deployments and get pods/log in portal?",
+        "options": [
+          "Every portal service account, through jdoe-debug",
+          "jdoe and dana, through their two Roles",
+          "No one, after the fix removed jdoe-debug",
+          "Only jdoe, through RoleBinding portal/jdoe-deployer"
+        ],
+        "answer": 3,
+        "explanation": "No service account can change the Deployment, which is what you want after the fix."
+      }
+    ],
+    "Part 3: Judge a \"narrower\" debug binding": [
+      {
+        "type": "choice",
+        "prompt": "What does can-i answer for listing secrets in research with the proposed binding?",
+        "options": [
+          "yes via RoleBinding research/portal-debug",
+          "no, the same as for portal",
+          "yes via ClusterRoleBinding jdoe-debug",
+          "yes via RoleBinding research/dana-reader"
+        ],
+        "answer": 0,
+        "explanation": "It answers no for portal, and risky flags debug-read-all used by that binding."
+      },
+      {
+        "type": "choice",
+        "prompt": "Accept or refuse the proposed RoleBinding?",
+        "options": [
+          "Accept: a RoleBinding limits the ClusterRole to one namespace",
+          "Accept: risky flagged only one line, not two",
+          "Refuse: it opens research, the namespace that must stay closed",
+          "Refuse: RoleBindings cannot point to ClusterRoles"
+        ],
+        "answer": 2,
+        "explanation": "Every portal service account can still read dana's secrets."
+      }
+    ],
+    "Part 4: Write the review finding": [
+      {
+        "type": "choice",
+        "prompt": "Before the fix, which binding lets anyone list secrets in research?",
+        "options": [
+          "ClusterRoleBinding jdoe-debug",
+          "RoleBinding research/dana-reader",
+          "RoleBinding portal/jdoe-deployer",
+          "RoleBinding research/portal-debug"
+        ],
+        "answer": 0,
+        "explanation": "Its subject is Group system:serviceaccounts:portal."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the after-fix heading show?",
+        "options": [
+          "jdoe-debug, because the fix did not reach it",
+          "dana-reader, because her Role grants list",
+          "Nothing: no binding lets anyone list research secrets",
+          "portal-debug, carried over from Part 3"
+        ],
+        "answer": 2,
+        "explanation": "dana's Role grants only get on research-db."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a no from rbac.py prove about a real cluster?",
+        "options": [
+          "Not a no: it ignores default ClusterRoles and bindings not in the file",
+          "A no: it uses the same rules as the API server",
+          "A no, once the fake API server agrees with it",
+          "A no for users, but not for service accounts"
+        ],
+        "answer": 0,
+        "explanation": "There, someone with access would check every binding on the live cluster."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the finding: rule, evidence, risk, fix, and one sentence on what rbac.py proves.",
+        "expected": "Rule: least privilege; no workload identity may read Secrets outside its own namespace, and no binding should go to a whole service-account group. Evidence: get secrets research research-db yes via ClusterRoleBinding jdoe-debug -> ClusterRole debug-read-all for portal-export, and risky printed ClusterRole debug-read-all: wildcard, reads all secrets; Part 4 shows jdoe-debug before the fix and nothing after. Risk: anyone with code execution in any portal Pod can read every Secret in every namespace, including research-db. Fix: delete jdoe-debug; bind a narrow Role to a named user in one namespace with an owner and an expiry if debugging is needed; set automountServiceAccountToken: false on portal-export. rbac.py reads only this file and a subset of the rules, so its no does not prove no on a real cluster.",
+        "explanation": "Names jdoe-debug, says the fix removed it, and limits what rbac.py proves."
+      }
+    ]
+  }
+}

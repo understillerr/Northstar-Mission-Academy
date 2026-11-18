@@ -1,0 +1,388 @@
+{
+  "lesson": "ad-attacks",
+  "sections": {
+    "Kerberoasting, AS-REP roasting, pass-the-hash and DCSync": [
+      {
+        "type": "choice",
+        "prompt": "Why does Kerberoasting never trigger account lockout?",
+        "options": [
+          "The guessing happens offline against a ticket; the DC never sees a wrong password",
+          "Service accounts are exempt from every lockout policy by default",
+          "The attacker uses the service's own logon session to guess",
+          "Kerberos lockout applies only to interactive logons"
+        ],
+        "answer": 0,
+        "explanation": "The attacker already holds the ticket."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which single change makes Kerberoasting pointless for a given service account?",
+        "options": [
+          "Give it an SPN",
+          "Add it to Protected Users",
+          "Make it a gMSA",
+          "Turn on RC4 for it"
+        ],
+        "answer": 2,
+        "explanation": "A 240-byte random password. A long random password and AES-only also make it impractical."
+      },
+      {
+        "type": "choice",
+        "prompt": "Three accounts have \"Do not require Kerberos preauthentication\" set. Which attack does that enable?",
+        "options": [
+          "AS-REP roasting",
+          "Kerberoasting",
+          "DCSync",
+          "Pass-the-hash"
+        ],
+        "answer": 0,
+        "explanation": "Anyone can request their AS replies and guess the passwords offline."
+      },
+      {
+        "type": "choice",
+        "prompt": "dc02$ and jdoe-t1 both used replication rights. Why is only jdoe-t1 suspicious?",
+        "options": [
+          "jdoe-t1 used RC4, while dc02$ used AES",
+          "dc02$ is in Protected Users, so it can't be abused",
+          "Domain controllers replicate all day; a user has no reason to",
+          "Replication by a computer account is never logged"
+        ],
+        "answer": 2,
+        "explanation": "jdoe-t1's use of the rights matches DCSync."
+      }
+    ],
+    "Attack paths with BloodHound and how to break them": [
+      {
+        "type": "choice",
+        "prompt": "Why does every path in the model pass through Domain Users?",
+        "options": [
+          "Every user is a member, so it's the first hop from any ordinary user",
+          "Domain Users holds DCSync rights in every domain by default",
+          "BloodHound starts every search from Domain Users by design",
+          "Domain Users is nested in Domain Admins in the model"
+        ],
+        "answer": 0,
+        "explanation": "Edges from Domain Users are reachable by everyone, including the first phished account."
+      },
+      {
+        "type": "choice",
+        "prompt": "After the first fix a colleague says the SQL path is closed, so we're done. What does the second search show?",
+        "options": [
+          "No path at all, so the colleague is right",
+          "The same SQL path, because the fix failed",
+          "A path that only kpatel can use",
+          "A different six-hop path through ws-0177, jdoe-t1 and sync01"
+        ],
+        "answer": 3,
+        "explanation": "Search again after each fix until there's no path left."
+      },
+      {
+        "type": "choice",
+        "prompt": "Neither user has a path after the second fix. Why still remove jdoe-t0's session on sql01?",
+        "options": [
+          "Sessions on sql01 slow down the SQL service for every user",
+          "It's still a tier violation; any new way to control sql01 rebuilds a path",
+          "BloodHound reports fail while any session is left on a server",
+          "jdoe-t0's session keeps sql01 trusted for delegation"
+        ],
+        "answer": 1,
+        "explanation": "It leaves Tier 0 credentials on a Tier 1 server."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Get the lab folder ready": [
+      {
+        "type": "choice",
+        "prompt": "Which three files should the listing show?",
+        "options": [
+          "attackpath.py, detect.py and events.json",
+          "attackpath.py, apmodel.py and order.py",
+          "detect.py, detect-sync.py and events.json",
+          "events.json, events-sync.json and choke.py"
+        ],
+        "answer": 0,
+        "explanation": "Plus any files from parts you've already done."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why should recreated files give exactly the lesson's outputs?",
+        "options": [
+          "The scripts read a live directory",
+          "The scripts use fixed data",
+          "Python sorts output randomly",
+          "The lesson outputs are rounded"
+        ],
+        "answer": 1,
+        "explanation": "Everything is supplied data and a model."
+      }
+    ],
+    "Part 2: Let a known sync account through, and only that one": [
+      {
+        "type": "fill",
+        "prompt": "How many DCSYNC? lines does the unchanged detect.py print for events-sync.json?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "For MSOL_sync01 and jdoe-t1; it skips dc02$."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the MSOL_sync01 line a false positive?",
+        "options": [
+          "MSOL_sync01 used no replication GUIDs",
+          "The sync account is a domain controller",
+          "The event came from a non-DC address",
+          "The rule knows only the domain controllers"
+        ],
+        "answer": 3,
+        "explanation": "It replicates legitimately."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which account does the tuned copy flag in events-sync.json?",
+        "options": [
+          "Only jdoe-t1",
+          "Only MSOL_sync01",
+          "jdoe-t1 and dc02$",
+          "No account at all"
+        ],
+        "answer": 0,
+        "explanation": "And the same four lines as the worked example for events.json."
+      },
+      {
+        "type": "choice",
+        "prompt": "How should Northstar treat every account on the SYNC list?",
+        "options": [
+          "As Tier 2, since it's only a connector",
+          "As exempt from all further auditing",
+          "As Tier 0, and keep the list short",
+          "As a service account with RC4 allowed"
+        ],
+        "answer": 2,
+        "explanation": "It can pull every hash in the domain."
+      }
+    ],
+    "Part 3: Find the gap in the Kerberoasting rule": [
+      {
+        "type": "choice",
+        "prompt": "Why did the rule fire on tickets hours apart?",
+        "options": [
+          "It counts SPNs per account and address and never looks at time",
+          "It treats every RC4 ticket as an attack on its own",
+          "The timestamps were parsed as seconds, not hours",
+          "jlee's address is on a list of known attackers"
+        ],
+        "answer": 0,
+        "explanation": "\"in seconds\" is fixed text in the print."
+      },
+      {
+        "type": "choice",
+        "prompt": "What change makes it fire only on a burst?",
+        "options": [
+          "Raise the threshold from three tickets to ten",
+          "Ignore every request from 192.0.2.42",
+          "Flag three or more RC4 requests within a short window",
+          "Flag only tickets encrypted with AES"
+        ],
+        "answer": 2,
+        "explanation": "And print the real first and last times."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why would a three-ticket rule still miss a careful attacker?",
+        "options": [
+          "The attacker can request one ticket at a time",
+          "The attacker can request tickets with AES instead",
+          "Event 4769 isn't logged for single requests",
+          "The rule ignores accounts named svc-"
+        ],
+        "answer": 0,
+        "explanation": "Keep the per-ticket signal: once RC4 is off, any RC4 ticket for a user-type service account is worth a look."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does jlee's spread-out pattern look more like?",
+        "options": [
+          "A DCSync from a rogue controller",
+          "AS-REP roasting from the internet",
+          "A pass-the-hash over NTLM",
+          "An old application still using RC4"
+        ],
+        "answer": 3,
+        "explanation": "Something to fix rather than an attack."
+      }
+    ],
+    "Part 4: Read the same story in real Windows events": [
+      {
+        "type": "fill",
+        "prompt": "Which event ID records kpatel's Kerberoasting requests?",
+        "accepted": [
+          "4769",
+          "event 4769"
+        ],
+        "explanation": "Ticket Encryption Type 0x17 for four service accounts within seconds."
+      },
+      {
+        "type": "choice",
+        "prompt": "What value gives scanner-old away in event 4768?",
+        "options": [
+          "Ticket Encryption Type 0x12",
+          "Pre-Authentication Type 0",
+          "Logon Type 3",
+          "Access Mask 0x100"
+        ],
+        "answer": 1,
+        "explanation": "Prevent it by requiring pre-authentication."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which fields reveal jdoe-t1's NTLM logon in event 4624?",
+        "options": [
+          "Logon Type 3 and Authentication Package NTLM",
+          "Pre-Authentication Type 0 and Client Address",
+          "Access Mask 0x100 and Properties",
+          "Ticket Encryption Type 0x17 and Service Name"
+        ],
+        "answer": 0,
+        "explanation": "Plus the Source Network Address."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which event ID records jdoe-t1's DCSync?",
+        "accepted": [
+          "4662",
+          "event 4662"
+        ],
+        "explanation": "Access Mask 0x100 and the replication GUIDs in Properties."
+      },
+      {
+        "type": "choice",
+        "prompt": "With no auditing entry on the domain object, what does a missing DCSync line mean?",
+        "options": [
+          "No account used replication rights",
+          "Nothing was recorded, not that nothing happened",
+          "The audit policy blocked the DCSync",
+          "Only domain controllers replicated"
+        ],
+        "answer": 1,
+        "explanation": "4662 is generated only when the object's SACL asks for it."
+      }
+    ],
+    "Part 5: Fix the paths in the other order": [
+      {
+        "type": "choice",
+        "prompt": "After removing the sync01 edge first, what path remains?",
+        "options": [
+          "The 6-hop path through ws-0177",
+          "No path for either user",
+          "A path for kpatel only",
+          "The 5-hop Kerberoasting path for both users"
+        ],
+        "answer": 3,
+        "explanation": "It was already the shortest."
+      },
+      {
+        "type": "choice",
+        "prompt": "Does the end result change with the other order?",
+        "options": [
+          "No: there's no path either way",
+          "Yes: one path remains open",
+          "Yes: kpatel keeps a path",
+          "No, but only for jlee"
+        ],
+        "answer": 0,
+        "explanation": "Fix the shortest path first: it's the most likely and shows progress immediately."
+      },
+      {
+        "type": "choice",
+        "prompt": "You get No module named 'apmodel'. What do you check?",
+        "options": [
+          "That attackpath.py still has its print lines",
+          "That order.py was saved with a .json extension",
+          "That you're in ~/m11lab/ad-attacks and ran the sed line",
+          "That events.json holds the replication events"
+        ],
+        "answer": 2,
+        "explanation": "apmodel.py is made by the sed line."
+      }
+    ],
+    "Part 6: A new edge from the help desk": [
+      {
+        "type": "fill",
+        "prompt": "How many hops is jlee's path in the first search?",
+        "accepted": [
+          "4",
+          "four"
+        ],
+        "explanation": "GG-Analysts, GenericWrite on GG-Helpdesk, ForceChangePassword on jdoe-t0, Domain Admins."
+      },
+      {
+        "type": "choice",
+        "prompt": "After removing GenericWrite, who still has a path?",
+        "options": [
+          "jdoe",
+          "jlee",
+          "kpatel",
+          "Nobody"
+        ],
+        "answer": 0,
+        "explanation": "A 3-hop path through GG-Helpdesk and the reset right on jdoe-t0."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which change is the real fix?",
+        "options": [
+          "Remove GG-Analysts' GenericWrite only",
+          "Remove jdoe from the help desk group",
+          "Remove the help desk's reset right on jdoe-t0",
+          "Move kpatel out of GG-Analysts"
+        ],
+        "answer": 2,
+        "explanation": "Keep admin accounts in an OU the help desk has no rights on. Removing GenericWrite alone only hid the problem from analysts."
+      }
+    ],
+    "Part 7: Look for a single choke point": [
+      {
+        "type": "fill",
+        "prompt": "How many lines does choke.py print?",
+        "accepted": [
+          "15",
+          "fifteen"
+        ],
+        "explanation": "One per edge."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is there no single choke-point edge?",
+        "options": [
+          "Two independent paths leave Domain Users",
+          "Every edge appears in both paths twice",
+          "choke.py removes two edges at a time",
+          "The users aren't in Domain Users"
+        ],
+        "answer": 0,
+        "explanation": "One through svc-sql and one through ws-0177."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where is the choke point?",
+        "options": [
+          "The sync01 server",
+          "The jdoe-t1 account",
+          "The svc-sql account",
+          "The Domain Users node"
+        ],
+        "answer": 3,
+        "explanation": "Fixing CanKerberoast and CanRDP from Domain Users cuts every path."
+      },
+      {
+        "type": "self",
+        "prompt": "Explain in two or three sentences why no single edge cuts every path, and what does.",
+        "expected": "Two independent paths leave Domain Users, one through svc-sql and one through ws-0177, so thirteen edges leave 2 of 2 and the two MemberOf Domain Users edges leave 1 of 2. The choke point is the Domain Users node: fixing its CanKerberoast and CanRDP edges cuts every path.",
+        "explanation": "Not scored. Compare with the Part 7 answer."
+      }
+    ]
+  }
+}

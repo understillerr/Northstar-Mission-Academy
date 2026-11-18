@@ -1,0 +1,208 @@
+﻿PS> Get-MpComputerStatus | Select-Object AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, BehaviorMonitorEnabled, IoavProtectionEnabled, IsTamperProtected, AMRunningMode, AntivirusSignatureLastUpdated, AntivirusSignatureVersion, AMProductVersion
+
+
+AMServiceEnabled              : True
+AntivirusEnabled              : True
+RealTimeProtectionEnabled     : True
+BehaviorMonitorEnabled        : True
+IoavProtectionEnabled         : True
+IsTamperProtected             : True
+AMRunningMode                 : Normal
+AntivirusSignatureLastUpdated : 10/30/2026 3:19:34 AM
+AntivirusSignatureVersion     : 1.463.41.0
+AMProductVersion              : 4.18.26100.4
+
+
+
+
+
+PS> Get-MpPreference | Select-Object DisableRealtimeMonitoring, PUAProtection, EnableNetworkProtection, EnableControlledFolderAccess, MAPSReporting, SubmitSamplesConsent (plus exclusion counts only)
+
+
+DisableRealtimeMonitoring    : False
+PUAProtection                : 1
+EnableNetworkProtection      : 0
+EnableControlledFolderAccess : 0
+MAPSReporting                : 2
+SubmitSamplesConsent         : 1
+
+
+
+ExclusionPath count: 11
+ExclusionProcess count: 1
+
+
+PS> Set-Content C:\NorthstarLab\eicar-test.txt -Value <the EICAR test string> ; Start-Sleep 5 ; Test-Path C:\NorthstarLab\eicar-test.txt
+Set-Content finished
+File still exists: True
+
+
+PS> Get-MpThreatDetection | Sort-Object InitialDetectionTime -Descending | Select-Object -First 1 ThreatID, InitialDetectionTime, ActionSuccess, Resources, ProcessName
+
+
+ThreatID             : 2147519003
+InitialDetectionTime : 10/30/2026 11:32:21 AM
+ActionSuccess        : True
+Resources            : {file:_C:\NorthstarLab\eicar-test.txt}
+ProcessName          : C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+
+
+
+
+
+PS> Get-MpThreat | Where-Object ThreatName -like "*EICAR*" | Select-Object ThreatID, ThreatName, SeverityID, IsActive
+
+
+ThreatID   : 2147519003
+ThreatName : Virus:DOS/EICAR_Test_File
+SeverityID : 5
+IsActive   : True
+
+
+
+
+
+######## Defender events 1116 (detected) and 1117 (action taken)
+---- Microsoft-Windows-Windows Defender/Operational  Event ID 1116  2026-10-30 11:32:21 -07:00  (Microsoft-Windows-Windows Defender)
+Microsoft Defender Antivirus has detected malware or other potentially unwanted software.
+ For more information please see the following:
+https://go.microsoft.com/fwlink/?linkid=37020&name=Virus:DOS/EICAR_Test_File&threatid=2147519003&enterprise=0
+ 	Name: Virus:DOS/EICAR_Test_File
+ 	ID: 2147519003
+ 	Severity: Severe
+ 	Category: Virus
+ 	Path: file:_C:\NorthstarLab\eicar-test.txt
+ 	Detection Origin: Local machine
+ 	Detection Type: Concrete
+ 	Detection Source: Real-Time Protection
+ 	User: NSLAB-PC\learner
+ 	Process Name: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+ 	Security intelligence Version: AV: 1.463.41.0, AS: 1.463.41.0, NIS: 1.463.41.0
+ 	Engine Version: AM: 1.1.26100.4, NIS: 1.1.26100.4
+-- EventData fields:
+  Product Name = Microsoft Defender Antivirus
+  Product Version = 4.18.26100.4
+  Detection ID = {64FB1764-1D6B-4CA2-A3D5-3E6532477602}
+  Detection Time = 2026-10-30T18:32:21.325Z
+  Unused = 
+  Unused2 = 
+  Threat ID = 2147519003
+  Threat Name = Virus:DOS/EICAR_Test_File
+  Severity ID = 5
+  Severity Name = Severe
+  Category ID = 42
+  Category Name = Virus
+  FWLink = https://go.microsoft.com/fwlink/?linkid=37020&name=Virus:DOS/EICAR_Test_File&threatid=2147519003&enterprise=0
+  Status Code = 1
+  Status Description = 
+  State = 1
+  Source ID = 3
+  Source Name = Real-Time Protection
+  Process Name = C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  Detection User = NSLAB-PC\learner
+  Unused3 = 
+  Path = file:_C:\NorthstarLab\eicar-test.txt
+  Origin ID = 1
+  Origin Name = Local machine
+  Execution ID = 1
+  Execution Name = Suspended
+  Type ID = 0
+  Type Name = Concrete
+  Pre Execution Status = 0
+  Action ID = 9
+  Action Name = Not Applicable
+  Unused4 = 
+  Error Code = 0x00000000
+  Error Description = The operation completed successfully. 
+  Unused5 = 
+  Post Clean Status = 0
+  Additional Actions ID = 0
+  Additional Actions String = No additional actions required
+  Remediation User = 
+  Unused6 = 
+  Security intelligence Version = AV: 1.463.41.0, AS: 1.463.41.0, NIS: 1.463.41.0
+  Engine Version = AM: 1.1.26100.4, NIS: 1.1.26100.4
+
+PS> Get-NetFirewallProfile | Select-Object Name, Enabled, DefaultInboundAction, DefaultOutboundAction, LogBlocked, LogFileName
+
+Name    Enabled DefaultInboundAction DefaultOutboundAction LogBlocked LogFileName                                          
+----    ------- -------------------- --------------------- ---------- -----------                                          
+Domain     True        NotConfigured         NotConfigured      False %systemroot%\system32\LogFiles\Firewall\pfirewall.log
+Private    True        NotConfigured         NotConfigured      False %systemroot%\system32\LogFiles\Firewall\pfirewall.log
+Public     True        NotConfigured         NotConfigured      False %systemroot%\system32\LogFiles\Firewall\pfirewall.log
+
+
+
+
+PS> Get-NetConnectionProfile | Select-Object NetworkCategory, IPv4Connectivity
+
+NetworkCategory IPv4Connectivity
+--------------- ----------------
+         Public         Internet
+
+
+
+
+PS> Get-NetFirewallRule | Group-Object Direction, Action, Enabled | Select-Object Count, Name
+
+Count Name                  
+----- ----                  
+  243 Outbound, Allow, True 
+   85 Outbound, Allow, False
+  146 Inbound, Allow, False 
+  430 Inbound, Allow, True  
+   16 Inbound, Block, True  
+    3 Outbound, Block, True 
+
+
+
+
+PS> New-NetFirewallRule -DisplayName "Northstar lab test block" -Direction Outbound -RemoteAddress 203.0.113.50 -Action Block -Profile Any
+
+
+DisplayName : Northstar lab test block
+Direction   : Outbound
+Action      : Block
+Enabled     : True
+Profile     : Any
+
+
+
+
+
+PS> Get-NetFirewallRule -DisplayName "Northstar lab test block" | Get-NetFirewallAddressFilter
+
+
+RemoteAddress : 203.0.113.50
+LocalAddress  : Any
+
+
+
+
+
+PS> Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard
+
+
+VirtualizationBasedSecurityStatus            : 2
+SecurityServicesRunning                      : {0}
+CodeIntegrityPolicyEnforcementStatus         : 2
+UsermodeCodeIntegrityPolicyEnforcementStatus : 0
+
+
+
+
+
+PS> Smart App Control: HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy VerifiedAndReputablePolicyState (0 off, 1 on, 2 evaluation)
+
+VerifiedAndReputablePolicyState
+-------------------------------
+                              0
+
+
+
+
+PS> Get-AppLockerPolicy -Effective -Xml (summary of rule collections)
+
+
+
+

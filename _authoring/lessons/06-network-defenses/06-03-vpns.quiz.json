@@ -1,0 +1,294 @@
+{
+  "lesson": "vpns",
+  "sections": {
+    "VPNs and split tunneling": [
+      {
+        "type": "choice",
+        "prompt": "Which VPN does the field station need to reach headquarters?",
+        "options": [
+          "Remote-access, because each user logs in with a client",
+          "Site-to-site, because its whole network must reach headquarters",
+          "Remote-access, because the link crosses the internet",
+          "Neither, because a GRE tunnel is enough on its own"
+        ],
+        "answer": 1,
+        "explanation": "Site-to-site joins two networks through their gateways; users there do nothing. Remote-access connects one device."
+      },
+      {
+        "type": "choice",
+        "prompt": "A laptop has default via 192.168.1.1 dev wlan0 and 10.20.0.0/16 dev tun0. Full or split tunnel?",
+        "options": [
+          "Split; only 10.20.0.0/16 goes into tun0",
+          "Full; tun0 carries the organization's range",
+          "Full; the default route ends at the VPN",
+          "Split; wlan0 carries the 10.20.0.0/16 range"
+        ],
+        "answer": 0,
+        "explanation": "On a real device, confirm with ip route get for a public address."
+      },
+      {
+        "type": "choice",
+        "prompt": "On that split-tunnel laptop, what does the organization stop seeing?",
+        "options": [
+          "Only its connections to internal servers",
+          "Everything it does on the public internet",
+          "Only its DNS lookups for internal names",
+          "Nothing, because tun0 copies all traffic"
+        ],
+        "answer": 1,
+        "explanation": "Web browsing, downloads and any other non-internal connections go out the home link."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why do the NSA and CISA treat a VPN gateway as a high-value target?",
+        "options": [
+          "It stores every user's browsing history in plain text",
+          "It's the only device that can't be patched in place",
+          "It decrypts all traffic for every site on the internet",
+          "It's reachable from the whole internet and leads into the network"
+        ],
+        "answer": 3,
+        "explanation": "Exploiting it can give credentials, code execution and a path inside. Hardening: validated products, MFA, prompt patching, disabling unneeded features."
+      }
+    ],
+    "IPsec and tunnels": [
+      {
+        "type": "choice",
+        "prompt": "Why could the router read the sensor report through the GRE tunnel but not through ESP?",
+        "options": [
+          "GRE doesn't encrypt; ESP does",
+          "ESP compresses; GRE does not",
+          "GRE uses UDP; ESP uses TCP",
+          "ESP hides the outer header too"
+        ],
+        "answer": 0,
+        "explanation": "GRE carried the inner packet as readable bytes after its header; the router saw only ESP's outer header, SPI and sequence number."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the ESP capture, what can an observer still learn?",
+        "options": [
+          "The inner hosts and ports, but not what was said",
+          "The HTTP request line, but not the response body",
+          "Gateway addresses, SPI, sequence numbers, sizes and timing",
+          "Nothing at all, since ESP hides every header"
+        ],
+        "answer": 2,
+        "explanation": "Enough to know the two sites talk, when and roughly how much; not which hosts, ports or content."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why must real IPsec deployments use IKE instead of this lab's static keys?",
+        "options": [
+          "Static keys never change, so one leak exposes all past and future traffic",
+          "Static keys are too short for HMAC-SHA256 to accept",
+          "Static keys only work when both gateways share a subnet",
+          "Static keys force AH instead of ESP on every link"
+        ],
+        "answer": 0,
+        "explanation": "IKE authenticates the peers, negotiates fresh keys and replaces them regularly."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which IPsec protocol encrypts the inner packet?",
+        "options": [
+          "AH",
+          "GRE",
+          "ESP",
+          "IKE"
+        ],
+        "answer": 2,
+        "explanation": "AH has no enc key because it doesn't encrypt; GRE isn't IPsec and encrypts nothing."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: split or full? Ask the kernel": [
+      {
+        "type": "choice",
+        "prompt": "What is your verdict for the mystery laptop?",
+        "options": [
+          "Split tunnel",
+          "Full tunnel",
+          "No tunnel",
+          "Both at once"
+        ],
+        "answer": 0,
+        "explanation": "The default route uses wan0 and 203.0.113.80 leaves through the home link."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does 198.51.100.25 go into vpn0 even though the tunnel is split?",
+        "options": [
+          "The default route points at vpn0 for every public address",
+          "The kernel sends partner addresses into any tunnel it finds",
+          "vpn0 is chosen because 198.51.100.25 is a private address",
+          "A more specific route, 198.51.100.0/24, sends it into the tunnel"
+        ],
+        "answer": 3,
+        "explanation": "A split tunnel can still carry some public traffic; only ip route get for the address tells you."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which interface does 203.0.113.80 leave through?",
+        "accepted": [
+          "wan0",
+          "dev wan0"
+        ],
+        "explanation": "via 192.0.2.1 dev wan0, so Northstar doesn't see that traffic."
+      }
+    ],
+    "Part 2: build an AH tunnel": [
+      {
+        "type": "choice",
+        "prompt": "Why does ah.sh have only an auth key and no enc key?",
+        "options": [
+          "AH reuses ESP's key",
+          "AH doesn't encrypt",
+          "IKE adds the enc key",
+          "enc is set by reqid 2"
+        ],
+        "answer": 1,
+        "explanation": "AH only adds an integrity check."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a working run print?",
+        "options": [
+          "0% packet loss, then the sensor report line",
+          "100% packet loss, then an empty line",
+          "0% packet loss, then an ip error line",
+          "The report line, then 100% packet loss"
+        ],
+        "answer": 0,
+        "explanation": "The same two lines that ended Step 3's ESP run. It also leaves ah.pcap."
+      },
+      {
+        "type": "choice",
+        "prompt": "The ping shows 100% packet loss. What is the usual cause?",
+        "options": [
+          "The AH tunnel needs an enc key to pass ping",
+          "A typo in one gateway's mirror-image policy",
+          "tcpdump is holding the interface open",
+          "The lab needs sudo to build an AH tunnel"
+        ],
+        "answer": 1,
+        "explanation": "A state and a policy don't match; check every proto ah, reqid 2 and SPI."
+      }
+    ],
+    "Part 3: read the wire": [
+      {
+        "type": "choice",
+        "prompt": "What follows the AH header in each line of the AH capture?",
+        "options": [
+          "Only the outer addresses and a byte count",
+          "An encrypted blob with no readable fields",
+          "A GRE header and then the outer addresses",
+          "The inner packet, with 10.20.30.70 and 10.30.10.20"
+        ],
+        "answer": 3,
+        "explanation": "AH leaves the inner packet readable."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the Step 4 count on ah.pcap show?",
+        "options": [
+          "Above 0, so the report text is in the capture",
+          "Exactly 0, so AH hid the report text",
+          "Exactly 0, because AH drops HTTP traffic",
+          "Above 0, but only inside the icv value"
+        ],
+        "answer": 0,
+        "explanation": "It was 4 in the run behind this lesson."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which two SPIs appear in the AH lines? Give them as the lesson's script sets them, smaller first, separated by a comma.",
+        "accepted": [
+          "0x3003, 0x4004",
+          "0x00003003, 0x00004004"
+        ],
+        "explanation": "One SPI per direction."
+      }
+    ],
+    "Part 4: read an AH security association": [
+      {
+        "type": "choice",
+        "prompt": "Which way does the printed SA carry traffic?",
+        "options": [
+          "Headquarters to field station, one way",
+          "Both ways between the two gateways",
+          "Field station to headquarters, one way",
+          "Laptop to headquarters, one way"
+        ],
+        "answer": 2,
+        "explanation": "src 198.51.100.2 (field station) dst 203.0.113.2 (headquarters)."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is that SA's SPI?",
+        "accepted": [
+          "0x4004",
+          "0x00004004"
+        ],
+        "explanation": "proto ah spi 0x00004004 reqid 2 mode tunnel."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which algorithm is on the auth-trunc line?",
+        "options": [
+          "hmac(sha256)",
+          "cbc(aes)",
+          "rfc4106(gcm(aes))",
+          "hmac(md5)"
+        ],
+        "answer": 0,
+        "explanation": "It's the only algorithm; there's no enc line because AH doesn't encrypt."
+      }
+    ],
+    "Part 5: answer from the evidence": [
+      {
+        "type": "choice",
+        "prompt": "Does the report's text appear in the AH capture, and the private addresses?",
+        "options": [
+          "The text yes, the addresses no",
+          "The addresses yes, the text no",
+          "Yes to both",
+          "No to both"
+        ],
+        "answer": 2,
+        "explanation": "-A printed GET /index.txt, the Server: line and the report; the inner header shows 10.20.30.70 and 10.30.10.20."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of GRE, AH and ESP show an SPI?",
+        "options": [
+          "ESP and AH",
+          "GRE and AH",
+          "GRE and ESP",
+          "Only ESP"
+        ],
+        "answer": 0,
+        "explanation": "GRE and AH both show the inner packet; ESP shows only the outer addresses."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does AH add, and who benefits?",
+        "options": [
+          "Encryption of the inner packet, for the observer on the path",
+          "Replay protection, for the observer on the path",
+          "Compression of the inner packet, for both gateways",
+          "Integrity and proof of origin, for the receiving gateway"
+        ],
+        "answer": 3,
+        "explanation": "These hand-made SAs have replay-window 0, so replays aren't caught. AH hides nothing from the observer."
+      },
+      {
+        "type": "self",
+        "prompt": "Write two sentences for Northstar's IT lead explaining why the field-station link must use ESP, not GRE or AH.",
+        "expected": "GRE and AH leave the field station's traffic, including sensor reports and any passwords, readable to every network between the sites; ESP negotiated with IKE hides that content and the link still works. The report text appears in the GRE and AH captures and not in the ESP capture.",
+        "explanation": "A strong answer cites the evidence from your own captures."
+      }
+    ]
+  }
+}

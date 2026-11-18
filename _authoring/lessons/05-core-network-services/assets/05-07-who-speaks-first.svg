@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="450" viewBox="0 0 900 450" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Who speaks first decides what a plain nc connection shows. An SSH server and an SMTP server send a banner as soon as the connection opens, so nc prints it: SSH-2.0-OpenSSH_9.6p1 or 220 mail.lab.test. An HTTP server waits for a request, so nc gets nothing until curl sends one and reads the Server header. A TLS server waits for the client's first handshake message, so nc gets nothing; openssl s_client starts the handshake and shows the certificate.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<rect x="0" y="0" width="900" height="450" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Who speaks first: why nc sees some services and not others</text>
+<rect x="20" y="55" width="200" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="120" y="82" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">SSH (2222)</text>
+<text x="120" y="103" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">server speaks first</text>
+<text x="50" y="140" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">nc</text>
+<text x="190" y="140" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">server</text>
+<line x1="50" y1="148" x2="50" y2="330" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="190" y1="148" x2="190" y2="330" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="50" y1="175" x2="188" y2="175" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="120" y="168" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">connect</text>
+<line x1="190" y1="225" x2="52" y2="225" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<text x="120" y="217" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">banner</text>
+<rect x="20" y="345" width="200" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="120" y="370" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">SSH-2.0-OpenSSH_9.6p1 ...</text>
+<text x="120" y="396" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">nc shows the banner</text>
+<rect x="240" y="55" width="200" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="340" y="82" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">SMTP (2525)</text>
+<text x="340" y="103" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">server speaks first</text>
+<text x="270" y="140" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">nc</text>
+<text x="410" y="140" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">server</text>
+<line x1="270" y1="148" x2="270" y2="330" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="410" y1="148" x2="410" y2="330" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="270" y1="175" x2="408" y2="175" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="340" y="168" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">connect</text>
+<line x1="410" y1="225" x2="272" y2="225" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<text x="340" y="217" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">banner</text>
+<rect x="240" y="345" width="200" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="340" y="370" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">220 mail.lab.test ...</text>
+<text x="340" y="396" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">nc shows the banner</text>
+<rect x="460" y="55" width="200" height="60" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="560" y="82" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">HTTP (80)</text>
+<text x="560" y="103" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">client must ask</text>
+<text x="490" y="140" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">nc</text>
+<text x="630" y="140" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">server</text>
+<line x1="490" y1="148" x2="490" y2="330" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="630" y1="148" x2="630" y2="330" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="490" y1="175" x2="628" y2="175" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="560" y="168" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">connect</text>
+<text x="560" y="230" font-size="12" text-anchor="middle" font-weight="bold" fill="#b54708">silence</text>
+<line x1="490" y1="270" x2="628" y2="270" stroke="#344054" stroke-width="2" marker-end="url(#ar)" stroke-dasharray="6 4"/>
+<text x="560" y="262" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">a client must send first</text>
+<rect x="460" y="345" width="200" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="560" y="370" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">(nothing until a request)</text>
+<text x="560" y="396" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">use curl -sI: Server header</text>
+<rect x="680" y="55" width="200" height="60" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="780" y="82" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">TLS (8443)</text>
+<text x="780" y="103" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">client must start TLS</text>
+<text x="710" y="140" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">nc</text>
+<text x="850" y="140" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">server</text>
+<line x1="710" y1="148" x2="710" y2="330" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="850" y1="148" x2="850" y2="330" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="710" y1="175" x2="848" y2="175" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="780" y="168" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">connect</text>
+<text x="780" y="230" font-size="12" text-anchor="middle" font-weight="bold" fill="#b54708">silence</text>
+<line x1="710" y1="270" x2="848" y2="270" stroke="#344054" stroke-width="2" marker-end="url(#ar)" stroke-dasharray="6 4"/>
+<text x="780" y="262" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">a client must send first</text>
+<rect x="680" y="345" width="200" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="780" y="370" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">(nothing until ClientHello)</text>
+<text x="780" y="396" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">use openssl s_client: certificate</text>
+<text x="450" y="440" font-size="13" text-anchor="middle" font-weight="normal" fill="#667085">Silence is evidence too, but it never earns high confidence on its own.</text>
+</svg>

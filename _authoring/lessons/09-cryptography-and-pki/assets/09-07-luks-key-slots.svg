@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How a LUKS2 container is laid out, as in the lab's vault.img. The first 16 MiB hold the plaintext header, which starts with the LUKS magic, and the key slots. Slot 0 holds the volume key encrypted under the first passphrase, after a slow Argon2id hash; slot 1 holds the same volume key encrypted under the recovery passphrase. The data area after offset 16,777,216 is encrypted with AES-XTS under the volume key. Adding or removing a passphrase only changes a slot. Destroying the header destroys every copy of the volume key, so the data can't be decrypted.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="430" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">LUKS: passphrases unlock key slots, the volume key unlocks the data</text>
+<rect x="20" y="60" width="330" height="220" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="185" y="85" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Header and key slots (16 MiB)</text>
+<text x="185" y="105" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">readable: LUKS magic, cipher, offsets</text>
+<rect x="40" y="120" width="290" height="60" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="185" y="145" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">slot 0: volume key</text>
+<text x="185" y="165" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">encrypted under passphrase 1</text>
+<rect x="40" y="200" width="290" height="60" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="185" y="225" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">slot 1: volume key</text>
+<text x="185" y="245" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">encrypted under passphrase 2</text>
+<rect x="380" y="60" width="500" height="220" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="630" y="85" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Data area (from offset 16,777,216)</text>
+<text x="630" y="130" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">AES-XTS (aes-xts-plain64), 512-bit key</text>
+<text x="630" y="155" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">encrypted under the volume key only</text>
+<text x="630" y="200" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">luksFormat doesn't wipe it: old bytes stay</text>
+<text x="630" y="220" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">until written through the unlocked device</text>
+<line x1="330" y1="150" x2="378" y2="150" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="330" y1="230" x2="378" y2="230" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="300" width="160" height="50" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="100" y="322" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">pass1.txt</text>
+<text x="100" y="340" font-size="11.5" text-anchor="middle" font-weight="normal" fill="#475467">Argon2id, slow</text>
+<rect x="200" y="300" width="160" height="50" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="280" y="322" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">pass2.txt</text>
+<text x="280" y="340" font-size="11.5" text-anchor="middle" font-weight="normal" fill="#475467">Argon2id, slow</text>
+<line x1="30" y1="300" x2="30" y2="150" stroke="#344054" stroke-width="2"/>
+<line x1="30" y1="150" x2="38" y2="150" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="280" y1="300" x2="260" y2="262" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="380" y="300" width="500" height="110" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="630" y="325" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">What follows from this design</text>
+<text x="630" y="350" font-size="12.5" text-anchor="middle" font-weight="normal" fill="#1d2939">Add or kill a passphrase: only its slot changes, no re-encryption.</text>
+<text x="630" y="372" font-size="12.5" text-anchor="middle" font-weight="normal" fill="#1d2939">Kill slot 0: pass2.txt still opens the volume.</text>
+<text x="630" y="394" font-size="12.5" text-anchor="middle" font-weight="normal" fill="#1d2939">Destroy the header: no copy of the volume key is left.</text>
+</svg>

@@ -1,0 +1,25 @@
+REVIEW RECORD injection (Lesson 8.5, Injection: when data becomes code)
+DATE: 2026-11-17
+CHECK 1: PASS 17 facts sourced in this chat (CISA alerts of March 25 and July 10, 2024, the CVE-2024-20399 record, CWE-78, CWE-89, OWASP cheat sheets, Python subprocess, shlex, ipaddress and sqlite3 docs for 3 and 3.10)
+CHECK 2: FIXED 25 bash blocks run in WSL2 as learner (wsl-out\out-08-05-injection.txt): outputs match once log timestamps are masked; Parts 1, 2 and 5 rerun with the learner's edits (extras8.sh): 2 then 4 rows, 2 then 0 rows, 0 / 3 / exit 2, and 5 WARNING lines with the O'Brien lookup; Part 8's check_staffdb.py fails first and passes 12 of 12 with the lesson's answer; Part 5's answer showed a 7:command line that no command in its block printed (see FIXES)
+CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 8, 22 choice and 5 fill items); no wrong key; quiz 0:9 1:5 2:4 3:4 (unchanged); module test 0:1 1:1 3:1
+CHECK 4: FIXED comments true; no em dash; 23 links 200; minutes 145 plausible; Try it answers 2 to 5 had blocks indented 3 spaces (4 broken spans), reindented to 4: 0 broken spans, answer list 1 to 8 in order; picture added
+CHECK 5: PASS module check, see documentation.txt
+CHECK 6: FIXED row 18 items for this lesson: the "IPv4 addresses written with leading zeros" option is false on Python 3.9.5 and later (ipaddress docs; ip_address('010.0.0.1') raises ValueError in WSL2), the hexadecimal option is false (not a dotted address), and the IPv6 scope answer is true (scope text may be anything non-empty without %, ip_address('fe80::1%;echo INJECTED') parses in WSL2); November 17 indent item closed for 08-05
+FIXES:
+- 08-05-injection.md Try it answers: 36 lines shifted from 3 to 4 spaces (~/m8/reindent8.py), no wording change
+- 08-05-injection.md Try it Part 5: block adds "grep -n '^command' count_fails_list.py" with its comment, so the answer's first line comes from a command the learner ran; Expected names it
+- 08-05-injection.md: picture assets/08-05-data-or-code.svg before "An analogy: a paper form with boxes.", alt text and a lead-in
+SOURCES:
+- SQL injection alert, March 25, 2024, prompted by SQLi in a managed file transfer application: https://www.cisa.gov/news-events/alerts/2024/03/25/cisa-and-fbi-release-secure-design-alert-urge-manufacturers-eliminate-sql-injection-vulnerabilities (date from the URL; page body says "Today")
+- OS command injection alert, July 10, 2024, CVE-2024-20399, CVE-2024-3400, CVE-2024-21887, network edge devices, "unauthenticated malicious actors": https://www.cisa.gov/news-events/alerts/2024/07/10/cisa-and-fbi-release-secure-design-alert-eliminating-os-command-injection-vulnerabilities
+- CVE-2024-20399 needs Administrator credentials: https://cveawg.mitre.org/api/cve/CVE-2024-20399 (the NVD page is script-rendered; the CVE record holds the same text)
+- CWE-78 name and "use library calls rather than external processes": https://cwe.mitre.org/data/definitions/78.html; CWE-89 name, "could modify the intended SQL command", minimum privileges: https://cwe.mitre.org/data/definitions/89.html
+- OWASP command injection defense options 1 to 3 and the metacharacters & | ; $ > < ` \ ! ' " ( ): https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html
+- OWASP SQLi primary defenses, "STRONGLY DISCOURAGED", "Do not manually escape...", separate DB users, no DBA rights, least privilege under Hardening: https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+- subprocess won't implicitly call a shell; metacharacters pass safely; Windows batch-file exception; shell=True quoting is the application's job: https://docs.python.org/3/library/subprocess.html
+- shlex.quote "one token"; Unix shells only: https://docs.python.org/3/library/shlex.html
+- ip_address ValueError; scope_id; scope only non-empty without %; leading zeros rejected since 3.9.5: https://docs.python.org/3/library/ipaddress.html
+- placeholders; ProgrammingError for more than one statement; mode=ro example: https://docs.python.org/3/library/sqlite3.html; Python 3.10 raised Warning: https://docs.python.org/3.10/library/sqlite3.html
+FOR OWNER: none
+VERIFY LATER: none

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="420" viewBox="0 0 860 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Two gates for every file access by a confined process. A web server running as www-data asks to read a file. First the ordinary permission check (DAC: owner, group, others, set by the file's owner); if it refuses, the access is denied. Only if it allows does the MAC check run (an AppArmor profile in enforce mode, or SELinux in enforcing); if the policy has no rule allowing it, the access is denied and logged. In complain or permissive mode the violation is logged but allowed, so that gate stops nothing.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="420" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Hardening adds a second gate after the ordinary permission check</text>
+<rect x="30" y="90" width="170" height="90" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="115" y="116" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">web server process</text>
+<text x="115" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">runs as www-data</text>
+<text x="115" y="160" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">asks to read a file</text>
+<line x1="200" y1="135" x2="250" y2="135" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="252" y="80" width="190" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="347" y="106" font-size="14" text-anchor="middle" font-weight="bold" fill="#175cd3">Gate 1: DAC</text>
+<text x="347" y="130" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">owner / group / others bits</text>
+<text x="347" y="150" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">set by the file's owner</text>
+<text x="347" y="170" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">(Lesson 3.2)</text>
+<line x1="442" y1="135" x2="492" y2="135" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="467" y="125" font-size="11" text-anchor="middle" font-weight="normal" fill="#067647">allowed</text>
+<rect x="494" y="80" width="190" height="110" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="589" y="106" font-size="14" text-anchor="middle" font-weight="bold" fill="#b54708">Gate 2: MAC</text>
+<text x="589" y="130" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">AppArmor profile / SELinux</text>
+<text x="589" y="150" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">central policy; owner</text>
+<text x="589" y="170" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">can't override it</text>
+<line x1="684" y1="135" x2="734" y2="135" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="709" y="125" font-size="11" text-anchor="middle" font-weight="normal" fill="#067647">allowed</text>
+<rect x="736" y="104" width="96" height="62" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="784" y="140" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">access</text>
+<line x1="347" y1="190" x2="347" y2="236" stroke="#b42318" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="277" y="238" width="140" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="347" y="263" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">denied</text>
+<line x1="589" y1="190" x2="589" y2="236" stroke="#b42318" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="519" y="238" width="140" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="589" y="263" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">denied</text>
+<text x="347" y="300" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">no matching permission bit</text>
+<text x="589" y="300" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">policy has no rule allowing it</text>
+<rect x="30" y="326" width="800" height="74" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="1"/>
+<text x="46" y="350" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">Gate 2 only works if it is switched on and enforcing:</text>
+<text x="46" y="372" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">enforce / enforcing = blocks and logs.   complain / permissive = logs but allows.   no profile = not confined at all.</text>
+<text x="46" y="392" font-size="11" text-anchor="start" font-weight="normal" fill="#667085">Check: cat /sys/module/apparmor/parameters/enabled, then sudo aa-status (Ubuntu) or getenforce (Red Hat family).</text>
+</svg>

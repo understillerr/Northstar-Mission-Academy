@@ -1,0 +1,238 @@
+{
+  "lesson": "hunt-to-detection",
+  "sections": {
+    "From hunt to detection": [
+      {
+        "type": "choice",
+        "prompt": "Why does the exception require both the host list and the exact command line?",
+        "options": [
+          "So the approval can't be borrowed by other hosts or other commands",
+          "So the Sigma backend can compile the rule without errors",
+          "So analysts can see who approved the change record",
+          "So the rule fires less than 48 times a day per host"
+        ],
+        "answer": 0,
+        "explanation": "Requiring both keeps the exception the size of the approval."
+      },
+      {
+        "type": "choice",
+        "prompt": "Version 2 had zero failed samples and 52 backtest alerts. Is it ready to page someone?",
+        "options": [
+          "Yes: zero failed samples means it's ready for paging",
+          "Not yet: it needs grouping, a triage note and time before stable",
+          "Yes, once the backtest alerts are cut from 52 to zero",
+          "Not yet: it must first be mapped to a second technique"
+        ],
+        "answer": 1,
+        "explanation": "It would fire once per run, about 48 times a day for one task."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which gap from Lesson 19.3 can the YARA rule cover that the Sigma rule can't?",
+        "options": [
+          "db01's missing 4698",
+          "lt-12's silence",
+          "files02's Linux",
+          "ws09's missing Sysmon"
+        ],
+        "answer": 3,
+        "explanation": "The task's XML file exists on the host whether or not Sysmon is running."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the Sigma rule key on behavior while the YARA rule is a triage aid?",
+        "options": [
+          "String rules are easy to evade with one edit",
+          "YARA can only scan files on Linux hosts",
+          "Sigma rules can't match command lines",
+          "YARA rules alert too slowly to page anyone"
+        ],
+        "answer": 0,
+        "explanation": "Option spellings are host artifacts, in the middle of the Pyramid of Pain."
+      }
+    ],
+    "Detection and mitigation mapping": [
+      {
+        "type": "choice",
+        "prompt": "A colleague marks M1047 \"done\" because 4698 auditing is on everywhere except db01. What's wrong?",
+        "options": [
+          "4698 auditing must be on everywhere, including db01, first",
+          "M1047 only applies to Linux cron jobs, not Windows tasks",
+          "M1047 for T1053.005 is about reviewing task permissions, not logging",
+          "M1047 is a detection strategy, so it can't be marked done"
+        ],
+        "answer": 2,
+        "explanation": "4698 auditing is a detection data source. The mitigation is still not started."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why list the analytic's log sources beside Northstar's detections instead of only counting detections?",
+        "options": [
+          "Counting hides what's missing; the list shows where to work next",
+          "Counting overstates coverage only for PowerShell techniques",
+          "The list is what ATT&CK requires before a rule can be shared",
+          "Detections can only be counted once they reach stable status"
+        ],
+        "answer": 0,
+        "explanation": "Northstar uses one of the six events the analytic names."
+      },
+      {
+        "type": "choice",
+        "prompt": "For T1059.001, which PowerShell event records the text of the code it runs?",
+        "options": [
+          "4103",
+          "400",
+          "4104",
+          "403"
+        ],
+        "answer": 2,
+        "explanation": "Script block logging (Lesson 7.5)."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Does the exception hide a changed script?": [
+      {
+        "type": "choice",
+        "prompt": "What does the test print for the changed command?",
+        "options": [
+          "PASS  positive, and 0 failed",
+          "FAIL  positive, and 1 failed",
+          "PASS  negative, and 0 failed",
+          "No line: the event is excluded"
+        ],
+        "answer": 0,
+        "explanation": "The rule alerts on the changed command."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does collect2.ps1 on lab-02 still alert?",
+        "options": [
+          "lab-02 isn't on the exception's host list",
+          "The change record expired before the test",
+          "Sysmon on lab-02 marks the event as new",
+          "The exception matches only the exact approved command line"
+        ],
+        "answer": 3,
+        "explanation": "A different script on the same host, with the same task, is treated like any other scheduled PowerShell."
+      }
+    ],
+    "Part 2: Evade the YARA rule": [
+      {
+        "type": "choice",
+        "prompt": "What does the scan show for VendorUpdaterSvc after the edit?",
+        "options": [
+          "a match, like PortalSync",
+          "no match, while PortalSync still matches",
+          "an error from the assert",
+          "no match, for every task file"
+        ],
+        "answer": 1,
+        "explanation": "Only the spelling of its options changed."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the edited task still do?",
+        "options": [
+          "Runs PowerShell every 30 minutes",
+          "Nothing: it no longer runs",
+          "Runs a different program",
+          "Runs once and deletes itself"
+        ],
+        "answer": 0,
+        "explanation": "That's why the Sigma rule keys on the behavior."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where do option spellings sit on the Pyramid of Pain?",
+        "options": [
+          "Hash values, at the bottom",
+          "Host artifacts, in the middle",
+          "TTPs, at the top",
+          "Tools, near the top"
+        ],
+        "answer": 1,
+        "explanation": "Changing them costs the attacker one edit."
+      }
+    ],
+    "Part 3: Map a second technique": [
+      {
+        "type": "fill",
+        "prompt": "Which detection strategy does ATT&CK give for T1059.001?",
+        "accepted": [
+          "DET0455",
+          "DET0455: Abuse of PowerShell for Arbitrary Execution"
+        ],
+        "explanation": "With analytic AN1252."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which log source appears in both techniques' lists?",
+        "options": [
+          "Sysmon event 7",
+          "PowerShell event 4104",
+          "Security event 4698",
+          "Sysmon event 1"
+        ],
+        "answer": 3,
+        "explanation": "Only that one."
+      },
+      {
+        "type": "choice",
+        "prompt": "How many mitigations does the map list for T1059.001?",
+        "options": [
+          "Five",
+          "Two",
+          "Six",
+          "Seven"
+        ],
+        "answer": 0,
+        "explanation": "Mitigations are separate from the detection strategy."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's the next gap to check?",
+        "options": [
+          "Northstar has no rule for Sysmon event 1 on any host",
+          "The YARA rule doesn't cover the four task files",
+          "Northstar's tested rule uses none of PowerShell's own log events",
+          "The exception doesn't name a review date"
+        ],
+        "answer": 2,
+        "explanation": "Event 4104 would have shown what VendorUpdaterSvc's encoded command did."
+      }
+    ],
+    "Part 4: Write the exception record": [
+      {
+        "type": "choice",
+        "prompt": "What does the block print once every TODO is replaced?",
+        "options": [
+          "no TODO left",
+          "0 TODO lines",
+          "record complete",
+          "TODO list empty"
+        ],
+        "answer": 0,
+        "explanation": "On the first run, seven numbered lines end in TODO."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which is something the exception does not cover?",
+        "options": [
+          "The approved command on lab-01 to lab-04",
+          "Task Scheduler as the parent process",
+          "The same command on another host, such as ws14",
+          "The review date of 2027-02-10"
+        ],
+        "answer": 2,
+        "explanation": "Any other script or argument still alerts too."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your exception record.",
+        "expected": "Change record CHG-2026-311; owner jdoe; hosts lab-01, lab-02, lab-03 and lab-04 only; parent process the Task Scheduler service (svchost.exe -k netsvcs -p -s Schedule); exact command line powershell.exe -NoProfile -File \\\\files02\\it$\\inventory\\collect.ps1, deployed in the doubled form of rule-v2-backend.yml; review date 2027-02-10. Not covered: the same command on any other host still alerts (ws14 in the samples); any other script or argument still alerts (collect2.ps1 in Part 1); the exception depends on Sysmon event 1 from those laptops, so it says nothing about hosts without Sysmon.",
+        "explanation": "Use only facts from this lesson."
+      }
+    ]
+  }
+}

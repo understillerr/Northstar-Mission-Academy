@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="520" viewBox="0 0 860 520" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Boot chain of trust: UEFI firmware checks the boot loader against db and dbx (Secure Boot), the boot loader checks the kernel, the kernel checks its drivers; each stage is also measured into the TPM's PCRs, which a server can check later through a signed quote</title>
+<rect x="0" y="0" width="860" height="520" fill="#ffffff"/>
+<text x="430" y="28" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Boot chain of trust: each stage checks the next before it runs</text>
+<text x="430" y="54" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Secure Boot and Trusted Boot BLOCK untrusted code. They check who signed it, not whether it has bugs.</text>
+<rect x="20" y="120" width="170" height="76" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="2"/>
+<text x="105" y="145" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">1 Firmware</text>
+<text x="105" y="166" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">UEFI, on the</text>
+<text x="105" y="184" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">motherboard chip</text>
+<line x1="190" y1="158" x2="227" y2="158" stroke="#175cd3" stroke-width="3"/>
+<polygon points="227,152 227,164 235,158" fill="#175cd3"/>
+<rect x="235" y="120" width="170" height="76" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="2"/>
+<text x="320" y="145" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">2 Boot loader</text>
+<text x="320" y="166" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Windows Boot Manager</text>
+<text x="320" y="184" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">or shim + GRUB</text>
+<line x1="405" y1="158" x2="442" y2="158" stroke="#175cd3" stroke-width="3"/>
+<polygon points="442,152 442,164 450,158" fill="#175cd3"/>
+<rect x="450" y="120" width="170" height="76" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="2"/>
+<text x="535" y="145" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">3 Kernel</text>
+<text x="535" y="166" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">core of the</text>
+<text x="535" y="184" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">operating system</text>
+<line x1="620" y1="158" x2="657" y2="158" stroke="#175cd3" stroke-width="3"/>
+<polygon points="657,152 657,164 665,158" fill="#175cd3"/>
+<rect x="665" y="120" width="170" height="76" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="2"/>
+<text x="750" y="145" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">4 Drivers, the rest</text>
+<text x="750" y="166" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">boot drivers, then</text>
+<text x="750" y="184" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">antivirus and EDR</text>
+<text x="212" y="88" font-size="12" text-anchor="middle" font-weight="bold" fill="#175cd3">Secure Boot:</text>
+<text x="212" y="104" font-size="12" text-anchor="middle" font-weight="normal" fill="#175cd3">signer in db, not in dbx</text>
+<text x="427" y="88" font-size="12" text-anchor="middle" font-weight="bold" fill="#175cd3">Trusted Boot:</text>
+<text x="427" y="104" font-size="12" text-anchor="middle" font-weight="normal" fill="#175cd3">kernel signature</text>
+<text x="642" y="88" font-size="12" text-anchor="middle" font-weight="bold" fill="#175cd3">kernel checks</text>
+<text x="642" y="104" font-size="12" text-anchor="middle" font-weight="normal" fill="#175cd3">boot drivers</text>
+<line x1="105" y1="196" x2="105" y2="282" stroke="#067647" stroke-width="2" stroke-dasharray="6 5"/>
+<polygon points="99,282 111,282 105,290" fill="#067647"/>
+<line x1="320" y1="196" x2="320" y2="282" stroke="#067647" stroke-width="2" stroke-dasharray="6 5"/>
+<polygon points="314,282 326,282 320,290" fill="#067647"/>
+<line x1="535" y1="196" x2="535" y2="282" stroke="#067647" stroke-width="2" stroke-dasharray="6 5"/>
+<polygon points="529,282 541,282 535,290" fill="#067647"/>
+<line x1="750" y1="196" x2="750" y2="282" stroke="#067647" stroke-width="2" stroke-dasharray="6 5"/>
+<polygon points="744,282 756,282 750,290" fill="#067647"/>
+<text x="115" y="248" font-size="12" text-anchor="start" font-weight="normal" fill="#067647">measured (hashed) into the TPM</text>
+<rect x="20" y="290" width="820" height="86" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="40" y="316" font-size="14" text-anchor="start" font-weight="bold" fill="#067647">TPM: Platform Configuration Registers (PCRs)</text>
+<text x="40" y="340" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">extend: PCR = hash(old PCR value + new measurement)</text>
+<text x="40" y="362" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">the final value depends on every measurement and on their order</text>
+<line x1="755" y1="376" x2="755" y2="402" stroke="#067647" stroke-width="2"/>
+<polygon points="749,402 761,402 755,410" fill="#067647"/>
+<rect x="640" y="410" width="200" height="74" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="1"/>
+<text x="740" y="432" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">attestation server</text>
+<text x="740" y="452" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">sends a nonce; the TPM signs</text>
+<text x="740" y="468" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">a quote; it checks the log</text>
+<text x="20" y="432" font-size="13" text-anchor="start" font-weight="bold" fill="#067647">Measured Boot RECORDS what actually loaded:</text>
+<text x="20" y="452" font-size="13" text-anchor="start" font-weight="bold" fill="#067647">evidence a server can check afterward.</text>
+<text x="20" y="488" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">A boot loader in both db and dbx does not run: dbx wins.</text>
+<text x="20" y="506" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">Patching without revocation leaves old signed loaders trusted.</text>
+</svg>

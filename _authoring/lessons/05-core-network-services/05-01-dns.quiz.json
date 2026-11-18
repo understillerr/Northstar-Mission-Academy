@@ -1,0 +1,271 @@
+{
+  "lesson": "dns",
+  "sections": {
+    "DNS resolution and records": [
+      {
+        "type": "choice",
+        "prompt": "A stub resolver, a recursive resolver and an authoritative server all take part in one lookup. Which one walks the tree and keeps a cache?",
+        "options": [
+          "The recursive resolver, from the root down to the authority",
+          "The stub resolver on the workstation, before it asks anyone",
+          "The authoritative server, which caches every zone it is asked about",
+          "The root server, which hands back the final address and caches it"
+        ],
+        "answer": 0,
+        "explanation": "The stub only hands over the question. The recursive resolver walks from the root to the authoritative server and caches the answer; the authority answers only for its own zone."
+      },
+      {
+        "type": "choice",
+        "prompt": "dig shows status: NOERROR, flags: qr rd ra and an empty ANSWER SECTION. What does that tell you?",
+        "options": [
+          "The name does not exist anywhere in the zone",
+          "The server refused to answer because recursion is off",
+          "The answer was cached and so was left out of the reply",
+          "The name exists but has no record of the type you asked for"
+        ],
+        "answer": 3,
+        "explanation": "NOERROR means the name is real; an empty answer means nothing of that type. That is NODATA. ra shows the server offers recursion, and no aa means it isn't the authority."
+      },
+      {
+        "type": "choice",
+        "prompt": "A browser opens the wrong site for portal.lab.test, but dig portal.lab.test on the same machine returns the right address. Where do you look first?",
+        "options": [
+          "The authoritative server's zone file for lab.test",
+          "The hosts file, /etc/hosts, which dig ignores",
+          "The recursive resolver's cache on the DNS server",
+          "The DNSSEC signatures on the lab.test zone"
+        ],
+        "answer": 1,
+        "explanation": "dig ignores the hosts file, but the browser's lookups go through the stub resolver, which on Ubuntu checks files before dns. getent hosts portal.lab.test shows what programs receive."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which dig flag shows that the answering server is the authority for the name? Give the two letters.",
+        "accepted": [
+          "aa",
+          "flag aa"
+        ],
+        "explanation": "aa is authoritative answer. The lab server shows aa for lab.test because it is the authority for that zone; ra would show it offers recursion."
+      }
+    ],
+    "DNS security basics": [
+      {
+        "type": "choice",
+        "prompt": "Why did source port randomization make off-path cache poisoning much harder?",
+        "options": [
+          "A forged reply must now guess the source port as well as the 16-bit ID",
+          "The resolver now drops every reply that arrives on port 53",
+          "Random ports encrypt the query so an attacker can't read the name",
+          "The authoritative server signs each reply with the port number"
+        ],
+        "answer": 0,
+        "explanation": "It added about 16 bits of unpredictability. An off-path attacker can't see the query, so a forgery must guess both the ID and the port."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't source port randomization help against an attacker on the same local network?",
+        "options": [
+          "They can only send replies to port 53, never to random ports",
+          "They can watch the real query and copy its port and ID",
+          "Local replies skip the ID check because they come from inside",
+          "The local switch rewrites the port before the reply arrives"
+        ],
+        "answer": 1,
+        "explanation": "Randomness only defeats guessing. An attacker who sees the query copies both values."
+      },
+      {
+        "type": "choice",
+        "prompt": "A manager says: \"We turned on DNSSEC, so nobody can see what sites our staff look up.\" What's wrong?",
+        "options": [
+          "DNSSEC only works for internal names, not for outside websites",
+          "DNSSEC hides lookups only when the browser uses its hosts file",
+          "DNSSEC needs DNS over HTTPS turned on before it hides anything",
+          "DNSSEC signs answers but gives no confidentiality; lookups stay readable"
+        ],
+        "answer": 3,
+        "explanation": "RFC 4033 says so directly: DNSSEC lets resolvers trust answers, but every query and answer is still readable on the network. Hiding lookups needs DoT or DoH."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the NSA advise enterprises to block DNS over HTTPS to outside resolvers, even though DoH protects privacy?",
+        "options": [
+          "Those lookups bypass the enterprise resolver's logs and blocking",
+          "DoH is slower than plain DNS and overloads the company network",
+          "DoH servers outside the company can't answer for public names",
+          "DoH turns off DNSSEC validation on every machine that uses it"
+        ],
+        "answer": 0,
+        "explanation": "The enterprise resolver never sees those queries, so its logs miss them and its blocking of malicious names doesn't apply. All DNS should go only to the designated enterprise resolver."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Add two records to a copy of the zone": [
+      {
+        "type": "fill",
+        "prompt": "What does the syntax check print when try-zone.json is valid?",
+        "accepted": [
+          "JSON OK",
+          "prints JSON OK"
+        ],
+        "explanation": "python3 -m json.tool exits cleanly and echo prints JSON OK."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the last record in the zone have no comma after it?",
+        "options": [
+          "The last record is a PTR record, which never takes a comma",
+          "The DNS server adds the final comma itself when it loads",
+          "JSON allows no comma after the last item inside a bracket",
+          "A comma there would make the TTL apply to that record only"
+        ],
+        "answer": 2,
+        "explanation": "Each new line needs its comma because another record follows it; JSON forbids a trailing comma before the closing bracket."
+      }
+    ],
+    "Part 2: Query the alias": [
+      {
+        "type": "fill",
+        "prompt": "How many records came back for docs.lab.test?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "A CNAME for docs.lab.test. and an A record for files.lab.test. with 10.20.40.30."
+      },
+      {
+        "type": "choice",
+        "prompt": "You asked only for docs.lab.test. Why did an A record for files.lab.test come back too?",
+        "options": [
+          "docs is an alias, so the server followed it to the name it points at",
+          "The server returns every record in the zone for any query",
+          "files.lab.test was cached from Part 1 and added to the reply",
+          "dig sent two queries, one for each name in the zone copy"
+        ],
+        "answer": 0,
+        "explanation": "The server followed the CNAME and added the address of its target. The log shows one query even though two records came back."
+      },
+      {
+        "type": "fill",
+        "prompt": "What rcode does your log line for the docs.lab.test query end with? Give the number.",
+        "accepted": [
+          "0",
+          "rcode=0"
+        ],
+        "explanation": "rcode=0 is no error. The line ends query docs.lab.test. A from 10.20.30.70 rcode=0."
+      }
+    ],
+    "Part 3: Tell NXDOMAIN from NODATA": [
+      {
+        "type": "choice",
+        "prompt": "portal.lab.test MX returns status: NOERROR with ANSWER: 0. What is that?",
+        "options": [
+          "NXDOMAIN: the name portal.lab.test doesn't exist",
+          "A refused query because recursion is not available",
+          "NODATA: the name exists but has no MX record",
+          "A lame answer from a server that isn't the authority"
+        ],
+        "answer": 2,
+        "explanation": "NOERROR means the name is real; zero answers means no record of that type."
+      },
+      {
+        "type": "choice",
+        "prompt": "Both queries show aa and no ra. What does that say about the lab server?",
+        "options": [
+          "It is the authority for lab.test and offers no recursion",
+          "It is a recursive resolver that cached both answers earlier",
+          "It is a stub resolver that forwards everything it is asked",
+          "It is the root server for the whole lab.test tree"
+        ],
+        "answer": 0,
+        "explanation": "aa means authoritative answer; no ra means recursion is not available."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is AUTHORITY 0 in both replies?",
+        "options": [
+          "Negative answers never carry an AUTHORITY section",
+          "dig hides the AUTHORITY section unless you add +all",
+          "The zone copy from Part 1 removed the SOA record",
+          "The lab server has no SOA record to put there"
+        ],
+        "answer": 3,
+        "explanation": "A real authoritative server would put the zone's SOA in AUTHORITY for a negative answer; the lab server has none."
+      }
+    ],
+    "Part 4: Find what a forger must match": [
+      {
+        "type": "format",
+        "prompt": "Write your request's source port and ID as port/ID (your numbers differ from the lesson's).",
+        "pattern": "^[0-9]{1,5}/[0-9]{1,5}$",
+        "example": "56359/56779",
+        "explanation": "Read them from the request line: 10.20.30.70.PORT > 10.20.30.65.53: ID+. The reply must go to that port with that ID."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two values must a forged reply copy from the real request?",
+        "options": [
+          "The TTL and the record type",
+          "The source port and the query ID",
+          "The server's IP and the MX priority",
+          "The query name and the TCP sequence number"
+        ],
+        "answer": 1,
+        "explanation": "The reply goes to exactly the request's source port and carries the same ID; that is how the workstation matches them."
+      },
+      {
+        "type": "choice",
+        "prompt": "On the reply 56779*-, what do * and - mean?",
+        "options": [
+          "* authoritative answer, - recursion not available",
+          "* recursion desired, - no error in the reply",
+          "* the answer was cached, - the query was refused",
+          "* DNSSEC signed, - no additional records follow"
+        ],
+        "answer": 0,
+        "explanation": "On the request, + means recursion desired. On the reply, * is authoritative answer and - is recursion not available."
+      }
+    ],
+    "Part 5: Read a log": [
+      {
+        "type": "choice",
+        "prompt": "(a) Which host would you investigate first, and why?",
+        "options": [
+          "10.20.30.70: it made the first queries of the log",
+          "10.20.30.71: random-looking names that failed, plus an MX lookup",
+          "10.20.30.65: it answered every query in the log",
+          "10.20.30.70: it looked up files.lab.test last"
+        ],
+        "answer": 1,
+        "explanation": "10.20.30.71 made four lookups in a row for random-looking names that all returned NXDOMAIN (rcode=3), and looked up the domain's mail server, which ordinary workstations rarely do."
+      },
+      {
+        "type": "fill",
+        "prompt": "(b) How many of 10.20.30.71's queries failed?",
+        "accepted": [
+          "4",
+          "four"
+        ],
+        "explanation": "Four rcode=3 lines, 13:28:20 to 13:28:23."
+      },
+      {
+        "type": "choice",
+        "prompt": "(b) At what rate were the failed queries sent?",
+        "options": [
+          "Four in the same second, all at once",
+          "One every five seconds, like a person typing",
+          "Two per second, spread over two minutes",
+          "One per second, a steady machine-like rate"
+        ],
+        "answer": 3,
+        "explanation": "13:28:20, :21, :22, :23. A steady rate is another sign this wasn't a person typing."
+      },
+      {
+        "type": "self",
+        "prompt": "(c) Name one thing this log can't tell you about either host.",
+        "expected": "Any of: which program on the host made the lookups; whether the host then connected to the addresses it got; any lookups through DoH or another resolver; any names resolved from its hosts file.",
+        "explanation": "The log shows queries to this server only."
+      }
+    ]
+  }
+}

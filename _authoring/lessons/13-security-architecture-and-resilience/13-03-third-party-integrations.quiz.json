@@ -1,0 +1,290 @@
+{
+  "lesson": "third-party-integrations",
+  "sections": {
+    "Third-party integrations": [
+      {
+        "type": "choice",
+        "prompt": "Why is an OAuth app with directory-write scope usually riskier than an inbound webhook from the same vendor?",
+        "options": [
+          "Webhooks are always encrypted, but OAuth tokens never are",
+          "It acts inside your tenant with its own power, from anywhere, until revoked",
+          "OAuth apps can only read, while webhooks can write",
+          "Webhooks need MFA for every delivery they send"
+        ],
+        "answer": 1,
+        "explanation": "A webhook can only send data to one endpoint you control and validate."
+      },
+      {
+        "type": "choice",
+        "prompt": "A partner's webhook signs only the body, not a timestamp. What attack is left open?",
+        "options": [
+          "Replay",
+          "Spoofing",
+          "Downgrade",
+          "Injection"
+        ],
+        "answer": 0,
+        "explanation": "A captured delivery's signature never expires."
+      },
+      {
+        "type": "choice",
+        "prompt": "What can the receiver do about it on its own?",
+        "options": [
+          "Accept only deliveries that arrive within 300 seconds",
+          "Record processed event IDs or body hashes and reject repeats",
+          "Turn off signature checks and use IP allowlisting",
+          "Ask users to confirm each delivery by email"
+        ],
+        "answer": 1,
+        "explanation": "It should also ask the partner to add a signed timestamp."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which control would have limited what a stolen Drift token could do?",
+        "options": [
+          "Longer-lived tokens that are rotated less often",
+          "Giving the integration every scope up front",
+          "Removing the integration's owner from the inventory",
+          "Restricting where the token can be used (IP allowlisting)"
+        ],
+        "answer": 3,
+        "explanation": "Also least-privilege scopes, short-lived tokens, an owner, and API-use monitoring."
+      }
+    ],
+    "Logging and key architecture": [
+      {
+        "type": "choice",
+        "prompt": "The portal's admins can log in to the central log store \"for troubleshooting.\" What does that undo?",
+        "options": [
+          "The separation of duties that makes logs trustworthy",
+          "The encryption of logs while they are in transit",
+          "The hash chain's ability to detect a missing record",
+          "The log store's backup schedule"
+        ],
+        "answer": 0,
+        "explanation": "Give the store its own admins; servers only send; deletion is two-person and logged."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why must the hash chain's anchor be stored where the log writer can't change it?",
+        "options": [
+          "The anchor is too large to keep beside the log",
+          "Anchors expire after one day on the same system",
+          "A writer who can change the log can recompute every hash",
+          "The writer needs the anchor to add new records"
+        ],
+        "answer": 2,
+        "explanation": "A complete rewrite produces a chain that verifies perfectly."
+      },
+      {
+        "type": "choice",
+        "prompt": "An attacker copies the whole bucket, including every wrapped DEK. What else do they need?",
+        "options": [
+          "The KEK, or permission to make the KMS unwrap the DEKs",
+          "The storage administrator's password",
+          "Nothing more: wrapped DEKs open the data",
+          "The hash chain's anchor file"
+        ],
+        "answer": 0,
+        "explanation": "Stealing the data isn't enough to read it."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Remove an extra scope": [
+      {
+        "type": "choice",
+        "prompt": "Which integration still has extra scopes?",
+        "options": [
+          "payroll-directory-sync",
+          "chat-assistant",
+          "survey-tool",
+          "newsletter-sync"
+        ],
+        "answer": 2,
+        "explanation": "It still has Mail.Read."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's the simplest fix for it?",
+        "options": [
+          "Remove the integration and revoke its grant, since it's unused since June 2025",
+          "Cut Mail.Read and keep the rest of its scopes",
+          "Give it an owner and review it next year",
+          "Restrict it to the vendor's IP addresses"
+        ],
+        "answer": 0,
+        "explanation": "Remove rather than adjust."
+      }
+    ],
+    "Part 2: Widen the webhook window": [
+      {
+        "type": "fill",
+        "prompt": "What tolerance does line 8 now set, in seconds?",
+        "accepted": [
+          "86400",
+          "86400 seconds"
+        ],
+        "explanation": "One day."
+      },
+      {
+        "type": "choice",
+        "prompt": "What now stops the two-hour-old replay?",
+        "options": [
+          "The timestamp tolerance check",
+          "The body signature check",
+          "Nothing: it is accepted",
+          "The processed-event ID check"
+        ],
+        "answer": 3,
+        "explanation": "REJECT event already processed (replay)."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is that weaker on its own?",
+        "options": [
+          "Event IDs are chosen by the attacker",
+          "The ID record must survive restarts and cover the whole window",
+          "The check only works on the first delivery",
+          "IDs are not part of the signed body"
+        ],
+        "answer": 1,
+        "explanation": "A restart or a second server that doesn't share the record accepts the replay."
+      }
+    ],
+    "Part 3: Rewrite history completely": [
+      {
+        "type": "choice",
+        "prompt": "What does verify say about the rewritten log?",
+        "options": [
+          "ok: 3 records, chain intact",
+          "chain broken at record 2",
+          "head does not match the anchor",
+          "0 records, file empty"
+        ],
+        "answer": 0,
+        "explanation": "The rewritten chain is internally perfect."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the anchor check say?",
+        "options": [
+          "ok: anchor matches the head",
+          "head does not match the anchor",
+          "anchor.txt doesn't exist",
+          "chain broken at record 3"
+        ],
+        "answer": 1,
+        "explanation": "Only the stored head hash reveals the rewrite."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where must the anchor be kept?",
+        "options": [
+          "In the same folder as the log file",
+          "Inside the last record of the log",
+          "On the portal server's web root",
+          "Where the writer and its admins can't change it"
+        ],
+        "answer": 3,
+        "explanation": "A separate system or a regularly sent report."
+      }
+    ],
+    "Part 4: Cut the newest record off the end": [
+      {
+        "type": "choice",
+        "prompt": "Does verify alone notice the missing newest record?",
+        "options": [
+          "No: the remaining records still link up perfectly",
+          "Yes: it reports a broken chain at the end",
+          "Yes: it counts one record fewer than expected",
+          "No: verify crashes on the shorter file"
+        ],
+        "answer": 0,
+        "explanation": "Only the anchor check shows the head hash changed."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should a scheduled check do?",
+        "options": [
+          "Run verify twice to be sure of the result",
+          "Rebuild the log from exports.log each night",
+          "Compare the head with the last anchor, and take anchors often",
+          "Delete records older than the last anchor"
+        ],
+        "answer": 2,
+        "explanation": "The newest records are the ones an intruder most wants gone."
+      }
+    ],
+    "Part 5: Lose a key": [
+      {
+        "type": "choice",
+        "prompt": "What error ends the decrypt once the KEK is moved away?",
+        "options": [
+          "FileNotFoundError naming kek-2027.key",
+          "InvalidTag from the cipher",
+          "ModuleNotFoundError naming cryptography",
+          "PermissionError on arctic-results.enc.json"
+        ],
+        "answer": 0,
+        "explanation": "No KEK, no unwrapped DEK."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does that tell you about keys?",
+        "options": [
+          "Ciphertext backups are enough to recover the data",
+          "Keys should be stored beside the data they protect",
+          "KEKs need their own protected, tested backup and recovery",
+          "A lost KEK can be rebuilt from the wrapped DEK"
+        ],
+        "answer": 2,
+        "explanation": "In a real KMS: deletion protection and waiting periods."
+      }
+    ],
+    "Part 6: Decide on a new integration": [
+      {
+        "type": "choice",
+        "prompt": "What does the review flag for chat-assistant?",
+        "options": [
+          "crm.export and api.full as extra scopes, and no owner",
+          "Mail.Read as an extra scope, and unused",
+          "any IP address as its network reach",
+          "Nothing: it passes every rule"
+        ],
+        "answer": 0,
+        "explanation": "The rules never look at data or network_reach."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should change first before approval?",
+        "options": [
+          "Name an owner for the integration",
+          "Restrict the token to vendor addresses",
+          "Agree a refresh-token lifetime",
+          "Cut the scopes to crm.read"
+        ],
+        "answer": 3,
+        "explanation": "Scope sets the most damage a stolen token can do."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which risk remains after the changes?",
+        "options": [
+          "None: least privilege removes the risk completely",
+          "A breached vendor's valid token can still read what crm.read allows",
+          "Only a risk from Northstar's own staff misusing it",
+          "The webhook could be replayed from the vendor's network"
+        ],
+        "answer": 1,
+        "explanation": "So monitor API use for unusual exports and keep a tested fast revocation."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your (a), (b) and (c) for the ADR.",
+        "expected": "(a) Cut scopes to crm.read, then name an owner, then replace any IP address with the vendor's published addresses and agree a refresh-token lifetime and revocation path. (b) The rules never check data or network_reach: add a rule flagging any IP address, and review data sensitivity with its data owner. (c) If the vendor is breached, a valid token can still read every CRM record crm.read allows; monitor API use and keep a tested fast revocation.",
+        "explanation": "Not scored. Compare with answer 6."
+      }
+    ]
+  }
+}

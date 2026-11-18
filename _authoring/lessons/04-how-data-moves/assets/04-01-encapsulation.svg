@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Encapsulation of the lesson's web request. The 74-byte HTTP request gets a 32-byte TCP header (ports 50000 to 80), then a 20-byte IP header (10.20.30.70 to 10.20.40.10, time-to-live 64), then a 14-byte Ethernet header (workstation to router), making a 140-byte frame. The router removes the Ethernet header, lowers the time-to-live to 63 and wraps the same packet in a new Ethernet header for the next link; IP addresses, ports and the request don't change.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="900" height="430" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Encapsulation: each layer wraps the one above</text>
+<text x="20" y="87" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">Application</text>
+<text x="20" y="104" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">message</text>
+<rect x="447.2" y="62" width="310.8" height="38" rx="3" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="602.6" y="86" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">HTTP request: GET / ... 74 bytes</text>
+<text x="770.0" y="86" font-size="13" text-anchor="start" font-weight="normal" fill="#667085">74 bytes</text>
+<text x="20" y="141" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">Transport</text>
+<text x="20" y="158" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">segment</text>
+<rect x="312.8" y="116" width="134.4" height="38" rx="3" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="380.0" y="140" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">TCP 32</text>
+<rect x="447.20000000000005" y="116" width="310.8" height="38" rx="3" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="602.6" y="140" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">HTTP request: GET / ... 74 bytes</text>
+<text x="770.0" y="140" font-size="13" text-anchor="start" font-weight="normal" fill="#667085">106 bytes</text>
+<text x="20" y="195" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">Internet</text>
+<text x="20" y="212" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">packet</text>
+<rect x="228.8" y="170" width="84.0" height="38" rx="3" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="270.8" y="194" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">IP 20</text>
+<rect x="312.8" y="170" width="134.4" height="38" rx="3" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="380.0" y="194" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">TCP 32</text>
+<rect x="447.20000000000005" y="170" width="310.8" height="38" rx="3" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="602.6" y="194" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">HTTP request: GET / ... 74 bytes</text>
+<text x="770.0" y="194" font-size="13" text-anchor="start" font-weight="normal" fill="#667085">126 bytes</text>
+<text x="20" y="249" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">Link</text>
+<text x="20" y="266" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">frame</text>
+<rect x="170.0" y="224" width="58.800000000000004" height="38" rx="3" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="199.4" y="248" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Eth 14</text>
+<rect x="228.8" y="224" width="84.0" height="38" rx="3" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="270.8" y="248" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">IP 20</text>
+<rect x="312.8" y="224" width="134.4" height="38" rx="3" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="380.0" y="248" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">TCP 32</text>
+<rect x="447.20000000000005" y="224" width="310.8" height="38" rx="3" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="602.6" y="248" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">HTTP request: GET / ... 74 bytes</text>
+<text x="770.0" y="248" font-size="13" text-anchor="start" font-weight="normal" fill="#667085">140 bytes</text>
+<text x="450" y="292" font-size="13" text-anchor="middle" font-weight="normal" fill="#667085">Sender wraps top to bottom; receiver unwraps bottom to top (decapsulation)</text>
+<rect x="30" y="318" width="250" height="92" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="155" y="340" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Link 1: ws to router</text>
+<text x="155" y="362" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">02:00:00:00:30:70 &gt;</text>
+<text x="155" y="378" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">02:00:00:00:30:01</text>
+<text x="155" y="398" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">ttl 64</text>
+<rect x="330" y="328" width="240" height="72" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="450" y="352" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Router: removes the frame,</text>
+<text x="450" y="370" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">lowers ttl by one, builds</text>
+<text x="450" y="388" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">a new frame for link 2</text>
+<rect x="620" y="318" width="250" height="92" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="745" y="340" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Link 2: router to portal</text>
+<text x="745" y="362" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">02:00:00:00:40:01 &gt;</text>
+<text x="745" y="378" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">02:00:00:00:40:10</text>
+<text x="745" y="398" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">ttl 63</text>
+<line x1="280" y1="364" x2="328" y2="364" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="570" y1="364" x2="618" y2="364" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+</svg>

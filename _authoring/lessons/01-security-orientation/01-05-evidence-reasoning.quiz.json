@@ -1,0 +1,337 @@
+{
+  "lesson": "evidence-reasoning",
+  "sections": {
+    "Scope and reproduction": [
+      {
+        "type": "choice",
+        "prompt": "A user reports \"email is broken.\" Which set of questions scopes it first?",
+        "options": [
+          "Which attacker, which malware, which exploit, and which country",
+          "How old the server is, who installed it, and what it cost",
+          "Who is affected, what exactly fails, where, and when it started",
+          "Whether to restart the mail server or reinstall the client"
+        ],
+        "answer": 2,
+        "explanation": "Who, what, where and when each narrow the complaint to something you can test with evidence."
+      },
+      {
+        "type": "choice",
+        "prompt": "A problem happens on your device but not the user's. Why is that useful?",
+        "options": [
+          "The cause is likely in what differs between the setups",
+          "It proves the user's report was false from the start",
+          "It shows the problem is fixed and can be closed now",
+          "It means the cause must be an attacker on their device"
+        ],
+        "answer": 0,
+        "explanation": "The difference is a clue: account, device, network or location. A problem that happens for you and not for the user, or the reverse, is itself evidence."
+      },
+      {
+        "type": "choice",
+        "prompt": "You can't reproduce a problem a user reported once yesterday. What do you write down?",
+        "options": [
+          "Nothing: an unreproduced report is not worth recording at all",
+          "That the user was mistaken, so the ticket can be closed today",
+          "Only your guess at the cause, so the next analyst can start there",
+          "What was reported, what you tried, and that it didn't reproduce"
+        ],
+        "answer": 3,
+        "explanation": "Include your steps, time and setup, and ask the user to tell you at once the next time it happens so you can observe it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Evidence shows a problem is wider than your scope. What do you do?",
+        "options": [
+          "Ignore the evidence because it falls outside the scope",
+          "Change the scope on purpose and write down that you did",
+          "Let the investigation grow to cover everything at once",
+          "Start over with a new ticket and discard the old notes"
+        ],
+        "answer": 1,
+        "explanation": "Scope is a starting point, not a cage. Change it deliberately and record the change, rather than letting it creep."
+      }
+    ],
+    "Hypotheses and controlled tests": [
+      {
+        "type": "choice",
+        "prompt": "Why is \"the network is bad\" not a useful hypothesis?",
+        "options": [
+          "It predicts nothing you can check",
+          "It names too many specific devices",
+          "Networks are never the real cause",
+          "It assumes an attacker is involved"
+        ],
+        "answer": 0,
+        "explanation": "A testable version: \"The office Wi-Fi is dropping connections, so a computer in the same room plugged in with a cable should work normally.\""
+      },
+      {
+        "type": "choice",
+        "prompt": "A colleague restarts the firewall, clears the browser cache and updates the portal at once, and the problem goes away. What can you conclude?",
+        "options": [
+          "The portal update fixed it, since it was the largest change",
+          "One of the changes, or something else, fixed it; not which",
+          "The firewall restart fixed it, since it happened first",
+          "All three changes were needed together to fix the problem"
+        ],
+        "answer": 1,
+        "explanation": "Three variables changed at once, so the cause is unknown. The problem may return and you won't know what to do."
+      },
+      {
+        "type": "choice",
+        "prompt": "When can running an informative test be the wrong first step?",
+        "options": [
+          "When the test changes only one variable and keeps the rest",
+          "When the test could prove your leading hypothesis wrong",
+          "When the problem has already been scoped and reproduced",
+          "When an attack is possible and the test would destroy evidence"
+        ],
+        "answer": 3,
+        "explanation": "Restarting or reinstalling can erase what investigators need. Preserve the evidence first, then test."
+      },
+      {
+        "type": "fill",
+        "prompt": "A test that changes one thing while keeping everything else the same is called a ___ test.",
+        "accepted": [
+          "controlled",
+          "controlled test",
+          "a controlled test"
+        ],
+        "explanation": "Any difference in the result can then be traced to that one change, like the hotspot test: same laptop, browser, page and minute, only the network changed."
+      }
+    ],
+    "Evidence, uncertainty and reproducibility": [
+      {
+        "type": "fill",
+        "prompt": "Read directly from a log: \"The login came from an IP address in another country.\" Observation or inference? Type observation or inference.",
+        "accepted": [
+          "observation",
+          "an observation"
+        ],
+        "explanation": "Read directly from a log, it is something seen. \"The account was compromised\" would be an inference: the user might be travelling or using a VPN."
+      },
+      {
+        "type": "fill",
+        "prompt": "\"The account was compromised.\" Observation or inference? Type observation or inference.",
+        "accepted": [
+          "inference",
+          "an inference"
+        ],
+        "explanation": "A login from abroad could be a compromise, the user travelling, or a VPN that makes the login appear to come from elsewhere."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why should a finding note record the hypotheses you rejected?",
+        "options": [
+          "Others can skip the work or reopen it if new evidence appears",
+          "It makes the note longer, which auditors expect to see",
+          "Rejected hypotheses prove the leading one is certain",
+          "It hides which test was run so it can't be repeated"
+        ],
+        "answer": 0,
+        "explanation": "It also shows readers you considered alternatives, which makes the finding more trustworthy."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is wrong with \"It is likely, with high confidence, that the account was compromised\"?",
+        "options": [
+          "\"Likely\" is not a word on the ICD 203 scale at all",
+          "Confidence levels may never appear in a finding note",
+          "It mixes likelihood and confidence in one sentence",
+          "It should say \"possibly\" to sound less certain"
+        ],
+        "answer": 2,
+        "explanation": "Readers can't tell which word carries the claim. Give each its own sentence and explain the basis."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: scoping": [
+      {
+        "type": "self",
+        "prompt": "Write your scoped question in one sentence.",
+        "expected": "\"Why has one researcher been sent back to the portal login page several times an hour since Monday, on both her laptop and tablet and from both office and home, when colleagues in the same office are unaffected?\"",
+        "explanation": "Your wording will differ; check it includes who, what, where and when."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is out of scope for now, and why?",
+        "options": [
+          "The portal server as a whole: only one account shows it",
+          "Her home network: the problem never happens at home",
+          "Her tablet: she does not use it for the portal at all",
+          "The login page: her password still works normally"
+        ],
+        "answer": 0,
+        "explanation": "The portal server as a whole, or other users' accounts, are out of scope because only one account shows the symptom. That changes if a second user reports it."
+      }
+    ],
+    "Part 2: reproduction": [
+      {
+        "type": "choice",
+        "prompt": "The analyst works 30 minutes on her own laptop with her own account and is not logged out. Has she reproduced the problem?",
+        "options": [
+          "Yes: she used the same portal",
+          "No: so the report must be false",
+          "No: she did not see the symptom",
+          "Yes: 30 minutes is long enough"
+        ],
+        "answer": 2,
+        "explanation": "The problem is not reproduced. That does not mean the report is false."
+      },
+      {
+        "type": "self",
+        "prompt": "List three differences between the analyst's setup and the researcher's that could matter.",
+        "expected": "Any three of: a different account, a different device, one device instead of two, a different time, a different network.",
+        "explanation": "The useful clue is that the analyst used one device and the researcher uses two."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which second attempt is closest to the researcher's setup?",
+        "options": [
+          "Her account, with her agreeing, and both her devices on",
+          "The analyst's account on a second laptop in the office",
+          "The analyst's account from home over a phone hotspot",
+          "A new test account on the analyst's laptop and tablet"
+        ],
+        "answer": 0,
+        "explanation": "Use the researcher's account, with her present and agreeing, or sit with her while she works, with both of her devices switched on."
+      }
+    ],
+    "Part 3: hypotheses": [
+      {
+        "type": "choice",
+        "prompt": "After scoring items A to E, which explanation is left standing?",
+        "options": [
+          "An attacker has her password and is logging in",
+          "A fault in her laptop or its browser",
+          "The portal server is failing for everyone",
+          "The one-login rule ends her other device's login"
+        ],
+        "answer": 3,
+        "explanation": "Each logout matches a new login (A), all logins came from her two known places (B), the one-login rule exists (C), started last Friday (D), and the tablet checks the portal every ten minutes (E)."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which item does the most against the attacker hypothesis?",
+        "options": [
+          "Item A",
+          "Item B",
+          "Item C",
+          "Item E"
+        ],
+        "answer": 1,
+        "explanation": "Every login came from Northstar's office network or her home address. Item A does the most against a laptop fault; A alone cannot separate the rule from an attacker, whose login would also end hers."
+      }
+    ],
+    "Part 4: controlled test": [
+      {
+        "type": "choice",
+        "prompt": "Which is the one thing to change in a strong controlled test?",
+        "options": [
+          "Switch the tablet off while she works on the laptop",
+          "Reset her password and change the one-login rule",
+          "Move her to a new laptop on a different network",
+          "Restart the portal server and clear her browser"
+        ],
+        "answer": 0,
+        "explanation": "Keep her account, laptop, browser, network and kind of work the same. Switching the tablet back on and seeing the logouts return makes the result stronger."
+      },
+      {
+        "type": "choice",
+        "prompt": "If the one-login rule is the cause, what does the test show?",
+        "options": [
+          "The logouts continue at the same rate",
+          "The logouts stop while the tablet is off",
+          "Logins appear from a new address",
+          "Her password stops working"
+        ],
+        "answer": 1,
+        "explanation": "If the logouts continue, the rule is not the cause and the attacker or fault explanations need a closer look. Save a copy of the week's login record first, in case an attacker is involved."
+      }
+    ],
+    "Part 5: observation or inference": [
+      {
+        "type": "fill",
+        "prompt": "1. \"The login record shows 14 logouts for her account on Wednesday.\" Type observation or inference.",
+        "accepted": [
+          "observation",
+          "an observation"
+        ],
+        "explanation": "Read from the record."
+      },
+      {
+        "type": "fill",
+        "prompt": "2. \"The tablet is logging her laptop out.\" Type observation or inference.",
+        "accepted": [
+          "inference",
+          "an inference"
+        ],
+        "explanation": "Supported by logout times in the record matching the tablet's login times."
+      },
+      {
+        "type": "fill",
+        "prompt": "3. \"All logins came from two addresses.\" Type observation or inference.",
+        "accepted": [
+          "observation",
+          "an observation"
+        ],
+        "explanation": "Read from the login record."
+      },
+      {
+        "type": "fill",
+        "prompt": "4. \"Nobody else has her password.\" Type observation or inference.",
+        "accepted": [
+          "inference",
+          "an inference"
+        ],
+        "explanation": "The login addresses support it but cannot prove it."
+      },
+      {
+        "type": "fill",
+        "prompt": "5. \"The one-login setting was switched on last Friday.\" (read from the settings history) Type observation or inference.",
+        "accepted": [
+          "observation",
+          "an observation"
+        ],
+        "explanation": "An observation if read from the settings history."
+      },
+      {
+        "type": "fill",
+        "prompt": "6. \"The problem started because of the setting change.\" Type observation or inference.",
+        "accepted": [
+          "inference",
+          "an inference"
+        ],
+        "explanation": "Supported by the dates in statement 5 and the first report on Monday."
+      }
+    ],
+    "Part 6: finding note": [
+      {
+        "type": "self",
+        "prompt": "Paste or summarize your finding note, then check it against the five-point list.",
+        "expected": "Who recorded it and when; items A to E and the Part 4 result as timed observations; a finding like \"The one-login rule is very likely ending her login on one device each time her other device logs in. Confidence is high, because the login record matches and the logouts stopped when the tablet was off.\"; the attacker called very unlikely (both known addresses), not impossible; gaps such as password reuse and why colleagues are unaffected; reproduce: log in on one device, then a second, and watch the first return to the login page.",
+        "explanation": "Not scored: fix anything that fails the list in the lesson."
+      }
+    ],
+    "Part 7: a real controlled test": [
+      {
+        "type": "self",
+        "prompt": "Your five timed entries (loads, fails, loads, fails, loads), plus one observation, one inference and a \"To reproduce\" line.",
+        "expected": "Observation like \"At 19:04, with Airplane mode on, the page did not load.\" Inference like \"The page failed because the computer had no network connection.\" Reproduce like \"On a Windows 11 PC on Wi-Fi, open a browser, switch Airplane mode on, load a site not visited today, then switch it off and reload.\"",
+        "explanation": "Your times will differ. If your result differed, your note should say so and give your tested explanation."
+      },
+      {
+        "type": "choice",
+        "prompt": "A page still appears while the connection is off. Which explanations does the lesson suggest testing?",
+        "options": [
+          "The website ignores Airplane mode",
+          "The test proves the internet is fine",
+          "The browser is infected with malware",
+          "A saved copy, or a second connection"
+        ],
+        "answer": 3,
+        "explanation": "The browser may show a copy it saved earlier, or the computer may have a cable as well as Wi-Fi. Test the idea by loading a site you have never visited."
+      }
+    ]
+  }
+}

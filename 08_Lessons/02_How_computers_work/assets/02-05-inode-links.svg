@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="400" viewBox="0 0 860 400" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>A directory maps names to inode numbers: notes.txt and hardlink.txt both point to inode 160547, which holds the metadata and points to the data; shortcut.txt is a symlink with its own inode 160716 whose contents are the name notes.txt</title>
+<rect x="0" y="0" width="860" height="400" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Names live in the directory; metadata lives in the inode</text>
+<rect x="40" y="60" width="250" height="190" rx="6" fill="#f2f4f7" stroke="#1d2939" stroke-width="2"/>
+<text x="165" y="86" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">directory ~/m2lab/links</text>
+<rect x="56" y="106" width="218" height="36" rx="6" fill="#ffffff" stroke="#667085" stroke-width="1"/>
+<text x="66" y="129" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">notes.txt</text>
+<text x="264" y="129" font-size="13" text-anchor="end" font-weight="normal" fill="#175cd3" font-family="Consolas, Courier New, monospace">160547</text>
+<rect x="56" y="152" width="218" height="36" rx="6" fill="#ffffff" stroke="#667085" stroke-width="1"/>
+<text x="66" y="175" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">hardlink.txt</text>
+<text x="264" y="175" font-size="13" text-anchor="end" font-weight="normal" fill="#175cd3" font-family="Consolas, Courier New, monospace">160547</text>
+<rect x="56" y="198" width="218" height="36" rx="6" fill="#ffffff" stroke="#667085" stroke-width="1"/>
+<text x="66" y="221" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">shortcut.txt</text>
+<text x="264" y="221" font-size="13" text-anchor="end" font-weight="normal" fill="#175cd3" font-family="Consolas, Courier New, monospace">160716</text>
+<rect x="380" y="60" width="230" height="150" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="495" y="86" font-size="15" text-anchor="middle" font-weight="bold" fill="#175cd3">inode 160547</text>
+<text x="495" y="110" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">regular file, 0644</text>
+<text x="495" y="129" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">owner learner</text>
+<text x="495" y="148" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">links: 2   size: 17</text>
+<text x="495" y="167" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">atime, mtime, ctime, btime</text>
+<text x="495" y="186" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">where the data blocks are</text>
+<line x1="274" y1="124" x2="372" y2="124" stroke="#175cd3" stroke-width="2"/>
+<polygon points="372,118 372,130 380,124" fill="#175cd3"/>
+<line x1="274" y1="170" x2="372" y2="170" stroke="#175cd3" stroke-width="2"/>
+<polygon points="372,164 372,176 380,170" fill="#175cd3"/>
+<rect x="680" y="95" width="150" height="70" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="1"/>
+<text x="755" y="122" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">data blocks</text>
+<text x="755" y="144" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Portal config v1</text>
+<line x1="610" y1="130" x2="672" y2="130" stroke="#667085" stroke-width="2"/>
+<polygon points="672,124 672,136 680,130" fill="#667085"/>
+<rect x="380" y="270" width="230" height="96" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="495" y="296" font-size="15" text-anchor="middle" font-weight="bold" fill="#067647">inode 160716 (symlink)</text>
+<text x="495" y="320" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">its own inode, links: 1</text>
+<text x="495" y="342" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">contents: the path "notes.txt"</text>
+<line x1="274" y1="216" x2="330" y2="216" stroke="#067647" stroke-width="2"/>
+<line x1="330" y1="216" x2="330" y2="318" stroke="#067647" stroke-width="2"/>
+<line x1="330" y1="318" x2="372" y2="318" stroke="#067647" stroke-width="2"/>
+<polygon points="372,312 372,324 380,318" fill="#067647"/>
+<line x1="610" y1="318" x2="650" y2="318" stroke="#067647" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="650" y1="318" x2="650" y2="380" stroke="#067647" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="650" y1="380" x2="20" y2="380" stroke="#067647" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="20" y1="380" x2="20" y2="124" stroke="#067647" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="20" y1="124" x2="48" y2="124" stroke="#067647" stroke-width="2" stroke-dasharray="6 5"/>
+<polygon points="48,118 48,130 56,124" fill="#067647"/>
+<text x="660" y="352" font-size="12" text-anchor="start" font-weight="normal" fill="#067647">follows a NAME, not an inode:</text>
+<text x="660" y="368" font-size="12" text-anchor="start" font-weight="normal" fill="#067647">if notes.txt goes, it dangles</text>
+</svg>

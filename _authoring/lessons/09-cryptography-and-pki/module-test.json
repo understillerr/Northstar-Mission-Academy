@@ -1,0 +1,280 @@
+{
+  "module": "9",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "Passwords are stored as Base64. What's wrong with that?",
+      "options": [
+        "Base64 is a hash that only needs a salt added",
+        "Base64 is encryption with a key that's too short",
+        "Base64 is an encoding anyone can decode with no key",
+        "Nothing, as long as the database stays private"
+      ],
+      "answer": 2,
+      "explanation": "Store passwords with a slow, salted password hash.",
+      "lesson": "hashing"
+    },
+    {
+      "type": "choice",
+      "prompt": "You hash a 4 GB image and a 10-byte file with SHA-256. How long is each digest?",
+      "options": [
+        "Both 256 bits",
+        "4 GB and 10 bytes",
+        "Both 128 bits",
+        "Both 512 bits"
+      ],
+      "answer": 0,
+      "explanation": "The algorithm fixes the output length.",
+      "lesson": "hashing"
+    },
+    {
+      "type": "choice",
+      "prompt": "An attacker controls the server hosting a file and its SHA256SUMS. What protects you?",
+      "options": [
+        "Running sha256sum -c twice in a row on the download",
+        "A digest from a channel they don't control, or a signature",
+        "Switching the checksum file from SHA-256 to MD5",
+        "Downloading the file over HTTPS instead of HTTP"
+      ],
+      "answer": 1,
+      "explanation": "They can change the file and regenerate SHA256SUMS.",
+      "lesson": "hashing"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why do identical blocks give identical ciphertext in ECB mode?",
+      "options": [
+        "Every block is encrypted separately with the same key",
+        "Each block's key is the previous ciphertext block",
+        "Repeated blocks are skipped and copied over",
+        "The IV is reset at the start of every block"
+      ],
+      "answer": 0,
+      "explanation": "The attacker learns which blocks repeat.",
+      "lesson": "encryption"
+    },
+    {
+      "type": "choice",
+      "prompt": "In hybrid encryption, what encrypts the data itself?",
+      "options": [
+        "The recipient's RSA public key",
+        "The sender's RSA private key",
+        "A hash of the recipient's public key",
+        "A fresh random symmetric session key"
+      ],
+      "answer": 3,
+      "explanation": "The session key is then wrapped with the recipient's public key.",
+      "lesson": "encryption"
+    },
+    {
+      "type": "choice",
+      "prompt": "Two AES-GCM messages used the same key and nonce. What can an attacker learn?",
+      "options": [
+        "The AES key itself, from the two tags",
+        "The XOR of the two plaintexts, and forge tags",
+        "Nothing, because GCM authenticates both",
+        "Only the length of each message"
+      ],
+      "answer": 1,
+      "explanation": "Predictable parts can be recovered piece by piece.",
+      "lesson": "encryption"
+    },
+    {
+      "type": "choice",
+      "prompt": "Both X25519 results match. What does bare X25519 still lack?",
+      "options": [
+        "Authentication of the endpoints",
+        "A shared secret",
+        "A public key on each side",
+        "Agreement between the sides"
+      ],
+      "answer": 0,
+      "explanation": "An active intermediary could swap in its own public value.",
+      "lesson": "signatures"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does an account lockout fail to slow offline checks against a copied password database?",
+      "options": [
+        "Lockouts only apply to accounts with MFA turned on",
+        "They run on the attacker's machine and never reach the service",
+        "The copied database has its lockouts switched off",
+        "Lockouts reset every hour, so attackers just wait"
+      ],
+      "answer": 1,
+      "explanation": "They never pass through the login endpoint.",
+      "lesson": "signatures"
+    },
+    {
+      "type": "choice",
+      "prompt": "\"We added salts and MFA, so plain SHA-256 is fine.\" Which storage change is needed?",
+      "options": [
+        "A longer salt of at least 64 bytes",
+        "Two rounds of SHA-256 instead of one",
+        "Encrypting each digest with AES-GCM",
+        "A slow, salted password hash, normally Argon2id",
+        "Storing the passwords in an HSM"
+      ],
+      "answer": 3,
+      "explanation": "SHA-256 is still fast.",
+      "lesson": "signatures"
+    },
+    {
+      "type": "choice",
+      "prompt": "What stops an attacker swapping their own public key into a real certificate?",
+      "options": [
+        "The issuer's signature over the name and key",
+        "The serial number tied to the original key",
+        "The SAN that lists the key next to each name",
+        "The notAfter date that changes with the key"
+      ],
+      "answer": 0,
+      "explanation": "They can't re-sign without the CA's private key.",
+      "lesson": "pki"
+    },
+    {
+      "type": "choice",
+      "prompt": "A certificate verifies and is in date, but fails with certificate revoked. Why is it still dangerous if stolen?",
+      "options": [
+        "The thief can remove its serial from the CA's CRL",
+        "Revoked certificates become valid again the next day",
+        "It looks genuine to any client that skips revocation checks",
+        "The thief can use it to sign new root certificates"
+      ],
+      "answer": 2,
+      "explanation": "The signature and dates are still valid.",
+      "lesson": "pki"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does revoking one certificate leave the CA's others valid?",
+      "options": [
+        "Only expired certificates go on a CRL",
+        "The CA reissues all its other certificates",
+        "The others chain to a different root CA",
+        "The CRL lists specific serial numbers, not the CA"
+      ],
+      "answer": 3,
+      "explanation": "Every other certificate still chains and verifies.",
+      "lesson": "pki"
+    },
+    {
+      "type": "choice",
+      "prompt": "A recorded TLS 1.3 session: can a key stolen next month decrypt it?",
+      "options": [
+        "Yes: the certificate key decrypts every session it signed",
+        "Yes, but only for sessions that used an RSA cipher suite",
+        "No: its session keys came from a discarded ephemeral exchange",
+        "No: TLS 1.3 sessions can't be recorded at all"
+      ],
+      "answer": 2,
+      "explanation": "That's forward secrecy.",
+      "lesson": "tls"
+    },
+    {
+      "type": "choice",
+      "prompt": "A trusted certificate for api.example.com fails at 10.0.0.5. Which check failed?",
+      "options": [
+        "Name match",
+        "Chain of trust",
+        "Validity",
+        "Revocation"
+      ],
+      "answer": 0,
+      "explanation": "Connect by the name in the certificate; don't disable verification.",
+      "lesson": "tls"
+    },
+    {
+      "type": "choice",
+      "prompt": "verify=False stops certificate errors, and traffic is still encrypted. What was lost?",
+      "options": [
+        "Confidentiality of the data",
+        "Forward secrecy",
+        "Integrity of the TLS records",
+        "Authentication of the server"
+      ],
+      "answer": 3,
+      "explanation": "Anyone presenting any certificate can intercept.",
+      "lesson": "tls"
+    },
+    {
+      "type": "choice",
+      "prompt": "At which lifecycle stage do most key leaks happen?",
+      "options": [
+        "Generation",
+        "Storage",
+        "Distribution",
+        "Rotation",
+        "Destruction"
+      ],
+      "answer": 1,
+      "explanation": "Keys sit at rest where an attacker can find them.",
+      "lesson": "key-management"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does an HSM protect against that a strict-permission key file does not?",
+      "options": [
+        "A full compromise of the host",
+        "A mistaken chmod 644",
+        "A weak passphrase",
+        "A slow handshake"
+      ],
+      "answer": 0,
+      "explanation": "The key can't be extracted at all.",
+      "lesson": "key-management"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does a dynamic secret reduce the damage of a leak?",
+      "options": [
+        "It's encrypted with a key only the vault knows",
+        "It can only be used from the host that asked for it",
+        "It expires within minutes or hours, with no permanent copy",
+        "It changes every time anyone reads it from the vault"
+      ],
+      "answer": 2,
+      "explanation": "A stored password is valid until someone rotates it.",
+      "lesson": "key-management"
+    },
+    {
+      "type": "choice",
+      "prompt": "A running, logged-in laptop with full-disk encryption is stolen. Are the files protected?",
+      "options": [
+        "Yes: the disk stays encrypted",
+        "Only if the TPM has a PIN set",
+        "Only if the recovery key is escrowed",
+        "No: the disk is already decrypted"
+      ],
+      "answer": 3,
+      "explanation": "FDE protects an off device.",
+      "lesson": "data-encryption"
+    },
+    {
+      "type": "choice",
+      "prompt": "FullyEncrypted, ProtectionStatus: Off. Is the volume safe from a stolen-disk attack?",
+      "options": [
+        "No: the key sits on the disk unguarded",
+        "Yes: every sector is still encrypted",
+        "Yes, as long as the TPM is present",
+        "No: Off means it was decrypted"
+      ],
+      "answer": 0,
+      "explanation": "Protection is suspended or not yet finished.",
+      "lesson": "data-encryption"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does destroying the LUKS header make the disk unrecoverable?",
+      "options": [
+        "The header holds the encrypted data for the disk",
+        "The passphrases are stored in the header in plaintext",
+        "The volume key exists only in the header's key slots",
+        "Without a header the disk can't be read at all"
+      ],
+      "answer": 2,
+      "explanation": "The data is still there but can never be decrypted.",
+      "lesson": "data-encryption"
+    }
+  ]
+}

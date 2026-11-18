@@ -1,0 +1,220 @@
+{
+ "module": "2",
+ "questions": [
+  {
+   "type": "fill",
+   "prompt": "Convert decimal 37 to hex.",
+   "accepted": [
+    "0x25",
+    "25"
+   ],
+   "explanation": "37 is 00100101; split into 0010 and 0101 gives 2 and 5.",
+   "lesson": "data-representation"
+  },
+  {
+   "type": "choice",
+   "prompt": "The four bytes 2c 01 00 00 hold a little-endian number. What is its value?",
+   "options": [
+    "0x2C010000, which is 738263040",
+    "0x2C01, which is 11265",
+    "0x12C, which is 300",
+    "0x012C0000, which is 19660800"
+   ],
+   "answer": 2,
+   "explanation": "Little-endian stores the least significant byte first, so reverse the bytes: 00 00 01 2c.",
+   "lesson": "data-representation"
+  },
+  {
+   "type": "choice",
+   "prompt": "A password in a config file is stored in Base64. How should you treat it?",
+   "options": [
+    "As exposed: anyone can decode it with no key",
+    "As safe: Base64 needs a key to decode",
+    "As hashed: Base64 can't be reversed",
+    "As safe, if the file is UTF-8 encoded"
+   ],
+   "answer": 0,
+   "explanation": "RFC 4648 says Base64 provides no confidentiality.",
+   "lesson": "data-representation"
+  },
+  {
+   "type": "choice",
+   "prompt": "What does the CPU's instruction pointer hold, and why do attackers care?",
+   "options": [
+    "The last result; changing it hides what a program did",
+    "The CPU's speed; raising it makes exploits run faster",
+    "The user's identity; changing it grants administrator",
+    "The address of the next instruction; controlling it controls the CPU"
+   ],
+   "answer": 3,
+   "explanation": "Many exploits aim to place an attacker-chosen address in the instruction pointer.",
+   "lesson": "hardware-basics"
+  },
+  {
+   "type": "choice",
+   "prompt": "On a machine with swap, why might a password that was only ever in RAM end up on disk?",
+   "options": [
+    "The CPU cache copies every value it holds to the SSD",
+    "When RAM fills, the OS can move memory contents out to swap",
+    "RAM is written to disk each time the screen locks",
+    "Registers are saved to storage on every keystroke"
+   ],
+   "answer": 1,
+   "explanation": "Swap is disk space the operating system uses as overflow for RAM.",
+   "lesson": "hardware-basics"
+  },
+  {
+   "type": "choice",
+   "prompt": "What did the cold boot research show about disk encryption?",
+   "options": [
+    "Keys in RAM could be recovered after power loss",
+    "The encryption math in five products was weak",
+    "SSDs keep keys in their spare storage cells",
+    "Encrypted disks leak keys through the cache"
+   ],
+   "answer": 0,
+   "explanation": "RAM keeps its contents for seconds after power loss, so keys still in memory defeated the encryption without breaking it.",
+   "lesson": "hardware-basics"
+  },
+  {
+   "type": "choice",
+   "prompt": "Two threads in one process run buggy code. Why can one thread's bug corrupt the other's data?",
+   "options": [
+    "Threads always run on the same core",
+    "Threads in one process share its memory",
+    "Each thread has its own address space",
+    "The scheduler copies data between threads"
+   ],
+   "answer": 1,
+   "explanation": "Separate processes have separate address spaces; threads in one process don't.",
+   "lesson": "processes-and-memory"
+  },
+  {
+   "type": "choice",
+   "prompt": "A process shows a VmSize of 2 GB and a VmRSS of 50 MB. What is true?",
+   "options": [
+    "It uses 2 GB of RAM and 50 MB of swap",
+    "It has leaked 1.95 GB of memory so far",
+    "It has 50 MB of code and 2 GB of data",
+    "About 50 MB of it is actually in physical RAM"
+   ],
+   "answer": 3,
+   "explanation": "The process reserved much more memory than it uses; the rest is addresses it hasn't used yet or that aren't resident.",
+   "lesson": "processes-and-memory"
+  },
+  {
+   "type": "fill",
+   "prompt": "Which region holds a function's local variables, and is popped when the function returns?",
+   "accepted": [
+    "the stack",
+    "stack"
+   ],
+   "explanation": "The stack. Later calls reuse that memory.",
+   "lesson": "processes-and-memory"
+  },
+  {
+   "type": "choice",
+   "prompt": "In an strace of cat /etc/shadow, openat returned -1 EACCES. Which part of the system refused?",
+   "options": [
+    "The kernel",
+    "The cat program",
+    "The strace tool",
+    "The Bash shell"
+   ],
+   "answer": 0,
+   "explanation": "The return value comes from the kernel; cat only printed the message afterward.",
+   "lesson": "kernel-and-syscalls"
+  },
+  {
+   "type": "choice",
+   "prompt": "A PATH reads .:/usr/local/bin:/usr/bin:/bin. What is the risk?",
+   "options": [
+    "Programs in /usr/local/bin can't be run by anyone",
+    "The real ls in /usr/bin will never be found",
+    "Files in whatever folder you are in run in place of real commands",
+    "set-user-ID programs ignore the whole PATH"
+   ],
+   "answer": 2,
+   "explanation": "The . puts the current folder first in the search. Remove it; type ./name to run a program from the current folder on purpose.",
+   "lesson": "kernel-and-syscalls"
+  },
+  {
+   "type": "choice",
+   "prompt": "Why does the dynamic linker ignore LD_LIBRARY_PATH for set-user-ID programs?",
+   "options": [
+    "So privileged programs load their libraries faster",
+    "Because such programs are always statically linked",
+    "Because the variable only works for the root account",
+    "So users can't make privileged programs load their libraries"
+   ],
+   "answer": 3,
+   "explanation": "That is secure-execution mode; it restricts LD_PRELOAD too.",
+   "lesson": "kernel-and-syscalls"
+  },
+  {
+   "type": "choice",
+   "prompt": "A file has an old modification time and a recent change time. What does that prove?",
+   "options": [
+    "The file was certainly backdated by an attacker",
+    "The file was read recently by someone",
+    "Nothing on its own: backdating and cp -p both leave it",
+    "The system clock was wrong when it was made"
+   ],
+   "answer": 2,
+   "explanation": "The mismatch is a lead, not proof. Other evidence has to decide.",
+   "lesson": "filesystems"
+  },
+  {
+   "type": "choice",
+   "prompt": "A directory is mounted with noexec. What can an attacker who can write there still do?",
+   "options": [
+    "Store files, and run a script through an interpreter",
+    "Nothing: noexec blocks every write to it",
+    "Run any program stored there directly",
+    "Use set-user-ID programs stored there"
+   ],
+   "answer": 0,
+   "explanation": "noexec stops running programs directly from it, but not writing, and not sh /tmp/x.sh.",
+   "lesson": "filesystems"
+  },
+  {
+   "type": "choice",
+   "prompt": "A blank partition has no mount point. What two things must happen before it can hold files?",
+   "options": [
+    "Mount it, then add it to the PATH",
+    "Encrypt it, then give it an inode",
+    "Partition it again, then mark it ro",
+    "Format it with a filesystem, then mount it"
+   ],
+   "answer": 3,
+   "explanation": "Formatting writes a filesystem into the region; mounting attaches it to a directory.",
+   "lesson": "filesystems"
+  },
+  {
+   "type": "choice",
+   "prompt": "Why weren't PCs patched against CVE-2022-21894 fully protected from BlackLotus?",
+   "options": [
+    "The patch did not cover Windows 11 PCs",
+    "The old signed boot loaders weren't in the dbx",
+    "BlackLotus only attacked the TPM's keys",
+    "The patch turned Secure Boot off by default"
+   ],
+   "answer": 1,
+   "explanation": "An attacker could put an old boot loader back and the firmware would still run it.",
+   "lesson": "boot-trust"
+  },
+  {
+   "type": "choice",
+   "prompt": "Secure Boot blocks untrusted boot code. What does Measured Boot add?",
+   "options": [
+    "A record of what loaded, which a server can check",
+    "A second check that blocks signed code with bugs",
+    "Encryption of the EFI system partition",
+    "Automatic updates to the db and dbx lists"
+   ],
+   "answer": 0,
+   "explanation": "Measurements in the TPM can be signed and checked through attestation, giving evidence of the boot state.",
+   "lesson": "boot-trust"
+  }
+ ]
+}

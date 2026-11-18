@@ -1,0 +1,190 @@
+{
+  "lesson": "shared-responsibility",
+  "sections": {
+    "Service models and responsibility": [
+      {
+        "type": "choice",
+        "prompt": "In the first run, why did portal-web's guest-os layer show GAP while research-db's did not?",
+        "options": [
+          "portal-web is IaaS, so its guest OS is a customer duty",
+          "research-db's plan named jdoe as the guest-os owner",
+          "The provider skipped patching portal-web's guest OS",
+          "portal-web and research-db sit in different regions"
+        ],
+        "answer": 0,
+        "explanation": "research-db is PaaS, so the provider owns its guest OS; nobody was named for portal-web's."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does `jdoe + provider` on a shared layer mean for jdoe?",
+        "options": [
+          "The provider handles the whole layer for jdoe",
+          "jdoe only reads the provider's compliance report",
+          "The layer is a gap that has no named owner",
+          "jdoe must still decide and maintain the setting"
+        ],
+        "answer": 3,
+        "explanation": "The provider supplies the feature; jdoe decides how it is set. Treating shared as provider creates a gap."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which four responsibilities does Microsoft say the customer always keeps?",
+        "options": [
+          "Data, guest OS, network controls and runtime",
+          "Data, endpoints, accounts and access management",
+          "Physical hosts, network, data and accounts",
+          "Endpoints, hypervisor, identities and backups"
+        ],
+        "answer": 1,
+        "explanation": "Whatever the deployment, including on-premises."
+      }
+    ],
+    "Hierarchy and failure domains": [
+      {
+        "type": "choice",
+        "prompt": "Why does the multi-zone design still go down in a regional failure?",
+        "options": [
+          "Both zones are in one region",
+          "Zone IDs differ between accounts",
+          "The failover was never tested",
+          "Each zone holds one component"
+        ],
+        "answer": 0,
+        "explanation": "A regional failure removes every zone in it; surviving it needs a copy in another region."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why should two accounts use zone IDs rather than zone names when they agree on placement?",
+        "options": [
+          "Zone IDs are shorter and easier to type into a plan",
+          "A zone name can map to a different physical zone per account",
+          "Zone names are renamed each time a region expands",
+          "failure.py accepts zone IDs and refuses zone names"
+        ],
+        "answer": 1,
+        "explanation": "In older regions, for accounts created before November 2025, names can be mapped per account; a zone ID is the same everywhere."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which assumption does the DEGRADED result depend on that the model does not test?",
+        "options": [
+          "That the region has at least three zones",
+          "That zone names match across accounts",
+          "That the provider owns the guest OS layer",
+          "That failover to the surviving zone works"
+        ],
+        "answer": 3,
+        "explanation": "Also that data is replicated there and the surviving zone has enough capacity."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Read one component from the matrix": [
+      {
+        "type": "choice",
+        "prompt": "Who configures research-db's network controls?",
+        "options": [
+          "jdoe with the provider",
+          "The provider alone",
+          "jdoe alone",
+          "Nobody: GAP"
+        ],
+        "answer": 0,
+        "explanation": "The run printed `network-controls  jdoe + provider`."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who configures research-db's other settings (the configuration layer)?",
+        "options": [
+          "jdoe, with the provider",
+          "The provider, as PaaS",
+          "Nobody: it shows GAP",
+          "dana, the data owner"
+        ],
+        "answer": 2,
+        "explanation": "The plan still has to name someone for research-db's configuration."
+      }
+    ],
+    "Part 2: Add a SaaS system and find its gap": [
+      {
+        "type": "fill",
+        "prompt": "How many unowned layers does the check report on plan-ticketing.json? (number)",
+        "accepted": [
+          "4",
+          "four"
+        ],
+        "explanation": "The three original gaps plus the ticketing data gap."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which new gap appears?",
+        "options": [
+          "ticketing: data has no named owner",
+          "ticketing: identities has no owner",
+          "ticketing: application has no owner",
+          "ticketing: guest-os has no owner"
+        ],
+        "answer": 0,
+        "explanation": "`GAP ticketing: data (customer duty, no named owner)`."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who should pwalsh ask whether ticket contents include research data?",
+        "options": [
+          "jdoe",
+          "the provider",
+          "dana",
+          "the SaaS vendor"
+        ],
+        "answer": 2,
+        "explanation": "dana owns Northstar's research data; name a data owner either way."
+      }
+    ],
+    "Part 3: Fail a zone nothing uses": [
+      {
+        "type": "choice",
+        "prompt": "What does failure.py print for both components when usw2-az2 fails?",
+        "options": [
+          "unaffected",
+          "DEGRADED",
+          "DOWN",
+          "GAP"
+        ],
+        "answer": 0,
+        "explanation": "Nothing was placed in usw2-az2."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't this result show that the single-zone design is resilient?",
+        "options": [
+          "usw2-az2 is in a different region from the design",
+          "failure.py treats the zone failure as a region",
+          "The model can't test single-zone designs at all",
+          "It still loses everything if usw2-az1 fails"
+        ],
+        "answer": 3,
+        "explanation": "Test the failure of the zones your components actually use."
+      }
+    ],
+    "Part 4: Write the gap note": [
+      {
+        "type": "choice",
+        "prompt": "Who does your note name as the person to ask?",
+        "options": [
+          "pwalsh",
+          "dana",
+          "jdoe",
+          "the provider"
+        ],
+        "answer": 1,
+        "explanation": "pwalsh is the person who decides; dana is asked whether tickets hold research data."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your gap note for pwalsh.",
+        "expected": "Gap note for pwalsh, December 7, 2026. The migration plan names no owner for the ticketing system's data (evidence: `GAP ticketing: data (customer duty, no named owner)` from responsibility.py on plan-ticketing.json). The provider runs the application, but it will not decide who may read, keep or delete ticket contents, so nobody would answer for a leak or a retention request. Please ask dana by December 9 whether tickets will hold research data: if they will, she owns this layer; if not, name another owner before the system is approved.",
+        "explanation": "Component and layer, the quoted evidence line, the risk, who to ask, the decision and a date."
+      }
+    ]
+  }
+}

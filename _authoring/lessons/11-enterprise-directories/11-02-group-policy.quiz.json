@@ -1,0 +1,386 @@
+{
+  "lesson": "group-policy",
+  "sections": {
+    "GPO scope and effective policy": [
+      {
+        "type": "choice",
+        "prompt": "ws-0142 gets a 5-minute screen lock though the Default Domain Policy says 15. Why, under LSDOU?",
+        "options": [
+          "The Default Domain Policy is applied last and its value is ignored",
+          "The Local GPO always wins over any domain-linked GPO",
+          "The shorter of two screen-lock values always wins",
+          "The OU-linked Workstations GPO is applied after the domain and writes last"
+        ],
+        "answer": 3,
+        "explanation": "Under LSDOU the domain's 15 is written first and the OU's 5 later; the last writer wins."
+      },
+      {
+        "type": "choice",
+        "prompt": "Block Inheritance on OU=Lab, just to allow USB drives. What else did ws-lab07 lose?",
+        "options": [
+          "Only the USB storage block from the Northstar Baseline GPO",
+          "Every GPO linked above OU=Lab: guest disable, SMBv1 block, screen lock, RDP disable",
+          "Nothing: Block Inheritance only affects user settings",
+          "Only the Local GPO, which is processed first"
+        ],
+        "answer": 1,
+        "explanation": "Screen lock fell back to the Local GPO's 30 minutes and RDP became enabled."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the better way to give the lab USB access?",
+        "options": [
+          "A narrow GPO allowing only USB storage, linked at OU=Lab",
+          "Block Inheritance on OU=Lab, then re-add each lost setting",
+          "Enforce the Lab Exceptions GPO at the domain root",
+          "Delete the USB setting from the Northstar Baseline"
+        ],
+        "answer": 0,
+        "explanation": "Leave inheritance alone so the baseline still applies."
+      },
+      {
+        "type": "choice",
+        "prompt": "The baseline link is Enforced, but rdp stays enabled on ws-lab07. Why?",
+        "options": [
+          "Enforced links are applied first, so Lab Exceptions overwrites them",
+          "The baseline never sets rdp; the GPO that disables it is still blocked",
+          "Enforced only works on GPOs linked at an OU, not the domain",
+          "RDP settings are processed only when the computer restarts"
+        ],
+        "answer": 1,
+        "explanation": "Enforced only guarantees the settings inside the enforced GPO. Put the RDP setting in the enforced baseline."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Get the folder ready": [
+      {
+        "type": "choice",
+        "prompt": "Besides the two scripts, what else may ls show that is safe to ignore?",
+        "options": [
+          "A gporesolve.bak file",
+          "A .gpo lock file",
+          "An empty sysvol folder",
+          "A __pycache__ folder"
+        ],
+        "answer": 3,
+        "explanation": "Python saves a compiled copy there when another command imports the script."
+      },
+      {
+        "type": "choice",
+        "prompt": "cd says there's no such folder. What do you do?",
+        "options": [
+          "Rerun the worked example's first Linux block, then Part 1",
+          "Create the folder with mkdir and run Part 1 again",
+          "Run the commands with sudo so the folder appears",
+          "Skip to Part 2, which recreates the folder itself"
+        ],
+        "answer": 0,
+        "explanation": "That block starts with mkdir -p and recreates the folder and the script."
+      }
+    ],
+    "Part 2: Swap the link order at the domain": [
+      {
+        "type": "fill",
+        "prompt": "What number should grep -c print?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "One matching line for each chain."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is ws-0142's screen-lock value after the swap?",
+        "accepted": [
+          "5",
+          "5 minutes"
+        ],
+        "explanation": "Still 5, from Workstations."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't the screen-lock value change?",
+        "options": [
+          "Workstations is enforced, so link order can't affect it",
+          "The Local GPO overrides both domain GPOs on ws-0142",
+          "Link order only ranks GPOs inside the domain; the OU-linked GPO still writes last",
+          "sed changed only the comments, not the link order"
+        ],
+        "answer": 2,
+        "explanation": "Default Domain Policy's 15 now beats the baseline's 10 at the domain level, but Workstations is applied after the whole domain level."
+      },
+      {
+        "type": "choice",
+        "prompt": "grep -c prints 0. What does that mean?",
+        "options": [
+          "The sed pattern didn't match, usually a typo",
+          "The chains already had that link order",
+          "The script can't be imported from here",
+          "Both GPOs are now enforced"
+        ],
+        "answer": 0,
+        "explanation": "sed doesn't warn you. Rerun the whole block, which restores the clean copy first."
+      }
+    ],
+    "Part 3: Remove Block Inheritance from OU=Lab": [
+      {
+        "type": "fill",
+        "prompt": "What number should grep -c print?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "One OU=Lab line changed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which GPO is still skipped, and why?",
+        "options": [
+          "Lab Exceptions, for inheritance",
+          "Northstar Baseline, for link order",
+          "Kiosk Only, for security filtering",
+          "Workstations, for a WMI filter"
+        ],
+        "answer": 2,
+        "explanation": "No GPO is skipped for inheritance any more."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where do rdp = enabled and usb_storage = allowed come from now?",
+        "options": [
+          "Lab Exceptions, linked lowest",
+          "Northstar Baseline, enforced",
+          "Default Domain Policy",
+          "The Local GPO's defaults"
+        ],
+        "answer": 0,
+        "explanation": "Lab Exceptions wins for the two settings it sets."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where does screen_lock_minutes = 5 come from now?",
+        "options": [
+          "Lab Exceptions",
+          "Northstar Baseline",
+          "Default Domain Policy",
+          "Workstations"
+        ],
+        "answer": 3,
+        "explanation": "Everything Lab Exceptions doesn't set now comes through inheritance."
+      }
+    ],
+    "Part 4: Add a kiosk without editing the file": [
+      {
+        "type": "fill",
+        "prompt": "What screen-lock value does kiosk01 get?",
+        "accepted": [
+          "0",
+          "0 minutes"
+        ],
+        "explanation": "screen_lock_minutes = 0 from Kiosk Only."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does Kiosk Only write before Lab Exceptions?",
+        "options": [
+          "It is enforced and enforced GPOs run first",
+          "It has link order 2 at OU=Lab; Lab Exceptions has 1",
+          "It is linked at the domain, above OU=Lab",
+          "Security-filtered GPOs always run first"
+        ],
+        "answer": 1,
+        "explanation": "Lab Exceptions doesn't set a screen lock, so it can't overwrite the 0."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of these did kiosk01 lose to Block Inheritance?",
+        "options": [
+          "The SMBv1 block and the guest account disable",
+          "The Kiosk Only screen lock of 0 minutes",
+          "The Lab Exceptions USB storage setting",
+          "The security filter that lets kiosk01 in"
+        ],
+        "answer": 0,
+        "explanation": "Like ws-lab07, it lost the domain and Workstations GPOs; RDP is enabled by Lab Exceptions."
+      },
+      {
+        "type": "choice",
+        "prompt": "You get KeyError: 'kiosk01'. What is the likely cause?",
+        "options": [
+          "kiosk01 isn't listed in FILTER",
+          "The assignment didn't run before resolve()",
+          "Kiosk Only is blocked by inheritance",
+          "The file on disk lacks a kiosk01 key"
+        ],
+        "answer": 1,
+        "explanation": "Check the three statements are separated by semicolons inside one pair of single quotes."
+      }
+    ],
+    "Part 5: Two enforced links": [
+      {
+        "type": "choice",
+        "prompt": "On ws-lab07, which GPO sets usb_storage = blocked?",
+        "options": [
+          "Lab Exceptions",
+          "Workstations",
+          "Kiosk Only",
+          "Northstar Baseline"
+        ],
+        "answer": 3,
+        "explanation": "Both links are enforced; the one in the higher container, the domain, is applied last and wins."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does rdp = enabled still come from Lab Exceptions?",
+        "options": [
+          "The baseline doesn't set rdp",
+          "Lab Exceptions has link order 1",
+          "Enforced GPOs can't set rdp",
+          "rdp applies only at restart"
+        ],
+        "answer": 0,
+        "explanation": "Enforcement only matters for settings the enforced GPO contains."
+      },
+      {
+        "type": "fill",
+        "prompt": "On ws-0142, what screen-lock value do you get?",
+        "accepted": [
+          "10",
+          "10 minutes"
+        ],
+        "explanation": "From Northstar Baseline."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does Northstar Baseline beat Default Domain Policy on ws-0142?",
+        "options": [
+          "Northstar Baseline was created more recently than the other",
+          "Enforced GPOs at the domain are applied in alphabetical order",
+          "Inside one container, link order 1 is applied last even among enforced links",
+          "Default Domain Policy can never set the screen lock"
+        ],
+        "answer": 2,
+        "explanation": "Both enforced GPOs also beat the 5 from Workstations, which is not enforced."
+      }
+    ],
+    "Part 6: Read the Windows side": [
+      {
+        "type": "choice",
+        "prompt": "(a) Which prompt does gpresult /r /scope computer need on ws-lab07?",
+        "options": [
+          "An elevated prompt",
+          "A normal user prompt",
+          "A domain admin's remote session",
+          "A prompt on the domain controller"
+        ],
+        "answer": 0,
+        "explanation": "The computer scope needs elevation."
+      },
+      {
+        "type": "choice",
+        "prompt": "(a) Which GPO should gpresult list as filtered out?",
+        "options": [
+          "Lab Exceptions, by inheritance",
+          "Northstar Baseline, by WMI",
+          "Kiosk Only, by security filtering",
+          "The Local GPO, as empty"
+        ],
+        "answer": 2,
+        "explanation": "Applied: Lab Exceptions and Northstar Baseline, plus the Local GPO if it holds settings."
+      },
+      {
+        "type": "choice",
+        "prompt": "(b) A change at 9:00 AM with no command run. When at the latest does ws-lab07 pick it up?",
+        "options": [
+          "By about 11:00 AM",
+          "By 9:15 AM",
+          "By 10:00 AM",
+          "By the next restart"
+        ],
+        "answer": 0,
+        "explanation": "Members refresh every 90 minutes plus a random offset of up to 30, once the change has replicated."
+      },
+      {
+        "type": "fill",
+        "prompt": "(b) Which command on ws-lab07 applies it now?",
+        "accepted": [
+          "gpupdate /force",
+          "gpupdate"
+        ],
+        "explanation": "gpupdate /force applies it straight away."
+      },
+      {
+        "type": "choice",
+        "prompt": "(c) Would gpupdate /force install a new software package straight away?",
+        "options": [
+          "Yes: /force reapplies every setting at once",
+          "Yes, but only for user-assigned packages",
+          "No: software needs a domain controller restart",
+          "No: software installs only at startup or user logon"
+        ],
+        "answer": 3,
+        "explanation": "It waits for the next restart."
+      },
+      {
+        "type": "choice",
+        "prompt": "(d) A local admin switches off a baseline audit setting. When does Group Policy put it back?",
+        "options": [
+          "Within 90 minutes",
+          "Within 16 hours",
+          "At the next restart only",
+          "Never, until the GPO changes"
+        ],
+        "answer": 1,
+        "explanation": "Security settings are reapplied every 960 minutes even if the GPO hasn't changed."
+      },
+      {
+        "type": "choice",
+        "prompt": "(e) Linked to the Domain Controllers OU, what would the help desk's edit right on that GPO give it?",
+        "options": [
+          "Code execution on every DC, which is control of the domain",
+          "Read access to every DC's event logs",
+          "The right to reset staff passwords only",
+          "Nothing more, since DCs ignore OU-linked GPOs"
+        ],
+        "answer": 0,
+        "explanation": "Linked at OU=Lab it controls ws-lab07 and kiosk01."
+      }
+    ],
+    "Part 7: Hunt for a preference password in a sample SYSVOL": [
+      {
+        "type": "choice",
+        "prompt": "Which file does the search list?",
+        "options": [
+          "Drives.xml under LAB-GPO-1",
+          "Groups.xml under LAB-GPO-1",
+          "Both Groups.xml and Drives.xml",
+          "No file: nothing prints"
+        ],
+        "answer": 1,
+        "explanation": "Drives.xml holds no password."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which attribute name does the search look for?",
+        "accepted": [
+          "cpassword",
+          "cpassword="
+        ],
+        "explanation": "Group Policy Preferences files that still hold a cpassword value."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is such a file a finding on a real domain even if the password was set years ago?",
+        "options": [
+          "Only domain admins can read it, but they can decrypt it",
+          "The file reveals the domain SID to anyone on the network",
+          "Windows deletes the file only after a password change",
+          "Every authenticated user can read it and decrypt it with Microsoft's published key"
+        ],
+        "answer": 3,
+        "explanation": "Remove the preference item and change the exposed password; MS14-025 doesn't delete existing files."
+      }
+    ]
+  }
+}

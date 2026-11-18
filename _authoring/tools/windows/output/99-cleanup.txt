@@ -1,0 +1,54 @@
+﻿PS> Remove-SmbShare -Name NSLabReports -Force
+done
+
+
+PS> Remove-NetFirewallRule -DisplayName "Northstar lab test block"
+done
+
+
+PS> sc.exe delete NSLabTestSvc
+[SC] DeleteService SUCCESS
+
+
+PS> Remove-LocalUser -Name nslab-user
+done
+
+
+PS> Sysmon still installed? (Get-Service Sysmon64)
+not installed
+
+
+PS> auditpol /restore /file:<the backup taken at the start>
+The command was successfully executed.
+
+
+
+PS> Restore ProcessCreationIncludeCmdLine_Enabled
+removed (it was not set before)
+
+
+PS> Restore script block logging
+policy key removed (it did not exist before)
+
+
+PS> Remove-Item C:\NorthstarLab -Recurse -Force
+done
+
+
+######## Verification
+Test user present:        False
+Test service present:     False
+Test share present:       False
+Test firewall rule:       False
+Sysmon service present:   False
+C:\NorthstarLab present:  False
+Process Creation audit now:
+System audit policy
+
+Category/Subcategory                      Setting
+Detailed Tracking
+  Process Creation                        No Auditing
+
+Note: the event logs keep the test events, and Defender keeps the EICAR detection in its history. Both are normal and harmless.
+
+

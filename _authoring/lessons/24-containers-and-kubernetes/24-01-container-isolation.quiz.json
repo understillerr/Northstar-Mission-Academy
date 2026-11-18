@@ -1,0 +1,220 @@
+{
+  "lesson": "container-isolation",
+  "sections": {
+    "Namespaces and control groups": [
+      {
+        "type": "choice",
+        "prompt": "In the second block uts was shared. Which unshare flag gives the process its own hostname?",
+        "options": [
+          "-u, for a UTS namespace",
+          "-p, for a PID namespace",
+          "-n, for a network namespace",
+          "-U, for a user namespace"
+        ],
+        "answer": 0,
+        "explanation": "Each container can then have its own hostname without changing the host's."
+      },
+      {
+        "type": "choice",
+        "prompt": "pids.py started only 9 children under a pids limit of 10. Where did the tenth task go?",
+        "options": [
+          "A zombie child was never reaped",
+          "The kernel reserves one task per group",
+          "systemd-run counts as one of the ten",
+          "The Python parent process itself counts"
+        ],
+        "answer": 3,
+        "explanation": "pids.max counts every task in the group, including the parent: 1 parent plus 9 children is 10."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why could root inside the user namespace not overwrite a host file your own user cannot write?",
+        "options": [
+          "The user namespace makes the host filesystem read-only",
+          "Container root maps to uid 1000 outside, and checks use that ID",
+          "Root inside has no capabilities at all, even in its namespace",
+          "The mount namespace hides every host file from the process"
+        ],
+        "answer": 1,
+        "explanation": "The uid_map line 0 1000 1 maps container root to your own user; the file made inside was owned by uid 1000 on the host."
+      }
+    ],
+    "Images, layers and registries": [
+      {
+        "type": "choice",
+        "prompt": "The root filesystem had no app/.env, yet layers.py printed the password. Why?",
+        "options": [
+          "Layer 1 still holds the file; the whiteout only hides it",
+          "layers.py read the password from the running container",
+          "The whiteout in layer 2 failed to apply during unpack",
+          "The password was also copied into the image config"
+        ],
+        "answer": 0,
+        "explanation": "The layer containing .env ships with the image; anyone who can pull it can read it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should jdoe's build do instead of copying .env and deleting it in a later layer?",
+        "options": [
+          "Add an opaque whiteout over app/ so the file is fully removed",
+          "Keep the secret out of every layer and rotate the shipped password",
+          "Delete .env in the same layer and keep the password as it is",
+          "Push the image under a new tag so the old layers are dropped"
+        ],
+        "answer": 1,
+        "explanation": "Supply the secret at run time or with a build-time secret feature, and rotate the password that already shipped."
+      },
+      {
+        "type": "choice",
+        "prompt": "After the second push the registry answered 1.4.0 with a different manifest. Which reference should the deployment record?",
+        "options": [
+          "The tag 1.4.0",
+          "The tag latest",
+          "The layer 1 digest",
+          "The manifest digest"
+        ],
+        "answer": 3,
+        "explanation": "A digest names exactly one manifest, which names one config and set of layers; a tag can be moved by any later push."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can pull.py refuse a body for a digest reference but not for a tag?",
+        "options": [
+          "A tag has no expected hash to check the body against",
+          "Registries never send a digest for tag requests",
+          "Tags are signed, so pull.py trusts them as sent",
+          "pull.py skips hashing to keep tag pulls fast"
+        ],
+        "answer": 0,
+        "explanation": "For a tag the client only learns the digest from what the registry sends, so it can record it but not check it."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Give a process its own hostname": [
+      {
+        "type": "choice",
+        "prompt": "What does the outside check print after the shell set its hostname to m24-test?",
+        "options": [
+          "outside: m24-test",
+          "outside: hostname reset to localhost",
+          "outside: hostname unchanged",
+          "write failed /proc/self/uid_map"
+        ],
+        "answer": 2,
+        "explanation": "The UTS namespace gave the shell its own hostname; the host's is a different resource."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why may root in the user namespace change this hostname at all?",
+        "options": [
+          "The UTS namespace is owned by that user namespace",
+          "Root inside has every capability on the host",
+          "The hostname change is written to a temporary file",
+          "unshare runs the hostname command through sudo"
+        ],
+        "answer": 0,
+        "explanation": "Root in the user namespace has rights over the namespaces that user namespace owns."
+      }
+    ],
+    "Part 2: Predict a tighter pids limit": [
+      {
+        "type": "fill",
+        "prompt": "How many children does pids.py start under TasksMax=4?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "One parent plus three children is four tasks; fork 4 failed."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does pids.events show after the run?",
+        "options": [
+          "max 0",
+          "max 3",
+          "max 1",
+          "max 4"
+        ],
+        "answer": 2,
+        "explanation": "The counter records one fork refused at the limit."
+      }
+    ],
+    "Part 3: Test an opaque whiteout": [
+      {
+        "type": "choice",
+        "prompt": "What does the final root filesystem list in app/cache/?",
+        "options": [
+          "Only README",
+          "README and both tokens",
+          "Only token-b",
+          "Nothing: the folder is gone"
+        ],
+        "answer": 0,
+        "explanation": "The opaque whiteout cleared the folder and layer 2 added the README."
+      },
+      {
+        "type": "choice",
+        "prompt": "Can someone with the image still read token-b?",
+        "options": [
+          "No: the opaque whiteout deleted it from layer 1",
+          "Only if they run the container as root",
+          "Only from the unpacked root filesystem",
+          "Yes: layers.py reads FAKE-token-bbbb from layer 1"
+        ],
+        "answer": 3,
+        "explanation": "Opaque or not, a whiteout never removes data from the layer below."
+      }
+    ],
+    "Part 4: Write the finding for portal-export 1.4.0": [
+      {
+        "type": "choice",
+        "prompt": "The two digest lines show the same 64 hex digits starting 736cdf5103d1. What have you done?",
+        "options": [
+          "Proved the image holds no secrets in any layer",
+          "Verified the manifest against its digest by hand",
+          "Proved the tag 1.4.0 can never be moved",
+          "Checked that the layers were signed by jdoe"
+        ],
+        "answer": 1,
+        "explanation": "The hash of the manifest file matches the digest recorded in index.json."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which identifiers should the finding cite?",
+        "options": [
+          "The manifest digest and layer 1",
+          "Only the tag 1.4.0",
+          "Only the name portal-export",
+          "The tag and the build date"
+        ],
+        "answer": 0,
+        "explanation": "Cite the digest and the layer, not only the tag."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the finding for pwalsh in four labeled lines: Rule, Evidence, Risk, Fix.",
+        "expected": "Rule: no secret is written into any image layer, and deployments pin images by digest. Evidence: in portal-export 1.4.0 (manifest digest starting sha256:736cdf5103d1), layers.py read DB_PASSWORD from app/.env in layer 1, although the finished filesystem has no app/.env; the deployment file names the tag 1.4.0, which the lab registry moved to a different manifest after one rebuild. Risk: anyone who can pull the image can read the database password, and a later push under the same tag changes what runs without a review. Fix: rotate the password now, pass it at run time from a secret store, rebuild with .env in no layer, and record the new image by digest.",
+        "explanation": "Rule, the digest and layer 1 as evidence, password exposure and tag drift as risk, rotate and pin by digest as fix."
+      },
+      {
+        "type": "choice",
+        "prompt": "Does anything you ran prove jdoe's claim that portal-export can't touch anything else?",
+        "options": [
+          "Yes: the user namespace lab proves it cannot touch host files",
+          "No: it shows the controls work when on, not which this container gets",
+          "Yes: the pids limit proves it cannot affect other workloads",
+          "No: but the digest check proves its runtime settings are safe"
+        ],
+        "answer": 1,
+        "explanation": "Whether it runs in a user namespace, as which user, and with which memory and pids limits are still open questions."
+      },
+      {
+        "type": "self",
+        "prompt": "In two or three sentences: what does a reviewer still need to know about how portal-export will run?",
+        "expected": "Nothing you ran shows how the cluster will run portal-export. The labs proved that namespaces and limits work when they are switched on, not which switches this container gets: whether it runs in a user namespace, as which user, and with which memory and pids limits are still open questions.",
+        "explanation": "User namespace or not, which user, which memory and pids limits."
+      }
+    ]
+  }
+}

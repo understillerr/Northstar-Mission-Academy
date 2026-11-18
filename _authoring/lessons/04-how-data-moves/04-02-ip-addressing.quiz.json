@@ -1,0 +1,319 @@
+{
+ "lesson": "ip-addressing",
+ "sections": {
+  "IPv4 and IPv6 address scope": [
+   {
+    "type": "fill",
+    "prompt": "Write 192.168.1.20 in binary, one octet at a time, dots between octets.",
+    "accepted": [
+     "11000000.10101000.00000001.00010100",
+     "11000000 10101000 00000001 00010100"
+    ],
+    "explanation": "192 = 128 + 64; 168 = 128 + 32 + 8; 1 = 1; 20 = 16 + 4."
+   },
+   {
+    "type": "fill",
+    "prompt": "Shorten 2001:0db8:0000:0000:0000:0000:0000:0001 using the RFC 5952 rules.",
+    "accepted": [
+     "2001:db8::1",
+     "2001:db8::1/128"
+    ],
+    "explanation": "Drop leading zeros (0db8 to db8, 0001 to 1), then replace the single long run of six zero groups with ::."
+   },
+   {
+    "type": "choice",
+    "prompt": "A web server's log shows a login from 169.254.40.2. What should you conclude first?",
+    "options": [
+     "Shared address space: the client sits behind a carrier's address translation",
+     "Documentation space: the address was copied from an example and is fake",
+     "Global unicast: an outside attacker reached the server across the internet",
+     "Link-local: a host on the same link with a broken setup, or a misread source field"
+    ],
+    "answer": 3,
+    "explanation": "169.254.0.0/16 is IPv4 link-local. It isn't forwarded beyond one link, and a host usually picks one only when it failed to get a real address. Investigate rather than assume an outside attacker."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which of these is private-use, not global?",
+    "options": [
+     "172.32.0.1",
+     "172.31.255.1",
+     "172.15.255.1",
+     "172.64.0.1"
+    ],
+    "answer": 1,
+    "explanation": "172.16.0.0/12 fixes the first octet and the top four bits of the second, so it runs from 172.16 to 172.31. 172.32 falls just outside."
+   }
+  ],
+  "CIDR and subnet arithmetic": [
+   {
+    "type": "fill",
+    "prompt": "How many usable host addresses does a /27 have?",
+    "accepted": [
+     "30",
+     "30 hosts"
+    ],
+    "explanation": "5 host bits: 2^5 = 32 addresses, minus the network and broadcast addresses."
+   },
+   {
+    "type": "fill",
+    "prompt": "What is the broadcast address of 10.20.30.64/27?",
+    "accepted": [
+     "10.20.30.95",
+     "broadcast 10.20.30.95"
+    ],
+    "explanation": "The block starting at .64 runs 32 addresses to .95; .65 to .94 are usable."
+   },
+   {
+    "type": "choice",
+    "prompt": "Are 10.20.30.70/26 and 10.20.30.130/26 on the same subnet?",
+    "options": [
+     "No: one is in 10.20.30.64/26, the other in 10.20.30.128/26",
+     "Yes: both share the first three octets, 10.20.30",
+     "Yes: both fall inside the same block of 128 addresses",
+     "No: one is in 10.20.30.0/26, the other in 10.20.30.192/26"
+    ],
+    "answer": 0,
+    "explanation": "A /26 makes blocks of 64: .0, .64, .128, .192. Compare whole network addresses, not just the first three octets."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does a single IPv4 /24 have only 254 usable host addresses?",
+    "options": [
+     "Two addresses are always taken by the router and the DNS server",
+     "The network and broadcast addresses can't be given to one host",
+     "The first and last addresses are kept for IPv6 compatibility",
+     "Two addresses are lost to the subnet mask and the gateway"
+    ],
+    "answer": 1,
+    "explanation": "All host bits 0 (.0) names the subnet; all host bits 1 (.255) reaches every host. 256 minus 2 = 254."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Shorten and expand IPv6 addresses": [
+   {
+    "type": "choice",
+    "prompt": "Canonical short form of 2001:0db8:0000:0000:0001:0000:0000:0000?",
+    "options": [
+     "2001:db8::1:0:0:0",
+     "2001:db8::1::",
+     "2001:0db8:0:0:1::",
+     "2001:db8:0:0:1::"
+    ],
+    "answer": 3,
+    "explanation": "Two zero runs: groups three and four, and groups six to eight. The longer one, at the end, becomes ::, and :: may appear only once."
+   },
+   {
+    "type": "choice",
+    "prompt": "Canonical short form of FE80:0000:0000:0000:02AA:00FF:FE00:0070?",
+    "options": [
+     "fe80::2aa:ff:fe00:70",
+     "fe80::02aa:00ff:fe00:0070",
+     "fe80::2aa:ff:fe00:0070",
+     "fe80:0:0:0:2aa:ff:fe00:70"
+    ],
+    "answer": 0,
+    "explanation": "Drop leading zeros (02AA to 2aa, 00FF to ff), use lowercase letters, and replace the zero run with ::."
+   },
+   {
+    "type": "choice",
+    "prompt": "Full form of 2001:db8:30::70?",
+    "options": [
+     "2001:0db8:0030:0000:0070:0000:0000:0000",
+     "2001:0db8:0030:0000:0000:0000:0070:0000",
+     "2001:0db8:0030:0000:0000:0000:0000:0070",
+     "2001:db8:30:0:0:0:0:70"
+    ],
+    "answer": 2,
+    "explanation": "Four groups are visible, so :: stands for four zero groups, and every group gets four hex digits."
+   }
+  ],
+  "Part 2: Classify addresses by scope": [
+   {
+    "type": "choice",
+    "prompt": "Which of these is meant to be reachable from the internet?",
+    "options": [
+     "172.32.0.1",
+     "172.31.255.1",
+     "100.64.12.5",
+     "3fff:0:30::5"
+    ],
+    "answer": 0,
+    "explanation": "Only 172.32.0.1 is global. 172.31.255.1 is private-use, 100.64.12.5 shared address space, 3fff:0:30::5 documentation."
+   },
+   {
+    "type": "fill",
+    "prompt": "What scope is 100.64.12.5?",
+    "accepted": [
+     "shared address space",
+     "shared",
+     "shared address space (RFC 6598)"
+    ],
+    "explanation": "100.64.0.0/10 is shared address space, RFC 6598."
+   },
+   {
+    "type": "choice",
+    "prompt": "What scope is 3fff:0:30::5?",
+    "options": [
+     "Global unicast",
+     "Unique local",
+     "Documentation (RFC 9637)",
+     "Link-local"
+    ],
+    "answer": 2,
+    "explanation": "3fff::/20 is reserved for documentation by RFC 9637."
+   },
+   {
+    "type": "choice",
+    "prompt": "What scope is fd00:ab::1?",
+    "options": [
+     "Unique local",
+     "Link-local",
+     "Documentation",
+     "Multicast"
+    ],
+    "answer": 0,
+    "explanation": "fd00::/8 sits inside fc00::/7, the unique local range."
+   }
+  ],
+  "Part 3: Calculate a subnet by hand": [
+   {
+    "type": "fill",
+    "prompt": "Network address of 10.20.30.200/27?",
+    "accepted": [
+     "10.20.30.192",
+     "10.20.30.192/27"
+    ],
+    "explanation": "200 is 11001000, the mask octet 11100000; the AND is 11000000, which is 192."
+   },
+   {
+    "type": "fill",
+    "prompt": "Broadcast address of 10.20.30.200/27?",
+    "accepted": [
+     "10.20.30.223",
+     "broadcast 10.20.30.223"
+    ],
+    "explanation": "Setting the five host bits to 1 gives 11011111, which is 223."
+   },
+   {
+    "type": "fill",
+    "prompt": "Usable range, written FIRST to LAST.",
+    "accepted": [
+     "10.20.30.193 to 10.20.30.222",
+     "10.20.30.193-10.20.30.222",
+     "10.20.30.193 - 10.20.30.222"
+    ],
+    "explanation": "Everything between the network and broadcast addresses: 30 addresses."
+   }
+  ],
+  "Part 4: Split a network": [
+   {
+    "type": "fill",
+    "prompt": "Prefix length for eight equal subnets of 10.20.30.0/24?",
+    "accepted": [
+     "/27",
+     "27"
+    ],
+    "explanation": "Eight subnets need 3 borrowed bits (2^3 = 8), so 24 + 3 = 27."
+   },
+   {
+    "type": "fill",
+    "prompt": "Usable hosts in each?",
+    "accepted": [
+     "30",
+     "30 hosts"
+    ],
+    "explanation": "5 host bits leave 32 addresses, minus 2."
+   },
+   {
+    "type": "choice",
+    "prompt": "The first three subnets?",
+    "options": [
+     "10.20.30.0/27, .31/27 and .63/27",
+     "10.20.30.0/27, .30/27 and .60/27",
+     "10.20.30.1/27, .33/27 and .65/27",
+     "10.20.30.0/27, .32/27 and .64/27"
+    ],
+    "answer": 3,
+    "explanation": "Subnets start a fixed block size apart, here 32, beginning at 10.20.30.0."
+   }
+  ],
+  "Part 5: Decide whether two hosts are neighbors": [
+   {
+    "type": "choice",
+    "prompt": "Are 10.20.30.200 and 10.20.30.190 on the same /27?",
+    "options": [
+     "Yes: both are in 10.20.30.160/27",
+     "No: 10.20.30.192/27 and 10.20.30.160/27",
+     "Yes: both are in 10.20.30.192/27",
+     "No: 10.20.30.192/27 and 10.20.30.128/27"
+    ],
+    "answer": 1,
+    "explanation": "190 is 10111110; AND 11100000 gives 10100000, which is 160. Different network addresses, different subnets."
+   }
+  ],
+  "Part 6: Check Parts 1 to 5 with Python": [
+   {
+    "type": "format",
+    "prompt": "Paste the first line tryit.py printed.",
+    "pattern": "^python 3\\.[0-9]+\\.[0-9]+$",
+    "example": "python 3.12.3",
+    "explanation": "Your version may differ; these flags have changed between versions."
+   },
+   {
+    "type": "fill",
+    "prompt": "What does the last line end with, True or False?",
+    "accepted": [
+     "False",
+     "10.20.30.190 in 10.20.30.192/27 False"
+    ],
+    "explanation": "It agrees with Part 5: 10.20.30.190 isn't in 10.20.30.192/27."
+   },
+   {
+    "type": "choice",
+    "prompt": "Python 3.12.3 prints global=True for 3fff:0:30::5. What decides its scope?",
+    "options": [
+     "The IANA registry, which lists it as documentation",
+     "Python's flag, because the tool reads the registry live",
+     "The interface it is configured on, at run time",
+     "Whichever answer most tools agree on"
+    ],
+    "answer": 0,
+    "explanation": "3fff::/20 reached Python's lists later than the other ranges. If a flag disagrees with your label, the registry decides, not the flag."
+   }
+  ],
+  "Part 7: Read scope from an interface listing": [
+   {
+    "type": "choice",
+    "prompt": "On eth0, what scope is 100.64.7.9/10?",
+    "options": [
+     "Private-use",
+     "Shared address space",
+     "Link-local",
+     "Global unicast"
+    ],
+    "answer": 1,
+    "explanation": "100.64.0.0/10 is shared address space, and the /10 here covers the whole block."
+   },
+   {
+    "type": "choice",
+    "prompt": "What scope is the fe80:: address on eth0?",
+    "options": [
+     "Unique local",
+     "Loopback",
+     "Documentation",
+     "Link-local"
+    ],
+    "answer": 3,
+    "explanation": "fe80::/10 is IPv6 link-local."
+   },
+   {
+    "type": "self",
+    "prompt": "Classify every address on lo and eth0, and say what the prefix lengths tell you.",
+    "expected": "lo: 127.0.0.1 and ::1 are loopback. eth0: 10.20.30.70 private-use, 100.64.7.9 shared address space, 2001:db8:30::70 documentation, fd00:ab::70 unique local, the fe80:: address link-local. /24 and /64 are ordinary subnets; /10 covers the whole shared address block.",
+    "explanation": "The prefix length gives each address's subnet."
+   }
+  ]
+ }
+}

@@ -1,0 +1,250 @@
+{
+ "lesson": "linux-services",
+ "sections": {
+  "Processes, signals and resources": [
+   {
+    "type": "choice",
+    "prompt": "You send SIGTERM to a process and it ignores it. What do you send next, after waiting a few seconds?",
+    "options": [
+     "SIGHUP",
+     "SIGCONT",
+     "SIGINT",
+     "SIGKILL"
+    ],
+    "answer": 3,
+    "explanation": "A process can catch SIGTERM. SIGKILL can't be caught, blocked or ignored."
+   },
+   {
+    "type": "choice",
+    "prompt": "A service log says a worker exited with status 137. What happened to it?",
+    "options": [
+     "It finished its work normally",
+     "SIGKILL ended it immediately",
+     "SIGTERM asked it to end cleanly",
+     "It ran out of open file handles"
+    ],
+    "answer": 1,
+    "explanation": "137 is 128 + 9, and signal 9 is SIGKILL. Something, such as an administrator, systemd or the out-of-memory killer, forced it to end."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why might an investigator send SIGSTOP to a suspicious process instead of SIGKILL?",
+    "options": [
+     "To stop the harm and keep its memory and files to examine",
+     "Because SIGKILL can be caught and ignored by malware",
+     "Because SIGSTOP also deletes the program from disk",
+     "To let the process save its work before it exits"
+    ],
+    "answer": 0,
+    "explanation": "SIGSTOP freezes it: it does nothing more, but its memory, open files and connections still exist. SIGKILL loses those details."
+   },
+   {
+    "type": "fill",
+    "prompt": "Bash shows exit status 128 + N for a command ended by signal N. What status does SIGTERM (15) give?",
+    "accepted": [
+     "143",
+     "128+15"
+    ],
+    "explanation": "128 + 15 = 143. A status like that tells you the process didn't finish on its own."
+   }
+  ],
+  "Services, timers and the journal": [
+   {
+    "type": "choice",
+    "prompt": "backup.timer has no Unit= line and contains OnCalendar=daily and AccuracySec=30min. Which service does it start, and when?",
+    "options": [
+     "backup.service, at exactly 00:30 every day",
+     "backup.service, between 00:00 and 00:30 local time",
+     "backup.service, between 00:00 and 00:30 UTC",
+     "The service named in a cron job, at 02:00"
+    ],
+    "answer": 1,
+    "explanation": "A timer starts the service with the same base name by default. daily is 00:00:00 in the server's time zone, and AccuracySec lets it fire anywhere in the 30 minutes after."
+   },
+   {
+    "type": "choice",
+    "prompt": "A system service file has no User= line. Which account does it run as?",
+    "options": [
+     "the nobody account",
+     "the user who enabled it",
+     "the user named in the timer",
+     "the root account"
+    ],
+    "answer": 3,
+    "explanation": "For system services the default user is root, so whatever it runs has full control. DynamicUser=yes is the exception that creates a temporary account."
+   },
+   {
+    "type": "choice",
+    "prompt": "/etc/systemd/system/sysupdate.service has ExecStart=/tmp/.u/run and dpkg -S finds no package. Which pair are both reasons to investigate?",
+    "options": [
+     "It runs from a world-writable hidden folder, and no package claims it",
+     "It is enabled at boot, and it has a .service file name",
+     "It sits in /etc/systemd/system, and it has an ExecStart line",
+     "Its name is lower case, and it has no Type= line"
+    ],
+    "answer": 0,
+    "explanation": "Execution from /tmp, a hidden folder, no owning package and a name that imitates a system update are all warning signs; ATT&CK's DET0253 names execution from /tmp."
+   },
+   {
+    "type": "choice",
+    "prompt": "A unit is active but not enabled. What does that usually mean?",
+    "options": [
+     "It will start at the next boot but isn't running now",
+     "It has no [Install] section, so it can't be enabled",
+     "It was started by hand and won't start at the next boot",
+     "It was stopped by an administrator with systemctl stop"
+    ],
+    "answer": 2,
+    "explanation": "Enabled is about the next boot; active is about this moment. A service started by hand, or by an attacker, looks like this until the next reboot."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Pause, resume and stop a process": [
+   {
+    "type": "fill",
+    "prompt": "What letter does ps show under STAT while the process is stopped by SIGSTOP?",
+    "accepted": [
+     "T",
+     "T (stopped)"
+    ],
+    "explanation": "T is stopped; after SIGCONT it reads S, sleeping."
+   },
+   {
+    "type": "fill",
+    "prompt": "What exit status does wait report after kill -TERM?",
+    "accepted": [
+     "143",
+     "exit status: 143"
+    ],
+    "explanation": "143 is 128 + 15: SIGTERM ended it before its 600 seconds were up."
+   }
+  ],
+  "Part 2: Read two exit statuses": [
+   {
+    "type": "fill",
+    "prompt": "Ctrl+C on sleep 300 gives exit status 130. Which signal is that? (name)",
+    "accepted": [
+     "SIGINT",
+     "INT",
+     "signal 2"
+    ],
+    "explanation": "130 is 128 + 2, and signal 2 is SIGINT, which Ctrl+C sends."
+   }
+  ],
+  "Part 3: Read your limits": [
+   {
+    "type": "choice",
+    "prompt": "Why isn't the fifth line 64?",
+    "options": [
+     "The change was made in a subshell and limits never pass back up",
+     "The hard limit forced the soft limit back up at once",
+     "ulimit -Sn 64 is rejected for ordinary users",
+     "The kernel resets limits after every command"
+    ],
+    "answer": 0,
+    "explanation": "A limit passes down to child processes, never back to the parent. Only the subshell's soft limit was lowered."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does ulimit -u protect against?",
+    "options": [
+     "A program opening endless files",
+     "A process catching SIGTERM",
+     "A fork bomb run as an ordinary user",
+     "A crash dump filling the disk"
+    ],
+    "answer": 2,
+    "explanation": "-u caps processes and threads per account, so a fork bomb hits a ceiling. -n caps open files per process."
+   }
+  ],
+  "Part 4: Compare enabled timers with active timers": [
+   {
+    "type": "choice",
+    "prompt": "A timer is in timers.target.wants but appears only with list-timers --all. What is it?",
+    "options": [
+     "Enabled but not active",
+     "Active but not enabled",
+     "Static and active",
+     "Masked and inactive"
+    ],
+    "answer": 0,
+    "explanation": "list-timers shows only active timers unless you add --all. Often a Condition line the machine doesn't meet keeps it from starting."
+   },
+   {
+    "type": "self",
+    "prompt": "Record your two counts (links in the folder, timers listed) and the NAME you picked.",
+    "expected": "Counts depend on the machine; the lesson's WSL2 capture had 11 links and 8 timers listed. Common NAME choices on Ubuntu: apt-daily, man-db, dpkg-db-backup.",
+    "explanation": "Pick a timer in both lists that isn't logrotate.timer."
+   }
+  ],
+  "Part 5: Read the timer and the service it starts": [
+   {
+    "type": "self",
+    "prompt": "Record the timing lines and window, the ExecStart= line, User=, every path systemctl cat printed, the package and the exposure level.",
+    "expected": "For example OnCalendar=daily with AccuracySec=1h and no random delay is \"between 00:00 and 01:00 local time\", plus the full ExecStart= line, the User= value or \"none, so root\", the paths, the package name and the exposure level.",
+    "explanation": "Quote the timing lines exactly and turn them into a window."
+   },
+   {
+    "type": "choice",
+    "prompt": "systemd-analyze security gives a low exposure level. What does that tell you?",
+    "options": [
+     "The program itself is safe to run",
+     "No package owns the service file",
+     "The service never runs as root",
+     "systemd restricts the service tightly"
+    ],
+    "answer": 3,
+    "explanation": "It rates only systemd's own restrictions, not how safe the program is. Lower means more tightly restricted."
+   },
+   {
+    "type": "format",
+    "prompt": "Write your window in the form \"between HH:MM and HH:MM\".",
+    "pattern": "^between [0-2][0-9]:[0-5][0-9] and [0-2][0-9]:[0-5][0-9]$",
+    "example": "between 00:00 and 01:00",
+    "explanation": "Use the timer's own OnCalendar= and AccuracySec= lines, or record OnBootSec= or OnUnitActiveSec= if it has those instead."
+   }
+  ],
+  "Part 6: Find its logs": [
+   {
+    "type": "choice",
+    "prompt": "The last run falls outside your window. Which is NOT one of the reasons to check before calling it suspicious?",
+    "options": [
+     "A different time zone",
+     "The service has no User= line",
+     "A RandomizedDelaySec= line",
+     "A missed run caught up by Persistent=true"
+    ],
+    "answer": 1,
+    "explanation": "Time zone, random delay and Persistent catch-up all move the start time. User= doesn't."
+   },
+   {
+    "type": "fill",
+    "prompt": "Name one group whose members may read the whole system journal.",
+    "accepted": [
+     "adm",
+     "systemd-journal",
+     "wheel"
+    ],
+    "explanation": "The documentation names root and the systemd-journal, adm and wheel groups."
+   }
+  ],
+  "Part 7: Sweep the other places": [
+   {
+    "type": "self",
+    "prompt": "Write one evidence note for Parts 4 to 7, ending with a \"What I don't know\" line.",
+    "expected": "Your timer, its earliest and latest start time, what it runs, as which user, which package owns it, when it last ran and whether that fits. On a fresh system there are no personal units or crontab, and the files in /etc/cron.d and /etc/cron.daily came from packages.",
+    "explanation": "Anything no package claims that you didn't put there gets the same questions: what it runs, as whom, from where."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which command lists your own personal crontab? (command and option)",
+    "accepted": [
+     "crontab -l",
+     "crontab -l -u $USER"
+    ],
+    "explanation": "Reading another user's crontab needs root."
+   }
+  ]
+ }
+}

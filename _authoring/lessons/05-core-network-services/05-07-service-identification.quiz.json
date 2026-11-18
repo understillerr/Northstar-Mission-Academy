@@ -1,0 +1,276 @@
+{
+  "lesson": "service-identification",
+  "sections": {
+    "SNMP monitoring": [
+      {
+        "type": "choice",
+        "prompt": "A manager asks an agent for OID 1.3.6.1.2.1.1.5.0. With RFC 3418's sysName ::= { system 5 }, what is it asking for?",
+        "options": [
+          "The device's name",
+          "The device's location",
+          "The device's uptime",
+          "The device's contact person"
+        ],
+        "answer": 0,
+        "explanation": "1.3.6.1.2.1.1 is system, .5 is sysName, and .0 is its single instance."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does one captured SNMPv2c packet give an attacker more than an SNMPv3 packet with authentication and privacy?",
+        "options": [
+          "The v2c packet carries the device's admin password hashed",
+          "SNMPv3 packets are never sent across the network",
+          "The v2c packet carries the community string in clear text",
+          "SNMPv2c uses TCP, so the whole session can be replayed"
+        ],
+        "answer": 2,
+        "explanation": "One request hands over the string and access with it. SNMPv3 with privacy encrypts the contents and rejects replays outside the 150-second window."
+      },
+      {
+        "type": "choice",
+        "prompt": "Northstar's printers support only SNMPv1. Which step reduces the risk short of replacing them?",
+        "options": [
+          "Restrict SNMP to the monitoring server's address",
+          "Switch the printers to SNMPv2c with public",
+          "Enable a write community for remote fixes",
+          "Move SNMP from UDP 161 to UDP 162"
+        ],
+        "answer": 0,
+        "explanation": "Any two of: turn SNMP off if nobody monitors them; change the default community; restrict to the monitoring server; make sure no write community is enabled; segment the printers away from untrusted hosts."
+      },
+      {
+        "type": "fill",
+        "prompt": "In SNMPv3's timeliness check, how many seconds wide is the time window outside which a replayed copy is rejected?",
+        "accepted": [
+          "150",
+          "150 seconds"
+        ],
+        "explanation": "A replay is rejected once it falls outside the 150-second window."
+      }
+    ],
+    "Default ports and identification": [
+      {
+        "type": "choice",
+        "prompt": "A scan says \"port 443 open: HTTPS.\" What evidence do you collect before writing that into the inventory?",
+        "options": [
+          "The port number alone, since 443 is HTTPS's default port",
+          "A ping to the host to prove that it is online",
+          "A TLS handshake's certificate names and an HTTP response's Server header",
+          "The scan tool's version and the time of the scan"
+        ],
+        "answer": 2,
+        "explanation": "Use openssl s_client and curl -sI; if you manage the host, record the owning process from sudo ss -tlnp too."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does nc return a banner from port 2222 but nothing from 8443?",
+        "options": [
+          "SSH sends its banner at once; TLS waits for the client's first handshake message",
+          "Port 8443 is blocked by the firewall, but 2222 is open",
+          "nc only works with ports below 8000",
+          "The TLS server crashed when nc connected"
+        ],
+        "answer": 0,
+        "explanation": "The two protocols start differently: a client that sends nothing to a TLS server gets nothing back."
+      },
+      {
+        "type": "choice",
+        "prompt": "The Server header says nginx but ss -tlnp shows python3. Which do you trust more?",
+        "options": [
+          "The Server header: the application knows its own name",
+          "Neither: both are text the application chooses",
+          "The Server header, because ss is often out of date",
+          "ss: the host's kernel knows which process owns the socket"
+        ],
+        "answer": 3,
+        "explanation": "The header can be set to anything. A mismatch is itself worth recording: hidden software, or a proxy in front."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: decode SNMP object identifiers": [
+      {
+        "type": "choice",
+        "prompt": "(a) What is 1.3.6.1.2.1.1.6.0?",
+        "options": [
+          "sysName, the device's assigned name",
+          "sysLocation, the device's physical location",
+          "sysUpTime, the time since restart",
+          "sysContact, the person responsible"
+        ],
+        "answer": 1,
+        "explanation": "1.3.6.1.2.1.1 is system, .6 is sysLocation, .0 its single instance."
+      },
+      {
+        "type": "choice",
+        "prompt": "(b) Why might a very long sysUpTime interest an attacker?",
+        "options": [
+          "It hints the device hasn't been rebooted, and so perhaps not patched, in a long time",
+          "It shows the device's model and software version",
+          "It gives the community string in clear text",
+          "It names the person responsible for the device"
+        ],
+        "answer": 0,
+        "explanation": "sysUpTime is the time since the management software last restarted."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which system object would an attacker ask for first? Give its name.",
+        "accepted": [
+          "sysDescr",
+          "sysdescr.0"
+        ],
+        "explanation": "It usually names the model and software version, which is what an attacker needs to choose an exploit."
+      }
+    ],
+    "Part 2: judge three SNMP setups": [
+      {
+        "type": "fill",
+        "prompt": "Rank the three setups from weakest to strongest, as letters separated by commas.",
+        "accepted": [
+          "a, b, c",
+          "a,b,c",
+          "(a), (b), (c)"
+        ],
+        "explanation": "(a) is v2c with public in clear text; (b) has no authentication and no privacy; (c) is encrypted, authenticated and limited to the monitoring server."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is (b) little better than (a)?",
+        "options": [
+          "It uses a longer community string that is still sent in clear text",
+          "With no authentication or privacy, request, answer and user name all travel readable",
+          "It accepts requests only from the monitoring server",
+          "It encrypts the answer but not the request"
+        ],
+        "answer": 1,
+        "explanation": "Nothing proves who sent a request. Fix: turn on authentication and privacy."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does an attacker learn from (c)?",
+        "options": [
+          "The community string, as in (a)",
+          "The full tree, readable from anywhere on the network",
+          "Nothing, not even that SNMP is in use",
+          "Little more than the user name and that SNMP traffic exists"
+        ],
+        "answer": 3,
+        "explanation": "Contents are encrypted, forged requests fail authentication and replays outside the window are rejected."
+      }
+    ],
+    "Part 3: identify services from supplied evidence": [
+      {
+        "type": "choice",
+        "prompt": "1. A 220 greeting naming vsftpd 3.0.5 on port 21. What is it, and how confident?",
+        "options": [
+          "An FTP server, vsftpd 3.0.5; high",
+          "An SMTP server, vsftpd 3.0.5; high",
+          "An FTP server, vsftpd 3.0.5; low",
+          "An SSH server on a non-default port; medium"
+        ],
+        "answer": 0,
+        "explanation": "Port 21 is FTP's default, and the greeting and product name match. More evidence: the owning process, or HELP and its reply."
+      },
+      {
+        "type": "choice",
+        "prompt": "2. Port 8080: nc got nothing, curl got a Server header from Python's development web server. Why was nc silent?",
+        "options": [
+          "Python's server sends its banner only over TLS",
+          "Port 8080 is filtered for nc but not for curl",
+          "HTTP waits for a request before it sends anything",
+          "The server crashed after the first connection"
+        ],
+        "answer": 2,
+        "explanation": "8080 is a non-default port for HTTP, which belongs in the finding, as does an exposed development server."
+      },
+      {
+        "type": "choice",
+        "prompt": "4. Port 3389 stays silent. What do you conclude?",
+        "options": [
+          "Probably Remote Desktop, but only low to medium confidence",
+          "Certainly Remote Desktop, high confidence",
+          "Certainly not RDP, because RDP sends a banner",
+          "An SNMP agent, because it answers nothing over TCP"
+        ],
+        "answer": 0,
+        "explanation": "RDP waits for the client, so silence is consistent but doesn't prove it. Check the host's own listener list, for example Get-NetTCPConnection."
+      },
+      {
+        "type": "choice",
+        "prompt": "3. Something answered a sysDescr request on UDP 161. What further evidence matters?",
+        "options": [
+          "Whether the device also answers ping requests",
+          "The device's sysUpTime value",
+          "Which SNMP version and community string the monitoring uses",
+          "Whether the device has port 443 open as well"
+        ],
+        "answer": 2,
+        "explanation": "If it's v1 or v2c with \"public,\" that's a finding."
+      }
+    ],
+    "Part 4: find out what's behind port 8443": [
+      {
+        "type": "choice",
+        "prompt": "What program is behind 8443?",
+        "options": [
+          "OpenSSL's test TLS server, s_server",
+          "A real nginx web application",
+          "Python's development web server",
+          "An SSH server speaking TLS"
+        ],
+        "answer": 0,
+        "explanation": "The -www status page names s_server, matching the openssl process ss showed."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your new inventory row for port 8443.",
+        "expected": "Port 8443; guess from port: HTTPS alternative; evidence: silent to nc, self-signed certificate for portal.lab.test, status page from openssl s_server; conclusion: OpenSSL test TLS server, not a real web application; high.",
+        "explanation": "If your lines show something else, write what they show: the evidence decides."
+      }
+    ],
+    "Part 5: your own listener, the defender's view": [
+      {
+        "type": "fill",
+        "prompt": "(a) What address and port is your listener bound to?",
+        "accepted": [
+          "127.0.0.1:8000",
+          "127.0.0.1 port 8000"
+        ],
+        "explanation": "Bound to loopback, so only programs on the same machine can reach it. On WSL2 that includes Windows programs at localhost:8000."
+      },
+      {
+        "type": "choice",
+        "prompt": "(b) What does a Server header like SimpleHTTP/0.6 Python/3.12.3 name?",
+        "options": [
+          "The nginx proxy in front of the listener",
+          "The operating system and kernel version",
+          "OpenSSL's test server and its build",
+          "Python's built-in web server and the Python version"
+        ],
+        "answer": 3,
+        "explanation": "ss names the process python3, so the two agree. Your version number may differ."
+      },
+      {
+        "type": "self",
+        "prompt": "(c) Write the inventory row for your listener.",
+        "expected": "Port 8000; guess from port: none common; evidence: Server header naming SimpleHTTP and Python, process python3 from ss, bound to 127.0.0.1; conclusion: Python test web server reachable only locally; high.",
+        "explanation": "A row for another listener names the port, the bound address, the process, any banner and your confidence."
+      }
+    ],
+    "Part 6: grab a real SSH banner": [
+      {
+        "type": "choice",
+        "prompt": "Why does the exact banner suffix tell you how up to date a server is?",
+        "options": [
+          "It names the date the server was last rebooted",
+          "It names the Ubuntu package revision, which changes with security updates",
+          "It counts how many logins the server has accepted",
+          "It lists the CVEs the server has been patched for"
+        ],
+        "answer": 1,
+        "explanation": "The first line starts SSH-2.0-OpenSSH_9.6p1, Ubuntu 24.04's version, followed by the package suffix."
+      }
+    ]
+  }
+}

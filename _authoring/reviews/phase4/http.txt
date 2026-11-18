@@ -1,0 +1,24 @@
+REVIEW RECORD http (Lesson 5.3, HTTP and the web)
+DATE: 2026-11-17
+CHECK 1: PASS 26 facts sourced in this chat, including RFC 9849 (Encrypted Client Hello, March 2026) and the rfc6265bis status (draft 22, RFC Editor queue); nothing to change
+CHECK 2: PASS 18 bash blocks run in Owner's WSL2 Ubuntu 24.04 as learner (wsl-out\out-05-03-http.txt); every output matches once dates, session IDs, sequence numbers and ports are masked; Content-Length 35, 45, 125, ALPN lines, TLSv1.3 line, password counts 1 and 0 checked by hand. On the device VM the output differs only by Ubuntu 22.04's older curl and Python wording and the known capture limitation
+CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 6, 18 choice items); no wrong key; quiz 0:7 1:4 2:4 3:3 (18 choice), unchanged; module test (this lesson) 3, 1
+CHECK 4: FIXED comments true (curl, openssl req, tcpdump, grep read against man pages and run); no em dash; 16 links 200; minutes 90 plausible (Try it 35); 0 broken spans; picture added
+CHECK 5: OPEN module check, see service-identification.txt (Mission 5 Part 2 is FOR OWNER)
+CHECK 6: PASS no carried items for Lesson 5.3
+FIXES:
+- 05-03-http.md before the first worked example: picture assets/05-03-https-visibility.svg (the lesson's login request and 302 response; what a plain-HTTP observer reads and what an HTTPS observer still sees), alt text and a lead-in
+SOURCES:
+- Fragment not sent: RFC 9110 line 8771; safe methods, PUT, DELETE and safe methods idempotent: RFC 9110 9.2; 401 MUST send WWW-Authenticate: RFC 9110 line 5026
+- HTTP/1.1 RFC 9112, HTTP/2 RFC 9113, HTTP/3 RFC 9114 with Alt-Svc (line 375), QUIC RFC 9000: rfc-editor.org text
+- TLS 1.3 encrypts all handshake messages after the ServerHello: RFC 8446 line 428; SNI server_name: RFC 6066
+- ECH, RFC 9849, March 2026, public_name of the client-facing server: RFC 9849 text
+- Cookies and session identifiers: RFC 6265 section 8.4; SameSite in draft-ietf-httpbis-rfc6265bis-22, IESG state RFC Ed Queue, not an RFC yet: datatracker (WebFetch, today)
+- http.server "not recommended for production", protocol_version default HTTP/1.0, log_message to stderr: docs.python.org 3.12 (WebFetch)
+- openssl req -x509, -noenc, -nodes deprecated since 3.0, -subj, -addext: openssl-req(1ssl) noble 3.0.13
+- curl -v, -i, -I, -X, -d (POST), -c, -b, -k, --resolve, --http1.1: curl(1) noble 8.5.0
+- Common Log Format fields, - for not available, %t zone offset: httpd.apache.org logs (WebFetch)
+- setuid EINVAL for an unmapped ID: setuid(2) manpages-dev 6.7
+FOR OWNER: none
+VERIFY LATER: none
+HOW: as dns.txt.

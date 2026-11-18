@@ -1,0 +1,308 @@
+{
+  "lesson": "phishing",
+  "sections": {
+    "Phishing and social engineering": [
+      {
+        "type": "choice",
+        "prompt": "A mass \"your mailbox is full, log in here\" email goes to every employee. What type is it, and what lever does it use?",
+        "options": [
+          "Phishing, using fear of losing mail and urgency",
+          "Spear phishing, using familiarity and authority",
+          "Vishing, using helpfulness and a vendor's name",
+          "Business email compromise, using a real invoice"
+        ],
+        "answer": 0,
+        "explanation": "The mass email is plain phishing; the lever is fear plus urgency."
+      },
+      {
+        "type": "choice",
+        "prompt": "A message only to the finance manager names her, mentions Thursday's real audit and asks for the vendor list. What is it?",
+        "options": [
+          "Phishing, using fear of losing access and urgency",
+          "Vishing, using a caller's authority and urgency",
+          "Smishing, using a link sent by text message",
+          "Spear phishing with a pretext, using familiarity and authority"
+        ],
+        "answer": 3,
+        "explanation": "Her name and the real audit make the request seem routine."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does a lookalike domain fail against a passkey but succeed against a password plus an authenticator code?",
+        "options": [
+          "Passkeys are longer than passwords, so they can't be guessed",
+          "The passkey is bound to the real site's origin; typed values can be relayed",
+          "Authenticator codes are sent by text, so they can be intercepted",
+          "Lookalike domains can't get TLS certificates for passkey logins"
+        ],
+        "answer": 1,
+        "explanation": "The browser won't offer the passkey on the fake site, and its signature names the origin."
+      },
+      {
+        "type": "choice",
+        "prompt": "A supplier's real mailbox is taken over and asks Northstar to pay a real invoice into a new account. Filtering passes it. Which control stops the loss?",
+        "options": [
+          "Confirming any payment-detail change by phone, using contact details on file",
+          "Stricter spam filtering with a lower threshold for supplier mail",
+          "A DMARC reject policy on the supplier's domain",
+          "Blocking every email that mentions a bank account"
+        ],
+        "answer": 0,
+        "explanation": "The mail really came from the supplier's account, so only an out-of-band check reaches the real supplier."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Names the skeleton doesn't fix": [
+      {
+        "type": "choice",
+        "prompt": "Which verdict does iab.test get, and from which rule?",
+        "options": [
+          "LOOKALIKE (same skeleton), from the swap list",
+          "SUSPICIOUS (0.88 similar), from the similarity rule",
+          "SUSPICIOUS (contains the brand), from the brand rule",
+          "unrelated, because i is not in the swap list"
+        ],
+        "answer": 1,
+        "explanation": "i isn't a swap, so the similarity rule catches it: 2 x 7 / 16 = 0.875."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does lab.tset get \"contains the brand\" and not a similarity verdict?",
+        "options": [
+          "Its skeleton equals lab.test once the swaps are applied",
+          "Its letters are all ASCII, so the similarity rule is skipped",
+          "It is shorter than lab.test, so similarity can't be measured",
+          "It contains lab, and the brand rule comes before the similarity rule"
+        ],
+        "answer": 3,
+        "explanation": "Rule order decides which verdict prints."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which verdict does l4b.test get?",
+        "options": [
+          "SUSPICIOUS (0.88 similar)",
+          "LOOKALIKE (same skeleton)",
+          "SUSPICIOUS (contains the brand)",
+          "SUSPICIOUS (non-ASCII letters)"
+        ],
+        "answer": 0,
+        "explanation": "4 isn't a swap, but the name is close."
+      }
+    ],
+    "Part 2: A different trusted domain": [
+      {
+        "type": "choice",
+        "prompt": "What verdict do rnail.test and mai1.test both get against mail.test?",
+        "options": [
+          "SUSPICIOUS (0.88 similar)",
+          "SUSPICIOUS (contains the brand)",
+          "LOOKALIKE (same skeleton)",
+          "SUSPICIOUS (non-ASCII letters)"
+        ],
+        "answer": 2,
+        "explanation": "rn becomes m, and 1 becomes l; both skeletons equal mail.test."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which swap makes rnail.test match?",
+        "options": [
+          "rn becomes m",
+          "1 becomes l",
+          "0 becomes o",
+          "n becomes m"
+        ],
+        "answer": 0,
+        "explanation": "On screen rn and m are easy to confuse."
+      }
+    ],
+    "Part 3: Decode a new punycode name": [
+      {
+        "type": "fill",
+        "prompt": "What code point does the non-Latin character have, as the first command prints it?",
+        "accepted": [
+          "0x43e",
+          "U+043E"
+        ],
+        "explanation": "CYRILLIC SMALL LETTER O, standing in for the Latin o (0x6f)."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which real-looking name does it imitate?",
+        "options": [
+          "lab.test",
+          "mail.test",
+          "portal.test",
+          "help.test"
+        ],
+        "answer": 2,
+        "explanation": "The Cyrillic o sits where portal.test has a Latin o."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which verdict does lookalike.py give it with portal.test as the trusted domain?",
+        "options": [
+          "LOOKALIKE (same skeleton)",
+          "SUSPICIOUS (non-ASCII letters)",
+          "SUSPICIOUS (bad punycode)",
+          "SUSPICIOUS (0.88 similar)"
+        ],
+        "answer": 0,
+        "explanation": "The skeleton maps the Cyrillic o back to Latin o."
+      }
+    ],
+    "Part 4: Why both names need a skeleton, and a broken label": [
+      {
+        "type": "choice",
+        "prompt": "Why is c0rn.test LOOKALIKE against corn.test?",
+        "options": [
+          "0 becomes o, so the name is exactly corn.test",
+          "It contains corn, and the brand rule fires first",
+          "It is 0.88 similar, so the similarity rule fires",
+          "0 becomes o, then rn becomes m: both skeletons are com.test"
+        ],
+        "answer": 3,
+        "explanation": "The trusted name has a skeleton too, and both are com.test."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does xn--zz.test get?",
+        "options": [
+          "LOOKALIKE (same skeleton)",
+          "? and SUSPICIOUS (bad punycode)",
+          "SUSPICIOUS (non-ASCII letters)",
+          "A UnicodeDecodeError traceback"
+        ],
+        "answer": 1,
+        "explanation": "The label can't be decoded, so the except UnicodeError branch runs."
+      },
+      {
+        "type": "choice",
+        "prompt": "If the script compared c0rn.test's skeleton with the plain name corn.test, what would happen?",
+        "options": [
+          "No match: it falls to the weaker similarity rule and the lookalike is missed",
+          "It still matches, because the swaps only apply to the suspect name",
+          "It matches better, because corn.test has no swaps to apply",
+          "The script crashes, because corn.test isn't valid punycode"
+        ],
+        "answer": 0,
+        "explanation": "Skeleton against skeleton is how UTS #39 defines confusable names."
+      }
+    ],
+    "Part 5: Where the name shortcut fails": [
+      {
+        "type": "choice",
+        "prompt": "What verdict does xn--hlp-rdd.test get?",
+        "options": [
+          "LOOKALIKE (same skeleton)",
+          "SUSPICIOUS (non-ASCII letters)",
+          "SUSPICIOUS (bad punycode)",
+          "SUSPICIOUS (0.88 similar)"
+        ],
+        "answer": 1,
+        "explanation": "The shortcut keeps the Cyrillic letter, so the skeleton doesn't equal help.test."
+      },
+      {
+        "type": "choice",
+        "prompt": "What Unicode name does the second command print?",
+        "options": [
+          "CYRILLIC SMALL LETTER E",
+          "LATIN SMALL LETTER E",
+          "CYRILLIC SMALL LETTER O",
+          "CYRILLIC SMALL LETTER IE"
+        ],
+        "answer": 3,
+        "explanation": "The first word after LETTER is IE, two letters, so the shortcut keeps it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a real tool do differently?",
+        "options": [
+          "Uses the UTS #39 confusables data, mapping Cyrillic e to Latin e by shape",
+          "Blocks every domain that contains any non-ASCII letter at all",
+          "Compares only the first letter of each word in the Unicode name",
+          "Decodes punycode twice, so hidden letters show up as ASCII"
+        ],
+        "answer": 0,
+        "explanation": "The confusables data maps by shape, not by name."
+      }
+    ],
+    "Part 6: The defender's decision": [
+      {
+        "type": "choice",
+        "prompt": "What should happen to xn--lb-7kc.test?",
+        "options": [
+          "Allow it, since DMARC on lab.test already stops it",
+          "Investigate first, since it might be Northstar's own domain",
+          "Block it, search the mail logs, pull messages, reset anyone who entered a password",
+          "Record an exception, since it is a vendor on file"
+        ],
+        "answer": 2,
+        "explanation": "It is LOOKALIKE: block, find every recipient, and clean up clicks."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which verdict is the false positive?",
+        "options": [
+          "kestrel-labservices.example",
+          "lab.test.billing.example",
+          "labtest.example",
+          "xn--lb-7kc.test"
+        ],
+        "answer": 0,
+        "explanation": "The naive brand rule flagged lab inside the real vendor's domain."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why keep the phone check for Kestrel's bank-detail changes after the exception?",
+        "options": [
+          "The exception expires after one week",
+          "The checker will flag it again next time",
+          "A real vendor mailbox can still be compromised",
+          "DMARC doesn't apply to vendor domains"
+        ],
+        "answer": 2,
+        "explanation": "The exception only stops false blocks; it doesn't make the vendor's mail trustworthy."
+      },
+      {
+        "type": "self",
+        "prompt": "For each of the five domains, write allow, block or investigate, and the next step for each block.",
+        "expected": "lab.test: allow. xn--lb-7kc.test: block, search logs, warn or pull, reset and end sessions for anyone who entered a password. lab.test.billing.example: registered domain billing.example, block then search and notify. labtest.example: investigate; if Northstar didn't register it, block and monitor. kestrel-labservices.example: false positive, record an exception, keep phone confirmation of bank changes.",
+        "explanation": "Not scored. Compare with answer 6."
+      }
+    ],
+    "Part 7: Classify a call": [
+      {
+        "type": "choice",
+        "prompt": "What type of attack is the Kestrel support call?",
+        "options": [
+          "Vishing with a pretext",
+          "Spear phishing with a link",
+          "Business email compromise",
+          "Smishing with a fake code"
+        ],
+        "answer": 0,
+        "explanation": "It's a phone call using a vendor's name as the pretext."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which control works even if the caller is convincing?",
+        "options": [
+          "Train staff to recognise the caller's accent and tone",
+          "Ask the caller to confirm the vendor's street address",
+          "Let staff read codes only to callers who know their name",
+          "Nobody ever reads a code to anyone, and phishing-resistant MFA"
+        ],
+        "answer": 3,
+        "explanation": "Also: vendor support only through a ticket Northstar opened."
+      },
+      {
+        "type": "self",
+        "prompt": "Name the levers the caller uses.",
+        "expected": "Authority (a real vendor's name), helpfulness and urgency.",
+        "explanation": "Not scored. Compare with answer 7."
+      }
+    ]
+  }
+}

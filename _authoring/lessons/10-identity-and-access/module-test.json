@@ -1,0 +1,314 @@
+{
+  "module": "10",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "An app checks for a valid login cookie on every page but never checks roles. Which A is missing?",
+      "options": [
+        "Authentication",
+        "Authorization",
+        "Accounting"
+      ],
+      "answer": 1,
+      "explanation": "Anyone who can log in reaches the admin dashboard.",
+      "lesson": "aaa"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why might an attacker target the password-reset flow instead of a strong login?",
+      "options": [
+        "Reset flows are never logged by any system",
+        "Resets always switch off the user's MFA first",
+        "It may be a far weaker way into the same account",
+        "The login page blocks attackers after one try"
+      ],
+      "answer": 2,
+      "explanation": "Attackers take the weakest path to the same goal.",
+      "lesson": "aaa"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is a breach with no accounting records so hard to handle?",
+      "options": [
+        "Nobody can say which accounts did what, or when",
+        "Attackers can log in with no password at all",
+        "Every user can reach the admin dashboard",
+        "No roles can be assigned to new accounts"
+      ],
+      "answer": 0,
+      "explanation": "The damage can't be scoped.",
+      "lesson": "aaa"
+    },
+    {
+      "type": "choice",
+      "prompt": "Is a password plus a \"backup password\" MFA?",
+      "options": [
+        "Yes: two secrets are two factors",
+        "Yes, if the two are different",
+        "No: MFA needs three factors",
+        "No: both are something you know"
+      ],
+      "answer": 3,
+      "explanation": "MFA needs a second, different factor type.",
+      "lesson": "authentication"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why can't a look-alike login page capture anything useful from a passkey login?",
+      "options": [
+        "The look-alike page can't run JavaScript, so login never starts",
+        "The passkey is bound to the real origin and the private key never leaves",
+        "Passkeys only work on sites that use the .test domain",
+        "The user types a PIN the fake page can't see"
+      ],
+      "answer": 1,
+      "explanation": "Nothing is typed for the page to steal.",
+      "lesson": "authentication"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is a TOTP code still open to a real-time phishing proxy?",
+      "options": [
+        "The user types it, so the proxy relays it within the window",
+        "The code is sent to the server in plain text",
+        "The shared secret travels with every code",
+        "The proxy computes it from the username"
+      ],
+      "answer": 0,
+      "explanation": "A passkey has nothing to type.",
+      "lesson": "authentication"
+    },
+    {
+      "type": "choice",
+      "prompt": "jlee logs out but the browser still has the cookie. Why doesn't it work?",
+      "options": [
+        "Logout changed the cookie value in the browser",
+        "Logout deleted the server-side session record",
+        "Cookies expire when the tab closes",
+        "The server rejects cookies over a minute old"
+      ],
+      "answer": 1,
+      "explanation": "The cookie is only a key into the store.",
+      "lesson": "sessions"
+    },
+    {
+      "type": "choice",
+      "prompt": "An attacker plants a known session ID and waits for the victim to log in. What defeats it?",
+      "options": [
+        "A longer idle timeout",
+        "Logging out on one device",
+        "A shorter password",
+        "Rotating the session ID at login"
+      ],
+      "answer": 3,
+      "explanation": "That's session fixation.",
+      "lesson": "sessions"
+    },
+    {
+      "type": "choice",
+      "prompt": "A password reset fires after an account compromise. What should happen to sessions?",
+      "options": [
+        "Log out everywhere: revoke all the user's sessions",
+        "Log out only the session that ran the reset",
+        "Keep all sessions so the user isn't disrupted",
+        "Lengthen every session's absolute timeout"
+      ],
+      "answer": 0,
+      "explanation": "A new password alone doesn't evict an attacker already logged in.",
+      "lesson": "sessions"
+    },
+    {
+      "type": "choice",
+      "prompt": "RBAC allows jdoe user:manage, but a rule denies it at 23:00. What model is that?",
+      "options": [
+        "RBAC with a second role",
+        "Discretionary access control",
+        "ABAC on top of RBAC",
+        "Mandatory access control"
+      ],
+      "answer": 2,
+      "explanation": "A role decision plus contextual rules.",
+      "lesson": "authorization"
+    },
+    {
+      "type": "choice",
+      "prompt": "What is privilege creep, and what reverses it?",
+      "options": [
+        "Access piling up as people move jobs; a periodic access review",
+        "Roles losing permissions over time; a software update",
+        "Attackers adding permissions bit by bit; a firewall rule",
+        "Emergency grants that never end; a longer password"
+      ],
+      "answer": 0,
+      "explanation": "The review removes what's no longer justified.",
+      "lesson": "authorization"
+    },
+    {
+      "type": "choice",
+      "prompt": "On-call engineers keep standing admin rights \"for emergencies\". What's missing?",
+      "options": [
+        "A long password and an MFA prompt",
+        "Per-use alerting and review, and it's used routinely",
+        "A separate role for each engineer",
+        "An idle timeout on the session"
+      ],
+      "answer": 1,
+      "explanation": "Misuse becomes invisible.",
+      "lesson": "authorization"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which protocol does NOT prove who the user is?",
+      "options": [
+        "OAuth",
+        "SAML",
+        "OpenID Connect"
+      ],
+      "answer": 0,
+      "explanation": "OAuth only authorizes access to a resource.",
+      "lesson": "sso"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is a stolen authorization code alone not enough to get a token?",
+      "options": [
+        "The code is encrypted with the user's password",
+        "The code only works from the user's IP address",
+        "The user must click again to activate it",
+        "The exchange also needs the client secret and, with PKCE, the verifier"
+      ],
+      "answer": 3,
+      "explanation": "The code is also one-time and bound to the registered redirect.",
+      "lesson": "sso"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does disabling one SSO identity offboard a contractor more reliably?",
+      "options": [
+        "It deletes the contractor's data from every service at once",
+        "One disable stops new logins everywhere; per-service accounts get missed",
+        "It changes every password the contractor ever set",
+        "It keeps sessions alive so no work is lost"
+      ],
+      "answer": 1,
+      "explanation": "Revoke sessions and tokens at the IdP too.",
+      "lesson": "sso"
+    },
+    {
+      "type": "choice",
+      "prompt": "A service checks a token's signature but ignores exp. What does that allow?",
+      "options": [
+        "A stolen or old token works forever",
+        "Anyone can forge new tokens",
+        "Tokens for other services work",
+        "Claims become unreadable"
+      ],
+      "answer": 0,
+      "explanation": "There's no time limit on a leaked token.",
+      "lesson": "tokens"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which rule defeats the \"alg:none\" attack?",
+      "options": [
+        "Check that the typ header says JWT",
+        "Pin the algorithm in the verifier's configuration",
+        "Check exp before the signature",
+        "Decode the header first"
+      ],
+      "answer": 1,
+      "explanation": "Never trust the header's alg.",
+      "lesson": "tokens"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does the aud claim protect against?",
+      "options": [
+        "Anyone reading the token's claims",
+        "Use of a token after its expiry",
+        "A token signed by an untrusted key",
+        "Replay of a token issued for another service"
+      ],
+      "answer": 3,
+      "explanation": "Each service checks that aud names it.",
+      "lesson": "tokens"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is standing privileged access riskier than JIT?",
+      "options": [
+        "It can be stolen on any day; JIT exists only in a short window",
+        "JIT accounts have no password, so they can't be phished",
+        "Standing accounts can do more tasks than JIT accounts",
+        "JIT is logged while standing access can't be"
+      ],
+      "answer": 0,
+      "explanation": "With JIT there's usually nothing privileged to steal.",
+      "lesson": "privileged-access"
+    },
+    {
+      "type": "choice",
+      "prompt": "jlee logs in correctly but is blocked from an unmanaged device. Which principle is that?",
+      "options": [
+        "Least privilege",
+        "Separation of duties",
+        "Zero trust",
+        "Security through obscurity"
+      ],
+      "answer": 2,
+      "explanation": "Conditional access judges each request on current evidence.",
+      "lesson": "privileged-access"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does a separate admin account protect against?",
+      "options": [
+        "An attacker guessing the admin's name",
+        "An admin forgetting the daily password",
+        "Two admins changing one setting",
+        "A phished daily account handing over admin rights"
+      ],
+      "answer": 3,
+      "explanation": "Privilege lives only on the tightly controlled account.",
+      "lesson": "privileged-access"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which joiner-mover-leaver step most often causes privilege creep?",
+      "options": [
+        "The joiner step",
+        "The leaver step",
+        "The mover step"
+      ],
+      "answer": 2,
+      "explanation": "New access is added, old access isn't removed.",
+      "lesson": "identity-lifecycle"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why can't phishing-resistant MFA protect a service account?",
+      "options": [
+        "It runs unattended, with no human to present a factor",
+        "Service accounts can't have passwords at all",
+        "MFA is only licensed for human accounts",
+        "Passkeys can't be stored on servers"
+      ],
+      "answer": 0,
+      "explanation": "Short-lived credentials, least privilege and monitoring protect it.",
+      "lesson": "identity-lifecycle"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is \"unused for 95 days\" a useful access-review signal?",
+      "options": [
+        "It proves the account's password has leaked",
+        "It means MFA was never set up for it",
+        "It shows the account belongs to a workload",
+        "Access nobody uses that long is almost certainly not needed"
+      ],
+      "answer": 3,
+      "explanation": "It catches a leaver the lifecycle missed.",
+      "lesson": "identity-lifecycle"
+    }
+  ]
+}

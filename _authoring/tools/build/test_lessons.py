@@ -1,0 +1,824 @@
+"""Lesson test suite. Run everything with:  python test_all.py
+(or just these tests:  python -m unittest test_lessons -v  from this folder)
+
+Checks every lesson file against the map and the Lesson Standard. Each failing
+lesson is reported by name so one bad file doesn't hide the others.
+"""
+import base64
+import datetime
+import html
+import json
+import os
+import posixpath
+import re
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lessonlib as L  # noqa: E402
+import quizlib as Q  # noqa: E402
+
+CUR, LESSONS = L.load_map()
+BY_SLUG = {l['slug']: l for l in LESSONS}
+FILES = L.lesson_files()
+MIN_WORDS, MAX_WORDS = 1500, 6000  # ceiling raised from 4000 on November 12, 2026 (pass 3, Owner: lessons may go over 4,000 words)
+
+
+def load(rel):
+    fm, body, raw = L.read_lesson(os.path.join(L.LESSONS_DIR, rel))
+    return fm, body, raw
+
+
+class EachLesson(unittest.TestCase):
+    """One subTest per lesson file, so every problem in every lesson is listed."""
+
+    def each(self):
+        for rel in FILES:
+            with self.subTest(lesson=rel):
+                yield (rel,) + load(rel)
+
+    # ---------------------------------------------------------- front matter vs map
+    def test_front_matter_keys_and_types(self):
+        for rel, fm, _b, _r in self.each():
+            missing = [k for k in L.REQUIRED_KEYS if k not in fm]
+            self.assertFalse(missing, 'missing front matter keys %s' % missing)
+            self.assertIn(fm['status'], L.STATUSES)
+            self.assertIsInstance(fm['minutes'], int)
+            self.assertGreater(fm['minutes'], 0)
+            self.assertIsInstance(fm['uses'], list)
+            self.assertIsInstance(fm['concepts'], list)
+            self.assertTrue(fm['concepts'], 'a lesson teaches at least one concept')
+            verified = L.parse_date(fm['verified'])
+            self.assertLessEqual(verified, datetime.date.today() + datetime.timedelta(days=1), 'verified date is in the future')
+
+    def test_front_matter_matches_map(self):
+        for rel, fm, _b, _r in self.each():
+            l = BY_SLUG.get(fm.get('id'))
+            self.assertIsNotNone(l, 'id %r is not in the map' % fm.get('id'))
+            self.assertEqual(rel, L.source_rel(l), 'file is in the wrong place or misnamed')
+            self.assertEqual(str(fm['module']), l['module']['number'], 'module disagrees with the map')
+            self.assertEqual(fm['title'], l['title'], 'title disagrees with the map')
+            self.assertEqual(sorted(fm['uses']), sorted(l['uses']), 'uses disagrees with the map')
+
+    # ---------------------------------------------------------- anatomy
+    def test_sections_present_and_in_order(self):
+        for rel, fm, body, _r in self.each():
+            heads = [h for h, _ in L.sections(body, 2)]
+            expected = L.HEAD_SECTIONS + list(fm['concepts']) + L.TAIL_SECTIONS
+            self.assertEqual(heads, expected, 'the ## headings must be the standard sections with one per concept, in order')
+            self.assertTrue(re.match(r'^\s*# %s\s*$' % re.escape(fm['title']), body.split('\n## ')[0], re.M),
+                            'body must start with "# <title>"')
+
+    def test_concept_sections(self):
+        for rel, fm, body, _r in self.each():
+            concept = dict(L.sections(body, 2))
+            for name in fm['concepts']:
+                subs = [h for h, _ in L.sections(concept.get(name, ''), 3)]
+                self.assertTrue(any(h.startswith('Worked example') for h in subs), '%s: no "### Worked example"' % name)
+                self.assertEqual(subs[-1:], ['Check your understanding'], '%s: must end with "### Check your understanding"' % name)
+                checks = L.numbered_items(dict(L.sections(concept[name], 3))['Check your understanding'])
+                self.assertTrue(2 <= len(checks) <= 3, '%s: needs 2 or 3 check questions, has %d' % (name, len(checks)))
+
+    def test_every_check_question_is_answered(self):
+        for rel, fm, body, _r in self.each():
+            sec = dict(L.sections(body, 2))
+            asked = []
+            for name in fm['concepts']:
+                asked += L.numbered_items(dict(L.sections(sec.get(name, ''), 3)).get('Check your understanding', ''))
+            self.assertEqual(asked, list(range(1, len(asked) + 1)), 'check questions should be numbered 1..n across the lesson')
+            answers = sec.get('Check your answers', '')
+            first_block = re.split(r'\n\*\*Try it answers', answers)[0]
+            self.assertEqual(L.numbered_items(first_block), asked, 'Check your answers must answer every check question, in order')
+            self.assertIn('Try it answers', answers, 'Check your answers must include the Try it answers')
+
+    def test_outcomes_and_mistakes_counts(self):
+        for rel, fm, body, _r in self.each():
+            sec = dict(L.sections(body, 2))
+            outcomes = re.findall(r'^- ', sec["What you'll be able to do"], re.M)
+            self.assertTrue(3 <= len(outcomes) <= 5, 'needs 3 to 5 outcomes, has %d' % len(outcomes))
+            mistakes = re.findall(r'^\*\*[^*]+\*\*', sec['Common mistakes'], re.M)
+            self.assertTrue(3 <= len(mistakes) <= 5, 'needs 3 to 5 common mistakes (each starting with a bold line), has %d' % len(mistakes))
+
+    def test_summary_and_key_terms(self):
+        for rel, fm, body, _r in self.each():
+            summary = dict(L.sections(body, 2))['Summary']
+            parts = summary.split('### Key terms')
+            self.assertEqual(len(parts), 2, 'Summary needs a "### Key terms" list')
+            bullets = re.findall(r'^- ', parts[0], re.M)
+            self.assertTrue(5 <= len(bullets) <= 8, 'Summary needs 5 to 8 bullets, has %d' % len(bullets))
+            self.assertLess(L.word_count(parts[0]), 300, 'Summary bullets should be under 300 words')
+            terms = re.findall(r'^- \*\*([^*]+?):?\*\*', parts[1], re.M)
+            self.assertTrue(terms, 'Key terms list is empty')
+            teaching = body.split('\n## Summary')[0]
+            for t in terms:
+                self.assertIn('**%s**' % t.rstrip(':').lower(), teaching.lower(), 'key term %r is never bolded where it is taught' % t)
+
+    def test_teaching_length(self):
+        for rel, fm, body, _r in self.each():
+            teaching = body.split('\n## Try it')[0]
+            n = L.word_count(teaching)
+            self.assertTrue(MIN_WORDS <= n <= MAX_WORDS, 'teaching text is %d words; the standard allows %d to %d' % (n, MIN_WORDS, MAX_WORDS))
+
+    def test_sources_listed(self):
+        for rel, fm, body, _r in self.each():
+            src = dict(L.sections(body, 2))['Sources and further reading']
+            self.assertRegex(src, r'\]\(https://', 'Sources needs at least one https link')
+            self.assertNotRegex(src, r'\]\(http://', 'use https links in Sources')
+
+    # ---------------------------------------------------------- style and links
+    def test_no_em_dashes(self):
+        for rel, _fm, _b, raw in self.each():
+            lines = [i + 1 for i, line in enumerate(raw.split('\n')) if L.EM_DASH in line]
+            self.assertFalse(lines, 'em dash on line(s) %s' % lines)
+
+    def test_lesson_links_resolve_and_respect_order(self):
+        for rel, fm, body, _r in self.each():
+            here = BY_SLUG[fm['id']]['order'] if fm['id'] in BY_SLUG else None
+            forward = 0
+            for label, slug, _frag in L.LESSON_LINK.findall(body):
+                self.assertIn(slug, BY_SLUG, 'link to unknown lesson id %r' % slug)
+                if here is not None and slug in BY_SLUG and BY_SLUG[slug]['order'] > here:
+                    forward += 1
+            # the standard allows a single "you'll go deeper in" pointer per section; cap at one per concept
+            self.assertLessEqual(forward, len(fm['concepts']), 'too many forward links (%d)' % forward)
+            self.assertNotRegex(body, r'\]\(lesson:[^)]*[A-Z_ ]', 'lesson links use the lowercase slug')
+
+    def test_uses_are_recapped_in_before_you_start(self):
+        for rel, fm, body, _r in self.each():
+            before = dict(L.sections(body, 2))['Before you start']
+            linked = {s for _l, s, _f in L.LESSON_LINK.findall(before)}
+            missing = [u for u in fm['uses'] if u not in linked]
+            self.assertFalse(missing, 'Before you start must recap and link every lesson in uses: %s' % missing)
+
+    def test_commands_are_labeled(self):
+        """A shell block must say where it runs, on the line just before it."""
+        for rel, _fm, body, _r in self.each():
+            lines = body.split('\n')
+            for i, line in enumerate(lines):
+                if re.match(r'^```(bash|sh|shell|console|powershell|ps1|pwsh)\s*$', line):
+                    prev = next((x for x in reversed(lines[:i]) if x.strip()), '')
+                    self.assertRegex(prev, r'\*\*(Linux|Windows PowerShell|Browser)\*\*',
+                                     'line %d: command block not labeled Linux, Windows PowerShell or Browser' % (i + 1))
+
+
+class Missions(unittest.TestCase):
+    """mission.md in a module folder: standard sections, links only to lessons in this module or earlier."""
+
+    def test_missions(self):
+        for m in CUR['modules']:
+            path = os.path.join(L.LESSONS_DIR, L.mission_source_rel(m))
+            if not os.path.exists(path):
+                continue
+            with self.subTest(mission=L.mission_source_rel(m)):
+                text = open(path, encoding='utf-8').read().replace('\r\n', '\n')
+                self.assertTrue(text.startswith('# '), 'must start with "# <title>"')
+                self.assertEqual([h for h, _ in L.sections(text, 2)], L.MISSION_SECTIONS, 'mission sections must be the standard ones, in order')
+                self.assertNotIn(L.EM_DASH, text, 'em dash')
+                last = max(BY_SLUG[l['slug']]['order'] for l in m['lessons'])
+                for _label, slug, _f in L.LESSON_LINK.findall(text):
+                    self.assertIn(slug, BY_SLUG, 'unknown lesson %r' % slug)
+                    self.assertLessEqual(BY_SLUG[slug]['order'], last, 'mission links forward to %s' % slug)
+                tasks = L.numbered_items(dict(L.sections(text, 2))['Your tasks'])
+                self.assertGreaterEqual(len(tasks), 3, 'needs at least 3 numbered tasks')
+
+
+class Collection(unittest.TestCase):
+    def test_no_stray_files(self):
+        known = {L.source_rel(l) for l in LESSONS}
+        stray = [f for f in FILES if f not in known]
+        self.assertFalse(stray, 'lesson files that match no map lesson: %s' % stray)
+
+    def test_skeleton_has_every_module_folder(self):
+        for m in CUR['modules']:
+            self.assertTrue(os.path.isdir(os.path.join(L.LESSONS_DIR, L.module_source_folder(m))), L.module_source_folder(m))
+
+    def test_written_in_order_within_modules(self):
+        """Lessons are written in order: a lesson exists only if the ones it uses exist."""
+        written = {load(f)[0]['id'] for f in FILES}
+        for slug in written:
+            for u in BY_SLUG[slug]['uses'] if slug in BY_SLUG else []:
+                self.assertIn(u, written, '%s uses %s, which is not written yet' % (slug, u))
+
+    def test_quiz_files(self):
+        """S4: every quiz / module-test file under _authoring/lessons is valid (quizlib rules; format in quizlib.py).
+        Replaces the pre-S4 flat-format check line by line: type choice|fill, prompt and explanation non-empty,
+        3 to 5 options, answer in range, balanced option lengths, 2 or 3 accepted answers, file name ends with its
+        lesson id (now: exact path of a map lesson) all kept; plus the S4 rules. Presence: required for the modules in
+        quizlib.REQUIRED_MODULES (S5; load_all reports each missing file, see QuizRules.test_required_modules_present)."""
+        sources = {}
+        for rel in FILES:
+            fm, body, _ = load(rel)
+            sources[fm['id']] = (fm, body)
+        quizzes, tests, problems = Q.load_all(CUR, LESSONS, sources)
+        self.assertEqual(problems, [])
+        for dirpath, _d, files in os.walk(L.LESSONS_DIR):
+            for name in files:
+                if name.endswith(Q.QUIZ_SUFFIX):
+                    self.assertIn(name[:-len(Q.QUIZ_SUFFIX)].split('-', 2)[-1], quizzes, name)
+
+
+class QuizRules(unittest.TestCase):
+    """Each quizlib rule rejects a bad file (mutation tests on a copy of a good one)."""
+    BODY = ('# T\n\n## Why this matters\n\nx\n\n## Alpha\n\nx\n\n## Beta\n\nx\n\n## Try it\n\n'
+            '**Part 1: do a thing (about 5 minutes).** x\n\n## Check your answers\n\nx\n')
+    CONCEPTS = ['Alpha', 'Beta']
+
+    def good(self):
+        ch = {'type': 'choice', 'prompt': 'p', 'options': ['aa', 'bb', 'cc'], 'answer': 1, 'explanation': 'e'}
+        fi = {'type': 'fill', 'prompt': 'p', 'accepted': ['x', 'the x'], 'explanation': 'e'}
+        return {'lesson': 's', 'sections': {'Alpha': [dict(ch), dict(fi)], 'Beta': [dict(ch), dict(ch)]},
+                'tryit': {'Part 1: do a thing': [dict(fi),
+                    {'type': 'format', 'prompt': 'p', 'pattern': '^[0-9]+$', 'example': '42', 'explanation': 'e'},
+                    {'type': 'self', 'prompt': 'p', 'expected': 'what it looks like', 'explanation': 'e'}]}}
+
+    def bad(self, mutate):
+        q = self.good()
+        mutate(q)
+        return Q.check_lesson_quiz(q, 's', self.CONCEPTS, self.BODY)
+
+    def test_good_passes(self):
+        self.assertEqual(Q.check_lesson_quiz(self.good(), 's', self.CONCEPTS, self.BODY), [])
+
+    def test_each_rule_rejects(self):
+        cases = {
+            'answer index out of range': lambda q: q['sections']['Alpha'][0].update(answer=3),
+            'answer is a bool': lambda q: q['sections']['Alpha'][0].update(answer=True),
+            'one question in a section': lambda q: q['sections']['Beta'].pop(),
+            'em dash': lambda q: q['sections']['Alpha'][0].update(prompt='a \u2014 b'),
+            'wrong lesson id': lambda q: q.update(lesson='other'),
+            'heading not in lesson': lambda q: q['sections'].update(Gamma=q['sections']['Beta']),
+            'concept without a check': lambda q: q['sections'].pop('Beta'),
+            'tryit key not a part label': lambda q: q['tryit'].update({'Part 9: nope': [q['tryit']['Part 1: do a thing'][0]]}),
+            'Try it key in a lesson with Parts (S5 M3)': lambda q: q['tryit'].update({'Try it': [q['tryit']['Part 1: do a thing'][0]]}),
+            'no tryit': lambda q: q.update(tryit={}),
+            'unknown type': lambda q: q['sections']['Alpha'][0].update(type='essay'),
+            'self in a section check': lambda q: q['sections']['Alpha'].append(q['tryit']['Part 1: do a thing'][2]),
+            'two options': lambda q: q['sections']['Alpha'][0].update(options=['aa', 'bb']),
+            'unbalanced options': lambda q: q['sections']['Alpha'][0].update(options=['a', 'b', 'c' * 40]),
+            'one accepted answer': lambda q: q['sections']['Alpha'][1].update(accepted=['x']),
+            'repeated accepted answer': lambda q: q['sections']['Alpha'][1].update(accepted=['x', ' X ']),
+            'empty explanation': lambda q: q['sections']['Alpha'][1].update(explanation=' '),
+            'extra key': lambda q: q['sections']['Alpha'][1].update(hint='h'),
+            'unanchored pattern': lambda q: q['tryit']['Part 1: do a thing'][1].update(pattern='[0-9]+'),
+            'example fails pattern': lambda q: q['tryit']['Part 1: do a thing'][1].update(example='abc'),
+            'self without expected': lambda q: q['tryit']['Part 1: do a thing'][2].update(expected=''),
+        }
+        for name, f in cases.items():
+            with self.subTest(rule=name):
+                self.assertNotEqual(self.bad(f), [], name)
+
+    def test_tryit_parts_placeable(self):
+        """S5 M3 (Owner: boxes under each Part): a Part lead-in in another form is rejected; a lesson without Parts may still
+        use the plain "Try it" key."""
+        for lead in ('**Part 2. other thing**', '**Part 2 (lab only): other thing**', '**Part 2: other (x). More.**'):
+            with self.subTest(lead=lead):
+                body = self.BODY.replace('\n\n## Check', '\n\n' + lead + ' y\n\n## Check')
+                self.assertTrue(any('cannot sit under it' in p for p in Q.check_lesson_quiz(self.good(), 's', self.CONCEPTS, body)))
+        q = self.good()
+        q['tryit'] = {'Try it': q['tryit'].pop('Part 1: do a thing')}
+        body = self.BODY.replace('**Part 1: do a thing (about 5 minutes).** x', 'Do a thing.')
+        self.assertEqual(Q.check_lesson_quiz(q, 's', self.CONCEPTS, body), [])
+
+    def test_module_test_rules(self):
+        q = {'type': 'choice', 'prompt': 'p', 'options': ['aa', 'bb', 'cc'], 'answer': 0, 'explanation': 'e'}
+        good = {'module': '1', 'questions': [dict(q, lesson='a'), dict(q, lesson='b')]}
+        self.assertEqual(Q.check_module_test(good, '1', ['a', 'b']), [])
+        for name, t in {
+            'lesson not covered': {'module': '1', 'questions': [dict(q, lesson='a'), dict(q, lesson='a')]},
+            'lesson from another module': {'module': '1', 'questions': [dict(q, lesson='a'), dict(q, lesson='z')]},
+            'wrong module number': dict(good, module='2'),
+            'too few questions': {'module': '1', 'questions': [dict(q, lesson='a')]},
+            'no lesson field': {'module': '1', 'questions': [q, dict(q, lesson='b')]},
+        }.items():
+            with self.subTest(rule=name):
+                self.assertNotEqual(Q.check_module_test(t, '1', ['a', 'b']), [], name)
+
+    def test_required_modules_present(self):
+        """S5: Module 1 stays required; every required module has every lesson's quiz file and its module test on disk,
+        all valid; and missing_required reports each one taken away (and an unknown required module).
+        S5 Module 2: '2' joins '1'; S5 Module 3: '3' joins them; S5 Module 4: '4'; S5 Module 5: '5'; S5 Module 6: '6'; S5 Module 7: '7'; S5 Module 8: '8'; S5 Module 9: '9'; S5 Module 10: '10'; S5 Module 11: '11'; S5 Module 12: '12'; S5 Module 13: '13'; S5 Module 14: '14'; S5 Module 15: '15'; S5 Module 16: '16'; S5 Module 17: '17'; S5 Module 18: '18'; S5 Module 19: '19'; S5 Module 20: '20'; S5 Module 21: '21'; S5 Module 22: '22'; S5 Module 23: '23'; S5 Module 24: '24'; S5 Module 25: '25'; S5 Module 26: '26'; S5 Module 27: '27'; S5 Module 28: '28'; S5 Module A: 'A'; S5 Module B: 'B'; all are asserted so none can be dropped from the list."""
+        self.assertIn('1', Q.REQUIRED_MODULES)
+        self.assertIn('2', Q.REQUIRED_MODULES)
+        self.assertIn('3', Q.REQUIRED_MODULES)
+        self.assertIn('4', Q.REQUIRED_MODULES)
+        self.assertIn('5', Q.REQUIRED_MODULES)
+        self.assertIn('6', Q.REQUIRED_MODULES)
+        self.assertIn('7', Q.REQUIRED_MODULES)
+        self.assertIn('8', Q.REQUIRED_MODULES)
+        self.assertIn('9', Q.REQUIRED_MODULES)
+        self.assertIn('10', Q.REQUIRED_MODULES)
+        self.assertIn('11', Q.REQUIRED_MODULES)
+        self.assertIn('12', Q.REQUIRED_MODULES)
+        self.assertIn('13', Q.REQUIRED_MODULES)
+        self.assertIn('14', Q.REQUIRED_MODULES)
+        self.assertIn('15', Q.REQUIRED_MODULES)
+        self.assertIn('16', Q.REQUIRED_MODULES)
+        self.assertIn('17', Q.REQUIRED_MODULES)
+        self.assertIn('18', Q.REQUIRED_MODULES)
+        self.assertIn('19', Q.REQUIRED_MODULES)
+        self.assertIn('20', Q.REQUIRED_MODULES)
+        self.assertIn('21', Q.REQUIRED_MODULES)
+        self.assertIn('22', Q.REQUIRED_MODULES)
+        self.assertIn('23', Q.REQUIRED_MODULES)
+        self.assertIn('24', Q.REQUIRED_MODULES)
+        self.assertIn('25', Q.REQUIRED_MODULES)
+        self.assertIn('26', Q.REQUIRED_MODULES)
+        self.assertIn('27', Q.REQUIRED_MODULES)
+        self.assertIn('28', Q.REQUIRED_MODULES)
+        self.assertIn('A', Q.REQUIRED_MODULES)
+        self.assertIn('B', Q.REQUIRED_MODULES)
+        sources = {}
+        for rel in FILES:
+            fm, body, _ = load(rel)
+            sources[fm['id']] = (fm, body)
+        quizzes, tests, problems = Q.load_all(CUR, LESSONS, sources)
+        self.assertEqual(problems, [])
+        mods = {m['number']: m for m in CUR['modules']}
+        self.assertEqual(Q.missing_required(CUR['modules'], quizzes, tests), [])
+        for n in Q.REQUIRED_MODULES:
+            m = mods[n]
+            self.assertTrue(os.path.isfile(os.path.join(L.LESSONS_DIR, Q.test_rel(m))), 'module %s: no module-test.json' % n)
+            self.assertIn(n, tests)
+            self.assertGreater(len(m['lessons']), 0)
+            for l in m['lessons']:
+                with self.subTest(module=n, lesson=l['slug']):
+                    self.assertTrue(os.path.isfile(os.path.join(L.LESSONS_DIR, Q.quiz_rel(BY_SLUG[l['slug']]))))
+                    self.assertIn(l['slug'], quizzes)
+                    fewer = {k: v for k, v in quizzes.items() if k != l['slug']}
+                    self.assertNotEqual(Q.missing_required(CUR['modules'], fewer, tests), [])
+            with self.subTest(module=n, missing='module test'):
+                self.assertNotEqual(Q.missing_required(CUR['modules'], quizzes, {k: v for k, v in tests.items() if k != n}), [])
+        self.assertNotEqual(Q.missing_required(CUR['modules'], quizzes, tests, required=['no-such-module']), [])
+
+
+class CommandComments(unittest.TestCase):
+    """S5C: in every module of lessonlib.COMMENTED_MODULES, each command line in each shell block of each lesson and the
+    Mission has its own plain-English comment line directly above it (lessonlib.uncommented has the exact rule)."""
+
+    GOOD_BASH = '\n'.join([
+        'FENCEbash', '# Make a folder', 'mkdir -p ~/lab', '',
+        '# Write a two-line script; the body is file content, not commands', "cat > s.sh <<'EOF'", 'echo inside', 'ls', 'EOF',
+        '# Count matches; the pipe carries on to the next line', 'grep -c x file |', '  sort',
+        '# Fetch quietly; the backslash continues the command', 'curl -s \\', '  https://example.com',
+        '# For each name', 'for f in a b; do', '  # print it', '  echo "$f"', 'done',
+        '# Run the next lines in a subshell', '(', '# go to /tmp inside it', 'cd /tmp', ')',
+        "# Run Python with a program spread over an open quote", "python3 -c '", 'import sys', "print(1)'", 'FENCE'])
+    GOOD_PS = '\n'.join([
+        'FENCEpowershell', '# List running services', 'Get-Service |', '  Where-Object Status -eq Running',
+        '# Build a table', '$h = @{', '  A = 1', '}',
+        '# For each number', 'foreach ($x in 1..2) {', '  # show it', '  $x', '}',
+        '# Keep a two-line string', '$s = @"', 'line one', 'line two', '"@', 'FENCE'])
+
+    def fix(self, t):
+        return t.replace('FENCE', '```')
+
+    def test_commented_modules_list(self):
+        """Append-only list of real module numbers; S5C sessions add one assertIn per module so none can be dropped."""
+        self.assertIsInstance(L.COMMENTED_MODULES, list)
+        self.assertIn('B', L.COMMENTED_MODULES)
+        self.assertIn('A', L.COMMENTED_MODULES)
+        self.assertIn('28', L.COMMENTED_MODULES)
+        self.assertIn('27', L.COMMENTED_MODULES)
+        self.assertIn('26', L.COMMENTED_MODULES)
+        self.assertIn('25', L.COMMENTED_MODULES)
+        self.assertIn('24', L.COMMENTED_MODULES)
+        self.assertIn('23', L.COMMENTED_MODULES)
+        self.assertIn('22', L.COMMENTED_MODULES)
+        self.assertIn('21', L.COMMENTED_MODULES)
+        self.assertIn('20', L.COMMENTED_MODULES)
+        self.assertIn('19', L.COMMENTED_MODULES)
+        self.assertIn('18', L.COMMENTED_MODULES)
+        self.assertIn('17', L.COMMENTED_MODULES)
+        self.assertIn('16', L.COMMENTED_MODULES)
+        self.assertIn('15', L.COMMENTED_MODULES)
+        self.assertIn('14', L.COMMENTED_MODULES)
+        self.assertIn('13', L.COMMENTED_MODULES)
+        self.assertIn('12', L.COMMENTED_MODULES)
+        self.assertIn('11', L.COMMENTED_MODULES)
+        self.assertIn('10', L.COMMENTED_MODULES)
+        self.assertIn('9', L.COMMENTED_MODULES)
+        self.assertIn('8', L.COMMENTED_MODULES)
+        self.assertIn('7', L.COMMENTED_MODULES)
+        self.assertIn('6', L.COMMENTED_MODULES)
+        self.assertIn('5', L.COMMENTED_MODULES)
+        self.assertIn('4', L.COMMENTED_MODULES)
+        self.assertIn('3', L.COMMENTED_MODULES)
+        self.assertIn('2', L.COMMENTED_MODULES)
+        self.assertIn('1', L.COMMENTED_MODULES)
+        numbers = [m['number'] for m in CUR['modules']]
+        self.assertEqual(len(L.COMMENTED_MODULES), len(set(L.COMMENTED_MODULES)))
+        for n in L.COMMENTED_MODULES:
+            self.assertIn(n, numbers)
+
+    def test_rule_on_fixtures(self):
+        for good in (self.GOOD_BASH, self.GOOD_PS):
+            text = self.fix(good)
+            self.assertEqual(L.uncommented(text), [])
+            lines = text.split('\n')
+            comments = [i for i, x in enumerate(lines) if x.strip().startswith('#')]
+            self.assertGreaterEqual(len(comments), 4)
+            for i in comments:  # strip any one comment: the command under it must be reported
+                with self.subTest(stripped=lines[i]):
+                    self.assertNotEqual(L.uncommented('\n'.join(lines[:i] + lines[i + 1:])), [])
+        bad = {
+            'one comment over two commands': '# list then print\nls\npwd',
+            'command inside a loop body': '# loop\nfor f in a; do\n  echo "$f"\ndone',
+            'command inside a subshell': '# group\n(\ncd /tmp\n)',
+            'command after a here-doc': "# write\ncat > a <<'EOF'\nx\nEOF\nls",
+            'command after a closer': '# loop\nfor f in a; do\n  # say\n  echo x\ndone\nls',
+        }
+        for name, body in bad.items():
+            with self.subTest(case=name):
+                self.assertNotEqual(L.uncommented('```' + 'bash\n' + body + '\n' + '```'), [])
+        with self.subTest(case='PowerShell brace body'):
+            self.assertNotEqual(L.uncommented('```' + 'powershell\n# loop\nforeach ($x in 1..2) {\n  $x\n}\n' + '```'), [])
+        with self.subTest(case='indented fence in a list item'):
+            self.assertNotEqual(L.uncommented('1. Step\n\n    ' + '```' + 'bash\n    ls\n    ' + '```'), [])
+        for lang in ('sh', 'shell', 'console', 'ps1', 'pwsh'):
+            with self.subTest(lang=lang):
+                self.assertNotEqual(L.uncommented('```' + lang + '\nls\n' + '```'), [])
+        with self.subTest(case='text, python and bare fences are not checked'):
+            self.assertEqual(L.uncommented('```' + 'text\nls\n' + '```' + '\n' + '```' + 'python\nprint(1)\n' + '```' + '\n' + '```' + '\nls\n' + '```'), [])
+
+    def module_files(self):
+        for m in CUR['modules']:
+            if m['number'] not in L.COMMENTED_MODULES:
+                continue
+            rels = [L.source_rel(BY_SLUG[l['slug']]) for l in m['lessons']]
+            if os.path.exists(os.path.join(L.LESSONS_DIR, L.mission_source_rel(m))):
+                rels.append(L.mission_source_rel(m))
+            for rel in rels:
+                yield m['number'], rel, open(os.path.join(L.LESSONS_DIR, rel), encoding='utf-8').read().replace('\r\n', '\n')
+
+    def test_commented_modules_have_a_comment_above_every_command(self):
+        for n, rel, text in self.module_files():
+            with self.subTest(module=n, file=rel):
+                self.assertEqual(['line %d: %s' % p for p in L.uncommented(text)], [])
+
+    def test_commented_modules_mutation(self):
+        """Taking away one comment line in any shell block of a listed module's file is caught."""
+        for n, rel, text in self.module_files():
+            lines = text.split('\n')
+            for _lang, first, block in L.shell_blocks(text):
+                k = next((j for j in range(len(block) - 1) if block[j].strip().startswith('#') and block[j + 1].strip()
+                          and not block[j + 1].strip().startswith('#')), None)
+                if k is None:
+                    continue
+                i = first - 1 + k
+                with self.subTest(module=n, file=rel, line=i + 1):
+                    self.assertNotEqual(L.uncommented('\n'.join(lines[:i] + lines[i + 1:])), [])
+                break
+
+
+# ---------------------------------------------------------------- Phase 4 P1 (added November 16, 2026; add-only)
+import shutil  # noqa: E402
+import tempfile  # noqa: E402
+
+REVIEWS_DIR = os.path.join(L.AUTHORING, 'reviews', 'phase4')   # one <lesson id>.txt per reviewed lesson
+REVIEW_CHECKS = 6                                               # the six lines of handoff/REVIEW-CHECKLIST.txt
+RECORD_DATE = re.compile(r'^DATE: (\d{4}-\d{2}-\d{2})$')
+RECORD_CHECK = re.compile(r'^CHECK ([0-9]+): (PASS|FIXED|OPEN)( .*)?$')
+RECORD_OWNER = re.compile(r'^OWNER: yes (\d{4}-\d{2}-\d{2})$')
+
+
+def _iso_ok(s):
+    try:
+        datetime.date.fromisoformat(s)
+        return True
+    except ValueError:
+        return False
+
+
+def record_problems(text):
+    """Problems with a review record, judged as the record of a lesson whose status is reviewed or published.
+    Format (handoff/REVIEW-CHECKLIST.txt): a "DATE: YYYY-MM-DD" line; "CHECK n: PASS|FIXED|OPEN ..." exactly once for
+    each n in 1..6 and no other n; none OPEN; the last non-blank line is "OWNER: yes YYYY-MM-DD" (a real date), and it
+    is the only OWNER line."""
+    out = []
+    lines = [ln.rstrip() for ln in text.replace('\r\n', '\n').split('\n')]
+    dates = [m.group(1) for m in map(RECORD_DATE.match, lines) if m]
+    if len(dates) != 1 or not _iso_ok(dates[0]):
+        out.append('needs exactly one "DATE: YYYY-MM-DD" line with a real date (found %d)' % len(dates))
+    seen = {}
+    for ln in lines:
+        m = RECORD_CHECK.match(ln)
+        if m:
+            seen.setdefault(int(m.group(1)), []).append(m.group(2))
+        elif ln.startswith('CHECK'):
+            out.append('check line not in the "CHECK n: PASS|FIXED|OPEN reason" form: %r' % ln[:60])
+    for n in range(1, REVIEW_CHECKS + 1):
+        got = seen.get(n, [])
+        if not got:
+            out.append('check %d missing' % n)
+        elif len(got) > 1:
+            out.append('check %d listed %d times' % (n, len(got)))
+        elif got[0] == 'OPEN':
+            out.append('check %d is OPEN' % n)
+    extra = sorted(set(seen) - set(range(1, REVIEW_CHECKS + 1)))
+    if extra:
+        out.append('check numbers outside 1..%d: %s' % (REVIEW_CHECKS, extra))
+    body = [ln for ln in lines if ln.strip()]
+    m = RECORD_OWNER.match(body[-1]) if body else None
+    if not m or not _iso_ok(m.group(1)):
+        out.append('last line is not "OWNER: yes YYYY-MM-DD" (only Owner says yes; Assistant never writes it)')
+    if sum(1 for ln in body if ln.startswith('OWNER')) > 1:
+        out.append('more than one OWNER line')
+    return out
+
+
+def lesson_record_problems(fm, reviews_dir):
+    """A lesson with status reviewed or published needs reviews_dir/<id>.txt with record_problems == []."""
+    if fm.get('status') not in ('reviewed', 'published'):
+        return []
+    path = os.path.join(reviews_dir, fm['id'] + '.txt')
+    if not os.path.isfile(path):
+        return ['%s: status %s but no review record %s' % (fm['id'], fm['status'], path)]
+    with open(path, encoding='utf-8') as f:
+        return ['%s: %s' % (fm['id'], p) for p in record_problems(f.read())]
+
+
+GOOD_RECORD = '\n'.join(['REVIEW RECORD cia-and-risk', 'DATE: 2026-11-20', 'CHECK 1: PASS 4 facts, sources below',
+                         'CHECK 2: FIXED Part 3 expected output corrected', 'CHECK 3: PASS', 'CHECK 4: PASS',
+                         'CHECK 5: PASS Mission 1 seed 4242', 'CHECK 6: PASS nothing carried', 'FIXES:', '- Part 3 output',
+                         'SOURCES:', '- https://example.invalid/page', '', 'OWNER: yes 2026-11-21', ''])
+
+
+class ReviewRecords(unittest.TestCase):
+    """Phase 4 P1: a lesson marked reviewed or published has a signed review record whose six checks all PASS or FIXED."""
+
+    def test_real_lessons(self):
+        probs, n = [], 0
+        for rel in FILES:
+            fm = load(rel)[0]
+            n += 1
+            probs += lesson_record_problems(fm, REVIEWS_DIR)
+        self.assertEqual(n, len(LESSONS))
+        self.assertEqual(probs, [])
+
+    def test_records_name_real_lessons(self):
+        if not os.path.isdir(REVIEWS_DIR):
+            return
+        ids = {load(rel)[0]['id'] for rel in FILES}
+        stray = [n for n in os.listdir(REVIEWS_DIR) if n.endswith('.txt') and n[:-4] not in ids]
+        self.assertEqual(stray, [], 'review records that name no lesson id')
+
+    def test_rule_on_fixture(self):
+        """A copy of Lesson 1.1 under ~ (never the course folder) with its status rewritten in the copy only."""
+        tmp = tempfile.mkdtemp(prefix='p1-review-fixture-', dir=os.path.expanduser('~'))
+        try:
+            src = os.path.join(L.LESSONS_DIR, FILES[0])
+            with open(src, encoding='utf-8') as f:
+                raw = f.read()
+            reviews = os.path.join(tmp, 'reviews')
+            os.mkdir(reviews)
+
+            def lesson(status):
+                p = os.path.join(tmp, 'lesson.md')
+                with open(p, 'w', encoding='utf-8', newline='') as f:
+                    f.write(re.sub(r'(?m)^status: *\S+', 'status: ' + status, raw, count=1))
+                fm = L.read_lesson(p)[0]
+                self.assertEqual(fm['status'], status)
+                return fm
+
+            def record(text):
+                with open(os.path.join(reviews, lesson('draft')['id'] + '.txt'), 'w', encoding='utf-8') as f:
+                    f.write(text)
+
+            self.assertEqual(lesson_record_problems(lesson('draft'), reviews), [], 'draft, no record')
+            for st in ('reviewed', 'published'):
+                with self.subTest(case='%s, no record' % st):
+                    self.assertNotEqual(lesson_record_problems(lesson(st), reviews), [])
+            bad = {
+                'a check OPEN': GOOD_RECORD.replace('CHECK 4: PASS', 'CHECK 4: OPEN 2 facts not sourced'),
+                'no OWNER line': GOOD_RECORD.replace('OWNER: yes 2026-11-21', ''),
+                'OWNER line not last': GOOD_RECORD + 'note after the yes\n',
+                'OWNER says no': GOOD_RECORD.replace('OWNER: yes', 'OWNER: no'),
+                'OWNER date not real': GOOD_RECORD.replace('2026-11-21', '2026-13-40'),
+                'two OWNER lines': GOOD_RECORD.replace('SOURCES:', 'OWNER: yes 2026-11-19\nSOURCES:'),
+                'check 5 missing': GOOD_RECORD.replace('CHECK 5: PASS Mission 1 seed 4242\n', ''),
+                'check 2 twice': GOOD_RECORD.replace('CHECK 3: PASS', 'CHECK 2: PASS\nCHECK 3: PASS'),
+                'check 7 extra': GOOD_RECORD.replace('CHECK 6: PASS nothing carried', 'CHECK 6: PASS\nCHECK 7: PASS'),
+                'result word not allowed': GOOD_RECORD.replace('CHECK 3: PASS', 'CHECK 3: PASSED'),
+                'no DATE line': GOOD_RECORD.replace('DATE: 2026-11-20\n', ''),
+            }
+            for name, text in bad.items():
+                record(text)
+                with self.subTest(case=name):
+                    self.assertNotEqual(lesson_record_problems(lesson('reviewed'), reviews), [], name)
+            record(GOOD_RECORD)
+            for st in ('reviewed', 'published'):
+                with self.subTest(case='%s, good record' % st):
+                    self.assertEqual(lesson_record_problems(lesson(st), reviews), [])
+            record(GOOD_RECORD.replace('\n', '\r\n'))
+            self.assertEqual(lesson_record_problems(lesson('reviewed'), reviews), [], 'good record saved by Notepad (CRLF)')
+        finally:
+            shutil.rmtree(tmp)
+        self.assertFalse(os.path.exists(tmp))
+
+
+class TryitLeadSpacing(unittest.TestCase):
+    """Phase 4 P1 (Phase 3 M10 (8)): quizlib flags a Try it Part lead-in with no blank line before it."""
+    LEAD = '**Part 2: other thing.** y'
+
+    def test_rule_on_fixtures(self):
+        good = QuizRules.BODY.replace('\n\n## Check', '\n\n' + self.LEAD + '\n\n## Check')
+        self.assertEqual(Q.unspaced_part_leads(good), [])
+        for name, body in {
+            'after a bullet': good.replace('\n\n' + self.LEAD, '\n\n- a bullet\n' + self.LEAD),
+            'after a text line': good.replace('\n\n' + self.LEAD, '\n\nsome text\n' + self.LEAD),
+            'right after the heading': QuizRules.BODY.replace('## Try it\n\n**Part 1', '## Try it\n**Part 1'),
+        }.items():
+            with self.subTest(case=name):
+                self.assertNotEqual(Q.unspaced_part_leads(body), [])
+                self.assertTrue(any('no blank line before it' in p for p in
+                                    Q.check_lesson_quiz(QuizRules().good(), 's', QuizRules.CONCEPTS, body)))
+
+    def test_real_lessons(self):
+        """Every real lesson passes; and in each lesson that has Parts, taking away the blank line before its first Part
+        lead-in (in memory only) is caught."""
+        mutated = 0
+        for rel in FILES:
+            body = load(rel)[1]
+            with self.subTest(lesson=rel):
+                self.assertEqual(Q.unspaced_part_leads(body), [])
+                m = re.search(r'\n\n(\*\*Part\b)', body[body.find('\n## Try it'):]) if '\n## Try it' in body else None
+                if m:
+                    at = body.find('\n## Try it') + m.start()
+                    self.assertNotEqual(Q.unspaced_part_leads(body[:at + 1] + 'x' + body[at + 1:]), [])   # blank line becomes "x"
+                    mutated += 1
+        self.assertGreater(mutated, 0)
+
+
+class Pictures(unittest.TestCase):
+    """Phase 4 P4 (N5): pictures in lessons and Missions. A line holding only ![alt](assets/<name>.svg|.png) names a file
+    in the assets folder beside the source; the build copies it into 08_Lessons and embeds it in the page HTML."""
+
+    @classmethod
+    def setUpClass(cls):
+        import build as B
+        cls.B = B
+        cls.pages = {}
+        for m in CUR['modules']:
+            folder = os.path.join(L.LESSONS_DIR, L.module_source_folder(m))
+            if not os.path.isdir(folder):
+                continue
+            for name in sorted(os.listdir(folder)):
+                if name.endswith('.md'):
+                    with open(os.path.join(folder, name), encoding='utf-8') as f:
+                        cls.pages[L.module_source_folder(m) + '/' + name] = f.read().replace('\r\n', '\n')
+
+    def test_real_pages(self):
+        found = 0
+        for rel, text in self.pages.items():
+            lines = text.split('\n')
+            for n, line in enumerate(lines):
+                if not line.startswith('!['):
+                    continue
+                found += 1
+                with self.subTest(page=rel, line=n + 1):
+                    m = self.B.IMAGE_LINE.match(line)
+                    self.assertTrue(m, 'a picture line must hold only ![alt](path)')
+                    alt, target = m.group(1), m.group(2)
+                    self.assertGreaterEqual(len(alt.strip()), 20, 'alt text missing or under 20 characters')
+                    self.assertNotIn(L.EM_DASH, alt)
+                    self.assertRegex(target, self.B.IMAGE_TARGET)
+                    self.assertTrue(n > 0 and not lines[n - 1].strip() and n + 1 < len(lines) and not lines[n + 1].strip(),
+                                    'a picture line needs a blank line before and after it')
+                    path = os.path.join(L.LESSONS_DIR, posixpath.dirname(rel), *target.split('/'))
+                    self.assertTrue(os.path.isfile(path), 'file not found: ' + target)
+        self.assertGreaterEqual(found, 3, 'Module 1 has three pictures (P4)')
+
+    def test_no_orphan_assets(self):
+        used = {posixpath.normpath(posixpath.join(posixpath.dirname(rel), t))
+                for rel, text in self.pages.items() for _a, t in self.B.IMAGE_LINE.findall(text)}
+        for m in CUR['modules']:
+            folder = os.path.join(L.LESSONS_DIR, L.module_source_folder(m), 'assets')
+            if os.path.isdir(folder):
+                for name in os.listdir(folder):
+                    rel = L.module_source_folder(m) + '/assets/' + name
+                    self.assertIn(rel, used, 'picture file no page uses: ' + rel)
+
+    def test_built_pages_embed_pictures(self):
+        with open(os.path.join(L.COURSE, self.B.DATA_REL), encoding='utf-8') as f:
+            raw = f.read()
+        docs = json.loads(raw[len(self.B.PREFIX):raw.rindex(';')])['docs']
+        with open(os.path.join(L.COURSE, self.B.MANIFEST_REL), encoding='utf-8') as f:
+            manifest = json.load(f)
+        checked = 0
+        for key, d in docs.items():
+            if not key.startswith(L.OUTPUT_ROOT + '/'):
+                continue
+            for alt, target in self.B.IMAGE_LINE.findall(d['text']):
+                rel = posixpath.join(posixpath.dirname(key), target)
+                with self.subTest(page=key, picture=target):
+                    path = os.path.join(L.COURSE, *rel.split('/'))
+                    self.assertTrue(os.path.isfile(path), 'not copied into the package (run build.py): ' + rel)
+                    with open(path, 'rb') as f:
+                        data = f.read()
+                    self.assertEqual(manifest.get(rel), self.B.sha(data), 'not in the manifest or stale: ' + rel)
+                    uri = 'data:%s;base64,%s' % ('image/svg+xml' if rel.endswith('.svg') else 'image/png',
+                                                 base64.b64encode(data).decode('ascii'))
+                    self.assertIn('src="%s"' % uri, d['html'], 'page HTML does not embed the current file (run build.py)')
+                    self.assertIn('alt="%s"' % html.escape(alt, quote=True), d['html'])
+                    checked += 1
+        self.assertGreaterEqual(checked, 3)
+
+    def test_rule_on_fixture(self):
+        """The build's picture rule rejects each kind of bad picture and accepts a good one (temp folder, not the course)."""
+        top = tempfile.mkdtemp()
+        old_dir = L.LESSONS_DIR
+        try:
+            os.makedirs(os.path.join(top, 'm', 'assets'))
+            good_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><title>t</title></svg>'
+            files = {'good.svg': good_svg.encode(), 'script.svg': b'<svg><script>alert(1)</script></svg>',
+                     'link.svg': b'<svg><image href="https://example.com/x.png"/></svg>',
+                     'handler.svg': b'<svg onload="x()"></svg>', 'dash.svg': ('<svg>—</svg>').encode(),
+                     'fake.png': b'not a png', 'good.png': b'\x89PNG\r\n\x1a\n' + b'0' * 20}
+            for n, data in files.items():
+                with open(os.path.join(top, 'm', 'assets', n), 'wb') as f:
+                    f.write(data)
+            L.LESSONS_DIR = top
+            alt = 'A long enough description of the picture'
+            cases = {'good.svg': 0, 'good.png': 0, 'script.svg': 1, 'link.svg': 1, 'handler.svg': 1, 'dash.svg': 1,
+                     'fake.png': 1, 'missing.svg': 1}
+            for name, bad in cases.items():
+                with self.subTest(case=name):
+                    b = object.__new__(self.B.Build)
+                    b.problems, b.assets = [], {}
+                    b.outputs = {'08_Lessons/M/page.md': 'x\n\n![%s](assets/%s)\n' % (alt, name)}
+                    b.collect_assets('m/page.md', '08_Lessons/M/page.md')
+                    self.assertEqual(len(b.problems), bad, b.problems)
+                    if not bad:
+                        self.assertIn('08_Lessons/M/assets/' + name, b.assets)
+            for line, why in (('![short](assets/good.svg)', 'alt'), ('![%s](../good.svg)' % alt, 'name'),
+                              ('![%s](assets/Good.SVG)' % alt, 'name')):
+                with self.subTest(case=why):
+                    b = object.__new__(self.B.Build)
+                    b.problems, b.assets = [], {}
+                    b.outputs = {'08_Lessons/M/page.md': 'x\n\n%s\n' % line}
+                    b.collect_assets('m/page.md', '08_Lessons/M/page.md')
+                    self.assertTrue(b.problems)
+        finally:
+            L.LESSONS_DIR = old_dir
+            shutil.rmtree(top, ignore_errors=True)
+        r = self.B.mdrender.render
+        self.assertIn('<p>Text</p>\n<figure class="diagram"><img src="assets/x.svg" alt="A grid"',
+                      r('Text\n![A grid](assets/x.svg)', '08_Lessons/M/a.md'))
+        self.assertIn('src="data:image/svg+xml;base64,PHN2Zy8+"',
+                      r('![A grid](assets/x.svg)', '08_Lessons/M/a.md', {'08_Lessons/M/assets/x.svg': b'<svg/>'}))
+
+
+class Emphasis(unittest.TestCase):
+    """November 17, 2026: *italic* used to render with its asterisks showing (676 places in 90 pages)."""
+
+    def test_italic_and_lookalikes(self):
+        sys.path.insert(0, os.path.join(L.TOOLS, 'render'))
+        import mdrender
+        i = lambda t: mdrender.inline(t, '')
+        self.assertEqual(i('a *and* b'), 'a <em>and</em> b')
+        self.assertEqual(i('**bold** and *it*'), '<strong>bold</strong> and <em>it</em>')
+        self.assertEqual(i('*Van Buren v. United States*,'), '<em>Van Buren v. United States</em>,')
+        for same in ['2 * 3 * 4', '*.log and *.txt', 'x*y*z', 'a * b*']:
+            self.assertEqual(i(same), same.replace('&', '&amp;'))
+        self.assertEqual(i('`ls *notes*`'), '<code>ls *notes*</code>')
+
+    def test_no_lesson_page_shows_raw_italics(self):
+        import build
+        sys.path.insert(0, os.path.join(L.TOOLS, 'render'))
+        import mdrender
+        b = build.Build()
+        b.generate()
+        bad = []
+        for rel, text in b.outputs.items():
+            out = re.sub(r'<code>.*?</code>|<pre>.*?</pre>', '', mdrender.render(text, rel), flags=re.S)
+            if re.search(r'(?<![\w*])\*[A-Za-z][^*<\n]{0,40}[A-Za-z.:?]\*(?![\w*])', out):
+                bad.append(rel)
+        self.assertEqual(bad, [])
+
+
+class ListNumbers(unittest.TestCase):
+    """November 17, 2026 (Module 2 review): every ordered list restarted at 1, so "Check your understanding" 4 to 6
+    showed as 1 to 3 and steps after a code block restarted (335 lists on 173 pages)."""
+
+    def test_start_number_kept(self):
+        sys.path.insert(0, os.path.join(L.TOOLS, 'render'))
+        import mdrender
+        r = lambda t: mdrender.render(t, '08_Lessons/M/a.md')
+        self.assertIn('<ol start="4">', r('4. one\n5. two'))
+        self.assertIn('<ol start="3">', r('1. a\n2. b\n\n```bash\nls\n```\n\n3. c'))
+        self.assertIn('<ol>', r('1. one\n2. two'))
+        self.assertNotIn('start=', r('- one\n- two'))
+
+    def test_real_page_questions_keep_numbers(self):
+        import build
+        sys.path.insert(0, os.path.join(L.TOOLS, 'render'))
+        import mdrender
+        b = build.Build()
+        b.generate()
+        rel = next(k for k in b.outputs if k.endswith('_data-representation.md'))
+        html = mdrender.render(b.outputs[rel], rel)
+        self.assertIn('<ol start="4">', html)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

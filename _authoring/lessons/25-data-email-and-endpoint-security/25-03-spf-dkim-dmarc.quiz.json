@@ -1,0 +1,188 @@
+{
+  "lesson": "spf-dkim-dmarc",
+  "sections": {
+    "SPF, DKIM and DMARC": [
+      {
+        "type": "choice",
+        "prompt": "msg2 failed SPF but passed DMARC under p=reject. Which identifier passed aligned?",
+        "options": [
+          "DKIM, with d=kestrel-lab.example matching From:",
+          "SPF, at the list host's own domain",
+          "SPF, once the list host was added",
+          "DKIM, with d= set to the list host"
+        ],
+        "answer": 0,
+        "explanation": "The list relay did not change the signed headers or body."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would have happened to msg2 if Kestrel had not signed it?",
+        "options": [
+          "DMARC passes on SPF alone",
+          "The message is quarantined, not rejected",
+          "The receiver delivers it as normal",
+          "DMARC fails and the message is rejected"
+        ],
+        "answer": 3,
+        "explanation": "Only SPF would remain, and it failed at the list host."
+      },
+      {
+        "type": "choice",
+        "prompt": "An attacker sends with MAIL FROM at lab-test-billing.example, which has valid SPF, and From: payroll@lab.test. What fails?",
+        "options": [
+          "SPF: the domain does not match From:",
+          "DMARC: SPF passes, but not aligned with lab.test",
+          "DKIM: the attacker's signature is invalid",
+          "Nothing: SPF passes, so the mail is delivered"
+        ],
+        "answer": 1,
+        "explanation": "There is no lab.test signature, so DKIM gives nothing aligned either."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did lab.test publish p=none and read a report before moving to reject?",
+        "options": [
+          "To find every legitimate sender before enforcing",
+          "To let receivers cache the record first",
+          "Because reject needs a DKIM key rotation",
+          "Because p=none blocks spoofs while testing"
+        ],
+        "answer": 0,
+        "explanation": "Enforcing before reading it risks rejecting real mail from a sender nobody listed."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: A subdomain under sp=reject": [
+      {
+        "type": "choice",
+        "prompt": "What is the verdict for the spoof from alerts@news.lab.test?",
+        "options": [
+          "dmarc=fail (p=none), deliver as normal",
+          "dmarc=fail (p=reject), deliver as REJECTED",
+          "dmarc=pass (p=none), deliver as normal",
+          "dmarc=fail (p=quarantine), sent to spam"
+        ],
+        "answer": 1,
+        "explanation": "Both reference libraries print none for SPF and DKIM."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which record decided it?",
+        "options": [
+          "_dmarc.news.lab.test, through its p=reject",
+          "The SPF record for news.lab.test",
+          "The DKIM key published under sel1",
+          "_dmarc.lab.test, through its sp=reject"
+        ],
+        "answer": 3,
+        "explanation": "No _dmarc.news.lab.test exists, so the tree walk found _dmarc.lab.test; news.lab.test exists, so sp applied."
+      },
+      {
+        "type": "fill",
+        "prompt": "What SPF result does the spoof get?",
+        "accepted": [
+          "none",
+          "spf=none"
+        ],
+        "explanation": "The subdomain publishes no SPF record."
+      }
+    ],
+    "Part 2: Rotate a DKIM key too early": [
+      {
+        "type": "choice",
+        "prompt": "What do msg1 (old key) and msg2 (new key) show for DKIM?",
+        "options": [
+          "msg1 dkim=fail; msg2 dkim=pass",
+          "Both dkim=pass",
+          "Both dkim=fail",
+          "msg1 dkim=pass; msg2 dkim=fail"
+        ],
+        "answer": 0,
+        "explanation": "The old selector's key was gone, so its signature could not be checked."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did both messages still pass DMARC?",
+        "options": [
+          "DMARC ignores DKIM under p=none",
+          "sel2 also verifies messages signed with sel1",
+          "SPF passed aligned from lab.test's own server",
+          "A fail result counts as pass under p=none"
+        ],
+        "answer": 2,
+        "explanation": "A forwarded message signed with sel1 would have had nothing left and failed."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should a rotation do with the old key?",
+        "options": [
+          "Keep it published for a while",
+          "Delete it the same day",
+          "Reuse it as the new selector",
+          "Publish it under the new selector"
+        ],
+        "answer": 0,
+        "explanation": "A forwarded message signed with the old key would otherwise fail DKIM."
+      }
+    ],
+    "Part 3: A mailing list changes the subject": [
+      {
+        "type": "choice",
+        "prompt": "What happens to the relayed invoice?",
+        "options": [
+          "dkim fails, spf passes; deliver as normal",
+          "spf fails, dkim passes; deliver as normal",
+          "spf, dkim and dmarc fail; deliver as REJECTED",
+          "All three pass; deliver as normal"
+        ],
+        "answer": 2,
+        "explanation": "Both reference libraries print fail."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did DKIM fail?",
+        "options": [
+          "The subject is a signed header",
+          "The list host has no DKIM key",
+          "The body was re-encoded in transit",
+          "The selector changed in Part 2"
+        ],
+        "answer": 0,
+        "explanation": "Lists that tag subjects or add footers break DKIM."
+      }
+    ],
+    "Part 4: Write the enforcement decision": [
+      {
+        "type": "choice",
+        "prompt": "What should the note recommend next?",
+        "options": [
+          "p=reject today, since the report shows one spoof",
+          "Stay on p=none until every receiver sends reports",
+          "Drop DMARC and rely on SPF and DKIM alone",
+          "p=quarantine after a clean month of reports, then reject"
+        ],
+        "answer": 3,
+        "explanation": "For example quarantine on February 8, 2027, and reject after another clean month."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do this teaching receiver's verdicts prove about Gmail, Yahoo or Outlook.com?",
+        "options": [
+          "Exactly what each of them will do with the mail",
+          "Only what lab.test asks for, not what they will do",
+          "Nothing, since the receiver ignores DMARC",
+          "What they do once lab.test moves to reject"
+        ],
+        "answer": 1,
+        "explanation": "Each real receiver applies its own local policy."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the four to six sentences to the lab.test domain owner.",
+        "expected": "Move lab.test to p=quarantine once about a month of reports from several receivers shows no legitimate source failing, for example on February 8, 2027, and to p=reject after another clean month. The January 4, 2027 report from mx.lab.test lists two sources: 10.20.40.25 (mail.lab.test), 1 message passing DKIM and SPF aligned, and 203.0.113.77, 1 message failing both, which is the spoof. Before reject, check reports from other receivers, every tool that sends as lab.test, and staff mail sent through mailing lists, which Part 3 showed can fail DKIM and then DMARC. Subdomains are already covered by sp=reject from Part 1. These verdicts come from a teaching receiver that follows the records; they show what lab.test asks for, not what Gmail, Yahoo or Outlook.com will do.",
+        "explanation": "A policy, a date, the report's evidence, what to check before reject, and the receiver's limits."
+      }
+    ]
+  }
+}

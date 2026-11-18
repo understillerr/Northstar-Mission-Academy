@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>A pipeline run on a log file that doesn't exist. grep fails with status 2 and prints an error, so nothing flows down the pipe. awk, sort, uniq -c and sort -rn each get empty input and succeed with status 0. Without pipefail, the pipeline's status is the last command's, 0, which looks like success. With set -o pipefail, it is the rightmost non-zero status, grep's 2.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<rect x="0" y="0" width="900" height="330" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">A pipeline reports its last command, unless pipefail is on</text>
+<rect x="30" y="70" width="140" height="64" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="100" y="100" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">grep</text>
+<text x="100" y="122" font-size="12" text-anchor="middle" font-weight="normal" fill="#b42318">status 2</text>
+<line x1="170" y1="102" x2="198" y2="102" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="200" y="70" width="140" height="64" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="270" y="100" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">awk</text>
+<text x="270" y="122" font-size="12" text-anchor="middle" font-weight="normal" fill="#067647">status 0</text>
+<line x1="340" y1="102" x2="368" y2="102" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="370" y="70" width="140" height="64" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="440" y="100" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">sort</text>
+<text x="440" y="122" font-size="12" text-anchor="middle" font-weight="normal" fill="#067647">status 0</text>
+<line x1="510" y1="102" x2="538" y2="102" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="540" y="70" width="140" height="64" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="610" y="100" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">uniq -c</text>
+<text x="610" y="122" font-size="12" text-anchor="middle" font-weight="normal" fill="#067647">status 0</text>
+<line x1="680" y1="102" x2="708" y2="102" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="710" y="70" width="140" height="64" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="780" y="100" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">sort -rn</text>
+<text x="780" y="122" font-size="12" text-anchor="middle" font-weight="normal" fill="#067647">status 0</text>
+<text x="100" y="160" font-size="12" text-anchor="middle" font-weight="normal" fill="#b42318">missing.log: No such file</text>
+<text x="470" y="160" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">empty input, so each one succeeds</text>
+<text x="450" y="56" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">each arrow is a pipe ( | )</text>
+<rect x="60" y="200" width="360" height="90" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="240" y="230" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">without pipefail</text>
+<text x="240" y="256" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">$? = last command's status = 0</text>
+<text x="240" y="278" font-size="12" text-anchor="middle" font-weight="normal" fill="#b42318">looks like success</text>
+<rect x="480" y="200" width="360" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="660" y="230" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">set -o pipefail</text>
+<text x="660" y="256" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">$? = rightmost non-zero = 2</text>
+<text x="660" y="278" font-size="12" text-anchor="middle" font-weight="normal" fill="#067647">the failure comes through</text>
+<line x1="240" y1="175" x2="240" y2="198" stroke="#667085" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="660" y1="175" x2="660" y2="198" stroke="#667085" stroke-width="2" marker-end="url(#ar)"/>
+</svg>

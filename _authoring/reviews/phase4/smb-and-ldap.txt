@@ -1,0 +1,26 @@
+REVIEW RECORD smb-and-ldap (Lesson 5.5, File sharing and directory protocols)
+DATE: 2026-11-17
+CHECK 1: FIXED 27 facts sourced in this chat; two sentences reworded to match Microsoft's pages: the pre-24H2 signing default (Microsoft: shares named SYSVOL and NETLOGON, and clients of domain controllers) and guest access (no Microsoft page in this chat ties the Windows 11 Pro change to version 24H2)
+CHECK 2: PASS 3 bash blocks (Try it Parts 1 and 2) run in Owner's WSL2 as learner and on the device VM; outputs match exactly. The Samba and OpenLDAP commands are described, not demonstrated, as the lesson says
+CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 5 including the escaped filter (uid=jdoe\29\28uid=\2a), 16 choice items); no wrong key; quiz 0:6 1:3 2:4 3:3 (16 choice), unchanged; module test (this lesson) fill, 3, 0
+CHECK 4: FIXED comments true; no em dash; 14 links 200; minutes 75 plausible (Try it 40); 0 broken spans; picture added
+CHECK 5: OPEN module check, see service-identification.txt (Mission 5 Part 2 is FOR OWNER)
+CHECK 6: PASS no carried items for Lesson 5.5
+FIXES:
+- 05-05-smb-and-ldap.md signing defaults: "...only for connections to domain controllers ... for their SYSVOL and NETLOGON shares." -> "...only for connections to shares named SYSVOL and NETLOGON, and for clients of domain controllers, the servers that run a Windows domain (Module 11 covers them)."
+- 05-05-smb-and-ldap.md guest access: "and Windows 11 Pro from version 24H2, refuse guest connections by default" -> "refuse guest connections by default, Microsoft's SMB hardening guide says Windows 11 Pro no longer permits them by default either"
+- 05-05-smb-and-ldap.md in "LDAP, LDAPS and StartTLS": picture assets/05-05-ldap-bind-order.svg (bind then StartTLS exposes the password; StartTLS then bind protects it; LDAPS from the first byte), alt text and a lead-in
+SOURCES:
+- WannaCry Friday 12 May 2017; at least 81 of 236 trusts; 603 primary care and other organisations; cancelled appointments; unpatched or unsupported Windows and firewall management; "could have been prevented by the NHS following basic IT security best practice"; report 27 October 2017: nao.org.uk (WebFetch)
+- MS17-010 March 14, 2017, Critical, SMBv1 server, unauthenticated remote code execution: learn.microsoft.com bulletin (WebFetch)
+- SMBv1 "has significant security vulnerabilities", not installed by default in any edition of Windows 11 or Windows Server 2019 and later: learn.microsoft.com detect-enable-disable page (WebFetch)
+- Encryption from SMB 3.0, AES-GCM and AES-CCM, "eavesdropping occurrences on untrusted networks", signing HMAC-SHA256 (2.0), AES-CMAC (3.0), AES-GMAC (3.1.1 on Windows Server 2022 and Windows 11), encrypted shares also signed: learn.microsoft.com smb-security (WebFetch)
+- Windows 11 24H2 Enterprise, Pro, Education require outbound and inbound signing, Home neither, Server 2025 outbound only, required signing disables guest access: learn.microsoft.com smb-signing (WebFetch)
+- Earlier defaults SYSVOL, NETLOGON and clients of AD domain controllers; Windows 11 Pro no longer permits guest connections, in line with Windows 10 and Windows 11 Enterprise, Education, Pro for Workstations: learn.microsoft.com smb-security-hardening (WebFetch); Windows 10 Enterprise, Pro for Workstations, Education: enable-insecure-guest-logons page (WebFetch)
+- Highest SMB dialect 3.1.1 (0x0311): MS-SMB2 NEGOTIATE request page (WebFetch)
+- Windows Server 2025 requires LDAP signing by default for new deployments; enforced, it rejects simple binds over unencrypted connections: learn.microsoft.com ldap-signing (WebFetch)
+- 445 microsoft-ds, 137 to 139 netbios-ns/dgm/ssn, 389 ldap, 636 "ldap protocol over TLS/SSL": IANA ports CSV
+- Scopes baseObject, singleLevel, wholeSubtree; port 389: RFC 4511; "not suitable for authentication in environments without confidentiality protection", unauthenticated bind, servers SHOULD by default fail it, StartTLS first, three mechanisms of the simple bind method: RFC 4513; the five escaped characters 0x2a, 0x28, 0x29, 0x5c, 0x00: RFC 4515 line 215
+FOR OWNER: none
+VERIFY LATER: none
+HOW: as dns.txt.

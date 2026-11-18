@@ -1,0 +1,382 @@
+{
+  "lesson": "entra-id",
+  "sections": {
+    "Entra ID versus AD DS": [
+      {
+        "type": "choice",
+        "prompt": "A vendor app needs to bind to the directory with LDAP and wants Entra ID. What's the problem?",
+        "options": [
+          "Entra ID allows LDAP, but only over port 389 without TLS",
+          "Entra ID needs a domain controller in the same site first",
+          "Entra ID only answers LDAP queries from joined devices",
+          "Entra ID can't be queried with LDAP; it's read through Microsoft Graph"
+        ],
+        "answer": 3,
+        "explanation": "Microsoft Graph over HTTPS."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of these is one of the options for that vendor app?",
+        "options": [
+          "Use Microsoft Entra Domain Services, which offers LDAP",
+          "Turn on LDAP in the Entra ID tenant settings",
+          "Join the app server to Entra ID with dsregcmd",
+          "Sync the app's accounts with Entra Connect only"
+        ],
+        "answer": 0,
+        "explanation": "Or change the app to use Graph and OIDC/SAML, or keep it pointed at on-premises AD DS."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can't Northstar push a firewall setting to an Entra-joined laptop with Group Policy?",
+        "options": [
+          "Group Policy can't set firewall rules on Windows 11",
+          "The laptop needs a VPN before Group Policy can apply",
+          "Entra ID has no Group Policy and the laptop isn't in the domain",
+          "Entra-joined laptops ignore every local policy"
+        ],
+        "answer": 2,
+        "explanation": "It's managed with Microsoft Intune instead, and evaluated by conditional access."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a hybrid-joined device get from AD DS?",
+        "options": [
+          "Domain membership, Kerberos and Group Policy",
+          "A device identity for conditional access",
+          "Single sign-on to cloud apps only",
+          "Intune management and nothing else"
+        ],
+        "answer": 0,
+        "explanation": "From Entra ID it gets a device identity conditional access can check and SSO to cloud apps."
+      }
+    ],
+    "Hybrid synchronization": [
+      {
+        "type": "choice",
+        "prompt": "Why does Microsoft treat the Entra Connect server as Tier 0?",
+        "options": [
+          "It runs the KDC and issues every Kerberos ticket for the domain",
+          "It holds the CA's private key for logon certificates",
+          "It can read every password hash and controls what's written to the tenant",
+          "It is the only server that can reach the internet"
+        ],
+        "answer": 2,
+        "explanation": "Either power alone is enough to take over identities."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which sign-in method keeps cloud sign-in working if the on-premises network is down?",
+        "options": [
+          "Password hash synchronization",
+          "Pass-through authentication",
+          "Federation with AD FS",
+          "Seamless single sign-on"
+        ],
+        "answer": 0,
+        "explanation": "Entra ID checks passwords itself."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which permissions does that method need the sync account to have?",
+        "options": [
+          "Domain Admins and Enterprise Admins membership",
+          "Reset Password on every user in OU=Staff",
+          "Read on the krbtgt account and the AdminSDHolder",
+          "Replicate Directory Changes and Replicate Directory Changes All"
+        ],
+        "answer": 3,
+        "explanation": "So it can read password hashes from AD."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does pwalsh keep access until 10:00 though sign-in was blocked and sessions revoked at 09:06?",
+        "options": [
+          "The block takes an hour to replicate to every Entra region",
+          "The 09:00 access token is valid for its full hour and isn't rechecked",
+          "Revoking sessions only applies to new devices",
+          "Sign-in blocks only start at the next sync cycle"
+        ],
+        "answer": 1,
+        "explanation": "Blocking and revoking stop new tokens. Continuous access evaluation narrows that gap where apps support it."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Get the model running": [
+      {
+        "type": "fill",
+        "prompt": "How many lines should the whole script print?",
+        "accepted": [
+          "8",
+          "eight"
+        ],
+        "explanation": "Four lines, a blank line, then three leaver lines."
+      },
+      {
+        "type": "choice",
+        "prompt": "You get an IndentationError. What does that usually mean?",
+        "options": [
+          "The heredoc was only partly pasted",
+          "python3 is missing a package",
+          "You aren't in the lesson folder",
+          "The model's times were changed"
+        ],
+        "answer": 0,
+        "explanation": "Run the worked example's first Linux block again; it overwrites the file."
+      }
+    ],
+    "Part 2: Force a sync right after the AD disable": [
+      {
+        "type": "choice",
+        "prompt": "How should the grep line now end?",
+        "options": [
+          "5, 30",
+          "5, 7",
+          "7, 30",
+          "5, 6"
+        ],
+        "answer": 1,
+        "explanation": "next_sync moved from 30 to 7."
+      },
+      {
+        "type": "choice",
+        "prompt": "On the AD only line, when do new tokens stop?",
+        "options": [
+          "09:05",
+          "09:30",
+          "10:00",
+          "09:07"
+        ],
+        "answer": 3,
+        "explanation": "Right after the forced sync."
+      },
+      {
+        "type": "choice",
+        "prompt": "When does the last token, issued at 09:00, stop working?",
+        "options": [
+          "10:00",
+          "09:07",
+          "09:30",
+          "10:07"
+        ],
+        "answer": 0,
+        "explanation": "The same end time as acting in the cloud."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is a forced sync still worse than blocking in Entra ID directly?",
+        "options": [
+          "It leaves pwalsh's AD account enabled for an hour",
+          "It revokes every other user's session as well",
+          "Someone must remember to run it and the sync must succeed",
+          "It only works for cloud-only accounts"
+        ],
+        "answer": 2,
+        "explanation": "Blocking sign-in in Entra ID doesn't depend on either."
+      }
+    ],
+    "Part 3: Put Tier 0 in scope": [
+      {
+        "type": "fill",
+        "prompt": "Which name joins the cloud list?",
+        "accepted": [
+          "jdoe-t0",
+          "jdoe-t0 account"
+        ],
+        "explanation": "A Tier 0 on-premises account."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which name does the out-of-scope label still name?",
+        "accepted": [
+          "svc-sql",
+          "svc-sql account"
+        ],
+        "explanation": "Only svc-sql now."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does Microsoft advise against syncing it?",
+        "options": [
+          "Its credentials can be phished or sprayed, and a domain takeover could hand over the tenant",
+          "Entra ID can't store accounts that have a Tier 0 RID",
+          "Synced Tier 0 accounts break Kerberos on the domain",
+          "Entra Connect can't read Tier 0 password hashes"
+        ],
+        "answer": 0,
+        "explanation": "Keep privileged cloud roles on cloud-only accounts and leave on-premises admins out of sync."
+      }
+    ],
+    "Part 4: Test what the model ignores": [
+      {
+        "type": "choice",
+        "prompt": "What changes after setting ad_disabled_at to 20?",
+        "options": [
+          "The AD only line moves to 09:20",
+          "Every line moves 15 minutes later",
+          "Nothing: the leaver lines are the same",
+          "The heading changes to 09:20"
+        ],
+        "answer": 2,
+        "explanation": "ad_disabled_at is never used, and the heading is fixed text."
+      },
+      {
+        "type": "choice",
+        "prompt": "What impossible thing does the model now claim?",
+        "options": [
+          "The cloud was blocked at 09:06, before IT acted at 09:20",
+          "pwalsh's token expired before it was issued",
+          "The sync ran before the AD account existed",
+          "pwalsh signed in after the account was deleted"
+        ],
+        "answer": 0,
+        "explanation": "The cloud block time 6 is fixed too."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's the lesson of Part 4?",
+        "options": [
+          "Always set every variable before running a model",
+          "Trust variable names to say what the code does",
+          "Rerun a model until its output changes",
+          "Check what a model's code uses before trusting its output"
+        ],
+        "answer": 3,
+        "explanation": "Practise checking the code, not the variable names."
+      }
+    ],
+    "Part 5: Ask the model about single edits, then reset": [
+      {
+        "type": "choice",
+        "prompt": "What does cloud_edit return for revoke sessions?",
+        "options": [
+          "a refusal",
+          "ok",
+          "None",
+          "an error"
+        ],
+        "answer": 1,
+        "explanation": "It's one of the two emergency actions allowed on synced users."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the department edit refused?",
+        "options": [
+          "pwalsh is synced, and AD is the source of authority",
+          "department is a read-only attribute in Entra ID",
+          "pwalsh's account is already disabled in Entra ID",
+          "Only Global Administrators can change department"
+        ],
+        "answer": 0,
+        "explanation": "Edit synced attributes in AD."
+      },
+      {
+        "type": "choice",
+        "prompt": "You get No module named 'hybridsync'. Why?",
+        "options": [
+          "hybridsync.py has a SyntaxError",
+          "You aren't in ~/m11lab/entra-id",
+          "The __pycache__ folder is missing",
+          "tail -2 cut off the import line"
+        ],
+        "answer": 1,
+        "explanation": "cd there and rerun."
+      }
+    ],
+    "Part 6: Read the Windows side": [
+      {
+        "type": "choice",
+        "prompt": "Device A: AzureAdJoined YES, DomainJoined YES. Which state?",
+        "options": [
+          "Microsoft Entra joined",
+          "Microsoft Entra registered",
+          "Not joined to anything",
+          "Microsoft Entra hybrid joined"
+        ],
+        "answer": 3,
+        "explanation": "Group Policy from the domain plus a device identity in Entra ID."
+      },
+      {
+        "type": "choice",
+        "prompt": "Device B: AzureAdJoined YES, DomainJoined NO. What manages its settings?",
+        "options": [
+          "Intune, with conditional access",
+          "Group Policy from the domain",
+          "Nothing: it's a personal device",
+          "AD FS claim rules"
+        ],
+        "answer": 0,
+        "explanation": "Microsoft Entra joined: managed from the cloud."
+      },
+      {
+        "type": "choice",
+        "prompt": "Device C: only WorkplaceJoined YES. Which state?",
+        "options": [
+          "Microsoft Entra joined",
+          "Microsoft Entra hybrid joined",
+          "Microsoft Entra registered",
+          "Domain joined only"
+        ],
+        "answer": 2,
+        "explanation": "The organization knows it exists but doesn't manage it."
+      }
+    ],
+    "Part 7: Write the real hybrid leaver steps": [
+      {
+        "type": "choice",
+        "prompt": "Which cmdlet is step 1, on AD DS?",
+        "options": [
+          "Disable-ADAccount",
+          "Update-MgUser",
+          "Revoke-MgUserSignInSession",
+          "Start-ADSyncSyncCycle"
+        ],
+        "answer": 0,
+        "explanation": "Then reset the password twice with Set-ADAccountPassword -Reset."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which cmdlet revokes pwalsh's Entra ID sessions?",
+        "options": [
+          "Set-ADAccountPassword",
+          "Disable-ADAccount",
+          "Revoke-MgUserSignInSession",
+          "Start-ADSyncSyncCycle"
+        ],
+        "answer": 2,
+        "explanation": "Step 4, on Entra ID."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is Start-ADSyncSyncCycle -PolicyType Delta in this list?",
+        "options": [
+          "An optional extra, not a replacement for steps 3 and 4",
+          "The required first step, before Disable-ADAccount",
+          "A replacement for Revoke-MgUserSignInSession",
+          "A command that runs on Entra ID through Graph"
+        ],
+        "answer": 0,
+        "explanation": "It runs on the Entra Connect server."
+      },
+      {
+        "type": "choice",
+        "prompt": "Network down at 09:10. Does a 09:15 password sign-in work under pass-through authentication?",
+        "options": [
+          "Yes: Entra ID checks the password itself",
+          "Yes, but only for synced accounts",
+          "No: pass-through needs AD FS",
+          "No: Entra ID can't reach the on-premises agents"
+        ],
+        "answer": 3,
+        "explanation": "Password hash sync still works; federation fails because AD FS is down."
+      },
+      {
+        "type": "self",
+        "prompt": "List the four steps in order, with the system each acts on, and answer the three outage questions.",
+        "expected": "(1) Disable-ADAccount on AD DS; (2) Set-ADAccountPassword -Reset twice on AD DS; (3) Update-MgUser -AccountEnabled:$false on Entra ID through Graph; (4) Revoke-MgUserSignInSession on Entra ID. Outage: password hash sync works; pass-through fails; federation fails.",
+        "explanation": "Not scored. Compare with the Part 7 answer."
+      }
+    ]
+  }
+}

@@ -1,0 +1,261 @@
+{
+ "lesson": "routing-and-nat",
+ "sections": {
+  "Routing and asymmetric paths": [
+   {
+    "type": "fill",
+    "prompt": "Routes: default via 10.20.30.1, 10.20.40.0/24 via 10.20.30.5, 10.20.40.128/25 via 10.20.30.9. Which next hop for 10.20.40.200?",
+    "accepted": [
+     "10.20.30.9",
+     "via 10.20.30.9"
+    ],
+    "explanation": "All three match, but 10.20.40.128/25 (.128 to .255) is the longest prefix, so it wins."
+   },
+   {
+    "type": "choice",
+    "prompt": "Pings to a server fail, but a capture on the server's network shows the requests arriving. Most likely cause?",
+    "options": [
+     "The workstation has no route out, shown by ip route on the workstation",
+     "The server has no route back, shown by ip route get on the server",
+     "The switch is flooding the replies, shown by its forwarding table",
+     "The requests are malformed, shown by reading them with tcpdump -X"
+    ],
+    "answer": 1,
+    "explanation": "ip route get <workstation address> on the server shows \"Network is unreachable\" or an unexpected next hop."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why can asymmetric routing make a stateful firewall drop legitimate traffic?",
+    "options": [
+     "It sees every packet twice and drops the second copy as a replay",
+     "It can't read packets that crossed more than one router on the way",
+     "It only tracks UDP, so TCP replies on the other path look invalid",
+     "It sees replies to a connection whose start passed another device"
+    ],
+    "answer": 3,
+    "explanation": "A stateful firewall tracks connections from their start. If the outbound packets pass a different device, it may treat the replies as invalid."
+   }
+  ],
+  "NAT and PAT": [
+   {
+    "type": "choice",
+    "prompt": "An outside website logs an attack from your public address. What identifies the internal host?",
+    "options": [
+     "The router's translation log, with accurate time, for that public port",
+     "The website's log, since it records the internal address in each line",
+     "A traceroute to the website, run from each internal host in turn",
+     "The DHCP server's lease list, since only one host has that address"
+    ],
+    "answer": 0,
+    "explanation": "PAT makes every internal host share the public address; the log shows only that address and a translated port."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does each NAT type rewrite?",
+    "options": [
+     "Masquerade: the destination of incoming packets. Destination NAT: the source of outgoing ones",
+     "Both rewrite only the port numbers, never the IP addresses of the packets",
+     "Masquerade: the source of outgoing packets. Destination NAT: the destination of incoming ones",
+     "Masquerade rewrites MAC addresses; destination NAT rewrites the IP addresses"
+    ],
+    "answer": 2,
+    "explanation": "Masquerade sets the source to the router's outside address; destination NAT sends incoming packets to an internal server."
+   },
+   {
+    "type": "choice",
+    "prompt": "\"The portal is safe because it's behind NAT.\" Which is a reason that isn't enough?",
+    "options": [
+     "NAT enforces no policy, and one destination NAT rule exposes the server",
+     "NAT only works for UDP traffic, so TCP connections pass straight through",
+     "NAT rewrites addresses at random, so any outside host can guess them",
+     "NAT keeps no record of connections, so replies can't come back in"
+    ],
+    "answer": 0,
+    "explanation": "Also, attacks can ride on connections the inside host starts, and IPv6 networks often have no NAT at all. Filtering is a firewall's job."
+   }
+  ],
+  "MTU and performance": [
+   {
+    "type": "choice",
+    "prompt": "Why does a 1,472-byte ping payload make a 1,500-byte packet?",
+    "options": [
+     "14 bytes of Ethernet header and 14 of trailer are added",
+     "20 bytes of TCP header and 8 of UDP header are added",
+     "8 bytes of ICMP header and 20 of IPv4 header are added",
+     "28 bytes of padding fill the packet to the link's MTU"
+    ],
+    "answer": 2,
+    "explanation": "1,472 + 8 + 20 = 1,500."
+   },
+   {
+    "type": "choice",
+    "prompt": "Users load the login form, pings work, but large uploads hang. Which problem fits?",
+    "options": [
+     "A path MTU discovery black hole, from a rule that drops all ICMP",
+     "A routing loop, from two routers pointing their defaults at each other",
+     "ARP spoofing, from a device answering for the gateway's address",
+     "A missing return route, from a server with no way back to users"
+    ],
+    "answer": 0,
+    "explanation": "Hosts depend on the fragmentation-needed or Packet Too Big messages that such a rule drops."
+   },
+   {
+    "type": "choice",
+    "prompt": "A link is rated 1 Gbit/s; a file copy across it runs at 40 Mbit/s. What is 40 Mbit/s?",
+    "options": [
+     "Bandwidth",
+     "Latency",
+     "MTU",
+     "Throughput"
+    ],
+    "answer": 3,
+    "explanation": "1 Gbit/s is the bandwidth; 40 Mbit/s is what the transfer achieved, limited by latency, loss or another bottleneck."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: predict routes with longest-prefix match": [
+   {
+    "type": "fill",
+    "prompt": "Next hop for 10.20.30.65 (an address, or \"direct\").",
+    "accepted": [
+     "direct",
+     "directly"
+    ],
+    "explanation": "It's on the local /24, so the route has no via."
+   },
+   {
+    "type": "fill",
+    "prompt": "Next hop for 10.20.40.10.",
+    "accepted": [
+     "10.20.30.1",
+     "via 10.20.30.1"
+    ],
+    "explanation": "It matches the /24 route; it's outside .64 to .127."
+   },
+   {
+    "type": "fill",
+    "prompt": "Next hop for 10.20.40.70.",
+    "accepted": [
+     "10.20.30.8",
+     "via 10.20.30.8"
+    ],
+    "explanation": "Inside 10.20.40.64/26, the longest match."
+   },
+   {
+    "type": "fill",
+    "prompt": "Next hop for 198.51.100.25.",
+    "accepted": [
+     "10.20.30.1",
+     "via 10.20.30.1"
+    ],
+    "explanation": "Only the default matches."
+   }
+  ],
+  "Part 2: find and fix a missing return route": [
+   {
+    "type": "choice",
+    "prompt": "Which host had the fault?",
+    "options": [
+     "The workstation: no default route out",
+     "The portal: no route back to the staff network",
+     "The router: forwarding was turned off",
+     "None: the first ping was just lost"
+    ],
+    "answer": 1,
+    "explanation": "The portal answered \"Network is unreachable\" before the fix and via 10.20.40.1 after it."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which command, run on the portal, proved it?",
+    "accepted": [
+     "ip route get 10.20.30.70",
+     "ip -n portal route get 10.20.30.70",
+     "ip netns exec portal ip route get 10.20.30.70"
+    ],
+    "explanation": "It shows how the portal would reach the workstation."
+   }
+  ],
+  "Part 3: trace a translated port back to an inside host": [
+   {
+    "type": "fill",
+    "prompt": "Which inside address did the moved connection come from?",
+    "accepted": [
+     "10.20.40.10",
+     "the portal"
+    ],
+    "explanation": "Its outside seq matches the portal-side SYN from 10.20.40.10 port 40000; the workstation kept 40000 because it connected first."
+   },
+   {
+    "type": "choice",
+    "prompt": "Without inside captures, what do you need to do the same?",
+    "options": [
+     "The router's NAT or conntrack log for that port and time",
+     "The outside server's access log for that port and time",
+     "A fresh capture taken on the outside link tomorrow",
+     "The workstation's ARP table from that time"
+    ],
+    "answer": 0,
+    "explanation": "And the router's clock must be accurate. A real abuse report rarely comes with inside captures."
+   }
+  ],
+  "Part 4: size a ping for a 1,420-byte link, then hide the answer": [
+   {
+    "type": "fill",
+    "prompt": "Largest ping -M do -s payload for an MTU of 1,420.",
+    "accepted": [
+     "1392",
+     "1,392"
+    ],
+    "explanation": "1,420 minus 20 bytes of IPv4 header minus 8 bytes of ICMP header."
+   },
+   {
+    "type": "choice",
+    "prompt": "With the black hole rule, what does the 1,393-byte ping print?",
+    "options": [
+     "Frag needed and DF set (mtu = 1420)",
+     "Nothing at all",
+     "A normal reply",
+     "Network is unreachable"
+    ],
+    "answer": 1,
+    "explanation": "The router's report never leaves, so the oversize ping just vanishes."
+   }
+  ],
+  "Part 5: name the \"slow\"": [
+   {
+    "type": "fill",
+    "prompt": "(a) time=180 ms is which measure?",
+    "accepted": [
+     "latency",
+     "round-trip latency"
+    ],
+    "explanation": "A round-trip time."
+   },
+   {
+    "type": "fill",
+    "prompt": "(b) Rated 500 Mbit/s is which measure?",
+    "accepted": [
+     "bandwidth",
+     "link bandwidth"
+    ],
+    "explanation": "What the link can carry."
+   },
+   {
+    "type": "fill",
+    "prompt": "(c) A copy averaged 12 Mbit/s is which measure?",
+    "accepted": [
+     "throughput",
+     "achieved throughput"
+    ],
+    "explanation": "What the transfer achieved."
+   },
+   {
+    "type": "self",
+    "prompt": "Write one question you would ask next about (c).",
+    "expected": "What is the latency and packet loss on the path, and do small transfers work while large ones hang (an MTU problem)?",
+    "explanation": "A good question looks for what limits the transfer."
+   }
+  ]
+ }
+}

@@ -1,0 +1,287 @@
+{
+ "lesson": "linux-packages",
+ "sections": {
+  "Packages and package managers": [
+   {
+    "type": "choice",
+    "prompt": "A colleague says dpkg can install tool.deb directly. Which job that APT normally does will be missing?",
+    "options": [
+     "Fetching and installing the packages it depends on",
+     "Recording the package in the installed database",
+     "Unpacking the files into their places on disk",
+     "Running the package's own install scripts"
+    ],
+    "answer": 0,
+    "explanation": "dpkg installs, removes and inspects .deb files already on the machine and keeps the database. APT downloads from repositories and resolves dependencies, then hands the files to dpkg."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does apt update do?",
+    "options": [
+     "Installs newer versions of every installed package",
+     "Removes packages that nothing depends on any more",
+     "Checks every installed file against its checksum",
+     "Downloads the latest package lists and installs nothing"
+    ],
+    "answer": 3,
+    "explanation": "apt update refreshes the package lists. apt upgrade then installs newer versions of packages you already have."
+   },
+   {
+    "type": "choice",
+    "prompt": "dpkg -S says no package owns a program in /usr/bin. What does that tell you?",
+    "options": [
+     "The program is malware and should be deleted right away",
+     "It wasn't installed by a package, as far as the database knows",
+     "The program came from a snap and is safe to ignore",
+     "The package database is corrupt and must be rebuilt"
+    ],
+    "answer": 1,
+    "explanation": "Something put it there another way: a manual install, a script or an intruder. It doesn't prove the file is malicious, and some files created during installation aren't recognized. It's a question to investigate."
+   },
+   {
+    "type": "choice",
+    "prompt": "apt-cache policy shows Installed and Candidate as different versions. Which command, after apt update, closes the gap?",
+    "options": [
+     "apt upgrade",
+     "dpkg -V",
+     "apt list --installed",
+     "dpkg -S"
+    ],
+    "answer": 0,
+    "explanation": "A different Candidate means the downloaded lists show a newer version than the one installed. apt upgrade installs it."
+   }
+  ],
+  "Repository trust": [
+   {
+    "type": "choice",
+    "prompt": "APT shows http:// repository addresses. Why can't an attacker on the network swap in a malicious package?",
+    "options": [
+     "The http connection is encrypted by APT behind the scenes",
+     "APT checks a signed chain of checksums, not the connection",
+     "Mirrors refuse to serve packages to unknown networks",
+     "dpkg runs an antivirus scan on every package it installs"
+    ],
+    "answer": 1,
+    "explanation": "The Release file is signed, it lists checksums of the package lists, and those list checksums of each package. A swapped package fails its checksum, and the attacker can't re-sign without the owner's private key."
+   },
+   {
+    "type": "choice",
+    "prompt": "A vendor's build server is compromised and it publishes a malicious update signed with its real key. Which of APT's checks fail on your machine?",
+    "options": [
+     "The Release file signature, because the key was misused",
+     "The checksum of the package list, because the list changed",
+     "The checksum of the .deb, because its contents are malicious",
+     "None of them; the chain proves who delivered it, not that it's honest"
+    ],
+    "answer": 3,
+    "explanation": "The vendor really did publish it, so every signature and checksum matches. That's the xz pattern."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does the Signed-By option add to a repository entry?",
+    "options": [
+     "Only the keys in one named file may sign that repository",
+     "Every package file is signed separately by the vendor",
+     "The connection to the repository must use https",
+     "The repository's Release file can never be replayed"
+    ],
+    "answer": 0,
+    "explanation": "Without it, any key in APT's global keyrings can sign for any repository, so a key added for one vendor could vouch for another's packages."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which threat does an http:// repository still leave open, even with a good signed chain?",
+    "options": [
+     "Forgery of a new Release file without the private key",
+     "Swapping one .deb for another with a different checksum",
+     "Replay of old, correctly signed lists that hide new updates",
+     "Adding a package that the package list doesn't mention"
+    ],
+    "answer": 2,
+    "explanation": "An attacker can keep handing over an old signed file. Valid-Until stops that only if the repository publishes it, and Ubuntu's noble files carried none."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Count what APT installed": [
+   {
+    "type": "self",
+    "prompt": "Write what each part of your openssh-client line from apt list --installed means.",
+    "expected": "Name, then the suite after the slash, now, the version, the architecture, and in brackets whether it was installed directly or automatically as a dependency.",
+    "explanation": "The count varies and includes the Listing... header line."
+   },
+   {
+    "type": "choice",
+    "prompt": "A line ends in [installed,automatic]. What does automatic mean?",
+    "options": [
+     "It was installed as a dependency of something else",
+     "It updates itself without apt upgrade",
+     "It was installed from a snap instead",
+     "It starts automatically when the machine boots"
+    ],
+    "answer": 0,
+    "explanation": "automatic marks a package pulled in as a dependency, not requested directly."
+   }
+  ],
+  "Part 2: Trace two programs back to their packages": [
+   {
+    "type": "fill",
+    "prompt": "Which package does dpkg -S /usr/bin/ssh name?",
+    "accepted": [
+     "openssh-client",
+     "openssh-client: /usr/bin/ssh"
+    ],
+    "explanation": "dpkg -S searches the package database for the path and prints the owning package."
+   },
+   {
+    "type": "choice",
+    "prompt": "Installed equals Candidate and the version table lists noble-updates/main. How should you word the origin?",
+    "options": [
+     "The file on disk was downloaded from noble-updates",
+     "The file's contents were checked against Ubuntu's copy",
+     "The installed version matches what Ubuntu's archives offer",
+     "The package has no security fixes still waiting for it"
+    ],
+    "answer": 2,
+    "explanation": "apt-cache policy shows which repositories offer that version today. It isn't a download record and doesn't look at the file."
+   },
+   {
+    "type": "fill",
+    "prompt": "dpkg -S says no path matches, and the path may be a symbolic link. Which command prints the real file it leads to? (command and option)",
+    "accepted": [
+     "readlink -f",
+     "readlink --canonicalize"
+    ],
+    "explanation": "Give dpkg -S the real file, not the link."
+   }
+  ],
+  "Part 3: Check the signature chain yourself": [
+   {
+    "type": "choice",
+    "prompt": "The block prints a Good signature line, two equal checksums and match. Which link of the chain did you NOT check?",
+    "options": [
+     "The checksum of each .deb file",
+     "The signature on the Release file",
+     "The checksum of the package list",
+     "The key that made the signature"
+    ],
+    "answer": 0,
+    "explanation": "The first two links hold. APT checks each .deb's checksum when it downloads a package."
+   },
+   {
+    "type": "fill",
+    "prompt": "On a 64-bit Intel or AMD Ubuntu 24.04, what do the first 8 characters of the matching checksum read?",
+    "accepted": [
+     "8f6f71ae",
+     "8f6f71ae839c"
+    ],
+    "explanation": "The noble release list never changes after release day, so every such system with downloaded lists shows this checksum."
+   }
+  ],
+  "Part 4: Find out how old your lists are": [
+   {
+    "type": "fill",
+    "prompt": "Which date does the file ending dists_noble_InRelease always show? (month day, year)",
+    "accepted": [
+     "April 25, 2024",
+     "Apr 25, 2024",
+     "25 April 2024"
+    ],
+    "explanation": "That's the original release, which never changes, so it tells you nothing about freshness."
+   },
+   {
+    "type": "format",
+    "prompt": "Write your conclusion in the form \"lists are N days old\".",
+    "pattern": "^[Ll]ists are [0-9]+ days? old\\.?$",
+    "example": "lists are 3 days old",
+    "explanation": "Use the noble-updates or noble-security date, not noble. Candidate versions are current as of that date and no later."
+   }
+  ],
+  "Part 5: Audit the configured repositories and keys": [
+   {
+    "type": "choice",
+    "prompt": "Which components count as Ubuntu community-maintained in your table?",
+    "options": [
+     "main and restricted",
+     "main and universe",
+     "restricted and multiverse",
+     "universe and multiverse"
+    ],
+    "answer": 3,
+    "explanation": "main and restricted are Ubuntu official; universe and multiverse are community-maintained."
+   },
+   {
+    "type": "choice",
+    "prompt": "A third-party .list file has no signed-by in square brackets. Why is that a finding?",
+    "options": [
+     "APT will refuse to download from it at all",
+     "Any key in the global keyrings can sign for it",
+     "Its packages are installed without dpkg",
+     "Its Release file is never checked at all"
+    ],
+    "answer": 1,
+    "explanation": "Without Signed-By, the global keyrings vouch for it, so a key added for one vendor could sign its packages."
+   },
+   {
+    "type": "self",
+    "prompt": "Write your table row for each source: file, address, suites, components, class and its Signed-By key file.",
+    "expected": "On a fresh WSL2 Ubuntu 24.04: ubuntu.sources, two entries (archive.ubuntu.com and security.ubuntu.com), both naming /usr/share/keyrings/ubuntu-archive-keyring.gpg, no third parties.",
+    "explanation": "Every extra file in sources.list.d is a third party; flag any without Signed-By."
+   }
+  ],
+  "Part 6: Look for software that didn't come through APT": [
+   {
+    "type": "self",
+    "prompt": "Record what you found in /usr/local/bin, /opt, ~/.local/bin and snap list, including empty results.",
+    "expected": "An entry for each of the four places, empty ones included. Anything dpkg -S can't place is listed with what you know, and don't know, about how it arrived.",
+    "explanation": "Results vary widely; looking in all four places is the point."
+   },
+   {
+    "type": "choice",
+    "prompt": "You find a program in /usr/local/bin. What do you expect dpkg -S to say about it?",
+    "options": [
+     "No package owns it",
+     "openssh-client owns it",
+     "The snap package owns it",
+     "coreutils owns it"
+    ],
+    "answer": 0,
+    "explanation": "Manual installs usually land in /usr/local, /opt or ~/.local, outside the package database."
+   }
+  ],
+  "Part 7: Check one package against an advisory": [
+   {
+    "type": "choice",
+    "prompt": "dpkg-query -W liblzma5 shows 5.6.1+really5.4.5-1ubuntu0.4. Is this machine running a backdoored xz?",
+    "options": [
+     "Yes: the version string starts with 5.6.1",
+     "No: the code is 5.4.5 under a higher version number",
+     "Yes, unless dpkg -V reports a changed file",
+     "Can't tell without the upstream tarball"
+    ],
+    "answer": 1,
+    "explanation": "+really5.4.5 means the clean 5.4.5 code under a number that sorts above 5.6.1. Ubuntu's notice lists every release as not affected."
+   },
+   {
+    "type": "choice",
+    "prompt": "dpkg -V liblzma5 prints nothing. What does that add?",
+    "options": [
+     "The package itself is proven honest and safe to run",
+     "The package came from Ubuntu's security archive",
+     "No newer version of the package exists",
+     "The installed files match the package's recorded checksums"
+    ],
+    "answer": 3,
+    "explanation": "It's an integrity check: files weren't changed after installation. It doesn't prove the package is honest."
+   }
+  ],
+  "Part 8: Write it up": [
+   {
+    "type": "self",
+    "prompt": "Write one evidence note and a three-line summary (sources and owners, list age, software outside APT).",
+    "expected": "\"What I saw\" quotes real command output, and \"What I don't know\" names something you didn't check, such as the third link of the chain or how a program in /usr/local/bin got there.",
+    "explanation": "If nothing looked interesting, write the note about list freshness from Part 4."
+   }
+  ]
+ }
+}

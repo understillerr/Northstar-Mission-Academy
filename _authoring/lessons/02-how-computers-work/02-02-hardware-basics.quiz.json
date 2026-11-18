@@ -1,0 +1,277 @@
+{
+ "lesson": "hardware-basics",
+ "sections": {
+  "The CPU, registers and instruction sets": [
+   {
+    "type": "choice",
+    "prompt": "What does the instruction pointer hold?",
+    "options": [
+     "The result of the most recent comparison",
+     "The number of instructions run so far",
+     "The memory address of the next instruction to run",
+     "The address of the program's first byte on disk"
+    ],
+    "answer": 2,
+    "explanation": "Whoever controls the instruction pointer controls what the CPU runs next, so many exploits aim to put an attacker-chosen address in it."
+   },
+   {
+    "type": "choice",
+    "prompt": "A colleague runs a program built for x86-64 on an ARM64 server and it fails. Why?",
+    "options": [
+     "Its instructions are encoded for a different instruction set",
+     "ARM64 servers run only 32-bit programs",
+     "x86-64 programs need more cores to start",
+     "The server stores data in big-endian order"
+    ],
+    "answer": 0,
+    "explanation": "Software must be built for the ISA of the CPU that runs it, or translated. An ARM64 CPU doesn't understand x86-64 instructions."
+   },
+   {
+    "type": "choice",
+    "prompt": "In the lab machine's lscpu output, which line shows the system is a virtual machine?",
+    "options": [
+     "Virtualization: VT-x",
+     "Byte Order: Little Endian",
+     "CPU op-mode(s): 32-bit, 64-bit",
+     "Hypervisor vendor: Microsoft"
+    ],
+    "answer": 3,
+    "explanation": "A Hypervisor vendor line means a guest. VT-x only says the processor offers hardware support for running VMs. Inside a VM, the lscpu manual warns that counts like cores per socket can differ from the real hardware."
+   },
+   {
+    "type": "choice",
+    "prompt": "An lscpu line reads \"Spectre v2: Mitigation; Enhanced IBRS\". What does that mean?",
+    "options": [
+     "The processor is not vulnerable to Spectre v2 at all",
+     "The processor is affected and the kernel has a protection on",
+     "The processor is affected and nothing protects it",
+     "The kernel cannot tell whether the flaw applies here"
+    ],
+    "answer": 1,
+    "explanation": "\"Not affected\" means not vulnerable, \"Mitigation\" means affected with a protection turned on, and \"Vulnerable\" means affected with no protection in effect."
+   }
+  ],
+  "Memory, storage and caches": [
+   {
+    "type": "choice",
+    "prompt": "Which order runs from fastest to slowest?",
+    "options": [
+     "Registers, L1 cache, L2 cache, RAM, SSD",
+     "L1 cache, registers, L2 cache, RAM, SSD",
+     "Registers, L2 cache, L1 cache, RAM, SSD",
+     "Registers, L1 cache, RAM, L2 cache, SSD"
+    ],
+    "answer": 0,
+    "explanation": "Speed drops and size grows as you move down the hierarchy: registers, caches (L1, then L2), RAM, storage."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why did the cold boot research matter for disk encryption, which protects data on storage?",
+    "options": [
+     "It showed the encryption math in five products was broken",
+     "Disk keys sit in RAM while the disk is unlocked, and RAM fades slowly",
+     "It proved that SSDs keep data after a secure erase",
+     "It showed keys are always written into the L3 cache"
+    ],
+    "answer": 1,
+    "explanation": "The researchers recovered keys from memory that hadn't yet faded, which defeated the encryption without breaking it."
+   },
+   {
+    "type": "choice",
+    "prompt": "On a machine with swap, how can a password that was only ever in RAM end up on disk?",
+    "options": [
+     "The CPU cache writes every value back to the SSD",
+     "Encryption keys are always saved to disk at shutdown",
+     "Registers are copied to storage every few seconds",
+     "The OS can move memory contents out to swap when RAM fills"
+    ],
+    "answer": 3,
+    "explanation": "Swap is disk space the operating system uses as overflow for RAM, so memory contents, including a password, can be written there."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which laptop state does the cold boot research say protects the contents of memory?",
+    "options": [
+     "Powered off completely",
+     "Screen locked",
+     "Asleep with the lid closed",
+     "Logged out but running"
+    ],
+    "answer": 0,
+    "explanation": "The researchers found that locking the screen or sleeping does not protect memory, and that powering off completely does."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Identify the processor": [
+   {
+    "type": "format",
+    "prompt": "What does the Architecture line read on your machine?",
+    "pattern": "^[A-Za-z0-9_]+$",
+    "example": "x86_64",
+    "explanation": "Yours may differ: x86_64 on an Intel or AMD machine, aarch64 on an ARM64 one. If you used the lesson's output, it is x86_64."
+   },
+   {
+    "type": "fill",
+    "prompt": "On the lab machine: 1 socket, 8 cores per socket, 2 threads per core. How many logical CPUs?",
+    "accepted": [
+     "16",
+     "sixteen"
+    ],
+    "explanation": "1 x 8 x 2 = 16, which matches the CPU(s) line."
+   },
+   {
+    "type": "self",
+    "prompt": "In one sentence, why would a program built for a different instruction set not run on this machine?",
+    "expected": "Its instructions are encoded for a CPU that understands a different instruction set, so this CPU can't run them without translation.",
+    "explanation": "Your wording will differ; check you said the instructions are encoded for a different ISA."
+   }
+  ],
+  "Part 2: Decide whether you're looking at real hardware": [
+   {
+    "type": "choice",
+    "prompt": "What does a physical machine show for Hypervisor vendor?",
+    "options": [
+     "Hypervisor vendor: Microsoft",
+     "Hypervisor vendor: none",
+     "No Hypervisor vendor line at all",
+     "Hypervisor vendor: physical"
+    ],
+    "answer": 2,
+    "explanation": "A Hypervisor vendor line means a VM. WSL2 shows Microsoft; other VMs show their own vendor; a physical machine has no such line."
+   },
+   {
+    "type": "self",
+    "prompt": "What kind of environment did you run in, and what did the Hypervisor vendor and Virtualization type lines say?",
+    "expected": "For example: WSL2 on Windows; Hypervisor vendor: Microsoft, Virtualization type: full, so the counts describe a guest. A browser terminal may be a container; then treat the numbers as the provider's.",
+    "explanation": "Your answer depends on your machine; check you named the environment and said whether the numbers describe a guest."
+   }
+  ],
+  "Part 3: Work out your cache sizes per core": [
+   {
+    "type": "fill",
+    "prompt": "On the lab machine, 256 KiB of L1d is spread over 8 instances. How much L1d per core?",
+    "accepted": [
+     "32 KiB",
+     "32"
+    ],
+    "explanation": "256 divided by 8 is 32 KiB per core. L1i is the same."
+   },
+   {
+    "type": "fill",
+    "prompt": "On the lab machine, 2 MiB of L2 is spread over 8 instances. How much L2 per core?",
+    "accepted": [
+     "256 KiB",
+     "256"
+    ],
+    "explanation": "2 MiB is 2,048 KiB; divided by 8 that is 256 KiB per core. L3 is one shared 16 MiB cache."
+   },
+   {
+    "type": "format",
+    "prompt": "What did getconf LEVEL1_DCACHE_LINESIZE print on your machine (bytes, or \"not reported\")?",
+    "pattern": "^([0-9]{1,4}|not reported)$",
+    "example": "64",
+    "explanation": "The lab machine's cache line is 64 bytes. If getconf printed 0 or nothing, write not reported; don't guess."
+   }
+  ],
+  "Part 4: Check the Meltdown and Spectre status": [
+   {
+    "type": "fill",
+    "prompt": "On the lab machine, what does the Meltdown line read?",
+    "accepted": [
+     "Not affected",
+     "Meltdown: Not affected"
+    ],
+    "explanation": "Meltdown reads Not affected; Spectre v1 and v2 both start with Mitigation."
+   },
+   {
+    "type": "choice",
+    "prompt": "There are no Vulnerability lines and the vulnerabilities folder is missing. What do you write?",
+    "options": [
+     "Status not reported",
+     "Not vulnerable",
+     "Mitigation",
+     "Not affected"
+    ],
+    "answer": 0,
+    "explanation": "Missing status is not the same as \"not vulnerable\". Record what you saw."
+   },
+   {
+    "type": "self",
+    "prompt": "List any Vulnerability lines on your machine that contain \"Vulnerable\" or \"Unknown\".",
+    "expected": "On the lab machine (WSL2): Gather data sampling and Srbds read \"Unknown: Dependent on hypervisor status\", and Mmio stale data reads \"Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown\". In a VM the follow-up is on the host.",
+    "explanation": "Yours will differ. A \"Vulnerable\" line is a finding to record; in a VM, check the host's OS and firmware updates."
+   }
+  ],
+  "Part 5: Measure RAM and swap": [
+   {
+    "type": "fill",
+    "prompt": "On the lab machine, free -h shows 15 GiB of RAM. How many MiB is that?",
+    "accepted": [
+     "15360",
+     "15,360"
+    ],
+    "explanation": "15 times 1,024 is 15,360 MiB."
+   },
+   {
+    "type": "fill",
+    "prompt": "Divide 15,360 MiB by the lab machine's 16 MiB L3 cache. What ratio do you get?",
+    "accepted": [
+     "960",
+     "960 times"
+    ],
+    "explanation": "15,360 divided by 16 is 960: RAM is roughly 960 times larger than L3."
+   },
+   {
+    "type": "format",
+    "prompt": "What is the total on the Swap row of your free -h output?",
+    "pattern": "^[0-9]+(\\.[0-9]+)?(B|Ki|Mi|Gi|Ti)$",
+    "example": "4.0Gi",
+    "explanation": "Yours will differ. The lab machine has 4.0Gi of swap; 0B means no swap."
+   }
+  ],
+  "Part 6: Find the storage behind `/`": [
+   {
+    "type": "fill",
+    "prompt": "In the lab machine's lsblk output, which device is mounted at / (its NAME)?",
+    "accepted": [
+     "sdd",
+     "/dev/sdd"
+    ],
+    "explanation": "The whole disk sdd, with no partition, is mounted at /. Its 1T is the virtual disk's maximum size, not space in use."
+   },
+   {
+    "type": "self",
+    "prompt": "Write your lsblk row that has / and the size and used figures from df -h /.",
+    "expected": "One row, a disk or a partition (such as sda1), mounted at /; df -h / shows size, used, available and percent used. In WSL2 the used figure is far smaller than the 1 TB maximum.",
+    "explanation": "Yours will differ. In a container lsblk may show no row with /: use the df row and note the device wasn't visible."
+   }
+  ],
+  "Part 7: Trace a secret, then write the evidence note": [
+   {
+    "type": "choice",
+    "prompt": "The laptop is asleep with the lid closed. Where is the disk's key, and what is the main risk?",
+    "options": [
+     "Only on the SSD, encrypted; the risk is low",
+     "In swap on the disk; anyone can read it there",
+     "In RAM, still powered; physical access could capture it",
+     "Gone from RAM; it has to be typed in again"
+    ],
+    "answer": 2,
+    "explanation": "Sleep keeps RAM powered, so the key is still there. Shut it down fully before leaving it."
+   },
+   {
+    "type": "self",
+    "prompt": "Write your sentences for (a) powered off since yesterday and (c) running with a \"Vulnerable\" lscpu line.",
+    "expected": "(a) RAM has lost the key and storage holds only encrypted data, so the risk is low. (c) The key is in RAM and passes through the caches and registers, so malicious code on the same machine might leak it through a side channel; check for OS and firmware updates.",
+    "explanation": "Your wording will differ; check you used the hierarchy's layer names for where the key is."
+   },
+   {
+    "type": "self",
+    "prompt": "Write your three-sentence evidence note.",
+    "expected": "lscpu in WSL2 on 2026-11-08 reports Meltdown: Not affected, Spectre v1/v2: Mitigation, and Mmio stale data: Vulnerable, no microcode, SMT Host state unknown. Next I'd check the Windows host for pending OS and firmware (microcode) updates and escalate to the system owner.",
+    "explanation": "Yours will differ; check it says what you ran, where and when (with time zone), what the lines said, and keeps the next step separate. Never write \"the machine is safe\"."
+   }
+  ]
+ }
+}

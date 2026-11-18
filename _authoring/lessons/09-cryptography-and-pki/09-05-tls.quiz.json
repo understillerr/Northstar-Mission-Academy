@@ -1,0 +1,347 @@
+{
+  "lesson": "tls",
+  "sections": {
+    "TLS handshakes and forward secrecy": [
+      {
+        "type": "choice",
+        "prompt": "In a TLS 1.3 handshake, which piece lets both sides reach the same session keys without sending them?",
+        "options": [
+          "The server's certificate and its long-term private key",
+          "The ephemeral key shares in the ClientHello and ServerHello",
+          "The cipher suite name the server picks from the client's list",
+          "The session ticket the server sends after the handshake"
+        ],
+        "answer": 1,
+        "explanation": "Each side combines its own private key with the other's public share (X25519) to derive the same secret."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does Server Temp Key: X25519 tell you?",
+        "options": [
+          "The server's certificate key is an X25519 key",
+          "The session is encrypted with X25519 instead of AES",
+          "The client must hold a pre-shared X25519 key",
+          "The server used a temporary key for this connection's key exchange"
+        ],
+        "answer": 3,
+        "explanation": "The exchange was ephemeral."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which property does that temporary key provide?",
+        "options": [
+          "Forward secrecy",
+          "Name checking",
+          "Revocation",
+          "Compression"
+        ],
+        "answer": 0,
+        "explanation": "Session keys can't be recovered later from the server's long-term key."
+      },
+      {
+        "type": "choice",
+        "prompt": "An attacker records a TLS 1.3 session today and steals the certificate key next month. Can they decrypt it?",
+        "options": [
+          "Yes: the certificate key decrypts every session it ever signed",
+          "Yes, but only if the session used RSA for its cipher suite",
+          "No: the session keys came from an ephemeral exchange and were discarded",
+          "No: the recording is useless because TLS 1.3 compresses it"
+        ],
+        "answer": 2,
+        "explanation": "The stolen key can sign new handshakes but can't derive the old session's keys."
+      }
+    ],
+    "TLS identity": [
+      {
+        "type": "choice",
+        "prompt": "Which three checks does a client make on a server's certificate?",
+        "options": [
+          "Chain of trust, name match, and validity/status",
+          "Key length, cipher suite, and protocol version",
+          "Serial number, issuer country, and key usage",
+          "Certificate size, signature date, and port"
+        ],
+        "answer": 0,
+        "explanation": "Each one, alone, stops a different attack."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which check stops reuse of a valid certificate for a different site?",
+        "options": [
+          "Chain of trust",
+          "Validity/status",
+          "Name match",
+          "Key length"
+        ],
+        "answer": 2,
+        "explanation": "The chain check stops a self-signed impostor; validity/status stops an expired or revoked certificate."
+      },
+      {
+        "type": "choice",
+        "prompt": "A trusted certificate for api.example.com fails when a client connects to 10.0.0.5. What's the fix?",
+        "options": [
+          "Connect by the certificate's name, or add the IP to its SAN",
+          "Disable verification for that one internal address only",
+          "Ask the CA to issue the same certificate a second time",
+          "Add the server's certificate to every client's trust store"
+        ],
+        "answer": 0,
+        "explanation": "The name check failed; disabling verification would accept any certificate."
+      },
+      {
+        "type": "choice",
+        "prompt": "A teammate sets verify=False in an HTTPS script. Traffic is still encrypted. What did they lose?",
+        "options": [
+          "Confidentiality: anyone on the network can now read the traffic",
+          "Integrity: the responses can no longer be checked for changes",
+          "Forward secrecy: the session keys are now tied to the server",
+          "Authentication: the guarantee they're talking to the real server"
+        ],
+        "answer": 3,
+        "explanation": "Add the correct CA to the trust store or use the correct hostname instead."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Read a real handshake": [
+      {
+        "type": "fill",
+        "prompt": "What protocol does the New, line show?",
+        "accepted": [
+          "TLSv1.3",
+          "TLS 1.3"
+        ],
+        "explanation": "With the cipher TLS_AES_256_GCM_SHA384."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the Server Temp Key line show?",
+        "options": [
+          "RSA, 3072 bits",
+          "X25519, 253 bits",
+          "P-256, 256 bits",
+          "AES, 256 bits"
+        ],
+        "answer": 1,
+        "explanation": "On OpenSSL 3.5 or later the key exchange may be X25519MLKEM768."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is the Verify return code?",
+        "accepted": [
+          "0 (ok)",
+          "0"
+        ],
+        "explanation": "The chain checked out against -CAfile root.crt."
+      },
+      {
+        "type": "choice",
+        "prompt": "Nothing prints at all. What's the likely cause?",
+        "options": [
+          "The client connected before the server was listening",
+          "The lab root is missing from the system trust store",
+          "The certificate expired since the worked example",
+          "The client asked for the wrong host name"
+        ],
+        "answer": 0,
+        "explanation": "Wait five seconds and run again, or change sleep 1 to sleep 2."
+      }
+    ],
+    "Part 2: Connect the output to forward secrecy": [
+      {
+        "type": "choice",
+        "prompt": "What does the Server Temp Key line tell you about forward secrecy?",
+        "options": [
+          "The certificate key was used directly to encrypt the session's data",
+          "The exchange was ephemeral, so session keys can't be rebuilt from the certificate key",
+          "The session keys are stored on the server for later recovery",
+          "The temporary key replaces the certificate for later sessions"
+        ],
+        "answer": 1,
+        "explanation": "That's forward secrecy."
+      }
+    ],
+    "Part 3: Leave the lab root untrusted": [
+      {
+        "type": "fill",
+        "prompt": "What Verify return code number do you get without -CAfile root.crt?",
+        "accepted": [
+          "20",
+          "20 (unable to get local issuer certificate)"
+        ],
+        "explanation": "unable to get local issuer certificate."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which check failed?",
+        "options": [
+          "Name match",
+          "Validity",
+          "Revocation",
+          "Chain of trust"
+        ],
+        "answer": 3,
+        "explanation": "Nothing in the default trust store issued the intermediate, so the chain has no anchor."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did s_client still finish the connection?",
+        "options": [
+          "Without -verify_return_error it doesn't stop on a failed check",
+          "The server sent the root, so the chain still verified",
+          "Code 20 is only a warning for TLS 1.3 connections",
+          "The client retried with the system trust store"
+        ],
+        "answer": 0,
+        "explanation": "It just reports the code."
+      },
+      {
+        "type": "choice",
+        "prompt": "You get 0 (ok). Why?",
+        "options": [
+          "The server sent its full chain, so no trust anchor was needed at all",
+          "OpenSSL 3.x skips chain checks on connections to localhost",
+          "-CAfile root.crt is still in the command, or the lab root is in your system store",
+          "The certificate covers the name you asked for"
+        ],
+        "answer": 2,
+        "explanation": "Remove it and run again."
+      }
+    ],
+    "Part 4: Make s_client check the name": [
+      {
+        "type": "fill",
+        "prompt": "What Verify return code number does the hostname check give?",
+        "accepted": [
+          "62",
+          "62 (hostname mismatch)"
+        ],
+        "explanation": "hostname mismatch."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which error line shows the handshake was aborted?",
+        "options": [
+          "certificate verify failed",
+          "unable to get local issuer certificate",
+          "certificate has expired",
+          "unknown option"
+        ],
+        "answer": 0,
+        "explanation": "-verify_return_error makes s_client stop."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did Part 1 print 0 (ok)?",
+        "options": [
+          "Part 1 asked for a name the certificate covers",
+          "Part 1 used Python, which checks names by default",
+          "s_client never compared a name; it checked the chain alone",
+          "The server sent a different certificate in Part 1"
+        ],
+        "answer": 2,
+        "explanation": "A real client has to do both checks and stop on failure."
+      },
+      {
+        "type": "choice",
+        "prompt": "You see unknown option. What does it mean?",
+        "options": [
+          "You're not on OpenSSL 3.x, for example LibreSSL on macOS",
+          "admin.lab.test doesn't follow -verify_hostname",
+          "The server isn't listening on the lab port yet",
+          "grep -iE isn't supported by your shell"
+        ],
+        "answer": 0,
+        "explanation": "Use WSL2 or the lab guest."
+      }
+    ],
+    "Part 5: A wrong hostname in Python": [
+      {
+        "type": "choice",
+        "prompt": "What does the second connection report for backup.lab.test?",
+        "options": [
+          "OK, since backup.lab.test is in the SAN",
+          "REJECTED: unable to get local issuer certificate",
+          "OK, since the root is trusted",
+          "REJECTED with a hostname mismatch"
+        ],
+        "answer": 3,
+        "explanation": "The portal's SAN holds only portal.lab.test."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which Lesson 9.4 file covers backup.lab.test?",
+        "options": [
+          "portal.crt",
+          "files.crt",
+          "mail.crt",
+          "inter.crt"
+        ],
+        "answer": 1,
+        "explanation": "Its SAN held files.lab.test and backup.lab.test."
+      },
+      {
+        "type": "choice",
+        "prompt": "grep prints nothing after the sed. Why?",
+        "options": [
+          "The sed didn't match the line",
+          "The script hasn't run yet",
+          "grep -n needs a line number",
+          "backup.lab.test isn't valid"
+        ],
+        "answer": 0,
+        "explanation": "Check the spelling, or edit the line in a text editor."
+      },
+      {
+        "type": "choice",
+        "prompt": "All three connections fail with unable to get local issuer certificate. What's wrong?",
+        "options": [
+          "The sed command changed the wrong connection in the file",
+          "root.crt and portal-chain.pem come from different builds",
+          "Python's default context never trusts lab roots",
+          "The certificate for backup.lab.test has expired"
+        ],
+        "answer": 1,
+        "explanation": "Run the tlscheck.py block again."
+      }
+    ],
+    "Part 6: Turn verification off": [
+      {
+        "type": "choice",
+        "prompt": "How many OK lines does the insecure run print?",
+        "options": [
+          "1",
+          "2",
+          "0",
+          "3"
+        ],
+        "answer": 3,
+        "explanation": "All connections succeed, including the wrong hostname and the untrusted root."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is that dangerous?",
+        "options": [
+          "Traffic is encrypted to whoever answers, verified as nobody",
+          "Traffic is sent in plain text once verification is off",
+          "The server's private key is sent to the client",
+          "Python turns off forward secrecy for the session"
+        ],
+        "answer": 0,
+        "explanation": "An interceptor is invisible."
+      },
+      {
+        "type": "choice",
+        "prompt": "A line still says REJECTED. What do you check?",
+        "options": [
+          "That the root is in the trust store",
+          "That Part 5's edit was undone first",
+          "That you typed insecure exactly",
+          "That the server sent its full chain"
+        ],
+        "answer": 2,
+        "explanation": "The script compares its first argument with that word."
+      }
+    ]
+  }
+}

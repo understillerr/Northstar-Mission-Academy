@@ -1,0 +1,305 @@
+{
+  "lesson": "attack-frameworks",
+  "sections": {
+    "Attack sequences and the Cyber Kill Chain": [
+      {
+        "type": "choice",
+        "prompt": "Why does the kill chain say the defender only has to break one link?",
+        "options": [
+          "The attacker must complete every phase in order",
+          "The defender sees every phase in the logs",
+          "Each phase uses the same tool, so one block stops all",
+          "The last phase can't start without a defender's approval"
+        ],
+        "answer": 0,
+        "explanation": "If any phase fails, the attack doesn't reach its objective."
+      },
+      {
+        "type": "choice",
+        "prompt": "A phishing email is blocked by the mail filter. Where was the chain broken?",
+        "options": [
+          "Weaponization",
+          "Installation",
+          "Delivery",
+          "Actions on objectives"
+        ],
+        "answer": 2,
+        "explanation": "Nothing has happened yet: no machine to rebuild, no credentials to reset."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which kind of attack does the kill chain describe poorly?",
+        "options": [
+          "Insider misuse, which starts at actions on objectives with legitimate access",
+          "Phishing that delivers a malicious attachment",
+          "Malware that installs itself and beacons to C2",
+          "An exploit against an exposed web server"
+        ],
+        "answer": 0,
+        "explanation": "Credential attacks and token-based cloud attacks also skip the malware-centered middle."
+      }
+    ],
+    "TTPs, campaigns and ATT&CK": [
+      {
+        "type": "choice",
+        "prompt": "Classify T1021.006 Windows Remote Management.",
+        "options": [
+          "Tactic",
+          "Technique",
+          "Sub-technique",
+          "Procedure"
+        ],
+        "answer": 2,
+        "explanation": "Lateral Movement is the tactic; Remote Services is the technique."
+      },
+      {
+        "type": "choice",
+        "prompt": "Classify \"connected from 10.20.30.17 to 10.20.40.31 with WinRM using jlee's account at 02:41\".",
+        "options": [
+          "Procedure",
+          "Tactic",
+          "Technique",
+          "Sub-technique"
+        ],
+        "answer": 0,
+        "explanation": "A specific attacker's specific action."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why are technique-based detections more durable than IP-based ones?",
+        "options": [
+          "IP addresses can't be logged by most firewalls",
+          "Techniques are secret, so attackers don't know them",
+          "ATT&CK blocks the techniques it lists automatically",
+          "Changing how you work is harder than changing where you work from"
+        ],
+        "answer": 3,
+        "explanation": "Attackers swap IPs and hashes in minutes."
+      },
+      {
+        "type": "choice",
+        "prompt": "The mapped timeline has no Discovery or Privilege Escalation events. What should the analyst conclude?",
+        "options": [
+          "The attacker skipped those steps entirely",
+          "Those steps happened but weren't seen yet",
+          "The ATT&CK mapping is wrong and must be redone",
+          "The attack failed before reaching the server"
+        ],
+        "answer": 1,
+        "explanation": "The gaps say which logs to look at next."
+      }
+    ],
+    "Injection, authorization and supply-chain attacks": [
+      {
+        "type": "choice",
+        "prompt": "Why might an authorization bypass never appear in authentication logs or EDR alerts?",
+        "options": [
+          "Every request is properly authenticated; the app wrongly allows it",
+          "The attacker deletes the authentication logs afterward",
+          "EDR never watches web browsers at all",
+          "Authorization bypasses only happen offline"
+        ],
+        "answer": 0,
+        "explanation": "Only the application's own logs, compared with what the user should be allowed, reveal it."
+      },
+      {
+        "type": "fill",
+        "prompt": "A signed update installs a backdoor. Which ATT&CK sub-technique ID fits?",
+        "accepted": [
+          "T1195.002",
+          "Compromise Software Supply Chain"
+        ],
+        "explanation": "Supply Chain Compromise (T1195)."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does detection usually come from what the software does afterward?",
+        "options": [
+          "Supply-chain attacks never touch the network",
+          "The update is signed and legitimate, so delivery looks normal",
+          "Signed updates are not logged by Windows",
+          "Backdoors only run once, at install time"
+        ],
+        "answer": 1,
+        "explanation": "New destinations, unusual processes or credential access."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Summarize a second campaign": [
+      {
+        "type": "choice",
+        "prompt": "Who is C0024 attributed to?",
+        "options": [
+          "Sandworm Team",
+          "APT28",
+          "Lazarus Group",
+          "APT29"
+        ],
+        "answer": 3,
+        "explanation": "C0024 SolarWinds Compromise."
+      },
+      {
+        "type": "choice",
+        "prompt": "When was it active?",
+        "options": [
+          "2019-08 to 2021-01",
+          "2017-06 to 2017-07",
+          "2020-12 to 2022-01",
+          "2021-01 to 2023-08"
+        ],
+        "answer": 0,
+        "explanation": "Discovered in mid-December 2020."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which tactic has the most techniques?",
+        "options": [
+          "Persistence (12)",
+          "Privilege escalation (12)",
+          "Stealth (12)",
+          "Initial access (11)"
+        ],
+        "answer": 2,
+        "explanation": "Then persistence and privilege escalation with 11 each."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many techniques does the summary count?",
+        "accepted": [
+          "71",
+          "seventy-one"
+        ],
+        "explanation": "From the real run."
+      }
+    ],
+    "Part 2: Map a new event": [
+      {
+        "type": "fill",
+        "prompt": "Which technique ID does the new last line show?",
+        "accepted": [
+          "T1098.005",
+          "Device Registration"
+        ],
+        "explanation": "11-04T14:09."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which tactics does it serve?",
+        "options": [
+          "Persistence and privilege escalation",
+          "Initial access and stealth",
+          "Credential access and discovery",
+          "Lateral movement and collection"
+        ],
+        "answer": 0,
+        "explanation": "Registering an authenticator keeps access and can raise what the account can do."
+      }
+    ],
+    "Part 3: Look up Valid Accounts": [
+      {
+        "type": "choice",
+        "prompt": "Which tactics does T1078 Valid Accounts serve?",
+        "options": [
+          "Initial Access, Execution, Discovery and Collection",
+          "Credential Access, Lateral Movement and Exfiltration",
+          "Initial Access, Persistence, Privilege Escalation and Stealth",
+          "Persistence and Command and Control only"
+        ],
+        "answer": 2,
+        "explanation": "Four tactics in brackets."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can one technique serve several tactics?",
+        "options": [
+          "The same action achieves different goals depending on when it's used",
+          "ATT&CK lists every technique under every tactic",
+          "Valid Accounts is really four techniques with one ID",
+          "The tactics are aliases for the same goal"
+        ],
+        "answer": 0,
+        "explanation": "A stolen-password login is a way in, a way back, a way up and a way to blend in."
+      }
+    ],
+    "Part 4: An insider on the kill chain": [
+      {
+        "type": "choice",
+        "prompt": "Where do tkaur's downloads and upload sit on the kill chain?",
+        "options": [
+          "Delivery and installation",
+          "Reconnaissance",
+          "Command and control",
+          "Actions on objectives"
+        ],
+        "answer": 3,
+        "explanation": "Collection and exfiltration."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does an insider skip reconnaissance through command and control?",
+        "options": [
+          "She uses a USB stick, which the kill chain doesn't model",
+          "She already has legitimate access and needs no exploit, malware or channel",
+          "The kill chain only applies to attacks from abroad",
+          "Her actions happen too fast for those phases"
+        ],
+        "answer": 1,
+        "explanation": "That's why insider detection watches behavior, not intrusion steps."
+      }
+    ],
+    "Part 5: Decide which detection to build first": [
+      {
+        "type": "fill",
+        "prompt": "How many of the eight lines print NO DETECTION?",
+        "accepted": [
+          "5",
+          "five"
+        ],
+        "explanation": "Three have a detection note."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which uncovered event is the strongest first choice?",
+        "options": [
+          "T1621, the push approval at 22:53",
+          "T1048.002, the large upload at 02:58",
+          "T1490, the recovery interference at 03:02",
+          "T1021.006, the WinRM connection at 02:44"
+        ],
+        "answer": 0,
+        "explanation": "The earliest uncovered event and the last point before the attacker had working access."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which log would show it?",
+        "options": [
+          "The firewall connection log",
+          "The IdP sign-in log",
+          "The EDR process log",
+          "The SSH auth.log"
+        ],
+        "answer": 1,
+        "explanation": "A run of push prompts for one account, denied or ignored, then an approval."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is T1048.002 only a second choice?",
+        "options": [
+          "The firewall log can't record upload sizes",
+          "Exfiltration has no ATT&CK detection strategy",
+          "It is already covered by the EDR rule",
+          "By the time it fires, the data has already left"
+        ],
+        "answer": 3,
+        "explanation": "Still defensible: one large upload to a new outside address."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the rule and the first response step.",
+        "expected": "Fire when one user gets five or more push prompts within an hour, especially when one is then approved. First response: revoke jlee's sessions, reset the password and confirm with jlee out of band; longer term, number matching or phishing-resistant MFA.",
+        "explanation": "Not scored. Several choices are defensible."
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+REVIEW RECORD linux-permissions (Lesson 3.2, Users, groups and permissions)
+DATE: 2026-11-17
+CHECK 1: PASS 38 facts sourced in this chat; nothing wrong found (PwnKit dates, setuid/setgid/sticky, path resolution, chown limits, umask, sudo 15-minute default on Ubuntu, useradd/usermod options all match their sources)
+CHECK 2: FIXED 19 bash blocks run in Owner's WSL2 as learner: outputs match except dates, sizes and the WSL2 setuid list, which now holds /usr/bin/ksu.mit (Kerberos, installed on Owner's WSL2 after November 12; a fresh Ubuntu doesn't have it, so the lesson is unchanged); the VM can't run the group blocks (its sandbox maps groups to nobody: chown :adm gives Invalid argument). Found by running the blocks in a fresh terminal: the results.txt example didn't say where to create the file, while the chown block later says it "returns to your home folder, where results.txt is"; a terminal that opens elsewhere (wsl from PowerShell starts in /mnt/c/Users/...) fails there, and under /mnt/c chmod 640 has no effect. sudo blocks (Part 7, Part 8) are under FOR OWNER
+CHECK 3: PASS answers re-derived (9 section checks, 8 Try it parts, 34 quiz items, 3 module-test items); quiz 0:9 1:6 2:4 3:4 (23 choice), unchanged; module test (this lesson) 0,2
+CHECK 4: FIXED comments true; no em dash; links resolve; minutes 90 plausible (Try it 45); 0 broken spans, lists start at 4 and 7; picture added (mode string and special bits); results.txt block now starts with cd ~
+CHECK 5: OPEN module check, see linux-hardening.txt (Mission 3 needs root and systemd: its full run is under FOR OWNER there)
+CHECK 6: PASS no carried items for Module 3 in REVIEW-CHECKLIST.txt; nothing newer for Module 3 in PHASE4-LOG.txt (the run found one Module 6 item, carried there: see linux-packages.txt)
+FIXES:
+- 03-02-linux-permissions.md worked example "locking down a results file": first block starts with "# Go to your home folder, so the file is created there" / "cd ~" (output unchanged)
+- 03-02-linux-permissions.md after the capital S/T paragraph: picture assets/03-02-permission-bits.svg (drawn in this chat), alt text and a lead-in sentence
+SOURCES:
+- pkexec added May 2009 (commit c8c3d83), SUID-root, installed by default on major distributions, mitigation chmod 0755 /usr/bin/pkexec, coordinated release 2022-01-25: https://www.qualys.com/2022/01/25/cve-2021-4034/pwnkit.txt (WebFetch summary)
+- one permission set used (owner, else group incl. supplementary, else others); CAP_DAC_OVERRIDE grants execute only when at least one x bit is set: path_resolution(7), noble manpages 6.7
+- supplementary groups used for permission checks; set-user-ID program's effective UID: credentials(7)
+- set-user-ID and set-group-ID ignored on scripts: execve(2)
+- typical umask 022, 0666 & ~022 = 0644: umask(2)
+- only a privileged process changes the owner; owner may change the group to one it belongs to; unprivileged chown clears S_ISUID/S_ISGID on executables: chown(2)
+- deleting needs write and search on the directory: unlink(2) EACCES
+- chmod special digit 4/2/1, restricted deletion flag (file owner or directory owner): chmod(1), noble coreutils
+- find -perm -mode (all bits), -perm /mode (any), -xdev: find(1)
+- /etc/sudoers line %sudo ALL=(ALL:ALL) ALL; @includedir /etc/sudoers.d: file etc/sudoers in noble sudo 1.9.15p5-3ubuntu5.24.04.x, sudoers(5)
+- timestamp_timeout default 15 on Ubuntu 24.04, per-terminal records, logs successful and unsuccessful attempts to syslog: sudoers(5), noble sudo package
+- useradd: "administrators should usually use adduser(8) instead"; new account locked with no password; -r makes no home; group with the same name when USERGROUPS_ENAB yes (noble login.defs: USERGROUPS_ENAB yes, UID_MIN 1000): useradd(8), noble passwd 4.13
+- usermod -a "Use only with the -G option": usermod(8)
+- nologin refuses the login: nologin(8)
+- UID classes 100-999 system, 1000-59999 users: Debian Policy 9.2.2 (WebFetch)
+- upstream sudo 5-minute cache, sudo -l, sudo -k: sudo.ws manual (link 200); sudo-rs default in Ubuntu 25.10, 15 minutes: Questing release notes and sudo-rs sudoers manual (links 200)
+- outputs of id, getent, ls -l /etc/passwd /etc/shadow, ls -ld /tmp, chown refusals, Try it parts 1 to 6: run in Owner's WSL2 this day
+FOR OWNER (lab guest only, after a snapshot; expected = the lesson's recorded results):
+- Try it Part 7: sudo -l lists (ALL : ALL) ALL for your account; sudo -k prints nothing
+- Try it Part 8 block: ls -ld shows drwxrws--- root genome; getent passwd labtest ends /bin/bash with UID 1000 or more; getent group genome ends with labtest; from-labtest.txt owned by labtest, group genome; the last ls without sudo is refused. Restore the snapshot after
+VERIFY LATER: none
+HOW: blocks run by reviews\phase4-m3-backup\runblocks3.py (every ```bash block of a lesson in one bash process, in order, as one terminal), on the device VM (Ubuntu 22.04.5, no systemd, sandboxed users) and in Owner's WSL2 Ubuntu 24.04 as learner with HOME in /tmp/m3rev (wslrun3.sh; outputs in phase4-m3-backup\wsl-out). Man pages read from Ubuntu 24.04 (noble) packages downloaded from archive.ubuntu.com and extracted with dpkg-deb -x on the VM (nothing installed). Web pages through WebFetch (summaries). Links: 134 URLs requested from the author's PC (PowerShell Invoke-WebRequest, read-only, phase4-m3-backup\m3-linkstatus.txt); the 11 the PC script could not open (gnu.org x7, docs.redhat.com x2 with 403, help.ubuntu.com LinuxLogFiles with 404) opened through WebFetch; packages.mozilla.org/apt and http:// are text in outputs, not links.

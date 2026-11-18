@@ -1,0 +1,745 @@
+[
+ {
+  "code": "01.01.01",
+  "title": "Addressing, neighbors and subnet decisions",
+  "concepts": [
+   "Layering and encapsulation",
+   "IPv4 and IPv6 address scope",
+   "CIDR and subnet arithmetic",
+   "MAC, ARP and Neighbor Discovery",
+   "Switching and VLANs",
+   "Loops and spanning tree"
+  ]
+ },
+ {
+  "code": "01.01.02",
+  "title": "Transport, routing and performance",
+  "concepts": [
+   "TCP state and delivery",
+   "UDP, ports and sockets",
+   "Routing and asymmetric paths",
+   "NAT and PAT",
+   "Performance and MTU",
+   "Routing control and software-defined networks"
+  ]
+ },
+ {
+  "code": "01.01.03",
+  "title": "Filtering, remote access and network design",
+  "concepts": [
+   "Stateful and stateless filtering",
+   "Proxies, reverse proxies and load balancers",
+   "VPNs and split tunneling",
+   "Wireless and 802.1X",
+   "Segmentation and microsegmentation",
+   "Diagnostics and diagrams"
+  ]
+ },
+ {
+  "code": "01.02.01",
+  "title": "Naming, configuration and diagnostics",
+  "concepts": [
+   "DNS resolution and records",
+   "DHCP leases",
+   "ICMP and ICMPv6",
+   "NTP and time evidence",
+   "SNMP monitoring",
+   "Default ports and identification"
+  ]
+ },
+ {
+  "code": "01.02.02",
+  "title": "Applications, authentication and protected transport",
+  "concepts": [
+   "HTTP, HTTPS and QUIC",
+   "TLS identity",
+   "SSH and RDP",
+   "SMB and LDAP",
+   "Kerberos and dependencies",
+   "SMTP and IMAP",
+   "IPsec and tunnels"
+  ]
+ },
+ {
+  "code": "02.01.01",
+  "title": "From bytes to a running process",
+  "concepts": [
+   "Binary and hexadecimal",
+   "CPU, registers and instruction sets",
+   "RAM, storage and caches",
+   "Virtual memory",
+   "Processes, threads and scheduling",
+   "Stack, heap and allocation",
+   "Encodings and endianness"
+  ]
+ },
+ {
+  "code": "02.01.02",
+  "title": "Privileges, files and boot trust",
+  "concepts": [
+   "User mode, kernel mode and system calls",
+   "Files, links and metadata",
+   "Partitions, filesystems and mounts",
+   "Boot, UEFI and Secure Boot",
+   "TPM and recovery",
+   "PATH, environment and dependencies",
+   "Virtual machines, containers and exhaustion"
+  ]
+ },
+ {
+  "code": "02.02.01",
+  "title": "Identity, permissions and execution",
+  "concepts": [
+   "Users, groups, SIDs and tokens",
+   "NTFS and inheritance",
+   "Share permissions and UAC",
+   "Processes and parent-child relationships",
+   "Services and scheduled tasks",
+   "Registry and WMI"
+  ]
+ },
+ {
+  "code": "02.02.02",
+  "title": "Telemetry, hardening and recovery",
+  "concepts": [
+   "Event logs and auditing",
+   "PowerShell and Sysmon",
+   "Firewall, endpoint protection and application control",
+   "BitLocker and keys",
+   "Patching and baselines",
+   "Server roles and backups"
+  ]
+ },
+ {
+  "code": "02.03.01",
+  "title": "Files, identities and safe shell work",
+  "concepts": [
+   "Filesystem layout and mounts",
+   "Users, groups and ordinary permissions",
+   "Special permissions",
+   "chmod, chown and sudo",
+   "Pipes, quoting and exit status",
+   "Packages and repository trust"
+  ]
+ },
+ {
+  "code": "02.03.02",
+  "title": "Services, containment and operations",
+  "concepts": [
+   "Processes, signals and resources",
+   "systemd, journals and timers",
+   "SSH and authentication",
+   "Auditing and firewalls",
+   "SELinux, AppArmor and capabilities",
+   "Namespaces and control groups",
+   "Updates, disk encryption and rollback"
+  ]
+ },
+ {
+  "code": "03.01.01",
+  "title": "Reliable data processing",
+  "concepts": [
+   "Types and control flow",
+   "Collections and algorithms",
+   "Modules, classes and files",
+   "Structured formats",
+   "Regex and SQL",
+   "Errors and deterministic output"
+  ]
+ },
+ {
+  "code": "03.01.02",
+  "title": "Automation that fails safely",
+  "concepts": [
+   "APIs and clients",
+   "Retries and rate limits",
+   "Shells and command injection",
+   "Testing and debugging",
+   "Concurrency and idempotence",
+   "Dependencies, secrets and interfaces",
+   "Language choices"
+  ]
+ },
+ {
+  "code": "04.01.01",
+  "title": "From an asset to a threat model",
+  "concepts": [
+   "CIA and security objectives",
+   "Threats, vulnerabilities and exploits",
+   "Risk and uncertainty",
+   "Trust boundaries and data flows",
+   "STRIDE and abuse cases",
+   "Attack trees and paths"
+  ]
+ },
+ {
+  "code": "04.01.02",
+  "title": "Controls you can measure",
+  "concepts": [
+   "Least privilege and least functionality",
+   "Defense in depth and separation of duties",
+   "Secure defaults and fail-safe behavior",
+   "Control categories",
+   "Zero trust and explicit decisions",
+   "Effectiveness and residual risk"
+  ]
+ },
+ {
+  "code": "04.02.01",
+  "title": "Identity and human attack paths",
+  "concepts": [
+   "Phishing and social engineering",
+   "Guessing and reused credentials",
+   "MFA fatigue and recovery abuse",
+   "Session and token theft",
+   "Adversary-in-the-middle and local-network abuse",
+   "Insiders and third-party access"
+  ]
+ },
+ {
+  "code": "04.02.02",
+  "title": "Execution, movement and impact",
+  "concepts": [
+   "Exposed services and misconfiguration",
+   "Privilege escalation and persistence",
+   "Lateral movement and exfiltration",
+   "Malware, ransomware and recovery interference",
+   "DoS and DDoS",
+   "Injection, authorization and supply chains",
+   "Attack sequences and observability"
+  ]
+ },
+ {
+  "code": "05.01.01",
+  "title": "Directory structure and policy",
+  "concepts": [
+   "AD DS, domains and forests",
+   "Organizational units and groups",
+   "GPO scope and effective policy",
+   "DNS, time and Kerberos",
+   "NTLM and legacy dependence",
+   "Service accounts and delegation"
+  ]
+ },
+ {
+  "code": "05.01.02",
+  "title": "Privileged trust, certificates and hybrid identity",
+  "concepts": [
+   "Administrative separation",
+   "Directory trusts and replication",
+   "AD CS and certificates",
+   "Entra ID versus AD DS",
+   "Hybrid synchronization",
+   "Access reviews and recovery"
+  ]
+ },
+ {
+  "code": "05.02.01",
+  "title": "Proof, sessions and permission models",
+  "concepts": [
+   "Authentication, authorization and accounting",
+   "Enrollment and recovery",
+   "Passwords, MFA and passkeys",
+   "Sessions and revocation",
+   "RBAC and ABAC",
+   "Least privilege and emergency access"
+  ]
+ },
+ {
+  "code": "05.02.02",
+  "title": "Federation, tokens and workload credentials",
+  "concepts": [
+   "SSO and federation",
+   "SAML, OAuth and OIDC",
+   "Token validation",
+   "PAM, JIT and conditional access",
+   "Workload identities and secrets",
+   "Lifecycle and external grants"
+  ]
+ },
+ {
+  "code": "06.01.01",
+  "title": "Build an observation pipeline",
+  "concepts": [
+   "Event-source coverage",
+   "Collection and normalization",
+   "Time, delay and duplication",
+   "Retention, integrity and privacy",
+   "SIEM, EDR, NDR and XDR",
+   "IDS and IPS",
+   "Health monitoring"
+  ]
+ },
+ {
+  "code": "06.01.02",
+  "title": "Detection logic and evaluation",
+  "concepts": [
+   "Queries and correlation",
+   "Windows and thresholds",
+   "Baselines and anomalies",
+   "Sigma and YARA",
+   "Precision and recall",
+   "Triage and lifecycle"
+  ]
+ },
+ {
+  "code": "07.01.01",
+  "title": "Who owns the risk in the cloud?",
+  "concepts": [
+   "Service models and responsibility",
+   "Hierarchy and failure domains",
+   "Virtual networking",
+   "Human and workload identity",
+   "Storage and databases",
+   "Control and data planes"
+  ]
+ },
+ {
+  "code": "07.01.02",
+  "title": "Operate, observe and clean up",
+  "concepts": [
+   "Logging and configuration history",
+   "Keys and secret stores",
+   "CSPM and posture",
+   "Serverless and events",
+   "IaC, state and drift",
+   "Cost, quotas and teardown",
+   "Cloud response and recovery"
+  ]
+ },
+ {
+  "code": "08.01.01",
+  "title": "Design from requirements and dependencies",
+  "concepts": [
+   "Business requirements",
+   "Trust zones and management paths",
+   "Identity, endpoint and remote-access architecture",
+   "Logging and key architecture",
+   "Third-party integrations",
+   "Architecture decisions and ownership"
+  ]
+ },
+ {
+  "code": "08.01.02",
+  "title": "Recover the business, not just a file",
+  "concepts": [
+   "Availability and fault tolerance",
+   "RTO and RPO",
+   "Protected backups",
+   "Dependency order and continuity",
+   "Capacity and graceful degradation",
+   "Observability and change control",
+   "Control validation over time"
+  ]
+ },
+ {
+  "code": "09.01.01",
+  "title": "Changes another person can review",
+  "concepts": [
+   "Repositories and commits",
+   "Branches, diffs and merges",
+   "Pull requests and review",
+   "Tickets and acceptance criteria",
+   "Configuration and detection versioning",
+   "README and reproducibility"
+  ]
+ },
+ {
+  "code": "09.01.02",
+  "title": "Releases, secrets and maintenance",
+  "concepts": [
+   "Environment separation",
+   "Lockfiles and builds",
+   "Ignore rules and secret history",
+   "Release notes and change records",
+   "Rollback and state",
+   "Ownership and decommissioning"
+  ]
+ },
+ {
+  "code": "09.02.01",
+  "title": "Build security into the change",
+  "concepts": [
+   "Requirements and lifecycle",
+   "Secure coding and review",
+   "Memory and concurrency safety",
+   "SAST, DAST and SCA",
+   "SBOM and dependencies",
+   "Verification and disclosure"
+  ]
+ },
+ {
+  "code": "09.02.02",
+  "title": "Protect the build and release path",
+  "concepts": [
+   "CI/CD identities",
+   "Build-system trust",
+   "Registries and artifacts",
+   "Signing and provenance",
+   "Reproducible builds and releases",
+   "Runner secrets and rollback"
+  ]
+ },
+ {
+  "code": "10.01.01",
+  "title": "Understand the isolation boundary",
+  "concepts": [
+   "Hypervisors and guest networks",
+   "Snapshots and backups",
+   "Images, layers and registries",
+   "Non-root, capabilities and privileges",
+   "Namespaces and resource limits",
+   "Minimal images and runtime controls"
+  ]
+ },
+ {
+  "code": "10.01.02",
+  "title": "Kubernetes policy and operations",
+  "concepts": [
+   "Cluster objects",
+   "API access and authorization",
+   "Namespaces and service accounts",
+   "Network and admission policy",
+   "Secrets, images and provenance",
+   "Auditing, runtime visibility and upgrades"
+  ]
+ },
+ {
+  "code": "11.01.01",
+  "title": "Protect data through its lifecycle",
+  "concepts": [
+   "Discovery, ownership and classification",
+   "Minimization and retention",
+   "Database roles and auditing",
+   "Exports and tenant isolation",
+   "DLP and movement",
+   "Deletion and sanitization"
+  ]
+ },
+ {
+  "code": "11.01.02",
+  "title": "Mail, collaboration and device boundaries",
+  "concepts": [
+   "Sharing and delegated apps",
+   "Forwarding and mailbox delegation",
+   "SPF, DKIM and DMARC",
+   "Phishing reporting and response",
+   "MDM and device compliance",
+   "Remote work and personal devices"
+  ]
+ },
+ {
+  "code": "12.01.01",
+  "title": "Prepare, triage and preserve choices",
+  "concepts": [
+   "Roles and authority",
+   "Events and incidents",
+   "Scope and timeline",
+   "Evidence preservation",
+   "Containment tradeoffs",
+   "Communication and handoffs"
+  ]
+ },
+ {
+  "code": "12.01.02",
+  "title": "Eradicate, restore and improve",
+  "concepts": [
+   "Credential and session recovery",
+   "Eradication and root cause",
+   "Trusted restoration",
+   "Recovery acceptance",
+   "Stakeholder communication",
+   "Post-incident review and exercises"
+  ]
+ },
+ {
+  "code": "12.02.01",
+  "title": "Acquire evidence you can defend",
+  "concepts": [
+   "Provenance and custody",
+   "Hashes and copies",
+   "Live and offline acquisition",
+   "Volatile evidence and memory",
+   "Disk images and write protection",
+   "Scope and privacy"
+  ]
+ },
+ {
+  "code": "12.02.02",
+  "title": "Interpret artifacts without inventing a story",
+  "concepts": [
+   "Filesystem metadata and timestamps",
+   "Registry, browser and application artifacts",
+   "Processes, services and network artifacts",
+   "Deleted-file recovery limits",
+   "Cloud and identity evidence",
+   "Correlation and reproducibility"
+  ]
+ },
+ {
+  "code": "13.01.01",
+  "title": "Find and validate the actual problem",
+  "concepts": [
+   "Inventory and ownership",
+   "Internal and external exposure",
+   "Credentialed and uncredentialed scans",
+   "CVE, CWE and CVSS",
+   "Versions, backports and false positives",
+   "Known exploitation and uncertainty"
+  ]
+ },
+ {
+  "code": "13.01.02",
+  "title": "Remediate, verify and prevent recurrence",
+  "concepts": [
+   "Prioritization and attack paths",
+   "Patching and staged deployment",
+   "Compensating controls",
+   "Exceptions and deadlines",
+   "Retesting and closure",
+   "End of life and drift"
+  ]
+ },
+ {
+  "code": "13.02.01",
+  "title": "Define the boundaries before testing",
+  "concepts": [
+   "Written authorization",
+   "Rules of engagement",
+   "Reconnaissance and enumeration",
+   "Discovery and scanner interpretation",
+   "Safety and proportionality",
+   "Evidence and privacy"
+  ]
+ },
+ {
+  "code": "13.02.02",
+  "title": "Validate, report and retest",
+  "concepts": [
+   "Manual and automated methods",
+   "Authentication and authorization testing",
+   "Configuration and privilege review",
+   "Safe proof of impact",
+   "Reporting and disclosure",
+   "Retesting and closure"
+  ]
+ },
+ {
+  "code": "14.01.01",
+  "title": "Requests, identity and object boundaries",
+  "concepts": [
+   "HTTP messages and sessions",
+   "Same-origin policy and CORS",
+   "JWT and token claims",
+   "Object, function and tenant authorization",
+   "Recovery, logout and sessions",
+   "API inventory and versions"
+  ]
+ },
+ {
+  "code": "14.01.02",
+  "title": "Data handling, resource abuse and verification",
+  "concepts": [
+   "Injection and parameter binding",
+   "XSS and output encoding",
+   "CSRF and SSRF",
+   "Uploads, traversal and deserialization",
+   "Business logic and races",
+   "REST, GraphQL and consumption",
+   "Errors, headers and logs",
+   "Verification breadth"
+  ]
+ },
+ {
+  "code": "15.01.01",
+  "title": "Choose the primitive for the job",
+  "concepts": [
+   "Encoding, hashing and encryption",
+   "Symmetric and asymmetric systems",
+   "Authenticated encryption and nonces",
+   "Hashes and HMAC",
+   "Signatures and key exchange",
+   "Randomness and passwords"
+  ]
+ },
+ {
+  "code": "15.01.02",
+  "title": "Operate trust and key lifecycles",
+  "concepts": [
+   "Certificates and authorities",
+   "PKI and trust stores",
+   "TLS handshakes and forward secrecy",
+   "Expiry and revocation",
+   "Key and secret lifecycle",
+   "At rest, in transit and agility"
+  ]
+ },
+ {
+  "code": "16.01.01",
+  "title": "Observe safely and describe accurately",
+  "concepts": [
+   "Isolation and handling",
+   "Static and dynamic analysis",
+   "PE and ELF structures",
+   "Strings, imports and sections",
+   "Persistence, injection and command channels",
+   "YARA and false matches"
+  ]
+ },
+ {
+  "code": "16.01.02",
+  "title": "Read program behavior at a lower level",
+  "concepts": [
+   "Registers and assembly",
+   "Calling conventions and memory",
+   "System calls and APIs",
+   "Debuggers and decompilers",
+   "Packing and anti-analysis",
+   "Memory corruption and mitigations"
+  ]
+ },
+ {
+  "code": "17.01.01",
+  "title": "Turn risk into accountable action",
+  "concepts": [
+   "Risk registers and ownership",
+   "Risk treatment",
+   "Policies, standards and procedures",
+   "Control design and operation",
+   "Exceptions and business impact",
+   "Vendors and contracts"
+  ]
+ },
+ {
+  "code": "17.01.02",
+  "title": "Use frameworks without confusing them",
+  "concepts": [
+   "NIST frameworks and catalogs",
+   "CIS and ISO",
+   "Assurance and sector requirements",
+   "Privacy and data responsibilities",
+   "Audit evidence and sampling",
+   "Metrics and reporting"
+  ]
+ },
+ {
+  "code": "18.01.01",
+  "title": "Turn information into a decision",
+  "concepts": [
+   "Intelligence requirements",
+   "Lifecycle and levels",
+   "Reliability and confidence",
+   "IOCs, age and shared infrastructure",
+   "TTPs, campaigns and ATT&CK",
+   "OSINT and sharing"
+  ]
+ },
+ {
+  "code": "18.01.02",
+  "title": "Hunt with hypotheses and structured evidence",
+  "concepts": [
+   "STIX and TAXII",
+   "Hypothesis-driven hunting",
+   "Telemetry and visibility gaps",
+   "Negative results and alternatives",
+   "From hunt to detection",
+   "Detection and mitigation mapping"
+  ]
+ },
+ {
+  "code": "19.01.01",
+  "title": "Understand the system and its inputs",
+  "concepts": [
+   "Training and inference",
+   "LLMs and uncertainty",
+   "Direct and indirect prompt injection",
+   "RAG and retrieval permissions",
+   "Data poisoning and supply chains",
+   "Extraction, inversion and privacy"
+  ]
+ },
+ {
+  "code": "19.01.02",
+  "title": "Constrain actions and measure failures",
+  "concepts": [
+   "Tool authority and agency",
+   "Structured validation",
+   "Human review and usability",
+   "Evaluations and red teaming",
+   "Monitoring, cost and recovery",
+   "Generated code and automation"
+  ]
+ },
+ {
+  "code": "20.01.01",
+  "title": "When safety and uptime change the priorities",
+  "concepts": [
+   "OT and ICS",
+   "Legacy and vendor constraints",
+   "IoT and embedded systems",
+   "Firmware and boot trust",
+   "Mobile and macOS contexts",
+   "Sector-specific operations"
+  ]
+ },
+ {
+  "code": "20.01.02",
+  "title": "The physical and communications boundary",
+  "concepts": [
+   "Wireless and radio context",
+   "Telecommunications dependencies",
+   "Hardware and side channels",
+   "Physical access and environment",
+   "Media lifecycle",
+   "Supply chain and tamper evidence"
+  ]
+ },
+ {
+  "code": "21.01.01",
+  "title": "Investigate with disciplined reasoning",
+  "concepts": [
+   "Scope and reproduction",
+   "Hypotheses and controlled tests",
+   "Root cause and contributing factors",
+   "Evidence and uncertainty",
+   "Statistics and measurement",
+   "Research and reproducibility"
+  ]
+ },
+ {
+  "code": "21.01.02",
+  "title": "Make technical work usable by others",
+  "concepts": [
+   "Technical and executive writing",
+   "Diagrams and handoffs",
+   "Tickets and collaboration",
+   "On-call and runbooks",
+   "Ethics, privacy and authorization",
+   "Continuous learning and limits"
+  ]
+ },
+ {
+  "code": "21.02.01",
+  "title": "Build evidence across the engineering lifecycle",
+  "concepts": [
+   "Network and host projects",
+   "Automation and detection projects",
+   "Cloud and application projects",
+   "Response and analysis projects",
+   "Risk and AI projects",
+   "Portfolio selection"
+  ]
+ },
+ {
+  "code": "21.02.02",
+  "title": "Assess competence and plan the next pass",
+  "concepts": [
+   "Explain, perform, debug and document",
+   "Evidence-based rubrics",
+   "Independent review",
+   "Learning priorities",
+   "Role depth and specialization",
+   "Maintaining currency"
+  ]
+ }
+]

@@ -1,0 +1,173 @@
+{
+  "module": "1",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "A report's number is quietly changed from 0.04 to 0.4. Which property failed?",
+      "options": [
+        "Confidentiality",
+        "Integrity",
+        "Availability"
+      ],
+      "answer": 1,
+      "explanation": "A value was modified improperly: an integrity failure. Nobody unauthorized necessarily saw anything and the report stayed available.",
+      "lesson": "cia-and-risk"
+    },
+    {
+      "type": "choice",
+      "prompt": "Risk C scores 20, risk A 16 and risk B 4. Which do you work on first?",
+      "options": [
+        "Risk B",
+        "Risk A",
+        "Risk C"
+      ],
+      "answer": 2,
+      "explanation": "The ranking decides what to work on first: C (20), then A (16), then B (4).",
+      "lesson": "cia-and-risk"
+    },
+    {
+      "type": "choice",
+      "prompt": "A \"Cyber Analyst\" posting: maintain the risk register, map controls to NIST and ISO, prepare audit evidence. Which job family?",
+      "options": [
+        "SOC analyst",
+        "Penetration tester",
+        "GRC analyst",
+        "Incident responder"
+      ],
+      "answer": 2,
+      "explanation": "Risk registers, control mapping and audit evidence are governance, risk and compliance tasks, whatever the title says.",
+      "lesson": "careers"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why choose a career direction by duties rather than by job title?",
+      "options": [
+        "Titles are set by law in each state",
+        "Duties are stable; titles vary by employer",
+        "Duties change every year at most employers"
+      ],
+      "answer": 1,
+      "explanation": "Different employers use the same title for different work. The duties tell you what you will actually do every day.",
+      "lesson": "careers"
+    },
+    {
+      "type": "choice",
+      "prompt": "Staff review lobby camera footage after a reported theft. Category and type of the camera?",
+      "options": [
+        "Technical and preventive",
+        "Physical and corrective",
+        "Administrative and detective",
+        "Physical and detective"
+      ],
+      "answer": 3,
+      "explanation": "The camera protects a physical space, and reviewing footage finds what already happened.",
+      "lesson": "security-controls"
+    },
+    {
+      "type": "fill",
+      "prompt": "A web application runs as the administrator account \"so permission errors don't happen.\" Which principle does that break?",
+      "accepted": [
+        "least privilege",
+        "the principle of least privilege"
+      ],
+      "explanation": "Least privilege. An attacker who exploits the application gets the administrator's full power instead of the application's limited rights.",
+      "lesson": "security-controls"
+    },
+    {
+      "type": "choice",
+      "prompt": "A letter authorizes a read-only review of lab.example on Saturday. Is changing an account on mail.example on Sunday covered?",
+      "options": [
+        "Yes: the letter covers the organization",
+        "Only if nothing is damaged",
+        "No: computer, action and day all differ"
+      ],
+      "answer": 2,
+      "explanation": "Three limits are broken: a different computer, a different action (changing an account, not a read-only review) and a different day. Any one puts the action outside the letter.",
+      "lesson": "law-and-ethics"
+    },
+    {
+      "type": "choice",
+      "prompt": "A site accepts a request from your browser. Does that authorize deeper testing?",
+      "options": [
+        "Yes: the site allowed the request",
+        "No: a response is not consent",
+        "Yes, if you do no damage"
+      ],
+      "answer": 1,
+      "explanation": "A response does not establish consent. Reachability and testing authorization are different questions.",
+      "lesson": "law-and-ethics"
+    },
+    {
+      "type": "choice",
+      "prompt": "\"The user's password was changed at 14:02,\" read from the account's audit log, is an:",
+      "options": [
+        "Observation",
+        "Inference",
+        "Hypothesis"
+      ],
+      "answer": 0,
+      "explanation": "It is read directly from a log, so it is an observation. \"The account was compromised\" would be an inference.",
+      "lesson": "evidence-reasoning"
+    },
+    {
+      "type": "choice",
+      "prompt": "A colleague restarts the firewall, clears the browser cache and updates the portal at once, and the problem goes away. What can you conclude?",
+      "options": [
+        "The firewall restart fixed it",
+        "The portal update fixed it",
+        "Something fixed it, but you can't say which"
+      ],
+      "answer": 2,
+      "explanation": "Three variables changed at once, so the cause is unknown. The problem may return and you will not know what to do.",
+      "lesson": "evidence-reasoning"
+    },
+    {
+      "type": "choice",
+      "prompt": "A pop-up appeared at 18:50 in Phoenix (UTC-07:00); the log shows a login at 01:47 UTC the next day. Which came first?",
+      "options": [
+        "The pop-up, by 3 minutes",
+        "The login, by 3 minutes",
+        "The pop-up, by 7 hours"
+      ],
+      "answer": 1,
+      "explanation": "18:50 at UTC-07:00 is 01:50 UTC the next day, so the login at 01:47 UTC came first, by 3 minutes.",
+      "lesson": "technical-writing"
+    },
+    {
+      "type": "choice",
+      "prompt": "A diagram has five unlabeled boxes joined by plain lines. What do you add first?",
+      "options": [
+        "Labels on the boxes and the arrows",
+        "Colors for each kind of system",
+        "A legend of line styles"
+      ],
+      "answer": 0,
+      "explanation": "Box names let a reader find the real systems; arrow labels say what flows. Then mark trust boundaries.",
+      "lesson": "technical-writing"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is bridged mode a poor choice for a deliberately vulnerable guest?",
+      "options": [
+        "It stops the guest reaching the internet",
+        "It hides the guest from your host",
+        "It puts the guest on your real network"
+      ],
+      "answer": 2,
+      "explanation": "Every device on your network can reach the vulnerable guest, and if it is compromised it can reach them.",
+      "lesson": "practice-lab"
+    },
+    {
+      "type": "choice",
+      "prompt": "\"I don't need backups, I have snapshots.\" What is wrong with that?",
+      "options": [
+        "Snapshots live on the same disk as the VM",
+        "Snapshots expire after thirty days",
+        "Snapshots cannot be restored on a laptop"
+      ],
+      "answer": 0,
+      "explanation": "If that disk fails or the VM's files are deleted, the snapshots are lost too. A backup is a copy kept somewhere else.",
+      "lesson": "practice-lab"
+    }
+  ]
+}

@@ -1,0 +1,362 @@
+{
+  "lesson": "active-directory",
+  "sections": {
+    "AD DS, domains and forests": [
+      {
+        "type": "choice",
+        "prompt": "Northstar wants EU administrators who can never touch the US accounts. Does a child domain eu.ad.lab.test in the same forest meet that?",
+        "options": [
+          "No: the forest, not the domain, is the security boundary",
+          "Yes: each domain has its own separate administrators",
+          "Yes: a child domain has no trust to its parent domain",
+          "No: a child domain can't hold any user accounts"
+        ],
+        "answer": 0,
+        "explanation": "A child domain shares the schema, configuration and automatic trust with its forest. Real isolation needs a separate forest."
+      },
+      {
+        "type": "choice",
+        "prompt": "Two SIDs end in -512 and -1105 and share S-1-5-21-1000000001-2000000002-3000000003. What does that shared part tell you?",
+        "options": [
+          "They're the same kind of object: it's the RID",
+          "They sit in sibling domains: it's the forest SID",
+          "Nothing: every part of a SID is random",
+          "The same domain issued both: it's the domain SID"
+        ],
+        "answer": 3,
+        "explanation": "The domain SID is shared; the last number is the RID."
+      },
+      {
+        "type": "fill",
+        "prompt": "The RID 512 at the end of a SID is the well-known RID of which group in every domain?",
+        "accepted": [
+          "Domain Admins",
+          "Domain Admins group"
+        ],
+        "explanation": "RID 512 is always the domain's Domain Admins group."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is a writable domain controller treated as more sensitive than a file server on the same Windows Server version?",
+        "options": [
+          "It runs a newer and less tested build of Windows Server",
+          "It holds every account's password-derived secrets and answers every logon",
+          "It stores every user's documents and shared files",
+          "It is the only server allowed to reach the internet"
+        ],
+        "answer": 1,
+        "explanation": "Whoever controls a DC can read or change any account, so it is as sensitive as the domain itself."
+      }
+    ],
+    "Organizational units and groups": [
+      {
+        "type": "choice",
+        "prompt": "The help desk must reset staff passwords but not admin passwords. What makes that restriction?",
+        "options": [
+          "Delegating the reset right on OU=Staff only, to the Helpdesk group",
+          "Adding the help desk to Domain Admins with a deny on admins",
+          "A distribution group that lists only the staff accounts",
+          "A GPO linked at the domain root that blocks admin resets"
+        ],
+        "answer": 0,
+        "explanation": "Delegation is set on OUs; the group says who receives it. Both are used, but the restriction comes from the OU."
+      },
+      {
+        "type": "choice",
+        "prompt": "A share's ACL grants Modify to the distribution group Research-Team, and members get access denied. Why?",
+        "options": [
+          "Distribution groups can grant Read, but never Modify",
+          "A distribution group has no SID, so it never appears in a token",
+          "The ACL needs a global group, never a domain local one",
+          "Members must log off twice before a group change applies"
+        ],
+        "answer": 1,
+        "explanation": "The ACL entry can never match a logged-on user."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the fix for the Research-Team access-denied problem?",
+        "options": [
+          "Grant Modify to Everyone on the share",
+          "Grant Modify to Domain Users instead",
+          "Change the distribution group to universal",
+          "Use a security group, following AGDLP"
+        ],
+        "answer": 3,
+        "explanation": "A security group, not a broader grant."
+      },
+      {
+        "type": "choice",
+        "prompt": "Using AGDLP, where do you add a new analyst who must modify the research share on fs01?",
+        "options": [
+          "The global role group GG-Analysts",
+          "The domain local DL-FS01-Research-Modify",
+          "The share's ACL on fs01, as a user",
+          "The Domain Users group, which all are in"
+        ],
+        "answer": 0,
+        "explanation": "GG-Analysts is already nested in the DL group that holds the permission. Direct ACL grants scatter access and can't be reviewed cleanly."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Check your lab folder": [
+      {
+        "type": "fill",
+        "prompt": "How many file names should the ls command print?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "addir.py and whoisda.py, and no error."
+      },
+      {
+        "type": "choice",
+        "prompt": "ls prints No such file or directory. What does that mean?",
+        "options": [
+          "python3 is not installed on this machine",
+          "You ran the command as the wrong user",
+          "A file is missing or the folder doesn't exist",
+          "The scripts have Windows line endings"
+        ],
+        "answer": 2,
+        "explanation": "Rerun the addir.py and whoisda.py blocks from the worked examples, then repeat Part 1."
+      }
+    ],
+    "Part 2: Read a DN and a SID from the model": [
+      {
+        "type": "fill",
+        "prompt": "In CN=jdoe-t0,OU=Tier0,OU=Admin,DC=ad,DC=lab,DC=test, which OU directly holds jdoe-t0?",
+        "accepted": [
+          "Tier0",
+          "OU=Tier0"
+        ],
+        "explanation": "The most specific OU comes first: Tier0, inside Admin."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the domain's DNS name in that DN?",
+        "options": [
+          "ad.lab.test",
+          "lab.test",
+          "admin.ad.lab",
+          "test.lab.ad"
+        ],
+        "answer": 0,
+        "explanation": "The DC= parts in order: ad, lab, test."
+      },
+      {
+        "type": "fill",
+        "prompt": "The second line is the Domain Admins SID. What is its RID?",
+        "accepted": [
+          "512",
+          "RID 512"
+        ],
+        "explanation": "The domain SID plus 512, the well-known RID of Domain Admins."
+      },
+      {
+        "type": "choice",
+        "prompt": "The command fails with ModuleNotFoundError: No module named 'addir'. Why?",
+        "options": [
+          "A name in the model is mistyped",
+          "python3 is too old to import it",
+          "You aren't in the lesson folder",
+          "addir.py has no __main__ block"
+        ],
+        "answer": 2,
+        "explanation": "Go back to Part 1. A KeyError would mean a mistyped name."
+      }
+    ],
+    "Part 3: Compare pwalsh's token with jlee's": [
+      {
+        "type": "fill",
+        "prompt": "How many security groups are in pwalsh's token?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "Domain Users, GG-Analysts and DL-FS01-Research-Modify."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the one difference from jlee?",
+        "options": [
+          "jlee is on the list All-Staff-Mail and pwalsh isn't",
+          "pwalsh lacks the DL-FS01-Research-Modify group",
+          "pwalsh is in Domain Admins through GG-Analysts",
+          "jlee holds GG-Analysts twice through nesting"
+        ],
+        "answer": 0,
+        "explanation": "The difference is the distribution list."
+      },
+      {
+        "type": "choice",
+        "prompt": "Does that difference change pwalsh's access?",
+        "options": [
+          "Yes: All-Staff-Mail grants Read on the share",
+          "Yes: it removes pwalsh's Modify on the share",
+          "No: pwalsh is a Domain Admin in any case",
+          "No: distribution groups never reach the token"
+        ],
+        "answer": 3,
+        "explanation": "Only security groups reach a token."
+      }
+    ],
+    "Part 4: Add a new analyst the AGDLP way": [
+      {
+        "type": "fill",
+        "prompt": "Which RID does kpatel.py give kpatel?",
+        "accepted": [
+          "1109",
+          "RID 1109"
+        ],
+        "explanation": "kpatel is added with RID 1109."
+      },
+      {
+        "type": "choice",
+        "prompt": "How did kpatel reach DL-FS01-Research-Modify?",
+        "options": [
+          "kpatel.py added kpatel to it directly",
+          "GG-Analysts is a member of it: one level of nesting",
+          "Domain Users is nested inside it by default",
+          "It is kpatel's primary group in primaryGroupID"
+        ],
+        "answer": 1,
+        "explanation": "You never added kpatel to the resource group, which is AGDLP working."
+      },
+      {
+        "type": "choice",
+        "prompt": "DL-FS01-Research-Modify is missing from kpatel's token. What do you check first?",
+        "options": [
+          "That addir.py still nests GG-Analysts in that DL group",
+          "That kpatel.py also adds kpatel to Domain Admins",
+          "That you ran kpatel.py as root with sudo",
+          "That the distribution list contains kpatel"
+        ],
+        "answer": 0,
+        "explanation": "The line member(\"GG-Analysts\", \"DL-FS01-Research-Modify\") must still be in addir.py."
+      }
+    ],
+    "Part 5: Remove the dangerous shortcut": [
+      {
+        "type": "fill",
+        "prompt": "What number does grep -c print?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "Only the two print lines still mention Domain Admins."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which accounts does the after line list?",
+        "options": [
+          "jdoe-t0 and jdoe",
+          "Only jdoe-t0",
+          "Only jdoe",
+          "No accounts"
+        ],
+        "answer": 1,
+        "explanation": "The shortcut is gone, so jdoe is no longer an admin."
+      },
+      {
+        "type": "choice",
+        "prompt": "In real AD, where should the help desk's backup permissions go instead?",
+        "options": [
+          "To Domain Admins, with the help desk nested in it",
+          "To the Helpdesk OU through a delegated right",
+          "To each help desk user on the backup server",
+          "To GG-Backup-Operators directly on the backup server"
+        ],
+        "answer": 3,
+        "explanation": "The help desk keeps backup access without becoming domain administrators."
+      }
+    ],
+    "Part 6: Read the real Windows side": [
+      {
+        "type": "choice",
+        "prompt": "(a) With the shortcut in place, what does Get-ADGroupMember \"Domain Admins\" -Recursive list?",
+        "options": [
+          "jdoe, but not GG-Backup-Operators itself",
+          "Both jdoe and GG-Backup-Operators itself",
+          "GG-Backup-Operators itself, but not jdoe",
+          "Neither: jdoe is only in GG-Helpdesk"
+        ],
+        "answer": 0,
+        "explanation": "-Recursive lists only the accounts at the bottom, users and computers. A real domain also lists its built-in Administrator."
+      },
+      {
+        "type": "choice",
+        "prompt": "(b) Is Domain Users in jdoe's memberOf attribute?",
+        "options": [
+          "Yes: every token group is listed in memberOf",
+          "Yes: Domain Users is always listed first",
+          "No: it's the primary group, in primaryGroupID",
+          "No: Domain Users isn't in jdoe's token"
+        ],
+        "answer": 2,
+        "explanation": "It is in jdoe's token, but recorded in primaryGroupID."
+      },
+      {
+        "type": "fill",
+        "prompt": "(c) What kind of account could a real recursive listing show that whoisda.py never would?",
+        "accepted": [
+          "computer account",
+          "a computer account",
+          "computer"
+        ],
+        "explanation": "whoisda.py keeps only users."
+      }
+    ],
+    "Part 7: Pick the structure and the scope": [
+      {
+        "type": "fill",
+        "prompt": "(a) Which existing group in ad.lab.test should receive the partner's global group?",
+        "accepted": [
+          "DL-FS01-Research-Read",
+          "DL-FS01-Research-Read group"
+        ],
+        "explanation": "The read group on the research share."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why that group's scope?",
+        "options": [
+          "A domain local group takes trusted forests' global groups and grants in its own domain",
+          "It is the only scope that replicates to the global catalog",
+          "It can be nested in any group in any forest",
+          "It has no SID, so the trust check skips it"
+        ],
+        "answer": 0,
+        "explanation": "Compare the rows of the scope table in Group types and scopes."
+      },
+      {
+        "type": "fill",
+        "prompt": "(b) Could the partner's global group go into GG-Analysts? Yes or no.",
+        "accepted": [
+          "No",
+          "No, it can't"
+        ],
+        "explanation": "A global group holds only accounts and global groups from its own domain."
+      },
+      {
+        "type": "choice",
+        "prompt": "(c) Why wouldn't a child domain of ad.lab.test do for the partner?",
+        "options": [
+          "A separate forest can't trust a child domain",
+          "A child domain has no domain local groups",
+          "The forest is the boundary: a child domain's admins could reach Northstar",
+          "A child domain needs its own schema master"
+        ],
+        "answer": 2,
+        "explanation": "Domain owners have access to every domain in their forest."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your three answers, each backed by a sentence in the lesson.",
+        "expected": "(a) DL-FS01-Research-Read: a domain local group can contain global groups from a trusted domain or forest and grants in its own domain. (b) No: a global group holds only its own domain's accounts and global groups. (c) The forest is the security boundary, so a child domain's admins could reach Northstar's accounts.",
+        "explanation": "Not scored. Compare with the Part 7 answer."
+      }
+    ]
+  }
+}

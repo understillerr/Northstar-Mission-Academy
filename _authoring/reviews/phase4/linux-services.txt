@@ -1,0 +1,30 @@
+REVIEW RECORD linux-services (Lesson 3.4, Processes and services)
+DATE: 2026-11-17
+CHECK 1: PASS 36 facts sourced in this chat; nothing wrong found
+CHECK 2: PASS 25 bash blocks run in Owner's WSL2 (systemd 255): kill -l, type kill, ulimit values (10240, 63761, 1048576), is-enabled/is-active, both .wants listings, cat of the logrotate units, dpkg -S, systemctl cat and systemctl show match exactly; the signal blocks give 143 and 137 (ps shows S+/T+ because the runner had no job control; in a terminal the background job shows S and T as printed); list-timers differs only in times (the WSL2 clock is now MST, and logrotate.timer's next run reads Wed 00:00:00 MST, which is the lesson's point); Try it Parts 1 to 7 give what their Expected lines say (Ctrl+C status 130 checked with timeout -s INT on the VM). The VM has no systemd, so only its process blocks ran there
+CHECK 3: FIXED answers re-derived (6 section checks, 7 Try it parts, 22 quiz items, 2 module-test items); quiz 0:4 1:3 2:2 3:3 (12 choice), unchanged; module test (this lesson) 0; the Try it Part 6 fill prompt asked for "two groups (either one)" while three are accepted: now "Name one group whose members may read the whole system journal."
+CHECK 4: FIXED comments true; no em dash; links resolve; minutes 85 plausible (Try it 40); 0 broken spans; picture added (timer, service, folder priority)
+CHECK 5: OPEN module check, see linux-hardening.txt (Mission 3 needs root and systemd: its full run is under FOR OWNER there)
+CHECK 6: PASS no carried items for Module 3 in REVIEW-CHECKLIST.txt; nothing newer for Module 3 in PHASE4-LOG.txt (the run found one Module 6 item, carried there: see linux-packages.txt)
+FIXES:
+- 03-04-linux-services.md before Step 5: picture assets/03-04-timer-service.svg (drawn in this chat), alt text and a lead-in sentence
+- 03-04-linux-services.quiz.json Try it Part 6 fill prompt reworded (accepted answers unchanged: adm, systemd-journal, wheel)
+SOURCES:
+- signal numbers on x86 (HUP 1, INT 2, KILL 9, TERM 15, CONT 18, STOP 19), default actions, SIGKILL and SIGSTOP cannot be caught, blocked, or ignored: signal(7), noble manpages
+- kill(1) from procps: default SIGTERM, "Your shell ... may have a built-in kill command"
+- 128+n for a command killed by signal n: bash(1); GNU Bash Exit Status page (WebFetch)
+- RLIMIT_NPROC counts threads per real user ID, not enforced for real UID 0 or CAP_SYS_ADMIN/CAP_SYS_RESOURCE: getrlimit(2)
+- ps STAT S and T meanings: ps(1), noble procps
+- timer activates the same-name service unless Unit=; AccuracySec defaults to 1min, host-specific stable position; Persistent catches up missed runs; OnBootSec in the past elapses immediately: systemd.timer(5), noble systemd 255.4
+- daily = *-*-* 00:00:00, weekly = Mon *-*-* 00:00:00; timezone defaults to the current one; omitted date means today: systemd.time(7)
+- User= default root for system services: systemd.exec(5); Type=simple default with ExecStart=, Restart= default no: systemd.service(5)
+- load path order /etc/systemd/system, /run/systemd/system, /usr/lib/systemd/system; unmet conditions skip a unit: systemd.unit(5)
+- static = no [Install] section: systemctl(1); exposure level 0.0 to 10.0, only systemd's own settings: systemd-analyze(1)
+- journal readable by systemd-journal, adm and wheel members: journalctl(1)
+- WSL categorized as a container: systemd-detect-virt(1); fstrim.timer ConditionVirtualization=!container: file in noble util-linux
+- logrotate.timer and logrotate.service text: files in noble logrotate 3.21.0
+- cron reads /var/spool/cron/crontabs, /etc/crontab, /etc/cron.d, cron.daily family; system crontab user field; five time fields: cron(8), crontab(5), noble cron
+- ATT&CK v20.1: T1543.002 with DET0253 (.service files created or changed, ExecStart from /tmp or /dev/shm), T1053.006 with DET0231 (new .timer/.service files plus unusual children of systemd, especially root): attack.mitre.org (WebFetch)
+FOR OWNER: none required (Part 6's sudo journalctl line is optional and read-only)
+VERIFY LATER: none
+HOW: blocks run by reviews\phase4-m3-backup\runblocks3.py (every ```bash block of a lesson in one bash process, in order, as one terminal), on the device VM (Ubuntu 22.04.5, no systemd, sandboxed users) and in Owner's WSL2 Ubuntu 24.04 as learner with HOME in /tmp/m3rev (wslrun3.sh; outputs in phase4-m3-backup\wsl-out). Man pages read from Ubuntu 24.04 (noble) packages downloaded from archive.ubuntu.com and extracted with dpkg-deb -x on the VM (nothing installed). Web pages through WebFetch (summaries). Links: 134 URLs requested from the author's PC (PowerShell Invoke-WebRequest, read-only, phase4-m3-backup\m3-linkstatus.txt); the 11 the PC script could not open (gnu.org x7, docs.redhat.com x2 with 403, help.ubuntu.com LinuxLogFiles with 404) opened through WebFetch; packages.mozilla.org/apt and http:// are text in outputs, not links.

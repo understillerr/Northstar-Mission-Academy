@@ -1,0 +1,289 @@
+{
+  "lesson": "memory-safety",
+  "sections": {
+    "Memory corruption and mitigations": [
+      {
+        "type": "choice",
+        "prompt": "After free, the pointer still holds the old address. Why isn't a read through it valid?",
+        "options": [
+          "The address changes to zero as soon as free returns",
+          "The read is valid until another allocation reuses it",
+          "Only the compiler can read through a freed pointer",
+          "The object's lifetime ended when the allocation was released"
+        ],
+        "answer": 3,
+        "explanation": "The address remains; the object doesn't."
+      },
+      {
+        "type": "choice",
+        "prompt": "What can a clean AddressSanitizer run establish?",
+        "options": [
+          "The program has no memory errors on any input",
+          "No error was seen in the cases that actually ran",
+          "The program can't be exploited by an attacker",
+          "Every code path was executed at least once"
+        ],
+        "answer": 1,
+        "explanation": "Unexecuted paths and unsupported defect classes stay outside it."
+      },
+      {
+        "type": "choice",
+        "prompt": "In Part 2, what does the repaired lifetime helper do differently?",
+        "options": [
+          "It copies the value before freeing the allocation",
+          "It frees the allocation twice to be safe",
+          "It sets the pointer to NULL and reads it",
+          "It moves the allocation onto the stack"
+        ],
+        "answer": 0,
+        "explanation": "Keep what you need while the object is alive, then release it."
+      }
+    ],
+    "Memory and concurrency safety": [
+      {
+        "type": "choice",
+        "prompt": "Why is the demonstration's first result exactly 1, not a random value?",
+        "options": [
+          "Python threads always run one after the other",
+          "The barrier forces both workers to read 0 before either writes",
+          "The lock makes the second write fail silently",
+          "The counter starts at 1 and is never written"
+        ],
+        "answer": 1,
+        "explanation": "Both read zero, so both store one."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why must the lock cover the read as well as the write?",
+        "options": [
+          "Reads are slower than writes in Python",
+          "The lock can't be taken twice in a row",
+          "The barrier only releases locked threads",
+          "The old value is part of the transaction"
+        ],
+        "answer": 3,
+        "explanation": "Locking only the write lets both workers compute from the same stale value."
+      },
+      {
+        "type": "choice",
+        "prompt": "With the lock around the write only, what count does Part 3 print?",
+        "options": [
+          "1, the same as the unlocked version",
+          "2, the correct count",
+          "0, since no write happens",
+          "It hangs and prints nothing"
+        ],
+        "answer": 0,
+        "explanation": "The lock arrived too late."
+      }
+    ],
+    "Buffer overflow walkthrough in a lab": [
+      {
+        "type": "choice",
+        "prompt": "Why don't eight visible ASCII characters fit in char label[8] as a C string?",
+        "options": [
+          "ASCII characters take two bytes each",
+          "The stack reserves one byte for the frame",
+          "The terminator needs a ninth byte",
+          "strcpy always adds two bytes of padding"
+        ],
+        "answer": 2,
+        "explanation": "Eight data bytes need at least nine bytes of space."
+      },
+      {
+        "type": "choice",
+        "prompt": "Does \"WRITE of size 10\" mean ten bytes were written past the end?",
+        "options": [
+          "No: ten is the whole attempted copy into eight bytes",
+          "Yes: all ten bytes landed outside the buffer",
+          "Yes, since northstar is ten characters long",
+          "No: it means ten copies of the label were made"
+        ],
+        "answer": 0,
+        "explanation": "The diagnostic doesn't claim ten overflow bytes."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the longest label the original helper handles safely?",
+        "options": [
+          "Eight characters",
+          "Nine characters",
+          "Seven characters",
+          "Ten characters"
+        ],
+        "answer": 2,
+        "explanation": "Seven plus the terminator fills eight bytes."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Find the exact boundary": [
+      {
+        "type": "choice",
+        "prompt": "What does the original helper do with eight characters?",
+        "options": [
+          "stack-buffer-overflow with a nine-byte write, exit 1",
+          "Prints the label normally with exit 0",
+          "Rejects the label with exit 0 and no error",
+          "heap-use-after-free with an eight-byte read"
+        ],
+        "answer": 0,
+        "explanation": "Eight characters plus the terminator."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the corrected helper do with eight characters?",
+        "options": [
+          "stack-buffer-overflow, exit 1",
+          "Prints label=12345678, exit 0",
+          "Crashes with a segmentation fault",
+          "Prints the rejection, exit 0, no sanitizer error"
+        ],
+        "answer": 3,
+        "explanation": "It handles the first failing length."
+      },
+      {
+        "type": "choice",
+        "prompt": "Eight characters print label=12345678 with no sanitizer line. What's wrong?",
+        "options": [
+          "The label was only seven characters",
+          "The build left out -fsanitize=address",
+          "The corrected helper was run instead",
+          "Clang is a newer version than the lesson's"
+        ],
+        "answer": 1,
+        "explanation": "Check the clang line and rebuild."
+      }
+    ],
+    "Part 2: Repair the lifetime error": [
+      {
+        "type": "choice",
+        "prompt": "What should the fixed helper show?",
+        "options": [
+          "Exit 0 and no AddressSanitizer error",
+          "Exit 3 and no AddressSanitizer error",
+          "Exit 1 with a heap-use-after-free",
+          "Exit 0 with one AddressSanitizer warning"
+        ],
+        "answer": 0,
+        "explanation": "Exit 3 would mean the saved value wasn't 7."
+      },
+      {
+        "type": "fill",
+        "prompt": "What value should the fixed helper save?",
+        "accepted": [
+          "7",
+          "seven"
+        ],
+        "explanation": "Exit 3 would mean it wasn't 7."
+      }
+    ],
+    "Part 3: Test a lock that covers only the write": [
+      {
+        "type": "choice",
+        "prompt": "What count does the block print?",
+        "options": [
+          "2",
+          "1",
+          "0",
+          "3"
+        ],
+        "answer": 1,
+        "explanation": "Both workers held a stale old value."
+      },
+      {
+        "type": "choice",
+        "prompt": "Your run prints 2. What's the likely cause?",
+        "options": [
+          "The lock was removed from the block entirely",
+          "The barrier was set to three workers, not two",
+          "Python ran the two threads in parallel",
+          "The read ended up after barrier.wait() or inside the lock"
+        ],
+        "answer": 3,
+        "explanation": "Compare your file with the block."
+      },
+      {
+        "type": "choice",
+        "prompt": "What fix does the worked example use?",
+        "options": [
+          "The whole read-modify-write inside the lock",
+          "A second lock around the barrier",
+          "Two barriers instead of one",
+          "Removing the barrier"
+        ],
+        "answer": 0,
+        "explanation": "One transaction, one lock."
+      }
+    ],
+    "Part 4: Read the raw report": [
+      {
+        "type": "choice",
+        "prompt": "What WRITE sizes do the two files report?",
+        "options": [
+          "9 for northstar, 10 for 12345678",
+          "8 for both files",
+          "10 for northstar, 9 for 12345678",
+          "2 for northstar, 1 for 12345678"
+        ],
+        "answer": 2,
+        "explanation": "Data plus terminator."
+      },
+      {
+        "type": "choice",
+        "prompt": "How wide is the range of offsets for label?",
+        "options": [
+          "Eight bytes",
+          "Nine bytes",
+          "Ten bytes",
+          "Two bytes"
+        ],
+        "answer": 0,
+        "explanation": "char label[8]."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where does the reported access start?",
+        "options": [
+          "At the first byte of label",
+          "At the start of the stack frame",
+          "At the first byte past label's end",
+          "At the tenth byte of the copy"
+        ],
+        "answer": 2,
+        "explanation": "The size counts the whole copy; the address is the first bad byte."
+      }
+    ],
+    "Part 5: Write the review comment": [
+      {
+        "type": "choice",
+        "prompt": "Which claim must the comment not make?",
+        "options": [
+          "That the overflow is exploitable",
+          "That strcpy has no size check",
+          "That 12345678 is the boundary",
+          "That the fix copies length + 1"
+        ],
+        "answer": 0,
+        "explanation": "The runs say nothing about exploitability."
+      },
+      {
+        "type": "choice",
+        "prompt": "What exit status does diff give when the files differ?",
+        "options": [
+          "1, which isn't an error here",
+          "0, since diff succeeded",
+          "2, a real diff error"
+        ],
+        "answer": 0,
+        "explanation": "diff exits 1 on differences."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your review comment.",
+        "expected": "strcpy(label, argv[1]) copies the whole argument into an eight-byte stack buffer with no size check, so any label of eight or more bytes writes past label (CWE-121). Boundary: 1234567 works; 12345678 needs nine bytes and AddressSanitizer reports a stack-buffer-overflow with a nine-byte write. The fix measures the argument with strlen, rejects it when the length is 8 or more, and copies length + 1 bytes with memcpy. Under AddressSanitizer, north still prints, and northstar and 12345678 are rejected with no sanitizer error. Those runs cover only those inputs on this path; they say nothing about other code, non-ASCII input or exploitability. Please keep 1234567, 12345678 and northstar as regression cases, add 1234567 to the fixed version's tests, and decide whether a rejection should exit non-zero.",
+        "explanation": "Buffer, unchecked copy, boundary, fix, tested inputs, limits."
+      }
+    ]
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "lesson": "alert-triage",
+  "sections": {
+    "Triage and lifecycle": [
+      {
+        "type": "choice",
+        "prompt": "Why did the domain controller alert rank above the workstation alert, though the workstation alert was the real attack?",
+        "options": [
+          "Priority is decided before the facts, from the rule, the asset and the confidence",
+          "The DC alert arrived first, and the queue is first in, first out",
+          "The workstation alert had no asset criticality set",
+          "The model ranks alerts by how they turned out"
+        ],
+        "answer": 0,
+        "explanation": "It isn't a flaw: a model that ranked by hindsight would be impossible, and A-301 was still handled within its target."
+      },
+      {
+        "type": "choice",
+        "prompt": "A rule alerts every night when the approved backup account reads every file on fs01. Which disposition is that?",
+        "options": [
+          "False positive",
+          "Benign true positive",
+          "True positive, malicious",
+          "Duplicate"
+        ],
+        "answer": 1,
+        "explanation": "The rule correctly detected mass file reads, and they were authorized."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's the right long-term fix for that nightly alert?",
+        "options": [
+          "Disable the rule, since the backup is approved",
+          "Raise the rule's threshold above any file count",
+          "Close each night's alert by hand as it arrives",
+          "A narrow, documented exception for the backup account at its scheduled time"
+        ],
+        "answer": 3,
+        "explanation": "Tied to the backup's change or system record, not disabling the rule."
+      },
+      {
+        "type": "choice",
+        "prompt": "Okta's triage on January 20, 2022 was fast. Which lifecycle step was weak?",
+        "options": [
+          "Follow-up after escalation: no Okta owner drove the case to closure",
+          "Acknowledgment: nobody looked at it for hours",
+          "Triage: the alert was ranked far too low",
+          "Detection: no rule fired on the session"
+        ],
+        "answer": 0,
+        "explanation": "Escalated within 28 minutes, but the full picture arrived two months later."
+      }
+    ],
+    "SOC tiers, queues, playbooks and shift handoff": [
+      {
+        "type": "choice",
+        "prompt": "What's the difference between escalating an alert and forwarding it?",
+        "options": [
+          "Forwarding is for P1s and escalating is for P3s",
+          "Escalating sends email; forwarding opens a ticket",
+          "Escalating transfers ownership, with evidence, to someone who acknowledges it",
+          "There's no difference once both are logged"
+        ],
+        "answer": 2,
+        "explanation": "After a forward, both people may assume the other is handling it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Two P1 alerts arrive at once and there's one analyst. What should the process say?",
+        "options": [
+          "An overload path: page a second analyst or on-call Tier 2, and which P1 goes first",
+          "Work them in arrival order and accept the second may breach",
+          "Downgrade the second alert to P2 until the first closes",
+          "Close the older alert so the newer one gets attention"
+        ],
+        "answer": 0,
+        "explanation": "Service levels are only realistic if the process covers more than one person's queue."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is a handoff line like \"A-301: escalated\" not good enough?",
+        "options": [
+          "It's too long for a shift handoff note",
+          "It uses an alert ID instead of a host name",
+          "It doesn't say who has it now, what's been done or what's next",
+          "It should say forwarded rather than escalated"
+        ],
+        "answer": 2,
+        "explanation": "Name the owner, the actions with times, the open questions and the next check."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which handoff line is good enough?",
+        "options": [
+          "A-301: ws07 isolated 09:31; Tier 2 (pwalsh) scoping fs01; next check 14:00",
+          "A-301: escalated to Tier 2, see the ticket",
+          "A-301: still open, someone is looking at it",
+          "A-301: ws07 issue, handled earlier today"
+        ],
+        "answer": 0,
+        "explanation": "Owner, action with time, next check."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Re-rate the printer": [
+      {
+        "type": "choice",
+        "prompt": "With the printer rated critical (3), what does A-304's line show?",
+        "options": [
+          "P3, score 1.4",
+          "P1, score 8.1",
+          "P2, score 2.7",
+          "P2, score 4.2"
+        ],
+        "answer": 3,
+        "explanation": "Asset importance changes urgency even though the rule and evidence are identical."
+      }
+    ],
+    "Part 2: Find the asset the model forgets": [
+      {
+        "type": "choice",
+        "prompt": "With dc03 missing from the asset list, what score and priority does A-308 get?",
+        "options": [
+          "8.1, P1",
+          "2.7, P3",
+          "4.2, P2",
+          "1.4, P3"
+        ],
+        "answer": 1,
+        "explanation": "The script uses criticality 1: 3 x 1 x 0.9."
+      },
+      {
+        "type": "choice",
+        "prompt": "With dc03 rated 3, where does A-308 rank?",
+        "options": [
+          "8.1, P1, second: the tie goes to A-306's earlier time",
+          "8.1, P1, first, ahead of A-306",
+          "2.7, P3, unchanged from before",
+          "4.2, P2, behind both P1 alerts"
+        ],
+        "answer": 0,
+        "explanation": "A-306 at 09:21:05, A-308 at 09:23:12."
+      },
+      {
+        "type": "choice",
+        "prompt": "Besides adding dc03, what should change so this can't happen silently?",
+        "options": [
+          "Score a missing host as 0 so it drops off the queue",
+          "Score a missing host as critical and flag it for the inventory",
+          "Ignore alerts for any host that isn't listed",
+          "Rebuild the asset list by hand once a quarter"
+        ],
+        "answer": 1,
+        "explanation": "And make adding to the asset list a step in building any new server. Triage A-308 itself too."
+      }
+    ],
+    "Part 3: Measure the queue at 13:30": [
+      {
+        "type": "choice",
+        "prompt": "At 13:30, which line changes?",
+        "options": [
+          "A-301: acknowledged after its 15-minute target",
+          "A-305: its target moved to 240 minutes",
+          "A-306: now counted as acknowledged at 13:30",
+          "A-302: 253 minutes, above 240, so BREACH"
+        ],
+        "answer": 3,
+        "explanation": "09:16:10 to 13:30:00 is 253 minutes 50 seconds, rounded down."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why don't the other six lines change?",
+        "options": [
+          "They were acknowledged, so their times come from acked, not $now",
+          "Their targets were extended at 13:00",
+          "jq caches their results from the first run",
+          "They're closed, so they aren't measured"
+        ],
+        "answer": 0,
+        "explanation": "Only an unacknowledged alert depends on the current time."
+      }
+    ],
+    "Part 4: Compute MTTA and see what it hides": [
+      {
+        "type": "fill",
+        "prompt": "How many alerts were acknowledged?",
+        "accepted": [
+          "6",
+          "six"
+        ],
+        "explanation": "15,246 seconds in all."
+      },
+      {
+        "type": "fill",
+        "prompt": "What mean time to acknowledge does it show, in whole minutes?",
+        "accepted": [
+          "42",
+          "42 minutes"
+        ],
+        "explanation": "2,541 seconds, about 42.35 minutes."
+      },
+      {
+        "type": "choice",
+        "prompt": "If you reported only the MTTA, what would the SOC lead not see?",
+        "options": [
+          "Nothing; the mean includes every alert",
+          "Only weekend alerts, which are excluded",
+          "A-302 isn't in it, and it mixes a 4-minute P1 with a 102-minute P3",
+          "The P1 alerts, which are reported separately"
+        ],
+        "answer": 2,
+        "explanation": "Report MTTA per priority, next to unacknowledged counts and breaches."
+      }
+    ],
+    "Part 5: Make the call": [
+      {
+        "type": "choice",
+        "prompt": "A-309: many accounts, one or two tries each, from one source, two successes. What's the call?",
+        "options": [
+          "True positive, password spraying: escalate to Tier 2 at P1",
+          "False positive: severity 1 means low risk, so close it",
+          "Benign true positive: users mistyping passwords",
+          "Duplicate of A-305: close it with a link"
+        ],
+        "answer": 0,
+        "explanation": "Whatever the rule's severity 1 said; two accounts are probably compromised."
+      },
+      {
+        "type": "choice",
+        "prompt": "A-310: what's the call?",
+        "options": [
+          "True positive: escalate it to Tier 2",
+          "Benign true positive: add an exception",
+          "Duplicate of A-305: close it with a link",
+          "False positive: tune the rule's threshold"
+        ],
+        "answer": 2,
+        "explanation": "At-least-once delivery means some events arrive twice."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where is A-310 fixed?",
+        "options": [
+          "Deduplicate on the source event ID in the pipeline or SIEM",
+          "Tune the rule that raised A-305",
+          "Delete A-305 so only one copy remains",
+          "Raise A-310's severity to match A-305"
+        ],
+        "answer": 0,
+        "explanation": "Not in the rule."
+      },
+      {
+        "type": "choice",
+        "prompt": "A-311: what's the call?",
+        "options": [
+          "Benign true positive: a change record exists",
+          "False positive: backup accounts often make tasks",
+          "Duplicate: close it with a link to A-303",
+          "No disposition yet: escalate; the change record covers another program"
+        ],
+        "answer": 3,
+        "explanation": "Collect the task definition, the file's hash, where the account signed in, and other hosts with the task."
+      }
+    ],
+    "Part 6: Finish the handoff": [
+      {
+        "type": "fill",
+        "prompt": "How many lines contain NONE?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "A-302."
+      },
+      {
+        "type": "self",
+        "prompt": "Paste your rewritten handoff.",
+        "expected": "A-302 gets a day-shift owner and a note that it breaches at 13:16; A-301 and A-305 go to named owners with latest actions and next check times; A-303 stays open with what's been checked; record whether A-306's admin rights were removed at 12:00.",
+        "explanation": "Not scored."
+      }
+    ],
+    "Part 7: Write a playbook": [
+      {
+        "type": "choice",
+        "prompt": "When does a good A-303 playbook close the alert as a benign true positive?",
+        "options": [
+          "When the task's name looks like a Windows update",
+          "When an approved change matches the task, the account and its sign-in path",
+          "When the creating account is a service account",
+          "When no other host has the same task"
+        ],
+        "answer": 1,
+        "explanation": "Record the change's ID."
+      },
+      {
+        "type": "choice",
+        "prompt": "Otherwise, where does it escalate, and why?",
+        "options": [
+          "Tier 2 at P1: persistence on a management-zone host is high risk",
+          "Tier 1 at P3, since scheduled tasks are routine",
+          "The jump host's vendor, by support ticket",
+          "Nobody: disable the task and close the alert"
+        ],
+        "answer": 0,
+        "explanation": "And preserve the task definition (Lesson 13.2)."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your five steps.",
+        "expected": "(1) Identify the task's name, command, trigger and creating account; (2) check for a change record or known automation by that account; (3) check the account's sign-in (PAW, expected path, MFA); (4) close as benign true positive if an approved change matches all three; (5) otherwise escalate to Tier 2 at P1 and preserve the task definition.",
+        "explanation": "Not scored."
+      }
+    ]
+  }
+}

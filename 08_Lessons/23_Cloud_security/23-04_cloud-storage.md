@@ -1,0 +1,519 @@
+# Lesson 23.4: Cloud storage and databases
+
+Module 23: Cloud security · about 90 minutes · status: draft · facts checked 2026-11-07
+
+## Why this matters
+
+On September 17, 2017, UpGuard researcher Chris Vickery found four Amazon S3 buckets belonging to the consulting firm Accenture that were configured for public access. Anyone who typed a bucket's web address into a browser could download what was inside. According to UpGuard's report, that included API secrets, certificates, decryption keys, VPN keys used in production, a database backup with tens of thousands of plaintext passwords, and a plaintext master access key for the company's AWS Key Management Service account. Accenture secured the buckets the day after it was notified. It was one of a long run of public-bucket exposures that year.
+
+Storage is where cloud data actually lives, and its access settings are the last control between the data and the internet. AWS announced in December 2022, and rolled out from April 2023, new defaults for S3: every new bucket has public access blocked and ACLs disabled unless someone deliberately changes that. Defaults help. They do not review a bucket that was made public on purpose and forgotten, a sharing link that never expires, or a database snapshot shared with every AWS account. Those are what Northstar's review has to catch.
+
+## Before you start
+
+- Recall encryption at rest and in transit from [Encryption at rest and in transit](../09_Cryptography_and_PKI/09-07_data-encryption.md) (Lesson 9.7) and key handling from [Managing keys and secrets](../09_Cryptography_and_PKI/09-06_key-management.md) (Lesson 9.6).
+- Complete [Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3): a bucket policy is a resource-based policy, read with the same rules. Its Before you start installs `~/m23lab/venv`, which this lesson uses too.
+- Recall backups, RTO and RPO from [Backups, RTO and RPO](../13_Security_architecture_and_resilience/13-05_backups.md) (Lesson 13.5).
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and the venv from Lesson 23.3's Before you start (moto 5.2.5 and boto3 1.43.126). Every captured output below was confirmed byte for byte on Ubuntu 24.04.5 LTS under WSL2 on November 13, 2026, with Python 3.12.3, curl 8.5.0, moto 5.2.5 and boto3 1.43.126 (both pinned; boto3 releases almost daily, so 1.43.126 is not the newest). The lesson was first run on Kali Rolling with Python 3.13.12.
+
+All data is fake and labeled. The teaching object store listens only on `127.0.0.1:23400`, starts in its block and stops when the block ends. The S3 calls run against moto's in-process emulator, so no request reaches AWS. The database settings are a JSON description, not a real database.
+
+## What you'll be able to do
+
+- Explain how object storage is exposed: public policies, ACLs and shared links.
+- Show how a signed, expiring link grants access and why tampering and expiry break it.
+- Check a bucket's public status and Block Public Access with real S3 API calls, and state where the emulator differs from AWS.
+- Review a managed database's exposure, encryption, backups, deletion protection and snapshot sharing.
+
+## Storage and databases
+
+### The problem
+
+dana's research data is moving to cloud storage, and the research database to a managed PostgreSQL service. The plan says the bucket is "private" and the database is "managed." jlee needs evidence for each claim: who can read the bucket, how a researcher at a partner site gets one file, and whether the database or its snapshots can be reached or restored by anyone outside Northstar.
+
+### Object storage and how it gets exposed
+
+**Object storage** keeps data as whole objects, each a key plus its bytes and metadata, in a flat container called a bucket, reached through a web API rather than a mounted disk. Amazon S3, Azure Blob Storage and Google Cloud Storage all work this way. Because every object has a URL, the access settings decide everything.
+
+In S3, three settings decide who can read a bucket. A **bucket policy** is a resource-based policy attached to the bucket, using the IAM grammar from Lesson 23.3; a statement with `"Principal": "*"` and no limiting `Condition` grants that action to anyone, signed in or not. AWS counts a `"*"` statement as not public when a condition pins it to fixed values, such as one named VPC, and a grant to one fixed account is not public either. Access control lists (ACLs) are an older per-bucket and per-object grant system. Since April 2023, new buckets get the Object Ownership setting called bucket owner enforced, which is what "ACLs disabled" means: the bucket owner owns every object, ACLs no longer affect access, requests to set them fail, and only policies decide who can read. Block Public Access is a set of four overrides at the account, bucket or access point level, and since November 2025 it can also be enforced for every account in an AWS organization from one policy. AWS documents them: `BlockPublicAcls` and `IgnorePublicAcls` stop public ACLs being set or honored, `BlockPublicPolicy` rejects bucket policies that would grant public access, and `RestrictPublicBuckets` limits buckets that already have a public policy to AWS services and the owner's account. When levels disagree, the most restrictive combination applies. Since April 2023, all four are on for new buckets.
+
+Azure Blob Storage has its own versions: an account setting (`AllowBlobPublicAccess`) that must allow anonymous access before any container can, a per-container anonymous access level, and shared access signatures (SAS), Azure's signed, expiring links. Microsoft made disallowed anonymous access the default for new storage accounts in a rollout that reached API-created accounts from November 2023. The ideas transfer even where the names do not.
+
+Encryption is the other default to know. Since January 5, 2023, S3 has encrypted every new object at rest with SSE-S3 (server-side encryption with keys that S3 manages), at no extra cost. That is encryption at rest as Lesson 9.7 taught it: it protects the stored bytes, but S3 decrypts for anyone it lets read, so a public bucket still hands out plaintext. SSE-KMS instead uses a key in AWS KMS, the key management service from Lesson 9.6, and that key's key policy is a second access control: to download the object, a reader needs permission on the bucket and `kms:Decrypt` on the key.
+
+### Sharing one object without making the bucket public
+
+A partner researcher needs one file for a week. Making the bucket public would give it to everyone. The usual answer is a **presigned URL**: a link that carries a signature made with the signer's credentials and an expiry time, so whoever holds it can perform one specific request until it expires. AWS documents that the URL uses the credentials of whoever generated it and can do only what that signer is allowed to do. The signer picks the expiry: up to 12 hours from the S3 console, and up to 7 days with the AWS CLI or an SDK when an IAM user's long-term keys sign it with AWS Signature Version 4 (SigV4), AWS's request-signing scheme. A URL signed with temporary credentials, such as a role's session, stops working when those credentials expire, even if its own expiry is later, and any presigned URL stops working when the credential that signed it is revoked, deleted or deactivated.
+
+That design has consequences. The link is a bearer credential: anyone who gets a copy, from a forwarded email or a log file, can use it. Its power is the signer's power, so a link signed by an over-privileged identity is only limited by the request it names. Short expiry and a narrowly scoped signer are the controls, and deactivating the credential that signed a link is how you cut off a link already sent.
+
+### Worked example: a teaching object store with signed links
+
+`objstore.py` serves one fake bucket on `127.0.0.1:23400`. A `public_read` switch in `bucket.json` stands in for a public policy. Signed links are made by `link.py` with HMAC-SHA256 over the object key and the expiry time, using a secret only the store knows. That is the same idea as a presigned URL, deliberately simplified: it is not AWS Signature Version 4 and S3 would reject it.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Stop with a message if the venv from Lesson 23.3's Before you start is missing (-x: the venv's python exists and can run)
+[ -x ~/m23lab/venv/bin/python ] || { echo 'No venv yet: run the install commands from Before you start in Lesson 23.3.'; exit 1; }
+# Work in the lab folder
+cd ~/m23lab
+# Use the venv's Python to import moto and boto3 and print their versions
+venv/bin/python -c 'import moto, boto3; print("moto", moto.__version__, "boto3", boto3.__version__)'
+)
+```
+```text
+moto 5.2.5 boto3 1.43.126
+```
+
+This first block only checks the venv. The S3 emulator example further down is the one that uses it; the object store runs on the system `python3`. Without the venv, this block prints `No venv yet: ...` and stops inside its `( ... )`, so your terminal stays open. Everything else still runs except two blocks: the `s3_review.py` example and Try it Part 3 stop with `bash: ../venv/bin/python: No such file or directory`. Read the captured outputs under those two blocks instead.
+
+How the next block works. Each `cat > file <<'EOF'` ... `EOF` is a heredoc: it writes the lines between the markers into the file exactly as typed, and the quotes around the first `EOF` stop the shell from expanding `$` inside. `source ./start-store.sh` runs that helper inside the block, so its function and trap stay in effect. It starts `objstore.py` in the background with `&` and saves its process ID from `$!`; the EXIT trap from Lesson 8.2 stops the store when the block's subshell ends, even after an error. The loop waits up to 5 seconds for the store to write `READY` to `store.log` and accept a TCP connection (bash treats `/dev/tcp/127.0.0.1/23400` as "connect to that port"), and `kill -0` checks that the store is still alive without sending it a real signal. `get` fetches one path with curl: `--noproxy '*'` keeps any proxy out of a local request, `-s` hides progress, `-m 3` gives up after 3 seconds, `-o body.txt` saves the reply body, and `-w '%{http_code}'` prints the HTTP status, which `get` shows beside the body.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Make the lab folders ~/m23lab/storage and its objects subfolder if they are not there yet, then work in ~/m23lab/storage
+mkdir -p ~/m23lab/storage/objects && cd ~/m23lab/storage
+# Put a fake object index.html in the bucket folder
+printf 'FAKE portal page\n' > objects/index.html
+# Put a fake object cohort.csv in the bucket folder
+printf 'FAKE research cohort row\n' > objects/cohort.csv
+# Set the bucket's public_read switch to off
+printf '{"public_read": false}\n' > bucket.json
+# Write objstore.py: a teaching object store on 127.0.0.1:23400 with a public_read switch and HMAC-signed links (the idea of a presigned URL, not AWS SigV4)
+cat > objstore.py <<'EOF'
+"""Teaching object store on 127.0.0.1:23400. One bucket, a public_read switch, and signed links
+made with HMAC-SHA256 over 'key|expires'. This shows the IDEA of a presigned URL.
+It is NOT AWS Signature Version 4 and not compatible with S3."""
+import hashlib, hmac, http.server, json, time
+from pathlib import Path
+from urllib.parse import urlparse, parse_qs
+SECRET = b'FAKE-signing-secret-for-lab-only'
+def sign(key, expires):
+    return hmac.new(SECRET, ('%s|%d' % (key, expires)).encode(), hashlib.sha256).hexdigest()
+class Store(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def reply(self, code, text):
+        b = (text + '\n').encode()
+        self.send_response(code); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
+    def do_GET(self):
+        u = urlparse(self.path); key = u.path.lstrip('/'); q = parse_qs(u.query)
+        obj = Path('objects') / key
+        if '/' in key or not obj.is_file(): return self.reply(404, 'NoSuchKey')
+        if 'sig' in q:
+            exp = int(q['expires'][0])
+            if not hmac.compare_digest(q['sig'][0], sign(key, exp)): return self.reply(403, 'SignatureDoesNotMatch')
+            if time.time() > exp: return self.reply(403, 'Request has expired')
+            return self.reply(200, obj.read_text().strip())
+        if json.loads(Path('bucket.json').read_text())['public_read']: return self.reply(200, obj.read_text().strip())
+        self.reply(403, 'AccessDenied')
+if __name__ == '__main__':
+    srv = http.server.HTTPServer(('127.0.0.1', 23400), Store)
+    print('READY', flush=True)
+    srv.serve_forever()
+EOF
+# Write link.py: prints a signed link path for a key, valid for a number of seconds (negative = already expired)
+cat > link.py <<'EOF'
+"""Print a signed link path for KEY valid for SECONDS (negative = already expired)."""
+import sys, time
+from objstore import sign
+key, seconds = sys.argv[1], int(sys.argv[2])
+exp = int(time.time()) + seconds
+print('/%s?expires=%d&sig=%s' % (key, exp, sign(key, exp)))
+EOF
+# Write start-store.sh: starts the store in the background, waits until it answers, stops it when the block ends, and defines get (fetch a path, print the body and HTTP status)
+cat > start-store.sh <<'EOF'
+python3 -u objstore.py > store.log 2>&1 & storepid=$!
+trap 'kill "$storepid" 2>/dev/null || true; wait "$storepid" 2>/dev/null || true' EXIT
+for attempt in $(seq 1 50); do
+  if grep -qx READY store.log 2>/dev/null && (echo > /dev/tcp/127.0.0.1/23400) 2>/dev/null; then break; fi
+  kill -0 "$storepid" 2>/dev/null || { echo 'store failed to start'; exit 1; }
+  sleep 0.1
+done
+get() { code=$(curl --noproxy '*' -s -m 3 -o body.txt -w '%{http_code}' "http://127.0.0.1:23400$2"); printf '%-28s %s (HTTP %s)\n' "$1" "$(cat body.txt)" "$code"; }
+EOF
+# Start the store and load the get function into this shell
+source ./start-store.sh
+# Fetch cohort.csv with no signature while the bucket is private
+get 'anonymous, private:' /cohort.csv
+# Fetch it with a signed link valid for 300 seconds
+get 'signed link, 300 s:' "$(python3 link.py cohort.csv 300)"
+# Keep a valid 300-second link for cohort.csv in good
+good=$(python3 link.py cohort.csv 300)
+# Reuse that link's signature for index.html instead (sed swaps the object name)
+get 'signed link, key changed:' "$(echo "$good" | sed 's#^/cohort.csv#/index.html#')"
+# Fetch with a link that expired 60 seconds ago
+get 'signed link, expired:' "$(python3 link.py cohort.csv -60)"
+# Turn public_read on
+printf '{"public_read": true}\n' > bucket.json
+# Fetch cohort.csv with no signature again
+get 'anonymous, public_read:' /cohort.csv
+# Turn public_read back off
+printf '{"public_read": false}\n' > bucket.json
+)
+```
+```text
+anonymous, private:          AccessDenied (HTTP 403)
+signed link, 300 s:          FAKE research cohort row (HTTP 200)
+signed link, key changed:    SignatureDoesNotMatch (HTTP 403)
+signed link, expired:        Request has expired (HTTP 403)
+anonymous, public_read:      FAKE research cohort row (HTTP 200)
+```
+
+An anonymous request to the private bucket gets `AccessDenied`. A signed link for `cohort.csv` returns the object. Moving the same signature to `index.html` fails with `SignatureDoesNotMatch`, because the signature covers the key; a link cannot be repurposed for another object. A link whose expiry has passed is refused even though its signature is valid. Then the block flips `public_read` on, and the same anonymous request that was denied now returns the research row. That one setting is the whole difference between the first and last lines, which is why public access belongs in every storage review. The block switches it back off at the end.
+
+Two shortcuts in `objstore.py` differ from S3. It refuses any key that contains `/`, which blocks path traversal such as `../bucket.json` (Lesson 21.6) but also means this store has no folder-style keys like `2026/cohort.csv`, which S3 allows. And it answers `NoSuchKey` (HTTP 404) for a missing key before it checks access, which tells anyone whether a key exists; S3 returns 403 Access Denied for a missing key when the caller lacks permission to list the bucket.
+
+### Worked example: real S3 API calls against an emulator
+
+`s3_review.py` makes the real boto3 calls a reviewer would use, against moto's emulated S3 inside the Python process. It reads Block Public Access on a new bucket, attaches a public policy, asks S3 whether the bucket is public, turns on all four Block Public Access settings, tries the public policy again, and prints the parameters of a real Signature Version 4 presigned URL without fetching it.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the lab folder
+cd ~/m23lab/storage
+# Write s3_review.py: real boto3 S3 calls against moto's local emulator (nothing leaves the VM) showing Block Public Access, a public bucket policy and a SigV4 presigned URL's parameters
+cat > s3_review.py <<'EOF'
+"""Real boto3 S3 calls against moto's local emulator. No request leaves the VM.
+Shows Block Public Access, a public bucket policy and a SigV4 presigned URL's parameters."""
+import json, boto3, botocore
+from botocore.config import Config
+from urllib.parse import urlparse, parse_qs
+from moto import mock_aws
+K = dict(region_name='us-east-1', aws_access_key_id='FAKE-ADMIN', aws_secret_access_key='FAKE-ADMIN')
+PUBLIC = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": "*",
+          "Action": "s3:GetObject", "Resource": "arn:aws:s3:::ns-research-example/*"}]}
+ALL4 = {k: True for k in ['BlockPublicAcls', 'IgnorePublicAcls', 'BlockPublicPolicy', 'RestrictPublicBuckets']}
+with mock_aws():
+    s3 = boto3.client('s3', config=Config(signature_version='s3v4'), **K)
+    s3.create_bucket(Bucket='ns-research-example')
+    try:
+        print('new bucket BPA:', s3.get_public_access_block(Bucket='ns-research-example')['PublicAccessBlockConfiguration'])
+    except botocore.exceptions.ClientError as e:
+        print('new bucket BPA:', e.response['Error']['Code'])
+    s3.put_bucket_policy(Bucket='ns-research-example', Policy=json.dumps(PUBLIC))
+    print('policy status after Principal "*":', s3.get_bucket_policy_status(Bucket='ns-research-example')['PolicyStatus'])
+    s3.put_public_access_block(Bucket='ns-research-example', PublicAccessBlockConfiguration=ALL4)
+    try:
+        s3.put_bucket_policy(Bucket='ns-research-example', Policy=json.dumps(PUBLIC))
+        print('public policy with BlockPublicPolicy on: accepted by moto')
+    except botocore.exceptions.ClientError as e:
+        print('public policy with BlockPublicPolicy on:', e.response['Error']['Code'])
+    url = s3.generate_presigned_url('get_object', Params={'Bucket': 'ns-research-example', 'Key': 'cohort.csv'}, ExpiresIn=900)
+    q = parse_qs(urlparse(url).query)
+    print('presigned URL parameters:', ', '.join(sorted(q)))
+    print('X-Amz-Algorithm', q['X-Amz-Algorithm'][0], '| X-Amz-Expires', q['X-Amz-Expires'][0])
+EOF
+# Run it with the venv's Python, where moto and boto3 are installed
+../venv/bin/python s3_review.py
+)
+```
+```text
+new bucket BPA: NoSuchPublicAccessBlockConfiguration
+policy status after Principal "*": {'IsPublic': True}
+public policy with BlockPublicPolicy on: accepted by moto
+presigned URL parameters: X-Amz-Algorithm, X-Amz-Credential, X-Amz-Date, X-Amz-Expires, X-Amz-Signature, X-Amz-SignedHeaders
+X-Amz-Algorithm AWS4-HMAC-SHA256 | X-Amz-Expires 900
+```
+
+Read the output with the emulator's limits in mind. A new bucket has no Block Public Access configuration in moto 5.2.5, while AWS has turned all four settings on for new buckets since April 2023. After the `Principal "*"` policy, `get_bucket_policy_status` reports `IsPublic: True`, the same check a reviewer runs against a real bucket. With `BlockPublicPolicy` on, moto still accepted the public policy; AWS documents that real S3 rejects it. On real S3 the run would have stopped earlier: a new bucket already has `BlockPublicPolicy` on, so the first `put_bucket_policy` with the public policy would have been refused too. So the emulator is useful for practicing the API calls and reading their answers, and wrong as a source of truth about S3's enforcement. The presigned URL parameters are real SigV4: algorithm `AWS4-HMAC-SHA256`, the signer's credential scope, a date, `X-Amz-Expires` of 900 seconds and the signature. The URL was never fetched. In the code, `with mock_aws():` sends every boto3 call inside it to moto, and a refused call raises `ClientError`; the `except` branch prints S3's error code from `e.response['Error']['Code']`, which is how the first line shows `NoSuchPublicAccessBlockConfiguration`.
+
+### Managed databases
+
+A managed database moves patching and hardware to the provider, as Lesson 23.1 showed for PaaS. The settings that decide exposure stay with the customer. Northstar's baseline checks five, all documented for Amazon RDS:
+
+- Public accessibility. A database endpoint reachable from the internet adds the network risk from Lesson 23.2 to every password and software flaw. Reach it from the application subnet instead. AWS documents that the flag gives the endpoint a public address, while traffic still has to pass the instance's firewall rules (its security group, Lesson 23.2) and needs subnets with an internet gateway: check those too, but report the flag itself.
+- Encryption at rest. AWS documents that RDS encryption can only be turned on when an instance is created. To encrypt an existing one, take a snapshot, copy it with encryption and restore from the copy, which is a migration with downtime; AWS also documents a blue/green deployment route. Lesson 9.7 covers what encryption at rest does and does not protect.
+- Backup retention. AWS documents a range of 0 to 35 days, and 0 turns automated backups off.
+- Deletion protection, so a single delete call fails. It guards against accidents and careless scripts, not a determined attacker: AWS documents that anyone allowed to modify the instance can turn it off, with no outage, and then delete.
+- Snapshot sharing. AWS documents that setting a manual snapshot's restore attribute to `all` lets every AWS account restore it and read the data, and that encrypted snapshots cannot be made public. Snapshots encrypted with the default AWS managed KMS key cannot be shared with any other account; sharing an encrypted snapshot needs a customer managed key whose key policy lets that account use it.
+
+### Worked example: review the research database description
+
+`research-db.json` is the plan's database description, in the style of RDS settings. `db_review.py` prints PASS, FAIL or INFO for each check, with the reason for each failure.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the lab folder
+cd ~/m23lab/storage
+# Write research-db.json: example managed PostgreSQL settings in the style of Amazon RDS, not from a real account
+cat > research-db.json <<'EOF'
+{"_note": "EXAMPLE managed PostgreSQL settings in the style of Amazon RDS. Not from a real account.",
+ "DBInstanceIdentifier": "research-db", "PubliclyAccessible": true, "StorageEncrypted": false,
+ "BackupRetentionPeriod": 0, "DeletionProtection": false,
+ "ManualSnapshots": [{"id": "research-db-premigration", "restore_shared_with": ["all"]}]}
+EOF
+# Write db_review.py: checks a managed-database description against Northstar's baseline and prints FAIL, INFO or PASS per check
+cat > db_review.py <<'EOF'
+"""Review a managed-database description against Northstar's baseline. Prints FAIL, INFO or PASS per check."""
+import json, sys
+db = json.load(open(sys.argv[1]))
+checks = [
+  ('PubliclyAccessible', not db['PubliclyAccessible'], 'database endpoint must not be public; reach it from the app subnet'),
+  ('StorageEncrypted', db['StorageEncrypted'], 'encryption is set at creation; copy a snapshot with encryption and restore'),
+  ('BackupRetentionPeriod', db['BackupRetentionPeriod'] >= 7, 'baseline is 7 days or more; 0 turns automated backups off'),
+  ('DeletionProtection', db['DeletionProtection'], 'turn on so one API call cannot delete the database')]
+for name, ok, why in checks:
+    print(('%-4s %-22s %s' % ('PASS' if ok else 'FAIL', name, '' if ok else why)).rstrip())
+for snap in db['ManualSnapshots']:
+    shared = snap['restore_shared_with']
+    if 'all' in shared: print('FAIL snapshot %s is public: any AWS account can restore it' % snap['id'])
+    elif shared: print('INFO snapshot %s shared with %s: confirm each account with the data owner' % (snap['id'], ', '.join(shared)))
+    else: print('PASS snapshot %s is private' % snap['id'])
+EOF
+# Review the example database
+python3 db_review.py research-db.json
+)
+```
+```text
+FAIL PubliclyAccessible     database endpoint must not be public; reach it from the app subnet
+FAIL StorageEncrypted       encryption is set at creation; copy a snapshot with encryption and restore
+FAIL BackupRetentionPeriod  baseline is 7 days or more; 0 turns automated backups off
+FAIL DeletionProtection     turn on so one API call cannot delete the database
+FAIL snapshot research-db-premigration is public: any AWS account can restore it
+```
+
+Every check fails. The public snapshot is the most urgent: it is a full copy of the research data that any AWS account in the world could restore, with no network path to the database needed at all. The encryption failure is the most expensive to fix, because it cannot be switched on in place. A reviewer should report them separately, with owners, as in Lesson 22.5, rather than as one "database insecure" finding.
+
+### Check your understanding
+
+1. In the object-store example, why did moving a valid signature from `cohort.csv` to `index.html` fail?
+2. moto accepted a public bucket policy with `BlockPublicPolicy` on. What should a reviewer conclude from that, and what should they not conclude?
+3. Why is a public database snapshot a data exposure even when the database itself is not publicly accessible?
+
+## Common mistakes
+
+**Calling a bucket private because the console says so once.** Check the bucket policy, ACLs and Block Public Access at every level, and recheck after changes.
+
+**Treating a presigned URL as safe to forward.** It is a bearer credential with the signer's power until it expires; keep expiry short and the signer narrow.
+
+**Trusting an emulator's enforcement.** moto is for practicing calls; real enforcement comes from the provider's documentation and tests.
+
+**Planning to turn on database encryption later.** For RDS it is set at creation; later means a snapshot copy and restore, or a blue/green deployment.
+
+**Forgetting snapshots and backups.** They are full copies of the data with their own sharing settings.
+
+## Try it
+
+This exercise takes about 25 minutes. Every part runs in `~/m23lab/storage`, the folder the worked examples made, and reuses their files (`objstore.py`, `link.py`, `start-store.sh`, `research-db.json`, `db_review.py`). If any are missing, rerun the worked examples' blocks in order, then come back. Without the venv, Parts 1, 2 and 4 run and Part 3 stops with `bash: ../venv/bin/python: No such file or directory`: read its captured output and the answer instead. Answers are under Check your answers.
+
+**Part 1: Try to extend a signed link**
+
+Purpose: see that the expiry time is part of what the store signs, so whoever holds a link cannot stretch their own access.
+
+Do: run the block. It starts the store, makes a fresh 300-second link for `cohort.csv`, then a Python one-liner finds the `expires=` number with a regular expression (Lesson 8.3) and adds 86,400 seconds (one day) to it, keeping the signature. The block fetches both links.
+
+Expected: the link as issued returns the row with HTTP 200, and the extended link gets `SignatureDoesNotMatch` with HTTP 403, as in the captured output. Say why before you read the answer.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the lab folder
+cd ~/m23lab/storage
+# Start the store and load the get function into this shell
+source ./start-store.sh
+# Keep a valid 300-second link for cohort.csv in good
+good=$(python3 link.py cohort.csv 300)
+# Copy the link with its expires value raised by one day (86400 seconds), keeping the old signature
+longer=$(echo "$good" | python3 -c 'import re,sys; s=sys.stdin.read().strip(); e=int(re.search(r"expires=(\d+)",s).group(1)); print(s.replace("expires=%d"%e,"expires=%d"%(e+86400)))')
+# Fetch with the link as issued
+get 'signed link, as issued:' "$good"
+# Fetch with the edited expiry
+get 'signed link, expiry +1 day:' "$longer"
+)
+```
+```text
+signed link, as issued:      FAKE research cohort row (HTTP 200)
+signed link, expiry +1 day:  SignatureDoesNotMatch (HTTP 403)
+```
+
+If it differs: `store failed to start` means the store could not open port 23400, usually because another program, or a store left running in another terminal, already uses it; `cat store.log` shows Python's error. Close that program and rerun the block. If the block ends with fewer than two lines, curl got no answer within 3 seconds: check `store.log` and rerun. `No such file or directory` for `start-store.sh` or `link.py` means the object-store worked example has not run in this folder: rerun it first. Repeating this part is safe; it rewrites only `store.log` and `body.txt`, and the store stops when the block ends.
+
+**Part 2: Review an improved database description**
+
+Purpose: read the review tool's output after some fixes, and see what a tool cannot decide for you.
+
+Do: run the block. A Python heredoc copies `research-db.json` to a new, labeled file `research-db-2.json` with three settings fixed (not public, 7-day backups, deletion protection on) and the snapshot shared with one named account, 111122223333, instead of `all`. Then it reviews the copy. The original file is not changed.
+
+Expected: three PASS lines, `FAIL StorageEncrypted`, and an INFO line for the snapshot. Decide what remains and what the INFO line asks a person to do.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the lab folder
+cd ~/m23lab/storage
+# Write research-db-2.json: the database with the public endpoint off, 7 days of backups, deletion protection on, and the snapshot shared with one account only
+python3 - <<'EOF'
+import json
+db = json.load(open('research-db.json'))
+db.update(PubliclyAccessible=False, BackupRetentionPeriod=7, DeletionProtection=True)
+db['ManualSnapshots'][0]['restore_shared_with'] = ['111122223333']
+json.dump(db, open('research-db-2.json', 'w'), indent=1)
+EOF
+# Review the changed database
+python3 db_review.py research-db-2.json
+)
+```
+```text
+PASS PubliclyAccessible
+FAIL StorageEncrypted       encryption is set at creation; copy a snapshot with encryption and restore
+PASS BackupRetentionPeriod
+PASS DeletionProtection
+INFO snapshot research-db-premigration shared with 111122223333: confirm each account with the data owner
+```
+
+If it differs: a `FileNotFoundError` traceback naming `research-db.json` or `db_review.py` means the database worked example has not run in this folder: rerun it, then this block. The block rewrites `research-db-2.json` each time, so repeating it is safe.
+
+**Part 3: Check a policy that names one account**
+
+Purpose: see that S3's public-status check treats a grant to one fixed account as not public, using the same call as the emulator worked example.
+
+Do: run the block. It writes `try3.py`, which creates the bucket in moto, attaches a policy granting `s3:GetObject` to account 111122223333 only (instead of `"*"`), and asks for the policy status.
+
+Expected: `{'IsPublic': False}`. Then say what a reviewer still has to do with this grant.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the lab folder
+cd ~/m23lab/storage
+# Write try3.py: in moto, create a bucket, attach a policy granting s3:GetObject to account 111122223333 only, and print the policy status
+cat > try3.py <<'EOF'
+import json, boto3
+from moto import mock_aws
+K = dict(region_name='us-east-1', aws_access_key_id='FAKE-ADMIN', aws_secret_access_key='FAKE-ADMIN')
+ONE = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow",
+       "Principal": {"AWS": "arn:aws:iam::111122223333:root"},
+       "Action": "s3:GetObject", "Resource": "arn:aws:s3:::ns-research-example/*"}]}
+with mock_aws():
+    s3 = boto3.client('s3', **K)
+    s3.create_bucket(Bucket='ns-research-example')
+    s3.put_bucket_policy(Bucket='ns-research-example', Policy=json.dumps(ONE))
+    print('policy status, one named account:', s3.get_bucket_policy_status(Bucket='ns-research-example')['PolicyStatus'])
+EOF
+# Run it with the venv's Python
+../venv/bin/python try3.py
+)
+```
+```text
+policy status, one named account: {'IsPublic': False}
+```
+
+If it differs: `bash: ../venv/bin/python: No such file or directory` means you have no venv: read the captured output and the answer, or build the venv from Lesson 23.3's Before you start (it needs internet once). A `ModuleNotFoundError` for `boto3` or `moto` means the venv exists but its install step did not finish: rerun the pip line from Lesson 23.3. Each run starts a fresh in-memory emulator, so repeating it is safe.
+
+**Part 4: Write the findings and the emulator note**
+
+Purpose: practise the reviewer's writing. Turn what is left after Part 2 into findings a data owner can act on, and say plainly what an emulator result proves.
+
+Do: run the block. It reruns the review of `research-db-2.json` from Part 2 and keeps only the FAIL and INFO lines, the evidence your findings cite. Then write in your own notes: (a) one finding for the shared snapshot and one for encryption, each with the rule, the evidence line, the risk, the fix and the person to ask; (b) two sentences on what Part 3's `{'IsPublic': False}` from moto does and does not prove about Northstar's real bucket.
+
+Expected: the FAIL and INFO lines from Part 2, without the PASS lines, then your two findings and your note. Compare them with the model answer.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the lab folder
+cd ~/m23lab/storage
+# Review the changed database and keep only the FAIL and INFO lines
+python3 db_review.py research-db-2.json | grep -E '^(FAIL|INFO)'
+)
+```
+```text
+FAIL StorageEncrypted       encryption is set at creation; copy a snapshot with encryption and restore
+INFO snapshot research-db-premigration shared with 111122223333: confirm each account with the data owner
+```
+
+If it differs: `No such file or directory` for `research-db-2.json` means Part 2 has not run: run it first. If the block prints nothing, `research-db-2.json` was changed after Part 2: rerun Part 2, which rewrites it. The block only reads files, so repeating it is safe.
+
+## Summary
+
+- Object storage keeps whole objects in buckets reached by URL, so access settings decide exposure.
+- In S3, bucket policies, ACLs and Block Public Access decide who can read; a `Principal "*"` statement with no limiting condition grants everyone.
+- Block Public Access and disabled ACLs have been the default for new S3 buckets since April 2023, but defaults can be turned off.
+- Presigned URLs are bearer credentials scoped to one request, carrying the signer's power until they expire or the signer's credentials stop working.
+- Managed databases still need customer checks: public access, encryption at creation, backup retention, deletion protection and snapshot sharing.
+- An emulator helps you practice the API; it is not evidence of how the provider enforces settings.
+
+### Key terms
+
+- **Object storage:** storage that keeps data as whole objects with keys and metadata in buckets, reached through a web API.
+- **Bucket policy:** a resource-based policy attached to a storage bucket that says which principals may perform which actions on it.
+- **Presigned URL:** a link signed with someone's credentials and an expiry time that lets whoever holds it make one specific request until it expires or the signer's credentials stop working.
+
+## Check your answers
+
+1. **The signature covers the object key.** The store recomputed the HMAC for `index.html` and it did not match, so the link only works for the object it was made for.
+2. **That moto does not enforce this setting, not that S3 would accept the policy.** AWS documents that real S3 rejects public policies when `BlockPublicPolicy` is on; the emulator is the wrong source for that behavior.
+3. **Anyone can restore their own copy.** AWS documents that a snapshot shared with `all` can be restored by any AWS account, which gives them the data without touching Northstar's database or network.
+
+**Try it answers.**
+
+1. The run printed the object for the original link and `SignatureDoesNotMatch (HTTP 403)` for the extended one. **The expiry is part of what is signed.** Changing it breaks the signature, so a holder cannot extend their own access; only someone with the signing secret can issue a longer link.
+2. The run printed PASS for public access, backups and deletion protection, `FAIL StorageEncrypted`, and `INFO snapshot research-db-premigration shared with 111122223333`. **Encryption still needs a snapshot copy and restore, and a person must confirm the share.** The tool cannot know whether account 111122223333 should have the research data; dana, as data owner, decides.
+3. The run printed `{'IsPublic': False}`. **Naming one account is not public.** It is still a cross-account grant that the data owner should approve and that should appear in the review.
+4. The block prints the evidence lines from Part 2. **A model answer.** Finding 1. Rule: manual snapshots are shared only with accounts the data owner has approved. Evidence: `INFO snapshot research-db-premigration shared with 111122223333`. Risk: anyone in that account can restore a full copy of the research data outside Northstar's network and logs. Fix: dana confirms the account, the reason and an end date, or the share is removed; once the database is encrypted, an approved share needs a customer managed key whose key policy lets that account use it, because snapshots encrypted with the default key cannot be shared. Ask: dana, the data owner. Finding 2. Rule: the research database is encrypted at rest. Evidence: `FAIL StorageEncrypted`. Risk: the stored data and every new snapshot are unencrypted, and this cannot be switched on in place. Fix: plan a snapshot copy with encryption and a restore, or a blue/green deployment, with a cutover window. Ask: the database's system owner. **Emulator note:** moto reported `IsPublic: False` for a grant to one named account, which matches AWS's documented rule and shows how to make and read the call. It does not prove anything about Northstar's real bucket, its other statements, ACLs or Block Public Access, and moto does not enforce Block Public Access, so the real bucket needs the same call run against AWS by someone authorized to do so.
+
+## Sources and further reading
+
+Sources checked November 13, 2026. Buckets, objects, settings, keys and account IDs are made-up teaching data.
+
+- UpGuard, [Accenture cloud leak report](https://www.upguard.com/breaches/cloud-leak-accenture): the four public buckets found September 17, 2017, what they held and when they were secured.
+- AWS What's New, [Advanced Notice: Amazon S3 will automatically enable S3 Block Public Access and disable access control lists for all new buckets starting in April 2023](https://aws.amazon.com/about-aws/whats-new/2022/12/amazon-s3-automatically-enable-block-public-access-disable-access-control-lists-buckets-april-2023) (December 13, 2022): the announcement of the new defaults.
+- Amazon S3 User Guide, [Controlling ownership of objects and disabling ACLs for your bucket](https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html): bucket owner enforced, the default for new buckets, and ACLs no longer affecting access.
+- AWS What's New, [Amazon S3 now applies two security best practices to all new buckets by default](https://aws.amazon.com/about-aws/whats-new/2023/04/amazon-s3-security-best-practices-buckets-default) (April 28, 2023): Block Public Access on and ACLs off for new buckets.
+- AWS What's New, [Amazon S3 Block Public Access now supports organization-level enforcement](https://aws.amazon.com/about-aws/whats-new/2025/11/amazon-s3-block-public-access-organization-level-enforcement) (November 26, 2025): enforcing the settings across an AWS organization.
+- Microsoft Learn, [Remediate anonymous read access to blob data (Azure Resource Manager deployments)](https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent): the account setting overriding container settings.
+- Microsoft Azure Storage Blog, [Azure Storage updating some default security settings on new accounts - rollout complete](https://techcommunity.microsoft.com/t5/azure-storage-blog/azure-storage-updating-some-default-security-settings-on-new/ba-p/3819554): anonymous access disabled by default for new accounts, rolled out from late 2023.
+- Amazon S3 User Guide, [Blocking public access to your Amazon S3 storage](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html): the four settings, the levels and the most restrictive combination.
+- Amazon S3 User Guide, [Default encryption FAQ](https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-encryption-faq.html): SSE-S3 on all new object uploads since January 5, 2023.
+- Amazon S3 User Guide, [Using server-side encryption with AWS KMS keys (SSE-KMS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html): `kms:Decrypt` needed to download an SSE-KMS object.
+- Amazon S3 User Guide, [Sharing objects with presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ShareObjectPreSignedURL.html): signer credentials and the 12-hour console and 7-day CLI limits.
+- Amazon S3 User Guide, [Download and upload objects with presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html): 7 days with an IAM user and SigV4, temporary credentials as a cap, and revoked credentials ending the URL.
+- Amazon S3 API Reference, [GetObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html): 404 or 403 for a missing key, depending on `s3:ListBucket`.
+- Amazon RDS User Guide, [Sharing a DB snapshot](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ShareSnapshot.html): the `all` value, its warning, encrypted snapshots and the default-key restriction.
+- Amazon RDS User Guide, [Working with a DB instance in a VPC](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html): what Public access does and the security group and internet gateway it still needs.
+- Amazon RDS User Guide, [Encrypting Amazon RDS resources](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html): encryption only at creation, the snapshot copy route and the blue/green deployment route.
+- Amazon RDS User Guide, [Deleting a DB instance](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_DeleteInstance.html): deletion protection and turning it off by modifying the instance.
+- Amazon RDS User Guide, [Backup retention period](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.BackupRetention.html): 0 to 35 days, 0 disables automated backups.
+
+---
+
+Previous: [Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3)
+
+[Module 23 overview](00_Module_overview.md)
+
+Next: [Cloud logging and posture](23-05_cloud-logging.md) (Lesson 23.5)

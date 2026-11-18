@@ -1,0 +1,451 @@
+{
+  "lesson": "event-search",
+  "sections": {
+    "Queries and correlation": [
+      {
+        "type": "choice",
+        "prompt": "In the grouping by source address, what separates the spray from the two brute-force attempts?",
+        "options": [
+          "The users column: 8 users once each, against 1 user many times",
+          "The failure count, since the spray failed the most often",
+          "The time of the first failure seen from each source address",
+          "The number of successes that came after the failures"
+        ],
+        "answer": 0,
+        "explanation": "A spray guesses one password across many accounts; brute force guesses many passwords for one account."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is the correlation key in the MFA query?",
+        "accepted": [
+          "user",
+          "the user"
+        ],
+        "explanation": "The registration and the sign-in are joined on the user."
+      },
+      {
+        "type": "choice",
+        "prompt": "Without Lesson 14.2's normalization, what would break that join?",
+        "options": [
+          "The join would return every sign-in as a match",
+          "The query would run but sort the rows wrongly",
+          "SQLite would refuse to join two different files",
+          "One source logs dana, the other DANA or dana@lab.test"
+        ],
+        "answer": 3,
+        "explanation": "Clock disagreement would break it too: the sign-in could fall outside the 30-minute window. Then the attack looks like two routine events."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the correlation query exclude addresses the user had already signed in from?",
+        "options": [
+          "Known addresses are always on the company network",
+          "A sign-in from a familiar address after a registration is normal",
+          "The identity provider doesn't log known addresses",
+          "It makes the query faster without changing results"
+        ],
+        "answer": 1,
+        "explanation": "pwalsh's new phone. The question is a new device followed by access from somewhere new."
+      }
+    ],
+    "Windows and thresholds": [
+      {
+        "type": "choice",
+        "prompt": "Five-minute tumbling windows start on the hour, threshold 5. Which spread of failures does the rule miss?",
+        "options": [
+          "4 at 09:03, 4 at 09:05, 1 at 09:12",
+          "9 between 09:01 and 09:03",
+          "5 at 09:06 and 4 at 09:08",
+          "9 between 09:10 and 09:14"
+        ],
+        "answer": 0,
+        "explanation": "The 09:00, 09:05 and 09:10 windows hold 4, 4 and 1, so nothing fires, though 8 failures happened within three minutes."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can't you judge \"5 failures\" as a threshold without the window and grouping?",
+        "options": [
+          "Five is always too low for any production rule",
+          "The same count means different things: a minute from one address isn't a week for one user",
+          "Thresholds only work with sliding windows",
+          "The grouping changes the count, but the window doesn't"
+        ],
+        "answer": 1,
+        "explanation": "The window sets the time scale and the grouping sets what's being counted."
+      },
+      {
+        "type": "choice",
+        "prompt": "One address tries one password against 300 accounts, one every 2 minutes. Which rule catches it?",
+        "options": [
+          "Failures per user in a 5-minute window",
+          "Failures per source in a 5-minute window",
+          "Failures per user over the whole morning",
+          "Distinct users per source address over an hour"
+        ],
+        "answer": 3,
+        "explanation": "30 users an hour from one address. Per user it's one attempt each; per source in 5 minutes it's 2 or 3."
+      }
+    ],
+    "Query languages in practice: KQL on a free Azure Data Explorer cluster and SPL on Splunk Free": [
+      {
+        "type": "choice",
+        "prompt": "In both the KQL and SPL tumbling-window queries, which operator creates the windows?",
+        "options": [
+          "bin",
+          "where",
+          "summarize",
+          "stats",
+          "count"
+        ],
+        "answer": 0,
+        "explanation": "bin(['time'], 5m) in KQL, bin _time span=5m in SPL."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which part applies the threshold in both?",
+        "options": [
+          "bin with a 5-minute span",
+          "the count by source",
+          "where failures >= 5",
+          "order by failures"
+        ],
+        "answer": 2,
+        "explanation": "The same line in both languages."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does filtering for failures before summarizing matter more in a SIEM than in SQLite?",
+        "options": [
+          "A SIEM may hold billions of events, so the grouping works on far fewer",
+          "A SIEM can't summarize events that aren't failures",
+          "SQLite filters automatically before it groups rows",
+          "The SIEM charges per query, whatever its size"
+        ],
+        "answer": 0,
+        "explanation": "Faster searches and, in priced services, cheaper ones."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Group by user instead of source": [
+      {
+        "type": "choice",
+        "prompt": "Which users have 5 or more failures?",
+        "options": [
+          "Only dana, with 7",
+          "dana, jlee and pwalsh",
+          "dana and jlee, 7 each",
+          "All eight sprayed users"
+        ],
+        "answer": 2,
+        "explanation": "6 brute-force failures each plus 1 from the spray."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which attack disappears, and why?",
+        "options": [
+          "The spray: each of its eight users saw only one failure",
+          "The brute force on dana: it was spread over users",
+          "The MFA takeover: it had no failures to count",
+          "None: all three attacks still show in the table"
+        ],
+        "answer": 0,
+        "explanation": "Grouped by user, the spray is far under the threshold."
+      }
+    ],
+    "Part 2: Widen the tumbling window": [
+      {
+        "type": "fill",
+        "prompt": "How many rows did the real run print?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "Including 198.51.100.9 in the 09:10 window with 6."
+      },
+      {
+        "type": "choice",
+        "prompt": "Do 10-minute tumbling windows fix the boundary problem?",
+        "options": [
+          "Yes: no burst can now span two windows",
+          "Yes, as long as the threshold drops to 3",
+          "No: only KQL can fix tumbling windows",
+          "No: they move the boundaries, so a 09:18 to 09:22 burst splits"
+        ],
+        "answer": 3,
+        "explanation": "All six failures from 198.51.100.9 now fall in 09:10 to 09:20, but other bursts split."
+      },
+      {
+        "type": "choice",
+        "prompt": "What removes the boundary problem rather than shrinking it?",
+        "options": [
+          "Hopping windows",
+          "Sliding windows",
+          "Longer tumbling windows",
+          "A lower threshold"
+        ],
+        "answer": 1,
+        "explanation": "Hopping (overlapping) windows shrink it; only sliding windows remove it."
+      }
+    ],
+    "Part 3: A success after many failures": [
+      {
+        "type": "choice",
+        "prompt": "Which sign-in does the query find?",
+        "options": [
+          "dana from 203.0.113.77 at 08:32:40",
+          "pwalsh from her workstation at 08:01:40",
+          "jlee from 198.51.100.9 at 09:15:00",
+          "An account from 198.51.100.40 at 09:00"
+        ],
+        "answer": 0,
+        "explanation": "One row, with 6 failures before it."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many failures came before that success?",
+        "accepted": [
+          "6",
+          "six"
+        ],
+        "explanation": "2026-11-05T08:32:40Z dana 203.0.113.77 6."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does it compare with the MFA correlation?",
+        "options": [
+          "It replaces the MFA correlation",
+          "Each catches attacks the other misses",
+          "It finds only what the MFA one finds",
+          "It needs a device registration to fire"
+        ],
+        "answer": 1,
+        "explanation": "This one needs the password guessed from the same address; the MFA one needs a device registration."
+      }
+    ],
+    "Part 4: Change the order of events": [
+      {
+        "type": "fill",
+        "prompt": "How many rows does the original MFA query return?",
+        "accepted": [
+          "0",
+          "none",
+          "zero"
+        ],
+        "explanation": "A header with no rows: 203.0.113.77 now counts as an address dana had used."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which users appear in the fixed query?",
+        "options": [
+          "Only dana",
+          "Only pwalsh",
+          "dana and jlee",
+          "dana and pwalsh"
+        ],
+        "answer": 3,
+        "explanation": "dana from 203.0.113.77, and pwalsh at 08:01:40 from her own workstation."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does pwalsh appear?",
+        "options": [
+          "The file holds nothing for her before 07:32:55, so her address looks new",
+          "She registered a new phone and then signed in from abroad",
+          "The sed command changed her time stamp along with dana's",
+          "Her sign-in came from the attacker's address, 203.0.113.77"
+        ],
+        "answer": 0,
+        "explanation": "Her address looks new only because the data starts that morning."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would you ship?",
+        "options": [
+          "The original query, unchanged",
+          "The fixed query exactly as written",
+          "The fix, with known addresses from 30 days of history",
+          "Neither: drop the MFA correlation"
+        ],
+        "answer": 2,
+        "explanation": "Build the known-address list from a longer history ending before the window."
+      }
+    ],
+    "Part 5: Decide what to ship": [
+      {
+        "type": "choice",
+        "prompt": "What does the hourly spray rule print?",
+        "options": [
+          "198.51.100.40, hour 09, 8 users, 8 failures",
+          "198.51.100.9, hour 09, 6 users, 6 failures",
+          "203.0.113.77, hour 08, 1 user, 6 failures",
+          "198.51.100.40, hour 08, 8 users, 16 failures"
+        ],
+        "answer": 0,
+        "explanation": "One row."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does rule C earn a place next to rule A?",
+        "options": [
+          "C catches both brute-force attempts earlier than A did",
+          "A misses the spray entirely in this morning's data",
+          "A caught the spray only because it was fast; a slow spray passes A and trips C",
+          "C is the only rule that catches the account takeover"
+        ],
+        "answer": 2,
+        "explanation": "The key's strong pair is A and C. B adds little to A and loses the spray; D needs Part 4's fix and real history."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your note to the SOC lead: two rules, a reason for each, and what you'll measure.",
+        "expected": "A and C. A caught both brute-force attempts, the one against dana at 08:23:15, nine minutes before the attacker got in. C caught the spray (198.51.100.40, hour 09, 8 users) and would catch a slow spray that passes A. D is the next gap. Over two weeks of real logs I'll measure how many alerts each raises and how many were real attacks.",
+        "explanation": "Any two rules with reasons from the outputs."
+      }
+    ],
+    "Part 6: Run the KQL on your own free cluster": [
+      {
+        "type": "fill",
+        "prompt": "What does Signins | count return?",
+        "accepted": [
+          "27",
+          "twenty-seven"
+        ],
+        "explanation": "The 27 data lines of signins.csv."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which source does the tumbling-window query miss?",
+        "options": [
+          "198.51.100.9",
+          "198.51.100.40",
+          "203.0.113.77"
+        ],
+        "answer": 0,
+        "explanation": "Exactly as the SQL tumbling query did."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does it miss it?",
+        "options": [
+          "KQL bins time differently from how SQLite bins it",
+          "Its failures never made it into the ingested table",
+          "It failed against only one user, under the threshold",
+          "Its six failures split, three in the 9:10 window and three in 9:15"
+        ],
+        "answer": 3,
+        "explanation": "A different query language doesn't fix a windowing problem."
+      },
+      {
+        "type": "choice",
+        "prompt": "Signins | count returns 54. What happened?",
+        "options": [
+          "Each line holds two events, so 54 is correct",
+          "The ingest ran twice; make a new table and load it once",
+          "Some lines were pasted without their header",
+          "The free cluster duplicates rows by design"
+        ],
+        "answer": 1,
+        "explanation": "Every number after it would be doubled too."
+      }
+    ],
+    "Part 7: Ten graded questions on Sysmon data": [
+      {
+        "type": "choice",
+        "prompt": "Question 3: which processes did payload.exe start?",
+        "options": [
+          "One: cmd.exe, in the cmd recording",
+          "cmd.exe in all three recordings",
+          "powershell.exe, in the psh recording",
+          "reg.exe, in the reg recording"
+        ],
+        "answer": 0,
+        "explanation": "In the other two it started nothing, yet the registry still changed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Question 4: which network connections were made?",
+        "options": [
+          "smartscreen.exe to port 443, 9 times",
+          "payload.exe to 192.168.56.40 port 8443, 6 times",
+          "payload.exe to 192.168.56.40 port 53, once",
+          "cmd.exe to 192.168.56.40 port 8443, 6 times"
+        ],
+        "answer": 1,
+        "explanation": "The program's control channel, a private lab address."
+      },
+      {
+        "type": "fill",
+        "prompt": "Question 5: how many rows does the per-event-ID summary return?",
+        "accepted": [
+          "13",
+          "thirteen"
+        ],
+        "explanation": "Eleven IDs on August 4; IDs 3 and 22 a day earlier."
+      },
+      {
+        "type": "choice",
+        "prompt": "Question 5: what's odd about event IDs 3 and 22?",
+        "options": [
+          "They have no UtcTime at all, so they sort last",
+          "They come from a different host than the other IDs",
+          "They're the only IDs with a count above 100",
+          "They're dated August 3, so a timeline puts connections before their program"
+        ],
+        "answer": 3,
+        "explanation": "Check each source's time range before you trust an order of events."
+      },
+      {
+        "type": "choice",
+        "prompt": "Question 8: which row has no start time?",
+        "options": [
+          "psh: services.exe",
+          "reg: reg.exe",
+          "cmd: cmd.exe",
+          "cmd: payload.exe"
+        ],
+        "answer": 0,
+        "explanation": "The recording holds no process-start event for it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Question 8: why is ParentImage empty in every row?",
+        "options": [
+          "A left outer join drops all right-side columns",
+          "Sysmon doesn't record parents for Event ID 1",
+          "The name belongs to the left side; the right one is ParentImage1",
+          "The column is a reserved word and needs brackets"
+        ],
+        "answer": 2,
+        "explanation": "KQL renames a clashing right-side column by adding a 1."
+      },
+      {
+        "type": "fill",
+        "prompt": "Question 9: how many rows do the three recordings hold in all?",
+        "accepted": [
+          "790",
+          "790 rows"
+        ],
+        "explanation": "223 + 275 + 292; the 15 left out are question 5's network and DNS events."
+      },
+      {
+        "type": "choice",
+        "prompt": "Question 10: why did the payload make no DNS query?",
+        "options": [
+          "It connected to an address, not a name",
+          "DNS events were filtered out by Sysmon",
+          "It used SmartScreen to resolve names",
+          "Its DNS events were dated a day earlier"
+        ],
+        "answer": 0,
+        "explanation": "A hunt that starts from DNS logs alone would never have found it."
+      },
+      {
+        "type": "self",
+        "prompt": "Your score out of 10, and three sentences: which question took longest and which result would change your next step.",
+        "expected": "For example: 8 of 10. Question 8 took longest because ParentImage came back empty until I projected ParentImage1. Question 5's dates would make me check each source's time range before building a timeline.",
+        "explanation": "Keep the wrong versions too."
+      }
+    ]
+  }
+}

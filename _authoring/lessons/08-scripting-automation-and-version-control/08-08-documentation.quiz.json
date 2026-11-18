@@ -1,0 +1,226 @@
+{
+  "lesson": "documentation",
+  "sections": {
+    "README and reproducibility": [
+      {
+        "type": "choice",
+        "prompt": "Why is \"Counts failed SSH login attempts per source address\" a better first line than \"Finds the brute force guys\"?",
+        "options": [
+          "It is shorter, so it fits on the first line of the page",
+          "It names the attackers so that they can be blocked",
+          "It's a claim the tool can back up, and leaves judging intent to a person",
+          "It hides what the tool really does from attackers"
+        ],
+        "answer": 2,
+        "explanation": "The tool counts failures; it can't decide intent."
+      },
+      {
+        "type": "choice",
+        "prompt": "A colleague gets 192.0.2.77 4 instead of 3, and sha256sum -c reports sample/auth.log: FAILED. What does that tell you?",
+        "options": [
+          "The sample isn't the published one, so the counts say nothing about the tool",
+          "The tool has a bug that turned the count from 3 into 4",
+          "The published copy is now proven authentic and correct",
+          "sha256sum can't read log files above a certain size"
+        ],
+        "answer": 0,
+        "explanation": "That's the point of checking the data first."
+      },
+      {
+        "type": "choice",
+        "prompt": "What doesn't that FAILED line tell you?",
+        "options": [
+          "Whether the colleague's file differs from the published one",
+          "Which of the files in the folder failed the check",
+          "Why the file changed, or that the published copy is authentic",
+          "Whether expected.txt still matches its own checksum"
+        ],
+        "answer": 2,
+        "explanation": "Someone who changes both the data and SHA256SUMS would pass the check."
+      },
+      {
+        "type": "choice",
+        "prompt": "A manager writes \"no SSH attacks on Tuesday\" after a zero result. Which README section should have stopped that?",
+        "options": [
+          "Known limitations",
+          "Scope and authorization",
+          "Requirements",
+          "Usage example",
+          "Changelog"
+        ],
+        "answer": 0,
+        "explanation": "\"Zero failed attempts in this one auth.log\" is the most the result supports."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Make the tool's folder and its sample data": [
+      {
+        "type": "fill",
+        "prompt": "What line count does wc report for sample/notes.txt?",
+        "accepted": [
+          "5",
+          "five"
+        ],
+        "explanation": "The line is 5, 28, then the file name."
+      }
+    ],
+    "Part 2: Save the expected output, the checksums and the version": [
+      {
+        "type": "choice",
+        "prompt": "Your checksum for sample/notes.txt differs from the lesson's. What does it mean?",
+        "options": [
+          "Your wc is a newer version than GNU coreutils 9.4",
+          "sha256sum uses another algorithm on your system",
+          "expected.txt was saved in the wrong folder",
+          "Your file isn't byte for byte the same as the lesson's"
+        ],
+        "answer": 3,
+        "explanation": "A typo, an extra space or a missing line: exactly what a checksum catches."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which version line does Ubuntu 24.04 print?",
+        "options": [
+          "wc (GNU coreutils) 8.32",
+          "wc (GNU coreutils) 9.4",
+          "wc (BusyBox) 1.36",
+          "wc version 24.04"
+        ],
+        "answer": 1,
+        "explanation": "Only the version line may differ off Ubuntu 24.04."
+      }
+    ],
+    "Part 3: Write the README": [
+      {
+        "type": "choice",
+        "prompt": "Which of these is a valid SPDX license identifier?",
+        "options": [
+          "GPL-3.0-or-later",
+          "Open source license",
+          "Free for anyone",
+          "Use at own risk"
+        ],
+        "answer": 0,
+        "explanation": "MIT and Apache-2.0 are valid too."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which is a strong Known limitations line for wc?",
+        "options": [
+          "None known at this time",
+          "Don't and well-known each count as one word",
+          "Works correctly on any text file",
+          "May contain bugs in some cases"
+        ],
+        "answer": 1,
+        "explanation": "Any honest, specific limitation earns the mark; None does not."
+      },
+      {
+        "type": "self",
+        "prompt": "Does your README have every section from the lesson's example?",
+        "expected": "Yes: a one-sentence purpose, Scope and authorization with a data-handling line, Requirements with your real version line, Usage with your real output, Inputs and outputs, Check that it works, Known limitations, License and Changelog.",
+        "explanation": "Add any section you missed."
+      }
+    ],
+    "Part 4: Run the fresh-copy test": [
+      {
+        "type": "choice",
+        "prompt": "What does the fresh-copy test print?",
+        "options": [
+          "FAILED for both files, then MATCH",
+          "OK for both files, then diff lines",
+          "MATCH alone, with no OK lines",
+          "OK for both files, then MATCH"
+        ],
+        "answer": 3,
+        "explanation": "The checksums pass and the output matches."
+      },
+      {
+        "type": "choice",
+        "prompt": "diff prints lines instead of MATCH. Why?",
+        "options": [
+          "The README's command isn't the one that made expected.txt",
+          "The sample file changed after Part 2 was run",
+          "sha256sum wasn't run before the diff line",
+          "The fresh folder has no SHA256SUMS file"
+        ],
+        "answer": 0,
+        "explanation": "The file name is part of wc's output, so even ./sample/notes.txt differs."
+      }
+    ],
+    "Part 5: Change the data and watch the checks catch it": [
+      {
+        "type": "choice",
+        "prompt": "Which file does sha256sum report as FAILED?",
+        "options": [
+          "expected.txt",
+          "SHA256SUMS",
+          "sample/notes.txt",
+          "README.md"
+        ],
+        "answer": 2,
+        "explanation": "expected.txt still reports OK."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many lines does the new wc line report?",
+        "accepted": [
+          "6",
+          "six"
+        ],
+        "explanation": "With 3 more words."
+      },
+      {
+        "type": "choice",
+        "prompt": "Whose status is the second exit 1?",
+        "options": [
+          "diff's, for differences found",
+          "sha256sum's, for a failed check",
+          "wc's, for a changed file",
+          "The shell's, for a missing file"
+        ],
+        "answer": 0,
+        "explanation": "The first exit 1 is sha256sum's."
+      },
+      {
+        "type": "choice",
+        "prompt": "sample/notes.txt shows OK after the edit. Why?",
+        "options": [
+          "The edit added a blank line, which sha256sum ignores",
+          "sha256sum checks only the first line of each file",
+          "You remade SHA256SUMS after the edit, or ran it in the original folder",
+          "The edit was saved into expected.txt instead"
+        ],
+        "answer": 2,
+        "explanation": "Run pwd; it should end in /m8lab/fresh."
+      }
+    ],
+    "Part 6: Explain the controls": [
+      {
+        "type": "choice",
+        "prompt": "A colleague wants to run the tool on another team's files. Which section and action?",
+        "options": [
+          "Scope and authorization: get that team's owner to approve first",
+          "Known limitations: the tool can't read other teams' files",
+          "Usage: pass the files to the tool as extra arguments",
+          "Requirements: install a newer version of wc first"
+        ],
+        "answer": 0,
+        "explanation": "Record the approval where others can see it."
+      },
+      {
+        "type": "choice",
+        "prompt": "A colleague says equal counts prove the text is the same. Which section and action?",
+        "options": [
+          "Usage: yes; equal counts mean equal text",
+          "Check that it works: yes; MATCH proves it",
+          "Changelog: no; read the version history",
+          "Known limitations: no; run sha256sum -c SHA256SUMS"
+        ],
+        "answer": 3,
+        "explanation": "Swapping one word for another leaves both counts unchanged. \"Nothing found\" isn't \"nothing happened\"."
+      }
+    ]
+  }
+}

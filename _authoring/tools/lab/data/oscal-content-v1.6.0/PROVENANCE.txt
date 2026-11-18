@@ -1,0 +1,18 @@
+Pinned NIST OSCAL content (Module 27, Decision 2A)
+Source repository: https://github.com/usnistgov/oscal-content
+Release tag: v1.6.0 | published: 2026-10-22T22:59:02Z | annotated tag object: 8342d2e4798583f5bbbd1a6dc8b45e31ca0393f8
+Tagged commit: f0de6d8d8c059d374f15e0ae07508d82e370fc1d
+Downloaded from: https://raw.githubusercontent.com/usnistgov/oscal-content/v1.6.0/<path> (paths in list below)
+Downloaded at (UTC): 2026-11-08T00:40:31Z
+Checks: size and git blob SHA of each file match the tag's tree; sha256 computed twice and equal (SHA256SUMS).
+License: repository LICENSE.md (read 2026-11-08 via the GitHub page): public domain in the US as a US government work, and copyright waived worldwide under CC0 1.0 Universal; copying, modifying and redistributing are permitted.
+Metadata quirk: the HIGH baseline profile's metadata title says "Revision 5.1.1" while its version field says 5.2.0 (as published in v1.6.0; not changed here).
+Release notes summary: v1.6.0 patches SP 800-53 v5.2.0 (SI-02(07), SA-24, SA-15(13) fixes) and CSF v2.
+Files (repository path, bytes, git blob):
+  nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json 10448237 55eb9f2506cab43e051eeac6b48496246afcfd2c
+  nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_LOW-baseline_profile.json 7234 84edda2906a0edcb5e180034119e0501fc57691e
+  nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json 10498 f0d1a6ecffa9b033480563a1f46bbac3f4ec7c41
+  nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_HIGH-baseline_profile.json 12492 9e275cbcc1e97e0ad52cb3dbd3cf668d653b409f
+  nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_PRIVACY-baseline_profile.json 6064 63c6ee354dbb2ddf17da03a3d186de26b9fabc2a
+  nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json 341930 c808a0b30f9d8726e3e5309df7d16ef6e2857b7e
+Use: tools/lab/build-800-53-subset.py builds the shipped subset from the 800-53 catalog and baseline profiles. Do not edit these files.

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="560" viewBox="0 0 860 560" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>One process's virtual address space: the stack at high addresses growing down, shared libraries below it, the heap above the program's own regions growing up, and the program file mapped at the bottom with only its code region executable</title>
+<rect x="0" y="0" width="860" height="560" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Inside one process's address space (sleep, from /proc/PID/maps)</text>
+<text x="150" y="62" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">high addresses</text>
+<text x="150" y="505" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">low addresses</text>
+<rect x="270" y="75" width="320" height="60" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="430" y="95" font-size="14" text-anchor="middle" font-weight="bold" fill="#175cd3">[stack]  rw-p</text>
+<text x="430" y="117" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">local variables and return addresses</text>
+<text x="605" y="97" font-size="12" text-anchor="start" font-weight="normal" fill="#475467" font-family="Consolas, Courier New, monospace">7ffd49176000</text>
+<rect x="270" y="175" width="320" height="40" rx="6" fill="#ffffff" stroke="#667085" stroke-width="1" stroke-dasharray="6 5"/>
+<text x="430" y="200.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">unmapped (no page here)</text>
+<rect x="270" y="235" width="320" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="430" y="255" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">shared libraries</text>
+<text x="430" y="277" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">libc.so.6, ld-linux: r-xp code, r--p and rw-p data</text>
+<text x="605" y="257" font-size="12" text-anchor="start" font-weight="normal" fill="#475467" font-family="Consolas, Courier New, monospace">(below the stack)</text>
+<rect x="270" y="325" width="320" height="40" rx="6" fill="#ffffff" stroke="#667085" stroke-width="1" stroke-dasharray="6 5"/>
+<text x="430" y="350.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">unmapped (no page here)</text>
+<rect x="270" y="385" width="320" height="40" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="430" y="403" font-size="14" text-anchor="middle" font-weight="bold" fill="#067647">[heap]  rw-p</text>
+<text x="430" y="419" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">memory allocated while the program runs</text>
+<text x="605" y="407" font-size="12" text-anchor="start" font-weight="normal" fill="#475467" font-family="Consolas, Courier New, monospace">6346593bb000</text>
+<rect x="270" y="445" width="320" height="40" rx="6" fill="#f2f4f7" stroke="#1d2939" stroke-width="2"/>
+<text x="430" y="463" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">program file /usr/bin/sleep</text>
+<text x="430" y="479" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">r--p, r-xp (code), r--p, r--p, rw-p</text>
+<text x="605" y="467" font-size="12" text-anchor="start" font-weight="normal" fill="#475467" font-family="Consolas, Courier New, monospace">634645ffc000</text>
+<line x1="240" y1="95" x2="240" y2="157" stroke="#175cd3" stroke-width="2"/>
+<polygon points="234,157 246,157 240,165" fill="#175cd3"/>
+<text x="232" y="132" font-size="12" text-anchor="end" font-weight="normal" fill="#175cd3">grows down</text>
+<line x1="240" y1="420" x2="240" y2="388" stroke="#067647" stroke-width="2"/>
+<polygon points="234,388 246,388 240,380" fill="#067647"/>
+<text x="232" y="404" font-size="12" text-anchor="end" font-weight="normal" fill="#067647">grows up</text>
+<text x="430" y="530" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Start addresses are from the lesson's run of sleep; ASLR changes them on every run.</text>
+<text x="430" y="548" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Every process has its own private copy of this layout.</text>
+<text x="40" y="110" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">Only the code</text>
+<text x="40" y="126" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">regions are x.</text>
+<text x="40" y="142" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">Stack and heap</text>
+<text x="40" y="158" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">are rw-, not</text>
+<text x="40" y="174" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">executable.</text>
+</svg>

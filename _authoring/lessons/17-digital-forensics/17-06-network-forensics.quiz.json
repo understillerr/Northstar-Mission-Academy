@@ -1,0 +1,176 @@
+{
+  "lesson": "network-forensics",
+  "sections": {
+    "Reconstructing activity from PCAP and Zeek logs": [
+      {
+        "type": "choice",
+        "prompt": "What can a PCAP preserve that a connection summary doesn't?",
+        "options": [
+          "The process that opened each connection on the host",
+          "The identity of every file sent over the connection",
+          "The exact time on the sender's own clock",
+          "Individual packet observations, with headers and captured payload"
+        ],
+        "answer": 3,
+        "explanation": "A connection log condenses activity into fields."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why isn't a directional byte count proof that a particular archive left files02?",
+        "options": [
+          "Traffic can be encrypted, retransmitted, compressed or unrelated",
+          "Byte counts are only recorded for inbound traffic",
+          "Archives are always larger than any single connection",
+          "Zeek drops byte counts for connections over port 443"
+        ],
+        "answer": 0,
+        "explanation": "The wrong direction may also be counted. Get corroborating file or application evidence."
+      },
+      {
+        "type": "choice",
+        "prompt": "How do you compare portal01's November 4 SYN_SENT snapshot with network records?",
+        "options": [
+          "Search the capture for 203.0.113.77 and accept the first match",
+          "Match the process ID 4412 against the capture's packet numbers",
+          "Normalize time, allow for clock error, then match the full connection details",
+          "Compare the snapshot's byte count with the capture's file size"
+        ],
+        "answer": 2,
+        "explanation": "TCP, 10.20.40.15:51544 to 203.0.113.77:443, around 13:20:41 UTC; verify the process association separately."
+      },
+      {
+        "type": "choice",
+        "prompt": "A query finds no files02 traffic. What must you check before interpreting that absence?",
+        "options": [
+          "Capture interval, sensor path, both directions, loss, filter, clocks and address mapping",
+          "Only the display filter, since everything else is fixed by the capture",
+          "Nothing: an empty query shows no transfer happened",
+          "Only that the capture file's SHA-256 still matches"
+        ],
+        "answer": 0,
+        "explanation": "State the dataset's scope before you treat absence as meaningful."
+      }
+    ]
+  },
+  "tryit": {
+    "Try it": [
+      {
+        "type": "choice",
+        "prompt": "Step 1: which packets does the one-direction read show?",
+        "options": [
+          "Only packets from 203.0.113.77.443",
+          "Packets in both directions",
+          "Only packets from 10.20.40.15.51544",
+          "Only the SYN and the SYN-ACK"
+        ],
+        "answer": 2,
+        "explanation": "The real run printed six packets, all from 10.20.40.15.51544 to 203.0.113.77.443."
+      },
+      {
+        "type": "choice",
+        "prompt": "Step 1: what does this view leave out?",
+        "options": [
+          "The responder's SYN-ACK, its acknowledgement and its 13-byte reply",
+          "The originator's 4096-byte data packet and its closing FIN",
+          "The first SYN and the timestamp it was sent at",
+          "Nothing: one direction shows the whole exchange"
+        ],
+        "answer": 0,
+        "explanation": "Relative sequence numbers can also differ between filtered views."
+      },
+      {
+        "type": "fill",
+        "prompt": "Step 1: what length does the third packet (Flags [P.]) have?",
+        "accepted": [
+          "4096",
+          "length 4096"
+        ],
+        "explanation": "It's the originator's data."
+      },
+      {
+        "type": "choice",
+        "prompt": "Step 2: what observed span did the real run print?",
+        "options": [
+          "7.0 seconds",
+          "6177 seconds",
+          "4.109 seconds",
+          "0.003184 seconds"
+        ],
+        "answer": 3,
+        "explanation": "The span includes closing packets."
+      },
+      {
+        "type": "choice",
+        "prompt": "Step 2: why is lab.pcap 6177 bytes against 4,109 captured payload bytes?",
+        "options": [
+          "The payload was compressed before tcpdump wrote it to the file",
+          "It also holds file and record headers and every packet's own headers",
+          "Zeek adds its own metadata to every capture file it reads",
+          "The file stores each packet twice, once per direction"
+        ],
+        "answer": 1,
+        "explanation": "Including packets this filter doesn't show."
+      },
+      {
+        "type": "fill",
+        "prompt": "Step 3: how many packets does syn-only.pcap hold?",
+        "accepted": [
+          "4",
+          "four"
+        ],
+        "explanation": "All Flags [S], seq 1000000000."
+      },
+      {
+        "type": "choice",
+        "prompt": "Step 3: what are the gaps between the SYNs?",
+        "options": [
+          "1, 2 and 4 seconds",
+          "1, 1 and 1 seconds",
+          "2, 4 and 8 seconds",
+          "4, 2 and 1 seconds"
+        ],
+        "answer": 0,
+        "explanation": "A teaching choice following RFC 6298's doubling; real clients differ."
+      },
+      {
+        "type": "fill",
+        "prompt": "Step 3: what does the summary show for resp_pkts?",
+        "accepted": [
+          "0",
+          "zero"
+        ],
+        "explanation": "orig_pkts is 4 and the observed span 7.0 seconds."
+      },
+      {
+        "type": "choice",
+        "prompt": "Step 3: what can the file not say?",
+        "options": [
+          "Whether the SYN was sent from 10.20.40.15 or from another host",
+          "Why no reply came: a block, a lost reply or a silent server look the same",
+          "How many times the SYN was sent before the capture ended",
+          "What destination port the connection attempts were aimed at"
+        ],
+        "answer": 1,
+        "explanation": "A sensor on another path might have seen a reply."
+      },
+      {
+        "type": "choice",
+        "prompt": "Step 3: what does the build step show about a PCAP and its hash?",
+        "options": [
+          "The hash proves the capture came from a real sensor",
+          "tcpdump refuses files that weren't captured live",
+          "A valid PCAP header proves where the file came from",
+          "The hash proves only that the file hasn't changed since hashing"
+        ],
+        "answer": 3,
+        "explanation": "Where a PCAP came from has to be shown by its custody record, not by the file."
+      },
+      {
+        "type": "self",
+        "prompt": "Step 3: write your observation, the two-sentence Northstar conclusion and the next evidence.",
+        "expected": "Observation: this file holds one repeated connection attempt and no reply; it can't say why. Northstar: the supplied November 4 host snapshot records portal01 attempting a TCP connection to 203.0.113.77:443, and completion is unconfirmed. Whether the files02 archive left the server remains unresolved. Next: time-matched sensor coverage for both hosts, address mappings, and application or destination evidence for files02.",
+        "explanation": "Check that the lab file and the Northstar conclusion stay separate."
+      }
+    ]
+  }
+}

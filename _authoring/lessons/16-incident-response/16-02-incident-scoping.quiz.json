@@ -1,0 +1,222 @@
+{
+  "lesson": "incident-scoping",
+  "sections": {
+    "Scope and timeline": [
+      {
+        "type": "choice",
+        "prompt": "Why would scoping by the alert's IP address alone have missed a compromised machine?",
+        "options": [
+          "The address was spoofed by the attacker from outside",
+          "The proxy logs record host names, not addresses",
+          "The alert named the wrong address by mistake",
+          "The address belonged to ws21 until 10:31 and to ws09 afterwards"
+        ],
+        "answer": 3,
+        "explanation": "The DHCP leases showed it; the 08:43 and 11:20 proxy lines came from different machines."
+      },
+      {
+        "type": "fill",
+        "prompt": "The portal log says the first export was at 02:19 Arizona time (-07:00). What is that in UTC?",
+        "accepted": [
+          "09:19",
+          "09:19 UTC"
+        ],
+        "explanation": "35 minutes after the 08:44 click."
+      },
+      {
+        "type": "choice",
+        "prompt": "Without that conversion, what would the timeline suggest?",
+        "options": [
+          "The exports came a day later than they did, after detection",
+          "The exports came before the phishing, as if the account was already compromised",
+          "Nothing would change, since all the logs use one time zone",
+          "The attacker exported from Arizona, not from 203.0.113.77"
+        ],
+        "answer": 1,
+        "explanation": "Seven hours earlier than they happened."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is \"the attack began at 08:43\" only low confidence?",
+        "options": [
+          "Only the sources searched say so; earlier activity may sit in others",
+          "The proxy clock is known to run eight minutes slow",
+          "The DHCP lease for ws21 started after 08:43",
+          "mpatel denied clicking the link in an interview"
+        ],
+        "answer": 0,
+        "explanation": "Next: the mail logs for the lookalike link or sender, and other users' sign-ins from 203.0.113.77."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Pivot from the attacker's address": [
+      {
+        "type": "fill",
+        "prompt": "How many rounds does it take?",
+        "accepted": [
+          "4",
+          "four"
+        ],
+        "explanation": "The last ends new: none, with the same 12 events."
+      },
+      {
+        "type": "choice",
+        "prompt": "Does pivoting from the outside address reach the same scope?",
+        "options": [
+          "No: it misses ws09 and tgray entirely",
+          "Yes, the same scope in a different order",
+          "No: it adds bcole to the scope as well",
+          "Yes, but only after six rounds"
+        ],
+        "answer": 1,
+        "explanation": "Pivoting from any confirmed indicator reaches the same scope here."
+      }
+    ],
+    "Part 2: Pivot from the IP address alone": [
+      {
+        "type": "choice",
+        "prompt": "Which value is scope creep?",
+        "options": [
+          "203.0.113.77",
+          "tgray",
+          "ws21",
+          "10.20.30.43"
+        ],
+        "answer": 3,
+        "explanation": "It came in only because ws09 used it earlier in the day."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is it scope creep?",
+        "options": [
+          "Nothing shows attacker activity on it; it's context until evidence says otherwise",
+          "It's an outside address, so it can't be part of an internal incident",
+          "It belongs to a printer, which can't be compromised",
+          "It appears in the proxy log but not in the DHCP log"
+        ],
+        "answer": 0,
+        "explanation": "tgray's 08:05 sign-in and the 08:47 intranet visit."
+      }
+    ],
+    "Part 3: Put the address on the right machine": [
+      {
+        "type": "choice",
+        "prompt": "A firewall alert names 10.20.30.41 at 10:45:00 UTC. Which machine held it?",
+        "options": [
+          "ws21",
+          "Unknown",
+          "ws09",
+          "Outside"
+        ],
+        "answer": 2,
+        "explanation": "The latest lease record at or before then is ws09's, at 10:31:15."
+      },
+      {
+        "type": "choice",
+        "prompt": "A help-desk ticket names it at 07:50:00 UTC. What's the right reading?",
+        "options": [
+          "Unknown: the first lease is at 07:58:02, so get earlier DHCP logs",
+          "Outside: scope.py prints (outside), so it's an external host",
+          "ws21: the first lease record shows ws21 had it all morning",
+          "ws09: the address went back to ws09 overnight"
+        ],
+        "answer": 0,
+        "explanation": "scope.py prints (outside), which is wrong: 10.20.30.41 is a private address (Lesson 4.2)."
+      }
+    ],
+    "Part 4: A late batch of sign-ins": [
+      {
+        "type": "fill",
+        "prompt": "How many rounds does scoping need now?",
+        "accepted": [
+          "5",
+          "five"
+        ],
+        "explanation": "Round 4 adds bcole; the timeline gains a 13th line."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the new line add, and what doesn't it show?",
+        "options": [
+          "A third workstation; nothing shows which user was on it",
+          "A second outside address; nothing shows who owns it",
+          "A third account, bcole; nothing shows how its password was taken",
+          "A third dataset export; nothing shows where it went"
+        ],
+        "answer": 2,
+        "explanation": "No proxy line ties bcole to the lookalike page."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the 12:31:02 time matter?",
+        "options": [
+          "It's after the 12:10 detection, so the attacker was still active",
+          "It's before the first phishing click, so the timeline is wrong",
+          "It's during the portal's backup window, so it's benign",
+          "It's the same minute as tgray's export, so it's a duplicate"
+        ],
+        "answer": 0,
+        "explanation": "That matters for containment (Lesson 16.3)."
+      }
+    ],
+    "Part 5: Calculate dwell time": [
+      {
+        "type": "choice",
+        "prompt": "What dwell time does the run print from the first visit?",
+        "options": [
+          "2:57:55",
+          "3:47:02",
+          "0:35:00",
+          "3:26:09"
+        ],
+        "answer": 3,
+        "explanation": "From the first sign-in it's 2:57:55."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which start should you report?",
+        "options": [
+          "Always the first sign-in, never the visit",
+          "Either, as long as you say which you used",
+          "Always the visit, never the first sign-in",
+          "The bcole sign-in, as the latest evidence"
+        ],
+        "answer": 1,
+        "explanation": "The visit is when the compromise began; the sign-in is when the attacker first used the access."
+      },
+      {
+        "type": "choice",
+        "prompt": "Does bcole's 12:31 sign-in change the dwell time?",
+        "options": [
+          "No: dwell time ends at detection",
+          "Yes: it adds 21 minutes to it",
+          "Yes: it moves the start later",
+          "No: bcole is out of scope"
+        ],
+        "answer": 0,
+        "explanation": "It shows the attacker still had access after detection."
+      }
+    ],
+    "Part 6: Write it up for the incident commander": [
+      {
+        "type": "choice",
+        "prompt": "Is \"mpatel's password was captured\" an observation or an inference?",
+        "options": [
+          "An observation: the proxy log records the password field",
+          "An inference: the proxy log shows a form posted, not what was in it",
+          "An observation: the sign-in log proves the password was used",
+          "Neither: it's out of scope until mpatel is interviewed"
+        ],
+        "answer": 1,
+        "explanation": "Label it as an inference."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the five-line UTC timeline and the two-or-three-sentence message to the incident commander.",
+        "expected": "Scope as of 12:31 UTC: three accounts (mpatel, tgray, bcole), two workstations (ws21, ws09) and one outside address, 203.0.113.77; two datasets exported. bcole's sign-in at 12:31 came after our 12:10 detection, so the attacker still has access, and we don't yet know how bcole's password was taken. Next: search the mail logs for the lookalike link to find every recipient.",
+        "explanation": "Every timeline line needs a UTC time, a source and a label."
+      }
+    ]
+  }
+}

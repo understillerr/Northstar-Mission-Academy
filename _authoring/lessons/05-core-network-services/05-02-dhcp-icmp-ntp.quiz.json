@@ -1,0 +1,318 @@
+{
+  "lesson": "dhcp-icmp-ntp",
+  "sections": {
+    "DHCP leases": [
+      {
+        "type": "choice",
+        "prompt": "Why does a DHCP client send its Discover from 0.0.0.0 to 255.255.255.255?",
+        "options": [
+          "0.0.0.0 tells the server to pick the address at random",
+          "Broadcast stops a rogue server from hearing the request",
+          "The router forwards only broadcasts to the DHCP server",
+          "It has no address and doesn't know where the server is"
+        ],
+        "answer": 3,
+        "explanation": "It can't use an address it doesn't have, so the source is 0.0.0.0, and it broadcasts so every host on the local network, including any DHCP server, receives it."
+      },
+      {
+        "type": "fill",
+        "prompt": "A client got a 3,600-second lease. After how many seconds will it first try to renew, with the RFC 2131 defaults?",
+        "accepted": [
+          "1800",
+          "1800 seconds",
+          "30 minutes"
+        ],
+        "explanation": "RFC 2131 sets T1 by default to half the lease time: 1,800 seconds, 30 minutes."
+      },
+      {
+        "type": "choice",
+        "prompt": "A rogue DHCP server hands out correct addresses but sets option 6 to the attacker's machine. What does the attacker gain?",
+        "options": [
+          "Control of the switch, so every port joins the attacker's VLAN",
+          "Control of name lookups, so victims can be sent to fake servers",
+          "The victims' passwords, read straight from the DHCP Request",
+          "Nothing, because option 6 only sets the client's host name"
+        ],
+        "answer": 1,
+        "explanation": "Option 6 is the DNS server. The attacker answers DNS queries with addresses of their choosing."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which switch feature stops a rogue server's DHCP replies from reaching clients?",
+        "options": [
+          "DHCP snooping: replies on untrusted ports are dropped",
+          "Port mirroring: replies are copied to the security team",
+          "Spanning tree: the rogue port is blocked as a loop",
+          "Option 54: the client checks the Server-ID's signature"
+        ],
+        "answer": 0,
+        "explanation": "Only the real server, on a trusted port, can reach clients. DHCP carries no signature, so the defense sits in the switch."
+      }
+    ],
+    "ICMP and ICMPv6": [
+      {
+        "type": "choice",
+        "prompt": "A ping reports \"Destination Host Unreachable\" from your default gateway's address. Did the echo request reach the server?",
+        "options": [
+          "Yes: the server answered with an error instead of a reply",
+          "No: it got as far as the gateway, which couldn't deliver it",
+          "Yes: the gateway forwarded it and the reply was lost",
+          "No: it never left your machine because ARP failed locally"
+        ],
+        "answer": 1,
+        "explanation": "The error came from the gateway, so the packet got that far. The gateway usually got no answer to its ARP request on the server's network. The error's source shows where delivery failed."
+      },
+      {
+        "type": "choice",
+        "prompt": "A colleague proposes dropping all ICMPv6 at the firewall. Which two things would break?",
+        "options": [
+          "IPv6 DNS lookups and DHCPv6 address leases",
+          "TLS certificate checks and NTP time sync",
+          "IPv4 ARP and IPv4 ping to outside hosts",
+          "IPv6 Neighbor Discovery and path MTU discovery"
+        ],
+        "answer": 3,
+        "explanation": "Hosts couldn't find each other's MAC addresses or their routers, and without packet too big messages large-packet connections hang. Traceroute's error reports vanish too."
+      },
+      {
+        "type": "choice",
+        "prompt": "A workstation sends thousands of 1,000-byte echo requests per hour to one internet address. Which ATT&CK technique describes it?",
+        "options": [
+          "Non-Application Layer Protocol (T1095)",
+          "Exfiltration over a web service, by HTTPS upload",
+          "Network service discovery, by port scanning",
+          "Remote system discovery, by ping sweeps"
+        ],
+        "answer": 0,
+        "explanation": "Normal ping is small and occasional. Large, steady echo traffic to one outside address is a classic way to hide data or commands inside ICMP. Next, find which program sends it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the source address of an ICMP error tell you?",
+        "options": [
+          "Which program on your machine sent the probe",
+          "Whether the destination host is switched off",
+          "Where along the path delivery failed",
+          "How many hops the reply took to come back"
+        ],
+        "answer": 2,
+        "explanation": "The device that couldn't deliver the packet sends the error, so its address marks the failure point."
+      }
+    ],
+    "NTP and time evidence": [
+      {
+        "type": "fill",
+        "prompt": "t1 = 100.000, t2 = 160.010, t3 = 160.012, t4 = 100.022 seconds. What is the clock offset, in seconds?",
+        "accepted": [
+          "60",
+          "+60",
+          "60.000"
+        ],
+        "explanation": "((t2 minus t1) plus (t3 minus t4)) / 2 = (60.010 plus 59.990) / 2 = 60.000. Positive: the server is ahead. The delay is 0.020 s."
+      },
+      {
+        "type": "choice",
+        "prompt": "With that +60-second offset, which clock is ahead?",
+        "options": [
+          "The server's clock",
+          "The client's clock",
+          "Neither: the delay cancels it",
+          "Both drift equally each way"
+        ],
+        "answer": 0,
+        "explanation": "A positive offset means the server's time is later than the client's."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why would shifting a domain-joined workstation's clock by ten minutes cause login failures?",
+        "options": [
+          "NTP locks the account after the clock moves more than five minutes",
+          "DHCP leases expire early and the workstation loses its address",
+          "Kerberos rejects timestamps outside the allowed skew, 300 s by default in MIT Kerberos",
+          "TLS certificates are revoked whenever the clock jumps forward"
+        ],
+        "answer": 2,
+        "explanation": "Ten minutes from the domain controller makes the workstation's requests look stale or from the future."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does NTS protect, and what can't it stop according to RFC 8915?",
+        "options": [
+          "It stops forged or altered NTP packets; it can't stop delay attacks",
+          "It encrypts the time value; it can't stop forged server replies",
+          "It signs the client's clock; it can't stop a rogue NTP server",
+          "It hides NTP from capture; it can't stop clock drift on the host"
+        ],
+        "answer": 0,
+        "explanation": "NTS proves packets came from an identified server and answer the client's own request. Holding packets back unevenly in one direction still skews the result."
+      }
+    ]
+  },
+  "tryit": {
+    "Try it": [
+      {
+        "type": "format",
+        "prompt": "1. Write the transaction ID from your four BOOTP lines.",
+        "pattern": "^0x[0-9a-f]{8}$",
+        "example": "0xfd380d34",
+        "explanation": "The xid changes every run, but all four lines (Discover, Offer, Request, ACK) carry the same one."
+      },
+      {
+        "type": "format",
+        "prompt": "1. Write the address the server leased to 02:00:00:00:30:99.",
+        "pattern": "^10\\.20\\.30\\.(1[0-4][0-9]|150)$",
+        "example": "10.20.30.135",
+        "explanation": "The server picked one from its pool, 10.20.30.100 to 10.20.30.150; dumpleases pairs the MAC with the same address."
+      },
+      {
+        "type": "fill",
+        "prompt": "1. What lease time does the Offer carry, in seconds?",
+        "accepted": [
+          "1200",
+          "1200 seconds",
+          "20 minutes"
+        ],
+        "explanation": "Lease-Time (51) is 1200 in both the Offer and the ACK."
+      },
+      {
+        "type": "choice",
+        "prompt": "1. When will the client first try to renew?",
+        "options": [
+          "1,200 seconds after the Discover",
+          "300 seconds after the Offer arrives",
+          "1,800 seconds after the ACK's timestamp",
+          "600 seconds after the ACK's timestamp"
+        ],
+        "answer": 3,
+        "explanation": "T1 is half the lease: 600 seconds. An ACK at 14:05:12 UTC means renewal at 14:15:12 UTC."
+      },
+      {
+        "type": "self",
+        "prompt": "1. Write your evidence statement: \"At [time and time zone], [IP] was leased to [MAC].\"",
+        "expected": "At 02:16:08 UTC on 2026-11-13, 10.20.30.135 was leased to 02:00:00:00:30:99. (Your time and address differ.)",
+        "explanation": "It names the UTC time, the IP and the MAC, and nothing more: it doesn't name a person."
+      },
+      {
+        "type": "fill",
+        "prompt": "2. Option number of the line that sends the laptop's traffic to other networks (Default-Gateway).",
+        "accepted": [
+          "3",
+          "option 3"
+        ],
+        "explanation": "A rogue server putting its own address in option 3 would receive all the laptop's off-network traffic."
+      },
+      {
+        "type": "fill",
+        "prompt": "2. Option number of the line that sets the laptop's name server (Domain-Name-Server).",
+        "accepted": [
+          "6",
+          "option 6"
+        ],
+        "explanation": "A rogue server putting its own address in option 6 would answer every name lookup."
+      },
+      {
+        "type": "choice",
+        "prompt": "2. Does any field in the Offer prove it came from Northstar's real server?",
+        "options": [
+          "Yes: Server-ID (54) carries the server's signature",
+          "No: Server-ID (54) is just an address the sender writes in",
+          "Yes: the Magic Cookie identifies the real server",
+          "Yes: the xid can only be issued by the real server"
+        ],
+        "answer": 1,
+        "explanation": "DHCP carries no password or signature. That's why the defense is DHCP snooping in the switch, not anything in the packet."
+      },
+      {
+        "type": "choice",
+        "prompt": "3. Which messages in icmp.pcap are Neighbor Discovery?",
+        "options": [
+          "Neighbor solicitation and neighbor advertisement",
+          "Echo request and echo reply",
+          "Destination unreachable and time exceeded",
+          "Packet too big and echo request"
+        ],
+        "answer": 0,
+        "explanation": "The router solicitations are part of IPv6 router discovery; echo request and reply are ping."
+      },
+      {
+        "type": "choice",
+        "prompt": "3. What are the extra neighbor solicitations sent from :: doing?",
+        "options": [
+          "Asking the router for a global IPv6 address by broadcast",
+          "Checking that no other host already uses the new link-local address",
+          "Pinging every host on the link to build a neighbor table",
+          "Reporting that the interface failed to start"
+        ],
+        "answer": 1,
+        "explanation": "They come from the two new interfaces starting up; the router solicitations from the link-local addresses ask whether a router is there."
+      },
+      {
+        "type": "choice",
+        "prompt": "3. If the router dropped every ICMPv6 message, which message would never get its answer?",
+        "options": [
+          "The router solicitation to ff02::2",
+          "The echo reply from 2001:db8:30::1",
+          "The neighbor advertisement for 2001:db8:30::70",
+          "The neighbor solicitation for 2001:db8:30::1"
+        ],
+        "answer": 3,
+        "explanation": "With no neighbor advertisement the workstation never learns the router's MAC, so the IPv6 ping never leaves and gets no reply."
+      },
+      {
+        "type": "fill",
+        "prompt": "4. What marker does traceroute print after each answered probe at hop 1? Give the two characters.",
+        "accepted": [
+          "!N",
+          "! N"
+        ],
+        "explanation": "!N means network unreachable. A * instead is a probe that got no answer in time (rate limiting)."
+      },
+      {
+        "type": "choice",
+        "prompt": "4. Which ICMP message produced !N?",
+        "options": [
+          "Destination unreachable, type 3, code 0 (net unreachable)",
+          "Time exceeded, type 11, code 0 (TTL expired in transit)",
+          "Destination unreachable, type 3, code 1 (host unreachable)",
+          "Echo reply, type 0, code 0, sent by the router"
+        ],
+        "answer": 0,
+        "explanation": "The router answered the probes the same way it answered the pings to 10.20.50.5, so traceroute stopped at hop 1."
+      },
+      {
+        "type": "fill",
+        "prompt": "5. What offset did you calculate, in seconds?",
+        "accepted": [
+          "400",
+          "+400",
+          "+400.000"
+        ],
+        "explanation": "t2 minus t1 and t3 minus t1 are both about +400.000; (400 plus 400) / 2 = 400, the same as the script."
+      },
+      {
+        "type": "choice",
+        "prompt": "5. Which clock is ahead, and by how much?",
+        "options": [
+          "The local machine, by 6 minutes 40 seconds",
+          "The server, by 4 minutes",
+          "The server, by 6 minutes 40 seconds",
+          "The local machine, by 400 milliseconds"
+        ],
+        "answer": 2,
+        "explanation": "+400 seconds means the server's time is 400 s later than the local time."
+      },
+      {
+        "type": "choice",
+        "prompt": "5. If a domain controller used this server while workstations used a correct source, would Kerberos logins still work?",
+        "options": [
+          "No: 400 seconds is more than the 5-minute (300 s) default skew",
+          "Yes: 400 seconds is inside the 10-minute default skew",
+          "Yes: Kerberos ignores skew when the DC is the time source",
+          "No: any skew above 60 seconds always fails Kerberos"
+        ],
+        "answer": 0,
+        "explanation": "The fix is to point the domain controller at a correct, trusted time source, not to widen the allowed skew."
+      }
+    ]
+  }
+}

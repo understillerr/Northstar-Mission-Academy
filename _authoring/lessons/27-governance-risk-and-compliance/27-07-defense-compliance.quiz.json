@@ -1,0 +1,219 @@
+{
+  "lesson": "defense-compliance",
+  "sections": {
+    "CUI, DFARS and CMMC": [
+      {
+        "type": "choice",
+        "prompt": "A colleague says, \"CMMC was suspended in July, so the 800-171 work can wait.\" Which layer was suspended?",
+        "options": [
+          "Only CMMC Phase 2 and later, the schedule for third-party certification",
+          "All of CMMC, including the Phase 1 self-assessment requirement",
+          "DFARS 252.204-7012, until the CMMC review is published",
+          "SP 800-171 itself, while Revision 3 replaces Revision 2"
+        ],
+        "answer": 0,
+        "explanation": "DFARS 252.204-7012, SP 800-171 and the Phase 1 self-assessment requirements still apply."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the 72-hour reporting requirement create work long before any incident?",
+        "options": [
+          "The contractor must rehearse a report with the Department every 72 days",
+          "The 72 hours start when the contract is signed, not at the incident",
+          "The Department audits each contractor's report template every year",
+          "The report needs a certificate, a way to detect and scope, and 90 days of preserved data"
+        ],
+        "answer": 3,
+        "explanation": "None of it can be arranged inside 72 hours."
+      },
+      {
+        "type": "choice",
+        "prompt": "A solicitation says \"NIST SP 800-171\" with no revision. What do you check first?",
+        "options": [
+          "Nothing: the newest revision always applies the day it is published",
+          "Which revision the solicitation and contracting officer mean, and the CMMC level's revision",
+          "Only the revision the company used for its last self-assessment",
+          "Which revision the prime contractor's own SSP was written against"
+        ],
+        "answer": 1,
+        "explanation": "In November 2026 that was Revision 2 for CMMC Level 2."
+      }
+    ],
+    "STIGs, POA&Ms and SSPs": [
+      {
+        "type": "choice",
+        "prompt": "The scan reported 9 failures and 201 not-applicable rules. Why is \"9 findings\" the wrong summary?",
+        "options": [
+          "It reports 9 of 239 and is silent on the 204 rules that got no answer",
+          "Only CAT I failures count as findings in a STIG summary",
+          "The 201 not-applicable rules are all findings in WSL2",
+          "Two of the 9 failures were errors, not real findings"
+        ],
+        "answer": 0,
+        "explanation": "The accurate summary gives all five counts and says the scan covers little of the STIG here."
+      },
+      {
+        "type": "choice",
+        "prompt": "Of the two CAT I findings, which would you fix on this system?",
+        "options": [
+          "Disk encryption; the nullok setting is handled by the Windows host",
+          "The nullok empty-password setting; disk encryption is the Windows host's",
+          "Both: every CAT I finding must be fixed on the system itself",
+          "Neither: CAT I findings in WSL2 are always not applicable"
+        ],
+        "answer": 1,
+        "explanation": "Point the encryption record to the host's BitLocker status, and evidence that claim."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is missing from \"3.5.7: Password complexity is enforced on all systems\"?",
+        "options": [
+          "Only the date the statement was written and the author's name",
+          "The CMMC level and the contracting officer's approval",
+          "Nothing: an SSP statement only names the requirement and its status",
+          "Which systems, the mechanism, configured values, exceptions and how to verify"
+        ],
+        "answer": 3,
+        "explanation": "As written, nobody could test the sentence or find it false."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Run the STIG scan and read all five numbers": [
+      {
+        "type": "fill",
+        "prompt": "In the course's WSL2 run, how many of the 239 selected rules have a pass or fail answer?",
+        "accepted": [
+          "35",
+          "thirty-five"
+        ],
+        "explanation": "26 pass and 9 fail."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the largest group, and why?",
+        "options": [
+          "notapplicable (201): most rules are written for a full machine, and WSL2 isn't treated as one",
+          "fail (9): WSL2 ships with insecure defaults that the STIG rejects",
+          "pass (26): Ubuntu 24.04 meets most of the STIG out of the box",
+          "notchecked (2): the scanner needs root to test most rules"
+        ],
+        "answer": 0,
+        "explanation": "To get answers, scan a real Ubuntu 24.04 machine or VM in scope and check the two notchecked rules by hand."
+      }
+    ],
+    "Part 2: List the CAT II findings and sort them": [
+      {
+        "type": "choice",
+        "prompt": "UBTU-24-100510, AppArmor is not active. How would you sort it?",
+        "options": [
+          "Document it as handled elsewhere",
+          "Not applicable to how the system is used",
+          "Fix it on this system"
+        ],
+        "answer": 2,
+        "explanation": "AppArmor and log-file permissions are settings on this system."
+      },
+      {
+        "type": "choice",
+        "prompt": "UBTU-24-100650, the nss-sss and pam-sss packages. How would you sort them on a standalone lab system?",
+        "options": [
+          "Fix it on this system",
+          "Not applicable to how the system is used",
+          "Document it as handled elsewhere"
+        ],
+        "answer": 1,
+        "explanation": "They matter only if the system joins a central directory; write the reason down."
+      },
+      {
+        "type": "choice",
+        "prompt": "UBTU-24-200680, the SSH login banner, where WSL2 runs no SSH server. How would you sort it?",
+        "options": [
+          "Fix it on this system",
+          "Document it as handled elsewhere",
+          "Not applicable to how the system is used"
+        ],
+        "answer": 2,
+        "explanation": "Each not applicable is a claim someone can check, so the reason is part of the record."
+      }
+    ],
+    "Part 3: Check five Windows items by hand": [
+      {
+        "type": "choice",
+        "prompt": "Which of the five Windows items was not a finding on the course's VM?",
+        "options": [
+          "WN11-00-000160, SMB version 1 disabled",
+          "WN11-AC-000035, password length of 14",
+          "WN11-AC-000010, lockout after 3 attempts",
+          "WN11-CC-000326, script block logging"
+        ],
+        "answer": 0,
+        "explanation": "The other four were findings on a default install."
+      },
+      {
+        "type": "choice",
+        "prompt": "Your lockout threshold shows Never. What is the result?",
+        "options": [
+          "Not a finding: Never means no lockout can be abused",
+          "Not applicable: lockout is set by domain policy only",
+          "A notchecked rule that needs an elevated window",
+          "A finding: Never is the value 0, which the rule counts"
+        ],
+        "answer": 3,
+        "explanation": "The rule requires 3 or fewer bad attempts, and not 0."
+      },
+      {
+        "type": "choice",
+        "prompt": "A rule's text has changed in a newer STIG release. What do you do?",
+        "options": [
+          "Keep the lesson's text, which the course checked",
+          "Use the newer text and note the difference",
+          "Mark the rule not applicable until it settles",
+          "Drop the rule from your table entirely"
+        ],
+        "answer": 1,
+        "explanation": "Your table names the STIG release you checked against."
+      }
+    ],
+    "Part 4: Write one POA&M entry and one SSP statement": [
+      {
+        "type": "self",
+        "prompt": "Write a POA&M entry (the lesson's ten fields) and an SSP statement (status, implementation, gap, verification) for one finding, for a made-up company.",
+        "expected": "Compare yours with the lesson's pair. The two records point at each other, name an owner, set dates inside 180 days, and give a verification step someone else could run. The usual gaps are no named owner, a completion date with no steps before it, and a verification line that says \"confirm it works\".",
+        "explanation": "If you can't name a verification command, go back to the rule's check text."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which verification line is good enough?",
+        "options": [
+          "A command someone else can run, with the expected result",
+          "Confirm it works after the change is made",
+          "The system owner signs off that it is fixed",
+          "Check again at the next annual assessment"
+        ],
+        "answer": 0,
+        "explanation": "\"Confirm it works\" is one of the usual gaps."
+      }
+    ],
+    "Part 5: Date the status yourself": [
+      {
+        "type": "self",
+        "prompt": "Write three sentences, each beginning with today's date: the CMMC phase, what a contractor handling CUI must do today, and what has changed since November 15, 2026.",
+        "expected": "On November 15, 2026: the program is paused in Phase 1; a contractor handling CUI must protect it under DFARS 252.204-7012, self-assess against SP 800-171 Revision 2 where its contracts require CMMC Level 2 (Self), and enter and affirm the result in SPRS; the task force's results had not been published. Yours should carry your own date and the address of the page you read.",
+        "explanation": "Date every status sentence."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where should the status come from?",
+        "options": [
+          "A vendor's weekly CMMC summary",
+          "The Department's About CMMC page",
+          "The lesson's own November text",
+          "A colleague's notes from July"
+        ],
+        "answer": 1,
+        "explanation": "Commercial summaries read the same week disagreed with each other on details."
+      }
+    ]
+  }
+}

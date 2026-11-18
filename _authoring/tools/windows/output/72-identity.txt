@@ -1,0 +1,172 @@
+﻿PS> whoami
+NSLAB-PC\learner
+
+
+PS> whoami /user
+
+USER INFORMATION
+----------------
+
+User Name      SID                                       
+============== ==========================================
+NSLAB-PC\learner S-1-5-21-1000000001-2000000002-3000000003-1001
+
+
+PS> whoami /groups
+
+GROUP INFORMATION
+-----------------
+
+Group Name                                                    Type             SID                                                                                                          Attributes                                                     
+============================================================= ================ ============================================================================================================ ===============================================================
+Mandatory Label\High Mandatory Level                          Label            S-1-16-12288                                                                                                                                                                
+Everyone                                                      Well-known group S-1-1-0                                                                                                      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Local account and member of Administrators group Well-known group S-1-5-114                                                                                                    Mandatory group, Enabled by default, Enabled group             
+BUILTIN\Administrators                                        Alias            S-1-5-32-544                                                                                                 Mandatory group, Enabled by default, Enabled group, Group owner
+BUILTIN\Users                                                 Alias            S-1-5-32-545                                                                                                 Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\INTERACTIVE                                      Well-known group S-1-5-4                                                                                                      Mandatory group, Enabled by default, Enabled group             
+CONSOLE LOGON                                                 Well-known group S-1-2-1                                                                                                      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Authenticated Users                              Well-known group S-1-5-11                                                                                                     Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\This Organization                                Well-known group S-1-5-15                                                                                                     Mandatory group, Enabled by default, Enabled group             
+MicrosoftAccount\learner@example.com                        User             S-1-11-96-3623454863-58364-18864-2661722203-1597581903-2049882146-3254289476-3546519435-2935585296-817551007 Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Local account                                    Well-known group S-1-5-113                                                                                                    Mandatory group, Enabled by default, Enabled group             
+LOCAL                                                         Well-known group S-1-2-0                                                                                                      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Cloud Account Authentication                     Well-known group S-1-5-64-36                                                                                                  Mandatory group, Enabled by default, Enabled group             
+
+
+PS> whoami /priv
+
+PRIVILEGES INFORMATION
+----------------------
+
+Privilege Name                            Description                                                        State   
+========================================= ================================================================== ========
+SeLockMemoryPrivilege                     Lock pages in memory                                               Disabled
+SeIncreaseQuotaPrivilege                  Adjust memory quotas for a process                                 Disabled
+SeSecurityPrivilege                       Manage auditing and security log                                   Disabled
+SeTakeOwnershipPrivilege                  Take ownership of files or other objects                           Disabled
+SeLoadDriverPrivilege                     Load and unload device drivers                                     Disabled
+SeSystemProfilePrivilege                  Profile system performance                                         Disabled
+SeSystemtimePrivilege                     Change the system time                                             Disabled
+SeProfileSingleProcessPrivilege           Profile single process                                             Disabled
+SeIncreaseBasePriorityPrivilege           Increase scheduling priority                                       Disabled
+SeCreatePagefilePrivilege                 Create a pagefile                                                  Disabled
+SeBackupPrivilege                         Back up files and directories                                      Disabled
+SeRestorePrivilege                        Restore files and directories                                      Disabled
+SeShutdownPrivilege                       Shut down the system                                               Disabled
+SeDebugPrivilege                          Debug programs                                                     Enabled 
+SeSystemEnvironmentPrivilege              Modify firmware environment values                                 Disabled
+SeChangeNotifyPrivilege                   Bypass traverse checking                                           Enabled 
+SeRemoteShutdownPrivilege                 Force shutdown from a remote system                                Disabled
+SeUndockPrivilege                         Remove computer from docking station                               Disabled
+SeManageVolumePrivilege                   Perform volume maintenance tasks                                   Disabled
+SeImpersonatePrivilege                    Impersonate a client after authentication                          Enabled 
+SeCreateGlobalPrivilege                   Create global objects                                              Enabled 
+SeIncreaseWorkingSetPrivilege             Increase a process working set                                     Disabled
+SeTimeZonePrivilege                       Change the time zone                                               Disabled
+SeCreateSymbolicLinkPrivilege             Create symbolic links                                              Disabled
+SeDelegateSessionUserImpersonatePrivilege Obtain an impersonation token for another user in the same session Disabled
+
+
+PS> Get-LocalUser | Select-Object Name, Enabled, SID, LastLogon
+
+Name                 Enabled SID                                        LastLogon            
+----                 ------- ---                                        ---------            
+2673ADF34AF340A98E12    True S-1-5-21-1000000001-2000000002-3000000003-1002 2/8/2026 9:06:11 PM  
+Administrator          False S-1-5-21-1000000001-2000000002-3000000003-500                       
+CodexSandboxOffline     True S-1-5-21-1000000001-2000000002-3000000003-1004 10/1/2026 11:53:29 PM
+CodexSandboxOnline      True S-1-5-21-1000000001-2000000002-3000000003-1005 10/1/2026 11:54:45 PM
+DefaultAccount         False S-1-5-21-1000000001-2000000002-3000000003-503                       
+Guest                  False S-1-5-21-1000000001-2000000002-3000000003-501                       
+learner                   True S-1-5-21-1000000001-2000000002-3000000003-1001                      
+WDAGUtilityAccount     False S-1-5-21-1000000001-2000000002-3000000003-504                       
+
+
+
+
+PS> Get-LocalGroup | Select-Object Name, SID
+
+Name                                SID                                       
+----                                ---                                       
+CodexSandboxUsers                   S-1-5-21-1000000001-2000000002-3000000003-1003
+Access Control Assistance Operators S-1-5-32-579                              
+Administrators                      S-1-5-32-544                              
+Backup Operators                    S-1-5-32-551                              
+Cryptographic Operators             S-1-5-32-569                              
+Device Owners                       S-1-5-32-583                              
+Distributed COM Users               S-1-5-32-562                              
+Event Log Readers                   S-1-5-32-573                              
+Guests                              S-1-5-32-546                              
+Hyper-V Administrators              S-1-5-32-578                              
+IIS_IUSRS                           S-1-5-32-568                              
+Network Configuration Operators     S-1-5-32-556                              
+OpenSSH Users                       S-1-5-32-585                              
+Performance Log Users               S-1-5-32-559                              
+Performance Monitor Users           S-1-5-32-558                              
+Power Users                         S-1-5-32-547                              
+Remote Desktop Users                S-1-5-32-555                              
+Remote Management Users             S-1-5-32-580                              
+Replicator                          S-1-5-32-552                              
+System Managed Accounts Group       S-1-5-32-581                              
+User Mode Hardware Operators        S-1-5-32-584                              
+Users                               S-1-5-32-545                              
+
+
+
+
+PS> Get-LocalGroupMember -Group Administrators
+
+Name                   ObjectClass  PrincipalSource SID                                       
+----                   -----------  --------------- ---                                       
+NSLAB-PC\Administrator User                   Local S-1-5-21-1000000001-2000000002-3000000003-500 
+NSLAB-PC\learner         User        MicrosoftAccount S-1-5-21-1000000001-2000000002-3000000003-1001
+
+
+
+
+PS> [System.Security.Principal.WindowsIdentity]::GetCurrent() | Select-Object Name, AuthenticationType, ImpersonationLevel, IsSystem, Owner
+
+
+Name               : NSLAB-PC\learner
+AuthenticationType : CloudAP
+ImpersonationLevel : None
+IsSystem           : False
+Owner              : S-1-5-32-544
+
+
+
+
+
+PS> ([System.Security.Principal.WindowsIdentity]::GetCurrent()).Groups.Count
+12
+
+
+PS> Well-known SIDs translated to names
+S-1-1-0        Everyone
+S-1-5-18       NT AUTHORITY\SYSTEM
+S-1-5-19       NT AUTHORITY\LOCAL SERVICE
+S-1-5-20       NT AUTHORITY\NETWORK SERVICE
+S-1-5-32-544   BUILTIN\Administrators
+S-1-5-32-545   BUILTIN\Users
+S-1-5-32-555   BUILTIN\Remote Desktop Users
+S-1-5-11       NT AUTHORITY\Authenticated Users
+S-1-16-12288   (no name)
+S-1-16-8192    (no name)
+
+
+PS> net accounts
+Force user logoff how long after time expires?:       Never
+Minimum password age (days):                          0
+Maximum password age (days):                          42
+Minimum password length:                              0
+Length of password history maintained:                None
+Lockout threshold:                                    Never
+Lockout duration (minutes):                           30
+Lockout observation window (minutes):                 30
+Computer role:                                        WORKSTATION
+The command completed successfully.
+
+
+
+
+

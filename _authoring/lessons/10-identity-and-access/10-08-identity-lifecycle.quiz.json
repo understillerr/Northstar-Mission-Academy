@@ -1,0 +1,440 @@
+{
+  "lesson": "identity-lifecycle",
+  "sections": {
+    "Lifecycle and external grants": [
+      {
+        "type": "choice",
+        "prompt": "mchen's account is disabled, but sessions and shared secrets are left alone. Which is still a way in?",
+        "options": [
+          "A new login with mchen's old password",
+          "A password reset sent to mchen's work email",
+          "A live session in mchen's browser, until it expires",
+          "A fresh MFA enrollment on a new phone"
+        ],
+        "answer": 2,
+        "explanation": "Refresh tokens and shared secrets mchen knew also keep working."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which joiner-mover-leaver step most often causes privilege creep?",
+        "options": [
+          "The joiner step",
+          "The mover step",
+          "The leaver step"
+        ],
+        "answer": 1,
+        "explanation": "New access is added on a role change but the old access is often not removed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why should guest and external grants expire by default?",
+        "options": [
+          "Guests can't use MFA, so their grants are always weaker",
+          "External users pay per day, so grants are billed by expiry",
+          "No leaver process reliably covers outsiders, so grants get orphaned",
+          "Employee accounts expire too, so guests should match them"
+        ],
+        "answer": 2,
+        "explanation": "A default expiry makes the grant lapse on its own if nobody renews it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does disabling an account actually stop?",
+        "options": [
+          "New logins with that account's password",
+          "Sessions already open in the browser",
+          "Refresh tokens already issued",
+          "Shared secrets the user knew"
+        ],
+        "answer": 0,
+        "explanation": "Everything else needs its own revocation."
+      }
+    ],
+    "Workload identities and secrets": [
+      {
+        "type": "choice",
+        "prompt": "Why is a static service-account key worse than a user's password?",
+        "options": [
+          "It's shorter than a password, so it's easier to guess",
+          "Passwords must be changed every 90 days by NIST rules",
+          "Static keys are sent in plain text on every request",
+          "It never expires, often sits in code, and has no MFA or leaver event"
+        ],
+        "answer": 3,
+        "explanation": "NIST SP 800-63B-4 says verifiers shall not require periodic password changes, so that isn't the difference."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does a short-lived workload credential limit a leak?",
+        "options": [
+          "It's encrypted, so a leaked copy can't be read at all",
+          "It expires on its own soon, and no permanent secret is stored",
+          "It only works from inside the office network",
+          "It changes its value every time it's used"
+        ],
+        "answer": 1,
+        "explanation": "A static key keeps working until someone notices and rotates it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Short-lived workload credentials apply which earlier idea?",
+        "options": [
+          "Dynamic secrets, from Managing keys and secrets",
+          "Session rotation, from Sessions and revocation",
+          "Separation of duties, from Authorization models",
+          "Number matching, from Authentication"
+        ],
+        "answer": 0,
+        "explanation": "They remove the permanent, stored static secret from the environment."
+      }
+    ],
+    "Human and workload identity": [
+      {
+        "type": "choice",
+        "prompt": "Why can't phishing-resistant MFA protect a service account?",
+        "options": [
+          "Service accounts don't support passwords at all",
+          "It runs unattended, with no human to present a factor",
+          "MFA is only licensed for human user accounts",
+          "Passkeys can't be stored on servers by design"
+        ],
+        "answer": 1,
+        "explanation": "It can't be shown an MFA prompt or complete a passkey challenge."
+      },
+      {
+        "type": "choice",
+        "prompt": "What protects a service account instead of MFA?",
+        "options": [
+          "A longer static key, rotated by hand once a year",
+          "An SMS code sent to the team lead's phone",
+          "A security question set when it was created",
+          "Short-lived platform-issued credentials, least privilege and monitoring"
+        ],
+        "answer": 3,
+        "explanation": "Not MFA."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does a compromised service account often evade behavioural risk signals?",
+        "options": [
+          "It runs the same way every time, so misuse looks like normal use",
+          "Service accounts are excluded from all logging by default",
+          "Its traffic is encrypted, so risk engines can't read it",
+          "It changes location constantly, so alerts are muted"
+        ],
+        "answer": 0,
+        "explanation": "Impossible travel or a new device don't fire for a workload that always runs in one place."
+      }
+    ],
+    "Access reviews and recovery": [
+      {
+        "type": "choice",
+        "prompt": "Why is a periodic access review needed even with a solid joiner-mover-leaver process?",
+        "options": [
+          "The lifecycle only runs once a year, so reviews fill the gap",
+          "Reviews are the only way to create new accounts",
+          "The lifecycle misses movers' old access, one-off grants and old scripts",
+          "The lifecycle can't disable accounts, only reviews can"
+        ],
+        "answer": 2,
+        "explanation": "No single event catches the drift."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is \"unused for 95 days\" a useful signal?",
+        "options": [
+          "Access nobody has used that long is almost certainly not needed",
+          "It proves the account's password has been leaked",
+          "It means the account was never enrolled in MFA",
+          "It shows the account is used by a workload"
+        ],
+        "answer": 0,
+        "explanation": "It catches a leaver the lifecycle failed to deprovision."
+      },
+      {
+        "type": "choice",
+        "prompt": "What can't a usage check tell you?",
+        "options": [
+          "Whether a grant has gone unused for 90 days",
+          "When an account last exercised a grant",
+          "Whether access that is used is too broad",
+          "Which grants belong to a workload"
+        ],
+        "answer": 2,
+        "explanation": "svc-backup shows ok every day."
+      },
+      {
+        "type": "choice",
+        "prompt": "LAST-LOGIN is empty for an account. What does that prove?",
+        "options": [
+          "Nothing on its own: check a second source first",
+          "The account is unused and safe to remove",
+          "The account was created this week",
+          "The account belongs to a service"
+        ],
+        "answer": 0,
+        "explanation": "The learner account had running processes."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: disable only, then reuse a session": [
+      {
+        "type": "fill",
+        "prompt": "What does the first line print?",
+        "accepted": [
+          "mchen enabled? False",
+          "False"
+        ],
+        "explanation": "The account is disabled."
+      },
+      {
+        "type": "choice",
+        "prompt": "Whose session is sess-02 served as?",
+        "options": [
+          "None",
+          "jdoe",
+          "disabled",
+          "mchen"
+        ],
+        "answer": 3,
+        "explanation": "The app trusts its session store, not the directory."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does this show?",
+        "options": [
+          "Disabling an account deletes every session the account had open",
+          "A disabled account keeps working through a live session until it's revoked",
+          "Sessions are tied to the directory and fail once mchen is disabled",
+          "The app re-checks the password on every single request"
+        ],
+        "answer": 1,
+        "explanation": "That's the first common mistake."
+      },
+      {
+        "type": "choice",
+        "prompt": "The second line prints None. What's wrong?",
+        "options": [
+          "sess-02 isn't in SESSIONS: the data in deprovision.py was edited",
+          "You're in the wrong folder for deprovision.py",
+          "mchen was never disabled by the script",
+          "The __main__ guard is missing"
+        ],
+        "answer": 0,
+        "explanation": "A wrong folder gives ModuleNotFoundError instead."
+      }
+    ],
+    "Part 2: a secret the leaver never knew": [
+      {
+        "type": "fill",
+        "prompt": "How many shared secrets does offboard say to rotate?",
+        "accepted": [
+          "2",
+          "rotate 2 shared secret(s)"
+        ],
+        "explanation": "Still the same as the worked example."
+      },
+      {
+        "type": "fill",
+        "prompt": "Is db-admin-pass flagged?",
+        "accepted": [
+          "False",
+          "No"
+        ],
+        "explanation": "Only secrets whose known-by list includes mchen are flagged."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is Part 1's change gone in this run?",
+        "options": [
+          "secrets2.py resets mchen to enabled first",
+          "Each python3 run imports deprovision.py from scratch",
+          "Part 1 wrote its change to a different file",
+          "The __main__ guard undoes the change"
+        ],
+        "answer": 1,
+        "explanation": "The guard only stops the worked example's own leaver run."
+      },
+      {
+        "type": "choice",
+        "prompt": "db-admin-pass is flagged, or the count is 3. Why?",
+        "options": [
+          "deprovision.py is missing from the folder",
+          "offboard was called for jdoe instead",
+          "Part 1's change is still in memory",
+          "The new secret's known-by list includes mchen"
+        ],
+        "answer": 3,
+        "explanation": "Check the list."
+      }
+    ],
+    "Part 3: a stale workload grant": [
+      {
+        "type": "fill",
+        "prompt": "What does the line for svc-report end with?",
+        "accepted": [
+          "REVIEW: unused >90d",
+          "unused >90d"
+        ],
+        "explanation": "Last used 200 days ago."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does GRANTS[-1:] hold?",
+        "options": [
+          "Just the last grant in the list",
+          "Every grant except the last one",
+          "The grants in reverse order",
+          "The first grant in the list"
+        ],
+        "answer": 0,
+        "explanation": "So only the new grant is reviewed."
+      },
+      {
+        "type": "choice",
+        "prompt": "The line ends in ok. What do you check?",
+        "options": [
+          "That review.py hasn't been edited",
+          "That the grant was given 400 days ago",
+          "That last_used is now - 200*DAY",
+          "That svc-report is in GRANTS"
+        ],
+        "answer": 2,
+        "explanation": "last_used must be more than 90 days back."
+      },
+      {
+        "type": "self",
+        "prompt": "Write one or two sentences on why \"unused\" is a strong signal, and one thing a usage check can't tell you.",
+        "expected": "Access that's never exercised is access that isn't needed, whether from a role change, a finished project or a departure. A usage check can't tell you whether access that is used is too broad: svc-backup shows ok every day.",
+        "explanation": "Compare with the Part 3 answer."
+      }
+    ],
+    "Part 4: the Mission 10 leaver checklist": [
+      {
+        "type": "choice",
+        "prompt": "Which lesson does revoking refresh tokens come from?",
+        "options": [
+          "Lesson 10.6",
+          "Lesson 10.3",
+          "Lesson 9.6",
+          "Lesson 10.2"
+        ],
+        "answer": 0,
+        "explanation": "Access tokens already issued work until they expire."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which lesson does rotating the shared secrets the contractor knew come from?",
+        "options": [
+          "Lesson 10.3",
+          "Lesson 10.6",
+          "Lesson 9.6",
+          "Lesson 10.4"
+        ],
+        "answer": 2,
+        "explanation": "So do API keys, personal access tokens and SSH keys the contractor created."
+      },
+      {
+        "type": "choice",
+        "prompt": "What happens to the contractor's files and service accounts?",
+        "options": [
+          "They get a named new owner",
+          "They are deleted right away",
+          "They stay with the contractor",
+          "They are made public to the team"
+        ],
+        "answer": 0,
+        "explanation": "Then an access review confirms nothing was missed."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your leaver checklist: five to eight lines, each action with its lesson.",
+        "expected": "Disable the account and remove roles and groups in every app, ideally by SCIM (10.8); revoke all sessions, including each app's own (10.3); revoke refresh tokens, keep access tokens short (10.6); revoke API keys, personal access tokens and SSH keys the contractor created (9.6); rotate every shared secret they knew (9.6); end guest and delegated access (10.8); give their files and service accounts a named new owner (10.8); run an access review (10.8).",
+        "explanation": "Each item you missed is a door the contractor keeps."
+      }
+    ],
+    "Part 5: review the accounts on your own system": [
+      {
+        "type": "choice",
+        "prompt": "What does the -u option to lslogins do?",
+        "options": [
+          "Unlocks every account it lists",
+          "Shows only accounts unused for 90 days",
+          "Updates each account's last-login date",
+          "Lists user accounts rather than system accounts"
+        ],
+        "answer": 3,
+        "explanation": "lslogins only reads."
+      },
+      {
+        "type": "choice",
+        "prompt": "LAST-LOGIN is empty but PROC shows running processes. What do you conclude?",
+        "options": [
+          "The account is unused and can be removed now",
+          "An empty last-login isn't proof the account is unused",
+          "lslogins is broken and needs reinstalling",
+          "The processes belong to root, not the account"
+        ],
+        "answer": 1,
+        "explanation": "A review checks a second source before it removes anything."
+      },
+      {
+        "type": "self",
+        "prompt": "Write a short table: each account lslogins -u lists, whether it's still needed, and the evidence you'd want before removing it.",
+        "expected": "The course's run listed root and the learner account; LAST-LOGIN was empty for both, yet the learner account had running processes (PROC 6 or 7). Both are needed. Before removing any account, check a second source such as running processes, recent files or the owner's confirmation.",
+        "explanation": "Your counts and dates are your own."
+      }
+    ],
+    "Part 6: a short-lived credential for a workload": [
+      {
+        "type": "choice",
+        "prompt": "How long is the certificate valid after you run the block?",
+        "options": [
+          "Ten minutes",
+          "One hour",
+          "One day",
+          "Until revoked"
+        ],
+        "answer": 0,
+        "explanation": "-V +10m."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the validity start a minute or two before you ran it?",
+        "options": [
+          "Your terminal's clock is set to UTC",
+          "ssh-keygen backdates it to allow for clocks that differ",
+          "The certificate authority key was made earlier",
+          "The -V option rounds down to the hour"
+        ],
+        "answer": 1,
+        "explanation": "A server whose clock runs slightly behind still accepts it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What has to happen for the job to work again tomorrow?",
+        "options": [
+          "The old certificate must be renewed by hand once",
+          "The ca key must be copied into the job's folder",
+          "Nothing: the certificate renews itself daily",
+          "A fresh certificate must be issued for that run"
+        ],
+        "answer": 3,
+        "explanation": "Nothing long-lived sits in the job's files; the authority's private key is the one secret left."
+      },
+      {
+        "type": "choice",
+        "prompt": "ssh-keygen asks whether to overwrite ca. What do you do?",
+        "options": [
+          "Answer y to make fresh lab keys",
+          "Answer n and rename the folder",
+          "Delete sshca and give up",
+          "Fix the typo in +10m"
+        ],
+        "answer": 0,
+        "explanation": "You ran this part before."
+      }
+    ]
+  }
+}

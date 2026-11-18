@@ -1,0 +1,354 @@
+{
+  "lesson": "firewalls",
+  "sections": {
+    "Stateful and stateless filtering": [
+      {
+        "type": "choice",
+        "prompt": "Rules are first-match. A ruleset says \"drop TCP from 10.20.50.0/24\" and then \"accept TCP to port 80\". Can a guest at 10.20.50.20 load the portal?",
+        "options": [
+          "No, the drop rule matches the guest first",
+          "Yes, the accept rule names the port, so it wins",
+          "Yes, accept rules are always checked before drops",
+          "No, port 80 is closed until a rule opens it"
+        ],
+        "answer": 0,
+        "explanation": "First-match means the first rule that fits the packet decides. The drop rule fits the guest's address first."
+      },
+      {
+        "type": "choice",
+        "prompt": "The same two rules swap places: \"accept TCP to port 80\" first, then \"drop TCP from 10.20.50.0/24\". Can the guest load the portal now?",
+        "options": [
+          "No, a drop rule anywhere in the chain blocks the address",
+          "No, the firewall sorts drop rules to the top on load",
+          "Yes, but only after the drop rule's counter reaches zero",
+          "Yes, the accept rule matches first and the drop is never checked"
+        ],
+        "answer": 3,
+        "explanation": "Same rules, opposite result. Order decides."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why couldn't the stateless filter tell the update server's reply apart from the guest's connection?",
+        "options": [
+          "The reply was encrypted, so the filter couldn't read its ports",
+          "Both were TCP from source port 80, and it keeps no record of connections",
+          "The guest spoofed the update server's IP address",
+          "Stateless filters only read the destination port, never the source"
+        ],
+        "answer": 1,
+        "explanation": "A stateless filter judges one packet at a time. It doesn't know which conversations the portal started, so a genuine reply and a new connection from port 80 look the same."
+      },
+      {
+        "type": "choice",
+        "prompt": "A server only needs to answer web requests and inbound is locked down. Why add egress rules too?",
+        "options": [
+          "Malware already on the host can connect out to its operator",
+          "Egress rules make inbound rules load faster at boot",
+          "Replies to web requests are dropped without egress rules",
+          "Egress rules stop other hosts from scanning the server"
+        ],
+        "answer": 0,
+        "explanation": "Egress rules limit the host to the destinations it needs, as the blocked callback to port 4444 showed."
+      }
+    ],
+    "Host firewalls in practice": [
+      {
+        "type": "choice",
+        "prompt": "The DNS rule's counter shows 0 packets after testing. What does that tell you?",
+        "options": [
+          "That the rule is broken and DNS lookups are being dropped",
+          "Only that the rule hasn't been exercised; it hasn't proved itself",
+          "That the rule works, because nothing was blocked",
+          "That an earlier rule must be dropping all DNS traffic"
+        ],
+        "answer": 1,
+        "explanation": "No lookup happened during the test. Run a real lookup, then check that the counter moved."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the guest's single blocked SSH attempt show 3 dropped packets, not 1?",
+        "options": [
+          "nc opens three connections at once to speed things up",
+          "The firewall counts each packet once per chain it passes",
+          "The guest sent one SYN per network interface it has",
+          "TCP retransmitted the SYN because a drop sends nothing back"
+        ],
+        "answer": 3,
+        "explanation": "The kernel resent the SYN after about 1 second and once more before nc gave up at 3 seconds (at about 2 seconds on a kernel with tcp_syn_linear_timeouts, such as WSL2's, or about 3 on one that doubles the wait). Each copy was counted."
+      },
+      {
+        "type": "choice",
+        "prompt": "A ruleset applied with nft -f works perfectly. What happens after the next reboot?",
+        "options": [
+          "The rules are gone, because nft -f loads only into the running kernel",
+          "The rules stay, because nft -f writes them to /etc/nftables.conf",
+          "The rules stay but their counters all reset to zero",
+          "The rules load twice and every packet is counted double"
+        ],
+        "answer": 0,
+        "explanation": "Put the ruleset in /etc/nftables.conf, check it with nft -c -f, and enable the nftables service so it loads at boot."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which file should the ruleset go in so the enabled nftables service loads it at boot?",
+        "accepted": [
+          "/etc/nftables.conf",
+          "etc/nftables.conf"
+        ],
+        "explanation": "Check it first with nft -c -f /etc/nftables.conf."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Plan the change": [
+      {
+        "type": "choice",
+        "prompt": "Which line in the inbound chain lets the guest load the portal?",
+        "options": [
+          "ct state established,related accept",
+          "icmp type echo-request accept",
+          "tcp dport 80 counter accept",
+          "ip saddr @staff tcp dport 22 accept"
+        ],
+        "answer": 2,
+        "explanation": "It accepts port 80 from anyone. It's the only line that needs to change."
+      },
+      {
+        "type": "choice",
+        "prompt": "What must that line become so only the staff set reaches port 80?",
+        "options": [
+          "ip saddr @staff tcp dport 80 counter accept",
+          "ip daddr @staff tcp dport 80 counter accept",
+          "ip saddr @staff tcp dport 80 counter drop",
+          "tcp dport 80 counter drop"
+        ],
+        "answer": 0,
+        "explanation": "Test the source (saddr) against @staff, the way the SSH rule above it does for port 22."
+      }
+    ],
+    "Part 2: Create `tryit.nft` and compare it with the original": [
+      {
+        "type": "fill",
+        "prompt": "How many lines does diff show as changed?",
+        "accepted": [
+          "one",
+          "1",
+          "one line"
+        ],
+        "explanation": "20c20: one line removed and one added."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the diff output, what does the line marked < show?",
+        "options": [
+          "The new rule, from tryit.nft",
+          "A line found in both files",
+          "The old rule, from portal-host.nft",
+          "A line diff couldn't read"
+        ],
+        "answer": 2,
+        "explanation": "< is from the first file named and > from the second. Everything else is identical."
+      },
+      {
+        "type": "choice",
+        "prompt": "diff prints nothing at all. What does that mean?",
+        "options": [
+          "The two files are identical, so the change is missing",
+          "The change is correct and only one line differs",
+          "diff couldn't find tryit.nft in this folder",
+          "The here-document wrote the file with a typo"
+        ],
+        "answer": 0,
+        "explanation": "diff prints only lines that differ."
+      }
+    ],
+    "Part 3: Check, apply and test the new rule": [
+      {
+        "type": "choice",
+        "prompt": "What does nft -c print when the file's syntax is valid?",
+        "options": [
+          "OK, followed by the number of rules it read",
+          "The whole ruleset, with every counter at zero",
+          "A diff between the file and the running rules",
+          "Nothing; it exits successfully and the && applies the file"
+        ],
+        "answer": 3,
+        "explanation": "Only a successful check lets the second nft command run."
+      },
+      {
+        "type": "fill",
+        "prompt": "What status code does ws get?",
+        "accepted": [
+          "200",
+          "200 OK"
+        ],
+        "explanation": "Staff are in @staff, so the new rule accepts them."
+      },
+      {
+        "type": "fill",
+        "prompt": "After curl's timeout error, what does the guest's curl print as its code?",
+        "accepted": [
+          "000",
+          "code 000"
+        ],
+        "explanation": "000 means no HTTP reply came back at all."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the guest's connection time out instead of being refused at once?",
+        "options": [
+          "The portal's web server is too slow to answer guests",
+          "A drop sends nothing back, so curl waits until -m 3 runs out",
+          "nft sends a reset that curl ignores for 3 seconds",
+          "The guest's DNS lookup for the portal fails first"
+        ],
+        "answer": 1,
+        "explanation": "No reply means curl waits for its 3-second limit."
+      }
+    ],
+    "Part 4: Read the counters": [
+      {
+        "type": "fill",
+        "prompt": "How many packets did the port 80 rule count?",
+        "accepted": [
+          "1",
+          "one",
+          "1 packet"
+        ],
+        "explanation": "counter packets 1 bytes 60: the staff SYN."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many packets did the inbound catch-all count?",
+        "accepted": [
+          "3",
+          "three",
+          "3 packets"
+        ],
+        "explanation": "counter packets 3 bytes 180: the guest's SYN and two retransmissions."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did every other counter stay at 0?",
+        "options": [
+          "Nothing else was tested, so no packet reached those rules",
+          "Counters only start after the ruleset is saved",
+          "nft resets counters on rules that never drop",
+          "The catch-all hides the counts of earlier rules"
+        ],
+        "answer": 0,
+        "explanation": "A 0 means either an earlier rule decided first or no test sent that traffic."
+      }
+    ],
+    "Part 5: Predict, then test, a ping from the guest": [
+      {
+        "type": "choice",
+        "prompt": "Can the guest still ping the portal under tryit.nft?",
+        "options": [
+          "No, the @staff rule now blocks all traffic from the guest",
+          "Yes, the echo-request rule still accepts ping from anyone",
+          "No, ping uses port 80, which guests can no longer reach",
+          "Yes, but only because the policy is set to accept"
+        ],
+        "answer": 1,
+        "explanation": "You changed only the port 80 rule."
+      },
+      {
+        "type": "fill",
+        "prompt": "What packet loss does the summary line show?",
+        "accepted": [
+          "0%",
+          "0% packet loss",
+          "0 percent"
+        ],
+        "explanation": "1 packets transmitted, 1 received, 0% packet loss."
+      },
+      {
+        "type": "choice",
+        "prompt": "Northstar wants guests unable to see the portal at all. What else must change?",
+        "options": [
+          "The catch-all must change from drop to reject",
+          "The established,related rule must be removed",
+          "Nothing; the port 80 change already hides the portal",
+          "The echo-request rule needs the same @staff restriction"
+        ],
+        "answer": 3,
+        "explanation": "Ping still proves the portal is there."
+      }
+    ],
+    "Part 6: Watch rule order decide": [
+      {
+        "type": "choice",
+        "prompt": "What does the guest get under order-a.nft, and why?",
+        "options": [
+          "200; the port 80 accept matches before the drop rule",
+          "000; the drop rule matches the guest's address first",
+          "200; policy accept overrides the drop rule",
+          "000; the accept rule only covers staff addresses"
+        ],
+        "answer": 0,
+        "explanation": "The drop rule's counter stays at packets 0."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the guest get under order-b.nft, and why?",
+        "options": [
+          "200; the port 80 accept matches before the drop rule",
+          "200; the drop rule only covers UDP traffic",
+          "000; the drop rule matches the guest's address first",
+          "000; flush ruleset removed both of the rules"
+        ],
+        "answer": 2,
+        "explanation": "The accept rule's counter stays at 0."
+      },
+      {
+        "type": "fill",
+        "prompt": "Under order-b.nft, how many packets did the drop rule count?",
+        "accepted": [
+          "3",
+          "three",
+          "3 packets"
+        ],
+        "explanation": "The SYN and its two retransmissions, 180 bytes."
+      }
+    ],
+    "Part 7: Translate the rule and plan a safe change": [
+      {
+        "type": "choice",
+        "prompt": "Which ufw command allows TCP port 80 only from 10.20.30.0/24?",
+        "options": [
+          "sudo ufw allow from 10.20.30.0/24 to any port 80 proto tcp",
+          "sudo ufw allow to 10.20.30.0/24 from any port 80 proto tcp",
+          "sudo ufw deny from 10.20.50.0/24 to any port 80 proto tcp",
+          "sudo ufw allow from any to 10.20.30.0/24 port 80 proto udp"
+        ],
+        "answer": 0,
+        "explanation": "from is the source network; to any port 80 is this host's port."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which ufw command removes the old allow 80/tcp rule?",
+        "options": [
+          "sudo ufw remove allow 80/tcp",
+          "sudo ufw allow 80/tcp delete",
+          "sudo ufw delete allow 80/tcp",
+          "sudo ufw deny allow 80/tcp"
+        ],
+        "answer": 2,
+        "explanation": "ufw deletes a rule when you put delete in front of the rule as you first wrote it."
+      },
+      {
+        "type": "self",
+        "prompt": "Write a New-NetFirewallRule line that allows inbound TCP port 80 only from 10.20.30.0/24.",
+        "expected": "New-NetFirewallRule -DisplayName \"Web from staff\" -Direction Inbound -Protocol TCP -LocalPort 80 -RemoteAddress 10.20.30.0/24 -Action Allow",
+        "explanation": "Windows already blocks unsolicited inbound traffic no rule allows, so one allow rule is enough if no broader port 80 rule exists."
+      },
+      {
+        "type": "self",
+        "prompt": "List the steps, in order, to load tryit.nft on a real server you reach only over SSH.",
+        "expected": "Check with nft -c -f tryit.nft. Confirm it keeps ct state established,related accept early and still allows SSH from where you are. Save the working rules and start the five-minute restore job. Apply the file. Test from a second SSH session, and test from a staff and a guest address. Only then cancel the restore job, and put the ruleset in /etc/nftables.conf if it must survive a reboot.",
+        "explanation": "The restore job undoes a lockout you can't fix from outside."
+      }
+    ]
+  }
+}

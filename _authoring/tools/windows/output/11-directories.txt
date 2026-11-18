@@ -1,0 +1,158 @@
+Module 11 capture, 2026-10-30 22:41 -07:00
+
+===== PS> whoami /upn
+exit code: 1
+ERROR: Unable to get User Principal Name (UPN) as the current logged-on user
+       is not a domain user.
+
+
+===== PS> whoami /fqdn
+exit code: 1
+ERROR: Unable to get Fully Qualified Distinguished Name (FQDN) as the current
+       logged-on user is not a domain user.
+
+
+===== PS> nltest /dsgetdc:
+exit code: 1
+Getting DC name failed: Status = 1355 0x54b ERROR_NO_SUCH_DOMAIN
+
+
+===== PS> klist
+exit code: 0
+
+Current LogonId is 0:0x186532
+
+Cached Tickets: (0)
+
+
+===== PS> gpresult /r /scope computer
+exit code: 1
+ERROR: Access Denied.
+(computer scope needs an elevated prompt; user scope below was run instead)
+
+
+===== PS> dsregcmd /status
+exit code: 0
+
++----------------------------------------------------------------------+
+| Device State                                                         |
++----------------------------------------------------------------------+
+
+             AzureAdJoined : NO
+          EnterpriseJoined : NO
+              DomainJoined : NO
+           Virtual Desktop : NOT SET
+               Device Name : NSLAB-PC
+
++----------------------------------------------------------------------+
+| User State                                                           |
++----------------------------------------------------------------------+
+
+                    NgcSet : NO
+           WorkplaceJoined : YES
+          WorkAccountCount : 1
+             WamDefaultSet : YES
+       WamDefaultAuthority : consumers
+              WamDefaultId : https://login.microsoft.com
+            WamDefaultGUID : {REDACTED} (MicrosoftAccount)
+
++----------------------------------------------------------------------+
+| SSO State                                                            |
++----------------------------------------------------------------------+
+
+                AzureAdPrt : NO
+       AzureAdPrtAuthority : NO
+             EnterprisePrt : NO
+    EnterprisePrtAuthority : NO
+
++----------------------------------------------------------------------+
+| Work Account 1                                                       |
++----------------------------------------------------------------------+
+
+         WorkplaceDeviceId : REDACTED
+       WorkplaceThumbprint : REDACTED
+ DeviceCertificateValidity : REDACTED
+            KeyContainerId : REDACTED
+               KeyProvider : Microsoft Platform Crypto Provider
+              TpmProtected : YES
+         WorkplaceTenantId : REDACTED
+       WorkplaceTenantName : REDACTED (a school work account)
+           WorkplaceMdmUrl : 
+      WorkplaceSettingsUrl : 
+                    NgcSet : NO
+
++----------------------------------------------------------------------+
+| IE Proxy Config for Current User                                     |
++----------------------------------------------------------------------+
+
+      Auto Detect Settings : YES
+    Auto-Configuration URL : 
+         Proxy Server List : 
+         Proxy Bypass List : 
+
++----------------------------------------------------------------------+
+| WinHttp Default Proxy Config                                         |
++----------------------------------------------------------------------+
+
+               Access Type : DIRECT
+
++----------------------------------------------------------------------+
+| Ngc Prerequisite Check                                               |
++----------------------------------------------------------------------+
+
+            IsDeviceJoined : NO
+             IsUserAzureAD : NO
+             PolicyEnabled : NO
+          PostLogonEnabled : YES
+            DeviceEligible : YES
+        SessionIsNotRemote : YES
+            CertEnrollment : none
+              PreReqResult : WillNotProvision
+
+For more information, please visit https://www.microsoft.com/aadjerrors
+
+
+===== PS> w32tm /query /status
+exit code: 0
+Leap Indicator: 0(no warning)
+Stratum: 5 (secondary reference - syncd by (S)NTP)
+Precision: -23 (119.209ns per tick)
+Root Delay: 0.0232576s
+Root Dispersion: 7.9296413s
+ReferenceId: 0x287706E4 (source IP:  40.119.6.228)
+Last Successful Sync Time: 10/30/2026 2:59:28 PM
+Source: time.windows.com,0x9 
+Poll Interval: 10 (1024s)
+
+
+
+===== PS> gpresult /r /scope user   (added 2026-10-30 22:41, same redaction)
+exit code: 0
+RSOP data for NSLAB-PC\learner on NSLAB-PC : Logging Mode
+--------------------------------------------------------
+
+OS Configuration:            Standalone Workstation
+OS Version:                  10.0.26300
+Site Name:                   N/A
+Roaming Profile:             N/A
+Local Profile:               C:\Users\learner
+Connected over a slow link?: No
+
+
+USER SETTINGS
+--------------
+    
+    Last time Group Policy was applied: 10/30/2026 at 8:44:16 AM
+    Group Policy was applied from:      N/A
+    Group Policy slow link threshold:   500 kbps
+    Domain Name:                        NSLAB-PC
+    Domain Type:                        <Local Computer>
+    
+    Applied Group Policy Objects
+    -----------------------------
+        N/A
+
+    The following GPOs were not applied because they were filtered out
+    -------------------------------------------------------------------
+        Local Group Policy
+            Filtering:  Not Applied (Empty)

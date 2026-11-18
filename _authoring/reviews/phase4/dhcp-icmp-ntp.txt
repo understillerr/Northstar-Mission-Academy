@@ -1,0 +1,30 @@
+REVIEW RECORD dhcp-icmp-ntp (Lesson 5.2, DHCP, ICMP and NTP)
+DATE: 2026-11-17
+CHECK 1: FIXED 30 facts sourced in this chat; the lesson said WSL2 "has every tool used here", but the WSL2 Ubuntu 24.04 image has no BusyBox, which the lesson uses for udhcpd, udhcpc, dumpleases and traceroute
+CHECK 2: PASS 28 bash blocks run in Owner's WSL2 Ubuntu 24.04 as learner (wsl-out\out-05-02-dhcp-icmp-ntp.txt); every output matches once xids, times, ICMP ids and ports are masked; ttl=63, offsets +0.000, -95.000 and +400.000, leases .120 and .135, !N and the 33435 probe ports checked by hand. On the device VM the capture blocks fail (tcpdump -Z root in unshare -r), judged in WSL2. Owner's WSL2 already had busybox-static, so the new install line was not run
+CHECK 3: PASS answers re-derived (9 section checks including the offset 60.000 and delay 0.020 arithmetic, Try it Parts 1 to 5, 18 choice items); no wrong key; quiz 0:7 1:4 2:3 3:4 (18 choice), unchanged; module test (this lesson) fill, 2, 0
+CHECK 4: FIXED Try it items 1 to 5 were indented 3 spaces under the numbered list, which mdrender renders as 15 broken '``<code>' spans and restarted list numbers: 173 lines reindented to 4 (one leading space each, nothing else changed), now 0 broken spans and the list runs 1 to 5; comments true; no em dash; 18 links 200 (Cisco 403 to the script, opened in WebFetch); minutes 95 plausible (Try it 40); picture added
+CHECK 5: OPEN module check, see service-identification.txt (Mission 5 Part 2 is FOR OWNER)
+CHECK 6: FIXED carried row (REVIEW-CHECKLIST, Module 2 review): 05-02 3-space indents, 15 broken spans, closed by the reindent (mdrender count 15 -> 0)
+FIXES:
+- 05-02-dhcp-icmp-ntp.md lines 708 to 938: one leading space added to each of 173 lines (Try it items 1 to 5); proof: the file with leading spaces stripped is identical to the backup
+- 05-02-dhcp-icmp-ntp.md Before you start: the terminal bullet now says WSL2 has tcpdump from Module 4 and every other tool except BusyBox, with "sudo apt install busybox" if busybox prints command not found; the worked example's BusyBox sentence and the Try it intro ("beyond BusyBox from Before you start") follow it
+- build\lab_tools.json: busybox first page mission-5 -> dhcp-icmp-ntp (test_app test_13b agrees)
+- 05-02-dhcp-icmp-ntp.md after the T1 and T2 paragraph: picture assets/05-02-dhcp-dora.svg (DORA with ports, Your-IP, Server-ID, same xid; T1 1800 s, T2 3150 s, end 3600 s), alt text and a lead-in
+SOURCES:
+- Ports 67 and 68, DORA over UDP, T1 0.5 and T2 0.875 of the lease, "quite insecure", "Unauthorized DHCP servers may be easily set up": RFC 2131 lines 1241, 2254, 2405, 2415
+- Options 1, 3, 6, 15, 51: RFC 2132 ("The code for ... option is ...")
+- DHCP snooping: trusted ports lead to the DHCP server, untrusted can't hand out addresses: Cisco support page (WebFetch)
+- WSL2 Ubuntu 24.04 image has no busybox, tcpdump, bind9-dnsutils or python3-aiosmtpd: cloud-images.ubuntu.com ubuntu-noble-wsl-amd64-wsl.manifest (downloaded on the author's PC)
+- Ubuntu's busybox package 1:1.36.1-6ubuntu3.1 (universe) has udhcpc, udhcpd, dumpleases and traceroute: noble Packages.gz and the applet table in the extracted binary
+- udhcpc -i -n -q -r -s, udhcpd -f, dumpleases -f -a, traceroute -n -w -m and default port: busybox 1.36.1 --help (noble busybox-static, run on the VM)
+- ICMP types 0, 3, 8, 11 and unreachable codes 0, 1, 3, 4: RFC 792; ICMPv6 types 1, 2, 3, 128, 129: RFC 4443; must-not-drop list (Informational): RFC 4890 section 4.3.1
+- T1095 Non-Application Layer Protocol, ICMP, detection of ICMP from user processes and fixed-size pings: attack.mitre.org (WebFetch, ATT&CK v20.1)
+- UDP 123, 1900 epoch, strata 1, 2 to 15 and 16, offset and delay formulas, SNTP a subset, obsoletes 4330: RFC 5905
+- NTS: September 2020, TCP 4460, delay attacks not stoppable by cryptography, error bounded by half the round-trip delay, several sources help: RFC 8915 section 8.6
+- MIT clockskew 300 seconds: web.mit.edu krb5.conf (WebFetch); Windows Kerberos policy 5 minutes (Default Domain Policy, DC effective default): learn.microsoft.com (WebFetch)
+- systemd-timesyncd "implements SNTP only": freedesktop.org (WebFetch); chrony default since Ubuntu 25.10, timesyncd before: ubuntu.com server docs (WebFetch)
+- tcpdump -Z, -tttt, -c, -v: tcpdump(8) noble; network namespaces have their own ports: network_namespaces(7)
+FOR OWNER: none
+VERIFY LATER: none
+HOW: as dns.txt (runblocks5.py through wslrun5.sh in WSL2, masked comparison, VM run, noble man pages, RFC files from the author's PC).

@@ -1,0 +1,400 @@
+{
+  "lesson": "windows-logging",
+  "sections": {
+    "Event logs and auditing": [
+      {
+        "type": "choice",
+        "prompt": "The Security log is Circular with a 20 MB maximum. What happens to three-week-old evidence on a busy machine?",
+        "options": [
+          "It's archived to a new file once the log fills up",
+          "It's likely overwritten; the oldest records go when the log is full",
+          "It's kept, and new events are refused instead",
+          "It's compressed so the log can hold more"
+        ],
+        "answer": 1,
+        "explanation": "Keep it by raising the log's maximum size or, better, forwarding events to a central collector."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which is the better way to keep old events past a small circular log?",
+        "options": [
+          "Clear the log every week",
+          "Set the log to stop when full",
+          "Turn off the noisiest audit settings",
+          "Forward events to a central collector"
+        ],
+        "answer": 3,
+        "explanation": "Raising the log's maximum size also helps; forwarding is better."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why run auditpol /backup before auditpol /set?",
+        "options": [
+          "So auditpol /restore can put the whole policy back exactly",
+          "auditpol /set refuses to run without a backup file",
+          "The backup turns on auditing for the backup itself",
+          "It clears the Security log so new events fit"
+        ],
+        "answer": 0,
+        "explanation": "The backup saves the whole policy, including settings you didn't mean to touch."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is \"event 7045\" on its own not precise enough?",
+        "options": [
+          "7045 is reused every time Windows updates",
+          "Event IDs change between Windows editions",
+          "IDs are unique only within a provider",
+          "The System log has no fixed IDs"
+        ],
+        "answer": 2,
+        "explanation": "\"System log, Service Control Manager, 7045\" is precise."
+      }
+    ],
+    "Key security event IDs": [
+      {
+        "type": "choice",
+        "prompt": "A 4625 shows Logon Type 3 and Sub Status 0xC0000064. What happened?",
+        "options": [
+          "A network logon was tried with a user name that doesn't exist",
+          "A user typed the right password at the keyboard",
+          "An account was locked out after too many tries",
+          "A service failed to start under its account"
+        ],
+        "answer": 0,
+        "explanation": "One is a typo. Many in a row with different names suggest someone is guessing user names."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the 4720 show Account Disabled though the account was enabled a second later?",
+        "options": [
+          "The account was disabled and then re-enabled by an attacker",
+          "4720 always records accounts as disabled",
+          "Windows creates the account first and applies its settings afterward",
+          "Get-LocalUser shows a cached, out-of-date state"
+        ],
+        "answer": 2,
+        "explanation": "One action can produce several events, and the first isn't the final state."
+      },
+      {
+        "type": "choice",
+        "prompt": "You search the System log for 7045 events containing NSLabTestSvc and find nothing. Why might the event still be there?",
+        "options": [
+          "7045 records the display name, not the short name",
+          "7045 events are only kept for one hour",
+          "Service installs are written to the Security log",
+          "The search needs an Administrator window"
+        ],
+        "answer": 0,
+        "explanation": "The event says \"Northstar lab test service\". Filter by ID and time first, then read the results."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which logon type number is a network logon?",
+        "accepted": [
+          "3",
+          "type 3"
+        ],
+        "explanation": "Type 2 is Interactive and type 5 is Service."
+      }
+    ],
+    "PowerShell logging and Sysmon": [
+      {
+        "type": "choice",
+        "prompt": "Why is script block logging valuable, and what risk does it create?",
+        "options": [
+          "It blocks malicious scripts, but slows every command down",
+          "It records only script names, so it misses secrets",
+          "It encrypts every script, so nobody can read the log",
+          "It records whole scripts, even deleted ones, but also records secrets in them"
+        ],
+        "answer": 3,
+        "explanation": "The log itself becomes sensitive; Protected Event Logging addresses that."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two Sysmon Event ID 1 fields help tell a real Windows program from an imposter with the same name?",
+        "options": [
+          "UtcTime and ProcessId",
+          "Hashes and OriginalFileName",
+          "User and LogonId",
+          "Image and CurrentDirectory"
+        ],
+        "answer": 1,
+        "explanation": "OriginalFileName is read from inside the file, not from its name on disk. ParentImage and ParentCommandLine also help."
+      },
+      {
+        "type": "choice",
+        "prompt": "The lab's configuration said nothing about process termination. What happened?",
+        "options": [
+          "Sysmon recorded process-termination events anyway",
+          "Sysmon recorded no termination events at all",
+          "Sysmon refused to load the configuration",
+          "Sysmon recorded terminations as Event ID 1"
+        ],
+        "answer": 0,
+        "explanation": "It recorded eight. Silence in a configuration isn't the same as off."
+      },
+      {
+        "type": "choice",
+        "prompt": "How should you test a Sysmon configuration?",
+        "options": [
+          "Read the XML and trust what it says",
+          "Generate known events and count what's recorded and what isn't",
+          "Check that the service shows Running",
+          "Compare its file size with the sample configuration"
+        ],
+        "answer": 1,
+        "explanation": "Suppress unwanted types explicitly, as Sysmon's sample configuration does."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: list your logs and their limits": [
+      {
+        "type": "fill",
+        "prompt": "Convert 20971520 bytes to MB.",
+        "accepted": [
+          "20",
+          "20 MB",
+          "20MB"
+        ],
+        "explanation": "Divide by 1048576."
+      },
+      {
+        "type": "fill",
+        "prompt": "Convert 15728640 bytes (the PowerShell log on the test machine) to MB.",
+        "accepted": [
+          "15",
+          "15 MB",
+          "15MB"
+        ],
+        "explanation": "Divide by 1048576."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does LogMode Circular mean?",
+        "options": [
+          "The log stops recording when it is full",
+          "The log starts a new file when it is full",
+          "The log forwards old records to a collector",
+          "The oldest records are overwritten when the log is full"
+        ],
+        "answer": 3,
+        "explanation": "A bigger size or a different LogMode usually means someone configured the PC on purpose."
+      }
+    ],
+    "Part 2: find service installs with a filter": [
+      {
+        "type": "choice",
+        "prompt": "The command prints \"No events were found that match the specified selection criteria.\" What does that mean?",
+        "options": [
+          "No service installs are left in the System log; a valid answer",
+          "The window isn't elevated, so the log was hidden",
+          "The filter has a typo and must be fixed",
+          "Event 7045 doesn't exist on Windows 11"
+        ],
+        "answer": 0,
+        "explanation": "A normal window can read the System log."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which name does the Service column show?",
+        "options": [
+          "The service's short registry name",
+          "The account the service runs as",
+          "The display name the event shows",
+          "The installer's user name"
+        ],
+        "answer": 2,
+        "explanation": "A search for the short name could miss it."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the newest service install's name and time, or \"No events were found\".",
+        "expected": "For example: 2026-11-10 03:12, Microsoft Edge Update Service (edgeupdate)",
+        "explanation": "Most of what you see will be normal. Look a name up before you call it suspicious."
+      }
+    ],
+    "Part 3: check your audit policy and Security log": [
+      {
+        "type": "choice",
+        "prompt": "What does Process Creation show unless someone changed it?",
+        "options": [
+          "No Auditing",
+          "Success",
+          "Success and Failure",
+          "Failure"
+        ],
+        "answer": 0,
+        "explanation": "The test machine showed No Auditing, 20971520 bytes and Circular."
+      },
+      {
+        "type": "choice",
+        "prompt": "On the clean test VM, which logon type was most common among the 50 newest 4624s?",
+        "options": [
+          "Type 2, Interactive",
+          "Type 3, Network",
+          "Type 5, Service",
+          "Type 10, RemoteInteractive"
+        ],
+        "answer": 2,
+        "explanation": "42 of the 50 were type 5 and 8 were type 2."
+      },
+      {
+        "type": "choice",
+        "prompt": "auditpol prints an error instead of a table. Why?",
+        "options": [
+          "Your window isn't elevated",
+          "Process Creation auditing is off",
+          "The Security log is full",
+          "Windows is set to another language"
+        ],
+        "answer": 0,
+        "explanation": "Open PowerShell with Run as administrator."
+      }
+    ],
+    "Part 4: build the timeline": [
+      {
+        "type": "fill",
+        "prompt": "The worked example's times are UTC-07:00. How many hours do you add to get UTC?",
+        "accepted": [
+          "7",
+          "seven",
+          "7 hours"
+        ],
+        "explanation": "Local time is 7 hours behind UTC."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which single field links the 4720, 4732, 4688 and 4726 events to one administrator session?",
+        "options": [
+          "The account name nslab-user",
+          "The RID 1006",
+          "The time 18:31:14",
+          "The logon ID 0x1864F4"
+        ],
+        "answer": 3,
+        "explanation": "It also appears in the Sysmon event as LogonId."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which event would you alert on first, and why?",
+        "options": [
+          "The 4625s: three wrong passwords in a row",
+          "The 7045: a new service running cmd.exe as LocalSystem",
+          "The 4726: the account was deleted at the end",
+          "The Sysmon event: whoami.exe ran"
+        ],
+        "answer": 1,
+        "explanation": "It's a common persistence technique. The 4732 adding an account to Remote Desktop Users is a close second."
+      },
+      {
+        "type": "fill",
+        "prompt": "At what UTC time did nslab-user's network logon succeed (4624)?",
+        "accepted": [
+          "18:31:29",
+          "18:31:29 UTC"
+        ],
+        "explanation": "With NTLM V2, from the machine's own address."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which sentence about the 4624 is accurate?",
+        "options": [
+          "nslab-user's password was accepted in a network logon; nobody logged on at the keyboard",
+          "Someone logged on to the laptop as nslab-user at the keyboard",
+          "nslab-user logged on to the desktop through Remote Desktop",
+          "The new service logged on as nslab-user at 18:31:29"
+        ],
+        "answer": 0,
+        "explanation": "Any answer that says network, not interactive, and gives the time zone is good."
+      },
+      {
+        "type": "choice",
+        "prompt": "What account goes on the 7045 row?",
+        "options": [
+          "LocalSystem, the installer",
+          "None; the event doesn't record who installed it",
+          "learner, who ran the lab",
+          "nslab-user, the new account"
+        ],
+        "answer": 1,
+        "explanation": "LocalSystem is the account the service would run as, not who installed it."
+      }
+    ],
+    "Part 5: turn on process auditing and prove it works": [
+      {
+        "type": "choice",
+        "prompt": "What Count proves Process Creation auditing recorded your test?",
+        "options": [
+          "Exactly 0",
+          "Exactly 50",
+          "Any number below 1",
+          "1 or more"
+        ],
+        "answer": 3,
+        "explanation": "The clean test VM showed Count 1."
+      },
+      {
+        "type": "choice",
+        "prompt": "The count is 0. Which is a likely cause?",
+        "options": [
+          "$start is empty because you used a different window",
+          "The marker command printed the wrong text",
+          "The Security log is set to Circular",
+          "auditpol /restore ran too early in Part 3"
+        ],
+        "answer": 0,
+        "explanation": "Or Process Creation isn't Success; run auditpol /get to check."
+      },
+      {
+        "type": "choice",
+        "prompt": "After auditpol /restore, how should the Process Creation line read?",
+        "options": [
+          "Always No Auditing",
+          "Always Success",
+          "Exactly as it did in Part 3",
+          "Success and Failure"
+        ],
+        "answer": 2,
+        "explanation": "If your PC already had Success before, it stays Success."
+      }
+    ],
+    "Part 6: test an include-only Sysmon configuration": [
+      {
+        "type": "fill",
+        "prompt": "How many Sysmon Event ID 1s should the three test commands produce?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "One for the marker command and one for whoami, none for the unrelated command."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which other event IDs appear, as in the lab?",
+        "options": [
+          "An Event ID 4, an Event ID 16 and some Event ID 5s",
+          "Only Event ID 1, nothing else",
+          "Event ID 3 network connections for every command",
+          "Event ID 11 file creations for the XML"
+        ],
+        "answer": 0,
+        "explanation": "Event ID 5s appear even though the configuration never mentions process termination."
+      },
+      {
+        "type": "choice",
+        "prompt": "After the uninstall, what does Get-Service Sysmon64 find?",
+        "options": [
+          "A Stopped service",
+          "A Disabled service",
+          "Nothing",
+          "A Running service"
+        ],
+        "answer": 2,
+        "explanation": "C:\\Windows\\Sysmon64.exe is gone too."
+      }
+    ]
+  }
+}

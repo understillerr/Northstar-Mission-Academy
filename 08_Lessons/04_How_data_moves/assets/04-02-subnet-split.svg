@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>10.20.40.0/24 split into four /26 subnets of 64 addresses each: 10.20.40.0/26 (usable .1 to .62, broadcast .63, holds the portal at .10), 10.20.40.64/26 (usable .65 to .126, broadcast .127), 10.20.40.128/26 (usable .129 to .190, broadcast .191) and 10.20.40.192/26 (usable .193 to .254, broadcast .255). Borrowing 2 host bits makes 4 subnets; the last octet's top two bits pick the subnet.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="900" height="330" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Splitting 10.20.40.0/24 into four /26 subnets</text>
+<rect x="40" y="52" width="820" height="40" rx="4" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="450" y="77" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">10.20.40.0/24: 256 addresses, last octet 00000000 to 11111111</text>
+<line x1="450" y1="92" x2="140" y2="128" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="40" y="130" width="200" height="170" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="140" y="154" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">10.20.40.0/26</text>
+<text x="140" y="174" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">research servers</text>
+<text x="140" y="200" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">top bits 00xxxxxx</text>
+<text x="140" y="222" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">network  .0</text>
+<text x="140" y="242" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">usable   .1 to .62</text>
+<text x="140" y="262" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">broadcast .63</text>
+<text x="140" y="286" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">portal 10.20.40.10 is here</text>
+<line x1="450" y1="92" x2="345" y2="128" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="245" y="130" width="200" height="170" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="345" y="154" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">10.20.40.64/26</text>
+<text x="345" y="174" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">backups</text>
+<text x="345" y="200" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">top bits 01xxxxxx</text>
+<text x="345" y="222" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">network  .64</text>
+<text x="345" y="242" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">usable   .65 to .126</text>
+<text x="345" y="262" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">broadcast .127</text>
+<line x1="450" y1="92" x2="550" y2="128" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="450" y="130" width="200" height="170" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="550" y="154" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">10.20.40.128/26</text>
+<text x="550" y="174" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">management</text>
+<text x="550" y="200" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">top bits 10xxxxxx</text>
+<text x="550" y="222" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">network  .128</text>
+<text x="550" y="242" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">usable   .129 to .190</text>
+<text x="550" y="262" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">broadcast .191</text>
+<line x1="450" y1="92" x2="755" y2="128" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="655" y="130" width="200" height="170" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="755" y="154" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">10.20.40.192/26</text>
+<text x="755" y="174" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">test area</text>
+<text x="755" y="200" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">top bits 11xxxxxx</text>
+<text x="755" y="222" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">network  .192</text>
+<text x="755" y="242" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">usable   .193 to .254</text>
+<text x="755" y="262" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">broadcast .255</text>
+<text x="450" y="320" font-size="13" text-anchor="middle" font-weight="normal" fill="#667085">2 borrowed bits give 2^2 = 4 subnets; 6 host bits give 2^6 = 64 addresses, 62 usable</text>
+</svg>

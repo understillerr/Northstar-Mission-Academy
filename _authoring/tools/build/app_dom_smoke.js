@@ -1,0 +1,99 @@
+// One-off real-DOM smoke test of 00_START_HERE.html (Phase 3 S2; S4 checks added). Not part of test_all: needs jsdom.
+// Use: mkdir ~/jd && cd ~/jd && npm install jsdom@24 && cp <this file> . && node app_dom_smoke.js "<course root>"
+const { JSDOM, VirtualConsole } = require('jsdom');
+const root = process.argv[2];
+const errs = [];
+const vc = new VirtualConsole();
+vc.on('jsdomError', e => errs.push('jsdomError: ' + (e.message || e)));
+vc.on('error', e => errs.push('console.error: ' + e));
+(async () => {
+  const dom = await JSDOM.fromFile(root + '/00_START_HERE.html', {
+    runScripts: 'dangerously', resources: 'usable', virtualConsole: vc, url: 'file://' + root + '/00_START_HERE.html',
+    beforeParse(w) { const m = new Map(); Object.defineProperty(w, 'localStorage', { value: { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) } }); w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {}; }
+  });
+  const w = dom.window, d = w.document, R = [];
+  await new Promise(r => w.addEventListener('load', r));
+  const txt = () => d.getElementById('content').textContent;
+  const go = async h => { w.location.hash = h; await new Promise(r => setTimeout(r, 30)); };
+  R.push(['boot: roadmap shown', /Course roadmap/.test(txt()) && d.querySelectorAll('details.module').length === 30]);
+  R.push(['nav current = home', d.querySelector('[data-nav="home"]').getAttribute('aria-current') === 'page']);
+  await go('#lesson/cia-and-risk');
+  R.push(['lesson renders cards', d.querySelectorAll('#content section.card').length >= 10 && d.title.startsWith('Lesson 1.1')]);
+  R.push(['key terms marked', d.querySelectorAll('mark.kt').length > 0]);
+  const mk0 = d.querySelector('mark.kt');
+  R.push(['key-term marks lose the native tooltip, keep the definition', mk0 && !mk0.hasAttribute('title') && mk0.getAttribute('data-def').length > 3 && mk0.getAttribute('tabindex') === '0']);
+  mk0.click();
+  const pop = d.getElementById('kt-pop');
+  R.push(['key-term click opens the popout with term and definition', pop && !pop.hidden && pop.querySelector('.kt-term').textContent === mk0.textContent && pop.querySelector('.kt-def').textContent === mk0.getAttribute('data-def')]);
+  d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  R.push(['Escape closes the popout', pop.hidden && mk0.getAttribute('aria-expanded') === 'false']);
+  mk0.click(); d.querySelector('#content h1').click();
+  R.push(['click elsewhere closes the popout', pop.hidden]);
+  d.querySelector('[data-action="toggle-read"]').click();
+  const stored = JSON.parse(w.localStorage.getItem('northstar-progress-v4') || 'null');
+  R.push(['mark read saved', stored && stored.lessons['cia-and-risk'] && stored.lessons['cia-and-risk'].read === true]);
+  R.push(['button flips to undo', /undo/.test(d.querySelector('[data-action="toggle-read"]').textContent)]);
+  const docLink = [...d.querySelectorAll('#content a[data-doc]')][0];
+  if (docLink) { docLink.click(); await new Promise(r => setTimeout(r, 30)); }
+  R.push(['in-lesson doc link routes inside the app', !!docLink && /^#(lesson|module|mission|doc)\//.test(w.location.hash)]);
+  await go('#home');
+  R.push(['roadmap counts the read lesson', /1 \/ 191/.test(txt())]);
+  await go('#glossary');
+  const box = d.querySelector('[data-filter="glossary"]'); box.value = 'phishing'; box.dispatchEvent(new w.Event('input', { bubbles: true }));
+  const vis = [...d.querySelectorAll('.gterm')].filter(x => !x.hidden).length;
+  R.push(['glossary filter', vis > 0 && vis < 1817]);
+  await go('#flashcards');
+  d.querySelector('[data-action="fc-flip"]').click();
+  R.push(['flashcard flips', !!d.querySelector('.fc-def')]);
+  const sel = d.querySelector('[data-action="fc-deck"]'); sel.value = '5'; sel.dispatchEvent(new w.Event('change', { bubbles: true }));
+  R.push(['deck switch', /Card 1 of/.test(txt()) && !d.querySelector('.fc-def')]);
+  const f = d.querySelector('.topbar form'); f.querySelector('input').value = 'least privilege';
+  f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await new Promise(r => setTimeout(r, 30));
+  R.push(['header search', w.location.hash === '#search/least%20privilege' && /page/.test(txt())]);
+  await go('#lab');
+  R.push(['lab view with PC report', /Windows launcher report/.test(txt()) && d.querySelectorAll('.lab-tool').length === 61]);
+  await go('#mission/1'); R.push(['mission view', /hand-in|Hand-in/i.test(txt())]);
+  d.querySelector('[data-action="mission-start"]').click(); d.querySelector('[data-action="mission-handin"]').click();
+  const st2 = JSON.parse(w.localStorage.getItem('northstar-progress-v4'));
+  R.push(['mission attempt started and handed in', st2.modules['1'].mission.attempts.length === 1 && st2.modules['1'].mission.attempts[0].status === 'handed-in']);
+  await go('#lesson/cia-and-risk');
+  const ta = d.querySelector('textarea[data-notes]'); ta.value = 'note typed in jsdom'; ta.dispatchEvent(new w.Event('input', { bubbles: true }));
+  R.push(['lesson notes saved as you type', JSON.parse(w.localStorage.getItem('northstar-progress-v4')).lessons['cia-and-risk'].notes === 'note typed in jsdom']);
+  await go('#portfolio'); R.push(['portfolio', /Capstones/.test(txt()) && d.querySelectorAll('#content .doclist li').length === 7]);
+  await go('#nonsense/x'); R.push(['not found page', /Page not found/.test(txt())]);
+  // S4: section checks, Try it boxes and the module test through the real page
+  const NA = w.NorthstarApp, CI = NA.buildIndex(w.eval('COURSE_V3'), w.eval('ACADEMY'));
+  const formOf = id => [...d.querySelectorAll('form[data-quiz]')].find(f => f.getAttribute('data-quiz') === id);
+  const answer = (form, b, right) => b.items.forEach((it, i) => {
+    if (it.type === 'choice') { form.querySelector('input[data-i="' + i + '"][value="' + (right ? it.answer : (it.answer + 1) % it.options.length) + '"]').click(); return; }
+    const el = form.querySelector('[data-i="' + i + '"]');
+    el.value = it.type === 'fill' ? (right ? it.accepted[0] : 'zzz') : it.type === 'format' ? it.example : 'my notes';
+    el.dispatchEvent(new w.Event('input', { bubbles: true }));
+  });
+  await go('#lesson/cia-and-risk');
+  const QB = NA.lessonBlocks(CI, 'cia-and-risk');
+  R.push(['S4 lesson shows every check block, no explanations yet', d.querySelectorAll('#content form[data-quiz]').length === QB.length && QB.length === 8 && !d.querySelector('#content .explain')]);
+  answer(formOf(QB[1].id), QB[1], true);
+  const typed = formOf(QB[1].id).querySelector('input[type=text]');
+  answer(formOf(QB[0].id), QB[0], true);
+  formOf(QB[0].id).querySelector('[data-action="quiz-submit"]').click();
+  R.push(['S4 Check button grades in place and shows explanations', formOf(QB[0].id).querySelectorAll('.fb.ok').length === QB[0].items.length && formOf(QB[0].id).querySelectorAll('.explain').length === QB[0].items.length]);
+  R.push(['S4 typed answer in another block survives the re-render', !typed || formOf(QB[1].id).querySelector('input[type=text]').value === typed.value]);
+  R.push(['S4 no lesson score until every block is submitted', !(JSON.parse(w.localStorage.getItem('northstar-progress-v4')).lessons['cia-and-risk'] || {}).quiz && /Submit the other 7 check blocks/.test(d.getElementById('status').textContent)]);
+  formOf(QB[1].id).dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  R.push(['S4 Enter (form submit) grades without leaving the page', /Try again/.test(formOf(QB[1].id).textContent) && w.location.hash === '#lesson/cia-and-risk']);
+  for (const b of QB.slice(2)) { answer(formOf(b.id), b, true); formOf(b.id).querySelector('[data-action="quiz-submit"]').click(); }
+  const sq = (JSON.parse(w.localStorage.getItem('northstar-progress-v4')).lessons['cia-and-risk'] || {}).quiz;
+  R.push(['S4 lesson score saved to localStorage after the last block', sq && sq.best === 100 && sq.last === 100 && sq.attempts === 1 && /score saved: 100%/.test(d.getElementById('status').textContent)]);
+  R.push(['S4 self-check and format boxes labeled, never "Auto-graded"', [...d.querySelectorAll('.qkind.self, .qkind.format')].every(x => !/Auto-graded/.test(x.textContent)) && d.querySelectorAll('.qkind.self').length === 3]);
+  formOf(QB[0].id).querySelector('[data-action="quiz-reset"]').click();
+  R.push(['S4 Try again reopens the block', !!formOf(QB[0].id).querySelector('[data-action="quiz-submit"]')]);
+  await go('#module/1');
+  const MB = NA.moduleBlock(CI, '1');
+  answer(formOf(MB.id), MB, false);
+  formOf(MB.id).querySelector('[data-action="quiz-submit"]').click();
+  const mt = JSON.parse(w.localStorage.getItem('northstar-progress-v4')).modules['1'].test;
+  R.push(['S4 module test saved (all wrong = 0%) with explanations', mt && mt.best === 0 && mt.attempts === 1 && formOf(MB.id).querySelectorAll('.explain').length === MB.items.length]);
+  console.log(JSON.stringify({ results: R.filter(r => !r[1]).map(r => r[0]), passed: R.filter(r => r[1]).length, total: R.length, errors: errs.slice(0, 10) }));
+  w.close();
+})().catch(e => { console.log(JSON.stringify({ fatal: e.stack })); });

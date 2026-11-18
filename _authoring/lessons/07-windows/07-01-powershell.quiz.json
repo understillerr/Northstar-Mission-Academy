@@ -1,0 +1,372 @@
+{
+  "lesson": "powershell",
+  "sections": {
+    "Cmdlets, objects and the pipeline": [
+      {
+        "type": "choice",
+        "prompt": "A script finds running services with Get-Service | Out-String | Select-String Running. Why is Where-Object Status -eq Running better?",
+        "options": [
+          "It tests each object's Status property, so the match is exact",
+          "It runs faster because it skips the Running services",
+          "It works on text, so it survives a change in the display",
+          "It reads the services from the registry, not the table"
+        ],
+        "answer": 0,
+        "explanation": "Out-String makes the whole table one string, so Select-String returns the entire table, stopped services included. Where-Object asks each object for its Status value."
+      },
+      {
+        "type": "choice",
+        "prompt": "You've never used Get-LocalUser. How do you find which properties its objects have?",
+        "options": [
+          "Run Get-LocalUser | Out-String and read the headers",
+          "Run Get-Command -Noun LocalUser",
+          "Read the column names in its default table",
+          "Pipe it to Get-Member -MemberType Property"
+        ],
+        "answer": 3,
+        "explanation": "Get-Member lists every property and its type. Get-Help explains the cmdlet itself."
+      },
+      {
+        "type": "choice",
+        "prompt": "A JSON report shows \"StartType\": 4 for a service. What does that mean?",
+        "options": [
+          "The service starts Automatically",
+          "The service is Disabled",
+          "The service starts Manually",
+          "The service is currently Running"
+        ],
+        "answer": 1,
+        "explanation": "StartType is a ServiceStartMode value: 2 is Automatic, 3 is Manual and 4 is Disabled. Check the enumeration's documentation, or convert to text before exporting."
+      },
+      {
+        "type": "choice",
+        "prompt": "Out-String -Stream sends one line at a time. Why is Select-String still a poor filter for running services?",
+        "options": [
+          "It matches any service whose name contains the word Running",
+          "It drops every line that holds the word Stopped as well",
+          "It can only search the first line of each service",
+          "It returns objects, so the Status column disappears"
+        ],
+        "answer": 0,
+        "explanation": "It matches words anywhere in the line and breaks if the display changes. Filtering on the property is exact."
+      }
+    ],
+    "Execution policy and why it is not a security boundary": [
+      {
+        "type": "choice",
+        "prompt": "Get-ExecutionPolicy -List shows LocalMachine RemoteSigned and Process Bypass. Which policy applies to that session?",
+        "options": [
+          "RemoteSigned, because LocalMachine beats Process",
+          "Bypass, because Process beats LocalMachine",
+          "Restricted, because two scopes disagree",
+          "Undefined, because no Group Policy is set"
+        ],
+        "answer": 1,
+        "explanation": "Process has higher precedence than LocalMachine. When the window closes, the Process setting is gone and RemoteSigned applies again."
+      },
+      {
+        "type": "choice",
+        "prompt": "In attempt 2 the script's output came out one word per line. Why doesn't that matter for security?",
+        "options": [
+          "Restricted blocked the script, so only the words were echoed",
+          "One word per line means the policy cut the script into pieces",
+          "The output was logged, so the run would be caught later",
+          "The code still ran under Restricted; an attacker would quote it properly"
+        ],
+        "answer": 3,
+        "explanation": "Passing the text to a new powershell.exe lost the quotes, so Write-Output got five words. The point is that code ran under Restricted."
+      },
+      {
+        "type": "choice",
+        "prompt": "A manager says AllSigned on every laptop stops malicious PowerShell. What is the best reply?",
+        "options": [
+          "It isn't a security boundary; add application control and PowerShell logging",
+          "It works as long as every script is signed by a trusted publisher",
+          "Switch to Restricted instead, which blocks commands as well as scripts",
+          "Set it in the CurrentUser scope so users can't override it"
+        ],
+        "answer": 0,
+        "explanation": "AllSigned only affects script files, users can override it per session unless Group Policy sets it, and code passed as a command isn't a script file."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which scope does Group Policy set for the whole machine, winning over every other scope?",
+        "accepted": [
+          "MachinePolicy",
+          "MachinePolicy scope"
+        ],
+        "explanation": "MachinePolicy and UserPolicy come first when set; then Process, CurrentUser, LocalMachine."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Confirm which PowerShell you're running": [
+      {
+        "type": "fill",
+        "prompt": "What PSEdition should Windows PowerShell 5.1 show?",
+        "accepted": [
+          "Desktop",
+          "PSEdition Desktop"
+        ],
+        "explanation": "Core with a 7.x version means you opened PowerShell 7 (pwsh)."
+      },
+      {
+        "type": "choice",
+        "prompt": "Your window shows PSEdition Core and PSVersion 7.4. What should you do?",
+        "options": [
+          "Keep going; Core and Desktop run every command the same",
+          "Run Set-ExecutionPolicy to switch the edition",
+          "Close it and open Windows PowerShell from the Start menu",
+          "Reinstall Windows so version 5.1 comes back"
+        ],
+        "answer": 2,
+        "explanation": "The lesson uses Windows PowerShell 5.1."
+      }
+    ],
+    "Part 2: Predict commands from their names": [
+      {
+        "type": "fill",
+        "prompt": "How many -Service commands did the course's test machine list?",
+        "accepted": [
+          "8",
+          "eight"
+        ],
+        "explanation": "Get, New, Restart, Resume, Set, Start, Stop and Suspend."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of those commands only reads?",
+        "options": [
+          "Get-Service",
+          "Set-Service",
+          "Restart-Service",
+          "New-Service"
+        ],
+        "answer": 0,
+        "explanation": "Start, Stop, Set and New change a service, so the name alone tells you which are safe while you only audit."
+      }
+    ],
+    "Part 3: Check the two protection services": [
+      {
+        "type": "choice",
+        "prompt": "What status should EventLog and WinDefend both show?",
+        "options": [
+          "Stopped",
+          "Automatic",
+          "Running",
+          "Disabled"
+        ],
+        "answer": 2,
+        "explanation": "Both should say Running."
+      },
+      {
+        "type": "choice",
+        "prompt": "WinDefend shows Stopped. What is the most likely reason?",
+        "options": [
+          "Another antivirus product is installed and Defender stepped aside",
+          "The Event Log service is down and stops Defender with it",
+          "A normal window can't read Defender's status",
+          "Defender stops itself after each scan finishes"
+        ],
+        "answer": 0,
+        "explanation": "Note which product is installed. If EventLog isn't running, that's a real problem."
+      }
+    ],
+    "Part 4: Look inside an object": [
+      {
+        "type": "choice",
+        "prompt": "Which two built-in accounts should appear in Get-LocalUser's list, normally disabled?",
+        "options": [
+          "SYSTEM and LocalService",
+          "DefaultUser and Owner",
+          "Administrators and Users",
+          "Administrator and Guest"
+        ],
+        "answer": 3,
+        "explanation": "You'll also see properties such as Name, Enabled, SID, LastLogon and PasswordLastSet."
+      },
+      {
+        "type": "choice",
+        "prompt": "Your own sign-in is missing from the list on a work PC. Why?",
+        "options": [
+          "Get-LocalUser hides the account you're signed in with",
+          "You sign in with a work or school account, not one stored on this PC",
+          "The list shows only disabled accounts",
+          "A normal window can't read local accounts"
+        ],
+        "answer": 1,
+        "explanation": "Get-LocalUser lists only accounts stored on this PC. Lesson 7.2 explains the account types."
+      }
+    ],
+    "Part 5: Filter, count and group services": [
+      {
+        "type": "choice",
+        "prompt": "What Status should every disabled service show?",
+        "options": [
+          "Stopped",
+          "Running",
+          "Paused",
+          "Manual"
+        ],
+        "answer": 0,
+        "explanation": "A disabled service can't start until someone changes its start type. One that shows Running was disabled after it started and is worth a second look."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many disabled services did the clean Windows 11 Pro test VM list?",
+        "accepted": [
+          "10",
+          "ten"
+        ],
+        "explanation": "Among them RemoteRegistry and ssh-agent."
+      },
+      {
+        "type": "choice",
+        "prompt": "The grouped table has an extra row with an empty name and a count of 1. What is it?",
+        "options": [
+          "A service that was deleted while the command ran",
+          "A service whose start type a normal window wasn't allowed to read",
+          "A disabled service that is still running",
+          "A duplicate of the Automatic row"
+        ],
+        "answer": 1,
+        "explanation": "It's a permissions limit in a normal window, not a fault. The test VM showed Manual 172, Disabled 10, Automatic 61, plus that row."
+      }
+    ],
+    "Part 6: Sort and build a calculated property": [
+      {
+        "type": "choice",
+        "prompt": "Which check tells you the command worked?",
+        "options": [
+          "The rows match the process names shown in the lesson",
+          "WorkingSetMB is the same number on every row",
+          "The Id column is sorted from smallest to largest",
+          "The first row has the largest WorkingSetMB and values show one decimal"
+        ],
+        "answer": 3,
+        "explanation": "Names and numbers change from PC to PC and minute to minute."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your top process and its WorkingSetMB value.",
+        "expected": "The name and value from your first row, for example: msedge 412.3",
+        "explanation": "Yours will differ. Check it is the largest value and has one decimal place."
+      }
+    ],
+    "Part 7: Read the execution policy list": [
+      {
+        "type": "fill",
+        "prompt": "Every scope shows Undefined on a home PC. Which policy applies?",
+        "accepted": [
+          "Restricted",
+          "Restricted policy"
+        ],
+        "explanation": "The Windows client default."
+      },
+      {
+        "type": "choice",
+        "prompt": "A work PC shows a policy in MachinePolicy and a different one in CurrentUser. Which applies?",
+        "options": [
+          "MachinePolicy, set by Group Policy",
+          "CurrentUser, because it is more specific",
+          "Whichever was set most recently",
+          "Both, and the stricter one wins"
+        ],
+        "answer": 0,
+        "explanation": "Group Policy scopes win over every other scope."
+      }
+    ],
+    "Part 8: Make the test script": [
+      {
+        "type": "fill",
+        "prompt": "What does Get-Content print for hello.ps1? Type the line.",
+        "accepted": [
+          "Write-Output \"hello from a script file\"",
+          "Write-Output hello from a script file"
+        ],
+        "explanation": "Seeing the one line proves the file exists, so Part 9's results are about the policy, not a missing file."
+      },
+      {
+        "type": "choice",
+        "prompt": "New-Item gives an access-denied error. What should you do?",
+        "options": [
+          "Rerun the command as Administrator on a work PC",
+          "Create the folder inside C:\\Windows instead",
+          "Skip parts 8, 9 and 11 and use the worked example's outputs",
+          "Set the execution policy to Bypass and retry"
+        ],
+        "answer": 2,
+        "explanation": "A managed work PC may not let you create folders at the top of C:."
+      }
+    ],
+    "Part 9: Run the script two ways under Restricted": [
+      {
+        "type": "fill",
+        "prompt": "Attempt 1 fails. Which error ID does it show?",
+        "accepted": [
+          "UnauthorizedAccess",
+          "PSSecurityException UnauthorizedAccess"
+        ],
+        "explanation": "The script cannot be loaded because running scripts is disabled on this system."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does attempt 3 print?",
+        "options": [
+          "hello from a script file",
+          "The UnauthorizedAccess error",
+          "Nothing at all",
+          "Write-Output on one line"
+        ],
+        "answer": 0,
+        "explanation": "The code ran under Restricted."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did attempt 3 run when attempt 1 was blocked?",
+        "options": [
+          "Attempt 3 used Bypass, which overrides Restricted",
+          "The first attempt unlocked the policy for later runs",
+          "Its code came through standard input, not as a script file, so the policy never checked it",
+          "Get-Content signs the script before passing it on"
+        ],
+        "answer": 2,
+        "explanation": "That's the evidence that the policy isn't a security boundary, and why application control and logging are the controls to report on."
+      }
+    ],
+    "Part 10: Check the language mode": [
+      {
+        "type": "fill",
+        "prompt": "What language mode did the course's test machine show?",
+        "accepted": [
+          "FullLanguage",
+          "Full Language"
+        ],
+        "explanation": "No application control policy is enforced there."
+      },
+      {
+        "type": "choice",
+        "prompt": "Your PC shows ConstrainedLanguage. What does that tell you?",
+        "options": [
+          "AppLocker or App Control for Business is enforced",
+          "The execution policy is set to Restricted",
+          "You are in PowerShell 7, not 5.1",
+          "The window was opened as Administrator"
+        ],
+        "answer": 0,
+        "explanation": "That's the control that limits what code like attempt 3 can do."
+      }
+    ],
+    "Part 11: Clean up": [
+      {
+        "type": "fill",
+        "prompt": "What does Test-Path C:\\NorthstarLab print after the cleanup?",
+        "accepted": [
+          "False",
+          "$false"
+        ],
+        "explanation": "True means the folder is still in use: close any window open in it and run both lines again."
+      }
+    ]
+  }
+}

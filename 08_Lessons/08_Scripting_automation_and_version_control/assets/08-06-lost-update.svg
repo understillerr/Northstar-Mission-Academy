@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Why adding one to a shared count loses updates between threads. The update is three steps: read, add one, write. Without a lock, thread A reads 5, thread B reads 5, A writes 6, B writes 6: two failures counted, one recorded. With a lock, B must wait until A has read, added and written 6, so B reads 6 and writes 7.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<rect x="0" y="0" width="900" height="440" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Read, add, write: two threads can lose an update</text>
+<rect x="30" y="54" width="400" height="340" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="230" y="80" font-size="15" text-anchor="middle" font-weight="bold" fill="#b42318">Without a lock</text>
+<text x="140" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">thread A</text>
+<text x="320" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">thread B</text>
+<rect x="470" y="54" width="400" height="340" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="670" y="80" font-size="15" text-anchor="middle" font-weight="bold" fill="#067647">With a lock</text>
+<text x="580" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">thread A</text>
+<text x="760" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">thread B</text>
+<rect x="70" y="120" width="140" height="28" rx="4" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="140" y="140" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">read 5</text>
+<rect x="250" y="158" width="140" height="28" rx="4" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="320" y="178" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">read 5</text>
+<rect x="70" y="196" width="140" height="28" rx="4" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="140" y="216" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">add 1: 6</text>
+<rect x="250" y="234" width="140" height="28" rx="4" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="320" y="254" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">add 1: 6</text>
+<rect x="70" y="272" width="140" height="28" rx="4" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="140" y="292" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">write 6</text>
+<rect x="250" y="310" width="140" height="28" rx="4" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="320" y="330" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">write 6</text>
+<text x="230" y="380" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">two failures, count went 5 to 6</text>
+<rect x="500" y="120" width="160" height="28" rx="4" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="580" y="140" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">lock, read 5</text>
+<rect x="500" y="158" width="160" height="28" rx="4" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="580" y="178" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">add 1: 6</text>
+<text x="760" y="178" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">waits</text>
+<rect x="500" y="196" width="160" height="28" rx="4" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="580" y="216" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">write 6, unlock</text>
+<text x="760" y="216" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">waits</text>
+<rect x="680" y="234" width="160" height="28" rx="4" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="760" y="254" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">lock, read 6</text>
+<rect x="680" y="272" width="160" height="28" rx="4" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="760" y="292" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">add 1: 7</text>
+<rect x="680" y="310" width="160" height="28" rx="4" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="760" y="330" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">write 7, unlock</text>
+<text x="670" y="380" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">two failures, count went 5 to 7</text>
+<text x="450" y="426" font-size="13" text-anchor="middle" font-weight="normal" fill="#667085">time runs down the page; the real tool avoids the problem by giving each thread its own dictionary</text>
+</svg>

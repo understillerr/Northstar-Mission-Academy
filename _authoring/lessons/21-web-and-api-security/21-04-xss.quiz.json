@@ -1,0 +1,202 @@
+{
+  "lesson": "xss",
+  "sections": {
+    "XSS and output encoding": [
+      {
+        "type": "choice",
+        "prompt": "Both pages ran the script in mode none. Why is the stored note more dangerous?",
+        "options": [
+          "Stored XSS needs no victim action",
+          "Stored XSS can't be logged by the server",
+          "Reflected XSS only works in old browsers",
+          "The notes page has no CSP header at all"
+        ],
+        "answer": 0,
+        "explanation": "Everyone who opens the notes page runs it; a reflected payload needs a crafted link."
+      },
+      {
+        "type": "choice",
+        "prompt": "Mode naive stopped the script payload. Why didn't it stop the attribute payload?",
+        "options": [
+          "The attribute payload used encoded < and > signs",
+          "Quotes weren't encoded, so \" closed the src value",
+          "Firefox ignores filters on image tags",
+          "The naive filter only runs on the notes page"
+        ],
+        "answer": 1,
+        "explanation": "onerror became a real attribute; no < or > was needed."
+      },
+      {
+        "type": "choice",
+        "prompt": "With CSP and no encoding, injected element: yes. What can an attacker still do?",
+        "options": [
+          "Run any inline script they like",
+          "Read the server's source code",
+          "Nothing: CSP blocks every payload",
+          "Inject markup such as a fake sign-in form"
+        ],
+        "answer": 3,
+        "explanation": "The fix is output encoding; CSP is the backup layer."
+      },
+      {
+        "type": "choice",
+        "prompt": "When should a note be encoded?",
+        "options": [
+          "On output, when the page is built",
+          "On input, when the note is saved",
+          "Twice: on input and on output",
+          "Never, if CSP is set"
+        ],
+        "answer": 0,
+        "explanation": "The same stored text may need different encoding for CSV or JSON."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Compare the two quote settings of `html.escape`": [
+      {
+        "type": "choice",
+        "prompt": "What does quote=True do to the apostrophe?",
+        "options": [
+          "Leaves it as typed",
+          "Turns it into &quot;",
+          "Turns it into &#x27;",
+          "Removes it"
+        ],
+        "answer": 2,
+        "explanation": "And double quotes become &quot;."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where is quote=False safe?",
+        "options": [
+          "Only in HTML text, never in attributes",
+          "Only in quoted attributes",
+          "In both text and attributes",
+          "Nowhere: it encodes nothing"
+        ],
+        "answer": 0,
+        "explanation": "Both quotes pass through, which the attribute payload needed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which characters do both settings convert?",
+        "options": [
+          "Only < and >",
+          "Only quotes",
+          "<, > and &",
+          "Only &"
+        ],
+        "answer": 2,
+        "explanation": "quote=True adds the quotes."
+      }
+    ],
+    "Part 2: Read the CSP header yourself": [
+      {
+        "type": "fill",
+        "prompt": "Which directive does the header set?",
+        "accepted": [
+          "script-src 'self'",
+          "Content-Security-Policy: script-src 'self'"
+        ],
+        "explanation": "The server sends it; the browser enforces it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who enforces the policy?",
+        "options": [
+          "The browser",
+          "The server",
+          "curl",
+          "The proxy"
+        ],
+        "answer": 0,
+        "explanation": "Firefox declined to run inline code because of it."
+      }
+    ],
+    "Part 3: Check where encoding happens for a stored note": [
+      {
+        "type": "choice",
+        "prompt": "What does the li hold?",
+        "options": [
+          "A raw <b id=\"marker\"> tag",
+          "Nothing: the note was refused",
+          "Only the script tags, raw",
+          "The payload with <, > and \" encoded"
+        ],
+        "answer": 3,
+        "explanation": "No raw <b or <script> appears."
+      },
+      {
+        "type": "choice",
+        "prompt": "A raw <b id=\"marker\"> appears. What's likely?",
+        "options": [
+          "The browser encoded the note on display",
+          "The app isn't in mode encode, or an old app answered",
+          "html.escape was called with quote=True",
+          "The note was saved after encoding"
+        ],
+        "answer": 1,
+        "explanation": "pkill -f notes_app.py and rerun."
+      }
+    ],
+    "Part 4: Decide whether the naive filter is acceptable on the notes page": [
+      {
+        "type": "choice",
+        "prompt": "What do both see.py lines show?",
+        "options": [
+          "title=Northstar notes, injected element: no",
+          "title=127.0.0.1, injected element: yes",
+          "title=Northstar notes, injected element: yes",
+          "title=127.0.0.1, injected element: no"
+        ],
+        "answer": 0,
+        "explanation": "In HTML text, replacing < and > stops any tag from starting."
+      },
+      {
+        "type": "choice",
+        "prompt": "Is mode naive acceptable as the fix?",
+        "options": [
+          "Yes: the notes page showed the payload as text",
+          "No: the same out() fails in the search attribute",
+          "Yes, once CSP is added on every page",
+          "No: it breaks the notes page's own markup"
+        ],
+        "answer": 1,
+        "explanation": "Replace it with html.escape everywhere."
+      }
+    ],
+    "Part 5: Write the fix recommendation": [
+      {
+        "type": "choice",
+        "prompt": "Which function should encode HTML text and quoted attributes?",
+        "options": [
+          "html.escape(text, quote=False)",
+          "urllib.parse.quote(text)",
+          "str.replace('<', '&lt;')",
+          "html.escape(text, quote=True)"
+        ],
+        "answer": 3,
+        "explanation": "Plus URL-encoding for the icon path."
+      },
+      {
+        "type": "choice",
+        "prompt": "What role does script-src 'self' keep?",
+        "options": [
+          "A second layer behind encoding",
+          "The main fix",
+          "None: remove it",
+          "Only for the notes page"
+        ],
+        "answer": 0,
+        "explanation": "The marker was still injected in mode csp."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your review comment.",
+        "expected": "out() in mode naive doesn't fix XSS. On the search page, the term x\" onerror=\"document.title=document.domain;// produced <img src=\"/icons/x\" onerror=\"document.title=document.domain;//.png\" alt=\"\">, and headless Firefox changed the title to 127.0.0.1: inside a quoted attribute a \" ends the value, and no < or > is needed. Fix: encode on output with html.escape(text, quote=True) for the results text, the notes list and the src attribute, and URL-encode the term with urllib.parse.quote(term, safe='') before it goes into the icon path. Keep the attribute quoted. Store notes as typed and encode them when the page is built. Keep script-src 'self' as a second layer, but in mode csp the marker element was still injected, so it can't replace encoding. Retest: run see.py with the script and attr payloads on search and notes; every line should keep the page's own title and show injected element: no.",
+        "explanation": "Evidence, output encoding, the function and contexts, why not the filter or CSP alone, the retest."
+      }
+    ]
+  }
+}

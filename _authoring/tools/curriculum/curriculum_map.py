@@ -1,0 +1,383 @@
+"""Northstar Mission Academy, curriculum map v2.
+
+Rule: every concept has exactly ONE home lesson. Other lessons link back to it.
+`cards` = existing concept cards (from the 61 current lessons) that this lesson now owns.
+`new`   = concepts not taught anywhere in the current course.
+`uses`  = earlier lessons this one depends on (checked: must come first).
+Platform lessons (Linux, Windows, cloud) may APPLY a concept whose home is elsewhere; they do not re-teach it.
+"""
+
+PARTS = [
+    ('Part 1: Foundations', 'Beginner', ['01', '02', '03', '04', '05', '06', '07']),
+    ('Part 2: Core security', 'Beginner to intermediate', ['08', '09', '10']),
+    ('Part 3: Defensive operations', 'Intermediate', ['11', '12', '13', '14']),
+    ('Part 4: Building and testing securely', 'Intermediate', ['15', '16', '17', '18', '19', '20']),
+    ('Part 5: Specialist depth and professional practice', 'Intermediate', ['21', '22', '23']),
+    ('Electives', 'Intermediate', ['E1', 'E2']),
+]
+
+L = lambda title, cards=(), new=(), uses=(): {'title': title, 'cards': list(cards), 'new': list(new), 'uses': list(uses)}
+
+MISSIONS = [
+ ('01', 'Security orientation', [
+  ('Welcome to security', [
+   L('What security protects', ['04.01.01:CIA and security objectives', '04.01.01:Threats, vulnerabilities and exploits', '04.01.01:Risk and uncertainty']),
+   L('Security roles and career paths', [], ['Security job families: SOC analyst, engineer, incident responder, penetration tester, GRC analyst', 'Entry routes, certifications (Security+, CySA+, Network+) and what employers screen for']),
+   L('Controls and how defenders think', ['04.01.02:Control categories', '04.01.02:Defense in depth and separation of duties', '04.01.02:Least privilege and least functionality']),
+   L('Law, ethics and permission', [], ['Computer crime law', 'Authorization in writing']),
+  ]),
+  ('Working like an engineer', [
+   L('Reasoning from evidence', ['21.01.01:Scope and reproduction', '21.01.01:Hypotheses and controlled tests', '21.01.01:Evidence and uncertainty', '21.01.01:Research and reproducibility']),
+   L('Writing up your work', ['21.01.02:Technical and executive writing', '21.01.02:Diagrams and handoffs']),
+   L('Building a safe practice lab', ['10.01.01:Hypervisors and guest networks', '02.01.02:Virtual machines, containers and exhaustion'], ['Enabling hardware virtualization (VT-x / AMD-V) in firmware', 'VM snapshots as a lab safety net', 'No-VM fallback: GitHub Codespaces and Killercoda in the browser, free with no card']),
+  ]),
+ ]),
+ ('02', 'How computers work', [
+  ('Inside the machine', [
+   L('How computers represent data', ['02.01.01:Binary and hexadecimal', '02.01.01:Encodings and endianness']),
+   L('CPU, memory and storage', ['02.01.01:CPU, registers and instruction sets', '02.01.01:RAM, storage and caches'], [], ['02.01']),
+   L('Processes, threads and memory', ['02.01.01:Virtual memory', '02.01.01:Processes, threads and scheduling', '02.01.01:Stack, heap and allocation'], [], ['02.02']),
+  ]),
+  ('The operating system', [
+   L('The kernel boundary', ['02.01.02:User mode, kernel mode and system calls', '02.01.02:PATH, environment and dependencies'], [], ['02.03']),
+   L('Files and filesystems', ['02.01.02:Files, links and metadata', '02.01.02:Partitions, filesystems and mounts']),
+   L('Boot and hardware trust', ['02.01.02:Boot, UEFI and Secure Boot', '02.01.02:TPM and recovery', '20.01.01:Firmware and boot trust']),
+  ]),
+ ]),
+ ('03', 'Linux fundamentals', [
+  ('Using Linux', [
+   L('The shell and the filesystem', ['02.03.01:Filesystem layout and mounts', '02.03.01:Pipes, quoting and exit status'], ['Navigating, reading and searching files from the command line'], ['02.05']),
+   L('Users, groups and permissions', ['02.03.01:Users, groups and ordinary permissions', '02.03.01:Special permissions', '02.03.01:chmod, chown and sudo'], [], ['01.03']),
+   L('Software and package trust', ['02.03.01:Packages and repository trust']),
+  ]),
+  ('Running Linux', [
+   L('Processes and services', ['02.03.02:Processes, signals and resources', '02.03.02:systemd, journals and timers'], [], ['02.03']),
+   L('Linux logging and auditing', ['02.03.02:Auditing and firewalls'], ['Reading auth.log and journalctl to answer "who logged in, and when?"']),
+   L('Hardening Linux', ['02.03.02:SELinux, AppArmor and capabilities', '02.03.02:Updates, disk encryption and rollback']),
+  ]),
+ ]),
+ ('04', 'Networking', [
+  ('How data moves', [
+   L('Layers and encapsulation', ['01.01.01:Layering and encapsulation']),
+   L('IP addressing and subnets', ['01.01.01:IPv4 and IPv6 address scope', '01.01.01:CIDR and subnet arithmetic'], [], ['02.01']),
+   L('Local networks and switching', ['01.01.01:MAC, ARP and Neighbor Discovery', '01.01.01:Switching and VLANs', '01.01.01:Loops and spanning tree']),
+   L('TCP, UDP and ports', ['01.01.02:TCP state and delivery', '01.01.02:UDP, ports and sockets']),
+   L('Routing and translation', ['01.01.02:Routing and asymmetric paths', '01.01.02:NAT and PAT', '01.01.02:Performance and MTU', '01.01.02:Routing control and software-defined networks']),
+   L('Capturing and reading packets', ['01.01.03:Diagnostics and diagrams'], ['Packet capture with tcpdump and Wireshark', 'Following a TCP stream and reading a handshake'], ['04.04']),
+  ]),
+  ('Core services', [
+   L('DNS', ['01.02.01:DNS resolution and records'], ['DNS security basics: spoofing, DNSSEC, DNS over HTTPS']),
+   L('DHCP, ICMP and NTP', ['01.02.01:DHCP leases', '01.02.01:ICMP and ICMPv6', '01.02.01:NTP and time evidence']),
+   L('HTTP and the web', ['01.02.02:HTTP, HTTPS and QUIC', '14.01.01:HTTP messages and sessions']),
+   L('Remote access: SSH and RDP', ['01.02.02:SSH and RDP', '02.03.02:SSH and authentication'], [], ['03.02']),
+   L('File sharing and directory protocols', ['01.02.02:SMB and LDAP']),
+   L('Email protocols', ['01.02.02:SMTP and IMAP']),
+   L('Monitoring and service identification', ['01.02.01:SNMP monitoring', '01.02.01:Default ports and identification']),
+  ]),
+  ('Network defenses', [
+   L('Firewalls', ['01.01.03:Stateful and stateless filtering'], ['Host firewalls in practice: nftables/ufw and Windows Defender Firewall'], ['04.04']),
+   L('Proxies and load balancers', ['01.01.03:Proxies, reverse proxies and load balancers']),
+   L('VPNs and tunnels', ['01.01.03:VPNs and split tunneling', '01.02.02:IPsec and tunnels']),
+   L('Wireless security', ['01.01.03:Wireless and 802.1X', '20.01.02:Wireless and radio context'], ['WPA2/WPA3 modes and common Wi-Fi attacks']),
+   L('Segmentation and zero trust', ['01.01.03:Segmentation and microsegmentation', '04.01.02:Zero trust and explicit decisions']),
+   L('Intrusion detection and prevention', ['06.01.01:IDS and IPS'], ['Reading a Suricata alert']),
+  ]),
+ ]),
+ ('05', 'Windows', [
+  ('Using Windows', [
+   L('PowerShell fundamentals', [], ['PowerShell cmdlets, objects and the pipeline', 'Execution policy and why it is not a security boundary'], ['03.01']),
+   L('Windows identity: users, SIDs and tokens', ['02.02.01:Users, groups, SIDs and tokens']),
+   L('Windows permissions', ['02.02.01:NTFS and inheritance', '02.02.01:Share permissions and UAC'], [], ['05.02']),
+   L('Processes, services and persistence points', ['02.02.01:Processes and parent-child relationships', '02.02.01:Services and scheduled tasks', '02.02.01:Registry and WMI'], [], ['02.03']),
+  ]),
+  ('Securing Windows', [
+   L('Windows logging and Sysmon', ['02.02.02:Event logs and auditing', '02.02.02:PowerShell and Sysmon'], ['Key security event IDs (4624, 4625, 4688, 4720, 4732, 7045)', 'Writing and testing a Sysmon configuration']),
+   L('Endpoint protection and application control', ['02.02.02:Firewall, endpoint protection and application control']),
+   L('Baselines, updates and server roles', ['02.02.02:Patching and baselines', '02.02.02:Server roles and backups']),
+  ]),
+ ]),
+ ('06', 'Scripting, automation and version control', [
+  ('Python and Bash', [
+   L('Programming fundamentals', ['03.01.01:Types and control flow', '03.01.01:Collections and algorithms', '03.01.01:Modules, classes and files']),
+   L('Bash scripting', [], ['Variables, loops and conditionals in Bash', 'Turning a one-liner into a safe script'], ['03.01']),
+   L('Working with data: CSV, JSON, regex and SQL', ['03.01.01:Structured formats', '03.01.01:Regex and SQL', '03.01.01:Errors and deterministic output']),
+   L('Talking to APIs', ['03.01.02:APIs and clients', '03.01.02:Retries and rate limits'], [], ['04.09']),
+   L('Injection: when data becomes code', ['03.01.02:Shells and command injection', '14.01.02:Injection and parameter binding'], [], ['06.03']),
+   L('Writing reliable tools', ['03.01.02:Testing and debugging', '03.01.02:Concurrency and idempotence', '03.01.02:Dependencies, secrets and interfaces', '03.01.02:Language choices']),
+  ]),
+  ('Version control', [
+   L('Git fundamentals', ['09.01.01:Repositories and commits', '09.01.01:Branches, diffs and merges', '09.01.01:Pull requests and review']),
+   L('Documentation and reproducibility', ['09.01.01:README and reproducibility'], [], ['01.04']),
+  ]),
+ ]),
+ ('07', 'Cryptography and PKI', [
+  ('Cryptographic building blocks', [
+   L('Encoding, hashing and encryption', ['15.01.01:Encoding, hashing and encryption', '15.01.01:Hashes and HMAC'], [], ['02.01']),
+   L('Symmetric and asymmetric encryption', ['15.01.01:Symmetric and asymmetric systems', '15.01.01:Authenticated encryption and nonces']),
+   L('Signatures, key exchange and randomness', ['15.01.01:Signatures and key exchange', '15.01.01:Randomness and passwords'], ['Password cracking: why fast hashes fall to offline attacks']),
+  ]),
+  ('Trust and keys in practice', [
+   L('Certificates and PKI', ['15.01.02:Certificates and authorities', '15.01.02:PKI and trust stores', '15.01.02:Expiry and revocation']),
+   L('TLS', ['15.01.02:TLS handshakes and forward secrecy', '01.02.02:TLS identity'], [], ['04.09', '07.04']),
+   L('Managing keys and secrets', ['15.01.02:Key and secret lifecycle', '07.01.02:Keys and secret stores'], ['Secret managers and vaults']),
+   L('Encryption at rest and in transit', ['15.01.02:At rest, in transit and agility', '02.02.02:BitLocker and keys'], ['Linux disk encryption with LUKS'], ['02.06']),
+  ]),
+ ]),
+ ('08', 'Identity and access', [
+  ('Identity concepts', [
+   L('Authentication, authorization and accounting', ['05.02.01:Authentication, authorization and accounting', '05.02.01:Enrollment and recovery']),
+   L('Passwords, MFA and passkeys', ['05.02.01:Passwords, MFA and passkeys'], [], ['07.03']),
+   L('Sessions and logout', ['05.02.01:Sessions and revocation', '14.01.01:Recovery, logout and sessions'], [], ['04.09']),
+   L('Authorization models', ['05.02.01:RBAC and ABAC', '05.02.01:Least privilege and emergency access'], [], ['01.03']),
+   L('Single sign-on and federation', ['05.02.02:SSO and federation', '05.02.02:SAML, OAuth and OIDC']),
+   L('Tokens and JWTs', ['05.02.02:Token validation', '14.01.01:JWT and token claims'], [], ['07.03']),
+   L('Privileged and conditional access', ['05.02.02:PAM, JIT and conditional access'], [], ['04.18']),
+   L('Identity lifecycle and workload identities', ['05.02.02:Lifecycle and external grants', '05.02.02:Workload identities and secrets', '07.01.01:Human and workload identity', '05.01.02:Access reviews and recovery'], [], ['07.06']),
+  ]),
+  ('Enterprise directories', [
+   L('Active Directory structure', ['05.01.01:AD DS, domains and forests', '05.01.01:Organizational units and groups'], [], ['05.02']),
+   L('Group Policy', ['05.01.01:GPO scope and effective policy']),
+   L('Kerberos and NTLM', ['05.01.01:DNS, time and Kerberos', '05.01.01:NTLM and legacy dependence', '01.02.02:Kerberos and dependencies'], [], ['04.07', '04.08']),
+   L('Service accounts and administrative tiers', ['05.01.01:Service accounts and delegation', '05.01.02:Administrative separation']),
+   L('Trusts and certificate services', ['05.01.02:Directory trusts and replication', '05.01.02:AD CS and certificates'], [], ['07.04']),
+   L('Entra ID and hybrid identity', ['05.01.02:Entra ID versus AD DS', '05.01.02:Hybrid synchronization']),
+   L('Attacking and defending Active Directory', [], ['Kerberoasting, AS-REP roasting, pass-the-hash and DCSync', 'Attack paths with BloodHound and how to break them'], ['08.11']),
+  ]),
+ ]),
+ ('09', 'Threats, attacks and threat modeling', [
+  ('How attacks work', [
+   L('Social engineering and phishing', ['04.02.01:Phishing and social engineering']),
+   L('Credential attacks', ['04.02.01:Guessing and reused credentials', '04.02.01:MFA fatigue and recovery abuse'], ['Password spraying and credential stuffing'], ['08.02']),
+   L('Session theft and network interception', ['04.02.01:Session and token theft', '04.02.01:Adversary-in-the-middle and local-network abuse'], [], ['08.03']),
+   L('Insiders and third parties', ['04.02.01:Insiders and third-party access']),
+   L('Malware types', ['04.02.02:Malware, ransomware and recovery interference'], ['Malware taxonomy: virus, worm, trojan, RAT, rootkit, infostealer, loader']),
+   L('From foothold to impact', ['04.02.02:Exposed services and misconfiguration', '04.02.02:Privilege escalation and persistence', '04.02.02:Lateral movement and exfiltration', '04.02.02:DoS and DDoS']),
+   L('Attack frameworks: kill chain and ATT&CK', ['04.02.02:Attack sequences and observability', '18.01.01:TTPs, campaigns and ATT&CK', '04.02.02:Injection, authorization and supply chains'], ['Cyber Kill Chain']),
+  ]),
+  ('Threat modeling and controls', [
+   L('Threat modeling', ['04.01.01:Trust boundaries and data flows', '04.01.01:STRIDE and abuse cases', '04.01.01:Attack trees and paths']),
+   L('Designing controls that work', ['04.01.02:Secure defaults and fail-safe behavior', '04.01.02:Effectiveness and residual risk'], [], ['01.03']),
+  ]),
+ ]),
+ ('10', 'Security architecture and resilience', [
+  ('Design', [
+   L('Architecture from requirements', ['08.01.01:Business requirements', '08.01.01:Architecture decisions and ownership']),
+   L('Trust zones and management paths', ['08.01.01:Trust zones and management paths', '08.01.01:Identity, endpoint and remote-access architecture'], [], ['04.18']),
+   L('Third-party integrations', ['08.01.01:Third-party integrations', '08.01.01:Logging and key architecture']),
+  ]),
+  ('Resilience', [
+   L('Availability and graceful degradation', ['08.01.02:Availability and fault tolerance', '08.01.02:Capacity and graceful degradation']),
+   L('Backups, RTO and RPO', ['08.01.02:Protected backups', '08.01.02:RTO and RPO', '10.01.01:Snapshots and backups', '08.01.02:Dependency order and continuity']),
+   L('Change control and control validation', ['08.01.02:Observability and change control', '08.01.02:Control validation over time']),
+  ]),
+ ]),
+ ('11', 'Logging, SIEM and detection', [
+  ('Collecting the evidence', [
+   L('What to log and why', ['06.01.01:Event-source coverage', '06.01.01:Retention, integrity and privacy'], [], ['05.05', '03.05']),
+   L('The collection pipeline', ['06.01.01:Collection and normalization', '06.01.01:Time, delay and duplication', '06.01.01:Health monitoring'], [], ['04.08']),
+   L('SIEM, EDR, NDR and XDR', ['06.01.01:SIEM, EDR, NDR and XDR'], ['Hands-on: Wazuh or Security Onion in the lab'], ['11.01', '11.02', '04.19']),
+  ]),
+  ('Detection engineering', [
+   L('Searching and correlating events', ['06.01.02:Queries and correlation', '06.01.02:Windows and thresholds'], ['Query languages in practice: KQL on a free Azure Data Explorer cluster and SPL on Splunk Free']),
+   L('Baselines, anomalies and measurement', ['06.01.02:Baselines and anomalies', '21.01.01:Statistics and measurement']),
+   L('Measuring a detection: precision and recall', ['06.01.02:Precision and recall']),
+   L('Writing rules: Sigma and YARA', ['06.01.02:Sigma and YARA', '16.01.01:YARA and false matches'], ['Testing a Sigma rule against positive and negative samples']),
+   L('Testing detections with adversary emulation', [], ['Atomic Red Team in an isolated lab', 'Mapping detection coverage to ATT&CK'], ['09.07']),
+  ]),
+  ('Security operations', [
+   L('Alert triage and the SOC workflow', ['06.01.02:Triage and lifecycle'], ['SOC tiers, queues, playbooks and shift handoff'], ['04.19', '11.03']),
+   L('Analyzing a phishing report', [], ['Reading email headers, URLs and attachments safely'], ['04.12', '09.01']),
+   L('Automation and SOAR', [], ['SOAR playbooks and when automation is safe'], ['11.09', '11.10']),
+  ]),
+ ]),
+ ('12', 'Incident response and forensics', [
+  ('Incident response', [
+   L('Preparing for incidents', ['12.01.01:Roles and authority', '12.01.01:Events and incidents'], ['The incident response lifecycle (NIST SP 800-61)']),
+   L('Scoping and building a timeline', ['12.01.01:Scope and timeline'], [], ['04.08']),
+   L('Containment decisions', ['12.01.01:Containment tradeoffs']),
+   L('Incident communication', ['12.01.01:Communication and handoffs', '12.01.02:Stakeholder communication'], [], ['01.05']),
+   L('Eradication and recovery', ['12.01.02:Credential and session recovery', '12.01.02:Eradication and root cause', '21.01.01:Root cause and contributing factors', '12.01.02:Trusted restoration', '12.01.02:Recovery acceptance'], [], ['10.05']),
+   L('Learning from incidents', ['12.01.02:Post-incident review and exercises'], ['Running a tabletop exercise']),
+  ]),
+  ('Digital forensics', [
+   L('Handling evidence you can defend', ['12.02.01:Provenance and custody', '12.01.01:Evidence preservation', '12.02.01:Hashes and copies', '12.02.01:Scope and privacy'], [], ['07.01']),
+   L('Acquiring disks and memory', ['12.02.01:Live and offline acquisition', '12.02.01:Volatile evidence and memory', '12.02.01:Disk images and write protection']),
+   L('Filesystem artifacts and timelines', ['12.02.02:Filesystem metadata and timestamps', '12.02.02:Deleted-file recovery limits'], [], ['02.05']),
+   L('Windows and application artifacts', ['12.02.02:Registry, browser and application artifacts', '12.02.02:Processes, services and network artifacts'], [], ['05.04']),
+   L('Memory forensics', [], ['Analyzing a memory image with Volatility 3'], ['12.08']),
+   L('Network forensics', [], ['Reconstructing activity from PCAP and Zeek logs'], ['04.06']),
+   L('Correlating evidence', ['12.02.02:Correlation and reproducibility']),
+  ]),
+ ]),
+ ('13', 'Vulnerability management', [
+  ('Finding and fixing weaknesses', [
+   L('Asset inventory and exposure', ['13.01.01:Inventory and ownership', '13.01.01:Internal and external exposure']),
+   L('Vulnerability scanning', ['13.01.01:Credentialed and uncredentialed scans', '13.02.01:Discovery and scanner interpretation'], ['Hands-on: Greenbone OpenVAS Community in the lab']),
+   L('CVE, CWE and CVSS', ['13.01.01:CVE, CWE and CVSS', '13.01.01:Versions, backports and false positives', '13.01.01:Known exploitation and uncertainty'], ['CISA KEV and EPSS']),
+   L('Prioritizing and patching', ['13.01.02:Prioritization and attack paths', '13.01.02:Patching and staged deployment', '13.01.02:Compensating controls'], [], ['05.07']),
+   L('Exceptions, retesting and closure', ['13.01.02:Exceptions and deadlines', '13.01.02:Retesting and closure', '13.02.02:Retesting and closure', '13.01.02:End of life and drift']),
+  ]),
+ ]),
+ ('14', 'Threat intelligence and hunting', [
+  ('Threat intelligence', [
+   L('Intelligence that drives decisions', ['18.01.01:Intelligence requirements', '18.01.01:Lifecycle and levels', '18.01.01:Reliability and confidence']),
+   L('Indicators and OSINT', ['18.01.01:IOCs, age and shared infrastructure', '18.01.01:OSINT and sharing', '18.01.02:STIX and TAXII'], ['The Pyramid of Pain']),
+  ]),
+  ('Threat hunting', [
+   L('Hypothesis-driven hunting', ['18.01.02:Hypothesis-driven hunting', '18.01.02:Telemetry and visibility gaps', '18.01.02:Negative results and alternatives'], [], ['11.04']),
+   L('From hunt to detection', ['18.01.02:From hunt to detection', '18.01.02:Detection and mitigation mapping'], [], ['11.07']),
+  ]),
+ ]),
+ ('15', 'Secure development and supply chain', [
+  ('Secure software', [
+   L('The secure development lifecycle', ['09.02.01:Requirements and lifecycle', '09.02.01:Secure coding and review', '09.02.01:Verification and disclosure', '09.01.01:Tickets and acceptance criteria'], ['OWASP ASVS as a requirements checklist']),
+   L('Memory safety and memory corruption', ['16.01.02:Memory corruption and mitigations', '09.02.01:Memory and concurrency safety'], ['Buffer overflow walkthrough in a lab'], ['02.03']),
+   L('Security testing tools: SAST, DAST and SCA', ['09.02.01:SAST, DAST and SCA']),
+  ]),
+  ('Supply chain and delivery', [
+   L('Dependencies and SBOMs', ['09.02.01:SBOM and dependencies', '09.01.02:Lockfiles and builds']),
+   L('Secrets in code and pipelines', ['09.01.02:Ignore rules and secret history', '09.02.02:Runner secrets and rollback'], ['Secret scanning before commit'], ['07.06', '06.07']),
+   L('Build and release integrity', ['09.02.02:CI/CD identities', '09.02.02:Build-system trust', '09.02.02:Registries and artifacts', '09.02.02:Signing and provenance', '09.02.02:Reproducible builds and releases']),
+   L('Releasing safely', ['09.01.02:Environment separation', '09.01.02:Release notes and change records', '09.01.02:Rollback and state', '09.01.02:Ownership and decommissioning', '09.01.01:Configuration and detection versioning']),
+  ]),
+ ]),
+ ('16', 'Web and API security', [
+  ('Web application security', [
+   L('The browser security model', ['14.01.01:Same-origin policy and CORS'], ['OWASP Top 10 as a map of this module'], ['04.09']),
+   L('Using an intercepting proxy', [], ['Burp Suite Community or ZAP: intercept, repeat, compare']),
+   L('Broken access control', ['14.01.01:Object, function and tenant authorization'], [], ['08.04']),
+   L('Cross-site scripting', ['14.01.02:XSS and output encoding'], [], ['06.05']),
+   L('CSRF and SSRF', ['14.01.02:CSRF and SSRF']),
+   L('Uploads, traversal and deserialization', ['14.01.02:Uploads, traversal and deserialization']),
+   L('Business logic and race conditions', ['14.01.02:Business logic and races']),
+  ]),
+  ('API security', [
+   L('API inventory and design', ['14.01.01:API inventory and versions', '14.01.02:REST, GraphQL and consumption'], ['OWASP API Security Top 10'], ['06.04']),
+   L('Errors, headers and verification', ['14.01.02:Errors, headers and logs', '14.01.02:Verification breadth']),
+  ]),
+ ]),
+ ('17', 'Authorized security testing', [
+  ('Testing methodology', [
+   L('Rules of engagement and safety', ['13.02.01:Written authorization', '13.02.01:Rules of engagement', '13.02.01:Safety and proportionality', '13.02.01:Evidence and privacy', '21.01.02:Ethics, privacy and authorization'], []),
+   L('Reconnaissance and enumeration', ['13.02.01:Reconnaissance and enumeration'], ['Nmap: host discovery, port and service scans']),
+   L('Manual and automated testing', ['13.02.02:Manual and automated methods', '13.02.02:Authentication and authorization testing', '13.02.02:Configuration and privilege review'], [], ['16.03']),
+   L('Exploitation fundamentals', [], ['How an exploit works; Metasploit in an isolated lab', 'Linux and Windows privilege escalation techniques']),
+   L('Proving impact and reporting', ['13.02.02:Safe proof of impact', '13.02.02:Reporting and disclosure'], [], ['01.05']),
+  ]),
+ ]),
+ ('18', 'Cloud security', [
+  ('Cloud foundations', [
+   L('The shared responsibility model', ['07.01.01:Service models and responsibility', '07.01.01:Hierarchy and failure domains']),
+   L('Cloud networking and planes', ['07.01.01:Virtual networking', '07.01.01:Control and data planes'], [], ['04.18']),
+   L('Cloud IAM policies', [], ['Reading and evaluating AWS IAM and Azure RBAC policies offline, without a cloud account'], ['08.04']),
+   L('Cloud storage and databases', ['07.01.01:Storage and databases']),
+  ]),
+  ('Operating in the cloud', [
+   L('Cloud logging and posture', ['07.01.02:Logging and configuration history', '07.01.02:CSPM and posture'], ['Reading CloudTrail and Azure Activity Log records from sample logs and a local AWS emulator']),
+   L('Serverless and infrastructure as code', ['07.01.02:Serverless and events', '07.01.02:IaC, state and drift']),
+   L('Cloud incident response and cleanup', ['07.01.02:Cloud response and recovery', '12.02.02:Cloud and identity evidence', '07.01.02:Cost, quotas and teardown'], [], ['12.01']),
+  ]),
+ ]),
+ ('19', 'Containers and Kubernetes', [
+  ('Containers', [
+   L('How containers isolate', ['02.03.02:Namespaces and control groups', '10.01.01:Namespaces and resource limits', '10.01.01:Images, layers and registries'], [], ['03.04']),
+   L('Hardening containers', ['10.01.01:Non-root, capabilities and privileges', '10.01.01:Minimal images and runtime controls']),
+  ]),
+  ('Kubernetes', [
+   L('Kubernetes objects and access', ['10.01.02:Cluster objects', '10.01.02:API access and authorization', '10.01.02:Namespaces and service accounts']),
+   L('Kubernetes policy and operations', ['10.01.02:Network and admission policy', '10.01.02:Secrets, images and provenance', '10.01.02:Auditing, runtime visibility and upgrades'], [], ['07.06']),
+  ]),
+ ]),
+ ('20', 'Data, email and endpoint security', [
+  ('Data protection', [
+   L('The data lifecycle', ['11.01.01:Discovery, ownership and classification', '11.01.01:Minimization and retention', '11.01.01:Deletion and sanitization', '20.01.02:Media lifecycle']),
+   L('Database access and data loss prevention', ['11.01.01:Database roles and auditing', '11.01.01:Exports and tenant isolation', '11.01.01:DLP and movement'], [], ['06.03']),
+  ]),
+  ('Email, collaboration and devices', [
+   L('Email authentication: SPF, DKIM and DMARC', ['11.01.02:SPF, DKIM and DMARC'], [], ['04.07', '04.12']),
+   L('Mailbox and collaboration risks', ['11.01.02:Forwarding and mailbox delegation', '11.01.02:Sharing and delegated apps', '11.01.02:Phishing reporting and response'], [], ['11.10']),
+   L('Endpoint management and remote work', ['11.01.02:MDM and device compliance', '11.01.02:Remote work and personal devices']),
+  ]),
+ ]),
+ ('21', 'Malware analysis', [
+  ('Static and dynamic analysis', [
+   L('Handling samples safely', ['16.01.01:Isolation and handling', '16.01.01:Static and dynamic analysis'], [], ['01.06']),
+   L('PE and ELF files', ['16.01.01:PE and ELF structures', '16.01.01:Strings, imports and sections']),
+   L('Malware behaviors', ['16.01.01:Persistence, injection and command channels'], [], ['05.04']),
+  ]),
+  ('Reading code', [
+   L('Assembly fundamentals', ['16.01.02:Registers and assembly', '16.01.02:Calling conventions and memory'], ['Real x86-64 in a debugger'], ['02.02']),
+   L('System calls and APIs in malware', ['16.01.02:System calls and APIs'], [], ['02.04']),
+   L('Debuggers, decompilers and anti-analysis', ['16.01.02:Debuggers and decompilers', '16.01.02:Packing and anti-analysis'], ['Static triage in Ghidra on a benign training binary']),
+   L('From analysis report to detection', [], ['Reading an analysis report', 'Rules from a report'], ['11.07', '21.03']),
+  ]),
+ ]),
+ ('22', 'Governance, risk and compliance', [
+  ('Managing risk', [
+   L('Risk registers and treatment', ['17.01.01:Risk registers and ownership', '17.01.01:Risk treatment', '17.01.01:Exceptions and business impact']),
+   L('Policies and controls', ['17.01.01:Policies, standards and procedures', '17.01.01:Control design and operation'], ['Security awareness programs']),
+   L('Vendors and contracts', ['17.01.01:Vendors and contracts']),
+  ]),
+  ('Frameworks and compliance', [
+   L('Security frameworks', ['17.01.02:NIST frameworks and catalogs', '17.01.02:CIS and ISO', '17.01.02:Assurance and sector requirements']),
+   L('Privacy and regulations', ['17.01.02:Privacy and data responsibilities'], ['GDPR, HIPAA, PCI DSS and SOX: what each requires of security teams']),
+   L('Audits and metrics', ['17.01.02:Audit evidence and sampling', '17.01.02:Metrics and reporting']),
+   L('Defense contracts: CUI, CMMC and STIGs', [], ['CUI, DFARS 252.204-7012, NIST SP 800-171 and CMMC for defense contractors', 'Applying a STIG with SCAP and by hand, then writing a POA&M entry and an SSP statement'], ['22.02', '22.04']),
+  ]),
+ ]),
+ ('23', 'Professional practice and portfolio', [
+  ('Working on a team', [
+   L('Tickets, collaboration and runbooks', ['21.01.02:Tickets and collaboration', '21.01.02:On-call and runbooks']),
+   L('Staying current and knowing your limits', ['21.01.02:Continuous learning and limits', '21.02.02:Maintaining currency', '21.02.02:Role depth and specialization']),
+  ]),
+  ('Proving your skills', [
+   L('Building a portfolio', ['21.02.01:Network and host projects', '21.02.01:Automation and detection projects', '21.02.01:Cloud and application projects', '21.02.01:Response and analysis projects', '21.02.01:Risk and AI projects', '21.02.01:Portfolio selection']),
+   L('Assessing your own competence', ['21.02.02:Explain, perform, debug and document', '21.02.02:Evidence-based rubrics', '21.02.02:Independent review', '21.02.02:Learning priorities']),
+   L('Job search and interviews', [], ['Resumes, home labs and GitHub as evidence', 'Technical interviews: explaining your reasoning out loud']),
+  ]),
+ ]),
+ ('E1', 'Elective: AI security', [
+  ('AI systems and their risks', [
+   L('How AI systems work', ['19.01.01:Training and inference', '19.01.01:LLMs and uncertainty']),
+   L('Prompt injection and retrieval', ['19.01.01:Direct and indirect prompt injection', '19.01.01:RAG and retrieval permissions'], [], ['06.05']),
+   L('Poisoning, extraction and privacy', ['19.01.01:Data poisoning and supply chains', '19.01.01:Extraction, inversion and privacy']),
+  ]),
+  ('Building AI safely', [
+   L('Constraining tools and agents', ['19.01.02:Tool authority and agency', '19.01.02:Structured validation', '19.01.02:Human review and usability']),
+   L('Evaluating and monitoring AI systems', ['19.01.02:Evaluations and red teaming', '19.01.02:Monitoring, cost and recovery', '19.01.02:Generated code and automation']),
+   L('AI in security operations', [], ['AI assistants in the SOC', 'Dual-use safeguards and verified access'], ['01.04', '11.04', '11.07', '12.07', '17.01', 'E1.01', 'E1.05']),
+  ]),
+ ]),
+ ('E2', 'Elective: Specialist environments', [
+  ('OT, IoT and embedded', [
+   L('OT and industrial control systems', ['20.01.01:OT and ICS', '20.01.01:Legacy and vendor constraints']),
+   L('IoT and embedded devices', ['20.01.01:IoT and embedded systems']),
+   L('Mobile, macOS and sector contexts', ['20.01.01:Mobile and macOS contexts', '20.01.01:Sector-specific operations']),
+  ]),
+  ('Physical and hardware', [
+   L('Physical security and telecom dependencies', ['20.01.02:Physical access and environment', '20.01.02:Telecommunications dependencies']),
+   L('Hardware attacks and tamper evidence', ['20.01.02:Hardware and side channels', '20.01.02:Supply chain and tamper evidence']),
+   L('Fab and OT security: tools, vendors and Modbus detection', [], ['Securing a fab: Purdue levels, SEMI E187 and E188, vendor access, recipes and ATT&CK for ICS', 'Detecting Modbus write function codes with Suricata rules by source, function and value'], ['E2.01', '04.19', '09.07', '04.10']),
+  ]),
+ ]),
+]
+
+
+def lessons():
+    """Yield (lesson_id, mission_id, topic, lesson) with ids like 04.09 numbered across the mission."""
+    for mid, _mtitle, topics in MISSIONS:
+        n = 0
+        for topic, ls in topics:
+            for lesson in ls:
+                n += 1
+                yield '%s.%02d' % (mid, n), mid, topic, lesson
+
+
+# Cards that bundle a shared concept with platform material: the card stays in its platform lesson,
+# but the shared part is taught only in its home lesson and linked from here.
+SPLITS = {
+    '02.02.02:Firewall, endpoint protection and application control': ('05.06', 'firewall concept taught in 04.14; 05.06 covers endpoint protection and application control'),
+    '02.03.02:Auditing and firewalls': ('03.05', 'firewall concept and host firewall configuration taught in 04.14; 03.05 covers auditd and Linux logs'),
+    '02.03.02:Updates, disk encryption and rollback': ('03.06', 'disk encryption taught in 07.07; 03.06 covers updates and rollback'),
+    '02.02.02:Server roles and backups': ('05.07', 'backup design taught in 10.05; 05.07 covers server roles'),
+}

@@ -1,0 +1,387 @@
+{
+  "lesson": "hashing",
+  "sections": {
+    "Encoding, hashing and encryption": [
+      {
+        "type": "choice",
+        "prompt": "A web app stores passwords as Base64. A manager says \"They're not in plain text, so we're fine.\" What do you tell them?",
+        "options": [
+          "Base64 is an encoding: anyone can decode it with no key",
+          "Base64 is a fast hash, so it only needs a salt added",
+          "Base64 is encryption, but its key is far too short",
+          "Base64 is safe as long as the database is never copied"
+        ],
+        "answer": 0,
+        "explanation": "base64 -d recovers the passwords with no key. Store them with a slow, salted password hash (Lesson 9.3)."
+      },
+      {
+        "type": "choice",
+        "prompt": "You hash a 4 GB disk image and a 10-byte text file with SHA-256. How long is each digest?",
+        "options": [
+          "The image's is longer than the text file's",
+          "Both are 128 bits (32 hex digits)",
+          "Each is the same length as its input",
+          "Both are 256 bits (64 hex digits)"
+        ],
+        "answer": 3,
+        "explanation": "The algorithm fixes the output length, whatever the input size."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which one would you use to put binary data into a JSON field?",
+        "options": [
+          "Encryption",
+          "Encoding",
+          "Hashing"
+        ],
+        "answer": 1,
+        "explanation": "Base64 makes binary data safe for a text format; it gives no secrecy."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which pairing is right for (b) keeping a report secret and (c) checking a download is exactly the published one?",
+        "options": [
+          "(b) encryption, (c) hashing",
+          "(b) hashing, (c) encryption",
+          "(b) encoding, (c) hashing",
+          "(b) encryption, (c) encoding"
+        ],
+        "answer": 0,
+        "explanation": "Encryption with a key gives secrecy; a hash compared with a trusted reference shows whether the bytes are identical."
+      }
+    ],
+    "Hashes and HMAC": [
+      {
+        "type": "choice",
+        "prompt": "A vendor lists MD5 sums for its downloads. Why is that weak, even if the site is never hacked?",
+        "options": [
+          "MD5 digests are too long for most people to compare by eye",
+          "MD5's collision resistance is broken, so two files can share one sum",
+          "MD5 needs a secret key, and the vendor publishes it on the page",
+          "MD5 changes its output each time the same file is hashed"
+        ],
+        "answer": 1,
+        "explanation": "Someone can prepare a harmless and a malicious file with the same MD5, get the harmless one listed, and swap later. Ask for SHA-256 or a signature."
+      },
+      {
+        "type": "choice",
+        "prompt": "An attacker controls the server that hosts both a file and its SHA256SUMS. Does sha256sum -c protect you?",
+        "options": [
+          "Yes: SHA-256 can't be computed without a secret key",
+          "Yes: sha256sum -c checks the server's certificate first",
+          "No: sha256sum -c only works on files under 4 GB",
+          "No: they can change the file and regenerate SHA256SUMS"
+        ],
+        "answer": 3,
+        "explanation": "Get the digest from a channel the attacker doesn't control, or verify a signature made with a key they don't hold."
+      },
+      {
+        "type": "choice",
+        "prompt": "Your colleague verifies HMAC tags with if tag == received:. What's the fix?",
+        "options": [
+          "Use hmac.compare_digest(tag, received)",
+          "Compare the tags as integers, not text",
+          "Hash both tags with SHA-256 first, then use ==",
+          "Compare the tags in reverse order"
+        ],
+        "answer": 0,
+        "explanation": "== can stop at the first differing character, so its timing leaks how much of a guessed tag was right."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is == risky for comparing HMAC tags?",
+        "options": [
+          "It treats upper-case and lower-case hex digits as different",
+          "It compares only the first 32 characters of each tag",
+          "It can stop early, so its timing leaks how much of a tag matched",
+          "It converts both tags to numbers and loses leading zeros"
+        ],
+        "answer": 2,
+        "explanation": "An attacker can use that timing to recover a valid tag one character at a time."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Set up the lab folder": [
+      {
+        "type": "fill",
+        "prompt": "What line does cat print for the test file?",
+        "accepted": [
+          "Northstar weekly report",
+          "It prints Northstar weekly report"
+        ],
+        "explanation": "ls prints both script paths, and cat prints that line."
+      },
+      {
+        "type": "choice",
+        "prompt": "ls or cp says a file doesn't exist. What do you do?",
+        "options": [
+          "Run the lesson's first block and its bits.py and tag.py blocks, then repeat",
+          "Install the missing scripts from Ubuntu's package archive with apt",
+          "Run the whole Try it again as root so cp can read the files",
+          "Skip Parts 5 and 6, since only they use the two scripts"
+        ],
+        "answer": 0,
+        "explanation": "The lesson creates ~/m09lab/hashing and the two scripts; this part copies them."
+      }
+    ],
+    "Part 2: Encode and decode": [
+      {
+        "type": "fill",
+        "prompt": "What does base64 -d print for the encoded line?",
+        "accepted": [
+          "Northstar weekly report",
+          "The original line, Northstar weekly report"
+        ],
+        "explanation": "The decoded line is identical to the original, recovered with no key."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does this encoding protect nothing?",
+        "options": [
+          "The encoded text is the same length as the original line",
+          "Base64 can only encode short lines of plain English text",
+          "Anyone who sees the Base64 text can decode it with no key",
+          "The encoded text is stored in the same folder as the original"
+        ],
+        "answer": 2,
+        "explanation": "An encoding comes straight back without any secret."
+      },
+      {
+        "type": "choice",
+        "prompt": "The second command prints garbage. What do you check first?",
+        "options": [
+          "That the pipe | is there and you typed -d",
+          "That the report file ends with a newline",
+          "That you ran the command as the root user",
+          "That openssl is version 3.0 or later"
+        ],
+        "answer": 0,
+        "explanation": "-d means decode."
+      }
+    ],
+    "Part 3: Encrypt, decrypt, and try the wrong passphrase": [
+      {
+        "type": "fill",
+        "prompt": "What do the first 8 bytes of report.enc print as?",
+        "accepted": [
+          "Salted__",
+          "Salted"
+        ],
+        "explanation": "OpenSSL's header for a passphrase-encrypted file."
+      },
+      {
+        "type": "fill",
+        "prompt": "report.txt holds 24 bytes. How many bytes does report.enc hold?",
+        "accepted": [
+          "48",
+          "48 bytes"
+        ],
+        "explanation": "8 of Salted__, 8 of salt, 32 of ciphertext."
+      },
+      {
+        "type": "choice",
+        "prompt": "Of those 32 ciphertext bytes, how many are padding?",
+        "options": [
+          "16, one whole extra block",
+          "0, since 24 bytes needs none",
+          "4, rounding up to a word",
+          "8, filling two 16-byte blocks"
+        ],
+        "answer": 3,
+        "explanation": "24 bytes plus 8 bytes of padding fill two 16-byte blocks."
+      },
+      {
+        "type": "fill",
+        "prompt": "What does the wrong passphrase print before the error line?",
+        "accepted": [
+          "bad decrypt",
+          "bad decrypt error"
+        ],
+        "explanation": "Then an error line and exit status: 1."
+      },
+      {
+        "type": "choice",
+        "prompt": "About one time in 256 the wrong passphrase gives exit 0 and garbage in out.txt. What do you do?",
+        "options": [
+          "Report it: the cipher is broken on your system",
+          "Run the whole block again, which picks a new salt",
+          "Lengthen the passphrase to at least 20 characters",
+          "Decrypt again with -nosalt added to the command"
+        ],
+        "answer": 1,
+        "explanation": "That's the padding accident from the lesson."
+      }
+    ],
+    "Part 4: Hash, verify, and change one character": [
+      {
+        "type": "fill",
+        "prompt": "After one space is added, what does sha256sum -c print for the file?",
+        "accepted": [
+          "report.txt: FAILED",
+          "FAILED"
+        ],
+        "explanation": "Then a warning and exit status: 1."
+      },
+      {
+        "type": "fill",
+        "prompt": "What exit status does that failed check give?",
+        "accepted": [
+          "1",
+          "exit status: 1"
+        ],
+        "explanation": "The first check, before the edit, gave 0."
+      },
+      {
+        "type": "choice",
+        "prompt": "How many hex digits are the MD5 and SHA-256 digests?",
+        "options": [
+          "32 and 64",
+          "64 and 128",
+          "16 and 32",
+          "32 and 32"
+        ],
+        "answer": 0,
+        "explanation": "128 bits and 256 bits."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why would you flag the MD5 one if it protected a download?",
+        "options": [
+          "Its digest is too short to be typed in by hand without error",
+          "Its collision resistance is broken, so a file can be swapped",
+          "It changes every time the same file is hashed again",
+          "It needs a key that the download page has to publish"
+        ],
+        "answer": 1,
+        "explanation": "Someone can prepare two different files with the same MD5, get one listed, and swap in the other."
+      },
+      {
+        "type": "choice",
+        "prompt": "The second check still says OK. What's the likely cause?",
+        "options": [
+          "The checksum file was written in the wrong folder",
+          "sha256sum ignores trailing spaces in text files",
+          "The first check overwrote the checksum file",
+          "The second printf is missing the space before \\n"
+        ],
+        "answer": 3,
+        "explanation": "If the file didn't change, the digest still matches."
+      }
+    ],
+    "Part 5: Measure the avalanche effect": [
+      {
+        "type": "choice",
+        "prompt": "About how many of the 256 bits does one changed letter flip?",
+        "options": [
+          "About half (the sample shows 131)",
+          "About 1, the bit for that letter",
+          "About 8, one byte's worth",
+          "All 256 of them"
+        ],
+        "answer": 0,
+        "explanation": "Roughly half of the digest bits change."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many bits differ when the script compares an input with itself?",
+        "accepted": [
+          "0",
+          "0 of 256 bits differ"
+        ],
+        "explanation": "The same input always gives the same digest."
+      },
+      {
+        "type": "choice",
+        "prompt": "bits.py raises an IndexError. Why?",
+        "options": [
+          "bits.py isn't in this folder",
+          "The words were longer than 64 bytes",
+          "You gave it fewer than two words",
+          "You ran it with python, not python3"
+        ],
+        "answer": 2,
+        "explanation": "A missing file gives No such file or directory instead."
+      }
+    ],
+    "Part 6: Create and check an HMAC": [
+      {
+        "type": "choice",
+        "prompt": "Do OpenSSL and Python print the same HMAC tag?",
+        "options": [
+          "Yes, because HMAC-SHA256 is a standard",
+          "No, because each picks its own random salt",
+          "No, because OpenSSL adds a header first",
+          "Only if both run as the same user"
+        ],
+        "answer": 0,
+        "explanation": "Same key, same file, same algorithm, same tag."
+      },
+      {
+        "type": "fill",
+        "prompt": "What does the check print for the unchanged file?",
+        "accepted": [
+          "valid",
+          "It prints valid"
+        ],
+        "explanation": "After the edit it prints INVALID with the old tag."
+      },
+      {
+        "type": "fill",
+        "prompt": "What does it print after the file is edited?",
+        "accepted": [
+          "INVALID",
+          "Invalid tag"
+        ],
+        "explanation": "The old tag no longer matches the file."
+      },
+      {
+        "type": "choice",
+        "prompt": "OpenSSL and Python print different tags. What's the likely cause?",
+        "options": [
+          "Python uses SHA-1 by default and OpenSSL uses SHA-256",
+          "OpenSSL hashes the file name as well as its contents",
+          "The key file ends with a newline, which only Python keeps",
+          "The key file has the wrong permissions for Python"
+        ],
+        "answer": 2,
+        "explanation": "$(cat hmac.key) drops a trailing newline. Recreate the key with the printf line."
+      }
+    ],
+    "Part 7: Play the attacker who controls the checksum file": [
+      {
+        "type": "choice",
+        "prompt": "Why does the first check fail with exit status 1?",
+        "options": [
+          "report.txt changed in Part 6, after SHA256SUMS was made",
+          "SHA256SUMS was deleted at the end of Part 4",
+          "The attacker has already changed SHA256SUMS",
+          "sha256sum can't read files edited by Python"
+        ],
+        "answer": 0,
+        "explanation": "If it says OK, Part 6's edit didn't happen."
+      },
+      {
+        "type": "fill",
+        "prompt": "After you regenerate SHA256SUMS, what does the check print?",
+        "accepted": [
+          "report.txt: OK",
+          "OK"
+        ],
+        "explanation": "With exit status 0."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does this mean for a download page?",
+        "options": [
+          "SHA-256 must be replaced by a newer hash on every download page",
+          "A download page should list both MD5 and SHA-256 digests",
+          "The check only fails when the file has been encrypted first",
+          "A digest on the same server proves nothing if the server is compromised"
+        ],
+        "answer": 3,
+        "explanation": "The digest must come from somewhere the attacker can't write, or be signed."
+      }
+    ]
+  }
+}

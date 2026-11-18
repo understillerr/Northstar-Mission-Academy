@@ -1,0 +1,27 @@
+REVIEW RECORD windows-services (Lesson 7.4, Processes, services and persistence points)
+DATE: 2026-11-17
+CHECK 1: FIXED 30 facts sourced in this chat; the 5861 sentence now says what the event records (a filter bound to a consumer), checked against Windows' own event manifest
+CHECK 2: FIXED 14 read-only blocks run on the author's PC in a normal window (out\l4.txt): smss parent 4, wininit's parent gone, services.exe and lsass.exe children of wininit; one svchost group (95) whose parent is services.exe; parent walk ends at explorer.exe (through assistant.exe and node.exe here, the "started from another program" case Part 2 names); service accounts 223/70/29/23 exactly as Part 3's sample; unquoted-path check three third-party hits; ScheduledDefrag action, SYSTEM, Highest, no triggers, 7-day maintenance period, LastTaskResult 0; Run key counts 8, 1, 2, 13, 0 and Startup 0 and 3; WMI filter, consumer and binding; consumer type NTEventLogEventConsumer; binding Filter and Consumer links. FIXED: the WMI loop prints three blank lines for the binding (Name, Query, CommandLineTemplate), where the lesson said it "prints no lines"; output and sentence corrected. NSLabTestSvc blocks exist only on the test machine (lesson says so); not run
+CHECK 3: PASS answers re-derived (12 section items and Try it Parts 1 to 9: 29 choice, 6 fill, 2 self; 0x8007042B and error 1067 checked by running them); no wrong key; quiz 0:12 1:5 2:6 3:6; module test (this lesson) 3,0,2, unchanged
+CHECK 4: FIXED comments true; no em dash; 45 links open; minutes 100 plausible (Try it 10 to 30); 0 broken spans; picture added
+CHECK 5: PASS module check, see windows-baselines.txt
+CHECK 6: FIXED row 18: the sc.exe start-type numbers in wrong options (3 DEMAND_START, 4 DISABLED, 0 BOOT_START) are now sourced: CreateService dwStartType constants and ServiceStartMode, plus sc.exe qc output on the PC (2 AUTO_START)
+FIXES:
+- 07-04-windows-services.md WMI worked example output: the binding's Name, Query and CommandLineTemplate blank lines added; "The binding prints no lines" now "The binding's three lines are blank because a binding has no Name, Query or CommandLineTemplate"
+- 07-04-windows-services.md: "records event 5861 when a permanent subscription is created" now "when a filter is bound to a consumer, the step that completes a permanent subscription", naming the fields and the read-only command that shows Windows' own description of the event
+- picture assets/07-04-service-config.svg before "Worked example: inspecting a service and a task", alt text and a lead-in
+SOURCES:
+- 3.5 GB threshold since Windows 10 1703: Service host grouping (WebFetch, raw page)
+- WMIC removed from 24H2 and 25H2 in the August 2026 preview update, use Get-CimInstance: KB5067470 and removed-features (WebFetch); Get-WmiObject removed from PowerShell 7: Differences page (WebFetch)
+- Run every logon, RunOnce deleted before running, HKLM RunOnce only when an Administrators member logs on, Safe Mode: Run and RunOnce Registry Keys (WebFetch, raw page)
+- Unquoted path try order c:\program.exe ... program name.exe: CreateProcessA (WebFetch, raw page)
+- Virtual accounts NT SERVICE\name, managed, no password, computer credentials: Service Accounts in Windows Server; LocalService anonymous on the network; NetworkService presents the computer's credentials: LocalService and NetworkService account pages (WebFetch)
+- 0x41301 running, 0x41303 not yet run: Task Scheduler error and success constants (WebFetch); 0x8007042B and "The process terminated unexpectedly": run on the PC (Win32Exception 1067)
+- Hidden tasks via TaskCache SD value, task XML in System32\Tasks, 4698 not audited by default: Microsoft Security Blog, Tarrask (WebFetch); 4697 from Audit Security System Extension: event 4697 page; Process Creation, Security System Extension, Registry and Other Object Access have no Windows default: System Audit Policy recommendations, raw page (WebFetch)
+- 5861 in Microsoft-Windows-WMI-Activity/Operational with Namespace, Eventfilter, Consumer: provider manifest read on the PC (Get-WinEvent -ListProvider, out\ev.txt)
+- Known-good consumers include "SCM Event Log Consumer": Velociraptor SuspiciousWMIConsumers (WebFetch)
+- Autoruns most comprehensive autostart knowledge, autorunsc -s verifies signatures: Autoruns (WebFetch)
+- ATT&CK T1543.003, T1053.005, T1547.001, T1546.003, T1574.009, .010, .011 names: page titles from the link check (m7-linkstatus.txt)
+FOR OWNER: none
+VERIFY LATER: none
+HOW: as powershell.txt.

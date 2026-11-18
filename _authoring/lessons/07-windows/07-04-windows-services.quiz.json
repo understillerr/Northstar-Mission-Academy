@@ -1,0 +1,445 @@
+{
+  "lesson": "windows-services",
+  "sections": {
+    "Processes and parent-child relationships": [
+      {
+        "type": "choice",
+        "prompt": "Why is an unfamiliar parent process worth investigating but not proof of malicious software?",
+        "options": [
+          "Unusual is not malicious; software, updates and versions vary",
+          "Windows randomizes parent processes at every boot",
+          "Malware never changes its parent process",
+          "Parent processes are only recorded for services"
+        ],
+        "answer": 0,
+        "explanation": "Confirm the path, account, signature and surrounding activity."
+      },
+      {
+        "type": "choice",
+        "prompt": "A snapshot lists a parent PID that matches no running process. Which is a likely reason?",
+        "options": [
+          "The child process is hiding its real parent from WMI",
+          "The parent has exited, or its identifier has been reused",
+          "Windows deletes parent records after one minute",
+          "Only services.exe can be a parent in a snapshot"
+        ],
+        "answer": 1,
+        "explanation": "Permissions or partial collection may also hide information."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the healthy parent of the svchost.exe service hosts?",
+        "options": [
+          "explorer.exe",
+          "wininit.exe",
+          "powershell.exe",
+          "services.exe"
+        ],
+        "answer": 3,
+        "explanation": "The group's Name (parent PID) should equal the ProcessId of services.exe."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the parent walk from a Start-menu PowerShell window stop at explorer.exe?",
+        "options": [
+          "explorer.exe's parent has already exited, so the snapshot can't show it",
+          "explorer.exe is always the first process Windows starts",
+          "The loop is written to stop at any signed program",
+          "A normal window can't read processes above explorer.exe"
+        ],
+        "answer": 0,
+        "explanation": "The test machine showed powershell.exe, powershell.exe, explorer.exe."
+      }
+    ],
+    "Services and scheduled tasks": [
+      {
+        "type": "choice",
+        "prompt": "What is the difference between a service's state and its start type?",
+        "options": [
+          "State is configured; start type is what runs now",
+          "They are two names for the same setting",
+          "State is current; start type is configured behavior",
+          "State applies to tasks; start type to services"
+        ],
+        "answer": 2,
+        "explanation": "A manual service can be running, while an automatic service can be stopped."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why inspect a scheduled task's action and trigger instead of its name?",
+        "options": [
+          "The action shows what runs and the trigger when; a label can hide either",
+          "Task names are random strings that mean nothing",
+          "The name is only visible to administrators",
+          "Windows renames tasks every time they run"
+        ],
+        "answer": 0,
+        "explanation": "A familiar label can obscure a different command or condition."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which account is normally the largest group when services are grouped by StartName?",
+        "options": [
+          "NT AUTHORITY\\LocalService",
+          "NT AUTHORITY\\NetworkService",
+          "LocalSystem",
+          "NT SERVICE virtual accounts"
+        ],
+        "answer": 2,
+        "explanation": "The Part 3 sample showed 223 LocalSystem, 70 LocalService and 23 NetworkService."
+      },
+      {
+        "type": "fill",
+        "prompt": "What LastTaskResult value means the task's last run succeeded?",
+        "accepted": [
+          "0",
+          "zero"
+        ],
+        "explanation": "Convert any other number to hexadecimal before looking it up."
+      }
+    ],
+    "Registry and WMI": [
+      {
+        "type": "choice",
+        "prompt": "How do HKCU and HKLM differ when you examine Run keys?",
+        "options": [
+          "HKCU is the current user's settings; HKLM is machine-wide",
+          "HKCU is machine-wide; HKLM is the current user's",
+          "HKCU holds services; HKLM holds scheduled tasks",
+          "They are mirrors, so checking one is enough"
+        ],
+        "answer": 0,
+        "explanation": "The queried Run keys are common logon mechanisms."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why connect a WMI filter, consumer and binding instead of treating one object as proof?",
+        "options": [
+          "Each object alone already runs a program at logon",
+          "WMI objects are encrypted unless all three are read",
+          "Bindings are only created by malware",
+          "The binding links them into an event-driven action; one object alone may be unused"
+        ],
+        "answer": 3,
+        "explanation": "Isolated objects may be unused, incomplete or legitimate; the full context matters."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which consumer types should you look at first?",
+        "options": [
+          "NTEventLogEventConsumer and LogFileEventConsumer",
+          "CommandLineEventConsumer and ActiveScriptEventConsumer",
+          "Any consumer whose name starts with SCM",
+          "Every consumer bound to the SCM Event Log Filter"
+        ],
+        "answer": 1,
+        "explanation": "Those run a program or a script."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why are RunOnce keys often empty?",
+        "options": [
+          "Windows deletes their values as they run",
+          "They only exist on Windows Server",
+          "Only administrators can see their values",
+          "They are read only at the first boot after install"
+        ],
+        "answer": 0,
+        "explanation": "A handful of values in each Run key is normal."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Who starts the service hosts?": [
+      {
+        "type": "choice",
+        "prompt": "What is the healthy result?",
+        "options": [
+          "One group per svchost.exe, each with a different parent",
+          "One group whose Name equals the ProcessId of services.exe",
+          "One group whose Name equals explorer.exe's ProcessId",
+          "No groups, because svchost.exe has no parent"
+        ],
+        "answer": 1,
+        "explanation": "Any other parent deserves a closer look."
+      },
+      {
+        "type": "fill",
+        "prompt": "In the Part 1 sample output, how many svchost.exe processes were under PID 1628?",
+        "accepted": [
+          "93",
+          "ninety-three"
+        ],
+        "explanation": "PID 1628 was services.exe. PIDs change at every boot."
+      },
+      {
+        "type": "choice",
+        "prompt": "You see a second group. What should you do?",
+        "options": [
+          "Stop the process, since it can't be legitimate",
+          "Reboot and check whether it returns",
+          "Delete the svchost.exe files in that group",
+          "Look up its parent PID and record the result; don't stop it"
+        ],
+        "answer": 3,
+        "explanation": "A VM with 3.5 GB of RAM or less shows far fewer svchost.exe processes, which is normal."
+      }
+    ],
+    "Part 2: Walk your own window's ancestry": [
+      {
+        "type": "choice",
+        "prompt": "Opened from the Start menu, where should the chain end?",
+        "options": [
+          "explorer.exe",
+          "services.exe",
+          "svchost.exe",
+          "winlogon.exe"
+        ],
+        "answer": 0,
+        "explanation": "The test machine showed powershell.exe, powershell.exe, explorer.exe."
+      },
+      {
+        "type": "choice",
+        "prompt": "The chain runs through a document editor. What do you do?",
+        "options": [
+          "Delete the editor, since it launched a shell",
+          "Ignore it; editors often start PowerShell",
+          "Note it for follow-up, not deletion",
+          "Stop every PowerShell window it started"
+        ],
+        "answer": 2,
+        "explanation": "A different chain is worth recording."
+      }
+    ],
+    "Part 3: Who do your services run as?": [
+      {
+        "type": "fill",
+        "prompt": "How many LocalSystem services did the Part 3 sample show?",
+        "accepted": [
+          "223",
+          "two hundred twenty-three"
+        ],
+        "explanation": "Then 70 LocalService, 29 with no account shown and 23 NetworkService."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which account should EventLog run as?",
+        "options": [
+          "NT AUTHORITY\\LocalService",
+          "LocalSystem",
+          "NT AUTHORITY\\NetworkService",
+          "NT SERVICE\\EventLog"
+        ],
+        "answer": 0,
+        "explanation": "It shows Running, Auto, NT AUTHORITY\\LocalService and an svchost.exe -k path."
+      },
+      {
+        "type": "choice",
+        "prompt": "Spooler shows Disabled on a managed PC. What does that most likely mean?",
+        "options": [
+          "Malware has taken over the print spooler",
+          "The PC is running Windows Home",
+          "The organization disabled the print spooler",
+          "The query lacked permission to read it"
+        ],
+        "answer": 2,
+        "explanation": "Some organizations disable it; it may also be missing."
+      }
+    ],
+    "Part 4: Compare the Service Control Manager's view": [
+      {
+        "type": "choice",
+        "prompt": "Should sc.exe qc EventLog agree with the WMI view from Part 3?",
+        "options": [
+          "Yes; both read the same configuration from the Service Control Manager",
+          "No; sc.exe reads the registry, so values differ",
+          "Only the path agrees; accounts are named differently",
+          "No; WMI shows the running state, sc.exe the default"
+        ],
+        "answer": 0,
+        "explanation": "SERVICE_START_NAME matches StartName and BINARY_PATH_NAME matches PathName."
+      },
+      {
+        "type": "choice",
+        "prompt": "You typed sc qc EventLog without .exe. What happened?",
+        "options": [
+          "The command ran normally, since sc is sc.exe",
+          "PowerShell stopped the EventLog service",
+          "Nothing; sc without .exe is not a command",
+          "PowerShell ran Set-Content and wrote a file named qc"
+        ],
+        "answer": 3,
+        "explanation": "Delete that one file, then run the command again with sc.exe."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which START_TYPE should EventLog show?",
+        "options": [
+          "3 DEMAND_START",
+          "2 AUTO_START",
+          "4 DISABLED",
+          "0 BOOT_START"
+        ],
+        "answer": 1,
+        "explanation": "It names an automatic start."
+      }
+    ],
+    "Part 5: Check for unquoted service paths": [
+      {
+        "type": "choice",
+        "prompt": "A hit's first space comes after .exe, in the arguments. What is it?",
+        "options": [
+          "A false alarm",
+          "A real unquoted-path finding",
+          "Proof the service is malicious",
+          "A sign the service is disabled"
+        ],
+        "answer": 0,
+        "explanation": "A real hit has its first space inside the program path, before .exe."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should you do with a real hit?",
+        "options": [
+          "Fix the path in the registry at once",
+          "Record it and check for writable folders; it isn't proof of a problem",
+          "Test it by placing a program in the folder",
+          "Stop the service until the vendor answers"
+        ],
+        "answer": 1,
+        "explanation": "Zero hits is a fine result. The test machine had three third-party services."
+      }
+    ],
+    "Part 6: Read a scheduled task by what it does": [
+      {
+        "type": "choice",
+        "prompt": "What should ScheduledDefrag's action and account be?",
+        "options": [
+          "defrag.exe in your user folder, run as you",
+          "svchost.exe -k defrag, run as LocalService",
+          "dfrgui.exe in System32, run as NetworkService",
+          "defrag.exe in the Windows folder, run as SYSTEM"
+        ],
+        "answer": 3,
+        "explanation": "As in the worked example."
+      },
+      {
+        "type": "choice",
+        "prompt": "ScheduledDefrag's trigger line prints nothing. Why is that normal for this task?",
+        "options": [
+          "Windows Automatic Maintenance starts it",
+          "The task is disabled and never runs",
+          "A normal window can't read triggers",
+          "Triggers are only shown for running tasks"
+        ],
+        "answer": 0,
+        "explanation": "For other tasks, an empty trigger list means something else starts the task, so find out what."
+      },
+      {
+        "type": "fill",
+        "prompt": "Convert 2147943467 with '{0:X}' -f. What hexadecimal value do you get?",
+        "accepted": [
+          "8007042B",
+          "0x8007042B"
+        ],
+        "explanation": "Windows error 1067, \"The process terminated unexpectedly.\""
+      },
+      {
+        "type": "choice",
+        "prompt": "A task shows LastTaskResult 0x41303. What does it mean?",
+        "options": [
+          "The task is running now",
+          "The task failed with an access error",
+          "The task hasn't run yet",
+          "The task succeeded"
+        ],
+        "answer": 2,
+        "explanation": "0x41301 means running. A few non-zero codes aren't errors."
+      }
+    ],
+    "Part 7: Count your logon autostart entries": [
+      {
+        "type": "fill",
+        "prompt": "How many values did the Part 7 sample show in the HKCU Run key?",
+        "accepted": [
+          "13",
+          "thirteen"
+        ],
+        "explanation": "And 8 in the HKLM Run key."
+      },
+      {
+        "type": "choice",
+        "prompt": "A key line shows a blank number. What does that mean?",
+        "options": [
+          "That key doesn't exist on your PC, which is fine",
+          "The key exists but access was denied",
+          "The key holds a hidden malicious value",
+          "The command failed and must be rerun as Administrator"
+        ],
+        "answer": 0,
+        "explanation": "Managed PCs often have extra HKLM entries from management and security agents."
+      },
+      {
+        "type": "self",
+        "prompt": "Pick one HKCU Run entry and say whether its value name, program path and publisher agree.",
+        "expected": "For example: OneDrive; path under the user's AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe; publisher Microsoft; all three agree",
+        "explanation": "A value you can't match to installed software is the one to follow up. Don't copy paths with your user name into notes."
+      }
+    ],
+    "Part 8: Check WMI event subscriptions": [
+      {
+        "type": "choice",
+        "prompt": "What does a clean Windows 11 install show?",
+        "options": [
+          "No filters, consumers or bindings at all",
+          "One filter and one consumer, but no binding",
+          "One filter, one consumer and one binding for the SCM Event Log",
+          "Several consumers, one per installed program"
+        ],
+        "answer": 2,
+        "explanation": "The binding links the SCM Event Log Filter to the SCM Event Log Consumer."
+      },
+      {
+        "type": "fill",
+        "prompt": "What type is the SCM Event Log Consumer?",
+        "accepted": [
+          "NTEventLogEventConsumer",
+          "NTEventLogEventConsumer class"
+        ],
+        "explanation": "Write down the consumer's type, not its name."
+      },
+      {
+        "type": "choice",
+        "prompt": "You find a CommandLineEventConsumer you can't explain. What is the right next step?",
+        "options": [
+          "Record its CommandLineTemplate, find which product made it, and escalate",
+          "Delete it, since command-line consumers are malicious",
+          "Run its command to see what it does",
+          "Remove its binding so it stops working"
+        ],
+        "answer": 0,
+        "explanation": "Compare with a known-good machine. Don't delete it."
+      }
+    ],
+    "Part 9: Write the evidence note": [
+      {
+        "type": "self",
+        "prompt": "Write your five-sentence evidence note.",
+        "expected": "What I ran; what I saw, with real counts; one finding to follow up; how I'd check it read-only (publisher, path, timestamps, comparison with a known-good machine, escalation); and what the snapshot can't show, such as what ran earlier or whether an entry is malicious.",
+        "explanation": "Every number in the note must trace back to output you saw."
+      },
+      {
+        "type": "choice",
+        "prompt": "A sentence in your note can't be traced to output. What do you do?",
+        "options": [
+          "Keep it if it sounds likely",
+          "Mark it as a finding to escalate",
+          "Replace it with the lesson's sample count",
+          "Remove it or run the command again"
+        ],
+        "answer": 3,
+        "explanation": "Anything you can't trace back to output doesn't belong in the note."
+      }
+    ]
+  }
+}

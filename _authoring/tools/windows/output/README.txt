@@ -1,0 +1,1 @@
+﻿Captured 2026-10-30 11:32:35 -07:00. Replaced: computer name -> NSLAB-PC, user name -> learner, full name -> Learner, machine SID -> S-1-5-21-1000000001-2000000002-3000000003, email addresses -> learner@example.com.

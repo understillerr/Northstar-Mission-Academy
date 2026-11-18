@@ -1,0 +1,258 @@
+{
+  "lesson": "audits",
+  "sections": {
+    "Audit evidence and sampling": [
+      {
+        "type": "choice",
+        "prompt": "Why does jlee reconcile the review with the IAM export before sampling?",
+        "options": [
+          "Sampling is not allowed until every account has an owner",
+          "The IAM export decides which seed the sample uses",
+          "The auditor must test every line before choosing 40",
+          "A sample says nothing about accounts that never entered the review"
+        ],
+        "answer": 3,
+        "explanation": "Sampling 40 of 480 lines says nothing about accounts outside the population. Completeness comes first."
+      },
+      {
+        "type": "choice",
+        "prompt": "Three enabled IAM pairs were outside the review. Why is bg-admin treated differently from svc-backup2?",
+        "options": [
+          "bg-admin is out under an unexpired exception with a compensating control; svc-backup2 has no documented reason",
+          "bg-admin is a break-glass account, which audits never include",
+          "svc-backup2 was in the sample, so its deviation was already counted",
+          "bg-admin belongs to the hosting provider, not to Northstar"
+        ],
+        "answer": 0,
+        "explanation": "svc-backup2 and svc-labelprint have no documented reason, so they are part of the finding."
+      },
+      {
+        "type": "choice",
+        "prompt": "The sample found no self-approvals, yet jdoe said the tool accepts self-approval. What can jlee conclude?",
+        "options": [
+          "Self-approval never happened, because 40 lines showed none",
+          "The tool was fixed before the sample was drawn",
+          "Absence in a sample is not absence in the population; test the tool and query the export",
+          "jdoe's statement outweighs the sample, so it is a finding"
+        ],
+        "answer": 2,
+        "explanation": "Try to approve your own line in the tool's test instance, then query the export for lines where approver equals requester."
+      },
+      {
+        "type": "choice",
+        "prompt": "EV-276-04's file now shows zero missing patches and a different hash. Why does the record fail?",
+        "options": [
+          "The file changed after collection, so the record no longer shows what was produced",
+          "Zero missing patches is impossible, so the new numbers are wrong",
+          "The hash algorithm changed between the two runs",
+          "Records that pass once are locked and cannot be graded again"
+        ],
+        "answer": 0,
+        "explanation": "Collect again and write a new record; do not edit the hash."
+      }
+    ],
+    "Metrics and reporting": [
+      {
+        "type": "choice",
+        "prompt": "Phishing report rate is leading and patch SLA attainment is lagging. What is the difference?",
+        "options": [
+          "Report rate is measured monthly; patch SLA only once a year",
+          "Leading metrics have targets; lagging metrics only show trends",
+          "Report rate measures behavior before an incident; patch SLA describes work already finished",
+          "Report rate is a KRI; patch SLA attainment is a KPI"
+        ],
+        "answer": 2,
+        "explanation": "A rise in report rate warns in time to act; patch SLA describes the month after the exposure window has passed."
+      },
+      {
+        "type": "choice",
+        "prompt": "In January, median days to revoke meets its target while revocation within one day misses. How?",
+        "options": [
+          "A median ignores the tail: 12.5 percent of ticketed leavers took longer",
+          "The median uses HR's list while the other uses tickets",
+          "The two metrics have different targets set by different owners",
+          "The median was rounded down from 1.4 days to 1.0"
+        ],
+        "answer": 0,
+        "explanation": "Lead with the 87.5 percent against its 95 percent target; the slow cases are where the exposure is."
+      },
+      {
+        "type": "choice",
+        "prompt": "The dashboard shows 100.0 percent and the HR-based measure 66.0 percent. What does the dashboard measure differently?",
+        "options": [
+          "It counts contractors, and it rounds every rate up to the nearest ten",
+          "Its clock starts at the last day, and it counts transfers as leavers",
+          "It uses the median instead of a rate, and it excludes weekends",
+          "Its clock starts at ticket open, and it counts only leavers who got a ticket"
+        ],
+        "answer": 3,
+        "explanation": "The clock and the denominator."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which metric does metrics.json mark as a KRI?",
+        "options": [
+          "Phishing simulation report rate",
+          "Phishing simulation click rate",
+          "Leaver access revoked within 1 day",
+          "Median days to revoke a leaver's access"
+        ],
+        "answer": 1,
+        "explanation": "A KPI says how well the program does its work; a KRI measures risk."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Redraw the sample with other seeds": [
+      {
+        "type": "choice",
+        "prompt": "Does any of the three seeds let jlee conclude the control operated effectively?",
+        "options": [
+          "No: none gets the upper limit under 5 percent",
+          "Yes: seeds 7 and 31, with 2.5 percent",
+          "Yes: seed 2027, because it found three",
+          "No: only seed 20270215 is a valid sample"
+        ],
+        "answer": 0,
+        "explanation": "Upper limits of 11.3, 11.3 and 18.3 percent."
+      },
+      {
+        "type": "fill",
+        "prompt": "With 40 items even zero deviations could not support effective. How many items with zero deviations are needed?",
+        "accepted": [
+          "59",
+          "fifty-nine"
+        ],
+        "explanation": "The true rate, 6.3 percent, is below every upper limit and above the tolerable 5."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the block's last line do?",
+        "options": [
+          "Deletes the three new samples so they are not graded",
+          "Restores the lesson's sample, seed 20270215, so EV-276-01 still matches",
+          "Writes a new evidence record for each seed",
+          "Prints the true deviation rate of the population"
+        ],
+        "answer": 1,
+        "explanation": "Stopping before it leaves another seed's sample in place."
+      }
+    ],
+    "Part 2: Repair one evidence record and grade again": [
+      {
+        "type": "choice",
+        "prompt": "Why can EV-276-03 be fixed by filling in a field while EV-276-04 cannot?",
+        "options": [
+          "EV-276-03 belongs to jdoe, who is allowed to edit records",
+          "EV-276-04 is older, so it is past the repair window",
+          "A hash can be fixed only by the tool that first wrote it",
+          "A missing field can be completed by whoever knows it; a changed file cannot be repaired by editing"
+        ],
+        "answer": 3,
+        "explanation": "EV-276-04 needs a new collection."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does EV-276-05 need?",
+        "options": [
+          "A renewed exception or the rule fixed",
+          "A new hash written into the record",
+          "Its tool version filled in by jdoe",
+          "Nothing: it passes once EV-276-03 does"
+        ],
+        "answer": 0,
+        "explanation": "It still shows the expired EXC-2026-019."
+      },
+      {
+        "type": "choice",
+        "prompt": "EV-276-03 now passes. What must happen before anyone relies on it?",
+        "options": [
+          "jlee collects the evidence again from the tool",
+          "jdoe signs it as the control operator",
+          "pwalsh reviews it again, because it changed after acceptance",
+          "Nothing: PASS means it can be relied on"
+        ],
+        "answer": 2,
+        "explanation": "It changed after pwalsh accepted it."
+      }
+    ],
+    "Part 3: Measure February three ways": [
+      {
+        "type": "choice",
+        "prompt": "What do the three measures say about February?",
+        "options": [
+          "Dashboard 4 of 4 (100.0%), last day 3 of 4 (75.0%), all leavers 3 of 5 (60.0%)",
+          "Dashboard 3 of 4 (75.0%), last day 4 of 4 (100.0%), all leavers 3 of 5 (60.0%)",
+          "Dashboard 4 of 4 (100.0%), last day 3 of 5 (60.0%), all leavers 3 of 4 (75.0%)",
+          "Dashboard 3 of 5 (60.0%), last day 3 of 4 (75.0%), all leavers 4 of 4 (100.0%)"
+        ],
+        "answer": 0,
+        "explanation": "The dashboard still says 100 percent while one leaver's account is enabled."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which late case does only the last-day measure show?",
+        "options": [
+          "FAKE-L-053, which has no ticket at all",
+          "u0253, whose account is still enabled",
+          "FAKE-L-052, whose ticket was opened five days after the last day",
+          "Every leaver whose last day fell on a weekend"
+        ],
+        "answer": 2,
+        "explanation": "FAKE-L-053 shows only in the all-leavers measure and the NO TICKET line."
+      }
+    ],
+    "Part 4: Write the finding for February's leavers": [
+      {
+        "type": "self",
+        "prompt": "Write five short lines: criteria, condition, cause, effect, and what the management response must contain.",
+        "expected": "Criteria: AC-2 h.2 and the FAKE target of revocation within 1 day of the last day. Condition: of 5 leavers HR listed with last days from February 1 to 11, 2027, 3 (60.0 percent) were revoked within a day; FAKE-L-053 (u0253, last day February 5) has no ticket, and the account was still enabled in the February 15 status export; FAKE-L-052's ticket was opened five days after the last day. Cause: not established by this data; ask HR and the help desk why FAKE-L-053 never got a ticket and why FAKE-L-052's came late. Effect: a former worker's account stayed usable for at least 10 days after the last day. Management response: the accountable manager says whether they agree, what they will do (for example, disable u0253 and fix the handoff from HR), who owns it and by when; the finding closes only after a retest.",
+        "explanation": "A cause you have not evidenced is a question, not part of the finding."
+      },
+      {
+        "type": "choice",
+        "prompt": "What goes in the cause line?",
+        "options": [
+          "Not established by this data, with the question for HR and the help desk",
+          "The help desk forgot to open a ticket for FAKE-L-053",
+          "The process is broken and needs to be redesigned",
+          "HR sends its leaver list too late to the help desk"
+        ],
+        "answer": 0,
+        "explanation": "Cut a guessed cause back to what the output shows."
+      }
+    ],
+    "Part 5: Choose one revocation number for the committee": [
+      {
+        "type": "self",
+        "prompt": "Write two or three sentences for pwalsh's February update.",
+        "expected": "Of 5 people who left between February 1 and 11, 3 (60.0 percent) lost access within a day of their last day, against a 95 percent target; one account, u0253, was still enabled on February 15. It is a lagging KPI, because it describes revocations already done. Its limit: five people over less than two weeks, so each person moves the rate by 20 points; it is not yet a trend.",
+        "explanation": "One measure, as a count and a rate, with its target and one stated limit."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which measure should pwalsh report?",
+        "options": [
+          "4 of 4 (100.0%), the dashboard's own figure",
+          "3 of 4 (75.0%), counted from the last day",
+          "The median days to revoke, with no rate",
+          "3 of 5 (60.0%), whose denominator is everyone HR listed"
+        ],
+        "answer": 3,
+        "explanation": "Report the measure whose denominator is the population."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is that measure's limit?",
+        "options": [
+          "It counts only leavers who were given a ticket",
+          "Five people in under two weeks: each moves the rate 20 points",
+          "Its clock starts when the ticket is opened",
+          "It is a leading KRI, so it cannot show a trend"
+        ],
+        "answer": 1,
+        "explanation": "It is not yet a trend."
+      }
+    ]
+  }
+}

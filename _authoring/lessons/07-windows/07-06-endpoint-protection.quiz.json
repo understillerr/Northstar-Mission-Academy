@@ -1,0 +1,410 @@
+{
+  "lesson": "endpoint-protection",
+  "sections": {
+    "Microsoft Defender Antivirus": [
+      {
+        "type": "choice",
+        "prompt": "A laptop shows AMRunningMode : Passive and no other antivirus is installed. Is it protected?",
+        "options": [
+          "Yes; Passive mode still remediates threats on its own",
+          "Yes; Passive mode is Defender's normal setting",
+          "No, but only until the next signature update",
+          "No; Defender isn't acting as the antivirus, so nothing blocks malware"
+        ],
+        "answer": 3,
+        "explanation": "Passive mode means Defender expects another product to be primary and doesn't remediate threats itself."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the worked example print only the number of exclusions?",
+        "options": [
+          "Exclusion paths tell an attacker exactly where to hide",
+          "The paths are too long to fit on the screen",
+          "Get-MpPreference can't print the paths themselves",
+          "Only the count is stored; the paths are hashed"
+        ],
+        "answer": 0,
+        "explanation": "So you don't copy them into notes or tickets casually."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which three questions do you ask about each exclusion?",
+        "options": [
+          "How big it is, where, and how old",
+          "Which drive, which folder, which file type",
+          "Who added it, when, and why",
+          "Whether it's signed, scanned and quarantined"
+        ],
+        "answer": 2,
+        "explanation": "An exclusion nobody can explain is treated as a possible sign of compromise."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two fields of a 1116 event go first in an incident note?",
+        "options": [
+          "The path and the process name",
+          "The event ID and the time zone",
+          "The signature version and engine version",
+          "The computer name and the log name"
+        ],
+        "answer": 0,
+        "explanation": "The path tells you what was found and where; the process name tells you what put it there."
+      }
+    ],
+    "Application control": [
+      {
+        "type": "choice",
+        "prompt": "Antivirus missed a brand-new malicious program. Why might allowlisting still have stopped it?",
+        "options": [
+          "It downloads new signatures faster than antivirus",
+          "It sends every new program to the cloud for a verdict",
+          "It blocks anything not approved, so an unknown program fails",
+          "It recognizes malware by its behavior after it starts"
+        ],
+        "answer": 2,
+        "explanation": "Allowlisting doesn't need to recognize the program."
+      },
+      {
+        "type": "choice",
+        "prompt": "A laptop shows VirtualizationBasedSecurityStatus : 2 and SecurityServicesRunning : {2}. What's running that wasn't on the test machine?",
+        "options": [
+          "Memory integrity (HVCI)",
+          "Smart App Control",
+          "Tamper protection",
+          "AppLocker enforcement"
+        ],
+        "answer": 0,
+        "explanation": "The test machine showed {0}: VBS running with no security services using it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does Microsoft recommend App Control for Business over AppLocker?",
+        "options": [
+          "It is the only one that works on Windows 11 Home",
+          "It needs no policy file to block programs",
+          "It allows different rules for each user on a PC",
+          "It was designed as a security feature and still gets new features"
+        ],
+        "answer": 3,
+        "explanation": "AppLocker only receives security fixes and doesn't meet the bar for a security feature."
+      },
+      {
+        "type": "choice",
+        "prompt": "When might AppLocker still be the better fit?",
+        "options": [
+          "Any PC that needs memory integrity turned on",
+          "Different rules per user or group on a shared PC, or older Windows",
+          "A personal PC with Smart App Control on",
+          "A server that blocks only known malware"
+        ],
+        "answer": 1,
+        "explanation": "Or the same controls on older Windows versions."
+      }
+    ],
+    "Windows Defender Firewall in practice": [
+      {
+        "type": "choice",
+        "prompt": "A laptop on a coffee shop's Wi-Fi shows NetworkCategory : Private. Why is that a problem?",
+        "options": [
+          "Private is for trusted networks and applies looser rules",
+          "Private turns the firewall off for that network",
+          "Private blocks the laptop from reaching the internet",
+          "Private hides the laptop from Windows Update"
+        ],
+        "answer": 0,
+        "explanation": "An untrusted network should be Public, the strictest profile."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does LogBlocked : False cost you in an investigation?",
+        "options": [
+          "The firewall's ability to block anything",
+          "The evidence of what was blocked",
+          "Outbound connections from every program",
+          "The list of allowed applications"
+        ],
+        "answer": 1,
+        "explanation": "Turn on logging of dropped connections for the profiles you care about, and keep the log long enough."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which firewall profile is the strictest, meant for untrusted networks?",
+        "accepted": [
+          "Public",
+          "Public profile"
+        ],
+        "explanation": "Private is for trusted networks."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Read Defender's status": [
+      {
+        "type": "choice",
+        "prompt": "What AMRunningMode does a healthy personal PC show?",
+        "options": [
+          "Passive",
+          "EDR Block Mode",
+          "Disabled",
+          "Normal"
+        ],
+        "answer": 3,
+        "explanation": "On a managed PC, Passive or EDR Block Mode can be the company's choice: ask IT."
+      },
+      {
+        "type": "choice",
+        "prompt": "How old should the security intelligence be on a healthy PC?",
+        "options": [
+          "A day or two at most",
+          "About a month",
+          "Older than the product version",
+          "Any age, since it isn't checked"
+        ],
+        "answer": 0,
+        "explanation": "Every field True, mode Normal."
+      },
+      {
+        "type": "choice",
+        "prompt": "Real-time protection is off and no other antivirus is installed. What is it?",
+        "options": [
+          "Normal on Windows 11 Home",
+          "Expected on a personal PC",
+          "A finding to record",
+          "A sign of a normal window"
+        ],
+        "answer": 2,
+        "explanation": "Tamper protection off, or a mode other than Normal with no other antivirus, is a finding too."
+      }
+    ],
+    "Part 2: Check settings and count exclusions": [
+      {
+        "type": "fill",
+        "prompt": "How many path exclusions did the test machine have?",
+        "accepted": [
+          "11",
+          "eleven"
+        ],
+        "explanation": "And 1 process exclusion, each needing a reason and an owner."
+      },
+      {
+        "type": "choice",
+        "prompt": "MAPSReporting is 0. Why is that a finding?",
+        "options": [
+          "It switches off cloud protection, which block at first sight needs",
+          "It turns real-time protection off",
+          "It hides exclusions from administrators",
+          "It stops Defender from updating signatures"
+        ],
+        "answer": 0,
+        "explanation": "SubmitSamplesConsent of 2 is a finding for the same reason."
+      },
+      {
+        "type": "choice",
+        "prompt": "A managed PC shows exclusion counts of 0. What does that prove?",
+        "options": [
+          "That the PC has no exclusions",
+          "That the company turned exclusions off",
+          "Nothing; exclusions can be hidden even from administrators",
+          "That Defender is in Passive mode"
+        ],
+        "answer": 2,
+        "explanation": "If you ran the block in a normal window, rerun it as Administrator before trusting the counts."
+      }
+    ],
+    "Part 3: Look for evidence of tampering": [
+      {
+        "type": "choice",
+        "prompt": "What does a 5001 event mean?",
+        "options": [
+          "Real-time protection was turned off at some point",
+          "Tamper protection stopped a change to Defender",
+          "A threat was detected",
+          "Defender's settings were read"
+        ],
+        "answer": 0,
+        "explanation": "Read any of those in full and find out who or what did it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a 5013 event mean?",
+        "options": [
+          "Real-time protection was switched back on by a user",
+          "A scan finished and found no threats on the PC",
+          "An exclusion was added to Defender's settings",
+          "A change to Defender was tried and tamper protection stopped it"
+        ],
+        "answer": 3,
+        "explanation": "Counts only tell you where to look."
+      }
+    ],
+    "Part 4: Find out what application control is enforcing": [
+      {
+        "type": "choice",
+        "prompt": "A UsermodeCodeIntegrityPolicyEnforcementStatus of 1 means what?",
+        "options": [
+          "A policy that is enforced",
+          "A policy in audit mode, which blocks nothing",
+          "No policy is present at all",
+          "Memory integrity is running now"
+        ],
+        "answer": 1,
+        "explanation": "2 means one is enforced."
+      },
+      {
+        "type": "choice",
+        "prompt": "The test machine had no application control. Would it have stopped grant-budget-final.xlsx.exe without a Defender signature?",
+        "options": [
+          "No; only antivirus stood in the way",
+          "Yes; VBS blocks unknown programs",
+          "Yes; the kernel policy blocks it",
+          "Yes; FullLanguage mode stops it"
+        ],
+        "answer": 0,
+        "explanation": "App Control for Business (or Smart App Control on a personal PC) would change that."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your one sentence: would application control on your machine have stopped it, and which tool would you use to change that?",
+        "expected": "For example: No, nothing enforces user-mode code integrity here; I'd use App Control for Business (or Smart App Control on a personal PC).",
+        "explanation": "If yours looks like the test machine, the answer is no."
+      }
+    ],
+    "Part 5: Check the firewall profile and logging": [
+      {
+        "type": "choice",
+        "prompt": "Which category was the test machine's network?",
+        "options": [
+          "Private",
+          "Public",
+          "DomainAuthenticated",
+          "NotConfigured"
+        ],
+        "answer": 1,
+        "explanation": "All profiles enabled, LogBlocked False everywhere, which is a finding."
+      },
+      {
+        "type": "choice",
+        "prompt": "What default actions should the active store show unless a policy changed them?",
+        "options": [
+          "Allow inbound and Block outbound",
+          "Block inbound and Block outbound",
+          "NotConfigured for both directions",
+          "Block inbound and Allow outbound"
+        ],
+        "answer": 3,
+        "explanation": "The active store shows the actions in force rather than NotConfigured."
+      },
+      {
+        "type": "choice",
+        "prompt": "Your own laptop shows Private on a hotel network. What is it?",
+        "options": [
+          "A finding to record",
+          "A choice you made, so fine",
+          "Normal for any Wi-Fi",
+          "Only a problem on a domain PC"
+        ],
+        "answer": 0,
+        "explanation": "Private on your own home network is a choice; on any network you don't control it's a finding."
+      }
+    ],
+    "Part 6: Add and remove a test rule": [
+      {
+        "type": "choice",
+        "prompt": "What does the test rule block?",
+        "options": [
+          "All inbound traffic on the Public profile",
+          "Outbound traffic to every address on port 443",
+          "Outbound traffic to one documentation address, 203.0.113.50",
+          "Inbound traffic from the local network"
+        ],
+        "answer": 2,
+        "explanation": "So it can't break real traffic."
+      },
+      {
+        "type": "fill",
+        "prompt": "What count proves the cleanup worked?",
+        "accepted": [
+          "0",
+          "zero"
+        ],
+        "explanation": "After Remove-NetFirewallRule the count is 0."
+      }
+    ],
+    "Part 7: Record your findings": [
+      {
+        "type": "fill",
+        "prompt": "How many exclusions in total did the test machine have to justify?",
+        "accepted": [
+          "12",
+          "twelve"
+        ],
+        "explanation": "11 path and 1 process."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which was NOT one of the test machine's four findings?",
+        "options": [
+          "Real-time protection off",
+          "Memory integrity not running",
+          "No application control",
+          "No firewall logging"
+        ],
+        "answer": 0,
+        "explanation": "Its four were the 12 exclusions, memory integrity not running, no application control and no firewall logging."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your two sentences: your most serious finding and what you'd change first.",
+        "expected": "For example: My most serious finding is that real-time protection is off. I'd turn it on and enable tamper protection so it can't be switched off again.",
+        "explanation": "A strong answer names one specific value and one specific change."
+      }
+    ],
+    "Part 8: Prove detection with EICAR": [
+      {
+        "type": "fill",
+        "prompt": "What threat name does Defender give the test file?",
+        "accepted": [
+          "Virus:DOS/EICAR_Test_File",
+          "DOS/EICAR_Test_File"
+        ],
+        "explanation": "A Windows Security \"Threats found\" notification appears too."
+      },
+      {
+        "type": "choice",
+        "prompt": "What action should the 1117 event show?",
+        "options": [
+          "Action: Allow",
+          "Action: Remove",
+          "Action: Quarantine",
+          "Action: No action"
+        ],
+        "answer": 2,
+        "explanation": "And PowerShell as the process."
+      },
+      {
+        "type": "choice",
+        "prompt": "Test-Path prints True right after the file is created. Is the test failed?",
+        "options": [
+          "No; either True or False is a pass",
+          "Yes; Defender should remove it at once",
+          "Yes; real-time protection is off",
+          "No, but only if the 1117 appears first"
+        ],
+        "answer": 0,
+        "explanation": "On the clean test VM it printed True and detection still followed within seconds."
+      },
+      {
+        "type": "choice",
+        "prompt": "The 1117 command says No events were found. What should you do?",
+        "options": [
+          "Turn real-time protection off and on",
+          "Run the EICAR block a second time",
+          "Record the test as failed",
+          "Wait a minute and run it again"
+        ],
+        "answer": 3,
+        "explanation": "On the test VM no 1117 had appeared 15 seconds after the detection."
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+REVIEW RECORD powershell (Lesson 7.1, PowerShell fundamentals)
+DATE: 2026-11-17
+CHECK 1: FIXED 22 facts sourced in this chat; one Sources line named the PowerShell 7 logging page as the 5.1 page
+CHECK 2: PASS 23 PowerShell blocks run on the author's PC (Windows 11 Pro 26H2, build 26300.9974, Windows PowerShell 5.1.26100.9818, normal window, not elevated; ps\l1.ps1, out\l1.txt): $PSVersionTable shape, Get-Command -Verb Get 498 and Get-Verb 98 exactly as the lesson, Get-Member lists, enum JSON Status 4 StartType 2, Restricted file run refused with UnauthorizedAccess, -Command (text) ran one word per line, stdin run printed the whole line, FullLanguage, cleanup Test-Path False; Parts 8, 9 and 11 ran in %TEMP%\NorthstarLab7 instead of C:\NorthstarLab (same behavior, nothing created at C:\); counts and process names vary as the lesson says; the 1 Bash block is the Linux comparison already run in Module 3
+CHECK 3: FIXED answers re-derived (8 section items and Try it Parts 1 to 11: 21 choice, 9 fill, 1 self); no wrong key; quiz 0:9 1:4 2:4 3:4, unchanged; module test (this lesson) was 2,0,2 (index 2 held 2 of 3), now 1,0,2 (Where-Object question, options reordered only)
+CHECK 4: FIXED comments above every command true (each block run); no em dash; 23 links open (m7-linkstatus.txt); minutes 80 plausible (Try it 30); 0 broken spans; the cmdlet table cell `sort \| uniq -c` rendered as an extra column, reworded; picture added
+CHECK 5: PASS module check, see windows-baselines.txt
+CHECK 6: PASS row 18 distractors: this lesson's quiz states no outside fact in a wrong option beyond those taught in the lesson (checked item by item); no other carried item
+FIXES:
+- 07-01-powershell.md Sources: about_Logging_Windows (PowerShell 5.1) replaced by about_Logging (Windows PowerShell 5.1); the old page is PowerShell 7's and points 5.1 readers to about_Logging
+- 07-01-powershell.md cmdlet table: Group-Object row "`sort \| uniq -c`" (rendered as a fourth column) now "`sort` piped to `uniq -c`"
+- picture assets/07-01-object-pipeline.svg before "Five cmdlets that shape any output", alt text from its title and a lead-in
+- module-test.json: "Why is Where-Object Status -eq Running better ..." answer moved from index 2 to 1 (options reordered only)
+SOURCES:
+- T1059.001 opening sentence: attack.mitre.org/techniques/T1059/001 (WebFetch)
+- Windows 10 end of support October 14, 2025: learn.microsoft.com lifecycle windows-10-home-and-pro (WebFetch)
+- PowerShell 7.6 LTS supported; 7.4 and 7.5 end of support 10-Nov-2026: PowerShell Support Lifecycle (WebFetch)
+- 5.1 on .NET Framework, powershell.exe vs pwsh.exe: Differences between Windows PowerShell 5.1 and PowerShell 7.x (WebFetch)
+- Verb-Noun "consistent, predictable, and easier to use": Get-Verb 5.1 (WebFetch); Get-Verb count 98, Get-Command -Verb Get 498: run on the author's PC
+- ServiceName "bind to another service": ServiceController.ServiceName (WebFetch); Running = 4: ServiceControllerStatus; Automatic 2, Manual 3, Disabled 4: ServiceStartMode (WebFetch)
+- Restricted/RemoteSigned/Bypass/Undefined wording, client and server defaults, precedence, "isn't a security boundary, it's defense in depth", Process scope lost on close, Edge alternate data stream and curl.exe/Invoke-WebRequest not marking: about_Execution_Policies 5.1 (WebFetch)
+- -Command - reads standard input; -NoProfile, -ExecutionPolicy, -File: about_PowerShell_exe 5.1 (WebFetch); about_Pwsh link opens (200)
+- Constrained Language Mode wording, Add-Type, enforced under AppLocker and WDAC: about_Language_Modes 5.1 (WebFetch)
+- PowerShell 2.0 removed from 24H2 from August 2025 and Server 2025 September 2025, version 2 requests launch 5.1: support.microsoft.com PowerShell 2.0 removal; removed-features page (WebFetch)
+- Downgrade Attack is T1689, current (v1.0, April 2026), describes running a PowerShell without script block logging: attack.mitre.org/techniques/T1689 (WebFetch)
+- Script block logging by Group Policy or registry: about_Logging 5.1 (WebFetch)
+- Error text "https:/go.microsoft.com" with one slash and UnauthorizedAccess: run on the author's PC
+FOR OWNER: none
+VERIFY LATER: none
+HOW: blocks generated from the lesson by mkps.py (one output section per statement) and run with powershell.exe -NoProfile -ExecutionPolicy Bypass -File through Desktop Commander, not elevated; outputs in reviews\phase4-m7-backup\out. Offline help on the PC is syntax only (about_ topics missing; help never updated). Web pages through WebFetch (summaries, or the raw markdown of Microsoft Learn pages). 138 URLs requested from the author's PC: 137 returned 200, Dell 403 opened in WebFetch.

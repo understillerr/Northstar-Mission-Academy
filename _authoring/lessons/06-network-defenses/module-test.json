@@ -1,0 +1,210 @@
+{
+  "module": "6",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "Rules are first-match: \"drop TCP from 10.20.50.0/24\", then \"accept TCP to port 80\". Can a guest at 10.20.50.20 load the portal?",
+      "options": [
+        "No, the drop rule matches first",
+        "Yes, the accept rule names the port",
+        "Yes, accepts are checked before drops",
+        "No, port 80 is closed by default"
+      ],
+      "answer": 0,
+      "explanation": "Swap the two rules and the guest gets in.",
+      "lesson": "firewalls"
+    },
+    {
+      "type": "choice",
+      "prompt": "A ruleset loaded with nft -f works. What happens after a reboot?",
+      "options": [
+        "The rules stay, because nft -f saves them to disk",
+        "The rules stay, but every counter resets to zero",
+        "The rules are gone; put them in /etc/nftables.conf and enable the service",
+        "The rules load twice and double every counter"
+      ],
+      "answer": 2,
+      "explanation": "nft -f loads into the running kernel only.",
+      "lesson": "firewalls"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does a forward proxy need a firewall rule blocking direct outbound traffic?",
+      "options": [
+        "Otherwise software that ignores the proxy connects out directly",
+        "Otherwise the proxy can't resolve any names",
+        "Otherwise the proxy logs every request twice",
+        "Otherwise replies return to the wrong client"
+      ],
+      "answer": 0,
+      "explanation": "Most malware doesn't use the proxy.",
+      "lesson": "proxies"
+    },
+    {
+      "type": "fill",
+      "prompt": "X-Forwarded-For: 10.20.30.12, 203.0.113.7, 10.20.30.70, with exactly one Northstar load balancer. Which address is the real client?",
+      "accepted": [
+        "10.20.30.70",
+        "the rightmost, 10.20.30.70"
+      ],
+      "explanation": "The rightmost entry was added by Northstar's own load balancer.",
+      "lesson": "proxies"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which load balancer can route /admin requests to a separate backend?",
+      "options": [
+        "Layer 4",
+        "Layer 3",
+        "Layer 7",
+        "Layer 2"
+      ],
+      "answer": 2,
+      "explanation": "Only layer 7 reads each HTTP request's path.",
+      "lesson": "proxies"
+    },
+    {
+      "type": "choice",
+      "prompt": "A laptop has default via 192.168.1.1 dev wlan0 and 10.20.0.0/16 dev tun0. What is it?",
+      "options": [
+        "Split tunnel",
+        "Full tunnel",
+        "Site-to-site",
+        "No VPN at all"
+      ],
+      "answer": 0,
+      "explanation": "The organization stops seeing everything the laptop does on the public internet.",
+      "lesson": "vpns"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why could the router read the sensor report through GRE but not ESP?",
+      "options": [
+        "ESP compresses; GRE doesn't",
+        "GRE uses TCP; ESP uses UDP",
+        "ESP hides its outer header",
+        "GRE doesn't encrypt; ESP does"
+      ],
+      "answer": 3,
+      "explanation": "Through ESP the router saw only the outer header, SPI and sequence number.",
+      "lesson": "vpns"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why can't account lockout protect WPA2-Personal against a captured handshake?",
+      "options": [
+        "Lockout works only on WPA3-Enterprise networks",
+        "The guessing happens offline, so the AP never sees a failed try",
+        "The handshake contains the passphrase in plain text",
+        "Each guess comes from a new MAC address"
+      ],
+      "answer": 1,
+      "explanation": "The attacker tests guesses on their own computer.",
+      "lesson": "wireless-security"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does PEAP with server certificate validation off expose staff to an evil twin?",
+      "options": [
+        "Nothing proves the server is Northstar's",
+        "PEAP then sends the password in clear",
+        "The AP stops encrypting traffic",
+        "The laptop joins any open SSID"
+      ],
+      "answer": 0,
+      "explanation": "The laptop runs the user's login through the attacker's server.",
+      "lesson": "wireless-security"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which device is the 802.1X authenticator at Northstar?",
+      "options": [
+        "The staff laptop",
+        "The RADIUS server",
+        "The core switch",
+        "The access point"
+      ],
+      "answer": 3,
+      "explanation": "It relays EAP between the laptop and the server.",
+      "lesson": "wireless-security"
+    },
+    {
+      "type": "choice",
+      "prompt": "The backup server reached the database despite the router's zone rule. What stopped it in the end?",
+      "options": [
+        "The router's forward chain",
+        "The switch's bridge filter",
+        "The portal's reverse proxy",
+        "The database's own host firewall"
+      ],
+      "answer": 3,
+      "explanation": "They share a subnet, so the traffic never crossed the router.",
+      "lesson": "zero-trust"
+    },
+    {
+      "type": "choice",
+      "prompt": "A vendor says its product \"makes you zero trust.\" What's wrong?",
+      "options": [
+        "Zero trust is an approach applied per resource, not a product",
+        "Zero trust products only cover wireless networks",
+        "Zero trust first needs every firewall replaced",
+        "Nothing; buying a PDP makes the network zero trust"
+      ],
+      "answer": 0,
+      "explanation": "Someone still decides what each resource allows and for whom.",
+      "lesson": "zero-trust"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which nft keyword puts a new rule at the top of a chain?",
+      "options": [
+        "add",
+        "replace",
+        "insert",
+        "prepend"
+      ],
+      "answer": 2,
+      "explanation": "add puts it at the end.",
+      "lesson": "zero-trust"
+    },
+    {
+      "type": "choice",
+      "prompt": "Northstar wants the sensor to block, not just report. What must change?",
+      "options": [
+        "It must sit inline, which forces a fail open or fail closed choice",
+        "It must move to a mirror port, which doubles its traffic",
+        "It must read HTTPS, which needs a second sensor",
+        "It must alert at severity 1 on every rule"
+      ],
+      "answer": 0,
+      "explanation": "A mirror port or tap only delivers a copy.",
+      "lesson": "ids-ips"
+    },
+    {
+      "type": "choice",
+      "prompt": "An alert shows \"action\": \"allowed\". Does that mean the attack failed?",
+      "options": [
+        "Yes; the server refused the request",
+        "Yes; allowed alerts are always benign",
+        "No; the sensor let the traffic through, saying nothing about success",
+        "No; it means the attack certainly succeeded"
+      ],
+      "answer": 2,
+      "explanation": "No drop rule matched in IPS mode and no reject rule matched.",
+      "lesson": "ids-ips"
+    },
+    {
+      "type": "choice",
+      "prompt": "An attacker's traffic matches no rule and no alert fires. Which result is this?",
+      "options": [
+        "False positive",
+        "True negative",
+        "True positive",
+        "False negative"
+      ],
+      "answer": 3,
+      "explanation": "It's found only if another source, such as a server log, shows the attack.",
+      "lesson": "ids-ips"
+    }
+  ]
+}

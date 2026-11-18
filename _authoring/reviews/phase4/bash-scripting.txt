@@ -1,0 +1,23 @@
+REVIEW RECORD bash-scripting (Lesson 8.2, Bash scripting)
+DATE: 2026-11-17
+CHECK 1: PASS 19 facts sourced in this chat (Bash manual and help text, crontab(5) noble, mktemp --help, POSIX Chapter 12, ShellCheck, packages.ubuntu.com, steam-for-linux issue 3671, The Register)
+CHECK 2: PASS 44 bash blocks run in WSL2 as learner (wsl-out\out-08-02-bash-scripting.txt, second run after the runner learned to skip blocks that are files to save): every shown output matches except the random mktemp name the lesson says varies and one trailing space after "missing.log:" that the page can't show; ShellCheck 0.9.0's report matches byte for byte; Part 8's check-down-hosts.sh fails first and passes 7 of 7 with the lesson's down-hosts.sh, which ShellCheck passes; sudo apt install shellcheck printed, not run (ShellCheck is not in the WSL image manifest; Owner's WSL2 has it)
+CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 8, 24 choice and 8 fill items: 16, 11, 7 and the -c: 1 case re-run); no wrong key; quiz 0:9 1:6 2:4 3:5 (unchanged); module test 0:1 1:1 3:1
+CHECK 4: FIXED comments true; no em dash; 18 links 200; minutes 140 plausible; 0 broken spans; Part 8's rules said "Python's own documentation" in a Bash lesson; picture added
+CHECK 5: PASS module check, see documentation.txt
+CHECK 6: PASS no carried item for this lesson
+FIXES:
+- 08-02-bash-scripting.md Part 8: "at Python's own documentation" becomes "at Bash's own help (help set, help read, man bash)"
+- 08-02-bash-scripting.md: picture assets/08-02-pipeline-status.svg after the pipefail explanation in "2. A pipeline hides its first failure", alt text and a lead-in
+SOURCES:
+- -e exceptions (while/if test, && || lists except the last, non-final pipeline commands subject to pipefail, !), -u, pipefail definition: https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html
+- "If a SIGNAL_SPEC is EXIT (0) ARG is executed on exit from the shell" and read -r "do not allow backslashes to escape any characters": help trap, help read in Bash 5.2.21 (WSL2)
+- 127 command not found, 126 not executable: run in WSL2 (bash -c nosuchcmd; a non-executable file)
+- cron sets SHELL, LOGNAME and HOME: https://manpages.ubuntu.com/manpages/noble/en/man5/crontab.5.html
+- mktemp template tmp.XXXXXXXXXX, $TMPDIR else /tmp, files u+rw minus umask: mktemp --help (coreutils 9.4, WSL2)
+- options start with - (Guideline 4), -- ends options (Guideline 10): https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html
+- ShellCheck GPLv3 and sudo apt install shellcheck: https://github.com/koalaman/shellcheck; 0.9.0-1 in noble universe: https://packages.ubuntu.com/noble/shellcheck
+- Steam: user moved the Steam folder, everything owned by the user deleted including a mounted backup drive; Valve "shipped a one-line fix": https://github.com/ValveSoftware/steam-for-linux/issues/3671; the rm -rf "$STEAMROOT/"* line and the empty variable: https://www.theregister.com/2015/01/17/scary_code_of_the_week_steam_cleans_linux_pcs
+- arithmetic evaluation runs a command hidden in an array index, octal 010: the WSL2 runs above
+FOR OWNER: none (the one sudo line installs ShellCheck, already on Owner's WSL2)
+VERIFY LATER: none

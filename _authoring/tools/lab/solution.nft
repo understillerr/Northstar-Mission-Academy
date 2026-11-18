@@ -1,0 +1,16 @@
+# Reference solution (not for the Mission text)
+flush ruleset
+table inet northstar {
+  chain forward {
+    type filter hook forward priority filter; policy drop;
+    ct state established,related accept
+    ct state invalid drop
+    iifname "br30" ip daddr 10.20.40.10 tcp dport 80 accept
+    ip saddr 10.20.30.5 ip daddr 10.20.40.10 tcp dport 22 accept
+    ip saddr 10.20.30.5 ip daddr 10.20.60.15 tcp dport 80 accept
+    iifname { "br30", "guest0" } oifname "wan0" tcp dport { 80, 443 } accept
+    iifname "instr0" ip daddr 10.20.40.10 tcp dport 9100 accept
+    iifname "br30" icmp type echo-request accept
+    counter comment "dropped by default"
+  }
+}

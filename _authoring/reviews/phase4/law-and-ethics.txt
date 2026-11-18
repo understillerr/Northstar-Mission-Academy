@@ -1,0 +1,26 @@
+REVIEW RECORD law-and-ethics (Lesson 1.4, Law, ethics and permission)
+DATE: 2026-11-17
+CHECK 1: FIXED 24 facts sourced in this chat; A.7 now names clinical laboratories; the CISA template line now says "not to share it" (the template says do not disclose, not do not copy)
+CHECK 2: PASS no runnable blocks (one text block: the sample letter)
+CHECK 3: FIXED answers re-derived; quiz 0:7 1:6 2:5 3:3 (21 choice), unchanged; module test (this lesson) was 0,0, now 2,1
+CHECK 4: FIXED the old uscode.house.gov link (view.xhtml?req=granuleid:...) now returns 404 "Page Not Found" (opened in a real browser November 17, 2026, 01:25 Phoenix); the site moved to /us/usc/t18/s1030/, which shows 18 U.S.C. 1030 "in effect through Public Law 119-142 (November 10, 2026)", and its (a)(2) opening words and (e)(6) definition match the Try it Part 1 expected text. Sources link updated. No commands; no em dash; minutes 85 plausible
+CHECK 5: OPEN module check, see practice-lab.txt
+CHECK 6: PASS no carried items for this lesson
+FIXES:
+- 01-04-law-and-ethics.md: A.7 "operated by the state, its political subdivisions or health-care providers" -> "... health-care providers or clinical laboratories"
+- 01-04-law-and-ethics.md: "and not to copy it." -> "and not to share it with anyone."
+- module-test.json: the two law-and-ethics questions reordered
+- 01-04-law-and-ethics.md: Sources link 1 https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title18-section1030&num=0&edition=prelim (404) -> https://uscode.house.gov/us/usc/t18/s1030/ , "consulted October 30, 2026" -> "consulted November 17, 2026" (November 17, 2026, from Owner's to-do step 7)
+SOURCES:
+- 18 U.S.C. 1030 current official text, (a)(2) and (e)(6) wording: https://uscode.house.gov/us/usc/t18/s1030/ (opened November 17, 2026)
+- 18 U.S.C. 1030 (a)(2) words, (e)(6), (e)(2)(B), (c)(2)(A) and (B) penalties, (g), seven paragraphs in (a): https://www.law.cornell.edu/uscode/text/18/1030
+- Van Buren: June 3, 2021, 18 months, FBI sting, gates-up-or-down, "all information from all computers that connect to the Internet", footnote 8, reversed the Eleventh Circuit: https://www.supremecourt.gov/opinions/20pdf/19-783_k53l.pdf
+- DOJ policy: good-faith definition, "solely", extortion example, no enforceable rights, terms of service, express revocation (cease and desist), written policies that entirely forbid access: https://www.justice.gov/jm/jm-9-48000-computer-fraud ; announced May 19, 2022: https://www.justice.gov/archives/opa/pr/department-justice-announces-new-policy-charging-cases-under-computer-fraud-and-abuse-act
+- A.R.S. 13-2316 subsection A text, paragraphs 1 to 8, subsection E class 6 felony: https://www.azleg.gov/ars/13/02316.htm
+- "access" and "computer contaminant": https://www.azleg.gov/ars/13/02301.htm ; "knowingly", "recklessly": https://www.azleg.gov/ars/13/00105.htm
+- Computer Misuse Act 1990 s.1, no security-research defence, "no known outstanding effects": https://www.legislation.gov.uk/ukpga/1990/18/section/1 (checked November 17, 2026)
+- proposed UK defence (May 2026): https://therecord.media/uk-moves-to-shield-security-researchers-cybercrime (search result, page not fetched)
+- CISA VDP template: stop, notify, do not disclose; vendor systems out of scope; good-faith authorization: https://www.cisa.gov/vulnerability-disclosure-policy-template
+FOR OWNER:
+- DONE November 17, 2026: the old link was dead (404) and was replaced; nothing left here. Optional: open https://uscode.house.gov/us/usc/t18/s1030/ in Edge and confirm it loads.
+VERIFY LATER: none

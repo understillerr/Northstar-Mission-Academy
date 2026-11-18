@@ -1,0 +1,213 @@
+{
+  "module": "22",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "Why doesn't owning the teaching app authorize testing every service on its VM?",
+      "options": [
+        "Different resources can have different owners",
+        "The VM's firewall blocks other services",
+        "Only the database needs approval",
+        "Ownership covers the whole VM"
+      ],
+      "answer": 0,
+      "explanation": "The app's approval doesn't cover the database or other listeners.",
+      "lesson": "rules-of-engagement"
+    },
+    {
+      "type": "choice",
+      "prompt": "May jlee continue an approved test at the exact end of its window?",
+      "options": [
+        "Yes: the end is inclusive",
+        "Yes, if the test began earlier",
+        "No: the end is exclusive",
+        "Only with jdoe's approval"
+      ],
+      "answer": 2,
+      "explanation": "The request must be refused.",
+      "lesson": "rules-of-engagement"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is the evidence digest calculated after redaction?",
+      "options": [
+        "It must identify the delivered artifact",
+        "Hashing first would leak the email",
+        "Redaction needs the digest as input",
+        "SHA-256 can't hash raw records"
+      ],
+      "answer": 0,
+      "explanation": "Redaction changes bytes.",
+      "lesson": "rules-of-engagement"
+    },
+    {
+      "type": "choice",
+      "prompt": "Who decides whether testing resumes after degradation?",
+      "options": [
+        "jdoe",
+        "jlee",
+        "pwalsh",
+        "dana"
+      ],
+      "answer": 2,
+      "explanation": "pwalsh holds restart authority.",
+      "lesson": "rules-of-engagement"
+    },
+    {
+      "type": "choice",
+      "prompt": "What can the two different fake HTTP bodies establish that a port lookup cannot?",
+      "options": [
+        "They support the expected application roles",
+        "They prove each program's identity cryptographically",
+        "They show both services are patched",
+        "They prove the ports are in scope"
+      ],
+      "answer": 0,
+      "explanation": "A port number doesn't show the content a running service returns.",
+      "lesson": "recon"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does adding -sV need a technique review when the ports stay the same?",
+      "options": [
+        "It scans a wider port range",
+        "It needs root privileges",
+        "It skips host discovery",
+        "It adds application probes"
+      ],
+      "answer": 3,
+      "explanation": "Same destination, more intrusive technique.",
+      "lesson": "recon"
+    },
+    {
+      "type": "choice",
+      "prompt": "22202 was closed. What may the report say?",
+      "options": [
+        "The host has no exposed services",
+        "Only that approved port was observed closed",
+        "22202 is out of scope",
+        "The scan failed on 22202"
+      ],
+      "answer": 1,
+      "explanation": "Two other approved ports were open.",
+      "lesson": "recon"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why can three passing access checks coexist with an authorization flaw?",
+      "options": [
+        "The analyst case was absent",
+        "The checks were inaccurate",
+        "The admin check was skipped",
+        "The server wasn't running"
+      ],
+      "answer": 0,
+      "explanation": "Accurate but incomplete.",
+      "lesson": "test-methods"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why must the admin request still succeed after the role fix?",
+      "options": [
+        "Admins are never tested for 403",
+        "The intended service must remain usable",
+        "The fix only applies to analysts",
+        "A 403 for admins proves the fix"
+      ],
+      "answer": 1,
+      "explanation": "A universal refusal isn't correct authorization.",
+      "lesson": "test-methods"
+    },
+    {
+      "type": "choice",
+      "prompt": "Does a world-writable file by itself prove privilege escalation?",
+      "options": [
+        "Yes: any user can now become root",
+        "Yes, if the file is a config file",
+        "Only if find printed the file",
+        "No: consumer, path and crossing are unproven"
+      ],
+      "answer": 3,
+      "explanation": "A privileged consumer, a usable modification path and a boundary crossing remain unproven.",
+      "lesson": "test-methods"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which boundary failed in the action dispatcher, and what was shown?",
+      "options": [
+        "Public action policy; one fixed fake marker written",
+        "Shell quoting; arbitrary commands executed",
+        "File permissions; any lab file written",
+        "Login checks; root access to the VM"
+      ],
+      "answer": 0,
+      "explanation": "Not arbitrary files or commands.",
+      "lesson": "exploitation"
+    },
+    {
+      "type": "choice",
+      "prompt": "What can a learner honestly claim about Metasploit after 22.4?",
+      "options": [
+        "Exploiting the teaching service with it",
+        "Running a check against the service",
+        "Explaining its concepts from documentation",
+        "Operational proficiency with it"
+      ],
+      "answer": 2,
+      "explanation": "No module or session was run here.",
+      "lesson": "exploitation"
+    },
+    {
+      "type": "choice",
+      "prompt": "What was real in the helper mode review, and what was modeled?",
+      "options": [
+        "Modes changed; the higher-trust consumer was modeled",
+        "The consumer was real; the modes were modeled",
+        "Both the modes and the consumer were real",
+        "Neither: the whole review was on paper"
+      ],
+      "answer": 0,
+      "explanation": "The effective identity didn't change.",
+      "lesson": "exploitation"
+    },
+    {
+      "type": "choice",
+      "prompt": "What narrow impact does the marker response demonstrate?",
+      "options": [
+        "Every restricted record exposed",
+        "Write access to research data",
+        "One anonymous synthetic read",
+        "External reachability of the portal"
+      ],
+      "answer": 2,
+      "explanation": "Volume, exposure and other operations stay untested.",
+      "lesson": "pentest-reporting"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why must the report generator recompute scope and the evidence hash?",
+      "options": [
+        "The inputs may be mistaken",
+        "Booleans can't be stored in JSON",
+        "Recomputing is faster than reading",
+        "The fields are always blank"
+      ],
+      "answer": 0,
+      "explanation": "Compare them with the authorization and the actual bytes.",
+      "lesson": "pentest-reporting"
+    },
+    {
+      "type": "choice",
+      "prompt": "What still needs a person after the generator accepts a report?",
+      "options": [
+        "Scope, digest and duplicate checks",
+        "Numbering the reproduction steps",
+        "Writing report.md to the folder",
+        "Clarity, severity, privacy and disclosure judgment"
+      ],
+      "answer": 3,
+      "explanation": "And independent reproduction.",
+      "lesson": "pentest-reporting"
+    }
+  ]
+}

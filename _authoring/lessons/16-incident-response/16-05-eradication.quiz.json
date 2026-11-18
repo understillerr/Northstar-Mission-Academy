@@ -1,0 +1,397 @@
+{
+  "lesson": "eradication",
+  "sections": {
+    "Credential and session recovery": [
+      {
+        "type": "choice",
+        "prompt": "tgray's password was reset at 14:00. How could the attacker still be signed in as tgray at 16:00?",
+        "options": [
+          "The reset only applies on the next working day after it's made",
+          "A reset often doesn't end existing sessions, and tgray's were never revoked",
+          "The attacker guessed the new password from the old one",
+          "The portal caches passwords for 24 hours after a reset"
+        ],
+        "answer": 1,
+        "explanation": "The portal honours the session until it expires or is revoked."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why include svc-report-old in the rotation, though unused since February 2025?",
+        "options": [
+          "Service accounts must be rotated every month by policy",
+          "Rotating it is free, so it might as well be included",
+          "It's the account the attacker used to sign in first",
+          "It was stored on portal01, and an unused credential still works"
+        ],
+        "answer": 3,
+        "explanation": "Cloudflare's 2023 incident came from exactly this assumption."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's better than rotating svc-report-old?",
+        "options": [
+          "Disable or delete it, since nobody needs it",
+          "Rotate it twice in a row to be sure",
+          "Move it to another server",
+          "Give it a longer, random password"
+        ],
+        "answer": 0,
+        "explanation": "An account nobody needs shouldn't exist."
+      }
+    ],
+    "Eradication and root cause": [
+      {
+        "type": "choice",
+        "prompt": "What would PortalUpdater, found in the baseline comparison, let the attacker do?",
+        "options": [
+          "Sign in to the portal as a new administrator",
+          "Run commands on the server by visiting a page",
+          "Run the attacker's code every time the server starts",
+          "Read every user's mail on the portal server"
+        ],
+        "answer": 2,
+        "explanation": "A new service."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would /portal/img/thumb.aspx let the attacker do?",
+        "options": [
+          "Run commands on the server by visiting a page",
+          "Run code each time the server starts",
+          "Sign in with a new account",
+          "Change the backup schedule"
+        ],
+        "answer": 0,
+        "explanation": "A web shell. svc-backup2 is a new account the attacker could sign in with."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does a baseline comparison find things a search for known attacker artifacts misses?",
+        "options": [
+          "It searches every server rather than only the affected one",
+          "It uses the vendor's latest list of attacker artifacts",
+          "It finds anything that changed, not just what's already known",
+          "It only looks at files changed in the last 24 hours"
+        ],
+        "answer": 2,
+        "explanation": "New accounts, services and files nobody has seen before."
+      }
+    ],
+    "Root cause and contributing factors": [
+      {
+        "type": "choice",
+        "prompt": "Why is \"mpatel clicking the link\" not a useful root cause?",
+        "options": [
+          "People will always sometimes click; the question is why one click was enough",
+          "mpatel denied clicking the link, so it can't be proven",
+          "Clicking links is allowed by Northstar's acceptable use policy",
+          "The link was clicked on ws21, not on mpatel's own workstation"
+        ],
+        "answer": 0,
+        "explanation": "The portal accepted a password alone."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the \"if only this were fixed\" test say about the missing export alert?",
+        "options": [
+          "Fixing it alone would have prevented the whole incident",
+          "It's the root cause, because nothing alerted on the export",
+          "It isn't a factor at all, since alerts don't stop attacks",
+          "Alone it wouldn't have prevented it; it would have caught it sooner"
+        ],
+        "answer": 3,
+        "explanation": "A detection contributing factor worth fixing."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which is the root cause of the way in?",
+        "options": [
+          "The export alert was missing",
+          "The portal accepted a password alone",
+          "mpatel opened the email",
+          "The backup ran on November 5"
+        ],
+        "answer": 1,
+        "explanation": "Without MFA, one phished password was enough."
+      }
+    ],
+    "Trusted restoration": [
+      {
+        "type": "choice",
+        "prompt": "Why is restoring the November 5 backup a mistake?",
+        "options": [
+          "It was taken after the attack began and holds all four attacker items",
+          "It's the oldest backup, so it loses the most data",
+          "It was never tested, so it might not restore",
+          "It's encrypted with a key the attacker may have"
+        ],
+        "answer": 0,
+        "explanation": "Including the web shell and the backup account."
+      },
+      {
+        "type": "choice",
+        "prompt": "portal01 is restored from the November 4 backup. Why rotate its stored credentials again?",
+        "options": [
+          "Restoring a backup always resets every password to a default",
+          "The backup predates the rotation, so it brings back the old, exposed ones",
+          "The November 4 backup has no credentials, so new ones are needed",
+          "Credentials must be rotated after any restore, by policy"
+        ],
+        "answer": 1,
+        "explanation": "Restoring it brings them back into use."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does \"no known indicators\" in a backup mean?",
+        "options": [
+          "That the backup is clean and safe to restore as it is",
+          "That the attacker never touched the server that day",
+          "That the backup was taken before the incident began",
+          "Only that nothing already identified is in it, not that it's clean"
+        ],
+        "answer": 3,
+        "explanation": "Part 2 shows why."
+      }
+    ],
+    "Recovery acceptance": [
+      {
+        "type": "choice",
+        "prompt": "The team proposes reopening the portal now and enabling MFA next week. What's the risk?",
+        "options": [
+          "The root cause is still open: another phished or reused password gets in",
+          "None, as long as the web shell has been removed first",
+          "Users won't be able to sign in until MFA is enabled",
+          "Enabling MFA later means rebuilding the portal again"
+        ],
+        "answer": 0,
+        "explanation": "The criterion exists so the system doesn't return while the original way in is open."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why agree acceptance criteria before recovery begins?",
+        "options": [
+          "Auditors require them a month in advance",
+          "Recovery tools need them as input files",
+          "Under pressure everyone wants to say yes",
+          "They can't be written once systems are down"
+        ],
+        "answer": 2,
+        "explanation": "Criteria set when the system looks ready get shaped to fit what's done."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who signs off recovery?",
+        "options": [
+          "The incident commander, system owner and data owner together",
+          "The technical lead alone, once the tests pass",
+          "The SOC lead, after a week with no alerts",
+          "Whoever restored the backup, as they know it best"
+        ],
+        "answer": 0,
+        "explanation": "Any OPEN criterion means not yet."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Recheck credentials after a fix": [
+      {
+        "type": "fill",
+        "prompt": "How many exposed credentials are still usable?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "Down from 2."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which one?",
+        "options": [
+          "tgray",
+          "mpatel",
+          "svc-report-old",
+          "svc-backup2"
+        ],
+        "answer": 2,
+        "explanation": "Not rotated (last used 2025-02-11): usable until it's rotated or, better, disabled."
+      }
+    ],
+    "Part 2: Move the start time": [
+      {
+        "type": "choice",
+        "prompt": "With the start at 20:00 on November 2, how are the three backups marked?",
+        "options": [
+          "All three after",
+          "All three before",
+          "Only November 5 after",
+          "November 3 before, the rest after"
+        ],
+        "answer": 0,
+        "explanation": "No backup is both free of known IOCs and from before the incident began."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can't the team use the November 3 or 4 backups?",
+        "options": [
+          "They're too old and would lose a week of research data",
+          "The tool refuses to restore any backup marked after",
+          "They were taken on servers other than portal01",
+          "No known indicators isn't clean: they may hold changes nobody has found"
+        ],
+        "answer": 3,
+        "explanation": "Rebuild portal01 from a standard image and restore only data that can be checked."
+      }
+    ],
+    "Part 3: Classify a new finding": [
+      {
+        "type": "choice",
+        "prompt": "The upload feature let a signed-in user put a web shell on portal01. Where does it belong?",
+        "options": [
+          "Contributing factor only: it didn't cause the data export",
+          "In the root cause analysis: the root cause of the server takeover",
+          "Out of scope: MFA will stop the attacker from signing in",
+          "In the containment plan, not the root cause analysis"
+        ],
+        "answer": 1,
+        "explanation": "An incident can have more than one weakness that needs fixing."
+      },
+      {
+        "type": "choice",
+        "prompt": "Must it be fixed before the portal returns to normal use?",
+        "options": [
+          "Yes: MFA doesn't stop a legitimate user or a stolen session uploading one",
+          "No: it can wait until after the MFA rollout is finished",
+          "No: removing the existing web shell is enough on its own",
+          "Yes, but only because auditors will ask about it"
+        ],
+        "answer": 0,
+        "explanation": "For example, refuse .aspx uploads and store uploads where the server never runs them."
+      }
+    ],
+    "Part 4: Write acceptance criteria for ws21": [
+      {
+        "type": "self",
+        "prompt": "Write at least four acceptance criteria for ws21, each with its evidence.",
+        "expected": "ws21 reimaged from the standard image (build record or ticket); mpatel's password and sessions reset and sign-in factors reviewed (identity provider log); EDR installed and reporting (console shows it online); no connection to the attacker's server since the rebuild (proxy or EDR search for the indicators); mpatel confirms they can work normally (their sign-off).",
+        "explanation": "If a criterion's evidence is \"someone says so\", rewrite it until it names a record."
+      }
+    ],
+    "Part 5: Answer the incident commander": [
+      {
+        "type": "choice",
+        "prompt": "Can the portal reopen today?",
+        "options": [
+          "Yes: Part 1 closed the last criterion",
+          "Not today: three criteria are open",
+          "Nearly: one criterion is still open",
+          "Yes, if the system owner agrees alone"
+        ],
+        "answer": 1,
+        "explanation": "Credentials, root cause and data."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who should disable svc-report-old today?",
+        "options": [
+          "dana, the data owner",
+          "tgray, whose sessions were revoked",
+          "The incident commander",
+          "jdoe, its owner"
+        ],
+        "answer": 3,
+        "explanation": "The portal's system owner should give a date for MFA; dana confirms the restored data."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the three to five sentences for the situation report.",
+        "expected": "The portal stays closed today; three acceptance criteria are open. Credentials: tgray's sessions are now revoked, but svc-report-old is still usable and should be disabled today by its owner, jdoe. Root cause: phishing-resistant MFA isn't enforced on portal sign-in; the portal's system owner should give a date. Data: dana hasn't confirmed the restored data. We'll ask you to sign off with the system and data owners when all three show evidence.",
+        "explanation": "A clear no, with each open item, an owner and a next step."
+      }
+    ],
+    "Part 6: Baseline your own startup files": [
+      {
+        "type": "choice",
+        "prompt": "What does the first diff show?",
+        "options": [
+          "A 1c1 change: the old and new hash of .bashrc, nothing for .profile",
+          "The added echo line, after a marker such as 117a118",
+          "Two changed hashes, one for each startup file",
+          "Nothing: the hashes are the same until the restore"
+        ],
+        "answer": 0,
+        "explanation": "The second diff shows the added line."
+      },
+      {
+        "type": "choice",
+        "prompt": "What can a baseline of hashes alone not tell you?",
+        "options": [
+          "Whether the file changed at all since the baseline",
+          "Which of the two startup files was modified",
+          "What changed: you need a saved copy to see the new line",
+          "Whether the restore put the original file back"
+        ],
+        "answer": 2,
+        "explanation": "A hash tells you that a file changed, not what changed."
+      },
+      {
+        "type": "choice",
+        "prompt": "What else would a baseline of only these two files miss?",
+        "options": [
+          "A crontab entry or a scheduled timer",
+          "A change to the end of .bashrc",
+          "A new line added to .profile",
+          "A restore from bashrc.saved"
+        ],
+        "answer": 0,
+        "explanation": "The other usual places for Linux persistence."
+      }
+    ],
+    "Part 7: Can the monitoring window be signed off?": [
+      {
+        "type": "fill",
+        "prompt": "How many rows does counts.txt have?",
+        "accepted": [
+          "58",
+          "58 rows"
+        ],
+        "explanation": "A complete window has 60: 30 days, two kinds."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which day has no line at all?",
+        "options": [
+          "2026-12-01",
+          "2026-11-12",
+          "2026-11-18",
+          "2026-12-05"
+        ],
+        "answer": 2,
+        "explanation": "December 1 has only five lines, all between 07:08 and 07:23."
+      },
+      {
+        "type": "choice",
+        "prompt": "Can the monitoring criterion be signed off?",
+        "options": [
+          "No: the log covers 28 days, not 30, so no hits says nothing for two",
+          "Yes: there have been no indicator hits since November 12",
+          "Yes, as long as the SOC lead agrees to the two missing days",
+          "No: the three indicator hits mean the attacker is still in"
+        ],
+        "answer": 0,
+        "explanation": "The SOC finds out why, fetches both days from the server's own logs if possible, and reruns the search."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who decides whether to extend the window if those lines can't be recovered?",
+        "options": [
+          "The SOC lead, since the SOC collects the logs",
+          "The technical lead, who ran the indicator search",
+          "Nobody: the window is extended by 30 days by default",
+          "The incident commander, the system owner and the data owner"
+        ],
+        "answer": 3,
+        "explanation": "The gap and their decision go into the record; no source in the lesson sets a number."
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>RBAC and ABAC side by side, as in the lesson's authz.py and abac.py. In RBAC, users hold roles and roles hold permissions: jlee holds analyst, which has report:read; jdoe holds admin, which has report:read and user:manage; mchen holds contractor, which has report:read. A request is allowed if any of the user's roles grants the permission. ABAC then adds context to the sensitive action: jdoe's user:manage is allowed on the internal network at 10:00, denied from home at 10:00, and denied on the internal network at 23:00, outside business hours. The context rules can only take access away that the role granted.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="420" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">RBAC decides by role; ABAC adds the context of each request</text>
+<text x="215" y="62" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">RBAC: users hold roles, roles hold permissions</text>
+<rect x="20" y="80" width="80" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="60" y="106" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">jlee</text>
+<line x1="100" y1="100" x2="128" y2="100" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="130" y="80" width="110" height="40" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="185" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">analyst</text>
+<line x1="240" y1="100" x2="268" y2="100" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="270" y="80" width="170" height="40" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="355" y="106" font-size="11.5" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">report:read</text>
+<rect x="20" y="150" width="80" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="60" y="176" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">jdoe</text>
+<line x1="100" y1="170" x2="128" y2="170" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="130" y="150" width="110" height="40" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="185" y="176" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">admin</text>
+<line x1="240" y1="170" x2="268" y2="170" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="270" y="144" width="170" height="52" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="355" y="165" font-size="11.5" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">report:read,</text>
+<text x="355" y="185" font-size="11.5" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">user:manage</text>
+<rect x="20" y="220" width="80" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="60" y="246" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">mchen</text>
+<line x1="100" y1="240" x2="128" y2="240" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="130" y="220" width="110" height="40" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="185" y="246" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">contractor</text>
+<line x1="240" y1="240" x2="268" y2="240" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="270" y="220" width="170" height="40" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="355" y="246" font-size="11.5" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">report:read</text>
+<text x="215" y="315" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">allowed if any role grants the permission;</text>
+<text x="215" y="335" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">anything not listed is denied</text>
+<line x1="450" y1="40" x2="450" y2="380" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="675" y="62" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">ABAC: the same request, three contexts</text>
+<rect x="480" y="80" width="390" height="40" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="675" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">jdoe asks for user:manage (role says yes)</text>
+<rect x="480" y="150" width="180" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="570" y="176" font-size="12.5" text-anchor="middle" font-weight="normal" fill="#1d2939">internal network, 10:00</text>
+<line x1="660" y1="170" x2="688" y2="170" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<rect x="690" y="150" width="195" height="40" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="787" y="176" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#1d2939">allow</text>
+<rect x="480" y="210" width="180" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="570" y="236" font-size="12.5" text-anchor="middle" font-weight="normal" fill="#1d2939">home network, 10:00</text>
+<line x1="660" y1="230" x2="688" y2="230" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="690" y="210" width="195" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="787" y="236" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#1d2939">deny: off the network</text>
+<rect x="480" y="270" width="180" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="570" y="296" font-size="12.5" text-anchor="middle" font-weight="normal" fill="#1d2939">internal network, 23:00</text>
+<line x1="660" y1="290" x2="688" y2="290" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="690" y="270" width="195" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="787" y="296" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#1d2939">deny: outside 8:00 to 18:00</text>
+<text x="675" y="345" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Context rules run after RBAC and only take access away.</text>
+<text x="450" y="400" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Use RBAC for the broad job-function decision; add ABAC guards on sensitive actions.</text>
+</svg>

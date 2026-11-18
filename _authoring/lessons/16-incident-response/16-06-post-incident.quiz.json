@@ -1,0 +1,228 @@
+{
+  "lesson": "post-incident",
+  "sections": {
+    "Post-incident review and exercises": [
+      {
+        "type": "choice",
+        "prompt": "Which is a blameless version of \"tgray should have reported the email sooner\"?",
+        "options": [
+          "tgray needs more training on phishing before being given portal access",
+          "Staff should be reminded to report suspicious email within ten minutes",
+          "tgray's manager should have checked the mailbox more often",
+          "The email looked routine, and staff had no quick way to report a suspicious one"
+        ],
+        "answer": 3,
+        "explanation": "It points at changes like a report button or clearer guidance."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is \"Remind staff to be more careful with links\" weak, even with an owner and date?",
+        "options": [
+          "It changes nothing that would make the attack fail next time",
+          "Reminders can't be given an owner in the action list",
+          "Staff reminders are the security team's job, not a review's",
+          "It's too specific to the phishing email in this incident"
+        ],
+        "answer": 0,
+        "explanation": "A strong action changes the system: MFA a lookalike can't capture, or automatic reporting of lookalike domains."
+      },
+      {
+        "type": "choice",
+        "prompt": "Besides the root cause, which is something a post-incident review should record?",
+        "options": [
+          "The names of staff who made mistakes",
+          "Every command run during the response",
+          "What went well, and what was hard",
+          "The attacker's likely country of origin"
+        ],
+        "answer": 2,
+        "explanation": "Also the timeline, contributing factors, and corrective actions with owners and dates."
+      }
+    ],
+    "Running a tabletop exercise": [
+      {
+        "type": "choice",
+        "prompt": "How does a tabletop exercise differ from a real incident for the players?",
+        "options": [
+          "They only discuss what they would do; no systems are touched",
+          "They act on a copy of production systems in a lab",
+          "They run the containment steps but skip communication",
+          "They publish statements to a test website instead"
+        ],
+        "answer": 0,
+        "explanation": "The goal is to find gaps in the plan, roles and communication."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which inject tests out-of-band communication?",
+        "options": [
+          "Finance asks to buy outside incident response help",
+          "A reporter emails asking for a statement",
+          "The attacker has an administrator account in the email system",
+          "The backups from last night failed to complete"
+        ],
+        "answer": 2,
+        "explanation": "Question: where does the team coordinate now, and how does everyone find out?"
+      },
+      {
+        "type": "choice",
+        "prompt": "In inject 2, nobody knows who can authorize taking the file servers offline. What should the facilitator do?",
+        "options": [
+          "Let the gap stand and have it recorded as a finding",
+          "Tell the players who has the authority so play continues",
+          "Skip the inject and come back to it at the end",
+          "Assign the decision to the most senior person present"
+        ],
+        "answer": 0,
+        "explanation": "Finding exactly this gap is the purpose of the exercise; it becomes a corrective action."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Check the actions two weeks later": [
+      {
+        "type": "choice",
+        "prompt": "On December 20, which action has newly slipped?",
+        "options": [
+          "The phishing report button, now done",
+          "The service account review, now ok",
+          "Remind staff, now with an owner",
+          "The export alert, now overdue"
+        ],
+        "answer": 3,
+        "explanation": "The service account review was already overdue."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does head -4 hide?",
+        "options": [
+          "The header line of actions.csv",
+          "The NO ACTION line, which hasn't gone away",
+          "The overdue issue for the export alert",
+          "Nothing: there are only four lines"
+        ],
+        "answer": 1,
+        "explanation": "It keeps the four action lines only."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should the team do?",
+        "options": [
+          "Check if they're blocked, re-plan with real dates, raise them with the list's owner",
+          "Delete the overdue actions so the list is clean again",
+          "Wait for the next incident to show whether they matter",
+          "Move every due date to the end of the quarter"
+        ],
+        "answer": 0,
+        "explanation": "Rather than letting them fade."
+      }
+    ],
+    "Part 2: Facilitate one inject": [
+      {
+        "type": "choice",
+        "prompt": "What does inject 3 ask the players?",
+        "options": [
+          "Where does the team coordinate, and who tells everyone?",
+          "What does the holding statement say, and who approves it?",
+          "Who approves the spending, and who briefs the new team?",
+          "Which servers go offline first, and who decides?"
+        ],
+        "answer": 1,
+        "explanation": "The reporter's email."
+      },
+      {
+        "type": "self",
+        "prompt": "Answer inject 3's two questions for Northstar in two or three sentences.",
+        "expected": "A short statement acknowledging an incident affecting some systems, saying the team is working to restore them and will share an update at a stated time, with no claims about cause or data. It's approved by whoever the plan names, for example the incident commander together with communications.",
+        "explanation": "Lesson 16.4."
+      }
+    ],
+    "Part 3: Fix the action list": [
+      {
+        "type": "choice",
+        "prompt": "What's the only issue left on the fixed list on December 5?",
+        "options": [
+          "NO ACTION for the lookalike domain",
+          "vague on the phishing report button",
+          "no owner on the export alert",
+          "overdue on the service account review"
+        ],
+        "answer": 3,
+        "explanation": "Five action lines, no NO ACTION line."
+      },
+      {
+        "type": "choice",
+        "prompt": "What else should a real review note about the accepted risk?",
+        "options": [
+          "Who has the authority to accept that risk",
+          "The date the lookalike domain was registered",
+          "How many staff saw the lookalike page",
+          "Which registrar hosts the lookalike domain"
+        ],
+        "answer": 0,
+        "explanation": "Lesson 13.1."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does a NO ACTION line come back if you edit the file?",
+        "options": [
+          "The checker needs every action to be done",
+          "sed removed the header line from the copy",
+          "An addresses value doesn't exactly match its factor",
+          "The file has more than five action lines"
+        ],
+        "answer": 2,
+        "explanation": "Compare the spelling with factors.txt."
+      }
+    ],
+    "Part 4: Decide what to escalate": [
+      {
+        "type": "fill",
+        "prompt": "How many corrective actions are overdue on December 20?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "The service account review, the export alert and the phishing report button."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which do you chase first?",
+        "options": [
+          "The export alert: nothing would yet alert on a repeat export",
+          "The service account review: it's the most overdue",
+          "The phishing report button: it's due last",
+          "All three equally, in due date order"
+        ],
+        "answer": 0,
+        "explanation": "Close the biggest gap first."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your three-sentence update to the manager who owns the corrective action list.",
+        "expected": "Three corrective actions are past due: the service account review (due December 1), the export alert (December 15) and the phishing report button (December 19). The export alert matters most, because nothing would yet alert on a repeat of the 48,000-row export. I'm asking jlee and jdoe for new dates by Friday, and for what's blocking them.",
+        "explanation": "Which are overdue, which first and why, and what you're asking for."
+      }
+    ],
+    "Part 5: Write an inject of your own": [
+      {
+        "type": "choice",
+        "prompt": "What makes a good inject?",
+        "options": [
+          "It describes the attacker's tools in technical detail",
+          "It tells the players the right answer up front",
+          "It adds pressure and forces a decision the plan ought to answer",
+          "It repeats an inject they've already handled"
+        ],
+        "answer": 2,
+        "explanation": "For example: Finance asks whether the team can buy outside help today."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your inject: a time, an event and two questions.",
+        "expected": "16:00: Finance asks whether the team can buy outside incident response help today. Who can approve the spending? Who briefs the new team?",
+        "explanation": "If nobody can answer, that's a finding for the after-action report."
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+REVIEW RECORD programming-basics (Lesson 8.1, Programming fundamentals)
+DATE: 2026-11-17
+CHECK 1: PASS 14 facts sourced in this chat (ATT&CK T1110.001 page, Python docs pages, Ubuntu noble python3 3.12.3 from the WSL image manifest)
+CHECK 2: PASS 26 bash blocks run in Owner's WSL2 Ubuntu 24.04.5 (Python 3.12.3) as learner, own HOME under /tmp/m8rev (reviews\phase4-m8-backup\wsl-out\out-08-01-programming-basics.txt): every block with a shown output matches except the set: line and the timings, which the lesson says change per run; Part 7's check_guesses.py fails first ("FAIL  there is no guesses.py") and passes 7 of 7 with the lesson's answer (extras8.sh); no sudo lines
+CHECK 3: PASS answers re-derived (9 section checks, Try it Parts 1 to 7, 27 choice and 5 fill items; 8 lines in Part 6, 5 not 6 in Part 3, ratio 0.9516/0.000032 and the 16-minute and 0.03 s figures recomputed); no wrong key; quiz 0:11 1:6 2:4 3:6 (unchanged); module test (this lesson) was 0:2 2:1, now 0:1 1:1 2:1 (the with open item rotated, options reordered only)
+CHECK 4: FIXED comments true (each command's comment checked against its run); no em dash; 18 links (link check 200); minutes 135 plausible; 0 broken spans; picture added
+CHECK 5: PASS module check, see documentation.txt
+CHECK 6: PASS no carried item for this lesson (row 18's Module 8 distractors are in 8.4 to 8.8; this quiz's wrong options use only lesson data)
+FIXES:
+- 08-01-programming-basics.md: picture assets/08-01-count-and-rank.svg before "Read it a line at a time:", alt text from its title and a lead-in sentence
+- module-test.json: "Why use with open(...) for a file?" options reordered so the answer moves from index 0 to 1 (wording unchanged)
+SOURCES:
+- T1110.001 "repetitive or iterative mechanism", SSH (22/TCP) in the targeted services list, APT28 "over 300 authentication attempts per hour per targeted account", DET0551 / AN1522 "Repeated failed SSH login attempts followed by a possible success from the same remote host", ATT&CK content v20.1: https://attack.mitre.org/techniques/T1110/001/ (WebFetch)
+- list membership O(n), set O(1) average and O(n) worst case: https://docs.python.org/3/builtins/time-complexity.html (page exists, WebFetch)
+- -I isolated mode (no script folder, PYTHON* variables ignored, implies -s for user site-packages), -P added in 3.11, PYTHONHASHSEED random by default: https://docs.python.org/3/using/cmdline.html
+- with is good practice; writes without with or close() "might" not reach the disk; modes r, w (erases), a: https://docs.python.org/3/tutorial/inputoutput.html
+- sorts guaranteed stable; reverse keeps stability: https://docs.python.org/3/howto/sorting.html
+- Counter.most_common orders equal counts by first encounter: https://docs.python.org/3/library/collections.html
+- Python 3.12.3 on Ubuntu 24.04: WSL image manifest (python3 3.12.3-0ubuntu1) and python3 --version in Owner's WSL2
+- TypeError, ValueError, KeyboardInterrupt-free outputs, __pycache__ creation, -I behaviour: the WSL2 runs above
+FOR OWNER: none
+VERIFY LATER: none

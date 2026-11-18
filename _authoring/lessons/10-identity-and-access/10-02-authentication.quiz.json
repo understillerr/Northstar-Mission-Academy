@@ -1,0 +1,348 @@
+{
+  "lesson": "authentication",
+  "sections": {
+    "Passwords, MFA and passkeys": [
+      {
+        "type": "choice",
+        "prompt": "A site lets you set a password and a \"backup password\". Is that MFA?",
+        "options": [
+          "Yes: two separate secrets make it two factors",
+          "Yes, as long as the two passwords are different",
+          "No: MFA needs three factors, not two",
+          "No: both are something you know, one factor type used twice"
+        ],
+        "answer": 3,
+        "explanation": "MFA needs a second, different type, such as something you have."
+      },
+      {
+        "type": "choice",
+        "prompt": "A TOTP code changes every 30 seconds and works only once. Why is it still open to a real-time phishing site?",
+        "options": [
+          "The code is sent to the site in plain text over HTTP",
+          "The user types it, so a fake page can relay it within the window",
+          "The secret behind the code is sent with every login",
+          "A fake page can compute the code from the username"
+        ],
+        "answer": 1,
+        "explanation": "A passkey has nothing to type: it signs a challenge bound to the real origin."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can't a fake page at portal.lab.test.evil.example capture anything useful from a passkey login?",
+        "options": [
+          "The passkey is bound to the real origin and the private key never leaves",
+          "The fake page can't load JavaScript, so it can't start a login",
+          "Passkeys only work on sites that use the .test domain",
+          "The user has to type the passkey PIN, which the page can't see"
+        ],
+        "answer": 0,
+        "explanation": "The authenticator won't sign for the wrong domain, and nothing is typed for the page to steal."
+      },
+      {
+        "type": "choice",
+        "prompt": "A synced passkey gives a fake page nothing. Where does its risk move to?",
+        "options": [
+          "The SMS carrier",
+          "The passkey provider account",
+          "The help desk",
+          "The user's TOTP app"
+        ],
+        "answer": 1,
+        "explanation": "Only device-bound keys on a hardware security key reach AAL3."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Check the TOTP implementation": [
+      {
+        "type": "fill",
+        "prompt": "What 8-digit code does the RFC 6238 check line print?",
+        "accepted": [
+          "94287082",
+          "94287082 expected 94287082"
+        ],
+        "explanation": "It must match the expected value."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is jlee's current code?",
+        "accepted": [
+          "545464",
+          "jlee's current code: 545464"
+        ],
+        "explanation": "The second line of output."
+      },
+      {
+        "type": "choice",
+        "prompt": "The first line shows a different number. Where do you look?",
+        "options": [
+          "At the totp.py file's name and its folder",
+          "At your Python version, which must be 3.12",
+          "At jlee's secret, which needs to be longer",
+          "At hotp, especially >Q, 0x0F and 0x7FFFFFFF"
+        ],
+        "answer": 3,
+        "explanation": "A missing file gives No such file or directory instead."
+      }
+    ],
+    "Part 2: Find the window edges": [
+      {
+        "type": "choice",
+        "prompt": "Between which two offsets does the counter change?",
+        "options": [
+          "9 and 10",
+          "0 and 9",
+          "15 and 30",
+          "10 and 15"
+        ],
+        "answer": 0,
+        "explanation": "now is 20 seconds into its window."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many seconds into its 30-second window is now?",
+        "accepted": [
+          "20",
+          "20 seconds"
+        ],
+        "explanation": "The window runs from 1793359980 to 1793360009."
+      },
+      {
+        "type": "choice",
+        "prompt": "Is now + 15 in the same window as now?",
+        "options": [
+          "Yes: every code lasts 30 seconds from when you look",
+          "Yes: offsets under 30 always share the same code",
+          "No: windows are fixed by the epoch, not by when you look",
+          "No: each offset of 15 seconds starts a new window"
+        ],
+        "answer": 2,
+        "explanation": "Offsets 10, 15 and 30 all share the next counter and code."
+      },
+      {
+        "type": "fill",
+        "prompt": "What code do offsets 0 and 9 give?",
+        "accepted": [
+          "545464",
+          "code 545464"
+        ],
+        "explanation": "Offset -30 gives 248066."
+      },
+      {
+        "type": "choice",
+        "prompt": "ModuleNotFoundError: No module named 'totp'. What's the cause?",
+        "options": [
+          "You're not in the folder that holds totp.py",
+          "totp.py has a typing mistake in hotp",
+          "Python's hmac module isn't installed",
+          "windows.py was written with > not >>"
+        ],
+        "answer": 0,
+        "explanation": "Import looks in the current folder."
+      }
+    ],
+    "Part 3: Build a verifier with drift and replay rules": [
+      {
+        "type": "choice",
+        "prompt": "Why is 248066 accepted at the lab time?",
+        "options": [
+          "It's the current step's code",
+          "It was never used before",
+          "It matches one step back, allowed for drift",
+          "The verifier ignores the step"
+        ],
+        "answer": 2,
+        "explanation": "RFC 6238 recommends no more than one step back."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the second 545464 rejected?",
+        "options": [
+          "Its step isn't newer than the last accepted step",
+          "It's outside the one-step drift window",
+          "It's the wrong code for this time step",
+          "The comparison isn't constant time"
+        ],
+        "answer": 0,
+        "explanation": "That's the replay rule."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is 545464 rejected a minute later?",
+        "options": [
+          "It was already used once",
+          "The secret changed after a minute",
+          "Codes expire after exactly 45 seconds",
+          "It's two steps old, outside the window"
+        ],
+        "answer": 3,
+        "explanation": "The loop only tries current and current - 1."
+      },
+      {
+        "type": "choice",
+        "prompt": "The repeated 545464 is accepted. What do you check?",
+        "options": [
+          "That the loop tries only current and current - 1",
+          "That last_used[user] = counter is inside the if, with <=",
+          "That the test list has five entries in order",
+          "That totp.py prints its three lines first"
+        ],
+        "answer": 1,
+        "explanation": "The late code being accepted points at the loop instead."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which is something the teaching verifier still lacks?",
+        "options": [
+          "An attempt limit",
+          "A drift window",
+          "A replay check",
+          "Constant-time comparison"
+        ],
+        "answer": 0,
+        "explanation": "It also keeps last_used in memory and the secret in the script."
+      }
+    ],
+    "Part 4: Cross-check the window edge with oathtool": [
+      {
+        "type": "fill",
+        "prompt": "What code does oathtool print for now+10?",
+        "accepted": [
+          "832161",
+          "now+10: 832161"
+        ],
+        "explanation": "It matches Part 2's offset 10."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the oathtool check confirm?",
+        "options": [
+          "oathtool uses a 60-second window instead of 30",
+          "An independent tool puts the window edge where Part 2 did",
+          "Your totp.py and oathtool disagree at offset 10",
+          "The secret JBSWY3DPEHPK3PXP is no longer valid"
+        ],
+        "answer": 1,
+        "explanation": "now+9 is 545464, the same as Part 2's offset 9."
+      },
+      {
+        "type": "choice",
+        "prompt": "oathtool: command not found. What do you do?",
+        "options": [
+          "Run windows.py again with the -N option added",
+          "Copy oathtool from the worked example's folder",
+          "Run the Part with python3 instead",
+          "Install it with sudo in WSL2 or the lab guest, or skip the part"
+        ],
+        "answer": 3,
+        "explanation": "Part 2 already shows the edge."
+      }
+    ],
+    "Part 5: A second passkey, and a signature from the wrong key": [
+      {
+        "type": "choice",
+        "prompt": "What exit statuses do the three verifications give, in order?",
+        "options": [
+          "0, 1, 1",
+          "0, 0, 1",
+          "1, 0, 1",
+          "0, 1, 0"
+        ],
+        "answer": 0,
+        "explanation": "One success, then two failures."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the new challenge fail with the right key?",
+        "options": [
+          "The key expired between the two runs",
+          "The challenge must be signed twice",
+          "The signature was over a different message",
+          "Ed25519 can't verify a second challenge"
+        ],
+        "answer": 2,
+        "explanation": "A signature covers exactly one message."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why must the server look up the public key stored for the account logging in?",
+        "options": [
+          "A signature verifies only with the matching public key",
+          "Any public key verifies any user's signature",
+          "The private key is stored on the server too",
+          "The challenge alone identifies the user"
+        ],
+        "answer": 0,
+        "explanation": "jlee's public key fails on the try passkey's signature."
+      },
+      {
+        "type": "choice",
+        "prompt": "An error says the operation is not supported for this key type. What's missing?",
+        "options": [
+          "-pubout from the pkey line",
+          "jlee-passkey.pub from the folder",
+          "-rawin from a pkeyutl line",
+          "the ed25519 algorithm name"
+        ],
+        "answer": 2,
+        "explanation": "A missing jlee-passkey.pub gives an error about opening that file instead."
+      }
+    ],
+    "Part 6: Rank the methods": [
+      {
+        "type": "choice",
+        "prompt": "Which method belongs at the bottom of the ranking?",
+        "options": [
+          "Password only",
+          "Password plus SMS code",
+          "Password plus TOTP",
+          "Push with number matching"
+        ],
+        "answer": 0,
+        "explanation": "A fake page gets the whole reusable secret."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which method also falls to SIM swap, which is why NIST restricts it?",
+        "options": [
+          "Password plus TOTP",
+          "Push with number matching",
+          "A synced passkey",
+          "Password plus SMS code"
+        ],
+        "answer": 3,
+        "explanation": "The code is also relayable."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a real-time fake page still do against push with number matching?",
+        "options": [
+          "Read the push secret from the user's phone",
+          "Show the user the number and relay the login",
+          "Approve the push without the user's phone",
+          "Nothing at all: it stops every phishing attack"
+        ],
+        "answer": 1,
+        "explanation": "Number matching stops blind approvals, not relaying."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does only a hardware security key reach AAL3?",
+        "options": [
+          "Its key can't be copied off the device",
+          "It's the only method that uses a PIN",
+          "It works on more websites than a synced passkey",
+          "Its codes change faster than TOTP codes"
+        ],
+        "answer": 0,
+        "explanation": "Device-bound keys stay on the device."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your ranking, least to most phishing-resistant, with factor types, what a fake page gets and one attack each.",
+        "expected": "Password only (know: whole reusable secret; stuffing, guessing); password plus SMS (know plus have: password and a relayable code; SIM swap); password plus TOTP (know plus have: password and a code for its window); push with number matching (know plus have: a relayed login); synced passkey (have, unlocked by are or know: nothing; risk moves to the provider account); hardware security key passkey (nothing; key can't be copied, reaches AAL3).",
+        "explanation": "Compare with the Part 6 answer."
+      }
+    ]
+  }
+}

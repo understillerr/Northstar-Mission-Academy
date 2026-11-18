@@ -1,0 +1,333 @@
+{
+  "lesson": "threat-modeling",
+  "sections": {
+    "Trust boundaries and data flows": [
+      {
+        "type": "choice",
+        "prompt": "Why do flows that cross a trust boundary deserve the most attention?",
+        "options": [
+          "They are the only flows that use encryption",
+          "They carry the most data, so they are the slowest",
+          "Less trusted things reach more trusted things there, or data leaves your control",
+          "Flows inside a zone can't be logged at all"
+        ],
+        "answer": 2,
+        "explanation": "Every attack in this module crossed one."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the portal model, which crossing flow skips a zone?",
+        "options": [
+          "F6, vendor to admin panel",
+          "F4, the API's SQL queries",
+          "F1, researcher to portal",
+          "F8, files to backup"
+        ],
+        "answer": 0,
+        "explanation": "It goes straight from the internet zone to the internal zone."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is that a design problem?",
+        "options": [
+          "The vendor can't reach the admin panel without a VPN",
+          "The DMZ blocks every vendor session by default",
+          "Anyone with the vendor's credentials lands next to the database with no layer to limit them",
+          "The admin panel only accepts flows from the DMZ"
+        ],
+        "answer": 2,
+        "explanation": "No intermediate layer to inspect or limit the session."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of these is a data store in the portal model?",
+        "options": [
+          "The backup vault",
+          "The admin panel",
+          "The Kestrel engineer",
+          "F4, the API's SQL queries"
+        ],
+        "answer": 0,
+        "explanation": "External entity, process, data store and data flow are the four kinds."
+      }
+    ],
+    "STRIDE and abuse cases": [
+      {
+        "type": "choice",
+        "prompt": "An attacker replays dana's stolen session cookie. Which STRIDE category?",
+        "options": [
+          "Tampering",
+          "Repudiation",
+          "Elevation of privilege",
+          "Spoofing",
+          "Information disclosure"
+        ],
+        "answer": 3,
+        "explanation": "The attacker is pretending to be dana."
+      },
+      {
+        "type": "choice",
+        "prompt": "An admin deletes audit logs so nobody can prove what they did. Which category?",
+        "options": [
+          "Spoofing",
+          "Repudiation",
+          "Tampering",
+          "Denial of service",
+          "Information disclosure"
+        ],
+        "answer": 1,
+        "explanation": "Without logs, nobody can prove what the admin did."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does STRIDE per element apply only T, I and D to a data flow?",
+        "options": [
+          "A flow is data in transit, not an actor: it can be changed, read or blocked",
+          "Flows are always encrypted, so S, R and E can't happen",
+          "Flows have no owner, so nobody can be blamed for them",
+          "S, R and E are only used for external entities"
+        ],
+        "answer": 0,
+        "explanation": "Those threats belong to the elements at either end."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which is a good abuse case for \"F8 Tampering: files -> backup\"?",
+        "options": [
+          "A researcher reads another project's backup copy through the portal",
+          "An attacker on the file server alters files before the copy, or deletes backups with the job's credentials",
+          "The backup job runs slowly, so the copy finishes after working hours start",
+          "An admin restores last night's backup without asking anyone first"
+        ],
+        "answer": 1,
+        "explanation": "Northstar is left with nothing clean to restore from after ransomware."
+      }
+    ],
+    "Attack trees and paths": [
+      {
+        "type": "choice",
+        "prompt": "Why is an AND node's cost the sum of its children, while an OR node's is the minimum?",
+        "options": [
+          "AND nodes are always at the root, OR nodes always at the leaves",
+          "The script adds AND costs to make the tree look worse",
+          "OR nodes need every child, but each child is cheaper",
+          "AND needs every child; OR needs only one, so the attacker picks the cheapest"
+        ],
+        "answer": 3,
+        "explanation": "For AND the attacker pays for each step."
+      },
+      {
+        "type": "choice",
+        "prompt": "After blocking D2 alone, the root's cost stayed at 2. Why?",
+        "options": [
+          "Phishing (A) also cost 2 and was untouched",
+          "D2 was never part of any route",
+          "Blocking a leaf never changes the root",
+          "The vendor route cost 1, not 2"
+        ],
+        "answer": 0,
+        "explanation": "Removing one way in didn't raise the attacker's effort."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which leaf would you block next, after A and D2, to push the cheapest route above 4?",
+        "options": [
+          "C1, with stricter password rules",
+          "D1, with a vendor review",
+          "B2, with short or device-bound sessions",
+          "A, with more phishing training"
+        ],
+        "answer": 2,
+        "explanation": "B1, endpoint controls against infostealers, also works; C at cost 5 is then cheapest."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Get the lab files ready": [
+      {
+        "type": "self",
+        "prompt": "Did ls list all four files with no error?",
+        "expected": "Yes: portal-model.json, threatmodel.py, tree.json and attacktree.py. Nothing to answer.",
+        "explanation": "Not scored. If a file is missing, re-run the worked example block that makes it."
+      }
+    ],
+    "Part 2: Add a flow and re-check the boundaries": [
+      {
+        "type": "fill",
+        "prompt": "What does stride | wc -l print after adding F9?",
+        "accepted": [
+          "58",
+          "fifty-eight"
+        ],
+        "explanation": "Three more flow threats than 55."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which zones does F9 connect?",
+        "options": [
+          "Internet to internal",
+          "DMZ to internal",
+          "Internet to DMZ",
+          "Internal to internal"
+        ],
+        "answer": 0,
+        "explanation": "researcher (internet) -> files (internal)."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the design problem with F9?",
+        "options": [
+          "It adds three threats, and models must stay under 55",
+          "The sync client is a process, not a flow, so it can't be drawn",
+          "Like F6, it reaches an internal data store from the internet, skipping the DMZ and the API's checks",
+          "It duplicates F1, so the model has two identical flows"
+        ],
+        "answer": 2,
+        "explanation": "Skips the API's authorization checks too."
+      }
+    ],
+    "Part 3: Draw the changed model": [
+      {
+        "type": "choice",
+        "prompt": "Why is the F9 arrow drawn red and thick?",
+        "options": [
+          "Its two ends are in different zones",
+          "It carries more data than the others",
+          "It was the last flow added to the model",
+          "Graphviz colors every internet flow red"
+        ],
+        "answer": 0,
+        "explanation": "The helper colors every crossing flow."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the picture now show next to F6?",
+        "options": [
+          "A second DMZ box between the internet and the file store",
+          "F6 turned grey because F9 replaced it",
+          "Nothing, because F9 is drawn inside the DMZ",
+          "A second thick red arrow from the internet straight into the internal zone"
+        ],
+        "answer": 3,
+        "explanation": "Two direct ways in to design out or justify."
+      }
+    ],
+    "Part 4: Test two other fixes against the tree": [
+      {
+        "type": "choice",
+        "prompt": "Blocking A alone prints which cheapest attack?",
+        "options": [
+          "B1 + B2 (cost 4)",
+          "D1 + D2 (cost 2)",
+          "C1 + C2 (cost 5)",
+          "A (cost 2)"
+        ],
+        "answer": 1,
+        "explanation": "The vendor route also cost 2."
+      },
+      {
+        "type": "choice",
+        "prompt": "Blocking D1 and B2 prints which cheapest attack?",
+        "options": [
+          "A (cost 2)",
+          "D1 + D2 (cost 2)",
+          "B1 + B2 (cost 4)",
+          "C1 + C2 (cost 5)"
+        ],
+        "answer": 0,
+        "explanation": "Phishing was never touched."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's the rule these runs teach?",
+        "options": [
+          "Block two leaves on every route at once",
+          "Block the cheapest route, not just any route",
+          "Block the leaves nearest the root first",
+          "Block the most expensive route first"
+        ],
+        "answer": 1,
+        "explanation": "Two fixes, and the attacker's cost didn't move."
+      }
+    ],
+    "Part 5: Build a branch of your own": [
+      {
+        "type": "fill",
+        "prompt": "What does branch E cost?",
+        "accepted": [
+          "4",
+          "cost=4"
+        ],
+        "explanation": "3 + 1."
+      },
+      {
+        "type": "choice",
+        "prompt": "With A and D2 blocked, which route does the script report?",
+        "options": [
+          "E1 + E2, since E is the newest branch in the file",
+          "C1 + C2, since it has the lowest leaf cost",
+          "Both B and E, printed on two separate lines",
+          "B1 + B2, since min() keeps the first of two equal children"
+        ],
+        "answer": 3,
+        "explanation": "B and E tie at 4, and B comes first in the file."
+      },
+      {
+        "type": "choice",
+        "prompt": "What happens to the root's cost when you also block B2?",
+        "options": [
+          "It stays at 4, and the cheapest becomes E1 + E2",
+          "It rises to 5, and the cheapest becomes C1 + C2",
+          "It falls to 3, because E is cheaper now",
+          "It becomes impossible, since no route remains"
+        ],
+        "answer": 0,
+        "explanation": "A route nobody modeled held the cost down after a fix."
+      }
+    ],
+    "Part 6: Make the defender's call on the backups": [
+      {
+        "type": "choice",
+        "prompt": "Which account deleted backups?",
+        "options": [
+          "svc-sql",
+          "jlee",
+          "svc-backup",
+          "retention"
+        ],
+        "answer": 2,
+        "explanation": "At 03:12:55 and 03:13:02 on November 11."
+      },
+      {
+        "type": "choice",
+        "prompt": "Should it ever do that?",
+        "options": [
+          "No: it only ever adds copies, and retention runs inside the vault",
+          "Yes: it deletes copies older than 30 days each night",
+          "Yes, but only on the first of each month",
+          "No, because it has no rights on the vault"
+        ],
+        "answer": 0,
+        "explanation": "So any delete by svc-backup is a signal."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which control would have made the deletes fail?",
+        "options": [
+          "A longer 90-day retention period in the vault",
+          "A stronger password for the svc-backup account",
+          "Add-only rights for svc-backup on an immutable vault",
+          "Moving the nightly job to run at midday"
+        ],
+        "answer": 2,
+        "explanation": "Written with credentials that can add but not delete."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the alert rule and what you'd do next.",
+        "expected": "Alert on any delete by svc-backup. Treat it as a possible incident, disable or rotate the svc-backup credential, check the remaining copies are intact, and look at what else ran on 10.20.3.15 around 03:12.",
+        "explanation": "Not scored. Compare with answer 6."
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="400" viewBox="0 0 900 400" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>One sensor report packet from 10.20.30.70 to 10.30.10.20 as it crosses the internet between the gateways 203.0.113.2 and 198.51.100.2. With GRE, an outer IP header and a 4-byte GRE header wrap the inner packet, and the inner IP header, TCP header and HTTP data all stay readable. With ESP in tunnel mode, the outer IP header and the ESP header with its SPI and sequence number are readable, but the inner IP header, TCP header and data are encrypted, and an integrity check value follows.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<rect x="0" y="0" width="900" height="400" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Same inner packet, two tunnels: what the internet can read</text>
+<text x="30" y="82" font-size="16" text-anchor="start" font-weight="bold" fill="#1d2939">GRE</text>
+<rect x="90" y="60" width="210" height="64" rx="2" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="195.0" y="88" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Outer IP</text>
+<text x="195.0" y="108" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">203.0.113.2 &gt; 198.51.100.2</text>
+<rect x="300" y="60" width="70" height="64" rx="2" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="335.0" y="88" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">GRE</text>
+<text x="335.0" y="108" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">4 bytes</text>
+<rect x="370" y="60" width="200" height="64" rx="2" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="470.0" y="88" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Inner IP</text>
+<text x="470.0" y="108" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">10.20.30.70 &gt; 10.30.10.20</text>
+<rect x="570" y="60" width="90" height="64" rx="2" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="615.0" y="88" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">TCP</text>
+<text x="615.0" y="108" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">port 8080</text>
+<rect x="660" y="60" width="210" height="64" rx="2" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="765.0" y="88" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">HTTP data</text>
+<text x="765.0" y="108" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">sensor report text</text>
+<text x="480" y="148" font-size="13" text-anchor="middle" font-weight="normal" fill="#b54708">Everything is readable on the path: GRE wraps but protects nothing.</text>
+<text x="30" y="212" font-size="16" text-anchor="start" font-weight="bold" fill="#1d2939">ESP</text>
+<rect x="90" y="190" width="210" height="64" rx="2" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="195.0" y="218" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Outer IP</text>
+<text x="195.0" y="238" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">203.0.113.2 &gt; 198.51.100.2</text>
+<rect x="300" y="190" width="130" height="64" rx="2" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="365.0" y="218" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">ESP header</text>
+<text x="365.0" y="238" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">SPI 0x1001, seq</text>
+<rect x="430" y="190" width="360" height="64" rx="2" fill="#fef3f2" stroke="#b42318" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="610" y="218" font-size="14" text-anchor="middle" font-weight="bold" fill="#b42318">Inner IP + TCP + data, encrypted</text>
+<text x="610" y="240" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">unreadable without the SA's key</text>
+<rect x="790" y="190" width="80" height="64" rx="2" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="830.0" y="218" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">ICV</text>
+<text x="830.0" y="238" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">integrity</text>
+<text x="480" y="278" font-size="13" text-anchor="middle" font-weight="normal" fill="#067647">Readable: the gateways, the SPI, the sequence number, sizes and timing. Hidden: hosts, ports and content.</text>
+<rect x="90" y="310" width="780" height="60" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="480" y="336" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Both tunnels deliver the packet. Only a capture outside the tunnel shows which one encrypts:</text>
+<text x="480" y="358" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">the report text is in the GRE capture, and grep counts 0 matches in the ESP capture.</text>
+</svg>

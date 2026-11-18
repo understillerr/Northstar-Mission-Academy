@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Trust direction and access direction run opposite ways. When Northstar trusts partner.example, Northstar is the trusting side and partner.example the trusted side: the arrow of trust points to partner.example, and partner.example's users can be granted access to Northstar's resources.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="300" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">"Northstar trusts partner.example": trust points one way, access flows the other</text>
+<rect x="40" y="90" width="280" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="180.0" y="132.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">ad.lab.test (Northstar)</text>
+<text x="180.0" y="150.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">trusting domain</text>
+<text x="180.0" y="168.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">owns the resources</text>
+<rect x="580" y="90" width="280" height="110" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="720.0" y="132.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">partner.example</text>
+<text x="720.0" y="150.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">trusted domain</text>
+<text x="720.0" y="168.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">owns the users</text>
+<line x1="324" y1="120" x2="576" y2="120" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="450" y="110" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">trust</text>
+<line x1="576" y1="175" x2="324" y2="175" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<text x="450" y="167" font-size="14" text-anchor="middle" font-weight="bold" fill="#067647">access</text>
+<text x="450" y="240" font-size="13" text-anchor="middle" font-weight="normal" fill="#067647">Access flows back: partner.example's users can be granted access to Northstar's resources.</text>
+<text x="450" y="265" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Across a forest trust, SID filtering drops SIDs the trusted forest isn't authoritative for.</text>
+</svg>

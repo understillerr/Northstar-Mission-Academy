@@ -1,0 +1,255 @@
+{
+  "lesson": "incident-communication",
+  "sections": {
+    "Communication and handoffs": [
+      {
+        "type": "choice",
+        "prompt": "Why does it matter that \"Both passwords were captured by the lookalike page\" sits under What we think?",
+        "options": [
+          "Readers act differently: an inference can change, so decisions should allow for it",
+          "Leadership reports may only contain what the team thinks, never facts",
+          "It keeps the line out of the legal team's version of the report",
+          "Facts under What we know have to be proven in court later"
+        ],
+        "answer": 0,
+        "explanation": "Read as fact, it might stop people asking how the accounts were compromised."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why avoid discussing containment in the company's usual chat service?",
+        "options": [
+          "The chat service deletes messages after one day",
+          "The attacker may be able to read it with the stolen accounts",
+          "Chat messages can't be added to the incident record",
+          "Leadership doesn't have access to the chat service"
+        ],
+        "answer": 1,
+        "explanation": "Use the out-of-band channels instead."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of these is something the hurried handoff note is missing?",
+        "options": [
+          "The attacker's full IP address",
+          "A list of every log file read",
+          "The name of the phishing domain",
+          "An owner and a time for each item"
+        ],
+        "answer": 3,
+        "explanation": "Also: a clear status, who decides the open question, and the next update time."
+      }
+    ],
+    "Stakeholder communication": [
+      {
+        "type": "choice",
+        "prompt": "Which of these do staff need to know, on need-to-know?",
+        "options": [
+          "A fake portal sign-in page was collecting passwords",
+          "The attacker's outside address, 203.0.113.77",
+          "The scheduled task the attacker left on portal01",
+          "Which datasets were exported, and how many rows"
+        ],
+        "answer": 0,
+        "explanation": "They can act on it by reporting if they used it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is \"No research data was taken\" worse than unsupported?",
+        "options": [
+          "Legal hasn't approved any statement about research data",
+          "It names research data, which is confidential",
+          "The portal log shows two datasets were exported, so it's false",
+          "It's unsupported, which is the same as being false"
+        ],
+        "answer": 2,
+        "explanation": "It would have to be corrected publicly."
+      },
+      {
+        "type": "choice",
+        "prompt": "The second draft passes the checker. What should a person still check before publishing?",
+        "options": [
+          "That every statement is still true at the time it goes out",
+          "That the draft is shorter than the first draft was",
+          "That the checker's version matches the one in the lesson",
+          "That the statement names the attacker's address"
+        ],
+        "answer": 0,
+        "explanation": "Also: an update time the team can meet, approval from the person named, legal notification duties (Lesson 27.5)."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: The technical team's report": [
+      {
+        "type": "choice",
+        "prompt": "Which fact does the technical team see that leadership didn't?",
+        "options": [
+          "Two datasets were exported from the portal",
+          "A lookalike page collected staff passwords",
+          "A scheduled task was created on portal01 at 09:31",
+          "The attacker signed in from 203.0.113.77"
+        ],
+        "answer": 2,
+        "explanation": "Under What we know."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is that a reasonable need-to-know choice?",
+        "options": [
+          "Responders must act on it; it changes no decision leadership makes",
+          "Leadership isn't cleared to see anything about portal01",
+          "Technical details are always kept secret from leadership",
+          "The task was removed, so leadership doesn't need it"
+        ],
+        "answer": 0,
+        "explanation": "Removing it is part of containment."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does 2>/dev/null do here?",
+        "options": [
+          "Sends both streams to the screen in order",
+          "Saves the warning to a file called null",
+          "Stops head from printing more than 2 lines",
+          "Throws away standard error, so the owner warning disappears"
+        ],
+        "answer": 3,
+        "explanation": "Standard output still goes through the pipe to head -7."
+      }
+    ],
+    "Part 2: Find and fix the unowned task": [
+      {
+        "type": "choice",
+        "prompt": "Which action has no owner?",
+        "options": [
+          "Reset mpatel's and tgray's passwords",
+          "Confirm what fields lims-samples contains",
+          "Remove the scheduled task on portal01",
+          "Check sign-ins from 203.0.113.77"
+        ],
+        "answer": 1,
+        "explanation": "The first run prints WARNING action without an owner."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does that task matter most?",
+        "options": [
+          "It answers leadership's key open question, so notification waits on it",
+          "It's the only task that touches the attacker's address",
+          "It must be finished before any password can be reset",
+          "It's assigned to legal, who can't start without it"
+        ],
+        "answer": 0,
+        "explanation": "Leaving it unowned delays every decision about notification."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does 2>&1 >/dev/null show only the warnings?",
+        "options": [
+          "It sends stderr to a file and stdout to the screen",
+          "Read left to right: stderr goes to the screen, then stdout is discarded",
+          "It throws away both streams, then reprints the warnings",
+          "Order doesn't matter; both forms show only warnings"
+        ],
+        "answer": 1,
+        "explanation": "Written as >/dev/null 2>&1, both streams end up in /dev/null."
+      }
+    ],
+    "Part 3: Check a reassuring line": [
+      {
+        "type": "choice",
+        "prompt": "Which still-unknown fact does the checker print?",
+        "options": [
+          "Whether the scheduled task was ever run",
+          "Which address the attacker will use next",
+          "How many rows lims-samples holds",
+          "Whether other staff received the phishing link"
+        ],
+        "answer": 3,
+        "explanation": "The sentence is flagged for no, only."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which rewrite is true today?",
+        "options": [
+          "We are checking whether anyone else received the message, and will contact anyone affected",
+          "Only two staff received the message, and both accounts are now secure",
+          "No one else received the message, so no other staff need to act",
+          "We expect that no other staff received the message at all"
+        ],
+        "answer": 0,
+        "explanation": "A pass only means it avoids the risky words; read it against the incident file too."
+      }
+    ],
+    "Part 4: Write a handoff that passes, then read it as amorgan": [
+      {
+        "type": "choice",
+        "prompt": "What does the checker print for the note?",
+        "options": [
+          "1 of 5 lines need fixing",
+          "5 of 5 lines need fixing",
+          "0 of 5 lines need fixing",
+          "2 of 5 lines need fixing"
+        ],
+        "answer": 2,
+        "explanation": "Every line has an @name and an HH:MM time, and the note mentions the next update."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which line still fails Lesson 1.6's test?",
+        "options": [
+          "The one owned by @someone: it passes but is still unowned",
+          "The one with 14:15, which needs a date as well",
+          "The next-update line, which has no owner",
+          "None: a passing note can't fail the test"
+        ],
+        "answer": 0,
+        "explanation": "The checker can't tell a placeholder from a person."
+      },
+      {
+        "type": "choice",
+        "prompt": "How do you fix it?",
+        "options": [
+          "Replace @someone with @team so everyone owns it",
+          "Move the line to the end of the note",
+          "A real owner who has agreed, like @amorgan, with a time",
+          "Remove the time so the line isn't due yet"
+        ],
+        "answer": 2,
+        "explanation": "For example: @amorgan confirm what fields lims-samples contains by 15:00."
+      }
+    ],
+    "Part 5: Decide what to say, to whom, and when": [
+      {
+        "type": "choice",
+        "prompt": "Do you tell pwalsh now or at the 15:30 update?",
+        "options": [
+          "Now, on the phone bridge: the finding widens the scope",
+          "At 15:30, since updates go out at the agreed time",
+          "Now, in the normal staff chat, so everyone sees it",
+          "At 17:00, with the holding statement"
+        ],
+        "answer": 0,
+        "explanation": "The next update time is the latest people hear news, not the earliest."
+      },
+      {
+        "type": "choice",
+        "prompt": "Does the staff report need new detail?",
+        "options": [
+          "Yes: it should name the three new recipients",
+          "Yes: it should give the attacker's address",
+          "No: staff shouldn't hear anything until 17:00",
+          "No: its request already fits, and the three are contacted directly"
+        ],
+        "answer": 3,
+        "explanation": "Phone the service desk if you entered your password."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the new action as one handoff line, and one sentence for the 17:00 statement that stays true.",
+        "expected": "- @jdoe check sign-ins for the three new recipients by 15:30. Statement: \"We are contacting staff who may have received the message.\"",
+        "explanation": "The incident commander assigns a named owner who agrees; the statement shouldn't put a number on the accounts."
+      }
+    ]
+  }
+}

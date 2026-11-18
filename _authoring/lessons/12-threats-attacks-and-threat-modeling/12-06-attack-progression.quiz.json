@@ -1,0 +1,458 @@
+{
+  "lesson": "attack-progression",
+  "sections": {
+    "Exposed services and misconfiguration": [
+      {
+        "type": "choice",
+        "prompt": "ss -tln shows 0.0.0.0:6379 for a cache only the local web app uses. What's the risk?",
+        "options": [
+          "It accepts connections only from the server itself, so nothing can use it",
+          "Port 6379 is encrypted, so only the attacker can read it",
+          "It will stop the web app from starting after the next reboot",
+          "It is reachable on every address the server has, and caches often have no authentication"
+        ],
+        "answer": 3,
+        "explanation": "Possibly from the whole network or the internet."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's the fix?",
+        "options": [
+          "Bind it to 127.0.0.1, with a firewall rule as a second layer",
+          "Move it to a higher port number above 10000",
+          "Add a banner warning unauthorized users",
+          "Restart the cache every night to clear it"
+        ],
+        "answer": 0,
+        "explanation": "One bind address closes the door from the network."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why do internet-facing services deserve faster patching than internal ones?",
+        "options": [
+          "Internal services can't be exploited at all",
+          "Internet-facing services are always written in older languages",
+          "Anyone on the internet can reach them, and they are scanned constantly",
+          "Vendors release internal patches only once a year"
+        ],
+        "answer": 2,
+        "explanation": "With MOVEit, attackers started before the flaw was even public."
+      }
+    ],
+    "Privilege escalation and persistence": [
+      {
+        "type": "choice",
+        "prompt": "www-data edits /usr/local/bin/backup.sh, which root's nightly cron job runs. Which stage is this?",
+        "options": [
+          "Privilege escalation, and a form of persistence",
+          "Initial access through an exposed service",
+          "Lateral movement to a second server",
+          "Exfiltration over a scheduled job"
+        ],
+        "answer": 0,
+        "explanation": "The job runs every night, so it also persists."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the misconfiguration?",
+        "options": [
+          "The cron job runs at night instead of in the day",
+          "www-data is allowed to read /usr/local/bin",
+          "A script that root runs is writable by a low-privilege user",
+          "The backup script has no comments in it"
+        ],
+        "answer": 2,
+        "explanation": "Root runs whatever the low-privilege user wrote."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the setuid audit compare against a baseline instead of just listing setuid files?",
+        "options": [
+          "Setuid files are normal: Ubuntu ships about 14 for good reasons",
+          "Listing setuid files needs root, but a baseline doesn't",
+          "Setuid files can't be listed while the system is running",
+          "The baseline is faster because it skips /usr/local"
+        ],
+        "answer": 0,
+        "explanation": "Only the comparison shows which ones are new and need explaining."
+      }
+    ],
+    "Lateral movement and exfiltration": [
+      {
+        "type": "choice",
+        "prompt": "Why is \"a workstation connecting to many workstations on port 445\" a better signal than any 445 connection?",
+        "options": [
+          "Port 445 to a file server is always an attack",
+          "Workstations can't use port 445 at all by default",
+          "Many connections on 445 mean the disk is full",
+          "Workstations normally talk to servers, not to each other"
+        ],
+        "answer": 3,
+        "explanation": "One workstation reaching many in seconds matches someone trying credentials across the network."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two features make the fs01 to 198.51.100.200 row look like exfiltration?",
+        "options": [
+          "Its port and protocol: 443 over TLS to a known service",
+          "Its size and direction: 1.87 GB started by a file server to an unknown internet address",
+          "Its time and user: 02:58 under the backup account",
+          "Its source and count: six small uploads from a workstation"
+        ],
+        "answer": 1,
+        "explanation": "A file server normally only receives connections."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which network control would have stopped the exfiltration even if detection failed?",
+        "options": [
+          "Egress filtering so fs01 can't start outbound internet connections",
+          "Ingress filtering on the web server's port 443",
+          "Binding the file share to 127.0.0.1",
+          "A rate limit on new SSH connections to fs01"
+        ],
+        "answer": 0,
+        "explanation": "Except to the few update or backup services it really needs."
+      }
+    ],
+    "DoS and DDoS": [
+      {
+        "type": "choice",
+        "prompt": "60-byte DNS queries with Northstar's spoofed address go to open resolvers, which reply with about 3,000 bytes. What attack is it?",
+        "options": [
+          "A SYN flood against Northstar's DNS",
+          "A DNS amplification (reflection) DDoS",
+          "A DNS cache-poisoning attack",
+          "An application-layer HTTP flood"
+        ],
+        "answer": 1,
+        "explanation": "The resolvers reflect bigger replies at the spoofed source."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is the amplification factor?",
+        "accepted": [
+          "50",
+          "50 times"
+        ],
+        "explanation": "About 3,000 / 60, inside the 28 to 54 that CISA lists for DNS."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can't Northstar's own firewall solve it?",
+        "options": [
+          "Firewalls can't read DNS packets at all",
+          "The firewall would block Northstar's own DNS replies",
+          "DNS traffic bypasses every firewall by design",
+          "By the time traffic reaches it, the internet link is already full"
+        ],
+        "answer": 3,
+        "explanation": "Filtering has to happen upstream, at the provider or a mitigation service."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the rate-limit lab the server stayed up. Why isn't that the same as staying available?",
+        "options": [
+          "The rule turned away most legitimate users too",
+          "The server crashed after the test finished",
+          "The rule only counted UDP connections",
+          "The counters were reset during the run"
+        ],
+        "answer": 0,
+        "explanation": "The attack still denied service."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Close the exposed port": [
+      {
+        "type": "choice",
+        "prompt": "Where do both services listen after the fix?",
+        "options": [
+          "0.0.0.0:5432 and 0.0.0.0:9000",
+          "127.0.0.1:5432 and 0.0.0.0:9000",
+          "127.0.0.1:5432 and 127.0.0.1:9000",
+          "0.0.0.0:5432 and 127.0.0.1:9000"
+        ],
+        "answer": 2,
+        "explanation": "Both http.server lines now say --bind 127.0.0.1."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the client test print?",
+        "options": [
+          "port 5432: not reachable and port 9000: not reachable",
+          "port 5432: reachable and port 9000: not reachable",
+          "port 5432: reachable and port 9000: reachable",
+          "port 5432: not reachable and port 9000: reachable"
+        ],
+        "answer": 0,
+        "explanation": "One bind address closes the door from the network."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does someone who needs the panel reach it now?",
+        "options": [
+          "On port 9000 from any machine",
+          "By binding it to 0.0.0.0 again",
+          "Through an SSH tunnel or VPN",
+          "Through the public web server"
+        ],
+        "answer": 2,
+        "explanation": "The panel no longer listens on the network."
+      }
+    ],
+    "Part 2: Catch a planted setuid interpreter and a setgid file": [
+      {
+        "type": "fill",
+        "prompt": "Which file appears in the -perm -4000 baseline comparison?",
+        "accepted": [
+          "/usr/local/bin/pyhelper",
+          "pyhelper"
+        ],
+        "explanation": "sysstat is setgid, not setuid."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does -perm /6000 list both files?",
+        "options": [
+          "A slash means any of the bits, so setuid or setgid",
+          "It searches two folders instead of one",
+          "It lists every file owned by root",
+          "It ignores the baseline file"
+        ],
+        "answer": 0,
+        "explanation": "-perm -4000 needs the setuid bit; /6000 accepts either."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a setuid-root interpreter give?",
+        "options": [
+          "Root only to members of the adm group",
+          "Nothing, because Python drops setuid on start",
+          "Read access to /etc/shadow, but nothing more",
+          "Root to anyone who can run it, since it runs whatever code it's given"
+        ],
+        "answer": 3,
+        "explanation": "On a real host, treat it as proof of root compromise."
+      },
+      {
+        "type": "choice",
+        "prompt": "In stat, how does sysstat show its setgid bit?",
+        "options": [
+          "-rwsr-xr-x",
+          "-rwxr-sr-x",
+          "-rwxr-xr-s",
+          "-rwxrwsr-x"
+        ],
+        "answer": 1,
+        "explanation": "The s in the group's execute place is setgid."
+      }
+    ],
+    "Part 3: Review sudo rules": [
+      {
+        "type": "fill",
+        "prompt": "How many of the five rules does grep flag?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "Lines 3, 4 and 5."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why change the vim rule?",
+        "options": [
+          "vim as root can open a shell or write any file, so the rule is full root",
+          "vim can't edit nginx.conf without a plugin",
+          "vim rules always need NOPASSWD to work",
+          "vim is slower than sudoedit on large files"
+        ],
+        "answer": 0,
+        "explanation": "Replace it with sudoedit /etc/nginx/nginx.conf and drop NOPASSWD."
+      },
+      {
+        "type": "choice",
+        "prompt": "When is the line 5 rule for /opt/backup/run.py safe?",
+        "options": [
+          "Only if it keeps NOPASSWD so backups run unattended",
+          "Only if the script and its folder are owned by root and not writable by backup",
+          "Only if backup is also in the adm group",
+          "Never, because sudo can't run Python scripts"
+        ],
+        "answer": 1,
+        "explanation": "Check with stat; a writable script is the same mistake as Question 3."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where do you see each rule being used?",
+        "options": [
+          "The web access log",
+          "The cron log",
+          "The kernel log",
+          "The authentication log"
+        ],
+        "answer": 3,
+        "explanation": "It records the user and the full command."
+      }
+    ],
+    "Part 4: Build the file server's timeline": [
+      {
+        "type": "choice",
+        "prompt": "How do you label 02:44:51 to 10.20.40.31:5985?",
+        "options": [
+          "Lateral movement",
+          "C2 beacon",
+          "Exfiltration",
+          "Normal backup traffic"
+        ],
+        "answer": 0,
+        "explanation": "WinRM to another internal server."
+      },
+      {
+        "type": "choice",
+        "prompt": "How do you label the three ~3 KB connections to 203.0.113.15:443?",
+        "options": [
+          "Lateral movement",
+          "Exfiltration",
+          "C2 beacon",
+          "Normal backup traffic"
+        ],
+        "answer": 2,
+        "explanation": "02:55:30, 03:01:40 and 03:06:40."
+      },
+      {
+        "type": "choice",
+        "prompt": "How do you label 02:58:00 to 198.51.100.200:443?",
+        "options": [
+          "Exfiltration",
+          "C2 beacon",
+          "Lateral movement",
+          "Normal backup traffic"
+        ],
+        "answer": 0,
+        "explanation": "1,873,459,200 bytes."
+      }
+    ],
+    "Part 5: Tell a backup from a split upload": [
+      {
+        "type": "choice",
+        "prompt": "bk01 to 203.0.113.80:443 tops the first report. Is it a problem?",
+        "options": [
+          "Yes: anything over 1 GB is exfiltration",
+          "Yes: backups should never leave the network",
+          "No: expected server, destination, time and size",
+          "No, but only because it is on port 443"
+        ],
+        "answer": 2,
+        "explanation": "Volume alone would alert every night; context says leave it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the 1 GB rule miss?",
+        "options": [
+          "fs01's six 300 MB uploads to 198.51.100.77",
+          "bk01's nightly 2.1 GB upload to the offsite service",
+          "10.20.30.22's small upload to the internet",
+          "The SMB connection from 10.20.30.22 to fs01"
+        ],
+        "answer": 0,
+        "explanation": "Split into chunks to stay under limits: ATT&CK T1030."
+      },
+      {
+        "type": "choice",
+        "prompt": "What catches a split upload?",
+        "options": [
+          "Lowering the per-connection limit to 100 MB",
+          "Alerting on every connection on port 443",
+          "Blocking the offsite backup service",
+          "Summing per source and destination over a time window"
+        ],
+        "answer": 3,
+        "explanation": "1,800,000,000 bytes in all, one every 15 minutes."
+      },
+      {
+        "type": "self",
+        "prompt": "What do you do next about fs01?",
+        "expected": "Block 198.51.100.77, isolate fs01, find which account and process sent the data and which files they read, and add egress filtering so fs01 can reach only the services it needs.",
+        "explanation": "Not scored. Compare with answer 5."
+      }
+    ],
+    "Part 6: Raise the rate limit": [
+      {
+        "type": "choice",
+        "prompt": "What happens to the counters compared with 21 and 279?",
+        "options": [
+          "Both counters rise above 300",
+          "More accepted, fewer dropped, still adding up to 300",
+          "Both counters stay at 21 and 279",
+          "Fewer accepted, more dropped, still 300"
+        ],
+        "answer": 1,
+        "explanation": "The accept counter rises to at least the burst of 100."
+      },
+      {
+        "type": "choice",
+        "prompt": "What trade-off does that show?",
+        "options": [
+          "More real users get through, but so does more attack traffic",
+          "The server is safer and more users get through",
+          "Fewer real users get through, but the server is safer",
+          "Nothing changes, because the limit isn't used"
+        ],
+        "answer": 0,
+        "explanation": "Rate limits trade server protection against availability."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your accept and drop counts.",
+        "expected": "Accept at least 100, drop the rest of 300; the split varies with timing.",
+        "explanation": "Not scored. Your split will vary."
+      }
+    ],
+    "Part 7: Order the stages and pick the controls": [
+      {
+        "type": "choice",
+        "prompt": "Which is the right attack-progression order?",
+        "options": [
+          "b, c, d, a",
+          "c, b, d, a",
+          "c, d, b, a",
+          "a, c, b, d"
+        ],
+        "answer": 1,
+        "explanation": "Initial access, persistence, collection, exfiltration."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which control limits the web shell's database queries (d)?",
+        "options": [
+          "Egress filtering on outbound HTTPS",
+          "Making the web folder read-only",
+          "Patching the file-transfer server fast",
+          "Giving the application's database account only the rights it needs"
+        ],
+        "answer": 3,
+        "explanation": "Unusual queries show in the database log."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which control prevents the web shell being written (b)?",
+        "options": [
+          "Making the web folder read-only to the application's account",
+          "Giving the database account fewer rights",
+          "Alerting on outbound transfer volume",
+          "Rate limiting new connections"
+        ],
+        "answer": 0,
+        "explanation": "File-integrity monitoring or EDR would see the new script (human2.aspx)."
+      },
+      {
+        "type": "self",
+        "prompt": "For each event, name one detection and one control.",
+        "expected": "(c) access-log requests; patch fast or don't expose it. (b) file-integrity monitoring or EDR; web folder read-only. (d) database log; least-privilege database account. (a) connection logs showing a large outbound transfer; egress filtering and outbound-volume alerts.",
+        "explanation": "Not scored. Compare with answer 7."
+      }
+    ]
+  }
+}

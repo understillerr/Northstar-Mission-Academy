@@ -1,0 +1,591 @@
+"""Build lesson Markdown into the course app.
+
+Usage:   python build.py                 build and write
+         python build.py --check         build in memory, report, write nothing
+         python build.py --release DEST  write a separate learner package to DEST (outside the course folder) with only
+                                         the lessons whose status is reviewed or published (S6). Exit 3, nothing
+                                         written, while no lesson is reviewed or published.
+
+Markdown in _authoring/lessons is the only source. One run:
+  1. writes learner copies to 08_Lessons/<module>/ (CRLF), with lesson: links resolved,
+     plus a module overview per module and a course map,
+  2. updates the docs in 07_App/academy-data.js (title, LF text, HTML),
+  3. keeps old paths working: a lesson whose path changed (renumbered) gets a
+     documentAliases entry from every path it ever had (_authoring/build/lesson_paths.json),
+  4. regenerates Content_Source_Hashes.json and the SHA256_Manifest.json entries it owns,
+  5. writes 07_App/course-v3.js, the course index the new app shell reads (parts > modules > lessons),
+     plus the glossary (every lesson's "### Key terms" list; the flashcards use it too) and the
+     PC & lab setup tool table (_authoring/build/lab_tools.json).
+     S4: also the section checks, Try it boxes (quizzes) and module tests, read and validated by
+     quizlib.py from _authoring/lessons/<module>/<lesson>.quiz.json and module-test.json; a bad file fails the build.
+     S5: for the modules in quizlib.REQUIRED_MODULES a missing quiz file or module test also fails the build.
+It never touches 06_My_Work, and it never deletes files (stale ones are reported).
+
+S6 release (--release DEST): the same build with every lesson whose status is not reviewed or published left out:
+its page, quiz and glossary terms are dropped, links to it become plain text "(Lesson n, not yet released)" (the trick
+used for unwritten lessons, applied also to links from capstones and other pages copied into DEST), the course map
+lists it as not yet released, and a module test ships only when every lesson of its module is released. DEST gets the
+files the working manifest lists (minus the ones the build writes); learner files (progress.json, hand-ins,
+07_App/Local) are never copied. The working folder is not written.
+"""
+import collections
+import hashlib
+import json
+import os
+import posixpath
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'render'))
+import lessonlib as L
+import quizlib as Q  # noqa: E402
+import mdrender  # noqa: E402
+
+ROOT = L.COURSE
+DATA_REL = '07_App/academy-data.js'
+HASHES_REL = '07_App/Verification/Content_Source_Hashes.json'
+MANIFEST_REL = '07_App/Verification/SHA256_Manifest.json'
+REGISTRY = os.path.join(L.AUTHORING, 'build', 'lesson_paths.json')
+PREFIX = 'const ACADEMY = '
+# App source files the build may have patched (entry points to the lessons); rehashed every run.
+CAPSTONE_ROOT = '02_Capstones'   # hand-written pages; the build re-embeds one only when its Markdown changed
+REFERENCE_ROOT = '05_Reference_Library'   # Phase 4 P3: hand-written too (the safety guide); same rule as the capstones
+HAND_ROOTS = (CAPSTONE_ROOT, REFERENCE_ROOT)
+# Phase 3 S2: the new shell (app.js, app.css), the page that loads it and the read-me are hashed here too.
+# Phase 3 S2b: the legacy app scripts (academy.js, search-experience.js and the rest) were removed from the package.
+# S5 M3 fix: the launcher exe is hashed by the build too (its folder marker was patched from academy.js to app.js).
+APP_FILES = ['00_START_HERE.html', '00_READ_ME_FIRST.txt', '07_App/app.js', '07_App/app.css', 'Northstar Mission Academy.exe',
+             '07_App/assets/northstar.ico', '07_App/assets/northstar-mark.png',
+             '07_App/assets/northstar-logo.png', 'desktop.ini']
+LAB_TOOLS = os.path.join(L.AUTHORING, 'build', 'lab_tools.json')
+KEY_TERMS = re.compile(r'\n### Key terms\n(.*?)(?=\n#{1,3} |\Z)', re.S)
+KEY_TERM_LINE = re.compile(r'^- \*\*(.+?)\*\*\s*(.*)$')
+MD_LINK = re.compile(r'\[([^\]]+)\]\([^)]*\)')
+COURSE_JS_REL = '07_App/course-v3.js'
+COURSE_JS_PREFIX = 'const COURSE_V3 = '
+SEED_MARK = '--seed'             # a Mission whose mission.md contains this ships a seeded data generator
+RELEASED = ('reviewed', 'published')   # S6: lesson statuses a release build ships (lessonlib.STATUSES has these and draft)
+RELEASE_REFUSED = 3                    # S6: exit code while no lesson is reviewed or published
+MD_LINK_TARGET = re.compile(r'\[([^\]]+)\]\(([^)\s]+)\)')
+# Phase 4 P4 (N5): a line holding only ![alt](assets/<name>.svg|.png) is a picture. The file sits in an assets folder
+# beside the lesson or Mission source; the build copies it beside the learner copy (08_Lessons/<module>/assets/,
+# hashed in the manifest) and the renderer embeds it in the page HTML as a data: URI.
+IMAGE_LINE = re.compile(r'^!\[([^\]]*)\]\(([^)\s]*)\)\s*$', re.M)
+IMAGE_TARGET = re.compile(r'^assets/[a-z0-9][a-z0-9-]*\.(svg|png)$')
+SVG_UNSAFE = re.compile(r'<script|<foreignObject|\son[a-z]+\s*=|(?:href|src)\s*=\s*["\'](?!#)', re.I)
+
+
+def p(rel):
+    return os.path.join(ROOT, rel)
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def read_bytes(rel):
+    with open(p(rel), 'rb') as f:
+        return f.read()
+
+
+def dump_crlf_json(obj):
+    return json.dumps(obj, indent=2).replace('\n', '\r\n').encode('utf-8')
+
+
+class Build:
+    def __init__(self, release=False):
+        self.cur, self.lessons = L.load_map()
+        self.by_slug = {l['slug']: l for l in self.lessons}
+        self.sources = {}          # slug -> (front matter, body)
+        self.problems = []
+        self.outputs = {}          # rel md path -> LF text
+        self.titles = {}           # rel md path -> doc title
+        self.assets = {}           # N5: rel path of a copied picture (08_Lessons/<module>/assets/...) -> bytes
+        for rel in L.lesson_files():
+            fm, body, _ = L.read_lesson(os.path.join(L.LESSONS_DIR, rel))
+            slug = fm.get('id')
+            l = self.by_slug.get(slug)
+            if l is None:
+                self.problems.append('%s: id %r is not in the map' % (rel, slug))
+                continue
+            if rel != L.source_rel(l):
+                self.problems.append('%s: should be at %s' % (rel, L.source_rel(l)))
+                continue
+            self.sources[slug] = (fm, body)
+        self.missions = {}         # module number -> body
+        for m in self.cur['modules']:
+            path = os.path.join(L.LESSONS_DIR, L.mission_source_rel(m))
+            if os.path.exists(path):
+                with open(path, encoding='utf-8') as f:
+                    self.missions[m['number']] = f.read().replace('\r\n', '\n')
+        # S4: section checks + Try it boxes (<lesson>.quiz.json) and module tests (module-test.json); a bad file fails the build
+        self.quizzes, self.tests, qp = Q.load_all(self.cur, self.lessons, self.sources)
+        self.problems += qp
+        # S6: everything above is loaded and validated as in a normal build; a release then drops unreleased lessons.
+        self.release = release
+        self.status_counts = collections.Counter(fm.get('status') for fm, _b in self.sources.values())
+        self.unreleased = {}       # slug -> front matter of a written lesson left out of a release
+        if release:
+            for slug in [s for s, (fm, _b) in self.sources.items() if fm.get('status') not in RELEASED]:
+                self.unreleased[slug] = self.sources.pop(slug)[0]
+                self.quizzes.pop(slug, None)
+            for m in self.cur['modules']:   # a module test covers every lesson of its module
+                if any(l['slug'] not in self.sources for l in m['lessons']):
+                    self.tests.pop(m['number'], None)
+
+    def not_yet(self, slug):
+        return 'not yet released' if slug in self.unreleased else 'not yet written'
+
+    def strip_unreleased(self, text, rel):
+        """S6 release: in a page copied into DEST (capstones and the rest), a Markdown link to an unreleased lesson's
+        page becomes plain text, as build-made pages do."""
+        targets = {L.output_rel(self.by_slug[s]): self.by_slug[s] for s in self.unreleased}
+
+        def sub(m):
+            t = posixpath.normpath(posixpath.join(posixpath.dirname(rel), m.group(2).split('#')[0].replace('%20', ' ')))
+            l = targets.get(t)
+            return m.group(0) if l is None else '%s (Lesson %s, not yet released)' % (m.group(1), l['number'])
+        return MD_LINK_TARGET.sub(sub, text) if targets else text
+
+    # ------------------------------------------------------------ links
+    def link_target(self, slug, from_rel):
+        """Relative .md path to a written lesson, or None if it isn't written yet."""
+        if slug not in self.sources:
+            return None
+        return posixpath.relpath(L.output_rel(self.by_slug[slug]), posixpath.dirname(from_rel))
+
+    def resolve_links(self, text, from_rel, where):
+        def sub(m):
+            label, slug, frag = m.group(1), m.group(2), m.group(3) or ''
+            l = self.by_slug.get(slug)
+            if l is None:
+                self.problems.append('%s: link to unknown lesson %r' % (where, slug))
+                return label
+            ref = 'Lesson ' + l['number']
+            target = self.link_target(slug, from_rel)
+            if target is None:   # not written (or, in a release, not released) yet: plain text, never a dead link
+                return '%s (%s, %s)' % (label, ref, self.not_yet(slug))
+            return '[%s](%s%s) (%s)' % (label, target, frag, ref)
+        return L.LESSON_LINK.sub(sub, text)
+
+    # ------------------------------------------------------------ pages
+    def lesson_page(self, l):
+        fm, body = self.sources[l['slug']]
+        rel = L.output_rel(l)
+        m = l['module']
+        text = body.lstrip('\n')
+        if not text.startswith('# '):
+            self.problems.append('%s: body must start with "# <title>"' % l['slug'])
+            return
+        first, rest = text.split('\n', 1)
+        title = 'Lesson %s: %s' % (l['number'], fm.get('title', l['title']))
+        meta = '%s: %s · about %s minutes · status: %s · facts checked %s' % (
+            m['label'], m['title'], fm.get('minutes'), fm.get('status'), fm.get('verified'))
+        nav = self.nav(l, rel)
+        out = '# %s\n\n%s\n%s\n\n---\n\n%s\n' % (title, meta, rest.rstrip('\n'), nav)
+        self.outputs[rel] = self.resolve_links(out, rel, l['slug'])
+        self.titles[rel] = title
+        self.collect_assets(L.source_rel(l), rel)
+
+    def nav(self, l, rel):
+        m = l['module']
+        idx = m['lessons'].index(next(x for x in m['lessons'] if x['slug'] == l['slug']))
+        parts = []
+        if idx > 0:
+            prev = m['lessons'][idx - 1]
+            parts.append('Previous: [%s](lesson:%s)' % (prev['title'], prev['slug']))
+        parts.append('[%s overview](%s)' % (m['label'], posixpath.relpath(L.overview_rel(m), posixpath.dirname(rel))))
+        if idx + 1 < len(m['lessons']):
+            nxt = m['lessons'][idx + 1]
+            parts.append('Next: [%s](lesson:%s)' % (nxt['title'], nxt['slug']))
+        else:
+            if m['number'] in self.missions:
+                parts.append('Next: [%s](%s)' % (m['mission']['title'], posixpath.relpath(L.mission_output_rel(m), posixpath.dirname(rel))))
+            else:
+                parts.append('Next: %s, %s (not yet written)' % (m['mission']['title'], m['mission']['assignment']))
+        return '\n\n'.join(parts)
+
+    def overview_page(self, m):
+        rel = L.overview_rel(m)
+        lines = ['# %s: %s' % (m['label'], m['title']), '',
+                 'Part: %s · Level: %s' % (m['part'], m['level']), '', '## Lessons', '']
+        for i, l in enumerate(m['lessons'], 1):
+            mark = '' if l['slug'] in self.sources else ' (%s)' % self.not_yet(l['slug'])
+            if l['slug'] in self.sources:
+                lines.append('%d. [Lesson %s: %s](lesson:%s)' % (i, l['number'], l['title'], l['slug']))
+            else:
+                lines.append('%d. Lesson %s: %s%s' % (i, l['number'], l['title'], mark))
+        lines += ['', '## %s' % m['mission']['title'], '',
+                  m['mission']['assignment'] + ' The Mission comes after the last lesson and uses only what the lessons taught.', '']
+        if m['number'] in self.missions:
+            lines += ['[Open %s](99_Mission.md)' % m['mission']['title'], '']
+        else:
+            lines += ['(not yet written)', '']
+        lines += ['[Back to the course map](../00_Course_map.md)', '']
+        text = '\n'.join(lines)
+        # links here carry the lesson title already, so drop the "(Lesson n)" suffix
+        text = L.LESSON_LINK.sub(lambda mm: '[%s](%s)' % (mm.group(1), self.link_target(mm.group(2), rel)), text)
+        self.outputs[rel] = text
+        self.titles[rel] = '%s: %s' % (m['label'], m['title'])
+
+    def mission_page(self, m):
+        rel = L.mission_output_rel(m)
+        body = self.missions[m['number']].lstrip('\n')
+        if not body.startswith('# '):
+            self.problems.append('%s: must start with "# <title>"' % L.mission_source_rel(m))
+            return
+        title = '%s: %s' % (m['mission']['title'], m['mission']['assignment'].rstrip('.'))
+        rest = body.split('\n', 1)[1]
+        out = '# %s\n\n%s: %s\n%s\n\n---\n\n[%s overview](00_Module_overview.md)\n' % (
+            title, m['label'], m['title'], rest.rstrip('\n'), m['label'])
+        self.outputs[rel] = self.resolve_links(out, rel, L.mission_source_rel(m))
+        self.titles[rel] = title
+        self.collect_assets(L.mission_source_rel(m), rel)
+
+    def collect_assets(self, src_rel, out_rel):
+        """N5: every picture line of a page names a real, safe file in the source's assets folder."""
+        for alt, target in IMAGE_LINE.findall(self.outputs[out_rel]):
+            where = '%s: picture %s' % (src_rel, target)
+            if len(alt.strip()) < 20:
+                self.problems.append(where + ': alt text missing or under 20 characters')
+            if not IMAGE_TARGET.match(target):
+                self.problems.append(where + ': must be assets/<lowercase-name>.svg or .png')
+                continue
+            src = os.path.join(L.LESSONS_DIR, *(posixpath.dirname(src_rel).split('/') + target.split('/')))
+            if not os.path.isfile(src):
+                self.problems.append(where + ': file not found')
+                continue
+            with open(src, 'rb') as f:
+                data = f.read()
+            if target.endswith('.svg'):
+                text = data.decode('utf-8')
+                if not text.lstrip().startswith('<svg') or SVG_UNSAFE.search(text):
+                    self.problems.append(where + ': SVG must start with <svg and hold no script, event handler, '
+                                         'foreignObject or outside link')
+                if L.EM_DASH in text:
+                    self.problems.append(where + ': contains an em dash')
+            elif not data.startswith(b'\x89PNG\r\n\x1a\n'):
+                self.problems.append(where + ': not a PNG file')
+            if len(data) > 200000:
+                self.problems.append(where + ': over 200 KB')
+            self.assets[posixpath.join(posixpath.dirname(out_rel), target)] = data
+
+    def index_page(self):
+        written = len(self.sources)
+        word = 'released' if self.release else 'written'
+        lines = ['# Northstar Mission Academy: course map', '',
+                 'The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. '
+                 '%d of %d lessons are %s so far.' % (written, len(self.lessons), word), '']
+        for part in self.cur['parts']:
+            mods = [m for m in self.cur['modules'] if m['part'] == part['title']]
+            lines += ['## %s (%s)' % (part['title'], part['level']), '']
+            for m in mods:
+                done = sum(1 for l in m['lessons'] if l['slug'] in self.sources)
+                rel = posixpath.relpath(L.overview_rel(m), L.OUTPUT_ROOT)
+                lines.append('- [%s: %s](%s) · %d of %d lessons %s' % (m['label'], m['title'], rel, done, len(m['lessons']), word))
+            lines.append('')
+        self.outputs[L.INDEX_REL] = '\n'.join(lines)
+        self.titles[L.INDEX_REL] = 'Course map: modules and lessons'
+
+    def doc_key(self, rel):
+        return rel[:-3] + '.html'
+
+    def key_terms(self, slug):
+        """[(term, definition)] from a lesson's "### Key terms" list, in lesson order. Links become their label."""
+        body = self.sources[slug][1]
+        m = KEY_TERMS.search(body)
+        if not m:
+            self.problems.append('%s: no "### Key terms" list' % slug)
+            return []
+        out = []
+        for line in m.group(1).strip().split('\n'):
+            if not line.strip():
+                continue
+            k = KEY_TERM_LINE.match(line.strip())
+            if not k:
+                self.problems.append('%s: key term line not "- **Term:** definition": %r' % (slug, line[:60]))
+                continue
+            term = k.group(1).strip().rstrip(':').strip()
+            definition = MD_LINK.sub(lambda mm: mm.group(1), k.group(2).strip().lstrip(':').strip())
+            if not term or not definition:
+                self.problems.append('%s: empty key term or definition: %r' % (slug, line[:60]))
+                continue
+            out.append((term, definition))
+        return out
+
+    def glossary(self):
+        """Every key term of every written lesson: [term, definition, lesson slug], sorted by term, then map order."""
+        order = {l['slug']: i for i, l in enumerate(self.lessons)}
+        rows = []
+        for slug in self.sources:
+            for term, definition in self.key_terms(slug):
+                rows.append([term, definition, slug])
+        rows.sort(key=lambda r: (r[0].lower(), order[r[2]]))
+        return rows
+
+    def lab_tools(self):
+        with open(LAB_TOOLS, encoding='utf-8') as f:
+            raw = json.load(f)
+        return {'setupDoc': raw['setupDoc'],
+                'needs': [{k: n[k] for k in ('id', 'name', 'first', 'tool', 'url', 'what')} for n in raw['needs']],      # P3
+                'packages': [{k: p[k] for k in ('via', 'name', 'first', 'module', 'source')} for p in raw['packages']],  # P3
+                'tools': [{k: t[k] for k in ('id', 'name', 'where', 'url', 'setup', 'limits', 'doc', 'first', 'use')} for t in raw['tools']]}
+
+    def course_index(self):
+        """07_App/course-v3.js: the course as data for the app. Order is map order; keys inside objects are sorted."""
+        parts = []
+        for part in self.cur['parts']:
+            mods = []
+            for m in [x for x in self.cur['modules'] if x['part'] == part['title']]:
+                lessons = []
+                for l in m['lessons']:
+                    fm = self.sources.get(l['slug'], (self.unreleased.get(l['slug'], {}), ''))[0]
+                    lessons.append({
+                        'slug': l['slug'], 'number': l['number'], 'title': fm.get('title', l['title']),
+                        'doc': self.doc_key(L.output_rel(dict(l, module=m))) if l['slug'] in self.sources else None,
+                        'status': fm.get('status'), 'minutes': fm.get('minutes'),
+                        'concepts': list(fm.get('concepts') or []) if l['slug'] in self.sources else [],
+                    })
+                    if l['slug'] in self.unreleased:   # S6 release only: the app shows "not yet released"
+                        lessons[-1]['unreleased'] = True
+                written = m['number'] in self.missions
+                mods.append({
+                    'number': m['number'], 'label': m['label'], 'slug': m['slug'], 'title': m['title'],
+                    'level': m['level'], 'overview': self.doc_key(L.overview_rel(m)),
+                    'mission': {'title': m['mission']['title'], 'assignment': m['mission']['assignment'],
+                                'doc': self.doc_key(L.mission_output_rel(m)) if written else None,
+                                'seeded': written and SEED_MARK in self.missions[m['number']]},
+                    'lessons': lessons,
+                })
+                if m['number'] in self.tests:
+                    mods[-1]['test'] = self.tests[m['number']]['questions']
+            parts.append({'title': part['title'], 'level': part['level'], 'modules': mods})
+        data = {'version': 1, 'map_version': self.cur.get('version'), 'course_map': self.doc_key(L.INDEX_REL),
+                'parts': parts, 'quizzes': self.quizzes, 'glossary': self.glossary(), 'lab': self.lab_tools()}
+        return COURSE_JS_PREFIX + json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + ';\r\n'
+
+    def generate(self):
+        for l in self.lessons:
+            if l['slug'] in self.sources:
+                self.lesson_page(l)
+        for m in self.cur['modules']:
+            self.overview_page(m)
+            if m['number'] in self.missions:
+                self.mission_page(m)
+        self.index_page()
+        for rel, text in self.outputs.items():
+            if L.EM_DASH in text:
+                self.problems.append('%s: contains an em dash' % rel)
+        self.course_js = self.course_index()
+        if L.EM_DASH in self.course_js:
+            self.problems.append('%s: contains an em dash' % COURSE_JS_REL)
+
+    # ------------------------------------------------------------ write
+    def apply(self, write, dest=None, relinked=()):
+        """dest (S6 release): write there instead of the course folder; relinked = .md files copied into dest whose
+        links to unreleased lessons were made plain text (their docs are re-embedded and rehashed)."""
+        def q(rel):
+            return os.path.join(dest or ROOT, rel)
+
+        def q_bytes(rel):
+            with open(q(rel), 'rb') as f:
+                return f.read()
+        raw = read_bytes(DATA_REL).decode('utf-8')
+        assert raw.startswith(PREFIX) and raw.endswith(';\r\n'), 'unexpected academy-data.js framing'
+        academy = json.loads(raw[len(PREFIX):-3])
+        docs, aliases = academy['docs'], academy['documentAliases']
+        registry = {}
+        if os.path.exists(REGISTRY):
+            with open(REGISTRY, encoding='utf-8') as f:
+                registry = json.load(f)
+
+        new_keys = {rel[:-3] + '.html' for rel in self.outputs}
+        # 1. docs
+        for rel, text in self.outputs.items():
+            docs[rel[:-3] + '.html'] = {'title': self.titles[rel], 'text': text,
+                                        'html': mdrender.render(text, rel, self.assets)}
+        stale = sorted(k for k in docs if k.startswith(L.OUTPUT_ROOT + '/') and k not in new_keys)
+        for k in stale:
+            del docs[k]
+        # 1b. capstones: not generated, but kept in step with their Markdown (text, HTML, hash, manifest)
+        capstones, capstone_changes = [], []
+        for key in sorted(k for k in docs if k.startswith(tuple(r + '/' for r in HAND_ROOTS))):
+            rel = key[:-5] + '.md'
+            if not os.path.exists(q(rel)):
+                continue
+            capstones.append(rel)
+            text = q_bytes(rel).decode('utf-8').replace('\r\n', '\n')
+            if docs[key]['text'] != text:
+                docs[key] = {'title': mdrender.title_of(text), 'text': text, 'html': mdrender.render(text, rel)}
+                capstone_changes.append(rel)
+        relinked_other = []
+        for rel in relinked:      # S6 release: other copied pages whose lesson links became plain text
+            key = rel[:-3] + '.html'
+            if key in docs and rel not in capstones:
+                text = q_bytes(rel).decode('utf-8').replace('\r\n', '\n')
+                docs[key] = {'title': docs[key]['title'], 'text': text, 'html': mdrender.render(text, rel)}
+                relinked_other.append(rel)
+        # 2. aliases: every earlier path of a lesson points at its current path
+        changes = []
+        for l in self.lessons:
+            if l['slug'] not in self.sources:
+                continue
+            key = L.output_rel(l)[:-3] + '.html'
+            entry = registry.setdefault(l['slug'], {'current': key, 'previous': []})
+            if entry['current'] != key:
+                entry['previous'].append(entry['current'])
+                changes.append('%s: %s -> %s' % (l['slug'], entry['current'], key))
+                entry['current'] = key
+            for old in entry['previous']:
+                if old != key:
+                    aliases[old] = key
+        for k, v in list(aliases.items()):        # never leave an alias pointing at a removed lesson path
+            if v in stale and k not in docs:
+                slug = next((s for s, e in registry.items() if v in e['previous']), None)
+                if slug:
+                    aliases[k] = registry[slug]['current']
+        for k in [k for k in aliases if k in docs]:   # a path that is a live doc again (lesson moved back) is not an alias
+            del aliases[k]
+        dropped_aliases = sorted(k for k, v in aliases.items() if v not in docs)   # S2b: never keep an alias to a removed doc
+        for k in dropped_aliases:
+            del aliases[k]
+        # 3. hashes
+        hashes = {k: sha(d['text'].encode('utf-8')) for k, d in docs.items()}
+
+        report = {'lessons': len(self.sources), 'pages': len(self.outputs), 'renamed': changes,
+                  'removed_docs': stale, 'stale_files': [],
+                  'capstones': capstone_changes, 'dropped_aliases': dropped_aliases, 'assets': len(self.assets)}
+        if not write:
+            return report
+
+        for rel, text in self.outputs.items():
+            data = text.replace('\n', '\r\n').encode('utf-8')
+            if not os.path.exists(q(rel)) or q_bytes(rel) != data:
+                os.makedirs(os.path.dirname(q(rel)), exist_ok=True)
+                with open(q(rel), 'wb') as f:
+                    f.write(data)
+        for rel, data in self.assets.items():
+            if not os.path.exists(q(rel)) or q_bytes(rel) != data:
+                os.makedirs(os.path.dirname(q(rel)), exist_ok=True)
+                with open(q(rel), 'wb') as f:
+                    f.write(data)
+        os.makedirs(os.path.dirname(q(HASHES_REL)), exist_ok=True)
+        with open(q(DATA_REL), 'wb') as f:
+            f.write((PREFIX + json.dumps(academy, ensure_ascii=False) + ';\r\n').encode('utf-8'))
+        with open(q(HASHES_REL), 'wb') as f:
+            f.write(dump_crlf_json(hashes))
+        course_js = self.course_js.encode('utf-8')
+        if not os.path.exists(q(COURSE_JS_REL)) or q_bytes(COURSE_JS_REL) != course_js:
+            with open(q(COURSE_JS_REL), 'wb') as f:
+                f.write(course_js)
+        if dest is None:          # the path registry belongs to the working folder; a release never writes it
+            os.makedirs(os.path.dirname(REGISTRY), exist_ok=True)
+            with open(REGISTRY, 'w', encoding='utf-8', newline='\n') as f:
+                json.dump(registry, f, indent=2, sort_keys=True)
+                f.write('\n')
+
+        # 4. manifest: the build owns 08_Lessons, the app data, the hashes, the course index and the app entry points
+        manifest = json.loads(read_bytes(MANIFEST_REL))
+        for k in [k for k in manifest if k.startswith(L.OUTPUT_ROOT + '/')]:
+            if k not in self.outputs and k not in self.assets:
+                del manifest[k]
+        for dirpath, _d, files in os.walk(q(L.OUTPUT_ROOT)):
+            for name in files:
+                rel = os.path.relpath(os.path.join(dirpath, name), dest or ROOT).replace(os.sep, '/')
+                if rel not in self.outputs and rel not in self.assets:
+                    report['stale_files'].append(rel)
+        for rel in sorted(self.outputs) + sorted(self.assets) + capstones + relinked_other + [DATA_REL, HASHES_REL, COURSE_JS_REL] + APP_FILES:
+            manifest[rel] = sha(q_bytes(rel))
+        with open(q(MANIFEST_REL), 'wb') as f:
+            f.write(dump_crlf_json(manifest))
+        return report
+
+
+def release(dest):
+    """S6: build.py --release DEST. Returns the exit code."""
+    b = Build(release=True)
+    if b.problems:
+        print('BUILD FAILED, nothing written:')
+        print('\n'.join('  ' + x for x in b.problems))
+        return 1
+    counts = ', '.join('%d %s' % (n, s) for s, n in sorted(b.status_counts.items(), key=lambda x: str(x[0])))
+    if not b.sources:
+        print('RELEASE REFUSED, nothing written: 0 of %d lessons have status reviewed or published (%s).'
+              % (len(b.lessons), counts))
+        print('Mark at least one lesson "status: reviewed" in its front matter first. The working folder is unchanged.')
+        return RELEASE_REFUSED
+    root = os.path.normcase(os.path.realpath(ROOT))
+    dest = os.path.realpath(dest)
+    if os.path.normcase(dest) == root or os.path.normcase(dest).startswith(root + os.sep):
+        print('RELEASE FAILED, nothing written: DEST must be outside the course folder: ' + dest)
+        return 1
+    if os.path.exists(dest) and (not os.path.isdir(dest) or os.listdir(dest)):
+        print('RELEASE FAILED, nothing written: DEST must not exist or be an empty folder: ' + dest)
+        return 1
+    b.generate()
+    if b.problems:
+        print('BUILD FAILED, nothing written:')
+        print('\n'.join('  ' + x for x in b.problems))
+        return 1
+    # Every file copied as is must match the working manifest, so DEST's manifest is true without rehashing it.
+    manifest = json.loads(read_bytes(MANIFEST_REL))
+    copy = sorted(k for k in manifest if not k.startswith(L.OUTPUT_ROOT + '/')
+                  and k not in (DATA_REL, HASHES_REL, COURSE_JS_REL))
+    bad = [k for k in copy if not os.path.exists(p(k)) or sha(read_bytes(k)) != manifest[k]]
+    if bad:
+        print('RELEASE FAILED, nothing written: the working folder does not match its manifest (run build.py and '
+              'test_all.py first): ' + ', '.join(bad[:5]))
+        return 1
+    relinked = []
+    for rel in copy:
+        data = read_bytes(rel)
+        if rel.endswith('.md'):
+            text = data.decode('utf-8')
+            new = b.strip_unreleased(text, rel)
+            if new != text:
+                relinked.append(rel)
+                data = new.encode('utf-8')
+        os.makedirs(os.path.dirname(os.path.join(dest, rel)), exist_ok=True)
+        with open(os.path.join(dest, rel), 'wb') as f:
+            f.write(data)
+    r = b.apply(True, dest=dest, relinked=relinked)
+    print('Released %d of %d lessons (%s) into %s: %d pages, %d files copied, %d copied pages relinked.'
+          % (r['lessons'], len(b.lessons), counts, dest, r['pages'], len(copy), len(relinked)))
+    for rel in relinked:
+        print('  links to unreleased lessons made plain text: ' + rel)
+    return 0
+
+
+def main():
+    if '--release' in sys.argv:
+        i = sys.argv.index('--release')
+        if i + 1 >= len(sys.argv) or sys.argv[i + 1].startswith('--') or '--check' in sys.argv:
+            print('Usage: python build.py --release DEST')
+            sys.exit(1)
+        sys.exit(release(sys.argv[i + 1]))
+    write = '--check' not in sys.argv
+    b = Build()
+    b.generate()
+    if b.problems:
+        print('BUILD FAILED, nothing written:')
+        print('\n'.join('  ' + x for x in b.problems))
+        sys.exit(1)
+    r = b.apply(write)
+    print('%s %d lessons into %d pages.' % ('Built' if write else 'Checked', r['lessons'], r['pages']))
+    for c in r['renamed']:
+        print('  renamed (old path kept as alias): ' + c)
+    for c in r['capstones']:
+        print('  hand-written page re-embedded from its Markdown: ' + c)
+    for k in r['dropped_aliases']:
+        print('  alias dropped, its doc is gone: ' + k)
+    for k in r['removed_docs']:
+        print('  removed doc no longer generated: ' + k)
+    for f in r['stale_files']:
+        print('  STALE FILE (delete it by hand, then rebuild): ' + f)
+    if r['stale_files']:
+        sys.exit(2)
+
+
+if __name__ == '__main__':
+    main()

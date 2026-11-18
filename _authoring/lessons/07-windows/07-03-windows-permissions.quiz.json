@@ -1,0 +1,446 @@
+{
+  "lesson": "windows-permissions",
+  "sections": {
+    "NTFS and inheritance": [
+      {
+        "type": "choice",
+        "prompt": "A file's icacls line reads BUILTIN\\Users:(I)(RX). Where did the entry come from?",
+        "options": [
+          "It was set on the file by its owner",
+          "It was inherited from the parent folder",
+          "It is a default every file gets from Users",
+          "It was copied from the share permissions"
+        ],
+        "answer": 1,
+        "explanation": "(I) marks an inherited entry."
+      },
+      {
+        "type": "choice",
+        "prompt": "What can members of Users do to that file?",
+        "options": [
+          "Read it and run it if it's a program, but not change or delete it",
+          "Read, change and delete it, but not change its permissions",
+          "Only list its name; reading needs an explicit entry",
+          "Everything, because inherited entries grant Full control"
+        ],
+        "answer": 0,
+        "explanation": "RX is read and execute."
+      },
+      {
+        "type": "choice",
+        "prompt": "You break inheritance on a folder with /inheritance:d. Does that remove any access?",
+        "options": [
+          "Yes; every inherited entry is deleted at once",
+          "No; it copies the inherited entries onto the folder as explicit ones",
+          "Yes; only SYSTEM and Administrators are kept",
+          "No; the inherited entries stay marked (I)"
+        ],
+        "answer": 1,
+        "explanation": "In the Q3 output every entry was still there without (I). Access changes only when you remove entries afterward."
+      },
+      {
+        "type": "choice",
+        "prompt": "A folder has an inherited deny and an explicit allow for Contractors, both for Modify. Can a contractor modify files there?",
+        "options": [
+          "No; a deny always beats an allow wherever it sits",
+          "No; inherited entries are checked first",
+          "Only if the contractor is also in Users",
+          "Yes; explicit entries are checked first, so the allow grants it"
+        ],
+        "answer": 3,
+        "explanation": "The explicit allow is reached first and grants the access before the inherited deny is considered."
+      }
+    ],
+    "Share permissions and UAC": [
+      {
+        "type": "choice",
+        "prompt": "A share grants Everyone: Full and NTFS grants Researchers: Read. What can a researcher do over the network?",
+        "options": [
+          "Read only",
+          "Full control",
+          "Modify",
+          "Nothing at all"
+        ],
+        "answer": 0,
+        "explanation": "Effective access over the network is the more restrictive of share (Full) and NTFS (Read)."
+      },
+      {
+        "type": "choice",
+        "prompt": "And sitting at the server?",
+        "options": [
+          "Full control, because the share allows it",
+          "Modify, the sum of both layers",
+          "Read only, because only NTFS applies",
+          "Nothing, because shares block local access"
+        ],
+        "answer": 2,
+        "explanation": "Only NTFS applies at the machine."
+      },
+      {
+        "type": "choice",
+        "prompt": "ConsentPromptBehaviorAdmin is 0. What does an administrator see when a program asks for administrator rights?",
+        "options": [
+          "Nothing; Windows elevates without prompting",
+          "A consent prompt on the secure desktop",
+          "A prompt for an administrator's password",
+          "A warning in the notification area"
+        ],
+        "answer": 0,
+        "explanation": "Any program an administrator runs, malware included, can take full administrator rights silently."
+      },
+      {
+        "type": "choice",
+        "prompt": "Microsoft doesn't treat UAC as a security boundary. What does that mean for daily accounts?",
+        "options": [
+          "Turn UAC off, since it gives no protection",
+          "Set ConsentPromptBehaviorAdmin to 0 to cut prompts",
+          "Do daily work in standard accounts; use admin accounts only for administration",
+          "Use the built-in Administrator so UAC never applies"
+        ],
+        "answer": 2,
+        "explanation": "UAC is designed to prevent unwanted changes without consent, not to stop determined code already running as an administrator."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Read a folder you own": [
+      {
+        "type": "choice",
+        "prompt": "Which mark do most or all entries on Documents carry?",
+        "options": [
+          "(I)",
+          "(OI)(CI)",
+          "(F)",
+          "(DENY)"
+        ],
+        "answer": 0,
+        "explanation": "They are usually all inherited from your user profile folder."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which accounts typically have full access (F) on Documents?",
+        "options": [
+          "Everyone and Authenticated Users",
+          "Only your own account, nobody else",
+          "BUILTIN\\Users and the Guests group",
+          "SYSTEM, Administrators and your own account"
+        ],
+        "answer": 3,
+        "explanation": "Your exact list may differ; it's right if you sorted inherited from explicit entries."
+      },
+      {
+        "type": "self",
+        "prompt": "List each entry on your Documents folder as inherited or explicit, with its rights code.",
+        "expected": "For example: NT AUTHORITY\\SYSTEM (I)(OI)(CI)(F) inherited; BUILTIN\\Administrators (I)(OI)(CI)(F) inherited; your account (I)(OI)(CI)(F) inherited",
+        "explanation": "Don't paste it anywhere public: it shows your user and computer name."
+      }
+    ],
+    "Part 2: Trace inheritance to the root": [
+      {
+        "type": "choice",
+        "prompt": "Which root entry passes Modify down to new folders?",
+        "options": [
+          "BUILTIN\\Users:(OI)(CI)(RX)",
+          "Authenticated Users:(OI)(CI)(IO)(M)",
+          "Authenticated Users:(AD)",
+          "BUILTIN\\Administrators:(OI)(CI)(F)"
+        ],
+        "answer": 1,
+        "explanation": "It doesn't apply to C:\\ itself, but a new folder directly under C:\\ gets it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two lines does a new folder directly under C:\\ get from it?",
+        "options": [
+          "Authenticated Users:(I)(M) and Authenticated Users:(I)(OI)(CI)(IO)(M)",
+          "Authenticated Users:(M) and Authenticated Users:(OI)(CI)(M)",
+          "Users:(I)(RX) and Users:(I)(OI)(CI)(RX)",
+          "Authenticated Users:(I)(F) and SYSTEM:(I)(F)"
+        ],
+        "answer": 0,
+        "explanation": "One for the folder and one to pass down, exactly what C:\\NorthstarLab got."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does that mean for the new folder?",
+        "options": [
+          "Only administrators can create files in it",
+          "Every signed-in user can modify it and everything created inside",
+          "Only the folder's creator can read it",
+          "Signed-in users can read it but not change it"
+        ],
+        "answer": 1,
+        "explanation": "If your root lacks that entry, a new folder won't get it."
+      }
+    ],
+    "Part 3: Decode a rights number": [
+      {
+        "type": "fill",
+        "prompt": "What does '{0:X8}' -f 268435456 print?",
+        "accepted": [
+          "10000000",
+          "0x10000000"
+        ],
+        "explanation": "Generic all: the generic form of Full control (GA in icacls)."
+      },
+      {
+        "type": "fill",
+        "prompt": "What does '{0:X8}' -f -536805376 print?",
+        "accepted": [
+          "E0010000",
+          "0xE0010000"
+        ],
+        "explanation": "Generic read, write and execute plus delete."
+      },
+      {
+        "type": "choice",
+        "prompt": "E0010000 is the generic form of which permission?",
+        "options": [
+          "Full control",
+          "Read and execute",
+          "Write only",
+          "Modify"
+        ],
+        "answer": 3,
+        "explanation": "E is 8 + 4 + 2 (read, write, execute) and 00010000 is delete."
+      },
+      {
+        "type": "choice",
+        "prompt": "Using the bit split, what is A0000000?",
+        "options": [
+          "Read plus execute",
+          "Read plus write",
+          "Write plus all",
+          "Execute plus delete"
+        ],
+        "answer": 0,
+        "explanation": "A is 8 (read) + 2 (execute)."
+      }
+    ],
+    "Part 4: Predict allow versus deny": [
+      {
+        "type": "choice",
+        "prompt": "(a) Sam opens Plan.txt to read it. What happens?",
+        "options": [
+          "Refused at entry 1",
+          "Granted by entry 3",
+          "Granted by entry 2",
+          "Refused at entry 3"
+        ],
+        "answer": 2,
+        "explanation": "Entry 1 denies only Write, which Sam didn't ask for, so Windows moves on, and entry 2's Modify covers reading."
+      },
+      {
+        "type": "choice",
+        "prompt": "(b) Sam opens it to write. What happens?",
+        "options": [
+          "Refused at entry 1",
+          "Granted by entry 2",
+          "Granted by entry 3",
+          "Refused at entry 2"
+        ],
+        "answer": 0,
+        "explanation": "Entry 1 denies a right Sam asked for."
+      },
+      {
+        "type": "choice",
+        "prompt": "(c) Sam leaves Contractors and tries to write again. What happens?",
+        "options": [
+          "Refused at entry 1",
+          "Refused at entry 3",
+          "Granted by entry 2",
+          "Granted by entry 3"
+        ],
+        "answer": 2,
+        "explanation": "Entry 1 no longer matches."
+      },
+      {
+        "type": "choice",
+        "prompt": "(d) The entries are stored in the order 2, 1, 3. Does the answer to (b) change?",
+        "options": [
+          "Yes; entry 2 comes first and grants every right Sam asked for",
+          "No; a deny always wins whatever its place",
+          "No; Windows sorts the entries before checking",
+          "Yes; entry 3 now refuses the write"
+        ],
+        "answer": 0,
+        "explanation": "Windows stops before it reaches the deny. That's why tools keep denies above allows."
+      }
+    ],
+    "Part 5: Work out effective access through a share": [
+      {
+        "type": "choice",
+        "prompt": "(a) What can Ali (Researchers) do over the network?",
+        "options": [
+          "Change",
+          "Modify",
+          "Full control",
+          "Read"
+        ],
+        "answer": 3,
+        "explanation": "The share allows Change, but NTFS allows only Read."
+      },
+      {
+        "type": "choice",
+        "prompt": "(b) What can Bea (Editors) do over the network?",
+        "options": [
+          "Read only, nothing more over the network",
+          "Read, write and delete, but not change permissions",
+          "Full control, including permissions",
+          "Write only, without reading"
+        ],
+        "answer": 1,
+        "explanation": "Change and Modify both allow those, and neither lets her change permissions."
+      },
+      {
+        "type": "choice",
+        "prompt": "(c) What can Bea do sitting at the server?",
+        "options": [
+          "Modify",
+          "Read",
+          "Change",
+          "Full control"
+        ],
+        "answer": 0,
+        "explanation": "Only NTFS applies at the server."
+      },
+      {
+        "type": "choice",
+        "prompt": "(d) The share becomes Everyone: Read. What can Bea do over the network now?",
+        "options": [
+          "Modify",
+          "Read",
+          "Change",
+          "Nothing"
+        ],
+        "answer": 1,
+        "explanation": "Now the share is the more restrictive layer."
+      }
+    ],
+    "Part 6: List the shares": [
+      {
+        "type": "choice",
+        "prompt": "Which shares are administrative?",
+        "options": [
+          "NSLabReports, C$ and IPC$",
+          "Only C$ and no other share",
+          "Every share ending in a letter",
+          "ADMIN$, C$ and IPC$"
+        ],
+        "answer": 3,
+        "explanation": "The ones ending in $ with descriptions like Remote Admin, Default share and Remote IPC."
+      },
+      {
+        "type": "choice",
+        "prompt": "Is NSLabReports an administrative share?",
+        "options": [
+          "No, it is a normal share",
+          "Yes, like every share",
+          "Only on a Windows server",
+          "Only before the cleanup"
+        ],
+        "answer": 0,
+        "explanation": "It appears only if you haven't run the cleanup yet."
+      },
+      {
+        "type": "choice",
+        "prompt": "When does D$ appear?",
+        "options": [
+          "Always, next to C$",
+          "Only on a work PC",
+          "Only if you have a D: drive",
+          "Only in an Administrator window"
+        ],
+        "answer": 2,
+        "explanation": "You get one drive share per fixed drive."
+      }
+    ],
+    "Part 7: Read your UAC settings": [
+      {
+        "type": "fill",
+        "prompt": "What is the default value of ConsentPromptBehaviorAdmin?",
+        "accepted": [
+          "5",
+          "five"
+        ],
+        "explanation": "The test machine's 0 was a difference worth writing down."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is the default value of ConsentPromptBehaviorUser?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "Defaults: EnableLUA 1, ConsentPromptBehaviorAdmin 5, ConsentPromptBehaviorUser 3, PromptOnSecureDesktop 1."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your four values and mark each as default or not.",
+        "expected": "For example: EnableLUA 1 (default), ConsentPromptBehaviorAdmin 5 (default), ConsentPromptBehaviorUser 3 (default), PromptOnSecureDesktop 1 (default)",
+        "explanation": "Any differences are worth writing down, as the test machine's 0 and 0 were."
+      }
+    ],
+    "Part 8: Compare integrity levels": [
+      {
+        "type": "choice",
+        "prompt": "What does the normal window show?",
+        "options": [
+          "Medium Mandatory Level (S-1-16-8192)",
+          "High Mandatory Level (S-1-16-12288)",
+          "Low Mandatory Level",
+          "No Mandatory Label line"
+        ],
+        "answer": 0,
+        "explanation": "The administrator window shows High Mandatory Level."
+      },
+      {
+        "type": "choice",
+        "prompt": "Both windows show High. What does that mean?",
+        "options": [
+          "Everything is normal for an administrator account",
+          "The normal window was opened by a standard user",
+          "Your account elevates without a split token; worth investigating",
+          "PowerShell always runs at High integrity"
+        ],
+        "answer": 2,
+        "explanation": "Check your Part 7 values and whether you're signed in as the built-in Administrator."
+      }
+    ],
+    "Part 9: Finish the lockdown": [
+      {
+        "type": "fill",
+        "prompt": "How many explicit entries does Q3 keep after the removal?",
+        "accepted": [
+          "4",
+          "four"
+        ],
+        "explanation": "nslab-user deny Write, nslab-user Read with (OI)(CI), Administrators Full and SYSTEM Full."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which entry does results.txt lose?",
+        "options": [
+          "Its inherited Authenticated Users Modify entry",
+          "Its inherited Read for nslab-user",
+          "Its inherited Full for SYSTEM",
+          "Its inherited Full for Administrators"
+        ],
+        "answer": 0,
+        "explanation": "The file follows Q3."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't the deny appear on results.txt?",
+        "options": [
+          "icacls hides deny entries on files",
+          "Deny entries only apply to folders over a share",
+          "The deny was removed with Authenticated Users",
+          "It has no (OI) flag, so files don't inherit it"
+        ],
+        "answer": 3,
+        "explanation": "Now only administrators and SYSTEM can change the results, which was the goal."
+      }
+    ]
+  }
+}

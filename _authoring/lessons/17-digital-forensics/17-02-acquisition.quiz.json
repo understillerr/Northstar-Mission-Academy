@@ -1,0 +1,306 @@
+{
+  "lesson": "acquisition",
+  "sections": {
+    "Live and offline acquisition": [
+      {
+        "type": "choice",
+        "prompt": "ws21 is running and will be reimaged. Why capture its memory before shutting it down?",
+        "options": [
+          "Memory capture is faster than disk imaging",
+          "Shutdown would change the disk's SHA-256",
+          "A running disk can't be imaged at all",
+          "Shutdown would destroy its memory"
+        ],
+        "answer": 3,
+        "explanation": "Capture memory first, then shut down and acquire the disk offline."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which record must jdoe make about ws21's live capture?",
+        "options": [
+          "Only the final SHA-256, since that proves the capture is complete",
+          "Its time window, tool and version, and the changes collection caused",
+          "A statement that the capture is a frozen, complete view of memory",
+          "Only the shutdown time, since memory isn't evidence until it's on disk"
+        ],
+        "answer": 1,
+        "explanation": "The capture isn't a frozen or complete view; the shutdown time goes in too."
+      },
+      {
+        "type": "choice",
+        "prompt": "files02 is already off. Should jdoe boot it to make its disk easier to copy?",
+        "options": [
+          "No: booting changes the disk and can't recover the lost memory",
+          "Yes: a running system is always easier to image completely",
+          "Yes, as long as jlee records the boot time afterwards",
+          "No: files02 must stay off until legal counsel approves"
+        ],
+        "answer": 0,
+        "explanation": "Keep it off and acquire its storage offline."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should jlee record about files02's missing memory?",
+        "options": [
+          "That it ran no malware, since nothing was captured",
+          "That none exists, drawing no conclusion about its running state",
+          "That memory was captured but lost during the shutdown",
+          "Nothing, since absent evidence needs no record"
+        ],
+        "answer": 1,
+        "explanation": "No memory acquisition exists for files02; its absence proves nothing."
+      }
+    ],
+    "Volatile evidence and memory": [
+      {
+        "type": "choice",
+        "prompt": "In the typical order of volatility, where do memory and disk fall?",
+        "options": [
+          "Disk comes before memory",
+          "They share the same place",
+          "Order depends on disk size",
+          "Memory comes before disk"
+        ],
+        "answer": 3,
+        "explanation": "Collect the more volatile source first."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of these can memory hold that may never reach disk?",
+        "options": [
+          "Encryption keys or decrypted data",
+          "The filesystem's superblock",
+          "The disk's partition table",
+          "Files already saved to disk"
+        ],
+        "answer": 0,
+        "explanation": "Also running processes, network connections and command lines. Recovery isn't guaranteed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why must jdoe document a live capture's timing and changes even when it succeeds?",
+        "options": [
+          "A successful capture still needs a second capture to confirm it",
+          "Memory images have no hash, so notes are the only integrity check",
+          "The capture changed the system while the system was also changing",
+          "Courts only accept captures that list every running process"
+        ],
+        "answer": 2,
+        "explanation": "Timing and notes let jlee tell collection activity from incident activity."
+      }
+    ],
+    "Disk images and write protection": [
+      {
+        "type": "choice",
+        "prompt": "Why is comparing an E01 container's SHA-256 with a raw image's the wrong integrity test?",
+        "options": [
+          "They contain different bytes, so the hashes never match",
+          "E01 files can only be hashed with MD5",
+          "Raw images change every time they're read",
+          "SHA-256 can't handle files above 4 GB"
+        ],
+        "answer": 0,
+        "explanation": "An E01 wraps the evidence in container structure and may compress it."
+      },
+      {
+        "type": "choice",
+        "prompt": "How should an E01 segment set be verified instead?",
+        "options": [
+          "By renaming it to .img and hashing it with sha256sum",
+          "By comparing its file size with the raw image's file size",
+          "With a compatible tool that checks the decoded data against the digest stored in the container",
+          "By opening it in a hex editor and checking the first 8 bytes"
+        ],
+        "answer": 2,
+        "explanation": "Then compare the decoded data's hash with the raw image's."
+      },
+      {
+        "type": "choice",
+        "prompt": "After the forced check, the source still verifies but the working copy doesn't. Was the preserved source damaged?",
+        "options": [
+          "No: the source still verifies, so it's unchanged",
+          "Yes: any failed copy means the source was touched",
+          "Yes, unless the check reported zero errors",
+          "No: e2fsck can never change any image"
+        ],
+        "answer": 0,
+        "explanation": "The check changed only the copy."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should jlee keep and record after the forced check?",
+        "options": [
+          "Only the working copy, since it now has the newest filesystem state",
+          "Only the source's digest, since the copy is no longer evidence",
+          "A repaired copy of the source made with the same e2fsck options",
+          "The source, its digest, the copy's before and after digests and the commands"
+        ],
+        "answer": 3,
+        "explanation": "And label the checked image as a modified working copy."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Let `dd` protect an existing copy": [
+      {
+        "type": "choice",
+        "prompt": "What does conv=excl do when working.img already exists?",
+        "options": [
+          "Overwrites it and prints a warning about the old copy",
+          "Refuses to overwrite it, exits nonzero and writes nothing",
+          "Appends the source to the end of the existing file",
+          "Renames the old copy and writes a fresh one beside it"
+        ],
+        "answer": 1,
+        "explanation": "A mistyped destination can't silently replace evidence or an earlier copy."
+      },
+      {
+        "type": "fill",
+        "prompt": "What exit status did dd return in the real run?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "Any nonzero status means it failed; working.img still verifies."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do you do to make a fresh copy?",
+        "options": [
+          "Choose a new name and record it",
+          "Delete working.img and rerun dd",
+          "Drop conv=excl from the command",
+          "Run dd as root to force the write"
+        ],
+        "answer": 0,
+        "explanation": "Never reuse a name that already holds a copy."
+      }
+    ],
+    "Part 2: Find what the check changed": [
+      {
+        "type": "choice",
+        "prompt": "Which kind of superblock fields differ between the source and the checked copy?",
+        "options": [
+          "Inode and block counts, because files were repaired",
+          "Fields that record the check itself, like Last checked",
+          "The filesystem's features and its block size",
+          "Nothing: diff prints no lines for these two images"
+        ],
+        "answer": 1,
+        "explanation": "Last write time and Last checked move; Checksum changes with them."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the Checksum field change?",
+        "options": [
+          "The check recomputed it over every file in the image",
+          "dumpe2fs writes a new checksum each time it reads",
+          "It's the image's SHA-256 stored inside the superblock",
+          "It's the superblock's own checksum, which changes when any other field does"
+        ],
+        "answer": 3,
+        "explanation": "It changes whenever any other superblock field does."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why might Lifetime writes not show a change?",
+        "options": [
+          "dumpe2fs rounds it, so a small addition may not show",
+          "The check never writes anything to the disk",
+          "It only counts writes made while mounted",
+          "It resets to zero after every forced check"
+        ],
+        "answer": 0,
+        "explanation": "In the real run it went from 53 kB to 61 kB."
+      },
+      {
+        "type": "fill",
+        "prompt": "What exit status does diff print here?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "diff exits 1 when its inputs differ."
+      }
+    ],
+    "Part 3: Show that a file name doesn't make an E01": [
+      {
+        "type": "choice",
+        "prompt": "The copy named .E01 has the same digest as the source. Why?",
+        "options": [
+          "E01 files are hashed without their header",
+          "sha256sum ignores the file's extension",
+          "Renaming or copying changes no byte",
+          "The copy was compressed to the same size"
+        ],
+        "answer": 2,
+        "explanation": "The content is still a raw ext4 image."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which three letters start a real E01 segment file?",
+        "accepted": [
+          "EVF",
+          "the EVF signature"
+        ],
+        "explanation": "Followed by the bytes 09 0d 0a ff 00."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does xxd show for the two bytes at offset 1,080?",
+        "options": [
+          "53ef",
+          "ef53",
+          "4556",
+          "0000"
+        ],
+        "answer": 0,
+        "explanation": "ext4's magic number 0xEF53, stored least significant byte first."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's the rule the part teaches?",
+        "options": [
+          "Always rename evidence to match the tool you'll use",
+          "Hash a file only after giving it the right extension",
+          "Describe evidence by its content, never by its extension",
+          "Treat any .E01 file as compressed until proven raw"
+        ],
+        "answer": 2,
+        "explanation": "And never rename evidence to a format it isn't."
+      }
+    ],
+    "Part 4: Write the examination note and the next requests": [
+      {
+        "type": "choice",
+        "prompt": "Which result lines does the verification print?",
+        "options": [
+          "source.img: OK and working.img: FAILED",
+          "source.img: FAILED and working.img: OK",
+          "Both files print OK",
+          "Both files print FAILED"
+        ],
+        "answer": 0,
+        "explanation": "Then a warning that one checksum didn't match."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the run establish about Northstar's real disks?",
+        "options": [
+          "That ws21's disk was acquired completely and verified",
+          "That portal01's image would fail the same forced check",
+          "That files02's export volume has no superblock changes",
+          "Nothing: it says nothing about ws21's or portal01's real acquisitions"
+        ],
+        "answer": 3,
+        "explanation": "working.img is a modified lab derivative, not a repair of incident evidence."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your note for jlee (150 words or fewer) and your two requests to jdoe.",
+        "expected": "Observations: source.img, a 64 MiB lab ext4 image built from seed/, still verifies against the SHA-256 recorded at creation. dd conv=excl copied it to working.img; the digests matched. e2fsck -f -y ran on working.img only: exit 0, no errors. working.img now fails against its pre-check digest. Inference, high confidence: the check changed working.img, because it was the only command that wrote to it between the two digests. working.img is a modified lab derivative, not a repair of incident evidence. Requests: For ws21's memory capture, what tool and version ran, from what media, between what times in what time zone, with what errors, and what digest was recorded? For files02, what was its power state on arrival, was a memory capture considered, and what method, scope and digest does the export volume's acquisition record show?",
+        "explanation": "Check: each observation tied to a command, one inference with confidence, nothing claimed about Northstar, two questions."
+      }
+    ]
+  }
+}

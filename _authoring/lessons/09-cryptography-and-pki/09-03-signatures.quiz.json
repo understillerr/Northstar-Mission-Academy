@@ -1,0 +1,398 @@
+{
+  "lesson": "signatures",
+  "sections": {
+    "Signatures and key exchange": [
+      {
+        "type": "choice",
+        "prompt": "The changed archive passes sha256sum -c but fails signature verification. Why does the checksum pass?",
+        "options": [
+          "sha256sum -c ignores files signed with Ed25519",
+          "The regenerated SHA256SUMS describes the changed archive",
+          "The archive change didn't alter any of its bytes",
+          "The checksum was computed over the old manifest"
+        ],
+        "answer": 1,
+        "explanation": "The original signature was made over different manifest bytes, so it fails."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't re-signing with the replacement lab key fix the failure?",
+        "options": [
+          "It doesn't verify against the Northstar public key the partner kept",
+          "A manifest can only be signed once, so the second signature is ignored",
+          "The replacement key signs the archive, not the manifest",
+          "Ed25519 signatures expire one day after they are made"
+        ],
+        "answer": 0,
+        "explanation": "A signature made with a different private key doesn't verify against the trusted public key."
+      },
+      {
+        "type": "choice",
+        "prompt": "Both X25519 results match. What does that demonstrate?",
+        "options": [
+          "Identity: each side proved who it is to the other",
+          "Agreement: both sides derived the same shared secret",
+          "Integrity: the messages arrived without changes",
+          "Secrecy: no one else can ever derive that secret"
+        ],
+        "answer": 1,
+        "explanation": "Agreement, not identity."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does bare X25519 still lack?",
+        "options": [
+          "A shared secret both sides know",
+          "A public key for each endpoint",
+          "A way to derive the same secret",
+          "Authentication of the endpoints"
+        ],
+        "answer": 3,
+        "explanation": "An active intermediary could swap in its own public value; it needs an authenticated surrounding protocol."
+      }
+    ],
+    "Randomness and passwords": [
+      {
+        "type": "choice",
+        "prompt": "Why does the clock-seeded lab code repeat?",
+        "options": [
+          "The same seed gives the same first output",
+          "The clock only counts up to one million",
+          "random.Random keeps a list of used codes",
+          "Six-digit codes wrap around every minute"
+        ],
+        "answer": 0,
+        "explanation": "Anyone who can guess the seed can reproduce the code."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does a CSPRNG not remove the need to limit attempts against a six-digit code?",
+        "options": [
+          "A CSPRNG repeats its codes after a few hours",
+          "A CSPRNG is seeded from the clock as well",
+          "Six digits still allow only one million values",
+          "Attempt limits are what make the CSPRNG secure"
+        ],
+        "answer": 2,
+        "explanation": "Expiry, single use and attempt limits stay necessary."
+      },
+      {
+        "type": "choice",
+        "prompt": "What must be stored alongside a password verifier?",
+        "options": [
+          "Algorithm identifier, cost parameters, salt and derived verifier",
+          "The password itself, encrypted with the server's own key",
+          "Only the salt, since the algorithm is fixed for the service",
+          "The user's last login time and the number of failed tries"
+        ],
+        "answer": 0,
+        "explanation": "Everything needed to recompute and compare the verifier."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is a different salt needed for each password record?",
+        "options": [
+          "So the password can be recovered later if the user forgets it",
+          "So the hash runs faster for users with short passwords",
+          "So equal passwords give different records and one precomputed result can't serve them all",
+          "So the salt can be used as the user's account number"
+        ],
+        "answer": 2,
+        "explanation": "Different salts make equal passwords produce different records."
+      }
+    ],
+    "Password cracking: why fast hashes fall to offline attacks": [
+      {
+        "type": "choice",
+        "prompt": "Why does an account lockout fail to slow offline checks against a copied password database?",
+        "options": [
+          "Offline checks run on the attacker's machine and never reach the service",
+          "Lockouts reset every hour, so the attacker just waits between batches",
+          "The copied database holds no record of failed login attempts",
+          "Lockouts only apply to accounts that have MFA turned on"
+        ],
+        "answer": 0,
+        "explanation": "They never pass through the login endpoint or its lockout logic."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the lesson's timing comparison establish?",
+        "options": [
+          "How long a real password will survive an offline attack",
+          "That scrypt is slower than SHA-256 on every possible machine",
+          "That a 128 MiB scrypt call is too slow for a login service",
+          "One scrypt call costs far more than one SHA-256 on that machine"
+        ],
+        "answer": 3,
+        "explanation": "It's one local measurement."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can't that timing predict how long a real password will survive?",
+        "options": [
+          "The timing was measured in Python, which is slower than an attacker's tools",
+          "Survival also depends on predictability, guess order, hardware, parallelism and parameters",
+          "Survival depends only on password length, which the timing doesn't use",
+          "scrypt timings change every time the machine is restarted"
+        ],
+        "answer": 1,
+        "explanation": "One local measurement captures none of that."
+      },
+      {
+        "type": "choice",
+        "prompt": "A team says \"We added salts and MFA, so plain SHA-256 is fine for passwords.\" What storage change is needed?",
+        "options": [
+          "A slow, salted password hash, normally Argon2id",
+          "A longer salt of at least 64 bytes per record",
+          "Hashing each password twice with SHA-256",
+          "Encrypting the SHA-256 digests with AES-GCM"
+        ],
+        "answer": 0,
+        "explanation": "SHA-256 is still fast; a salt doesn't make it expensive and MFA doesn't change how fast a copied hash can be checked."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Sign your own manifest": [
+      {
+        "type": "fill",
+        "prompt": "What exit status does verifying your own manifest give?",
+        "accepted": [
+          "0",
+          "exit 0"
+        ],
+        "explanation": "Signature Verified Successfully."
+      },
+      {
+        "type": "fill",
+        "prompt": "What line does verifying the one-character edit print?",
+        "accepted": [
+          "Signature Verification Failure",
+          "Verification Failure"
+        ],
+        "explanation": "With exit 1, because the signature covers every byte."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does the X25519 key's error differ from a plain signature failure?",
+        "options": [
+          "OpenSSL verifies the signature but prints a warning about key size",
+          "OpenSSL refuses to set up the check, since X25519 keys can't verify",
+          "OpenSSL treats the X25519 key as valid and returns exit 0",
+          "OpenSSL says the manifest file can't be opened or read"
+        ],
+        "answer": 1,
+        "explanation": "An X25519 key can only derive shared secrets. The error is about the key type, with exit 1."
+      },
+      {
+        "type": "choice",
+        "prompt": "OpenSSL says it can't open a key file. What's wrong?",
+        "options": [
+          "Your OpenSSL is 3.2, which renamed the key files",
+          "The key files need root to be read by pkeyutl",
+          "Your manifest is longer than the key can sign",
+          "You're in the wrong folder or skipped the worked examples"
+        ],
+        "answer": 3,
+        "explanation": "cd ~/m09lab/signatures and run the worked examples."
+      }
+    ],
+    "Part 2: Put an intruder in the exchange": [
+      {
+        "type": "choice",
+        "prompt": "Do Northstar-with-intruder and intruder-with-Northstar secrets match?",
+        "options": [
+          "Yes, exit 0",
+          "No, exit 1",
+          "Yes, exit 1",
+          "No, exit 2"
+        ],
+        "answer": 0,
+        "explanation": "Each pair derives the same secret."
+      },
+      {
+        "type": "choice",
+        "prompt": "Does Northstar-with-intruder match the real partner secret?",
+        "options": [
+          "Yes, exit 0",
+          "No, exit 2",
+          "No, exit 1",
+          "Yes, exit 1"
+        ],
+        "answer": 2,
+        "explanation": "The intruder agreed a separate secret."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does that mean for a Northstar that never checks whose public key it received?",
+        "options": [
+          "An intruder can agree a secret with each side and relay between them",
+          "The intruder can read the partner's private key from the exchange",
+          "The exchange fails, so Northstar notices the intruder at once",
+          "Northstar and the partner end up with no shared secret at all"
+        ],
+        "answer": 0,
+        "explanation": "Only authentication of the public keys stops that."
+      },
+      {
+        "type": "choice",
+        "prompt": "The first cmp reports a difference. What do you check?",
+        "options": [
+          "That partner-lab.secret was made with the intruder's key pair instead",
+          "That both secrets were derived with Ed25519 keys, not X25519 keys",
+          "The key pairing: northstar-dh-lab.key with intruder-dh-lab.pub, and the reverse",
+          "That cmp ran in ~/m09lab/pki, where the CA files are"
+        ],
+        "answer": 2,
+        "explanation": "If partner-lab.secret is missing, rerun the X25519 worked example."
+      }
+    ],
+    "Part 3: Search a time window": [
+      {
+        "type": "fill",
+        "prompt": "How many seconds does the search try?",
+        "accepted": [
+          "600",
+          "600 seconds"
+        ],
+        "explanation": "The whole window."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many seconds usually reproduce the code?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "And it's the true second."
+      },
+      {
+        "type": "choice",
+        "prompt": "You see 2 hits. What does that mean?",
+        "options": [
+          "Another seed gave the same code by chance; still a tiny list",
+          "The search is broken and must be run again",
+          "The code was issued twice in the same second",
+          "The window was too short and missed seconds"
+        ],
+        "answer": 0,
+        "explanation": "Very rarely a second seed collides."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't an observer need the exact second?",
+        "options": [
+          "The code never changes over time",
+          "The seed is printed with the code",
+          "Codes are issued once per minute",
+          "Six hundred tries cost nothing"
+        ],
+        "answer": 3,
+        "explanation": "Knowing the issue time within minutes is as good as knowing the second."
+      }
+    ],
+    "Part 4: Change the cost and add a user": [
+      {
+        "type": "choice",
+        "prompt": "Roughly what ratio should you expect between the N=2^17 and N=2^14 timings?",
+        "options": [
+          "About 2",
+          "About 8",
+          "About 3",
+          "About 64"
+        ],
+        "answer": 1,
+        "explanation": "scrypt's cost grows roughly in proportion to N; the sample run shows 9.4, and timings are noisy."
+      },
+      {
+        "type": "fill",
+        "prompt": "What does the last line print for user A's password against user C's record?",
+        "accepted": [
+          "False",
+          "It prints False"
+        ],
+        "explanation": "Another user's password doesn't verify."
+      },
+      {
+        "type": "choice",
+        "prompt": "You get a memory error. Why?",
+        "options": [
+          "Too little free memory for a 128 MiB scrypt call",
+          "N=2^17 is above scrypt's maximum value",
+          "r=8 needs at least 8 CPU cores to run",
+          "The third user's salt was too long"
+        ],
+        "answer": 0,
+        "explanation": "Close other programs, give the guest more memory, or use the sample output."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which password-hashing setting does the key give as a sound choice?",
+        "options": [
+          "SHA-256 with a 16-byte salt per user",
+          "Argon2id at m=19456 KiB, t=2, p=1",
+          "scrypt at N=2^10, r=1, p=1",
+          "Argon2id at m=64 KiB, t=1, p=8"
+        ],
+        "answer": 1,
+        "explanation": "Or scrypt at N=2^17, r=8, p=1 if Argon2id isn't available, measured under real login load."
+      },
+      {
+        "type": "self",
+        "prompt": "Write one sentence choosing password-hashing settings for a new Northstar login service.",
+        "expected": "Argon2id at m=19456 KiB, t=2, p=1 or an equivalent OWASP setting, or scrypt at N=2^17, r=8, p=1 if Argon2id isn't available, measured under the service's real login load.",
+        "explanation": "Your timings are local evidence, not an attack-performance claim."
+      }
+    ],
+    "Part 5: Close the lab": [
+      {
+        "type": "choice",
+        "prompt": "What should a second ls ~/m09lab/signatures report after rm -r?",
+        "options": [
+          "An empty folder with no files",
+          "Only the .pub files remain",
+          "Only the archive remains",
+          "That the folder doesn't exist"
+        ],
+        "answer": 3,
+        "explanation": "The lab keys and secrets are gone."
+      },
+      {
+        "type": "choice",
+        "prompt": "The listing shows a file you didn't make for this lesson. What do you do?",
+        "options": [
+          "Move that file elsewhere before deleting the folder",
+          "Delete the folder anyway; it's only a lab",
+          "Rename the file so rm -r skips over it",
+          "Leave the whole folder in place for good"
+        ],
+        "answer": 0,
+        "explanation": "Don't delete what isn't yours."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which check proved a relationship to the trusted lab key?",
+        "options": [
+          "The checksum",
+          "The X25519 comparison",
+          "The signature",
+          "The timing blocks"
+        ],
+        "answer": 2,
+        "explanation": "The checksum proved consistency, X25519 agreement, and the timing blocks measured local cost."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which check only proved agreement?",
+        "options": [
+          "The X25519 comparison",
+          "The signature",
+          "The checksum",
+          "The timing blocks"
+        ],
+        "answer": 0,
+        "explanation": "Agreement, not identity."
+      }
+    ]
+  }
+}

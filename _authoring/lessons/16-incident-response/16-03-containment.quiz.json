@@ -1,0 +1,255 @@
+{
+  "lesson": "containment",
+  "sections": {
+    "Containment tradeoffs": [
+      {
+        "type": "choice",
+        "prompt": "In the piecemeal run, the first action was correct and the attacker kept access. Why?",
+        "options": [
+          "The first action was undone automatically by the portal overnight",
+          "They still held other footholds when they noticed, and used one to add a new one",
+          "The password reset never reached the portal's directory",
+          "The attacker had guessed the new password within the hour"
+        ],
+        "answer": 1,
+        "explanation": "mpatel's portal session added a backup admin account nobody knew about."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why aren't an IP block and two password resets enough, even done at once?",
+        "options": [
+          "Neither touches the sessions, the implant or the scheduled task",
+          "The resets take a day to reach every system in the company",
+          "The IP block also cuts off Northstar's own users",
+          "Passwords can't be reset while a session is open"
+        ],
+        "answer": 0,
+        "explanation": "Sessions survive a password change, ws21 keeps beaconing, and the task can reopen access."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the IP block remove no foothold?",
+        "options": [
+          "Blocks expire after an hour",
+          "The attacker can switch addresses",
+          "The address is Northstar's own",
+          "Firewalls log but never block"
+        ],
+        "answer": 1,
+        "explanation": "It feels like action, but nothing the attacker holds depends on that address."
+      },
+      {
+        "type": "choice",
+        "prompt": "When would you contain immediately, piecemeal, accepting the tip-off?",
+        "options": [
+          "Whenever the incident commander is unavailable to approve a coordinated plan",
+          "When the attacker is using an address from a country you don't trade with",
+          "Whenever containing piecemeal is cheaper in person-hours than waiting",
+          "When harm is happening now and is worse than a tip-off, like ransomware spreading"
+        ],
+        "answer": 3,
+        "explanation": "Or a large export in progress: reset that account and revoke its sessions at once."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Block the address and nothing else": [
+      {
+        "type": "fill",
+        "prompt": "How many footholds does the attacker end with?",
+        "accepted": [
+          "7",
+          "seven"
+        ],
+        "explanation": "Six, plus the backup admin account they add."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the IP block tempting?",
+        "options": [
+          "It's free, fast and feels like action",
+          "It removes the most footholds of any action",
+          "It's the only action that needs no approval",
+          "It stops the attacker from noticing anything"
+        ],
+        "answer": 0,
+        "explanation": "Disruption about 0 person-hours; in this model it also tipped off the attacker."
+      }
+    ],
+    "Part 2: The forgotten foothold": [
+      {
+        "type": "choice",
+        "prompt": "What did the plan miss?",
+        "options": [
+          "The scheduled task on portal01",
+          "The implant on ws21",
+          "mpatel's and tgray's portal sessions",
+          "The attacker's outside address"
+        ],
+        "answer": 2,
+        "explanation": "The attacker used mpatel's session to add a backup admin."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which actions remove them?",
+        "options": [
+          "revoke-mpatel and revoke-tgray",
+          "reset-mpatel and reset-tgray",
+          "isolate-ws21 and remove-task",
+          "block-ip and remove-task"
+        ],
+        "answer": 0,
+        "explanation": "Session revocation, from Lesson 10.3: a password change doesn't end existing sessions."
+      }
+    ],
+    "Part 3: The scope grows": [
+      {
+        "type": "choice",
+        "prompt": "What does the old plan leave the attacker?",
+        "options": [
+          "mpatel-session and tgray-session",
+          "Only the scheduled task on portal01",
+          "backup-admin, portal01-admin and portal01-webshell",
+          "Nothing: the old plan still contains it"
+        ],
+        "answer": 2,
+        "explanation": "The attacker used portal01-admin to add a backup admin account."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two actions must join the batch?",
+        "options": [
+          "disable-admin and remove-webshell",
+          "revoke-mpatel and revoke-tgray",
+          "isolate-ws21 and remove-task",
+          "block-ip and reset-mpatel"
+        ],
+        "answer": 0,
+        "explanation": "Then it prints contained; disruption about 6.6 person-hours."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does this part show?",
+        "options": [
+          "A coordinated plan always fails once the scope grows",
+          "jq and Python give different situation files",
+          "Extra actions always cost more than they save",
+          "The plan follows the scope: one written before new footholds fails"
+        ],
+        "answer": 3,
+        "explanation": "0.7 person-hours more than the worked example's coordinated run."
+      }
+    ],
+    "Part 4: When you can't wait": [
+      {
+        "type": "choice",
+        "prompt": "Was stopping the export still the right call?",
+        "options": [
+          "No: the plan should always wait for its time",
+          "Yes: data leaving now is worse than a tip-off",
+          "No: it let the attacker keep every foothold",
+          "Yes, because it ended the incident at once"
+        ],
+        "answer": 1,
+        "explanation": "Resetting together with revoking meant the attacker couldn't simply sign back in."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which foothold does the attacker use after the first batch?",
+        "options": [
+          "portal01-admin",
+          "mpatel-session",
+          "ws21-implant",
+          "portal01-task"
+        ],
+        "answer": 0,
+        "explanation": "The first remaining foothold in alphabetical order, in this model."
+      },
+      {
+        "type": "choice",
+        "prompt": "What must the team do because of the early action?",
+        "options": [
+          "Restore mpatel's old password so the attacker doesn't notice the change",
+          "Finish the plan, then search for anything created since: accounts, tasks, sign-ins",
+          "Declare the incident contained as soon as the export has stopped",
+          "Re-run the first batch every hour until the attacker gives up"
+        ],
+        "answer": 1,
+        "explanation": "In the model the backup admin is invisible; in real life it's what that search is for."
+      }
+    ],
+    "Part 5: Write the plan for the incident commander": [
+      {
+        "type": "choice",
+        "prompt": "Who decides to isolate ws21, and who would decide to take the portal offline?",
+        "options": [
+          "The incident commander; the technical lead",
+          "Leadership; the portal administrator",
+          "The endpoint team; the incident commander",
+          "The technical lead; leadership"
+        ],
+        "answer": 3,
+        "explanation": "The incident commander approves the plan's other actions."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your containment plan for the incident commander.",
+        "expected": "At an agreed time: the identity team resets mpatel's and tgray's passwords and revokes all their sessions; the endpoint team isolates ws21 through EDR; the portal administrator removes the scheduled task, disables the attacker's admin account and removes the web shell, then checks for other accounts created since 08:43. The incident commander approves; every action's time is recorded. If the portal log shows a new export or sign-in from 203.0.113.77 first, reset both passwords and revoke both sessions immediately and finish the rest as fast as possible.",
+        "explanation": "All eight actions, who does each, who approves, what's recorded, and an early-action condition."
+      }
+    ],
+    "Part 6: The order of account actions": [
+      {
+        "type": "fill",
+        "prompt": "How many of the five orders end contained?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "The second and fifth."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's the rule the runs show?",
+        "options": [
+          "Close every sign-in on every side first, then revoke",
+          "Revoke first, then reset, then disable",
+          "Reset the password first, on every side",
+          "Do the cloud side first, then on-premises"
+        ],
+        "answer": 0,
+        "explanation": "Revoke while sign-in is open and the attacker signs straight back in."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the third run, where does the new session appear?",
+        "options": [
+          "On the cloud side, straight after the reset",
+          "Nowhere: the third run ends contained",
+          "On the onprem side, straight after cloud-revoke",
+          "On both sides at once, after step 1"
+        ],
+        "answer": 2,
+        "explanation": "Everything was done on the cloud side."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can't a later step repair the fourth run?",
+        "options": [
+          "The last two steps close sign-in on-premises; neither ends sessions",
+          "A reset can only be done once per account",
+          "The model stops after the fourth step",
+          "The attacker's session moved to mpatel"
+        ],
+        "answer": 0,
+        "explanation": "The session opened at step 2 stays."
+      },
+      {
+        "type": "self",
+        "prompt": "Write tgray's containment order as you'd post it in the incident channel.",
+        "expected": "Approved by the incident commander. Saved first by the identity team: tgray's current sessions, registered devices, sign-in factors and recent sign-ins. 1. Directory team disables tgray on-premises. 2. Directory team resets the password twice. 3. Identity team disables tgray in the cloud directory. 4. Identity team revokes sessions. 5. Identity team disables registered devices. 6. Portal administrator ends portal sessions. Each step's UTC time goes in the ticket; sign-ins stay under watch afterwards.",
+        "explanation": "For a real account, follow your identity provider's documented procedure."
+      }
+    ]
+  }
+}

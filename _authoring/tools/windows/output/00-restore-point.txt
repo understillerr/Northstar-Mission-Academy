@@ -1,0 +1,15 @@
+﻿PS> Checkpoint-Computer -Description "Northstar Module 7 before" -RestorePointType MODIFY_SETTINGS
+Restore point request completed (Windows skips it silently if one was made in the last 24 hours).
+
+
+PS> Get-ComputerRestorePoint | Select-Object -Last 3
+
+SequenceNumber CreationTime              Description         
+-------------- ------------              -----------         
+           291 20261029204842.459271-000 Scheduled Checkpoint
+
+
+
+
+
+

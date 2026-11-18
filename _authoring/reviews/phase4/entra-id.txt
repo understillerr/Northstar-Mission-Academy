@@ -1,0 +1,21 @@
+REVIEW RECORD entra-id (Lesson 11.6, Entra ID and hybrid identity)
+DATE: 2026-11-17
+CHECK 1: FIXED facts sourced in this chat: rename page (announced July 11, 2023, rollout from August 15, 2023), training compare page (no LDAP, REST, no Kerberos, SAML/WS-Fed/OIDC/OAuth, flat, no OUs or GPOs), compare-identity-solutions, Entra Kerberos, Connect version history (12-month retirement; mandatory 2.6.84.0 with application-based authentication by April 7, 2027, page footer September 23, 2026), sync-errors and existing-tenant pages (hard-match block from July 1, 2026 for privileged role assigned or eligible), What's new February 2026 (June 1, 2026, noted in the lesson), design concepts (ms-DS-ConsistencyGuid from 1.1.524.0), scheduler (30 minutes), Cloud Sync decision guide, PHS (2 minutes, 10-byte salt, PBKDF2 1,000 iterations HMAC-SHA256, the two replication permissions), dsregcmd states, revoke-access (password twice, cmdlets, 1-hour tokens), CAE (critical events, up to 15 minutes, 28 hours), token lifetimes (60 to 90 minutes), protect-M365 (cloud-only privileged accounts, phishing-resistant methods), Seamless SSO (domain-joined devices with Kerberos access to a DC, not a sign-in method by itself). AA21-008A (saved text): forged tokens to move laterally to Microsoft cloud environments, Graph used to access mailboxes; the opening said 'into Microsoft 365 email', reworded to match
+CHECK 2: PASS Owner's WSL2 Ubuntu 24.04 as learner (phase4-m11-backup\wsl-out\out-11-06-entra-id.txt): 8 blocks, 6 match exactly, 2 create files only
+CHECK 3: PASS answers re-derived (09:00 + 60 = 10:00, 09:06 block, PTA needs on-prem agents); quiz 0:11 1:4 2:6 3:6 (unchanged); module test entra-id 1,0,2 (was 1,0,1: the pwalsh question's options reordered, wording unchanged)
+CHECK 4: FIXED comments true; no em dash; PC link check 200 (phase4-m11-backup\m11-linkstatus.txt; 102 of 107 URLs 200, the 4 bot-blocked 403s were opened in this chat, cyber.gov.au timed out and is no longer linked); mdrender check 0 broken spans, numbered lists keep their numbers, 0 bad hrefs after the (v=ws.10) fix; minutes 95 plausible; picture added and seen in the Edge print (reviews\phase4\look-2026-11-17-m11)
+CHECK 5: PASS module check, see ad-attacks.txt
+CHECK 6: PASS module carried items closed in ad-attacks.txt
+FIXES:
+- 11-06-entra-id.md: line 18, 'into Microsoft 365 email' to 'into their Microsoft cloud environments, where they used Microsoft Graph to reach mailboxes'
+- 11-06-entra-id.md: picture assets/11-06-hybrid-sync.svg before the hybrid-leaver worked example
+- module-test.json: pwalsh question answer moves from position 1 to 2
+SOURCES:
+- Connect deadline: https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/reference-connect-version-history
+- Hard-match hardening: https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-install-existing-tenant
+- PHS: https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization
+- Entra vs AD DS: https://learn.microsoft.com/en-us/training/modules/understand-azure-active-directory/3-compare-azure-active-directory-domain-services
+- Seamless SSO: https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-sso
+- Revocation, CAE, token lifetimes, protect-M365, dsregcmd, scheduler, design concepts, Cloud Sync guide, Entra Kerberos, rename: the lesson's Sources pages
+FOR OWNER: none
+VERIFY LATER: none

@@ -1,0 +1,395 @@
+{
+  "lesson": "data-formats",
+  "sections": {
+    "Structured formats": [
+      {
+        "type": "choice",
+        "prompt": "A CSV field contains the text Lab 3, \"north\" door. How does RFC 4180 say it appears in the file?",
+        "options": [
+          "Lab 3, \"north\" door",
+          "\"Lab 3, \"\"north\"\" door\"",
+          "\"Lab 3, \\\"north\\\" door\"",
+          "'Lab 3, \"north\" door'"
+        ],
+        "answer": 1,
+        "explanation": "It holds a comma and quotes, so it is enclosed in double quotes and each inner quote is doubled."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does line.split(',') fail on hosts.csv?",
+        "options": [
+          "It cuts at every comma, even one inside a quoted field",
+          "It can't read a file that starts with a header row",
+          "It only works on files separated by tab characters",
+          "It drops the last field of every row it splits"
+        ],
+        "answer": 0,
+        "explanation": "csv.DictReader follows the quoting rules and keys each record by column name."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which jq filter prints the IP address of every host in hosts.json whose location is Lab 3?",
+        "options": [
+          ".[] | .ip | select(.location == \"Lab 3\")",
+          ".[] | select(.location == \"Lab 3\") | .ip",
+          ".ip | select(.location == \"Lab 3\") | .[]",
+          ".[] | select(.ip == \"Lab 3\") | .location"
+        ],
+        "answer": 1,
+        "explanation": "With -r it prints 10.20.30.70."
+      },
+      {
+        "type": "choice",
+        "prompt": "Besides quoting, what else does csv.DictReader give you that split doesn't?",
+        "options": [
+          "Every field converted to a number automatically",
+          "A sorted copy of the rows by their first column",
+          "A check that every address in the file is valid",
+          "Each record keyed by the column names from the header"
+        ],
+        "answer": 3,
+        "explanation": "It uses the header row."
+      }
+    ],
+    "Regex and SQL": [
+      {
+        "type": "choice",
+        "prompt": "Why did the naive SSH pattern miss the invalid user lines?",
+        "options": [
+          "(\\w+) matched invalid, then from was expected but user came next",
+          "The lines were longer than the pattern was allowed to read",
+          "Python's re module skips any line that has two spaces",
+          "Those lines use a different date format from the rest"
+        ],
+        "answer": 0,
+        "explanation": "The whole line didn't match and was skipped without warning."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is that miss a security problem rather than just a bug?",
+        "options": [
+          "The missed lines crashed the script and stopped the report",
+          "The lines held passwords that leaked into the output",
+          "The tool under-reported guessing against accounts that don't exist",
+          "The pattern ran too slowly to finish on a large log"
+        ],
+        "answer": 2,
+        "explanation": "It gave the analyst false confidence."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the ACCESS pattern, what does \"(?P<agent>[^\"]*)\" match?",
+        "options": [
+          "A quoted run of non-quote characters, spaces included",
+          "Only the first word of the user agent string",
+          "Any text from the quote to the end of the line",
+          "A user agent only when it has no spaces in it"
+        ],
+        "answer": 0,
+        "explanation": "Spaces aren't special inside [^\"]*, so the whole user agent is captured."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which clause keeps only addresses with more than 100 requests?",
+        "options": [
+          "GROUP BY ip WHERE COUNT(*) > 100",
+          "WHERE COUNT(*) > 100 GROUP BY ip",
+          "GROUP BY ip HAVING COUNT(*) > 100",
+          "HAVING ip > 100 GROUP BY COUNT(*)"
+        ],
+        "answer": 2,
+        "explanation": "WHERE filters rows before grouping; HAVING filters groups after it."
+      }
+    ],
+    "Errors and deterministic output": [
+      {
+        "type": "choice",
+        "prompt": "failed_v1.py crashed on one bad line. Why is \"skip bad lines silently\" not a good fix?",
+        "options": [
+          "Silence hides the lines you most need: attacks, format changes, tampering",
+          "Skipping lines makes the script run far too slowly",
+          "Python can't skip a line without crashing anyway",
+          "Skipped lines are always blank and do no harm"
+        ],
+        "answer": 0,
+        "explanation": "Skip, count, report the line on standard error, and exit non-zero."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which exit status does the cron job see for auth-rotated.log?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "One line couldn't be parsed."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should the cron email for auth-rotated.log say?",
+        "options": [
+          "The log is clean and nothing needs attention today",
+          "The job crashed and produced no counts at all",
+          "Every address in the log must be blocked now",
+          "The counts are incomplete: one line didn't parse, and here it is"
+        ],
+        "answer": 3,
+        "explanation": "5 failures from 203.0.113.45 and 1 from 198.51.100.23, plus the unparsed line."
+      },
+      {
+        "type": "choice",
+        "prompt": "Two runs on the same file print the same addresses in different orders. Which two causes are likely?",
+        "options": [
+          "Reading the file twice, and decoding it as UTF-8",
+          "Iterating over a set, and sorting on a key that ties",
+          "Using csv.DictReader, and quoting every field",
+          "Running as root, and writing to standard error"
+        ],
+        "answer": 1,
+        "explanation": "Sort explicitly, and add a tie-breaker such as the address."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: parse the log into JSON and CSV": [
+      {
+        "type": "fill",
+        "prompt": "How many failures does failures.py say it wrote?",
+        "accepted": [
+          "6",
+          "six"
+        ],
+        "explanation": "One for each Failed password line."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the CSV's header row?",
+        "options": [
+          "user,ip,invalid",
+          "ip,user,count",
+          "user,ip,port",
+          "date,user,ip"
+        ],
+        "answer": 0,
+        "explanation": "One row per failure follows it."
+      }
+    ],
+    "Part 2: test the pattern on new line shapes": [
+      {
+        "type": "choice",
+        "prompt": "What does test_auth.py print?",
+        "options": [
+          "Two ok lines and two FAIL lines",
+          "Four ok lines, then 0 failed",
+          "Four FAIL lines, then 4 failed",
+          "One ok line, then 3 failed"
+        ],
+        "answer": 1,
+        "explanation": "The two good shapes match and the two bad ones don't."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't the line cut off before port match?",
+        "options": [
+          "The pattern needs a padded day number",
+          "The pattern rejects every sshd event",
+          "The pattern needs the publickey method",
+          "The pattern needs port after the address"
+        ],
+        "answer": 3,
+        "explanation": "The other bad line fails because it has no Failed or Accepted after the PID."
+      },
+      {
+        "type": "choice",
+        "prompt": "A FAIL line appears. What do you do first?",
+        "options": [
+          "Decide whether the pattern or the expectation is wrong",
+          "Change the expectation so that the test passes",
+          "Delete the failing line from the test file",
+          "Rerun the test until the FAIL line goes away"
+        ],
+        "answer": 0,
+        "explanation": "Never change an expectation just to make a test pass."
+      }
+    ],
+    "Part 3: count with a jq filter": [
+      {
+        "type": "fill",
+        "prompt": "How many failures targeted accounts that don't exist?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "The filter is [.[] | select(.invalid)] | length."
+      },
+      {
+        "type": "choice",
+        "prompt": "The filter prints 6. What is wrong?",
+        "options": [
+          "jq isn't installed on this machine yet",
+          "The outer square brackets were left out",
+          "select(...) is missing, or invalid wasn't stored as a bool",
+          "sort was left out before uniq -c"
+        ],
+        "answer": 2,
+        "explanation": "6 is every failure, not only invalid users."
+      }
+    ],
+    "Part 4: combine jq with shell tools": [
+      {
+        "type": "choice",
+        "prompt": "What does jq -r '.[].ip' failures.json | sort | uniq -c print?",
+        "options": [
+          "1 198.51.100.23 and 5 203.0.113.45",
+          "5 198.51.100.23 and 1 203.0.113.45",
+          "6 203.0.113.45 on a single line",
+          "3 198.51.100.23 and 3 203.0.113.45"
+        ],
+        "answer": 0,
+        "explanation": "One line per source address, count first."
+      },
+      {
+        "type": "choice",
+        "prompt": "The same address appears on two lines. Why?",
+        "options": [
+          "uniq -c was given the wrong option letter",
+          "jq printed each address twice by mistake",
+          "sort is missing; uniq only merges neighbouring lines",
+          "The JSON file holds duplicate records"
+        ],
+        "answer": 2,
+        "explanation": "Add sort before uniq -c."
+      }
+    ],
+    "Part 5: ask SQLite": [
+      {
+        "type": "choice",
+        "prompt": "Which line does failures_sql.py print first?",
+        "options": [
+          "admin 2",
+          "root 2",
+          "jlee 1",
+          "test 1"
+        ],
+        "answer": 0,
+        "explanation": "Highest count first, equal counts in alphabetical order."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does admin print before root?",
+        "options": [
+          "admin has more failures than root has",
+          "SQLite returns the newest rows first",
+          "admin appears first in auth.log",
+          "They tie at 2, so the second key, user, decides"
+        ],
+        "answer": 3,
+        "explanation": "ORDER BY COUNT(*) DESC, user."
+      },
+      {
+        "type": "choice",
+        "prompt": "Equal counts come out in another order. What is missing?",
+        "options": [
+          "The DESC after COUNT(*)",
+          "The second sort key, user",
+          "The GROUP BY user clause",
+          "The sqlite3 import line"
+        ],
+        "answer": 1,
+        "explanation": "Lowest first would mean DESC is missing."
+      }
+    ],
+    "Part 6: handle a bad line": [
+      {
+        "type": "fill",
+        "prompt": "Which exit status does failed_logins.py give on the copy?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "The appended truncated line didn't parse."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where do the counts and the skipped-line messages go?",
+        "options": [
+          "Counts to standard output, skipped-line messages to standard error",
+          "Both to standard output, in a single file",
+          "Both to standard error, in a single file",
+          "Counts to standard error, messages to standard output"
+        ],
+        "answer": 0,
+        "explanation": "So copy-counts.txt and copy-warnings.txt stay separate."
+      },
+      {
+        "type": "choice",
+        "prompt": "The run gives exit=0. What does that mean?",
+        "options": [
+          "The script found no failures in the copy at all",
+          "The appended line parsed: check tail -1 shows the oracle line",
+          "A file name in the command was mistyped",
+          "Standard error was sent to the counts file"
+        ],
+        "answer": 1,
+        "explanation": "exit=1 with No such file or directory means a wrong file name."
+      }
+    ],
+    "Part 7: prove the output is deterministic": [
+      {
+        "type": "choice",
+        "prompt": "What does the comparison print?",
+        "options": [
+          "different",
+          "0 failed",
+          "exit=3",
+          "identical"
+        ],
+        "answer": 3,
+        "explanation": "diff would show the lines that moved."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the output identical across runs?",
+        "options": [
+          "The query sorts on every column it prints",
+          "SQLite always returns rows in insert order",
+          "Python sets keep a fixed order in a run",
+          "diff ignores lines that only moved"
+        ],
+        "answer": 0,
+        "explanation": "Nothing is left to chance."
+      }
+    ],
+    "Part 8: write it from blank": [
+      {
+        "type": "choice",
+        "prompt": "The jdoe from 10.20.30.70 case fails. Why?",
+        "options": [
+          "Your CSV has the wrong line endings",
+          "You returned the port as text",
+          "Your pattern stops at the first from",
+          "Your file wasn't opened for writing"
+        ],
+        "answer": 2,
+        "explanation": "The lesson's tested pattern uses a greedy .+ up to the last from."
+      },
+      {
+        "type": "choice",
+        "prompt": "The CSV case fails on a file that looks right. What is the invisible difference?",
+        "options": [
+          "csv writes \\r\\n unless lineterminator=\"\\n\" is passed",
+          "The file has a byte-order mark at the start",
+          "The header row is written twice at the top",
+          "The fields are quoted only when they hold spaces"
+        ],
+        "answer": 0,
+        "explanation": "Open the file with newline=\"\" as well."
+      },
+      {
+        "type": "self",
+        "prompt": "How many runs did it take, and which case held out longest?",
+        "expected": "Per learner. The last line should read 6 of 6 passed. The case that held out longest is the one to practise.",
+        "explanation": "The sample anchors the pattern at both ends and sorts on a tuple key."
+      }
+    ]
+  }
+}

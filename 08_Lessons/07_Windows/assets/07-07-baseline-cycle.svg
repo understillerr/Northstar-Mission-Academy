@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The baseline cycle. A published baseline, such as the Microsoft security baseline, a CIS Benchmark or a DISA STIG, becomes the organization's standard, with each exception written down with a reason and an owner. Machines are configured to that standard. Over time they drift: someone turns Remote Desktop on, an installer changes a setting, and each Patch Tuesday moves the update level the standard expects. A check on a schedule reads the real settings and the build, compares them with the standard and records each row as Pass or Deviation. Each deviation gets a next step: fix it, testing first where a change can break things, or accept it as a documented exception. Then the cycle repeats.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<rect x="0" y="0" width="900" height="500" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">A baseline is a standard you keep checking against</text>
+<rect x="30" y="70" width="250" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="155" y="98" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Published baseline</text>
+<text x="155" y="122" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Microsoft, CIS Benchmark,</text>
+<text x="155" y="140" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">DISA STIG</text>
+<rect x="340" y="70" width="250" height="90" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="465" y="98" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Your standard</text>
+<text x="465" y="122" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">baseline + exceptions,</text>
+<text x="465" y="140" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">each with a reason and owner</text>
+<rect x="650" y="70" width="220" height="90" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="760" y="104" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Machines</text>
+<text x="760" y="128" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">configured to the standard</text>
+<line x1="280" y1="115" x2="338" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="590" y1="115" x2="648" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="650" y="220" width="220" height="100" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="760" y="248" font-size="15" text-anchor="middle" font-weight="bold" fill="#b42318">Drift over time</text>
+<text x="760" y="272" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">RDP turned on, installer</text>
+<text x="760" y="290" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">changes, new Patch Tuesday</text>
+<line x1="760" y1="160" x2="760" y2="218" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="340" y="220" width="250" height="100" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="465" y="248" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Scheduled check</text>
+<text x="465" y="272" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">read settings and build;</text>
+<text x="465" y="290" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">compare with the standard</text>
+<line x1="650" y1="270" x2="592" y2="270" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="30" y="220" width="250" height="100" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="155" y="248" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Result table</text>
+<text x="155" y="272" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">each row Pass or Deviation,</text>
+<text x="155" y="290" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">backed by real output</text>
+<line x1="340" y1="270" x2="282" y2="270" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="30" y="370" width="840" height="80" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="450" y="398" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Each deviation gets a next step</text>
+<text x="450" y="424" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">fix it (test first if it can break drivers, devices or shares)  or  accept it as a documented exception</text>
+<line x1="155" y1="320" x2="155" y2="368" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<polyline points="870,410 885,410 885,115 872,115" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)" stroke-dasharray="6 4"/>
+<text x="450" y="480" font-size="13" text-anchor="middle" font-weight="normal" fill="#667085">A deviation nobody knows about is the problem; a recorded one is a decision.</text>
+</svg>

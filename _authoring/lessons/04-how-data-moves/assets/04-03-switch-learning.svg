@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="400" viewBox="0 0 900 400" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How the lesson's switch learned during one ping. The workstation's ARP request to ff:ff:ff:ff:ff:ff arrives on port p-ws: the switch records the workstation's MAC on p-ws and floods the broadcast to p-dns and p-rtr. The router's ARP reply to the workstation's MAC arrives on p-rtr: the switch records the router's MAC on p-rtr and forwards the reply only to p-ws, because it knows that MAC. The DNS server sent nothing, so it isn't in the table.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="900" height="400" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">A switch learns from source addresses, then forwards or floods</text>
+<rect x="330" y="150" width="240" height="90" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="450" y="180" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">switch br0</text>
+<text x="450" y="200" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">forwarding table (fdb)</text>
+<text x="360" y="232" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">p-ws</text>
+<text x="450" y="232" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">p-dns</text>
+<text x="540" y="232" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">p-rtr</text>
+<rect x="25" y="290" width="190" height="70" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="120" y="314" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">ws  10.20.30.70</text>
+<text x="120" y="336" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">02:00:00:00:30:70</text>
+<rect x="355" y="290" width="190" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="450" y="314" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">dns  10.20.30.65</text>
+<text x="450" y="336" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">02:00:00:00:30:65</text>
+<rect x="685" y="290" width="190" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="780" y="314" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">rtr  10.20.30.1</text>
+<text x="780" y="336" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">02:00:00:00:30:01</text>
+<line x1="120" y1="290" x2="360" y2="242" stroke="#667085" stroke-width="2"/>
+<line x1="450" y1="290" x2="450" y2="242" stroke="#667085" stroke-width="2"/>
+<line x1="780" y1="290" x2="540" y2="242" stroke="#667085" stroke-width="2"/>
+<rect x="20" y="50" width="400" height="82" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="220" y="72" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">1. ARP request from ws to ff:ff:ff:ff:ff:ff</text>
+<text x="220" y="92" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">learn: 02:00:00:00:30:70 is on p-ws</text>
+<text x="220" y="112" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">broadcast: flood to p-dns and p-rtr</text>
+<rect x="480" y="50" width="400" height="82" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="680" y="72" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">2. ARP reply from rtr to 02:00:00:00:30:70</text>
+<text x="680" y="92" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">learn: 02:00:00:00:30:01 is on p-rtr</text>
+<text x="680" y="112" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">known MAC: forward to p-ws only</text>
+<line x1="220" y1="132" x2="400" y2="150" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="680" y1="132" x2="500" y2="150" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="450" y="385" font-size="13" text-anchor="middle" font-weight="normal" fill="#667085">dns hears the flooded request, but not the reply or the ping: those go to learned MACs only</text>
+</svg>

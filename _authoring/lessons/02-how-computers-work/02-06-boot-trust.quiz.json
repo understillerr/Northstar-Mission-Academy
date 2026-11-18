@@ -1,0 +1,375 @@
+{
+ "lesson": "boot-trust",
+ "sections": {
+  "Boot, UEFI and Secure Boot": [
+   {
+    "type": "choice",
+    "prompt": "Which order runs from power-on to a running operating system?",
+    "options": [
+     "Boot loader, firmware, kernel, drivers and the rest",
+     "Firmware, kernel, boot loader, drivers and the rest",
+     "Firmware, boot loader, kernel, drivers and the rest",
+     "Kernel, firmware, boot loader, drivers and the rest"
+    ],
+    "answer": 2,
+    "explanation": "Firmware initializes the hardware and starts the boot loader, the boot loader loads the kernel, and the kernel loads drivers and starts everything else, including security tools."
+   },
+   {
+    "type": "choice",
+    "prompt": "Antivirus starts in stage 4. What does that mean for malware sitting in the boot loader (stage 2)?",
+    "options": [
+     "It is already running, so it can hide from or stop the antivirus",
+     "The antivirus scans the boot loader before it is allowed to run",
+     "Secure Boot hands the boot loader over to the antivirus first",
+     "Nothing; malware can't live in a boot loader on UEFI PCs"
+    ],
+    "answer": 0,
+    "explanation": "Code that runs before the operating system and its defenses can disable or deceive the tools that load after it."
+   },
+   {
+    "type": "choice",
+    "prompt": "A boot loader appears in both the db and the dbx. Will the firmware run it?",
+    "options": [
+     "Yes: the db takes precedence",
+     "Only if the KEK also lists it",
+     "Only if the PK belongs to the maker",
+     "No: the dbx takes precedence"
+    ],
+    "answer": 3,
+    "explanation": "Microsoft's documentation says that when something is in both databases, the dbx wins, so revoked code isn't run."
+   },
+   {
+    "type": "choice",
+    "prompt": "Secure Boot is on. Does that mean every boot loader the firmware runs is free of security bugs?",
+    "options": [
+     "Yes: signed code has been tested for security bugs",
+     "No: it checks who signed the code, not that it is safe",
+     "Yes, as long as the dbx database is empty",
+     "No: Secure Boot only checks the Windows kernel"
+    ],
+    "answer": 1,
+    "explanation": "A signed boot loader with a bug passes the check, which is the gap BlackLotus used."
+   }
+  ],
+  "Firmware and the chain of trust": [
+   {
+    "type": "choice",
+    "prompt": "Why is a compromised boot loader more dangerous than a compromised application?",
+    "options": [
+     "It runs before the OS and its defenses, so it can disable them",
+     "Boot loaders contain far more code than most applications",
+     "A boot loader always runs with the user's own password",
+     "Applications are always signed and boot loaders are not"
+    ],
+    "answer": 0,
+    "explanation": "A compromised application starts after the security tools are already running; a boot loader runs before them."
+   },
+   {
+    "type": "choice",
+    "prompt": "A team patched every PC against CVE-2022-21894. According to the NSA, why weren't they fully protected?",
+    "options": [
+     "The patch never reached the EFI system partition",
+     "Old vulnerable boot loaders were still signed and not in the dbx",
+     "The patch removed the 2023 certificate from the db",
+     "BlackLotus used a different flaw, in the kernel"
+    ],
+    "answer": 1,
+    "explanation": "An attacker could put an old signed boot loader back and the firmware would still run it. Patching fixes the new code; revocation stops the old code."
+   },
+   {
+    "type": "choice",
+    "prompt": "Monitoring the EFI system partition for new files is which NIST SP 800-193 principle?",
+    "options": [
+     "Detect",
+     "Protect",
+     "Recover"
+    ],
+    "answer": 0,
+    "explanation": "Monitoring notices unauthorized changes: detect. Accepting only signed firmware updates is protect; restoring a known good copy is recover."
+   },
+   {
+    "type": "choice",
+    "prompt": "Restoring firmware from a known good copy after an attack is which principle?",
+    "options": [
+     "Recover",
+     "Protect",
+     "Detect"
+    ],
+    "answer": 0,
+    "explanation": "Recover: return the firmware to a known good state quickly and securely."
+   }
+  ],
+  "TPM, measured boot and recovery": [
+   {
+    "type": "choice",
+    "prompt": "Secure Boot blocks code. What does Measured Boot do instead?",
+    "options": [
+     "Blocks unsigned code after the kernel has started",
+     "Encrypts each boot component with the TPM's key",
+     "Records what actually loaded, so it can be checked later",
+     "Replaces revoked boot loaders with patched ones"
+    ],
+    "answer": 2,
+    "explanation": "The TPM-held measurements can be signed and checked by a server, giving an organization evidence of each device's boot state and a basis to allow or quarantine it."
+   },
+   {
+    "type": "choice",
+    "prompt": "After a firmware update, a laptop with TPM-based disk encryption asks for a recovery key at startup. Why?",
+    "options": [
+     "The update changed the boot measurements, so the TPM kept the key",
+     "Firmware updates always erase the keys stored in the TPM",
+     "The update switched Secure Boot off, which locks the disk",
+     "Recovery keys expire every time the firmware changes"
+    ],
+    "answer": 0,
+    "explanation": "The TPM releases a sealed key only when the measurements match what's expected; a legitimate change can trigger the prompt too."
+   },
+   {
+    "type": "choice",
+    "prompt": "What should have been done when that laptop's encryption was set up?",
+    "options": [
+     "Write the recovery key on a label stuck to the laptop",
+     "Turn Measured Boot off so updates can't change it",
+     "Save the recovery key somewhere safe, separate from the laptop",
+     "Seal a second copy of the key in the same TPM"
+    ],
+    "answer": 2,
+    "explanation": "Without the recovery key the data may be unrecoverable, and Microsoft's support staff can't retrieve or recreate a lost key."
+   },
+   {
+    "type": "fill",
+    "prompt": "A BitLocker recovery key is a number with how many digits?",
+    "accepted": [
+     "48",
+     "forty-eight"
+    ],
+    "explanation": "It is a 48-digit number."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: How did this Linux environment boot?": [
+   {
+    "type": "format",
+    "prompt": "What did uname -r print?",
+    "pattern": "^[0-9]+\\.[0-9]+[A-Za-z0-9._+-]*$",
+    "example": "6.18.58.1-microsoft-standard-WSL2",
+    "explanation": "Your kernel version will differ. This one is from the lesson's WSL2 run."
+   },
+   {
+    "type": "choice",
+    "prompt": "In WSL2, ls /sys/firmware/efi prints \"No such file or directory\". What does that mean?",
+    "options": [
+     "This kernel didn't boot through UEFI firmware it can see",
+     "The Windows host booted the old BIOS way",
+     "Secure Boot is turned off on the host PC",
+     "The exercise failed and must be done again"
+    ],
+    "answer": 0,
+    "explanation": "The error is the result. It says nothing about how the Windows host booted; a guest that booted through UEFI lists efivars instead."
+   }
+  ],
+  "Part 2: Read the Secure Boot state without installing anything": [
+   {
+    "type": "format",
+    "prompt": "What did the line print? (Paste the else message, or the five numbers with spaces between them.)",
+    "pattern": "^(no SecureBoot variable to read|[0-9]+( +[0-9]+){4})$",
+    "example": "no SecureBoot variable to read",
+    "explanation": "In WSL2 you get the else message. On a UEFI machine, five numbers such as 6 0 0 0 1."
+   },
+   {
+    "type": "choice",
+    "prompt": "On a UEFI machine you get five numbers. Which one answers the question?",
+    "options": [
+     "The first: 1 is on, 0 is off",
+     "The sum of all five numbers",
+     "The fourth: 0 means it is on",
+     "The fifth: 1 is on, 0 is off"
+    ],
+    "answer": 3,
+    "explanation": "The first four are the attribute bytes the kernel puts in front of every firmware variable. The fifth is the value the UEFI specification defines."
+   }
+  ],
+  "Part 3: Look for a TPM from Linux": [
+   {
+    "type": "fill",
+    "prompt": "On a machine or guest with a TPM 2.0, what does the tpm_version_major command print?",
+    "accepted": [
+     "2",
+     "two"
+    ],
+    "explanation": "The single digit 2. A 1 means an older 1.x TPM; Windows 11 asks for 2.0."
+   },
+   {
+    "type": "choice",
+    "prompt": "A guest shows no TPM on a PC that has one. What do you conclude about the host?",
+    "options": [
+     "The host's TPM is switched off in its firmware",
+     "Nothing: the hypervisor gave the guest no TPM",
+     "The host's TPM is an older 1.x version",
+     "The host booted with Secure Boot turned off"
+    ],
+    "answer": 1,
+    "explanation": "Don't conclude anything about the host from the guest. Check the host from Windows in Part 4."
+   }
+  ],
+  "Part 4: Check the Windows host": [
+   {
+    "type": "choice",
+    "prompt": "Confirm-SecureBootUEFI prints \"Unable to set proper privileges. Access was denied.\" What does that mean?",
+    "options": [
+     "PowerShell isn't running as administrator",
+     "Secure Boot is turned off on this PC",
+     "This PC doesn't support Secure Boot",
+     "The TPM is blocking the request"
+    ],
+    "answer": 0,
+    "explanation": "Reopen PowerShell as administrator and repeat. The message says nothing about Secure Boot."
+   },
+   {
+    "type": "choice",
+    "prompt": "The 2023 certificate line prints False. What do you do?",
+    "options": [
+     "Turn Secure Boot off and then back on",
+     "Install pending Windows and firmware updates, then check again",
+     "Clear the TPM in the firmware settings",
+     "Nothing; False means the PC is fine"
+    ],
+    "answer": 1,
+    "explanation": "False means the PC has Secure Boot but hasn't received the new certificate yet."
+   },
+   {
+    "type": "self",
+    "prompt": "Record BIOS Mode, Secure Boot State, Confirm-SecureBootUEFI, the certificate line, and TpmPresent and TpmReady.",
+    "expected": "On a PC sold with Windows 11: BIOS Mode UEFI, Secure Boot State On, Confirm-SecureBootUEFI True, certificate line True, TpmPresent True, TpmReady True. Any other result is a finding to record, not necessarily a problem.",
+    "explanation": "No Windows PC? Use the lesson's captured outputs and say so in your notes."
+   }
+  ],
+  "Part 5: Find your recovery key before you need it": [
+   {
+    "type": "choice",
+    "prompt": "Device encryption is on, but no recovery key is listed in your account. What do you do?",
+    "options": [
+     "Nothing: Microsoft support can recreate the key",
+     "Turn encryption off until the next update",
+     "Copy the key into your course notes file",
+     "Find it now: it may be with whoever set the PC up, or IT"
+    ],
+    "answer": 3,
+    "explanation": "That is the dangerous case. Find the key before the next firmware update, not after a recovery prompt appears. Never copy the key into notes."
+   },
+   {
+    "type": "self",
+    "prompt": "Record whether Device encryption is on and where its recovery key is stored (not the key itself).",
+    "expected": "Device encryption on; recovery key listed in my Microsoft account; checked today.",
+    "explanation": "If encryption is off, there's no recovery prompt to fear, but anyone who takes the drive can read it."
+   }
+  ],
+  "Part 6: Map the chain of trust on a Windows PC": [
+   {
+    "type": "choice",
+    "prompt": "Stage 2 on a Windows PC: which component is it, and what checks it?",
+    "options": [
+     "Windows Boot Manager, checked by the firmware",
+     "The Windows kernel, checked by the boot loader",
+     "Boot drivers, checked by the Windows kernel",
+     "UEFI firmware, trusted as the chain's start"
+    ],
+    "answer": 0,
+    "explanation": "Secure Boot runs it only if its signer or hash is in the db and nothing matching it is in the dbx."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which key controls changes to the KEK?",
+    "options": [
+     "db",
+     "dbx",
+     "PK",
+     "MOK"
+    ],
+    "answer": 2,
+    "explanation": "The KEK controls who may update db and dbx; the PK, the PC maker's top-level key, controls the KEK."
+   },
+   {
+    "type": "self",
+    "prompt": "Write the four stages as four lines (component, what checks it, and for stage 2 the databases and keys), then one sentence on what none of the checks tells you.",
+    "expected": "1 firmware: UEFI, trusted by default. 2 boot loader: Windows Boot Manager, checked by the firmware (db allows, dbx revokes; KEK controls db and dbx, PK controls KEK). 3 kernel: checked by the boot loader (Trusted Boot). 4 drivers and the rest: checked by the kernel. None of this tells you the signed code is free of bugs.",
+    "explanation": "Check yours against answer 6 under Check your answers, in substance."
+   }
+  ],
+  "Part 7: Revocation and resilience at Northstar Research": [
+   {
+    "type": "choice",
+    "prompt": "(a) Northstar patched all 40 laptops. Does the patch alone stop an old, vulnerable boot loader from running?",
+    "options": [
+     "No, unless it or its signing certificate is in the dbx",
+     "Yes, the patch removes the old loader's signature",
+     "Yes, the db only trusts the newest boot loader",
+     "No, because the TPM still trusts the old loader"
+    ],
+    "answer": 0,
+    "explanation": "The old loader is still signed by a signer in the db, so the firmware runs it if an attacker puts it back."
+   },
+   {
+    "type": "choice",
+    "prompt": "(b) Switching on the dbx revocation after updating recovery media is which principle?",
+    "options": [
+     "Detect",
+     "Recover",
+     "Protect"
+    ],
+    "answer": 2,
+    "explanation": "Revocation stops old code from being used: protect. The endpoint alert is detect; accepting only signed firmware updates is protect."
+   },
+   {
+    "type": "choice",
+    "prompt": "(b) Returning the EFI system partition to a known good state is which principle?",
+    "options": [
+     "Recover",
+     "Protect",
+     "Detect"
+    ],
+    "answer": 0,
+    "explanation": "Restoring a known good state is recover."
+   },
+   {
+    "type": "choice",
+    "prompt": "(c) What should not happen to that laptop until its EFI system partition is back in a known good state?",
+    "options": [
+     "It shouldn't be patched",
+     "It shouldn't be scanned",
+     "It shouldn't be logged in",
+     "It shouldn't be rebooted"
+    ],
+    "answer": 3,
+    "explanation": "A reboot would run whatever now sits on the EFI system partition, before any defense starts."
+   }
+  ],
+  "Part 8: Write the findings and decide": [
+   {
+    "type": "choice",
+    "prompt": "(b) Your laptop has Secure Boot on. Can IT use that fact alone to prove, from a server, that it booted cleanly this morning?",
+    "options": [
+     "Yes: Secure Boot sends a report to the server",
+     "No: that takes Measured Boot and attestation",
+     "Yes, if the 2023 certificate is in the db",
+     "No: only the recovery key can prove that"
+    ],
+    "answer": 1,
+    "explanation": "Secure Boot leaves nothing a server can check. The server sends a fresh value, the TPM signs a quote over its register values, and the server compares it with the boot log."
+   },
+   {
+    "type": "self",
+    "prompt": "(a) If Secure Boot is off on your main computer, give one risk and what you would check before turning it on.",
+    "expected": "Risk: boot code isn't verified, so a bootkit wouldn't be blocked at startup. Check first: that every operating system and boot loader you use is signed and trusted, so the computer still starts, and that you know where any disk encryption recovery key is, because changing firmware settings can trigger a recovery prompt.",
+    "explanation": "Your wording will differ; check you named both things to check."
+   },
+   {
+    "type": "self",
+    "prompt": "Write a three-line finding for each machine you checked: what you observed, what it means, and whether it is acceptable for its purpose.",
+    "expected": "WSL2 Ubuntu 24.04 on a lab PC (kernel 6.18): no /sys/firmware/efi; Secure Boot state not available; no TPM device. Impact: no firmware-level boot protection or TPM-backed measurements inside this Linux environment; the Windows host's Secure Boot and TPM protect the machine. Acceptable for a lab terminal; check the host separately.",
+    "explanation": "\"Secure Boot off\" alone isn't a finding; add the impact and the judgment."
+   }
+  ]
+ }
+}

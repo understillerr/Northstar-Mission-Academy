@@ -1,0 +1,3048 @@
+{
+ "name": "Northstar Mission Academy curriculum",
+ "version": 3,
+ "rule": "Every concept has exactly one home lesson; other lessons link back to it.",
+ "principles": [
+  "Every concept has exactly one home lesson; other lessons link back to it.",
+  "Every required tool is free to use and never asks for a payment method. A free account (email only) is acceptable only when no account-free option exists, and the lesson says so.",
+  "Every lab has a supplied-data route; labs that need a VM also name a no-VM route where a free browser option exists."
+ ],
+ "numbering": {
+  "structure": "Part > Module > Lesson; each module ends with its Mission (the lab).",
+  "display": "Lesson 7.3 (module.lesson, no zero padding); electives use letters (Lesson A.2).",
+  "files": "Zero-padded for sorting only, e.g. 07-03.",
+  "ids": "Lesson slugs are permanent; numbers are derived from order and may change."
+ },
+ "parts": [
+  {
+   "title": "Foundations",
+   "level": "Beginner"
+  },
+  {
+   "title": "Core security",
+   "level": "Beginner to intermediate"
+  },
+  {
+   "title": "Defensive operations",
+   "level": "Intermediate"
+  },
+  {
+   "title": "Building and testing securely",
+   "level": "Intermediate"
+  },
+  {
+   "title": "Specialist depth and professional practice",
+   "level": "Intermediate"
+  },
+  {
+   "title": "Electives",
+   "level": "Intermediate"
+  }
+ ],
+ "splits": {
+  "02.02.02:Firewall, endpoint protection and application control": {
+   "stays_in": "endpoint-protection",
+   "note": "firewall concept taught in 04.14; 05.06 covers endpoint protection and application control"
+  },
+  "02.03.02:Auditing and firewalls": {
+   "stays_in": "linux-logging",
+   "note": "firewall concept and host firewall configuration taught in 04.14; 03.05 covers auditd and Linux logs"
+  },
+  "02.03.02:Updates, disk encryption and rollback": {
+   "stays_in": "linux-hardening",
+   "note": "disk encryption taught in 07.07; 03.06 covers updates and rollback"
+  },
+  "02.02.02:Server roles and backups": {
+   "stays_in": "windows-baselines",
+   "note": "backup design taught in 10.05; 05.07 covers server roles"
+  }
+ },
+ "modules": [
+  {
+   "number": "1",
+   "label": "Module 1",
+   "slug": "security-orientation",
+   "title": "Security orientation",
+   "part": "Foundations",
+   "level": "Beginner",
+   "mission": {
+    "title": "Mission 1",
+    "assignment": "Set up your safe lab and write your first evidence note."
+   },
+   "lessons": [
+    {
+     "slug": "cia-and-risk",
+     "title": "What security protects",
+     "cards": [
+      "04.01.01:CIA and security objectives",
+      "04.01.01:Threats, vulnerabilities and exploits",
+      "04.01.01:Risk and uncertainty"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "1.1",
+     "file_id": "01-01"
+    },
+    {
+     "slug": "careers",
+     "title": "Security roles and career paths",
+     "cards": [],
+     "new": [
+      "Security job families: SOC analyst, engineer, incident responder, penetration tester, GRC analyst",
+      "Entry routes, certifications (Security+, CySA+, Network+) and what employers screen for"
+     ],
+     "uses": [],
+     "number": "1.2",
+     "file_id": "01-02"
+    },
+    {
+     "slug": "security-controls",
+     "title": "Controls and how defenders think",
+     "cards": [
+      "04.01.02:Control categories",
+      "04.01.02:Defense in depth and separation of duties",
+      "04.01.02:Least privilege and least functionality"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "1.3",
+     "file_id": "01-03"
+    },
+    {
+     "slug": "law-and-ethics",
+     "title": "Law, ethics and permission",
+     "cards": [],
+     "new": [
+      "Computer crime law",
+      "Authorization in writing"
+     ],
+     "uses": [],
+     "number": "1.4",
+     "file_id": "01-04"
+    },
+    {
+     "slug": "evidence-reasoning",
+     "title": "Reasoning from evidence",
+     "cards": [
+      "21.01.01:Scope and reproduction",
+      "21.01.01:Hypotheses and controlled tests",
+      "21.01.01:Evidence and uncertainty",
+      "21.01.01:Research and reproducibility"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "1.5",
+     "file_id": "01-05"
+    },
+    {
+     "slug": "technical-writing",
+     "title": "Writing up your work",
+     "cards": [
+      "21.01.02:Technical and executive writing",
+      "21.01.02:Diagrams and handoffs"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "1.6",
+     "file_id": "01-06"
+    },
+    {
+     "slug": "practice-lab",
+     "title": "Building a safe practice lab",
+     "cards": [
+      "10.01.01:Hypervisors and guest networks",
+      "02.01.02:Virtual machines, containers and exhaustion"
+     ],
+     "new": [
+      "Enabling hardware virtualization (VT-x / AMD-V) in firmware",
+      "VM snapshots as a lab safety net",
+      "No-VM fallback: GitHub Codespaces and Killercoda in the browser, free with no card"
+     ],
+     "uses": [],
+     "number": "1.7",
+     "file_id": "01-07"
+    }
+   ]
+  },
+  {
+   "number": "2",
+   "label": "Module 2",
+   "slug": "how-computers-work",
+   "title": "How computers work",
+   "part": "Foundations",
+   "level": "Beginner",
+   "mission": {
+    "title": "Mission 2",
+    "assignment": "Trace a program from a file on disk to a running process."
+   },
+   "lessons": [
+    {
+     "slug": "data-representation",
+     "title": "How computers represent data",
+     "cards": [
+      "02.01.01:Binary and hexadecimal",
+      "02.01.01:Encodings and endianness"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "2.1",
+     "file_id": "02-01"
+    },
+    {
+     "slug": "hardware-basics",
+     "title": "CPU, memory and storage",
+     "cards": [
+      "02.01.01:CPU, registers and instruction sets",
+      "02.01.01:RAM, storage and caches"
+     ],
+     "new": [],
+     "uses": [
+      "data-representation"
+     ],
+     "number": "2.2",
+     "file_id": "02-02"
+    },
+    {
+     "slug": "processes-and-memory",
+     "title": "Processes, threads and memory",
+     "cards": [
+      "02.01.01:Virtual memory",
+      "02.01.01:Processes, threads and scheduling",
+      "02.01.01:Stack, heap and allocation"
+     ],
+     "new": [],
+     "uses": [
+      "hardware-basics"
+     ],
+     "number": "2.3",
+     "file_id": "02-03"
+    },
+    {
+     "slug": "kernel-and-syscalls",
+     "title": "The kernel boundary",
+     "cards": [
+      "02.01.02:User mode, kernel mode and system calls",
+      "02.01.02:PATH, environment and dependencies"
+     ],
+     "new": [],
+     "uses": [
+      "processes-and-memory"
+     ],
+     "number": "2.4",
+     "file_id": "02-04"
+    },
+    {
+     "slug": "filesystems",
+     "title": "Files and filesystems",
+     "cards": [
+      "02.01.02:Files, links and metadata",
+      "02.01.02:Partitions, filesystems and mounts"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "2.5",
+     "file_id": "02-05"
+    },
+    {
+     "slug": "boot-trust",
+     "title": "Boot and hardware trust",
+     "cards": [
+      "02.01.02:Boot, UEFI and Secure Boot",
+      "02.01.02:TPM and recovery",
+      "20.01.01:Firmware and boot trust"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "2.6",
+     "file_id": "02-06"
+    }
+   ]
+  },
+  {
+   "number": "3",
+   "label": "Module 3",
+   "slug": "linux-fundamentals",
+   "title": "Linux fundamentals",
+   "part": "Foundations",
+   "level": "Beginner",
+   "mission": {
+    "title": "Mission 3",
+    "assignment": "Find the overprivileged service on a Linux host without breaking it."
+   },
+   "lessons": [
+    {
+     "slug": "linux-shell",
+     "title": "The shell and the filesystem",
+     "cards": [
+      "02.03.01:Filesystem layout and mounts",
+      "02.03.01:Pipes, quoting and exit status"
+     ],
+     "new": [
+      "Navigating, reading and searching files from the command line"
+     ],
+     "uses": [
+      "filesystems"
+     ],
+     "number": "3.1",
+     "file_id": "03-01"
+    },
+    {
+     "slug": "linux-permissions",
+     "title": "Users, groups and permissions",
+     "cards": [
+      "02.03.01:Users, groups and ordinary permissions",
+      "02.03.01:Special permissions",
+      "02.03.01:chmod, chown and sudo"
+     ],
+     "new": [],
+     "uses": [
+      "security-controls"
+     ],
+     "number": "3.2",
+     "file_id": "03-02"
+    },
+    {
+     "slug": "linux-packages",
+     "title": "Software and package trust",
+     "cards": [
+      "02.03.01:Packages and repository trust"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "3.3",
+     "file_id": "03-03"
+    },
+    {
+     "slug": "linux-services",
+     "title": "Processes and services",
+     "cards": [
+      "02.03.02:Processes, signals and resources",
+      "02.03.02:systemd, journals and timers"
+     ],
+     "new": [],
+     "uses": [
+      "processes-and-memory"
+     ],
+     "number": "3.4",
+     "file_id": "03-04"
+    },
+    {
+     "slug": "linux-logging",
+     "title": "Linux logging and auditing",
+     "cards": [
+      "02.03.02:Auditing and firewalls"
+     ],
+     "new": [
+      "Reading auth.log and journalctl to answer \"who logged in, and when?\""
+     ],
+     "uses": [],
+     "number": "3.5",
+     "file_id": "03-05"
+    },
+    {
+     "slug": "linux-hardening",
+     "title": "Hardening Linux",
+     "cards": [
+      "02.03.02:SELinux, AppArmor and capabilities",
+      "02.03.02:Updates, disk encryption and rollback"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "3.6",
+     "file_id": "03-06"
+    }
+   ]
+  },
+  {
+   "number": "4",
+   "label": "Module 4",
+   "slug": "how-data-moves",
+   "title": "How data moves",
+   "part": "Foundations",
+   "level": "Beginner",
+   "mission": {
+    "title": "Mission 4",
+    "assignment": "Restore the connection to Northstar Research’s internal portal."
+   },
+   "lessons": [
+    {
+     "slug": "network-layers",
+     "title": "Layers and encapsulation",
+     "cards": [
+      "01.01.01:Layering and encapsulation"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "4.1",
+     "file_id": "04-01"
+    },
+    {
+     "slug": "ip-addressing",
+     "title": "IP addressing and subnets",
+     "cards": [
+      "01.01.01:IPv4 and IPv6 address scope",
+      "01.01.01:CIDR and subnet arithmetic"
+     ],
+     "new": [],
+     "uses": [
+      "data-representation"
+     ],
+     "number": "4.2",
+     "file_id": "04-02"
+    },
+    {
+     "slug": "switching",
+     "title": "Local networks and switching",
+     "cards": [
+      "01.01.01:MAC, ARP and Neighbor Discovery",
+      "01.01.01:Switching and VLANs",
+      "01.01.01:Loops and spanning tree"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "4.3",
+     "file_id": "04-03"
+    },
+    {
+     "slug": "tcp-udp",
+     "title": "TCP, UDP and ports",
+     "cards": [
+      "01.01.02:TCP state and delivery",
+      "01.01.02:UDP, ports and sockets"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "4.4",
+     "file_id": "04-04"
+    },
+    {
+     "slug": "routing-and-nat",
+     "title": "Routing and translation",
+     "cards": [
+      "01.01.02:Routing and asymmetric paths",
+      "01.01.02:NAT and PAT",
+      "01.01.02:Performance and MTU",
+      "01.01.02:Routing control and software-defined networks"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "4.5",
+     "file_id": "04-05"
+    },
+    {
+     "slug": "packet-capture",
+     "title": "Capturing and reading packets",
+     "cards": [
+      "01.01.03:Diagnostics and diagrams"
+     ],
+     "new": [
+      "Packet capture with tcpdump and Wireshark",
+      "Following a TCP stream and reading a handshake"
+     ],
+     "uses": [
+      "tcp-udp"
+     ],
+     "number": "4.6",
+     "file_id": "04-06"
+    }
+   ]
+  },
+  {
+   "number": "5",
+   "label": "Module 5",
+   "slug": "core-network-services",
+   "title": "Core network services",
+   "part": "Foundations",
+   "level": "Beginner",
+   "mission": {
+    "title": "Mission 5",
+    "assignment": "Trace a name lookup and a web request from end to end."
+   },
+   "lessons": [
+    {
+     "slug": "dns",
+     "title": "DNS",
+     "cards": [
+      "01.02.01:DNS resolution and records"
+     ],
+     "new": [
+      "DNS security basics: spoofing, DNSSEC, DNS over HTTPS"
+     ],
+     "uses": [],
+     "number": "5.1",
+     "file_id": "05-01"
+    },
+    {
+     "slug": "dhcp-icmp-ntp",
+     "title": "DHCP, ICMP and NTP",
+     "cards": [
+      "01.02.01:DHCP leases",
+      "01.02.01:ICMP and ICMPv6",
+      "01.02.01:NTP and time evidence"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "5.2",
+     "file_id": "05-02"
+    },
+    {
+     "slug": "http",
+     "title": "HTTP and the web",
+     "cards": [
+      "01.02.02:HTTP, HTTPS and QUIC",
+      "14.01.01:HTTP messages and sessions"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "5.3",
+     "file_id": "05-03"
+    },
+    {
+     "slug": "ssh-and-rdp",
+     "title": "Remote access: SSH and RDP",
+     "cards": [
+      "01.02.02:SSH and RDP",
+      "02.03.02:SSH and authentication"
+     ],
+     "new": [],
+     "uses": [
+      "linux-permissions"
+     ],
+     "number": "5.4",
+     "file_id": "05-04"
+    },
+    {
+     "slug": "smb-and-ldap",
+     "title": "File sharing and directory protocols",
+     "cards": [
+      "01.02.02:SMB and LDAP"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "5.5",
+     "file_id": "05-05"
+    },
+    {
+     "slug": "email-protocols",
+     "title": "Email protocols",
+     "cards": [
+      "01.02.02:SMTP and IMAP"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "5.6",
+     "file_id": "05-06"
+    },
+    {
+     "slug": "service-identification",
+     "title": "Monitoring and service identification",
+     "cards": [
+      "01.02.01:SNMP monitoring",
+      "01.02.01:Default ports and identification"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "5.7",
+     "file_id": "05-07"
+    }
+   ]
+  },
+  {
+   "number": "6",
+   "label": "Module 6",
+   "slug": "network-defenses",
+   "title": "Network defenses",
+   "part": "Foundations",
+   "level": "Beginner",
+   "mission": {
+    "title": "Mission 6",
+    "assignment": "Segment the research network and prove the rules work."
+   },
+   "lessons": [
+    {
+     "slug": "firewalls",
+     "title": "Firewalls",
+     "cards": [
+      "01.01.03:Stateful and stateless filtering"
+     ],
+     "new": [
+      "Host firewalls in practice: nftables/ufw and Windows Defender Firewall"
+     ],
+     "uses": [
+      "tcp-udp"
+     ],
+     "number": "6.1",
+     "file_id": "06-01"
+    },
+    {
+     "slug": "proxies",
+     "title": "Proxies and load balancers",
+     "cards": [
+      "01.01.03:Proxies, reverse proxies and load balancers"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "6.2",
+     "file_id": "06-02"
+    },
+    {
+     "slug": "vpns",
+     "title": "VPNs and tunnels",
+     "cards": [
+      "01.01.03:VPNs and split tunneling",
+      "01.02.02:IPsec and tunnels"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "6.3",
+     "file_id": "06-03"
+    },
+    {
+     "slug": "wireless-security",
+     "title": "Wireless security",
+     "cards": [
+      "01.01.03:Wireless and 802.1X",
+      "20.01.02:Wireless and radio context"
+     ],
+     "new": [
+      "WPA2/WPA3 modes and common Wi-Fi attacks"
+     ],
+     "uses": [],
+     "number": "6.4",
+     "file_id": "06-04"
+    },
+    {
+     "slug": "zero-trust",
+     "title": "Segmentation and zero trust",
+     "cards": [
+      "01.01.03:Segmentation and microsegmentation",
+      "04.01.02:Zero trust and explicit decisions"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "6.5",
+     "file_id": "06-05"
+    },
+    {
+     "slug": "ids-ips",
+     "title": "Intrusion detection and prevention",
+     "cards": [
+      "06.01.01:IDS and IPS"
+     ],
+     "new": [
+      "Reading a Suricata alert"
+     ],
+     "uses": [],
+     "number": "6.6",
+     "file_id": "06-06"
+    }
+   ]
+  },
+  {
+   "number": "7",
+   "label": "Module 7",
+   "slug": "windows",
+   "title": "Windows",
+   "part": "Foundations",
+   "level": "Beginner",
+   "mission": {
+    "title": "Mission 7",
+    "assignment": "Audit a Windows host and capture the events that matter."
+   },
+   "lessons": [
+    {
+     "slug": "powershell",
+     "title": "PowerShell fundamentals",
+     "cards": [],
+     "new": [
+      "PowerShell cmdlets, objects and the pipeline",
+      "Execution policy and why it is not a security boundary"
+     ],
+     "uses": [
+      "linux-shell"
+     ],
+     "number": "7.1",
+     "file_id": "07-01"
+    },
+    {
+     "slug": "windows-identity",
+     "title": "Windows identity: users, SIDs and tokens",
+     "cards": [
+      "02.02.01:Users, groups, SIDs and tokens"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "7.2",
+     "file_id": "07-02"
+    },
+    {
+     "slug": "windows-permissions",
+     "title": "Windows permissions",
+     "cards": [
+      "02.02.01:NTFS and inheritance",
+      "02.02.01:Share permissions and UAC"
+     ],
+     "new": [],
+     "uses": [
+      "windows-identity"
+     ],
+     "number": "7.3",
+     "file_id": "07-03"
+    },
+    {
+     "slug": "windows-services",
+     "title": "Processes, services and persistence points",
+     "cards": [
+      "02.02.01:Processes and parent-child relationships",
+      "02.02.01:Services and scheduled tasks",
+      "02.02.01:Registry and WMI"
+     ],
+     "new": [],
+     "uses": [
+      "processes-and-memory"
+     ],
+     "number": "7.4",
+     "file_id": "07-04"
+    },
+    {
+     "slug": "windows-logging",
+     "title": "Windows logging and Sysmon",
+     "cards": [
+      "02.02.02:Event logs and auditing",
+      "02.02.02:PowerShell and Sysmon"
+     ],
+     "new": [
+      "Key security event IDs (4624, 4625, 4688, 4720, 4732, 7045)",
+      "Writing and testing a Sysmon configuration"
+     ],
+     "uses": [],
+     "number": "7.5",
+     "file_id": "07-05"
+    },
+    {
+     "slug": "endpoint-protection",
+     "title": "Endpoint protection and application control",
+     "cards": [
+      "02.02.02:Firewall, endpoint protection and application control"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "7.6",
+     "file_id": "07-06"
+    },
+    {
+     "slug": "windows-baselines",
+     "title": "Baselines, updates and server roles",
+     "cards": [
+      "02.02.02:Patching and baselines",
+      "02.02.02:Server roles and backups"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "7.7",
+     "file_id": "07-07"
+    }
+   ]
+  },
+  {
+   "number": "8",
+   "label": "Module 8",
+   "slug": "scripting-automation-and-version-control",
+   "title": "Scripting, automation and version control",
+   "part": "Foundations",
+   "level": "Beginner",
+   "mission": {
+    "title": "Mission 8",
+    "assignment": "Turn repetitive log review into a tested tool."
+   },
+   "lessons": [
+    {
+     "slug": "programming-basics",
+     "title": "Programming fundamentals",
+     "cards": [
+      "03.01.01:Types and control flow",
+      "03.01.01:Collections and algorithms",
+      "03.01.01:Modules, classes and files"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "8.1",
+     "file_id": "08-01"
+    },
+    {
+     "slug": "bash-scripting",
+     "title": "Bash scripting",
+     "cards": [],
+     "new": [
+      "Variables, loops and conditionals in Bash",
+      "Turning a one-liner into a safe script"
+     ],
+     "uses": [
+      "linux-shell"
+     ],
+     "number": "8.2",
+     "file_id": "08-02"
+    },
+    {
+     "slug": "data-formats",
+     "title": "Working with data: CSV, JSON, regex and SQL",
+     "cards": [
+      "03.01.01:Structured formats",
+      "03.01.01:Regex and SQL",
+      "03.01.01:Errors and deterministic output"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "8.3",
+     "file_id": "08-03"
+    },
+    {
+     "slug": "apis",
+     "title": "Talking to APIs",
+     "cards": [
+      "03.01.02:APIs and clients",
+      "03.01.02:Retries and rate limits"
+     ],
+     "new": [],
+     "uses": [
+      "http"
+     ],
+     "number": "8.4",
+     "file_id": "08-04"
+    },
+    {
+     "slug": "injection",
+     "title": "Injection: when data becomes code",
+     "cards": [
+      "03.01.02:Shells and command injection",
+      "14.01.02:Injection and parameter binding"
+     ],
+     "new": [],
+     "uses": [
+      "data-formats"
+     ],
+     "number": "8.5",
+     "file_id": "08-05"
+    },
+    {
+     "slug": "reliable-tools",
+     "title": "Writing reliable tools",
+     "cards": [
+      "03.01.02:Testing and debugging",
+      "03.01.02:Concurrency and idempotence",
+      "03.01.02:Dependencies, secrets and interfaces",
+      "03.01.02:Language choices"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "8.6",
+     "file_id": "08-06"
+    },
+    {
+     "slug": "git",
+     "title": "Git fundamentals",
+     "cards": [
+      "09.01.01:Repositories and commits",
+      "09.01.01:Branches, diffs and merges",
+      "09.01.01:Pull requests and review"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "8.7",
+     "file_id": "08-07"
+    },
+    {
+     "slug": "documentation",
+     "title": "Documentation and reproducibility",
+     "cards": [
+      "09.01.01:README and reproducibility"
+     ],
+     "new": [],
+     "uses": [
+      "law-and-ethics"
+     ],
+     "number": "8.8",
+     "file_id": "08-08"
+    }
+   ]
+  },
+  {
+   "number": "9",
+   "label": "Module 9",
+   "slug": "cryptography-and-pki",
+   "title": "Cryptography and PKI",
+   "part": "Foundations",
+   "level": "Beginner",
+   "mission": {
+    "title": "Mission 9",
+    "assignment": "Detect a changed artifact and explain what the hash cannot prove."
+   },
+   "lessons": [
+    {
+     "slug": "hashing",
+     "title": "Encoding, hashing and encryption",
+     "cards": [
+      "15.01.01:Encoding, hashing and encryption",
+      "15.01.01:Hashes and HMAC"
+     ],
+     "new": [],
+     "uses": [
+      "data-representation"
+     ],
+     "number": "9.1",
+     "file_id": "09-01"
+    },
+    {
+     "slug": "encryption",
+     "title": "Symmetric and asymmetric encryption",
+     "cards": [
+      "15.01.01:Symmetric and asymmetric systems",
+      "15.01.01:Authenticated encryption and nonces"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "9.2",
+     "file_id": "09-02"
+    },
+    {
+     "slug": "signatures",
+     "title": "Signatures, key exchange and randomness",
+     "cards": [
+      "15.01.01:Signatures and key exchange",
+      "15.01.01:Randomness and passwords"
+     ],
+     "new": [
+      "Password cracking: why fast hashes fall to offline attacks"
+     ],
+     "uses": [],
+     "number": "9.3",
+     "file_id": "09-03"
+    },
+    {
+     "slug": "pki",
+     "title": "Certificates and PKI",
+     "cards": [
+      "15.01.02:Certificates and authorities",
+      "15.01.02:PKI and trust stores",
+      "15.01.02:Expiry and revocation"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "9.4",
+     "file_id": "09-04"
+    },
+    {
+     "slug": "tls",
+     "title": "TLS",
+     "cards": [
+      "15.01.02:TLS handshakes and forward secrecy",
+      "01.02.02:TLS identity"
+     ],
+     "new": [],
+     "uses": [
+      "http",
+      "pki"
+     ],
+     "number": "9.5",
+     "file_id": "09-05"
+    },
+    {
+     "slug": "key-management",
+     "title": "Managing keys and secrets",
+     "cards": [
+      "15.01.02:Key and secret lifecycle",
+      "07.01.02:Keys and secret stores"
+     ],
+     "new": [
+      "Secret managers and vaults"
+     ],
+     "uses": [],
+     "number": "9.6",
+     "file_id": "09-06"
+    },
+    {
+     "slug": "data-encryption",
+     "title": "Encryption at rest and in transit",
+     "cards": [
+      "15.01.02:At rest, in transit and agility",
+      "02.02.02:BitLocker and keys"
+     ],
+     "new": [
+      "Linux disk encryption with LUKS"
+     ],
+     "uses": [
+      "boot-trust"
+     ],
+     "number": "9.7",
+     "file_id": "09-07"
+    }
+   ]
+  },
+  {
+   "number": "10",
+   "label": "Module 10",
+   "slug": "identity-and-access",
+   "title": "Identity and access",
+   "part": "Core security",
+   "level": "Beginner to intermediate",
+   "mission": {
+    "title": "Mission 10",
+    "assignment": "Stop a departed contractor from keeping access."
+   },
+   "lessons": [
+    {
+     "slug": "aaa",
+     "title": "Authentication, authorization and accounting",
+     "cards": [
+      "05.02.01:Authentication, authorization and accounting",
+      "05.02.01:Enrollment and recovery"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "10.1",
+     "file_id": "10-01"
+    },
+    {
+     "slug": "authentication",
+     "title": "Passwords, MFA and passkeys",
+     "cards": [
+      "05.02.01:Passwords, MFA and passkeys"
+     ],
+     "new": [],
+     "uses": [
+      "signatures"
+     ],
+     "number": "10.2",
+     "file_id": "10-02"
+    },
+    {
+     "slug": "sessions",
+     "title": "Sessions and logout",
+     "cards": [
+      "05.02.01:Sessions and revocation",
+      "14.01.01:Recovery, logout and sessions"
+     ],
+     "new": [],
+     "uses": [
+      "http"
+     ],
+     "number": "10.3",
+     "file_id": "10-03"
+    },
+    {
+     "slug": "authorization",
+     "title": "Authorization models",
+     "cards": [
+      "05.02.01:RBAC and ABAC",
+      "05.02.01:Least privilege and emergency access"
+     ],
+     "new": [],
+     "uses": [
+      "security-controls"
+     ],
+     "number": "10.4",
+     "file_id": "10-04"
+    },
+    {
+     "slug": "sso",
+     "title": "Single sign-on and federation",
+     "cards": [
+      "05.02.02:SSO and federation",
+      "05.02.02:SAML, OAuth and OIDC"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "10.5",
+     "file_id": "10-05"
+    },
+    {
+     "slug": "tokens",
+     "title": "Tokens and JWTs",
+     "cards": [
+      "05.02.02:Token validation",
+      "14.01.01:JWT and token claims"
+     ],
+     "new": [],
+     "uses": [
+      "signatures"
+     ],
+     "number": "10.6",
+     "file_id": "10-06"
+    },
+    {
+     "slug": "privileged-access",
+     "title": "Privileged and conditional access",
+     "cards": [
+      "05.02.02:PAM, JIT and conditional access"
+     ],
+     "new": [],
+     "uses": [
+      "zero-trust"
+     ],
+     "number": "10.7",
+     "file_id": "10-07"
+    },
+    {
+     "slug": "identity-lifecycle",
+     "title": "Identity lifecycle and workload identities",
+     "cards": [
+      "05.02.02:Lifecycle and external grants",
+      "05.02.02:Workload identities and secrets",
+      "07.01.01:Human and workload identity",
+      "05.01.02:Access reviews and recovery"
+     ],
+     "new": [],
+     "uses": [
+      "key-management"
+     ],
+     "number": "10.8",
+     "file_id": "10-08"
+    }
+   ]
+  },
+  {
+   "number": "11",
+   "label": "Module 11",
+   "slug": "enterprise-directories",
+   "title": "Enterprise directories",
+   "part": "Core security",
+   "level": "Beginner to intermediate",
+   "mission": {
+    "title": "Mission 11",
+    "assignment": "Build a small Active Directory lab and close its weakest attack path."
+   },
+   "lessons": [
+    {
+     "slug": "active-directory",
+     "title": "Active Directory structure",
+     "cards": [
+      "05.01.01:AD DS, domains and forests",
+      "05.01.01:Organizational units and groups"
+     ],
+     "new": [],
+     "uses": [
+      "windows-identity"
+     ],
+     "number": "11.1",
+     "file_id": "11-01"
+    },
+    {
+     "slug": "group-policy",
+     "title": "Group Policy",
+     "cards": [
+      "05.01.01:GPO scope and effective policy"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "11.2",
+     "file_id": "11-02"
+    },
+    {
+     "slug": "kerberos",
+     "title": "Kerberos and NTLM",
+     "cards": [
+      "05.01.01:DNS, time and Kerberos",
+      "05.01.01:NTLM and legacy dependence",
+      "01.02.02:Kerberos and dependencies"
+     ],
+     "new": [],
+     "uses": [
+      "dns",
+      "dhcp-icmp-ntp"
+     ],
+     "number": "11.3",
+     "file_id": "11-03"
+    },
+    {
+     "slug": "service-accounts",
+     "title": "Service accounts and administrative tiers",
+     "cards": [
+      "05.01.01:Service accounts and delegation",
+      "05.01.02:Administrative separation"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "11.4",
+     "file_id": "11-04"
+    },
+    {
+     "slug": "ad-trusts-and-adcs",
+     "title": "Trusts and certificate services",
+     "cards": [
+      "05.01.02:Directory trusts and replication",
+      "05.01.02:AD CS and certificates"
+     ],
+     "new": [],
+     "uses": [
+      "pki"
+     ],
+     "number": "11.5",
+     "file_id": "11-05"
+    },
+    {
+     "slug": "entra-id",
+     "title": "Entra ID and hybrid identity",
+     "cards": [
+      "05.01.02:Entra ID versus AD DS",
+      "05.01.02:Hybrid synchronization"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "11.6",
+     "file_id": "11-06"
+    },
+    {
+     "slug": "ad-attacks",
+     "title": "Attacking and defending Active Directory",
+     "cards": [],
+     "new": [
+      "Kerberoasting, AS-REP roasting, pass-the-hash and DCSync",
+      "Attack paths with BloodHound and how to break them"
+     ],
+     "uses": [
+      "kerberos"
+     ],
+     "number": "11.7",
+     "file_id": "11-07"
+    }
+   ]
+  },
+  {
+   "number": "12",
+   "label": "Module 12",
+   "slug": "threats-attacks-and-threat-modeling",
+   "title": "Threats, attacks and threat modeling",
+   "part": "Core security",
+   "level": "Beginner to intermediate",
+   "mission": {
+    "title": "Mission 12",
+    "assignment": "Threat-model Northstar’s research portal and choose its controls."
+   },
+   "lessons": [
+    {
+     "slug": "phishing",
+     "title": "Social engineering and phishing",
+     "cards": [
+      "04.02.01:Phishing and social engineering"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "12.1",
+     "file_id": "12-01"
+    },
+    {
+     "slug": "credential-attacks",
+     "title": "Credential attacks",
+     "cards": [
+      "04.02.01:Guessing and reused credentials",
+      "04.02.01:MFA fatigue and recovery abuse"
+     ],
+     "new": [
+      "Password spraying and credential stuffing"
+     ],
+     "uses": [
+      "authentication"
+     ],
+     "number": "12.2",
+     "file_id": "12-02"
+    },
+    {
+     "slug": "session-theft",
+     "title": "Session theft and network interception",
+     "cards": [
+      "04.02.01:Session and token theft",
+      "04.02.01:Adversary-in-the-middle and local-network abuse"
+     ],
+     "new": [],
+     "uses": [
+      "sessions"
+     ],
+     "number": "12.3",
+     "file_id": "12-03"
+    },
+    {
+     "slug": "insider-threats",
+     "title": "Insiders and third parties",
+     "cards": [
+      "04.02.01:Insiders and third-party access"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "12.4",
+     "file_id": "12-04"
+    },
+    {
+     "slug": "malware-types",
+     "title": "Malware types",
+     "cards": [
+      "04.02.02:Malware, ransomware and recovery interference"
+     ],
+     "new": [
+      "Malware taxonomy: virus, worm, trojan, RAT, rootkit, infostealer, loader"
+     ],
+     "uses": [],
+     "number": "12.5",
+     "file_id": "12-05"
+    },
+    {
+     "slug": "attack-progression",
+     "title": "From foothold to impact",
+     "cards": [
+      "04.02.02:Exposed services and misconfiguration",
+      "04.02.02:Privilege escalation and persistence",
+      "04.02.02:Lateral movement and exfiltration",
+      "04.02.02:DoS and DDoS"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "12.6",
+     "file_id": "12-06"
+    },
+    {
+     "slug": "attack-frameworks",
+     "title": "Attack frameworks: kill chain and ATT&CK",
+     "cards": [
+      "04.02.02:Attack sequences and observability",
+      "18.01.01:TTPs, campaigns and ATT&CK",
+      "04.02.02:Injection, authorization and supply chains"
+     ],
+     "new": [
+      "Cyber Kill Chain"
+     ],
+     "uses": [],
+     "number": "12.7",
+     "file_id": "12-07"
+    },
+    {
+     "slug": "threat-modeling",
+     "title": "Threat modeling",
+     "cards": [
+      "04.01.01:Trust boundaries and data flows",
+      "04.01.01:STRIDE and abuse cases",
+      "04.01.01:Attack trees and paths"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "12.8",
+     "file_id": "12-08"
+    },
+    {
+     "slug": "control-design",
+     "title": "Designing controls that work",
+     "cards": [
+      "04.01.02:Secure defaults and fail-safe behavior",
+      "04.01.02:Effectiveness and residual risk"
+     ],
+     "new": [],
+     "uses": [
+      "security-controls"
+     ],
+     "number": "12.9",
+     "file_id": "12-09"
+    }
+   ]
+  },
+  {
+   "number": "13",
+   "label": "Module 13",
+   "slug": "security-architecture-and-resilience",
+   "title": "Security architecture and resilience",
+   "part": "Core security",
+   "level": "Beginner to intermediate",
+   "mission": {
+    "title": "Mission 13",
+    "assignment": "Make a secure design measurable and recoverable."
+   },
+   "lessons": [
+    {
+     "slug": "security-architecture",
+     "title": "Architecture from requirements",
+     "cards": [
+      "08.01.01:Business requirements",
+      "08.01.01:Architecture decisions and ownership"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "13.1",
+     "file_id": "13-01"
+    },
+    {
+     "slug": "trust-zones",
+     "title": "Trust zones and management paths",
+     "cards": [
+      "08.01.01:Trust zones and management paths",
+      "08.01.01:Identity, endpoint and remote-access architecture"
+     ],
+     "new": [],
+     "uses": [
+      "zero-trust"
+     ],
+     "number": "13.2",
+     "file_id": "13-02"
+    },
+    {
+     "slug": "third-party-integrations",
+     "title": "Third-party integrations",
+     "cards": [
+      "08.01.01:Third-party integrations",
+      "08.01.01:Logging and key architecture"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "13.3",
+     "file_id": "13-03"
+    },
+    {
+     "slug": "availability",
+     "title": "Availability and graceful degradation",
+     "cards": [
+      "08.01.02:Availability and fault tolerance",
+      "08.01.02:Capacity and graceful degradation"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "13.4",
+     "file_id": "13-04"
+    },
+    {
+     "slug": "backups",
+     "title": "Backups, RTO and RPO",
+     "cards": [
+      "08.01.02:Protected backups",
+      "08.01.02:RTO and RPO",
+      "10.01.01:Snapshots and backups",
+      "08.01.02:Dependency order and continuity"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "13.5",
+     "file_id": "13-05"
+    },
+    {
+     "slug": "change-control",
+     "title": "Change control and control validation",
+     "cards": [
+      "08.01.02:Observability and change control",
+      "08.01.02:Control validation over time"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "13.6",
+     "file_id": "13-06"
+    }
+   ]
+  },
+  {
+   "number": "14",
+   "label": "Module 14",
+   "slug": "logging-siem-and-security-operations",
+   "title": "Logging, SIEM and security operations",
+   "part": "Defensive operations",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission 14",
+    "assignment": "Work a SOC shift: collect the logs and triage the alert queue."
+   },
+   "lessons": [
+    {
+     "slug": "log-sources",
+     "title": "What to log and why",
+     "cards": [
+      "06.01.01:Event-source coverage",
+      "06.01.01:Retention, integrity and privacy"
+     ],
+     "new": [],
+     "uses": [
+      "windows-logging",
+      "linux-logging"
+     ],
+     "number": "14.1",
+     "file_id": "14-01"
+    },
+    {
+     "slug": "log-pipeline",
+     "title": "The collection pipeline",
+     "cards": [
+      "06.01.01:Collection and normalization",
+      "06.01.01:Time, delay and duplication",
+      "06.01.01:Health monitoring"
+     ],
+     "new": [],
+     "uses": [
+      "dhcp-icmp-ntp"
+     ],
+     "number": "14.2",
+     "file_id": "14-02"
+    },
+    {
+     "slug": "siem-and-edr",
+     "title": "SIEM, EDR, NDR and XDR",
+     "cards": [
+      "06.01.01:SIEM, EDR, NDR and XDR"
+     ],
+     "new": [
+      "Hands-on: Wazuh or Security Onion in the lab"
+     ],
+     "uses": [
+      "log-sources",
+      "log-pipeline",
+      "ids-ips"
+     ],
+     "number": "14.3",
+     "file_id": "14-03"
+    },
+    {
+     "slug": "alert-triage",
+     "title": "Alert triage and the SOC workflow",
+     "cards": [
+      "06.01.02:Triage and lifecycle"
+     ],
+     "new": [
+      "SOC tiers, queues, playbooks and shift handoff"
+     ],
+     "uses": [
+      "ids-ips",
+      "siem-and-edr"
+     ],
+     "number": "14.4",
+     "file_id": "14-04"
+    },
+    {
+     "slug": "phishing-analysis",
+     "title": "Analyzing a phishing report",
+     "cards": [],
+     "new": [
+      "Reading email headers, URLs and attachments safely"
+     ],
+     "uses": [
+      "email-protocols",
+      "phishing"
+     ],
+     "number": "14.5",
+     "file_id": "14-05"
+    },
+    {
+     "slug": "soar",
+     "title": "Automation and SOAR",
+     "cards": [],
+     "new": [
+      "SOAR playbooks and when automation is safe"
+     ],
+     "uses": [
+      "alert-triage",
+      "phishing-analysis"
+     ],
+     "number": "14.6",
+     "file_id": "14-06"
+    }
+   ]
+  },
+  {
+   "number": "15",
+   "label": "Module 15",
+   "slug": "detection-engineering",
+   "title": "Detection engineering",
+   "part": "Defensive operations",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission 15",
+    "assignment": "Investigate a burst of failures followed by success, then write the detection."
+   },
+   "lessons": [
+    {
+     "slug": "event-search",
+     "title": "Searching and correlating events",
+     "cards": [
+      "06.01.02:Queries and correlation",
+      "06.01.02:Windows and thresholds"
+     ],
+     "new": [
+      "Query languages in practice: KQL on a free Azure Data Explorer cluster and SPL on Splunk Free"
+     ],
+     "uses": [],
+     "number": "15.1",
+     "file_id": "15-01"
+    },
+    {
+     "slug": "baselines",
+     "title": "Baselines, anomalies and measurement",
+     "cards": [
+      "06.01.02:Baselines and anomalies",
+      "21.01.01:Statistics and measurement"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "15.2",
+     "file_id": "15-02"
+    },
+    {
+     "slug": "precision-and-recall",
+     "title": "Measuring a detection: precision and recall",
+     "cards": [
+      "06.01.02:Precision and recall"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "15.3",
+     "file_id": "15-03"
+    },
+    {
+     "slug": "sigma-and-yara",
+     "title": "Writing rules: Sigma and YARA",
+     "cards": [
+      "06.01.02:Sigma and YARA",
+      "16.01.01:YARA and false matches"
+     ],
+     "new": [
+      "Testing a Sigma rule against positive and negative samples"
+     ],
+     "uses": [],
+     "number": "15.4",
+     "file_id": "15-04"
+    },
+    {
+     "slug": "adversary-emulation",
+     "title": "Testing detections with adversary emulation",
+     "cards": [],
+     "new": [
+      "Atomic Red Team in an isolated lab",
+      "Mapping detection coverage to ATT&CK"
+     ],
+     "uses": [
+      "attack-frameworks"
+     ],
+     "number": "15.5",
+     "file_id": "15-05"
+    }
+   ]
+  },
+  {
+   "number": "16",
+   "label": "Module 16",
+   "slug": "incident-response",
+   "title": "Incident response",
+   "part": "Defensive operations",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission 16",
+    "assignment": "Reconstruct the portal incident without overstating the evidence."
+   },
+   "lessons": [
+    {
+     "slug": "ir-preparation",
+     "title": "Preparing for incidents",
+     "cards": [
+      "12.01.01:Roles and authority",
+      "12.01.01:Events and incidents"
+     ],
+     "new": [
+      "The incident response lifecycle (NIST SP 800-61)"
+     ],
+     "uses": [],
+     "number": "16.1",
+     "file_id": "16-01"
+    },
+    {
+     "slug": "incident-scoping",
+     "title": "Scoping and building a timeline",
+     "cards": [
+      "12.01.01:Scope and timeline"
+     ],
+     "new": [],
+     "uses": [
+      "dhcp-icmp-ntp"
+     ],
+     "number": "16.2",
+     "file_id": "16-02"
+    },
+    {
+     "slug": "containment",
+     "title": "Containment decisions",
+     "cards": [
+      "12.01.01:Containment tradeoffs"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "16.3",
+     "file_id": "16-03"
+    },
+    {
+     "slug": "incident-communication",
+     "title": "Incident communication",
+     "cards": [
+      "12.01.01:Communication and handoffs",
+      "12.01.02:Stakeholder communication"
+     ],
+     "new": [],
+     "uses": [
+      "evidence-reasoning"
+     ],
+     "number": "16.4",
+     "file_id": "16-04"
+    },
+    {
+     "slug": "eradication",
+     "title": "Eradication and recovery",
+     "cards": [
+      "12.01.02:Credential and session recovery",
+      "12.01.02:Eradication and root cause",
+      "21.01.01:Root cause and contributing factors",
+      "12.01.02:Trusted restoration",
+      "12.01.02:Recovery acceptance"
+     ],
+     "new": [],
+     "uses": [
+      "backups"
+     ],
+     "number": "16.5",
+     "file_id": "16-05"
+    },
+    {
+     "slug": "post-incident",
+     "title": "Learning from incidents",
+     "cards": [
+      "12.01.02:Post-incident review and exercises"
+     ],
+     "new": [
+      "Running a tabletop exercise"
+     ],
+     "uses": [],
+     "number": "16.6",
+     "file_id": "16-06"
+    }
+   ]
+  },
+  {
+   "number": "17",
+   "label": "Module 17",
+   "slug": "digital-forensics",
+   "title": "Digital forensics",
+   "part": "Defensive operations",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission 17",
+    "assignment": "Acquire and analyze disk, memory and network evidence you can defend."
+   },
+   "lessons": [
+    {
+     "slug": "evidence-handling",
+     "title": "Handling evidence you can defend",
+     "cards": [
+      "12.02.01:Provenance and custody",
+      "12.01.01:Evidence preservation",
+      "12.02.01:Hashes and copies",
+      "12.02.01:Scope and privacy"
+     ],
+     "new": [],
+     "uses": [
+      "hashing"
+     ],
+     "number": "17.1",
+     "file_id": "17-01"
+    },
+    {
+     "slug": "acquisition",
+     "title": "Acquiring disks and memory",
+     "cards": [
+      "12.02.01:Live and offline acquisition",
+      "12.02.01:Volatile evidence and memory",
+      "12.02.01:Disk images and write protection"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "17.2",
+     "file_id": "17-02"
+    },
+    {
+     "slug": "filesystem-artifacts",
+     "title": "Filesystem artifacts and timelines",
+     "cards": [
+      "12.02.02:Filesystem metadata and timestamps",
+      "12.02.02:Deleted-file recovery limits"
+     ],
+     "new": [],
+     "uses": [
+      "filesystems"
+     ],
+     "number": "17.3",
+     "file_id": "17-03"
+    },
+    {
+     "slug": "windows-artifacts",
+     "title": "Windows and application artifacts",
+     "cards": [
+      "12.02.02:Registry, browser and application artifacts",
+      "12.02.02:Processes, services and network artifacts"
+     ],
+     "new": [],
+     "uses": [
+      "windows-services"
+     ],
+     "number": "17.4",
+     "file_id": "17-04"
+    },
+    {
+     "slug": "memory-forensics",
+     "title": "Memory forensics",
+     "cards": [],
+     "new": [
+      "Analyzing a memory image with Volatility 3"
+     ],
+     "uses": [
+      "acquisition"
+     ],
+     "number": "17.5",
+     "file_id": "17-05"
+    },
+    {
+     "slug": "network-forensics",
+     "title": "Network forensics",
+     "cards": [],
+     "new": [
+      "Reconstructing activity from PCAP and Zeek logs"
+     ],
+     "uses": [
+      "packet-capture"
+     ],
+     "number": "17.6",
+     "file_id": "17-06"
+    },
+    {
+     "slug": "evidence-correlation",
+     "title": "Correlating evidence",
+     "cards": [
+      "12.02.02:Correlation and reproducibility"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "17.7",
+     "file_id": "17-07"
+    }
+   ]
+  },
+  {
+   "number": "18",
+   "label": "Module 18",
+   "slug": "vulnerability-management",
+   "title": "Vulnerability management",
+   "part": "Defensive operations",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission 18",
+    "assignment": "Prioritize three findings and verify a fix safely."
+   },
+   "lessons": [
+    {
+     "slug": "asset-inventory",
+     "title": "Asset inventory and exposure",
+     "cards": [
+      "13.01.01:Inventory and ownership",
+      "13.01.01:Internal and external exposure"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "18.1",
+     "file_id": "18-01"
+    },
+    {
+     "slug": "vulnerability-scanning",
+     "title": "Vulnerability scanning",
+     "cards": [
+      "13.01.01:Credentialed and uncredentialed scans",
+      "13.02.01:Discovery and scanner interpretation"
+     ],
+     "new": [
+      "Hands-on: Greenbone OpenVAS Community in the lab"
+     ],
+     "uses": [],
+     "number": "18.2",
+     "file_id": "18-02"
+    },
+    {
+     "slug": "cve-and-cvss",
+     "title": "CVE, CWE and CVSS",
+     "cards": [
+      "13.01.01:CVE, CWE and CVSS",
+      "13.01.01:Versions, backports and false positives",
+      "13.01.01:Known exploitation and uncertainty"
+     ],
+     "new": [
+      "CISA KEV and EPSS"
+     ],
+     "uses": [],
+     "number": "18.3",
+     "file_id": "18-03"
+    },
+    {
+     "slug": "patching",
+     "title": "Prioritizing and patching",
+     "cards": [
+      "13.01.02:Prioritization and attack paths",
+      "13.01.02:Patching and staged deployment",
+      "13.01.02:Compensating controls"
+     ],
+     "new": [],
+     "uses": [
+      "windows-baselines"
+     ],
+     "number": "18.4",
+     "file_id": "18-04"
+    },
+    {
+     "slug": "remediation-closure",
+     "title": "Exceptions, retesting and closure",
+     "cards": [
+      "13.01.02:Exceptions and deadlines",
+      "13.01.02:Retesting and closure",
+      "13.02.02:Retesting and closure",
+      "13.01.02:End of life and drift"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "18.5",
+     "file_id": "18-05"
+    }
+   ]
+  },
+  {
+   "number": "19",
+   "label": "Module 19",
+   "slug": "threat-intelligence-and-hunting",
+   "title": "Threat intelligence and hunting",
+   "part": "Defensive operations",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission 19",
+    "assignment": "Turn an uncertain report into a hunt and a detection."
+   },
+   "lessons": [
+    {
+     "slug": "threat-intelligence",
+     "title": "Intelligence that drives decisions",
+     "cards": [
+      "18.01.01:Intelligence requirements",
+      "18.01.01:Lifecycle and levels",
+      "18.01.01:Reliability and confidence"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "19.1",
+     "file_id": "19-01"
+    },
+    {
+     "slug": "iocs-and-osint",
+     "title": "Indicators and OSINT",
+     "cards": [
+      "18.01.01:IOCs, age and shared infrastructure",
+      "18.01.01:OSINT and sharing",
+      "18.01.02:STIX and TAXII"
+     ],
+     "new": [
+      "The Pyramid of Pain"
+     ],
+     "uses": [],
+     "number": "19.2",
+     "file_id": "19-02"
+    },
+    {
+     "slug": "threat-hunting",
+     "title": "Hypothesis-driven hunting",
+     "cards": [
+      "18.01.02:Hypothesis-driven hunting",
+      "18.01.02:Telemetry and visibility gaps",
+      "18.01.02:Negative results and alternatives"
+     ],
+     "new": [],
+     "uses": [
+      "event-search"
+     ],
+     "number": "19.3",
+     "file_id": "19-03"
+    },
+    {
+     "slug": "hunt-to-detection",
+     "title": "From hunt to detection",
+     "cards": [
+      "18.01.02:From hunt to detection",
+      "18.01.02:Detection and mitigation mapping"
+     ],
+     "new": [],
+     "uses": [
+      "sigma-and-yara"
+     ],
+     "number": "19.4",
+     "file_id": "19-04"
+    }
+   ]
+  },
+  {
+   "number": "20",
+   "label": "Module 20",
+   "slug": "secure-development-and-supply-chain",
+   "title": "Secure development and supply chain",
+   "part": "Building and testing securely",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission 20",
+    "assignment": "Protect Northstar’s release pipeline and make a small change reviewable."
+   },
+   "lessons": [
+    {
+     "slug": "secure-sdlc",
+     "title": "The secure development lifecycle",
+     "cards": [
+      "09.02.01:Requirements and lifecycle",
+      "09.02.01:Secure coding and review",
+      "09.02.01:Verification and disclosure",
+      "09.01.01:Tickets and acceptance criteria"
+     ],
+     "new": [
+      "OWASP ASVS as a requirements checklist"
+     ],
+     "uses": [],
+     "number": "20.1",
+     "file_id": "20-01"
+    },
+    {
+     "slug": "memory-safety",
+     "title": "Memory safety and memory corruption",
+     "cards": [
+      "16.01.02:Memory corruption and mitigations",
+      "09.02.01:Memory and concurrency safety"
+     ],
+     "new": [
+      "Buffer overflow walkthrough in a lab"
+     ],
+     "uses": [
+      "processes-and-memory"
+     ],
+     "number": "20.2",
+     "file_id": "20-02"
+    },
+    {
+     "slug": "sast-dast-sca",
+     "title": "Security testing tools: SAST, DAST and SCA",
+     "cards": [
+      "09.02.01:SAST, DAST and SCA"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "20.3",
+     "file_id": "20-03"
+    },
+    {
+     "slug": "sbom",
+     "title": "Dependencies and SBOMs",
+     "cards": [
+      "09.02.01:SBOM and dependencies",
+      "09.01.02:Lockfiles and builds"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "20.4",
+     "file_id": "20-04"
+    },
+    {
+     "slug": "secrets-in-code",
+     "title": "Secrets in code and pipelines",
+     "cards": [
+      "09.01.02:Ignore rules and secret history",
+      "09.02.02:Runner secrets and rollback"
+     ],
+     "new": [
+      "Secret scanning before commit"
+     ],
+     "uses": [
+      "key-management",
+      "git"
+     ],
+     "number": "20.5",
+     "file_id": "20-05"
+    },
+    {
+     "slug": "build-integrity",
+     "title": "Build and release integrity",
+     "cards": [
+      "09.02.02:CI/CD identities",
+      "09.02.02:Build-system trust",
+      "09.02.02:Registries and artifacts",
+      "09.02.02:Signing and provenance",
+      "09.02.02:Reproducible builds and releases"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "20.6",
+     "file_id": "20-06"
+    },
+    {
+     "slug": "safe-releases",
+     "title": "Releasing safely",
+     "cards": [
+      "09.01.02:Environment separation",
+      "09.01.02:Release notes and change records",
+      "09.01.02:Rollback and state",
+      "09.01.02:Ownership and decommissioning",
+      "09.01.01:Configuration and detection versioning"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "20.7",
+     "file_id": "20-07"
+    }
+   ]
+  },
+  {
+   "number": "21",
+   "label": "Module 21",
+   "slug": "web-and-api-security",
+   "title": "Web and API security",
+   "part": "Building and testing securely",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission 21",
+    "assignment": "Prevent one researcher from reading another researcher’s record."
+   },
+   "lessons": [
+    {
+     "slug": "browser-security",
+     "title": "The browser security model",
+     "cards": [
+      "14.01.01:Same-origin policy and CORS"
+     ],
+     "new": [
+      "OWASP Top 10 as a map of this module"
+     ],
+     "uses": [
+      "http"
+     ],
+     "number": "21.1",
+     "file_id": "21-01"
+    },
+    {
+     "slug": "intercepting-proxy",
+     "title": "Using an intercepting proxy",
+     "cards": [],
+     "new": [
+      "Burp Suite Community or ZAP: intercept, repeat, compare"
+     ],
+     "uses": [],
+     "number": "21.2",
+     "file_id": "21-02"
+    },
+    {
+     "slug": "broken-access-control",
+     "title": "Broken access control",
+     "cards": [
+      "14.01.01:Object, function and tenant authorization"
+     ],
+     "new": [],
+     "uses": [
+      "authorization"
+     ],
+     "number": "21.3",
+     "file_id": "21-03"
+    },
+    {
+     "slug": "xss",
+     "title": "Cross-site scripting",
+     "cards": [
+      "14.01.02:XSS and output encoding"
+     ],
+     "new": [],
+     "uses": [
+      "injection"
+     ],
+     "number": "21.4",
+     "file_id": "21-04"
+    },
+    {
+     "slug": "csrf-and-ssrf",
+     "title": "CSRF and SSRF",
+     "cards": [
+      "14.01.02:CSRF and SSRF"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "21.5",
+     "file_id": "21-05"
+    },
+    {
+     "slug": "file-handling-flaws",
+     "title": "Uploads, traversal and deserialization",
+     "cards": [
+      "14.01.02:Uploads, traversal and deserialization"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "21.6",
+     "file_id": "21-06"
+    },
+    {
+     "slug": "business-logic",
+     "title": "Business logic and race conditions",
+     "cards": [
+      "14.01.02:Business logic and races"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "21.7",
+     "file_id": "21-07"
+    },
+    {
+     "slug": "api-design",
+     "title": "API inventory and design",
+     "cards": [
+      "14.01.01:API inventory and versions",
+      "14.01.02:REST, GraphQL and consumption"
+     ],
+     "new": [
+      "OWASP API Security Top 10"
+     ],
+     "uses": [
+      "apis"
+     ],
+     "number": "21.8",
+     "file_id": "21-08"
+    },
+    {
+     "slug": "web-hardening",
+     "title": "Errors, headers and verification",
+     "cards": [
+      "14.01.02:Errors, headers and logs",
+      "14.01.02:Verification breadth"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "21.9",
+     "file_id": "21-09"
+    }
+   ]
+  },
+  {
+   "number": "22",
+   "label": "Module 22",
+   "slug": "authorized-security-testing",
+   "title": "Authorized security testing",
+   "part": "Building and testing securely",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission 22",
+    "assignment": "Run an authorized test from scope to report."
+   },
+   "lessons": [
+    {
+     "slug": "rules-of-engagement",
+     "title": "Rules of engagement and safety",
+     "cards": [
+      "13.02.01:Written authorization",
+      "13.02.01:Rules of engagement",
+      "13.02.01:Safety and proportionality",
+      "13.02.01:Evidence and privacy",
+      "21.01.02:Ethics, privacy and authorization"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "22.1",
+     "file_id": "22-01"
+    },
+    {
+     "slug": "recon",
+     "title": "Reconnaissance and enumeration",
+     "cards": [
+      "13.02.01:Reconnaissance and enumeration"
+     ],
+     "new": [
+      "Nmap: host discovery, port and service scans"
+     ],
+     "uses": [],
+     "number": "22.2",
+     "file_id": "22-02"
+    },
+    {
+     "slug": "test-methods",
+     "title": "Manual and automated testing",
+     "cards": [
+      "13.02.02:Manual and automated methods",
+      "13.02.02:Authentication and authorization testing",
+      "13.02.02:Configuration and privilege review"
+     ],
+     "new": [],
+     "uses": [
+      "broken-access-control"
+     ],
+     "number": "22.3",
+     "file_id": "22-03"
+    },
+    {
+     "slug": "exploitation",
+     "title": "Exploitation fundamentals",
+     "cards": [],
+     "new": [
+      "How an exploit works; Metasploit in an isolated lab",
+      "Linux and Windows privilege escalation techniques"
+     ],
+     "uses": [],
+     "number": "22.4",
+     "file_id": "22-04"
+    },
+    {
+     "slug": "pentest-reporting",
+     "title": "Proving impact and reporting",
+     "cards": [
+      "13.02.02:Safe proof of impact",
+      "13.02.02:Reporting and disclosure"
+     ],
+     "new": [],
+     "uses": [
+      "evidence-reasoning"
+     ],
+     "number": "22.5",
+     "file_id": "22-05"
+    }
+   ]
+  },
+  {
+   "number": "23",
+   "label": "Module 23",
+   "slug": "cloud-security",
+   "title": "Cloud security",
+   "part": "Building and testing securely",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission 23",
+    "assignment": "Review a cloud design before it is deployed."
+   },
+   "lessons": [
+    {
+     "slug": "shared-responsibility",
+     "title": "The shared responsibility model",
+     "cards": [
+      "07.01.01:Service models and responsibility",
+      "07.01.01:Hierarchy and failure domains"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "23.1",
+     "file_id": "23-01"
+    },
+    {
+     "slug": "cloud-networking",
+     "title": "Cloud networking and planes",
+     "cards": [
+      "07.01.01:Virtual networking",
+      "07.01.01:Control and data planes"
+     ],
+     "new": [],
+     "uses": [
+      "zero-trust"
+     ],
+     "number": "23.2",
+     "file_id": "23-02"
+    },
+    {
+     "slug": "cloud-iam",
+     "title": "Cloud IAM policies",
+     "cards": [],
+     "new": [
+      "Reading and evaluating AWS IAM and Azure RBAC policies offline, without a cloud account"
+     ],
+     "uses": [
+      "authorization"
+     ],
+     "number": "23.3",
+     "file_id": "23-03"
+    },
+    {
+     "slug": "cloud-storage",
+     "title": "Cloud storage and databases",
+     "cards": [
+      "07.01.01:Storage and databases"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "23.4",
+     "file_id": "23-04"
+    },
+    {
+     "slug": "cloud-logging",
+     "title": "Cloud logging and posture",
+     "cards": [
+      "07.01.02:Logging and configuration history",
+      "07.01.02:CSPM and posture"
+     ],
+     "new": [
+      "Reading CloudTrail and Azure Activity Log records from sample logs and a local AWS emulator"
+     ],
+     "uses": [],
+     "number": "23.5",
+     "file_id": "23-05"
+    },
+    {
+     "slug": "iac-and-serverless",
+     "title": "Serverless and infrastructure as code",
+     "cards": [
+      "07.01.02:Serverless and events",
+      "07.01.02:IaC, state and drift"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "23.6",
+     "file_id": "23-06"
+    },
+    {
+     "slug": "cloud-ir",
+     "title": "Cloud incident response and cleanup",
+     "cards": [
+      "07.01.02:Cloud response and recovery",
+      "12.02.02:Cloud and identity evidence",
+      "07.01.02:Cost, quotas and teardown"
+     ],
+     "new": [],
+     "uses": [
+      "ir-preparation"
+     ],
+     "number": "23.7",
+     "file_id": "23-07"
+    }
+   ]
+  },
+  {
+   "number": "24",
+   "label": "Module 24",
+   "slug": "containers-and-kubernetes",
+   "title": "Containers and Kubernetes",
+   "part": "Building and testing securely",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission 24",
+    "assignment": "Review a container deployment before it joins the shared cluster."
+   },
+   "lessons": [
+    {
+     "slug": "container-isolation",
+     "title": "How containers isolate",
+     "cards": [
+      "02.03.02:Namespaces and control groups",
+      "10.01.01:Namespaces and resource limits",
+      "10.01.01:Images, layers and registries"
+     ],
+     "new": [],
+     "uses": [
+      "linux-services"
+     ],
+     "number": "24.1",
+     "file_id": "24-01"
+    },
+    {
+     "slug": "container-hardening",
+     "title": "Hardening containers",
+     "cards": [
+      "10.01.01:Non-root, capabilities and privileges",
+      "10.01.01:Minimal images and runtime controls"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "24.2",
+     "file_id": "24-02"
+    },
+    {
+     "slug": "kubernetes-basics",
+     "title": "Kubernetes objects and access",
+     "cards": [
+      "10.01.02:Cluster objects",
+      "10.01.02:API access and authorization",
+      "10.01.02:Namespaces and service accounts"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "24.3",
+     "file_id": "24-03"
+    },
+    {
+     "slug": "kubernetes-security",
+     "title": "Kubernetes policy and operations",
+     "cards": [
+      "10.01.02:Network and admission policy",
+      "10.01.02:Secrets, images and provenance",
+      "10.01.02:Auditing, runtime visibility and upgrades"
+     ],
+     "new": [],
+     "uses": [
+      "key-management"
+     ],
+     "number": "24.4",
+     "file_id": "24-04"
+    }
+   ]
+  },
+  {
+   "number": "25",
+   "label": "Module 25",
+   "slug": "data-email-and-endpoint-security",
+   "title": "Data, email and endpoint security",
+   "part": "Building and testing securely",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission 25",
+    "assignment": "Trace a research export and close an unintended sharing path."
+   },
+   "lessons": [
+    {
+     "slug": "data-lifecycle",
+     "title": "The data lifecycle",
+     "cards": [
+      "11.01.01:Discovery, ownership and classification",
+      "11.01.01:Minimization and retention",
+      "11.01.01:Deletion and sanitization",
+      "20.01.02:Media lifecycle"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "25.1",
+     "file_id": "25-01"
+    },
+    {
+     "slug": "database-and-dlp",
+     "title": "Database access and data loss prevention",
+     "cards": [
+      "11.01.01:Database roles and auditing",
+      "11.01.01:Exports and tenant isolation",
+      "11.01.01:DLP and movement"
+     ],
+     "new": [],
+     "uses": [
+      "data-formats"
+     ],
+     "number": "25.2",
+     "file_id": "25-02"
+    },
+    {
+     "slug": "spf-dkim-dmarc",
+     "title": "Email authentication: SPF, DKIM and DMARC",
+     "cards": [
+      "11.01.02:SPF, DKIM and DMARC"
+     ],
+     "new": [],
+     "uses": [
+      "dns",
+      "email-protocols"
+     ],
+     "number": "25.3",
+     "file_id": "25-03"
+    },
+    {
+     "slug": "mailbox-risks",
+     "title": "Mailbox and collaboration risks",
+     "cards": [
+      "11.01.02:Forwarding and mailbox delegation",
+      "11.01.02:Sharing and delegated apps",
+      "11.01.02:Phishing reporting and response"
+     ],
+     "new": [],
+     "uses": [
+      "phishing-analysis"
+     ],
+     "number": "25.4",
+     "file_id": "25-04"
+    },
+    {
+     "slug": "endpoint-management",
+     "title": "Endpoint management and remote work",
+     "cards": [
+      "11.01.02:MDM and device compliance",
+      "11.01.02:Remote work and personal devices"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "25.5",
+     "file_id": "25-05"
+    }
+   ]
+  },
+  {
+   "number": "26",
+   "label": "Module 26",
+   "slug": "malware-analysis",
+   "title": "Malware analysis",
+   "part": "Specialist depth and professional practice",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission 26",
+    "assignment": "Triage a training sample without executing unknown code on your host."
+   },
+   "lessons": [
+    {
+     "slug": "sample-handling",
+     "title": "Handling samples safely",
+     "cards": [
+      "16.01.01:Isolation and handling",
+      "16.01.01:Static and dynamic analysis"
+     ],
+     "new": [],
+     "uses": [
+      "technical-writing"
+     ],
+     "number": "26.1",
+     "file_id": "26-01"
+    },
+    {
+     "slug": "pe-and-elf",
+     "title": "PE and ELF files",
+     "cards": [
+      "16.01.01:PE and ELF structures",
+      "16.01.01:Strings, imports and sections"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "26.2",
+     "file_id": "26-02"
+    },
+    {
+     "slug": "malware-behaviors",
+     "title": "Malware behaviors",
+     "cards": [
+      "16.01.01:Persistence, injection and command channels"
+     ],
+     "new": [],
+     "uses": [
+      "windows-services"
+     ],
+     "number": "26.3",
+     "file_id": "26-03"
+    },
+    {
+     "slug": "assembly",
+     "title": "Assembly fundamentals",
+     "cards": [
+      "16.01.02:Registers and assembly",
+      "16.01.02:Calling conventions and memory"
+     ],
+     "new": [
+      "Real x86-64 in a debugger"
+     ],
+     "uses": [
+      "hardware-basics"
+     ],
+     "number": "26.4",
+     "file_id": "26-04"
+    },
+    {
+     "slug": "malware-apis",
+     "title": "System calls and APIs in malware",
+     "cards": [
+      "16.01.02:System calls and APIs"
+     ],
+     "new": [],
+     "uses": [
+      "kernel-and-syscalls"
+     ],
+     "number": "26.5",
+     "file_id": "26-05"
+    },
+    {
+     "slug": "reverse-engineering-tools",
+     "title": "Debuggers, decompilers and anti-analysis",
+     "cards": [
+      "16.01.02:Debuggers and decompilers",
+      "16.01.02:Packing and anti-analysis"
+     ],
+     "new": [
+      "Static triage in Ghidra on a benign training binary"
+     ],
+     "uses": [],
+     "number": "26.6",
+     "file_id": "26-06"
+    },
+    {
+     "slug": "report-to-detection",
+     "title": "From analysis report to detection",
+     "cards": [],
+     "new": [
+      "Reading an analysis report",
+      "Rules from a report"
+     ],
+     "uses": [
+      "sigma-and-yara",
+      "malware-behaviors"
+     ],
+     "number": "26.7",
+     "file_id": "26-07"
+    }
+   ]
+  },
+  {
+   "number": "27",
+   "label": "Module 27",
+   "slug": "governance-risk-and-compliance",
+   "title": "Governance, risk and compliance",
+   "part": "Specialist depth and professional practice",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission 27",
+    "assignment": "Explain a technical control in business terms."
+   },
+   "lessons": [
+    {
+     "slug": "risk-management",
+     "title": "Risk registers and treatment",
+     "cards": [
+      "17.01.01:Risk registers and ownership",
+      "17.01.01:Risk treatment",
+      "17.01.01:Exceptions and business impact"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "27.1",
+     "file_id": "27-01"
+    },
+    {
+     "slug": "policies",
+     "title": "Policies and controls",
+     "cards": [
+      "17.01.01:Policies, standards and procedures",
+      "17.01.01:Control design and operation"
+     ],
+     "new": [
+      "Security awareness programs"
+     ],
+     "uses": [],
+     "number": "27.2",
+     "file_id": "27-02"
+    },
+    {
+     "slug": "vendor-risk",
+     "title": "Vendors and contracts",
+     "cards": [
+      "17.01.01:Vendors and contracts"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "27.3",
+     "file_id": "27-03"
+    },
+    {
+     "slug": "security-frameworks",
+     "title": "Security frameworks",
+     "cards": [
+      "17.01.02:NIST frameworks and catalogs",
+      "17.01.02:CIS and ISO",
+      "17.01.02:Assurance and sector requirements"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "27.4",
+     "file_id": "27-04"
+    },
+    {
+     "slug": "regulations",
+     "title": "Privacy and regulations",
+     "cards": [
+      "17.01.02:Privacy and data responsibilities"
+     ],
+     "new": [
+      "GDPR, HIPAA, PCI DSS and SOX: what each requires of security teams"
+     ],
+     "uses": [],
+     "number": "27.5",
+     "file_id": "27-05"
+    },
+    {
+     "slug": "audits",
+     "title": "Audits and metrics",
+     "cards": [
+      "17.01.02:Audit evidence and sampling",
+      "17.01.02:Metrics and reporting"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "27.6",
+     "file_id": "27-06"
+    },
+    {
+     "slug": "defense-compliance",
+     "title": "Defense contracts: CUI, CMMC and STIGs",
+     "cards": [],
+     "new": [
+      "CUI, DFARS 252.204-7012, NIST SP 800-171 and CMMC for defense contractors",
+      "Applying a STIG with SCAP and by hand, then writing a POA&M entry and an SSP statement"
+     ],
+     "uses": [
+      "policies",
+      "security-frameworks"
+     ],
+     "number": "27.7",
+     "file_id": "27-07"
+    }
+   ]
+  },
+  {
+   "number": "28",
+   "label": "Module 28",
+   "slug": "professional-practice-and-portfolio",
+   "title": "Professional practice and portfolio",
+   "part": "Specialist depth and professional practice",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission 28",
+    "assignment": "Turn your best work into a reproducible handoff and an honest portfolio."
+   },
+   "lessons": [
+    {
+     "slug": "runbooks",
+     "title": "Tickets, collaboration and runbooks",
+     "cards": [
+      "21.01.02:Tickets and collaboration",
+      "21.01.02:On-call and runbooks"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "28.1",
+     "file_id": "28-01"
+    },
+    {
+     "slug": "continuous-learning",
+     "title": "Staying current and knowing your limits",
+     "cards": [
+      "21.01.02:Continuous learning and limits",
+      "21.02.02:Maintaining currency",
+      "21.02.02:Role depth and specialization"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "28.2",
+     "file_id": "28-02"
+    },
+    {
+     "slug": "portfolio",
+     "title": "Building a portfolio",
+     "cards": [
+      "21.02.01:Network and host projects",
+      "21.02.01:Automation and detection projects",
+      "21.02.01:Cloud and application projects",
+      "21.02.01:Response and analysis projects",
+      "21.02.01:Risk and AI projects",
+      "21.02.01:Portfolio selection"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "28.3",
+     "file_id": "28-03"
+    },
+    {
+     "slug": "self-assessment",
+     "title": "Assessing your own competence",
+     "cards": [
+      "21.02.02:Explain, perform, debug and document",
+      "21.02.02:Evidence-based rubrics",
+      "21.02.02:Independent review",
+      "21.02.02:Learning priorities"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "28.4",
+     "file_id": "28-04"
+    },
+    {
+     "slug": "job-search",
+     "title": "Job search and interviews",
+     "cards": [],
+     "new": [
+      "Resumes, home labs and GitHub as evidence",
+      "Technical interviews: explaining your reasoning out loud"
+     ],
+     "uses": [],
+     "number": "28.5",
+     "file_id": "28-05"
+    }
+   ]
+  },
+  {
+   "number": "A",
+   "label": "Elective A",
+   "slug": "ai-security",
+   "title": "AI security",
+   "part": "Electives",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission A",
+    "assignment": "Stop a document from granting an assistant new permissions."
+   },
+   "lessons": [
+    {
+     "slug": "ai-basics",
+     "title": "How AI systems work",
+     "cards": [
+      "19.01.01:Training and inference",
+      "19.01.01:LLMs and uncertainty"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "A.1",
+     "file_id": "A-01"
+    },
+    {
+     "slug": "prompt-injection",
+     "title": "Prompt injection and retrieval",
+     "cards": [
+      "19.01.01:Direct and indirect prompt injection",
+      "19.01.01:RAG and retrieval permissions"
+     ],
+     "new": [],
+     "uses": [
+      "injection"
+     ],
+     "number": "A.2",
+     "file_id": "A-02"
+    },
+    {
+     "slug": "ai-data-attacks",
+     "title": "Poisoning, extraction and privacy",
+     "cards": [
+      "19.01.01:Data poisoning and supply chains",
+      "19.01.01:Extraction, inversion and privacy"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "A.3",
+     "file_id": "A-03"
+    },
+    {
+     "slug": "ai-agents",
+     "title": "Constraining tools and agents",
+     "cards": [
+      "19.01.02:Tool authority and agency",
+      "19.01.02:Structured validation",
+      "19.01.02:Human review and usability"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "A.4",
+     "file_id": "A-04"
+    },
+    {
+     "slug": "ai-evaluation",
+     "title": "Evaluating and monitoring AI systems",
+     "cards": [
+      "19.01.02:Evaluations and red teaming",
+      "19.01.02:Monitoring, cost and recovery",
+      "19.01.02:Generated code and automation"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "A.5",
+     "file_id": "A-05"
+    },
+    {
+     "slug": "ai-in-security-operations",
+     "title": "AI in security operations",
+     "cards": [],
+     "new": [
+      "AI assistants in the SOC",
+      "Dual-use safeguards and verified access"
+     ],
+     "uses": [
+      "law-and-ethics",
+      "event-search",
+      "sigma-and-yara",
+      "evidence-handling",
+      "rules-of-engagement",
+      "ai-basics",
+      "ai-evaluation"
+     ],
+     "number": "A.6",
+     "file_id": "A-06"
+    }
+   ]
+  },
+  {
+   "number": "B",
+   "label": "Elective B",
+   "slug": "specialist-environments",
+   "title": "Specialist environments",
+   "part": "Electives",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission B",
+    "assignment": "Adapt an office security plan to a fictional industrial service."
+   },
+   "lessons": [
+    {
+     "slug": "ot-ics",
+     "title": "OT and industrial control systems",
+     "cards": [
+      "20.01.01:OT and ICS",
+      "20.01.01:Legacy and vendor constraints"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "B.1",
+     "file_id": "B-01"
+    },
+    {
+     "slug": "iot",
+     "title": "IoT and embedded devices",
+     "cards": [
+      "20.01.01:IoT and embedded systems"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "B.2",
+     "file_id": "B-02"
+    },
+    {
+     "slug": "mobile-and-macos",
+     "title": "Mobile, macOS and sector contexts",
+     "cards": [
+      "20.01.01:Mobile and macOS contexts",
+      "20.01.01:Sector-specific operations"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "B.3",
+     "file_id": "B-03"
+    },
+    {
+     "slug": "physical-security",
+     "title": "Physical security and telecom dependencies",
+     "cards": [
+      "20.01.02:Physical access and environment",
+      "20.01.02:Telecommunications dependencies"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "B.4",
+     "file_id": "B-04"
+    },
+    {
+     "slug": "hardware-attacks",
+     "title": "Hardware attacks and tamper evidence",
+     "cards": [
+      "20.01.02:Hardware and side channels",
+      "20.01.02:Supply chain and tamper evidence"
+     ],
+     "new": [],
+     "uses": [],
+     "number": "B.5",
+     "file_id": "B-05"
+    },
+    {
+     "slug": "fab-security",
+     "title": "Fab and OT security: tools, vendors and Modbus detection",
+     "cards": [],
+     "new": [
+      "Securing a fab: Purdue levels, SEMI E187 and E188, vendor access, recipes and ATT&CK for ICS",
+      "Detecting Modbus write function codes with Suricata rules by source, function and value"
+     ],
+     "uses": [
+      "ot-ics",
+      "ids-ips",
+      "attack-frameworks",
+      "ssh-and-rdp"
+     ],
+     "number": "B.6",
+     "file_id": "B-06"
+    }
+   ]
+  }
+ ]
+}

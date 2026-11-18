@@ -1,0 +1,27 @@
+REVIEW RECORD filesystems (Lesson 2.5, Files and filesystems)
+DATE: 2026-11-17
+CHECK 1: PASS 28 facts sourced in this chat (inode, utimensat, symlink, unlink, mount, tmpfs, ext4, mke2fs, cp, touch, stat from Ubuntu 24.04's manual pages; Microsoft and Apple pages through WebFetch or search); nothing to change
+CHECK 2: FIXED 9 blocks plus every inline Try it command run on the device VM and in Owner's WSL2: links, inode numbers, link counts 2 then 1, sizes 17 / 9 / 18 / 13 / 10, the backdated mtime with a fresh ctime, the dangling then revived symlink, cp -p keeping the 2024 mtime, mount options and /dev/shm without noexec all match; one sentence was out of date: today's WSL mounts sdb at one folder (kernel 6.18.58.1), not two
+CHECK 3: PASS answers re-derived (6 section checks, 7 Try it parts, 24 quiz items, 3 module-test items); quiz 0:5 1:3 2:3 3:3 (14 choice), unchanged; module test (this lesson) 2,0,3
+CHECK 4: FIXED comments true (mkdir -p, ln, ln -s, ls -li, stat -c %n %y %z %w, touch -m -d, cp -p, lsblk -i -o, df -h, findmnt -rn -o, mount); no em dash; 15 Sources links resolve (Apple's page through search, the PC and WebFetch were refused); minutes 65 plausible (Try it 30); Try it answers 4 and 5 rendered as broken inline code (3-space indent): reindented; picture added; questions 4 to 6 numbered correctly now (renderer fix)
+CHECK 5: PASS module check, see boot-trust.txt
+CHECK 6: PASS no carried items for Module 2
+FIXES:
+- 02-05-filesystems.md: "`sdb` is mounted at two folders named after WSL's kernel version." -> "... at folders named after WSL's kernel version: two in this run, one after a later WSL update." (Owner's WSL2, November 17, 2026: one mount, /usr/src/linux-headers-6.18.58.1-microsoft-standard-WSL2)
+- 02-05-filesystems.md Try it answers 4 and 5: blocks and labels reindented from 3 to 4 spaces, stray spaces before each output's first line removed; mdrender now gives 18 <pre> blocks and no broken code
+- 02-05-filesystems.md: picture after the ls -li explanation: assets/02-05-inode-links.svg (drawn in this chat), alt text and lead-in sentence
+SOURCES:
+- inode holds type and mode, owner, group, size, link count, timestamps; inode numbers unique only within a filesystem; atime, mtime, ctime (writing or changing owner, group, link count, mode), btime: inode(7), Ubuntu 24.04 manpages 6.7-2 (read on the VM)
+- relatime: atime updated only if the old atime is not later than mtime or ctime, kernel default since 2.6.30, and always if more than a day old: mount(8), Ubuntu 24.04 util-linux 2.39.3
+- noexec, nosuid (set-user-ID, set-group-ID bits and file capabilities ignored), nodev: mount(8), same
+- only the owner or a privileged caller may set arbitrary times; write access allows only "now"; ctime is set to the current time: utimensat(2), Ubuntu 24.04 manpages
+- hard links cannot refer to directories or cross filesystems; symlinks can; a symlink's permissions are not used (always 0777): symlink(7), same
+- data freed only when the last name is gone and no process has the file open: unlink(2), same
+- tmpfs lives in virtual memory, may use swap, contents lost at unmount: tmpfs(5), same
+- ext4 discard issues TRIM when blocks are freed: ext4(5); 5% reserved for the super-user by default: mke2fs(8), Ubuntu 24.04 e2fsprogs 1.47.0
+- NTFS transaction log, ACLs, BitLocker (updated 2025-06-18): https://learn.microsoft.com/en-us/windows-server/storage/file-server/ntfs-overview ; default unnamed stream, filename:stream syntax, sizes per stream: https://learn.microsoft.com/en-us/windows/win32/fileio/file-streams ; Mark of the Web added to internet downloads, viewed as {file}:Zone.Identifier, NTFS only, not FAT32 (updated 2026-07-17): https://learn.microsoft.com/en-us/microsoft-365-apps/security/internet-macros-blocked ; dir /r displays alternate data streams: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dir ; Get-Item -Stream, * for all: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-item (WebFetch summaries)
+- MBR four partition entries; GPT backup table and CRC32: https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-and-gpt-faq ; FAT32 and exFAT: no ACLs, hard links or alternate data streams; FAT32 maximum file 4 GiB: https://learn.microsoft.com/en-us/windows/win32/fileio/filesystem-functionality-comparison (WebFetch summaries)
+- APFS is the default file system for Macs on macOS 10.13 or later: support.apple.com/guide/disk-utility/dsku19ed921c (search result; the page refuses scripted fetches)
+- links: 14 of 15 return 200 from the author's PC; Apple's page confirmed through search results
+FOR OWNER: none
+VERIFY LATER: none

@@ -1,0 +1,393 @@
+{
+  "lesson": "rules-of-engagement",
+  "sections": {
+    "Written authorization": [
+      {
+        "type": "choice",
+        "prompt": "Why doesn't owning the teaching application authorize testing every service on its VM?",
+        "options": [
+          "Different resources can have different owners",
+          "The VM's firewall blocks other services",
+          "Only PostgreSQL needs its own approval",
+          "Ownership covers the whole VM by default"
+        ],
+        "answer": 0,
+        "explanation": "The application's approval does not cover the database or other listeners."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does an IN-SCOPE answer from the gate prove?",
+        "options": [
+          "That pwalsh really signed the approval",
+          "That the engagement clock is enforced",
+          "That nobody can bypass the script",
+          "Only that the modeled policy matched"
+        ],
+        "answer": 3,
+        "explanation": "The script does not authenticate the signer, enforce a real clock or prevent bypass."
+      },
+      {
+        "type": "choice",
+        "prompt": "Permission covers 127.0.0.1:22200. Which of these does it also cover?",
+        "options": [
+          "PostgreSQL on 127.0.0.1:5432",
+          "None of them",
+          "Port 22200 on IPv6 loopback",
+          "Port 22200 on the Windows host"
+        ],
+        "answer": 1,
+        "explanation": "A host and its exact port are a pair; a redirect to another service isn't covered either."
+      },
+      {
+        "type": "choice",
+        "prompt": "One port in a proposed set is outside scope. What should the gate do?",
+        "options": [
+          "Refuse the whole set",
+          "Drop that port and test the rest",
+          "Ask the tester to confirm it",
+          "Accept it if the others are listed"
+        ],
+        "answer": 0,
+        "explanation": "Quietly removing disallowed ports could hide a planning error."
+      }
+    ],
+    "Rules of engagement": [
+      {
+        "type": "choice",
+        "prompt": "Why is a comma-separated exact port list preferable to a range here?",
+        "options": [
+          "Ranges are slower to scan",
+          "It names each permitted port",
+          "Nmap can't read port ranges",
+          "Ranges are refused by WSL2"
+        ],
+        "answer": 1,
+        "explanation": "A range can include resources never approved for the exercise."
+      },
+      {
+        "type": "fill",
+        "prompt": "May jlee continue an approved test at the exact end of its window? Answer yes or no.",
+        "accepted": [
+          "no",
+          "no, the end is exclusive"
+        ],
+        "explanation": "The window's start is inclusive and its end exclusive, so the request must be refused."
+      },
+      {
+        "type": "choice",
+        "prompt": "An approved test reveals a new endpoint. Where does it go?",
+        "options": [
+          "Straight onto the target list",
+          "Into the original permission, backdated",
+          "Nowhere: it's ignored and forgotten",
+          "Onto a question list, pending an amendment"
+        ],
+        "answer": 3,
+        "explanation": "The tester pauses that line of work and waits for an approved amendment."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which activity does this exercise's agreement allow?",
+        "options": [
+          "Controlled HTTP requests to its own programs",
+          "Password guessing against the portal",
+          "Exploiting installed products",
+          "Collecting real research records"
+        ],
+        "answer": 0,
+        "explanation": "Connect scans and controlled HTTP requests, only against the module's own programs."
+      }
+    ],
+    "Safety and proportionality": [
+      {
+        "type": "choice",
+        "prompt": "Why can a successful one-record proof be enough without a bulk export?",
+        "options": [
+          "Bulk exports are never possible",
+          "One record shows the full impact",
+          "It proves the bounded claim",
+          "The signer forbids any export"
+        ],
+        "answer": 2,
+        "explanation": "Extra records increase exposure without being necessary for that result."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who decides whether testing resumes after degradation in this agreement?",
+        "options": [
+          "pwalsh",
+          "jdoe",
+          "jlee",
+          "dana"
+        ],
+        "answer": 0,
+        "explanation": "jdoe handles operational coordination; the agreement gives pwalsh restart authority."
+      },
+      {
+        "type": "choice",
+        "prompt": "The operator reports degradation. What should the tester do?",
+        "options": [
+          "Send a few requests to check the cause",
+          "Restart the service and carry on",
+          "Stop and preserve the last action and time",
+          "Finish the current test, then stop"
+        ],
+        "answer": 2,
+        "explanation": "The operator investigates availability; the tester doesn't investigate the degradation."
+      },
+      {
+        "type": "choice",
+        "prompt": "How should cleanup stop the exercise's processes?",
+        "options": [
+          "Stop only the processes that block started",
+          "Kill every process with the same name",
+          "Leave them running for the next lesson",
+          "Reboot the VM after each block"
+        ],
+        "answer": 0,
+        "explanation": "Broad process-name kills can affect unrelated work."
+      }
+    ],
+    "Evidence and privacy": [
+      {
+        "type": "choice",
+        "prompt": "Why is the evidence digest calculated after redaction?",
+        "options": [
+          "Hashing first would leak the email",
+          "Redaction needs the digest as input",
+          "SHA-256 can't hash raw records",
+          "It must identify the delivered artifact"
+        ],
+        "answer": 3,
+        "explanation": "Redaction changes bytes, so the original digest would not match."
+      },
+      {
+        "type": "fill",
+        "prompt": "Does a matching SHA-256 digest establish that a test was authorized? Answer yes or no.",
+        "accepted": [
+          "no",
+          "no, it only tests byte consistency"
+        ],
+        "explanation": "It tests byte consistency against a recorded value, not permission or truth."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the example build evidence from an allowlist of fields?",
+        "options": [
+          "Deleting fields is not possible in Python",
+          "A new field is left out without a code change",
+          "An allowlist makes the file smaller",
+          "It encrypts the fields it keeps"
+        ],
+        "answer": 1,
+        "explanation": "A deletion-based filter may miss a new field added next week."
+      },
+      {
+        "type": "choice",
+        "prompt": "Unexpected real personal data appears in a response. What happens?",
+        "options": [
+          "Follow the stop rule",
+          "Save it all as evidence",
+          "Check how much more exists",
+          "Redact it and keep testing"
+        ],
+        "answer": 0,
+        "explanation": "Don't continue to see how much is available."
+      }
+    ],
+    "Ethics, privacy and authorization": [
+      {
+        "type": "choice",
+        "prompt": "An approved response names an unlisted service. What should jlee do?",
+        "options": [
+          "Connect once to confirm it exists",
+          "Not connect; record it and ask for a scope decision",
+          "Add it to the target list and test it",
+          "Ignore it and leave it out of the notes"
+        ],
+        "answer": 1,
+        "explanation": "The signer resolves scope with the service's owner."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why should the final report list exclusions and coverage gaps?",
+        "options": [
+          "They make the report longer",
+          "They replace the findings",
+          "They prove the portal is secure",
+          "They bound the conclusion"
+        ],
+        "answer": 3,
+        "explanation": "Untested routes and roles remain unknown."
+      },
+      {
+        "type": "choice",
+        "prompt": "No flaw was observed in one role on one route. What can the report say?",
+        "options": [
+          "No flaw observed in these cases",
+          "The portal is secure",
+          "The portal has no access flaws",
+          "Every route was tested"
+        ],
+        "answer": 0,
+        "explanation": "A short window, one role or one route leaves uncertainty."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Refuse a time before the window": [
+      {
+        "type": "choice",
+        "prompt": "What does the check one second before the window print?",
+        "options": [
+          "IN-SCOPE",
+          "A TypeError",
+          "OUT-OF-SCOPE",
+          "Nothing at all"
+        ],
+        "answer": 2,
+        "explanation": "The start boundary had not been reached."
+      },
+      {
+        "type": "choice",
+        "prompt": "It printed IN-SCOPE instead. What's the likely cause?",
+        "options": [
+          "Your authorization.json has a different window",
+          "You aren't standing in ~/m22lab",
+          "The end of the window is inclusive",
+          "Python can't compare the two times"
+        ],
+        "answer": 0,
+        "explanation": "Rerun the first worked example's block."
+      }
+    ],
+    "Part 2: Refuse a mixed set": [
+      {
+        "type": "choice",
+        "prompt": "What does the 22200 and 5432 set print?",
+        "options": [
+          "IN-SCOPE for 22200 only",
+          "IN-SCOPE",
+          "OUT-OF-SCOPE",
+          "An error for 5432"
+        ],
+        "answer": 2,
+        "explanation": "One permitted port does not rescue a mixed set."
+      },
+      {
+        "type": "choice",
+        "prompt": "It printed IN-SCOPE. What happened to your copy?",
+        "options": [
+          "5432 was added to targets and removed from excluded",
+          "22200 was removed from the targets list",
+          "The window was moved into the past",
+          "The technique list was emptied"
+        ],
+        "answer": 0,
+        "explanation": "Rerun the first worked example's block."
+      }
+    ],
+    "Part 3: Redact a record with a new field": [
+      {
+        "type": "choice",
+        "prompt": "What does the last line end in?",
+        "options": [
+          "True",
+          "FAKE-8",
+          "REFUSED",
+          "False"
+        ],
+        "answer": 3,
+        "explanation": "new phone field retained: False."
+      },
+      {
+        "type": "choice",
+        "prompt": "How many fields arrived, and how many were kept?",
+        "options": [
+          "Four arrived, four kept",
+          "Five arrived, three kept",
+          "Five arrived, four kept",
+          "Three arrived, three kept"
+        ],
+        "answer": 1,
+        "explanation": "The allowlist copies only the fields it names."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why was the phone field left out without a code change?",
+        "options": [
+          "The allowlist copies only the fields it names",
+          "The code deletes any field it doesn't know",
+          "Phone numbers are always treated as secret",
+          "The gate refused the phone field"
+        ],
+        "answer": 0,
+        "explanation": "A deletion-based filter would have needed a new rule."
+      }
+    ],
+    "Part 4: Write a scope amendment request": [
+      {
+        "type": "choice",
+        "prompt": "What does the gate line say about 8834?",
+        "options": [
+          "True, it's on the target list",
+          "False, as in the ethics example",
+          "IN-SCOPE for manual-http",
+          "Nothing: it's not checked"
+        ],
+        "answer": 1,
+        "explanation": "A policy check with no connection."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who must confirm before 8834 can be tested?",
+        "options": [
+          "The owner of the 22200 service",
+          "jlee, as the tester",
+          "Nobody: the link approves it",
+          "Whoever runs the service on 8834"
+        ],
+        "answer": 3,
+        "explanation": "Ask jdoe who that is; the approval for 22200 does not cover it."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your filled-in amendment request.",
+        "expected": "Observed: an approved manual-http response from 127.0.0.1:22200 at 2026-12-01T10:05Z linked to an admin page on 127.0.0.1:8834. Not done: no connection or request to 8834. Request: connect and manual-http to 127.0.0.1:8834 only, inside the current window. Owner to confirm: whoever runs the service on 8834 (ask jdoe); the approval for 22200 does not cover it. Until answered: 8834 stays excluded; I continue only listed work. An approval also needs a new version of the authorization with its effective time and 8834 removed from excluded.",
+        "explanation": "What you saw and when, no connection, one exact request, the owner, what you do meanwhile."
+      }
+    ],
+    "Part 5: Write a stop decision": [
+      {
+        "type": "choice",
+        "prompt": "Who decides when testing resumes?",
+        "options": [
+          "pwalsh",
+          "jdoe",
+          "jlee",
+          "dana"
+        ],
+        "answer": 0,
+        "explanation": "pwalsh holds restart authority."
+      },
+      {
+        "type": "choice",
+        "prompt": "What else do you send after jdoe's message?",
+        "options": [
+          "A few requests to check the slowness",
+          "One request to confirm it recovered",
+          "Nothing: record the last request and stop",
+          "A scan to find the failing component"
+        ],
+        "answer": 2,
+        "explanation": "The tester preserves the last action and doesn't investigate."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your four-line stop note.",
+        "expected": "Stopped all testing at 10:20 UTC after jdoe reported slow responses (stop condition degraded-service). Told jdoe through the agreed exercise channel and copied pwalsh. Recorded my last request and its time and sent nothing more. Waiting for pwalsh to approve a restart.",
+        "explanation": "What stops, who you tell, what you record, who decides."
+      }
+    ]
+  }
+}

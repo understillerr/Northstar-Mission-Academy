@@ -1,0 +1,340 @@
+{
+  "lesson": "windows-identity",
+  "sections": {
+    "Users, groups and SIDs": [
+      {
+        "type": "choice",
+        "prompt": "Two Northstar laptops each have a local account named dana. Do they have the same SID?",
+        "options": [
+          "Yes; the same name on the same Windows build gives the same SID",
+          "Yes, if both accounts happen to get the same RID",
+          "No; only the RID differs, the machine part is shared",
+          "No; each laptop's machine identifier differs, so they are unrelated"
+        ],
+        "answer": 3,
+        "explanation": "The 21-...-...-... part differs even if the RIDs match."
+      },
+      {
+        "type": "choice",
+        "prompt": "An account called itadmin has a SID ending in -500. What account is it really?",
+        "options": [
+          "A normal account the IT team created",
+          "The built-in Administrator, renamed",
+          "The built-in Guest account, renamed",
+          "A domain account copied onto the PC"
+        ],
+        "answer": 1,
+        "explanation": "RID 500 is always the built-in Administrator. That's a reason to check RIDs instead of trusting names."
+      },
+      {
+        "type": "choice",
+        "prompt": "Dana was rehired with an account of the same name but can't open her old folders. Why?",
+        "options": [
+          "The new account got a new SID, and the permissions name the old one",
+          "Windows locks a name for 30 days after an account is deleted",
+          "The folders were encrypted with the old account's password",
+          "The new account is in the Guest group by default"
+        ],
+        "answer": 0,
+        "explanation": "Windows never reuses a SID. The name in the permission list is only a label for the old SID."
+      },
+      {
+        "type": "fill",
+        "prompt": "What RID always belongs to the built-in Administrator account?",
+        "accepted": [
+          "500",
+          "RID 500"
+        ],
+        "explanation": "Guest is 501 and DefaultAccount is 503."
+      }
+    ],
+    "Access tokens": [
+      {
+        "type": "choice",
+        "prompt": "A token holds S-1-5-32-544 and the label S-1-16-12288. What do they tell you?",
+        "options": [
+          "The account is a standard user at Medium integrity",
+          "The account is an administrator and the process is elevated",
+          "The process runs as SYSTEM at Low integrity",
+          "The account is a network user with no admin rights"
+        ],
+        "answer": 1,
+        "explanation": "S-1-5-32-544 is BUILTIN\\Administrators and S-1-16-12288 is the High integrity level."
+      },
+      {
+        "type": "choice",
+        "prompt": "whoami /priv lists SeBackupPrivilege as Disabled. Can a program running with this token use it?",
+        "options": [
+          "No; a Disabled privilege can never be used",
+          "Only after the user signs out and back in",
+          "Only if Group Policy grants it a second time",
+          "Yes, once it enables it; the token holds it"
+        ],
+        "answer": 3,
+        "explanation": "Disabled means held but not switched on. A program running with the token can enable a privilege it holds."
+      },
+      {
+        "type": "choice",
+        "prompt": "Someone opens a shared folder on this PC over the network. Which group would their token carry instead of INTERACTIVE?",
+        "options": [
+          "NETWORK (S-1-5-2)",
+          "CONSOLE LOGON",
+          "REMOTE INTERACTIVE LOGON",
+          "BUILTIN\\Users only"
+        ],
+        "answer": 0,
+        "explanation": "Windows adds groups for the sign-in type. A Remote Desktop user is the exception: their token still has INTERACTIVE."
+      },
+      {
+        "type": "fill",
+        "prompt": "What logon type does the logon event show for that network sign-in?",
+        "accepted": [
+          "3",
+          "type 3",
+          "logon type 3"
+        ],
+        "explanation": "Lesson 7.5 shows how sign-in types appear in the logs."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Take your own SID apart": [
+      {
+        "type": "choice",
+        "prompt": "In a SID such as S-1-5-21-...-1001, what does the 5 mark?",
+        "options": [
+          "The revision number",
+          "The machine identifier",
+          "The identifier authority (NT Authority)",
+          "The account's RID"
+        ],
+        "answer": 2,
+        "explanation": "S marks a SID, 1 is the revision, 5 the identifier authority, the three long numbers after 21 the machine identifier, and the last number the RID."
+      },
+      {
+        "type": "choice",
+        "prompt": "What RID does an account a person created get?",
+        "options": [
+          "1000 or more",
+          "Below 500",
+          "Exactly 500",
+          "Between 500 and 999 only"
+        ],
+        "answer": 0,
+        "explanation": "The test machine's account was 1001."
+      },
+      {
+        "type": "format",
+        "prompt": "Write your own SID from whoami /user.",
+        "pattern": "^S-1-\\d+(-\\d+)+$",
+        "example": "S-1-5-21-1000000001-2000000002-3000000003-1001",
+        "explanation": "Yours differs. A work or school account managed in the cloud may not start with S-1-5-21-."
+      }
+    ],
+    "Part 2: Find the built-in accounts by RID": [
+      {
+        "type": "choice",
+        "prompt": "Which accounts should the RID-below-1000 filter list on a clean PC?",
+        "options": [
+          "Administrator and your own account, both enabled",
+          "Every account on the PC, sorted by RID",
+          "Administrator, Guest and DefaultAccount, all disabled",
+          "Only accounts you created, with RIDs below 1000"
+        ],
+        "answer": 2,
+        "explanation": "WDAGUtilityAccount (504) may also appear, disabled. Your own RID is 1000 or more, so it isn't listed."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which RID does Guest have?",
+        "accepted": [
+          "501",
+          "RID 501"
+        ],
+        "explanation": "Administrator 500, Guest 501, DefaultAccount 503, WDAGUtilityAccount 504."
+      },
+      {
+        "type": "choice",
+        "prompt": "One of these low-RID accounts shows True under Enabled. What should you do?",
+        "options": [
+          "Write it down; an enabled low-RID account is worth asking about",
+          "Nothing; built-in accounts are always enabled",
+          "Delete it at once to free its RID",
+          "Rename it so attackers can't find it"
+        ],
+        "answer": 0,
+        "explanation": "On a managed PC the IT team may have a reason."
+      }
+    ],
+    "Part 3: Read your token's groups in a normal window": [
+      {
+        "type": "choice",
+        "prompt": "What integrity label should a normal window show?",
+        "options": [
+          "High Mandatory Level (S-1-16-12288)",
+          "Low Mandatory Level (S-1-16-4096)",
+          "System Mandatory Level (S-1-16-16384)",
+          "Medium Mandatory Level (S-1-16-8192)"
+        ],
+        "answer": 3,
+        "explanation": "If the label says High, you opened the window as Administrator by mistake."
+      },
+      {
+        "type": "choice",
+        "prompt": "For an administrator account, what attribute do BUILTIN\\Administrators and S-1-5-114 show in a normal window?",
+        "options": [
+          "Enabled by default, Enabled group",
+          "Group used for deny only",
+          "Group owner, Enabled group",
+          "Mandatory group, Disabled"
+        ],
+        "answer": 1,
+        "explanation": "Windows uses them only to refuse access, never to grant it. You're a member, but this window can't use it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Your account is a standard user. What do the filtered lines show?",
+        "options": [
+          "Only the label line; neither administrator line appears",
+          "Both administrator lines, marked Enabled",
+          "Both administrator lines, marked deny only",
+          "Nothing at all, not even the label"
+        ],
+        "answer": 0,
+        "explanation": "The administrator groups appear only for an administrator account."
+      }
+    ],
+    "Part 4: Read your privileges in a normal window": [
+      {
+        "type": "choice",
+        "prompt": "What does whoami /priv | findstr /i Debug print in a normal window?",
+        "options": [
+          "SeDebugPrivilege Disabled",
+          "Nothing; no line matches",
+          "SeDebugPrivilege Enabled",
+          "An access denied error"
+        ],
+        "answer": 1,
+        "explanation": "A normal window's token doesn't hold SeDebugPrivilege at all."
+      },
+      {
+        "type": "self",
+        "prompt": "How many privileges did whoami /priv list, and which one did you write down as Disabled?",
+        "expected": "For example: 5 privileges; SeShutdownPrivilege is Disabled",
+        "explanation": "Counts vary by machine. Disabled means held but not switched on."
+      }
+    ],
+    "Part 5: Compare an elevated window": [
+      {
+        "type": "choice",
+        "prompt": "What label does the Administrator window show?",
+        "options": [
+          "Medium Mandatory Level (S-1-16-8192)",
+          "System Mandatory Level",
+          "Low Mandatory Level",
+          "High Mandatory Level (S-1-16-12288)"
+        ],
+        "answer": 3,
+        "explanation": "BUILTIN\\Administrators becomes an Enabled group and the privilege list grows."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many privileges did the test machine's elevated window list?",
+        "accepted": [
+          "25",
+          "twenty-five",
+          "25 privileges"
+        ],
+        "explanation": "The clean VM's listed 24."
+      },
+      {
+        "type": "choice",
+        "prompt": "whoami /user shows a different name and SID in the elevated window. Why?",
+        "options": [
+          "Administrator protection is on; a hidden system-managed account holds it",
+          "You opened Command Prompt instead of PowerShell by mistake",
+          "The SID changes every time any window is elevated",
+          "The PC is joined to an organization's domain"
+        ],
+        "answer": 0,
+        "explanation": "Without Administrator protection the SID stays the same. The next lesson covers it."
+      },
+      {
+        "type": "choice",
+        "prompt": "In Command Prompt instead of PowerShell, how does SeDebugPrivilege show in the elevated window?",
+        "options": [
+          "Enabled",
+          "Not listed",
+          "Disabled",
+          "Removed"
+        ],
+        "answer": 2,
+        "explanation": "In PowerShell it shows Enabled, as the lesson's VM test found."
+      }
+    ],
+    "Part 6: Translate well-known SIDs": [
+      {
+        "type": "choice",
+        "prompt": "Why should your output match the lesson's line for line?",
+        "options": [
+          "Well-known SIDs are the same on every Windows computer",
+          "Your PC copied its SIDs from the lesson's test machine",
+          "The foreach block prints fixed text, not real lookups",
+          "Windows reuses the same machine identifier everywhere"
+        ],
+        "answer": 0,
+        "explanation": "That's what makes a well-known SID useful in a rule or an investigation."
+      },
+      {
+        "type": "choice",
+        "prompt": "Windows is set to another display language. What changes?",
+        "options": [
+          "The SIDs change; the names stay in English",
+          "Both change, so the output can't be compared",
+          "The names may change; the SIDs stay the same",
+          "Nothing; names are always shown in English"
+        ],
+        "answer": 2,
+        "explanation": "That's exactly why investigators record SIDs."
+      },
+      {
+        "type": "choice",
+        "prompt": "What name do the two S-1-16- labels show?",
+        "options": [
+          "(no name)",
+          "Mandatory Label only",
+          "NT AUTHORITY\\SYSTEM",
+          "BUILTIN\\Users"
+        ],
+        "answer": 0,
+        "explanation": "The output shows (no name) for those two lines."
+      }
+    ],
+    "Part 7: Explain it in your own words": [
+      {
+        "type": "self",
+        "prompt": "(a) Why wouldn't deleting and recreating a friend's account give them back access to their old files?",
+        "expected": "Windows grants access to the account's SID, not its name, and a recreated account always gets a new SID, so the old permissions don't match it.",
+        "explanation": "Compare with the Try it answers."
+      },
+      {
+        "type": "choice",
+        "prompt": "(b) An account called support has RID 500. What is it?",
+        "options": [
+          "The built-in Guest, renamed",
+          "A support tool's service account",
+          "A new account with a low RID",
+          "The built-in Administrator, renamed"
+        ],
+        "answer": 3,
+        "explanation": "RID 500 always means that account."
+      },
+      {
+        "type": "self",
+        "prompt": "(c) What does Disabled mean in whoami /priv, and why would an attacker who reached your elevated window care?",
+        "expected": "Held but not switched on; any program running with the token can switch it on, so an attacker gets every privilege the token lists, including Debug programs and Back up files and directories.",
+        "explanation": "Those let them read other processes and copy any file."
+      }
+    ]
+  }
+}

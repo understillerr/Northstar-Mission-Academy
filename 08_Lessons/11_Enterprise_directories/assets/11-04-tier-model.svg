@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="370" viewBox="0 0 900 370" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The three administrative tiers: Tier 0 controls identity (domain controllers, AD CS, Entra Connect), Tier 1 the servers, Tier 2 the workstations. Admins may sign in downward only with logons that leave no reusable credentials: an interactive or Remote Desktop logon by a Tier 0 admin on a workstation leaves credentials there.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="370" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Tiers: control flows down, credentials must never flow down</text>
+<rect x="30" y="60" width="470" height="75" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="265.0" y="93.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Tier 0</text>
+<text x="265.0" y="111.5" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">domain controllers, AD CS, Entra Connect server</text>
+<rect x="30" y="155" width="470" height="75" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="265.0" y="188.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Tier 1</text>
+<text x="265.0" y="206.5" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">servers and their applications</text>
+<rect x="30" y="250" width="470" height="75" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="265.0" y="283.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Tier 2</text>
+<text x="265.0" y="301.5" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">workstations and their users</text>
+<rect x="540" y="70" width="330" height="120" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="705.0" y="108.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Allowed downward</text>
+<text x="705.0" y="126.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">type 3 network logon,</text>
+<text x="705.0" y="144.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">for example opening a share:</text>
+<text x="705.0" y="162.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">no reusable credentials left</text>
+<rect x="540" y="210" width="330" height="120" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="705.0" y="248.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Violation</text>
+<text x="705.0" y="266.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">type 2 or 10 (console, RDP),</text>
+<text x="705.0" y="284.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">type 8 and 9: reusable</text>
+<text x="705.0" y="302.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">credentials left on the lower tier</text>
+<line x1="515" y1="97" x2="515" y2="300" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<text x="265" y="350" font-size="12" text-anchor="middle" font-weight="normal" fill="#b42318">red arrow: jdoe-t0 signing in to ws-0142 by Remote Desktop</text>
+</svg>

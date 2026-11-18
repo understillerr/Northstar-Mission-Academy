@@ -1,0 +1,306 @@
+{
+  "lesson": "email-protocols",
+  "sections": {
+    "Sending mail: SMTP": [
+      {
+        "type": "choice",
+        "prompt": "In the lab conversation, what were the envelope sender and the header From?",
+        "options": [
+          "Envelope helpdesk@lab.test, header From dana@lab.test",
+          "Both dana@lab.test, because SMTP copies one into the other",
+          "Both helpdesk@lab.test, because the server rewrites them",
+          "Envelope dana@lab.test, header From helpdesk@lab.test"
+        ],
+        "answer": 3,
+        "explanation": "The envelope sender is used for routing and bounces; the header From is what the message says about itself."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which one does the recipient's mail program display?",
+        "options": [
+          "The header From, \"IT Help Desk\"",
+          "The envelope sender, dana@lab.test",
+          "The Received line written by the server",
+          "The address in the RCPT TO command"
+        ],
+        "answer": 0,
+        "explanation": "The envelope sender isn't normally shown."
+      },
+      {
+        "type": "choice",
+        "prompt": "A server replies 550 to RCPT TO for an outside domain. Is that good or bad for security?",
+        "options": [
+          "Bad: it leaked that the recipient doesn't exist",
+          "Bad: it means the server is an open relay",
+          "Good: it refused to relay, so it isn't an open relay",
+          "Good: it means the message was accepted and signed"
+        ],
+        "answer": 2,
+        "explanation": "It refused to relay for a domain it doesn't handle (or the recipient doesn't exist). RFC 5321 says a policy refusal to relay should use 550."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the top Received header more trustworthy than the bottom one?",
+        "options": [
+          "Your own server wrote it, recording the address that actually connected",
+          "It is the oldest line, written when the message was first sent",
+          "It carries a DKIM signature that the lower lines lack",
+          "Mail programs refuse to display messages with a forged top line"
+        ],
+        "answer": 0,
+        "explanation": "Lines below were written by other servers; a sender who controls one of them can write anything there."
+      }
+    ],
+    "Reading mail: IMAP and POP3": [
+      {
+        "type": "choice",
+        "prompt": "Why does RFC 9051 tell servers to refuse LOGIN on an unprotected connection?",
+        "options": [
+          "LOGIN downloads and deletes every message",
+          "LOGIN only works with POP3, not IMAP",
+          "LOGIN sends the password in plain text",
+          "LOGIN skips the server's certificate check"
+        ],
+        "answer": 2,
+        "explanation": "Anyone who can capture the traffic can read it. Require TLS first, or refuse LOGIN."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which difference between POP3 and IMAP matters to an investigator?",
+        "options": [
+          "POP3 usually downloads and deletes, so evidence may exist only on one device",
+          "IMAP deletes messages from the server as soon as they are read",
+          "POP3 keeps every message on the server for the investigator",
+          "IMAP stores mail only on the phone, never on the server"
+        ],
+        "answer": 0,
+        "explanation": "IMAP leaves messages on the server."
+      },
+      {
+        "type": "choice",
+        "prompt": "A mail server answers on port 993. What does that tell you?",
+        "options": [
+          "The service is IMAP, using TLS with a valid certificate",
+          "The service is POP3 with STARTTLS required",
+          "The server accepts mail from any outside domain",
+          "Something is listening on the port normally used for IMAP with implicit TLS"
+        ],
+        "answer": 3,
+        "explanation": "It doesn't prove the service is IMAP, that it uses TLS, or that its certificate is valid. Connect and check."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Open a shell inside the lab": [
+      {
+        "type": "choice",
+        "prompt": "What does the ss line LISTEN on 10.20.40.25:25 tell you?",
+        "options": [
+          "The lab's DNS server is answering on port 25",
+          "The mail server inside the lab is ready for connections",
+          "Your workstation is sending mail out of the lab",
+          "Port 25 is blocked inside the lab namespace"
+        ],
+        "answer": 1,
+        "explanation": "The prompt shows root, inside the lab shell."
+      }
+    ],
+    "Part 2: Send a spoofed message by hand": [
+      {
+        "type": "fill",
+        "prompt": "What reply code does the server give to DATA?",
+        "accepted": [
+          "354",
+          "354 reply"
+        ],
+        "explanation": "250 for EHLO, MAIL FROM and RCPT TO; 354 for DATA; 250 OK after the . line; 221 for QUIT."
+      },
+      {
+        "type": "fill",
+        "prompt": "What reply code does QUIT get?",
+        "accepted": [
+          "221",
+          "221 reply"
+        ],
+        "explanation": "221 closes the conversation."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did the server check about the outside envelope sender and the Northstar header From?",
+        "options": [
+          "Nothing: it accepted both without any check",
+          "It checked SPF and rejected the envelope",
+          "It checked DKIM and rewrote the header From",
+          "It accepted the envelope but rejected the header"
+        ],
+        "answer": 0,
+        "explanation": "That is the spoofing the lesson demonstrates."
+      }
+    ],
+    "Part 3: See what the server stored, and explain it": [
+      {
+        "type": "choice",
+        "prompt": "Which sender address appears in smtpd.log?",
+        "options": [
+          "Only the envelope sender, outsider@example.net",
+          "Only the header From, it-lead@lab.test",
+          "Both, in two separate From: lines",
+          "Neither, because the log stores the body only"
+        ],
+        "answer": 1,
+        "explanation": "The envelope sender isn't in the content at all."
+      },
+      {
+        "type": "fill",
+        "prompt": "What address does the X-Peer line record as the one that really connected?",
+        "accepted": [
+          "10.20.30.70",
+          "10.20.30.70 (the workstation)"
+        ],
+        "explanation": "The test server adds X-Peer with the workstation's address."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which controls would let receiving servers detect this spoofing?",
+        "options": [
+          "Moving the mail server from port 25 to port 2525",
+          "Turning off the X-Peer line in the server log",
+          "Allowing only plain-text messages without attachments",
+          "Publishing SPF, DKIM and DMARC for lab.test and rejecting mail that fails them"
+        ],
+        "answer": 3,
+        "explanation": "Requiring login on submission is also a correct control for mail from inside."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your note for the IT lead.",
+        "expected": "\"Our test shows any client can send mail that claims to be from any Northstar address, and the server accepts it without checking. Publishing SPF, DKIM and DMARC for lab.test, and having our mail server reject mail that fails them, would let receiving servers detect this.\"",
+        "explanation": "Name the finding and the fix."
+      }
+    ],
+    "Part 4: Read replies the server refuses": [
+      {
+        "type": "choice",
+        "prompt": "What do the replies to HELLO there and to DATA start with, and why?",
+        "options": [
+          "5, a permanent failure: HELLO isn't a command, and DATA came before MAIL FROM and RCPT TO",
+          "4, a temporary failure: the server was busy and asks you to retry",
+          "2, success: the server accepts anything once EHLO is done",
+          "3, an intermediate reply: the server waits for more input"
+        ],
+        "answer": 0,
+        "explanation": "EHLO still gets its 250 lines and QUIT gets 221."
+      },
+      {
+        "type": "fill",
+        "prompt": "What code is the first line, the greeting?",
+        "accepted": [
+          "220",
+          "220 greeting"
+        ],
+        "explanation": "The server greets with 220 before you send anything."
+      }
+    ],
+    "Part 5: Capture a second message and find it in plain text": [
+      {
+        "type": "choice",
+        "prompt": "Why does Subject: Second try sit in a segment of its own in the -A output?",
+        "options": [
+          "SMTP puts every header in its own message",
+          "tcpdump splits text at each colon",
+          "nc sends each line when you press Enter",
+          "The server echoes the subject back separately"
+        ],
+        "answer": 2,
+        "explanation": "Anyone who can capture on the path can read it the same way."
+      }
+    ],
+    "Part 6: Leave the lab and see what stays": [
+      {
+        "type": "choice",
+        "prompt": "What is gone after you leave the lab shell?",
+        "options": [
+          "The namespaces, the DNS server and the mail server",
+          "The scripts and data files in the lesson folder",
+          "smtpd.log, smtp.pcap and try.pcap",
+          "resolv.lab and the lesson folder itself"
+        ],
+        "answer": 0,
+        "explanation": "They lived only as long as that shell. Running Part 1's line again rebuilds the lab."
+      }
+    ],
+    "Part 7: Trace a message's path from its Received headers": [
+      {
+        "type": "choice",
+        "prompt": "(b) Which server most likely acted as the sender's MSA?",
+        "options": [
+          "mx2.example.org",
+          "mail.lab.test",
+          "submit.example.org",
+          "198.51.100.23"
+        ],
+        "answer": 2,
+        "explanation": "It took the message straight from a client machine; mx2.example.org and mail.lab.test acted as MTAs."
+      },
+      {
+        "type": "fill",
+        "prompt": "(c) Convert 12:40:08 -0400 to UTC (hh:mm:ss).",
+        "accepted": [
+          "16:40:08",
+          "16:40:08 UTC"
+        ],
+        "explanation": "Add four hours. With 12:40:10 -0400 as 16:40:10 UTC and the top line at 16:40:12 UTC, that's two seconds per hop, consistent."
+      },
+      {
+        "type": "choice",
+        "prompt": "(d) Which Received line can Northstar trust?",
+        "options": [
+          "Only the top line, written by Northstar's own server",
+          "Only the bottom line, written closest to the sender",
+          "All of them, because each server signs its line",
+          "None of them, because all Received lines can be forged"
+        ],
+        "answer": 0,
+        "explanation": "It recorded the address that actually connected, 192.0.2.25."
+      },
+      {
+        "type": "choice",
+        "prompt": "(e) Is the message really from Northstar's payroll address?",
+        "options": [
+          "Yes: the From line names the payroll address in lab.test",
+          "Yes: the top Received line shows Northstar's server",
+          "Can't tell: Received headers never show the origin",
+          "No: it claims lab.test but was submitted and relayed by example.org servers"
+        ],
+        "answer": 3,
+        "explanation": "Treat it as likely spoofed."
+      }
+    ],
+    "Part 8: Fix a phone's mail settings": [
+      {
+        "type": "choice",
+        "prompt": "Which settings are right for incoming mail?",
+        "options": [
+          "IMAP on 143 with no encryption",
+          "IMAP on 993 with implicit TLS",
+          "Submission on 587 with login",
+          "Relay on port 25 with no login"
+        ],
+        "answer": 1,
+        "explanation": "IMAP on 143 is acceptable only with STARTTLS required; with no encryption it sends the password and every message in plain text. 587 is for outgoing mail."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which settings are right for outgoing mail?",
+        "options": [
+          "Submission on 587 with STARTTLS, or 465 with implicit TLS, with login",
+          "Port 25 with no login, the server-to-server relay port",
+          "Port 143 with STARTTLS and no login",
+          "Port 993 with implicit TLS and no login"
+        ],
+        "answer": 0,
+        "explanation": "Port 25 with no login from a phone means a weak relay policy that accepts unauthenticated mail, or mail that fails."
+      }
+    ]
+  }
+}

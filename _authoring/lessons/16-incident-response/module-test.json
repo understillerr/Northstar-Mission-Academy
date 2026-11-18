@@ -1,0 +1,239 @@
+{
+  "module": "16",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "Why shouldn't the incident commander also do the hands-on technical work?",
+      "options": [
+        "Coordination and hands-on work both need full attention",
+        "Commanders may not log in to production systems",
+        "Technical work must be done by an outside firm",
+        "It doubles the length of the incident report"
+      ],
+      "answer": 0,
+      "explanation": "Decisions wait and nobody keeps leadership informed.",
+      "lesson": "ir-preparation"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which of the lesson's events is an incident with no attacker?",
+      "options": [
+        "A password spray that was blocked at the identity provider",
+        "An attacker registering their own phone on dana's account",
+        "A researcher copying a restricted dataset to a personal cloud drive",
+        "None: every incident needs an attacker by definition"
+      ],
+      "answer": 2,
+      "explanation": "It violates policy and exposes data, whatever anyone intended.",
+      "lesson": "ir-preparation"
+    },
+    {
+      "type": "choice",
+      "prompt": "In NIST SP 800-61 Revision 3, which CSF 2.0 functions make up incident response itself?",
+      "options": [
+        "Detect, Respond and Recover",
+        "Govern, Identify and Protect",
+        "Identify, Protect and Detect",
+        "Respond, Recover and Govern"
+      ],
+      "answer": 0,
+      "explanation": "Govern, Identify and Protect are preparation.",
+      "lesson": "ir-preparation"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why would scoping by the alert's IP address alone have missed a machine?",
+      "options": [
+        "The attacker spoofed the address from outside",
+        "Proxy logs record host names, not addresses",
+        "The address belonged to two machines at different times",
+        "DHCP logs are kept for only one hour"
+      ],
+      "answer": 2,
+      "explanation": "ws21 until 10:31, ws09 afterwards.",
+      "lesson": "incident-scoping"
+    },
+    {
+      "type": "choice",
+      "prompt": "A portal log in Arizona time (-07:00) says 02:19. What's that in UTC?",
+      "options": [
+        "09:19",
+        "19:19",
+        "02:19",
+        "21:19"
+      ],
+      "answer": 0,
+      "explanation": "35 minutes after the 08:44 click.",
+      "lesson": "incident-scoping"
+    },
+    {
+      "type": "choice",
+      "prompt": "An address has no DHCP lease record at a given time. What does that mean?",
+      "options": [
+        "It was an outside address",
+        "It was the last host that held it",
+        "It was unused at that time",
+        "Unknown: get earlier DHCP logs"
+      ],
+      "answer": 3,
+      "explanation": "No lease record means unknown, not outside.",
+      "lesson": "incident-scoping"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why aren't an IP block and two password resets enough to contain Northstar's incident?",
+      "options": [
+        "The resets take a full day to reach every system",
+        "They don't touch the sessions, the implant or the scheduled task",
+        "The block also cuts off Northstar's own staff",
+        "Passwords can't be reset during an incident"
+      ],
+      "answer": 1,
+      "explanation": "Sessions survive a password change, and the attacker can switch addresses.",
+      "lesson": "containment"
+    },
+    {
+      "type": "choice",
+      "prompt": "When is it right to contain immediately, piecemeal, accepting the tip-off?",
+      "options": [
+        "When harm happening now is worse than a tip-off",
+        "Whenever the coordinated plan isn't approved yet",
+        "When the attacker's address is from abroad",
+        "Whenever piecemeal costs fewer person-hours"
+      ],
+      "answer": 0,
+      "explanation": "Ransomware spreading, or a large export in progress.",
+      "lesson": "containment"
+    },
+    {
+      "type": "choice",
+      "prompt": "For a hybrid account, what's the order rule from the account-actions model?",
+      "options": [
+        "Revoke sessions first, then reset the password",
+        "Close every sign-in on every side first, then revoke",
+        "Do the cloud side first, then on-premises",
+        "Reset first; the order of the rest doesn't matter"
+      ],
+      "answer": 1,
+      "explanation": "Revoke while sign-in is open and the attacker signs straight back in.",
+      "lesson": "containment"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why avoid discussing containment in the company's usual chat service?",
+      "options": [
+        "Chat messages are deleted after one day",
+        "Chat can't be added to the incident record",
+        "Leadership can't see the chat service",
+        "The attacker may read it with the stolen accounts"
+      ],
+      "answer": 3,
+      "explanation": "Use the out-of-band channels.",
+      "lesson": "incident-communication"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is \"No research data was taken\" worse than unsupported?",
+      "options": [
+        "The portal log shows two exports, so it's false",
+        "Legal hasn't approved any statement yet",
+        "It names confidential research data",
+        "Unsupported and false mean the same thing"
+      ],
+      "answer": 0,
+      "explanation": "It would have to be corrected publicly.",
+      "lesson": "incident-communication"
+    },
+    {
+      "type": "choice",
+      "prompt": "A handoff note passes the checker but one line is owned by @someone. What's wrong?",
+      "options": [
+        "Nothing: a line that passes the checker is owned",
+        "The line needs a date as well as a time",
+        "It's still unowned: the checker can't tell a placeholder from a person",
+        "@someone should be written as @team"
+      ],
+      "answer": 2,
+      "explanation": "Fix it with a real owner who has agreed, and a time.",
+      "lesson": "incident-communication"
+    },
+    {
+      "type": "choice",
+      "prompt": "tgray's password was reset at 14:00. How could the attacker still be in at 16:00?",
+      "options": [
+        "A reset often doesn't end existing sessions",
+        "Resets take effect the next working day",
+        "The attacker guessed the new password",
+        "The portal caches old passwords for a day"
+      ],
+      "answer": 0,
+      "explanation": "tgray's sessions were never revoked.",
+      "lesson": "eradication"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is restoring the newest backup, November 5, a mistake?",
+      "options": [
+        "It's the oldest backup and loses the most data",
+        "It was never tested, so it may fail",
+        "It was taken after the attack began and holds the attacker's items",
+        "It's encrypted with a key the attacker has"
+      ],
+      "answer": 2,
+      "explanation": "Including the web shell and the backup account.",
+      "lesson": "eradication"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why isn't \"mpatel clicking the link\" a useful root cause?",
+      "options": [
+        "People will always sometimes click; why was one click enough?",
+        "mpatel denied clicking it, so it can't be proven",
+        "The acceptable use policy allows clicking links",
+        "The click happened on ws09, not mpatel's machine"
+      ],
+      "answer": 0,
+      "explanation": "The portal accepted a password alone.",
+      "lesson": "eradication"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is \"Remind staff to be more careful with links\" a weak corrective action?",
+      "options": [
+        "Reminders can't be given an owner or a date",
+        "It's the security team's job, not the review's",
+        "It's too specific to this one phishing email",
+        "It changes nothing that would make the attack fail next time"
+      ],
+      "answer": 3,
+      "explanation": "Change the system: MFA a lookalike can't capture, or automatic lookalike reporting.",
+      "lesson": "post-incident"
+    },
+    {
+      "type": "choice",
+      "prompt": "In a tabletop, nobody knows who can authorize taking the file servers offline. What does the facilitator do?",
+      "options": [
+        "Tell the players who has the authority",
+        "Let the gap stand and have it recorded",
+        "Skip the inject and return to it later",
+        "Give the decision to the most senior player"
+      ],
+      "answer": 1,
+      "explanation": "Finding that gap is the purpose of the exercise.",
+      "lesson": "post-incident"
+    },
+    {
+      "type": "choice",
+      "prompt": "How does a tabletop exercise differ from a real incident?",
+      "options": [
+        "Players only discuss what they would do; nothing is touched",
+        "Players act on a copy of production in a lab",
+        "Players run containment but skip communication",
+        "Players publish statements to a test site"
+      ],
+      "answer": 0,
+      "explanation": "The goal is to find gaps in the plan, roles and communication.",
+      "lesson": "post-incident"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Two pipelines compared. Top, Bash: printf sends lines of text, grep keeps the lines that contain Running, and cut keeps the first nine characters of each line, so a longer name would be cut in half. Bottom, PowerShell: Get-Service sends whole service objects, each with properties such as Name, Status and StartType. Where-Object asks each object for its Status property and keeps the Running ones, Select-Object keeps two properties, and only at the end does PowerShell format the objects as a table on screen.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<rect x="0" y="0" width="900" height="470" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Bash pipes text; PowerShell pipes objects</text>
+<text x="30" y="66" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">Bash: text between commands</text>
+<rect x="30" y="82" width="170" height="64" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="115" y="110" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">printf ...</text>
+<text x="115" y="132" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">lines of text</text>
+<rect x="250" y="82" width="170" height="64" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="335" y="110" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">grep Running</text>
+<text x="335" y="132" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">keeps matching lines</text>
+<rect x="470" y="82" width="170" height="64" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="555" y="110" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">cut -c1-9</text>
+<text x="555" y="132" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">first 9 characters</text>
+<rect x="690" y="82" width="180" height="64" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="780" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">output: 9 characters</text>
+<text x="780" y="128" font-size="12" text-anchor="middle" font-weight="normal" fill="#b42318">a longer name is cut short</text>
+<line x1="200" y1="114" x2="248" y2="114" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="420" y1="114" x2="468" y2="114" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="640" y1="114" x2="688" y2="114" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="450" y="172" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">Each command re-reads characters, so a change in column width breaks the result.</text>
+<line x1="30" y1="192" x2="870" y2="192" stroke="#667085" stroke-width="2"/>
+<text x="30" y="224" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">PowerShell: whole objects between cmdlets</text>
+<rect x="30" y="244" width="170" height="70" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="115" y="274" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Get-Service</text>
+<text x="115" y="296" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">service objects</text>
+<rect x="250" y="236" width="200" height="152" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="350" y="258" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">one object</text>
+<text x="262" y="284" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Name        EventLog</text>
+<text x="262" y="308" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Status      Running</text>
+<text x="262" y="332" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">StartType   Automatic</text>
+<text x="262" y="356" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">DisplayName Windows ...</text>
+<rect x="500" y="244" width="170" height="70" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="585" y="270" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Where-Object</text>
+<text x="585" y="292" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Status -eq Running</text>
+<rect x="700" y="244" width="170" height="70" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="785" y="270" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Select-Object</text>
+<text x="785" y="292" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Name, Status</text>
+<line x1="200" y1="279" x2="248" y2="279" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="450" y1="279" x2="498" y2="279" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="670" y1="279" x2="698" y2="279" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="585" y="336" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">asks the object for its</text>
+<text x="585" y="352" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">Status property by name</text>
+<rect x="700" y="360" width="170" height="56" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="785" y="384" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">table on screen</text>
+<text x="785" y="404" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">formatted at the end</text>
+<line x1="785" y1="314" x2="785" y2="358" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="450" y="450" font-size="13" text-anchor="middle" font-weight="normal" fill="#667085">No column counting: a long name or a new display layout can't change what Where-Object reads.</text>
+</svg>

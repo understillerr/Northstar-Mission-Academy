@@ -1,0 +1,23 @@
+REVIEW RECORD switching (Lesson 4.3, Local networks and switching)
+DATE: 2026-11-17
+CHECK 1: FIXED 27 facts sourced in this chat; one source line made precise (32768)
+CHECK 2: PASS 19 bash blocks run in Owner's WSL2 Ubuntu 24.04 as learner: ARP capture, neighbor states, Neighbor Discovery capture, MAC change, switch learning and the DNS server's single flooded frame, VLAN tag (vlan 30, p 0, 46 bytes), STP (b2 blocking; Part 8 a2 blocking with s2 root) and the Try it files all match once per-run values are set aside. The device VM ran the non-capture parts the same way
+CHECK 3: FIXED answers re-derived (8 section checks, Try it Parts 1 to 9, 16 choice items, 3 module-test choices); quiz 0:6 1:4 2:3 3:3 (16 choice), unchanged; module test (this lesson) was 0:2 2:1 (2 of 3 at index 0, over half), now 0:1 1:1 2:1 after reordering the ARP spoofing item's options
+CHECK 4: FIXED comments true; no em dash; links 200 from the author's PC except Cisco (403 to the script, both pages open in WebFetch); minutes 95 plausible (Try it 40); 0 broken spans, lists start at 4 and 7; picture added
+CHECK 5: PASS module check, see packet-capture.txt
+CHECK 6: PASS no carried items for Module 4; nothing newer in PHASE4-LOG.txt
+FIXES:
+- module-test.json, "The gateway's MAC in your neighbor table changed...": options reordered (ARP spoofing now second), answer 0 to 1, no wording change
+- 04-03-switching.md Sources, kernel bridge entry: "default bridge priority 32768" now "32768 as the standard bridge priority (a new Linux bridge shows priority 32768 in ip -d link show)"; the kernel page gives 32768 only as an example
+- 04-03-switching.md before "Worked example: watching the switch learn": picture assets/04-03-switch-learning.svg, alt text and a lead-in sentence
+SOURCES:
+- RFC 826 (table update from sender fields), RFC 4861 (types 135, 136; securing ND out of scope), RFC 9542 (April 2024, obsoletes RFC 7042), RFC 4291: rfc-editor.org text files
+- EtherTypes 0x0800, 0x0806, 0x86DD, 0x8100 (C-Tag): IANA IEEE 802 Numbers (WebFetch)
+- Default ageing 300 s, lowest bridge ID wins, timers in clock_t (USER_HZ 100): docs.kernel.org bridge page (WebFetch); a new bridge on the VM shows priority 32768, ageing_time 30000 and default forward_delay 1500 (15 s in hundredths), and forward_delay 200 hello_time 100 as the lab sets them; ip-link(8) noble describes the values in seconds, as the lesson says
+- Neighbor states incomplete, reachable, stale, delay, probe, failed: ip-neighbour(8) noble; port states disabled, listening, learning, forwarding, blocking: bridge(8) noble
+- Port security default one secure MAC per port, violation mode shutdown; DAI checks ARP on untrusted ports against the DHCP snooping database and drops invalid ones: Cisco Catalyst 9300 IOS XE 17.9 guides (WebFetch)
+- DISA Layer 2 Switch SRG V3R4, 2026-02-12: V-206665 static trunks, V-206671 native VLAN not default, V-206672 no ports in the native VLAN, plus BPDU Guard, Root Guard, DHCP snooping, DAI and access-port rules: stigviewer.com (WebFetch)
+- 802.1Q tag 4 bytes, 12-bit VLAN ID: wiki.wireshark.org VLAN (link 200) and the decoded tag 001e in the WSL2 capture
+FOR OWNER: none
+VERIFY LATER: none
+HOW: see packet-capture.txt

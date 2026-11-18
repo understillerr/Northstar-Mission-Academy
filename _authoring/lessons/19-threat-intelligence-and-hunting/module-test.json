@@ -1,0 +1,161 @@
+{
+  "module": "19",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "Why does a requirement's answer date sit before the decision date?",
+      "options": [
+        "The decision needs time to carry out",
+        "Reports always arrive two days late",
+        "The decider is away on the decision date",
+        "Sources only publish on weekdays"
+      ],
+      "answer": 0,
+      "explanation": "An answer on the decision day leaves no time to act on it.",
+      "lesson": "threat-intelligence"
+    },
+    {
+      "type": "choice",
+      "prompt": "A requirement shows GAP. What does that mean?",
+      "options": [
+        "Its sources had nothing in this report",
+        "Its answer date has already passed",
+        "No collection source was ever chosen for it",
+        "Its decider hasn't read the report yet"
+      ],
+      "answer": 2,
+      "explanation": "GAP is a planning failure; \"nothing in this report\" is normal.",
+      "lesson": "threat-intelligence"
+    },
+    {
+      "type": "choice",
+      "prompt": "A report cites three sources that all derive from one vendor blog. How many independent origins?",
+      "options": [
+        "One",
+        "Two",
+        "Three",
+        "Four"
+      ],
+      "answer": 0,
+      "explanation": "\"Confirmed by other sources\" isn't true.",
+      "lesson": "threat-intelligence"
+    },
+    {
+      "type": "choice",
+      "prompt": "An address is shared by thousands of unrelated domains. What should the policy do with it?",
+      "options": [
+        "Block it, since it's in a threat report",
+        "Ignore it, since it can't be attributed",
+        "Alert, with an analyst reviewing each hit",
+        "Share it publicly as TLP:CLEAR"
+      ],
+      "answer": 2,
+      "explanation": "A block would break unrelated sites for Northstar's users.",
+      "lesson": "iocs-and-osint"
+    },
+    {
+      "type": "choice",
+      "prompt": "Under TLP:AMBER, may Northstar pass the report to its managed SOC vendor?",
+      "options": [
+        "No: AMBER allows the organization and its clients, not providers",
+        "Yes: AMBER allows anyone who helps defend the organization",
+        "Yes, if the vendor agrees to keep it need-to-know",
+        "No: AMBER limits the report to named people only"
+      ],
+      "answer": 0,
+      "explanation": "Ask the source for permission, or share only Northstar's own detections.",
+      "lesson": "iocs-and-osint"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is a hash near the bottom of the Pyramid of Pain?",
+      "options": [
+        "Hash matches are often false positives in practice",
+        "Hashes can only be computed after an incident is over",
+        "Hashes identify the attacker's tools but not the files",
+        "Any edit to the file changes it, so evading it costs almost nothing"
+      ],
+      "answer": 3,
+      "explanation": "Precision is high, but evasion is cheap.",
+      "lesson": "iocs-and-osint"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why run a hunt against a case you already know is in the data?",
+      "options": [
+        "It adds evidence to the original incident report",
+        "It tests whether the queries can find anything at all",
+        "It checks whether the known case has spread",
+        "It's needed to set the hunt's time window"
+      ],
+      "answer": 1,
+      "explanation": "If the queries miss a known case, empty results mean nothing.",
+      "lesson": "threat-hunting"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which negative result is trustworthy?",
+      "options": [
+        "Not found on ws14 from Nov 2 to 9, with the needed telemetry on all 8 days",
+        "Not found on ws14, which shows the host is clean",
+        "Not found anywhere, so the behavior isn't present at Northstar",
+        "Not found on ws14 by a query that ran without errors"
+      ],
+      "answer": 0,
+      "explanation": "The coverage clause makes it trustworthy.",
+      "lesson": "threat-hunting"
+    },
+    {
+      "type": "choice",
+      "prompt": "db01 has Sysmon on all 8 days but no task-creation auditing. What can't it show?",
+      "options": [
+        "A task that ran PowerShell",
+        "A task created but never run",
+        "A task run by SYSTEM",
+        "A task run every 30 minutes"
+      ],
+      "answer": 1,
+      "explanation": "There's no 4698 event to find.",
+      "lesson": "threat-hunting"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why must a detection exception name both the hosts and the exact command line?",
+      "options": [
+        "So the backtest runs faster",
+        "So the rule can page sooner",
+        "So ATT&CK can map it",
+        "So it stays the size of the approval"
+      ],
+      "answer": 3,
+      "explanation": "Hosts alone would hide anything on those laptops; the command alone would hide it anywhere.",
+      "lesson": "hunt-to-detection"
+    },
+    {
+      "type": "choice",
+      "prompt": "A rule has zero failed samples but fires about 48 times a day for one task. What's missing before paging?",
+      "options": [
+        "Grouping, a triage note, and time running cleanly",
+        "More positive samples, and a YARA rule beside it",
+        "A higher Sigma level, and a second backend",
+        "Nothing: zero failures means it's ready to page"
+      ],
+      "answer": 0,
+      "explanation": "Status stable comes only after it has run cleanly for a while.",
+      "lesson": "hunt-to-detection"
+    },
+    {
+      "type": "choice",
+      "prompt": "4698 auditing is on. Is the M1047 mitigation for T1053.005 done?",
+      "options": [
+        "Yes: auditing task creation is the mitigation",
+        "Yes, once db01 also has 4698 auditing",
+        "No: M1047 is about reviewing task permissions",
+        "No: M1047 needs Sysmon on every host"
+      ],
+      "answer": 2,
+      "explanation": "4698 auditing is a detection data source.",
+      "lesson": "hunt-to-detection"
+    }
+  ]
+}

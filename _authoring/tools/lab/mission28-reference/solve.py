@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Mission 28 reference solution. Usage: solve.py STATE OUT
+Reads only STATE/brief.txt, STATE/rules.json and STATE/project.git (never truth.json or manifest.json).
+Writes OUT/clean (the cleaned repository, one commit with a fixed identity and date), OUT/repo.bundle and
+OUT/facts.json. FAKE teaching data; standard library plus git; no network."""
+import csv
+import hashlib
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import tarfile
+from pathlib import Path
+
+KEY = re.compile(r'AKIA[0-9A-Z]{16}')
+EVID = re.compile(r'\bEV-28-\d{2}\b')
+WHEN = '2027-03-15T16:00:00Z'
+
+
+def git(args, cwd, data=None):
+    env = {'PATH': os.environ.get('PATH', '/usr/bin:/bin'), 'HOME': str(cwd), 'LC_ALL': 'C', 'TZ': 'UTC',
+           'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_AUTHOR_NAME': 'jlee',
+           'GIT_AUTHOR_EMAIL': 'jlee@lab.test', 'GIT_COMMITTER_NAME': 'jlee', 'GIT_COMMITTER_EMAIL': 'jlee@lab.test',
+           'GIT_AUTHOR_DATE': WHEN, 'GIT_COMMITTER_DATE': WHEN}
+    return subprocess.run(['git'] + args, cwd=cwd, env=env, input=data, capture_output=True, check=True).stdout
+
+
+def fake_ok(path, first_line):
+    return 'FAKE' in path.split('/')[-1] or 'FAKE' in first_line
+
+
+def main():
+    state, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
+    repo = state / 'project.git'
+    rules = json.loads((state / 'rules.json').read_text())
+    project_id = re.search(r'^Project ID: (\S+)', (state / 'brief.txt').read_text(), re.M).group(1)
+    g = lambda *a: git(['--git-dir', str(repo)] + list(a), state).decode()
+    show = lambda path: g('show', 'main:' + path)
+    files = g('ls-tree', '-r', '--name-only', 'main').split()
+
+    # 1. The commit that added the credentials: the one whose diff adds a line with an AKIA key, on any ref.
+    added, commit = [], None
+    for line in g('log', '--all', '-p', '--no-color', '--format=COMMIT %H').splitlines():
+        if line.startswith('COMMIT '):
+            commit = line.split()[1]
+        elif line.startswith('+') and not line.startswith('+++') and KEY.search(line):
+            added.append(commit)
+    assert len(set(added)) == 1, 'expected one commit that adds the key'
+
+    # 2. Data files that break the FAKE-label rule on the tip of main.
+    data = sorted(f for f in files if f.startswith('data/'))
+    unlabeled = [f for f in data if not fake_ok(f, show(f).split('\n', 1)[0])]
+
+    # 3. The README names a file that is not on main; the tool's own default input is the real one.
+    readme = show('README.md')
+    missing = sorted({p for p in re.findall(r'(?<![\w./-])(data/[\w./-]*\w)', readme) if p not in files})
+    assert len(missing) == 1, missing
+    tool = re.search(r'python3 (\S+\.py)', readme).group(1)
+    default_input = re.search(r"^DEFAULT_INPUT = '([^']+)'", show(tool), re.M).group(1)
+    assert default_input in files
+
+    # 4. The runbook step that changes something without both a Verify line and a Rollback line.
+    draft = show('docs/runbook-draft.md')
+    parts = re.split(r'\n## Step (\d+): ', draft)[1:]
+    steps = [(int(n), body) for n, body in zip(parts[::2], parts[1::2])]
+    broken = [n for n, body in steps if 'Verify: ' not in body or
+              ('Read-only: no' in body and 'Rollback: ' not in body)]
+    assert len(broken) == 1, broken
+
+    # 5. Portfolio draft claims against the evidence index on main.
+    index_rows = [r for r in csv.reader(ln for ln in show('evidence/INDEX-FAKE.csv').splitlines()
+                                        if not ln.startswith('#')) if EVID.fullmatch(r[0])]
+    index = {r[0]: r[1] for r in index_rows}
+    what = {r[1]: r[2] for r in index_rows}
+    valid = {e for e, path in index.items() if path in files}
+    words = lambda text: [w for w in rules['overclaim_words']
+                          if re.search(r'(?<![\w-])%s(?![\w-])' % re.escape(w), text, re.I)]
+    claims, unsupported, overstated = [], [], []
+    for cid, text, ev in re.findall(r'^- (C\d+): (.*) Evidence: (.*)$', show('docs/portfolio-draft.md'), re.M):
+        ids = [e for e in EVID.findall(ev) if e in valid]
+        if not ids:
+            unsupported.append(cid)
+        elif words(text):
+            overstated.append(cid)
+        else:
+            claims.append((text, ids))
+
+    # 6. The cleaned repository: the tip of main only (no old history, branches or tags), with the fixes.
+    out.mkdir(parents=True, exist_ok=True)
+    clean = out / 'clean'
+    clean.mkdir()
+    tar_bytes = git(['--git-dir', str(repo), 'archive', '--format=tar', 'main'], state)
+    with tarfile.open(fileobj=io.BytesIO(tar_bytes)) as tar:
+        tar.extractall(clean, filter='data')
+    renamed = {}
+    for f in unlabeled:
+        p = Path(f)
+        renamed[f] = (p.parent / (p.stem + '-FAKE' + p.suffix)).as_posix()
+        (clean / f).rename(clean / renamed[f])
+    for f in ('docs/portfolio-draft.md', 'docs/runbook-draft.md'):
+        (clean / f).unlink()
+    (clean / 'docs').rmdir()
+    rid = 'EV-28-%02d' % min(set(range(10, 100)) - {int(e[-2:]) for e in index})
+    what['reproduce.sh'] = 'reproduces the recorded output'
+    rows = [(e, index[e]) for e in sorted(valid)] + [(rid, 'reproduce.sh')]
+    (clean / 'evidence/INDEX-FAKE.csv').write_text(
+        '# FAKE teaching data: evidence index for %s\nevidence_id,path,what\n' % project_id +
+        ''.join('%s,%s,%s\n' % (e, p, what[p]) for e, p in rows))
+    (clean / 'reproduce.sh').write_text('#!/bin/bash\n# Reproduce the recorded output of %s on its FAKE input.\n'
+                                        'set -eu\ncd "$(dirname "$0")"\npython3 %s %s\n' % (tool, tool, default_input))
+    output = subprocess.run(['bash', 'reproduce.sh'], cwd=clean, capture_output=True, check=True,
+                            env={'PATH': os.environ.get('PATH', '/usr/bin:/bin'), 'LC_ALL': 'C', 'TZ': 'UTC'}).stdout
+    sha = hashlib.sha256(output).hexdigest()
+    old_sha = re.search(r'Expected output sha256: ([0-9a-f]{64})', readme).group(1)
+    readme = readme.replace(missing[0], default_input).replace(old_sha, sha)
+    readme = readme.replace('## Files\n', 'Or run `bash reproduce.sh`, which runs the same command.\n\n## Files\n')
+    (clean / 'README.md').write_text(readme)
+    title = readme.split('\n', 1)[0][2:].replace(' (FAKE teaching project)', '')
+    desc = re.search(r'^The tool (.*?)\. Written', readme, re.M).group(1)
+    task = re.search(r'^# Runbook draft: (.*) \(FAKE\)', draft, re.M).group(1)
+    lines = ['## Purpose', '', '%s with %s, on FAKE data, leaving the evidence in the ticket. Owner: avega from '
+             'March 16, 2027; jlee wrote it.' % (task, tool), '', '## Before you start', '',
+             'Clone the repository, run `bash reproduce.sh | sha256sum` and compare it with the hash in README.md. '
+             'Read every step before the first change. A step that changes something has a Verify line and a '
+             'Rollback line; do not start it without both.', '', '## Steps', '']
+    for n, body in steps:
+        got = dict(re.findall(r'^(Read-only|Action|Verify|Rollback): (.*)$', body, re.M))
+        if n in broken:
+            got.setdefault('Verify', 'Run step 2 again and compare the result with the ticket.')
+            got.setdefault('Rollback', 'Undo the change from the record taken before it, then repeat the Verify '
+                                       'check.')
+        lines.append('%d. %s (read-only: %s). Action: %s Verify: %s%s' % (
+            n, body.split('\n', 1)[0], got['Read-only'], got['Action'], got['Verify'],
+            ' Rollback: ' + got['Rollback'] if 'Rollback' in got else ''))
+    lines += ['', '## Verification', '', 'Every step has its own Verify line. At the end, run `bash reproduce.sh` '
+              'again: its sha256 must still match README.md for the same input.', '', '## Rollback', '',
+              'Every change step has a Rollback line. If a Verify check fails, stop, roll back that step, record '
+              'what happened in the ticket and escalate.', '', '## Escalation', '',
+              'If a rollback fails or a result looks wrong, page the on-call analyst and tell pwalsh (security '
+              'lead) the same day.']
+    (clean / 'RUNBOOK.md').write_text('# Runbook: %s (FAKE)\n\n' % task + '\n'.join(lines) + '\n')
+    (clean / 'HANDOFF.md').write_text('\n'.join((
+        '# Handoff: %s, jlee to avega (FAKE)' % title, '',
+        '## Status', '', 'Ready to hand over on March 15, 2027. The tool runs on its FAKE input and reproduces '
+        'the recorded output.', '',
+        '## Done', '',
+        '- History rebuilt as one commit from the tip of main. FAKE credentials were added in commit %s and '
+        'removed later, but they stayed in the old history; none of that history is in this repository. '
+        'Deleting them from git does not revoke them: jdoe must revoke the key in the vault.' % added[0][:7],
+        '- Labeled as FAKE: %s.' % ', '.join('%s (now %s)' % kv for kv in sorted(renamed.items())),
+        '- README.md fixed: its command named %s, which is no longer on main; it now names %s and the new '
+        'output hash.' % (missing[0], default_input),
+        '- RUNBOOK.md replaces the runbook draft; draft step %d lacked a Verify or Rollback line.' % broken[0],
+        '- PORTFOLIO.md keeps only claims with evidence on main.', '',
+        '## In progress and next', '',
+        '- avega: run `bash reproduce.sh` before the next %s and compare the hash.' % task.lower(),
+        '- jdoe: confirm in the ticket that the old upload key is revoked (FAKE).', '',
+        '## Watch for', '',
+        'The README hash belongs to the input on main. A new input gives a new hash: update README.md and '
+        'evidence/INDEX-FAKE.csv together. Questions go to jlee (on call from March 16) or pwalsh.', '',
+        '## How to reproduce', '',
+        '`bash reproduce.sh | sha256sum` prints %s for the input on main.' % sha, '')))
+    (clean / 'PORTFOLIO.md').write_text('\n'.join(
+        ['# Portfolio entry: %s (course lab, FAKE data)' % title, '', '## Project', '',
+         'A small Python tool that %s. Course lab, FAKE data: nothing in it comes from a real organization.' % desc,
+         '', '## Claims', ''] +
+        ['- %s [%s]' % (text, ', '.join(ids)) for text, ids in claims] +
+        ['- `bash reproduce.sh` re-creates the recorded output; its sha256 is in README.md. [%s]' % rid, '',
+         '## What it does not show', '',
+         'It does not show that the tool works on real data, at scale, or for anyone but its author. %d draft '
+         'claim(s) had no evidence on main and %d used a word from the overclaim list; they were dropped.'
+         % (len(unsupported), len(overstated)), '', '## How to reproduce', '',
+         'Clone the repository and run `bash reproduce.sh`; README.md has the expected sha256.', '']))
+    git(['init', '-q', '-b', 'main'], clean)
+    git(['add', '-A'], clean)
+    git(['commit', '-q', '--no-verify', '-m', 'Clean handoff of %s: FAKE data labeled, one commit' % title], clean)
+    git(['bundle', 'create', '-q', str(out / 'repo.bundle'), '--all'], clean)
+    facts = {'project_id': project_id, 'secret_commit': added[0], 'missing_file': missing[0],
+             'unlabeled_files': unlabeled, 'runbook_step': broken[0], 'unsupported_claims': unsupported,
+             'overstated_claims': overstated, 'output_sha256': sha}
+    (out / 'facts.json').write_text(json.dumps(facts, indent=1) + '\n')
+    print('wrote repo.bundle (%d files on main, 1 commit) and facts.json for %s'
+          % (len(git(['ls-files'], clean).split()), project_id))
+
+
+if __name__ == '__main__':
+    main()

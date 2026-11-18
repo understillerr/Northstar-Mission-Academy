@@ -1,0 +1,297 @@
+{
+  "lesson": "http",
+  "sections": {
+    "HTTP, HTTPS and QUIC": [
+      {
+        "type": "fill",
+        "prompt": "In http://portal.lab.test/reports?year=2026 the port isn't written. Which port is it?",
+        "accepted": [
+          "80",
+          "port 80",
+          "tcp 80"
+        ],
+        "explanation": "80 is the default for http. Scheme http, host portal.lab.test, path /reports, query year=2026."
+      },
+      {
+        "type": "choice",
+        "prompt": "In http://portal.lab.test/reports?year=2026, which part is the query?",
+        "options": [
+          "/reports",
+          "year=2026",
+          "portal.lab.test",
+          "/reports?year"
+        ],
+        "answer": 1,
+        "explanation": "The query is what follows the ?. The path is /reports and the host is portal.lab.test."
+      },
+      {
+        "type": "choice",
+        "prompt": "An observer captures a colleague's HTTPS traffic to the research portal. Which of these can they learn?",
+        "options": [
+          "The IP addresses, port 443, timing, rough data size and usually the SNI name",
+          "The path and query of each request, but not the cookies",
+          "The cookies and form data, but not the page content",
+          "Nothing at all, because HTTPS hides even the IP addresses"
+        ],
+        "answer": 0,
+        "explanation": "Path, query, headers, cookies, form data and page content travel inside the encrypted connection. The server name in SNI is visible unless Encrypted Client Hello is in use."
+      },
+      {
+        "type": "choice",
+        "prompt": "A firewall team allows only TCP 80 and 443 out and believes that covers all web traffic. What did they miss?",
+        "options": [
+          "HTTP/2, which runs over TCP port 8080",
+          "HTTP/3, which runs over QUIC on UDP",
+          "HTTPS, which runs over TCP port 8443",
+          "WebSockets, which need their own TCP port"
+        ],
+        "answer": 1,
+        "explanation": "A TCP-only rule neither allows nor inspects QUIC. Browsers fall back to TCP when QUIC is blocked, so the gap is in visibility and policy."
+      }
+    ],
+    "HTTP messages and sessions": [
+      {
+        "type": "choice",
+        "prompt": "Both access-log lines say POST /login. How do you tell the successful login from the failed one?",
+        "options": [
+          "By the user name the log records after the path",
+          "By the request size: failures send a longer password",
+          "By the client address: failures come from a new IP",
+          "By the status code: 302 for success, 401 for the failure"
+        ],
+        "answer": 3,
+        "explanation": "The successful login was answered 302, a redirect to the dashboard; the failed one 401 Unauthorized. The request lines are identical."
+      },
+      {
+        "type": "choice",
+        "prompt": "\"Our session cookie is safe because it's marked HttpOnly.\" Over plain HTTP, why is that wrong?",
+        "options": [
+          "HttpOnly only hides the cookie from page scripts; it encrypts nothing",
+          "HttpOnly cookies are ignored by browsers over plain HTTP",
+          "HttpOnly makes the cookie readable by any site the user visits",
+          "HttpOnly expires the cookie as soon as the page is closed"
+        ],
+        "answer": 0,
+        "explanation": "Over plain HTTP the Set-Cookie header and every later Cookie header cross the network readable."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which cookie attribute makes a cookie travel only over HTTPS?",
+        "accepted": [
+          "Secure",
+          "the Secure attribute"
+        ],
+        "explanation": "The session cookie needs Secure as well as HttpOnly."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't an attacker who steals a valid session ID need the password or second factor?",
+        "options": [
+          "The session ID contains the password in encoded form",
+          "The second factor is turned off once a session cookie exists",
+          "The server checks only the session ID on each request after login",
+          "The attacker can reset the password with the session ID"
+        ],
+        "answer": 2,
+        "explanation": "The password and second factor were checked once, at login; after that the session ID is the proof of identity."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Read a response you haven't seen": [
+      {
+        "type": "fill",
+        "prompt": "What status code did GET /login return?",
+        "accepted": [
+          "200",
+          "200 OK"
+        ],
+        "explanation": "The status line is HTTP/1.0 200 OK, and the access log gains a \"GET /login HTTP/1.1\" 200 line."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the Content-Type of the /login response?",
+        "options": [
+          "text/html; charset=utf-8",
+          "application/json; charset=utf-8",
+          "text/plain; charset=us-ascii",
+          "application/x-www-form-urlencoded"
+        ],
+        "answer": 0,
+        "explanation": "The body is one line of HTML."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the body contain, and where would it send what you type?",
+        "options": [
+          "A form with user and password fields, sent with GET to /",
+          "A link to the dashboard, followed with GET to /dashboard",
+          "A form with user and password fields, sent with POST to /login",
+          "A redirect header that sends the browser to /login again"
+        ],
+        "answer": 2,
+        "explanation": "The password field hides typing; the form posts its data to /login."
+      }
+    ],
+    "Part 2: Compare HEAD with GET": [
+      {
+        "type": "choice",
+        "prompt": "How do the HEAD and GET answers differ?",
+        "options": [
+          "Same status and headers, but the HEAD answer has no body",
+          "HEAD returns 204 No Content, GET returns 200 OK",
+          "HEAD has no Content-Length header, GET has one",
+          "HEAD returns only the body, GET returns only headers"
+        ],
+        "answer": 0,
+        "explanation": "Both are 200 OK with Content-Length: 35; send_page skips writing the body when the method is HEAD."
+      },
+      {
+        "type": "fill",
+        "prompt": "What Content-Length do both answers show?",
+        "accepted": [
+          "35",
+          "35 bytes"
+        ],
+        "explanation": "The same header in both; only GET actually sends the 35 bytes."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is HEAD useful for?",
+        "options": [
+          "Sending form data without a body",
+          "Deleting a resource on the server",
+          "Opening a session without a cookie",
+          "Checking a resource without downloading it"
+        ],
+        "answer": 3,
+        "explanation": "It returns the headers a GET would, with no body."
+      }
+    ],
+    "Part 3: Read the cookie jar, then fail a login": [
+      {
+        "type": "choice",
+        "prompt": "Which part of the jar.txt line shows the cookie is HttpOnly?",
+        "options": [
+          "The third field, /",
+          "The #HttpOnly_ prefix before 10.20.40.10",
+          "The 32-hex-digit value at the end",
+          "The word session in the name field"
+        ],
+        "answer": 1,
+        "explanation": "curl marks HttpOnly cookies with the #HttpOnly_ prefix on the domain field."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which field of the jar.txt line shows the path, and what is it? Give the value.",
+        "accepted": [
+          "/",
+          "path /"
+        ],
+        "explanation": "The third field, /, comes from Path=/."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does bad.txt have no session line?",
+        "options": [
+          "The 401 response to the wrong password carried no Set-Cookie",
+          "curl refuses to save cookies after a failed login",
+          "The portal deletes the cookie jar when a login fails",
+          "bad.txt was written before the response arrived"
+        ],
+        "answer": 0,
+        "explanation": "The portal sends Set-Cookie only after a correct password. With no cookie to save, curl may write only comments or no file."
+      }
+    ],
+    "Part 4: Capture your own login over HTTP and HTTPS": [
+      {
+        "type": "choice",
+        "prompt": "Does your password appear in try-http.pcap and try-tls.pcap?",
+        "options": [
+          "In both, because the portal refused both logins",
+          "In the HTTP capture yes (count 1 or more); in the HTTPS one no (count 0)",
+          "In neither, because the portal refused both logins",
+          "In the HTTPS capture only, inside the TLS handshake"
+        ],
+        "answer": 1,
+        "explanation": "grep -a -c on the tcpdump -A output finds user=tester&password=blue-kettle-42 over HTTP and nothing over HTTPS."
+      },
+      {
+        "type": "choice",
+        "prompt": "The portal refused both logins. Why was the HTTP password still exposed?",
+        "options": [
+          "The portal echoes the password back in its 401 response",
+          "curl retries failed logins in plain text automatically",
+          "tcpdump decrypts any login that the server refuses",
+          "The refusal came after the password had already crossed the network"
+        ],
+        "answer": 3,
+        "explanation": "The form data travels before the server decides; over HTTP it travels readable."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your sentence for each capture, with the command that proves it.",
+        "expected": "Over HTTP the password appears: tcpdump -nn -A -r try-http.pcap 2>/dev/null | grep -a -c 'blue-kettle-42' counts 1 or more. Over HTTPS it doesn't: the same search on try-tls.pcap counts 0.",
+        "explanation": "The count is the evidence."
+      }
+    ],
+    "Part 5: Watch the version negotiation": [
+      {
+        "type": "choice",
+        "prompt": "Which line shows what the client offered, and which shows the server's choice?",
+        "options": [
+          "ALPN: curl offers, then ALPN: server did not agree on a protocol",
+          "GET / HTTP/1.1, then HTTP/1.0 200 OK",
+          "The SNI line, then the certificate subject line",
+          "Content-Type, then Content-Length"
+        ],
+        "answer": 0,
+        "explanation": "The server chose nothing, so both fell back to HTTP/1.x."
+      },
+      {
+        "type": "choice",
+        "prompt": "If the portal sent Alt-Svc offering HTTP/3 on port 443, would the filter 'tcp port 443' see that traffic?",
+        "options": [
+          "Yes: HTTP/3 uses the same TCP connection as HTTP/2",
+          "Yes: Alt-Svc moves the traffic onto TCP port 443",
+          "No: HTTP/3 runs over QUIC on UDP, so you'd need 'udp port 443'",
+          "No: HTTP/3 always moves to TCP port 8443"
+        ],
+        "answer": 2,
+        "explanation": "Filter on udp port 443, or the UDP port the Alt-Svc header names."
+      }
+    ],
+    "Part 6: Build a timeline from the access log": [
+      {
+        "type": "choice",
+        "prompt": "What do you check before converting the log times?",
+        "options": [
+          "The zone, with date +%Z",
+          "The client address, with ip addr",
+          "The portal's port, with ss -tln",
+          "The log's size, with wc -l"
+        ],
+        "answer": 0,
+        "explanation": "Convert each log time to UTC; no change if date prints UTC."
+      },
+      {
+        "type": "choice",
+        "prompt": "Can the log tell the Part 3 and Part 4 logins apart by user name?",
+        "options": [
+          "Yes: each line ends with the user name tried",
+          "Yes: the user name is in the query string",
+          "No: the log holds no user names, only time and order",
+          "No: Part 4's login is missing from access.log"
+        ],
+        "answer": 2,
+        "explanation": "Both are \"POST /login HTTP/1.1\" 401 from 10.20.30.70."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your three-line UTC timeline of Parts 1, 3 and 4 from access.log.",
+        "expected": "In order, each from 10.20.30.70 with its UTC time: \"GET /login HTTP/1.1\" 200 (Part 1); \"POST /login HTTP/1.1\" 401 (Part 3); \"POST /login HTTP/1.1\" 401 (Part 4).",
+        "explanation": "The HTTPS requests went to access443.log, so only port 80 requests appear."
+      }
+    ]
+  }
+}

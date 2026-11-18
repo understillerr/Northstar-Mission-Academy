@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Two ways to place a network sensor between the guest network and the portal. Passive: the switch mirrors a copy of the traffic, or a tap copies it, to the sensor, which can only alert; if it crashes, traffic keeps flowing and nobody notices but the security team. Inline: traffic passes through the sensor, which can drop packets; if it crashes, a fail-closed design stops all traffic, and a fail-open design, such as an nftables queue rule with bypass, lets it pass uninspected.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<rect x="0" y="0" width="900" height="470" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">IDS on a copy, IPS in the path</text>
+<text x="30" y="70" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">Passive (IDS): gets a copy</text>
+<rect x="30" y="90" width="150" height="60" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="105" y="125" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Guest laptop</text>
+<rect x="360" y="90" width="180" height="60" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="450" y="117" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Switch or tap</text>
+<text x="450" y="137" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">mirror port</text>
+<rect x="720" y="90" width="150" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="795" y="125" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Portal</text>
+<line x1="180" y1="120" x2="358" y2="120" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="540" y1="120" x2="718" y2="120" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="360" y="185" width="180" height="60" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="450" y="212" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Sensor</text>
+<text x="450" y="232" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">can only alert</text>
+<line x1="450" y1="150" x2="450" y2="183" stroke="#344054" stroke-width="2" marker-end="url(#ar)" stroke-dasharray="6 4"/>
+<text x="470" y="172" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">copy</text>
+<text x="640" y="212" font-size="13" text-anchor="start" font-weight="normal" fill="#b54708">Crash: traffic flows on, unwatched</text>
+<line x1="30" y1="275" x2="870" y2="275" stroke="#667085" stroke-width="2"/>
+<text x="30" y="307" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">Inline (IPS): traffic passes through</text>
+<rect x="30" y="330" width="150" height="60" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="105" y="365" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Guest laptop</text>
+<rect x="360" y="330" width="180" height="60" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="450" y="357" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Sensor</text>
+<text x="450" y="377" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">forwards or drops</text>
+<rect x="720" y="330" width="150" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="795" y="365" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Portal</text>
+<line x1="180" y1="360" x2="358" y2="360" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="540" y1="360" x2="718" y2="360" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="240" y="425" font-size="13" text-anchor="start" font-weight="normal" fill="#b42318">Crash, fail-closed: nothing passes (availability lost)</text>
+<text x="240" y="450" font-size="13" text-anchor="start" font-weight="normal" fill="#b54708">Crash, fail-open (queue ... bypass): traffic passes uninspected</text>
+</svg>

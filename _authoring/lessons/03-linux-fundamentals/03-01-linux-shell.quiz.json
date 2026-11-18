@@ -1,0 +1,344 @@
+{
+ "lesson": "linux-shell",
+ "sections": {
+  "Navigating the filesystem": [
+   {
+    "type": "choice",
+    "prompt": "You're in /var/log. What absolute path does the relative path ../tmp point to?",
+    "options": [
+     "/tmp",
+     "/var/log/tmp",
+     "/var/tmp",
+     "/home/tmp"
+    ],
+    "answer": 2,
+    "explanation": ".. goes up from /var/log to /var, and tmp is inside it. It is not /tmp, which is a different directory."
+   },
+   {
+    "type": "choice",
+    "prompt": "During an investigation, which two top-level directories do you check first for changed settings and for evidence of activity?",
+    "options": [
+     "/etc and /var/log",
+     "/home and /tmp",
+     "/usr/bin and /proc",
+     "/root and /dev"
+    ],
+    "answer": 0,
+    "explanation": "/etc holds the machine's configuration, so changed settings, new users and new services appear there. /var/log holds the logs, the main record of activity."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why is /tmp interesting to a defender?",
+    "options": [
+     "It holds the configuration files for the machine",
+     "It records every command that users have typed",
+     "Only the superuser can read the files stored in it",
+     "Anyone can write to it, so attackers drop tools there"
+    ],
+    "answer": 3,
+    "explanation": "Any user, including an attacker with only a low-privilege account, can save files in /tmp. Unusual programs there deserve a look."
+   },
+   {
+    "type": "fill",
+    "prompt": "On Ubuntu 24.04, /bin is a symbolic link. To what path does it point?",
+    "accepted": [
+     "usr/bin",
+     "/usr/bin"
+    ],
+    "explanation": "Current distributions merged /bin into /usr/bin, so /bin/ls and /usr/bin/ls are the same file."
+   }
+  ],
+  "Reading and searching files": [
+   {
+    "type": "choice",
+    "prompt": "You want the 20 newest entries in a log. Which command do you use?",
+    "options": [
+     "head -n 20 logfile",
+     "tail -n 20 logfile",
+     "less -n 20 logfile",
+     "wc -l 20 logfile"
+    ],
+    "answer": 1,
+    "explanation": "Logs grow at the end, so the last lines are the newest. head shows the oldest."
+   },
+   {
+    "type": "choice",
+    "prompt": "grep -c \"10.20.0.1\" portal.log prints 3, but no line in the log has that address. What did grep count?",
+    "options": [
+     "The three lines from 10.20.0.15, which start with 10.20.0.1",
+     "Every line in the file that contains a digit 1",
+     "The three lines whose timestamp starts with 10:",
+     "The total number of addresses in the whole file"
+    ],
+    "answer": 0,
+    "explanation": "grep matches anywhere in a line, and 10.20.0.1 is the start of 10.20.0.15. Print the matching lines and read them before switching to -c."
+   },
+   {
+    "type": "choice",
+    "prompt": "grep \"failed\" portal.log prints nothing, but the file has failed logins. Why, and what fixes it?",
+    "options": [
+     "grep needs -r to read one file; add -r",
+     "grep is case-sensitive; add -i",
+     "The word needs -F to match; add -F",
+     "grep reads only line 1; add -n"
+    ],
+    "answer": 1,
+    "explanation": "The log says \"Failed\" with a capital F. grep -i \"failed\" portal.log ignores case."
+   },
+   {
+    "type": "choice",
+    "prompt": "In a grep pattern, what does a dot (.) match?",
+    "options": [
+     "Only a literal full stop",
+     "Any run of characters",
+     "The current directory",
+     "Any single character"
+    ],
+    "answer": 3,
+    "explanation": "grep reads its pattern as a regular expression, so 10.20.0.15 also matches 10x20y0z15. Add -F to take every character literally."
+   }
+  ],
+  "Pipes, quoting and exit status": [
+   {
+    "type": "choice",
+    "prompt": "In the ranking pipeline, why does sort come before uniq -c?",
+    "options": [
+     "uniq -c collapses only neighboring identical lines",
+     "uniq -c reads only input that is in number order",
+     "sort removes the duplicate lines for uniq to count",
+     "sort turns each address into its own count field"
+    ],
+    "answer": 0,
+    "explanation": "Sorting puts every copy of the same address next to each other, so each address is counted once with its full total."
+   },
+   {
+    "type": "choice",
+    "prompt": "A script runs grep \"Failed\" /var/log/portal.log and reports \"no failed logins\" whenever the exit status isn't 0. What is wrong?",
+    "options": [
+     "grep returns 0 when it finds no match, so the logic is inverted",
+     "Exit status is only set when the -q option is given to grep",
+     "It treats status 2 (couldn't search) like status 1 (no match)",
+     "It should read the count that grep prints instead of the status"
+    ],
+    "answer": 2,
+    "explanation": "If the log is missing or unreadable, grep returns 2 and the script falsely reports no failed logins. Report \"none\" only for 1; raise an error for 2."
+   },
+   {
+    "type": "choice",
+    "prompt": "A file is named Q3 report.txt. Which command prints its first two lines?",
+    "options": [
+     "head -n 2 \"Q3 report.txt\"",
+     "head -n 2 Q3 report.txt",
+     "head -n 2 Q3\\report.txt",
+     "head -n 2 $Q3 report.txt"
+    ],
+    "answer": 0,
+    "explanation": "The quotes keep the name, space included, as one argument. Single quotes work too. Without them the shell splits it into Q3 and report.txt."
+   },
+   {
+    "type": "choice",
+    "prompt": "grep \"Failed\" nosuchfile.log | wc -l; echo $? prints an error, then 0, then 0. Why is the status 0?",
+    "options": [
+     "grep returns 0 for a missing file unless -q is used",
+     "echo $? reports the status of echo itself, not the pipe",
+     "A pipeline's status is its last command's; turn on pipefail",
+     "wc -l passes grep's status through when it counts 0 lines"
+    ],
+    "answer": 2,
+    "explanation": "wc -l counted the empty input and succeeded. With set -o pipefail the status becomes grep's failure, 2."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Set up and move around": [
+   {
+    "type": "format",
+    "prompt": "What did the first pwd print?",
+    "pattern": "^/.*/shellpractice$",
+    "example": "/home/analyst/shellpractice",
+    "explanation": "Your home directory followed by /shellpractice. The second pwd adds /archive; the third is the same as the first."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which of the three cd commands would have worked from any directory?",
+    "options": [
+     "cd ~/shellpractice",
+     "cd archive",
+     "cd ..",
+     "All three of them"
+    ],
+    "answer": 0,
+    "explanation": "The shell replaces ~ with the absolute path of your home directory. cd archive and cd .. are relative: what they do depends on the working directory."
+   }
+  ],
+  "Part 2: Get the log without retyping it": [
+   {
+    "type": "fill",
+    "prompt": "What does wc -l portal.log print after the copy?",
+    "accepted": [
+     "8 portal.log",
+     "8"
+    ],
+    "explanation": "Eight lines. Copying beats retyping because the copy can't contain a typo."
+   }
+  ],
+  "Part 3: Check the layout on your own machine": [
+   {
+    "type": "fill",
+    "prompt": "Which directory do you check for configuration?",
+    "accepted": [
+     "/etc",
+     "etc"
+    ],
+    "explanation": "/etc holds the machine's configuration files."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which directory do you check for logs?",
+    "accepted": [
+     "/var/log",
+     "var/log"
+    ],
+    "explanation": "/var/log holds the log files, the first place to look for evidence."
+   },
+   {
+    "type": "self",
+    "prompt": "What did ls -ld /bin and ls /root; echo $? show on your machine?",
+    "expected": "ls -ld /bin ends with an arrow to usr/bin: /bin is a symbolic link. ls /root prints a permission error and a status that isn't 0, because you're an ordinary user. In some browser labs you are the superuser and it lists files with 0.",
+    "explanation": "The non-zero status confirms the command failed; it did not just find an empty directory."
+   }
+  ],
+  "Part 4: Read the file three ways": [
+   {
+    "type": "choice",
+    "prompt": "On a live log, which command shows you the newest entries?",
+    "options": [
+     "head",
+     "less",
+     "cat",
+     "tail"
+    ],
+    "answer": 3,
+    "explanation": "Logs grow at the end, so tail -n 2 portal.log shows the two newest entries, and tail -f keeps showing new ones. head shows the oldest."
+   },
+   {
+    "type": "fill",
+    "prompt": "What time (hh:mm:ss) is on the last line that tail -n 2 portal.log prints?",
+    "accepted": [
+     "11:31:09",
+     "2026-10-28T11:31:09Z"
+    ],
+    "explanation": "tail prints the entries stamped 10:47:12 and 11:31:09."
+   }
+  ],
+  "Part 5: Search the log": [
+   {
+    "type": "fill",
+    "prompt": "How many log entries mention maria?",
+    "accepted": [
+     "3",
+     "three"
+    ],
+    "explanation": "grep -c \"maria\" portal.log prints 3."
+   },
+   {
+    "type": "fill",
+    "prompt": "How many of maria's entries failed?",
+    "accepted": [
+     "1",
+     "one"
+    ],
+    "explanation": "grep \"maria\" portal.log | grep -c \"Failed\" prints 1."
+   },
+   {
+    "type": "choice",
+    "prompt": "Grep \"Accepted\" portal.log prints three lines. Whose logins are they?",
+    "options": [
+     "One each for maria, devon and admin",
+     "Two for maria and one for devon",
+     "Three for maria, none for devon",
+     "Two for devon and one for maria"
+    ],
+    "answer": 1,
+    "explanation": "Three successful logins: maria at 09:12:03 and 10:05:58, devon at 10:47:12."
+   }
+  ],
+  "Part 6: Find files by name": [
+   {
+    "type": "fill",
+    "prompt": "What does find . -name \"*notes*\" print?",
+    "accepted": [
+     "./archive/old notes.txt",
+     "archive/old notes.txt"
+    ],
+    "explanation": "The pattern matches any name with notes in it, and find looks in archive as well as the current directory."
+   }
+  ],
+  "Part 7: Build a pipeline and save the result": [
+   {
+    "type": "choice",
+    "prompt": "Which lines does the cut pipeline print for successful logins per user?",
+    "options": [
+     "1 devon and 2 maria",
+     "2 devon and 1 maria",
+     "3 maria and 1 devon",
+     "1 devon and 1 maria"
+    ],
+    "answer": 0,
+    "explanation": "grep \"Accepted\" portal.log | cut -d \" \" -f 7 | sort | uniq -c prints a count in front of each user: 1 devon, 2 maria."
+   },
+   {
+    "type": "fill",
+    "prompt": "After the >> command, what is the last line of accepted.txt?",
+    "accepted": [
+     "5",
+     "five"
+    ],
+    "explanation": "grep -c \"Failed\" portal.log adds 5. A single > would have replaced the two user lines with it."
+   }
+  ],
+  "Part 8: Quoting": [
+   {
+    "type": "choice",
+    "prompt": "F was set using quotes. Why did ls $F still fail?",
+    "options": [
+     "The quotes are stored in F and confuse ls",
+     "The shell split the unquoted $F at the space",
+     "Variables can't hold names with a space",
+     "ls ignores variables unless given -d"
+    ],
+    "answer": 1,
+    "explanation": "The quotes put the whole name into F. On the ls $F line the shell replaced $F and split the result into two names that don't exist. \"$F\" stops the split."
+   }
+  ],
+  "Part 9: Exit status": [
+   {
+    "type": "self",
+    "prompt": "Write the grep -q command that prints \"external failure\" only if a failed login came from 198.51.100.24.",
+    "expected": "grep -q \"Failed password for .* from 198.51.100.24\" portal.log && echo \"external failure\" (prints external failure). The simpler grep -q \"198.51.100.24\" portal.log && echo ... also works here.",
+    "explanation": "The first version is more precise: it matches only a failed line from that address."
+   },
+   {
+    "type": "fill",
+    "prompt": "What exit status does grep \"Failed\" nolog.txt; echo $? print?",
+    "accepted": [
+     "2",
+     "two"
+    ],
+    "explanation": "2 means grep couldn't search at all, which is different from searching and finding nothing (1)."
+   },
+   {
+    "type": "choice",
+    "prompt": "The third line pipes into wc -l. What would a script that trusted its count or status conclude?",
+    "options": [
+     "The log is missing, so it raises an error",
+     "Two failed logins, matching grep's status",
+     "Nothing, because the pipeline did not run",
+     "Zero failed logins, from a log it never read"
+    ],
+    "answer": 3,
+    "explanation": "wc counts no lines and succeeds, so both the count and the pipeline status hide grep's failure."
+   }
+  ]
+ }
+}

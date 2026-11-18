@@ -1,0 +1,200 @@
+{
+  "module": "15",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "Grouped by source address, what tells a password spray apart from brute force?",
+      "options": [
+        "One source touching many users once each, against one user many times",
+        "One source with many more failures than any other source",
+        "A source that failed only outside office hours",
+        "A source that later signed in successfully"
+      ],
+      "answer": 0,
+      "explanation": "A spray guesses one password across many accounts; brute force many passwords for one account.",
+      "lesson": "event-search"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why can't you judge \"5 failures\" as a threshold on its own?",
+      "options": [
+        "Five is always too low for a production rule",
+        "Thresholds only work on sliding windows",
+        "The window sets the time scale and the grouping sets what's counted",
+        "The SIEM picks the threshold automatically"
+      ],
+      "answer": 2,
+      "explanation": "Five in a minute from one address is an attack; five for one user across a week is normal typing.",
+      "lesson": "event-search"
+    },
+    {
+      "type": "choice",
+      "prompt": "Ten-minute tumbling windows catch a burst that 5-minute ones split. What does that prove?",
+      "options": [
+        "Nothing lasting: the boundaries just move, so other bursts split",
+        "That 10 minutes is the right window for every rule",
+        "That tumbling windows are better than sliding ones",
+        "That KQL is needed to fix the boundary problem"
+      ],
+      "answer": 0,
+      "explanation": "Only sliding windows remove the boundary problem; hopping windows shrink it.",
+      "lesson": "event-search"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does one 912 MB day hide ws12's upload from the z-score but not the robust score?",
+      "options": [
+        "It lowers the median, but leaves the mean and stdev alone",
+        "The robust score ignores all values above 500 MB",
+        "It inflates the mean and stdev, but barely moves the median and MAD",
+        "The z-score uses a weekday-only baseline"
+      ],
+      "answer": 2,
+      "explanation": "Mean 50.2 and stdev 169.3, against median 20.5 and MAD 7.5.",
+      "lesson": "baselines"
+    },
+    {
+      "type": "choice",
+      "prompt": "A rule fires above each host's own 95th percentile. Across 400 normal hosts, roughly how many alerts a day?",
+      "options": [
+        "About 20",
+        "About 4",
+        "About 95",
+        "About 400"
+      ],
+      "answer": 0,
+      "explanation": "About one day in twenty per host.",
+      "lesson": "baselines"
+    },
+    {
+      "type": "choice",
+      "prompt": "When is it right to remove a past event from a baseline?",
+      "options": [
+        "Whenever it makes a score harder to trip",
+        "Whenever triage hasn't looked at it yet",
+        "Never: a baseline keeps every event",
+        "When it's a documented one-off with a change record"
+      ],
+      "answer": 3,
+      "explanation": "An untriaged event must not join the baseline, or an attacker becomes normal.",
+      "lesson": "baselines"
+    },
+    {
+      "type": "choice",
+      "prompt": "40 alerts, 8 real attacks, 2 attacks missed. What are precision and recall?",
+      "options": [
+        "0.80 and 0.20",
+        "0.20 and 0.80",
+        "0.20 and 0.25",
+        "0.25 and 0.80"
+      ],
+      "answer": 1,
+      "explanation": "Precision 8/40; recall 8/(8+2).",
+      "lesson": "precision-and-recall"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why don't true negatives appear in precision or recall?",
+      "options": [
+        "They're almost everything, so they'd make any rule look perfect",
+        "Nobody can count an event that wasn't alerted on",
+        "They always equal the false negatives",
+        "They only exist for network rules"
+      ],
+      "answer": 0,
+      "explanation": "Precision and recall look at what an analyst experiences.",
+      "lesson": "precision-and-recall"
+    },
+    {
+      "type": "choice",
+      "prompt": "A vendor's detection is \"99% accurate\". Which two numbers do you ask for instead?",
+      "options": [
+        "Accuracy and the false positive rate",
+        "Recall and precision, tested on our own data",
+        "Uptime and the price per event",
+        "The true negative rate and the alert count"
+      ],
+      "answer": 1,
+      "explanation": "Converted into alerts per day.",
+      "lesson": "precision-and-recall"
+    },
+    {
+      "type": "choice",
+      "prompt": "In a Sigma selection, how are two fields combined, and how are two values in one list?",
+      "options": [
+        "Fields with OR, values in a list with AND",
+        "Both with AND unless the condition says OR",
+        "Both with OR unless the condition says AND",
+        "Fields with AND, values in a list with OR"
+      ],
+      "answer": 3,
+      "explanation": "Fields in one selection must all match; any value in a list may match.",
+      "lesson": "sigma-and-yara"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why did the training document match the first YARA draft?",
+      "options": [
+        "It mentioned AutoOpen, powershell and -enc, and any of them needed one",
+        "It contained real macro code copied from the invoice",
+        "It started with the bytes MZ like a Windows program",
+        "Its file name included the word macro"
+      ],
+      "answer": 0,
+      "explanation": "The second draft required all four strings, including Sub AutoOpen and vbHide.",
+      "lesson": "sigma-and-yara"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does the administrator's encoded command from Explorer test, as a negative?",
+      "options": [
+        "That administrators are never alerted on",
+        "That Explorer can't start PowerShell",
+        "That the rule depends on the Office parent",
+        "That encoded commands are always attacks"
+      ],
+      "answer": 2,
+      "explanation": "If it matched, selection_parent would be broken and the rule would fire on every administrator.",
+      "lesson": "sigma-and-yara"
+    },
+    {
+      "type": "choice",
+      "prompt": "How does purple teaming differ from a red team assessment?",
+      "options": [
+        "The red team tries not to be noticed; the purple team wants to be seen",
+        "The red team works in a lab; the purple team only in production",
+        "The red team tests people; the purple team tests firewalls",
+        "The purple team is the red team plus an outside auditor"
+      ],
+      "answer": 0,
+      "explanation": "Purple: run a technique together, check what was logged, tune until the detection fires.",
+      "lesson": "adversary-emulation"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why can nine detections fill more than nine cells of the tactic table?",
+      "options": [
+        "Each rule is counted once per host",
+        "Planned rules count as covered",
+        "Many techniques belong to several tactics",
+        "Sub-techniques count as separate rules"
+      ],
+      "answer": 2,
+      "explanation": "Scheduled Task sits under execution, persistence and privilege escalation.",
+      "lesson": "adversary-emulation"
+    },
+    {
+      "type": "choice",
+      "prompt": "What's wrong with a goal of 50% coverage in every tactic?",
+      "options": [
+        "It rewards easy, noisy or untested rules and treats all techniques alike",
+        "It's too low; only one hundred percent coverage is acceptable",
+        "ATT&CK's terms of use forbid percentage targets",
+        "Some tactics have no techniques to measure"
+      ],
+      "answer": 0,
+      "explanation": "Instead: the techniques relevant threats use, with log sources confirmed and each rule validated by emulation.",
+      "lesson": "adversary-emulation"
+    }
+  ]
+}

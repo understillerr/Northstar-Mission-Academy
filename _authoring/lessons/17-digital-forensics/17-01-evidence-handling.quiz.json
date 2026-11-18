@@ -1,0 +1,406 @@
+{
+  "lesson": "evidence-handling",
+  "sections": {
+    "Provenance and custody": [
+      {
+        "type": "choice",
+        "prompt": "E2's hash matches. Why is its custody gap still a problem?",
+        "options": [
+          "Nobody can say who held it between 13:45 and 15:10",
+          "A matching hash proves nothing unless MD5 matches too",
+          "The gap proves the file was altered during that time",
+          "Custody gaps make the hash itself invalid in court"
+        ],
+        "answer": 0,
+        "explanation": "The content probably didn't change, but a challenger can suggest someone else had access."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which record would close E2's custody gap?",
+        "options": [
+          "A new SHA-256 of E2 taken today by a second analyst",
+          "A note that the hash matched, so nothing could have changed",
+          "A fresh copy of E2 collected again from the original source",
+          "The jlee to pwalsh handoff with time and purpose, marked if added later"
+        ],
+        "answer": 3,
+        "explanation": "Written when it happened, or clearly marked as added later and by whom."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can't Northstar fix E3 by collecting thumb.aspx from portal01 again?",
+        "options": [
+          "A second collection would get a different case number",
+          "portal01 has been rebuilt, so the November 4 file no longer exists there",
+          "Collecting a file twice breaks the chain of custody",
+          "The editor change also altered the copy on portal01"
+        ],
+        "answer": 1,
+        "explanation": "The file as it was on November 4 is gone; only the stored copy and an honest record remain."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should E3's record say now?",
+        "options": [
+          "jlee's editor changed its line endings at 14:30, with both hashes",
+          "Nothing, since the change was accidental and harmless",
+          "That E3 was replaced with a clean copy from a backup",
+          "That E3 is withdrawn and should be treated as never collected"
+        ],
+        "answer": 0,
+        "explanation": "Disclosing it honestly keeps it usable for some purposes; hiding it would destroy trust in everything else."
+      }
+    ],
+    "Evidence preservation": [
+      {
+        "type": "choice",
+        "prompt": "A plain copy of a log has the same hash as the original. What has it still lost?",
+        "options": [
+          "Nothing: a matching hash means a perfect copy",
+          "Its modification time, and possibly ownership and permissions",
+          "Its contents past the first few thousand lines",
+          "Its file name and the folder it was stored in"
+        ],
+        "answer": 1,
+        "explanation": "The hash covers the bytes, not the file's metadata."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would a timeline built from that plain copy show?",
+        "options": [
+          "The log as last written at exactly midnight UTC on the copy date",
+          "The original times, since copying never changes timestamps",
+          "No time at all, since a plain copy drops the timestamps entirely",
+          "The log as last written when it was copied, not when portal01 wrote it"
+        ],
+        "answer": 3,
+        "explanation": "Record metadata at collection, copy with tools that preserve it, or image the volume."
+      },
+      {
+        "type": "choice",
+        "prompt": "DHCP leases are kept one day and proxy logs seven. On November 4, which do you preserve first?",
+        "options": [
+          "The DHCP leases, which expire after one day",
+          "The proxy logs, because they hold more detail",
+          "Both at once, since the order makes no difference",
+          "The proxy logs, because more servers depend on them"
+        ],
+        "answer": 0,
+        "explanation": "The mapping of 10.20.30.41 to ws21 and ws09 on November 3 would be gone by the next day."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which general rule does the DHCP example show?",
+        "options": [
+          "Preserve the largest source first",
+          "Preserve the most detailed source first",
+          "Preserve the shortest-lived source first",
+          "Preserve sources in alphabetical order"
+        ],
+        "answer": 2,
+        "explanation": "The proxy logs have six more days; the leases don't."
+      }
+    ],
+    "Hashes and copies": [
+      {
+        "type": "choice",
+        "prompt": "After jlee's note, the working copy fails verification. Is that a problem for the investigation?",
+        "options": [
+          "No: it's a working copy and the original still verifies",
+          "Yes: every copy of evidence must verify at all times",
+          "Yes: the case must restart from a fresh collection",
+          "No: verification failures are expected for any log file"
+        ],
+        "answer": 0,
+        "explanation": "Notes belong in the analyst's records; a copy that ends up holding one is labeled as changed."
+      },
+      {
+        "type": "choice",
+        "prompt": "When would the failed working copy become a problem?",
+        "options": [
+          "If it were opened more than once by the same examiner",
+          "If the original had been stored on a different drive",
+          "If it were the only copy, or the note were taken for portal01's content",
+          "If its file name still matched the original evidence file"
+        ],
+        "answer": 2,
+        "explanation": "Then the changed bytes could be mistaken for evidence."
+      },
+      {
+        "type": "choice",
+        "prompt": "An analyst wants to record only MD5 hashes because the tool shows them first. What do you tell them?",
+        "options": [
+          "Record SHA-256: MD5 has practical collision attacks",
+          "MD5 is fine as long as the file is under 1 GB",
+          "Record SHA-1 instead, which NIST prefers today",
+          "MD5 is fine if two analysts compute it separately"
+        ],
+        "answer": 0,
+        "explanation": "Someone could prepare two different files with the same MD5. NIST IR 8387 prefers newer algorithms."
+      },
+      {
+        "type": "choice",
+        "prompt": "Is keeping MD5 alongside SHA-256 a problem?",
+        "options": [
+          "Yes, two hashes make the record contradictory",
+          "Yes, MD5 must be removed from every record",
+          "No, but only if MD5 is listed before SHA-256",
+          "No, it's harmless; relying on MD5 alone isn't"
+        ],
+        "answer": 3,
+        "explanation": "The lesson: keeping MD5 alongside SHA-256 is harmless."
+      }
+    ],
+    "Scope and privacy": [
+      {
+        "type": "choice",
+        "prompt": "Someone argues the team should have copied mpatel's whole mailbox to be safe. What's the main answer?",
+        "options": [
+          "A whole mailbox is too large to hash with SHA-256",
+          "It exposes five irrelevant messages, some personal, to every handler",
+          "Mail servers refuse to export more than one message",
+          "It would take too long to finish within the scope date"
+        ],
+        "answer": 1,
+        "explanation": "Every extra copy is a privacy risk; the written scope ties the collection to a question."
+      },
+      {
+        "type": "choice",
+        "prompt": "New facts suggest other phishing messages exist. What should the team do?",
+        "options": [
+          "Widen the scope on purpose and record why",
+          "Collect every mailbox in the company at once",
+          "Ignore them, since the scope is already fixed",
+          "Search for them without changing the record"
+        ],
+        "answer": 0,
+        "explanation": "That's more defensible than collecting everything up front."
+      },
+      {
+        "type": "choice",
+        "prompt": "A full image of ws21 contains mpatel's personal files. How should the team treat them?",
+        "options": [
+          "As evidence, since everything in the image is in scope",
+          "As incidental data: restricted access, searched only within scope",
+          "By deleting them from the image before any analysis",
+          "By copying them into the report so nothing is hidden"
+        ],
+        "answer": 1,
+        "explanation": "Keep the image in protected storage and never copy personal files into notes or reports."
+      },
+      {
+        "type": "choice",
+        "prompt": "While examining ws21, something unrelated but serious turns up. What does the lesson say to do?",
+        "options": [
+          "Widen the incident scope and investigate it yourself",
+          "Delete it, since it's outside the written scope",
+          "Report it straight to the employee's manager",
+          "Take it to legal counsel rather than acting on it"
+        ],
+        "answer": 3,
+        "explanation": "Incidental findings go to legal counsel."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Close E2's custody gap with a marked late entry": [
+      {
+        "type": "fill",
+        "prompt": "After the late entry, how many transfers does E2 list?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "In time order, including the 14:50 handoff."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the checker print for E2 now?",
+        "options": [
+          "OK: hash verified, custody continuous, in secured storage",
+          "A custody gap naming pwalsh at 14:50",
+          "FAILED: hash does not match the acquisition record",
+          "A warning that a late entry needs a second signature"
+        ],
+        "answer": 0,
+        "explanation": "If it names a gap at 14:50, the handoff went in twice; rerun the whole block."
+      },
+      {
+        "type": "choice",
+        "prompt": "When is adding this entry legitimate?",
+        "options": [
+          "Whenever the hash still matches, so the content can't have changed",
+          "When the analyst who made the gap signs the corrected line",
+          "When it records what really happened, from a record made at the time, marked as added later",
+          "Only if the original lines are rewritten to include it"
+        ],
+        "answer": 2,
+        "explanation": "A silently fixed custody record is worth less than one that shows the correction."
+      },
+      {
+        "type": "fill",
+        "prompt": "What two words mark the added line?",
+        "accepted": [
+          "LATE ENTRY",
+          "late-entry note"
+        ],
+        "explanation": "The original lines stay as they were."
+      }
+    ],
+    "Part 2: Change a working copy's metadata, not its content": [
+      {
+        "type": "choice",
+        "prompt": "Why does work/phishing.eml still verify after touch -d?",
+        "options": [
+          "touch changes only timestamps, which the hash doesn't cover",
+          "touch skips files that are listed in expected.sha256",
+          "sha256sum -c ignores files changed in the last hour",
+          "touch -d changes only the original in evidence/"
+        ],
+        "answer": 0,
+        "explanation": "Access and modification times, and the change time as a side effect."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which working copy prints FAILED?",
+        "accepted": [
+          "work/portal01-app.log",
+          "portal01-app.log"
+        ],
+        "explanation": "The other line is work/phishing.eml: OK."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does that copy fail?",
+        "options": [
+          "touch -d also rewrote its modification time",
+          "Its hash was recorded with MD5, not SHA-256",
+          "jlee's note from the worked example changed its bytes",
+          "cp -p dropped its permissions when it was copied"
+        ],
+        "answer": 2,
+        "explanation": "That copy's bytes really changed."
+      }
+    ],
+    "Part 3: An unfiltered month-long export": [
+      {
+        "type": "fill",
+        "prompt": "How many messages does the month-long export write?",
+        "accepted": [
+          "6",
+          "six"
+        ],
+        "explanation": "msg-01.eml to msg-06.eml, October 20 to November 4."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many of them are incidental?",
+        "accepted": [
+          "4",
+          "four"
+        ],
+        "explanation": "The sample sheet, benefits enrollment, dental reminder and lunch message."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which exported file is the evidence?",
+        "accepted": [
+          "msg-04.eml",
+          "message 4"
+        ],
+        "explanation": "The phishing email."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does the key treat pwalsh's warning (message 6)?",
+        "options": [
+          "Arguably relevant context: it shows when users were warned",
+          "Evidence of the attack, equal in weight to the phishing email",
+          "Incidental and personal, like the dental reminder",
+          "Out of scope, because it came after November 3"
+        ],
+        "answer": 0,
+        "explanation": "Four irrelevant messages, two of them personal, collected to find one."
+      }
+    ],
+    "Part 4: Test the tool's date bounds and search": [
+      {
+        "type": "choice",
+        "prompt": "How does collect.py treat --after and --before?",
+        "options": [
+          "Both are inclusive and run in the analyst's local time",
+          "--after is exclusive and --before inclusive, at noon UTC",
+          "Both are exclusive and run to the end of the named day",
+          "--after is inclusive and --before exclusive, both at midnight UTC"
+        ],
+        "answer": 3,
+        "explanation": "So --before 2026-11-04 stops at midnight UTC at the start of November 4."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which file does the first run (domain in lower case) export?",
+        "accepted": [
+          "msg-04.eml",
+          "message 4"
+        ],
+        "explanation": "It reports 4 outside the dates and 1 inside without the domain."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the second run export nothing?",
+        "options": [
+          "--before excludes every message sent on November 3",
+          "The search is case-sensitive and the message has the domain in lower case",
+          "The capital letters make the tool search only the subject",
+          "The tool skips messages already exported in the first run"
+        ],
+        "answer": 1,
+        "explanation": "Both November 3 messages are left out as not matching."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's the lesson's rule before trusting a scoped collection?",
+        "options": [
+          "Test the tool on data whose answer you already know, and record the bounds",
+          "Run it twice and keep whichever run exports more messages",
+          "Trust its defaults, since the tool's author tested them",
+          "Widen the dates by a day on each side to be safe"
+        ],
+        "answer": 0,
+        "explanation": "Write the exact bounds into the scope."
+      }
+    ],
+    "Part 5: Write the E3 correction": [
+      {
+        "type": "choice",
+        "prompt": "Which digests are the same?",
+        "options": [
+          "The first and second",
+          "The first and third",
+          "The second and third",
+          "All three of them"
+        ],
+        "answer": 1,
+        "explanation": "Putting the carriage returns back reproduces the acquired file exactly."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the reconstruction prove?",
+        "options": [
+          "It turns the changed file back into original evidence",
+          "It proves portal01 had LF line endings on November 4",
+          "Nothing, since the test changed the stored file",
+          "It strongly supports the line-ending inference but doesn't restore the original"
+        ],
+        "answer": 3,
+        "explanation": "Only the honest record does that work."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your E3 correction entry (five to eight lines).",
+        "expected": "E3 correction, written 2026-11-05 by jlee. Observation: at 14:30 UTC on 2026-11-04 I opened E3 (thumb.aspx) in a text editor and saved it. SHA-256 at acquisition: (first digest). SHA-256 now: (second digest). Observation: adding a carriage return to the end of every line of the current file gives the acquisition digest. Inference, high confidence: the only change since acquisition is the line endings, from CRLF to LF. Limit: the stored file is not the file collected from portal01, which has been rebuilt; it must not be presented as an unaltered original.",
+        "explanation": "Check that observation and inference are separate, both digests appear, and the confidence and limit are stated."
+      }
+    ]
+  }
+}

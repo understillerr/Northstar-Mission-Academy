@@ -1,0 +1,275 @@
+{
+  "lesson": "sbom",
+  "sections": {
+    "SBOM and dependencies": [
+      {
+        "type": "choice",
+        "prompt": "requirements.in names one package. Why does the SBOM list five?",
+        "options": [
+          "Four came with requests as its dependencies",
+          "The generator adds four placeholder entries",
+          "pip installed four packages twice by mistake",
+          "The schema requires at least five components"
+        ],
+        "answer": 0,
+        "explanation": "The SBOM records what ships, not what was typed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which four packages does requests' metadata require?",
+        "options": [
+          "jsonschema, referencing, pip and setuptools",
+          "charset-normalizer, idna, urllib3 and certifi",
+          "urllib3, certifi, wheel and pip-audit",
+          "idna, six, chardet and setuptools"
+        ],
+        "answer": 1,
+        "explanation": "So a working install contains all five."
+      },
+      {
+        "type": "choice",
+        "prompt": "The SBOM validates against the CycloneDX schema. What can still be wrong?",
+        "options": [
+          "Nothing: a valid SBOM is complete and accurate",
+          "Only its file name, which the schema ignores",
+          "Only the date format in its timestamp field",
+          "Missing fields, and versions or hashes that don't match"
+        ],
+        "answer": 3,
+        "explanation": "A missing component would also validate."
+      },
+      {
+        "type": "choice",
+        "prompt": "What kind of error is schema validation built to find?",
+        "options": [
+          "A missing required field such as specVersion",
+          "A component that was left out of the list",
+          "A hash that doesn't match the real wheel",
+          "A version with a known advisory"
+        ],
+        "answer": 0,
+        "explanation": "It checks structure, not completeness or accuracy."
+      }
+    ],
+    "Lockfiles and builds": [
+      {
+        "type": "choice",
+        "prompt": "pip printed Expected and Got hashes and stopped. What two explanations should jdoe check?",
+        "options": [
+          "The network dropped, or PyPI was down",
+          "pip is too old, or the venv is broken",
+          "The lock changed, or the file changed",
+          "The SBOM is invalid, or it is unsigned"
+        ],
+        "answer": 2,
+        "explanation": "Check the lock's history and the wheel's source; don't build until one is confirmed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does a lockfile need hashes as well as == versions?",
+        "options": [
+          "A version is a name; a hash ties the lock to the bytes",
+          "Hashes make pip install the packages faster",
+          "Versions alone are rejected by every pip release",
+          "Hashes let pip-audit look up advisories"
+        ],
+        "answer": 0,
+        "explanation": "Two files can claim the same version."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which step refused the tampered lock?",
+        "options": [
+          "pip-audit's advisory lookup",
+          "The CycloneDX schema check",
+          "pip's hash-checking mode",
+          "The SBOM generator"
+        ],
+        "answer": 2,
+        "explanation": "pip-audit looks advisories up by name and version."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: What the schema catches": [
+      {
+        "type": "choice",
+        "prompt": "What message does the validator print?",
+        "options": [
+          "'specVersion' is a required property",
+          "'components' is a required property",
+          "'bomFormat' is a required property",
+          "Additional properties are not allowed"
+        ],
+        "answer": 0,
+        "explanation": "1 schema error(s)."
+      },
+      {
+        "type": "choice",
+        "prompt": "No module named 'jsonschema' appears. What's wrong?",
+        "options": [
+          "sbom.cdx.json is missing from the folder",
+          "The schema files weren't downloaded",
+          "specVersion was removed from the original",
+          "You ran the system python3, not the venv's"
+        ],
+        "answer": 3,
+        "explanation": "Use ~/m20-venv/bin/python3."
+      },
+      {
+        "type": "choice",
+        "prompt": "Would the schema catch a missing component?",
+        "options": [
+          "Yes: every component is required",
+          "No: it only checks structure",
+          "Only if a direct one is missing"
+        ],
+        "answer": 1,
+        "explanation": "A missing component would also validate."
+      }
+    ],
+    "Part 2: An incomplete lock": [
+      {
+        "type": "fill",
+        "prompt": "How many package lines are left in the copy?",
+        "accepted": [
+          "4",
+          "four"
+        ],
+        "explanation": "5 means certifi is still in it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which requirement does pip's ERROR name?",
+        "options": [
+          "certifi>=2017.4.17, required by requests",
+          "certifi==2017.4.17, required by urllib3",
+          "requests==2.32.3, required by certifi",
+          "urllib3>=2017.4.17, required by idna"
+        ],
+        "answer": 0,
+        "explanation": "In --require-hashes mode, all requirements must be pinned with ==."
+      },
+      {
+        "type": "choice",
+        "prompt": "pip exit: 0. What happened?",
+        "options": [
+          "certifi is still in the copy",
+          "--no-deps crept back into the command",
+          "The lock was never tampered with",
+          "pip reached PyPI over the network"
+        ],
+        "answer": 1,
+        "explanation": "--no-deps switches off the completeness check."
+      }
+    ],
+    "Part 3: Platform-specific components": [
+      {
+        "type": "choice",
+        "prompt": "Which component is platform-specific?",
+        "options": [
+          "requests",
+          "certifi",
+          "idna",
+          "charset-normalizer"
+        ],
+        "answer": 3,
+        "explanation": "The other four are any platform."
+      },
+      {
+        "type": "choice",
+        "prompt": "What tag did the Python 3.13 run print for it?",
+        "options": [
+          "cp313-cp313",
+          "cp312-cp312",
+          "py3-none",
+          "any platform"
+        ],
+        "answer": 0,
+        "explanation": "That's the point of the part."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a Windows build need?",
+        "options": [
+          "Nothing: the same lock covers Windows",
+          "Only a new requirements.in file",
+          "Its own lock entries and its own SBOM",
+          "A different version of requests"
+        ],
+        "answer": 2,
+        "explanation": "The same version ships different files."
+      }
+    ],
+    "Part 4: Which tool checks the bytes?": [
+      {
+        "type": "choice",
+        "prompt": "What does pip-audit report for the tampered lock?",
+        "options": [
+          "An advisory summary and no hash error",
+          "A hash error and no advisories",
+          "No output, and exit status 0",
+          "A schema error for the lock"
+        ],
+        "answer": 0,
+        "explanation": "It looks advisories up by name and version."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does pip-audit exit 1?",
+        "options": [
+          "Because a hash didn't match",
+          "Because the lock is incomplete",
+          "Because advisories were found",
+          "Because there is no internet"
+        ],
+        "answer": 2,
+        "explanation": "Not because of the tampering."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a build need?",
+        "options": [
+          "pip for the bytes and pip-audit for advisories",
+          "pip-audit alone, since it reads the lock",
+          "pip alone, since it checks advisories too",
+          "The schema check alone, run on the SBOM"
+        ],
+        "answer": 0,
+        "explanation": "Both steps."
+      }
+    ],
+    "Part 5: Write the SBOM gap note": [
+      {
+        "type": "choice",
+        "prompt": "Which minimum-element fields does the SBOM fill?",
+        "options": [
+          "Author and tool",
+          "Generation context",
+          "Supplier and license",
+          "Only the timestamp"
+        ],
+        "answer": 3,
+        "explanation": "Author, tool and generation context are MISSING."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does every component have?",
+        "options": [
+          "A license but no hash or supplier",
+          "A hash but no supplier or license",
+          "A supplier but no hash or license",
+          "A supplier, a license and a hash"
+        ],
+        "answer": 1,
+        "explanation": "Four components are declared to have no dependencies."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your gap note to dana.",
+        "expected": "dana, the SBOM for portal-export 1.4.0 lists five components, requests 2.32.3 (direct) and four transitive, each with a purl and the SHA-256 of the exact wheel. It describes one build: Python 3.12 on 64-bit Linux. A build on another Python version or platform ships a different charset-normalizer wheel that this SBOM doesn't cover. Known unknowns: the dependency edges were written by our generator, not read from each package's metadata, and the export service's own code isn't broken down. Missing fields the 2026 minimum elements ask for: SBOM author and signature, tool name and version, generation context, and each component's producer and license. Before release, I'd generate the SBOM with a real tool inside the release build, once per platform, and fill those fields.",
+        "explanation": "Coverage, known unknowns, missing fields, next step."
+      }
+    ]
+  }
+}

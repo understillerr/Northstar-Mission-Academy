@@ -1,0 +1,25 @@
+REVIEW RECORD email-protocols (Lesson 5.6, Email protocols)
+DATE: 2026-11-17
+CHECK 1: PASS 26 facts sourced in this chat, including RFC 9989 (DMARC, May 2026, obsoletes RFC 7489); nothing to change
+CHECK 2: PASS 17 bash blocks run in Owner's WSL2 Ubuntu 24.04 as learner with python3-aiosmtpd 1.4.4.post2 (wsl-out\out-05-06-email-protocols.txt); outputs match once times, ports and sequence numbers are masked; Step 6's capture was reread in full (the runner prints only 2,500 characters): the same 16 data segments with the same SMTP decodes. Try it Parts 1 to 6 run inside the lab shell with the lines typed through nc -C with pauses (wslextra5.sh): prompt root, the LISTEN line, every reply in Part 2's table, smtpd.log with only the header From and X-Peer 10.20.30.70, Part 4's 220, 500, 250 lines, 503 and 221, Part 5's Subject: Second try from try.pcap, and Part 6's ls list
+CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 8 including the UTC conversions 16:40:08, 16:40:10, 16:40:12, 19 choice items); no wrong key; quiz 0:8 1:3 2:4 3:4 (19 choice), unchanged; module test (this lesson) 2, 0
+CHECK 4: FIXED comments true; no em dash; 18 links 200; minutes 95 plausible (Try it 40); 0 broken spans; picture added
+CHECK 5: OPEN module check, see service-identification.txt (Mission 5 Part 2 is FOR OWNER)
+CHECK 6: PASS no carried items for Lesson 5.6
+FIXES:
+- 05-06-email-protocols.md after "The path of a message": picture assets/05-06-mail-path.svg (MUA, MSA on 587 with login, MTA with the MX lookup, receiving MTA on 25, mailbox, IMAP 993; Received headers added at the top), alt text and a lead-in
+SOURCES:
+- Envelope and content, reply codes, 550 for refused relaying (line 1463), "does not deal with the verification of return paths" (line 1466), trace information 4.4: RFC 5321
+- Port 587; the MSA MUST by default refuse an unauthenticated session unless otherwise trusted: RFC 6409 lines 310 and 441
+- 465, 993, 995 implicit TLS, preferred over STARTTLS, both for a transition period, "no significant difference" between them: RFC 8314 lines 143, 256 to 319
+- LOGIN "SHOULD NOT be used except as a last resort", a server MUST implement a configuration with LOGINDISABLED, ports 143 and 993: RFC 9051 lines 320, 1609 to 1640
+- POP3 port 110: RFC 1939; MDA: RFC 5598; SPF checks the MAIL FROM identity: RFC 7208; DKIM: RFC 6376; MTA-STS and downgrade: RFC 8461
+- DMARC RFC 9989, May 2026, Obsoletes 7489 and 9091: RFC 9989 header (downloaded on the author's PC)
+- smtpd removed in Python 3.12, aiosmtpd the replacement: PEP 594 (WebFetch)
+- aiosmtpd 1.4.4.post2: greeting '220 {hostname} Python SMTP {version}', hostname from socket.getfqdn(), -n/--nosetuid, -l/--listen, default handler aiosmtpd.handlers.Debugging: the package's own smtp.py and main.py (noble python3-aiosmtpd, extracted)
+- No nameserver lines: the name server on the local machine is used; timeout 5 s: resolv.conf(5) noble
+- nc -C sends CRLF, -d, -N, -w: nc_openbsd(1) noble; tcpdump -A, -Z: tcpdump(8) noble
+- 25, 587, 465 submissions, 143, 993, 110, 995: IANA ports CSV
+FOR OWNER: none
+VERIFY LATER: none
+HOW: as dns.txt, plus wslextra5.sh for the lab-shell parts.

@@ -1,0 +1,224 @@
+{
+  "lesson": "policies",
+  "sections": {
+    "Policies, standards and procedures": [
+      {
+        "type": "choice",
+        "prompt": "GDL-01 has no SOP and was not flagged, but STD-IAM-02 was flagged for the same thing. Why?",
+        "options": [
+          "GDL-01 is newer, so the check gives it a grace period before flagging it",
+          "Guidelines are reviewed by the audit committee, so they never need an owner",
+          "STD-IAM-02 was flagged because its approver is the same person as its owner",
+          "A guideline is not mandatory; a standard with no SOP is a requirement only on paper"
+        ],
+        "answer": 3,
+        "explanation": "GDL-01 recommends a practice and allows other ways to meet the policy. With no SOP for STD-IAM-02, nobody is assigned to do it and nothing shows it was done."
+      },
+      {
+        "type": "choice",
+        "prompt": "SOP-12 has an owner and jdoe follows it every month. Which two problems did the check find?",
+        "options": [
+          "It has no owner and it implements two standards at once",
+          "It is an orphan (STD-DATA-04 does not exist) and nobody approved it",
+          "It is a guideline written as an SOP and it has no review date",
+          "It duplicates SOP-07 and its owner left the organization"
+        ],
+        "answer": 1,
+        "explanation": "Its review is also overdue since August 14, 2026. An auditor cannot test it against any requirement."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which kind of document is a mandatory, specific and checkable requirement that puts a policy into practice?",
+        "options": [
+          "A standard, such as MFA for every portal administrator",
+          "A guideline, such as using the password manager",
+          "A policy, such as POL-AC's short statement",
+          "An SOP, such as the step-by-step quarterly review"
+        ],
+        "answer": 0,
+        "explanation": "The policy says the organization meant it, the standard says what done looks like, and the SOP says how it gets done and where the proof is."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where does NIST SP 800-53 build the policy-and-procedure layer into its catalog?",
+        "options": [
+          "In a separate family that covers only documents and reviews",
+          "In the first control of most families, such as AC-1, AT-1 and CM-1",
+          "In the assessment procedures, not in the controls themselves",
+          "Only in the access control family, as AC-2 Account Management"
+        ],
+        "answer": 1,
+        "explanation": "AC-1, Policy and Procedures, asks for a documented access control policy and procedures, reviewed at a set frequency and after set events."
+      }
+    ],
+    "Control design and operation": [
+      {
+        "type": "choice",
+        "prompt": "SOP-07 was followed perfectly in Q1. Why does the design review still say the control cannot meet its objective?",
+        "options": [
+          "Its quarterly reviews were done by the same person each time",
+          "It was followed by people without the authority to remove access",
+          "It has never been tested by inspecting records of each review",
+          "Its scope leaves out privileged service accounts and it sets no evidence retention"
+        ],
+        "answer": 3,
+        "explanation": "Design limits what operation can prove: running it perfectly still leaves those accounts unchecked and the proof at risk."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the failed no_invalid_shell_accounts_unlocked rule filed as RESCAN rather than FINDING?",
+        "options": [
+          "The rule needs /etc/shadow, which the scan run without root could not read",
+          "WSL has no shell accounts, so the rule cannot apply to it",
+          "The rule failed only because WSL adds Windows folders to PATH",
+          "An exception for it is already on file until May 31, 2027"
+        ],
+        "answer": 0,
+        "explanation": "oscap reported fail, not error. The evidence record's limits say run without root, and the results file records privileged=false."
+      },
+      {
+        "type": "choice",
+        "prompt": "Completion stayed at 95.0% while the report rate tripled. Which number goes to the audit committee?",
+        "options": [
+          "The completion rate, because it covers every staff member",
+          "The click rate alone, because it measures the real risk",
+          "The report rate with time to first report, in aggregate",
+          "Both completion figures, to show the program is stable"
+        ],
+        "answer": 2,
+        "explanation": "The report rate went from 12.5% to 37.5% and the first report from 52 to 4 minutes. Completion said nothing about change."
+      },
+      {
+        "type": "choice",
+        "prompt": "How do you test operating effectiveness rather than design effectiveness?",
+        "options": [
+          "Inspect records of each instance, observe it, or re-perform it over the period",
+          "Read the documents, ask the people involved and walk one example through",
+          "Compare the control's wording with the policy it implements",
+          "Check that the control has an owner, an approver and a review date"
+        ],
+        "answer": 0,
+        "explanation": "Design effectiveness is tested by reading, asking and walking one example through."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: close a traceability gap": [
+      {
+        "type": "choice",
+        "prompt": "After SOP-14 is added for STD-IAM-02, which finding disappears?",
+        "options": [
+          "The overdue review of POL-AC",
+          "SOP-12's orphan finding",
+          "The NO-SOP finding for STD-IAM-02",
+          "SOP-12's missing approver"
+        ],
+        "answer": 2,
+        "explanation": "Adding a document fixes only the gap it fills."
+      },
+      {
+        "type": "choice",
+        "prompt": "The run prints 16 documents checked instead of 15. What happened?",
+        "options": [
+          "The block ran twice, so >> appended SOP-14 a second time",
+          "SOP-14 implements two standards, so it is counted twice",
+          "trace.py counts the policy tree's root as a document",
+          "The sed command printed the findings line twice"
+        ],
+        "answer": 0,
+        "explanation": "Rerun the first worked example's block, which rewrites docs-FAKE.csv, then run this block once."
+      }
+    ],
+    "Part 2: rescan with a clean PATH": [
+      {
+        "type": "choice",
+        "prompt": "What changed when oscap ran with only the standard Linux folders on its PATH?",
+        "options": [
+          "pass 131 fail 25: nothing changed from the worked scan",
+          "pass 135 fail 21: the root rule passed as well",
+          "oscap exit code 0: every rule passed this time",
+          "pass 134 fail 22: pass up by three, fail down by three"
+        ],
+        "answer": 3,
+        "explanation": "The three PATH rules failed only because of the scanner's own PATH."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the classifier say about the three PATH rules in the triage file?",
+        "options": [
+          "It deletes their lines from the triage file itself",
+          "decision on file but rule now pass, so jlee closes those lines",
+          "It moves them from RESCAN to FINDING with new refs",
+          "Nothing: rules that pass are not printed at all"
+        ],
+        "answer": 1,
+        "explanation": "The classifier lists the stale decisions instead of hiding them."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which line is still RESCAN after this run?",
+        "options": [
+          "no_invalid_shell_accounts_unlocked, until a scan as root",
+          "grub2_enable_apparmor, until GRUB is installed",
+          "accounts_root_path_dirs_no_write, until a second run",
+          "firewall_single_service_active, until May 31, 2027"
+        ],
+        "answer": 0,
+        "explanation": "RESCAN 1: only a root scan can read /etc/shadow."
+      }
+    ],
+    "Part 3: a rate with the wrong denominator": [
+      {
+        "type": "choice",
+        "prompt": "The February 23 simulation shows a 0.0% click rate. Why is that not good news?",
+        "options": [
+          "The click rate is always 0.0% when the report rate is 37.5%",
+          "Only 10 of 40 were delivered, so it tested the mail filter, not the people",
+          "A 0.0% rate means the links in the email were broken",
+          "Simulations sent in February are never counted by Northstar"
+        ],
+        "answer": 1,
+        "explanation": "Report it as a filter result and rerun the simulation."
+      },
+      {
+        "type": "choice",
+        "prompt": "How many people do this run's rates describe?",
+        "options": [
+          "40 targeted",
+          "30 quarantined",
+          "38 completed training",
+          "10 delivered"
+        ],
+        "answer": 3,
+        "explanation": "Thirty never saw the email."
+      }
+    ],
+    "Part 4: write the reviewer's decisions": [
+      {
+        "type": "format",
+        "prompt": "Write the triage line for grub2_enable_apparmor on a Northstar server that boots with GRUB (rule,class,ref,expires,note).",
+        "pattern": "^grub2_enable_apparmor,FINDING,FND-27-09,,\\S.*$",
+        "example": "grub2_enable_apparmor,FINDING,FND-27-09,,AppArmor not enabled on the GRUB kernel command line",
+        "explanation": "With GRUB present the rule is a real check: the gap gets a ticket and a due date, and a finding has no expiry."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which class does grub2_enable_apparmor get on that server?",
+        "options": [
+          "FINDING",
+          "ENVIRONMENT",
+          "RESCAN",
+          "EXCEPTION"
+        ],
+        "answer": 0,
+        "explanation": "The WSL line said there is no GRUB, which is not true on that server."
+      },
+      {
+        "type": "self",
+        "prompt": "Write two sentences for the audit committee on STD-IAM-03: what the design review and the operating test found, and what happens next.",
+        "expected": "STD-IAM-03 was not effective in 2026: SOP-07 leaves out service accounts and evidence retention, and 4 of 8 quarterly reviews failed (one missing, one late, one self-review, one removal still open). pwalsh will have SOP-07 revised to cover both gaps, and the failures go to the risk register with an owner and a review date.",
+        "explanation": "Name both tests' results and a dated next step with an owner."
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+REVIEW RECORD reliable-tools (Lesson 8.6, Writing reliable tools)
+DATE: 2026-11-17
+CHECK 1: FIXED 22 facts sourced in this chat; "8.5 million Windows devices crashed" was stronger than Microsoft's "affected"
+CHECK 2: FIXED 30 bash blocks run in WSL2 as learner (wsl-out\out-08-06-reliable-tools.txt): outputs match once the process number, the thread-order of the verbose lines and the unsafe race counts are allowed to vary, as the lesson says; race.py took 2 min 32 s on Owner's 16-processor WSL2 (real 2m32.537s, sys 2m22.279s), not "several seconds"; Try it Part 7's ls -a listing lacked the __pycache__ folder the run creates; Part 11's test_flagcount.py fails first (FAILED failures=8) and passes with the lesson's flagcount.py; the venv blocks ran because Owner's WSL2 has python3-venv, which the WSL image lacks (the lesson's ensurepip note covers that); pip's hash refusal shown with a wrong --hash on the device VM (pip 22.0.2): "THESE PACKAGES DO NOT MATCH THE HASHES", nothing installed
+CHECK 3: PASS answers re-derived (11 section checks, Try it Parts 1 to 11, 33 choice and 6 fill items: b1110cc5... hash reproduced, 26 characters, True False True); no wrong key; quiz 0:12 1:6 2:7 3:7 4:1 (unchanged); module test 0:1 1:1 3:1
+CHECK 4: FIXED comments true; no em dash; 36 links 200; minutes 185 plausible (race.py now said to take minutes); language table renders as three columns (Edge print checked); picture added
+CHECK 5: PASS module check, see documentation.txt
+CHECK 6: PASS row 18 item for this lesson: Go and Rust appear only as wrong options for tasks the lesson assigns to Bash and PowerShell, and the lesson's own table lists them as compiled languages; no outside fact is wrong
+FIXES:
+- 08-06-reliable-tools.md Why this matters: "Microsoft estimated that the update affected 8.5 million Windows devices, which crashed."
+- 08-06-reliable-tools.md race.py: "It takes several seconds." becomes "It can take a few minutes ..." with the measured 2 minutes 32 seconds and why (four threads taking turns at one lock)
+- 08-06-reliable-tools.md Try it answer 7: __pycache__ added to the ls -a output, with a sentence on where it comes from and that the terminal's language setting can change the order
+- 08-06-reliable-tools.md: picture assets/08-06-lost-update.svg before "A lock (also called a mutex", alt text and a lead-in
+SOURCES:
+- 21 fields defined, 20 supplied; Content Validator logic error; "a static set of 12 test cases"; wildcard in the 21st field; mitigations (input count, runtime bounds checks, non-wildcard tests, every new Template Instance tested, staged rollout): CrowdStrike RCA PDF, https://www.crowdstrike.com/wp-content/uploads/2024/08/Channel-File-291-Incident-Root-Cause-Analysis-08.06.2024.pdf
+- July 19, 2024 at 04:09 UTC: https://www.crowdstrike.com/en-us/blog/falcon-update-for-windows-hosts-technical-details/; 04:09 UTC is 21:09 PDT on July 18 (arithmetic)
+- "affected 8.5 million Windows devices": https://blogs.microsoft.com/blog/2024/07/20/helping-our-customers-through-the-crowdstrike-outage/
+- D[x] = D[x] + 1 not atomic; "When in doubt, use a mutex!": https://docs.python.org/3/faq/library.html#what-kinds-of-global-value-mutation-are-thread-safe
+- levels DEBUG to CRITICAL, default WARNING, default destination sys.stderr: https://docs.python.org/3/howto/logging.html
+- Executor.map like map(), calls run concurrently: https://docs.python.org/3/library/concurrent.futures.html (input-order results also shown by the runs)
+- rename atomically replaces an existing newpath; EXDEV across mounts: https://man7.org/linux/man-pages/man2/rename.2.html
+- mkstemp returns a descriptor and an absolute path; readable and writable only by the creating user: https://docs.python.org/3/library/tempfile.html
+- venv isolated by default, not checked into source control, activation optional, sys.prefix != sys.base_prefix: https://docs.python.org/3/library/venv.html
+- externally managed environments, PEP 668: https://packaging.python.org/en/latest/specifications/externally-managed-environments/
+- hash-checking mode, --hash=sha256 line format, --require-hashes: https://pip.pypa.io/en/stable/topics/secure-installs/ and https://pip.pypa.io/en/stable/cli/pip_install/
+- CWE-214 name and description: https://cwe.mitre.org/data/definitions/214.html
+- environment variables may be included in logs or system dumps; not recommended unless other methods aren't possible: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+- PowerShell 7 supported on Ubuntu 26.04, 24.04, 22.04; page ms.date 2026-08-11: https://learn.microsoft.com/en-us/powershell/scripting/install/install-ubuntu?accept=text/markdown
+- children inherit a copy of the environment: https://man7.org/linux/man-pages/man7/environ.7.html; hidepid: https://man7.org/linux/man-pages/man5/proc.5.html
+- argparse exits with status 2 on bad arguments; epilog: https://docs.python.org/3/library/argparse.html
+- cmdline r--r--r--, environ r--------: stat in WSL2 (run above)
+FOR OWNER: none
+VERIFY LATER: none

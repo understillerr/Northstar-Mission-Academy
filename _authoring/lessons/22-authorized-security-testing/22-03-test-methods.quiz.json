@@ -1,0 +1,285 @@
+{
+  "lesson": "test-methods",
+  "sections": {
+    "Manual and automated methods": [
+      {
+        "type": "choice",
+        "prompt": "Why can three passing access checks coexist with an authorization flaw?",
+        "options": [
+          "The checks were inaccurate",
+          "The analyst case was absent",
+          "The admin check was skipped",
+          "The server was not running"
+        ],
+        "answer": 1,
+        "explanation": "The existing checks were accurate but incomplete."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did the checklist find that a role-only review could miss?",
+        "options": [
+          "An exposed debug header",
+          "A world-writable config file",
+          "A wrong fake password",
+          "An expired analyst session"
+        ],
+        "answer": 0,
+        "explanation": "That is independent of the missing role check."
+      },
+      {
+        "type": "choice",
+        "prompt": "A scan times out on a protected route. How should it be counted?",
+        "options": [
+          "As a passing 403 check",
+          "As an error, not a refusal",
+          "As a passing 401 check",
+          "As proof the route is safe"
+        ],
+        "answer": 1,
+        "explanation": "A timeout is not the same as a deliberate 401 or 403."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the client's login use of assert count as a teaching shortcut?",
+        "options": [
+          "assert can't compare status codes",
+          "assert hides the response body",
+          "assert retries the login silently",
+          "Python skips asserts when run with -O"
+        ],
+        "answer": 3,
+        "explanation": "A real tool should check the status with an if and raise its own error."
+      }
+    ],
+    "Authentication and authorization testing": [
+      {
+        "type": "choice",
+        "prompt": "Why is a valid analyst session needed to test this flaw?",
+        "options": [
+          "An anonymous request stops at login",
+          "Analysts can't be refused at all",
+          "Only analysts can reach /health",
+          "The admin session has expired"
+        ],
+        "answer": 0,
+        "explanation": "It never examines whether an authenticated analyst is denied the operation."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why must the admin request still succeed after the fix?",
+        "options": [
+          "Admins are never tested for 403",
+          "The fix only applies to analysts",
+          "The intended service must remain usable",
+          "A 403 for admins proves the fix"
+        ],
+        "answer": 2,
+        "explanation": "A universal refusal is not a correct authorization implementation."
+      },
+      {
+        "type": "choice",
+        "prompt": "When should the expected matrix be written?",
+        "options": [
+          "Before looking at the app's answers",
+          "After the first scan of the app",
+          "Once the fix has been deployed",
+          "Whenever the app returns a 403"
+        ],
+        "answer": 0,
+        "explanation": "Inferring the policy from current behavior lets the flaw define correctness."
+      },
+      {
+        "type": "fill",
+        "prompt": "In the OWASP WSTG, test IDs in the Authorization Testing section start with which prefix?",
+        "accepted": [
+          "WSTG-ATHZ",
+          "ATHZ"
+        ],
+        "explanation": "Authentication Testing IDs start WSTG-ATHN; WSTG-ATHZ-02 is this lab's question."
+      }
+    ],
+    "Configuration and privilege review": [
+      {
+        "type": "fill",
+        "prompt": "Does a world-writable file by itself prove privilege escalation? Answer yes or no.",
+        "accepted": [
+          "no",
+          "no, escalation remains unproven"
+        ],
+        "explanation": "A privileged consumer, a usable modification path and an actual boundary crossing remain unproven."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the lab use native Linux temporary storage for modes?",
+        "options": [
+          "/tmp is the only folder find can search",
+          "Native storage hides the fake secret",
+          "Windows-backed folders may not keep chmod modes",
+          "WSL2 forbids chmod outside /tmp"
+        ],
+        "answer": 2,
+        "explanation": "A shared folder or /mnt/c may report modes by mount policy."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does mode 600 permit?",
+        "options": [
+          "Owner read and write, nothing else",
+          "Owner, group and other read",
+          "Owner read only, nobody else",
+          "Everyone read, owner write"
+        ],
+        "answer": 0,
+        "explanation": "No group or other permissions."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is mode 600 alone not the whole answer for a config file?",
+        "options": [
+          "600 is too strict for every service",
+          "Mode bits are ignored on Linux",
+          "600 still lets everyone write",
+          "Ownership and the parent folder matter too"
+        ],
+        "answer": 3,
+        "explanation": "Anyone who can write the parent directory can replace the file."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Anonymous request after the fix": [
+      {
+        "type": "choice",
+        "prompt": "What status does the no-session request get after the fix?",
+        "options": [
+          "403",
+          "401",
+          "200",
+          "500"
+        ],
+        "answer": 1,
+        "explanation": "Authentication is still required."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why didn't the role fix change this row?",
+        "options": [
+          "The app refuses before the role check",
+          "The fix only changed the admin row",
+          "The policy file was reset to false",
+          "The client sent jdoe's token"
+        ],
+        "answer": 0,
+        "explanation": "No session means the request stops at login."
+      }
+    ],
+    "Part 2: One wrong fake password": [
+      {
+        "type": "choice",
+        "prompt": "What status does the wrong fake password get?",
+        "options": [
+          "403",
+          "401",
+          "200",
+          "500"
+        ],
+        "answer": 1,
+        "explanation": "One controlled negative case, not a guessing attack."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why don't you loop this block over passwords?",
+        "options": [
+          "The app locks out after one try",
+          "request can only run once",
+          "The loop would crash the client",
+          "Password guessing isn't authorized"
+        ],
+        "answer": 3,
+        "explanation": "Password guessing is outside this engagement's authorization."
+      },
+      {
+        "type": "choice",
+        "prompt": "You get a traceback ending in AssertionError. Why?",
+        "options": [
+          "You called login instead of request",
+          "The service failed to start",
+          "The policy file is still false",
+          "22.1's files are missing"
+        ],
+        "answer": 0,
+        "explanation": "login stops on any status but 200, by design."
+      }
+    ],
+    "Part 3: A group-writable config": [
+      {
+        "type": "choice",
+        "prompt": "What does stat print?",
+        "options": [
+          "mode: 666 app.conf",
+          "mode: 600 app.conf",
+          "mode: 664 app.conf",
+          "mode: 777 app.conf"
+        ],
+        "answer": 2,
+        "explanation": "group-writable: True follows."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the world-writable check miss this file?",
+        "options": [
+          "It tests only the other-write bit",
+          "It tests only the owner bits",
+          "/tmp hides group bits",
+          "find skips files at mode 664"
+        ],
+        "answer": 0,
+        "explanation": "664 lets the owner and the group write, not everyone."
+      },
+      {
+        "type": "choice",
+        "prompt": "What decides whether group write is a risk here?",
+        "options": [
+          "Whether the file is under /tmp",
+          "Whether find printed a line",
+          "Who is in the group and whether they should control it",
+          "Whether the mode is even or odd"
+        ],
+        "answer": 2,
+        "explanation": "The run did not inspect group membership."
+      }
+    ],
+    "Part 4: Write up what was and wasn't shown": [
+      {
+        "type": "choice",
+        "prompt": "Against the fixed policy, what should the jlee row show?",
+        "options": [
+          "403, PASS",
+          "200, FAIL",
+          "401, PASS",
+          "200, PASS"
+        ],
+        "answer": 0,
+        "explanation": "Analyst 403, admin 200, no session 401."
+      },
+      {
+        "type": "choice",
+        "prompt": "How should the role flaw and the debug header be reported?",
+        "options": [
+          "As one finding marked security fixed",
+          "Only the role flaw: the header is minor",
+          "Only the header: the role flaw is fixed",
+          "As two findings with separate retest statuses"
+        ],
+        "answer": 3,
+        "explanation": "Fixing one doesn't change the other."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your two findings and coverage statement.",
+        "expected": "Finding A: an analyst can read the administrative report. Expected: jlee gets 403 on /report. Observed in the found version: 200 (second worked example, jlee expected 403 observed 200 FAIL). Retest: with the role check on, jlee got 403 and jdoe still got 200, and Part 4 repeats the check with the no-session row. Status: fixed in the lab, retest passed. Finding B: an internal build label in the X-Debug response header. Expected: no X-Debug header. Observed: present on /health (first worked example, no debug header: FAIL) and on every Part 4 row marked present. Status: open; retest after the owner removes it. Coverage: tested /health, /login with one right and one wrong fake password, and /report with no session, the analyst and the admin, in the found and fixed states. Not tested: session expiry, revocation and rotation, other routes and methods, malformed requests, password guessing (not authorized) and any real deployment. A PASS covers only these rows.",
+        "explanation": "Two separate findings with evidence and retest status; coverage names what wasn't tested."
+      }
+    ]
+  }
+}

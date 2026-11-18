@@ -1,0 +1,27 @@
+REVIEW RECORD linux-shell (Lesson 3.1, The shell and the filesystem)
+DATE: 2026-11-17
+CHECK 1: PASS 22 facts sourced in this chat (noble man pages and pages opened); nothing wrong found
+CHECK 2: PASS 23 bash blocks run on the VM and in Owner's WSL2: every captured output matches except the home path (/home/analyst in the lesson, which the lesson says to expect); Try it parts 1 to 9 print what their Expected lines say (Part 3: /bin -> usr/bin, ls /root refused with status 2; Part 8: two errors and status 2, then the name and 0, twice; Part 9: 2, 2, then the error, 0 and 0)
+CHECK 3: PASS answers re-derived (9 section checks, 9 Try it parts, 30 quiz items, 3 module-test items); quiz 0:6 1:4 2:3 3:4 (17 choice), unchanged; module test (this lesson) 1,3; whole module test 0:4 1:3 2:2 3:2 (11 choice), unchanged
+CHECK 4: FIXED comments true (every block's comment checked against the command's run or man page); no em dash; links resolve (see HOW); minutes 85 plausible (Try it 30); rendered with mdrender: 0 broken '``<code>' spans, check-your-understanding lists start at 4 and 7; picture added (filesystem tree and the ../tmp relative path)
+CHECK 5: OPEN module check, see linux-hardening.txt (Mission 3 needs root and systemd: its full run is under FOR OWNER there)
+CHECK 6: PASS no carried items for Module 3 in REVIEW-CHECKLIST.txt; nothing newer for Module 3 in PHASE4-LOG.txt (the run found one Module 6 item, carried there: see linux-packages.txt)
+FIXES:
+- 03-01-linux-shell.md "Where things live": picture assets/03-01-filesystem-tree.svg (drawn in this chat; root, etc, var/log, home, root, tmp, usr/bin, /bin as a link to usr/bin; blue arrows for ../tmp from /var/log = /var/tmp), alt text and a lead-in sentence
+SOURCES:
+- hier(7) /tmp "temporary files which may be deleted with no notice"; FHS 3.0 published March 19, 2015: man 7 hier, noble manpages 6.7-2
+- /bin is a symbolic link to usr/bin on Ubuntu 24.04: ls -ld /bin in Owner's WSL2 (Try it Part 3 output)
+- man sections, section 1 user commands, man 7 NAME: man(1), noble man-db 2.12.0
+- grep -i -c -n -r -R -F -q, BRE default, exit status 0/1/2, -r follows symlinks only on the command line, -R follows all: grep(1), noble grep 3.11
+- find -name patterns; -perm, -xdev (used later): find(1), noble findutils 4.9.0
+- ls -d, ls exit statuses: ls(1), noble coreutils 9.4; ls quotes names only on a terminal: GNU Coreutils "Formatting the file names" (link opened)
+- pipeline status = last command unless pipefail: bash(1) "Pipelines", noble bash 5.2.21
+- unmatched glob left unchanged unless nullglob: bash(1) "Pathname Expansion"; word splitting of unquoted expansions: bash(1) and GNU Bash "Word Splitting" (WebFetch)
+- history file ~/.bash_history, written when an interactive shell exits: bash(1) HISTORY ("the last $HISTSIZE lines are copied from the history list to $HISTFILE")
+- /dev/null discards data: null(4), noble manpages
+- /usr merge, /bin a link to /usr/bin: systemd "The Case for the /usr Merge" (link 200 from the author's PC)
+- awk default field splitting on runs of blanks, NF: POSIX awk page (link 200); same behavior run with mawk on the VM and in WSL2
+- sshd Failed/Accepted log line format: OpenSSH auth.c (link 200)
+FOR OWNER: none (every block runs as an ordinary user and was run in your WSL2)
+VERIFY LATER: none
+HOW: blocks run by reviews\phase4-m3-backup\runblocks3.py (every ```bash block of a lesson in one bash process, in order, as one terminal), on the device VM (Ubuntu 22.04.5, no systemd, sandboxed users) and in Owner's WSL2 Ubuntu 24.04 as learner with HOME in /tmp/m3rev (wslrun3.sh; outputs in phase4-m3-backup\wsl-out). Man pages read from Ubuntu 24.04 (noble) packages downloaded from archive.ubuntu.com and extracted with dpkg-deb -x on the VM (nothing installed). Web pages through WebFetch (summaries). Links: 134 URLs requested from the author's PC (PowerShell Invoke-WebRequest, read-only, phase4-m3-backup\m3-linkstatus.txt); the 11 the PC script could not open (gnu.org x7, docs.redhat.com x2 with 403, help.ubuntu.com LinuxLogFiles with 404) opened through WebFetch; packages.mozilla.org/apt and http:// are text in outputs, not links.

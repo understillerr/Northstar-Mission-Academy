@@ -1,0 +1,31 @@
+REVIEW RECORD data-representation (Lesson 2.1, How computers represent data)
+DATE: 2026-11-17
+CHECK 1: PASS 24 facts sourced in this chat (standards opened through WebFetch summaries, tool facts from Ubuntu 24.04's own manual pages extracted from archive.ubuntu.com packages); every number recomputed with python3 on the VM; nothing to change
+CHECK 2: PASS 18 of 18 blocks run on the device VM and 18 of 18 in Owner's WSL2 Ubuntu 24.04 (learner, Python 3.12.3, via Desktop Commander): every output matches the lesson exactly; no Windows blocks
+CHECK 3: PASS answers re-derived (6 section checks, 7 Try it parts, 25 quiz items, 3 module-test items); quiz 0:2 1:2 2:1 3:2 (7 choice), unchanged; module test (this lesson) 2,0 plus one fill
+CHECK 4: FIXED comments true (xxd, head, printf, base64, python3 behavior checked by running and against xxd(1)/hexdump(1)); no em dash; 13 Sources links return 200; minutes 70 plausible (reading plus Try it 35); the binary-to-hex table (11 columns, cut off in print) replaced by a full 16-row table; questions 4 to 6 and worked-example steps 4 and 5 rendered as 1 to 3 and 1 to 2 (renderer fix, see FIXES); two pictures added
+CHECK 5: PASS module check, see boot-trust.txt
+CHECK 6: PASS no carried items for Module 2 in REVIEW-CHECKLIST.txt; PHASE4-LOG.txt has nothing newer for Module 2
+FIXES:
+- 02-01-data-representation.md: the 11-column "Binary | 0000 | 0001 | ... | Hex" table replaced by a 16-row Binary | Hex | Decimal table (0000 to 1111, every value; generated with python3)
+- 02-01-data-representation.md: picture after "Hexadecimal: binary made readable": assets/02-01-number-bases.svg (drawn in this chat), alt text and lead-in sentence
+- 02-01-data-representation.md: picture after the struct example: assets/02-01-byte-order.svg (drawn in this chat), alt text and lead-in sentence
+- tools/render/mdrender.py (all lessons): an ordered list whose first item is not 1 now renders as <ol start="N">; before, every list restarted at 1 (335 lists on 173 of 252 pages; no other byte of any page changed). New test_lessons.ListNumbers (2 tests, both fail on the old renderer)
+SOURCES:
+- UTF-8 1 to 4 octets; U+0000..U+007F are octets 00 to 7F; overlong C0 AE for "." in "/../"; virus attacking web servers in 2001; decoders MUST protect against decoding invalid sequences; example 41 E2 89 A2 CE 91 2E is four characters: https://www.rfc-editor.org/rfc/rfc3629 (WebFetch summary)
+- percent-encoding is "%" plus two hex digits, %20 is space, upper and lower hex equivalent: https://www.rfc-editor.org/rfc/rfc3986 section 2.1 (WebFetch summary)
+- Base64: 24-bit groups to 4 characters of 6 bits, A-Z a-z 0-9 + /, "=" padding; "visually hides ... but does not provide any computational confidentiality": https://www.rfc-editor.org/rfc/rfc4648 sections 4 and 12 (WebFetch summary)
+- PNG signature 89 50 4E 47 0D 0A 1A 0A: https://www.w3.org/TR/png-3/ section 5.2 (W3C Recommendation 24 June 2025; WebFetch summary)
+- ELF magic 0x7f E L F, EI_CLASS fifth byte, EI_DATA sixth byte, ELFDATA2LSB little-endian: elf(5) from Ubuntu 24.04 manpages 6.7-2 (read on the VM)
+- ELFCLASS32 1, ELFCLASS64 2, ELFDATA2LSB 1, ELFDATA2MSB 2: https://www.sco.com/developers/gabi/latest/ch4.eheader.html (WebFetch summary)
+- xxd: 16 octets per line by default, groups of 2 bytes in normal mode: xxd(1) from Ubuntu 24.04 xxd 9.1.0016 (read on the VM); also run: printf 'Hi!' | xxd
+- hexdump with no format prints two-byte units like -x (byte-swapped on little-endian), -C byte by byte: hexdump(1) from Ubuntu 24.04 bsdextrautils 2.39.3, and run on the VM: printf 'Hi!!' | hexdump -> 6948 2121; hexdump -C -> 48 69 21 21
+- network byte order is always big-endian (RFC 1700): https://docs.python.org/3/library/struct.html (WebFetch summary) and python3 -c "import struct; print(struct.__doc__)" ("!: same as >")
+- protocol documentation pictures data big-endian: https://www.rfc-editor.org/rfc/rfc1700 Data Notations (WebFetch summary)
+- SMB 2 multi-byte fields little-endian: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/6eaf6e75-9c23-4eda-be99-c9223c60b181 (WebFetch summary)
+- x86-64 is little-endian: lscpu "Byte Order: Little Endian" and python3 sys.byteorder "little" on the VM and in WSL2
+- every number (37, 0x25, 0x2E, 0xC8, 300, 0x12C, 10000, 0x2710, 0x0100000A, offset 16 = "c", 5 dots in the PNG dump, 7 bytes / 4 characters, Base64 of Northstar, password1): python3 on the VM
+- links: all 13 URLs in Sources return HTTP 200 (PowerShell Invoke-WebRequest from the author's PC, read-only, not elevated)
+FOR OWNER:
+- Look at the two new pictures and the new 16-row table in the app (Lesson 2.1).
+VERIFY LATER: none

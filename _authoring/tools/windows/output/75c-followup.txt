@@ -1,0 +1,111 @@
+﻿######## 7045 service installed (System log)
+---- System  Event ID 7045  2026-10-30 11:31:29 -07:00  (Service Control Manager)
+A service was installed in the system.
+
+Service Name:  Northstar lab test service
+Service File Name:  C:\Windows\System32\cmd.exe /c exit 0
+Service Type:  user mode service
+Service Start Type:  demand start
+Service Account:  LocalSystem
+-- EventData fields:
+  ServiceName = Northstar lab test service
+  ImagePath = C:\Windows\System32\cmd.exe /c exit 0
+  ServiceType = user mode service
+  StartType = demand start
+  AccountName = LocalSystem
+
+######## 4104 script block (short ones containing the marker)
+(none found)
+######## 4726 user account deleted (from the cleanup)
+---- Security  Event ID 4726  2026-10-30 11:32:34 -07:00  (Microsoft-Windows-Security-Auditing)
+A user account was deleted.
+
+Subject:
+	Security ID:		S-1-5-21-1000000001-2000000002-3000000003-1001
+	Account Name:		learner
+	Account Domain:		NSLAB-PC
+	Logon ID:		0x1864F4
+
+Target Account:
+	Security ID:		S-1-5-21-1000000001-2000000002-3000000003-1006
+	Account Name:		nslab-user
+	Account Domain:		NSLAB-PC
+
+Additional Information:
+	Privileges	-
+-- EventData fields:
+  TargetUserName = nslab-user
+  TargetDomainName = NSLAB-PC
+  TargetSid = S-1-5-21-1000000001-2000000002-3000000003-1006
+  SubjectUserSid = S-1-5-21-1000000001-2000000002-3000000003-1001
+  SubjectUserName = learner
+  SubjectDomainName = NSLAB-PC
+  SubjectLogonId = 0x1864f4
+  PrivilegeList = -
+
+######## 1117 Defender action taken
+---- Microsoft-Windows-Windows Defender/Operational  Event ID 1117  2026-10-30 11:32:38 -07:00  (Microsoft-Windows-Windows Defender)
+Microsoft Defender Antivirus has detected malware or potentially unwanted software using Defender security intelligence and applied the remediation action defined in the security settings.
+ For more information please see the following:
+https://go.microsoft.com/fwlink/?linkid=37020&name=Virus:DOS/EICAR_Test_File&threatid=2147519003&enterprise=0
+ 	Name: Virus:DOS/EICAR_Test_File
+ 	ID: 2147519003
+ 	Severity: Severe
+ 	Category: Virus
+ 	Path: file:_C:\NorthstarLab\eicar-test.txt
+ 	Detection Origin: Local machine
+ 	Detection Type: Concrete
+ 	Detection Source: Real-Time Protection
+ 	User: NT AUTHORITY\SYSTEM
+ 	Process Name: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+ 	Action: Quarantine
+ 	Action Status:  No additional actions required
+ 	Error Code: 0x00000000
+ 	Error description: The operation completed successfully. 
+ 	Security intelligence Version: AV: 1.463.41.0, AS: 1.463.41.0, NIS: 1.463.41.0
+ 	Engine Version: AM: 1.1.26100.4, NIS: 1.1.26100.4
+-- EventData fields:
+  Product Name = Microsoft Defender Antivirus
+  Product Version = 4.18.26100.4
+  Detection ID = {64FB1764-1D6B-4CA2-A3D5-3E6532477602}
+  Detection Time = 2026-10-30T18:32:21.325Z
+  Unused = 
+  Unused2 = 
+  Threat ID = 2147519003
+  Threat Name = Virus:DOS/EICAR_Test_File
+  Severity ID = 5
+  Severity Name = Severe
+  Category ID = 42
+  Category Name = Virus
+  FWLink = https://go.microsoft.com/fwlink/?linkid=37020&name=Virus:DOS/EICAR_Test_File&threatid=2147519003&enterprise=0
+  Status Code = 3
+  Status Description = 
+  State = 2
+  Source ID = 3
+  Source Name = Real-Time Protection
+  Process Name = C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  Detection User = NSLAB-PC\learner
+  Unused3 = 
+  Path = file:_C:\NorthstarLab\eicar-test.txt
+  Origin ID = 1
+  Origin Name = Local machine
+  Execution ID = 1
+  Execution Name = Suspended
+  Type ID = 0
+  Type Name = Concrete
+  Pre Execution Status = 0
+  Action ID = 2
+  Action Name = Quarantine
+  Unused4 = 
+  Error Code = 0x00000000
+  Error Description = The operation completed successfully. 
+  Unused5 = 
+  Post Clean Status = 0
+  Additional Actions ID = 0
+  Additional Actions String = No additional actions required
+  Remediation User = NT AUTHORITY\SYSTEM
+  Unused6 = 
+  Security intelligence Version = AV: 1.463.41.0, AS: 1.463.41.0, NIS: 1.463.41.0
+  Engine Version = AM: 1.1.26100.4, NIS: 1.1.26100.4
+
+

@@ -1,0 +1,235 @@
+{
+  "lesson": "physical-security",
+  "sections": {
+    "Physical access and environment": [
+      {
+        "type": "choice",
+        "prompt": "In the May 6 log, jlee's badge-out at 11:30 was flagged NO-BADGE-IN. What most likely explains it?",
+        "options": [
+          "The 08:15 tailgate behind avega; the badge-out then names who followed",
+          "The D2 reader was offline that morning, so no badge-ins were logged",
+          "jlee's badge-out was logged twice by mistake, once at each door",
+          "jlee's badge had expired, so only the badge-out was ever recorded"
+        ],
+        "answer": 0,
+        "explanation": "The people counter cannot name anyone; the badge-out does. Asking or video confirms it."
+      },
+      {
+        "type": "choice",
+        "prompt": "The vestibule removed every finding at D2, but D3 still had two. What does that tell you?",
+        "options": [
+          "A vestibule protects every door on its circuit, so D3 only needs to be wired into the same controller",
+          "A vestibule protects only its own door; D3 needs a held-door alarm, camera review and a badge-only inner door",
+          "D3's two findings were false alarms, and a vestibule fitted at D3 would clear those as well",
+          "A vestibule works only after training, so D3 needs signs that ask people to badge in one by one"
+        ],
+        "answer": 1,
+        "explanation": "D3 is a loading dock and cannot work as an airlock."
+      },
+      {
+        "type": "choice",
+        "prompt": "On May 9 the UPS never ran out, yet the alarm reached on-call 8 minutes after it was raised. Why?",
+        "options": [
+          "On-call was asleep, and the night rota had no second person to call",
+          "The UPS shed the alarm server first to save power for the freezers",
+          "The fiber link was slow, and the alarm waited in its queue for a gap",
+          "Both alarm paths were down; the cellular router was on a grid-only outlet"
+        ],
+        "answer": 3,
+        "explanation": "Moving the cellular router onto the UPS would have sent it at 02:26, if the carrier's cell site stayed up."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does an access control vestibule do that training and signs do not?",
+        "options": [
+          "Lets one authorized person through per credential, by interlocking doors",
+          "Records the name of every person who follows someone else through",
+          "Alarms when the door is held open for longer than its 30-second limit",
+          "Counts how many people pass the door on each badge grant it logs"
+        ],
+        "answer": 0,
+        "explanation": "NIST lists it as PE-3(8): it prevents following, without asking people to be rude."
+      }
+    ],
+    "Telecommunications dependencies": [
+      {
+        "type": "choice",
+        "prompt": "v1 had fiber and a cellular backup. Why was carrier-a still a single point of failure?",
+        "options": [
+          "Fiber and the router shared a grid-only outlet; the power line named it",
+          "carrier-a owned the street duct for both paths; the duct line named it",
+          "The cellular plan rode carrier A's network; an alternatives line named carrier-a",
+          "The router was off the UPS; the WARNING line under the alarm named it"
+        ],
+        "answer": 2,
+        "explanation": "SPOF carrier-a confirmed it."
+      },
+      {
+        "type": "choice",
+        "prompt": "v2 shows the SMS and dialer channels sharing carrier-b, but zero SPOFs. Why?",
+        "options": [
+          "No single failure stops the service; carrier B matters only alongside A or the duct",
+          "The SMS and dialer channels are one channel, so the graph counts them only once",
+          "The SPOF check ignores channels and looks only at power and at the ducts",
+          "carrier-b's contract has a clause that rules out an outage on its network"
+        ],
+        "answer": 0,
+        "explanation": "That common-cause pair is a risk decision with an owner."
+      },
+      {
+        "type": "choice",
+        "prompt": "The AT&T outage was caused by a change, not a cut cable. Which control failed on the carrier's side, and which protects the customer's?",
+        "options": [
+          "Carrier diversity on the carrier's side; change control on the customer's",
+          "Cable protection on the carrier's side; a UPS for the customer's router",
+          "Change control on the carrier's side; carrier diversity on the customer's",
+          "Peer review on both sides, which the customer can require by contract"
+        ],
+        "answer": 2,
+        "explanation": "The change skipped the peer review AT&T's own procedures required and was not tested well enough."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is carrier diversity?",
+        "options": [
+          "Primary and backup from providers and paths that share no equipment, network or route",
+          "Primary and backup lines bought under two separate contracts from two companies",
+          "A backup line from the same provider, run over a second cable to the building",
+          "Two carriers whose contracts promise the same uptime for primary and backup"
+        ],
+        "answer": 0,
+        "explanation": "NIST CP-8: alternate telecommunications unlikely to share a single point of failure with the primary."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: a slower generator": [
+      {
+        "type": "choice",
+        "prompt": "Does the UPS cover the gap when the generator takes 40 minutes?",
+        "options": [
+          "Yes: it lasts until the generator comes online at 02:50",
+          "No: it never started, because the grid failed too fast",
+          "Yes: it covers the compressors, but not the alarm server",
+          "No: it ran out at 02:39, 11 minutes before the generator"
+        ],
+        "answer": 3,
+        "explanation": "A 30-minute UPS does not cover a 40-minute generator start."
+      },
+      {
+        "type": "fill",
+        "prompt": "For how many minutes was F2 above -70.0 C?",
+        "accepted": [
+          "51",
+          "fifty-one"
+        ],
+        "explanation": "F2 peak -56.0 C, above -70.0 from 02:26."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the alarm shown reaching on-call at 02:52?",
+        "options": [
+          "The cellular router is on the UPS in this design",
+          "This model keeps a queued alarm through the power loss",
+          "Fiber came back up at 02:50 with the generator",
+          "The alarm server's own battery lasted to 02:52"
+        ],
+        "answer": 1,
+        "explanation": "Check whether your real alarm server does, because it may not."
+      }
+    ],
+    "Part 2: a storm takes two things at once": [
+      {
+        "type": "choice",
+        "prompt": "Which design keeps the alarm path working?",
+        "options": [
+          "v2: target UP",
+          "v1: target UP",
+          "Both designs",
+          "Neither design"
+        ],
+        "answer": 0,
+        "explanation": "v1 printed target DOWN."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does v1 fail, though neither failure alone is a SPOF in v1?",
+        "options": [
+          "The duct carries both fiber and cellular, so the duct alone is a SPOF",
+          "They are a common-cause pair: the duct takes fiber, the grid takes cellular",
+          "The grid feeds the UPS, so the grid alone takes down every v1 path",
+          "The storm takes carrier B's cell site, which both v1 paths depend on"
+        ],
+        "answer": 1,
+        "explanation": "Single-failure checks are not enough."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does v2 survive the storm?",
+        "options": [
+          "Its fiber runs in a second duct the storm missed",
+          "Its generator starts before the grid goes down",
+          "Its alarm uses the dialer channel over fiber",
+          "Its cellular router is on the UPS and uses carrier B"
+        ],
+        "answer": 3,
+        "explanation": "also down: fiber-link fiber-path only."
+      }
+    ],
+    "Part 3: a second carrier that is not": [
+      {
+        "type": "fill",
+        "prompt": "How many single points of failure does v3 have?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "single points of failure: 1."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which node is the single point of failure?",
+        "options": [
+          "carrier-a",
+          "carrier-b",
+          "cell-router",
+          "duct-n1"
+        ],
+        "answer": 0,
+        "explanation": "With carrier A failed, carrier-b, the cellular path and the dialer all go down: target DOWN."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does v3 show about buying \"carrier B\" from a reseller?",
+        "options": [
+          "A reseller adds a third carrier, which removes the last SPOF",
+          "A reseller is fine as long as its SIM cards are a second brand",
+          "Two contracts, one network: a reseller on A's core is not diversity",
+          "Two contracts mean two networks, as v2 already showed with B"
+        ],
+        "answer": 2,
+        "explanation": "Ask every provider whose network and route it really uses."
+      }
+    ],
+    "Part 4: write it up": [
+      {
+        "type": "self",
+        "prompt": "Write two short answers. 1. The May 6 09:40 finding at D2 for pwalsh in four or five sentences: what the logs show (times, badges, seconds open, people counted), what they cannot prove, what video must confirm, and one fix with an owner. 2. One or two questions for the reseller selling \"carrier B\" in Part 3, worded so the answer can go straight into the dependency graph.",
+        "expected": "**A finding states evidence, limits and a fix.** A model finding: \"On May 6 at 09:40:00 the D2 reader denied polar-vendor's badge. At 09:40:20 kokafor badged in, and at 09:40:22 the door opened for 48 seconds (limit 30) while the people counter counted two people in on that one grant. polar-vendor badged out at 17:05 with no badge-in that day. The logs show which cards were used and how many people the counter saw; they do not prove who walked in, so video for 09:40:00 to 09:41:10 must confirm who followed kokafor. Fix: enable the D2 interlock through change control (owner kokafor) and confirm the vendor escort rule with pwalsh.\" A model provider question: \"Whose core and radio network carries your service from our site, and does any part of your route (duct, street cabinet, cell site or core) depend on carrier A? Please send the route document and evidence of your last contingency test.\"",
+        "explanation": "Give the times and the evidence, keep what the logs show apart from what they prove, and ask about the network and the route, not only the contract."
+      },
+      {
+        "type": "choice",
+        "prompt": "What can the D2 logs not prove?",
+        "options": [
+          "Who walked in behind kokafor",
+          "How long the door stood open",
+          "How many people the counter saw",
+          "Which badge was denied at 09:40"
+        ],
+        "answer": 0,
+        "explanation": "Video for 09:40:00 to 09:41:10 must confirm who followed kokafor."
+      }
+    ]
+  }
+}

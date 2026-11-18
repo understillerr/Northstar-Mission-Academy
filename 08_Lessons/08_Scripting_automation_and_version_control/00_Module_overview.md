@@ -1,0 +1,22 @@
+# Module 8: Scripting, automation and version control
+
+Part: Foundations · Level: Beginner
+
+## Lessons
+
+1. [Lesson 8.1: Programming fundamentals](08-01_programming-basics.md)
+2. [Lesson 8.2: Bash scripting](08-02_bash-scripting.md)
+3. [Lesson 8.3: Working with data: CSV, JSON, regex and SQL](08-03_data-formats.md)
+4. [Lesson 8.4: Talking to APIs](08-04_apis.md)
+5. [Lesson 8.5: Injection: when data becomes code](08-05_injection.md)
+6. [Lesson 8.6: Writing reliable tools](08-06_reliable-tools.md)
+7. [Lesson 8.7: Git fundamentals](08-07_git.md)
+8. [Lesson 8.8: Documentation and reproducibility](08-08_documentation.md)
+
+## Mission 8
+
+Turn repetitive log review into a tested tool. The Mission comes after the last lesson and uses only what the lessons taught.
+
+[Open Mission 8](99_Mission.md)
+
+[Back to the course map](../00_Course_map.md)

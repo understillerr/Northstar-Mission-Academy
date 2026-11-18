@@ -1,0 +1,723 @@
+---
+id: backups
+title: Backups, RTO and RPO
+module: 13
+uses: []
+concepts:
+  - Protected backups
+  - RTO and RPO
+  - Snapshots and backups
+  - Dependency order and continuity
+minutes: 125
+status: draft
+verified: 2026-11-05
+---
+
+# Backups, RTO and RPO
+
+## Why this matters
+
+On June 27, 2017, the NotPetya malware spread through the global network of A.P. Moller-Maersk, then the world's largest container shipping company, and destroyed its computers. Andy Greenberg's account in *Wired* (August 22, 2018) describes the worst moment of the recovery. It's journalism built from interviews, not an official Maersk or government report, so treat the details as a well-sourced reconstruction. Maersk ran about 150 domain controllers, configured to copy their data to one another so that each could stand in for the others. That design assumed some would survive. It hadn't planned for every one being wiped at once, and without Active Directory nothing else could be rebuilt.
+
+One survived: in an office in Ghana, a power outage had knocked a domain controller offline before the malware arrived. The office's internet link was too slow to send its several hundred gigabytes, so the data was carried by hand to the recovery team in the UK.
+
+Maersk recovered because of luck, not design. Its replicas were all online and connected to the same network, so from the attacker's point of view they were all in one failure domain. This lesson is about replacing that luck with design: backups an attacker can't reach, recovery targets with numbers, the difference between a snapshot and a backup, and an order of restoration that starts from the systems everything else depends on.
+
+## Before you start
+
+This lesson builds on these:
+
+- Snapshots, and why a snapshot on the same disk isn't a backup, from [Building a safe practice lab](lesson:practice-lab).
+- Ransomware, recovery interference and volume shadow copies, from [Malware types](lesson:malware-types).
+- Dependencies, from [Software and package trust](lesson:linux-packages), and checksums, from [Documentation and reproducibility](lesson:documentation).
+- Symmetric encryption, from [Symmetric and asymmetric encryption](lesson:encryption), and the KEK backup problem, from [Third-party integrations](lesson:third-party-integrations).
+- Domain controllers, from [Active Directory structure](lesson:active-directory).
+- Single points of failure and failure domains, from [Availability and graceful degradation](lesson:availability), and requirement B4 (back within 4 business hours, at most 1 hour of uploads lost), from [Architecture from requirements](lesson:security-architecture).
+
+You'll also need:
+
+- A terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest from [Building a safe practice lab](lesson:practice-lab). Run the blocks in order in one terminal, as your ordinary user; every block that needs a folder starts with `cd ~/m13lab/backups`. The outputs shown here were captured in WSL2 Ubuntu 24.04 (GnuPG 2.4.4, tar, jq 1.7.1) in November 2026.
+- `jq`, from [Working with data: CSV, JSON, regex and SQL](lesson:data-formats). A fresh WSL2 Ubuntu may not have it; check with `jq --version` and, if it's missing, install it. This command changes the system, so run it only in WSL2 or the lab guest; it's the only command in this lesson that needs `sudo`:
+
+```
+sudo apt install jq
+```
+
+## What you'll be able to do
+
+- Design a protected backup: the 3-2-1 rule, an offline or immutable copy, separate credentials, encryption and an integrity check.
+- Define RPO and RTO, and calculate the data loss and recovery time actually achieved from a backup catalog and a timed restore test.
+- Explain the difference between full and incremental backups and snapshots, and restore a full plus incremental backup correctly.
+- Work out a safe restore order from a dependency list with `tsort`, and recognize a circular dependency that needs a bootstrap plan.
+- Explain how disaster recovery and business continuity fit together.
+
+## Protected backups
+
+### The problem
+
+Almost every organization hit by ransomware had backups. The question that decided their fate was whether the attacker could reach them. Modern ransomware operators look for backup servers, backup consoles and cloud storage keys before they encrypt anything, as the recovery-interference techniques in [Malware types](lesson:malware-types) showed. A backup that the attacker can delete with the domain admin password they've already stolen is a backup in name only.
+
+### What makes a backup
+
+A **backup** is a separate copy of data, taken at a known point in time and stored so that it survives the loss of the original, from which the data can be restored. Each word in that definition matters: *separate* (not the same disk or the same account), *known point in time* (you know exactly what you'll get back), *survives* (it's not in the same failure domain), and *can be restored* (proved by testing, not assumed).
+
+The classic design rule is the **3-2-1 rule**: keep at least three copies of important data (the original plus two backups), on at least two different kinds of storage, with at least one copy off-site. It's a rule about failure domains. Two copies on the same storage system fail together; two copies in one building burn together.
+
+Ransomware added a fourth requirement: at least one copy the attacker can't change. Two designs provide it:
+
+- An **offline backup** is a copy with no live network or account connection to the systems it protects: a disconnected drive or tape in a safe, or the Ghana domain controller by accident. Nothing online can reach it, so nothing online can destroy it. The cost is effort and freshness: someone must connect, copy and disconnect it, so it's usually older than the online copies.
+- An **immutable backup** is a copy that the storage itself refuses to change or delete until a set retention period has passed, even for an administrator. Many backup appliances and cloud object stores offer this (often called object lock or write-once storage). It stays online, so it can be fresh, but its protection is only as strong as the storage's own administration: whoever can shorten the retention period or close the account can still destroy it.
+
+CISA's #StopRansomware Guide sums it up: "Maintain offline, encrypted backups" of critical data, and test them regularly.
+
+Three more design points make a backup trustworthy:
+
+- **Separate credentials.** The backup system has its own administrators and accounts, not domain admin, and its console sits in the management zone from Lesson 13.2. Lesson 1.3 found the backup software's service account was a domain admin; that's exactly what an attacker hopes for.
+- **Encryption.** A backup holds everything, so a stolen backup is a breach. Encrypt it, and keep the key (or the KEK from Lesson 13.3) backed up separately, or the backup is unreadable when you need it.
+- **Integrity.** Record a checksum when the backup is made and check it before restoring, so corruption or tampering is caught before you rebuild from bad data.
+
+### Worked example: building and checking a protected backup
+
+Northstar's portal data is tiny in this lab: two uploaded files and a database dump, all made up. The steps are the same at any size. Make a complete backup with `tar` (a full backup, defined later in this lesson), record its SHA-256, encrypt it with `gpg` using a passphrase file, and copy only the encrypted file and the checksum to an `offsite` folder that stands in for the offline copy.
+
+**Linux**
+
+```bash
+# Make the lab folder and move into it
+mkdir -p ~/m13lab/backups && cd ~/m13lab/backups
+# Remove anything left from an earlier run so the lab starts clean (-r = folders too, -f = no errors)
+rm -rf portal-data restore backup-* *.tar *.gpg *.snar offsite
+# Make the stand-in portal data folders: uploads and the database dump
+mkdir -p portal-data/uploads/arctic portal-data/db
+# Write a small sample-results file into the uploads
+printf 'sample,site,result\nA-17,ridge,0.42\n' > portal-data/uploads/arctic/samples.csv
+# Write a short report file into the uploads
+printf 'Arctic field report, week 44\n' > portal-data/uploads/arctic/report.txt
+# Write a stand-in database dump of project members
+printf 'project|member\narctic|dana\narctic|jlee\n' > portal-data/db/members.dump
+# Make a full backup archive of portal-data (-c = create, -f = archive file; --sort=name makes it repeatable)
+tar --sort=name -cf full-1105.tar portal-data
+# Record the archive's SHA-256 checksum in a file next to it
+sha256sum full-1105.tar > full-1105.tar.sha256
+# Make sure gpg's home folder exists, readable only by you (-m 700)
+mkdir -p -m 700 ~/.gnupg
+# Write the lab passphrase to a file and make it readable only by you (600)
+printf 'lab-backup-passphrase-not-real\n' > backup.pass && chmod 600 backup.pass
+# Encrypt the archive with the passphrase from the file (--symmetric, AES256), no prompt (--batch, loopback), output to full-1105.tar.gpg
+gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-file backup.pass \
+    --symmetric --cipher-algo AES256 -o full-1105.tar.gpg full-1105.tar
+# Make the stand-in off-site folder and copy only the encrypted archive and its checksum there
+mkdir -p offsite && cp full-1105.tar.gpg full-1105.tar.sha256 offsite/
+# List the files inside the archive (-t = list)
+tar -tf full-1105.tar
+# Show what went off-site
+ls offsite
+```
+
+```text
+portal-data/
+portal-data/db/
+portal-data/db/members.dump
+portal-data/uploads/
+portal-data/uploads/arctic/
+portal-data/uploads/arctic/report.txt
+portal-data/uploads/arctic/samples.csv
+full-1105.tar.gpg
+full-1105.tar.sha256
+```
+
+Here's what the new options do. In `tar`, `-c` creates an archive, `-t` lists one, `-x` extracts one, and `-f` names the archive file; you'll meet `-v` (show sizes and dates) later. In `gpg`, `--symmetric` encrypts with a passphrase instead of a key pair, `--passphrase-file` reads that passphrase from a file, `--batch` and `--pinentry-mode loopback` stop it from opening a password prompt, and `-o` names the output file. The archive holds every file, in name order (`--sort=name` makes the archive repeatable). Only the encrypted archive and its checksum go off-site; the plaintext `.tar` and the passphrase file stay behind. In a real design the passphrase would live in a secret manager, with its own separate backup.
+
+Now play the restorer. Decrypt the off-site copy (`-d` means decrypt), check it, then corrupt one byte of the decrypted archive and check again. The `dd` line overwrites the single byte at offset 600 with an `X` (`seek=600`) and leaves the rest of the file alone (`conv=notrunc`):
+
+**Linux**
+
+```bash
+# Work in the off-site folder, as the restorer
+cd ~/m13lab/backups/offsite
+# Decrypt the off-site copy (-d) with the passphrase file, writing full-1105.tar
+gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-file ../backup.pass \
+    -o full-1105.tar -d full-1105.tar.gpg
+# Check the decrypted archive against the recorded checksum (-c = check)
+sha256sum -c full-1105.tar.sha256
+# Corrupt one byte: write an X at offset 600 (seek=600) without cutting the rest of the file (conv=notrunc)
+printf 'X' | dd of=full-1105.tar bs=1 seek=600 conv=notrunc status=none
+# Check again and print the exit status
+sha256sum -c full-1105.tar.sha256; echo "exit $?"
+# Delete the decrypted copy
+rm full-1105.tar
+```
+
+```text
+full-1105.tar: OK
+full-1105.tar: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+exit 1
+```
+
+The decrypted archive matches the checksum taken when the backup was made, so you know you have exactly what was saved. After one byte changes, `sha256sum` reports `FAILED` and exits with status 1, so a restore script can stop before it rebuilds the portal from damaged data. (AES on its own doesn't detect changes, but the encrypted packet format `gpg` writes includes its own integrity check, so tampering with the `.gpg` file itself would make decryption fail; the separate checksum covers corruption at any stage, and works for backups that aren't encrypted.)
+
+### Check your understanding
+
+1. Northstar keeps nightly backups on a NAS in the server room, joined to the domain, and copies them weekly to a second NAS in the same room. Which parts of the 3-2-1 rule does that meet and miss, and what would an attacker with domain admin do?
+2. What's the trade-off between an offline backup and an immutable backup?
+3. Why should the backup system's administrators and credentials be separate from the domain's?
+
+## RTO and RPO
+
+### The problem
+
+"We have backups" doesn't answer the two questions the business actually asks after an incident: how much work did we lose, and when can we work again? Both answers are set long before the incident, by how often backups run, which copies survive, and how fast restoration really is.
+
+### Two objectives
+
+The **recovery point objective (RPO)** is the maximum amount of data, measured in time, that the business can afford to lose: the point in time to which data must be recovered after an outage. If Northstar's RPO is one hour, a failure at 14:37 must be recoverable to 13:37 or later. RPO drives backup *frequency*: you can't meet a one-hour RPO with nightly backups.
+
+The **recovery time objective (RTO)** is the maximum time a system's recovery may take before the outage harms the organization's mission: in NIST's words, how long a system's components "can be in the recovery phase" before the mission is hurt. NIST also defines the maximum tolerable downtime (MTD): how long the business process itself can be disrupted "without causing significant harm to the organization's mission." The RTO has to be shorter than the MTD. RTO drives recovery *speed*: restore throughput, spare hardware, rehearsed procedures. Requirement B4 from Lesson 13.1 is exactly these two numbers: an RTO of 4 business hours and an RPO of 1 hour for the portal. Both terms are defined in NIST SP 800-34 Rev. 1, the U.S. government's contingency planning guide. Deciding the numbers is a business decision, and Lesson 27.1 covers the business-impact analysis that sets them.
+
+The design lesson is that the objectives are only targets. What you'll *achieve* depends on two facts you can measure:
+
+- **Achieved RPO** is the time between the incident and the newest backup that survived it and restores cleanly. Backups that the attacker encrypted, or that failed, don't count.
+- **Achieved RTO** is how long a real restore takes, plus everything around it: noticing, deciding, rebuilding infrastructure, checking, reopening.
+
+A **restore test** is restoring a backup into a clean environment, on purpose, to prove it can be restored, that the result is complete and correct, and how long it takes. It's the control test from [Designing controls that work](lesson:control-design), applied to backups. An untested backup has an unknown RTO, and quite possibly an infinite one.
+
+### Worked example: a timed restore test
+
+This script restores the off-site backup into an empty folder, checks it, compares it with the live data and times each step:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m13lab/backups
+# Write restore-test.sh: restores the off-site backup into a clean folder (decrypt, check, extract, compare) and times each step
+cat > restore-test.sh <<'EOF'
+#!/bin/bash
+# Restore the off-site backup into a clean folder, verify it, and time each step.
+set -e
+step() { now=$(date +%s.%N); printf '%-28s %6.3f s\n' "$1" "$(echo "$now - $last" | bc)"; last=$now; }
+rm -rf restore && mkdir restore && cd restore
+start=$(date +%s.%N); last=$start
+gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-file ../backup.pass \
+    -o full-1105.tar -d ../offsite/full-1105.tar.gpg;     step "decrypt"
+sha256sum --quiet -c ../offsite/full-1105.tar.sha256;     step "check integrity"
+tar -xf full-1105.tar;                                    step "extract"
+diff -r portal-data ../portal-data;                       step "compare with live data"
+printf '%-28s %6.3f s\n' "total" "$(echo "$(date +%s.%N) - $start" | bc)"
+EOF
+# Make it executable
+chmod +x restore-test.sh
+# Run the restore test
+./restore-test.sh
+```
+
+```text
+decrypt                       0.117 s
+check integrity               0.004 s
+extract                       0.004 s
+compare with live data        0.003 s
+total                         0.130 s
+```
+
+In the script, `date +%s.%N` prints the current time as seconds (with nanoseconds) since 1970, `bc` is a calculator that subtracts one reading from the next, and `printf '%-28s %6.3f s\n'` prints the step name padded to 28 characters and the seconds with three decimals. Your times will differ from run to run and machine to machine; these are from one real run. `set -e` makes the script stop at the first failed step, so a bad checksum or a difference from the live data ends the test with an error instead of a misleading "total." At this size the whole restore takes a fraction of a second, and most of that is the decrypt step, which is mostly `gpg` starting up. That's the point to notice: a test on a toy dataset tells you the *procedure* works, not how long the real one takes. RTO evidence must come from restoring the real data, at real size, on the hardware you'd really use.
+
+### Worked example: achieved RPO and RTO from a backup catalog
+
+Northstar's backup catalog records each backup job, and the record of last quarter's full-size restore test. The entries are made up for this lesson. The scenario: ransomware hit the portal at 14:37 on November 5, and the attacker encrypted every backup on the portal's own host.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m13lab/backups
+# Write catalog.json: the incident time, the RPO and RTO targets, the backup list and the last restore test (sample data)
+cat > catalog.json <<'EOF'
+{"incident": "2026-11-05T14:37:00Z",
+ "target_rpo_minutes": 60, "target_rto_hours": 4,
+ "backups": [
+  {"time": "2026-11-05T02:00:00Z", "type": "full",   "copy": "offline",       "status": "ok"},
+  {"time": "2026-11-05T12:00:00Z", "type": "hourly", "copy": "same-host",     "status": "ok"},
+  {"time": "2026-11-05T13:00:00Z", "type": "hourly", "copy": "same-host",     "status": "ok"},
+  {"time": "2026-11-05T14:00:00Z", "type": "hourly", "copy": "same-host",     "status": "ok"},
+  {"time": "2026-11-05T14:00:00Z", "type": "hourly", "copy": "second-site",   "status": "failed"}
+ ],
+ "encrypted_by_attacker": ["same-host"],
+ "last_restore_test": {"started": "2026-08-14T09:05:00Z", "finished": "2026-08-14T12:20:00Z", "size_gb": 180}}
+EOF
+# Find the newest backup that succeeded, came before the incident and wasn't destroyed, and work out the minutes of data lost
+jq -r '.incident as $i | .encrypted_by_attacker as $lost | .target_rpo_minutes as $t
+  | [.backups[] | select(.status == "ok" and .time <= $i and (.copy | IN($lost[]) | not))]
+  | max_by(.time) as $b
+  | ((($i | fromdateiso8601) - ($b.time | fromdateiso8601)) / 60) as $m
+  | "last usable backup: \($b.time) (\($b.copy))\ndata lost: \($m) minutes (target \($t))"' catalog.json
+# Work out how long the last restore test took and how much of the 4-hour RTO that leaves
+jq -r '.last_restore_test as $r | .target_rto_hours as $t
+  | ((($r.finished | fromdateiso8601) - ($r.started | fromdateiso8601)) / 3600) as $h
+  | "restore of \($r.size_gb) GB took \($h) hours; \($t - $h) hours of the \($t)-hour target left for everything else"' catalog.json
+```
+
+```text
+last usable backup: 2026-11-05T02:00:00Z (offline)
+data lost: 757 minutes (target 60)
+restore of 180 GB took 3.25 hours; 0.75 hours of the 4-hour target left for everything else
+```
+
+The first `jq` filter keeps only backups that succeeded, were taken before the incident and aren't on a copy the attacker destroyed, then picks the newest. The new pieces: `.incident as $i` saves a value under a name for later, `IN($lost[])` is true when the copy's name is in the destroyed list (and `not` flips it), `max_by(.time)` picks the entry with the largest time, `fromdateiso8601` turns a time like `2026-11-05T14:37:00Z` into seconds since 1970, and `\(...)` inside a string inserts a value. Every time in the catalog ends in `Z`, meaning UTC, so the incident was at 14:37 UTC. That's also why `.time <= $i` works: it compares the times as text, which gives the right answer only when every time has the same format and the same zone. A real catalog with mixed time zones must be converted to one zone first. On paper Northstar meets its RPO: there was a successful hourly backup at 14:00, 37 minutes before the incident. In reality that copy was on the same host and was encrypted with everything else, and the 14:00 copy to the second site had *failed* without anyone noticing. The newest usable backup is the 02:00 offline copy: 757 minutes, more than 12 hours of research uploads lost, against a target of 60.
+
+The second line is RTO. Last quarter's restore of the full 180 GB database took 3 hours 15 minutes. That leaves 45 minutes of the 4-hour target for noticing the attack, deciding to restore, rebuilding the server, checking the data and reopening the portal, which is not realistic. Northstar knows this only because it ran a full-size restore test, and it now has two concrete fixes to fund: alerting on failed backup jobs, and a faster restore path.
+
+### Check your understanding
+
+4. A backup runs every 4 hours, and an incident happens 3 hours 50 minutes after the last one. What's the achieved RPO if that last backup survives? What if it was destroyed and the one before it survives?
+5. Why doesn't a successful restore test on a 1 MB sample tell you whether you'll meet a 4-hour RTO?
+6. Which of Northstar's two problems in the catalog example is a detective control failure, and which control would fix it?
+
+## Snapshots and backups
+
+### The problem
+
+Storage systems, hypervisors and cloud providers all offer snapshots, and they're fast and cheap, so it's tempting to count them as backups. Backup software offers full and incremental backups, and it's tempting to keep only the cheap incrementals. Both shortcuts work right up to the restore that matters.
+
+### Full, incremental and snapshot
+
+A **full backup** copies all the selected data every time. It's the simplest to restore (one archive) and the slowest and largest to make.
+
+An **incremental backup** copies only what changed since the previous backup of any kind. It's small and fast, but a restore needs the last full backup *plus every incremental since*, applied in order; lose one link and everything after it is suspect. (A *differential* backup, a third kind, copies everything changed since the last *full* backup, so a restore needs only the full and the newest differential, at the cost of differentials growing each day.)
+
+A snapshot, as you saw in [Building a safe practice lab](lesson:practice-lab), is a point-in-time copy kept by the storage system or hypervisor itself, usually by recording only the blocks that change afterwards. Snapshots are excellent for fast rollback after a bad update. But they share the original's storage, its administrators and usually its failure domain: if the disk array fails, or an attacker gets the hypervisor or storage console, the snapshots go with the data. Windows volume shadow copies, deleted by ransomware in Lesson 12.5, are snapshots. Treat snapshots as a convenience layer on top of real backups, never instead of them. A snapshot can be the *source* of a backup (copying from a frozen point in time gives a consistent copy), and that's one of its best uses.
+
+### Worked example: full and incremental backups with GNU tar
+
+GNU `tar` can make incremental backups with `--listed-incremental`: it keeps a snapshot file (`portal.snar` here; it's tar's record of what it has seen, not a storage snapshot) and backs up only what changed since that record. Make a level 0 (full) backup, change the data (one file edited, one added, one deleted), then make a level 1 backup:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m13lab/backups
+# Make a fresh folder inc with a copy of the portal data and move into it
+rm -rf inc && mkdir inc && cp -r portal-data inc/ && cd inc
+# Make the level 0 (full) backup, recording what tar saw in the snapshot file portal.snar
+tar --sort=name --listed-incremental=portal.snar -cf level0.tar portal-data
+# Keep a copy of the snapshot file as it was after level 0
+cp portal.snar portal.snar.level0
+# Change the data: add a line to samples.csv (>> appends)
+printf 'A-18,ridge,0.37\n' >> portal-data/uploads/arctic/samples.csv
+# Add a new file
+printf 'notes\n' > portal-data/uploads/arctic/notes.txt
+# Delete a file
+rm portal-data/uploads/arctic/report.txt
+# Make the level 1 (incremental) backup: only what changed since the snapshot file's record
+tar --sort=name --listed-incremental=portal.snar -cf level1.tar portal-data
+# For each archive, list its files with size and path (-v = sizes and dates; awk skips folders)
+for t in level0.tar level1.tar; do echo "== $t"; tar -tvf $t | awk '$1 !~ /^d/ {print $3, $6}'; done
+```
+
+```text
+== level0.tar
+39 portal-data/db/members.dump
+29 portal-data/uploads/arctic/report.txt
+35 portal-data/uploads/arctic/samples.csv
+== level1.tar
+6 portal-data/uploads/arctic/notes.txt
+51 portal-data/uploads/arctic/samples.csv
+```
+
+The listing shows each file's size in bytes and its path (the `awk` filter hides directory entries). The full backup holds all three files. The incremental holds only the new `notes.txt` and the changed `samples.csv`, now 51 bytes. `members.dump` didn't change, so it isn't there. The deletion of `report.txt` isn't a file at all. For every directory, the incremental stores the list of names that existed when it was made; `report.txt` is missing from that list, so a restore that uses the list removes it. The `cp portal.snar portal.snar.level0` line keeps a copy of the snapshot file as it was after level 0, because tar updates `portal.snar` in place on every run: copying it back before a later run gives you another level 1 against the full backup instead of a level 2 against this one. (`--listed-incremental` can be shortened to `-g`.)
+
+Restore correctly, into an empty folder: the full backup first, then the incremental, both with `--listed-incremental=/dev/null` so tar applies the recorded deletions. Never restore this way over live data that has newer files: tar deletes whatever isn't on the archive's lists.
+
+**Linux**
+
+```bash
+# Work in the incremental folder
+cd ~/m13lab/backups/inc
+# Make an empty restore folder r and move into it
+rm -rf r && mkdir r && cd r
+# Restore the full backup first (-x = extract; this option makes tar apply recorded deletions)
+tar --listed-incremental=/dev/null -xf ../level0.tar
+# Then restore the incremental on top of it
+tar --listed-incremental=/dev/null -xf ../level1.tar
+# Compare the restored tree with the live data and say so if they match (-r = whole folders)
+diff -r portal-data ../portal-data && echo "restore matches the live data"
+# List the restored uploads
+ls portal-data/uploads/arctic
+```
+
+```text
+restore matches the live data
+notes.txt
+samples.csv
+```
+
+The restored tree is identical to the live one: `samples.csv` has its new line, `notes.txt` is there, and `report.txt` is gone, exactly as it was when level 1 was taken. Try it part 4 shows what happens if you restore the incremental on its own, and part 5 what happens if you apply the archives in the wrong order.
+
+### Check your understanding
+
+7. Northstar takes a full backup every Sunday and incrementals Monday to Saturday. The portal fails on Thursday afternoon. Which archives does the restore need, in what order?
+8. The hypervisor team says, "We snapshot every VM hourly, so we already meet the one-hour RPO." What two questions should you ask before agreeing?
+9. Why did the incremental archive contain nothing for `members.dump`, and why doesn't that make it unsafe to restore?
+
+## Dependency order and continuity
+
+### The problem
+
+Restoring one server is a technical task. Restoring an organization is a sequencing problem. The portal app can't start without its database; the database's files are encrypted with keys from the KMS; signing in needs the identity provider, which needs the domain controllers, which need DNS. Restore in the wrong order and each step waits on something that isn't back yet. Maersk's team realized early that without domain controllers they couldn't recover anything else.
+
+### Restore order
+
+A **restore order** is the documented sequence in which systems are recovered, so that every system's dependencies are already working when it starts. It comes straight from a dependency list: for each system, what must be running first. That list is a graph, and putting a graph's items in an order where everything comes after what it depends on is called a topological sort. The coreutils tool `tsort` does exactly that.
+
+Two practical rules:
+
+- Foundations come first: power, network, storage, DNS, directory and identity, key management. They're also the systems most likely to be forgotten in backup plans, because they "never go down." Back them up as carefully as the data, and the KEK problem from Lesson 13.3 lands here: if the KMS can't be restored, nothing encrypted can be.
+- Watch for cycles. If A needs B to start and B needs A, no order works, and you need a documented bootstrap step that breaks the loop. Active Directory with DNS hosted on the domain controllers themselves is the classic case.
+
+### Disaster recovery and business continuity
+
+**Disaster recovery** is the set of plans and technical procedures for restoring IT systems and data after a major disruption: the backups, restore order, rebuild steps and tested runbooks. **Business continuity** is broader: keeping the organization's essential functions running during and after the disruption, including manual workarounds while IT is down. For Northstar, disaster recovery is restoring the portal; business continuity is how field researchers keep collecting and labeling samples on paper or a standalone laptop for the hours it takes. Lesson 16.5 covers trusted restoration after an intrusion, where you must also be sure the restored systems are clean.
+
+### Worked example: Northstar's restore order
+
+Each line of the dependency list says "this must work first, then that." The list is made up for this lesson, but it's in the format `tsort` reads: two names per line. `grep` removes the comment line first.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m13lab/backups
+# Write deps.txt: the dependency list, one "needed first, then" pair per line
+cat > deps.txt <<'EOF'
+# needed-first  then
+power           storage
+power           network
+network         dns
+storage         ad-dc
+dns             ad-dc
+ad-dc           idp-sync
+storage         kms
+kms             portal-db
+storage         portal-db
+idp-sync        portal-app
+portal-db       portal-app
+dns             portal-app
+portal-app      portal-proxy
+EOF
+# Drop the comment line (-v = lines that don't match) and let tsort print an order that respects every pair
+grep -v '^#' deps.txt | tsort
+```
+
+```text
+power
+network
+storage
+dns
+kms
+ad-dc
+portal-db
+idp-sync
+portal-app
+portal-proxy
+```
+
+`tsort` printed an order in which every system comes after everything it needs: power, then network and storage, then DNS, then the KMS and the domain controller, then the database and identity sync, then the portal app, and the public proxy last. Notice that the proxy, the one thing users see, comes last, and that the KMS comes before the portal database, because the database's encrypted files are useless without it. Several valid orders often exist (DNS and the KMS could swap, since neither needs the other); `tsort` prints one of them, and a team can restore systems that don't depend on each other at the same time.
+
+Now add the dependency that real AD-integrated DNS has: the DNS service runs on the domain controller, so `dns` needs `ad-dc` too.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m13lab/backups
+# Copy the dependency list
+cp deps.txt deps-cycle.txt
+# Add a pair that makes a loop: DNS needs the domain controller (>> appends)
+echo "ad-dc           dns" >> deps-cycle.txt
+# Sort it, show only tsort's errors, and print tsort's exit status (PIPESTATUS[1] = the second command's status)
+grep -v '^#' deps-cycle.txt | tsort 2>&1 >/dev/null; echo "exit ${PIPESTATUS[1]}"
+```
+
+```text
+tsort: -: input contains a loop:
+tsort: ad-dc
+tsort: dns
+exit 1
+```
+
+`tsort` finds the loop, names the two systems in it and exits with status 1. (The `2>&1 >/dev/null` order shows only its error messages and hides the order it prints anyway. `${PIPESTATUS[1]}` is Bash's record of the exit status of the second command in the pipeline, here `tsort`.) No order satisfies "DNS before the domain controller" and "the domain controller before DNS," so the restore plan needs a bootstrap step that's decided in advance: restore the first domain controller from its own backup with its DNS role together, pointing at itself for name resolution, then bring up everything else. Microsoft's Active Directory forest recovery guide describes exactly this: restore one writable domain controller from backup in each domain, starting with the forest root domain, and configure the forest root's restored domain controller with its own IP address as its preferred DNS server. (Restored domain controllers in child domains point at that first DNS server instead.) Writing it down in calm conditions is the difference between a plan and an argument at 3 a.m.
+
+### Check your understanding
+
+10. Why does the KMS need to come before the portal database in the restore order?
+11. `tsort` reports a loop between the backup server and the domain controller: the backup server needs AD to authenticate operators, and AD's backup is stored on the backup server. How would you break it?
+12. Give one disaster recovery action and one business continuity action Northstar could plan for a two-day portal outage.
+
+## Common mistakes
+
+**Keeping every backup where the attacker can reach it.** Backups on domain-joined servers, deletable with the same admin accounts, are the second thing ransomware destroys. Keep at least one offline or immutable copy with separate credentials.
+
+**Never restoring.** Backup jobs that report "success" can still produce copies that are incomplete, corrupt or impossible to decrypt. Run restore tests at real size, on a schedule, and record the time.
+
+**Counting snapshots as backups.** A snapshot shares the original's storage, administrators and failure domain. Use snapshots for quick rollback and as a consistent source for real backups.
+
+**Backing up the data but not the foundations.** Without the domain controllers, DNS, the KMS keys and the backup system's own configuration, the data backups can't be used. Back up and test the foundations first.
+
+**Writing the restore order during the disaster.** Dependencies and cycles are easy to find in a list and hard to discover with everything down. Document the order and the bootstrap steps, and rehearse them.
+
+## Try it
+
+This exercise takes about 45 minutes. Stand in `~/m13lab/backups` for every part unless a part says otherwise. You need the files the worked examples made: `catalog.json` (parts 1, 2 and 7), `offsite/full-1105.tar.gpg` and `backup.pass` (part 3), `inc/level0.tar` and `inc/level1.tar` (parts 4 and 5), and `deps.txt` (part 6). If `ls catalog.json backup.pass deps.txt inc/level1.tar` reports a missing file, rerun every worked-example block in this lesson in order, starting with the first one; together they take a few seconds and rebuild everything.
+
+**Part 1: Achieved RPO if the same-host copies had survived**
+
+**Purpose:** See how much of the RPO result depends on the attacker not reaching a copy.
+
+**Do:** Save the catalog example's first filter in a file so you don't retype it (`jq -f` reads a filter from a file), check it on the original catalog, then make a version of the catalog where nothing was encrypted and run the filter on that:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m13lab/backups
+# Write rpo.jq: the data-lost filter from the worked example, saved in a file
+cat > rpo.jq <<'EOF'
+.incident as $i | .encrypted_by_attacker as $lost | .target_rpo_minutes as $t
+  | [.backups[] | select(.status == "ok" and .time <= $i and (.copy | IN($lost[]) | not))]
+  | max_by(.time) as $b
+  | ((($i | fromdateiso8601) - ($b.time | fromdateiso8601)) / 60) as $m
+  | "last usable backup: \($b.time) (\($b.copy))\ndata lost: \($m) minutes (target \($t))"
+EOF
+# Run it on the catalog (-f = read the filter from the file)
+jq -r -f rpo.jq catalog.json
+# Copy the catalog with nothing destroyed by the attacker
+jq '.encrypted_by_attacker = []' catalog.json > catalog-v2.json
+# Run the filter on that copy
+jq -r -f rpo.jq catalog-v2.json
+```
+
+```text
+last usable backup: 2026-11-05T02:00:00Z (offline)
+data lost: 757 minutes (target 60)
+last usable backup: 2026-11-05T14:00:00Z (same-host)
+data lost: 37 minutes (target 60)
+```
+
+**Expected:** Four lines. The first two must match the catalog example exactly (the 02:00 offline copy, 757 minutes), which proves `rpo.jq` is the same filter. The last two are the result for `catalog-v2.json`: note the copy and the minutes lost.
+
+**If it differs:** A `jq: error` with `compile error` means a typing slip in `rpo.jq`: run the whole block again, which rewrites the file. `jq: command not found` means jq isn't installed; see "Before you start." If `catalog.json` is missing, rerun the catalog example.
+
+**Part 2: Achieved RPO if the second-site copy had worked**
+
+**Purpose:** Measure what the unnoticed failure of the 14:00 second-site job cost.
+
+**Do:** Go back to the real scenario, but mark that job as successful. The left side of `=` picks the `status` field of every backup whose copy is `second-site`, and `=` sets it to `"ok"`; the rest of the file is copied unchanged:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m13lab/backups
+# Copy the catalog with the second-site backup marked ok
+jq '(.backups[] | select(.copy == "second-site") | .status) = "ok"' catalog.json > catalog-v3.json
+# Run the filter on that copy
+jq -r -f rpo.jq catalog-v3.json
+```
+
+```text
+last usable backup: 2026-11-05T14:00:00Z (second-site)
+data lost: 37 minutes (target 60)
+```
+
+**Expected:** Two lines, `last usable backup:` and `data lost:`. Write down which copy was used, the minutes lost, and which control would have made this the real outcome.
+
+**If it differs:** `Could not open rpo.jq` means you skipped part 1: do it first.
+
+**Part 3: A damaged backup is refused before you restore it**
+
+**Purpose:** See the integrity check in `gpg`'s encrypted format stop a restore from a tampered copy.
+
+**Do:** Work on a copy, so the real off-site file stays good. Change one byte, try to decrypt, and look at the exit status:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m13lab/backups
+# Copy the encrypted backup
+cp offsite/full-1105.tar.gpg tampered.gpg
+# Change one byte of the copy at offset 60 in place
+printf 'X' | dd of=tampered.gpg bs=1 seek=60 conv=notrunc status=none
+# Try to decrypt the changed copy and print the exit status
+gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-file backup.pass \
+    -o tampered.tar -d tampered.gpg; echo "exit $?"
+# Delete both test files
+rm -f tampered.gpg tampered.tar
+```
+
+```text
+gpg: Fatal: zlib inflate problem: invalid code -- missing end-of-block
+exit 2
+```
+
+**Expected:** A line starting `gpg: Fatal:` and an exit status other than 0. The real run printed `gpg: Fatal: zlib inflate problem: invalid code -- missing end-of-block` and `exit 2`: the changed byte garbled the compressed data inside the encrypted file, so `gpg` stopped while unpacking it. Each encryption uses a fresh random key, so the damaged byte turns into different garbage each time, and your line may name a different zlib problem, such as `invalid bit length repeat`. What matters is that it fails and the status isn't 0.
+
+**If it differs:** If you see `exit 0`, the `dd` line didn't change the file: check you typed `conv=notrunc` and run the block again. If a password window opens, `--batch` or `--pinentry-mode loopback` is missing. `backup.pass: No such file` means the first worked example wasn't run in this folder: rerun it.
+
+**Part 4: Restore the incremental on its own**
+
+**Purpose:** See why an incremental backup is useless without its full backup.
+
+**Do:** Restore only `level1.tar` into an empty folder and list the files that came back:
+
+**Linux**
+
+```bash
+# Work in the incremental folder
+cd ~/m13lab/backups/inc
+# Make an empty restore folder r2 and move into it
+rm -rf r2 && mkdir r2 && cd r2
+# Restore only the incremental, without the full backup
+tar --listed-incremental=/dev/null -xf ../level1.tar
+# List every file that came back, sorted
+find portal-data -type f | sort
+```
+
+**Expected:** A short list of files. Compare it with the three files in the full backup's listing in the worked example: what's missing?
+
+**If it differs:** `../level1.tar: Cannot open` means the incremental example wasn't run, or you're not in `inc/r2`: rerun both blocks of "Worked example: full and incremental backups with GNU tar."
+
+**Part 5: Restore in the wrong order**
+
+**Purpose:** See what happens when a tired engineer applies the archives newest first.
+
+**Do:** Restore the incremental, then the full backup, into a new empty folder, then look at what you got and compare it with the live data (`wc -c` prints a file's size in bytes; `diff` exits with 0 when the folders match and 1 when they don't):
+
+**Linux**
+
+```bash
+# Work in the incremental folder
+cd ~/m13lab/backups/inc
+# Make an empty restore folder r3 and move into it
+rm -rf r3 && mkdir r3 && cd r3
+# Restore the incremental first (the wrong order)
+tar --listed-incremental=/dev/null -xf ../level1.tar
+# Then the full backup
+tar --listed-incremental=/dev/null -xf ../level0.tar
+# List every file that came back, sorted
+find portal-data -type f | sort
+# Count the bytes in samples.csv (-c = bytes)
+wc -c portal-data/uploads/arctic/samples.csv
+# Compare with the live data quietly and print diff's exit status (0 = same, 1 = different)
+diff -r portal-data ../portal-data > /dev/null; echo "diff exit $?"
+```
+
+```text
+portal-data/db/members.dump
+portal-data/uploads/arctic/report.txt
+portal-data/uploads/arctic/samples.csv
+35 portal-data/uploads/arctic/samples.csv
+diff exit 1
+```
+
+**Expected:** A file list, the size of `samples.csv`, and a `diff exit` line. Compare the list and the size with the two listings in the incremental example to decide which day's state you restored, and notice whether `tar` printed any warning.
+
+**If it differs:** Missing archives: do the same as in part 4.
+
+**Part 6: Where the KMS and the database fall in the restore order**
+
+**Purpose:** Read a dependency rule off the `tsort` output.
+
+**Do:** Number the lines of the restore order and keep only the two systems you care about (`grep -n` adds line numbers; `-E '^(kms|portal-db)$'` matches lines that are exactly one of the two names):
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m13lab/backups
+# Sort the dependencies and show where kms and portal-db land, with line numbers (-n)
+grep -v '^#' deps.txt | tsort | grep -n -E '^(kms|portal-db)$'
+```
+
+**Expected:** Two lines in the form `number:name`. Which line numbers do they get, and what would happen if a tired engineer restored the database first?
+
+**If it differs:** If nothing prints, `deps.txt` is missing: rerun the first block of "Worked example: Northstar's restore order."
+
+**Part 7: Decide what to fix first**
+
+**Purpose:** Make the architect's decision the catalog example sets up, not just measure it.
+
+**Do:** No commands. Northstar's budget covers two of these four changes this quarter:
+
+- (a) Alert the on-call engineer on every failed or missed backup job, and review the alerts every day.
+- (b) Send the hourly backups to immutable storage at the second site, administered with accounts that aren't in the domain.
+- (c) Keep a warm standby database server, which (in this made-up scenario) cuts the 180 GB restore from 3.25 hours to about 1 hour.
+- (d) Run the same-host backups every 15 minutes instead of every hour.
+
+Write a four-line decision note in your notes file: the two changes you'd fund, why (use your numbers from parts 1 and 2 and the catalog example), what you'd do about the other two meanwhile, and what risk remains.
+
+**Expected:** A note you can defend from the numbers. Compare it with the answer in "Check your answers."
+
+**If it differs:** If you picked (d), look at the catalog again: where are those copies kept, and what did the attacker do to them?
+
+## Summary
+
+- A backup is a separate, point-in-time copy that survives the loss of the original and can be restored; the 3-2-1 rule spreads copies across failure domains.
+- Against ransomware, keep at least one offline or immutable copy, with backup administration separate from the domain, encryption, and a checksum checked before every restore.
+- RPO is how much data, in time, the business can lose; RTO is how long recovery may take. Both are business targets; achieved values depend on which copies survive and how fast real restores are.
+- A restore test proves a backup can be restored, completely and correctly, and measures how long it takes; only full-size tests give RTO evidence.
+- Full backups copy everything; incrementals copy changes since the last backup and must be restored in order on top of the full; snapshots are fast rollback, not backups.
+- A restore order puts foundations first (power, network, storage, DNS, directory, keys); `tsort` finds an order or reports a loop that needs a bootstrap plan.
+- Disaster recovery restores IT; business continuity keeps essential work going meanwhile.
+
+### Key terms
+
+- **Backup:** A separate copy of data, taken at a known point in time and stored so that it survives the loss of the original, from which the data can be restored.
+- **3-2-1 rule:** Keep at least three copies of important data, on at least two kinds of storage, with at least one copy off-site.
+- **Offline backup:** A backup copy with no live network or account connection to the systems it protects.
+- **Immutable backup:** A backup copy that the storage refuses to change or delete until its retention period ends, even for administrators.
+- **Recovery point objective (RPO):** The maximum amount of data, measured in time, the business can afford to lose in an outage.
+- **Recovery time objective (RTO):** The maximum time a system's recovery may take before the outage harms the organization's mission.
+- **Restore test:** Restoring a backup on purpose into a clean environment to prove it works, check it's complete and measure how long it takes.
+- **Full backup:** A backup that copies all the selected data.
+- **Incremental backup:** A backup that copies only what changed since the previous backup.
+- **Restore order:** The documented sequence for recovering systems so that each system's dependencies are already working when it starts.
+- **Disaster recovery:** The plans and procedures for restoring IT systems and data after a major disruption.
+- **Business continuity:** Keeping an organization's essential functions running during and after a disruption, including manual workarounds.
+
+## Check your answers
+
+1. It has **three copies on paper but misses "two kinds of storage" and "one off-site"**, and has no offline or immutable copy: both NASes are the same kind, in one room, joined to the domain. An attacker with domain admin would sign in to both NASes (or the backup console) and delete or encrypt every copy before running the ransomware.
+2. **An offline copy can't be reached by anything online, but it's slower and more effort to keep fresh. An immutable copy stays online and current, but it's only as safe as the storage's administration**: someone who controls the retention settings or the account can still destroy it.
+3. **Because attackers who take over the domain usually get domain admin.** If the same accounts run the backups, the attacker can delete them. Separate administrators, accounts and MFA, with the console in the management zone, mean taking the domain doesn't also take the backups.
+4. **3 hours 50 minutes** if the last backup survives. If it was destroyed, the newest usable backup is the one 4 hours earlier, so **7 hours 50 minutes**.
+5. **Because restore time grows with data size, hardware and network speed, and the toy test measures mostly fixed overheads.** At a fraction of a second, the lab restore was dominated by `gpg` starting up. Only restoring the real data at real size shows whether 180 GB comes back in time.
+6. **The failed 14:00 copy to the second site that nobody noticed is a detective control failure.** Alerting on every failed or missed backup job (and checking those alerts) would fix it. The slow restore is a capacity problem, fixed by a faster restore path or a warm standby.
+7. **Sunday's full backup, then Monday's, Tuesday's and Wednesday's incrementals, in that order**, plus Thursday's if a Thursday incremental ran before the failure. Skipping any one leaves the later ones incomplete.
+8. Any two of: **Are the snapshots stored on separate storage from the VMs, in a different failure domain? Can an attacker with hypervisor or storage admin rights delete them? Are they consistent for the database (application-consistent, not just crash-consistent)? Have they ever been restored and timed?**
+9. **Because it hadn't changed since level 0.** An incremental backup only needs what changed; `members.dump` comes from the full backup, which is always restored first. It's safe as long as the full backup is kept and restored before the incrementals.
+10. **Because the database's data is encrypted with keys the KMS holds.** Until the KMS is back and can unwrap the data keys, the restored database files can't be read, as Lesson 13.3's envelope encryption showed.
+11. **Give the backup server a local break-glass operator account** (stored securely offline, with MFA if possible) so it can be used without AD, **or keep the domain controller's backup somewhere AD doesn't control**, such as an offline copy. Either way, write the bootstrap step into the plan and test it.
+12. **Disaster recovery:** restore the portal database from the offline copy onto standby hardware, following the restore order. **Business continuity:** field teams record samples on paper forms or a standalone laptop and upload them once the portal is back.
+
+**Try it answers.**
+
+1. The first two lines match the catalog example. For `catalog-v2.json`, the real run of the same filter printed `last usable backup: 2026-11-05T14:00:00Z (same-host)` and `data lost: 37 minutes (target 60)`. If the same-host copies had survived, Northstar would have met its RPO. The design only works if the attacker can't reach those copies, and here they could.
+2. The real run printed `last usable backup: 2026-11-05T14:00:00Z (second-site)` and `data lost: 37 minutes (target 60)`: the RPO is met. The control that made the difference is a working second-site copy the attacker couldn't reach, which in turn depends on monitoring that notices when that job fails.
+3. **`gpg` refuses to decrypt the tampered copy and exits with a nonzero status**, so there's nothing to restore from, and a script with `set -e` such as `restore-test.sh` stops at the decrypt step. The real run printed `gpg: Fatal: zlib inflate problem: invalid code -- missing end-of-block` and `exit 2`. That's the outcome you want: a damaged backup fails loudly before you rebuild from it. In a real restore you'd move to the next good copy and find out how this one was changed.
+4. Only `portal-data/uploads/arctic/notes.txt` and `portal-data/uploads/arctic/samples.csv` were restored. `members.dump`, the whole database dump, is missing, because it lives only in the full backup. An incremental is useless on its own.
+5. **You get the old data, with no error.** The second command puts back the level 0 state: tar removes `notes.txt` (it isn't on level 0's directory lists), brings back `report.txt`, and replaces `samples.csv` with its older 35-byte version, so `diff` reports a difference (`diff exit 1`). A wrong restore order fails silently, which is why the order belongs in the written procedure and why a restore test compares the result with known-good data.
+6. The real run printed `5:kms` and `7:portal-db`. If the database were restored first, its files would be there but the service couldn't decrypt them (or couldn't start) until the KMS came back, and the engineer might wrongly conclude the backup was bad.
+7. **A defensible note funds (a) and (b).** Part 2 showed that one working copy the attacker can't reach brings the achieved RPO down to 37 minutes against a 60-minute target; (b) provides that copy, and (a) makes sure a failing job is noticed the same day instead of at the incident. (d) is wasted money: more frequent copies on the same host are destroyed with the host. (c) addresses RTO, where only 0.75 hours of the 4-hour target is left: fund it next, and meanwhile plan the business continuity workaround (paper forms or a standalone laptop) and ask the system owner to accept the RTO risk in writing. Risk that remains: whoever administers the immutable storage can still shorten retention or close the account, so those accounts need MFA and separate administrators, and the restore order and bootstrap steps still have to be rehearsed. Another pair can be right if the note argues from the numbers; (d) can't.
+
+## Sources and further reading
+
+Sources and facts checked as of November 5, 2026.
+
+- Andy Greenberg, [The Untold Story of NotPetya, the Most Devastating Cyberattack in History](https://www.wired.com/story/notpetya-cyberattack-ukraine-russia-code-crashed-the-world/) (*Wired*, August 22, 2018). The page was blocked from the authoring session; the details used here (about 150 synced domain controllers, the Ghana domain controller saved by a power outage, the data carried to the UK) were checked through Scott Bekker's summary quoting the article, [Inside a Domain Controller Nightmare](https://redmondmag.com/blogs/scott-bekker/2018/08/domain-controller-nightmare.aspx) (Redmond, August 27, 2018).
+- NIST, [SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems](https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final) (May 2010, updated November 11, 2010), and the NIST glossary entries for [recovery point objective](https://csrc.nist.gov/glossary/term/recovery_point_objective) ("The point in time to which data must be recovered after an outage") [recovery time objective](https://csrc.nist.gov/glossary/term/recovery_time_objective) ("The overall length of time an information system's components can be in the recovery phase before negatively impacting the organization's mission or mission/business processes") and [maximum tolerable downtime](https://csrc.nist.gov/glossary/term/maximum_tolerable_downtime).
+- CISA and partners, [#StopRansomware Guide](https://www.ic3.gov/CSA/2023/231019.pdf) (version 3.0, October 2023; IC3 copy): "Maintain offline, encrypted backups." CISA's own [#StopRansomware Guide page](https://www.cisa.gov/stopransomware/ransomware-guide) adds: "regularly test the availability and integrity of backups in a disaster recovery scenario."
+- Microsoft Learn, [Active Directory Forest Recovery - Perform the initial recovery](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-perform-initial-recovery): "For each domain that you recover, restore one writeable DC from backup," beginning in the forest root domain, and "In the forest root domain, configure the restored DC with its own IP address as its preferred DNS server."
+- IETF, [RFC 9580: OpenPGP](https://www.rfc-editor.org/rfc/rfc9580) (July 2024): the "Symmetrically Encrypted and Integrity Protected Data" packet that gives `gpg` output its integrity check.
+- GNU, [GNU tar manual: Using tar to Perform Incremental Dumps](https://www.gnu.org/software/tar/manual/html_node/Incremental-Dumps.html): `--listed-incremental`, snapshot files and restoring with `/dev/null`. The page blocked automated fetching from the authoring session; the behavior shown in the lesson comes from real runs of GNU tar 1.35, the version in Ubuntu 24.04.
+- GNU coreutils, [tsort invocation](https://www.gnu.org/software/coreutils/manual/html_node/tsort-invocation.html): a total ordering from pairs, with the first cycle written to standard error.

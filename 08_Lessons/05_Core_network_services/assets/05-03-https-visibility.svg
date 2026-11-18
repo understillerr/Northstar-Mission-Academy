@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="450" viewBox="0 0 900 450" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>A plain HTTP login request and its response, as lines of text: POST /login HTTP/1.1, the Host header, Content-Type, a blank line and the form body with the user name and password; the response HTTP/1.0 302 Found with Location /dashboard and a Set-Cookie header holding the session ID. Over plain HTTP all of it is readable on the network. Over HTTPS an observer can still see the IP addresses and ports, the timing and sizes, and usually the server name in SNI, but not the method, path, headers, cookies or body.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<rect x="0" y="0" width="900" height="450" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">What crosses the wire: plain HTTP versus HTTPS</text>
+<rect x="30" y="55" width="400" height="190" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="230" y="80" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Request (client to server)</text>
+<text x="46" y="112" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">POST /login HTTP/1.1</text>
+<text x="46" y="136" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Host: 10.20.40.10</text>
+<text x="46" y="160" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Content-Type: application/x-www-form-urlencoded</text>
+<text x="46" y="184" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace"></text>
+<text x="46" y="208" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">user=dana&amp;password=correct-horse</text>
+<rect x="470" y="55" width="400" height="190" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="670" y="80" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Response (server to client)</text>
+<text x="486" y="112" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">HTTP/1.0 302 Found</text>
+<text x="486" y="136" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Location: /dashboard</text>
+<text x="486" y="160" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Set-Cookie: session=44785f8d...; Path=/; HttpOnly</text>
+<text x="486" y="184" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace"></text>
+<text x="486" y="208" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">(no body)</text>
+<rect x="30" y="265" width="410" height="160" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="235" y="292" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Plain HTTP: an observer reads</text>
+<text x="235" y="322" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">every line above, including</text>
+<text x="235" y="346" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">the password and the session cookie,</text>
+<text x="235" y="370" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">plus addresses, ports and timing</text>
+<rect x="460" y="265" width="410" height="160" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="665" y="292" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">HTTPS: an observer still sees</text>
+<text x="665" y="322" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">IP addresses and ports, timing, sizes,</text>
+<text x="665" y="346" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">and usually the server name (SNI)</text>
+<text x="665" y="370" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">but not the method, path, headers,</text>
+<text x="665" y="394" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">cookies or body</text>
+</svg>

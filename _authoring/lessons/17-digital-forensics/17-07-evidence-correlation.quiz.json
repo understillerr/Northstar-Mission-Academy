@@ -1,0 +1,253 @@
+{
+  "lesson": "evidence-correlation",
+  "sections": {
+    "Correlation and reproducibility": [
+      {
+        "type": "choice",
+        "prompt": "How is converting a -07:00 timestamp different from subtracting a measured two-minute clock error?",
+        "options": [
+          "One changes how the time is written; the other corrects the estimated time",
+          "They're the same operation applied to different timestamp formats",
+          "Converting changes the event's time; subtracting only relabels it",
+          "Subtracting is only allowed when the clock was synchronized"
+        ],
+        "answer": 0,
+        "explanation": "Keep the original timestamp, the timezone, the correction amount and its basis."
+      },
+      {
+        "type": "choice",
+        "prompt": "No correction was supplied for a clock. What should you assume?",
+        "options": [
+          "That it was accurate, since any error would have been recorded",
+          "That it ran exactly two minutes fast, like the proxy",
+          "That it used local time and needs a -07:00 conversion",
+          "Nothing: don't assume it was accurate just because none was supplied"
+        ],
+        "answer": 3,
+        "explanation": "An absent correction isn't a measurement."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't a byte-identical rerun of the timeline prove the files02 archive was transferred?",
+        "options": [
+          "The rerun used a different sort order than the original",
+          "Reproduction tests the computation, not the missing evidence",
+          "Byte-identical files can hide a changed clock correction",
+          "The archive's hash isn't stored in the timeline at all"
+        ],
+        "answer": 1,
+        "explanation": "No supplied record identifies an archive transfer or a destination receipt."
+      },
+      {
+        "type": "choice",
+        "prompt": "Two rows share a timestamp and an external address. What do you still need before treating them as one activity?",
+        "options": [
+          "Shared context: protocol, endpoint pairs, address assignment, process or account",
+          "Nothing more: a shared time and address are enough to link them",
+          "A third row with the same timestamp from any other source",
+          "Proof that both rows were written by the same logging tool"
+        ],
+        "answer": 0,
+        "explanation": "Assess source independence and timing uncertainty before treating adjacency as corroboration."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Remove the clock correction in a derived run": [
+      {
+        "type": "choice",
+        "prompt": "What UTC time does uncorrected.jsonl give for P1?",
+        "options": [
+          "2026-11-03T08:43:51.000Z",
+          "2026-11-03T08:45:51.000Z",
+          "2026-11-03T08:41:51.000Z",
+          "2026-11-03T08:43:51.208Z"
+        ],
+        "answer": 1,
+        "explanation": "timeline.jsonl gives 08:43:51.000Z, 120 seconds earlier."
+      },
+      {
+        "type": "choice",
+        "prompt": "What changed between the two runs?",
+        "options": [
+          "The second run discovered that P1 happened two minutes later",
+          "The merger rejected records.jsonl and used a backup",
+          "The proxy's log was reordered by the second run",
+          "The two-minute correction was left out; no later event was found"
+        ],
+        "answer": 3,
+        "explanation": "Only an assumption changed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where does the dropped correction show?",
+        "options": [
+          "In the clocks digest in uncorrected-log.json and the clock_basis field",
+          "In a STOP message from the merger's baseline check on records.jsonl",
+          "Nowhere: the merger records no information about clocks",
+          "In a changed SHA-256 of records.jsonl in records.sha256"
+        ],
+        "answer": 0,
+        "explanation": "The merger checks records.jsonl against its baseline, but not clocks.json."
+      }
+    ],
+    "Part 2: Change a derived copy and keep the original baseline": [
+      {
+        "type": "choice",
+        "prompt": "Does the merger go ahead with changed.jsonl?",
+        "options": [
+          "Yes: it writes changed-timeline.jsonl with ws09",
+          "Yes, but it marks every ws09 row as unverified",
+          "No: it prints STOP: input hash differs from baseline",
+          "No: it crashes with an AssertionError first"
+        ],
+        "answer": 2,
+        "explanation": "Then the else branch prints changed input rejected."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should you do with the original evidence and the failed experiment?",
+        "options": [
+          "Keep both; don't replace the baseline to hide the change",
+          "Replace the baseline so the changed copy can run",
+          "Delete the failed copy, since it isn't evidence",
+          "Keep only the changed copy, since it's newer"
+        ],
+        "answer": 0,
+        "explanation": "The changed copy failed the integrity check."
+      }
+    ],
+    "Part 3: Reorder the records and compare the run records": [
+      {
+        "type": "choice",
+        "prompt": "What does cmp report for the two timelines?",
+        "options": [
+          "timeline.jsonl reordered-timeline.jsonl differ",
+          "analysis logs are identical",
+          "same timeline from reordered records",
+          "STOP: input hash differs from baseline"
+        ],
+        "answer": 2,
+        "explanation": "The analysis logs differ: different input bytes and arguments."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can input order not affect the output?",
+        "options": [
+          "Rows sort by UTC, then source, then ref, and no two share source and ref",
+          "The merger uses a stable sort, which always ignores input order",
+          "The merger reads records.jsonl twice and keeps the first order",
+          "Reordered input is rejected unless it matches the baseline"
+        ],
+        "answer": 0,
+        "explanation": "A stable sort alone keeps tied rows in input order, so reversing the input would reverse them."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the experimental baseline apply to?",
+        "options": [
+          "Both the derived copy and records.jsonl",
+          "Every later run of merge.py in the folder",
+          "The analysis log, not the input records",
+          "Only the derived copy, not the original evidence"
+        ],
+        "answer": 3,
+        "explanation": "The run record keeps the different provenance."
+      }
+    ],
+    "Part 4: Write the archive finding": [
+      {
+        "type": "fill",
+        "prompt": "How many rows does the timeline keep?",
+        "accepted": [
+          "13",
+          "thirteen"
+        ],
+        "explanation": "And 0 lab rows."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which row is the only inference?",
+        "options": [
+          "F1",
+          "I1",
+          "F2",
+          "F3"
+        ],
+        "answer": 1,
+        "explanation": "The rows print as F1, I1, F2, F3."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of these belongs under Unresolved?",
+        "options": [
+          "No supplied record shows the archive leaving files02 or arriving anywhere",
+          "stage-0311.tar was created at 11:46:05Z and deleted at 11:53:02Z",
+          "cleanup.sh has an mtime earlier than its birth time",
+          "The November 6 capture shows the archive's transfer"
+        ],
+        "answer": 0,
+        "explanation": "The November 6 training capture is excluded and isn't transfer evidence."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your four-line finding (Observation, Inference, Unresolved, Request next).",
+        "expected": "Observation: the supplied files02 findings record stage-0311.tar created at 11:46:05Z and deleted at 11:53:02Z on November 3 (files02:F1, files02:F3), and cleanup.sh with an mtime earlier than its birth time (files02:F2). Inference, medium confidence: cleanup.sh's timestamps may have been changed (analyst:I1). Unresolved: no supplied record shows the archive leaving files02 or arriving anywhere; the November 6 training capture is excluded. Request next: files02's address mapping, sensor coverage, and flow, transfer or destination records for about 11:46 to 11:53Z on November 3.",
+        "explanation": "Check that each row is cited as source:ref and nothing claims a transfer."
+      }
+    ],
+    "Part 5: Carry clock uncertainty into the order": [
+      {
+        "type": "choice",
+        "prompt": "Which pair stays unresolved under both assumptions?",
+        "options": [
+          "B1 and P2",
+          "P1 and B1",
+          "A2 and F1",
+          "F3 and M1"
+        ],
+        "answer": 1,
+        "explanation": "They're 0.208 s apart and the proxy's own measured uncertainty is 1 s."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can't a smaller assumed figure rescue that pair?",
+        "options": [
+          "The browser's clock was measured at 60 s",
+          "The pair comes from a single source",
+          "The script skips pairs under one second",
+          "The proxy's measured 1 s alone exceeds the 0.208 s gap"
+        ],
+        "answer": 3,
+        "explanation": "It would overlap even if the browser's clock were perfect."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many pairs are unresolved when you assume 60 seconds?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "P1 and B1, B1 and P2, A2 and F1; assuming 10 leaves one."
+      },
+      {
+        "type": "choice",
+        "prompt": "What measured offset did the real run print?",
+        "options": [
+          "119.6 s",
+          "120 s",
+          "0.4 s",
+          "1.0 s"
+        ],
+        "answer": 0,
+        "explanation": "Against 120 s applied: a 0.4 s difference inside the stated 1.0 s, so the correction stands."
+      },
+      {
+        "type": "self",
+        "prompt": "Rewrite the draft sentence in order-note.txt and add what you'd request.",
+        "expected": "The proxy GET (proxy-retimed:P1) and the browser visit (browser:B1) are stamped 0.208 s apart; the proxy logs whole seconds and its measured uncertainty is 1 s, so their order is unresolved. The lims-samples export (portal:A2) is stamped 115 s before the creation of stage-0311.tar (files02:F1); neither clock was measured, so the export came first only if the two clocks' errors total less than 115 s. Request next: time-sync and time-change records for ws21, the proxy, the portal and files02 for November 3 and 4, and an offset measurement for each.",
+        "explanation": "Check that the note doesn't call the events simultaneous or treat 10 or 60 seconds as a finding."
+      }
+    ]
+  }
+}

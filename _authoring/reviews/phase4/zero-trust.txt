@@ -1,0 +1,22 @@
+REVIEW RECORD zero-trust (Lesson 6.5, Segmentation and zero trust)
+DATE: 2026-11-17
+CHECK 1: FIXED 18 facts sourced in this chat; the kernel bridge page's "not available in user namespaces" did not hold on WSL2's 6.18 kernel, now noted in Sources (see FIXES)
+CHECK 2: PASS 9 bash blocks run in WSL2 as learner (wsl-out\out-06-05-zero-trust.txt): every block with an expected output matches exactly (Steps 2 to 4 and the Part 5 reference run, counters included); Part 3 run with answer 1's rule matches the reference, and with add the rule lands last with counter 1 and a catch-all of 3, as the If it differs and answer 5 say (wsl-out\extra6.txt)
+CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 6, 7 choice and 1 fill quiz items); no wrong key; quiz 0:3 1:1 2:2 3:1, unchanged; module test (this lesson) 0:1 2:1 3:1
+CHECK 4: FIXED Before you start now points to Lesson 4.5 for nftables; comments true; no em dash; links 200; minutes 95 plausible (Try it 20); 0 broken spans; picture added
+CHECK 5: PASS module check, see ids-ips.txt
+CHECK 6: PASS no carried items
+FIXES:
+- 06-05-zero-trust.md Before you start: the nft line points to Lesson 4.5 first
+- 06-05-zero-trust.md Sources, kernel Ethernet Bridging line: added the November 17, 2026 WSL2 6.18 check (bridge-nf-call-iptables 1 dropped pings between two hosts on one bridge inside an unshare -r lab, 0 let them pass), which is why zt-lab.sh switches it off
+- picture assets/06-05-zero-trust-decision.svg before "Signals, not locations", alt text and a lead-in
+SOURCES:
+- Target: up to 110 million, 40 million cards, HVAC vendor credentials, "failed to properly isolate its most sensitive network assets", March 26, 2014: commerce.senate.gov report (WebFetch)
+- Equifax: identification, detection, segmentation, data governance; databases not isolated, attackers reached databases beyond the dispute portal; August 2018: gao.gov/assets/gao-18-559.pdf (WebFetch)
+- SP 800-207 August 2020, ZTA definition, "no implicit trust granted to assets or user accounts based solely on their physical or network location": csrc.nist.gov (WebFetch); seven tenets (2.1), PE decides and logs, PA sets up or tears down the path, PEP enables, monitors and ends connections, implicit trust zone and "The entire enterprise private network is not considered an implicit trust zone", microsegmentation enforcers (3.1.2), "not a single architecture but a set of guiding principles" (1), per-request least privilege with the network viewed as compromised (2): nvlpubs.nist.gov SP 800-207 PDF (WebFetch)
+- CISA ZTMM v2.0 April 2023, five pillars, three cross-cutting capabilities, four stages: CISA PDF (WebFetch); SP 1800-35 final June 10, 2025, 24 collaborators, 19 implementations: csrc.nist.gov (WebFetch)
+- br_netfilter legacy, scheduled for removal, not available in user namespaces: docs.kernel.org bridge (WebFetch); behaviour inside the lab: wsl-out\bridge6.txt
+- nft add appends, insert at the top: nft(8) noble and the Try it runs
+FOR OWNER: none
+VERIFY LATER: none
+HOW: blocks run by runblocks6.py through wslrun6.sh in Owner's WSL2 Ubuntu 24.04 (kernel 6.18.58) as learner, each lesson in its own HOME under /tmp/m6rev, sudo lines printed not run (reviews\phase4-m6-backup\wsl-out); 06-01, 06-04 and 06-05 also on the device VM (Ubuntu 22.04, nft 1.0.2; recorded, judged in WSL2). Man pages and package files from noble debs (apt download + dpkg-deb -x in WSL /tmp, nothing installed: wsl-out\man6.txt, man6b.txt); 19 RFC text files and the WSL, server and Desktop 24.04.4 and 24.04.5.1 manifests downloaded on the author's PC; Suricata 7.0.3 doc sources from the suricata-7.0.3 tag and kernel/hostap/squid sources from GitHub in the cloud workspace; web pages through WebFetch (summaries). 95 URLs requested from the author's PC (m6-linkstatus.txt): 88 returned 200, the 7 that returned 403 (cisco.com x3, nsa.gov, media.defense.gov, fcc.gov, gao.gov) opened in WebFetch.

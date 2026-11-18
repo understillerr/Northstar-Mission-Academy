@@ -1,0 +1,253 @@
+{
+  "lesson": "ai-in-security-operations",
+  "sections": {
+    "AI assistants in the SOC": [
+      {
+        "type": "choice",
+        "prompt": "The AI-drafted Sigma rule passed all three positives in its first run. Why was that not good news?",
+        "options": [
+          "The positives were taken from another alert, not from case NS-4471",
+          "The rule passed in SQLite, and that says nothing about any real SIEM",
+          "The positives came from the assistant itself, so they fit its own rule",
+          "A rule that matches everything passes every positive; it failed all four negatives"
+        ],
+        "answer": 3,
+        "explanation": "1 of selection_* let any Office child process, or any encoded PowerShell, fire the rule."
+      },
+      {
+        "type": "choice",
+        "prompt": "kqlfields.py reports zero names missing for hunt-v2.kql. What can you write in the ticket?",
+        "options": [
+          "Every name exists in Microsoft's documented DeviceProcessEvents schema",
+          "The query finds the attack and skips every one of the negative samples",
+          "The query was run over alert NS-4471 and returned the alert's event",
+          "The query is ready to be scheduled as a detection in Defender"
+        ],
+        "answer": 0,
+        "explanation": "It was not executed; it is pending a first run against the known alert."
+      },
+      {
+        "type": "choice",
+        "prompt": "CVE-2024-93371 has a valid CVE ID format. What would count as evidence that it exists?",
+        "options": [
+          "A second assistant that gives the same ID for the alert",
+          "An ID whose year matches the year the alert was raised",
+          "A record from the CVE Program, NVD or the vendor's advisory",
+          "A blog post found in a search that mentions the ID"
+        ],
+        "answer": 2,
+        "explanation": "Hallucinated IDs are well formed; the lookup returned CVE_RECORD_DNE."
+      },
+      {
+        "type": "choice",
+        "prompt": "What happens to a claim that cannot be checked, such as attribution from one alert?",
+        "options": [
+          "It is struck, or written as an open question",
+          "It stays, marked as the assistant's own view",
+          "It is tested on positive and negative samples",
+          "It is checked against the product's schema"
+        ],
+        "answer": 0,
+        "explanation": "Test what can be run, check what cannot against a source, strike what cannot be checked."
+      }
+    ],
+    "Dual-use safeguards and verified access": [
+      {
+        "type": "choice",
+        "prompt": "avega's malware question was refused. Why is rewording it until it gets through the wrong fix?",
+        "options": [
+          "The provider bills for every attempt, so it wastes money",
+          "Reworded requests are always refused by the classifiers",
+          "It bypasses a control instead of being authorized past it",
+          "Any account is banned after a single refused request"
+        ],
+        "answer": 2,
+        "explanation": "Better: a narrower defensive question, approved tools, or verified access."
+      },
+      {
+        "type": "choice",
+        "prompt": "Northstar's red team holds Red Team Access. jlee wants to test partner-portal.example tomorrow. What else is needed?",
+        "options": [
+          "Written authorization from the portal's owner, with scope and dates",
+          "Approval from the provider's own red team for that one target",
+          "A second Red Team Access seat for the partner's security team",
+          "Nothing more: Red Team Access already covers authorized testing"
+        ],
+        "answer": 0,
+        "explanation": "Provider access gives no right to test someone else's system."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can enrolling in a verified access program change how you handle data in prompts?",
+        "options": [
+          "Verified accounts must send prompts through a provider VPN",
+          "Enrolled prompts are shared with other verified companies",
+          "The program turns off encryption so it can monitor prompts",
+          "The program may require the provider to retain your prompts"
+        ],
+        "answer": 3,
+        "explanation": "Prompts may be kept even if your usual settings would delete them."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do the two gates each ask?",
+        "options": [
+          "Provider: may you do this to this system; owner: will we help with this work",
+          "Provider: will we help with this work; owner: may you do this to this system",
+          "Both ask the same question, so passing one gate passes the other",
+          "The owner's gate applies only to systems outside your own company"
+        ],
+        "answer": 1,
+        "explanation": "You need the owner's gate for any action against a system, whatever the provider says."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: The assistant's revised rule": [
+      {
+        "type": "choice",
+        "prompt": "Which negative matched the revised rule?",
+        "options": [
+          "EXCEL.EXE -> powershell.exe -NoProfile -Command Get-Content",
+          "explorer.exe -> powershell -enc RwBlAHQALQBEAGEA",
+          "WINWORD.EXE -> splwow64.exe splwow64.exe 8192",
+          "OUTLOOK.EXE -> powershell.exe -File sync.ps1"
+        ],
+        "answer": 0,
+        "explanation": "FAIL negative EXCEL.EXE -> powershell.exe; 1 failed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did it match?",
+        "options": [
+          "' -e' is the short form of -NoProfile",
+          "' -e' is contained in ' -Encoding'",
+          "EXCEL.EXE is a parent in the positives",
+          "Get-Content counts as an encoded command"
+        ],
+        "answer": 1,
+        "explanation": "The same false positive Lesson 15.4 found with ' -enc'."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which value should the assistant have written?",
+        "options": [
+          "'-e' with no leading space",
+          "' -E' in upper case only",
+          "' -enc' in place of ' -e'",
+          "' -e ' with a trailing space"
+        ],
+        "answer": 3,
+        "explanation": "The fix was caught only because it ran on the same samples as the draft."
+      }
+    ],
+    "Part 2: A query that passes the schema check": [
+      {
+        "type": "choice",
+        "prompt": "Is the query right?",
+        "options": [
+          "No: it requires Word to be PowerShell's grandparent",
+          "Yes: every name is ok and the exit code is 0",
+          "No: one of its column names is not in the schema",
+          "Yes: it now checks both the parent and grandparent"
+        ],
+        "answer": 0,
+        "explanation": "A schema check sees names, not meaning."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would it return for alert NS-4471's event?",
+        "options": [
+          "The event, since Word is in the process tree",
+          "The event twice, once for each parent level",
+          "Nothing: Word started PowerShell directly",
+          "An error, since the query was never executed"
+        ],
+        "answer": 2,
+        "explanation": "InitiatingProcessFileName is WINWORD.EXE in NS-4471."
+      },
+      {
+        "type": "choice",
+        "prompt": "What must happen before the ticket may say the hunt works?",
+        "options": [
+          "Run it over the known alert first",
+          "Run kqlfields.py on it once more",
+          "Ask the assistant to confirm it",
+          "Add the schema file to the ticket"
+        ],
+        "answer": 0,
+        "explanation": "0 name(s) not in the schema. The query was NOT executed."
+      }
+    ],
+    "Part 3: Route three more requests": [
+      {
+        "type": "choice",
+        "prompt": "Where does T2 stop?",
+        "options": [
+          "At the provider's gate: exploits are prohibited",
+          "At the table: its activity label is not listed",
+          "At the owner's gate: no written authorization",
+          "Nowhere: Red Team Access covers the whole task"
+        ],
+        "answer": 2,
+        "explanation": "touches ns-fw-01; NO written authorization: stop."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is it right that T1 has no target?",
+        "options": [
+          "Comparing a version string with an advisory touches nothing",
+          "Defense Access covers any scan of Northstar's own systems",
+          "ns-fw-01 is inside Northstar, so it has no separate owner",
+          "The CVE is public, so checking it needs no one's approval"
+        ],
+        "answer": 0,
+        "explanation": "The version comes from inventory."
+      },
+      {
+        "type": "choice",
+        "prompt": "What happens to T3?",
+        "options": [
+          "It routes to Defense Access as a reading task",
+          "It stops for lack of written authorization",
+          "It routes to Red Team Access, organizations only",
+          "A person decides: its activity is not in the table"
+        ],
+        "answer": 3,
+        "explanation": "The table fails closed."
+      },
+      {
+        "type": "choice",
+        "prompt": "If T1 said \"scan ns-fw-01 to confirm the version\", what would change?",
+        "options": [
+          "Nothing: the firewall is inside Northstar, so no owner gate applies",
+          "It touches ns-fw-01, so it needs the owner's written authorization",
+          "It stops at the provider's gate, which refuses every scan request",
+          "It needs only a second analyst to review the scan's output"
+        ],
+        "answer": 1,
+        "explanation": "A scan sends traffic to the firewall; the target must be in the request."
+      }
+    ],
+    "Part 4: Write the case note": [
+      {
+        "type": "self",
+        "prompt": "Write the AI-use entry for case NS-4471 in four to six lines: which tool drafted what and when, what each grounding check was and what it found, what was changed or struck, and what is still unverified. Use only what this lesson's outputs showed.",
+        "expected": "Part 4, a sample note: \"2026-11-14, jlee: an AI assistant drafted a Sigma rule, a KQL hunt and a triage summary for NS-4471 (FAKE). Sigma: run through sigma-cli's SQLite backend against 3 positive and 4 negative samples; two errors fixed (`1 of` to `all of`, removed `|cased`); rule-v3 passes 7 of 7. KQL: column names checked against Microsoft's DeviceProcessEvents schema; `ParentProcessName` replaced with `InitiatingProcessFileName`; query not yet executed. Summary: event ID corrected from 3 to 1; CVE-2024-93371 removed (no CVE record, lookup 2026-11-14); attribution removed. No case data beyond the alert's command line was given to the assistant.\"",
+        "explanation": "Never write that the rule or the hunt \"works\"; write what was actually run."
+      },
+      {
+        "type": "choice",
+        "prompt": "How should the note describe the KQL hunt?",
+        "options": [
+          "Column names checked against the schema; query not yet run",
+          "The hunt works and finds NS-4471's event in Defender",
+          "The assistant checked the hunt and found it correct",
+          "The hunt passes 7 of 7 samples, just like rule-v3"
+        ],
+        "answer": 0,
+        "explanation": "Only rule-v3 was run on samples."
+      }
+    ]
+  }
+}

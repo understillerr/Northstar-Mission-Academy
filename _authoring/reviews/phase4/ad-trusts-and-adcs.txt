@@ -1,0 +1,17 @@
+REVIEW RECORD ad-trusts-and-adcs (Lesson 11.5, Trusts, replication and certificate services)
+DATE: 2026-11-17
+CHECK 1: PASS facts sourced in this chat: KB5014754 (May 10, 2022, CVE-2022-26923, SID extension OID, Full Enforcement February 11, 2025, compatibility mode ended September 9, 2025, events 39 and 41), TrustedSec EKUwu (CVE-2024-49019), Certified Pre-Owned (ESC1 conditions, NTAuth), forest-trust concepts (no third forest), MS-PAC 4.1.2.2 SID filtering, replication metadata (version, time, GUID), netdom trust options, replication concepts, 2008 trust types table (external non-transitive, shortcut, realm, forest), Allowed-To-Authenticate; OpenSSL's own output for the UPN othername. The cyber.gov.au link timed out in the PC link check and the site refuses fetches: moved to the NSA-hosted PDF
+CHECK 2: PASS Owner's WSL2 Ubuntu 24.04 as learner (phase4-m11-backup\wsl-out\out-11-05-ad-trusts-and-adcs.txt): 16 blocks, 11 match exactly, 3 create files only, 2 differ only by trailing spaces after 'Extended Key Usage:' and 'Subject Alternative Name:' in OpenSSL 3.0.13's output
+CHECK 3: PASS answers re-derived; quiz 0:12 1:6 2:6 3:6 (unchanged); module test ad-trusts-and-adcs 2,0,3 (unchanged)
+CHECK 4: FIXED comments true; no em dash; PC link check 200 (phase4-m11-backup\m11-linkstatus.txt; 102 of 107 URLs 200, the 4 bot-blocked 403s were opened in this chat, cyber.gov.au timed out and is no longer linked); mdrender check 0 broken spans, numbered lists keep their numbers, 0 bad hrefs after the (v=ws.10) fix; minutes 125 plausible; picture added and seen in the Edge print (reviews\phase4\look-2026-11-17-m11)
+CHECK 5: PASS module check, see ad-attacks.txt
+CHECK 6: PASS module carried items closed in ad-attacks.txt
+FIXES:
+- 11-05-ad-trusts-and-adcs.md: joint guide link to the NSA-hosted PDF
+- 11-05-ad-trusts-and-adcs.md: picture assets/11-05-trust-direction.svg before the trust-paths worked example
+SOURCES:
+- Strong certificate mapping: https://support.microsoft.com/kb/5014754
+- Trust types: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc730798%28v=ws.10%29
+- Other pages as listed in the lesson's Sources
+FOR OWNER: none
+VERIFY LATER: none

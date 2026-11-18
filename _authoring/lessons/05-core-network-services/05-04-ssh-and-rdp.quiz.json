@@ -1,0 +1,368 @@
+{
+  "lesson": "ssh-and-rdp",
+  "sections": {
+    "SSH and RDP": [
+      {
+        "type": "choice",
+        "prompt": "What two things can anyone learn from an SSH server's version banner?",
+        "options": [
+          "The protocol version and the exact server software and build",
+          "The server's host key and the list of allowed users",
+          "The administrator's user name and the server's uptime",
+          "The cipher in use and the client's IP address"
+        ],
+        "answer": 0,
+        "explanation": "For example SSH-2.0 and the OpenSSH_... version with its Ubuntu build."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the SSH banner readable when the rest of the session isn't?",
+        "options": [
+          "The banner is sent over UDP, outside the encrypted channel",
+          "RFC 4253 has both sides exchange versions before they negotiate encryption",
+          "Servers send the banner again in clear text after logout",
+          "The banner is signed rather than encrypted, so anyone can read it"
+        ],
+        "answer": 1,
+        "explanation": "The session can't be encrypted until the two sides have agreed how."
+      },
+      {
+        "type": "choice",
+        "prompt": "\"Our RDP is safe because the password is strong.\" Which risk does a strong password NOT address?",
+        "options": [
+          "An attacker guessing short dictionary passwords",
+          "An attacker trying common passwords such as Winter2024",
+          "A password that is too short to meet policy",
+          "A pre-authentication flaw like BlueKeep on an unpatched system"
+        ],
+        "answer": 3,
+        "explanation": "BlueKeep needs no password at all on unpatched systems. A successful login also gives an interactive desktop, a common ransomware route per CISA."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does Network Level Authentication only partially protect against BlueKeep?",
+        "options": [
+          "An attacker with valid credentials can still pass NLA and exploit it",
+          "NLA only works on Windows 11, not on older servers",
+          "NLA encrypts the session but leaves port 3389 closed",
+          "NLA blocks BlueKeep only when MFA is also turned on"
+        ],
+        "answer": 0,
+        "explanation": "NLA forces authentication before a session is built, so anonymous attackers can't reach the flaw. Patching is the real fix."
+      }
+    ],
+    "SSH and authentication": [
+      {
+        "type": "choice",
+        "prompt": "You see WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED! Which pair lists two possible causes?",
+        "options": [
+          "Your password expired, or your private key's passphrase changed",
+          "Your known_hosts file is too large, or the server's clock is wrong",
+          "The server was reinstalled or rekeyed, or someone is intercepting the connection",
+          "The server's banner changed, or its port moved from 22 to 2222"
+        ],
+        "answer": 2,
+        "explanation": "A man in the middle, or a different machine now answering at that address, gives the same warning as a legitimate rekey."
+      },
+      {
+        "type": "choice",
+        "prompt": "What must you do before deleting the old known_hosts line?",
+        "options": [
+          "Confirm the new fingerprint through another channel, such as the console or the administrator",
+          "Connect once with StrictHostKeyChecking turned off to see who answers",
+          "Regenerate your own key pair so the server trusts you again",
+          "Restart the SSH client so it forgets the old fingerprint"
+        ],
+        "answer": 0,
+        "explanation": "If it doesn't match, treat it as an incident."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is public-key authentication stronger than passwords against internet login guessing?",
+        "options": [
+          "The public key is kept secret by the server and never sent",
+          "Key logins are slower, so guessing takes too long to finish",
+          "The private key never leaves your machine and is far too long to guess",
+          "Keys change automatically every time you connect"
+        ],
+        "answer": 2,
+        "explanation": "Once passwords are turned off there's nothing to guess. A password can be guessed, reused from another breach or phished."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why must key login be proven to work before PasswordAuthentication no is set?",
+        "options": [
+          "Otherwise a key problem plus passwords off can lock you out remotely",
+          "sshd refuses PasswordAuthentication no until a key login is logged",
+          "Key login only starts working after password login is turned off",
+          "Turning passwords off first deletes every authorized key"
+        ],
+        "answer": 0,
+        "explanation": "Wrong permissions, wrong file or StrictModes can break keys. Prove key login first and keep a session open, so a mistake costs nothing."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Make a practice key with a passphrase": [
+      {
+        "type": "format",
+        "prompt": "Write down the fingerprint line ssh-keygen printed (SHA256: then the hash, then practice).",
+        "pattern": "^SHA256:[A-Za-z0-9+/]{43}( practice)?$",
+        "example": "SHA256:q3Vx8mN2pL7kR4tW9yB1cF6hJ0sD5gE2aZ8uI3oP7nM practice",
+        "explanation": "Yours differs. Keep it for Part 2, where the fingerprint must match."
+      }
+    ],
+    "Part 2: Check the permissions and the fingerprint": [
+      {
+        "type": "choice",
+        "prompt": "What permissions should the private key and the public key show?",
+        "options": [
+          "Private -rw-r--r--, public -rw-------",
+          "Both -rw-------",
+          "Both -rw-r--r--",
+          "Private -rw-------, public -rw-r--r--"
+        ],
+        "answer": 3,
+        "explanation": "Only you can read or write the private key; anyone may read the public one."
+      },
+      {
+        "type": "choice",
+        "prompt": "What must the fingerprint you check here match?",
+        "options": [
+          "The fingerprint of the server's host key in known_hosts",
+          "The one ssh-keygen printed when you created the key in Part 1",
+          "The SHA256 sum of the private key file",
+          "The randomart picture's first line"
+        ],
+        "answer": 1,
+        "explanation": "It starts with SHA256: and should be identical."
+      }
+    ],
+    "Part 3: Prove the passphrase protects the key": [
+      {
+        "type": "choice",
+        "prompt": "What happens with the wrong passphrase?",
+        "options": [
+          "ssh-keygen can't decrypt the file, prints an error and no key",
+          "ssh-keygen prints the public key but marks it untrusted",
+          "ssh-keygen prints a new key pair instead",
+          "ssh-keygen deletes the private key after three tries"
+        ],
+        "answer": 0,
+        "explanation": "With the right passphrase it prints the public key, the same as id_practice.pub."
+      },
+      {
+        "type": "choice",
+        "prompt": "Someone steals id_practice but not the passphrase. Where are they stuck?",
+        "options": [
+          "Nowhere: the public key is enough to log in",
+          "At the wrong-passphrase error: they can't use the key",
+          "At the server, which rejects stolen keys by fingerprint",
+          "At known_hosts, which lists only your machine"
+        ],
+        "answer": 1,
+        "explanation": "The passphrase encrypts the private key file."
+      }
+    ],
+    "Part 4: Spot a changed host key": [
+      {
+        "type": "choice",
+        "prompt": "How do the saved key's fingerprint and the impostor's compare?",
+        "options": [
+          "They share the first half, because the name is the same",
+          "They are identical, because the name is the same",
+          "They differ only in the comment after the hash",
+          "They share nothing, because they come from different keys"
+        ],
+        "answer": 3,
+        "explanation": "Different keys give completely different fingerprints."
+      },
+      {
+        "type": "choice",
+        "prompt": "If a server at practice.lab.test offered the impostor key, what would ssh do?",
+        "options": [
+          "Print REMOTE HOST IDENTIFICATION HAS CHANGED! and refuse to continue",
+          "Ask whether to trust the new key and continue on yes",
+          "Connect and quietly replace the saved key",
+          "Connect, but turn off password logins for safety"
+        ],
+        "answer": 0,
+        "explanation": "ssh compares the offered key with the saved one."
+      },
+      {
+        "type": "choice",
+        "prompt": "The fingerprint the administrator read you matches the saved key. What do you do?",
+        "options": [
+          "Delete the known_hosts line and connect again",
+          "Accept the new key, since the name is right",
+          "Keep the known_hosts line and report a possible man in the middle",
+          "Regenerate your own key pair and retry"
+        ],
+        "answer": 2,
+        "explanation": "The offered key isn't the real one, so the warning is doing its job."
+      }
+    ],
+    "Part 5: Read your own client's banner": [
+      {
+        "type": "choice",
+        "prompt": "In SSH-2.0-OpenSSH_9.6p1 Ubuntu-..., what is SSH-2.0?",
+        "options": [
+          "The protocol version",
+          "The software version",
+          "The Ubuntu package build",
+          "The key exchange method"
+        ],
+        "answer": 0,
+        "explanation": "OpenSSH_9.6p1 is the software version; the part after the space is the comment holding the Ubuntu package build."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who learns all three parts of your banner, and when?",
+        "options": [
+          "Only servers you have logged in to, after authentication",
+          "Only your own machine, in the client's debug log",
+          "Every server you connect to, before encryption starts",
+          "Nobody, because the banner is encrypted end to end"
+        ],
+        "answer": 2,
+        "explanation": "The version exchange comes before key exchange."
+      }
+    ],
+    "Part 6: Write a practice server configuration": [
+      {
+        "type": "fill",
+        "prompt": "How many numbered lines does cat -n print for sshd_practice?",
+        "accepted": [
+          "5",
+          "five"
+        ],
+        "explanation": "HostKey, PasswordAuthentication, PermitRootLogin, AllowUsers, MaxAuthTries."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does sshd_practice need the HostKey ./practice_host_key line?",
+        "options": [
+          "Without it sshd looks for system host keys in /etc/ssh, which only root can read",
+          "Without it sshd allows password logins whatever the file says",
+          "Without it sshd listens on every port instead of 22",
+          "Without it sshd -t skips the file and checks nothing"
+        ],
+        "answer": 0,
+        "explanation": "It points sshd at the practice host key from Part 4."
+      }
+    ],
+    "Part 7: Validate the file with `sshd -t`": [
+      {
+        "type": "fill",
+        "prompt": "What exit status does sshd -t -f sshd_practice report for the valid file?",
+        "accepted": [
+          "0",
+          "exit status: 0"
+        ],
+        "explanation": "No output and exit status 0 means the file is valid."
+      },
+      {
+        "type": "choice",
+        "prompt": "On WSL2 only, what does the supplied data show for a broken file?",
+        "options": [
+          "A blank screen and exit status 0",
+          "A list of every valid keyword",
+          "A prompt asking whether to fix the line",
+          "A message naming the file and the line"
+        ],
+        "answer": 3,
+        "explanation": "Parts 7 to 9 need the server program, so WSL2 learners use the lesson's outputs."
+      }
+    ],
+    "Part 8: Catch a bad value": [
+      {
+        "type": "fill",
+        "prompt": "What does sshd say about line 6? Give the unsupported value it names.",
+        "accepted": [
+          "sometimes",
+          "unsupported option sometimes"
+        ],
+        "explanation": "sshd_practice line 6: unsupported option \"sometimes\". It exits non-zero."
+      },
+      {
+        "type": "choice",
+        "prompt": "An earlier line already set the keyword. Why does the duplicate bad line still fail?",
+        "options": [
+          "sshd always uses the last value of a keyword, so line 6 wins",
+          "OpenSSH checks the value before it decides whether the keyword was already set",
+          "sshd reads the file twice and fails on any duplicate keyword",
+          "The earlier line is ignored because it has no value"
+        ],
+        "answer": 1,
+        "explanation": "This is the error sshd -t exists to catch before a reload. After sed removes the line, the check passes again."
+      }
+    ],
+    "Part 9: Prove the effective settings with `sshd -T`": [
+      {
+        "type": "choice",
+        "prompt": "Which two of the five values did you not set yourself?",
+        "options": [
+          "strictmodes yes and allowagentforwarding yes",
+          "passwordauthentication no and permitrootlogin no",
+          "maxauthtries 3 and strictmodes yes",
+          "permitrootlogin no and allowagentforwarding yes"
+        ],
+        "answer": 0,
+        "explanation": "Both come from defaults."
+      },
+      {
+        "type": "choice",
+        "prompt": "What line would a hardened config add, based on these values?",
+        "options": [
+          "StrictModes no",
+          "AllowAgentForwarding no",
+          "MaxAuthTries 10",
+          "PermitRootLogin yes"
+        ],
+        "answer": 1,
+        "explanation": "allowagentforwarding yes means clients may forward their agents. StrictModes yes is already the safe default."
+      },
+      {
+        "type": "fill",
+        "prompt": "What maxauthtries value does sshd -T print?",
+        "accepted": [
+          "3",
+          "maxauthtries 3"
+        ],
+        "explanation": "You set MaxAuthTries 3 in Part 6."
+      }
+    ],
+    "Part 10: Review two RDP exposures": [
+      {
+        "type": "choice",
+        "prompt": "Which machine is far worse?",
+        "options": [
+          "Machine B: Windows 11 with NLA on behind the VPN",
+          "Both are equal, because both have RDP turned on",
+          "Neither is at risk while passwords are strong",
+          "Machine A: internet-facing 3389, NLA off, no updates since 2018"
+        ],
+        "answer": 3,
+        "explanation": "A is open to password guessing and to BlueKeep with no password at all, and a login gives an interactive desktop."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is Machine B's main remaining risk?",
+        "options": [
+          "A stolen VPN login, which MFA makes much harder",
+          "BlueKeep, because NLA is on",
+          "Port 3389 forwarded from the internet",
+          "No updates since 2018"
+        ],
+        "answer": 0,
+        "explanation": "B already follows the defenses."
+      },
+      {
+        "type": "self",
+        "prompt": "List the defenses you'd recommend for Machine A.",
+        "expected": "Remove the port forward and reach it only through the VPN; patch it, or replace it if it can't be patched; turn NLA on; require MFA; lock out and alert on repeated failed logins.",
+        "explanation": "If your answer names only password guessing, reread \"RDP: a remote Windows desktop\"."
+      }
+    ]
+  }
+}

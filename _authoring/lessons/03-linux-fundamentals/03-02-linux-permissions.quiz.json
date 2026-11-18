@@ -1,0 +1,386 @@
+{
+ "lesson": "linux-permissions",
+ "sections": {
+  "Users, groups and ordinary permissions": [
+   {
+    "type": "choice",
+    "prompt": "A file shows -rw-r----- with owner maria and group lab. Ahmed is in lab; Chen isn't. What can each do?",
+    "options": [
+     "Ahmed can read and change it; Chen can only read it",
+     "Ahmed can read but not change it; Chen gets no access",
+     "Both can read it; only maria and root can change it",
+     "Ahmed gets no access; Chen can read it as others"
+    ],
+    "answer": 1,
+    "explanation": "Ahmed is in lab, so the group set r-- applies: read only. Chen is neither owner nor in the group, so the others set --- applies."
+   },
+   {
+    "type": "choice",
+    "prompt": "A user has write permission on a file but not on the directory it's in. What can they do?",
+    "options": [
+     "Change its contents, but not delete it",
+     "Delete it, but not change its contents",
+     "Both change its contents and delete it",
+     "Neither change its contents nor delete it"
+    ],
+    "answer": 0,
+    "explanation": "Writing to the file needs write on the file. Deleting it changes the directory's list of names, which needs write on the directory."
+   },
+   {
+    "type": "fill",
+    "prompt": "A program requests mode 666 for a new file and the umask is 077. What numeric mode does the file get?",
+    "accepted": [
+     "600",
+     "0600"
+    ],
+    "explanation": "The umask 077 removes every group and others bit from 666, leaving rw-------."
+   },
+   {
+    "type": "choice",
+    "prompt": "You own a file. The owner set lacks write, but the others set has it. Can you write to the file?",
+    "options": [
+     "Yes: the kernel falls through to the others set",
+     "No: the kernel checks only the owner set for you",
+     "Yes: an owner can always write to their own files",
+     "Only if you are also in the file's group"
+    ],
+    "answer": 1,
+    "explanation": "The kernel picks one set (owner, else group, else others) and never falls through to a later set."
+   }
+  ],
+  "Special permissions": [
+   {
+    "type": "choice",
+    "prompt": "In -rwsr-xr-x, what does the s mean?",
+    "options": [
+     "Setgid: it runs with the file group's privileges",
+     "Sticky: only the owner may delete or rename it",
+     "Shared: every user may write to the file",
+     "Setuid: it runs with the file owner's privileges"
+    ],
+    "answer": 3,
+    "explanation": "The s in the owner's execute position is the setuid bit. If the owner is root, the program runs as root whoever starts it."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does /tmp need the sticky bit when everyone can write to it?",
+    "options": [
+     "To stop users deleting each other's files",
+     "To stop users reading each other's files",
+     "To make new files inherit the group of /tmp",
+     "To make programs saved there run as root"
+    ],
+    "answer": 0,
+    "explanation": "Without it anyone could delete or rename anyone's files there. The sticky bit limits that to each file's owner, the directory's owner and root."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why was removing the setuid bit an effective temporary mitigation for the pkexec flaw?",
+    "options": [
+     "It stopped every user from being able to run pkexec",
+     "It deleted the vulnerable code from the pkexec file",
+     "pkexec then ran as the user, so the flaw gave no root",
+     "It forced pkexec to ask for the root password first"
+    ],
+    "answer": 2,
+    "explanation": "The flaw mattered because pkexec ran as root. Without setuid it runs with the ordinary user's own privileges."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which find test matches files that are setuid, setgid or both?",
+    "options": [
+     "-perm /6000",
+     "-perm -6000",
+     "-perm -0002",
+     "-perm -1000"
+    ],
+    "answer": 0,
+    "explanation": "A / before the mode means any of these bits. A - means all of them, so -perm -6000 needs both bits."
+   }
+  ],
+  "Changing permissions safely": [
+   {
+    "type": "choice",
+    "prompt": "Why can't an ordinary user use chown to give one of their files to another user?",
+    "options": [
+     "The file must first be made world-writable",
+     "The other user must be in the file's group",
+     "Only a privileged process may change a file's owner",
+     "chown changes only the group, never the owner"
+    ],
+    "answer": 2,
+    "explanation": "Otherwise users could hand files to others, for example to dodge disk quotas or make someone else look responsible."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which pair are both ways sudo is safer than logging in as root?",
+    "options": [
+     "Root for one command only; it records who ran what",
+     "It needs no password; it hides the commands you run",
+     "It turns off the umask; it skips the file permissions",
+     "It makes you UID 0 for the whole session; it is faster"
+    ],
+    "answer": 0,
+    "explanation": "Sudo grants root for one command instead of a session, its policy can allow only specific commands, and it records who ran what."
+   },
+   {
+    "type": "choice",
+    "prompt": "chmod -R 644 project left nobody able to get into the folder. Which single command would have set files and folders correctly?",
+    "options": [
+     "chmod -R 755 project",
+     "chmod -R 700 project",
+     "chmod 644 project",
+     "chmod -R u=rwX,go=rX project"
+    ],
+    "answer": 3,
+    "explanation": "644 has no x, and on a directory x is the permission to enter it. Capital X gives execute only to directories and to files that were already executable."
+   },
+   {
+    "type": "choice",
+    "prompt": "What happens if you run sudo usermod -G genome learner without the -a?",
+    "options": [
+     "The command fails because -a is required",
+     "-G replaces the account's other extra groups",
+     "learner is added to genome, as with -aG",
+     "The genome group is created if it is missing"
+    ],
+    "answer": 1,
+    "explanation": "-a means append. Without it, -G sets the list of extra groups to just the ones named."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: who you are, and where that's recorded": [
+   {
+    "type": "format",
+    "prompt": "What UID does id show for your account?",
+    "pattern": "^[0-9]{1,10}$",
+    "example": "1000",
+    "explanation": "Your own number. The first person on a Debian or Ubuntu machine is usually 1000."
+   },
+   {
+    "type": "fill",
+    "prompt": "What is in the third field of the getent passwd root line?",
+    "accepted": [
+     "0",
+     "zero"
+    ],
+    "explanation": "The third field is the UID, and root is UID 0."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why is cat /etc/shadow refused for your account?",
+    "options": [
+     "Its others set is --- and you're not its owner or in its group",
+     "The file is empty until root sets a first password",
+     "Only the shadow command can read that file",
+     "Ordinary accounts can't run cat on files in /etc"
+    ],
+    "answer": 0,
+    "explanation": "/etc/shadow is -rw-r----- root shadow. If it prints, you're working as root: type exit first."
+   },
+   {
+    "type": "self",
+    "prompt": "Who is in the member list that getent group sudo prints?",
+    "expected": "Your own account name, possibly with others, after sudo:x:27: (or nothing if the system uses wheel instead).",
+    "explanation": "The member list is how you find out who a group really contains."
+   }
+  ],
+  "Part 2: the umask and new files": [
+   {
+    "type": "format",
+    "prompt": "What did the first umask print?",
+    "pattern": "^[0-7]{3,4}$",
+    "example": "0022",
+    "explanation": "WSL2 prints 0022; an Ubuntu 24.04 Desktop terminal prints 0002."
+   },
+   {
+    "type": "choice",
+    "prompt": "With umask 0022, what do a.txt and d1 show?",
+    "options": [
+     "-rw-rw-r-- and drwxrwxr-x",
+     "-rw-r--r-- and drwxr-xr-x",
+     "-rw------- and drwx------",
+     "-rwxr-xr-x and drwxr-xr-x"
+    ],
+    "answer": 1,
+    "explanation": "666 and 777 minus group and others write. With 0002 you'd see -rw-rw-r-- and drwxrwxr-x."
+   },
+   {
+    "type": "fill",
+    "prompt": "After umask 077, what mode string does ls -l show for b.txt?",
+    "accepted": [
+     "-rw-------",
+     "rw-------"
+    ],
+    "explanation": "Every group and others bit is removed. If it differs, b.txt existed already: the umask applies only at creation."
+   }
+  ],
+  "Part 3: the directory decides who can delete": [
+   {
+    "type": "choice",
+    "prompt": "You own note.txt and can write to it. Why is the first rm refused?",
+    "options": [
+     "note.txt has no write bit, so rm can't remove it",
+     "rm always needs sudo inside a folder you made",
+     "The file is open in another program and locked",
+     "box has no write bit for you, and deleting changes box"
+    ],
+    "answer": 3,
+    "explanation": "Deleting changes the directory's list of names. chmod u-w box took away your write permission on the directory."
+   },
+   {
+    "type": "choice",
+    "prompt": "If the first rm succeeds anyway, what are the two likely causes?",
+    "options": [
+     "You're root, or you're in a Windows folder under /mnt/c",
+     "The umask was 0002, or the file was empty",
+     "box has the sticky bit, or note.txt is setuid",
+     "You ran chmod -R, or you used a capital X"
+    ],
+    "answer": 0,
+    "explanation": "Root bypasses the check, and Windows drives don't enforce Linux permission bits by default."
+   }
+  ],
+  "Part 4: chmod, numeric and symbolic": [
+   {
+    "type": "self",
+    "prompt": "Which numeric and which symbolic command made a.txt readable and writable by you alone?",
+    "expected": "chmod 600 a.txt, then chmod go= a.txt or chmod go-rw a.txt. Each leaves -rw-------.",
+    "explanation": "Numeric sets an exact final state; symbolic changes only what you name."
+   },
+   {
+    "type": "choice",
+    "prompt": "After chmod -R u=rwX,g=rX,o= proj, what do the folders and data.txt show?",
+    "options": [
+     "drwxr-x--- and -rwxr-x---",
+     "drw-r----- and -rw-r-----",
+     "drwxr-x--- and -rw-r-----",
+     "drwxrwx--- and -rw-rw----"
+    ],
+    "answer": 2,
+    "explanation": "Capital X adds execute only where it's needed to enter a folder. A small x would have marked data.txt as a program."
+   }
+  ],
+  "Part 5: a setuid baseline and world-writable folders": [
+   {
+    "type": "format",
+    "prompt": "What count did wc -l print for your setuid baseline?",
+    "pattern": "^[0-9]{1,4}( .*)?$",
+    "example": "14 /home/learner/m3lab/setuid-baseline.txt",
+    "explanation": "The count varies by distribution and by what's installed. The point is a saved baseline to compare against later."
+   },
+   {
+    "type": "choice",
+    "prompt": "How does the -perm /6000 count compare with the baseline count?",
+    "options": [
+     "At least as large, because it adds setgid files",
+     "Always smaller, because it needs both bits set",
+     "Always equal, because /6000 means setuid only",
+     "Unrelated, because it searches only /tmp"
+    ],
+    "answer": 0,
+    "explanation": "/6000 matches setuid, setgid or both, so it includes every setuid file and more."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does the final t in drwxrwxrwt on /tmp mean?",
+    "options": [
+     "Temporary: the folder is emptied at every boot",
+     "Trusted: programs in it run with root's rights",
+     "Sticky: users can't delete each other's files",
+     "Text: only text files may be saved in it"
+    ],
+    "answer": 2,
+    "explanation": "d is a directory, rwx three times means everyone can list, create and enter, and t is the sticky bit."
+   },
+   {
+    "type": "self",
+    "prompt": "What did the last find (world-writable folders without the sticky bit) print?",
+    "expected": "On the Ubuntu 24.04 lab guest: nothing. In WSL2: the Windows drive folders such as /mnt/c, and /tmp/.X11-unix.",
+    "explanation": "Any other folder is a finding to explain with ls -ld and its owner, not something to fix blindly."
+   }
+  ],
+  "Part 6: a shared folder with setgid": [
+   {
+    "type": "choice",
+    "prompt": "What does ls -ld team show after chmod 2750 team?",
+    "options": [
+     "drwxr-s--- with group adm",
+     "drwxr-x--- with group adm",
+     "drwxr-s--- with your own group",
+     "drwxrws--- with group adm"
+    ],
+    "answer": 0,
+    "explanation": "2750 is setgid plus rwx for you, r-x for the group and nothing for others. The s sits in the group's execute place."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does plan.txt show group adm though you never set it?",
+    "options": [
+     "The umask sets every new file's group to adm",
+     "chown :adm on the folder also ran on the file",
+     "adm is your primary group in /etc/passwd",
+     "It inherited the folder's group through setgid"
+    ],
+    "answer": 3,
+    "explanation": "On a directory, setgid makes new files inherit the directory's group instead of the creator's own primary group."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why is chown root team/plan.txt refused while chown :adm team worked?",
+    "options": [
+     "plan.txt is setgid, and chown refuses setgid files",
+     "Only root changes owners; you may set groups you belong to",
+     "team has no write bit for others, so chown is blocked",
+     "The file is too new; chown waits for the umask"
+    ],
+    "answer": 1,
+    "explanation": "Only a privileged process may change a file's owner. A file's owner may change its group, but only to a group they belong to."
+   }
+  ],
+  "Part 7: your sudo policy": [
+   {
+    "type": "self",
+    "prompt": "Summarize in one sentence what your account may do with sudo.",
+    "expected": "For example: \"My account may run any command as root after entering my password,\" or \"My account may not use sudo.\" Either is correct if it matches your sudo -l output.",
+    "explanation": "sudo -k afterwards makes sudo forget your password, so the next sudo command asks again."
+   }
+  ],
+  "Part 8: a group, an account and a real shared folder": [
+   {
+    "type": "choice",
+    "prompt": "What does ls -ld /srv/projects/genome show after the chown and chmod 2770?",
+    "options": [
+     "drwxrws--- owned by root, group genome",
+     "drwxrwx--- owned by root, group genome",
+     "drwxrws--- owned by labtest, group genome",
+     "drwxrwsrwt owned by root, group genome"
+    ],
+    "answer": 0,
+    "explanation": "2770 is setgid on the directory plus full access for owner and group, nothing for others."
+   },
+   {
+    "type": "fill",
+    "prompt": "What group does from-labtest.txt get?",
+    "accepted": [
+     "genome",
+     "group genome"
+    ],
+    "explanation": "The setgid bit on the folder gives each new file the group genome. If it's labtest's own group, the 2 was missing from the mode."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why is the last ls, without sudo, refused?",
+    "options": [
+     "labtest owns the folder and has locked it",
+     "You aren't in genome, so the others set --- applies",
+     "The setgid bit blocks listing by everyone",
+     "ls always needs sudo under /srv"
+    ],
+    "answer": 1,
+    "explanation": "That's the point: nobody outside the group can read the research. Restore the snapshot when you're done."
+   }
+  ]
+ }
+}

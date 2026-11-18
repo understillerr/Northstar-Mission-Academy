@@ -1,0 +1,161 @@
+{
+  "module": "25",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "A scan proposes Internal for a summary file. Who decides the final label?",
+      "options": [
+        "The data owner, who knows the context",
+        "The scanning tool, from its pattern counts",
+        "The security team that ran the scan",
+        "Whoever saved the file last"
+      ],
+      "answer": 0,
+      "explanation": "The scan cannot see context, such as small counts that point to individuals.",
+      "lesson": "data-lifecycle"
+    },
+    {
+      "type": "choice",
+      "prompt": "An export is past its retention period but under a legal hold. What happens?",
+      "options": [
+        "It is deleted on the schedule's date",
+        "It is pseudonymized and kept",
+        "It is kept until counsel releases the hold",
+        "It is moved to an unowned folder"
+      ],
+      "answer": 2,
+      "explanation": "A legal hold overrides the schedule.",
+      "lesson": "data-lifecycle"
+    },
+    {
+      "type": "choice",
+      "prompt": "A server disk held plaintext before its encryption was turned on. Is crypto erase enough?",
+      "options": [
+        "No: Destroy it, or Purge by another technique",
+        "Yes: erasing the keys covers all its data",
+        "Yes, once the key slots are verified empty",
+        "No: overwrite it three times and reuse it"
+      ],
+      "answer": 0,
+      "explanation": "Erasing the keys leaves the earlier plaintext readable.",
+      "lesson": "data-lifecycle"
+    },
+    {
+      "type": "choice",
+      "prompt": "A role has table-wide SELECT and email is then revoked as a column. What can the role read?",
+      "options": [
+        "Every column except email",
+        "Only the columns granted before",
+        "Every column, email included",
+        "No columns until it reconnects"
+      ],
+      "answer": 2,
+      "explanation": "A column revoke leaves the table-level grant in place.",
+      "lesson": "database-and-dlp"
+    },
+    {
+      "type": "choice",
+      "prompt": "Row security is on and a role has no policy. What does it see?",
+      "options": [
+        "No rows",
+        "Every row",
+        "Only its own rows",
+        "An error"
+      ],
+      "answer": 0,
+      "explanation": "Default deny; owners bypass it unless it is forced.",
+      "lesson": "database-and-dlp"
+    },
+    {
+      "type": "choice",
+      "prompt": "A copied export had one row removed. Which DLP detector still catches it?",
+      "options": [
+        "The whole-file fingerprint",
+        "Nothing: one change defeats all detectors",
+        "The pattern detector, with no keyword",
+        "Exact data match on the remaining IDs"
+      ],
+      "answer": 3,
+      "explanation": "The fingerprint broke when the file's hash changed.",
+      "lesson": "database-and-dlp"
+    },
+    {
+      "type": "choice",
+      "prompt": "SPF fails at a mailing list host, but the original DKIM signature still verifies aligned. What does DMARC say?",
+      "options": [
+        "Fail",
+        "Pass",
+        "Quarantine",
+        "None"
+      ],
+      "answer": 1,
+      "explanation": "One aligned pass is enough for DMARC.",
+      "lesson": "spf-dkim-dmarc"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why publish p=none and read aggregate reports before p=reject?",
+      "options": [
+        "To find every legitimate sender first",
+        "To give receivers time to cache it",
+        "Because reject needs two DKIM keys",
+        "Because none blocks spoofs while testing"
+      ],
+      "answer": 0,
+      "explanation": "Enforcing early risks rejecting real mail from a sender nobody listed.",
+      "lesson": "spf-dkim-dmarc"
+    },
+    {
+      "type": "choice",
+      "prompt": "A delegated Files.Read.All grant reaches whose files?",
+      "options": [
+        "Every file in the tenant",
+        "Only files the signed-in user can read",
+        "Only files the admin approved",
+        "No files until sites are assigned"
+      ],
+      "answer": 1,
+      "explanation": "An application permission would reach every file, with no user.",
+      "lesson": "mailbox-risks"
+    },
+    {
+      "type": "choice",
+      "prompt": "An illicit app holds a user's consent grant. Does a password reset stop it?",
+      "options": [
+        "Yes: it cancels the app's tokens",
+        "Yes, once MFA is also required",
+        "No, but it expires in 24 hours",
+        "No: revoke the grant and remove the app"
+      ],
+      "answer": 3,
+      "explanation": "The app holds its own consent grant.",
+      "lesson": "mailbox-risks"
+    },
+    {
+      "type": "choice",
+      "prompt": "A device last checked in 34 days ago. Why does compliance fail it?",
+      "options": [
+        "Its report is too old to trust",
+        "Its OS must be reinstalled",
+        "Its MDM enrollment has expired",
+        "Its owner left the company"
+      ],
+      "answer": 0,
+      "explanation": "Intune's validity period is 30 days by default.",
+      "lesson": "endpoint-management"
+    },
+    {
+      "type": "choice",
+      "prompt": "A personal phone with a work profile is stolen. Which action fits?",
+      "options": [
+        "Wipe: factory reset to remove everything",
+        "Locate it and send the police its position",
+        "Retire: remove the work profile, keep personal data",
+        "No action until it checks in again"
+      ],
+      "answer": 2,
+      "explanation": "A full wipe would erase the owner's personal data too.",
+      "lesson": "endpoint-management"
+    }
+  ]
+}

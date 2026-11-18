@@ -1,0 +1,313 @@
+{
+  "lesson": "cia-and-risk",
+  "sections": {
+    "Confidentiality, integrity and availability": [
+      {
+        "type": "choice",
+        "prompt": "A hospital's records system is up and accurate, but a cleaner photographs a patient chart left on a desk. Which property failed?",
+        "options": [
+          "Integrity",
+          "Confidentiality",
+          "Availability"
+        ],
+        "answer": 1,
+        "explanation": "Someone unauthorized saw patient information. The system's integrity and availability were never affected."
+      },
+      {
+        "type": "choice",
+        "prompt": "An attacker can't read a company's payroll file but deletes it, and the last backup is a month old. Which properties are affected?",
+        "options": [
+          "Confidentiality and integrity",
+          "Confidentiality only",
+          "Availability only",
+          "Integrity and availability"
+        ],
+        "answer": 3,
+        "explanation": "Deleting the file is improper destruction (integrity), and staff can't get to the current payroll data (availability). Confidentiality isn't affected because the attacker couldn't read the file."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can an integrity failure be more dangerous than an outage, even though the outage is more visible?",
+        "options": [
+          "It always affects more people than an outage does",
+          "It can only be caused by a skilled attacker",
+          "It can go unnoticed while people decide on bad data",
+          "It cannot be fixed by restoring a backup"
+        ],
+        "answer": 2,
+        "explanation": "An outage is visible right away, so people react. A quiet change can sit undetected while people keep making decisions on wrong information."
+      },
+      {
+        "type": "fill",
+        "prompt": "Confidentiality, integrity and availability are usually called the ___ (two words).",
+        "accepted": [
+          "CIA triad",
+          "the CIA triad",
+          "CIA"
+        ],
+        "explanation": "Security professionals call the three properties the CIA triad (nothing to do with the intelligence agency)."
+      }
+    ],
+    "Threats, vulnerabilities and exploits": [
+      {
+        "type": "choice",
+        "prompt": "A company's server room is in a flood-zone basement and a heavy storm hits. Is there an exploit?",
+        "options": [
+          "Yes: the storm itself is the exploit",
+          "No: a flood is not a deliberate act",
+          "Yes: the basement location is the exploit"
+        ],
+        "answer": 1,
+        "explanation": "Threat: the storm and flooding. Vulnerability: the flood-prone basement. Exploits are deliberate methods; a flood is a natural event, so there is no exploit."
+      },
+      {
+        "type": "choice",
+        "prompt": "Is \"the attackers\" a threat, a vulnerability or an exploit?",
+        "options": [
+          "A threat",
+          "A vulnerability",
+          "An exploit"
+        ],
+        "answer": 0,
+        "explanation": "The attackers are the source of potential harm. In Equifax, the unpatched portal was the vulnerability and their attack code was the exploit."
+      },
+      {
+        "type": "fill",
+        "prompt": "Equifax's dispute portal was not patched against an Apache Struts flaw. What CVE number tracks that flaw?",
+        "accepted": [
+          "CVE-2017-5638",
+          "2017-5638"
+        ],
+        "explanation": "The flaw is tracked as CVE-2017-5638. The Apache Struts project disclosed it and released the fix on March 7, 2017."
+      },
+      {
+        "type": "fill",
+        "prompt": "According to GAO, how many days after the Apache Struts fix was released did attackers first get into the Equifax portal?",
+        "accepted": [
+          "3",
+          "three",
+          "3 days"
+        ],
+        "explanation": "The fix came out on March 7, 2017, and attackers first got in on March 10, 2017: three days later."
+      }
+    ],
+    "Risk and uncertainty": [
+      {
+        "type": "choice",
+        "prompt": "A vulnerability exists on a laptop that is powered off and locked in a safe. Why is the risk low?",
+        "options": [
+          "The vulnerability has already been patched",
+          "Laptops in a safe hold no valuable data",
+          "No threat can reach the vulnerability"
+        ],
+        "answer": 2,
+        "explanation": "Risk needs a threat, a vulnerability the threat can reach and something of value. With the laptop off and locked away, no threat has a path to the vulnerability."
+      },
+      {
+        "type": "fill",
+        "prompt": "NIST describes risk as a combination of likelihood and ___.",
+        "accepted": [
+          "impact",
+          "the impact"
+        ],
+        "explanation": "Impact is how much harm the event would cause; likelihood is how probable it is. You need both."
+      },
+      {
+        "type": "fill",
+        "prompt": "Using the lesson's 1-to-5 scales, what risk score do likelihood 4 and impact 5 give?",
+        "accepted": [
+          "20",
+          "twenty"
+        ],
+        "explanation": "Multiply the two: 4 x 5 = 20. That is Risk C in the worked example, ranked first."
+      },
+      {
+        "type": "choice",
+        "prompt": "You honestly think a likelihood is somewhere between 2 and 4. What should you tell your manager?",
+        "options": [
+          "3, the middle of the range",
+          "4, to be on the safe side",
+          "Nothing until you are certain",
+          "The range and why"
+        ],
+        "answer": 3,
+        "explanation": "Tell them the range and the reason, for example \"Between 2 and 4; higher if this system is reachable from the internet, which we have not confirmed.\" A confident number that hides uncertainty is worse than an honest range."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: name the property": [
+      {
+        "type": "choice",
+        "prompt": "Item 1: A ransomware gang encrypts a clinic's patient files and threatens to publish copies.",
+        "options": [
+          "Availability only",
+          "Confidentiality only",
+          "Availability and confidentiality",
+          "Integrity and availability"
+        ],
+        "answer": 2,
+        "explanation": "Availability (files encrypted) and confidentiality (copies taken and threatened to be published)."
+      },
+      {
+        "type": "choice",
+        "prompt": "Item 2: A storm knocks out power to a small business with no backup generator, and its website goes down.",
+        "options": [
+          "Confidentiality",
+          "Integrity",
+          "Availability"
+        ],
+        "answer": 2,
+        "explanation": "Availability. Nothing was seen or changed; the site was just unreachable."
+      },
+      {
+        "type": "choice",
+        "prompt": "Item 3: A former employee who still has access edits product prices on the company website.",
+        "options": [
+          "Confidentiality",
+          "Integrity",
+          "Availability"
+        ],
+        "answer": 1,
+        "explanation": "Integrity. The prices were changed improperly. (It also points to a process vulnerability: the former employee's access wasn't removed.)"
+      },
+      {
+        "type": "choice",
+        "prompt": "Item 4: A nurse emails a patient's test results to a different patient with a similar name.",
+        "options": [
+          "Confidentiality",
+          "Integrity",
+          "Availability"
+        ],
+        "answer": 0,
+        "explanation": "Confidentiality. Someone who wasn't authorized saw the results. Nothing was changed or made unreachable, and there was no attacker."
+      },
+      {
+        "type": "choice",
+        "prompt": "Item 5: A faulty update sets every customer's account balance to zero. The site stays up and nobody outside sees anything.",
+        "options": [
+          "Confidentiality",
+          "Integrity",
+          "Availability"
+        ],
+        "answer": 1,
+        "explanation": "Integrity. The balances were changed improperly, by accident. If you also thought of availability because customers can't see their true balance, that's a reasonable point, but the root failure is the improper change."
+      }
+    ],
+    "Part 2: write your own failures": [
+      {
+        "type": "self",
+        "prompt": "Item 6: Paste your three failures (confidentiality, integrity, availability) for one system you use, and the property that matters most.",
+        "expected": "Each example passes the seen, changed or unreachable test for the property you wrote it under, and at least one involves no attacker. Sample for a school portal: a teacher shares a screen showing another student's grades (confidentiality, no attacker); a student who guessed a teacher's password changes a grade (integrity); the portal is down for maintenance the night coursework is due (availability, no attacker).",
+        "explanation": "There is no single right answer. If one of your examples fits a different property better than the one you wrote it for, rewrite it."
+      }
+    ],
+    "Part 3: threat, vulnerability, exploit": [
+      {
+        "type": "choice",
+        "prompt": "Item 7: The file-sharing site accepts the default password \"admin\". What is the vulnerability?",
+        "options": [
+          "The person searching the internet",
+          "The unchanged default password",
+          "Logging in with \"admin\""
+        ],
+        "answer": 1,
+        "explanation": "Threat: the person on the internet searching for exposed systems. Vulnerability: the unchanged default password on the management page. Exploit: logging in with \"admin.\""
+      },
+      {
+        "type": "choice",
+        "prompt": "Item 8: Colonial Pipeline. Which CIA property failed?",
+        "options": [
+          "Confidentiality",
+          "Integrity",
+          "Availability"
+        ],
+        "answer": 2,
+        "explanation": "Availability, because the pipeline was shut down for several days. The vulnerability was an old remote-access account protected only by a password, with no second check."
+      },
+      {
+        "type": "choice",
+        "prompt": "Item 9: A researcher deletes a shared folder by mistake; the last backup is a week old. What is the exploit?",
+        "options": [
+          "The deletion of the shared folder",
+          "Making backups only once a week",
+          "None: nobody deliberately used it"
+        ],
+        "answer": 2,
+        "explanation": "Threat: an honest mistake. Vulnerability: backups made only once a week. Exploit: none, because nobody deliberately used the weakness."
+      }
+    ],
+    "Part 4: score and rank": [
+      {
+        "type": "choice",
+        "prompt": "In your first ranking of risks 10, 11 and 12, which one comes last?",
+        "options": [
+          "Risk 10",
+          "Risk 11",
+          "Risk 12"
+        ],
+        "answer": 1,
+        "explanation": "Risk 11 (the public kiosk, about 2 to 6) is last. Risks 12 (about 16 to 20) and 10 (about 15 to 20) come first, close together."
+      },
+      {
+        "type": "self",
+        "prompt": "Paste your row for risk 10 (likelihood, impact, score, one unknown).",
+        "expected": "Likelihood 3 to 4 (drives fail and there is no backup), impact 5 (ten years of irreplaceable data), score about 15 to 20. Unknown: the drive's age and health.",
+        "explanation": "A point away from the key is a good result if your ranking and reasons match. If your ranking differs, compare the \"Why\" columns, not the numbers."
+      }
+    ],
+    "Part 5: update when facts change": [
+      {
+        "type": "fill",
+        "prompt": "Item 13: The drive in risk 10 is eight years old and logged read errors. What is its new score?",
+        "accepted": [
+          "25",
+          "25 out of 25",
+          "25/25"
+        ],
+        "explanation": "Likelihood goes up to 5; impact stays 5, so the score is 25."
+      },
+      {
+        "type": "choice",
+        "prompt": "Item 14: Staff logins turn out to require a phone code after the password. What changes for risk 12?",
+        "options": [
+          "Likelihood goes down",
+          "Impact goes down",
+          "Both go down",
+          "Nothing changes"
+        ],
+        "answer": 1,
+        "explanation": "A stolen password alone no longer opens internal systems, so impact drops to about 2 to 3. Staff will still be fooled as often, so likelihood stays 4 to 5."
+      },
+      {
+        "type": "choice",
+        "prompt": "Item 15: The kiosk in risk 11 is on the same network as the research systems. What changes?",
+        "options": [
+          "Impact goes up",
+          "Likelihood goes up",
+          "Both go up",
+          "Nothing changes"
+        ],
+        "answer": 0,
+        "explanation": "Harmful software on the kiosk could now reach research systems, so impact rises to about 3 to 4. Likelihood stays 2 to 3."
+      },
+      {
+        "type": "choice",
+        "prompt": "Item 16: After the new facts, which risk is first?",
+        "options": [
+          "Risk 10",
+          "Risk 11",
+          "Risk 12"
+        ],
+        "answer": 0,
+        "explanation": "Risk 10 is first by a clear margin (25), then 12 and 11 close together."
+      },
+      {
+        "type": "self",
+        "prompt": "Item 16: Paste your two or three sentence note to Northstar's IT lead.",
+        "expected": "It names one risk, gives a score or range, gives a reason someone could argue with, and states one thing you still don't know. Sample: \"The top risk is the single storage drive holding our only copy of ten years of research data. I score it 25 out of 25: the drive is eight years old and already logging errors, and losing it would be unrecoverable. I don't yet know how long a full copy would take or whether any older partial copies exist.\"",
+        "explanation": "Self-check: compare your note with the four things a good note does."
+      }
+    ]
+  }
+}

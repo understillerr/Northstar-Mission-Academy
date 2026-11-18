@@ -1,0 +1,40 @@
+<!-- Local rules: Northstar lab, Lesson 14.3 -->
+<group name="nslab,replay,sysmon,">
+
+  <rule id="100200" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="Channel">^Microsoft-Windows-Sysmon/Operational$</field>
+    <description>Replayed Sysmon event $(EventID) on $(Hostname)</description>
+  </rule>
+
+  <rule id="100201" level="12">
+    <if_sid>100200</if_sid>
+    <field name="EventID">^13$</field>
+    <field name="TargetObject" type="pcre2">(?i)\\Services\\EventLog\\Start$</field>
+    <field name="Details">0x00000004</field>
+    <description>Event Log service start type set to Disabled by $(Image)</description>
+  </rule>
+
+  <rule id="100202" level="0">
+    <if_sid>100200</if_sid>
+    <field name="EventID">^10$</field>
+    <description>Replayed Sysmon event 10 (process access): tuned out, not alerted</description>
+  </rule>
+
+  <rule id="100203" level="8">
+    <if_sid>100202</if_sid>
+    <field name="TargetImage" type="pcre2">(?i)\\lsass\.exe$</field>
+    <description>Process access to LSASS by $(SourceImage), rights $(GrantedAccess)</description>
+  </rule>
+
+</group>
+
+<group name="nslab,tuning,">
+
+  <rule id="100210" level="0">
+    <if_sid>531</if_sid>
+    <match>/usr/src/linux-headers-</match>
+    <description>WSL2 kernel headers mount is read-only and always full: not alerted</description>
+  </rule>
+
+</group>

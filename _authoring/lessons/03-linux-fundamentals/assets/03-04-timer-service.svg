@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="480" viewBox="0 0 860 480" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How systemd decides what runs and when. logrotate.timer, enabled by a link in timers.target.wants, fires daily between 00:00 and 01:00 local time and starts logrotate.service, the unit with the same name; that service runs ExecStart= /usr/sbin/logrotate and, with no User= line, runs as root. On the right, the folders systemd reads: /etc/systemd/system beats /run/systemd/system, which beats /usr/lib/systemd/system, and drop-in .conf files in a folder named after the unit plus .d are merged on top.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="480" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">A timer starts a service; folders decide which file counts</text>
+<rect x="30" y="62" width="220" height="58" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="140" y="84" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">timers.target.wants/</text>
+<text x="140" y="104" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">link here = enabled at boot</text>
+<line x1="140" y1="120" x2="140" y2="146" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="30" y="148" width="220" height="130" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="140" y="172" font-size="14" text-anchor="middle" font-weight="bold" fill="#175cd3" font-family="Consolas, Courier New, monospace">logrotate.timer</text>
+<text x="44" y="198" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">[Timer]</text>
+<text x="44" y="218" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">OnCalendar=daily</text>
+<text x="44" y="238" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">AccuracySec=1h</text>
+<text x="44" y="258" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Persistent=true</text>
+<text x="140" y="300" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">fires 00:00 to 01:00, server's own time zone</text>
+<line x1="250" y1="212" x2="300" y2="212" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="275" y="200" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">starts</text>
+<text x="275" y="232" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">by name</text>
+<rect x="302" y="148" width="236" height="130" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="420" y="172" font-size="14" text-anchor="middle" font-weight="bold" fill="#b54708" font-family="Consolas, Courier New, monospace">logrotate.service</text>
+<text x="316" y="198" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">[Service]</text>
+<text x="316" y="218" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Type=oneshot</text>
+<text x="316" y="238" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">ExecStart=/usr/sbin/logrotate</text>
+<text x="316" y="258" font-size="12" text-anchor="start" font-weight="normal" fill="#b42318" font-family="Consolas, Courier New, monospace">(no User= line)</text>
+<text x="420" y="300" font-size="11" text-anchor="middle" font-weight="normal" fill="#b42318">runs once, exits; as root</text>
+<line x1="420" y1="278" x2="420" y2="330" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="302" y="332" width="236" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="420" y="355" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">journal</text>
+<text x="420" y="375" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">journalctl -u logrotate.service</text>
+<text x="140" y="345" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Questions for every unit:</text>
+<text x="140" y="370" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">What runs? (ExecStart=)</text>
+<text x="140" y="390" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">When? (OnCalendar=, windows)</text>
+<text x="140" y="410" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">As whom? (User=, else root)</text>
+<text x="140" y="430" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Which package? (dpkg -S)</text>
+<rect x="570" y="62" width="262" height="326" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="1"/>
+<text x="701" y="86" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Same unit name in two folders?</text>
+<text x="701" y="104" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">the higher one wins</text>
+<rect x="586" y="120" width="230" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="701" y="144" font-size="12" text-anchor="middle" font-weight="bold" fill="#b42318" font-family="Consolas, Courier New, monospace">/etc/systemd/system/</text>
+<text x="701" y="163" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">administrator</text>
+<rect x="586" y="192" width="230" height="56" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="701" y="216" font-size="12" text-anchor="middle" font-weight="bold" fill="#b54708" font-family="Consolas, Courier New, monospace">/run/systemd/system/</text>
+<text x="701" y="235" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">runtime, gone at reboot</text>
+<rect x="586" y="264" width="230" height="56" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="701" y="288" font-size="12" text-anchor="middle" font-weight="bold" fill="#175cd3" font-family="Consolas, Courier New, monospace">/usr/lib/systemd/system/</text>
+<text x="701" y="307" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">installed by packages</text>
+<rect x="586" y="340" width="230" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="701" y="358" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">NAME.service.d/*.conf</text>
+<text x="701" y="374" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">drop-ins merged on top</text>
+<text x="430" y="458" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">systemctl cat NAME prints the file systemd really uses, then any drop-ins, each under its path.</text>
+</svg>

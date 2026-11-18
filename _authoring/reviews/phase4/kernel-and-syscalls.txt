@@ -1,0 +1,27 @@
+REVIEW RECORD kernel-and-syscalls (Lesson 2.4, The kernel boundary)
+DATE: 2026-11-17
+CHECK 1: PASS 26 facts sourced in this chat (ld.so, ldd, open, syscalls, vdso, strace and Bash 5.2 from Ubuntu 24.04's manual pages; Microsoft and gnu.org pages through WebFetch); nothing to change
+CHECK 2: PASS 18 blocks run on the device VM and in Owner's WSL2 with carried shell state: the cat trace, the /etc/shadow EACCES trace, the missing-file ENOENT trace, ldd /bin/ls (same four libraries), the fake ls and fake date order tests, stat of /usr/bin and /tmp, and the LD_* and /lib/x86_64-linux-gnu checks all match the lesson; strace -c totals 118 calls, 14 errors in WSL2, exactly as printed (VM: 125 and 14); PATH differs by machine as the lesson says (the Desktop Commander environment adds Windows folders, so its 33-folder count was not comparable); the bare "sudo apt install strace" fence was not run (needs a password)
+CHECK 3: FIXED answers re-derived (6 section checks, 8 Try it parts, 26 quiz items, 3 module-test items); quiz 0:4 1:3 2:3 3:2 (12 choice), unchanged; module test (this lesson) was 0,2,0 (two of three on index 0), now 0,2,3: the LD_LIBRARY_PATH question's correct option moved to the last place, options reordered only
+CHECK 4: FIXED comments true (strace -e, -c, -o, tail, tr, stat -c, type -a, mkdir -p, chmod +x, rm -r checked by running and against the 24.04 manual pages); no em dash; 13 Sources links resolve (3 gnu.org pages through WebFetch); minutes 70 plausible (Try it 35); "Two consequences follow:" introduced three bullets; Try it answers 4, 6 and 7 rendered as broken inline code (3-space indent): reindented; picture added; questions 4 to 6 numbered correctly now (renderer fix). Not changed: the bare ``` fence holding "sudo apt install strace" has no comment line (the P7 decision on bare install fences)
+CHECK 5: PASS module check, see boot-trust.txt
+CHECK 6: PASS no carried items for Module 2
+FIXES:
+- 02-04-kernel-and-syscalls.md: "Two consequences follow:" -> "Three consequences follow:" (the list has three bullets)
+- 02-04-kernel-and-syscalls.md Try it answers 4, 6, 7: the **Linux** labels, bash blocks, text blocks and the paragraphs after them reindented from 3 to 4 spaces, stray extra spaces before each output's first line removed; mdrender now gives 29 <pre> blocks and no broken code
+- 02-04-kernel-and-syscalls.md: picture after "System calls: the only door": assets/02-04-kernel-boundary.svg (drawn in this chat), alt text and lead-in sentence
+- module-test.json: LD_LIBRARY_PATH question, answer index 0 -> 3 (options reordered, no wording change)
+SOURCES:
+- "The system call is the fundamental interface between an application and the Linux kernel"; glibc wrappers: syscalls(2), Ubuntu 24.04 manpages 6.7-2 (read on the VM)
+- AT_FDCWD means relative to the current directory; EACCES and ENOENT meanings: open(2), same package
+- vDSO is a small shared library the kernel maps into every user-space program: vdso(7), same package
+- library search order for names without a slash (DT_RPATH if no DT_RUNPATH, LD_LIBRARY_PATH, DT_RUNPATH, /etc/ld.so.cache, /lib then /usr/lib); secure-execution mode for set-user-ID/set-group-ID binaries ignores LD_LIBRARY_PATH and restricts LD_PRELOAD; LD_PRELOAD loads objects before all others to override functions: ld.so(8), same package
+- never use ldd on an untrusted executable; use objdump -p | grep NEEDED (direct dependencies only): ldd(1), same package
+- strace writes its trace to standard error or the -o file; -p attaches to a running process: strace(1), Ubuntu 24.04 strace 6.8
+- Bash command search: function, then builtin, then hash table and PATH, error and status 127; aliases checked on the first word; a null PATH entry (leading, trailing or double colon) is the current directory: bash(1), Ubuntu 24.04 bash 5.2.21 (read on the VM), and https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Variables.html (WebFetch summary)
+- DLL search order: application folder at step 7, PATH last; safe DLL search mode enabled by default moves the current folder later; an attacker who controls a searched folder can plant a DLL: https://learn.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-search-order (WebFetch summary)
+- give a fully qualified path wherever possible; safe DLL search mode on by default since XP SP2: https://learn.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-security (WebFetch summary)
+- appendWindowsPath default true: https://learn.microsoft.com/en-us/windows/wsl/wsl-config (WebFetch summary)
+- links: 10 of 13 return 200 from the author's PC; the three gnu.org pages opened through WebFetch
+FOR OWNER: none
+VERIFY LATER: none

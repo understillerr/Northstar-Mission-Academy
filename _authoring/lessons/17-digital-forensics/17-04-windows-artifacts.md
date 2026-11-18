@@ -1,0 +1,621 @@
+---
+id: windows-artifacts
+title: Windows and application artifacts
+module: 17
+uses:
+  - windows-services
+concepts:
+  - Registry, browser and application artifacts
+  - Processes, services and network artifacts
+minutes: 85
+status: draft
+verified: 2026-11-05
+---
+
+# Windows and application artifacts
+
+## Why this matters
+
+In a 2011 Florida murder trial, prosecutors told the jury that someone at the defendant's home had visited a website about chloroform 84 times. The number came from a report produced by CacheBack, a browser-history tool. After testifying, its developer, John Bradley, found that the figure was wrong: the site in question had been visited once. An earlier police analysis with a different tool, NetAnalysis, had shown a single visit all along. The New York Times reported in July 2011 that Bradley had alerted prosecutors and that the jury never heard the correction.
+
+Windows and its applications leave an enormous number of records behind: registry entries, browser databases, execution traces, scheduled tasks, event logs. Each one was built for some purpose other than forensics, each has quirks, and tools that parse them can be wrong. This lesson covers the records that matter most in a Windows investigation, what each one can and can't prove, and how to check a tool's answer against the raw data instead of reading a report aloud.
+
+## Before you start
+
+This lesson builds on these:
+
+- Processes, services, scheduled tasks, the registry and Run keys, from [Processes, services and persistence points](lesson:windows-services).
+- Windows event logs and events 4688 (process created) and 7045 (service installed), from [Windows logging and Sysmon](lesson:windows-logging).
+- Live acquisition and the order of volatility, from [Acquiring disks and memory](lesson:acquisition), and filesystem timestamps and timestomping, from [Filesystem artifacts and timelines](lesson:filesystem-artifacts).
+- Northstar's portal incident: the lookalike page mpatel opened from ws21, and the persistence found on portal01, from [Scoping and building a timeline](lesson:incident-scoping) and [Eradication and recovery](lesson:eradication).
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 (its built-in `sqlite3` module); nothing in this lesson needs root or the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
+
+## What you'll be able to do
+
+- Name the main Windows artifacts, where they live and whether each shows that a program ran or only that a file existed.
+- Read a browser history database read-only and turn its rows into a UTC timeline.
+- Analyze a scheduled task's definition and test its claims against event logs.
+- Tie a live connection snapshot to the process and service behind it, and say what it does and doesn't show.
+
+## Registry, browser and application artifacts
+
+### The problem
+
+Lesson 16.2 placed mpatel's visit to the lookalike portal at 08:43 to 08:44 UTC from proxy logs. Proxy logs show traffic from an address. They don't show who was at the keyboard, which page was open, or whether the visit came from a link or was typed. jlee has ws21's disk image from November 4. What on that disk can confirm the visit from ws21's side, and what else would show what ran on the machine?
+
+### Traces built for something else
+
+A **forensic artifact** is any trace a system or application leaves behind that records past activity, even though recording evidence wasn't its purpose. A browser keeps history so it can suggest addresses as you type; Windows keeps execution traces to start programs faster or check compatibility. That's why artifacts are both valuable and tricky: each records exactly what its designers needed and no more, and the details change between versions.
+
+The registry is the first place to look. A **registry hive** is a group of registry keys and values stored in its own file, loaded when Windows starts or a user signs in. Microsoft's documentation lists the machine-wide hives (SAM, SECURITY, SOFTWARE, SYSTEM, and DEFAULT for the settings used when no user is signed in) with their files in `%SystemRoot%\System32\Config`, and each user has their own hive, `NTUSER.DAT`, in their profile folder. On a disk image you read these files directly with a registry parser; you don't need the machine to run. Copy each hive with the transaction log files beside it (for example `SYSTEM.LOG1` and `SYSTEM.LOG2`): Windows writes changes there first, so they can hold data not yet in the hive file itself, and registry parsers can replay them. Every key also carries a last write time: Microsoft's documentation for `RegQueryInfoKey` describes it as the last time the key or any of its values was modified. Values have no time of their own, so a key's last write time tells you something in that key changed, not which value.
+
+Investigators group artifacts by what they can prove. **Evidence of execution** is an artifact that shows a program actually ran, as opposed to one that only shows a file was present on the system. The difference matters: "the attacker's tool was on the server" and "the attacker's tool ran on the server" are different findings. Three Windows artifacts come up in nearly every case, and they differ exactly on this point:
+
+| Artifact | Where it lives | What it records | Shows execution? |
+|---|---|---|---|
+| Prefetch file | `%SystemRoot%\Prefetch\NAME.EXE-<hash>.pf` | Executable name, run count, last run time (several on newer Windows), files used at start-up | Yes, when Prefetch is enabled |
+| Amcache | `C:\Windows\AppCompat\Programs\Amcache.hve` | Path, size and a SHA-1 hash of executables and drivers, installed programs | Sometimes; many entries only show presence |
+| Shimcache | The SYSTEM hive, `...\Control\Session Manager\AppCompatCache` | Path and the file's last-modified time | Not on Windows 10 and later; presence only |
+
+- A **Prefetch file** is a file Windows creates when a program runs, recording the program's name, how many times it ran and when it last ran, so later starts can be faster. The Forensics Wiki notes that a Prefetch file's own creation time marks the first run and its modification time the most recent one; Magnet Forensics notes Windows 8 and later keep up to eight run times inside. Two cautions on those times: TrustedSec notes Windows writes the snapshot about ten seconds after the program starts, and if a .pf file was deleted and later recreated, its creation time marks the first run since then, not the first run ever. Prefetch can be turned off (the `EnablePrefetcher` value in the SYSTEM hive), so an empty Prefetch folder proves nothing by itself. Servers matter most here: TrustedSec and Belkasoft both warn that Prefetch files may be missing on Windows servers, where the feature is commonly disabled. On a server like portal01, read `EnablePrefetcher` from the image's SYSTEM hive before you read anything into a missing .pf file, and expect to lean on event logs and live-response output instead.
+- **Amcache** is a registry hive file in which Windows records metadata about executables, drivers and installed programs for application compatibility. Kaspersky's 2025 analysis notes that its SHA-1 covers only the first 31,457,280 bytes (30 MiB) of a file, and that many entries only confirm the file was present, with no record of whether or when it ran. ANSSI's detailed study of the AmCache is the reference when you need the exceptions.
+- **Shimcache** (the AppCompatCache) is a list in the SYSTEM hive of executables Windows checked for compatibility, with each file's path and last-modified time. Cyber Triage's 2025 guide sums up its limits: at most 1,024 entries, no execution time, run count or user, written to the registry only at a clean restart or shutdown, and not proof of execution on Windows 10 and later.
+
+Applications keep their own records. A **browser history database** is the file in which a browser records the addresses a user visited and when. Chromium-based browsers, including Chrome and Microsoft Edge, use an SQLite database named `History` in the user's profile, with a `urls` table (one row per address, with a visit count) and a `visits` table (one row per visit). SANS's guide to Chrome forensics notes that visit times are stored as microseconds since midnight UTC on January 1, 1601, so every time needs converting before it means anything. Most other tools count from the Unix epoch instead, midnight UTC on January 1, 1970, and 11,644,473,600 seconds separate the two starting points. To convert by hand, divide the stored value by 1,000,000 to get seconds, subtract 11,644,473,600, and you have ordinary Unix seconds that any date function can read.
+
+The usual tools for these are free and mostly Windows programs: Eric Zimmerman's PECmd (Prefetch), AmcacheParser and AppCompatCacheParser, RegRipper for hives, and Hindsight for Chromium history (a Python tool installed with `pip`, so it isn't tied to Windows). None of them is used here, and no real Windows hive is printed in this lesson; running them on a lab VM's own artifacts is on the course's checklist.
+
+### Worked example: mpatel's browser history
+
+The script below builds a small made-up `History` database for mpatel on ws21, using a subset of the real tables and columns. In a real case you'd copy `History` from the disk image together with any companion file beside it: `History-journal`, or `History-wal` and `History-shm` if the browser had SQLite's write-ahead log (WAL) switched on, which Chromium's source controls with a feature setting. Both kinds of companion file can hold recent changes that aren't in the main file yet. Then it records the file's hash:
+
+**Linux**
+
+```bash
+# Make the lab folder and move into it (-p: no error if it already exists)
+mkdir -p ~/m17lab/win && cd ~/m17lab/win
+# Write make-history.py: builds History, a made-up Chromium-style browser history database for mpatel on ws21
+cat > make-history.py <<'EOF'
+#!/usr/bin/env python3
+"""Teaching builder for Lesson 17.4: writes History, a made-up browser history database
+for mpatel on ws21, using a subset of the tables and columns Chromium-based browsers
+(Chrome, Microsoft Edge) use. Times are microseconds since 1601-01-01 UTC."""
+import os, sqlite3
+from datetime import datetime, timedelta, timezone
+
+def webkit(text):
+    t = datetime.strptime(text, '%Y-%m-%d %H:%M:%S.%f').replace(tzinfo=timezone.utc)
+    return (t - datetime(1601, 1, 1, tzinfo=timezone.utc)) // timedelta(microseconds=1)
+
+URLS = [(1, 'https://intranet.lab.test/', 'Northstar intranet'),
+        (2, 'https://portal.lab.test.account-verify.example/login', 'Northstar Research Portal - Sign in'),
+        (3, 'https://portal.lab.test.account-verify.example/login/verify', 'Verifying your account'),
+        (4, 'https://portal.lab.test/', 'Northstar Research Portal'),
+        (5, 'https://intranet.lab.test/news', 'News')]
+VISITS = [(1, 1, '2026-11-02 16:05:12.901', 0), (2, 1, '2026-11-03 08:20:07.412', 0),
+          (3, 2, '2026-11-03 08:43:51.208', 0), (4, 3, '2026-11-03 08:44:19.655', 3),
+          (5, 4, '2026-11-03 08:44:20.031', 4), (6, 5, '2026-11-03 09:02:44.870', 2)]
+if os.path.exists('History'):
+    os.remove('History')
+db = sqlite3.connect('History')
+db.execute('CREATE TABLE urls(id INTEGER PRIMARY KEY, url LONGVARCHAR, title LONGVARCHAR, '
+           'visit_count INTEGER DEFAULT 0 NOT NULL, typed_count INTEGER DEFAULT 0 NOT NULL, '
+           'last_visit_time INTEGER NOT NULL, hidden INTEGER DEFAULT 0 NOT NULL)')
+db.execute('CREATE TABLE visits(id INTEGER PRIMARY KEY, url INTEGER NOT NULL, '
+           'visit_time INTEGER NOT NULL, from_visit INTEGER)')
+for uid, url, title in URLS:
+    mine = [v for v in VISITS if v[1] == uid]
+    db.execute('INSERT INTO urls VALUES (?,?,?,?,0,?,0)',
+               (uid, url, title, len(mine), max(webkit(v[2]) for v in mine)))
+for vid, uid, when, src in VISITS:
+    db.execute('INSERT INTO visits VALUES (?,?,?,?)', (vid, uid, webkit(when), src))
+db.commit()
+db.close()
+print('wrote History')
+EOF
+# Build it
+python3 make-history.py
+# Record the database's hash before anything reads it
+sha256sum History > history.sha256
+# Show the recorded hash
+cat history.sha256
+```
+
+```text
+wrote History
+9477004a678f0c513951f412609c409c1bb8a4e01cca94cc360a6629cdf1070d  History
+```
+
+Your digest will probably differ: SQLite records its own version number in the file's header, so the same script gives different bytes on different systems. What matters is that the digest you record now still verifies after the reader runs. The builder counts microseconds with whole-number arithmetic (`// timedelta(microseconds=1)`, how many whole microseconds fit in the gap) rather than `total_seconds() * 1000000`: Python's documentation warns that `total_seconds()` loses microsecond accuracy over spans longer than about 270 years, and 1601 to 2026 is 425.
+
+The reader below opens the database read-only, converts every visit time to UTC, and shows which earlier visit led to each one. Three pieces do the work. `sqlite3.connect('file:History?mode=ro', uri=True)` passes the name as a URI, a `file:` address with options after the `?`; `uri=True` tells Python to read it that way, and without it Python would treat the whole string as a file name and create a new, empty database with that odd name. The query's `JOIN urls u ON u.id = v.url` pairs each `visits` row with the `urls` row whose `id` it points to, so each visit prints with its address. And `utc()` adds the stored number of microseconds to midnight on January 1, 1601 with `timedelta`, then cuts the last three digits off the text (`[:-3]`) so times show to the millisecond:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m17lab/win
+# Write history.py: lists every visit oldest first, with UTC times and the visit that led to it (opens the database read-only)
+cat > history.py <<'EOF'
+#!/usr/bin/env python3
+"""Teaching reader for Lesson 17.4: lists every visit in a Chromium-style History
+database, oldest first, with UTC times and the visit that led to it. Opens the
+database read-only. Real tools: Hindsight, or any SQLite browser on a copy."""
+import sqlite3, sys
+from datetime import datetime, timedelta
+
+def utc(webkit):
+    return (datetime(1601, 1, 1) + timedelta(microseconds=webkit)).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]
+
+db = sqlite3.connect('file:%s?mode=ro' % sys.argv[1], uri=True)
+rows = db.execute('SELECT v.id, v.visit_time, u.url, v.from_visit FROM visits v '
+                  'JOIN urls u ON u.id = v.url ORDER BY v.visit_time').fetchall()
+for vid, when, url, src in rows:
+    print('%s  visit %d  %s%s' % (utc(when), vid, url, '  (from visit %d)' % src if src else ''))
+print('\nPer-URL summary (urls table):')
+for url, count, last in db.execute('SELECT url, visit_count, last_visit_time FROM urls ORDER BY id'):
+    print('  %d visit(s), last %s  %s' % (count, utc(last), url))
+EOF
+# List the visits
+python3 history.py History
+# Confirm reading it changed nothing
+sha256sum -c history.sha256
+```
+
+```text
+2026-11-02 16:05:12.901  visit 1  https://intranet.lab.test/
+2026-11-03 08:20:07.412  visit 2  https://intranet.lab.test/
+2026-11-03 08:43:51.208  visit 3  https://portal.lab.test.account-verify.example/login
+2026-11-03 08:44:19.655  visit 4  https://portal.lab.test.account-verify.example/login/verify  (from visit 3)
+2026-11-03 08:44:20.031  visit 5  https://portal.lab.test/  (from visit 4)
+2026-11-03 09:02:44.870  visit 6  https://intranet.lab.test/news  (from visit 2)
+
+Per-URL summary (urls table):
+  2 visit(s), last 2026-11-03 08:20:07.412  https://intranet.lab.test/
+  1 visit(s), last 2026-11-03 08:43:51.208  https://portal.lab.test.account-verify.example/login
+  1 visit(s), last 2026-11-03 08:44:19.655  https://portal.lab.test.account-verify.example/login/verify
+  1 visit(s), last 2026-11-03 08:44:20.031  https://portal.lab.test/
+  1 visit(s), last 2026-11-03 09:02:44.870  https://intranet.lab.test/news
+History: OK
+```
+
+Lined up with the proxy log from Lesson 16.2:
+
+- **08:43:51.208**: visit 3 to the lookalike's `/login` page. The proxy logged a GET to the same host at 08:43:51. No `from visit`, so it didn't follow another page in the browser. That fits a link clicked in the email program, but a typed address or a bookmark also has no `from_visit`. A real `History` file can settle it with a `transition` column this teaching database leaves out: Chromium's source defines core value 0 as a clicked link and 1 as an address typed in the address bar, and adds a qualifier flag when the page was opened from an external application.
+- **08:44:19.655**: visit 4 to `/login/verify`, which came from visit 3. The proxy logged a POST at 08:44:19. The history doesn't record the form or what was typed; it records that the page after the form loaded.
+- **08:44:20.031**: visit 5 to the real portal, from visit 4. Less than half a second later, the lookalike sent the browser to the genuine site, so mpatel would have seen the real portal and probably thought nothing of it.
+
+Two independent sources, recorded by different systems, agree to the second. That's much stronger than either alone. And the hash check at the end shows the read-only reader didn't change the file.
+
+Notice the per-URL summary too. The `urls` table says the intranet home page was visited twice; the `visits` table has the two rows to prove it. The summary is a convenience field the browser maintains. When a count matters, as it did in the 2011 trial, count the underlying rows yourself, and if two tools disagree, go back to the raw data to find out why.
+
+### Check your understanding
+
+1. Shimcache on portal01 lists `C:\ProgramData\PortalSync\updater.exe`. What can you conclude from that alone, and which artifact would you check next to show it ran?
+2. The `visits` table shows visit 4 came from visit 3. What does that add to the proxy log, and what does the history still not tell you?
+3. Why does the reader open `History` with `mode=ro`, and why copy any `History-journal` or `History-wal` file along with it?
+
+## Processes, services and network artifacts
+
+### The problem
+
+Lesson 16.5 found four attacker items on portal01 by comparing it with its baseline, including a scheduled task named `PortalSync` and a service named `PortalUpdater`. Eradication needed only to know they existed. The investigation needs more: when each was created, by which account, what it runs, and whether it was doing anything when the evidence was collected. The answers are spread across the task's own definition file, the event logs and the live-response commands jdoe ran on November 4 before portal01 was rebuilt.
+
+### Configuration, events and snapshots
+
+Persistence on Windows leaves three kinds of trace, and they fail in different ways:
+
+- **Configuration.** Every scheduled task is defined by an XML file under `C:\Windows\System32\Tasks`, in the format Microsoft documents as the Task Scheduler schema, and Windows also registers each task under the SOFTWARE hive's `Schedule\TaskCache` key, so an examiner checks both; services are defined under the SYSTEM hive's `Services` key (Lesson 7.4). Configuration says what will run, as whom, and when. But some of it is just text the creator supplied. The schema's `RegistrationInfo` element holds an author, a description and "the date and time when the task is registered", and nothing stops a task's author from writing a misleading description or a date that fits in. Treat those fields like a file's modification time in Lesson 17.3: a claim to test.
+- **Events.** Event logs record when things happened, by whom, if the right auditing was on. Lesson 7.5 covered 4688 (a process was created, with its command line only if that policy is enabled) and 7045 (a service was installed, in the System log). Event 4698 in the Security log records that a scheduled task was created, with the task's name and its XML, but Microsoft lists it under the "Audit Other Object Access Events" subcategory, so it exists only where that auditing was turned on. Logs also roll over, so old events disappear.
+- **Snapshots.** Commands run during live acquisition (`netstat -ano` for connections and the process ID behind each, `tasklist /svc` for which services run in which process) show the state at one moment. They're volatile: nothing on disk records them afterward, which is why Lesson 17.2 puts them near the top of the order of volatility. They show what was happening when the command ran, not what happened before or after.
+
+Each source covers a gap in the others. Configuration says what the task does but not when it really arrived. Events say when, if they exist. A snapshot ties a running connection to a process, but only at the moment it was taken.
+
+### Worked example: PortalSync and PortalUpdater
+
+The files below are made up for this lesson: portal01's task file for `PortalSync`, the relevant lines from an export of its Security and System logs for 11:30 to 12:15 UTC on November 3 (one line per event, in a simple CSV rather than the real EVTX format), and jdoe's `netstat -ano` and `tasklist /svc` output from November 4. The teaching tool reads the task file, tests its registration date against event 4698, and builds one UTC timeline with the connection snapshot resolved to a service:
+
+**Linux**
+
+```bash
+# Make a folder for portal01's evidence and move into it
+mkdir -p ~/m17lab/win/portal01 && cd ~/m17lab/win/portal01
+# Write PortalSync.xml: the scheduled task file (made up)
+cat > PortalSync.xml <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made-up training artifact: portal01's C:\Windows\System32\Tasks\PortalSync -->
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Date>2024-06-11T09:00:00</Date>
+    <Author>NORTHSTAR\svc-web</Author>
+    <Description>Synchronizes portal thumbnails</Description>
+    <URI>\PortalSync</URI>
+  </RegistrationInfo>
+  <Triggers>
+    <TimeTrigger>
+      <Repetition><Interval>PT30M</Interval></Repetition>
+      <StartBoundary>2026-11-03T11:40:00Z</StartBoundary>
+      <Enabled>true</Enabled>
+    </TimeTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author"><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal>
+  </Principals>
+  <Settings><Hidden>true</Hidden></Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>powershell.exe</Command>
+      <Arguments>-NoProfile -WindowStyle Hidden -File C:\ProgramData\PortalSync\sync.ps1</Arguments>
+    </Exec>
+  </Actions>
+</Task>
+EOF
+# Write events.csv: the exported event log lines (time, log, event ID, details)
+cat > events.csv <<'EOF'
+time_utc,log,id,detail
+2026-11-03T11:38:52Z,Security,4688,SubjectUserName=svc-backup2 NewProcessName=C:\Windows\System32\schtasks.exe CommandLine=schtasks.exe /create /tn PortalSync /xml C:\ProgramData\PortalSync\task.xml
+2026-11-03T11:38:53Z,Security,4698,SubjectUserName=svc-backup2 TaskName=\PortalSync
+2026-11-03T11:40:00Z,Security,4688,SubjectUserName=PORTAL01$ NewProcessName=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe ParentProcessName=C:\Windows\System32\svchost.exe
+2026-11-03T11:40:03Z,System,7045,ServiceName=PortalUpdater ImagePath=C:\ProgramData\PortalSync\updater.exe StartType=auto start AccountName=LocalSystem
+2026-11-03T12:10:00Z,Security,4688,SubjectUserName=PORTAL01$ NewProcessName=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe ParentProcessName=C:\Windows\System32\svchost.exe
+EOF
+# Write netstat.txt: the live-response connection list (netstat -ano)
+cat > netstat.txt <<'EOF'
+# Made-up training artifact: netstat -ano on portal01, run by jdoe 2026-11-04T13:20:41Z
+  Proto  Local Address          Foreign Address        State           PID
+  TCP    0.0.0.0:443            0.0.0.0:0              LISTENING       4
+  TCP    10.20.40.15:443        10.20.30.43:52011      ESTABLISHED     4
+  TCP    10.20.40.15:51544      203.0.113.77:443       SYN_SENT        4412
+EOF
+# Write tasklist.txt: the live-response process list (tasklist /svc)
+cat > tasklist.txt <<'EOF'
+# Made-up training artifact: tasklist /svc on portal01, run by jdoe 2026-11-04T13:20:44Z
+Image Name                     PID Services
+========================= ======== ============================================
+System                           4 N/A
+w3wp.exe                      3120 N/A
+updater.exe                   4412 PortalUpdater
+EOF
+# Go back to the lab folder
+cd ~/m17lab/win
+# Write portal01.py: reads the task file, events and snapshot, checks the task's claimed date against event 4698, and prints one UTC timeline
+cat > portal01.py <<'EOF'
+#!/usr/bin/env python3
+"""Teaching tool for Lesson 17.4: reads a scheduled task's XML file, the exported
+event lines and a live-response connection snapshot from one host, checks the task's
+claimed registration date against event 4698, and prints one UTC timeline."""
+import csv, re, sys, xml.etree.ElementTree as ET
+from datetime import datetime
+
+folder = sys.argv[1]
+ns = {'t': 'http://schemas.microsoft.com/windows/2004/02/mit/task'}
+task = ET.parse(folder + '/PortalSync.xml').getroot()
+get = lambda path: task.findtext(path, default='', namespaces=ns)
+claimed = get('t:RegistrationInfo/t:Date')
+print('Task %s (from the task file)' % get('t:RegistrationInfo/t:URI'))
+print('  claims: registered %s by %s, "%s"' % (claimed, get('t:RegistrationInfo/t:Author'),
+                                             get('t:RegistrationInfo/t:Description')))
+print('  runs as %s, run level %s, hidden %s' % (get('t:Principals/t:Principal/t:UserId'),
+      get('t:Principals/t:Principal/t:RunLevel'), get('t:Settings/t:Hidden')))
+print('  every %s from %s' % (get('t:Triggers/t:TimeTrigger/t:Repetition/t:Interval'),
+                             get('t:Triggers/t:TimeTrigger/t:StartBoundary')))
+print('  action: %s %s' % (get('t:Actions/t:Exec/t:Command'), get('t:Actions/t:Exec/t:Arguments')))
+
+events = list(csv.DictReader(open(folder + '/events.csv')))
+created = [e for e in events if e['id'] == '4698' and 'TaskName=\\PortalSync' in e['detail']]
+if created:
+    real = datetime.strptime(created[0]['time_utc'], '%Y-%m-%dT%H:%M:%SZ')
+    days = (real - datetime.strptime(claimed, '%Y-%m-%dT%H:%M:%S')).days
+    print('  CHECK: event 4698 says it was created %s (%s); the file\'s date is %d days earlier'
+          % (created[0]['time_utc'], created[0]['detail'].split()[0], days))
+else:
+    print('  CHECK: no event 4698 for this task; the registration date cannot be tested')
+
+timeline = [(e['time_utc'], '%s %s  %s' % (e['log'], e['id'], e['detail'])) for e in events]
+services = {}
+for line in open(folder + '/tasklist.txt'):
+    m = re.match(r'(\S+)\s+(\d+)\s+(\S+)$', line.strip())
+    if m:
+        services[m.group(2)] = '%s (%s)' % (m.group(1), m.group(3))
+when = re.search(r'run by \S+ (\S+)', open(folder + '/netstat.txt').read()).group(1)
+for line in open(folder + '/netstat.txt'):
+    f = line.split()
+    if f and f[0] == 'TCP' and not f[2].startswith(('0.0.0.0', '10.')):
+        timeline.append((when, 'netstat  %s -> %s %s, PID %s = %s'
+                         % (f[1], f[2], f[3], f[4], services.get(f[4], 'unknown'))))
+print('\nTimeline (UTC):')
+for t, text in sorted(timeline):
+    print(' ', t, text)
+EOF
+# Build portal01's timeline from its folder
+python3 portal01.py portal01
+```
+
+```text
+Task \PortalSync (from the task file)
+  claims: registered 2024-06-11T09:00:00 by NORTHSTAR\svc-web, "Synchronizes portal thumbnails"
+  runs as S-1-5-18, run level HighestAvailable, hidden true
+  every PT30M from 2026-11-03T11:40:00Z
+  action: powershell.exe -NoProfile -WindowStyle Hidden -File C:\ProgramData\PortalSync\sync.ps1
+  CHECK: event 4698 says it was created 2026-11-03T11:38:53Z (SubjectUserName=svc-backup2); the file's date is 875 days earlier
+
+Timeline (UTC):
+  2026-11-03T11:38:52Z Security 4688  SubjectUserName=svc-backup2 NewProcessName=C:\Windows\System32\schtasks.exe CommandLine=schtasks.exe /create /tn PortalSync /xml C:\ProgramData\PortalSync\task.xml
+  2026-11-03T11:38:53Z Security 4698  SubjectUserName=svc-backup2 TaskName=\PortalSync
+  2026-11-03T11:40:00Z Security 4688  SubjectUserName=PORTAL01$ NewProcessName=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe ParentProcessName=C:\Windows\System32\svchost.exe
+  2026-11-03T11:40:03Z System 7045  ServiceName=PortalUpdater ImagePath=C:\ProgramData\PortalSync\updater.exe StartType=auto start AccountName=LocalSystem
+  2026-11-03T12:10:00Z Security 4688  SubjectUserName=PORTAL01$ NewProcessName=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe ParentProcessName=C:\Windows\System32\svchost.exe
+  2026-11-04T13:20:41Z netstat  10.20.40.15:51544 -> 203.0.113.77:443 SYN_SENT, PID 4412 = updater.exe (PortalUpdater)
+```
+
+How the tool works, briefly: it reads the XML with Python's `xml.etree.ElementTree`, naming each element with the task schema's namespace (the `t:` prefix), reads the CSV with `csv.DictReader` so each line becomes a dictionary keyed by the header row, and matches each `tasklist` line with a regular expression to map a PID to its image name and service. Two shortcuts to know before you trust it. It adds only connections whose foreign address doesn't start with `0.0.0.0` or `10.`, which hides the inbound web connection from 10.20.30.43 here and, on a real case, would hide movement between internal hosts, so read `netstat.txt` itself too. And the CSV is a stand-in: real Windows logs are binary `.evtx` files, read with Event Viewer, `Get-WinEvent` or a parser such as EvtxECmd. In the snapshot, `netstat -a` lists all connections and listening ports, `-n` shows numbers instead of names and `-o` adds the owning process ID. PID 4 is the System process; it owns port 443 because Windows' kernel-mode HTTP driver, HTTP.sys, accepts web connections on IIS's behalf. In the task file, `PT30M` is an ISO 8601 duration: a period of 30 minutes.
+
+Start with the task. It claims to have been registered on June 11, 2024, by `NORTHSTAR\svc-web`, to synchronize thumbnails. Event 4698 says it was created at 11:38:53 UTC on November 3, 2026, by `svc-backup2`, the administrator account Lesson 16.5 identified as the attacker's. The date and author in the file are false; the event, which Windows wrote itself, is the record to trust. The rest of the definition matters too: it runs as `S-1-5-18` (the LocalSystem account, Windows' most privileged built-in identity), with the highest available run level, every 30 minutes, hidden from the Task Scheduler window, starting a hidden PowerShell window running a script in `C:\ProgramData`.
+
+Then the timeline:
+
+- 11:38:52, a process event records `schtasks.exe /create /tn PortalSync /xml ...` run by `svc-backup2`. The task was imported from a prepared XML file, which explains where the 2024 date came from: it was in the file.
+- 11:38:53, event 4698: the task was created.
+- 11:40:00 and 12:10:00, PowerShell started by `svchost.exe`, the process that hosts the Task Scheduler service, as `PORTAL01$`, the computer's own account (how LocalSystem appears in these events), exactly on the task's 30-minute schedule. That's evidence of execution: the task really ran. This export kept only the fields shown. Command-line logging was on (the 11:38:52 event carries one), so the real 4688 events for these runs would also carry PowerShell's command line, naming `sync.ps1` and tying each run to PortalSync directly. Ask for the full events, and for a copy of `sync.ps1`.
+- 11:40:03, event 7045: the service `PortalUpdater` was installed, running `updater.exe` from the same folder as LocalSystem.
+- November 4, 13:20:41, jdoe's snapshot: process 4412 was trying to connect to `203.0.113.77` on port 443, and `tasklist /svc` says process 4412 is `updater.exe`, hosting the `PortalUpdater` service.
+
+The connection state is `SYN_SENT` (the connection states from [TCP, UDP and ports](lesson:tcp-udp)): portal01 had sent the first packet of a TCP connection (the SYN) and was still waiting for a reply; a refusal (a reset) would have ended the attempt, not left it in this state. That's consistent with portal01's outbound traffic being blocked by the time of collection, under Lesson 16.3's containment, or with the outside server simply not answering. `netstat` can't tell you which. What it does show is that the service was still trying to reach the attacker's address a day later, so it was a live foothold, not a leftover.
+
+Careful wording keeps this defensible. "The PortalSync task was created at 11:38:53 UTC by svc-backup2 (event 4698), with a falsified 2024 registration date" is an observation. "svc-backup2 was used by the attacker" rests on Lesson 16.5's findings. "updater.exe beaconed to the attacker" overstates one snapshot: it shows one attempted connection at one moment. The network evidence that could show more is [Network forensics](lesson:network-forensics)'s subject.
+
+### Check your understanding
+
+4. The task file says it was registered in June 2024. What makes event 4698's time more trustworthy, and what would you have if 4698 auditing had been off?
+5. Which line in the timeline is evidence of execution for `PortalSync`, and why isn't the task file itself enough?
+6. A colleague writes "updater.exe was connected to the attacker's server on November 4". What's wrong with that sentence, and how would you rewrite it?
+
+## Common mistakes
+
+**Treating presence as execution.** Shimcache and most Amcache entries show a file was there. Use Prefetch, process events or other evidence of execution before writing "ran".
+
+**Believing descriptive fields.** Task descriptions, authors and registration dates, file version details and service display names are written by whoever created them. Test them against records the system wrote itself.
+
+**Reading a tool's report aloud.** Parsers make mistakes and artifacts change between Windows versions. When a number matters, check it against the raw rows, and if two tools disagree, find out why before you testify to either.
+
+**Opening evidence databases read-write.** SQLite and registry tools can write to the files they open. Work on hashed copies, open them read-only, and copy companion files (`-journal`, `-wal`, `.LOG1`, `.LOG2`) with them.
+
+**Expecting events that were never logged.** Process command lines, 4698 and many other events depend on audit settings. Record which settings were in force before concluding that something didn't happen.
+
+## Try it
+
+This exercise takes about 35 minutes. Every part works in `~/m17lab/win` and uses files the worked examples made: `History`, `history.sha256`, `portal01.py` and the `portal01` folder. If any is missing, or you aren't sure it's unchanged, rerun the worked examples' three blocks in order; they rebuild everything (your `History` hash will be new, which is fine). Parts that change anything work on a labeled copy, so the originals stay as the worked examples left them.
+
+**Part 1: Convert a browser time by hand**
+
+Purpose: check a tool's time conversion yourself, as you would before quoting a time in a report.
+
+Do: the first command converts one stored `visit_time` with SQLite's own `datetime()` function. It divides by 1,000,000 to get seconds, subtracts 11,644,473,600 to move the starting point from 1601 to 1970, and `'unixepoch'` tells SQLite the result is Unix seconds. `':memory:'` opens a throwaway database in memory, so nothing on disk is touched. The second command opens `History` read-only and asks which visit has that stored value; it prints the visit's `id` and the `url` number it points to.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m17lab/win
+# Convert one stored visit_time with SQLite's datetime(): microseconds to seconds, minus 11,644,473,600 to move from 1601 to 1970 (':memory:' touches no file)
+python3 -c "import sqlite3; print(sqlite3.connect(':memory:').execute(\"SELECT datetime(13438169031208000 / 1000000 - 11644473600, 'unixepoch')\").fetchone()[0])"
+# Open History read-only (mode=ro) and show which visit has that stored time (its id and url number)
+python3 -c "import sqlite3; print(sqlite3.connect('file:History?mode=ro', uri=True).execute('SELECT id, url FROM visits WHERE visit_time = 13438169031208000').fetchall())"
+```
+
+```text
+2026-11-03 08:43:51
+[(3, 2)]
+```
+
+Expected: a date and time to the whole second, then a list holding one pair of numbers. Match the pair against the reader's output in the worked example. Which visit is this, which page is it, and what precision did the conversion lose?
+
+If it differs: an empty list `[]` means no visit has that exact value, so your `History` wasn't made by this lesson's builder; rerun the worked example. `unable to open database file` means you aren't in `~/m17lab/win` or `History` is missing.
+
+**Part 2: See how little it takes to change an evidence database**
+
+Purpose: see for yourself why evidence databases are opened read-only, and only as copies.
+
+Do: make a labeled copy, `History-copy`, with `cp -p` (which keeps the file's times). The Python line opens the copy read-write and runs one `PRAGMA`, SQLite's command for reading or changing a database setting rather than its data; `journal_mode=WAL` switches the copy to write-ahead logging. Then compare hashes, and look at two bytes of each header with `xxd -s 18 -l 2` (start at offset 18, show 2 bytes). SQLite's file format documentation says bytes 18 and 19 hold 1 for the usual rollback journal and 2 for WAL. To start again, rerun the block: `cp -p` overwrites the copy.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m17lab/win
+# Make a labeled copy, keeping the file's times (-p)
+cp -p History History-copy
+# Open the copy read-write and switch it to write-ahead logging (PRAGMA journal_mode=WAL)
+python3 -c "import sqlite3; sqlite3.connect('History-copy').execute('PRAGMA journal_mode=WAL')"
+# Hash both
+sha256sum History History-copy
+# Show 2 bytes at offset 18 of the original header (1 = rollback journal, 2 = WAL)
+xxd -s 18 -l 2 History
+# The same 2 bytes of the copy
+xxd -s 18 -l 2 History-copy
+# Confirm the original is unchanged
+sha256sum -c history.sha256
+```
+
+```text
+9477004a678f0c513951f412609c409c1bb8a4e01cca94cc360a6629cdf1070d  History
+4313d59851ef333952fe340330a12e0a70eb2afcb675af66c63f373ef8bf4426  History-copy
+00000012: 0101                                     ..
+00000012: 0202                                     ..
+History: OK
+```
+
+Expected: two different hashes, header bytes `0101` in `History` and `0202` in `History-copy`, and `History: OK`, because the original was never opened read-write. Did the copy's hash change? The command only changed a setting; what does that tell you about opening evidence databases?
+
+If it differs: if the two hashes match, check that the Python line printed no error. If `xxd` isn't installed (it comes with Vim on Ubuntu), skip those two lines; the hashes make the same point. If the last line says `History: FAILED`, the original was changed: rebuild it with the worked example, which records a fresh hash.
+
+**Part 3: Lose a witness: 4698 auditing off**
+
+Purpose: see what the date check can and can't do when the best record is missing, as on a host where "Audit Other Object Access Events" was never turned on.
+
+Do: build `portal01-noaudit`, a labeled copy of the portal01 evidence in which `events.csv` has no 4698 line. `grep -v ',4698,'` prints only the lines that do NOT contain `,4698,`, and `>` writes them to the copy, replacing whatever was there, so the block is safe to rerun. `wc -l` counts the lines in both versions so you can confirm exactly one went. Then run the tool on the copy and read its whole output.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m17lab/win
+# Make a folder for a labeled copy of the evidence
+mkdir -p portal01-noaudit
+# Copy three files unchanged
+cp -p portal01/PortalSync.xml portal01/netstat.txt portal01/tasklist.txt portal01-noaudit/
+# Copy the events without the 4698 line (-v prints lines that do NOT match)
+grep -v ',4698,' portal01/events.csv > portal01-noaudit/events.csv
+# Count lines in both, to confirm exactly one went
+wc -l portal01/events.csv portal01-noaudit/events.csv
+# Run the tool on the copy
+python3 portal01.py portal01-noaudit
+```
+
+```text
+   6 portal01/events.csv
+   5 portal01-noaudit/events.csv
+  11 total
+Task \PortalSync (from the task file)
+  claims: registered 2024-06-11T09:00:00 by NORTHSTAR\svc-web, "Synchronizes portal thumbnails"
+  runs as S-1-5-18, run level HighestAvailable, hidden true
+  every PT30M from 2026-11-03T11:40:00Z
+  action: powershell.exe -NoProfile -WindowStyle Hidden -File C:\ProgramData\PortalSync\sync.ps1
+  CHECK: no event 4698 for this task; the registration date cannot be tested
+
+Timeline (UTC):
+  2026-11-03T11:38:52Z Security 4688  SubjectUserName=svc-backup2 NewProcessName=C:\Windows\System32\schtasks.exe CommandLine=schtasks.exe /create /tn PortalSync /xml C:\ProgramData\PortalSync\task.xml
+  2026-11-03T11:40:00Z Security 4688  SubjectUserName=PORTAL01$ NewProcessName=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe ParentProcessName=C:\Windows\System32\svchost.exe
+  2026-11-03T11:40:03Z System 7045  ServiceName=PortalUpdater ImagePath=C:\ProgramData\PortalSync\updater.exe StartType=auto start AccountName=LocalSystem
+  2026-11-03T12:10:00Z Security 4688  SubjectUserName=PORTAL01$ NewProcessName=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe ParentProcessName=C:\Windows\System32\svchost.exe
+  2026-11-04T13:20:41Z netstat  10.20.40.15:51544 -> 203.0.113.77:443 SYN_SENT, PID 4412 = updater.exe (PortalUpdater)
+```
+
+Expected: 6 lines in the original `events.csv` and 5 in the copy; the tool's `CHECK:` line now says there's no event 4698; the timeline has four events and the netstat line. What does the tool say now? Which lines in the timeline still contradict the 2024 date?
+
+If it differs: if both files have 6 lines, the `grep` pattern didn't match; check both commas in `',4698,'`. If the tool can't find a file, rerun the block from the top.
+
+**Part 4: A snapshot taken too late**
+
+Purpose: see why `netstat -ano` and `tasklist /svc` are collected together, seconds apart, and why a tool's filter needs watching.
+
+Do: build `portal01-late`, a labeled copy in which `tasklist.txt` lacks the `updater.exe` line, as if `tasklist` had been run after that process exited. `grep -v '^updater.exe'` drops lines that start (`^`) with `updater.exe`. `tail -n 1` keeps only the tool's last line, the netstat entry. The last command shows the established connections in the raw snapshot, including any the tool left out. Rerunning the block is safe.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m17lab/win
+# Make a folder for another labeled copy
+mkdir -p portal01-late
+# Copy three files unchanged
+cp -p portal01/PortalSync.xml portal01/events.csv portal01/netstat.txt portal01-late/
+# Copy the process list without updater.exe's line
+grep -v '^updater.exe' portal01/tasklist.txt > portal01-late/tasklist.txt
+# Run the tool on the copy and keep only its last line (tail -n 1)
+python3 portal01.py portal01-late | tail -n 1
+# Show the connections that were established in the snapshot
+grep ESTABLISHED portal01/netstat.txt
+```
+
+```text
+  2026-11-04T13:20:41Z netstat  10.20.40.15:51544 -> 203.0.113.77:443 SYN_SENT, PID 4412 = unknown
+  TCP    10.20.40.15:443        10.20.30.43:52011      ESTABLISHED     4
+```
+
+Expected: the netstat line now ends `PID 4412 = unknown`, and the `grep` shows an inbound connection from 10.20.30.43 to port 443, owned by PID 4, that never appeared in the tool's timeline. With only the late `tasklist`, what can you say about PID 4412, and why can't you just look the PID up later?
+
+If it differs: if the line still ends `updater.exe (PortalUpdater)`, the `grep -v` didn't remove the line; compare with `cat portal01-late/tasklist.txt`.
+
+**Part 5: Write the finding**
+
+Purpose: practice the examiner's writing: turn records into a finding a reviewer can check, with observation kept apart from inference.
+
+Do: the block writes a template and, the first time only, copies it to `finding-portal01.txt` (`[ -e FILE ] ||` copies only if the file doesn't exist yet, so rerunning never wipes your draft). Fill in `finding-portal01.txt` with any text editor, for example `nano finding-portal01.txt`, for one subject: `updater.exe` on portal01. Use only this lesson's records (the 7045 event, the netstat and tasklist snapshot) and what the Prefetch and Amcache bullets say. Give every observation its source and UTC time, rate your confidence and say why, and name the evidence you'd request next.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m17lab/win
+# Write a blank finding template: observation, inference, confidence
+cat > finding-portal01-template.txt <<'EOF'
+Finding: updater.exe on portal01
+Observation (record, source, UTC time):
+Inference (what the observations support):
+Confidence (high, medium or low, and why):
+Next evidence to request:
+EOF
+# Copy the template to finding-portal01.txt only if that file does not exist yet (your notes are never overwritten)
+[ -e finding-portal01.txt ] || cp finding-portal01-template.txt finding-portal01.txt
+# Show your finding file
+cat finding-portal01.txt
+```
+
+```text
+Finding: updater.exe on portal01
+Observation (record, source, UTC time):
+Inference (what the observations support):
+Confidence (high, medium or low, and why):
+Next evidence to request:
+```
+
+Expected: the five template lines the first time; on later runs, your own text, untouched. Then compare your draft with the model answer under "Check your answers". Did any inference slip into an observation line?
+
+If it differs: to start your draft again, run `cp finding-portal01-template.txt finding-portal01.txt`, which overwrites it.
+
+## Summary
+
+- Forensic artifacts are traces systems keep for their own purposes; each records only what its designers needed and changes between versions.
+- Registry hives are files you can read from an image; keys carry last write times, values don't.
+- Prefetch is evidence of execution when enabled; Shimcache and most Amcache entries only show a file was present.
+- Chromium browsers keep history in an SQLite database with times in microseconds since 1601 UTC. Read it from a hashed copy, read-only, and check summary counts against the rows.
+- Scheduled task definitions describe what runs, as whom and when, but their author, description and date are claims; events such as 4698, 4688 and 7045 record what Windows saw, if auditing was on.
+- Live snapshots like `netstat -ano` and `tasklist /svc` tie connections to processes and services, but only at the moment they were taken.
+
+### Key terms
+
+- **Forensic artifact:** A trace a system or application leaves behind that records past activity, though recording evidence wasn't its purpose.
+- **Registry hive:** A group of registry keys and values stored in its own file, loaded when Windows starts or a user signs in.
+- **Evidence of execution:** An artifact that shows a program actually ran, as opposed to one that only shows a file was present.
+- **Prefetch file:** A file Windows creates when a program runs, recording its name, run count and recent run times so later starts are faster.
+- **Amcache:** A registry hive file in which Windows records metadata, including SHA-1 hashes, about executables, drivers and installed programs.
+- **Shimcache:** A list in the SYSTEM hive of executables Windows checked for compatibility, with each file's path and last-modified time.
+- **Browser history database:** The file in which a browser records the addresses a user visited and when.
+
+## Check your answers
+
+1. **Only that the file was present on portal01 at some point while the cache was being kept.** On Windows 10 and later, a Shimcache entry doesn't show execution, and it has no execution time. To show it ran, look for process creation events (4688) for `updater.exe`, and use jdoe's live snapshot: `tasklist /svc` on November 4 shows `updater.exe` running as process 4412, hosting PortalUpdater. Event 7045 shows the service was installed, which isn't the same as running. A Prefetch file for `UPDATER.EXE` would help only if Prefetch was enabled, and portal01 is a server, where it's commonly off: check `EnablePrefetcher` in its SYSTEM hive before reading anything into a missing file.
+2. **It shows the browser loaded `/login/verify` as a result of the `/login` page, so the visits were one sequence in ws21's browser, not separate requests from the address.** It ties the proxy's GET and POST to mpatel's browser profile. It still doesn't show what was typed into the form, who was at the keyboard, or that a password was submitted; those remain inferences.
+3. **Because opening an SQLite database read-write can change it,** even without anyone editing data, and the evidence copy must stay identical to its hash. A `-wal` file can hold recent changes not yet written into the main file, and a `-journal` file left by an interrupted write is needed to read the main file consistently; leaving either behind can mean missing or misreading the most recent visits.
+4. **Event 4698 was written by Windows when the task was created; the registration date is a field the task's creator supplied.** Without 4698 you'd still have the process event at 11:38:52 showing `schtasks.exe /create /tn PortalSync`, the first scheduled run at 11:40, and the task file's own filesystem times on the disk image, which would also contradict a 2024 creation.
+5. **The 4688 events at 11:40:00 and 12:10:00, PowerShell started by `svchost.exe` as the computer account, exactly on the 30-minute schedule.** The task file only says what would run. The process events show it did.
+6. **It overstates the snapshot.** `SYN_SENT` means a connection was attempted and not answered, at 13:20:41 UTC. A better sentence: "At 13:20:41 UTC on November 4, process 4412 (`updater.exe`, the PortalUpdater service) was attempting a TCP connection to 203.0.113.77:443 with no reply (netstat, live response)."
+
+**Try it answers.**
+
+1. The first command prints `2026-11-03 08:43:51` and the second `[(3, 2)]`. **It's visit 3, which points to URL 2, the lookalike `/login` page, and the conversion dropped the milliseconds (.208)** because the integer division and SQLite's `datetime` work in whole seconds. Use the full value when two sources need ordering within a second.
+2. **Yes, the copy's hash changed. Switching the journal mode rewrote bytes 18 and 19 of the database header, from 01 01 to 02 02, so the file changed even though no data did.** The original still verifies because it was never opened read-write. Any tool that opens an evidence database read-write can do the same without telling you, which is why you work on a hashed copy and open it read-only.
+3. The tool prints `CHECK: no event 4698 for this task; the registration date cannot be tested`. **The tool can no longer test the date, but the timeline still contains the 11:38:52 process event for `schtasks.exe /create /tn PortalSync`,** and the scheduled PowerShell runs at 11:40 and 12:10, all on November 3, 2026, which a task registered in 2024 wouldn't explain. The tool doesn't flag any of them: spotting them is your job. Missing auditing removes one witness, not all of them.
+4. **Only that some process with PID 4412 was attempting a connection to 203.0.113.77:443 at 13:20:41 UTC; which program it was is now unknown.** A PID identifies a process only while it runs. Once it exits, Windows can give the same number to a new process, so a `tasklist` taken later can show a different program under 4412, or none. That's why jdoe ran `tasklist /svc` three seconds after `netstat -ano`. The `grep` also shows the inbound connection from 10.20.30.43 to port 443 on PID 4, which the tool's filter dropped. Here it's the portal's ordinary web traffic, but on another case an internal connection could be the one that matters.
+5. **A strong finding keeps records and conclusions apart.** One model: *Observation:* System log event 7045 at 2026-11-03 11:40:03 UTC records service PortalUpdater installed with image path `C:\ProgramData\PortalSync\updater.exe`, start type auto start, account LocalSystem. Live response by jdoe on 2026-11-04: `netstat -ano` at 13:20:41 UTC shows PID 4412 in `SYN_SENT` from 10.20.40.15:51544 to 203.0.113.77:443, and `tasklist /svc` at 13:20:44 UTC shows PID 4412 is `updater.exe` hosting PortalUpdater. *Inference:* `updater.exe` was running as the PortalUpdater service on November 4 and trying to reach 203.0.113.77 without an answer; it was installed three seconds after the first PortalSync run, from the same folder, as part of the same intrusion. *Confidence:* high that it was running and attempting that connection at that moment (two live commands three seconds apart); medium that the same intruder installed it (timing and the shared folder; this export doesn't name who installed it). *Next evidence:* 4688 events for `updater.exe` from 11:40:03 UTC on November 3, with command lines; a copy of `updater.exe` from the image with its full SHA-256 (Amcache's SHA-1 covers only the first 30 MiB); the PortalUpdater entry under the SYSTEM hive's `Services` key; `EnablePrefetcher` from the same hive, since Prefetch is commonly off on servers; and firewall and proxy records for 203.0.113.77. A weak draft writes "updater.exe beaconed to the attacker" or puts "malicious" on an observation line.
+
+## Sources and further reading
+
+Sources and facts checked as of November 5, 2026.
+
+- Lizette Alvarez, The New York Times, "Software Designer Reports Error in Anthony Trial" (July 18, 2011), [as republished by NBC News](https://www.nbcnews.com/id/wbna43807133): sci-spot.com visited once according to NetAnalysis and 84 times according to CacheBack.
+- Microsoft Learn, [Registry hives](https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives) and [RegQueryInfoKeyW](https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-regqueryinfokeyw): hive files in `%SystemRoot%\System32\Config`; a key's last write time.
+- Forensics Wiki, [Prefetch](https://forensics.wiki/prefetch/), and Magnet Forensics, [Forensic analysis of prefetch files in Windows](https://magnetforensics.com/blog/forensic-analysis-of-prefetch-files-in-windows): location, run count, run times, and what the .pf file's own times mean.
+- Cristian Souza and Kaspersky Security Services, Securelist, [analysis of the AmCache artifact](https://securelist.com/amcache-forensic-artifact/117622/) (October 1, 2025): location, SHA-1 over the first 31,457,280 bytes, and which entries indicate execution, and Blanche Lagny, ANSSI, [Analysis of the AmCache](https://cyber.gouv.fr/sites/default/files/2019/01/anssi-coriin_2019-analysis_amcache.pdf) (July 25, 2019).
+- Cyber Triage, [ShimCache and AmCache forensic analysis](https://www.cybertriage.com/blog/shimcache-and-amcache-forensic-analysis-2025/) (May 2, 2025): ShimCache location and limitations.
+- SANS, [Google Chrome Forensics](https://sans.org/blog/google-chrome-forensics): the `urls` and `visits` tables and times in microseconds since January 1, 1601 UTC.
+- Microsoft Learn, [RegistrationInfo element](https://learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-registrationinfo-tasktype-element) of the Task Scheduler schema, and [4698(S): A scheduled task was created](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4698): generated under Audit Other Object Access Events, with the task's XML.
+- TrustedSec, [Prefetch: The Little Snitch That Tells on You](https://trustedsec.com/blog/prefetch-the-little-snitch-that-tells-on-you) (July 25, 2023), and Belkasoft, [Windows Forensics: Analyzing Prefetch Files with Belkasoft X](https://belkasoft.com/windows-prefetch-forensics): the snapshot written about ten seconds after a program starts, `EnablePrefetcher`, and Prefetch files missing on Windows servers where the feature is disabled.
+- Chromium source, [history_database.cc](https://chromium.googlesource.com/chromium/src/+/main/components/history/core/browser/history_database.cc), [sql/database.h](https://chromium.googlesource.com/chromium/src/+/main/sql/database.h) and [page_transition_types.h](https://github.com/chromium/chromium/blob/main/ui/base/page_transition_types.h): WAL off by default and switched on for History by a feature setting; transition core values (0 link, 1 typed) and the external-application qualifier.
+- SQLite, [Database File Format](https://www.sqlite.org/fileformat2.html): header bytes 18 and 19 are 1 for rollback journal modes and 2 for WAL.
+- Python documentation, [datetime: timedelta.total_seconds()](https://docs.python.org/3/library/datetime.html#datetime.timedelta.total_seconds): microsecond accuracy lost for intervals longer than about 270 years.
+- Microsoft Security Blog, [Tarrask malware uses scheduled tasks for defense evasion](https://www.microsoft.com/en-us/security/blog/2022/04/12/tarrask-malware-uses-scheduled-tasks-for-defense-evasion/) (April 12, 2022): task XML files in `C:\Windows\System32\Tasks` and the matching `TaskCache` registry keys.
+- Maxim Suhanov, [Windows registry file format specification](https://github.com/msuhanov/regf/blob/master/Windows%20registry%20file%20format%20specification.md): the `.LOG1` and `.LOG2` transaction log files and the data they hold.
+- Obsidian Forensics, [Hindsight](https://github.com/obsidianforensics/hindsight): installed with `pip install pyhindsight`.
+- Microsoft Learn, [netstat](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netstat): the `-a`, `-n` and `-o` options; and RFC 9293, [Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293): a reset received in SYN-SENT closes the connection.

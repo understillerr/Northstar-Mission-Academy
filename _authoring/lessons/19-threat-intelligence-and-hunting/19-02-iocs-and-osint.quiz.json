@@ -1,0 +1,327 @@
+{
+  "lesson": "iocs-and-osint",
+  "sections": {
+    "IOCs, age and shared infrastructure": [
+      {
+        "type": "choice",
+        "prompt": "I2 is retired from blocking. Why keep it at all?",
+        "options": [
+          "It will become valid for blocking again later",
+          "Deleting indicators breaks the STIX bundle",
+          "RSX requires members to keep every indicator",
+          "It can still find earlier activity in older logs"
+        ],
+        "answer": 3,
+        "explanation": "Keeping it for searches is free; blocking it isn't."
+      },
+      {
+        "type": "choice",
+        "prompt": "I4 is only four days old. Why isn't it blocked?",
+        "options": [
+          "Addresses under seven days old can't be blocked under the policy",
+          "4,211 domains resolve to it, so a block would break unrelated sites",
+          "It comes from a TLP:RED report, so it can't be used at all",
+          "It is a documentation address, so no traffic can reach it"
+        ],
+        "answer": 1,
+        "explanation": "It stays an alert, and an analyst reviews each hit with that context."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does every address block need an expiry?",
+        "options": [
+          "Addresses are the first thing an attacker changes",
+          "Firewalls can only hold blocks for 30 days",
+          "RSX deletes addresses from its feed after a month",
+          "Expired blocks are needed for STIX validation"
+        ],
+        "answer": 0,
+        "explanation": "A stale block only gets in the way."
+      }
+    ],
+    "OSINT and sharing": [
+      {
+        "type": "choice",
+        "prompt": "The RDAP lookup for 203.0.113.77 returned 404. What can you conclude about the attacker?",
+        "options": [
+          "That the attacker hides behind a privacy service",
+          "Nothing: the 404 describes the registry, not the attacker",
+          "That the address was used only briefly and released",
+          "That the attacker controls the APNIC registry record"
+        ],
+        "answer": 1,
+        "explanation": "Here the address is reserved for documentation, so APNIC has no record."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the check stop the AMBER report going to Northstar's managed SOC vendor?",
+        "options": [
+          "AMBER reports can only be shared inside the SOC team itself",
+          "The vendor is outside the United States, which AMBER forbids",
+          "AMBER needs the vendor to be an RSX member already",
+          "AMBER allows Northstar and its clients; the vendor is neither"
+        ],
+        "answer": 3,
+        "explanation": "A provider isn't the organization or its client."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should jlee do?",
+        "options": [
+          "Ask RSX for permission, or give the vendor only Northstar's own detections",
+          "Relabel the report TLP:GREEN so the vendor can receive it",
+          "Send the report with a note asking the vendor not to share it",
+          "Forward the report, since the vendor already watches Northstar's alerts"
+        ],
+        "answer": 0,
+        "explanation": "Own data out, RSX data held."
+      }
+    ],
+    "STIX and TAXII": [
+      {
+        "type": "choice",
+        "prompt": "Why include the TLP marking definition object in the bundle, not just its ID?",
+        "options": [
+          "So the bundle passes the STIX pattern validator",
+          "So TAXII servers accept the post from members",
+          "So receivers can resolve it without looking it up",
+          "So the bundle's hash stays the same on every send"
+        ],
+        "answer": 2,
+        "explanation": "A reference to a marking the receiver doesn't have tells them nothing."
+      },
+      {
+        "type": "choice",
+        "prompt": "MITRE's collections show can_write false. What does an RSX member need instead?",
+        "options": [
+          "A collection on RSX's own server they're allowed to write to",
+          "A MITRE account with write permission on ATT&CK",
+          "A STIX bundle signed with MITRE's marking definition",
+          "A TAXII 1.x server, since 2.1 is read-only"
+        ],
+        "answer": 0,
+        "explanation": "MITRE's server is read-only because it only publishes ATT&CK."
+      },
+      {
+        "type": "choice",
+        "prompt": "A STIX pattern has an unquoted address. When should that be caught?",
+        "options": [
+          "After receivers report it, by issuing a fix",
+          "Never: receivers fix patterns on import",
+          "Before publishing, by validating the pattern",
+          "At the TAXII server, which rewrites patterns"
+        ],
+        "answer": 2,
+        "explanation": "A broken pattern in a shared bundle fails on every receiver's side."
+      }
+    ],
+    "The Pyramid of Pain": [
+      {
+        "type": "choice",
+        "prompt": "Which item in RSX-2026-114 would cost the attacker most to change if detected reliably?",
+        "options": [
+          "R3, the scheduled-task behavior",
+          "I1, the attacker's IP address",
+          "I5, the script's SHA-256 hash",
+          "I3, the lookalike domain name"
+        ],
+        "answer": 0,
+        "explanation": "It's at the TTP level: the attacker has to change how they persist."
+      },
+      {
+        "type": "choice",
+        "prompt": "A hash match is almost never a false positive. Why is it still near the bottom of the pyramid?",
+        "options": [
+          "Hashes can only be matched on files that are already quarantined",
+          "Hash matching is too slow to run on every endpoint in real time",
+          "SHA-256 hashes collide often enough to make matches unreliable",
+          "Any edit to the file changes the hash, so evading it costs almost nothing"
+        ],
+        "answer": 3,
+        "explanation": "Precision is high, but the attacker's cost to evade is near zero."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which level of the pyramid does R3 sit at?",
+        "options": [
+          "Tools",
+          "TTPs",
+          "Domain names",
+          "Hash values"
+        ],
+        "answer": 1,
+        "explanation": "The top of the pyramid."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Let the lifetimes run out": [
+      {
+        "type": "choice",
+        "prompt": "As of December 10, 2026, which indicator is still BLOCK and alert?",
+        "options": [
+          "I3, the lookalike domain",
+          "I1, 203.0.113.77",
+          "I4, 198.51.100.20",
+          "I5, the SHA-256 hash"
+        ],
+        "answer": 0,
+        "explanation": "I1, I2 and I4 retire; I5 and I6 stay on alert."
+      },
+      {
+        "type": "fill",
+        "prompt": "How old is I1 on December 10?",
+        "accepted": [
+          "34 days",
+          "34"
+        ],
+        "explanation": "34 days > 30, so it retires from blocking."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do the retire lines say to do with the addresses?",
+        "options": [
+          "Delete them from the indicator list",
+          "Keep them for searches of older logs",
+          "Move them to the alert-only list",
+          "Send them back to RSX as expired"
+        ],
+        "answer": 1,
+        "explanation": "The past doesn't expire."
+      }
+    ],
+    "Part 2: Relabel to AMBER+STRICT": [
+      {
+        "type": "choice",
+        "prompt": "What does the check say for the share to Northstar's research clients?",
+        "options": [
+          "OK for the research clients",
+          "OK, if shared need-to-know",
+          "STOP (not in the taxonomy)",
+          "STOP (ask the source first)"
+        ],
+        "answer": 3,
+        "explanation": "STRICT removes clients; plain AMBER would have allowed it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does it say for Northstar SOC and IT?",
+        "options": [
+          "OK for Northstar SOC and IT",
+          "STOP (ask the source first)",
+          "STOP (not in the taxonomy)"
+        ],
+        "answer": 0,
+        "explanation": "AMBER+STRICT still allows the organization itself."
+      }
+    ],
+    "Part 3: Catch a broken pattern": [
+      {
+        "type": "choice",
+        "prompt": "What does the validator return for the broken pattern?",
+        "options": [
+          "An empty list",
+          "A list holding two FAIL messages",
+          "A list holding one FAIL message",
+          "A Python traceback and no list"
+        ],
+        "answer": 2,
+        "explanation": "mismatched input '.113' expecting ']'."
+      },
+      {
+        "type": "choice",
+        "prompt": "What fixes it?",
+        "options": [
+          "Quoting the address string",
+          "Adding a second ]",
+          "Removing the ipv4-addr type",
+          "Using the domain instead"
+        ],
+        "answer": 0,
+        "explanation": "String values need quotes."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does an empty list mean?",
+        "options": [
+          "No pattern",
+          "No network",
+          "No errors",
+          "No venv"
+        ],
+        "answer": 2,
+        "explanation": "So the fixed pattern is valid."
+      }
+    ],
+    "Part 4: Read the RDAP log": [
+      {
+        "type": "choice",
+        "prompt": "Which registry answered for 198.51.100.20?",
+        "options": [
+          "ARIN, with 200",
+          "APNIC, with 404",
+          "rdap.org, with 404",
+          "Verisign, with 200"
+        ],
+        "answer": 0,
+        "explanation": "rdap.arin.net."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which registry answered for 203.0.113.77?",
+        "options": [
+          "ARIN, with 200",
+          "Verisign, with 200",
+          "rdap.org, with 404",
+          "APNIC, with 404"
+        ],
+        "answer": 3,
+        "explanation": "rdap.apnic.net."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do the four answers say about the attacker?",
+        "options": [
+          "That the attacker uses ARIN and APNIC address space",
+          "Nothing: two are documentation addresses and two are reserved domains",
+          "That example.com is registered to the attacker",
+          "That the 404s mean the attacker removed records"
+        ],
+        "answer": 1,
+        "explanation": "The 404s describe the registries, not the attacker."
+      }
+    ],
+    "Part 5: Write the sharing decision": [
+      {
+        "type": "choice",
+        "prompt": "What may the vendor receive now?",
+        "options": [
+          "Northstar's own detections",
+          "RSX-2026-114 in full",
+          "RSX items R2 and R4",
+          "Nothing until RSX agrees"
+        ],
+        "answer": 0,
+        "explanation": "From Northstar's own incident."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should the request to RSX ask for?",
+        "options": [
+          "Permission to relabel the whole report TLP:CLEAR",
+          "Specific, need-to-know permission for named items",
+          "Permission to forward every future RSX report",
+          "Removal of the AMBER label from the items"
+        ],
+        "answer": 1,
+        "explanation": "The model asks about R2 and R4, for monitoring Northstar only."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your note to the vendor.",
+        "expected": "TLP:AMBER (Northstar's label). To: managed SOC vendor. From: jlee, Northstar SOC. You'll receive Northstar's own alerts for I1 (203.0.113.77, block expires December 6, 2026) and I3 (the lookalike domain, block expires February 2, 2027), from Northstar's own incident. You won't receive RSX-2026-114 or its items: RSX labeled them TLP:AMBER, which covers Northstar and its clients, not providers. We've asked RSX for permission to share items R2 and R4 with you, need-to-know, for monitoring Northstar only, and we'll forward nothing unless RSX agrees in writing. jlee will follow up with RSX on November 16, 2026.",
+        "explanation": "Own data out, RSX data held, a request with a date."
+      }
+    ]
+  }
+}

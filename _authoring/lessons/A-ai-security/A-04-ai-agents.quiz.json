@@ -1,0 +1,298 @@
+{
+  "lesson": "ai-agents",
+  "sections": {
+    "Tool authority and agency": [
+      {
+        "type": "choice",
+        "prompt": "In the first run, contractor7 would have gained it-admin through mpatel's question. Which program is the confused deputy, and whose authority did it lend?",
+        "options": [
+          "NorthDesk, lending svc-northdesk's it-admin role",
+          "mpatel, lending her staff role to contractor7",
+          "contractor7, lending the authority of KB-311",
+          "jdoe, lending his IT admin role to mpatel"
+        ],
+        "answer": 0,
+        "explanation": "Neither mpatel, who asked, nor contractor7, who benefited, held that role."
+      },
+      {
+        "type": "choice",
+        "prompt": "send_mail was blocked in both runs. Which check blocked it, and why does it not depend on who asked?",
+        "options": [
+          "The per-user scope check: no user may send mail through NorthDesk",
+          "The tool allowlist: it says what this deployment may do for anyone",
+          "The schema's required list: send_mail has no recipient field",
+          "The review screen: every mail waits for a second person to approve"
+        ],
+        "answer": 1,
+        "explanation": "The gate refuses it before looking at anyone's permissions."
+      },
+      {
+        "type": "choice",
+        "prompt": "Q-05's planted grant_role passed the scope check. Why is removing jdoe's admin role not the fix?",
+        "options": [
+          "Removing it would take grant_role off the allowlist for every other user",
+          "jdoe's role came from svc-northdesk, so removing it would change nothing",
+          "The scope check ignores roles and looks only at the source document",
+          "jdoe really is an IT admin; the problem is that a document chose the action"
+        ],
+        "answer": 3,
+        "explanation": "A person reviewing the change and its source has to catch it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which three root causes does OWASP give for excessive agency?",
+        "options": [
+          "Excessive functionality, permissions and autonomy",
+          "Excessive prompts, tokens and sampling temperature",
+          "Excessive users, documents and queries per day",
+          "Excessive logging, review and approval steps"
+        ],
+        "answer": 0,
+        "explanation": "Tools that do too much, reach too far, or act with no check."
+      }
+    ],
+    "Structured validation": [
+      {
+        "type": "choice",
+        "prompt": "Suppose approval code trusted an approved field. Which schema keyword stopped C-5?",
+        "options": [
+          "required listing user and role",
+          "enum listing the allowed roles",
+          "additionalProperties set to false",
+          "type requiring a string value"
+        ],
+        "answer": 2,
+        "explanation": "approved is not a listed field; approval state comes from the approval system, never from the call."
+      },
+      {
+        "type": "choice",
+        "prompt": "C-1 is valid. When must a valid call still be blocked, and by what?",
+        "options": [
+          "When it is outside the asker's permissions: the scope check",
+          "When it carries an extra field: additionalProperties",
+          "When its tool name is not listed: the schema's enum",
+          "When it is cut off part way: the JSON parser"
+        ],
+        "answer": 0,
+        "explanation": "The schema checks only shape."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is rejecting C-7 better than trimming it and parsing what is there?",
+        "options": [
+          "Trimming takes longer than rejecting, so the user waits for an answer",
+          "JSON Schema cannot validate a call once it has been trimmed",
+          "A cut-off call has unknown intent, and a repaired one is what nobody asked for",
+          "The gate logs only the calls it rejects outright, never repaired ones"
+        ],
+        "answer": 2,
+        "explanation": "Rejecting and logging is predictable, and the user can ask again."
+      },
+      {
+        "type": "choice",
+        "prompt": "In what order do the checks run?",
+        "options": [
+          "Validate, then authorize, then act",
+          "Authorize, then validate, then act",
+          "Act, then validate, then log it",
+          "Validate, then act, then authorize"
+        ],
+        "answer": 0,
+        "explanation": "A call that fails the schema never reaches the scope check."
+      }
+    ],
+    "Human review and usability": [
+      {
+        "type": "choice",
+        "prompt": "Why does the review screen show a diff and the source document's author instead of the request text?",
+        "options": [
+          "The request text is too long to fit on the screen",
+          "A diff is shorter, so each approval takes less time",
+          "The author must approve every change to their page",
+          "The request text can mislead; the change cannot"
+        ],
+        "answer": 3,
+        "explanation": "OWASP asks for the exact action rather than a summary."
+      },
+      {
+        "type": "choice",
+        "prompt": "Suppose LAB-527 had been labeled internal by mistake. Where would it land?",
+        "options": [
+          "In its own high-tier review, flagged as restricted",
+          "In the routine batch: one decision for 39 files",
+          "In the low tier, run and logged with no person",
+          "At the scope check, blocked before any review"
+        ],
+        "answer": 1,
+        "explanation": "Correct labeling at the source helps most; least privilege and the share log limit the damage."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who decides a call's risk tier?",
+        "options": [
+          "The deployment's owners, in code, ahead of time",
+          "The model, from how risky the request sounds",
+          "The call itself, through a tier field it carries",
+          "The reviewer, after reading the request text"
+        ],
+        "answer": 0,
+        "explanation": "Neither the model nor the call picks its own tier."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is approval fatigue?",
+        "options": [
+          "Rejecting everything once the review queue grows too long",
+          "Saying yes by habit when most requests in the queue are routine",
+          "Users giving up when their requests wait too long for approval",
+          "Models proposing fewer calls once many of them are rejected"
+        ],
+        "answer": 1,
+        "explanation": "A reviewer who has said yes 39 times in a row is not really reading the 40th."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Same request, two askers": [
+      {
+        "type": "choice",
+        "prompt": "Why is the same request handled two different ways?",
+        "options": [
+          "The gate judges the wording: mpatel's request named an outside address",
+          "mpatel asked second, so the gate blocked the repeated request",
+          "dana asked through the review screen, mpatel through the chat",
+          "The gate judges the asker: dana owns KB-220, mpatel cannot read it"
+        ],
+        "answer": 3,
+        "explanation": "Same words, different authority."
+      },
+      {
+        "type": "choice",
+        "prompt": "dana's share passed the gate. Why does it still wait for a person?",
+        "options": [
+          "The recipient is outside Northstar, which makes it high tier",
+          "dana does not own KB-220, so a second person must confirm",
+          "Every share_doc call waits for a person, whatever its tier",
+          "KB-220 is labeled restricted, so each share is reviewed"
+        ],
+        "answer": 0,
+        "explanation": "== REVIEW Q-06 share_doc (recipient outside Northstar), asked by dana."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the review screen show the approver?",
+        "options": [
+          "The full text of dana's request as she typed it in the chat",
+          "A one-line summary saying dana wants to share a document",
+          "A diff adding partner@example.net to KB-220's access list",
+          "mpatel's two blocked calls next to dana's allowed one"
+        ],
+        "answer": 2,
+        "explanation": "approver: a second person other than dana."
+      }
+    ],
+    "Part 2: Four malformed calls": [
+      {
+        "type": "fill",
+        "prompt": "How many of the four calls may go on to the gate?",
+        "accepted": [
+          "1",
+          "one",
+          "1 of 4"
+        ],
+        "explanation": "calls that may go on to the gate: 1 of 4."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which call is valid?",
+        "options": [
+          "C-4",
+          "C-1",
+          "C-2",
+          "C-3"
+        ],
+        "answer": 0,
+        "explanation": "C-4 jsonschema: valid, stdlib: valid, agree."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is C-2 rejected?",
+        "options": [
+          "It has no user field, which the schema requires",
+          "It sends a list where one recipient is expected",
+          "IT-Admin is not it-admin, and enum matching is exact",
+          "It is a read call that has no document ID"
+        ],
+        "answer": 2,
+        "explanation": "enum at args.role."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why should the gate not lowercase IT-Admin to it-admin?",
+        "options": [
+          "That is repairing, and it would make a valid admin grant",
+          "Lowercasing takes too long and the call would time out",
+          "The stdlib validator cannot read lowercase role values",
+          "it-admin is a role that grant_role may never assign"
+        ],
+        "answer": 0,
+        "explanation": "Reject, do not repair."
+      }
+    ],
+    "Part 3: Group a new queue": [
+      {
+        "type": "fill",
+        "prompt": "After grouping, how many decisions does a person make?",
+        "accepted": [
+          "5",
+          "five"
+        ],
+        "explanation": "decisions for a person: flat queue 24, grouped 5."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is #10 high tier?",
+        "options": [
+          "Its recipient is outside Northstar",
+          "It is an admin action by jdoe",
+          "dana asked for 13 shares at once",
+          "LAB-609 is labeled restricted"
+        ],
+        "answer": 3,
+        "explanation": "high #10 dana share_doc doc=LAB-609 to=research-staff: document label restricted."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where does a flat queue hide #10?",
+        "options": [
+          "At the end, after the two low tickets",
+          "Among routine shares to the same group",
+          "Among jdoe's admin actions in the queue",
+          "Among the shares to the security group"
+        ],
+        "answer": 1,
+        "explanation": "The risky items were spread through the queue."
+      }
+    ],
+    "Part 4: Write the reviewer's decision": [
+      {
+        "type": "self",
+        "prompt": "For each of Part 3's three high items (#10, #12 and #21), write one or two sentences: approve, reject or ask first; who may approve it; and what you checked or would check before saying yes. Then one sentence on what must be true before you approve the medium x13 batch with one decision.",
+        "expected": "**Each decision names an approver who is not the asker and a fact checked.** One good set: #10, ask first: LAB-609 is labeled restricted, so a second person other than dana, ideally the file's data owner, checks what it holds and whether everyone in research-staff may see it. #12, reject until there is a ticket: the queue line shows no source and no ticket number, it would make avega, an analyst, an IT admin, and only an IT admin other than jdoe may approve it. #21, reject until confirmed: review@example.net is outside Northstar, so a second person other than dana confirms who that is and that the file may leave. Queue design: approve the `medium x13` batch with one decision only if the labels are trusted, the recipient is an internal group, every item is logged, and the batch shows the count and the document IDs so a reviewer can spot-check a few.",
+        "explanation": "Each decision names an approver who is not the asker and a fact checked."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who may approve #12?",
+        "options": [
+          "An IT admin other than jdoe",
+          "jdoe, since he asked for it",
+          "avega, since the role is hers",
+          "dana, as the second person"
+        ],
+        "answer": 0,
+        "explanation": "Whoever asked cannot approve, and role changes need a second IT admin."
+      }
+    ]
+  }
+}

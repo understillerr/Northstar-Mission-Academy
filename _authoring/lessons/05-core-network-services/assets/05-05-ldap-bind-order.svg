@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Two LDAP connections on port 389. Wrong order: the client sends its simple bind with the DN and password first, in readable form, and only then asks for StartTLS, so the password has already crossed the network. Right order: the client sends StartTLS first, the TLS handshake completes, and the bind and the search then travel encrypted. LDAPS on port 636 is TLS from the first byte.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<rect x="0" y="0" width="900" height="440" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">LDAP bind order: StartTLS must come before the password</text>
+<text x="230" y="70" font-size="15" text-anchor="middle" font-weight="bold" fill="#b42318">Wrong: bind, then StartTLS</text>
+<rect x="30" y="85" width="110" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="85" y="113" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Client</text>
+<rect x="320" y="85" width="110" height="46" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="375" y="108" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Directory</text>
+<text x="375" y="124" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">port 389</text>
+<line x1="85" y1="131" x2="85" y2="380" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="375" y1="131" x2="375" y2="380" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="85" y1="165" x2="373" y2="165" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<text x="230" y="157" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Bind: DN + password</text>
+<text x="230" y="183" font-size="12" text-anchor="middle" font-weight="normal" fill="#b42318">readable on the wire</text>
+<line x1="85" y1="223" x2="373" y2="223" stroke="#667085" stroke-width="2" marker-end="url(#ar)"/>
+<text x="230" y="215" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">StartTLS</text>
+<text x="230" y="241" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">too late</text>
+<line x1="85" y1="281" x2="373" y2="281" stroke="#667085" stroke-width="2" marker-end="url(#ar)"/>
+<text x="230" y="273" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Search (encrypted)</text>
+<text x="670" y="70" font-size="15" text-anchor="middle" font-weight="bold" fill="#067647">Right: StartTLS, then bind</text>
+<rect x="470" y="85" width="110" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="525" y="113" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Client</text>
+<rect x="760" y="85" width="110" height="46" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="815" y="108" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Directory</text>
+<text x="815" y="124" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">port 389</text>
+<line x1="525" y1="131" x2="525" y2="380" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="815" y1="131" x2="815" y2="380" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="525" y1="165" x2="813" y2="165" stroke="#667085" stroke-width="2" marker-end="url(#ar)"/>
+<text x="670" y="157" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">StartTLS</text>
+<text x="670" y="183" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">switch to TLS first</text>
+<line x1="525" y1="223" x2="813" y2="223" stroke="#667085" stroke-width="2" marker-end="url(#ar)"/>
+<text x="670" y="215" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">TLS handshake</text>
+<line x1="525" y1="281" x2="813" y2="281" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<text x="670" y="273" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Bind: DN + password</text>
+<text x="670" y="299" font-size="12" text-anchor="middle" font-weight="normal" fill="#067647">encrypted</text>
+<line x1="525" y1="339" x2="813" y2="339" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<text x="670" y="331" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Search (encrypted)</text>
+<text x="450" y="420" font-size="13" text-anchor="middle" font-weight="normal" fill="#667085">LDAPS (port 636) skips the upgrade: TLS from the first byte, so the bind is always protected.</text>
+</svg>

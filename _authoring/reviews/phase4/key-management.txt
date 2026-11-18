@@ -1,0 +1,25 @@
+REVIEW RECORD key-management (Lesson 9.6, Managing keys and secrets)
+DATE: 2026-11-17
+CHECK 1: PASS 20 facts sourced in this chat (FTC Uber analysis, SP 800-57 Part 1 Rev. 5 and Rev. 6 draft, CMVP page, AWS KMS, Google Cloud KMS, AWS CloudHSM export and attribute pages, DPAPI, CVE-2018-19358, Apple keychain, OWASP Secrets Management, OpenBao, HashiCorp lease and secrets engines, proc_pid_environ(5), OpenSSL apps.c, gpg, gpg-agent, gpgconf and shred man pages, runs in WSL2); nothing changed
+CHECK 2: PASS 9 bash blocks run in WSL2 as learner with GNUPGHOME inside the throwaway HOME (wsl-out\out-09-06-key-management.txt): 5 match exactly (-rw------- signing.key, the decrypted secrets and listing, Try it Parts 1 to 3: 0022, 600/644/644/600, ENCRYPTED header, exit 1 then 0, de0066bc... twice, Bad session key and exit 2); the encrypted key's base64 and error run IDs differ (random salt), and the "directory created" line is missing only because the runner made .gnupg first (keybox line shown); Part 4's ls -A prints nothing
+CHECK 3: PASS answers re-derived (9 section checks, Try it Parts 1 to 5, 25 choice and 4 fill items); no wrong key; quiz 0:10 1:4 2:6 3:5 (unchanged); module test was 0:1 1:2, the dynamic-secret item rotated 1 to 2 (options reordered only), now 0:1 1:1 2:1
+CHECK 4: FIXED comments true; no em dash; 26 links 200; minutes 95 plausible; 0 broken spans; picture added
+CHECK 5: PASS module check, see data-encryption.txt
+CHECK 6: FIXED row 18 for this lesson: "gpg --delete-keys" removes a key from the public keyring and "rm ~/.gnupg/pubring.kbx" deletes the public keyring file (gpg(1)); the passphrase cache lives in gpg-agent (gpg-agent(1)) and gpgconf --kill stops it (gpgconf(1)), so neither wrong option clears the cache: not accidentally true
+FIXES:
+- 09-06-key-management.md: picture assets/09-06-key-lifecycle.svg before "These six stages are a working simplification.", alt text and a lead-in
+- module-test.json: "Why does a dynamic secret reduce the damage of a leak?" options reordered, answer index 1 to 2, no wording change
+SOURCES:
+- Uber 2016: an AWS access key posted to a private GitHub repository, reached with passwords exposed in other breaches: https://www.ftc.gov/es/system/files/documents/cases/1523054_uber_technologies_revised_analysis.pdf
+- SP 800-57 Part 1 Rev. 5 final May 2020; key states pre-activation, active, suspended, deactivated, compromised, destroyed; cryptoperiod: https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final and its PDF ; Rev. 6 initial public draft December 5, 2025: https://csrc.nist.gov/pubs/sp/800/57/pt1/r6/ipd
+- FIPS 140-2 certificates to the Historical list September 21, 2026; FIPS 140-3 accepted: https://csrc.nist.gov/projects/cryptographic-module-validation-program
+- AWS KMS keys never leave the FIPS 140-3 Security Level 3 HSMs unencrypted; envelope encryption: https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html ; Cloud KMS SOFTWARE and HSM protection levels: https://docs.cloud.google.com/kms/docs/protection-levels ; CloudHSM exports with a wrapping key, non-extractable attribute: https://docs.aws.amazon.com/cloudhsm/latest/userguide/export-keys.html and key-attribute-table.html
+- DPAPI: typically only a user with the same logon credential can decrypt: https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata ; GNOME Keyring secrets reachable by other apps in the session (disputed, Red Hat: not a gnome-keyring flaw): https://access.redhat.com/security/cve/CVE-2018-19358 ; securityd decides keychain access from entitlements: https://support.apple.com/guide/security/secb0694df1a
+- /proc/PID/environ holds the initial environment, PTRACE_MODE_READ_FSCREDS: https://man7.org/linux/man-pages/man5/proc_pid_environ.5.html
+- OpenSSL writes private keys with open(..., O_CREAT|O_TRUNC, 0600): https://raw.githubusercontent.com/openssl/openssl/openssl-3.0/apps/lib/apps.c ; WSL2 run: new key 600, rewritten 644 file stays 644; genpkey -aes-256-cbc writes PBES2, PBKDF2, 8-byte salt, 2048 (0x800) iterations, hmacWithSHA256 (openssl asn1parse, ls9.txt)
+- gpg in batch mode refuses to overwrite: "symmetric encryption of 's' failed: File exists", exit 2 (WSL2 run); file reports "PGP symmetric key encrypted data - AES with 256-bit key salted & iterated - SHA512"; gpg-agent default-cache-ttl 600 seconds; --no-symkey-cache: gpg(1) and gpg-agent(1) from noble
+- shred: "assumes the file system and hardware overwrite data in place", backups may hold copies: shred(1) and the coreutils info page (ls9.txt)
+- OWASP: dynamic secrets, short leases, rotation: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html ; PBKDF2-HMAC-SHA256 600,000: Password Storage Cheat Sheet
+- OpenBao, fork of Vault managed by the Linux Foundation's OpenSSF: https://openbao.org/ ; dynamic secrets have leases with a TTL, revoked when expired: https://developer.hashicorp.com/vault/docs/concepts/lease ; engines generate dynamic credentials on demand: https://developer.hashicorp.com/vault/docs/secrets
+FOR OWNER: none
+VERIFY LATER: none

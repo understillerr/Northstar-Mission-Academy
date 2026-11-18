@@ -1,0 +1,225 @@
+{
+  "lesson": "ir-preparation",
+  "sections": {
+    "Roles and authority": [
+      {
+        "type": "choice",
+        "prompt": "Why is it often a mistake for the incident commander to do hands-on technical work too?",
+        "options": [
+          "Coordination and hands-on work both need full attention",
+          "Commanders aren't allowed to log in to production systems",
+          "Technical work must be done by someone outside the company",
+          "It makes the incident report longer than it needs to be"
+        ],
+        "answer": 0,
+        "explanation": "A commander deep in logs stops tracking the picture; decisions wait and leadership isn't informed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Isolating a workstation sits with the technical lead; shutting the research portal with the executive sponsor. Why?",
+        "options": [
+          "The portal runs in the cloud, so only an executive can reach its console",
+          "Workstations are cheaper, so any analyst may make that decision",
+          "The sponsor is the only one with the portal's administrator password",
+          "Their business impact differs: one person for hours against research and partner work"
+        ],
+        "answer": 3,
+        "explanation": "The bigger business trade-off needs someone with authority over it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who should be free to coordinate during an incident?",
+        "options": [
+          "The technical lead",
+          "The incident commander",
+          "The legal contact",
+          "The executive sponsor"
+        ],
+        "answer": 1,
+        "explanation": "The commander coordinates; the technical lead does the hands-on work."
+      }
+    ],
+    "Events and incidents": [
+      {
+        "type": "choice",
+        "prompt": "Which of the lesson's events is an incident with no attacker?",
+        "options": [
+          "E4: a researcher copying a restricted dataset to a personal cloud drive",
+          "E3: a password spray that was blocked at the identity provider",
+          "E2: an attacker signing in to dana's account and adding a phone",
+          "None: an incident needs an attacker by definition"
+        ],
+        "answer": 0,
+        "explanation": "It violates policy and exposes data, whether or not anyone meant harm."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why agree severity criteria before an incident rather than during one?",
+        "options": [
+          "Regulators require them to be signed a year in advance",
+          "Judgement under pressure is unreliable in both directions",
+          "Nobody has time to write anything during an incident",
+          "Severity can't be changed once an incident is opened"
+        ],
+        "answer": 1,
+        "explanation": "A frightening alert feels worse than it is; a slow compromise feels minor."
+      },
+      {
+        "type": "choice",
+        "prompt": "The model rated E2 as SEV3. Which criterion fixes that?",
+        "options": [
+          "Any event on a Monday morning is at least SEV2",
+          "Any MFA change at all is automatically SEV1",
+          "Events involving dana are always rated SEV2",
+          "A confirmed account compromise is at least SEV2"
+        ],
+        "answer": 3,
+        "explanation": "More strongly: SEV1 if the account has restricted data or admin rights."
+      }
+    ],
+    "The incident response lifecycle (NIST SP 800-61)": [
+      {
+        "type": "choice",
+        "prompt": "Why did NIST replace the Revision 2 lifecycle?",
+        "options": [
+          "It fit an era of rare, narrow incidents resolved in a day or two",
+          "It was written before computers were networked",
+          "It covered only government agencies, not companies",
+          "It had no step for containment of incidents"
+        ],
+        "answer": 0,
+        "explanation": "Incidents are now frequent and recovery can take weeks, so response joined overall risk management."
+      },
+      {
+        "type": "choice",
+        "prompt": "In Revision 3, which CSF 2.0 functions make up incident response itself?",
+        "options": [
+          "Govern, Identify and Protect",
+          "Identify, Detect and Respond",
+          "Detect, Respond and Recover",
+          "Protect, Respond and Recover"
+        ],
+        "answer": 2,
+        "explanation": "Govern, Identify and Protect are preparation."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which part of Identify is the odd one out?",
+        "options": [
+          "Its Improvement category, drawn as its own layer every function feeds",
+          "Its Asset Management category, which moved to Protect",
+          "Its Risk Assessment category, which Revision 3 removed",
+          "Its Supply Chain category, which became part of Govern"
+        ],
+        "answer": 0,
+        "explanation": "Revision 3 lists Improvement under detection, containment and post-incident activity alike."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Fix two roster gaps": [
+      {
+        "type": "fill",
+        "prompt": "How many problems does the first line report after the fix?",
+        "accepted": [
+          "4",
+          "four",
+          "4 problems"
+        ],
+        "explanation": "Down from 5."
+      },
+      {
+        "type": "choice",
+        "prompt": "What are the problems that are left?",
+        "options": [
+          "Two decisions with no owner",
+          "One person holding two roles",
+          "Four roles with no backup",
+          "A missing legal contact"
+        ],
+        "answer": 2,
+        "explanation": "Technical lead, communications lead, legal contact and executive sponsor."
+      },
+      {
+        "type": "choice",
+        "prompt": "Do the jq and python3 routes give the same file?",
+        "options": [
+          "Yes: byte-identical in the real run",
+          "No: jq adds a trailing comma",
+          "No: python3 sorts the keys",
+          "Only if jq runs with -c"
+        ],
+        "answer": 0,
+        "explanation": "json.dumps(r, indent=2) lays the JSON out the way jq does."
+      }
+    ],
+    "Part 2: Approve or reject a deputy": [
+      {
+        "type": "choice",
+        "prompt": "What does the checker report after jdoe is added as the technical lead's deputy?",
+        "options": [
+          "3 problems: the technical lead's gap is closed",
+          "5 problems: jdoe has no backup of their own",
+          "0 problems: every role now has a deputy",
+          "Still 4 problems: the gap closes, but jdoe holds 2 roles"
+        ],
+        "answer": 3,
+        "explanation": "One gap closed, one conflict opened."
+      },
+      {
+        "type": "choice",
+        "prompt": "Do you approve it?",
+        "options": [
+          "Yes: any deputy is better than none for the technical lead",
+          "No: with pwalsh and jlee out, jdoe would coordinate and do hands-on work",
+          "Yes, as long as jdoe has rehearsed the technical lead role",
+          "No: deputies must come from outside the security team"
+        ],
+        "answer": 1,
+        "explanation": "The conflict from question 1."
+      }
+    ],
+    "Part 3: Change one event and reclassify it": [
+      {
+        "type": "choice",
+        "prompt": "How is E3 classified after its systems value becomes 1?",
+        "options": [
+          "incident SEV3",
+          "event only",
+          "incident SEV2",
+          "incident SEV1"
+        ],
+        "answer": 0,
+        "explanation": "Malicious activity that reached our systems."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does it stay SEV3?",
+        "options": [
+          "The spray was blocked, so it can't go higher",
+          "One system, not critical, with no data exposed",
+          "The model caps sprays at SEV3 by design",
+          "No user reported it to the help desk"
+        ],
+        "answer": 1,
+        "explanation": "Many teams would keep a failed, blocked spray as an event but check every targeted account's sign-ins."
+      }
+    ],
+    "Part 4: Tell the incident commander": [
+      {
+        "type": "self",
+        "prompt": "Write your three-to-five-sentence note to the incident commander about E2.",
+        "expected": "E2 is rated SEV3 by our model; I recommend SEV2. An attacker signed in to dana's account from 203.0.113.77 and registered their own phone for MFA, so they can sign in again whenever they like. Please approve raising it to SEV2 so the technical lead can disable the account and remove that phone now.",
+        "explanation": "Lead with the decision you need; keep the evidence to one sentence."
+      }
+    ],
+    "Part 5: Write the severity criteria": [
+      {
+        "type": "self",
+        "prompt": "Write Northstar's SEV1 to SEV3 criteria table.",
+        "expected": "Criteria: critical systems, restricted data, confirmed account takeover, number of systems. Informed: SEV1 executive sponsor and legal within an hour; SEV3 SOC lead. Updates: SEV1 every two hours, SEV3 daily. Override: the incident commander, with the reason recorded.",
+        "explanation": "If two people would place the same event differently, the criteria are too vague."
+      }
+    ]
+  }
+}

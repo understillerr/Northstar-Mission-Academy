@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>AGDLP in four steps: the account jlee goes into the global group GG-Analysts, GG-Analysts goes into the domain local group DL-FS01-Research-Modify, and only that domain local group appears in the research share's ACL with Modify. A distribution group such as All-Staff-Mail has no SID, so it never reaches the token or the ACL.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="330" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">AGDLP: accounts into global groups, global into domain local, domain local on the ACL</text>
+<rect x="20" y="80" width="170" height="100" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="105.0" y="126.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Account</text>
+<text x="105.0" y="144.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">jlee</text>
+<line x1="192" y1="130" x2="246" y2="130" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="250" y="80" width="170" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="335.0" y="117.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Global group</text>
+<text x="335.0" y="135.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">GG-Analysts</text>
+<text x="335.0" y="153.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(people by role)</text>
+<line x1="422" y1="130" x2="476" y2="130" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="480" y="80" width="170" height="100" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="565.0" y="117.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Domain local group</text>
+<text x="565.0" y="135.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">DL-FS01-Research-Modify</text>
+<text x="565.0" y="153.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(one permission)</text>
+<line x1="652" y1="130" x2="706" y2="130" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="710" y="80" width="170" height="100" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="795.0" y="117.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Permission</text>
+<text x="795.0" y="135.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">research share ACL:</text>
+<text x="795.0" y="153.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Modify</text>
+<text x="220" y="120" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">member of</text>
+<text x="450" y="120" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">member of</text>
+<text x="680" y="120" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">granted</text>
+<rect x="250" y="220" width="400" height="70" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="450.0" y="251.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">All-Staff-Mail (distribution group)</text>
+<text x="450.0" y="269.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">no SID: never in a token, useless in an ACL</text>
+</svg>

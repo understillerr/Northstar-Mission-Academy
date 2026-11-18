@@ -1,0 +1,240 @@
+{
+  "lesson": "container-hardening",
+  "sections": {
+    "Non-root, capabilities and privileges": [
+      {
+        "type": "choice",
+        "prompt": "Root in a user namespace showed 41 capabilities. Why is that not 41 capabilities on the host?",
+        "options": [
+          "The kernel removes them as soon as the process forks",
+          "They are listed but never loaded into the process",
+          "The host grants them only to processes run by sudo",
+          "They only apply to resources its own namespaces govern"
+        ],
+        "answer": 3,
+        "explanation": "Outside, the process was still your ordinary user with no capabilities."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did sudo refuse to run as root under setpriv --no-new-privs?",
+        "options": [
+          "The flag removes the sudo binary from the process's view",
+          "With the flag set, execve grants nothing from the setuid bit",
+          "The flag drops every capability, including CAP_SETUID",
+          "sudo checks the flag and refuses to read sudoers"
+        ],
+        "answer": 1,
+        "explanation": "Inside a container, an attacker running as the app user cannot climb to root through a setuid program in the image."
+      },
+      {
+        "type": "choice",
+        "prompt": "A developer adds --privileged so a container can write one file in /sys. Which is one of the other documented changes?",
+        "options": [
+          "The default seccomp profile is turned off",
+          "The image layers become writable on the host",
+          "The container gets a new user namespace",
+          "The container's hostname is set to the host's"
+        ],
+        "answer": 0,
+        "explanation": "It also enables all capabilities, turns off AppArmor and the SELinux label, opens all host devices, and makes /sys and cgroup mounts read-write."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which capability does the capabilities manual say can plausibly be called the new root?",
+        "options": [
+          "CAP_NET_ADMIN",
+          "CAP_SYS_ADMIN",
+          "CAP_SETPCAP",
+          "CAP_CHOWN"
+        ],
+        "answer": 1,
+        "explanation": "The manual calls CAP_SYS_ADMIN overloaded; refuse it first."
+      }
+    ],
+    "Minimal images and runtime controls": [
+      {
+        "type": "choice",
+        "prompt": "The minimal root ran the app but had no shell. What does a minimal image not protect against?",
+        "options": [
+          "A shell left behind for attackers",
+          "Unused packages with known CVEs",
+          "Extra tools an attacker could use",
+          "A flaw in the app's own code"
+        ],
+        "answer": 3,
+        "explanation": "A flaw in the export code still lets an attacker read whatever data the app can read."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does a read-only root filesystem usually come with a small writable /tmp?",
+        "options": [
+          "Programs need scratch space while the image stays unchanged",
+          "The kernel refuses to start a container with no writable path",
+          "Logs must be written inside the container to be collected",
+          "seccomp needs a writable folder to record denied calls"
+        ],
+        "answer": 0,
+        "explanation": "A tmpfs gives the app somewhere to write temporary files while the image stays immutable."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why should that writable /tmp be a tmpfs rather than on disk?",
+        "options": [
+          "A tmpfs is faster to encrypt than a disk folder",
+          "Disk folders cannot be mounted read-write",
+          "It lives in memory and disappears with the container",
+          "A tmpfs is checked by seccomp on every write"
+        ],
+        "answer": 2,
+        "explanation": "It does not accumulate on disk."
+      },
+      {
+        "type": "choice",
+        "prompt": "jdoe set seccomp:unconfined after a test failed. What should he have done instead?",
+        "options": [
+          "Find the call the test needed and allow only that",
+          "Run the test with --privileged just once",
+          "Add CAP_SYS_ADMIN so the call is allowed",
+          "Switch to the AppArmor profile and drop seccomp"
+        ],
+        "answer": 0,
+        "explanation": "Or fix the test. With a filter on, the namespace creation an exploit relied on failed with Operation not permitted; unconfined gives that back."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Judge a capability request": [
+      {
+        "type": "fill",
+        "prompt": "How many capabilities does the proposed set decode to?",
+        "accepted": [
+          "16",
+          "sixteen"
+        ],
+        "explanation": "Docker's default set plus SYS_ADMIN and NET_ADMIN; capsh decodes 0x00000000a82435fb to the same 16 names."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which added capability should you refuse first?",
+        "options": [
+          "NET_ADMIN",
+          "NET_RAW",
+          "SYS_ADMIN",
+          "MKNOD"
+        ],
+        "answer": 2,
+        "explanation": "The capabilities manual calls it the new root, and it covers mounting, which the CVE-2022-0492 exploit needed."
+      }
+    ],
+    "Part 2: Test a broad seccomp filter": [
+      {
+        "type": "choice",
+        "prompt": "What happens when the block runs under the @mount filter?",
+        "options": [
+          "unshare fails with Operation not permitted; no mounted line",
+          "The tmpfs mounts and the run prints mounted",
+          "unshare fails writing /proc/self/uid_map",
+          "systemd fails because it cannot reach the bus"
+        ],
+        "answer": 0,
+        "explanation": "The one line is: unshare: cannot change root filesystem propagation: Operation not permitted."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the filter stop the unshare program even though the unshare call is not in @mount?",
+        "options": [
+          "The filter also blocks every namespace the program tries to create",
+          "systemd adds the unshare call to @mount at run time",
+          "The tmpfs mount was tried first and its failure stopped the run",
+          "The program then calls mount to set propagation, and @mount denies it"
+        ],
+        "answer": 3,
+        "explanation": "Filter groups are broad; test the real workload under the filter before shipping it."
+      }
+    ],
+    "Part 3: Review a run file that looks hardened": [
+      {
+        "type": "choice",
+        "prompt": "Which two findings does runcheck.py print for research-sync?",
+        "options": [
+          "cap-added and profile-disabled",
+          "docker-socket and host-namespace: pid",
+          "read-only and user root",
+          "docker-socket and cap-added: NET_ADMIN"
+        ],
+        "answer": 1,
+        "explanation": "Then exit 1, and nothing about the user, capabilities, no new privileges or the root filesystem."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why do read-only and dropped capabilities not make up for those two settings?",
+        "options": [
+          "The socket can start a privileged container; host PID sees every host process",
+          "Both settings are ignored by Docker when capabilities are dropped",
+          "They only matter when the container runs as root",
+          "They only matter when seccomp is unconfined"
+        ],
+        "answer": 0,
+        "explanation": "Both undo the hardening around them."
+      }
+    ],
+    "Part 4: The same risk in the other spelling": [
+      {
+        "type": "choice",
+        "prompt": "Which findings does runcheck.py print for research-api?",
+        "options": [
+          "None: the = spelling is not a Compose setting",
+          "profile-disabled for seccomp=unconfined and apparmor=unconfined",
+          "cap-added: all and no-new-privileges missing",
+          "profile-disabled for seccomp=unconfined only"
+        ],
+        "answer": 1,
+        "explanation": "Two findings, then exit 1."
+      },
+      {
+        "type": "choice",
+        "prompt": "Did no-new-privileges=true and cap_drop: [all] count as set?",
+        "options": [
+          "No, neither counts as set",
+          "Only cap_drop: [all] counts",
+          "Only no-new-privileges=true counts",
+          "Yes, both count as set"
+        ],
+        "answer": 3,
+        "explanation": "runcheck.py treats = and : alike and accepts a lowercase all."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would a checker that matched only the : spelling do with this file?",
+        "options": [
+          "Pass it with seccomp and AppArmor off",
+          "Fail it for an unknown option format",
+          "Flag every line as a finding",
+          "Refuse to read the file at all"
+        ],
+        "answer": 0,
+        "explanation": "Both spellings turn the profile off, so both are findings."
+      }
+    ],
+    "Part 5: Write the decision": [
+      {
+        "type": "choice",
+        "prompt": "What is the decision on NET_ADMIN for portal-export?",
+        "options": [
+          "Yes, as long as SYS_ADMIN stays dropped",
+          "Yes, for one release, then review it again",
+          "No: fix the route outside and keep cap_drop: [ALL]",
+          "No, but add NET_RAW instead as a narrower grant"
+        ],
+        "answer": 2,
+        "explanation": "Review again only if someone names the exact operation the container needs."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the review note: decision, rule, evidence, risk and the narrower alternative.",
+        "expected": "No to NET_ADMIN. Rule: drop all capabilities and add back only a named need. Evidence: runcheck.py flagged cap-added: NET_ADMIN, and the capabilities manual says CAP_NET_ADMIN covers interface configuration, firewall rules and routing tables. Risk: a compromised export process could reconfigure networking for everything in its network namespace. Alternative: fix the route on the host or in the network setup, as jlee found, keep cap_drop: [ALL], and review again only if someone names the exact operation the container needs.",
+        "explanation": "All five pieces: decision, rule, evidence, risk, alternative."
+      }
+    ]
+  }
+}

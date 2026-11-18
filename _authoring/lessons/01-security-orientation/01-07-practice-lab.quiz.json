@@ -1,0 +1,308 @@
+{
+ "lesson": "practice-lab",
+ "sections": {
+  "Hypervisors, virtual machines and containers": [
+   {
+    "type": "choice",
+    "prompt": "Which statement correctly names host, guest and hypervisor?",
+    "options": [
+     "Host: the VM; guest: the real computer; hypervisor: the firmware that starts it",
+     "Host: the internet; guest: your computer; hypervisor: your home network router",
+     "Host: the real computer; guest: a VM on it; hypervisor: software running the guests",
+     "Host: the hypervisor; guest: the kernel; hypervisor: the container that holds them"
+    ],
+    "answer": 2,
+    "explanation": "The hypervisor divides the real computer's processor, memory and storage among the VMs and keeps them apart."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does the course run vulnerable systems and attack tools in VMs rather than containers?",
+    "options": [
+     "Each VM has its own kernel; containers share the host's",
+     "Containers can't run Linux tools of any kind at all",
+     "VMs start faster and use less memory than containers",
+     "Containers always need a paid license to be installed"
+    ],
+    "answer": 0,
+    "explanation": "A compromised guest still has to get past the hypervisor. Containers share the host's kernel, so a kernel flaw can reach the host and every other container."
+   },
+   {
+    "type": "choice",
+    "prompt": "A laptop has 8 GB of memory. The learner runs three guests at 4 GB each and everything freezes. What happened?",
+    "options": [
+     "Hardware virtualization is switched off in firmware",
+     "The guests were on bridged mode and found each other",
+     "A snapshot chain grew too long and filled the disk",
+     "Resource exhaustion: 12 GB asked of an 8 GB host"
+    ],
+    "answer": 3,
+    "explanation": "Run one guest at a time, or lower each guest's memory, and keep about 4 GB for the host."
+   },
+   {
+    "type": "choice",
+    "prompt": "Oracle VirtualBox, installed as an ordinary application on your existing operating system, is which kind of hypervisor?",
+    "options": [
+     "Type 1",
+     "Type 2",
+     "A container",
+     "Firmware"
+    ],
+    "answer": 1,
+    "explanation": "A Type 1 hypervisor runs directly on the hardware (data centers; Hyper-V even on a desktop). A Type 2 is an application on your operating system."
+   }
+  ],
+  "Guest networks and isolation": [
+   {
+    "type": "choice",
+    "prompt": "Why is bridged mode a poor choice for a deliberately vulnerable guest?",
+    "options": [
+     "It puts the guest on your real network with every device",
+     "It blocks the guest from reaching even the host computer",
+     "It needs port forwarding before any traffic can flow",
+     "It only works when the guest has no network card at all"
+    ],
+    "answer": 0,
+    "explanation": "Every device on that network can reach the vulnerable guest, and if it's compromised, it can reach them."
+   },
+   {
+    "type": "choice",
+    "prompt": "Two guests must see each other, and you want to open the target's web page in your host's browser. Which mode fits?",
+    "options": [
+     "Internal",
+     "Host-only",
+     "Bridged",
+     "NAT"
+    ],
+    "answer": 1,
+    "explanation": "Host-only connects the guests to each other and to your host with no outside access. Internal would block your host, so your browser couldn't open the page."
+   },
+   {
+    "type": "choice",
+    "prompt": "A guest is in NAT mode. Can a device elsewhere on your home network start a connection to it?",
+    "options": [
+     "Yes, NAT puts it on the LAN like any device",
+     "Yes, but only from the router's own address",
+     "No, and nothing can ever change that at all",
+     "No, unless you set up port forwarding for it"
+    ],
+    "answer": 3,
+    "explanation": "NAT hides the guest behind VirtualBox's router. A LAN device can reach it only with a port-forwarding rule for that connection."
+   },
+   {
+    "type": "choice",
+    "prompt": "On a correctly isolated guest, what does ping -c 3 1.1.1.1 do?",
+    "options": [
+     "Fails at once, for example \"Network is unreachable\"",
+     "Gets three replies from the internet address",
+     "Reaches the host but not the internet address",
+     "Hangs forever waiting for the router to reply"
+    ],
+    "answer": 0,
+    "explanation": "ip route also shows no line starting with default. If the ping gets replies, the guest is not isolated; fix that before running anything."
+   }
+  ],
+  "Setting up the lab safely": [
+   {
+    "type": "choice",
+    "prompt": "In firmware setup, why change only the virtualization setting?",
+    "options": [
+     "Other settings are always locked anyway",
+     "Saving more than one setting is impossible",
+     "Firmware controls how the computer starts",
+     "The other settings reset after a restart"
+    ],
+    "answer": 2,
+    "explanation": "Changing a setting you don't understand can stop the computer from booting or weaken its security."
+   },
+   {
+    "type": "choice",
+    "prompt": "\"I don't need backups, I have snapshots.\" What's wrong with that?",
+    "options": [
+     "Snapshots live on the same disk as the VM",
+     "Snapshots can only be restored once each",
+     "Snapshots never include the VM's disk",
+     "Snapshots expire automatically after a week"
+    ],
+    "answer": 0,
+    "explanation": "If that disk fails or the VM's files are deleted, the snapshots are lost too. A backup is a copy kept somewhere else."
+   },
+   {
+    "type": "choice",
+    "prompt": "Your laptop can't run VMs. Which browser option needs no account at all?",
+    "options": [
+     "GitHub Codespaces",
+     "Killercoda",
+     "WebVM"
+    ],
+    "answer": 2,
+    "explanation": "Codespaces and Killercoda need a free account created with an email address. WebVM runs in your browser tab with no sign-up, but ping doesn't work and sudo isn't installed. The supplied-data route is the other fallback."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why is WSL2 for trusted tools only, not attack tools or unknown samples?",
+    "options": [
+     "It reaches the internet (NAT) and your Windows files",
+     "It cannot run any Linux command as an ordinary user",
+     "It only runs on Windows 11 Pro and Enterprise editions",
+     "It deletes its files every time Windows restarts"
+    ],
+    "answer": 0,
+    "explanation": "WSL2 is convenient, not isolated: it uses NAT by default, can start Windows programs, and your C: drive appears at /mnt/c."
+   }
+  ]
+ },
+ "tryit": {
+  "Part A: Check your host": [
+   {
+    "type": "self",
+    "prompt": "Paste the Hyper-V Requirements block from systeminfo, plus your memory, cores and logical processors, and free space on C:. (Mac or Linux: the notes for your system.)",
+    "expected": "Either every line Yes, or one message that a hypervisor has been detected (both mean virtualization is on), or a No on the firmware line (enable it in firmware first). Plus your three numbers.",
+    "explanation": "Per computer, so not scored."
+   },
+   {
+    "type": "choice",
+    "prompt": "Systeminfo shows a No on the line about virtualization in firmware. What does it mean?",
+    "options": [
+     "It is on and a hypervisor is already using it",
+     "This computer can never run a virtual machine",
+     "WSL2 is already installed and running",
+     "It is switched off; enable it in firmware first"
+    ],
+    "answer": 3,
+    "explanation": "Follow the firmware steps, then run systeminfo again. If the setting is missing or locked, finish Parts B and D on paper and use Part E."
+   }
+  ],
+  "Part B: Decide": [
+   {
+    "type": "choice",
+    "prompt": "In the Mission 1 lab, what are the host, the guest and the hypervisor?",
+    "options": [
+     "The Ubuntu VM; your PC; WSL2",
+     "Your PC; the Ubuntu VM; VirtualBox",
+     "VirtualBox; your PC; the Ubuntu VM",
+     "Your router; the Ubuntu VM; Windows"
+    ],
+    "answer": 1,
+    "explanation": "The host is your physical computer, the guest is the Ubuntu VM, and VirtualBox is the hypervisor."
+   },
+   {
+    "type": "choice",
+    "prompt": "Using the lesson's rule, which computer can host the guest?",
+    "options": [
+     "16 GB memory, 120 GB free, virtualization on",
+     "8 GB memory, 30 GB free, virtualization on",
+     "16 GB memory, 120 GB free, virtualization off",
+     "4 GB memory, 200 GB free, virtualization on"
+    ],
+    "answer": 0,
+    "explanation": "The rule: at least 8 GB of total memory, at least 40 GB of free disk, and virtualization on. Disk is often the real limit."
+   },
+   {
+    "type": "self",
+    "prompt": "Your decision for this computer, with the numbers behind it.",
+    "expected": "For example: \"16 GB of memory and 120 GB free, so one 4 GB, 25 GB guest fits with room for snapshots.\"",
+    "explanation": "Per computer, so not scored."
+   }
+  ],
+  "Part C: Install WSL2, your everyday terminal": [
+   {
+    "type": "fill",
+    "prompt": "Step 7 (Windows): In wsl --list --verbose, what should the VERSION column show for Ubuntu-24.04?",
+    "accepted": [
+     "2",
+     "WSL 2"
+    ],
+    "explanation": "The 2 means it runs as WSL 2. STATE reads Running while an Ubuntu window is open, Stopped otherwise."
+   },
+   {
+    "type": "format",
+    "prompt": "Step 8 (Windows): Paste the line printed by grep PRETTY_NAME /etc/os-release.",
+    "pattern": "^PRETTY_NAME=\"Ubuntu 24\\.04(\\.[0-9]+)? LTS\"$",
+    "example": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"",
+    "explanation": "In the course's WSL2 terminal it printed PRETTY_NAME=\"Ubuntu 24.04.5 LTS\". The point-release number on yours may differ."
+   },
+   {
+    "type": "choice",
+    "prompt": "Step 9: Which two lscpu lines show that this Linux system is itself a virtual machine?",
+    "options": [
+     "CPU(s) and Virtualization",
+     "Hypervisor vendor and Virtualization type",
+     "Virtualization and Hypervisor vendor",
+     "CPU(s) and Virtualization type"
+    ],
+    "answer": 1,
+    "explanation": "Hypervisor vendor: Microsoft and Virtualization type: full. On a physical Linux computer these two lines don't appear. Your numbers describe that VM, not the whole PC."
+   },
+   {
+    "type": "choice",
+    "prompt": "Step 10: After installing WSL2, what does systeminfo's Hyper-V block normally show, and why?",
+    "options": [
+     "Every line says No: WSL2 switched virtualization off",
+     "Nothing at all: WSL2 removes the Hyper-V block",
+     "Every line says Yes: WSL2 changes nothing in Windows",
+     "A hypervisor has been detected: WSL2 turned it on"
+    ],
+    "answer": 3,
+    "explanation": "WSL2 needs the Windows hypervisor, so installing it switches the hypervisor on, on every edition including Home."
+   }
+  ],
+  "Part D: Plan the guest's network and snapshots": [
+   {
+    "type": "choice",
+    "prompt": "Which network mode does the Mission 1 guest use while it updates?",
+    "options": [
+     "NAT",
+     "Host-only",
+     "Internal",
+     "Bridged"
+    ],
+    "answer": 0,
+    "explanation": "It needs the internet and isn't running anything risky yet. Afterwards switch to host-only (or internal, if you say you'd set addresses yourself)."
+   },
+   {
+    "type": "choice",
+    "prompt": "An exercise goes wrong weeks later. Which snapshot do you restore, and what do you check before starting the guest?",
+    "options": [
+     "01-clean-updated; the network mode",
+     "02-isolated-before-exercise; the memory size",
+     "02-isolated-before-exercise; the network mode",
+     "01-clean-updated; the free disk space"
+    ],
+    "answer": 2,
+    "explanation": "Restore 02-isolated-before-exercise, then check the network mode in the guest's settings before you start it."
+   },
+   {
+    "type": "choice",
+    "prompt": "You restore 01-clean-updated instead. Which network mode is the guest on now?",
+    "options": [
+     "NAT",
+     "Host-only",
+     "Internal",
+     "Not attached"
+    ],
+    "answer": 0,
+    "explanation": "A snapshot stores settings too, and 01 was taken on NAT. A guest you believe is isolated could reach the internet and your home network."
+   }
+  ],
+  "Part E: If this computer can't host a guest": [
+   {
+    "type": "self",
+    "prompt": "Why it can't, with your numbers, the fallback you chose and why, and its PRETTY_NAME output with the time.",
+    "expected": "Two sentences quoting your Part A numbers; any fallback with a reason (email account, need for sudo or ping, session length); the grep output and time.",
+    "explanation": "Any fallback is acceptable with a reason, so not scored."
+   },
+   {
+    "type": "choice",
+    "prompt": "A browser lab can reach the internet. Which of the course's three safety rules does that affect?",
+    "options": [
+     "Rule 2: take a named snapshot before risky steps",
+     "Rule 3: target only systems you own",
+     "Rule 1: risky tools run only in isolated guests",
+     "None: browser labs are exempt from the rules"
+    ],
+    "answer": 2,
+    "explanation": "A browser lab is not isolated, so attack tools, vulnerable systems and unknown samples stay out of it."
+   }
+  ]
+ }
+}

@@ -1,0 +1,374 @@
+{
+  "lesson": "backups",
+  "sections": {
+    "Protected backups": [
+      {
+        "type": "choice",
+        "prompt": "Nightly backups on a domain-joined NAS, copied weekly to a second NAS in the same room. What does that miss of 3-2-1?",
+        "options": [
+          "Three copies of the data",
+          "Two kinds of storage and one off-site copy",
+          "Nothing: it meets every part",
+          "Only the third copy"
+        ],
+        "answer": 1,
+        "explanation": "It also has no offline or immutable copy."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would an attacker with domain admin do?",
+        "options": [
+          "Leave the backups alone, since they are on a NAS",
+          "Copy the backups to read them, but never delete them",
+          "Encrypt only the live data and skip the NASes",
+          "Sign in to both NASes and delete or encrypt every copy first"
+        ],
+        "answer": 3,
+        "explanation": "Before running the ransomware."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's the trade-off between offline and immutable backups?",
+        "options": [
+          "Offline can't be reached but is slower to keep fresh; immutable is current but only as safe as its admin",
+          "Offline is cheaper and faster; immutable is slower but costs nothing to administer",
+          "Offline protects against fire; immutable protects against theft",
+          "There is no trade-off: they are two names for the same thing"
+        ],
+        "answer": 0,
+        "explanation": "Whoever controls retention or the account can still destroy an immutable copy."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why separate the backup system's admins and credentials from the domain's?",
+        "options": [
+          "Backup software can't use domain accounts at all",
+          "Separate accounts make backups run faster",
+          "Attackers who take the domain usually get domain admin",
+          "Auditors forbid backups on domain-joined servers"
+        ],
+        "answer": 2,
+        "explanation": "Separate admins, accounts and MFA, with the console in the management zone."
+      }
+    ],
+    "RTO and RPO": [
+      {
+        "type": "choice",
+        "prompt": "Backups every 4 hours; an incident 3 h 50 min after the last one. What's the achieved RPO if that last one was destroyed?",
+        "options": [
+          "7 hours 50 minutes",
+          "3 hours 50 minutes",
+          "4 hours",
+          "8 hours"
+        ],
+        "answer": 0,
+        "explanation": "3 hours 50 minutes if the last backup survives."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't a 1 MB restore test show whether you'll meet a 4-hour RTO?",
+        "options": [
+          "A 1 MB file can't be encrypted, so gpg is skipped",
+          "Restore tests only check integrity, never time",
+          "Restore time grows with size and speed; the toy test mostly measures fixed overheads",
+          "4-hour RTOs are measured from the last backup"
+        ],
+        "answer": 2,
+        "explanation": "Only restoring the real data at real size shows it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of Northstar's two problems is a detective control failure?",
+        "options": [
+          "The failed 14:00 second-site copy that nobody noticed",
+          "The slow 180 GB restore from the offline copy",
+          "The same-host copies the attacker encrypted",
+          "The 60-minute RPO target being too strict"
+        ],
+        "answer": 0,
+        "explanation": "Alerting on every failed or missed backup job would fix it."
+      }
+    ],
+    "Snapshots and backups": [
+      {
+        "type": "choice",
+        "prompt": "Full every Sunday, incrementals Monday to Saturday. The portal fails Thursday afternoon. Which order?",
+        "options": [
+          "Wednesday incremental first, then back to Sunday",
+          "Sunday full only, then wait for Thursday's",
+          "Any order, as long as every archive is restored",
+          "Sunday full, then Monday, Tuesday and Wednesday incrementals in order"
+        ],
+        "answer": 3,
+        "explanation": "Plus Thursday's, if it ran before the failure."
+      },
+      {
+        "type": "choice",
+        "prompt": "\"We snapshot every VM hourly.\" Which question should you ask before agreeing it meets the RPO?",
+        "options": [
+          "Are the snapshots taken exactly on the hour?",
+          "Are the snapshots on separate storage that a hypervisor admin can't delete?",
+          "Are the snapshots named after each VM?",
+          "Are the snapshots smaller than the VMs?"
+        ],
+        "answer": 1,
+        "explanation": "Also: are they application-consistent, and have they ever been restored and timed?"
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the incremental contain nothing for members.dump?",
+        "options": [
+          "It hadn't changed since level 0",
+          "It was too large for an incremental",
+          "tar skips database dumps by default",
+          "It was excluded by the backup script"
+        ],
+        "answer": 0,
+        "explanation": "Safe as long as the full backup is kept and restored first."
+      }
+    ],
+    "Dependency order and continuity": [
+      {
+        "type": "choice",
+        "prompt": "Why must the KMS come before the portal database?",
+        "options": [
+          "The KMS stores the database's backup files",
+          "The database's data is encrypted with keys the KMS holds",
+          "The database authenticates users through the KMS",
+          "The KMS is the smaller system, so it restores first"
+        ],
+        "answer": 1,
+        "explanation": "Until the KMS can unwrap the data keys, the restored files can't be read."
+      },
+      {
+        "type": "choice",
+        "prompt": "tsort reports a loop: the backup server needs AD, and AD's backup is on the backup server. How do you break it?",
+        "options": [
+          "Restore both at the same time on the same hardware",
+          "Remove the domain controller from the restore order",
+          "Delete AD's backup so the loop disappears",
+          "A local break-glass account on the backup server, or an offline AD backup"
+        ],
+        "answer": 3,
+        "explanation": "Write the bootstrap step into the plan and test it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which is a business continuity action for a two-day portal outage?",
+        "options": [
+          "Field teams record samples on paper or a standalone laptop",
+          "Restore the database from the offline copy",
+          "Rebuild the portal on standby hardware",
+          "Follow the tsort restore order"
+        ],
+        "answer": 0,
+        "explanation": "The others are disaster recovery actions."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Achieved RPO if the same-host copies had survived": [
+      {
+        "type": "fill",
+        "prompt": "How many minutes of data are lost with catalog-v2.json?",
+        "accepted": [
+          "37",
+          "37 minutes"
+        ],
+        "explanation": "Target 60."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which copy does the filter use for catalog-v2.json?",
+        "options": [
+          "2026-11-05T02:00:00Z (offline)",
+          "2026-11-05T14:00:00Z (second-site)",
+          "2026-11-05T14:00:00Z (same-host)",
+          "2026-11-04T14:00:00Z (same-host)"
+        ],
+        "answer": 2,
+        "explanation": "The first two lines still match the catalog example: 02:00 offline, 757 minutes."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does that tell you?",
+        "options": [
+          "The design works only if the attacker can't reach those copies",
+          "Same-host copies are enough to meet any RPO",
+          "The RPO target of 60 minutes is too strict",
+          "The offline copy is never needed"
+        ],
+        "answer": 0,
+        "explanation": "Here the attacker could reach them."
+      }
+    ],
+    "Part 2: Achieved RPO if the second-site copy had worked": [
+      {
+        "type": "choice",
+        "prompt": "Which copy is used when the 14:00 second-site job is marked ok?",
+        "options": [
+          "2026-11-05T02:00:00Z (offline)",
+          "2026-11-05T14:00:00Z (same-host)",
+          "2026-11-05T14:00:00Z (second-site)",
+          "2026-11-05T13:00:00Z (second-site)"
+        ],
+        "answer": 2,
+        "explanation": "data lost: 37 minutes (target 60): the RPO is met."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which control would have made this the real outcome?",
+        "options": [
+          "Monitoring that notices when the second-site job fails",
+          "More frequent same-host backups",
+          "A larger NAS in the server room",
+          "A longer RPO target of 120 minutes"
+        ],
+        "answer": 0,
+        "explanation": "A working copy the attacker couldn't reach, kept working by monitoring."
+      }
+    ],
+    "Part 3: A damaged backup is refused before you restore it": [
+      {
+        "type": "choice",
+        "prompt": "What happens when gpg decrypts the copy with one changed byte?",
+        "options": [
+          "It decrypts with a warning and exit 0",
+          "It decrypts but the file is garbled",
+          "It asks for the passphrase again",
+          "It refuses with gpg: Fatal and a nonzero exit status"
+        ],
+        "answer": 3,
+        "explanation": "The real run printed a zlib inflate problem and exit 2."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is that the outcome you want?",
+        "options": [
+          "It shows the backup was never encrypted",
+          "A damaged backup fails loudly before you rebuild from it",
+          "It proves the passphrase is still correct",
+          "It repairs the changed byte automatically"
+        ],
+        "answer": 1,
+        "explanation": "In a real restore you'd move to the next good copy and find out how this one changed."
+      }
+    ],
+    "Part 4: Restore the incremental on its own": [
+      {
+        "type": "choice",
+        "prompt": "What's missing when only level1.tar is restored?",
+        "options": [
+          "members.dump, the whole database dump",
+          "notes.txt, the new file",
+          "samples.csv, the changed file",
+          "Nothing: all three files return"
+        ],
+        "answer": 0,
+        "explanation": "It lives only in the full backup."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does that show?",
+        "options": [
+          "Incrementals hold every file that exists",
+          "An incremental is useless on its own",
+          "tar can't read incremental archives",
+          "The full backup was corrupted"
+        ],
+        "answer": 1,
+        "explanation": "Only notes.txt and samples.csv came back."
+      }
+    ],
+    "Part 5: Restore in the wrong order": [
+      {
+        "type": "choice",
+        "prompt": "Restoring the incremental then the full backup gives what?",
+        "options": [
+          "An error from tar about the order",
+          "The newest data, as if in order",
+          "An empty folder",
+          "The old level 0 data, with no error"
+        ],
+        "answer": 3,
+        "explanation": "notes.txt removed, report.txt back, the older 35-byte samples.csv."
+      },
+      {
+        "type": "fill",
+        "prompt": "What exit status does diff report?",
+        "accepted": [
+          "1",
+          "diff exit 1"
+        ],
+        "explanation": "The folders differ."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the order belong in the written procedure?",
+        "options": [
+          "A wrong order fails silently",
+          "tar refuses the wrong order",
+          "The full backup expires otherwise",
+          "gpg needs the order to decrypt"
+        ],
+        "answer": 0,
+        "explanation": "A restore test should compare with known-good data."
+      }
+    ],
+    "Part 6: Where the KMS and the database fall in the restore order": [
+      {
+        "type": "fill",
+        "prompt": "What line number does the KMS get?",
+        "accepted": [
+          "5",
+          "5:kms"
+        ],
+        "explanation": "portal-db is line 7."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would happen if the database were restored first?",
+        "options": [
+          "It would restore normally and the KMS would follow",
+          "tsort would refuse to print the order",
+          "Its files would be there but couldn't be decrypted until the KMS came back",
+          "The KMS backup would be overwritten"
+        ],
+        "answer": 2,
+        "explanation": "The engineer might wrongly conclude the backup was bad."
+      }
+    ],
+    "Part 7: Decide what to fix first": [
+      {
+        "type": "choice",
+        "prompt": "Which two changes does a defensible note fund?",
+        "options": [
+          "(a) and (b)",
+          "(c) and (d)",
+          "(b) and (d)",
+          "(a) and (d)"
+        ],
+        "answer": 0,
+        "explanation": "One working unreachable copy, plus noticing failures the same day."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is (d) wasted money?",
+        "options": [
+          "15-minute backups can't be encrypted",
+          "It only helps RTO, not RPO",
+          "More frequent same-host copies are destroyed with the host",
+          "It needs a warm standby to work"
+        ],
+        "answer": 2,
+        "explanation": "Another pair can be right if argued from the numbers; (d) can't."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your four-line decision note.",
+        "expected": "Fund (a) and (b): one working unreachable copy brings RPO to 37 minutes against 60, and alerts catch a failing job the same day. (c) next, for RTO; meanwhile a paper-form continuity workaround and the system owner's written acceptance. Remaining risk: whoever administers the immutable storage can shorten retention, so separate admins with MFA, and rehearse the restore order and bootstrap.",
+        "explanation": "Not scored. Compare with answer 7."
+      }
+    ]
+  }
+}

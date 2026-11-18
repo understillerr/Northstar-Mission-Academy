@@ -1,0 +1,694 @@
+---
+id: iocs-and-osint
+title: Indicators and OSINT
+module: 19
+uses: []
+concepts:
+  - IOCs, age and shared infrastructure
+  - OSINT and sharing
+  - STIX and TAXII
+  - The Pyramid of Pain
+minutes: 100
+status: draft
+verified: 2026-11-06
+---
+
+# Indicators and OSINT
+
+## Why this matters
+
+On May 24, 2023, Microsoft described Volt Typhoon, an actor targeting U.S. critical infrastructure. It rarely used malware after getting in. It worked with built-in tools and valid accounts, and it routed its traffic through compromised small office and home office (SOHO) network equipment, such as routers, firewalls and VPN hardware, so that its connections blended in with normal traffic.
+
+Think about what that does to a list of bad IP addresses. Each address belonged to somebody's home or small business router or firewall. Blocking it might stop the attacker for a day, until they moved to the next router, and it would also block the household that owned it. Microsoft noted that detecting activity through normal sign-in channels and system tools needs behavioral monitoring. This lesson is about indicators: what they're good for, how fast they go stale, when an address isn't really the attacker's, how to share them without breaking promises, and why the most useful thing in a report is often the behavior rather than the list.
+
+## Before you start
+
+- Work through [Intelligence that drives decisions](lesson:threat-intelligence) first. This lesson continues with report RSX-2026-114 and its technical items.
+- Recall lookalike domains from [Social engineering and phishing](lesson:phishing), enrichment from [Automation and SOAR](lesson:soar), and MITRE ATT&CK from [Attack frameworks: kill chain and ATT&CK](lesson:attack-frameworks).
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. Two download blocks need the network: the RDAP and TLP block, and the ATT&CK and TAXII block. The STIX blocks need the `stix2` and `stix2-patterns` libraries, which Ubuntu doesn't package, so install them once in their own virtual environment, as shown below the list. The blocks that use them run `~/stix2-venv/bin/python3`, the virtual environment's own Python, which is the one that sees those libraries. Tested on Kali 2026.2 with Python 3.13.12 and the Kali packages `python3-stix2` 3.0.1 and `python3-stix2-patterns` 2.0.0, and re-run on Ubuntu 24.04 under WSL2 with Python 3.12.3, stix2 3.0.2 and stix2-patterns 2.1.2: the same output, apart from the hashes of the live downloads.
+
+This command changes the system, so run it only in WSL2 or the lab guest. It asks for your sudo password and needs internet.
+
+```
+sudo apt install python3-venv
+```
+
+These two commands change only your home folder (they create `~/stix2-venv`), but pip needs internet to reach PyPI. The versions are the ones this lesson was tested with.
+
+```
+python3 -m venv ~/stix2-venv
+~/stix2-venv/bin/pip install stix2==3.0.2 stix2-patterns==2.1.2
+```
+
+If you can't install, every block except the STIX bundle block (`mkstix.py`) and Try it Part 3 still runs without the libraries: read those two captured outputs instead.
+
+The indicators, passive DNS counts, sharing plan and lifetime policy are made up. Every address is from the documentation ranges and every domain ends in `.example`, so none of them points at anyone real. The RDAP answers, the TLP taxonomy, MITRE's TAXII responses and ATT&CK v20.0 are real public data, downloaded on November 6, 2026. The course pins ATT&CK v20.0; v20.1 has been current since October 13, 2026. Without network access, the two download blocks fail, and so do the blocks that read what they save (`rdap-read.py` and `share.py`, `mkstix.py`, `taxii-read.py`, `pyramid.py`, and Try it Parts 2 and 4): read their captured outputs instead. The indicator policy block and Try it Part 1 need nothing downloaded.
+
+## What you'll be able to do
+
+- Decide whether to block, alert on or retire an indicator, given its age and whether its infrastructure is shared.
+- Look up registration data with RDAP, and check a sharing plan against TLP labels.
+- Build and validate a STIX 2.1 bundle, and read collections from a real TAXII 2.1 server.
+- Place indicators and behaviors on the Pyramid of Pain and explain which ones cost an attacker the most.
+
+## IOCs, age and shared infrastructure
+
+### The problem
+
+RSX-2026-114 gave Northstar addresses and a domain, and Northstar's own incident added a file path and a script. jlee could add every value to the firewall and the SIEM today. Some of them would block the attacker. Others would block nobody, or block the wrong people, and a month from now nobody would remember why they were there.
+
+### What an indicator is, and how it ages
+
+An **Indicator of compromise (IOC)** is an observable value, such as an IP address, domain, URL, file hash or file path, that points to malicious activity when it appears in your data. It's technical threat intelligence in the sense of the previous lesson: data you match automatically.
+
+Indicators decay. An attacker can move to a new address in minutes, and the old address goes back into a pool, gets reassigned or gets cleaned. A domain takes more effort to replace than an address, and a file hash changes the moment one byte of the file does. An **Indicator lifetime** is the period after an indicator was last seen during which you still act on it automatically. After that, you retire it from blocking but keep it for searching older logs, because the past doesn't expire.
+
+The other trap is **Shared infrastructure**: an address, domain or service used by many unrelated parties at once, such as a cloud host, content delivery network, shared web host or someone's compromised home router. An indicator on shared infrastructure can be true, the attacker really did use that address, and still be a terrible thing to block, because thousands of legitimate sites or users sit behind it.
+
+### Worked example: decide what each indicator does
+
+The block creates the indicators. I5 is a hash, but of a small file this lesson creates, `updater-lab.txt`, standing in for a script from the incident. Never paste hashes of real malware from memory, and never invent ones that look real. `passive-dns.json` holds made-up counts of how many domains resolve to each address. Passive DNS is a record of DNS answers that sensors have observed over time, so you can ask which names have pointed at an address without contacting the address itself. Northstar's made-up policy gives addresses 30 days, domains 90, and hashes and paths 365, and treats more than 50 co-hosted domains as shared.
+
+**Linux**
+
+```bash
+# Make the lab folder and move into it (-p: no error if it already exists)
+mkdir -p ~/m19lab/iocs && cd ~/m19lab/iocs
+# Write updater-lab.txt, a small stand-in file for the incident's script (its hash becomes I5)
+printf 'schtasks /create /tn "VendorUpdater" /sc minute /mo 30 /tr "powershell -File C:\\ProgramData\\PortalSync\\sync.ps1"\n' > updater-lab.txt
+# Run the Python below: write indicators.json, the six indicators, with I5 as the SHA-256 of updater-lab.txt
+python3 - <<'PY'
+import hashlib, json
+lab_hash = hashlib.sha256(open('updater-lab.txt', 'rb').read()).hexdigest()
+indicators = [
+ {"id": "I1", "type": "ipv4",   "value": "203.0.113.77", "last_seen": "2026-11-06", "from": "RSX-2026-114 R2, Northstar incident"},
+ {"id": "I2", "type": "ipv4",   "value": "203.0.113.84", "last_seen": "2026-09-28", "from": "RSX-2026-087"},
+ {"id": "I3", "type": "domain", "value": "portal.lab.test.account-verify.example", "last_seen": "2026-11-04", "from": "Northstar incident"},
+ {"id": "I4", "type": "ipv4",   "value": "198.51.100.20", "last_seen": "2026-11-05", "from": "RSX-2026-114 R4"},
+ {"id": "I5", "type": "sha256", "value": lab_hash, "last_seen": "2026-11-04", "from": "hash of updater-lab.txt (lab stand-in)"},
+ {"id": "I6", "type": "path",   "value": "/portal/img/thumb.aspx", "last_seen": "2026-11-04", "from": "Northstar incident"},
+]
+json.dump(indicators, open('indicators.json', 'w'), indent=1)
+PY
+# Write passive-dns.json: made-up counts of how many domains resolve to each address
+cat > passive-dns.json <<'EOF'
+{"203.0.113.77": {"domains": 1}, "203.0.113.84": {"domains": 0}, "198.51.100.20": {"domains": 4211}}
+EOF
+# Write iocage.py: decides what to do with each indicator from its age and whether its address is shared
+cat > iocage.py <<'PY'
+"""Decide what to do with each indicator from its age and sharing (teaching tool, made-up policy)."""
+import json, sys
+from datetime import date
+LIFETIME = {'ipv4': 30, 'domain': 90, 'sha256': 365, 'path': 365}   # days, Northstar policy
+SHARED = 50                      # more co-hosted domains than this: shared infrastructure
+as_of = date.fromisoformat(sys.argv[1] if len(sys.argv) > 1 else '2026-11-09')
+pdns = json.load(open('passive-dns.json'))
+print('As of %s' % as_of)
+for i in json.load(open('indicators.json')):
+    age = (as_of - date.fromisoformat(i['last_seen'])).days
+    value = i['value'] if len(i['value']) <= 38 else i['value'][:16] + '...'
+    if age > LIFETIME[i['type']]:
+        action = 'RETIRE from blocking (%d days > %d); keep for searches of older logs' % (age, LIFETIME[i['type']])
+    elif pdns.get(i['value'], {}).get('domains', 0) > SHARED:
+        action = 'ALERT ONLY: shared, %d domains on this address' % pdns[i['value']]['domains']
+    elif i['type'] in ('ipv4', 'domain'):
+        action = 'BLOCK and alert'
+    else:
+        action = 'ALERT on match'
+    print('%s %-6s %-38s %3d days  %s' % (i['id'], i['type'], value, age, action))
+PY
+# Check every indicator as of the report date
+python3 iocage.py
+```
+```text
+As of 2026-11-09
+I1 ipv4   203.0.113.77                             3 days  BLOCK and alert
+I2 ipv4   203.0.113.84                            42 days  RETIRE from blocking (42 days > 30); keep for searches of older logs
+I3 domain portal.lab.test.account-verify.example   5 days  BLOCK and alert
+I4 ipv4   198.51.100.20                            4 days  ALERT ONLY: shared, 4211 domains on this address
+I5 sha256 753815418e0ae8a1...                      5 days  ALERT on match
+I6 path   /portal/img/thumb.aspx                   5 days  ALERT on match
+```
+
+Reading the script: `date.fromisoformat` turns `2026-11-06` into a date, and subtracting two dates gives a gap whose `.days` is the age. The `as_of` date comes from the command line (`sys.argv[1]`) or defaults to November 9, 2026, so the output never depends on today's clock. The rules run in order and the first match wins. Past its lifetime means retire. Otherwise, more than 50 domains in passive DNS means alert only (`.get(..., {}).get('domains', 0)` treats an address with no record as 0). Otherwise addresses and domains are blocked, and hashes and paths are alerted on. An indicator is still blocked on the day its age equals its lifetime and retires the day after.
+
+Two of six indicators are safe to block. I1 and I3 are recent and specific to the attacker. I2 was last seen 42 days ago in an older report, so it leaves the blocklist, though a search of September's logs might still find it. I4 is recent and probably true, but 4,211 domains share that address, so blocking it would break unrelated sites for Northstar's users. It becomes an alert with context, and an analyst decides each hit. I5 and I6 can't be blocked at a firewall at all. They're matched by endpoint tools and web server logs.
+
+The lifetimes are a judgment call, not a standard. Choose them by asking how long the attacker would need to replace each kind of value and how much harm a stale block causes.
+
+### Check your understanding
+
+1. I2 is retired from blocking. Why keep it at all?
+2. I4 is only four days old. Why isn't it blocked?
+
+## OSINT and sharing
+
+### The problem
+
+Before acting on 203.0.113.77, jlee wants to know who it belongs to. And Northstar now holds a report marked TLP:AMBER plus its own sighting of the address. Some people should get them, and some must not.
+
+### Open sources, used carefully
+
+**Open-source intelligence (OSINT)** is intelligence produced from publicly available information, such as registration records, certificate logs, public DNS, search engines, code repositories and published reports. Public doesn't mean free of rules. Your lookups can be logged by the service you ask, querying an attacker's own server can warn them, and many sources are wrong in small ways.
+
+The **Registration Data Access Protocol (RDAP)** is the structured, JSON-based replacement for WHOIS, the older plain-text lookup protocol. You use it to look up who registered an IP address range, a domain or an autonomous system number (the number that identifies a network in BGP routing). The query format and responses are defined in RFC 9082 and RFC 9083. For generic top-level domains such as `.com`, ICANN made RDAP the definitive source of registration data on January 28, 2025, and sunset WHOIS. Records live with different registries: IP ranges with the five regional internet registries (RIRs), such as ARIN for North America and APNIC for the Asia-Pacific region, and domains with each top-level domain's registry, such as Verisign for `.com`. RFC 9224 describes bootstrapping: files IANA publishes that say which RDAP server is authoritative for which address range or top-level domain. rdap.org, a free redirect service run by Gavin Brown, uses those IANA files to send a query on to the right registry, or returns 404 when it knows of none.
+
+### Rules for sharing
+
+The **Traffic Light Protocol (TLP)** is FIRST's set of labels that tell recipients how far they may share information. TLP 2.0 has been authoritative since August 2022. Its labels are RED (named recipients only), AMBER (the recipient's organization and its clients, on a need-to-know basis), AMBER+STRICT (the recipient's organization only), GREEN (the recipient's community, but not public channels) and CLEAR (no limit). TLP isn't a classification scheme and doesn't set handling or encryption rules. MISP's TLP taxonomy, which the worked example downloads, also carries the older WHITE label and a few labels of its own.
+
+### Worked example: look up the addresses, then check the sharing plan
+
+The download block asks rdap.org about the two documentation addresses, the lookalike domain and `example.com`, saves each answer and a status line, and fetches MISP's TLP taxonomy. It prints nothing. In the loop, `curl -sSL` runs quietly (`-s`) but still shows errors (`-S`) and follows redirects (`-L`), which is how rdap.org hands each query on to the right registry. `-o` names the file to save, and `tr / _` turns `ip/203.0.113.77` into the file name `ip_203.0.113.77.json`. `-w` prints one line after each transfer, with the query, the HTTP status code and the final URL after redirects, and `>>` appends that line to `rdap-log.txt`. Because `>>` adds to whatever is already there, the block first deletes the old log with `rm -f`, so a rerun doesn't list every answer twice. The lookups have no `-f` on purpose: a 404 answer is saved too, because it's part of what you read. The TLP download uses `-f`, so a failed download stops with an error instead of saving an error page as `tlp.json`.
+
+**Linux**
+
+```bash
+# Make the OSINT folder and move into it
+mkdir -p ~/m19lab/iocs/osint && cd ~/m19lab/iocs/osint
+# Delete the old log first, because the loop appends to it (-f: no error if it isn't there)
+rm -f rdap-log.txt
+# For each query (two addresses, the lookalike domain and example.com):
+for q in ip/203.0.113.77 ip/198.51.100.20 domain/portal.lab.test.account-verify.example domain/example.com; do
+  # Ask rdap.org, following its redirect to the right registry (-L), save the answer as ip_..json or domain_..json (tr / _), and append query, HTTP code and final URL to the log (-w, >>)
+  curl -sSL -o "$(echo $q | tr / _).json" -w "$q %{http_code} %{url_effective}\n" "https://rdap.org/$q" >> rdap-log.txt
+done
+# Download MISP's TLP taxonomy as tlp.json (-f fail on HTTP error)
+curl -fsSL -o tlp.json https://raw.githubusercontent.com/MISP/misp-taxonomies/main/tlp/machinetag.json
+```
+
+The next block prints hashes of the saved answers, summarizes them, and then checks Northstar's sharing plan. `sha256sum` prints each file's SHA-256 hash and name, and `awk` keeps the first 16 characters of the hash (`substr($1, 1, 16)`) and the name. `rdap-read.py` reads the log line by line, opens each saved answer and prints the host that answered (`urlparse` pulls the host name out of the URL). For an address it prints the registry's handle, range, name and first remark. For a domain it takes the registrar's name from the `fn` (full name) field of the registrar entity's contact card, and the registration date from the `events` list. `share.py` reads the label names from the taxonomy, refuses a label that isn't in it (`assert`), and looks up each share's audience in `ALLOWED`.
+
+**Linux**
+
+```bash
+# Work in the OSINT folder
+cd ~/m19lab/iocs/osint
+# Hash the saved answers and print the first 16 hex characters of each hash with the file name
+sha256sum *.json | awk '{print substr($1, 1, 16), $2}'
+# Write rdap-read.py: summarizes each saved RDAP answer from the log
+cat > rdap-read.py <<'PY'
+"""Summarize saved RDAP responses (teaching tool)."""
+import json
+from urllib.parse import urlparse
+for line in open('rdap-log.txt'):
+    query, status, url = line.split()
+    r = json.load(open(query.replace('/', '_') + '.json'))
+    print('%s -> HTTP %s from %s' % (query, status, urlparse(url).hostname))
+    if status != '200':
+        print('    %s' % r.get('title'))
+        continue
+    if 'startAddress' in r:
+        print('    %s %s to %s, name %s' % (r['handle'], r['startAddress'], r['endAddress'], r['name']))
+        print('    remark: %s' % r['remarks'][0]['description'][0].strip()[:96])
+    else:
+        fn = [x[3] for e in r['entities'] if 'registrar' in e['roles'] for x in e['vcardArray'][1] if x[0] == 'fn']
+        reg = [e['eventDate'] for e in r['events'] if e['eventAction'] == 'registration']
+        print('    %s, registrar %s, registered %s' % (r['ldhName'], fn[0], reg[0][:10]))
+PY
+# Summarize the RDAP answers
+python3 rdap-read.py
+# Write shares.json: Northstar's sharing plan (what, which TLP label, to whom, which audience)
+cat > shares.json <<'EOF'
+[
+ {"what": "RSX-2026-114 items",         "label": "amber", "to": "Northstar SOC and IT",          "audience": "org"},
+ {"what": "RSX-2026-114 items",         "label": "amber", "to": "Northstar's managed SOC vendor", "audience": "provider"},
+ {"what": "RSX-2026-114 item R7",       "label": "amber", "to": "university peers mailing list",  "audience": "community"},
+ {"what": "Northstar's own I1 sighting", "label": "green", "to": "RSX members",                    "audience": "community"},
+ {"what": "Northstar's own I1 sighting", "label": "green", "to": "Northstar blog",                 "audience": "public"}
+]
+EOF
+# Write share.py: checks each planned share against the audiences its TLP 2.0 label allows
+cat > share.py <<'PY'
+"""Check a sharing plan against TLP 2.0 labels (teaching tool; audience rules from FIRST's TLP page)."""
+import json, sys
+labels = [p['value'] for p in json.load(open('tlp.json'))['predicates']]
+print('TLP labels in the taxonomy:', ' '.join(labels))
+ALLOWED = {'red': set(), 'amber+strict': {'org'}, 'amber': {'org', 'client'},
+           'green': {'org', 'client', 'community'}, 'clear': {'org', 'client', 'community', 'provider', 'public'}}
+for s in json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'shares.json')):
+    assert s['label'] in labels
+    ok = s['audience'] in ALLOWED[s['label']]
+    print('%-4s TLP:%-12s %-28s -> %-31s %s' % ('OK' if ok else 'STOP', s['label'].upper(), s['what'], s['to'],
+          '' if ok else '(ask the source first)'))
+PY
+# Check the sharing plan
+python3 share.py
+```
+```text
+f603261829b2c6d4 domain_example.com.json
+d0c3b1e47dc26d89 domain_portal.lab.test.account-verify.example.json
+08673d47eb32d9b0 ip_198.51.100.20.json
+e5644f8a23381fc6 ip_203.0.113.77.json
+849121000693731e tlp.json
+ip/203.0.113.77 -> HTTP 404 from rdap.apnic.net
+    Not Found
+ip/198.51.100.20 -> HTTP 200 from rdap.arin.net
+    NET-198-51-100-0-1 198.51.100.0 to 198.51.100.255, name TEST-NET-1
+    remark: Addresses starting with "192.0.2.", "198.51.100.", or "203.0.113." are reserved for use in docum
+domain/portal.lab.test.account-verify.example -> HTTP 404 from rdap.org
+    No RDAP service is available for this resource
+domain/example.com -> HTTP 200 from rdap.verisign.com
+    EXAMPLE.COM, registrar RESERVED-Internet Assigned Numbers Authority, registered 1995-08-14
+TLP labels in the taxonomy: red amber amber+strict green white clear ex:chr unclear
+OK   TLP:AMBER        RSX-2026-114 items           -> Northstar SOC and IT            
+STOP TLP:AMBER        RSX-2026-114 items           -> Northstar's managed SOC vendor  (ask the source first)
+STOP TLP:AMBER        RSX-2026-114 item R7         -> university peers mailing list   (ask the source first)
+OK   TLP:GREEN        Northstar's own I1 sighting  -> RSX members                     
+STOP TLP:GREEN        Northstar's own I1 sighting  -> Northstar blog                  (ask the source first)
+```
+
+The hashes show which copy of each answer you're reading. Yours will differ: these are live answers that change whenever a registry or MISP updates them.
+
+Read every line before trusting it. 203.0.113.77 returns 404 from APNIC: no registration found. That's not evidence of anything about the attacker. RFC 5737 reserves 203.0.113.0/24 (with 192.0.2.0/24 and 198.51.100.0/24) for documentation, and these addresses shouldn't appear on the public internet at all, which is why this course uses them. ARIN does hold a record for 198.51.100.0/24, with a remark saying exactly that. But in the answers saved on November 6 and again on November 13, 2026, the record named the block TEST-NET-1, while RFC 5737 names 198.51.100.0/24 TEST-NET-2 (TEST-NET-1 is 192.0.2.0/24 and TEST-NET-3 is 203.0.113.0/24). If your copy shows the same name, a real registry record disagrees with the RFC it cites; if it shows another name, the record has changed since then. OSINT is like that: check the primary source when a detail matters. The lookalike domain gets "No RDAP service is available", because `.example` is a reserved name with no registry. For a real lookalike you'd see the registrar and the registration date, and a domain registered the week before a phishing wave is a strong signal.
+
+The sharing check found three problems. RSX's report can go to Northstar's SOC and IT, because they're Northstar. It can't go to the managed SOC vendor: a provider isn't Northstar's own organization or its client. It can't go to a university peers list either. Northstar's own sighting, labeled GREEN, can go to RSX members but not to Northstar's blog. For RSX's report, every STOP has the same fix: ask the source, who can relabel it or allow a specific share. The blog STOP is different, because Northstar is the source of its own sighting. Northstar can relabel it TLP:CLEAR after its own approval, as long as the post doesn't reveal what RSX's AMBER report said, such as the fact that RSX had already reported the address. The script can't tell who the source is, so it prints the same advice for both. Information sharing communities, including the industry groups known as Information Sharing and Analysis Centers (ISACs), run on that trust, and one leak can end a member's access.
+
+`share.py` is a teaching model. TLP 2.0 defines only three groups: an organization (members bound by its common policies), its clients (people or entities that receive cybersecurity services from it) and a community (peers with common goals and informal trust). `provider` is this course's own category for a company that serves Northstar, and the script treats it as outside all three, which is the cautious reading; your sharing community may have its own rule for contractors. The script also knows only the five TLP 2.0 labels, so a share labeled `white`, or one of MISP's extra labels, passes the taxonomy check and then stops with a KeyError.
+
+### Check your understanding
+
+3. The RDAP lookup for 203.0.113.77 returned 404. What can you conclude about the attacker from that?
+4. Northstar pays a managed SOC vendor to watch its alerts. Why does the check stop the AMBER report from going to them, and what should jlee do?
+
+## STIX and TAXII
+
+### The problem
+
+RSX sent its report as a document. Northstar wants to send its own sighting back in a form that RSX members' tools can load without anyone retyping it, with the TLP label and the dates attached so they travel with the data.
+
+### A language and a transport
+
+**Structured Threat Information Expression (STIX)** is a standard language and JSON serialization from OASIS (Organization for the Advancement of Structured Information Standards, a standards body) for threat intelligence, made of typed objects (such as indicator, campaign, attack pattern, identity and malware) linked by relationship objects. STIX 2.1 became an OASIS Standard on June 10, 2021. An indicator object carries a detection pattern in STIX's patterning language, the time it becomes valid, an optional `valid_until`, and an optional `confidence` from 0 to 100. Markings such as TLP attach to each object through `object_marking_refs`, a list of IDs of marking definitions, which are themselves STIX objects. A pattern sits in square brackets and names an object type, a property, a comparison and a value: `[ipv4-addr:value = '203.0.113.77']` matches any IPv4 address whose value is that string, and string values go in single quotes.
+
+**Trusted Automated Exchange of Intelligence Information (TAXII)** is the companion OASIS protocol for exchanging threat intelligence over HTTPS. A client starts at a server's discovery endpoint, `/taxii2/`, which lists API roots. Each API root holds collections, which clients read from or write to in request-response fashion. TAXII 2.1 reserves keywords for publish-subscribe channels but doesn't define them. An API root is a base URL that groups collections, so one server can host several independent sets, and a collection is a named set of STIX objects with its own read and write permissions. Every TAXII 2.1 request names the format it wants in an HTTP `Accept` header carrying the media type `application/taxii+json;version=2.1`; a media type is the label HTTP uses for a body's format.
+
+One limit to know: the STIX 2.1 specification predefines TLP markings for four colors, with TLP 1.0 names (WHITE, GREEN, AMBER, RED), and the `stix2` library's built-in `TLP_AMBER` is that predefined object, so it carries TLP 1.0's AMBER. TLP 2.0's AMBER+STRICT and CLEAR are published by OASIS as separate marking definitions that use a STIX extension, and a 2023 issue on the `stix2` project shows the library rejecting one of them. This lesson uses the built-in AMBER marking, and you should check what your sharing partners' tools accept.
+
+### Worked example: build a bundle, then read a real TAXII server
+
+This download block fetches ATT&CK v20.0 into `~/m19lab/data`, asks MITRE's public ATT&CK TAXII 2.1 server for its discovery document and collections, and then fetches one object, T1053.005, from the Enterprise collection. It prints nothing. `H` holds the Accept header and `curl -H` sends it. The `python3 -c` line opens `collections.json`, picks the `id` of the collection titled `Enterprise ATT&CK`, and its output becomes the shell variable `ENT` for the last request.
+
+**Linux**
+
+```bash
+# Make the shared data folder and the TAXII folder, and move into the TAXII folder
+mkdir -p ~/m19lab/data ~/m19lab/iocs/taxii && cd ~/m19lab/iocs/taxii
+# Download ATT&CK v20.0 (Enterprise, STIX format) into the data folder
+curl -sSL -o ~/m19lab/data/enterprise-attack.json https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-20.0.json
+# Keep the TAXII 2.1 Accept header in the shell variable H
+H='Accept: application/taxii+json;version=2.1'
+# Ask MITRE's ATT&CK TAXII server for its discovery document (-H sends the header)
+curl -sS -H "$H" -o discovery.json https://attack-taxii.mitre.org/taxii2/
+# Ask for the list of collections
+curl -sS -H "$H" -o collections.json https://attack-taxii.mitre.org/api/v21/collections/
+# Pick the id of the collection titled Enterprise ATT&CK and keep it in ENT
+ENT=$(python3 -c "import json; print([c['id'] for c in json.load(open('collections.json'))['collections'] if c['title'] == 'Enterprise ATT&CK'][0])")
+# Fetch one object, T1053.005, from the Enterprise collection
+curl -sS -H "$H" -o t1053-005.json "https://attack-taxii.mitre.org/api/v21/collections/$ENT/objects/attack-pattern--005a06c6-14bf-4118-afa0-ebcd8aebb0c9/"
+```
+
+The next block builds Northstar's bundle with the `stix2` library, run by the virtual environment's Python (`~/stix2-venv/bin/python3`): an identity, the campaign label, two indicators with lifetimes taken from the policy above, `indicates` relationships, and a `uses` relationship from the campaign to the real ATT&CK ID for T1053.005, all marked TLP:AMBER. IDs and times are fixed so the output repeats. Then it prints one indicator. STIX recommends random version 4 UUIDs for objects like these; `sid()` uses `uuid.uuid5` instead, which makes the same ID from the same name every time, so your IDs match the ones below. `common` holds the properties every object shares, and `**common` passes them as named arguments. `run_validator` returns a list of error messages, empty when the pattern is valid. `Bundle` wraps the objects for transport, and `serialize` turns it into JSON text. The last line prints the object at index 3 of the saved file, the I1 indicator.
+
+**Linux**
+
+```bash
+# Make the STIX folder and move into it
+mkdir -p ~/m19lab/iocs/stix && cd ~/m19lab/iocs/stix
+# Write mkstix.py: builds Northstar's small STIX 2.1 bundle with the stix2 library (fixed IDs and times)
+cat > mkstix.py <<'PY'
+"""Build a small STIX 2.1 bundle with the stix2 library. Fixed IDs and times so the output repeats."""
+import hashlib, json, uuid
+import stix2
+from stix2patterns.validator import run_validator
+NS = uuid.UUID('6ba7b811-9dad-11d1-80b4-00c04fd430c8')
+def sid(kind, name):
+    return '%s--%s' % (kind, uuid.uuid5(NS, 'northstar-lab/' + name))
+attack = json.load(open('../../data/enterprise-attack.json'))
+t1053 = [o for o in attack['objects'] if o['type'] == 'attack-pattern' and
+         any(r.get('external_id') == 'T1053.005' for r in o.get('external_references', []))][0]
+T = '2026-11-09T15:00:00.000Z'
+me = stix2.Identity(id=sid('identity', 'northstar'), name='Northstar (lab)', identity_class='organization',
+                    created=T, modified=T)
+common = dict(created_by_ref=me.id, created=T, modified=T, object_marking_refs=[stix2.TLP_AMBER])
+camp = stix2.Campaign(id=sid('campaign', 'account-verify'), name='account-verify campaign (RSX label)', **common)
+ind = [
+    stix2.Indicator(id=sid('indicator', 'I1'), name='I1 credential replay address',
+                    pattern="[ipv4-addr:value = '203.0.113.77']", pattern_type='stix',
+                    valid_from='2026-11-03T00:00:00Z', valid_until='2026-12-06T00:00:00Z', confidence=75, **common),
+    stix2.Indicator(id=sid('indicator', 'I3'), name='I3 lookalike portal domain',
+                    pattern="[domain-name:value = 'portal.lab.test.account-verify.example']", pattern_type='stix',
+                    valid_from='2026-11-03T00:00:00Z', valid_until='2027-02-02T00:00:00Z', confidence=85, **common),
+]
+rels = [stix2.Relationship(id=sid('relationship', i.name), source_ref=i.id, relationship_type='indicates',
+                           target_ref=camp.id, **common) for i in ind]
+rels.append(stix2.Relationship(id=sid('relationship', 'camp-uses-t1053'), source_ref=camp.id,
+                               relationship_type='uses', target_ref=t1053['id'], **common))
+bundle = stix2.Bundle(stix2.TLP_AMBER, me, camp, *ind, *rels, id=sid('bundle', 'rsx-114-northstar'))
+text = bundle.serialize(pretty=True)
+open('northstar-114.json', 'w').write(text)
+for o in bundle.objects:
+    print('%-18s %s' % (o.type, o.id))
+for i in ind:
+    print('pattern check %s: %s' % (i.name.split()[0], 'valid' if run_validator(i.pattern) == [] else run_validator(i.pattern)))
+print('bundle sha256 %s' % hashlib.sha256(text.encode()).hexdigest()[:16])
+PY
+# Build the bundle with the virtual environment's Python, where stix2 is installed
+~/stix2-venv/bin/python3 mkstix.py
+# Print the bundle's fourth object (index 3) as indented JSON
+python3 -c "import json; o = json.load(open('northstar-114.json'))['objects'][3]; print(json.dumps(o, indent=1))"
+```
+```text
+marking-definition marking-definition--f88d31f6-486f-44da-b317-01333bde0b82
+identity           identity--8140632a-008d-5b79-9c81-bd95c0862ff5
+campaign           campaign--8b16c3c3-ca79-5eaa-927d-703f797dfbb7
+indicator          indicator--e5f27abc-9f48-57c8-a088-856f395bc6a4
+indicator          indicator--75ba1976-6345-52ad-bf4a-a1f21e85da48
+relationship       relationship--abfd9e5d-feb1-5abb-89c1-b399dfb53889
+relationship       relationship--2b79238b-768f-5db7-8cec-20e458ca4893
+relationship       relationship--760431d3-f393-5d2d-a016-d5659bfbf1c3
+pattern check I1: valid
+pattern check I3: valid
+bundle sha256 3e3536914b1d10e0
+{
+ "type": "indicator",
+ "spec_version": "2.1",
+ "id": "indicator--e5f27abc-9f48-57c8-a088-856f395bc6a4",
+ "created_by_ref": "identity--8140632a-008d-5b79-9c81-bd95c0862ff5",
+ "created": "2026-11-09T15:00:00.000Z",
+ "modified": "2026-11-09T15:00:00.000Z",
+ "name": "I1 credential replay address",
+ "pattern": "[ipv4-addr:value = '203.0.113.77']",
+ "pattern_type": "stix",
+ "object_marking_refs": [
+  "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+ ],
+ "pattern_version": "2.1",
+ "valid_from": "2026-11-03T00:00:00Z",
+ "valid_until": "2026-12-06T00:00:00Z",
+ "confidence": 75
+}
+```
+
+The library checked the objects as it built them, and the separate pattern validator accepted both patterns. The bundle includes the TLP marking object itself, so a receiver can resolve the reference. I1's `valid_until` is December 6, 30 days after it was last seen, and its `confidence` of 75 is Northstar's own rating. STIX treats the indicator as no longer valid from that moment, while `iocage.py` still blocks I1 on December 6 itself (age 30 isn't more than 30), so the two differ by a day: pick one rule and write it down. STIX 2.1 does define how to translate other scales into this number: for the Admiralty Code's information-credibility digit it gives 1 = 90, 2 = 70, 3 = 50, 4 = 30 and 5 = 10, and 6 (truth cannot be judged) gets no number, so `confidence` is left out. The stix2 library provides `admiralty_credibility_to_value()` for it, which takes the scale's text, such as `2 - Probably True`. I1 came from a B2 item, so the mapped value would be 70; Northstar set 75 without using the mapping, and a receiver that expects the mapping would read the two differently. The source-reliability letter has no mapping: STIX's confidence describes the information, not the source. The `uses` relationship points at ATT&CK's ID, so a receiver's tools can link the campaign to everything ATT&CK already knows about scheduled tasks.
+
+The next block reads the saved TAXII responses and compares the served object with the pinned file.
+
+**Linux**
+
+```bash
+# Work in the TAXII folder
+cd ~/m19lab/iocs/taxii
+# Hash the saved TAXII answers and the pinned ATT&CK file (first 16 hex characters each)
+sha256sum *.json ../../data/enterprise-attack.json | awk '{print substr($1, 1, 16), $2}'
+# Write taxii-read.py: reads the saved TAXII answers and compares them with the pinned file
+cat > taxii-read.py <<'PY'
+"""Read saved TAXII 2.1 responses from MITRE's ATT&CK server and compare with the pinned file."""
+import json
+d = json.load(open('discovery.json'))
+print('%s | default API root %s | %d API roots' % (d['title'], d['default'], len(d['api_roots'])))
+for c in json.load(open('collections.json'))['collections']:
+    print('  %-17s %s  read=%s write=%s' % (c['title'], c['id'][:30] + '...', c['can_read'], c['can_write']))
+got = json.load(open('t1053-005.json'))
+served = got.get('objects', [got])[0]
+pinned = [o for o in json.load(open('../../data/enterprise-attack.json'))['objects'] if o['id'] == served['id']][0]
+for label, o in (('TAXII object', served), ('pinned v20.0', pinned)):
+    print('%-13s %s %s modified %s version %s' % (label, o['external_references'][0]['external_id'], o['name'],
+          o['modified'], o.get('x_mitre_version')))
+PY
+# Read the TAXII answers
+python3 taxii-read.py
+```
+```text
+a7a4fa528b8f1b7d collections.json
+479cfdbf3b32adb8 discovery.json
+7e7d52623be388c7 t1053-005.json
+2339a3c36353d5ee ../../data/enterprise-attack.json
+MITRE ATT&CK TAXII 2.1 | default API root /api/v21 | 47 API roots
+  ICS ATT&CK        x-mitre-collection--90c00720-6...  read=True write=False
+  Enterprise ATT&CK x-mitre-collection--1f5f1533-f...  read=True write=False
+  Mobile ATT&CK     x-mitre-collection--dac0d2d7-8...  read=True write=False
+TAXII object  T1053.005 Scheduled Task modified 2026-05-12T15:12:00.618Z version 1.8
+pinned v20.0  T1053.005 Scheduled Task modified 2026-05-12T15:12:00.618Z version 1.8
+```
+
+MITRE's server exposes 47 API roots, the default plus one per ATT&CK release (some of them betas), and three collections. All three are `read=True write=False`: anyone can pull, nobody can push. The object served over TAXII matches the pinned v20.0 file's modification date and version, so for this technique the pinned file matches what MITRE serves (v20.1 has been current since October 13, 2026). Your `discovery.json` hash will differ: the server answers live.
+
+One honest note about pinning. An earlier download from the same URL, on November 5, 2026, had the same size and the same 26,690 objects as the copy downloaded here but a different SHA-256, because MITRE re-published the file with one changed date: the `created` date of its collection object. Your copy may differ again. Pinning by hash is what reveals that, and comparing the objects you use is how you decide whether it matters.
+
+### Check your understanding
+
+5. Why include the TLP marking definition object in the bundle, not just its ID?
+6. MITRE's collections show `can_write` false. What does an RSX member need from RSX's own TAXII server instead?
+
+## The Pyramid of Pain
+
+### The problem
+
+After all that work, which item in RSX-2026-114 matters most? The addresses are the easiest to use and the easiest for the attacker to replace.
+
+### Ranking by the cost to the attacker
+
+The **Pyramid of Pain** is David Bianco's model, published in March 2013 and updated in January 2014, that ranks indicator types by how much it costs an adversary when defenders detect and respond to them: hash values, IP addresses, domain names, network and host artifacts, tools, and tactics, techniques and procedures at the top. Hashes are precise but change with any edit. Addresses are basic to every connection but trivially replaced. At the top, defending against a TTP forces the attacker to learn new behavior or give up.
+
+### Worked example: place the report on the pyramid
+
+The script places each indicator by type, adds the report's behavior item R3 at the top using ATT&CK v20.0, and counts how many groups, software and campaigns ATT&CK records using that technique. It finds the technique by its ATT&CK ID in `external_references`, then counts the `uses` relationships that point at it, skipping any marked revoked or deprecated. In v20.0 each of them comes from a different group, software entry or campaign.
+
+**Linux**
+
+```bash
+# Work in the indicators folder
+cd ~/m19lab/iocs
+# Write pyramid.py: places each indicator and behavior on the Pyramid of Pain
+cat > pyramid.py <<'PY'
+"""Place indicators and behaviors on Bianco's Pyramid of Pain (teaching tool)."""
+import json
+LEVELS = ['Hash values', 'IP addresses', 'Domain names', 'Network/host artifacts', 'Tools', 'TTPs']
+BY_TYPE = {'sha256': 0, 'ipv4': 1, 'domain': 2, 'path': 3}
+items = {lvl: [] for lvl in LEVELS}
+for i in json.load(open('indicators.json')):
+    items[LEVELS[BY_TYPE[i['type']]]].append(i['id'])
+attack = json.load(open('../data/enterprise-attack.json'))['objects']
+t = [o for o in attack if o['type'] == 'attack-pattern' and
+     any(r.get('external_id') == 'T1053.005' for r in o.get('external_references', []))][0]
+users = [r for r in attack if r['type'] == 'relationship' and r['relationship_type'] == 'uses'
+         and r['target_ref'] == t['id'] and not r.get('revoked') and not r.get('x_mitre_deprecated')]
+items['TTPs'].append('R3 = T1053.005 %s (%s)' % (t['name'], ', '.join(p['phase_name'] for p in t['kill_chain_phases'])))
+for n, lvl in reversed(list(enumerate(LEVELS, 1))):
+    print('%d %-23s %s' % (n, lvl, ', '.join(items[lvl]) or '(nothing in this report)'))
+print('ATT&CK v20.0: %d groups, software and campaigns are recorded using T1053.005' % len(users))
+PY
+# Show the pyramid
+python3 pyramid.py
+```
+```text
+6 TTPs                    R3 = T1053.005 Scheduled Task (execution, persistence, privilege-escalation)
+5 Tools                   (nothing in this report)
+4 Network/host artifacts  I6
+3 Domain names            I3
+2 IP addresses            I1, I2, I4
+1 Hash values             I5
+ATT&CK v20.0: 193 groups, software and campaigns are recorded using T1053.005
+```
+
+Everything except R3 sits in the bottom four levels. R3, a scheduled task that runs PowerShell every 30 minutes, is T1053.005, and ATT&CK records 193 groups, software and campaigns using it. That number cuts both ways. The technique is common, so a detection for it will see legitimate scheduled tasks and needs care. And because it's common, a good detection protects against far more than one campaign. jlee's best use of the report is to hunt for the behavior in Northstar's own data, which is [Hypothesis-driven hunting](lesson:threat-hunting).
+
+The report has nothing at the Tools level. That's a gap in the report, not evidence that no tools were used.
+
+### Check your understanding
+
+7. Which single item in RSX-2026-114 would cost the attacker most to change if Northstar detected it reliably, and why?
+8. A hash match is almost never a false positive. Why is it still near the bottom of the pyramid?
+
+## Common mistakes
+
+**Blocking every indicator forever.** Addresses and hashes go stale quickly. Give each type a lifetime and retire it from blocking, while keeping it for searches of older logs.
+
+**Blocking shared infrastructure.** An attacker's address on a cloud host or a hijacked home router is also someone else's. Alert with context instead of blocking.
+
+**Reading an empty lookup as evidence.** A 404 or a missing record tells you about the source, not the attacker. Check the primary source when a detail matters.
+
+**Forwarding TLP-labeled reports by habit.** AMBER doesn't cover your vendors or your peers. Ask the source before sharing beyond the label.
+
+**Stopping at the bottom of the pyramid.** Address lists are easy to load and easy for the attacker to change. Turn the behavior in a report into a hunt and a detection.
+
+## Try it
+
+This exercise takes about 30 minutes. Stand in the folder each part names. The parts reuse files from the worked examples: `indicators.json`, `passive-dns.json` and `iocage.py` in `~/m19lab/iocs`; `tlp.json`, `share.py` and `rdap-log.txt` in `~/m19lab/iocs/osint`; and the virtual environment from "Before you start". If a file is missing, rerun that worked example's blocks in order. No part needs sudo or the network.
+
+**Part 1: Let the lifetimes run out**
+
+Purpose: see the policy retire blocks as indicators age, without editing any data.
+
+Do: run the indicator policy as of December 10, 2026, and note which indicators are still blocked.
+
+**Linux**
+
+```bash
+# Work in the indicators folder
+cd ~/m19lab/iocs
+# Check every indicator again as of December 10
+python3 iocage.py 2026-12-10
+```
+```text
+As of 2026-12-10
+I1 ipv4   203.0.113.77                            34 days  RETIRE from blocking (34 days > 30); keep for searches of older logs
+I2 ipv4   203.0.113.84                            73 days  RETIRE from blocking (73 days > 30); keep for searches of older logs
+I3 domain portal.lab.test.account-verify.example  36 days  BLOCK and alert
+I4 ipv4   198.51.100.20                           35 days  RETIRE from blocking (35 days > 30); keep for searches of older logs
+I5 sha256 753815418e0ae8a1...                     36 days  ALERT on match
+I6 path   /portal/img/thumb.aspx                  36 days  ALERT on match
+```
+
+Expected: the date line, then one line per indicator. Only I3 says BLOCK and alert; I1, I2 and I4 now retire, and I5 and I6 stay on alert.
+
+If it differs: "No such file or directory" means you're not in `~/m19lab/iocs` or skipped the first worked example: rerun its block. Different day counts mean you typed a different date; the script uses only the date you pass, never today's clock.
+
+**Part 2: Relabel to AMBER+STRICT**
+
+Purpose: see how one label change moves who may receive a report.
+
+Do: RSX relabels its report AMBER+STRICT. Check two shares: to Northstar's SOC and IT, and to Northstar's research clients. The block writes a new plan, `shares-v2.json`, and leaves `shares.json` alone; rerunning it simply rewrites the same file.
+
+**Linux**
+
+```bash
+# Work in the OSINT folder
+cd ~/m19lab/iocs/osint
+# Write shares-v2.json: the revised plan with the amber+strict label
+cat > shares-v2.json <<'EOF'
+[
+ {"what": "RSX-2026-114 items", "label": "amber+strict", "to": "Northstar SOC and IT",          "audience": "org"},
+ {"what": "RSX-2026-114 items", "label": "amber+strict", "to": "Northstar's research clients",  "audience": "client"}
+]
+EOF
+# Check the revised plan
+python3 share.py shares-v2.json
+```
+```text
+TLP labels in the taxonomy: red amber amber+strict green white clear ex:chr unclear
+OK   TLP:AMBER+STRICT RSX-2026-114 items           -> Northstar SOC and IT            
+STOP TLP:AMBER+STRICT RSX-2026-114 items           -> Northstar's research clients    (ask the source first)
+```
+
+Expected: OK for Northstar SOC and IT, STOP for the research clients.
+
+If it differs: `FileNotFoundError` for `tlp.json` means the download block didn't run here; it needs the network, so without it read the output above. An `AssertionError` means a label in your plan isn't in the taxonomy, usually a typo.
+
+**Part 3: Catch a broken pattern**
+
+Purpose: practise validating a STIX pattern before you publish it.
+
+Do: a colleague wrote I1's STIX pattern without quotes. Validate the broken version and the fixed one.
+
+**Linux**
+
+```bash
+# Work in the STIX folder
+cd ~/m19lab/iocs/stix
+# Validate the broken pattern, the address without quotes
+~/stix2-venv/bin/python3 -c "from stix2patterns.validator import run_validator as v; print(v(\"[ipv4-addr:value = 203.0.113.77]\"))"
+# Validate the fixed pattern, the address in quotes
+~/stix2-venv/bin/python3 -c "from stix2patterns.validator import run_validator as v; print(v(\"[ipv4-addr:value = '203.0.113.77']\"))"
+```
+```text
+["FAIL: Error found at line 1:24. mismatched input '.113' expecting ']'"]
+[]
+```
+
+Expected: a list holding one FAIL message, then an empty list.
+
+If it differs: "No such file or directory" for `~/stix2-venv/bin/python3` means the virtual environment isn't there: create it as in "Before you start", or read the output above. A newer stix2-patterns may word the error differently; what matters is a non-empty list for the broken pattern and an empty one for the fixed pattern.
+
+**Part 4: Read the RDAP log**
+
+Purpose: practise reading which registry answered each lookup, without querying anything again.
+
+Do: print the log the download block saved, and for each line name the registry that answered and say whether the answer tells you anything about an attacker.
+
+**Linux**
+
+```bash
+# Work in the OSINT folder
+cd ~/m19lab/iocs/osint
+# Show the log: each query, its HTTP status code and the final URL after redirects
+cat rdap-log.txt
+```
+```text
+ip/203.0.113.77 404 https://rdap.apnic.net/ip/203.0.113.77
+ip/198.51.100.20 200 https://rdap.arin.net/registry/ip/198.51.100.20
+domain/portal.lab.test.account-verify.example 404 https://rdap.org/domain/portal.lab.test.account-verify.example
+domain/example.com 200 https://rdap.verisign.com/com/v1/domain/example.com
+```
+
+Expected: four lines, one per query, each with the query, the HTTP status code and the final URL after rdap.org's redirect.
+
+If it differs: eight lines mean an older copy of the download block ran twice; rerun the current block, which starts a fresh log. If the file is missing, the download block didn't run (it needs the network); read the worked example's output, whose "from" host names come from this log. Newer answers may show different URLs or status codes.
+
+**Part 5: Write the sharing decision**
+
+Purpose: practise the analyst's decision, not just the check. Northstar's managed SOC vendor needs to watch for this campaign, but RSX's report is TLP:AMBER.
+
+Do: write a note of five to eight lines to the vendor in `~/m19lab/iocs/osint/vendor-note.txt`, using any text editor. Give the note its own TLP label, say what the vendor receives now, what it doesn't receive and why, what Northstar has asked RSX, and a date when Northstar will follow up.
+
+Expected: a note that sends only Northstar's own detections, names the AMBER rule as the reason for holding back RSX's items, and asks RSX for a specific, need-to-know permission. Compare it with the model answer below.
+
+If it differs: if your note quotes or paraphrases any RSX item, take it out; that's the share the check stopped. If it has no date or no named request to RSX, add them, because a decision with no follow-up gets forgotten.
+
+## Summary
+
+- An IOC is an observable value that points to malicious activity. Give each type a lifetime, then retire it from blocking but keep it for searching older logs.
+- Indicators on shared infrastructure can be true and still unsafe to block. Alert with context instead.
+- OSINT sources such as RDAP are useful and imperfect. An empty answer isn't evidence, and records can disagree with their own primary sources.
+- TLP 2.0 labels limit who may receive information. AMBER covers your organization and its clients, not vendors or peers.
+- STIX describes intelligence as typed, linked, marked objects. TAXII moves it over HTTPS through discovery, API roots and collections.
+- The Pyramid of Pain ranks indicators by the cost to the attacker. Behavior at the top is worth the most and needs the most care.
+
+### Key terms
+
+- **Indicator of compromise (IOC):** An observable value, such as an IP address, domain, URL, file hash or path, that points to malicious activity when it appears in your data.
+- **Indicator lifetime:** The period after an indicator was last seen during which it's still used for automatic blocking or alerting.
+- **Shared infrastructure:** An address, domain or service used by many unrelated parties at once, so an indicator on it may also match legitimate activity.
+- **Open-source intelligence (OSINT):** Intelligence produced from publicly available information, such as registration records, certificate logs, DNS and published reports.
+- **Registration Data Access Protocol (RDAP):** The structured, JSON-based replacement for WHOIS, used to look up who registered an IP range, domain or autonomous system number.
+- **Traffic Light Protocol (TLP):** FIRST's labels (RED, AMBER, AMBER+STRICT, GREEN, CLEAR) that tell recipients how far they may share information.
+- **Structured Threat Information Expression (STIX):** An OASIS standard language and JSON format for threat intelligence, built from typed objects linked by relationships.
+- **Trusted Automated Exchange of Intelligence Information (TAXII):** An OASIS protocol for exchanging threat intelligence over HTTPS through API roots and collections.
+- **Pyramid of Pain:** David Bianco's ranking of indicator types by how much it costs an adversary when defenders detect and respond to them, from hash values up to TTPs.
+
+## Check your answers
+
+1. **The past doesn't expire.** I2 is too old to block, but if Northstar's September logs contain it, that's evidence of earlier activity. Keeping it for searches is free; blocking it isn't.
+2. **The address is shared.** 4,211 domains resolve to it, so a block would break unrelated sites for Northstar's users. It stays an alert, and an analyst reviews each hit with that context.
+3. **Nothing.** The 404 says APNIC has no record, which here is because the address is reserved for documentation. For a real address, a missing record could mean a lookup error, a registry gap or a privacy policy, and none of those is evidence about the attacker.
+4. **A provider isn't the organization or its client.** TLP:AMBER allows Northstar and Northstar's clients; the vendor is neither. jlee should ask RSX for permission to share with the vendor, or give the vendor only Northstar's own detections without the report's content.
+5. **So receivers can resolve it.** A reference to a marking the receiver doesn't have tells them nothing. Including the object makes the TLP rule part of the data rather than something they must look up.
+6. **A collection they're allowed to write to.** Sharing needs a server that accepts posts from members, with its own access control. MITRE's server is read-only because it only publishes ATT&CK.
+7. **R3, the scheduled-task behavior.** It's at the TTP level. If Northstar can detect that behavior, the attacker has to change how they persist, not just change an address or recompile a script.
+8. **It's trivial to change.** Any edit to the file changes the hash completely, so a hash catches only that exact file. Precision is high, but the cost to the attacker of evading it is almost nothing.
+
+**Try it answers.**
+
+1. The real run printed `I3 domain portal.lab.test.account-verify.example  36 days  BLOCK and alert`, and retire lines for I1, I2 and I4. **Only the domain is still blocked.** Every address passed its 30-day lifetime, which is why each block needs an expiry: addresses are the first thing an attacker changes, and a stale block only gets in the way.
+2. The real run printed `OK   TLP:AMBER+STRICT RSX-2026-114 items           -> Northstar SOC and IT` and `STOP TLP:AMBER+STRICT RSX-2026-114 items           -> Northstar's research clients    (ask the source first)`. **STRICT removes clients.** Plain AMBER would have allowed the second share.
+3. The real run printed `["FAIL: Error found at line 1:24. mismatched input '.113' expecting ']'"]` and then `[]`. **String values need quotes.** An empty list means no errors. A broken pattern in a shared bundle fails on every receiver's side, so validate before you publish.
+4. In the captured run, the answers came from rdap.apnic.net (203.0.113.77, 404), rdap.arin.net (198.51.100.20, 200), rdap.org itself (the `.example` domain, 404) and rdap.verisign.com (example.com, 200). **None of them says anything about an attacker.** Two are documentation addresses and two are reserved domains; the 404s describe the registries, not the attacker.
+5. A model note: "TLP:AMBER (Northstar's label). To: managed SOC vendor. From: jlee, Northstar SOC. You'll receive Northstar's own alerts for I1 (203.0.113.77, block expires December 6, 2026) and I3 (the lookalike domain, block expires February 2, 2027), from Northstar's own incident. You won't receive RSX-2026-114 or its items: RSX labeled them TLP:AMBER, which covers Northstar and its clients, not providers. We've asked RSX for permission to share items R2 and R4 with you, need-to-know, for monitoring Northstar only, and we'll forward nothing unless RSX agrees in writing. jlee will follow up with RSX on November 16, 2026." **Own data out, RSX data held, a request with a date.** Because Northstar is your client, AMBER on Northstar's own note lets you share it inside your company and back with Northstar, and no further.
+
+## Sources and further reading
+
+Sources and facts checked as of November 6, 2026.
+
+- Microsoft Threat Intelligence, [Volt Typhoon targets US critical infrastructure with living-off-the-land techniques](https://www.microsoft.com/en-us/security/blog/2023/05/24/volt-typhoon-targets-us-critical-infrastructure-with-living-off-the-land-techniques/) (May 24, 2023): rare malware use, built-in tools and valid accounts, traffic through compromised SOHO network equipment, and the need for behavioral monitoring.
+- David Bianco, [The Pyramid of Pain](https://detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html) (March 1, 2013, updated January 17, 2014): the six levels and the argument for responding at the TTP level.
+- IETF, [RFC 5737, IPv4 Address Blocks Reserved for Documentation](https://www.rfc-editor.org/rfc/rfc5737) (January 2010): TEST-NET-1, -2 and -3, and that they shouldn't appear on the public internet.
+- RDAP.org, [About](https://about.rdap.org/) (accessed November 6, 2026): the bootstrap redirect service, its 404 behavior, its operator, and the RDAP RFCs 7480, 7481, 9082, 9083 and 9224.
+- ICANN, [ICANN Update: Launching RDAP; Sunsetting WHOIS](https://www.icann.org/en/announcements/details/icann-update-launching-rdap-sunsetting-whois-27-01-2025-en) (January 27, 2025): RDAP the definitive source for gTLD registration data from January 28, 2025.
+- FIRST, [Traffic Light Protocol (TLP)](https://www.first.org/tlp/) (TLP 2.0, authoritative from August 2022): label definitions, labeling rules, and what TLP is not.
+- MISP Project, [misp-taxonomies](https://github.com/MISP/misp-taxonomies): the `tlp` machine tags (downloaded November 6, 2026).
+- OASIS, [STIX Version 2.1](https://docs.oasis-open.org/cti/stix/v2.1/os/stix-v2.1-os.html) and [TAXII Version 2.1](https://docs.oasis-open.org/cti/taxii/v2.1/os/taxii-v2.1-os.html) (OASIS Standards, June 10, 2021): confidence range, indicator relationships, discovery, API roots, collections, the reserved channels and the TAXII media type. OASIS CTI TC, [Introduction to STIX](https://oasis-open.github.io/cti-documentation/stix/intro): the object types.
+- OASIS, [cti-python-stix2 issue 569](https://github.com/oasis-open/cti-python-stix2/issues/569) (June 29, 2023): `stix2` rejecting a TLP 2.0 marking definition, and where the TLP 2.0 definitions are published. OASIS, [cti-python-stix2 confidence scales](https://github.com/oasis-open/cti-python-stix2/blob/master/stix2/confidence/scales.py): `admiralty_credibility_to_value()` and the Admiralty credibility mapping.
+- MITRE, [attack-stix-data](https://github.com/mitre-attack/attack-stix-data) (ATT&CK v20.0 bundle, downloaded November 6, 2026) and the ATT&CK TAXII 2.1 server at `https://attack-taxii.mitre.org/taxii2/` (responses saved November 6, 2026).
+- MITRE ATT&CK, [Versions of ATT&CK](https://attack.mitre.org/resources/versions/) (checked November 8, 2026): v20.1 is the current version, dated October 13, 2026.
+- MWR InfoSecurity with CPNI and CERT-UK, [Threat Intelligence: Collecting, Analysing, Evaluating](https://www.ismsforum.es/ficheros/descargas/threat-intelligence--collecting-analysing.pdf) (2015, mirror copy): technical intelligence's short lifetime.

@@ -1,0 +1,317 @@
+{
+ "lesson": "data-representation",
+ "sections": {
+  "Binary and hexadecimal": [
+   {
+    "type": "choice",
+    "prompt": "What is decimal 37 in binary (eight bits)?",
+    "options": [
+     "00100111",
+     "00110101",
+     "00100101",
+     "00010101"
+    ],
+    "answer": 2,
+    "explanation": "32 fits (5 left), 16 and 8 don't, 4 fits (1 left), 2 doesn't, 1 fits: 00100101."
+   },
+   {
+    "type": "fill",
+    "prompt": "What is decimal 37 in hex?",
+    "accepted": [
+     "0x25",
+     "25"
+    ],
+    "explanation": "Split 00100101 into 0010 and 0101: 2 and 5, so 0x25."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does every byte take exactly two hex digits?",
+    "options": [
+     "One hex digit is exactly four bits, and a byte is eight bits",
+     "Hex dumps print bytes in pairs to mark where each one starts",
+     "A byte holds 16 values, and each hex digit stands for 8 of them",
+     "Two digits are the most a single hex dump column can hold"
+    ],
+    "answer": 0,
+    "explanation": "Four bits per hex digit, eight bits per byte. Two hex digits cover all 256 values, from 00 to ff."
+   },
+   {
+    "type": "choice",
+    "prompt": "A file called photo.jpg begins with the bytes 7f 45 4c 46. What is it really?",
+    "options": [
+     "A JPEG image with a damaged header",
+     "A PNG image that was renamed to .jpg",
+     "A plain text file saved in UTF-8",
+     "A Linux program (ELF file), not a picture"
+    ],
+    "answer": 3,
+    "explanation": "Those four bytes are the ELF signature. A program disguised as an image is a classic way to trick someone into running it, so the mismatch is itself a warning sign."
+   }
+  ],
+  "Encodings and endianness": [
+   {
+    "type": "choice",
+    "prompt": "How many bytes does UTF-8 use for the letter \"A\"?",
+    "options": [
+     "Two, a lead byte and then the letter",
+     "One, the same byte 41 it has in ASCII",
+     "Four, like every Unicode character",
+     "Three, one per part of the code point"
+    ],
+    "answer": 1,
+    "explanation": "UTF-8 stores every ASCII character as the same single byte it has in ASCII, so plain English text is byte-for-byte identical in both."
+   },
+   {
+    "type": "choice",
+    "prompt": "A colleague says a config file is safe because the database password in it is Base64-encoded. What's wrong with that?",
+    "options": [
+     "Anyone can decode Base64 in one step, with no key",
+     "Base64 is strong, but its key sits in the same file",
+     "Base64 hides the text but changes the password",
+     "Base64 only protects text shorter than 64 bytes"
+    ],
+    "answer": 0,
+    "explanation": "RFC 4648 says Base64 provides no confidentiality. The password should be treated as exposed and stored properly."
+   },
+   {
+    "type": "fill",
+    "prompt": "The four bytes 2c 01 00 00 hold a little-endian 4-byte number. What is its value in decimal?",
+    "accepted": [
+     "300",
+     "three hundred"
+    ],
+    "explanation": "Reverse the bytes to read them: 00 00 01 2c, which is 0x12C. 1 times 256 plus 2 times 16 plus 12 is 300."
+   },
+   {
+    "type": "choice",
+    "prompt": "A filter blocks the text ../ but an attacker sends %2e%2e%2f instead. What fix does the lesson give?",
+    "options": [
+     "Block every request that contains a percent sign",
+     "Decode input into one standard form, then check it",
+     "Base64-encode all input before the filter sees it",
+     "Switch the web server to big-endian byte order"
+    ],
+    "answer": 1,
+    "explanation": "The filter sees different characters, but the server later decodes them back into ../. Decode to one standard form before checking, and check again where the input is used."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Convert between decimal, binary and hex": [
+   {
+    "type": "fill",
+    "prompt": "What is decimal 255 in hex?",
+    "accepted": [
+     "0xff",
+     "ff"
+    ],
+    "explanation": "255 is 11111111: 1111 and 1111 are F and F."
+   },
+   {
+    "type": "fill",
+    "prompt": "What is decimal 172 in binary (eight bits)?",
+    "accepted": [
+     "10101100",
+     "0b10101100"
+    ],
+    "explanation": "128 + 32 + 8 + 4 = 172, so the 128, 32, 8 and 4 positions hold a 1."
+   },
+   {
+    "type": "fill",
+    "prompt": "What is decimal 172 in hex?",
+    "accepted": [
+     "0xac",
+     "ac"
+    ],
+    "explanation": "Split 10101100 into 1010 and 1100: A and C."
+   },
+   {
+    "type": "fill",
+    "prompt": "What is hex 0x3C in decimal?",
+    "accepted": [
+     "60",
+     "sixty"
+    ],
+    "explanation": "3 times 16 plus 12 is 60."
+   }
+  ],
+  "Part 2: Read a hex dump": [
+   {
+    "type": "fill",
+    "prompt": "In the short dump, which character is the first byte, 4e?",
+    "accepted": [
+     "N",
+     "the letter N"
+    ],
+    "explanation": "4e is 78, the ASCII code for \"N\". The first three bytes spell \"Nor\"."
+   },
+   {
+    "type": "fill",
+    "prompt": "In the longer dump, the second line starts at offset 00000010. What is that offset in decimal?",
+    "accepted": [
+     "16",
+     "sixteen"
+    ],
+    "explanation": "Offsets are hex, and xxd puts 16 bytes on a line."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which byte sits at that offset (two hex digits)?",
+    "accepted": [
+     "63",
+     "0x63"
+    ],
+    "explanation": "The second line begins 6368, so the first byte on it is 63."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which character is that byte?",
+    "accepted": [
+     "c",
+     "the letter c"
+    ],
+    "explanation": "63 is the \"c\" in \"Research\": counting from 0, it is the 17th character of the message."
+   }
+  ],
+  "Part 3: Identify files by their signatures": [
+   {
+    "type": "choice",
+    "prompt": "The dump of the first four bytes of /bin/bash shows which signature?",
+    "options": [
+     "PNG",
+     "PDF",
+     "JPEG",
+     "ELF"
+    ],
+    "answer": 3,
+    "explanation": "7f 45 4c 46 is the ELF signature, so /bin/bash is compiled Linux code. The first byte shows as a dot."
+   },
+   {
+    "type": "fill",
+    "prompt": "In the PNG signature dump, how many of the eight bytes show as dots?",
+    "accepted": [
+     "5",
+     "five"
+    ],
+    "explanation": "Only 50 4e 47 (\"PNG\") are printable, so 89, 0d, 0a, 1a and 0a show as dots."
+   },
+   {
+    "type": "self",
+    "prompt": "Write a one-sentence finding: a file named holiday.png begins with the bytes 7f 45 4c 46.",
+    "expected": "File holiday.png begins with the ELF signature 7f 45 4c 46, so it is compiled Linux code, not an image.",
+    "explanation": "Your wording will differ; check you named the file, quoted the bytes, named the real format and said it is not an image."
+   }
+  ],
+  "Part 4: Count characters and bytes in UTF-8": [
+   {
+    "type": "fill",
+    "prompt": "How many bytes are in 41 e2 89 a2 ce 91 2e?",
+    "accepted": [
+     "7",
+     "seven"
+    ],
+    "explanation": "Seven pairs of hex digits, seven bytes. The command printed 7 first."
+   },
+   {
+    "type": "fill",
+    "prompt": "How many characters do those seven bytes decode to?",
+    "accepted": [
+     "4",
+     "four"
+    ],
+    "explanation": "The RFC says four characters, and the command printed 4 second."
+   },
+   {
+    "type": "fill",
+    "prompt": "How many characters do the five bytes that are 80 or higher hold?",
+    "accepted": [
+     "2",
+     "two"
+    ],
+    "explanation": "41 (\"A\") and 2e (\".\") are plain ASCII. The other five bytes hold two characters, one of three bytes and one of two."
+   }
+  ],
+  "Part 5: Decode a double-encoded attack string": [
+   {
+    "type": "fill",
+    "prompt": "What is %252e%252e%252fconfig.txt after one decode?",
+    "accepted": [
+     "%2e%2e%2fconfig.txt",
+     "/download?file=%2e%2e%2fconfig.txt"
+    ],
+    "explanation": "%25 is the percent sign itself, so each %25 becomes %, leaving %2e%2e%2f."
+   },
+   {
+    "type": "fill",
+    "prompt": "What is it after a second decode?",
+    "accepted": [
+     "../config.txt",
+     "/download?file=../config.txt"
+    ],
+    "explanation": "%2e is \".\" and %2f is \"/\", so the second decode gives ../config.txt."
+   },
+   {
+    "type": "self",
+    "prompt": "In one sentence, why would a filter that decodes only once miss this attack?",
+    "expected": "After one decode the filter sees %2e%2e%2f, not ../, and lets the request through; if the application decodes again later, it fetches config.txt from the folder above the one the download feature serves.",
+    "explanation": "Your wording will differ; check you said the ../ only appears after the second decode. Fix: decode to one standard form before checking."
+   }
+  ],
+  "Part 6: Write and read a value in both byte orders": [
+   {
+    "type": "fill",
+    "prompt": "Write 0x0000C0A8 as four bytes in little-endian order.",
+    "accepted": [
+     "a8 c0 00 00",
+     "a8c00000"
+    ],
+    "explanation": "Little-endian puts the least significant byte, a8, first."
+   },
+   {
+    "type": "fill",
+    "prompt": "Write 0x0000C0A8 as four bytes in big-endian order.",
+    "accepted": [
+     "00 00 c0 a8",
+     "0000c0a8"
+    ],
+    "explanation": "Big-endian puts the most significant byte first, the way you write the number on paper."
+   },
+   {
+    "type": "fill",
+    "prompt": "Read 10 27 00 00 as a little-endian number. What is it in hex?",
+    "accepted": [
+     "0x00002710",
+     "0x2710",
+     "2710"
+    ],
+    "explanation": "Reverse the bytes to read them: 00 00 27 10."
+   },
+   {
+    "type": "fill",
+    "prompt": "And in decimal?",
+    "accepted": [
+     "10000",
+     "10,000"
+    ],
+    "explanation": "2 times 4096 plus 7 times 256 plus 1 times 16 is 10000."
+   }
+  ],
+  "Part 7: Decode Base64 and judge it": [
+   {
+    "type": "fill",
+    "prompt": "What does cGFzc3dvcmQx decode to?",
+    "accepted": [
+     "password1",
+     "it decodes to password1"
+    ],
+    "explanation": "base64 -d prints password1."
+   },
+   {
+    "type": "self",
+    "prompt": "In one sentence, why is Base64 not a safe way to store it?",
+    "expected": "Anyone who sees the stored string can decode it the same way, with no key, so Base64 provides no protection.",
+    "explanation": "Your wording will differ; check you said it can be decoded by anyone without a key."
+   }
+  ]
+ }
+}

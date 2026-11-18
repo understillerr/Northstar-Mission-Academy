@@ -1,0 +1,221 @@
+{
+  "lesson": "sast-dast-sca",
+  "sections": {
+    "SAST, DAST and SCA": [
+      {
+        "type": "choice",
+        "prompt": "Five dynamic tests pass and the analyzer reports nothing. Why isn't the change proved secure?",
+        "options": [
+          "Dynamic tests only count after deployment",
+          "Each check covered one slice of the code",
+          "The analyzer must report at least one warning",
+          "Five tests is below the minimum required"
+        ],
+        "answer": 1,
+        "explanation": "Neither looked at dependencies, configuration or the other code paths."
+      },
+      {
+        "type": "choice",
+        "prompt": "The app's own code is correct, but its Requests version has the verify=False flaw. Which family finds it?",
+        "options": [
+          "SCA, given an accurate inventory",
+          "SAST of the application's own code",
+          "DAST of the export handler",
+          "None: no tool can find it at all"
+        ],
+        "answer": 0,
+        "explanation": "SCA needs the exact installed version and current advisory data."
+      },
+      {
+        "type": "choice",
+        "prompt": "An SCA report says \"no known vulnerabilities\" for an internal library. What does that tell you?",
+        "options": [
+          "The library was reviewed and found clean",
+          "Almost nothing: public databases don't know it",
+          "The library has no dependencies of its own",
+          "The library's version is the latest one"
+        ],
+        "answer": 1,
+        "explanation": "Nothing was matched; it needs its own review and testing."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does an empty analyzer result mean something in this lesson?",
+        "options": [
+          "Clang never produces empty output by mistake",
+          "The analyzer checks every function in the program",
+          "An empty file proves the analyzer ran fully",
+          "The same command found the known bug first"
+        ],
+        "answer": 3,
+        "explanation": "If the analyzer hadn't run, the file would be empty too."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Run the analyzer on a corrected function": [
+      {
+        "type": "choice",
+        "prompt": "What does the block print?",
+        "options": [
+          "fixed diagnostic bytes: 0",
+          "fixed diagnostic bytes: 1",
+          "clang not found",
+          "error: unknown type"
+        ],
+        "answer": 0,
+        "explanation": "No path leads to a null dereference."
+      },
+      {
+        "type": "choice",
+        "prompt": "The count is above 0 and static-fixed.txt has a warning: line. What does that mean?",
+        "options": [
+          "Clang isn't installed on this system",
+          "The C file was typed differently",
+          "The analyzer found a path; read it first",
+          "The result is still a clean pass"
+        ],
+        "answer": 2,
+        "explanation": "An error: line would mean a typing difference."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the clean result evidence about?",
+        "options": [
+          "That one function and those checkers",
+          "The whole program and its dependencies",
+          "Every C file in the lab folder",
+          "The export handler's five inputs"
+        ],
+        "answer": 0,
+        "explanation": "Not about the rest of the program."
+      }
+    ],
+    "Part 2: Give the matcher a version it can't order": [
+      {
+        "type": "choice",
+        "prompt": "What does the matcher print for 2.32.0rc1?",
+        "options": [
+          "not affected (outside range)",
+          "AFFECTED (inside range)",
+          "UNSUPPORTED version; manual review",
+          "advisory content differs"
+        ],
+        "answer": 2,
+        "explanation": "It refuses to guess."
+      },
+      {
+        "type": "choice",
+        "prompt": "Under PEP 440, where does 2.32.0rc1 sort?",
+        "options": [
+          "Before 2.32.0, so inside the affected range",
+          "After 2.32.0, so outside the affected range",
+          "Equal to 2.32.0, the fixed release",
+          "Before 2.31.0, so out of scope"
+        ],
+        "answer": 0,
+        "explanation": "A release candidate sorts before its final release."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would a numbers-only comparison give?",
+        "options": [
+          "A loud false positive",
+          "An UNSUPPORTED line",
+          "The correct verdict",
+          "A silent false negative"
+        ],
+        "answer": 3,
+        "explanation": "It would call 2.32.0rc1 outside the range."
+      }
+    ],
+    "Part 3: Run only the happy path": [
+      {
+        "type": "fill",
+        "prompt": "What exit status does the old handler get with valid-only tests?",
+        "accepted": [
+          "0",
+          "zero"
+        ],
+        "explanation": "Both valid cases pass."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does that show?",
+        "options": [
+          "The old handler was never actually broken",
+          "Valid-only tests can't tell broken code from fixed",
+          "The dynamic tests ran against the wrong file",
+          "Boundary cases are not needed for this handler"
+        ],
+        "answer": 1,
+        "explanation": "It would have approved code that accepts 0 and 101."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two values are the valid cases?",
+        "options": [
+          "1 and 100",
+          "0 and 101",
+          "1 and 101",
+          "0 and 100"
+        ],
+        "answer": 0,
+        "explanation": "0 and 101 are the boundary cases left out."
+      }
+    ],
+    "Part 4: Write the triage note for `requests 2.31.0`": [
+      {
+        "type": "fill",
+        "prompt": "Which CVE is in the advisory's aliases?",
+        "accepted": [
+          "CVE-2024-35195",
+          "2024-35195"
+        ],
+        "explanation": "GHSA-9wx4-h78v-vm56."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the advisory's fixed event?",
+        "options": [
+          "2.31.0",
+          "2.32.0",
+          "2.32.4",
+          "2.32.1"
+        ],
+        "answer": 1,
+        "explanation": "introduced 0, fixed 2.32.0."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which version should the fix move to?",
+        "options": [
+          "2.32.0, the first fixed release",
+          "2.32.1, the patch after 2.32.0",
+          "2.31.1, the nearest patch release",
+          "A current release, 2.32.4 or later"
+        ],
+        "answer": 3,
+        "explanation": "2.32.0 and 2.32.1 were yanked; 2.32.4 or later also fixes GHSA-9hjg-9r4m-mvj7."
+      },
+      {
+        "type": "choice",
+        "prompt": "What decides whether Northstar is exposed?",
+        "options": [
+          "The code: a Session using verify=False first",
+          "The version match alone, since it's in range",
+          "The advisory's publication date",
+          "Whether Semgrep is installed"
+        ],
+        "answer": 0,
+        "explanation": "The version match starts the investigation; the code decides exposure."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your triage note.",
+        "expected": "Finding: Northstar's inventory lists PyPI requests 2.31.0. GHSA-9wx4-h78v-vm56 (CVE-2024-35195) covers versions from introduced 0 up to, but not including, fixed 2.32.0, so 2.31.0 is in range. Exposure: the advisory matters only where code makes the first request to an origin in a Session with verify=False and later requests to that origin expect verification. Search the code for verify=False and for session.verify = False, then read each hit. Fix: upgrade to a current Requests release, not 2.32.0 or 2.32.1, which were yanked; 2.32.4 or later also fixes GHSA-9hjg-9r4m-mvj7. Until then, call close() on a Session after using verify=False, and better still remove verify=False. Not shown: whether 2.31.0 is what's actually installed, other advisories for this version, and whether any code path reaches the affected behavior.",
+        "explanation": "Finding, exposure, fix and what the scan didn't show."
+      }
+    ]
+  }
+}

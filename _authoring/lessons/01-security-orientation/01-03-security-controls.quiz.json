@@ -1,0 +1,399 @@
+{
+  "lesson": "security-controls",
+  "sections": {
+    "Control categories and types": [
+      {
+        "type": "choice",
+        "prompt": "A camera records the lobby, and staff review the footage after a reported theft. Give its category and type for that use.",
+        "options": [
+          "Technical, preventive",
+          "Operational, corrective",
+          "Physical, detective",
+          "Managerial, deterrent"
+        ],
+        "answer": 2,
+        "explanation": "The camera protects a physical space, and reviewing footage finds what already happened. A visible camera can also deter, but the review use described here is detective."
+      },
+      {
+        "type": "choice",
+        "prompt": "A lab instrument can't be patched, so it is put on an isolated segment only one workstation can reach. What type of control is the isolation?",
+        "options": [
+          "Compensating",
+          "Corrective",
+          "Directive",
+          "Deterrent"
+        ],
+        "answer": 0,
+        "explanation": "Patching is the recommended control and can't be applied, so isolation stands in and gives comparable protection by keeping attackers from reaching the instrument."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why classify controls by both category and type instead of just listing them?",
+        "options": [
+          "Auditors refuse any list that is not sorted two ways",
+          "It proves every control works before it is deployed",
+          "It reduces the number of controls a team must buy",
+          "Each view shows a different gap in the set of controls"
+        ],
+        "answer": 3,
+        "explanation": "Category shows whether you rely on only one kind of enforcement. Type shows whether you can prevent, detect and recover, or only one of those. Sorting Northstar's controls revealed a detection gap."
+      },
+      {
+        "type": "choice",
+        "prompt": "Using the ordered category questions, what is a badge reader on the server room door?",
+        "options": [
+          "Technical",
+          "Physical",
+          "Managerial",
+          "Operational"
+        ],
+        "answer": 1,
+        "explanation": "Question 1 is asked first: does it control a physical space or object? A badge reader is technology, but its job is to control a door, so it is physical."
+      }
+    ],
+    "Defense in depth and separation of duties": [
+      {
+        "type": "choice",
+        "prompt": "An attacker phishes a scientist's password and phone-app code, logs in past the firewall and copies data for a week. What type of control is missing?",
+        "options": [
+          "Detective",
+          "Preventive",
+          "Corrective",
+          "Directive"
+        ],
+        "answer": 0,
+        "explanation": "The firewall and login were passed and the backups (corrective) never came into play. Nothing notices misuse, so a detective control, such as an alert on unusual logins or large downloads, is missing."
+      },
+      {
+        "type": "choice",
+        "prompt": "One administrator can create user accounts and also delete the audit logs that record account creation. Which principle is broken?",
+        "options": [
+          "Least functionality",
+          "Separation of duties",
+          "Defense in depth",
+          "Compensating control"
+        ],
+        "answer": 1,
+        "explanation": "They could create an account and erase the evidence. NIST AC-5 gives this exact case: separate those who administer access from those who administer audit logs."
+      },
+      {
+        "type": "choice",
+        "prompt": "A finance clerk can add a supplier and approve payments. Which fix applies at the moment of the action?",
+        "options": [
+          "Split the roles so one person cannot hold both duties",
+          "Remove the clerk's access to the payment system at once",
+          "Back up the supplier list every night to another system",
+          "A second person must approve payments to new suppliers"
+        ],
+        "answer": 3,
+        "explanation": "A two-person rule acts at the moment of access. Splitting the roles is the fix set up in advance."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why are two firewalls from the same vendor with the same rules weak defense in depth?",
+        "options": [
+          "They are one control twice and fail the same way",
+          "Firewalls can't be layered with any other control",
+          "Two firewalls always slow the network to a stop",
+          "NIST forbids more than one firewall per network"
+        ],
+        "answer": 0,
+        "explanation": "The key word is different. Layers should fail in different ways, like a firewall plus a second factor plus monitoring plus backups."
+      }
+    ],
+    "Least privilege and least functionality": [
+      {
+        "type": "choice",
+        "prompt": "A web application runs as the administrator account \"so permission errors don't happen.\" Which principle does this break?",
+        "options": [
+          "Least functionality",
+          "Separation of duties",
+          "Least privilege",
+          "Defense in depth"
+        ],
+        "answer": 2,
+        "explanation": "If an attacker exploits the application, they get the administrator's full power over the system instead of the application's limited rights."
+      },
+      {
+        "type": "choice",
+        "prompt": "A new laptop ships with a remote-desktop service, a game store and file sharing turned on. The user needs none. Which principle applies?",
+        "options": [
+          "Least functionality",
+          "Least privilege",
+          "Separation of duties",
+          "Compensating control"
+        ],
+        "answer": 0,
+        "explanation": "Turn off or remove the three services, then check they are really off. Least functionality shrinks what a system offers."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why might least privilege mean giving an administrator two accounts instead of one?",
+        "options": [
+          "Two accounts let the admin approve their own changes",
+          "NIST requires every person to have exactly two logins",
+          "A phished everyday account then holds no admin rights",
+          "It doubles the audit log so nothing is ever deleted"
+        ],
+        "answer": 2,
+        "explanation": "Email and browsing happen on the ordinary account, so a phishing link opened there doesn't run with administrator power. NIST AC-6 notes organizations may create additional accounts to keep privileges minimal."
+      },
+      {
+        "type": "fill",
+        "prompt": "An account used by a program rather than a person, such as the account a backup tool uses to read files, is called a ___.",
+        "accepted": [
+          "service account",
+          "a service account"
+        ],
+        "explanation": "Service accounts are easy to overlook and often get broad access \"to make it work.\" They need least privilege as much as people do."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: classify": [
+      {
+        "type": "choice",
+        "prompt": "Control A, the statement \"Booked users only\" on the door sign. Category and type?",
+        "options": [
+          "Physical, directive",
+          "Physical, deterrent",
+          "Managerial, directive",
+          "Technical, preventive"
+        ],
+        "answer": 0,
+        "explanation": "A sign at a door that tells people what to do."
+      },
+      {
+        "type": "choice",
+        "prompt": "Control A, the statement \"Access is logged\" on the door sign. Category and type?",
+        "options": [
+          "Physical, detective",
+          "Operational, detective",
+          "Physical, directive",
+          "Physical, deterrent"
+        ],
+        "answer": 3,
+        "explanation": "It blocks nobody; it discourages misuse."
+      },
+      {
+        "type": "choice",
+        "prompt": "Control B, the booking website requires a password and a hardware security key. Category and type?",
+        "options": [
+          "Physical, preventive",
+          "Technical, preventive",
+          "Technical, deterrent",
+          "Operational, preventive"
+        ],
+        "answer": 1,
+        "explanation": "Software refuses a login without both proofs."
+      },
+      {
+        "type": "choice",
+        "prompt": "Control C, the badge reader that unlocks the lab door only for a current booking. Category and type?",
+        "options": [
+          "Physical, preventive",
+          "Technical, preventive",
+          "Physical, detective",
+          "Technical, compensating"
+        ],
+        "answer": 0,
+        "explanation": "It is electronic, but its job is to control a door, and physical is asked first."
+      },
+      {
+        "type": "choice",
+        "prompt": "Control D, the lab manager reviews a weekly report of who entered the lab. Category and type, by this course's rule (a person does the work)?",
+        "options": [
+          "Technical, detective",
+          "Operational, detective",
+          "Operational, corrective",
+          "Physical, detective"
+        ],
+        "answer": 1,
+        "explanation": "A person reviews what already happened. Managerial is defensible if you mean the requirement to review; say which use you mean."
+      },
+      {
+        "type": "choice",
+        "prompt": "Control E, a written policy saying only the lab manager may approve bookings. Category and type?",
+        "options": [
+          "Operational, directive",
+          "Managerial, preventive",
+          "Physical, directive",
+          "Managerial, directive"
+        ],
+        "answer": 3,
+        "explanation": "A written rule from management."
+      },
+      {
+        "type": "choice",
+        "prompt": "Control F, the nightly database copy that the IT lead restores if data is lost. Category and type?",
+        "options": [
+          "Technical, corrective",
+          "Technical, detective",
+          "Operational, preventive",
+          "Physical, corrective"
+        ],
+        "answer": 0,
+        "explanation": "It repairs the damage after data is lost."
+      },
+      {
+        "type": "choice",
+        "prompt": "Control G, the un-updatable badge reader placed on a separate network only the booking server can reach. Category and type?",
+        "options": [
+          "Technical, corrective",
+          "Physical, compensating",
+          "Technical, compensating",
+          "Technical, deterrent"
+        ],
+        "answer": 2,
+        "explanation": "Updating is the recommended control and can't be done yet, so isolation stands in. A and G are the two most often misread."
+      }
+    ],
+    "Part 2: find the layers": [
+      {
+        "type": "choice",
+        "prompt": "(a) A stranger on the internet wants to change booking records. Which controls stand in the way or limit the damage?",
+        "options": [
+          "B, F and G",
+          "A, C and D",
+          "C, D and E",
+          "A, B and E"
+        ],
+        "answer": 0,
+        "explanation": "B stops a login without both proofs, F limits the damage if records are changed or destroyed, and G keeps the badge reader out of reach of the internet."
+      },
+      {
+        "type": "choice",
+        "prompt": "(b) A stranger in the corridor wants to walk into the lab. Which controls stand in the way or would reveal it afterward?",
+        "options": [
+          "B, F and G",
+          "B, C and E",
+          "A, C and D",
+          "E, F and G"
+        ],
+        "answer": 2,
+        "explanation": "A discourages and instructs, C blocks the door, and D would reveal the entry afterward."
+      },
+      {
+        "type": "choice",
+        "prompt": "(c) A scientist's password and security key are stolen and used on the website. Which control would notice?",
+        "options": [
+          "None: nothing watches the website",
+          "D, the weekly entry report review",
+          "G, the separate badge-reader network",
+          "F, the nightly database copy"
+        ],
+        "answer": 0,
+        "explanation": "D covers door entries only, and even there the review is weekly, so misuse of the website could continue until someone happens to notice."
+      },
+      {
+        "type": "choice",
+        "prompt": "(d) What type of control would fill the missing layer?",
+        "options": [
+          "Preventive",
+          "Directive",
+          "Deterrent",
+          "Detective"
+        ],
+        "answer": 3,
+        "explanation": "For example an alert when bookings are changed or cancelled in bulk, or when an account logs in from a new place, or a daily review instead of a weekly one."
+      }
+    ],
+    "Part 3: separation of duties": [
+      {
+        "type": "choice",
+        "prompt": "Which of facts 1 to 4 breaks separation of duties?",
+        "options": [
+          "Fact 2",
+          "Fact 1",
+          "Fact 3",
+          "Fact 4"
+        ],
+        "answer": 1,
+        "explanation": "The lab manager can approve bookings and also edit the entry logs."
+      },
+      {
+        "type": "self",
+        "prompt": "Write one misuse, one honest mistake it would hide, and a fix (say whether it is set up in advance or at the moment of the action).",
+        "expected": "Misuse: approve a booking for someone who should not have one, then remove the entry from the log. Mistake: an honest error in an approval leaves no reliable record. In advance: take log editing away from the manager, or make logs read-only and copy them to a system the manager cannot change. At the moment: a second person must approve any change to a log.",
+        "explanation": "Your wording will differ; check you have all three pieces and named when your fix acts."
+      }
+    ],
+    "Part 4: least privilege and least functionality": [
+      {
+        "type": "choice",
+        "prompt": "Fact 2: every one of 40 scientists can view and cancel anyone's bookings. Principle, and is it about a user, a program's account or a server?",
+        "options": [
+          "Least privilege, a user",
+          "Least privilege, a program",
+          "Least functionality, a server",
+          "Separation of duties, a user"
+        ],
+        "answer": 0,
+        "explanation": "Let each scientist view and cancel only their own bookings. Before: one phished scientist could cancel everyone's lab time. After: only their own."
+      },
+      {
+        "type": "choice",
+        "prompt": "Fact 3: the booking application uses the database administrator account. Principle, and about what?",
+        "options": [
+          "Least privilege, a user",
+          "Least privilege, a program",
+          "Least functionality, a server",
+          "Separation of duties, a program"
+        ],
+        "answer": 1,
+        "explanation": "Give the application its own database account that can read and write the booking tables only. Before: an exploited application controlled the whole database. After: only the booking tables."
+      },
+      {
+        "type": "choice",
+        "prompt": "Fact 4: the booking server also runs an unused email service and a leftover test database. Principle, and about what?",
+        "options": [
+          "Least privilege, a program",
+          "Least privilege, a user",
+          "Defense in depth, a server",
+          "Least functionality, a server"
+        ],
+        "answer": 3,
+        "explanation": "Remove the email service and the test database. Before: two extra programs an attacker could try to break. After: only the booking system is offered."
+      }
+    ],
+    "Part 5: look at your own computer": [
+      {
+        "type": "format",
+        "prompt": "How many services are running (the Count line, or the Linux total)?",
+        "pattern": "^[0-9]{1,4}$",
+        "example": "156",
+        "explanation": "Your number will differ. On the Windows 11 PC used to write this course, 156 services were running; in the course's WSL2 Ubuntu terminal, 14."
+      },
+      {
+        "type": "format",
+        "prompt": "One listening port number you found (LocalPort, or the number after the last colon in ss -tln).",
+        "pattern": "^[0-9]{1,5}$",
+        "example": "49670",
+        "explanation": "Your port will differ. The course PC showed ports including 60008 and 49670; WSL2 Ubuntu showed only port 53 on local addresses."
+      },
+      {
+        "type": "self",
+        "prompt": "Is your everyday account in an administrators group (BUILTIN\\Administrators, or sudo on Ubuntu)? Write yes or no and the line you saw.",
+        "expected": "A yes or no, with the line from whoami /groups or id. A standard account is what least privilege recommends for everyday work.",
+        "explanation": "Per computer, so not scored. If the Windows line says \"Group used for deny only\", Windows holds the administrator power back until you approve a prompt."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which principle does the group check relate to?",
+        "options": [
+          "Least privilege",
+          "Least functionality",
+          "Separation of duties"
+        ],
+        "answer": 0,
+        "explanation": "The group check is about what your account can do. The service count and the listening port relate to least functionality."
+      },
+      {
+        "type": "self",
+        "prompt": "How would you find out what the unfamiliar service does and whether this computer needs it, without switching it off?",
+        "expected": "Look up its exact name, see what it runs (the Services app on Windows, systemctl status NAME on Linux) and ask whoever manages the computer. Switching it off comes only after you know what it does.",
+        "explanation": "Not scored: check your method reads before it changes anything."
+      }
+    ]
+  }
+}

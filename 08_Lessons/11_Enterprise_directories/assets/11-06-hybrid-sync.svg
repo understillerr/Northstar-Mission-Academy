@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Hybrid identity with Entra Connect Sync: the sync server reads AD DS and writes Entra ID, sending object changes every 30 minutes and password hash data every 2 minutes. Because it holds the replication rights and controls what reaches the tenant, Microsoft places it in Tier 0. AD stays the source of authority for synced users.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="330" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Entra Connect Sync: one server bridges AD DS and Entra ID</text>
+<rect x="20" y="90" width="220" height="120" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="130.0" y="137.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">AD DS (on-premises)</text>
+<text x="130.0" y="155.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">source of authority</text>
+<text x="130.0" y="173.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">for synced users</text>
+<rect x="320" y="90" width="220" height="120" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="430.0" y="128.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Entra Connect server</text>
+<text x="430.0" y="146.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">Tier 0</text>
+<text x="430.0" y="164.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">Replicate Directory</text>
+<text x="430.0" y="182.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">Changes (All)</text>
+<rect x="660" y="90" width="220" height="120" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="770.0" y="137.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Microsoft Entra ID</text>
+<text x="770.0" y="155.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">tenant: sign-in for</text>
+<text x="770.0" y="173.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">Microsoft 365 and apps</text>
+<line x1="242" y1="150" x2="316" y2="150" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="542" y1="135" x2="656" y2="135" stroke="#175cd3" stroke-width="2" marker-end="url(#arb)"/>
+<line x1="542" y1="170" x2="656" y2="170" stroke="#175cd3" stroke-width="2" marker-end="url(#arb)"/>
+<text x="600" y="127" font-size="11" text-anchor="middle" font-weight="normal" fill="#175cd3">objects: 30 min</text>
+<text x="600" y="190" font-size="11" text-anchor="middle" font-weight="normal" fill="#175cd3">hashes: 2 min</text>
+<text x="450" y="255" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">A leaver disabled only in AD keeps cloud access until the next sync and the token's expiry:</text>
+<text x="450" y="277" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">block sign-in and revoke sessions in Entra ID too.</text>
+</svg>

@@ -1,0 +1,289 @@
+{
+  "lesson": "baselines",
+  "sections": {
+    "Baselines and anomalies": [
+      {
+        "type": "choice",
+        "prompt": "What's the difference between a behavioral baseline and Lesson 7.7's security baseline?",
+        "options": [
+          "One covers servers; the other covers workstations and laptops",
+          "One is learned in a week; the other takes a full year",
+          "None: both are lists of approved settings for a host",
+          "One describes what an entity does; the other how it should be set up"
+        ],
+        "answer": 3,
+        "explanation": "Behavioral baselines support anomaly detection; configuration baselines support hardening and drift checks."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is a rule that flags every first-seen user and application pair noisy?",
+        "options": [
+          "Users rarely open the same application twice in a month",
+          "New hires have no history, and IT rolls out new apps to everyone",
+          "Mail logs record each application under several names",
+          "First-seen rules can only run once the month has ended"
+        ],
+        "answer": 1,
+        "explanation": "New things happen innocently all the time."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two refinements does the worked example suggest?",
+        "options": [
+          "Handle users with no baseline separately, and pair new with another signal",
+          "Lengthen the baseline to a year, and drop all mobile applications",
+          "Alert only on weekends, and only for administrator accounts",
+          "Remove first-seen pairs, and alert on volume alone instead"
+        ],
+        "answer": 0,
+        "explanation": "A peer group for users with no history; new plus, for example, a large volume."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why didn't the first-seen rule flag jdoe's 1,840 items?",
+        "options": [
+          "The rule ignores any event with over 1,000 items",
+          "The Backup connector pair was seen on all 28 days, so it wasn't new",
+          "jdoe has no baseline, so the rule skipped the account",
+          "The Backup connector is excluded from the mail logs"
+        ],
+        "answer": 1,
+        "explanation": "A volume rule would have flagged it, as a false positive: backups read a lot every day."
+      }
+    ],
+    "Statistics and measurement": [
+      {
+        "type": "choice",
+        "prompt": "Why does the 912 MB day hide today's ws12 upload from the z-score?",
+        "options": [
+          "It drops the median to near zero for the whole month",
+          "It pushes the MAD up to 169.3 along with the mean",
+          "It removes ws12's weekdays from the baseline entirely",
+          "It inflates the mean and standard deviation to 50.2 and 169.3"
+        ],
+        "answer": 3,
+        "explanation": "So 210 MB looks close to normal."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't it hide the upload from the robust score?",
+        "options": [
+          "One outlier in 28 barely moves the median and MAD (20.5 and 7.5)",
+          "The robust score ignores every value above 500 MB",
+          "The robust score uses a weekday-only baseline by default",
+          "The robust score is calculated on today's value alone"
+        ],
+        "answer": 0,
+        "explanation": "So 210 MB stands out clearly."
+      },
+      {
+        "type": "choice",
+        "prompt": "A detection fires when a host exceeds its own 95th percentile. How often does it fire on a normal host?",
+        "options": [
+          "About one day in a hundred",
+          "Almost never, by design",
+          "About one day in twenty",
+          "About one day in three"
+        ],
+        "answer": 2,
+        "explanation": "Across 400 hosts that's about 20 alerts a day from normal behavior, so pair it with a minimum volume or another signal."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of these is a kind of seasonality a SOC baseline might need to handle?",
+        "options": [
+          "Month-end or quarter-end processing",
+          "A host's operating system version",
+          "The number of users on a subnet",
+          "The vendor of the endpoint agent"
+        ],
+        "answer": 0,
+        "explanation": "Others: office hours, payroll days, term start, holidays, backup or patching windows, shift patterns."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: a small change on a steady machine": [
+      {
+        "type": "choice",
+        "prompt": "lab-bench uploads 160 MB. What does the real run print?",
+        "options": [
+          "z 1.25 and robust 1.10, neither flagged",
+          "z 2.10, robust 8.23, robust only flagged",
+          "z 6.28 and robust 8.23, both flagged",
+          "z 6.28, robust 0.90, z-score only flagged"
+        ],
+        "answer": 2,
+        "explanation": "A 25% increase is far outside such a steady machine's range."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does a 25% increase matter for lab-bench but not for ws07?",
+        "options": [
+          "lab-bench is steady (stdev 5.0, MAD 2.5); ws07 varies by tens of MB",
+          "lab-bench is a server, so any change is treated as critical",
+          "ws07 has no baseline yet, so it can't be flagged at all",
+          "160 MB is over a fixed limit that applies to every host"
+        ],
+        "answer": 0,
+        "explanation": "Unusualness is relative to each entity's own variation."
+      }
+    ],
+    "Part 2: remove a documented one-off event": [
+      {
+        "type": "choice",
+        "prompt": "Without the migration day, what happens to ws12's numbers?",
+        "options": [
+          "Mean and stdev barely move, and today is still missed",
+          "The mean rises, the stdev drops, and today is missed",
+          "Every day in the baseline is now flagged by the z-score",
+          "Mean 50.2 to 18.3, stdev 169.3 to 11.1, and today is flagged"
+        ],
+        "answer": 3,
+        "explanation": "n 27, z 17.30, robust 16.02."
+      },
+      {
+        "type": "choice",
+        "prompt": "When is removing an event from a baseline good practice?",
+        "options": [
+          "Whenever an event makes the z-score harder to trip",
+          "When it's a known, documented one-off, like the migration",
+          "Whenever the event is more than three times the mean",
+          "Never: a baseline must keep every event it has seen"
+        ],
+        "answer": 1,
+        "explanation": "Removing events you don't understand is how attackers get baselined in."
+      }
+    ],
+    "Part 3: where does the line sit?": [
+      {
+        "type": "choice",
+        "prompt": "Which of 61, 95 and 130 MB are flagged against all days?",
+        "options": [
+          "Only 130 MB, by both scores",
+          "95 and 130 MB, by both scores",
+          "None of the three values",
+          "130 MB, by the robust score only"
+        ],
+        "answer": 0,
+        "explanation": "61: z 1.02, robust 0.90. 95: z 2.53, robust 2.81. 130: z 4.09, robust 4.78."
+      },
+      {
+        "type": "choice",
+        "prompt": "Would you set jlee's rule there?",
+        "options": [
+          "Yes: 130 MB is the right line for every day of the week",
+          "Not as one rule for all days: separate weekday and weekend baselines fit better",
+          "Yes, but only once jlee's history reaches a full year",
+          "No: ws07 needs a fixed limit rather than any baseline"
+        ],
+        "answer": 1,
+        "explanation": "The line sits between about 95 and 130 MB against all days."
+      }
+    ],
+    "Part 4: compare weekdays with weekdays": [
+      {
+        "type": "fill",
+        "prompt": "What is n with --same-kind-of-day on a Thursday?",
+        "accepted": [
+          "20",
+          "twenty"
+        ],
+        "explanation": "The number of weekdays in the file."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which value is flagged now that wasn't in Part 3?",
+        "options": [
+          "95 MB",
+          "61 MB",
+          "130 MB"
+        ],
+        "answer": 0,
+        "explanation": "z 5.63, robust 3.78; 61 MB still isn't flagged."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the line move down?",
+        "options": [
+          "Without the near-zero weekend days, the mean rose and the stdev shrank",
+          "The tool uses a lower cutoff for weekday baselines",
+          "Weekday uploads are larger, so the mean fell",
+          "The weekend days held the migration spike"
+        ],
+        "answer": 0,
+        "explanation": "Mean 51.5, standard deviation 7.7."
+      }
+    ],
+    "Part 5: a second day of first-seen events": [
+      {
+        "type": "choice",
+        "prompt": "Which three events does the second run flag?",
+        "options": [
+          "dana with Research Export Helper, jlee with Outlook mobile, jdoe with Backup connector",
+          "pwalsh with Outlook mobile, mpatel with Backup connector, jlee with no baseline",
+          "jlee with Outlook mobile, pwalsh with Research Export Helper, mpatel with no baseline",
+          "jdoe with Backup connector, mpatel with no baseline, pwalsh with Outlook mobile"
+        ],
+        "answer": 2,
+        "explanation": "Three of the five events."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which do you triage first, and why?",
+        "options": [
+          "pwalsh: the unknown app that read dana's mail now reads a second mailbox",
+          "jlee: mobile access is the most common way attackers get in",
+          "mpatel: an account with no baseline is the highest risk",
+          "All three at once, since first-seen hits are equal"
+        ],
+        "answer": 0,
+        "explanation": "1975 items. One odd event becomes a pattern."
+      },
+      {
+        "type": "choice",
+        "prompt": "Should yesterday's Research Export Helper event for dana have joined the baseline?",
+        "options": [
+          "Yes: every event from yesterday belongs in today's baseline",
+          "Yes, as long as it's flagged as suspicious in a comment",
+          "No: an untriaged event must not join it, or the attacker becomes normal",
+          "No, because dana's account has no baseline of its own"
+        ],
+        "answer": 2,
+        "explanation": "That's the \"baselining an attacker\" mistake."
+      }
+    ],
+    "Part 6: decide what to ship": [
+      {
+        "type": "choice",
+        "prompt": "Against same-kind-of-day baselines, how is ws12 scored?",
+        "options": [
+          "Still flagged by the robust score only (z 0.71, robust 30.94)",
+          "Flagged by both scores now that weekends are gone",
+          "Flagged by neither score once the baseline is split",
+          "Flagged by the z-score only (z 30.94, robust 0.71)"
+        ],
+        "answer": 0,
+        "explanation": "The migration was a Wednesday, so it stays in the weekday baseline."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which option does a defensible note ship?",
+        "options": [
+          "(a) z-score above 3 on all days of the week",
+          "(d) above each host's own 95th percentile",
+          "(b) robust score above 3 on all days of the week",
+          "(c) robust above 3 on same-kind-of-day baselines, one-offs removed"
+        ],
+        "answer": 3,
+        "explanation": "(a) is blinded by one migration; (d) fires about 20 times a day across 400 hosts."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your note: the option, why, what happens to hosts with no history, and one fix before go-live.",
+        "expected": "Ship (c): robust scores on same-kind-of-day baselines with documented one-off events removed. (a) failed because one migration blinded the z-score, and (d) fires on about 5% of normal days, about 20 alerts a day across 400 hosts. New hosts are compared with a peer group until they have history, and alert volume is measured on past data before go-live. Fix: guard the z-score against a standard deviation of 0 and reject mistyped flags.",
+        "explanation": "It should name alert volume, seasonality, the outlier problem and the no-history case."
+      }
+    ]
+  }
+}

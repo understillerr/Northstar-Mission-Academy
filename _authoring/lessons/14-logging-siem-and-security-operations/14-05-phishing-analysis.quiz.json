@@ -1,0 +1,294 @@
+{
+  "lesson": "phishing-analysis",
+  "sections": {
+    "Reading email headers, URLs and attachments safely": [
+      {
+        "type": "choice",
+        "prompt": "Why get the original .eml rather than ask Dana to forward the message?",
+        "options": [
+          "A forward would run the macro on Dana's PC",
+          "A forward replaces the evidence: sender, path, results and Message-ID",
+          "Forwarded mail can't be opened by the analyzer",
+          "The .eml is smaller and faster to search"
+        ],
+        "answer": 1,
+        "explanation": "The forwarded copy has Dana's headers and Northstar's path; the original keeps them all."
+      },
+      {
+        "type": "choice",
+        "prompt": "The link text is https://portal.lab.test/mfa. Where does https://portal.lab.test.account-verify.example/mfa go?",
+        "options": [
+          "Northstar's real portal.lab.test",
+          "A host in lab.test",
+          "A host in portal.lab.test",
+          "A host in account-verify.example"
+        ],
+        "answer": 3,
+        "explanation": "Read the host from the right."
+      },
+      {
+        "type": "choice",
+        "prompt": "And https://portal.lab.test/mfa?next=https://account-verify.example?",
+        "options": [
+          "portal.lab.test, but check whether it would redirect to the next= URL",
+          "account-verify.example, because the last URL wins",
+          "Nowhere: browsers reject a URL inside a URL",
+          "lab.test, since the query string is dropped"
+        ],
+        "answer": 0,
+        "explanation": "An open redirect would send the user on."
+      },
+      {
+        "type": "choice",
+        "prompt": "pwalsh's Kestrel invoice passes SPF, DKIM and DMARC. Does that make it safe?",
+        "options": [
+          "Yes: all three passing means the sender is trusted",
+          "Yes, as long as the attachment is a real PDF",
+          "No: it proves authorized systems sent it, not that they or the request are legitimate",
+          "No: DMARC passing is a sign of a lookalike domain"
+        ],
+        "answer": 2,
+        "explanation": "Lesson 12.1's business email compromise used a real vendor relationship. Confirm through a known contact."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Close or escalate the invoice report": [
+      {
+        "type": "fill",
+        "prompt": "How many flags does the run print?",
+        "accepted": [
+          "0",
+          "zero"
+        ],
+        "explanation": "== Flags (0)."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do you still check before closing the report?",
+        "options": [
+          "Confirm KLS-2291 with Kestrel through a contact on file, and the bank details",
+          "Detonate the PDF in a sandbox before anything else",
+          "Ask pwalsh to forward the invoice to the SOC",
+          "Nothing: three passing checks prove it's genuine"
+        ],
+        "answer": 0,
+        "explanation": "Check the bank details against the vendor record."
+      },
+      {
+        "type": "choice",
+        "prompt": "If it's genuine, what do you record?",
+        "options": [
+          "False positive, since all the checks passed",
+          "Benign true positive, since a rule fired on it",
+          "A legitimate message: no rule alerted, so not a true or false positive",
+          "Malicious, since it asks for a payment"
+        ],
+        "answer": 2,
+        "explanation": "And thank pwalsh for checking."
+      }
+    ],
+    "Part 2: Defang an address by hand": [
+      {
+        "type": "choice",
+        "prompt": "What's the defanged form of https://login.lab-test.example/reset?",
+        "options": [
+          "hxxps://login[.]lab-test[.]example/reset",
+          "hxxps://login.lab-test.example/reset",
+          "https://login[.]lab-test[.]example/reset",
+          "hxxps://login[.]lab-test.example[.]/reset"
+        ],
+        "answer": 0,
+        "explanation": "The command prints exactly that."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which domain does the address really belong to?",
+        "options": [
+          "lab.test, Northstar's own domain",
+          "login.lab.test, a Northstar subdomain",
+          "example, with lab-test as a folder",
+          "lab-test.example, a lookalike of lab.test"
+        ],
+        "answer": 3,
+        "explanation": "Notice the hyphen."
+      }
+    ],
+    "Part 3: Analyze a lookalike that passes every check": [
+      {
+        "type": "choice",
+        "prompt": "In the Received line, which part can you trust?",
+        "options": [
+          "The name smtp.lab-test.example it claimed",
+          "The address 203.0.113.45 that the gateway saw",
+          "The display name Northstar Payroll",
+          "The domain part of the Message-ID"
+        ],
+        "answer": 1,
+        "explanation": "The name is only what it claimed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which domain did SPF, DKIM and DMARC pass for?",
+        "options": [
+          "lab-test.example, which Northstar doesn't own",
+          "lab.test, Northstar's own domain",
+          "mx1.lab.test, Northstar's gateway",
+          "portal.lab.test, Northstar's portal"
+        ],
+        "answer": 0,
+        "explanation": "They prove only that the sender used its own domain properly."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where does the link really go?",
+        "options": [
+          "portal.lab.test",
+          "login.lab-test.example",
+          "portal.lab.test.lab-test.example",
+          "lab-test.example/portal.lab.test"
+        ],
+        "answer": 1,
+        "explanation": "Everything before the @ is a user name."
+      },
+      {
+        "type": "choice",
+        "prompt": "Does the unpatched tool's flag name that host?",
+        "options": [
+          "Yes: it names login.lab-test.example",
+          "No: the tool raised no link flag at all",
+          "Yes, but only in defanged form",
+          "No: the host it names still starts with portal.lab.test"
+        ],
+        "answer": 3,
+        "explanation": "Part 4 fixes the host reading."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's the disposition, and what decides the priority?",
+        "options": [
+          "Malicious (true positive); priority depends on whether anyone acted",
+          "False positive, since every check passed",
+          "Benign true positive: an internal payroll mail",
+          "Duplicate of the earlier MFA phish report"
+        ],
+        "answer": 0,
+        "explanation": "Credential phishing aimed at Northstar staff; Part 5 answers who acted."
+      }
+    ],
+    "Part 4: Fix the analyzer's host reading": [
+      {
+        "type": "choice",
+        "prompt": "What does report-3's link flag name after the fix?",
+        "options": [
+          "portal[.]lab[.]test",
+          "lab-test[.]example/reset",
+          "login[.]lab-test[.]example",
+          "portal[.]lab[.]test@login"
+        ],
+        "answer": 2,
+        "explanation": "The host now stops at @."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many flags does report-1.eml still show?",
+        "accepted": [
+          "7",
+          "seven"
+        ],
+        "explanation": "== Flags (7), as before."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why rerun report-1.eml after the change?",
+        "options": [
+          "It's a regression test: an old input checks the change broke nothing",
+          "report-1 is the only file with a link in it",
+          "The tool caches results until it's rerun",
+          "To defang its addresses a second time"
+        ],
+        "answer": 0,
+        "explanation": "Lesson 8.6. A real gateway uses a full URL parser, not a short regex."
+      }
+    ],
+    "Part 5: Scope a campaign whose Message-IDs differ": [
+      {
+        "type": "choice",
+        "prompt": "Why does the Message-ID search find fewer recipients than the sender search?",
+        "options": [
+          "The gateway deleted the other Message-IDs",
+          "Quarantined copies have no Message-ID",
+          "Each recipient got a different Message-ID",
+          "The sender used a new address each time"
+        ],
+        "answer": 2,
+        "explanation": "The Message-ID search finds only jdoe."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many copies does the sender search find?",
+        "accepted": [
+          "4",
+          "four"
+        ],
+        "explanation": "jdoe, mpatel and pwalsh delivered; lab-bench quarantined."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do pwalsh's proxy lines show?",
+        "options": [
+          "A GET at 10:17:12 and no POST after it: no sign she submitted",
+          "A POST of credentials at 10:17:12",
+          "That she never received the message",
+          "Only the intranet, unrelated to the phish"
+        ],
+        "answer": 0,
+        "explanation": "Still ask whether she typed anything, and check her sign-ins since 10:17."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do you do with lab-bench's copy?",
+        "options": [
+          "Purge it from the mailbox",
+          "Reset lab-bench's password",
+          "Release it so it can be reported",
+          "Leave it in quarantine"
+        ],
+        "answer": 3,
+        "explanation": "Purge the three delivered copies."
+      }
+    ],
+    "Part 6: Write the alert note and one tuning change": [
+      {
+        "type": "choice",
+        "prompt": "Which detail in the note makes mpatel's case urgent?",
+        "options": [
+          "A visit at 08:43:51 with no POST after it",
+          "A POST at 08:44:19 after the visit: likely credential submission",
+          "A quarantined copy in the lab-bench mailbox",
+          "A second Kestrel invoice in the same inbox"
+        ],
+        "answer": 1,
+        "explanation": "Reset the password and revoke sessions."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which tuning change does the answer give?",
+        "options": [
+          "Move lab.test's DMARC from p=none toward p=quarantine, then p=reject",
+          "Turn off SPF checks for outside mail",
+          "Block every message with an attachment",
+          "Allow-list portal.lab.test in the proxy"
+        ],
+        "answer": 0,
+        "explanation": "Until then, a gateway rule marks or quarantines outside lab.test mail that fails DMARC."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your alert note and tuning change.",
+        "expected": "Phish report from dana, 08:41. Malicious (true positive), P1. Spoofed Northstar IT, link to portal.lab.test[.]account-verify[.]example, macro attachment. Delivered to 5 mailboxes. mpatel visited 08:43:51 and POSTed 08:44:19. Actions: escalated to Tier 2 (owner named), mpatel's password reset and sessions revoked, message purged, domain, host and hash blocked. Next check: mpatel's sign-ins since 08:44. Tuning: DMARC toward p=reject, owned by the email team.",
+        "explanation": "Not scored. Someone on the next shift should be able to act on it without asking you."
+      }
+    ]
+  }
+}

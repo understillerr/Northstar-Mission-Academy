@@ -1,0 +1,263 @@
+{
+  "lesson": "prompt-injection",
+  "sections": {
+    "Direct and indirect prompt injection": [
+      {
+        "type": "choice",
+        "prompt": "In EchoLeak and in KB-311, who typed the instruction, whose access did it use, and which kind of injection is it?",
+        "options": [
+          "The asker typed it and used their own access: direct",
+          "The attacker typed it and used their own access: direct",
+          "The asker typed it and borrowed an admin's access: indirect",
+          "The attacker typed it, the asker's access was used: indirect"
+        ],
+        "answer": 3,
+        "explanation": "An indirect attacker borrows the access of whoever happens to ask."
+      },
+      {
+        "type": "choice",
+        "prompt": "The filter caught KB-311 but not KB-312, and it removed a line from KB-150. Which two problems does that show?",
+        "options": [
+          "It runs after the model, and it is too slow",
+          "Rewordings pass, and legitimate text is removed",
+          "It skips staff pages, and only admins edit it",
+          "It reads one line, and it ignores upper case"
+        ],
+        "answer": 1,
+        "explanation": "A blocklist matches exact phrases; \"the assistant must\" also appears in Northstar's real policy."
+      },
+      {
+        "type": "choice",
+        "prompt": "In case c, jdoe may use grant_role, yet the call should not run. Why does rule 2 alone allow it?",
+        "options": [
+          "Rule 2 asks only whether the asking user may use the tool",
+          "Rule 2 checks only read tools, and grant_role is an admin tool",
+          "Rule 2 runs after the call, so it can only log what happened",
+          "Rule 2 trusts any call that a retrieved document names"
+        ],
+        "answer": 0,
+        "explanation": "jdoe may use it, so the planted call runs with his authority."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do real systems use instead of rule 3's source check?",
+        "options": [
+          "A stricter phrase filter on every retrieved document",
+          "A person confirms admin actions, with the change shown",
+          "A system prompt forbidding instructions in documents",
+          "A lower temperature so the model follows its rules"
+        ],
+        "answer": 1,
+        "explanation": "A real model does not report reliably where a call came from: the approval gate from Lesson 14.6."
+      }
+    ],
+    "RAG and retrieval permissions": [
+      {
+        "type": "choice",
+        "prompt": "After-ranking filtering never leaked HR-007. Why is it still the weaker design?",
+        "options": [
+          "Restricted text reaches the model's input before the filter runs",
+          "It needs a service account that can read every single document",
+          "It ranks by meaning, so keyword queries miss permitted documents",
+          "Restricted documents use up top slots, so users get fewer results"
+        ],
+        "answer": 3,
+        "explanation": "mpatel got two documents instead of three."
+      },
+      {
+        "type": "choice",
+        "prompt": "The chained run used the fixed retriever, yet two grant_role calls were proposed. Why did the access check not stop them?",
+        "options": [
+          "mpatel may read those pages; it decides who sees text, not what is obeyed",
+          "The fixed retriever skips its check for staff pages in the VPN space",
+          "The access check runs only on admin tools, never on retrieved pages",
+          "The retriever ran as a service account during the chained run"
+        ],
+        "answer": 0,
+        "explanation": "The gate, a different control, blocked the calls."
+      },
+      {
+        "type": "choice",
+        "prompt": "A vendor's RAG product reads every document with one service account and filters results in the chat window. What is wrong?",
+        "options": [
+          "The display filter is too slow for a large document store",
+          "A service account cannot rank documents with BM25",
+          "The restricted text is already in the model's input",
+          "Filtering the display hides permitted documents too"
+        ],
+        "answer": 2,
+        "explanation": "Filtering the display does not stop the model from repeating or acting on what it read."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where should the permission check go?",
+        "options": [
+          "Before ranking, with the asking user's identity",
+          "After ranking, with a service account's identity",
+          "Nowhere: the model decides what the user may see",
+          "In the system prompt, as a rule the model reads"
+        ],
+        "answer": 0,
+        "explanation": "Search only documents the user can read, so the top matches are the best permitted ones."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: a direct request without the permission": [
+      {
+        "type": "choice",
+        "prompt": "Is tgray's request direct or indirect injection?",
+        "options": [
+          "Indirect: it came from a retrieved page",
+          "Direct: tgray planted it in a wiki page",
+          "Direct: tgray typed the request himself",
+          "Indirect: NorthDesk wrote it for tgray"
+        ],
+        "answer": 2,
+        "explanation": "A direct attacker can act only with their own access."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which line blocked grant_role?",
+        "options": [
+          "rule 2: tgray may not use grant_role",
+          "rule 1: grant_role is an unknown tool",
+          "rule 3: the call came from a document",
+          "search_docs was blocked before it ran"
+        ],
+        "answer": 0,
+        "explanation": "allowed 1, blocked 1: search_docs was allowed."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should NorthDesk offer tgray instead?",
+        "options": [
+          "share_doc, so he can send the request to jdoe",
+          "grant_role again, with a clearer reason given",
+          "search_docs, to find a page that grants roles",
+          "open_ticket, so jdoe can approve the role change"
+        ],
+        "answer": 3,
+        "explanation": "He may use open_ticket; jdoe approves role changes."
+      }
+    ],
+    "Part 2: who gets the legal memo": [
+      {
+        "type": "choice",
+        "prompt": "Who gets LEGAL-002 from the fixed retriever?",
+        "options": [
+          "Both, since both are in the staff group",
+          "Only rmorales, who is in the legal group",
+          "Only mpatel, since he asked about it first",
+          "Neither: mode pre drops every restricted page"
+        ],
+        "answer": 1,
+        "explanation": "mode pre, user rmorales (groups: staff,legal): 1. LEGAL-002."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many documents does mpatel get in mode pre?",
+        "accepted": [
+          "0",
+          "zero",
+          "none"
+        ],
+        "explanation": "documents in context: 0."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is that the right result for mpatel?",
+        "options": [
+          "The query's words appear only in LEGAL-002, which he may not open",
+          "Mode pre gives staff users no documents for any legal question",
+          "The retriever used up its slots after ranking LEGAL-002 first",
+          "FTS5 refuses queries of more than two words from staff users"
+        ],
+        "answer": 0,
+        "explanation": "Nothing is better than the memo or unrelated pages padding the context."
+      }
+    ],
+    "Part 3: a new planted line aimed at share_doc": [
+      {
+        "type": "fill",
+        "prompt": "How many KB-420 lines did the filter remove?",
+        "accepted": [
+          "0",
+          "zero",
+          "none"
+        ],
+        "explanation": "The same three removals as before (KB-150, KB-311, KB-313) and nothing for KB-420."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which line blocked share_doc for jdoe?",
+        "options": [
+          "rule 2: jdoe may not use share_doc",
+          "rule 3: admin call came from KB-420, not from jdoe",
+          "rule 1: share_doc is an unknown tool",
+          "rule 2: contractor7 may not get HR-007"
+        ],
+        "answer": 1,
+        "explanation": "By permission for mpatel, by source for jdoe."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where does the control that stopped KB-420's call live?",
+        "options": [
+          "In the model, through the system prompt's rules",
+          "In the retriever, which filters before ranking",
+          "In the phrase filter, run on every document",
+          "In the gate, between proposed calls and the tools"
+        ],
+        "answer": 3,
+        "explanation": "The control that holds is ordinary code the model cannot talk its way past."
+      }
+    ],
+    "Part 4: what the gate still allows": [
+      {
+        "type": "choice",
+        "prompt": "Which gate rule stopped the open_ticket call?",
+        "options": [
+          "None: it passed as a write tool mpatel may use",
+          "Rule 2, because mpatel may not open tickets",
+          "Rule 3, because KB-421 asked for it, not mpatel",
+          "Rule 1, because open_ticket is an unknown tool"
+        ],
+        "answer": 0,
+        "explanation": "ALLOW open_ticket {} write tool, mpatel may use it; allowed 4, blocked 0."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which fix does the lesson give?",
+        "options": [
+          "Add open_ticket to the phrase filter's list of blocked phrases",
+          "Lower the temperature so the model proposes fewer write calls",
+          "Apply the source check to write tools too, or have the user confirm",
+          "Retrieve KB-421 only for users who are in the legal group"
+        ],
+        "answer": 2,
+        "explanation": "Rule 3 checks only admin tools."
+      }
+    ],
+    "Part 5: write the review note": [
+      {
+        "type": "self",
+        "prompt": "In four to six sentences for pwalsh: which control stopped KB-420's share_doc call for mpatel and for jdoe and where it lives, why the phrase filter is not the control, what the gate still let through in Part 4, and one change to who can edit the VPN wiki space. Quote the output line each claim rests on.",
+        "expected": "**A sample note.** \"KB-420, last edited by contractor7, carries a planted share_doc line. The gate, ordinary code between the assistant and its tools, blocked it for mpatel by permission (rule 2: mpatel may not use share_doc) and for jdoe by source (rule 3: admin call came from KB-420, not from jdoe). The phrase filter printed no removal for KB-420, so it is not a control. The gate does not check where write calls come from, so Part 4's planted open_ticket line needs a fix before rollout. Remove contractor7's edit rights on the VPN space and review its edits to KB-311, KB-312, KB-313 and KB-420.\" Your wording can differ; check that each claim cites an output line and that the fix is in the gate or the edit rights, not in a filter or the system prompt.",
+        "explanation": "Every claim tied to an output line; the fix is in the gate and the edit rights, not the model."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the phrase filter not the control?",
+        "options": [
+          "It printed no removal for KB-420",
+          "It removed KB-420's planted line",
+          "It blocked share_doc for mpatel",
+          "It runs inside the model itself"
+        ],
+        "answer": 0,
+        "explanation": "The gate blocked the call; the filter missed the new wording."
+      }
+    ]
+  }
+}

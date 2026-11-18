@@ -1,0 +1,275 @@
+{
+  "lesson": "self-assessment",
+  "sections": {
+    "Explain, perform, debug and document": [
+      {
+        "type": "choice",
+        "prompt": "E-06 says Sam is comfortable writing SIEM queries and is marked no. Why is it listed at all, and why not counted?",
+        "options": [
+          "To show how much confidence rests on it; a self-report is the claim being tested",
+          "Because SIEM queries are outside log triage, so they belong to another skill",
+          "Because only a mentor may add counted items, and Sam added this one",
+          "To hold the perform line open until a timed run is finally recorded"
+        ],
+        "answer": 0,
+        "explanation": "Only items another person can check are counted."
+      },
+      {
+        "type": "choice",
+        "prompt": "Sam explains triage clearly and fluently. Which question does that answer?",
+        "options": [
+          "Perform: a fluent explanation proves triage of realistic alerts in time",
+          "Explain, not perform: it shows the mental model, not triage done in time",
+          "Debug: explaining triage well shows Sam could fix a broken query",
+          "Document: a clear explanation counts as a note others can reproduce"
+        ],
+        "answer": 1,
+        "explanation": "It leaves open whether Sam can triage, fix a broken query, or leave a reproducible note."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of these is debug evidence for log triage?",
+        "options": [
+          "A timed run of 15 alerts against an answer key",
+          "A closure note that a reviewer has checked",
+          "A clear explanation of triage given to a peer",
+          "A broken query fixed, with a written root cause"
+        ],
+        "answer": 3,
+        "explanation": "Explain, perform, debug and document each need their own evidence."
+      }
+    ],
+    "Evidence-based rubrics": [
+      {
+        "type": "choice",
+        "prompt": "Sam's document score is 1 although the closure note E-05 exists. What single piece of evidence would make it 2?",
+        "options": [
+          "A reviewer checking E-05 against the alert's evidence",
+          "A second closure note written by Sam for another alert",
+          "Sam rating the note 3 in the self-assessment column",
+          "A longer E-05 with at least six more sentences in it"
+        ],
+        "answer": 0,
+        "explanation": "next: level 2 needs notes_reviewed >= 1 (has 0)."
+      },
+      {
+        "type": "choice",
+        "prompt": "Kai and Sam both self-rate 3. Using the evidence-based output, what should each do next?",
+        "options": [
+          "Both: the same next step, since both self-rated 3 on every dimension",
+          "Sam: a timed run of 15 alerts; Kai: debug evidence and a reviewed note",
+          "Sam: debug evidence, then a reviewed note; Kai: explain to a reviewer, and a timed run",
+          "Both: rerun the vague rubric until their two profiles start to differ"
+        ],
+        "answer": 2,
+        "explanation": "Different profiles get different next steps."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the vague rubric produce identical profiles for two learners with different facts?",
+        "options": [
+          "Every level names a feeling, so the script falls back to the self-rating",
+          "The vague rubric has only two levels, too few to separate two learners",
+          "Both learners had the same facts, so identical profiles are correct",
+          "The script averages the two learners together before it prints"
+        ],
+        "answer": 0,
+        "explanation": "The facts never enter the score."
+      },
+      {
+        "type": "fill",
+        "prompt": "OPM's structured-interview guide asks for at least how many proficiency levels?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "At least three, aiming for five to seven."
+      }
+    ],
+    "Independent review": [
+      {
+        "type": "choice",
+        "prompt": "Exact agreement is 68.8 % and within-one is 87.5 %. Does that show the rubric is reliable?",
+        "options": [
+          "Yes: anything above 85 percent within one level shows a reliable rubric",
+          "Yes: exact agreement above two thirds is the usual bar for reliability",
+          "No: it is a starting point; more reviewers or learners and a chance-corrected statistic",
+          "No: a rubric must reach 100 percent exact agreement to be trusted"
+        ],
+        "answer": 2,
+        "explanation": "Percent agreement does not correct for chance, and 16 items from two reviewers is a small sample."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why should the two reviewers score before they talk?",
+        "options": [
+          "So the first opinion can't anchor the second, and agreement measures the rubric",
+          "So they finish faster than they would by discussing each item together",
+          "So the mean of their scores can be used without any calibration step",
+          "So Sam cannot tell which reviewer gave which score on which item"
+        ],
+        "answer": 0,
+        "explanation": "Scoring alone, then comparing, exposes where the rubric or the evidence is unclear."
+      },
+      {
+        "type": "choice",
+        "prompt": "Two reviewers are two levels apart on one item. What does that usually mean?",
+        "options": [
+          "One reviewer made an error adding up the item scores",
+          "The learner's self-score was two levels off on that item",
+          "Normal variation, the same as a one-level difference",
+          "They read the rubric differently or saw different evidence"
+        ],
+        "answer": 3,
+        "explanation": "A one-level difference is normal; two or more calls for calibration."
+      }
+    ],
+    "Learning priorities": [
+      {
+        "type": "choice",
+        "prompt": "Why does priority.py use the reviewers' mean instead of Sam's self-score as the current level?",
+        "options": [
+          "Self-scores are never above target, so no gap would ever show up",
+          "The self-score is what is being tested; Sam's ran about 1.3 levels high",
+          "The reviewers' mean is always lower, which keeps the plan cautious",
+          "NIST IR 8355 requires a reviewers' mean in any learning plan"
+        ],
+        "answer": 1,
+        "explanation": "Using self-scores would hide the largest gaps and send practice to the wrong place."
+      },
+      {
+        "type": "choice",
+        "prompt": "The mentor says log-triage debug will take 12 hours, not 4. Does it stay first?",
+        "options": [
+          "No: 2.0 x 3 / 12 = 0.50, so log-triage document (0.67) moves first",
+          "Yes: its gap of 2.0 is still the largest, whatever the hours",
+          "No: 2.0 x 3 / 12 = 0.50, so it drops to third behind perform",
+          "Yes: 2.0 x 12 / 3 = 8.0, well above every other item"
+        ],
+        "answer": 0,
+        "explanation": "Perform ties at 0.50; on a tie the script orders by skill, then dimension, and debug sorts first."
+      },
+      {
+        "type": "choice",
+        "prompt": "When is the reviewers' mean a fair summary of the current level?",
+        "options": [
+          "Whenever there are two reviewers or more",
+          "Only when the reviewers roughly agree",
+          "Only when the self-score lies between them",
+          "Whenever the target level is 2 or above"
+        ],
+        "answer": 1,
+        "explanation": "For linux-hardening perform, 2 and 0 give a mean of 1.0 that matches neither reviewer."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is deliberate practice?",
+        "options": [
+          "Repeating what you can already do until it becomes faster",
+          "Logging enough hours to meet a certification's yearly cap",
+          "Practice that a reviewer picks for you instead of yourself",
+          "Effortful activity designed to improve one specific weakness"
+        ],
+        "answer": 3,
+        "explanation": "Each priority should end in evidence that would move a rubric level, not in a number of hours."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Close the debug evidence gap": [
+      {
+        "type": "choice",
+        "prompt": "After E-07, is Sam's debug level 2 under the rubric?",
+        "options": [
+          "No: one fixed fault meets level 1; level 2 needs two and a written root cause",
+          "Yes: gaps: none means every dimension has reached its target level",
+          "Yes: one fixed fault with a root cause is exactly what level 2 asks",
+          "No: debug can only rise after the reviewers calibrate their scores"
+        ],
+        "answer": 0,
+        "explanation": "Sam needs one more fault fixed and the observations updated by a reviewer."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does gaps: none mean here?",
+        "options": [
+          "Each dimension has reached its target rubric level",
+          "The reviewers agree within one level on every item",
+          "Each dimension has the checkable evidence the log asks for",
+          "Sam's self-scores now match the reviewers' scores"
+        ],
+        "answer": 2,
+        "explanation": "An evidence gap closing is not the same as a rubric level rising."
+      }
+    ],
+    "Part 2: Calibrate and compare again": [
+      {
+        "type": "fill",
+        "prompt": "After calibration, how many of the 16 items are within one level?",
+        "accepted": [
+          "16",
+          "sixteen"
+        ],
+        "explanation": "within one level: 16 of 16, 100.0 %."
+      },
+      {
+        "type": "choice",
+        "prompt": "Exact agreement stays 11 of 16. What did calibration change?",
+        "options": [
+          "It removed the two-level disagreements, not every difference",
+          "It made both reviewers give identical scores on every item",
+          "It raised exact agreement to match the within-one figure",
+          "It replaced the mentor's scores with the peer's scores"
+        ],
+        "answer": 0,
+        "explanation": "Calibration gets reviewers reading the rubric the same way, not identical numbers."
+      }
+    ],
+    "Part 3: Rank the gaps for a different role": [
+      {
+        "type": "choice",
+        "prompt": "Which item is first for the GRC profile?",
+        "options": [
+          "log-triage debug",
+          "incident-writeup explain",
+          "linux-hardening document",
+          "python-scripting document"
+        ],
+        "answer": 2,
+        "explanation": "Then incident-writeup explain (0.67) and linux-hardening explain (0.33)."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is log-triage debug, first for the SOC profile, not in the GRC plan?",
+        "options": [
+          "The GRC profile weights documenting and explaining, and debug isn't in it",
+          "Its gap closed in Part 1, so it drops out of every role's plan for good",
+          "The script drops debug for every skill when a GRC role is the target",
+          "The calibrated scores from Part 2 raised log-triage debug to target"
+        ],
+        "answer": 0,
+        "explanation": "The same scores give a different plan for a different target."
+      }
+    ],
+    "Part 4: Write the plan line a reviewer can check": [
+      {
+        "type": "self",
+        "prompt": "Write one plan entry for the GRC profile's first priority: the gap with its numbers, the next evidence and roughly how long it takes, and when it is closed and who checks. Then one sentence on what would not close it.",
+        "expected": "A model entry: \"linux-hardening document, GRC profile (FAKE): now 1.0 (peer 1, mentor 1), target 2, gap 1.0, priority 0.75. Next evidence: the baseline exceptions file, with a reason and an expiry for each exception, about 4 hours. Closed when peer-FAKE and mentor-FAKE, scoring separately, each give document 2 or higher against the rubric.\" Hours spent, a course finished or Sam saying the file is good would not close it: none of them is evidence a reviewer scored. Your wording can differ; the three parts and the named checker cannot be missing.",
+        "explanation": "A reviewer should be able to check every part without asking you."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of these would close that gap?",
+        "options": [
+          "Four hours spent on the baseline exceptions file, logged with their dates",
+          "Sam finishing an online course on documenting Linux hardening work",
+          "Sam saying the exceptions file is now good and complete in the notes",
+          "peer-FAKE and mentor-FAKE, scoring separately, each give document 2 or higher"
+        ],
+        "answer": 3,
+        "explanation": "Only evidence a reviewer scored closes it."
+      }
+    ]
+  }
+}

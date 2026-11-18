@@ -1,0 +1,26 @@
+REVIEW RECORD pki (Lesson 9.4, Certificates and PKI)
+DATE: 2026-11-17
+CHECK 1: FIXED 24 facts sourced in this chat (ENISA, OneSpan/VASCO, RFC 9525, RFC 5280, RFC 6962, RFC 6960, CA/Browser Forum BR 2.3.1 and ballot SC-081v3, Let's Encrypt posts and Upcoming Features, Chrome and Apple CT policies, CRLSets, CRLite, update-ca-certificates, openssl-ca, openssl-verification-options and openssl-x509 man pages); the copy_extensions warning was attributed to OpenSSL's manual with a reason the manual doesn't give: reworded
+CHECK 2: PASS 17 bash blocks run in WSL2 as learner (wsl-out\out-09-04-pki.txt): 13 match exactly (subjects, extensions, serials 1000 to 1002, 244 and 120 in the trust store, every verify error and exit code, the index.txt R R V); the other 4 differ only in the dates the lesson says will differ
+CHECK 3: FIXED answers re-derived (9 section checks, Try it Parts 1 to 5, 25 choice and 9 fill items); no wrong key; quiz 0:10 1:5 2:5 3:5 (unchanged); module test was 0:2 2:1, the "revoking one certificate" item rotated 0 to 3 (options reordered only), now 0:1 2:1 3:1
+CHECK 4: FIXED comments true; no em dash; 27 links (26 returned 200 to PowerShell, the added OneSpan page opened in WebFetch); minutes 90 plausible; 0 broken spans; picture added
+CHECK 5: PASS module check, see data-encryption.txt
+CHECK 6: PASS no carried item for this lesson
+FIXES:
+- 09-04-pki.md: "OpenSSL's manual still warns that the option can be a security risk: a request can carry names you never meant to approve" now gives the manual's own example (a request that asks to be a CA, which copyall would grant, and the basicConstraints line as the defense) and keeps "a request can also carry names you never meant to approve" as the course's point
+- 09-04-pki.md: "revocation lists their makers push to them" became "compile and distribute to them" (Firefox downloads CRLite every 12 hours)
+- 09-04-pki.md Sources: OneSpan (formerly VASCO) release added for "DigiNotar went bankrupt within weeks" (declared bankrupt September 20, 2011)
+- 09-04-pki.md: picture assets/09-04-certificate-chain.svg before "That trust lives in a **trust store**", alt text and a lead-in
+- module-test.json: "Why does revoking one certificate leave the CA's others valid?" options reordered, answer index 0 to 3, no wording change
+SOURCES:
+- DigiNotar: false certificates for hundreds of sites including Google, used to eavesdrop in Iran: https://www.enisa.europa.eu/media/news-items/operation-black-tulip ; declared bankrupt September 20, 2011: https://onespan.com/about/news/newsvasco-reports-range-estimated-losses-related-diginotar-bankruptcy-and-related-events
+- RFC 9525, November 2023, obsoletes RFC 6125, "The Common Name RDN MUST NOT be used to identify a service": https://www.rfc-editor.org/rfc/rfc9525.html
+- CA/B Forum BR 2.3.1, effective October 4, 2026: 200 days from 2026-03-15, 100 from 2027-03-15, 47 from 2029-03-15; SC063 (effective 2024-03-15) CRLs required, OCSP optional; serials at least 64 bits of CSPRNG output; commonName if present derived from subjectAltName: https://cabforum.org/working-groups/server/baseline-requirements/requirements/ ; SC-081v3 adopted April 11, 2025, 398 to 47 days from March 2026 to March 2029: https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/
+- Let's Encrypt: 90-day default, tlsserver 45-day from May 13, 2026, shortlived 6-day opt-in, default 64 days February 2027 and 45 days February 2028: https://letsencrypt.org/2025/12/02/from-90-to-45 ; 64 days from February 10, 2027, 45 days from February 16, 2028, OCSP URLs removed May 7, 2025: https://letsencrypt.org/upcoming-features/ ; OCSP turned off August 6, 2025, CRLs only: https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life
+- CT: public append-only logs, SCTs: https://www.rfc-editor.org/rfc/rfc6962.html ; Chrome requires publicly trusted certificates to be CT compliant: https://googlechrome.github.io/CertificateTransparency/ct_policy.html ; Apple likewise: https://support.apple.com/en-us/103214
+- OCSP checks status without CRLs: https://www.rfc-editor.org/rfc/rfc6960.html ; CRLReason codes including keyCompromise: https://www.rfc-editor.org/rfc/rfc5280.html section 5.3.1 and openssl-ca -crl_reason
+- Chrome doesn't generally do online OCSP or CRL checks, CRLSets: https://www.chromium.org/Home/chromium-security/crlsets/ ; CRLite downloaded every 12 hours, OCSP off for DV certificates from Firefox 142: https://hacks.mozilla.org/2025/08/crlite-fast-private-and-comprehensive-certificate-revocation-checking-in-firefox/
+- Local CAs must be PEM with a .crt extension: https://manpages.ubuntu.com/manpages/noble/man8/update-ca-certificates.8.html
+- copy_extensions copy copies only extensions not already present; WARNINGS: "can be a security risk", the copyall CA:TRUE example, set copy and CA:FALSE: openssl-ca(1ssl) noble; -CAcreateserial picks a random serial: openssl-x509(1ssl); -untrusted, -verify_hostname, -crl_check and -crl_check_all: openssl-verification-options(1ssl)
+FOR OWNER: none (sudo update-ca-certificates is described, not run, by design)
+VERIFY LATER: none

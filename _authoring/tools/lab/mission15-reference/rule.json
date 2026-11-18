@@ -1,0 +1,1 @@
+{"group_by": "user+source", "window_minutes": 15, "min_failures": 8, "require_success": true}

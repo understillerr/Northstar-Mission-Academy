@@ -1,0 +1,291 @@
+{
+ "lesson": "network-layers",
+ "sections": {
+  "Why networks use layers": [
+   {
+    "type": "choice",
+    "prompt": "Why does a new kind of cable not require a new web browser?",
+    "options": [
+     "Each layer uses the service below without knowing how it works",
+     "Web browsers detect the cable type and adapt to it on their own",
+     "Cables only affect the application layer, which browsers skip",
+     "The browser sends its data straight to the cable as signals"
+    ],
+    "answer": 0,
+    "explanation": "Each layer depends only on the service of the layer below. The browser asks the transport layer to deliver data; only the link layer has to know about the new cable."
+   },
+   {
+    "type": "choice",
+    "prompt": "A colleague calls a switch problem \"a layer 2 issue.\" Which layers is that?",
+    "options": [
+     "OSI network, inside the TCP/IP internet layer",
+     "OSI transport, inside the TCP/IP transport layer",
+     "OSI session, inside the TCP/IP application layer",
+     "OSI data link, inside the TCP/IP link layer"
+    ],
+    "answer": 3,
+    "explanation": "Layer 2 is the OSI data link layer. The TCP/IP link layer covers OSI layers 1 and 2."
+   },
+   {
+    "type": "choice",
+    "prompt": "A firewall allows connections to the portal's web port. Can that rule stop a phishing page served over an allowed connection?",
+    "options": [
+     "Yes: anything served on the web port passes through the rule's checks",
+     "No: it decides which ports may be reached and never examines the page",
+     "Yes, as long as the rule also checks the IP addresses at layer 3",
+     "No: phishing pages travel at the physical layer, below any rule"
+    ],
+    "answer": 1,
+    "explanation": "The rule works at the transport layer. The phishing page is application-layer content inside an allowed connection, so it needs a control at the application layer, such as an email or web filter."
+   },
+   {
+    "type": "choice",
+    "prompt": "A laptop shows Wi-Fi connected, ping to the portal succeeds, and the browser shows \"connection refused.\" Where is the failure?",
+    "options": [
+     "The transport layer on the server: no program is listening",
+     "The link layer between the laptop and the access point",
+     "The internet layer somewhere between laptop and server",
+     "The physical layer: the Wi-Fi radio is being jammed"
+    ],
+    "answer": 0,
+    "explanation": "Wi-Fi shows the link works, ping shows the internet layer reaches the server, and \"refused\" means the server's machine answered that nothing is listening. Test from the bottom up and let each result rule layers in or out."
+   }
+  ],
+  "Encapsulation and decapsulation": [
+   {
+    "type": "choice",
+    "prompt": "On the receiving host, in what order are the headers removed?",
+    "options": [
+     "TCP, then IP, then Ethernet",
+     "Ethernet, then IP, then TCP",
+     "IP, then Ethernet, then TCP",
+     "IP, then TCP, then Ethernet"
+    ],
+    "answer": 1,
+    "explanation": "Decapsulation reverses encapsulation: the outermost header, added last by the sender, is read and removed first."
+   },
+   {
+    "type": "choice",
+    "prompt": "A packet passes through two routers on its way to a server. Which addresses change on the way?",
+    "options": [
+     "The IP addresses, because each router rewrites the packet",
+     "The TCP ports, because each router picks a new connection",
+     "None of them: every header arrives exactly as it was sent",
+     "The Ethernet addresses, because each router builds a new frame"
+    ],
+    "answer": 3,
+    "explanation": "Each router builds a new frame for the next link. The IP addresses, ports and application data stay the same (address translation, in Lesson 4.5, is the exception)."
+   },
+   {
+    "type": "fill",
+    "prompt": "In the worked example the frame was 140 bytes and the HTTP request 74 bytes. How many bytes of headers make up the difference?",
+    "accepted": [
+     "66",
+     "66 bytes"
+    ],
+    "explanation": "14 bytes of Ethernet, 20 of IP and 32 of TCP: 66."
+   },
+   {
+    "type": "choice",
+    "prompt": "What is the precise name for a TCP header followed by application data?",
+    "options": [
+     "Segment",
+     "Frame",
+     "Packet",
+     "Message"
+    ],
+    "answer": 0,
+    "explanation": "A TCP unit is a segment; a UDP unit is a datagram; an IP header plus a transport unit is a packet; a link-layer header around a packet is a frame."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Check that the captures are there": [
+   {
+    "type": "self",
+    "prompt": "What did ls print?",
+    "expected": "Both names, portal.pcap and ws.pcap, and nothing else.",
+    "explanation": "If ls says No such file or directory, run the worked example's blocks again in order."
+   }
+  ],
+  "Part 2: Print a frame you haven't read": [
+   {
+    "type": "fill",
+    "prompt": "How does the summary line end? (the last words after the final colon)",
+    "accepted": [
+     "HTTP/1.0 200 OK",
+     "HTTP: HTTP/1.0 200 OK"
+    ],
+    "explanation": "Then five hex rows labelled 0x0000 to 0x0040. Your timestamp and sequence numbers may differ."
+   }
+  ],
+  "Part 3: Decode the headers by hand": [
+   {
+    "type": "fill",
+    "prompt": "Destination hardware address, with colons.",
+    "accepted": [
+     "02:00:00:00:40:01",
+     "0200 0000 4001"
+    ],
+    "explanation": "The first six bytes: the router's portal-side port. The source, 02:00:00:00:40:10, is the portal."
+   },
+   {
+    "type": "fill",
+    "prompt": "Ethernet type, as four hex digits.",
+    "accepted": [
+     "0800",
+     "0x0800"
+    ],
+    "explanation": "0800 means IPv4."
+   },
+   {
+    "type": "fill",
+    "prompt": "IP header length in bytes.",
+    "accepted": [
+     "20",
+     "20 bytes"
+    ],
+    "explanation": "The 5 in 45 is 5 words of 4 bytes."
+   },
+   {
+    "type": "fill",
+    "prompt": "The packet's total length in bytes.",
+    "accepted": [
+     "237",
+     "237 bytes"
+    ],
+    "explanation": "00ed is 237. Plus the 14-byte Ethernet header gives the frame length 251."
+   },
+   {
+    "type": "fill",
+    "prompt": "Time-to-live, in decimal.",
+    "accepted": [
+     "64",
+     "ttl 64"
+    ],
+    "explanation": "40 in hex is 64. Read it from 4006, not 4000."
+   },
+   {
+    "type": "fill",
+    "prompt": "Source IP address, dotted decimal.",
+    "accepted": [
+     "10.20.40.10",
+     "src 10.20.40.10"
+    ],
+    "explanation": "0a14 280a. The destination, 0a14 1e46, is 10.20.30.70."
+   },
+   {
+    "type": "fill",
+    "prompt": "Destination port, in decimal.",
+    "accepted": [
+     "50000",
+     "port 50000"
+    ],
+    "explanation": "c350 is 50000; the source port 0050 is 80."
+   },
+   {
+    "type": "fill",
+    "prompt": "TCP header length in bytes.",
+    "accepted": [
+     "32",
+     "32 bytes"
+    ],
+    "explanation": "The 8 in 8018 is 8 words of 4 bytes."
+   },
+   {
+    "type": "fill",
+    "prompt": "Size of the HTTP data in bytes.",
+    "accepted": [
+     "185",
+     "185 bytes"
+    ],
+    "explanation": "237 minus 20 minus 32. It starts HTTP/1.0 200 O, and the summary line agrees: length 185 after the ports."
+   }
+  ],
+  "Part 4: Predict, then check, the other link": [
+   {
+    "type": "choice",
+    "prompt": "Captured on the workstation's link instead, which fields of the reply differ?",
+    "options": [
+     "The IP addresses and the TCP ports",
+     "The TCP ports and the HTTP data",
+     "The Ethernet addresses and the time-to-live",
+     "Only the IP total length and checksum"
+    ],
+    "answer": 2,
+    "explanation": "The router built a new frame and lowered the time-to-live by one; the IP addresses, ports and HTTP data are the same."
+   },
+   {
+    "type": "fill",
+    "prompt": "What ttl does the ws.pcap line show?",
+    "accepted": [
+     "63",
+     "ttl 63"
+    ],
+    "explanation": "portal.pcap shows ttl 64; the router took one off."
+   }
+  ],
+  "Part 5: Place things by layer": [
+   {
+    "type": "self",
+    "prompt": "Write the seven OSI layers from the bottom up, each with its TCP/IP layer.",
+    "expected": "1 Physical and 2 Data link (TCP/IP link), 3 Network (internet), 4 Transport (transport), 5 Session, 6 Presentation and 7 Application (all three in TCP/IP application).",
+    "explanation": "Layer numbers always come from OSI."
+   },
+   {
+    "type": "fill",
+    "prompt": "OSI layer number where a switch works.",
+    "accepted": [
+     "2",
+     "layer 2"
+    ],
+    "explanation": "Data link."
+   },
+   {
+    "type": "fill",
+    "prompt": "OSI layer number of a flood of half-open TCP connections.",
+    "accepted": [
+     "4",
+     "layer 4"
+    ],
+    "explanation": "Transport."
+   },
+   {
+    "type": "fill",
+    "prompt": "OSI layer number of a rule that blocks all traffic to port 23.",
+    "accepted": [
+     "4",
+     "layer 4"
+    ],
+    "explanation": "Transport, because it acts on a port; such rules usually check IP addresses at layer 3 as well."
+   },
+   {
+    "type": "fill",
+    "prompt": "OSI layer number of a web filter that blocks a phishing page.",
+    "accepted": [
+     "7",
+     "layer 7"
+    ],
+    "explanation": "Application."
+   },
+   {
+    "type": "fill",
+    "prompt": "OSI layer number of a router dropping packets from a forged source range.",
+    "accepted": [
+     "3",
+     "layer 3"
+    ],
+    "explanation": "Network."
+   },
+   {
+    "type": "fill",
+    "prompt": "OSI layer number of a jammed Wi-Fi radio.",
+    "accepted": [
+     "1",
+     "layer 1"
+    ],
+    "explanation": "Physical."
+   }
+  ]
+ }
+}

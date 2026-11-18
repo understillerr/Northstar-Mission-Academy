@@ -1,0 +1,25 @@
+REVIEW RECORD data-formats (Lesson 8.3, Working with data: CSV, JSON, regex and SQL)
+DATE: 2026-11-17
+CHECK 1: PASS 18 facts sourced in this chat (RFC 4180, RFC 8259, Python 3.15 re docs, json, csv, sys, sqlite3 docs, Apache logs and mod_log_config, SQLite SELECT, packages.ubuntu.com jq)
+CHECK 2: PASS 42 bash blocks run in WSL2 as learner (wsl-out\out-08-03-data-formats.txt): every shown output matches except the set orders and the home path in the traceback, both explained in the lesson; Try it Parts 1 to 7 give 6, 3, 1 and 5, admin 2 / root 2 / jlee 1 / test 1, exit 3, identical; Part 8's check_sshcsv.py fails first and passes 6 of 6 with the lesson's sshcsv.py; sudo apt install jq printed, not run (jq is not in the WSL image; the lesson says install it if missing)
+CHECK 3: PASS answers re-derived (9 section checks, Try it Parts 1 to 8, 27 choice and 4 fill items); no wrong key; quiz 0:11 1:6 2:5 3:5 (unchanged); module test 0:1 1:1 3:1
+CHECK 4: FIXED comments true; no em dash; 22 links 200; minutes 160 plausible; Try it answers 1, 2, 5, 6 and 7 had text blocks indented 3 spaces (5 broken inline-code spans), reindented to 4: 0 broken spans and the answer list numbers 1 to 8 in order; picture added
+CHECK 5: PASS module check, see documentation.txt
+CHECK 6: FIXED November 17 indent item closed for 08-03 (see CHECK 4)
+FIXES:
+- 08-03-data-formats.md Try it answers: 29 lines from "**Try it answers.**" to the Part 8 answer shifted from 3 to 4 spaces (~/m8/reindent8.py), no wording change
+- 08-03-data-formats.md: picture assets/08-03-named-groups.svg before "Walk through AUTH.", alt text and a lead-in
+SOURCES:
+- RFC 4180 is Informational; quote fields with commas, quotes or line breaks; double an inner quote; CRLF records: https://www.rfc-editor.org/rfc/rfc4180
+- RFC 8259 is STD 90; objects unordered; names SHOULD be unique; UTF-8 outside a closed ecosystem; no Infinity or NaN: https://www.rfc-editor.org/rfc/rfc8259
+- Python json accepts NaN/Infinity by default and keeps the last of repeated names: https://docs.python.org/3/library/json.html
+- open CSV files with newline=''; writer ends rows with \r\n: https://docs.python.org/3/library/csv.html
+- re.prefixmatch added in 3.15, match soft deprecated in 3.15 and not removed; \d matches any Unicode digit, [0-9] with ASCII: https://docs.python.org/3.15/library/re.html
+- Unix programs use 2 for command line syntax errors and 1 for other errors; conventions underdeveloped: https://docs.python.org/3/library/sys.html#sys.exit
+- placeholders, not string formatting; ":memory:": https://docs.python.org/3/library/sqlite3.html
+- row order undefined without ORDER BY: https://www.sqlite.org/lang_select.html
+- combined log format fields: https://httpd.apache.org/docs/2.4/logs.html; " and \ escaped with a backslash: https://httpd.apache.org/docs/2.4/mod/mod_log_config.html
+- jq 1.7.1 in noble: https://packages.ubuntu.com/noble/jq
+- PYTHONHASHSEED random by default: https://docs.python.org/3/using/cmdline.html
+FOR OWNER: none
+VERIFY LATER: none

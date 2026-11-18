@@ -1,0 +1,342 @@
+{
+  "lesson": "wireless-security",
+  "sections": {
+    "Wireless networks and radio context": [
+      {
+        "type": "choice",
+        "prompt": "What is the difference between an SSID and a BSSID?",
+        "options": [
+          "The SSID is the network's name; the BSSID is one radio's hardware address",
+          "The SSID is one radio's hardware address; the BSSID is the network's name",
+          "The SSID is the passphrase; the BSSID is the name it is shared under",
+          "The SSID is for 2.4 GHz networks; the BSSID is for 5 GHz networks"
+        ],
+        "answer": 0,
+        "explanation": "Many APs share one SSID, each with its own BSSID."
+      },
+      {
+        "type": "choice",
+        "prompt": "Your SSID is on the air from a BSSID that isn't in your inventory. Why worry?",
+        "options": [
+          "Your AP has rotated its hardware address, as all APs do",
+          "Someone else's radio is advertising your network: an evil twin",
+          "A client is roaming between two of your own access points",
+          "The SSID has been hidden and is leaking its real name"
+        ],
+        "answer": 1,
+        "explanation": "That's how an evil twin looks on the air."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is a home router plugged into an office wall port a problem even with a strong Wi-Fi password?",
+        "options": [
+          "Its strong password slows the office's DHCP server",
+          "It forces every office AP down to WPA2-Personal",
+          "It answers DNS for the whole office network",
+          "It's an unapproved door into the wired network"
+        ],
+        "answer": 3,
+        "explanation": "Its password protects only its own wireless side; it bypasses the organization's controls and monitoring."
+      },
+      {
+        "type": "choice",
+        "prompt": "Northstar's staff network is visible from the parking lot. What does that mean for its design?",
+        "options": [
+          "Its security must rest on strong authentication and encryption",
+          "Its signal must be turned down until the lot can't see it",
+          "Its SSID must be hidden so outsiders can't find it",
+          "Its security can rely on badges at the building door"
+        ],
+        "answer": 0,
+        "explanation": "Assume anyone in the lot can see, record and try to join it."
+      }
+    ],
+    "Enterprise Wi-Fi and 802.1X": [
+      {
+        "type": "choice",
+        "prompt": "Which Northstar device is the 802.1X authenticator?",
+        "options": [
+          "The staff laptop",
+          "The RADIUS server",
+          "The access point",
+          "The core switch"
+        ],
+        "answer": 2,
+        "explanation": "Supplicant: the laptop. Authentication server: the central RADIUS server. The AP relays EAP and acts on the server's decision."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which 802.1X role does the staff laptop play?",
+        "options": [
+          "Supplicant",
+          "Authenticator",
+          "Authentication server",
+          "Relay agent"
+        ],
+        "answer": 0,
+        "explanation": "It asks to join; the AP relays its EAP messages to the server."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does PEAP with server certificate validation off expose staff to an evil twin?",
+        "options": [
+          "PEAP sends the password in plain text once validation is off",
+          "The laptop joins any SSID once validation is off",
+          "Nothing proves the server is Northstar's, so a fake AP's server gets the login",
+          "The AP stops encrypting traffic once validation is off"
+        ],
+        "answer": 2,
+        "explanation": "The laptop builds a tunnel to the attacker's server and runs the login through it, giving what's needed to guess the password offline."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which is an advantage of 802.1X over one shared staff password?",
+        "options": [
+          "One person's access can be removed without changing everyone's",
+          "Laptops no longer need to check the server's certificate",
+          "The access points no longer need any encryption",
+          "Guests can join with their own directory accounts"
+        ],
+        "answer": 0,
+        "explanation": "Also: logs show which account connected, and users don't share a key that lets them decrypt each other's traffic."
+      }
+    ],
+    "WPA2, WPA3 and common Wi-Fi attacks": [
+      {
+        "type": "choice",
+        "prompt": "Why can't account lockout protect WPA2-Personal against a captured handshake?",
+        "options": [
+          "Lockout only applies to WPA3 networks, not WPA2",
+          "The handshake carries the passphrase in plain text",
+          "Each guess uses a new MAC address the AP can't track",
+          "The guessing happens offline, so the AP never sees a failed try"
+        ],
+        "answer": 3,
+        "explanation": "The attacker tests guesses against the recording on their own computer."
+      },
+      {
+        "type": "choice",
+        "prompt": "KRACK was a flaw in WPA2 itself. Why didn't changing the passphrase help?",
+        "options": [
+          "KRACK read the passphrase from the AP's memory each time",
+          "KRACK tricked devices into reusing keys; it didn't reveal the passphrase",
+          "KRACK worked only on networks with passphrases under 8 characters",
+          "KRACK guessed the new passphrase as quickly as the old one"
+        ],
+        "answer": 1,
+        "explanation": "A new passphrase would be attacked the same way."
+      },
+      {
+        "type": "choice",
+        "prompt": "What fixed KRACK?",
+        "options": [
+          "Patching, above all the clients",
+          "A longer random passphrase",
+          "Turning off WPS on every AP",
+          "Moving clients to their own VLAN"
+        ],
+        "answer": 0,
+        "explanation": "Plus access points that act as clients or support fast roaming."
+      },
+      {
+        "type": "choice",
+        "prompt": "At 382 guesses per second on one core, roughly how long to try every 8-digit numeric passphrase (10^8)?",
+        "options": [
+          "About 3 hours",
+          "About 3 days",
+          "About 3 years",
+          "About 3 minutes"
+        ],
+        "answer": 1,
+        "explanation": "10^8 / 382 is about 262,000 seconds, about 73 hours."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Find the weaknesses": [
+      {
+        "type": "choice",
+        "prompt": "Staff: certificate validation off. Which attack does it enable?",
+        "options": [
+          "Offline guessing of a handshake",
+          "WPS PIN guessing",
+          "Forged deauthentication",
+          "Evil twin credential theft"
+        ],
+        "answer": 3,
+        "explanation": "A fake AP's server gets the PEAP login."
+      },
+      {
+        "type": "choice",
+        "prompt": "Lab: WPS on. Which attack does it enable?",
+        "options": [
+          "WPS PIN guessing, which can reveal the passphrase",
+          "Forged deauthentication of the lab's clients",
+          "Evil twin credential theft from directory accounts",
+          "Decrypting other guests' traffic with one shared key"
+        ],
+        "answer": 0,
+        "explanation": "Disable WPS on the lab network."
+      },
+      {
+        "type": "choice",
+        "prompt": "Lab and guest: PMF off. Which attack does it enable?",
+        "options": [
+          "WPS PIN guessing",
+          "Evil twin credential theft",
+          "Forged deauthentication",
+          "Offline passphrase guessing"
+        ],
+        "answer": 2,
+        "explanation": "Knocking clients off or forcing reconnections."
+      },
+      {
+        "type": "choice",
+        "prompt": "Lab: on the staff VLAN. What does it break?",
+        "options": [
+          "Segmentation: breaking the lab network lands you on staff",
+          "Encryption: lab traffic is sent in the clear on staff",
+          "Roaming: lab clients can't move between staff APs",
+          "Logging: lab joins are hidden from the staff logs"
+        ],
+        "answer": 0,
+        "explanation": "The lab row alone has four weaknesses: short passphrase, WPS, PMF off and the staff VLAN."
+      },
+      {
+        "type": "choice",
+        "prompt": "Guest: WPA2-Personal with the passphrase printed at reception. What is the risk?",
+        "options": [
+          "Guests can reach the staff VLAN through the printed passphrase",
+          "The printed passphrase lets guests turn WPS back on",
+          "A guest who records another's handshake can decrypt their traffic",
+          "The AP locks out guests after the passphrase is shared"
+        ],
+        "answer": 2,
+        "explanation": "The isolated, internet-only VLAN keeps it off the internal network, but Wi-Fi Enhanced Open fits a public guest network better."
+      }
+    ],
+    "Part 2: Choose modes and order the fixes": [
+      {
+        "type": "choice",
+        "prompt": "Which fix comes first in a good order?",
+        "options": [
+          "Turn on server certificate validation for staff, pushed centrally",
+          "Move guest Wi-Fi to Wi-Fi Enhanced Open",
+          "Enable PMF wherever devices support it",
+          "Give the guest network a longer passphrase"
+        ],
+        "answer": 0,
+        "explanation": "Close the widest paths into internal networks first."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which mode fits the public guest network best?",
+        "options": [
+          "WPA2-Enterprise",
+          "WPA2-Personal",
+          "WEP with a long key",
+          "Wi-Fi Enhanced Open"
+        ],
+        "answer": 3,
+        "explanation": "Or WPA3-Personal (SAE) if you want a passphrase, with transition mode only where older devices need it."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which subnet does the lab SSID move to on its own VLAN?",
+        "accepted": [
+          "10.20.60.0/24",
+          "10.20.60.0 /24"
+        ],
+        "explanation": "Access limited to what the instruments need."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your numbered list of fixes with one sentence on why that order.",
+        "expected": "1 staff certificate validation on, pushed centrally; 2 WPS off on lab; 3 lab to its own VLAN 10.20.60.0/24, limited; 4 lab passphrase 20+ random characters; 5 PMF on where supported; 6 guest to Wi-Fi Enhanced Open (or WPA3-Personal SAE). The first fixes close the widest paths into internal networks.",
+        "explanation": "Your first fixes should close paths into the staff network."
+      }
+    ],
+    "Part 3: Put a number on `Lab2024!`": [
+      {
+        "type": "fill",
+        "prompt": "How many years does the one-liner print at 382 guesses per second?",
+        "accepted": [
+          "550705",
+          "550,705",
+          "550705 years"
+        ],
+        "explanation": "6634204312890625 guesses; 550705 years."
+      },
+      {
+        "type": "choice",
+        "prompt": "Is that number the real exposure of the lab network?",
+        "options": [
+          "Yes; 550,000 years is far beyond any attacker's reach",
+          "No; Lab2024! follows a pattern guessing lists try first",
+          "No; the real figure is higher, since GPUs are slower",
+          "Yes; WPA2 adds a lockout that stretches it further"
+        ],
+        "answer": 1,
+        "explanation": "A capitalized word, a year and a symbol, and attackers use GPUs. Treat it as already broken."
+      },
+      {
+        "type": "choice",
+        "prompt": "You get a tiny number of years. What went wrong?",
+        "options": [
+          "You typed 95*8 instead of 95**8",
+          "You used double quotes inside the code",
+          "You ran guessrate.py from the wrong folder",
+          "Your machine guesses faster than 382 per second"
+        ],
+        "answer": 0,
+        "explanation": "** means to the power of."
+      }
+    ],
+    "Part 4: Watch the PSK recipe": [
+      {
+        "type": "choice",
+        "prompt": "Runs 1 and 2 use the same SSID and passphrase. What PMKs do they print?",
+        "options": [
+          "Two different PMKs",
+          "The same PMK",
+          "No PMK at all",
+          "The same PMK as run 3"
+        ],
+        "answer": 1,
+        "explanation": "Run 3, with a different SSID, prints a different one."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the PMK depend on?",
+        "options": [
+          "The passphrase, SSID and time",
+          "Only the passphrase",
+          "The passphrase and the BSSID",
+          "Only the passphrase and the SSID"
+        ],
+        "answer": 3,
+        "explanation": "So the same passphrase on a different SSID gives a different PMK."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the passphrase in single quotes on the command line?",
+        "options": [
+          "They stop the shell from treating ! specially",
+          "They make Python read the passphrase as bytes",
+          "They hide the passphrase from the shell history",
+          "They tell pmk.py the passphrase has a space"
+        ],
+        "answer": 0,
+        "explanation": "Use made-up values only, never a real network's passphrase."
+      }
+    ],
+    "Part 5: Survey the air around you": [
+      {
+        "type": "self",
+        "prompt": "Note which security modes the networks your laptop can see are using.",
+        "expected": "Typically a mix of WPA2 and WPA3, often some in transition mode, perhaps some open or Enhanced Open networks.",
+        "explanation": "Record only what your laptop displayed. Don't try to join or test networks that aren't yours."
+      }
+    ]
+  }
+}

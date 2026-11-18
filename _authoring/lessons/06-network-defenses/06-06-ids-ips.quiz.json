@@ -1,0 +1,437 @@
+{
+  "lesson": "ids-ips",
+  "sections": {
+    "IDS and IPS": [
+      {
+        "type": "choice",
+        "prompt": "Northstar wants the sensor to block password guessing, not just report it. What has to change?",
+        "options": [
+          "It must get a copy from a mirror port instead of a tap",
+          "It must read the portal's logs instead of packets",
+          "It must alert at severity 1 instead of severity 3",
+          "It must sit inline, so traffic passes through it and it can drop packets"
+        ],
+        "answer": 3,
+        "explanation": "A mirror port or tap only delivers a copy."
+      },
+      {
+        "type": "choice",
+        "prompt": "Putting the sensor inline forces which new decision?",
+        "options": [
+          "Fail closed or fail open",
+          "Mirror port or tap",
+          "Alert or log only",
+          "Stateful or stateless"
+        ],
+        "answer": 0,
+        "explanation": "Fail closed: a crashed sensor takes the portal offline. Fail open: the portal stays up but blocking silently stops."
+      },
+      {
+        "type": "choice",
+        "prompt": "An attacker's traffic matches no rule, so no alert fires. Which result is this?",
+        "options": [
+          "A false positive",
+          "A true negative",
+          "A false negative",
+          "A true positive"
+        ],
+        "answer": 2,
+        "explanation": "It's harder to find than a false positive because it produces nothing; only another source, such as a server log, shows it."
+      },
+      {
+        "type": "choice",
+        "prompt": "\"We have a network IDS at the boundary, so we'd see any attack on the portal.\" Which is a reason that isn't true?",
+        "options": [
+          "It can't read encrypted HTTPS payloads",
+          "It reads every link in the building",
+          "It blocks attacks before they alert",
+          "It alerts on every unknown packet"
+        ],
+        "answer": 0,
+        "explanation": "Also: it sees only the link it watches, alerts only on what its rules describe, and goes silent if it stops receiving traffic."
+      }
+    ],
+    "Reading a Suricata alert": [
+      {
+        "type": "choice",
+        "prompt": "In the Northstar rule, what would replacing -> with <> change?",
+        "options": [
+          "The rule would match only the portal's replies",
+          "The rule would ignore the flow keyword",
+          "The rule would be checked in both directions",
+          "The rule would block instead of alert"
+        ],
+        "answer": 2,
+        "explanation": "It adds work and nothing useful: a login POST only travels client to server, which flow:to_server already requires."
+      },
+      {
+        "type": "choice",
+        "prompt": "An alert shows \"action\": \"allowed\" and \"severity\": 1. Does that mean the attack failed?",
+        "options": [
+          "No; allowed means the sensor let it through, saying nothing about success",
+          "Yes; allowed means the server refused the login attempt",
+          "Yes; severity 1 is the lowest, so it was harmless",
+          "No; severity 1 means the attack certainly succeeded"
+        ],
+        "answer": 0,
+        "explanation": "allowed: no drop rule matched in IPS mode and no reject rule matched."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does severity 1 tell you?",
+        "options": [
+          "Whether the attack reached the server",
+          "How many packets matched the rule",
+          "Which sensor wrote the alert record",
+          "How urgently to look, from the rule's classtype"
+        ],
+        "answer": 3,
+        "explanation": "It's the highest priority, not a statement of what happened."
+      },
+      {
+        "type": "choice",
+        "prompt": "The teaching matcher printed one alert, but the capture showed a second POST. Why was it missed?",
+        "options": [
+          "It went to port 443, which the matcher skips",
+          "It went to /Login, and the match is case-sensitive",
+          "It came from the staff network, which is excluded",
+          "It arrived before the first POST's handshake"
+        ],
+        "answer": 1,
+        "explanation": "/Login doesn't contain /login when compared case-sensitively."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: capture new traffic": [
+      {
+        "type": "fill",
+        "prompt": "How many lines does the capture run print?",
+        "accepted": [
+          "4",
+          "four",
+          "4 lines"
+        ],
+        "explanation": "One per request; try.pcap now exists."
+      },
+      {
+        "type": "choice",
+        "prompt": "Every request gets login received. What does that tell you?",
+        "options": [
+          "Nothing about whether a login was valid",
+          "That every login in the test was valid",
+          "That the portal blocked the guest laptop",
+          "That only POST requests reached the portal"
+        ],
+        "answer": 0,
+        "explanation": "The test portal answers every POST the same way."
+      }
+    ],
+    "Part 2: predict, then match": [
+      {
+        "type": "fill",
+        "prompt": "How many alerts does revision 1 produce?",
+        "accepted": [
+          "3",
+          "three",
+          "3 alerts"
+        ],
+        "explanation": "The guest's POST /portal/login, the instrument's POST /login and the feedback POST."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't the plain GET /login alert?",
+        "options": [
+          "The rule requires /portal",
+          "The rule requires POST",
+          "The guest is on staff",
+          "GET has no URI field"
+        ],
+        "answer": 1,
+        "explanation": "http.method; content:\"POST\"."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does POST /feedback?page=/login alert?",
+        "options": [
+          "The rule matches every POST from the guest network",
+          "The feedback form redirects to the login page",
+          "The rule treats query strings as separate URIs",
+          "content:\"/login\" finds the text anywhere in the URI"
+        ],
+        "answer": 3,
+        "explanation": "Including inside /portal/login and the query string."
+      }
+    ],
+    "Part 3: anchor the match": [
+      {
+        "type": "fill",
+        "prompt": "How many alerts does the anchored matcher produce?",
+        "accepted": [
+          "1",
+          "one",
+          "1 alert"
+        ],
+        "explanation": "Only the instrument's POST /login."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which alert did anchoring remove that you wanted to keep?",
+        "options": [
+          "The guest's POST /portal/login",
+          "The instrument's POST /login",
+          "The feedback form POST",
+          "The guest's GET /login"
+        ],
+        "answer": 0,
+        "explanation": "A fix for one false positive created a new false negative."
+      },
+      {
+        "type": "choice",
+        "prompt": "What lesson does Part 3 teach about tuning?",
+        "options": [
+          "Anchor every content match to cut false positives",
+          "Never change a rule once it is in production",
+          "Test every change against traffic that should still alert",
+          "Prefer false negatives over false positives"
+        ],
+        "answer": 2,
+        "explanation": "That's why every tuning change needs testing."
+      }
+    ],
+    "Part 4: confirm an alert in the capture": [
+      {
+        "type": "choice",
+        "prompt": "Which fields tie the instrument's alert to one tcpdump line?",
+        "options": [
+          "The source port and the time of day to the microsecond",
+          "The destination port and the packet length",
+          "The alert's sid and the TCP sequence number",
+          "The source MAC address and the TTL"
+        ],
+        "answer": 0,
+        "explanation": "Allowing for your time zone; the line ends HTTP: POST /login HTTP/1.1."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which account name does the instrument's plaintext login use?",
+        "accepted": [
+          "svc-instr",
+          "svc instr"
+        ],
+        "explanation": "From 10.20.60.15."
+      },
+      {
+        "type": "self",
+        "prompt": "Write a two-line triage note for the instrument's alert.",
+        "expected": "Claim confirmed: a plaintext login to the portal from the instrument at 10.20.60.15 using svc-instr. Next: ask the instrument's owner why it logs in to the portal at all, and check the portal's log for whether the login succeeded.",
+        "explanation": "What the alert claims, whether the capture confirms it, what to check next."
+      }
+    ],
+    "Part 5: write the real rules": [
+      {
+        "type": "choice",
+        "prompt": "Why do you need two rules instead of one?",
+        "options": [
+          "Suricata allows only one URI per sid",
+          "One rule can't use both nocase and startswith",
+          "A single content match can't say \"this or that\"",
+          "Each login page needs its own classtype"
+        ],
+        "answer": 2,
+        "explanation": "One rule for /login, one for /portal/login."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which sid and rev does each rule get?",
+        "options": [
+          "1000001 goes to rev 3; the new rule gets a new sid at rev 1",
+          "Both rules keep sid 1000001 at rev 3",
+          "1000001 stays at rev 2; the new rule gets rev 3",
+          "The new rule reuses sid 1000001 at rev 1"
+        ],
+        "answer": 0,
+        "explanation": "A new rule gets a new local sid; a changed rule gets a new rev. Any unused sid from 1000000 to 1999999 is fine."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does startswith do in these rules?",
+        "options": [
+          "Keeps /Login with a capital L from matching",
+          "Makes the rule check both directions",
+          "Makes the rule match only HTTPS traffic",
+          "Keeps the feedback form's query string from matching"
+        ],
+        "answer": 3,
+        "explanation": "nocase keeps catching /Login."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your two rules, each on one line.",
+        "expected": "alert http !10.20.30.0/24 any -> 10.20.40.10 80 (msg:\"... login POST to portal ...\"; flow:established,to_server; http.method; content:\"POST\"; http.uri; content:\"/login\"; nocase; startswith; classtype:policy-violation; sid:1000001; rev:3;) and the same with content:\"/portal/login\", sid:1000002; rev:1;",
+        "explanation": "Walk each of the four requests through each rule; they should alert on the first two only."
+      }
+    ],
+    "Part 6: classify": [
+      {
+        "type": "choice",
+        "prompt": "Revision 1 on the feedback POST: which result?",
+        "options": [
+          "True positive",
+          "False positive",
+          "True negative",
+          "False negative"
+        ],
+        "answer": 1,
+        "explanation": "Harmless text that happens to contain /login."
+      },
+      {
+        "type": "choice",
+        "prompt": "Revision 1 on the guest GET /login: which result?",
+        "options": [
+          "True negative",
+          "False negative",
+          "True positive",
+          "False positive"
+        ],
+        "answer": 0,
+        "explanation": "Loading a page isn't a login."
+      },
+      {
+        "type": "choice",
+        "prompt": "Revision 1 on the instrument's POST /login: which result?",
+        "options": [
+          "False positive",
+          "True positive",
+          "True negative",
+          "False negative"
+        ],
+        "answer": 1,
+        "explanation": "A plaintext login from outside the staff network; judge by the rule's purpose, not the sender's intent."
+      },
+      {
+        "type": "choice",
+        "prompt": "Your Part 5 rules on the feedback POST: which result?",
+        "options": [
+          "False positive",
+          "True positive",
+          "False negative",
+          "True negative"
+        ],
+        "answer": 3,
+        "explanation": "startswith keeps it from matching."
+      }
+    ],
+    "Part 7: choose placement and failure mode": [
+      {
+        "type": "choice",
+        "prompt": "Where must the sensor sit to block guessing from the guest network?",
+        "options": [
+          "Inline between the guest network and the portal",
+          "On a mirror port of the core switch",
+          "On a tap on the internet link",
+          "On the guest laptops themselves"
+        ],
+        "answer": 0,
+        "explanation": "For example on the router's link to the servers."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does fail open cost?",
+        "options": [
+          "A crashed sensor takes the portal offline",
+          "Every login is logged twice by the sensor",
+          "Blocking silently stops, so the sensor's health must be monitored",
+          "The portal must move to HTTPS on port 443"
+        ],
+        "answer": 2,
+        "explanation": "Fail closed costs the portal's availability instead. Either is right if you name its cost."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would see logins sent over HTTPS on port 443?",
+        "options": [
+          "The portal's own logs or a host sensor on it",
+          "The network sensor, if it is placed inline",
+          "The network sensor, if severity is raised to 1",
+          "A mirror port on the guest network's switch"
+        ],
+        "answer": 0,
+        "explanation": "Or a sensor behind the server that terminates TLS. A network sensor sees only addresses, ports, timing, sizes and the server name."
+      }
+    ],
+    "Part 8: real rules on real traffic": [
+      {
+        "type": "choice",
+        "prompt": "SURICATA UDPv4 invalid checksum on DNS to WSL2's resolver: what is it?",
+        "options": [
+          "A false positive caused by a bad rule",
+          "A true positive for DNS tunneling",
+          "True to its rule but not a security event",
+          "A false negative the rule should have caught"
+        ],
+        "answer": 2,
+        "explanation": "A capture taken on the sending machine likely sees packets before their checksums are filled in."
+      },
+      {
+        "type": "choice",
+        "prompt": "GPL ATTACK_RESPONSE id check returned root: what is the triage?",
+        "options": [
+          "True positive for the rule; benign, your own file from 127.0.0.1",
+          "False positive; the rule fired on the wrong pattern",
+          "True positive and malicious; a root shell answered",
+          "False negative; the rule missed the real response"
+        ],
+        "answer": 0,
+        "explanation": "The tshark follow from Lesson 4.6 shows it's your own text file."
+      },
+      {
+        "type": "choice",
+        "prompt": "The two ET DYN_DNS alerts are:",
+        "options": [
+          "Two lookups to two different names",
+          "One lookup and its retransmission",
+          "Two rules firing on one HTTP request",
+          "One lookup matched by two rules"
+        ],
+        "answer": 3,
+        "explanation": "True positives for the rule, benign; Zeek's dns.log in Part 9 shows the name doesn't exist."
+      }
+    ],
+    "Part 9: the same capture in Zeek": [
+      {
+        "type": "choice",
+        "prompt": "How does Zeek's service column decide http for 127.0.0.1 port 8080?",
+        "options": [
+          "By looking up port 8080 in a table",
+          "By recognising the protocol in the bytes",
+          "By reading Suricata's alert for it",
+          "By the server's Content-Type header"
+        ],
+        "answer": 1,
+        "explanation": "The line is 127.0.0.1 127.0.0.1 8080 tcp http."
+      },
+      {
+        "type": "fill",
+        "prompt": "What rcode does dns.log show for the dynamic DNS name?",
+        "accepted": [
+          "NXDOMAIN",
+          "nx domain"
+        ],
+        "explanation": "The name doesn't exist, so nothing could connect to it: benign, no connection followed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does dns.log show two questions where conn.log shows one connection?",
+        "options": [
+          "curl asks for A and AAAA over the same socket",
+          "Zeek counts each DNS answer as a question",
+          "conn.log drops one connection as a duplicate",
+          "The resolver retransmitted the first question"
+        ],
+        "answer": 0,
+        "explanation": "conn.log counts connections; dns.log counts questions."
+      }
+    ]
+  }
+}

@@ -1,0 +1,234 @@
+{
+  "lesson": "business-logic",
+  "sections": {
+    "Business logic and races": [
+      {
+        "type": "choice",
+        "prompt": "mpatel's minus 300 gift passed version 1's check. Which assumption did the code never enforce?",
+        "options": [
+          "That the amount is positive",
+          "That the giver is signed in",
+          "That the gift is in rows",
+          "That the allowance resets daily"
+        ],
+        "answer": 0,
+        "explanation": "The code only checked the upper bound."
+      },
+      {
+        "type": "choice",
+        "prompt": "Besides a positive amount, what else should the server check in a transfer?",
+        "options": [
+          "Recipient has used less than half of today's allowance",
+          "Giver has made fewer than ten gifts this week",
+          "Gift amount is a multiple of 25 rows",
+          "Recipient exists, isn't the giver, and is in the giver's group"
+        ],
+        "answer": 3,
+        "explanation": "Version 2 checks all three."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the version 1 race, why did tgray's stored total end at 100?",
+        "options": [
+          "The database rejected nine of the ten writes",
+          "Each request read 0 and wrote its own 0 + 100",
+          "Only one of the ten exports actually ran",
+          "The total resets after every export"
+        ],
+        "answer": 1,
+        "explanation": "The last write wins; nine updates were lost."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is UPDATE ... WHERE used + ? <= lim safe when SELECT then UPDATE isn't?",
+        "options": [
+          "The check and the change happen in one statement",
+          "UPDATE statements are faster than SELECT",
+          "SELECT can't read the used column",
+          "The WHERE clause locks the whole database file"
+        ],
+        "answer": 0,
+        "explanation": "No other request can change used in between."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Scope and self-transfer on version 2": [
+      {
+        "type": "choice",
+        "prompt": "What happens to the gift to tgray?",
+        "options": [
+          "Moved 50 rows to tgray",
+          "Refused: tgray is in another group",
+          "Refused: the amount is negative",
+          "Moved, then reversed later"
+        ],
+        "answer": 1,
+        "explanation": "Scope is part of the rule."
+      },
+      {
+        "type": "choice",
+        "prompt": "What happens to the gift to herself?",
+        "options": [
+          "Moved 50 rows to herself",
+          "Allowed, but logged as a warning",
+          "Ignored with no output at all",
+          "Refused, like the gift to tgray"
+        ],
+        "answer": 3,
+        "explanation": "Giving to yourself is meaningless."
+      },
+      {
+        "type": "choice",
+        "prompt": "A moved 50 rows line appears. What's wrong?",
+        "options": [
+          "The app ran as v1",
+          "tgray joined polar",
+          "The port was busy",
+          "race.py was used"
+        ],
+        "answer": 0,
+        "explanation": "Check the command says v2."
+      }
+    ],
+    "Part 2: The fix still allows legitimate work": [
+      {
+        "type": "choice",
+        "prompt": "What does version 2 report?",
+        "options": [
+          "10 exported, 10 refused, 250 rows",
+          "5 exported, 15 refused, 125 rows",
+          "20 exported, 0 refused, 500 rows",
+          "20 exported, 0 refused, 25 rows"
+        ],
+        "answer": 2,
+        "explanation": "dana=500/500."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does that matter?",
+        "options": [
+          "A fix that refused legitimate work would be its own bug",
+          "It proves the race still happens on version 2",
+          "It shows 25-row exports are always refused",
+          "It means the allowance limit was raised"
+        ],
+        "answer": 0,
+        "explanation": "The fix is exact, not just strict."
+      }
+    ],
+    "Part 3: The conditional update on its own": [
+      {
+        "type": "choice",
+        "prompt": "What does the second reservation print?",
+        "options": [
+          "rowcount 1, used now 501",
+          "rowcount 1, used now 500",
+          "rowcount 0, used now 500",
+          "rowcount 0, used now 450"
+        ],
+        "answer": 2,
+        "explanation": "The statement changes nothing."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does the app know the check failed?",
+        "options": [
+          "The row count is 0",
+          "SQLite raises an error",
+          "used goes over 500",
+          "The second SELECT says so"
+        ],
+        "answer": 0,
+        "explanation": "Row count is the answer to the check."
+      }
+    ],
+    "Part 4: Collect the evidence for the version 1 race": [
+      {
+        "type": "fill",
+        "prompt": "How many rows actually went out in the course's run?",
+        "accepted": [
+          "1000",
+          "1,000"
+        ],
+        "explanation": "Against a 500-row allowance."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the stored total show in the course's run?",
+        "options": [
+          "tgray=1000/500",
+          "tgray=500/500",
+          "tgray=0/500",
+          "tgray=100/500"
+        ],
+        "answer": 3,
+        "explanation": "It understates what left."
+      },
+      {
+        "type": "choice",
+        "prompt": "You see 5 exported, 5 refused. Why?",
+        "options": [
+          "The race didn't start",
+          "The app ran as v2",
+          "tgray hit the limit early",
+          "race.py timed out"
+        ],
+        "answer": 1,
+        "explanation": "Version 1 lets far more through."
+      }
+    ],
+    "Part 5: Write the finding": [
+      {
+        "type": "choice",
+        "prompt": "Which CWE should the finding name?",
+        "options": [
+          "CWE-367, time-of-check to time-of-use race",
+          "CWE-840, business logic errors",
+          "CWE-22, path traversal",
+          "CWE-502, deserialization"
+        ],
+        "answer": 0,
+        "explanation": "Name a specific CWE, not CWE-840."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should the retest expect?",
+        "options": [
+          "Ten exported, total 1,000",
+          "Five exported, five refused, total 500",
+          "Zero exported, all refused",
+          "Ten exported, total 500"
+        ],
+        "answer": 1,
+        "explanation": "Rerun the ten simultaneous exports."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your finding.",
+        "expected": "Title: Export allowance can be exceeded with simultaneous requests (CWE-367, time-of-check to time-of-use race). Affected request: POST /export?rows=100 on the allowance service, version 1. Steps: start version 1, send ten simultaneous 100-row export requests as tgray with race.py, then read the allowance. Evidence: the two lines of evidence-v1.txt: ten exports succeeded, 1,000 rows went out, and the stored total says 100 of 500. Impact: any researcher can export several times the daily allowance, and the record understates what left. Fix: reserve the rows with one atomic conditional update (UPDATE ... SET used = used + ? WHERE ... AND used + ? <= lim) and refuse when the row count is 0, before writing the export file. Retest: rerun the ten simultaneous exports; expect exactly five exported, five refused and a stored total of 500.",
+        "explanation": "Title, request, steps, both evidence lines, impact, fix, retest."
+      }
+    ],
+    "Part 6: Questions for the rule's owner": [
+      {
+        "type": "choice",
+        "prompt": "Which is a question for dana, not the developer?",
+        "options": [
+          "Should the check use a lock?",
+          "Is SQLite fast enough here?",
+          "Should race.py use threads?",
+          "Can a gift be passed on again?"
+        ],
+        "answer": 3,
+        "explanation": "Questions about the rule, not the code."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your three questions.",
+        "expected": "Can a researcher give allowance they've already used today, or only the unused part? Is there a smallest or largest gift? Can a gift be passed on again by the person who received it? Does a gift expire at the daily reset, or carry over?",
+        "explanation": "Each about an assumption in the rule, each with a yes-or-no or numeric answer."
+      }
+    ]
+  }
+}

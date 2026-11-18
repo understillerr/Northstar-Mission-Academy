@@ -1,0 +1,228 @@
+{
+  "lesson": "insider-threats",
+  "sections": {
+    "Insiders and third-party access": [
+      {
+        "type": "choice",
+        "prompt": "An admin's account exports the HR database at 3 a.m. from another country while the admin is asleep. Which kind of insider is it?",
+        "options": [
+          "Malicious insider",
+          "Compromised insider",
+          "Negligent insider"
+        ],
+        "answer": 1,
+        "explanation": "A legitimate account used by an outside attacker: treat it as an account compromise. Under CISA's definitions the person acting is an outsider."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why would a rule based on each user's median downloads per day have missed tkaur?",
+        "options": [
+          "Her median was 217, the same as everyone else's",
+          "Seven normal days mixed with six unusual ones put her median at 15",
+          "The median ignores downloads made after 20:00",
+          "Her downloads were uploads, so the median didn't count them"
+        ],
+        "answer": 1,
+        "explanation": "The middle value sat among her normal days."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two measures caught her instead?",
+        "options": [
+          "Her median (15) and her after-hours count (361)",
+          "Her upload count and her MFA status",
+          "Her login country and her account age",
+          "Her busiest day (217) and downloads outside her projects (859)"
+        ],
+        "answer": 3,
+        "explanation": "After-hours activity and the upload added context."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which change would NOT make kestrel-support an acceptable vendor account?",
+        "options": [
+          "Keep the shared login but give it a stronger password",
+          "One named account per engineer, not a shared one",
+          "Just-in-time access approved per job",
+          "A narrower scope than full portal admin"
+        ],
+        "answer": 0,
+        "explanation": "MFA on every account and disabling it now (unused for five months) are the other fixes."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Test an innocent explanation": [
+      {
+        "type": "fill",
+        "prompt": "How many outside-project downloads remain for tkaur?",
+        "accepted": [
+          "651",
+          "outside_projects=651"
+        ],
+        "explanation": "Down from 859."
+      },
+      {
+        "type": "choice",
+        "prompt": "Does the handover explain her activity?",
+        "options": [
+          "Yes: once permafrost is added, every outside download is explained",
+          "Partly: it explains the upload but not the nights",
+          "No: it explains permafrost but not arctic, glacier and grants, the nights or the upload",
+          "Yes: the count drops, so the case can be closed"
+        ],
+        "answer": 2,
+        "explanation": "Only part of the scope signal goes away."
+      }
+    ],
+    "Part 2: Line up timing with the resignation": [
+      {
+        "type": "fill",
+        "prompt": "On which date do the after-20:00 downloads start?",
+        "accepted": [
+          "2026-10-29",
+          "October 29"
+        ],
+        "explanation": "The day after her resignation, with 53 that day."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many after-hours downloads do the six days add up to?",
+        "accepted": [
+          "361",
+          "after_20h=361"
+        ],
+        "explanation": "The summary's after_20h count."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which date changes without the download test, and why?",
+        "options": [
+          "October 31 shows 70, because Saturday's 23:10 upload is counted",
+          "October 29 drops to 0, because the first day is skipped",
+          "November 3 doubles, because each line is counted twice",
+          "No date changes, because every action is a download"
+        ],
+        "answer": 0,
+        "explanation": "The question asked about downloads, so the filter has to say so."
+      }
+    ],
+    "Part 3: Review a new vendor account": [
+      {
+        "type": "choice",
+        "prompt": "What does the review flag for pinecrest-mlopez?",
+        "options": [
+          "Standing admin access",
+          "No MFA on the account",
+          "Unused since 2026-07-01",
+          "A shared account name"
+        ],
+        "answer": 2,
+        "explanation": "July 1 is 127 days before the review date, past the 90-day limit."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why isn't its admin scope flagged?",
+        "options": [
+          "The standing-access check only looks at standing accounts, and this one is just-in-time",
+          "Admin scope is never flagged for vendor accounts with MFA",
+          "The script only checks scope for shared accounts",
+          "Pinecrest is a trusted vendor on the allow list"
+        ],
+        "answer": 0,
+        "explanation": "Right shape, but unused for four months, so disable it until a job needs it."
+      },
+      {
+        "type": "self",
+        "prompt": "Write one risk the script can't see for stats-consult, and how you'd find out.",
+        "expected": "Whether the consultant still needs the whole arctic project, or whether the consultant's own laptop is secure. Ask the project lead what the consultant needs, narrow the scope, and set a reminder to review on December 31.",
+        "explanation": "Not scored. Many answers work."
+      }
+    ],
+    "Part 4: Classify insiders": [
+      {
+        "type": "choice",
+        "prompt": "jlee shares a project folder with \"anyone with the link\" to help a collaborator. Which kind?",
+        "options": [
+          "Negligent",
+          "Malicious",
+          "Compromised"
+        ],
+        "answer": 0,
+        "explanation": "No intent to harm."
+      },
+      {
+        "type": "choice",
+        "prompt": "A former contractor's still-active account logs in from a botnet. Which kind?",
+        "options": [
+          "Negligent",
+          "Compromised",
+          "Malicious"
+        ],
+        "answer": 1,
+        "explanation": "A legitimate account under outside control."
+      },
+      {
+        "type": "choice",
+        "prompt": "An engineer copies source code to a USB stick the week before joining a competitor. Which kind?",
+        "options": [
+          "Negligent",
+          "Malicious",
+          "Compromised"
+        ],
+        "answer": 1,
+        "explanation": "Deliberate misuse of authorized access."
+      }
+    ],
+    "Part 5: Make the defender's call": [
+      {
+        "type": "choice",
+        "prompt": "Which of the five signals does jlee's November 4 show?",
+        "options": [
+          "Volume and scope",
+          "Volume only",
+          "Timing and destination",
+          "All five"
+        ],
+        "answer": 1,
+        "explanation": "40 downloads against her usual 8 to 15; scope, timing, destination and context are normal."
+      },
+      {
+        "type": "choice",
+        "prompt": "Do you send it to the insider-threat group?",
+        "options": [
+          "Yes: any spike in volume goes straight to the group",
+          "Yes, after you ask jlee about it yourself first",
+          "No, and delete the alert so it doesn't come back",
+          "No: note what you checked and close it, and raise it if it returns with other signals"
+        ],
+        "answer": 3,
+        "explanation": "Don't ask jlee or her manager about it yourself."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which control would have stopped most of tkaur's downloads?",
+        "options": [
+          "Least privilege on project folders",
+          "Blocking uploads to personal storage",
+          "A five-failure account lockout",
+          "Number matching on push prompts"
+        ],
+        "answer": 0,
+        "explanation": "outside_projects=859 is how many need-to-know access would have refused."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which log line shows the upload attempt that blocking personal storage stops?",
+        "options": [
+          "The first download after 20:00 on October 29",
+          "The 217 downloads on her busiest day",
+          "The upload to personal-drive.example at 23:10 on October 31",
+          "The login from her laptop on November 3"
+        ],
+        "answer": 2,
+        "explanation": "With the block in place it would show as a refused upload."
+      }
+    ]
+  }
+}

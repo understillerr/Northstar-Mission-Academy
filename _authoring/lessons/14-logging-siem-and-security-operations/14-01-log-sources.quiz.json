@@ -1,0 +1,571 @@
+{
+  "lesson": "log-sources",
+  "sections": {
+    "Event-source coverage": [
+      {
+        "type": "choice",
+        "prompt": "The PowerShell Operational log held 3 days. Which fix does the lesson call the real one, so a Monday script run can be investigated next week?",
+        "options": [
+          "Forward PowerShell events to a central log store within minutes",
+          "Turn on the local log's overwrite-when-full setting",
+          "Clear the log every Friday so it never fills up",
+          "Read the log only from an administrator window"
+        ],
+        "answer": 0,
+        "explanation": "Then the local file's size no longer matters. A bigger log, EDR or Sysmon, or alerting on script blocks also help."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the coverage matrix start from questions rather than from the list of devices Northstar owns?",
+        "options": [
+          "Device lists change too often to keep a matrix current",
+          "Questions take less storage than device records do",
+          "Auditors require the matrix to be sorted by question",
+          "Investigations ask questions; a device list doesn't show which answers are missing"
+        ],
+        "answer": 3,
+        "explanation": "Starting from questions showed \"what ran?\" was the missing answer."
+      },
+      {
+        "type": "choice",
+        "prompt": "The firewall and the proxy both answer \"what did each host connect to?\" Why is that redundancy useful?",
+        "options": [
+          "Two copies let the SIEM drop duplicate events",
+          "Losing one source doesn't leave the question unanswered",
+          "The proxy log is needed to read the firewall log",
+          "Each source covers a different half of the hosts"
+        ],
+        "answer": 1,
+        "explanation": "An outage, a misconfiguration or an attacker disabling one source still leaves the other."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't that redundancy remove the need for DNS query logs?",
+        "options": [
+          "They show lookups that never became a connection through the firewall or proxy",
+          "They record the full contents of every page fetched",
+          "They are the only source with accurate timestamps",
+          "They replace the proxy log when traffic is encrypted"
+        ],
+        "answer": 0,
+        "explanation": "Such as malware checking whether its command server's name resolves, or DNS used to carry data out."
+      }
+    ],
+    "Retention, integrity and privacy": [
+      {
+        "type": "choice",
+        "prompt": "The portal export log is 0.1 GB for 180 days. Why keep it hot for a full year when Sysmon is kept for less?",
+        "options": [
+          "Export logs can't be compressed, so cold storage won't take them",
+          "It's tiny and critical: B5 needs a year of exports and the cost is negligible",
+          "Sysmon events lose all value after a day, so they go first",
+          "Auditors forbid keeping any export log in cold storage"
+        ],
+        "answer": 1,
+        "explanation": "Retention should follow value and requirements; Sysmon's volume is what makes long retention expensive."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why must the pseudonymization key be held by someone other than the analysts who search the logs?",
+        "options": [
+          "Analysts' accounts aren't able to run the HMAC function",
+          "The key must be rotated every time an analyst leaves",
+          "Only the key holder is allowed to search the log store",
+          "If analysts held it, pseudonyms would be a formality; unmasking should need a recorded request"
+        ],
+        "answer": 3,
+        "explanation": "A separate key holder means unmasking someone needs a request with a reason, which creates an audit trail."
+      },
+      {
+        "type": "choice",
+        "prompt": "A lawsuit is filed over a departed researcher's exports, and the export logs expire next week. What should happen?",
+        "options": [
+          "Place a legal hold on the relevant export logs before they expire",
+          "Let them expire, then restore them from the cold tier",
+          "Copy them to an analyst's laptop for safekeeping",
+          "Pseudonymize them again with a new key first"
+        ],
+        "answer": 0,
+        "explanation": "So they're preserved beyond the normal schedule."
+      },
+      {
+        "type": "choice",
+        "prompt": "What must the log store be able to do for that hold?",
+        "options": [
+          "Delete every log older than the hold date at once",
+          "Re-encrypt each log with the lawyer's public key",
+          "Exempt specific data from automatic deletion and record that it did",
+          "Move all logs into hot storage for faster search"
+        ],
+        "answer": 2,
+        "explanation": "And the logs' integrity must be provable."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Run the inventory with administrator rights": [
+      {
+        "type": "choice",
+        "prompt": "In an ordinary PowerShell window, what does the Security line show?",
+        "options": [
+          "ERROR ... Attempted to perform an unauthorized operation",
+          "Its state, size, record count and oldest event",
+          "DISABLED, because auditing is off by default",
+          "MISSING, because the log isn't installed"
+        ],
+        "answer": 0,
+        "explanation": "The authoring run used an ordinary account."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does an administrator window normally show on that line instead?",
+        "options": [
+          "The same unauthorized-operation error",
+          "Only the number of events written today",
+          "Its state, size, record count and oldest event",
+          "A prompt to install Sysmon before reading"
+        ],
+        "answer": 2,
+        "explanation": "Get-WinEvent can normally read the Security log as administrator. Your other lines depend on your own PC."
+      }
+    ],
+    "Part 2: Find the gaps on a server you haven't seen": [
+      {
+        "type": "fill",
+        "prompt": "How many lines (one per log) does the inventory print?",
+        "accepted": [
+          "8",
+          "eight"
+        ],
+        "explanation": "One line per log, eight in all."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two logs are SHORT (under 30 days)?",
+        "options": [
+          "PowerShell Operational and Task Scheduler",
+          "System and Application",
+          "Application and SMBServer/Security",
+          "System and Task Scheduler"
+        ],
+        "answer": 0,
+        "explanation": "1 day and 14 days. System holds about 36, Application 156, SMBServer/Security 86."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which gap does the answer fix first on a file server, and why?",
+        "options": [
+          "The DNS client log: lookups matter more than logons on a file server",
+          "Sysmon: it must be installed before anything else is fixed",
+          "PowerShell Operational: the 1-day log is always the worst gap",
+          "Security log access: it holds logons and file access, and the fix is cheap"
+        ],
+        "answer": 3,
+        "explanation": "Next, forward the PowerShell log off the host. Another order is fine if you can say which question each fix answers."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does the answer fix the Security log's access?",
+        "options": [
+          "Run the inventory as domain administrator every time",
+          "Give the collector's account the Event Log Readers group",
+          "Turn off User Account Control on the file server",
+          "Copy the .evtx file to the collector by hand"
+        ],
+        "answer": 1,
+        "explanation": "Or run the collector as a service with that right."
+      }
+    ],
+    "Part 3: Save the coverage filter and deploy Sysmon": [
+      {
+        "type": "choice",
+        "prompt": "What does the new what-ran line say?",
+        "options": [
+          "what-ran: collected sysmon; not collected powershell-4104",
+          "what-ran: collected powershell-4104; not collected sysmon",
+          "what-ran: not collected sysmon, powershell-4104",
+          "what-ran: collected sysmon, powershell-4104"
+        ],
+        "answer": 0,
+        "explanation": "The first five lines match the worked example."
+      },
+      {
+        "type": "choice",
+        "prompt": "What gap remains?",
+        "options": [
+          "Whether powershell.exe ran at all on the host",
+          "The content of PowerShell scripts, since script block logging is off",
+          "Which network connections each process made",
+          "Logons recorded by the domain controller"
+        ],
+        "answer": 1,
+        "explanation": "Sysmon records that powershell.exe ran, not the script it ran."
+      }
+    ],
+    "Part 4: Add a question to the matrix": [
+      {
+        "type": "choice",
+        "prompt": "What does the last line show?",
+        "options": [
+          "pam-sessions collected, dc-security not collected",
+          "dc-security and pam-sessions both collected",
+          "neither dc-security nor pam-sessions collected",
+          "dc-security collected, pam-sessions not collected"
+        ],
+        "answer": 3,
+        "explanation": "Six lines; the new question is last."
+      },
+      {
+        "type": "choice",
+        "prompt": "Is the domain controller's Security log enough to answer the new question?",
+        "options": [
+          "Partly: it shows admin rights were used and when, not what was done",
+          "Fully: group changes record every command an admin runs",
+          "Not at all: DCs don't log special-privilege logons",
+          "Fully, once Sysmon is installed on the domain controller"
+        ],
+        "answer": 0,
+        "explanation": "PAM session records fill that in: a real but smaller gap than \"what ran?\"."
+      }
+    ],
+    "Part 5: Price the \"what ran?\" source": [
+      {
+        "type": "fill",
+        "prompt": "What 180-day hot total does the run print without Sysmon, in GB?",
+        "accepted": [
+          "165.2",
+          "165.2 GB"
+        ],
+        "explanation": "About half the 319.1 GB total."
+      },
+      {
+        "type": "choice",
+        "prompt": "Is that saving worth losing \"what ran?\" for most organizations?",
+        "options": [
+          "Yes: halving storage is worth losing one question",
+          "Yes, as long as the proxy log is kept for a year",
+          "No: \"what ran?\" is the first question in almost every endpoint investigation",
+          "No, because Sysmon events can't be deleted once written"
+        ],
+        "answer": 2,
+        "explanation": "Storage is cheaper than an investigation that can't be answered."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the answer suggest as a better saving?",
+        "options": [
+          "Tune Sysmon's configuration to drop high-volume, low-value events",
+          "Collect Sysmon only on the domain controllers",
+          "Keep Sysmon in cold storage from its first day",
+          "Drop the DNS query logs instead to save the same space"
+        ],
+        "answer": 0,
+        "explanation": "Keep the source; cut its noise."
+      }
+    ],
+    "Part 6: Plan a year of hot and cold storage": [
+      {
+        "type": "choice",
+        "prompt": "Why is the hot total much larger than the cold total, though it covers fewer days?",
+        "options": [
+          "Hot storage keeps two copies of every event",
+          "Cold storage drops Sysmon after 90 days",
+          "Cold storage is compressed, at the assumed 10:1",
+          "Hot storage counts index space twice"
+        ],
+        "answer": 2,
+        "explanation": "Real hot storage also needs room for indexes."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which source would you keep hot for all 365 days?",
+        "accepted": [
+          "portal-exports",
+          "portal exports"
+        ],
+        "explanation": "Requirement B5 needs a year of searchable export history."
+      },
+      {
+        "type": "choice",
+        "prompt": "Roughly what does keeping it hot all year add?",
+        "options": [
+          "About 0.2 GB a year",
+          "About 20 GB a year",
+          "About 2 GB a year",
+          "About 197 GB a year"
+        ],
+        "answer": 0,
+        "explanation": "900 events x 600 bytes x 365 days is about 197 million bytes."
+      }
+    ],
+    "Part 7: Rotate the pseudonymization key": [
+      {
+        "type": "fill",
+        "prompt": "Under either key, how many times does jlee's pseudonym appear?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "jlee appears twice either way."
+      },
+      {
+        "type": "choice",
+        "prompt": "What changes between the keys, and what stays the same?",
+        "options": [
+          "Pseudonyms stay the same; only the counts change",
+          "Both pseudonyms and counts change on every run",
+          "Nothing changes, since the key only signs the file",
+          "Pseudonyms change completely; within one key they stay consistent"
+        ],
+        "answer": 3,
+        "explanation": "other.key gave u_5914045916 and u_b2d1fbf539; pseudo.key gave u_86bb369577 and u_912a962ef9."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does that matter if the key is rotated?",
+        "options": [
+          "Old logs are re-pseudonymized automatically",
+          "Old and new logs no longer link, so an investigation needs the old key",
+          "Old logs become unreadable and must be deleted",
+          "It doesn't: user names are stored beside pseudonyms"
+        ],
+        "answer": 1,
+        "explanation": "Rotate on a schedule and keep old keys under the same control."
+      }
+    ],
+    "Part 8: Catch a secret the scrubber misses": [
+      {
+        "type": "choice",
+        "prompt": "In the first run, what passes through unredacted?",
+        "options": [
+          "api_key=lab-demo-key-0000",
+          "The user names, unpseudonymized",
+          "Nothing; both lines are redacted",
+          "The full client IP address"
+        ],
+        "answer": 0,
+        "explanation": "scrub.py didn't know the name api_key."
+      },
+      {
+        "type": "choice",
+        "prompt": "The unredacted line already reached the log store. What do you do first?",
+        "options": [
+          "Delete that one log line and carry on",
+          "Treat the key as exposed: have its owner revoke and replace it",
+          "Re-run scrub.py over the store; that's enough",
+          "Nothing, since only analysts can search the store"
+        ],
+        "answer": 1,
+        "explanation": "Then re-scrub the stored copies through change control and search for key=, secret=, auth=."
+      },
+      {
+        "type": "choice",
+        "prompt": "How do you stop the next change to the pattern from quietly dropping a name?",
+        "options": [
+          "Search the store for api_key every morning",
+          "Lock scrub.py so nobody can ever edit it",
+          "Run the scrubber twice over every line",
+          "Add a test line for each new secret name"
+        ],
+        "answer": 3,
+        "explanation": "A test line fails if a later edit loses that name."
+      }
+    ],
+    "Part 9: Measure your own Linux history and test a source": [
+      {
+        "type": "self",
+        "prompt": "Write your journal's size, number of boots and oldest entry. How far back does your history go?",
+        "expected": "The course's WSL2 run (November 13, 2026): 808.0M, 34 boots, oldest entry 02:15 UTC that same day, about 16 hours of history. Yours will differ.",
+        "explanation": "Not scored."
+      },
+      {
+        "type": "choice",
+        "prompt": "Does the journal's size tell you how far back the history goes?",
+        "options": [
+          "No: size didn't tell you the history; volume did",
+          "Yes: 808 MB always means about a month",
+          "Yes, once you divide it by the number of boots",
+          "No: only the boot count gives the history"
+        ],
+        "answer": 0,
+        "explanation": "808 MB held about 16 hours."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the test line coming back prove?",
+        "options": [
+          "The journal survives reboots in WSL2",
+          "Your account is a member of the adm group",
+          "A message written now reaches the journal and you can read it",
+          "systemd forwards the journal to a central store"
+        ],
+        "answer": 2,
+        "explanation": "The \"enabled and readable\" check for this source."
+      }
+    ],
+    "Part 10: Make the call": [
+      {
+        "type": "choice",
+        "prompt": "(a) Pass it on for investigation, or close it?",
+        "options": [
+          "Pass it on: export then upload of arctic.zip is the Lesson 12.4 pattern",
+          "Close it: uploads to share.example are routine",
+          "Close it: a /24 address can't identify a host",
+          "Pass it on only if Sysmon shows a malicious process"
+        ],
+        "answer": 0,
+        "explanation": "Nothing here shows it's approved."
+      },
+      {
+        "type": "choice",
+        "prompt": "(b) What do you ask the key holder?",
+        "options": [
+          "To rotate the key so the user can't be tracked",
+          "To delete the proxy lines for share.example",
+          "To unmask u_912a962ef9, giving your reason so the request is recorded",
+          "To hand you the key so you can unmask it yourself"
+        ],
+        "answer": 2,
+        "explanation": "Then pull the export log and the proxy and firewall records, and ask about a legal hold."
+      },
+      {
+        "type": "choice",
+        "prompt": "(c) Which is one of the logging changes the answer accepts?",
+        "options": [
+          "Keep the full client address, pseudonymized with the HMAC",
+          "Shorten proxy retention to 30 days",
+          "Stop collecting the portal export log",
+          "Log only failed uploads in the proxy"
+        ],
+        "answer": 0,
+        "explanation": "Or collect Sysmon, or log upload sizes in the proxy."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your three answers, (a) to (c).",
+        "expected": "(a) Pass it on. (b) Unmask u_912a962ef9 with a recorded reason; portal export log for that morning; full proxy and firewall records for share.example; ask about a legal hold; note \"what ran?\" can't be answered there. (c) Collect Sysmon, keep the full client address pseudonymized, or log upload sizes.",
+        "explanation": "Not scored. There's no single right answer; compare your reasoning."
+      }
+    ],
+    "Part 11: Tag three events with ATT&CK technique IDs": [
+      {
+        "type": "fill",
+        "prompt": "How many matches does the mapping section print for evt-cmd.json?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "payload.exe, cmd.exe and the registry event."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which rules would you trust least on a busy company network?",
+        "options": [
+          "Rule 3: rewriting the EventLog Start value is common",
+          "Rule 1 only: explorer.exe rarely starts programs",
+          "None: all three come from the dataset's authors",
+          "The first two: any installer from Downloads, and many programs start cmd.exe"
+        ],
+        "answer": 3,
+        "explanation": "They describe this recording; they aren't detections. Rule 3 is the strong one."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which mapping comes from the dataset's authors?",
+        "options": [
+          "T1204.002, the file from Downloads",
+          "T1685.001, the EventLog Start value",
+          "T1059.003, the command shell",
+          "All three of the mappings"
+        ],
+        "answer": 1,
+        "explanation": "The first two are the lesson's reading of the events."
+      },
+      {
+        "type": "self",
+        "prompt": "Paste your mapping section.",
+        "expected": "15:20:23 T1204.002 payload.exe; 15:20:54 T1059.003 cmd.exe; 15:21:16 T1685.001, set by pid 2652, reg.exe.",
+        "explanation": "Not scored."
+      }
+    ],
+    "Part 12: Two more recordings of the same technique": [
+      {
+        "type": "fill",
+        "prompt": "How many mapping matches does each new file print?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "Two matches per file, not three."
+      },
+      {
+        "type": "choice",
+        "prompt": "(a) In evt-psh.json, did the Windows service manager attack this PC?",
+        "options": [
+          "No: Set-Service asks services.exe to make the change; 4104 shows the real command",
+          "Yes: services.exe was hijacked to write the value",
+          "No: reg.exe set the value and Sysmon logged it wrongly",
+          "Yes: the 4104 line shows services.exe running a script"
+        ],
+        "answer": 0,
+        "explanation": "That's why \"what ran?\" needed two sources. The @timestamp field runs 7 hours behind UtcTime here."
+      },
+      {
+        "type": "choice",
+        "prompt": "(b) In evt-reg.json, which process set the value?",
+        "options": [
+          "services.exe, through Set-Service",
+          "payload.exe, via the remote session's registry command",
+          "reg.exe, which exited too fast to record",
+          "cmd.exe, hidden by the tree"
+        ],
+        "answer": 1,
+        "explanation": "No shell and no reg.exe ever started."
+      },
+      {
+        "type": "choice",
+        "prompt": "(c) How many recordings would a rule on reg.exe with EventLog catch, and what catches all three?",
+        "options": [
+          "All three; reg.exe ran in every recording",
+          "Two; adding powershell.exe catches the third",
+          "None; command lines aren't recorded",
+          "One; a rule on the EventLog Start value catches all three"
+        ],
+        "answer": 3,
+        "explanation": "Detect what the attacker must change, not how they changed it this time."
+      }
+    ],
+    "Part 13: Your own telemetry, with a published configuration": [
+      {
+        "type": "choice",
+        "prompt": "What should your ATT&CK mapping section show for your own file?",
+        "options": [
+          "Nothing: a harmless chain doesn't match the intrusion rules",
+          "Three matches, the same as in Part 11",
+          "Only the T1685.001 registry match",
+          "One match for each process in the chain"
+        ],
+        "answer": 0,
+        "explanation": "If rule 1 or 2 matched, look at the event before deciding anything."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where did the test VM's walk-up end?",
+        "options": [
+          "At services.exe, the service manager",
+          "At wininit.exe, the session root",
+          "At (parent not recorded), explorer.exe",
+          "At PING.EXE, the last child"
+        ],
+        "answer": 2,
+        "explanation": "pid 4228 C:\\Windows\\explorer.exe."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your event counts by ID, your walk-up's last line and your export's line count.",
+        "expected": "Test VM: Configuration file validated.; 16 of ID 1, 4 of ID 11, 3 of ID 22, one each of 4, 16, 12, 13; walk-up ended at (parent not recorded) pid 4228 explorer.exe; 65 lines; empty mapping. Yours will differ.",
+        "explanation": "Not scored."
+      }
+    ]
+  }
+}

@@ -1,0 +1,403 @@
+{
+  "lesson": "sso",
+  "sections": {
+    "SSO and federation": [
+      {
+        "type": "choice",
+        "prompt": "In SSO, which role authenticates the user and holds the password?",
+        "options": [
+          "The service provider",
+          "The identity provider",
+          "The resource server",
+          "The user's browser"
+        ],
+        "answer": 1,
+        "explanation": "The service provider trusts a signed statement instead of checking the password itself."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does federation add beyond SSO inside one organization?",
+        "options": [
+          "A second password for each service",
+          "A shared database of every user",
+          "Faster logins on the same network",
+          "Trust across organizational boundaries"
+        ],
+        "answer": 3,
+        "explanation": "A user reaches another organization's services with their home identity."
+      },
+      {
+        "type": "choice",
+        "prompt": "In federation, what is the trust actually based on?",
+        "options": [
+          "The service provider trusting assertions signed by a specific IdP's key",
+          "Both organizations storing a copy of each user's password hash",
+          "The two organizations sharing one domain name for their sites",
+          "The user typing the same password at both organizations"
+        ],
+        "answer": 0,
+        "explanation": "It's configured trust in a signing key."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does disabling one SSO identity offboard a contractor more reliably?",
+        "options": [
+          "It deletes the contractor's data from every service at once",
+          "It changes the passwords on every service the contractor used",
+          "One disable stops new logins everywhere; per-service accounts can be missed",
+          "It keeps the sessions alive so work isn't lost"
+        ],
+        "answer": 2,
+        "explanation": "Revoke the identity's sessions and tokens at the IdP too, with short service sessions."
+      }
+    ],
+    "SAML, OAuth and OIDC": [
+      {
+        "type": "choice",
+        "prompt": "A service needs to know who the user is, to log them in. Which protocol does NOT fit?",
+        "options": [
+          "SAML",
+          "OAuth",
+          "OpenID Connect"
+        ],
+        "answer": 1,
+        "explanation": "OAuth only authorizes access to a resource; SAML and OIDC prove identity."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is a stolen authorization code alone not enough for an attacker?",
+        "options": [
+          "The code is encrypted with the user's password before it's sent",
+          "The code only works from the user's own IP address",
+          "The exchange also needs the client secret and, with PKCE, the verifier",
+          "The code becomes a token only after the user clicks again"
+        ],
+        "answer": 2,
+        "explanation": "The code is also one-time and bound to the registered redirect."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does an OAuth scope express?",
+        "options": [
+          "The specific permissions a token grants",
+          "Which user the token was issued to",
+          "How long the token stays valid",
+          "Which server signed the token"
+        ],
+        "answer": 0,
+        "explanation": "It bounds what the app may do with the token."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does a scope relate to least privilege?",
+        "options": [
+          "Every token gets every scope, so least privilege no longer applies to it",
+          "Scopes replace roles, so least privilege is checked at the IdP only",
+          "A wider scope makes a stolen token expire sooner",
+          "Request and issue only the scope needed, so a stolen token can do only that"
+        ],
+        "answer": 3,
+        "explanation": "It's least privilege applied to tokens."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Try to redeem a code without the client secret": [
+      {
+        "type": "fill",
+        "prompt": "What reason does the token endpoint give?",
+        "accepted": [
+          "client authentication failed",
+          "(None, 'client authentication failed')"
+        ],
+        "explanation": "None where a token would be, then the reason."
+      },
+      {
+        "type": "choice",
+        "prompt": "What attack does that check stop?",
+        "options": [
+          "Guessing the user's password at the IdP",
+          "Redeeming a code stolen from browser history or a log",
+          "Replaying an expired access token",
+          "Registering a second redirect for the client"
+        ],
+        "answer": 1,
+        "explanation": "The attacker has the code but not the app's secret."
+      },
+      {
+        "type": "choice",
+        "prompt": "The line shows issued. Why?",
+        "options": [
+          "Your script passed the real lab secret",
+          "oauth.py lost its __main__ guard",
+          "You're not in ~/m10lab/sso",
+          "The code had already expired"
+        ],
+        "answer": 0,
+        "explanation": "The second argument to token must be a wrong one."
+      }
+    ],
+    "Part 2: Exact redirect matching against a prefix check": [
+      {
+        "type": "choice",
+        "prompt": "Which redirect gets code issued?",
+        "options": [
+          "The wiki's registered redirect",
+          "https://portal.lab.test/callback",
+          "https://evil.example/callback",
+          "https://portal.lab.test/callback.evil.example"
+        ],
+        "answer": 1,
+        "explanation": "Only the portal's own registered redirect."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the wiki's redirect refused?",
+        "options": [
+          "It's on a host the attacker owns",
+          "It uses http instead of https",
+          "It's longer than the registered one",
+          "It's registered for a different client"
+        ],
+        "answer": 3,
+        "explanation": "authorize compares with this client's registered redirect as an exact string."
+      },
+      {
+        "type": "choice",
+        "prompt": "How many of the three prefix.py URLs does the prefix check accept?",
+        "options": [
+          "All three",
+          "Only the first",
+          "The first two",
+          "None of them"
+        ],
+        "answer": 0,
+        "explanation": "Exact matching accepts only the first."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which host does https://portal.lab.test.evil.example/ belong to?",
+        "options": [
+          "The owner of portal.lab.test",
+          "Northstar's identity provider",
+          "Whoever owns evil.example",
+          "Nobody: it can't be registered"
+        ],
+        "answer": 2,
+        "explanation": "The host is the part between https:// and the next /."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which document requires exact redirect matching?",
+        "options": [
+          "RFC 9700",
+          "RFC 7636",
+          "RFC 6238",
+          "RFC 4226"
+        ],
+        "answer": 0,
+        "explanation": "The prefix check lets a code leak through an unregistered path or an attacker's host."
+      }
+    ],
+    "Part 3: Expired codes and codes from the wrong client": [
+      {
+        "type": "choice",
+        "prompt": "Why does line a fail when the wiki uses its own correct secret?",
+        "options": [
+          "The wiki's secret is wrong for its own client",
+          "The code had expired before line a ran",
+          "The code was issued to northstar-portal, not the wiki",
+          "The wiki's redirect isn't registered"
+        ],
+        "answer": 2,
+        "explanation": "A code is linked to the client it was issued to."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does line b fail for the real portal?",
+        "options": [
+          "token popped the code before checking the client, so line a used it up",
+          "The portal's secret changed after line a",
+          "The code expired between lines a and b",
+          "The portal's redirect doesn't match"
+        ],
+        "answer": 0,
+        "explanation": "A code someone else tried to redeem should be treated as stolen."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which lines say issued?",
+        "options": [
+          "c and d",
+          "a and c",
+          "b and c",
+          "Only c"
+        ],
+        "answer": 3,
+        "explanation": "At exactly 60 seconds the code is still valid; at 61 it isn't."
+      },
+      {
+        "type": "choice",
+        "prompt": "Line c says invalid or expired code. Why?",
+        "options": [
+          "Your token lacks the client check",
+          "Your expiry test uses >= where the example has >",
+          "NOW is missing from the import line",
+          "The clock moved 61 seconds, not 60"
+        ],
+        "answer": 1,
+        "explanation": "A missing NOW import gives a NameError instead."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does RFC 6749 recommend as a code's maximum lifetime?",
+        "options": [
+          "10 minutes",
+          "60 seconds",
+          "1 hour",
+          "24 hours"
+        ],
+        "answer": 0,
+        "explanation": "A leaked code is soon worthless."
+      }
+    ],
+    "Part 4: Compute a PKCE challenge": [
+      {
+        "type": "fill",
+        "prompt": "How many characters is the verifier?",
+        "accepted": [
+          "43",
+          "43 characters"
+        ],
+        "explanation": "The shortest verifier RFC 7636 allows."
+      },
+      {
+        "type": "fill",
+        "prompt": "What challenge does the script print?",
+        "accepted": [
+          "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+          "challenge E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+        ],
+        "explanation": "The value RFC 7636 Appendix B gives for this verifier."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which one travels through the browser with /authorize?",
+        "options": [
+          "The verifier",
+          "The challenge",
+          "Both of them",
+          "Neither of them"
+        ],
+        "answer": 1,
+        "explanation": "The verifier goes later, on the back channel, to /token."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can't an attacker who sees the challenge work out the verifier?",
+        "options": [
+          "The challenge is encrypted with AES",
+          "The verifier changes every second",
+          "The challenge is never logged",
+          "SHA-256's preimage resistance"
+        ],
+        "answer": 3,
+        "explanation": "From Lesson 9.1."
+      },
+      {
+        "type": "choice",
+        "prompt": "The challenge contains + or /. What went wrong?",
+        "options": [
+          "You used base64.b64encode, not urlsafe_b64encode",
+          "You left out .rstrip(\"=\") at the end",
+          "You mistyped one character of the verifier",
+          "You hashed with SHA-1 instead of SHA-256"
+        ],
+        "answer": 0,
+        "explanation": "A trailing = would mean .rstrip(\"=\") is missing."
+      }
+    ],
+    "Part 5: Name the roles and pick the protocols": [
+      {
+        "type": "choice",
+        "prompt": "In the partner-portal login, which is the service provider?",
+        "options": [
+          "Northstar's identity provider",
+          "Northstar's calendar API",
+          "The partner portal",
+          "The researcher's browser"
+        ],
+        "answer": 2,
+        "explanation": "In OIDC terms it's the relying party."
+      },
+      {
+        "type": "choice",
+        "prompt": "Is this SSO inside one organization or federation?",
+        "options": [
+          "Federation, trusting Northstar's IdP signing key",
+          "SSO inside one organization, on one shared domain",
+          "Neither: the partner portal checks her password",
+          "SSO inside the partner's organization only"
+        ],
+        "answer": 0,
+        "explanation": "The login crosses from Northstar into another organization."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which protocols fit the login and the calendar access?",
+        "options": [
+          "OAuth for the login; SAML for the calendar",
+          "OAuth for both the login and the calendar",
+          "SAML or OIDC for the login; OAuth for the calendar",
+          "SAML for both the login and the calendar"
+        ],
+        "answer": 2,
+        "explanation": "OAuth authorizes resource access; it doesn't prove who logged in."
+      },
+      {
+        "type": "choice",
+        "prompt": "For the calendar access, which is the authorization server?",
+        "options": [
+          "Northstar's identity provider",
+          "The partner portal",
+          "The calendar API",
+          "The researcher"
+        ],
+        "answer": 0,
+        "explanation": "The partner portal is the client, the calendar API the resource server, the researcher the resource owner."
+      }
+    ],
+    "Part 6: Explain the classic mistake": [
+      {
+        "type": "choice",
+        "prompt": "Why is plain OAuth wrong for a \"Sign in with Northstar\" button?",
+        "options": [
+          "OAuth can't run in a browser, only on a server",
+          "OAuth tokens expire too quickly to keep a session",
+          "OAuth needs the user's password sent to the app",
+          "An access token proves resource access, not who the user is"
+        ],
+        "answer": 3,
+        "explanation": "An attacker can hand your app a victim's token obtained through another app."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which ID token claims should the app check before trusting it?",
+        "options": [
+          "name, email, picture and locale",
+          "aud, iss, exp and nonce",
+          "given_name, family_name, nickname and website",
+          "phone_number, address, birthdate and zoneinfo"
+        ],
+        "answer": 1,
+        "explanation": "Use OpenID Connect, whose ID token is a signed proof of identity meant for login."
+      },
+      {
+        "type": "self",
+        "prompt": "Write three or four sentences explaining the classic mistake and what to use instead.",
+        "expected": "Plain OAuth proves the app got resource access, not who the user is or which app the token was issued to, so an attacker can hand your app a victim's access token obtained through another app and be logged in as the victim. Use OpenID Connect, whose ID token is a signed proof of identity meant for login, and check its aud, iss, exp and nonce.",
+        "explanation": "Compare with the Part 6 answer."
+      }
+    ]
+  }
+}

@@ -1,0 +1,377 @@
+{
+  "lesson": "pki",
+  "sections": {
+    "Certificates and authorities": [
+      {
+        "type": "choice",
+        "prompt": "What stops an attacker from keeping a real certificate's name and swapping in their own public key?",
+        "options": [
+          "The issuer's signature, which covers the name and key together",
+          "The certificate's serial number, which is tied to the key",
+          "The validity dates, which change when the key is replaced",
+          "The SAN, which lists the public key next to each name"
+        ],
+        "answer": 0,
+        "explanation": "Swapping the key invalidates the signature, and the attacker can't re-sign without the CA's private key."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does Northstar sign server certificates with an intermediate CA, not the root?",
+        "options": [
+          "Because a root CA's key is too short to sign server certificates",
+          "To keep the root's key offline, and replace a compromised intermediate easily",
+          "Because clients only accept certificates that are two levels deep",
+          "To make each server certificate valid for twice as long as the root"
+        ],
+        "answer": 1,
+        "explanation": "If the intermediate key is compromised, Northstar replaces it without reinstalling the root everywhere."
+      },
+      {
+        "type": "choice",
+        "prompt": "A certificate's SAN is portal.lab.test, but a client connecting to admin.lab.test is shown it. Should the client accept?",
+        "options": [
+          "Yes: both names are in the same lab.test domain",
+          "Yes: the signature chains to a trusted root",
+          "No: lab.test names can never be in a certificate",
+          "No: it's valid only for the names in its SAN"
+        ],
+        "answer": 3,
+        "explanation": "Accepting it would let whoever holds the certificate impersonate admin.lab.test."
+      }
+    ],
+    "PKI and trust stores": [
+      {
+        "type": "choice",
+        "prompt": "A server sends only its own certificate. Some visitors see a trust error and others don't. Why?",
+        "options": [
+          "Some clients already hold the missing intermediate, cached from another site",
+          "Some clients ignore certificate errors on servers that use port 443",
+          "The server sends a different certificate to each of its visitors",
+          "Some visitors have the server's private key in their trust store"
+        ],
+        "answer": 0,
+        "explanation": "The server should send the full chain so no client has to rely on a cache."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does it mean, concretely, for your system to trust 120 CAs?",
+        "options": [
+          "Each one can issue certificates only for its own country's sites",
+          "Your system checks all 120 before it accepts any certificate",
+          "Any of them can issue a certificate it will accept for any name",
+          "Only the CA that issued a site's first certificate can renew it"
+        ],
+        "answer": 2,
+        "explanation": "A breach of any one, as with DigiNotar, can produce certificates your system believes."
+      },
+      {
+        "type": "choice",
+        "prompt": "An \"IT optimization tool\" asks to install its own root certificate to \"speed up secure connections\". What should you suspect?",
+        "options": [
+          "Interception: it could issue trusted certificates for any site",
+          "A slow tool that needs a root to read its own update files",
+          "A harmless cache that only stores certificates locally",
+          "A licence check that needs a root to confirm your copy"
+        ],
+        "answer": 0,
+        "explanation": "Speed is not a reason to trust a new CA; that's exactly the access an attacker wants."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who should fix the trust error from a missing intermediate?",
+        "options": [
+          "Each visitor, by adding the intermediate",
+          "The root CA, by reissuing the root",
+          "The server, by sending the full chain",
+          "The browser maker, by trusting more CAs"
+        ],
+        "answer": 2,
+        "explanation": "Then no client has to have cached the intermediate."
+      }
+    ],
+    "Expiry and revocation": [
+      {
+        "type": "choice",
+        "prompt": "A certificate's signature and dates are valid, yet verification fails with \"certificate revoked\". What happened?",
+        "options": [
+          "The CA revoked it, and verification checked the CRL",
+          "The certificate expired a day before it was checked",
+          "The intermediate's key was replaced since issue",
+          "The client's clock was set to the wrong time zone"
+        ],
+        "answer": 0,
+        "explanation": "Here, it was revoked after a key compromise."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is that revoked certificate still dangerous in a thief's hands?",
+        "options": [
+          "The thief can remove its serial from the CA's CRL",
+          "Revoked certificates become valid again after a day",
+          "The thief can use it to sign new root certificates",
+          "It looks genuine to any client that doesn't check revocation"
+        ],
+        "answer": 3,
+        "explanation": "The signature and dates are still valid."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does revoking one certificate not affect the others that CA issued?",
+        "options": [
+          "The CA reissues all its other certificates at once",
+          "Revocation lists a specific serial number, not the CA",
+          "The other certificates use a different root CA",
+          "Only expired certificates are listed on a CRL"
+        ],
+        "answer": 1,
+        "explanation": "Every other certificate the CA signed still chains and verifies normally."
+      },
+      {
+        "type": "choice",
+        "prompt": "How do short-lived certificates reduce the reliance on revocation?",
+        "options": [
+          "A short lifetime caps the damage window if a key is stolen",
+          "Short-lived certificates can't be stolen in the first place",
+          "Clients check revocation more often for short-lived ones",
+          "Short-lived certificates are issued without a private key"
+        ],
+        "answer": 0,
+        "explanation": "A compromise is self-limiting even when a client never sees the revocation."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Read the chain you built": [
+      {
+        "type": "choice",
+        "prompt": "How do the root's subject and issuer compare?",
+        "options": [
+          "The issuer is the intermediate",
+          "They are identical",
+          "The issuer is empty",
+          "They differ only in CN"
+        ],
+        "answer": 1,
+        "explanation": "A root signs itself."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is the CN of the intermediate's issuer?",
+        "accepted": [
+          "Northstar Lab Root CA",
+          "CN = Northstar Lab Root CA"
+        ],
+        "explanation": "C = US, O = Northstar Lab, CN = Northstar Lab Root CA."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why isn't the intermediate listed in ca/index.txt?",
+        "options": [
+          "The intermediate was revoked and removed from the file",
+          "index.txt only lists certificates that are still valid",
+          "The intermediate was signed by itself, like the root",
+          "The root signed it, and index.txt lists what the Issuing CA signed"
+        ],
+        "answer": 3,
+        "explanation": "After the worked examples, index.txt holds R 1000 portal.lab.test and V 1001 mail.lab.test."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which certificate does index.txt mark R after the worked examples?",
+        "options": [
+          "1000 portal.lab.test",
+          "1001 mail.lab.test",
+          "1002 files.lab.test",
+          "The Issuing CA itself"
+        ],
+        "answer": 0,
+        "explanation": "It was revoked in the revocation example."
+      },
+      {
+        "type": "choice",
+        "prompt": "index.txt shows extra lines and higher serials. What does that mean?",
+        "options": [
+          "The CA database is corrupted",
+          "Someone else used your lab CA",
+          "You issued certificates more than once",
+          "The root was reissued with new serials"
+        ],
+        "answer": 2,
+        "explanation": "Match each serial to its subject, or start clean."
+      }
+    ],
+    "Part 2: Issue a certificate with two names": [
+      {
+        "type": "fill",
+        "prompt": "What serial does files.crt get?",
+        "accepted": [
+          "1002",
+          "serial=1002"
+        ],
+        "explanation": "The next serial after mail.crt."
+      },
+      {
+        "type": "choice",
+        "prompt": "What notAfter date should files.crt show?",
+        "options": [
+          "One day after you ran it",
+          "90 days after you ran it",
+          "The same date as mail.crt",
+          "The root's own notAfter date"
+        ],
+        "answer": 0,
+        "explanation": "-days 1 replaced the default 90."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which names should its SAN list?",
+        "options": [
+          "DNS:files.lab.test only",
+          "DNS:backup.lab.test, DNS:admin.lab.test",
+          "DNS:files.lab.test, DNS:backup.lab.test",
+          "DNS:files.lab.test, DNS:portal.lab.test"
+        ],
+        "answer": 2,
+        "explanation": "One SAN carries two names."
+      },
+      {
+        "type": "choice",
+        "prompt": "files.crt is empty. What do you do?",
+        "options": [
+          "Rerun the openssl ca line without 2>/dev/null to see its error",
+          "Rerun the CSR step with -days 90 in place of -days 1",
+          "Delete ca/index.txt and start the lab CA again",
+          "Copy mail.crt to files.crt and continue"
+        ],
+        "answer": 0,
+        "explanation": "2>/dev/null hides the error."
+      }
+    ],
+    "Part 3: Check which names it covers": [
+      {
+        "type": "choice",
+        "prompt": "Which name fails -verify_hostname?",
+        "options": [
+          "files.lab.test",
+          "backup.lab.test",
+          "None of the three",
+          "admin.lab.test"
+        ],
+        "answer": 3,
+        "explanation": "Only the names in the SAN count."
+      },
+      {
+        "type": "fill",
+        "prompt": "What exit status does the failing name give?",
+        "accepted": [
+          "2",
+          "exit 2"
+        ],
+        "explanation": "The other two give exit 0."
+      },
+      {
+        "type": "fill",
+        "prompt": "What error number does the hostname mismatch give?",
+        "accepted": [
+          "62",
+          "error 62"
+        ],
+        "explanation": "error 62 at 0 depth lookup: hostname mismatch."
+      },
+      {
+        "type": "choice",
+        "prompt": "You get certificate has expired (error 10). What does it mean?",
+        "options": [
+          "-untrusted inter.crt is missing",
+          "A day has passed since Part 2",
+          "You're in the wrong folder",
+          "The root's key was replaced"
+        ],
+        "answer": 1,
+        "explanation": "Error 20 means -untrusted inter.crt is missing or you're in the wrong folder."
+      }
+    ],
+    "Part 4: See where trust comes from": [
+      {
+        "type": "fill",
+        "prompt": "What error number does verification fail with?",
+        "accepted": [
+          "20",
+          "error 20"
+        ],
+        "explanation": "unable to get local issuer certificate, at depth 1, exit 2."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does a correct chain fail here?",
+        "options": [
+          "Nothing in the system trust store issued it, so it has no anchor",
+          "The block left out -untrusted, so the intermediate is missing",
+          "The certificate expired a day after it was issued in Part 2",
+          "The system trust store rejects certificates for lab.test names"
+        ],
+        "answer": 0,
+        "explanation": "The block leaves out -CAfile, so openssl uses the system trust store."
+      },
+      {
+        "type": "choice",
+        "prompt": "If it passes, what does that mean?",
+        "options": [
+          "The system trust store already holds every lab root",
+          "Northstar's root was added to this system's trust store",
+          "openssl skipped verification because -CAfile was missing",
+          "The intermediate is a trust anchor on every system"
+        ],
+        "answer": 1,
+        "explanation": "The very decision the lesson warns about."
+      }
+    ],
+    "Part 5: Revoke a second certificate": [
+      {
+        "type": "fill",
+        "prompt": "What error number do portal.crt and mail.crt fail with?",
+        "accepted": [
+          "23",
+          "error 23"
+        ],
+        "explanation": "certificate revoked, exit 2."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does ca/index.txt show for the three certificates?",
+        "options": [
+          "R, V, V",
+          "V, V, R",
+          "R, R, R",
+          "R, R, V"
+        ],
+        "answer": 3,
+        "explanation": "Serials 1000 and 1001 are revoked; 1002 is valid."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does files.crt still pass?",
+        "options": [
+          "The CRL lists serials 1000 and 1001 only",
+          "files.crt was issued after the CRL was made",
+          "files.crt chains to a different root CA",
+          "CRLs only apply to certificates over a day old"
+        ],
+        "answer": 0,
+        "explanation": "The CRL distrusts individual certificates, not the CA."
+      },
+      {
+        "type": "choice",
+        "prompt": "ERROR:Already revoked, serial number 1001. What do you do?",
+        "options": [
+          "Delete ca/index.txt and start again",
+          "Revoke serial 1002 in its place",
+          "Rerun the -gencrl line and the loop",
+          "Reissue mail.crt and revoke it again"
+        ],
+        "answer": 2,
+        "explanation": "You ran this part before; the database already marks it R."
+      }
+    ]
+  }
+}

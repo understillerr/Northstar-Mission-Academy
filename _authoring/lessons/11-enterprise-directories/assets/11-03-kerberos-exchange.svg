@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The three Kerberos exchanges. jlee proves the password to the KDC and gets a TGT sealed with the krbtgt key. jlee shows the TGT to the KDC and gets a service ticket sealed with svc-sql's key. jlee presents the service ticket to the SQL service, which opens it with its own key. jlee can't open either ticket.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="420" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Kerberos: two trips to the KDC, then one to the service</text>
+<rect x="30" y="60" width="190" height="330" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="125.0" y="221.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">jlee's computer</text>
+<text x="125.0" y="239.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">client</text>
+<rect x="620" y="60" width="250" height="210" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="745.0" y="152.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">KDC (domain controller)</text>
+<text x="745.0" y="170.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">holds the krbtgt key</text>
+<text x="745.0" y="188.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">and every account's key</text>
+<rect x="620" y="300" width="250" height="90" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="745.0" y="341.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">SQL service</text>
+<text x="745.0" y="359.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">runs as svc-sql</text>
+<line x1="224" y1="95" x2="616" y2="95" stroke="#175cd3" stroke-width="2" marker-end="url(#arb)"/>
+<text x="420" y="87" font-size="12" text-anchor="middle" font-weight="normal" fill="#175cd3">1  AS-REQ: pre-authentication from the password</text>
+<line x1="616" y1="140" x2="224" y2="140" stroke="#175cd3" stroke-width="2" marker-end="url(#arb)"/>
+<text x="420" y="132" font-size="12" text-anchor="middle" font-weight="normal" fill="#175cd3">TGT, sealed with the krbtgt key</text>
+<line x1="224" y1="195" x2="616" y2="195" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="420" y="187" font-size="12" text-anchor="middle" font-weight="normal" fill="#344054">2  TGS-REQ: the TGT + a request for MSSQLSvc</text>
+<line x1="616" y1="240" x2="224" y2="240" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="420" y="232" font-size="12" text-anchor="middle" font-weight="normal" fill="#344054">service ticket, sealed with svc-sql's key</text>
+<line x1="224" y1="345" x2="616" y2="345" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<text x="420" y="337" font-size="12" text-anchor="middle" font-weight="normal" fill="#067647">3  AP-REQ: the service ticket, opened with svc-sql's key</text>
+</svg>

@@ -1,0 +1,275 @@
+{
+  "lesson": "threat-intelligence",
+  "sections": {
+    "Intelligence requirements": [
+      {
+        "type": "choice",
+        "prompt": "PIR-1's answer date is November 18, but pwalsh's decision is about November 20. Why the earlier date?",
+        "options": [
+          "The decision needs time to carry out before November 20",
+          "Reports are only published on weekdays before a deadline",
+          "The vendor's advisory is due on November 18 exactly",
+          "Answer dates are always set two days before by policy"
+        ],
+        "answer": 0,
+        "explanation": "Someone has to change the expiry, recheck the control and tell the people affected."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's the difference between PIR-3's GAP line and \"nothing in this report\"?",
+        "options": [
+          "GAP means the report was late; the other means it arrived on time",
+          "GAP means the source is unreliable; the other means it is reliable",
+          "They mean the same thing, worded for different readers",
+          "GAP means no source was ever chosen; the other means sources had nothing this time"
+        ],
+        "answer": 3,
+        "explanation": "One is a planning failure, the other is normal."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which five parts does a good requirement have?",
+        "options": [
+          "A topic, a threat actor, a severity, a CVE and a due date",
+          "A narrow question, the decision, a decider, a deadline before it, and sources",
+          "A report ID, a source grade, a confidence level, a reader and a tag",
+          "A question, an IOC list, a TLP label, a feed and a review date"
+        ],
+        "answer": 1,
+        "explanation": "\"Is payroll phishing a threat?\" has no decision, decider or deadline."
+      }
+    ],
+    "Lifecycle and levels": [
+      {
+        "type": "choice",
+        "prompt": "R2 lists addresses that replayed stolen credentials. Why route it to SOC tools rather than pwalsh?",
+        "options": [
+          "As a list of addresses it's data for automated matching",
+          "pwalsh's requirement doesn't concern the VPN at all",
+          "Addresses are classified and can't go to managers",
+          "SOC tools are the only consumers allowed raw reports"
+        ],
+        "answer": 0,
+        "explanation": "pwalsh needs the conclusion drawn from it, which comes through analysis."
+      },
+      {
+        "type": "choice",
+        "prompt": "PIR-1's feedback sends work back to collection. Which lifecycle step produced that request?",
+        "options": [
+          "Collection",
+          "Evaluation",
+          "Processing",
+          "Dissemination"
+        ],
+        "answer": 1,
+        "explanation": "pwalsh's feedback said the warning had no source."
+      },
+      {
+        "type": "choice",
+        "prompt": "Without that step, what would happen?",
+        "options": [
+          "The report would be graded A1 automatically",
+          "RSX would stop sending reports to Northstar",
+          "C1 would expire before pwalsh saw any report",
+          "The next report would arrive with the same gap"
+        ],
+        "answer": 3,
+        "explanation": "The C1 decision would be made on an unsourced warning or not at all."
+      }
+    ],
+    "Reliability and confidence": [
+      {
+        "type": "choice",
+        "prompt": "R5 cites three sources. Why does the script count one origin?",
+        "options": [
+          "All three derive from S3, the vendor blog",
+          "Two of the sources are graded F and ignored",
+          "The script only counts sources from this week",
+          "Two of the sources are duplicates of each other"
+        ],
+        "answer": 0,
+        "explanation": "S4, S5 and S6 all lead to S3, so \"confirmed by other sources\" isn't true."
+      },
+      {
+        "type": "choice",
+        "prompt": "J2 is \"very unlikely\" with \"low confidence\". What does \"very unlikely\" mean?",
+        "options": [
+          "Roughly a 1 to 5 percent chance",
+          "Roughly a 20 to 45 percent chance",
+          "Roughly a 5 to 20 percent chance",
+          "No chance at all while C1 holds"
+        ],
+        "answer": 2,
+        "explanation": "We don't expect the operators to get back in through the VPN while C1 holds."
+      },
+      {
+        "type": "choice",
+        "prompt": "And what does \"low confidence\" mean there?",
+        "options": [
+          "The basis is weak, so new evidence could change it quickly",
+          "The event is less likely than the range suggests",
+          "The analyst disagrees with the likelihood estimate",
+          "The source was rated unreliable on the Admiralty scale"
+        ],
+        "answer": 0,
+        "explanation": "The estimate rests on an unsourced warning and no direct reporting."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Close a collection gap": [
+      {
+        "type": "choice",
+        "prompt": "What replaces PIR-3's GAP line?",
+        "options": [
+          "items: R6; answered from: LIMS vendor advisories",
+          "GAP closed; PIR-3 answered by LIMS vendor advisories",
+          "nothing in this report; still collecting from: LIMS vendor advisories",
+          "no collection source planned for this requirement"
+        ],
+        "answer": 2,
+        "explanation": "The item list is still none."
+      },
+      {
+        "type": "choice",
+        "prompt": "What changed and what didn't?",
+        "options": [
+          "PIR-3 now has a planned source, but dana still has no answer",
+          "PIR-3 is answered, so dana can decide right away",
+          "Nothing changed, since the report is the same",
+          "The GAP moved from PIR-3 to PIR-1 instead"
+        ],
+        "answer": 0,
+        "explanation": "The next reports need watching before December 15."
+      }
+    ],
+    "Part 2: Regrade after a derivation changes": [
+      {
+        "type": "fill",
+        "prompt": "What grade does R5 get now?",
+        "accepted": [
+          "C1",
+          "R5 C1"
+        ],
+        "explanation": "Fairly reliable / Confirmed by other sources."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which independent origins does it count?",
+        "options": [
+          "S3 (F) only",
+          "S4, S5 and S6",
+          "S3, S4 and S5",
+          "S3 (F) and S4 (C)"
+        ],
+        "answer": 3,
+        "explanation": "3 source(s) cited, 2 independent origin(s)."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the rating change?",
+        "options": [
+          "A fourth source was added to R5",
+          "Only the derivation record changed",
+          "S3 was regraded from F to C",
+          "The Admiralty scale file changed"
+        ],
+        "answer": 1,
+        "explanation": "Recording where each source got its information matters as much as recording the source."
+      }
+    ],
+    "Part 3: Lint a draft": [
+      {
+        "type": "choice",
+        "prompt": "What does line 2 report?",
+        "options": [
+          "MIXES \"high confidence\" with \"probably\"",
+          "ok: no estimative terms mixed",
+          "MIXES \"likely\" with \"moderate confidence\"",
+          "MISSING a likelihood range"
+        ],
+        "answer": 0,
+        "explanation": "Lines 1 and 3 are ok."
+      },
+      {
+        "type": "choice",
+        "prompt": "How should line 2 be fixed?",
+        "options": [
+          "Replace \"probably\" with \"likely\" so the words agree",
+          "Split it: a likelihood statement, then a confidence statement with its basis",
+          "Delete \"high confidence\" and keep the likelihood only",
+          "Move it to the end so it reads as the recommendation"
+        ],
+        "answer": 1,
+        "explanation": "Each line should express one kind of uncertainty."
+      }
+    ],
+    "Part 4: Write a requirement for R6": [
+      {
+        "type": "choice",
+        "prompt": "What does PIR-4 add to the triage?",
+        "options": [
+          "An answer date of 2026-11-18 and items: R5",
+          "A GAP line for payroll phishing",
+          "A second decider for PIR-1",
+          "An answer date of 2026-11-20 and items: R6"
+        ],
+        "answer": 3,
+        "explanation": "The Answers no requirement line is gone."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many days from November 9 to PIR-4's answer date?",
+        "accepted": [
+          "11",
+          "11 days"
+        ],
+        "explanation": "November 20."
+      },
+      {
+        "type": "choice",
+        "prompt": "The routing table sends R6, a ttp, to defenders as tactical intelligence. Why is that only a starting point?",
+        "options": [
+          "The people who act on PIR-4 are pwalsh and the payroll staff",
+          "ttp items should always go to strategic readers",
+          "Defenders can't use mail rules for phishing",
+          "R6 answers no requirement, so it has no consumer"
+        ],
+        "answer": 0,
+        "explanation": "It's right for jlee's mail rules."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is \"Is payroll phishing a threat?\" a poor requirement?",
+        "options": [
+          "It has too many collection sources",
+          "It names a ttp instead of an IOC",
+          "It has no decision, decider or deadline",
+          "It is too narrow to answer"
+        ],
+        "answer": 2,
+        "explanation": "It would sort the report without changing anything."
+      }
+    ],
+    "Part 5: Write the answer to pwalsh": [
+      {
+        "type": "choice",
+        "prompt": "Which line would the lint flag?",
+        "options": [
+          "We judge with moderate confidence that a return is likely",
+          "A return through the VPN while C1 holds is unlikely",
+          "Our confidence is low, resting on one unsourced warning",
+          "We recommend a decision on extending C1 by November 18"
+        ],
+        "answer": 0,
+        "explanation": "Confidence and likelihood in one sentence: split it."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your three-line answer to PIR-1.",
+        "expected": "Line 1 gives the two judgments' likelihoods with their ICD 203 words and ranges; line 2 gives the two confidence levels and their basis; line 3 gives the recommendation on extending C1. All three print ok.",
+        "explanation": "If a MIXES line appears, move one of the words into its own sentence on its own line."
+      }
+    ]
+  }
+}

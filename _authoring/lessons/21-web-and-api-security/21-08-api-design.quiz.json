@@ -1,0 +1,299 @@
+{
+  "lesson": "api-design",
+  "sections": {
+    "API inventory and versions": [
+      {
+        "type": "choice",
+        "prompt": "Why does each of the three views of the API miss something?",
+        "options": [
+          "Only documentation is ever accurate for an API",
+          "Traffic logs never show undocumented routes",
+          "Code can't reveal routes that were never documented",
+          "Code, documentation and traffic each show a different truth"
+        ],
+        "answer": 3,
+        "explanation": "What can be answered, what's intended, and what's used."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which view alone revealed the v0 client?",
+        "options": [
+          "Code",
+          "Traffic",
+          "Documentation",
+          "The OpenAPI file"
+        ],
+        "answer": 1,
+        "explanation": "Paths that no longer exist only show up in traffic."
+      },
+      {
+        "type": "choice",
+        "prompt": "Version 1 was kept only for the old mobile app. Why is that more dangerous?",
+        "options": [
+          "Nobody reviews it, so version 2's fixes never reached it",
+          "The old app sends passwords in plain text",
+          "Mobile apps can't use version 2 at all",
+          "It runs on a separate, unpatched server"
+        ],
+        "answer": 0,
+        "explanation": "It served another user's record to anyone who knew the path."
+      }
+    ],
+    "REST, GraphQL and consumption": [
+      {
+        "type": "choice",
+        "prompt": "The profile returned password_hash, and nothing displays it. Why is that a finding?",
+        "options": [
+          "Password hashes break the profile's JSON",
+          "Anyone calling the API sees every property returned",
+          "The UI shows it in the page source",
+          "It makes the response too large"
+        ],
+        "answer": 1,
+        "explanation": "A hash can be attacked offline."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can't a GraphQL depth limit stand in for authorization?",
+        "options": [
+          "Depth limits are only checked after the query runs",
+          "GraphQL servers ignore depth on authorized queries",
+          "Authorization makes depth limits unnecessary",
+          "A shallow query for someone else's record is still IDOR"
+        ],
+        "answer": 3,
+        "explanation": "Depth controls cost; authorization in each resolver controls access."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why read 65,537 bytes when the limit is 65,536?",
+        "options": [
+          "To know the limit was exceeded",
+          "To include the closing brace",
+          "To leave room for headers",
+          "To round up to a full page"
+        ],
+        "answer": 0,
+        "explanation": "If that extra byte arrives, the response is too large."
+      },
+      {
+        "type": "choice",
+        "prompt": "In Python, why did rows=True pass the first consumer's check?",
+        "options": [
+          "True is converted to 100",
+          "JSON true is a string",
+          "A bool is an int in Python",
+          "The check skips booleans"
+        ],
+        "answer": 2,
+        "explanation": "Checking the exact type closes the gap."
+      }
+    ],
+    "OWASP API Security Top 10": [
+      {
+        "type": "choice",
+        "prompt": "API1 and API5 are both authorization failures. What's the difference?",
+        "options": [
+          "API1 is which objects; API5 is which operations",
+          "API1 is reads; API5 is writes",
+          "API1 is REST; API5 is GraphQL",
+          "API1 is users; API5 is administrators"
+        ],
+        "answer": 0,
+        "explanation": "mpatel reading dana's record versus a researcher calling the admin users function."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why show categories with no lab finding on the map?",
+        "options": [
+          "It makes the map look complete",
+          "OWASP requires all ten rows",
+          "It shows what wasn't tested",
+          "Empty rows mean no risk exists"
+        ],
+        "answer": 2,
+        "explanation": "The gaps become the next items to test."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which category still has nothing after Part 3?",
+        "options": [
+          "API2",
+          "API4",
+          "API1",
+          "API9"
+        ],
+        "answer": 0,
+        "explanation": "Authentication."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Updating with the allowlist": [
+      {
+        "type": "choice",
+        "prompt": "What does the second update return?",
+        "options": [
+          "Her profile with the new email",
+          "{\"error\": \"not found\"}",
+          "Her profile, email unchanged, no error",
+          "fields not writable: email"
+        ],
+        "answer": 3,
+        "explanation": "Writable is narrower than readable."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would changing email need?",
+        "options": [
+          "An admin session",
+          "Its own checked process",
+          "A GraphQL mutation",
+          "Version 1 of the API"
+        ],
+        "answer": 1,
+        "explanation": "Not this endpoint."
+      }
+    ],
+    "Part 2: Measuring your own query's depth": [
+      {
+        "type": "fill",
+        "prompt": "What depth does your query have?",
+        "accepted": [
+          "4",
+          "four"
+        ],
+        "explanation": "researcher, records, owner, name."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does depth.py do at depth 4?",
+        "options": [
+          "Runs it",
+          "Refuses it",
+          "Warns, then runs it",
+          "Truncates it"
+        ],
+        "answer": 0,
+        "explanation": "It refuses only depths above 4."
+      },
+      {
+        "type": "choice",
+        "prompt": "How should a real server set its limit?",
+        "options": [
+          "From the OWASP API Top 10 default",
+          "From the deepest query its own clients need",
+          "At 4, the same as the lab's script",
+          "As low as possible, such as 1"
+        ],
+        "answer": 1,
+        "explanation": "Set from real need."
+      }
+    ],
+    "Part 3: Updating the coverage map": [
+      {
+        "type": "choice",
+        "prompt": "What does the count rise to?",
+        "options": [
+          "8 of 10",
+          "10 of 10",
+          "7 of 10",
+          "9 of 10"
+        ],
+        "answer": 3,
+        "explanation": "From 8."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does API4 stay on the open list?",
+        "options": [
+          "One limit is partial coverage",
+          "The row limit failed its test",
+          "API4 needs two lab findings",
+          "The copy didn't change API4"
+        ],
+        "answer": 0,
+        "explanation": "Request rates, upload sizes and query cost are still untested."
+      }
+    ],
+    "Part 4: Testing the careful consumer's type check": [
+      {
+        "type": "choice",
+        "prompt": "What does consume.py do with /bad?",
+        "options": [
+          "Refuses it as out of range",
+          "Refuses it as too large",
+          "Accepts it as rows=True",
+          "Crashes with a traceback"
+        ],
+        "answer": 2,
+        "explanation": "A bool is an int."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does consume_v2.py say?",
+        "options": [
+          "rows out of range: True",
+          "accepted rows=True",
+          "refused: admin field missing",
+          "Connection refused"
+        ],
+        "answer": 0,
+        "explanation": "type(...) is not int closes the gap."
+      },
+      {
+        "type": "fill",
+        "prompt": "What should each grep -c line print?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "Showing each sed matched."
+      }
+    ],
+    "Part 5: Writing the inventory entry for version 1": [
+      {
+        "type": "choice",
+        "prompt": "Who still calls version 1 in the access log?",
+        "options": [
+          "mobile-1.0",
+          "The web dashboard",
+          "mobile-1.2",
+          "No client at all"
+        ],
+        "answer": 2,
+        "explanation": "mobile-1.0 calls /api/v0/export."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which categories does version 1's risk fall under?",
+        "options": [
+          "API1 and API9",
+          "API1 and API5",
+          "API4 and API9",
+          "API2 and API10"
+        ],
+        "answer": 0,
+        "explanation": "No owner check, and undocumented."
+      },
+      {
+        "type": "choice",
+        "prompt": "How should the Sunset date relate to the Deprecation date?",
+        "options": [
+          "At least a year after it",
+          "Before it, so clients notice",
+          "The same day, always",
+          "No earlier than it"
+        ],
+        "answer": 3,
+        "explanation": "And because version 1 leaks records, don't wait out a long notice period."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your inventory entry.",
+        "expected": "Owner: the records API team, with a named person confirmed with jdoe; an entry with no owner is a finding in itself. Consumers: mobile-1.2, two calls on November 18; mobile-1.0 calls /api/v0/export, a different path. Data: whole records, including other users' records. Risk and evidence: version 1 never checks the record's owner (API1), and it's undocumented (API9); the found service returned dana's record to mpatel. Dates: a Deprecation header from the day it's announced and a Sunset date no earlier than that. Retirement plan: because version 1 leaks other users' records, don't wait out a long notice period; add the owner check now or retire it at once, tell the mobile-1.2 owners, answer 410 Gone with a pointer to version 2 after the Sunset date, and watch the access log for further version 1 calls.",
+        "explanation": "Owner, consumers, data, risk with evidence, dates, retirement plan."
+      }
+    ]
+  }
+}

@@ -1,0 +1,348 @@
+{
+ "lesson": "processes-and-memory",
+ "sections": {
+  "Processes, threads and scheduling": [
+   {
+    "type": "choice",
+    "prompt": "You run the same program twice. How many programs and how many processes are involved?",
+    "options": [
+     "Two programs, two processes",
+     "One program, one process",
+     "One program, two processes",
+     "Two programs, one process"
+    ],
+    "answer": 2,
+    "explanation": "The file on disk is a single program. Each run is a separate process with its own PID and memory."
+   },
+   {
+    "type": "choice",
+    "prompt": "Two threads in one process, and two separate processes, each run the same buggy code. Where can one copy's bug corrupt the other copy's data?",
+    "options": [
+     "The two threads, because they share the process's memory",
+     "The two processes, because they share one PID",
+     "Both cases, because the code is the same",
+     "Neither, because the scheduler keeps them apart"
+    ],
+    "answer": 0,
+    "explanation": "Threads in one process share its memory. Separate processes have separate address spaces and don't share memory by default."
+   },
+   {
+    "type": "choice",
+    "prompt": "In ps output, what does the PPID column tell an incident responder?",
+    "options": [
+     "How long the process has run",
+     "Which user the process runs as",
+     "How many threads the process has",
+     "Which process started this one"
+    ],
+    "answer": 3,
+    "explanation": "The parent PID lets a responder build the process tree and spot unusual parents, such as a document editor starting a shell."
+   },
+   {
+    "type": "fill",
+    "prompt": "In the STAT column of ps, which first letter means the process is sleeping?",
+    "accepted": [
+     "S",
+     "S (sleeping)"
+    ],
+    "explanation": "S is sleeping. R is running or ready, D is an uninterruptible sleep, T is stopped and Z is a zombie."
+   }
+  ],
+  "Virtual memory": [
+   {
+    "type": "choice",
+    "prompt": "Two processes both use the virtual address 7fff4371a000. Do they see the same data?",
+    "options": [
+     "Yes: a virtual address names one fixed place in RAM",
+     "No: each address space maps it to different physical memory",
+     "Yes, but only when both run as the same user",
+     "No: one of the two processes would crash first"
+    ],
+    "answer": 1,
+    "explanation": "Each process has its own address space, and the same virtual address is translated to different physical memory for each."
+   },
+   {
+    "type": "choice",
+    "prompt": "A process shows a VmSize of 2 GB and a VmRSS of 50 MB. What does that tell you?",
+    "options": [
+     "It reserved far more than it uses; about 50 MB is in RAM",
+     "It is leaking memory at a rate of about 2 GB",
+     "It has 2 GB in RAM and 50 MB out in swap",
+     "Its VmRSS figure must have been misread"
+    ],
+    "answer": 0,
+    "explanation": "VmSize is the virtual memory mapped; VmRSS is what is actually in physical RAM. The kernel only provides physical pages when they are used."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does ASLR make some attacks harder?",
+    "options": [
+     "It encrypts the stack so attackers cannot read it",
+     "The stack, heap and library addresses change on each run",
+     "It stops any page from being readable and writable",
+     "It moves a process's memory out to swap at random"
+    ],
+    "answer": 1,
+    "explanation": "Attackers often need to know where something sits in memory. ASLR places those regions at different addresses each run, so they can't be predicted."
+   },
+   {
+    "type": "fill",
+    "prompt": "On the system used for this lesson, how many bytes is one memory page (getconf PAGESIZE)?",
+    "accepted": [
+     "4096",
+     "4,096"
+    ],
+    "explanation": "A page is 4,096 bytes (4 KB) on that system."
+   }
+  ],
+  "Stack, heap and allocation": [
+   {
+    "type": "choice",
+    "prompt": "Where are a function's local variables stored, and what happens to that memory when the function returns?",
+    "options": [
+     "On the heap; the program has to free them",
+     "In registers; they are copied out to swap",
+     "On the heap; the kernel frees them at exit",
+     "On the stack; the block is popped and reused"
+    ],
+    "answer": 3,
+    "explanation": "Each call pushes a block with the local variables and the return address; when the function returns, the block is popped and later calls reuse it."
+   },
+   {
+    "type": "choice",
+    "prompt": "A program frees a block of heap memory and then keeps writing to it. Why is that dangerous?",
+    "options": [
+     "The heap may already have given it to something else",
+     "Freed memory is moved onto the stack of the thread",
+     "Writing to freed memory always crashes at once",
+     "The kernel turns the block into executable code"
+    ],
+    "answer": 0,
+    "explanation": "That is a use-after-free: the write can corrupt other data or the heap's own bookkeeping, which can become a security bug."
+   },
+   {
+    "type": "choice",
+    "prompt": "In a memory map, a region is marked rwxp. Why would an analyst look at it more closely?",
+    "options": [
+     "It is private, so other processes cannot see it",
+     "It has no file behind it on disk, so it is hidden",
+     "It is writable and executable, so injected code could run",
+     "It is the stack of a thread, not of the main thread"
+    ],
+    "answer": 2,
+    "explanation": "Normal programs keep code read-only and data non-executable. It is a lead, not proof: a browser that compiles scripts while running also needs such memory."
+   },
+   {
+    "type": "choice",
+    "prompt": "A program writes more data into a local variable than the space set aside for it. What is that bug called?",
+    "options": [
+     "A buffer overflow",
+     "A use-after-free",
+     "A memory leak",
+     "A double free"
+    ],
+    "answer": 0,
+    "explanation": "The extra bytes can overwrite what sits next to the variable on the stack, including the return address."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: One program, two processes": [
+   {
+    "type": "fill",
+    "prompt": "You started sleep 900 twice. How many programs are involved?",
+    "accepted": [
+     "1",
+     "one"
+    ],
+    "explanation": "One program file, /usr/bin/sleep."
+   },
+   {
+    "type": "fill",
+    "prompt": "And how many processes?",
+    "accepted": [
+     "2",
+     "two"
+    ],
+    "explanation": "Two rows with different PIDs: two processes."
+   },
+   {
+    "type": "choice",
+    "prompt": "The PPID both rows show is the same as which number?",
+    "options": [
+     "The PID of the first sleep",
+     "Always 1, the very first process",
+     "The number echo $$ printed",
+     "The job number shown in brackets"
+    ],
+    "answer": 2,
+    "explanation": "echo $$ prints your shell's PID. The shell you typed into started both sleeps."
+   },
+   {
+    "type": "format",
+    "prompt": "Write one of your two sleep PIDs.",
+    "pattern": "^[0-9]{1,7}$",
+    "example": "454",
+    "explanation": "Your PIDs will differ and change on every run."
+   }
+  ],
+  "Part 2: The status file and the two memory numbers": [
+   {
+    "type": "choice",
+    "prompt": "In the status file, how do VmSize and VmRSS compare?",
+    "options": [
+     "VmRSS is smaller than VmSize",
+     "VmSize is smaller than VmRSS",
+     "They are always exactly equal"
+    ],
+    "answer": 0,
+    "explanation": "Only the pages sleep actually uses are in RAM, so VmRSS is much smaller than VmSize."
+   },
+   {
+    "type": "fill",
+    "prompt": "What does the Threads line show for sleep?",
+    "accepted": [
+     "1",
+     "one"
+    ],
+    "explanation": "sleep has one thread, as in the worked example."
+   },
+   {
+    "type": "self",
+    "prompt": "Write your VmSize and VmRSS and one sentence on why they differ.",
+    "expected": "For example VmSize 3136 kB, VmRSS 1896 kB. VmSize is all the virtual memory mapped; VmRSS is only what is in physical RAM now, because the kernel provides real pages only when they are used.",
+    "explanation": "Your numbers will differ; check VmRSS is the smaller one and your sentence names physical RAM."
+   }
+  ],
+  "Part 3: Several threads in one process": [
+   {
+    "type": "fill",
+    "prompt": "In the lesson's real run on WSL2, how many threads did the Python process have?",
+    "accepted": [
+     "4",
+     "four"
+    ],
+    "explanation": "Threads: 4 and NLWP 4: the main thread plus the three the script started."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does the l in the STAT value Sl mean?",
+    "options": [
+     "The process is a session leader",
+     "The process is in the foreground",
+     "The process is waiting on a disk",
+     "The process has more than one thread"
+    ],
+    "answer": 3,
+    "explanation": "S is sleeping and l means multi-threaded. A session leader is s, the foreground is +, and a disk wait is D."
+   },
+   {
+    "type": "self",
+    "prompt": "Write the PID, the thread count, and one sentence on where that count comes from.",
+    "expected": "One PID with 4 threads: the main thread plus the three extra threads the script started. They share one PID because threads live inside one process.",
+    "explanation": "Your PID will differ. If Threads read 1, the process hadn't finished starting; run the grep and ps lines again."
+   }
+  ],
+  "Part 4: A memory map": [
+   {
+    "type": "choice",
+    "prompt": "In the lesson's real run, which r-xp line is the Python program's own code?",
+    "options": [
+     "The one ending in libc.so.6",
+     "The one ending in /usr/bin/python3.12",
+     "The one ending in [vdso]",
+     "The one ending in libm.so.6"
+    ],
+    "answer": 1,
+    "explanation": "python3 is a link to /usr/bin/python3.12. libc and libm are shared libraries, and [vdso] is a small library the kernel provides."
+   },
+   {
+    "type": "fill",
+    "prompt": "What permissions do the [heap] and [stack] lines show?",
+    "accepted": [
+     "rw-p",
+     "rw-p for both"
+    ],
+    "explanation": "Both are readable, writable and private, not executable."
+   },
+   {
+    "type": "self",
+    "prompt": "How can you tell which r-xp lines belong to shared libraries, and what does the missing x on the heap and stack mean?",
+    "expected": "The path at the end of each line names the file the region came from (libc.so.6, libm.so.6, ld-linux-x86-64.so.2). The missing x means data stored on the heap or stack can't be run as code.",
+    "explanation": "Your line count can differ between systems; that is fine."
+   }
+  ],
+  "Part 5: ASLR": [
+   {
+    "type": "choice",
+    "prompt": "The three stack ranges are identical and the last line is 0. What does that mean?",
+    "options": [
+     "ASLR is switched off on that system",
+     "ASLR is on and working normally",
+     "The three greps were one process",
+     "The stack is shared by all processes"
+    ],
+    "answer": 0,
+    "explanation": "Write it down and don't try to change it: the setting belongs to the administrator. With ASLR on, the ranges differ and the setting is usually 2."
+   },
+   {
+    "type": "self",
+    "prompt": "Did your three addresses match, what was the setting, and why does this make some attacks harder?",
+    "expected": "The three addresses differed and the setting was 2. An attack that needs to know where the stack, the heap or a library sits can't predict the address in advance.",
+    "explanation": "Your addresses will differ. Some browser terminals have ASLR off; record that as it is."
+   }
+  ],
+  "Part 6: Stack or heap?": [
+   {
+    "type": "choice",
+    "prompt": "Case A. A local variable has room for 16 characters and the program copies 40 into it. Region and bug?",
+    "options": [
+     "Heap; use-after-free",
+     "Stack; buffer overflow",
+     "Heap; memory leak",
+     "Stack; double free"
+    ],
+    "answer": 1,
+    "explanation": "The extra bytes can overwrite what sits next to the variable, including the return address."
+   },
+   {
+    "type": "choice",
+    "prompt": "Case B. Memory for a downloaded file is given back, then written to again. Region and bug?",
+    "options": [
+     "Stack; buffer overflow",
+     "Heap; memory leak",
+     "Heap; double free",
+     "Heap; use-after-free"
+    ],
+    "answer": 3,
+    "explanation": "The heap may already have given that memory to something else."
+   },
+   {
+    "type": "choice",
+    "prompt": "Case C. A service's VmRSS climbs every hour for days and never falls. Region and bug?",
+    "options": [
+     "Heap; memory leak",
+     "Stack; buffer overflow",
+     "Heap; use-after-free",
+     "Heap; double free"
+    ],
+    "answer": 0,
+    "explanation": "Memory allocated and never freed is a leak; the process can end up using all the RAM available."
+   }
+  ],
+  "Part 7: Clean up": [
+   {
+    "type": "choice",
+    "prompt": "After kill $A $B $T $M, what does ps -p $A,$B,$T,$M print?",
+    "options": [
+     "Four rows with STAT Z",
+     "Four rows with STAT T",
+     "Only its header line",
+     "Four rows with STAT S"
+    ],
+    "answer": 2,
+    "explanation": "None of the four processes exists any more. If a row remains, kill that PID and run ps again."
+   }
+  ]
+ }
+}

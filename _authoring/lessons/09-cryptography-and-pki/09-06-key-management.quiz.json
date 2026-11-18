@@ -1,0 +1,363 @@
+{
+  "lesson": "key-management",
+  "sections": {
+    "Key and secret lifecycle": [
+      {
+        "type": "choice",
+        "prompt": "At which lifecycle stage do most key leaks happen?",
+        "options": [
+          "Generation",
+          "Rotation",
+          "Destruction",
+          "Storage"
+        ],
+        "answer": 3,
+        "explanation": "Keys sit at rest where an attacker can find them long after they were created."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of these is a storage leak the lesson names?",
+        "options": [
+          "A private key committed to a Git repository",
+          "A key generated from a weak random source",
+          "A key rotated before its planned date",
+          "A key used by two processes at once"
+        ],
+        "answer": 0,
+        "explanation": "Others: a key in a world-readable file, a secret in an unsecured backup or snapshot."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why generate a key on the machine where it will be used?",
+        "options": [
+          "So it gets more randomness from that machine's hardware",
+          "So it can be backed up centrally by the security team",
+          "So it never has to travel and stays in one protected place",
+          "So it uses the machine's host name as part of the key"
+        ],
+        "answer": 2,
+        "explanation": "A key made centrally exists in at least two places and crossed a channel."
+      },
+      {
+        "type": "choice",
+        "prompt": "A signing key has strict file permissions. Why add an encrypting passphrase too?",
+        "options": [
+          "It protects a copy that escapes, in a backup, snapshot or a mistaken chmod",
+          "It makes the key faster to load because it's smaller on disk",
+          "It lets other users on the machine read the key safely",
+          "It replaces the need to rotate the key every year"
+        ],
+        "answer": 0,
+        "explanation": "Permissions protect the key only while it stays on that machine with those permissions intact."
+      }
+    ],
+    "Keys and secret stores": [
+      {
+        "type": "choice",
+        "prompt": "For a TLS private key, which option is safest?",
+        "options": [
+          "A -rw------- key file",
+          "An environment variable",
+          "A hardware security module",
+          "A line in the source code"
+        ],
+        "answer": 2,
+        "explanation": "The HSM never exposes the key."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which order is right, safest first?",
+        "options": [
+          "HSM, -rw------- file, environment variable, source code",
+          "-rw------- file, HSM, source code, environment variable",
+          "Environment variable, HSM, -rw------- file, source code",
+          "HSM, environment variable, -rw------- file, source code"
+        ],
+        "answer": 0,
+        "explanation": "Environment variables leak to child processes and logs; source exposes the key to everyone with the code or its history."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does an HSM protect against that a strict-permission key file does not?",
+        "options": [
+          "A typo in the file's chmod",
+          "A weak random number source",
+          "A slow TLS handshake",
+          "A full compromise of the host"
+        ],
+        "answer": 3,
+        "explanation": "The key can't be extracted; the attacker can only use it while they have access, and the use is logged."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why delete the plaintext secrets.env after encrypting it?",
+        "options": [
+          "gpg can't decrypt the .gpg file while the plaintext still exists",
+          "Keeping both leaves the secret in plaintext, defeating the encryption",
+          "The plaintext file is needed only to compute the checksum",
+          "Both files together use twice the disk space of either"
+        ],
+        "answer": 1,
+        "explanation": "Only the .gpg file should remain at rest."
+      }
+    ],
+    "Secret managers and vaults": [
+      {
+        "type": "choice",
+        "prompt": "Which pair does a secret manager give you that a strict-permission secrets file does not?",
+        "options": [
+          "An audit log of every read, and automated rotation",
+          "Faster reads, and smaller secrets on disk",
+          "Plaintext backups, and shared admin passwords",
+          "Longer passwords, and no need for any access control"
+        ],
+        "answer": 0,
+        "explanation": "Also: access control per service or person, dynamic short-lived secrets, lease-based expiry."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is a dynamic secret?",
+        "options": [
+          "A password that changes every time a user logs in",
+          "A credential generated on request with a built-in expiry",
+          "A secret stored in memory, never written to disk",
+          "A key that the vault rotates once every year"
+        ],
+        "answer": 1,
+        "explanation": "It's valid only for minutes or hours and no permanent copy is stored."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does a dynamic secret reduce the damage of a leak?",
+        "options": [
+          "A leaked one can't be read without the vault's key",
+          "A leaked one tells the vault who stole it",
+          "A leaked one only works from the original host",
+          "A leaked one stops working almost immediately"
+        ],
+        "answer": 3,
+        "explanation": "A stored password is valid until someone notices and rotates it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is centralizing every secret in a vault both its main benefit and its main risk?",
+        "options": [
+          "One place to control and audit every secret is also one target holding them all",
+          "The vault is fast to read from, but slow to write to when secrets change",
+          "The vault replaces passwords, but users then forget how to log in",
+          "It saves money on storage, but costs more to run in the cloud"
+        ],
+        "answer": 0,
+        "explanation": "That's why a vault must be hardened and tightly access-controlled."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Permissions on a new key": [
+      {
+        "type": "fill",
+        "prompt": "What mode does a fresh key get from genpkey?",
+        "accepted": [
+          "-rw-------",
+          "rw-------"
+        ],
+        "explanation": "OpenSSL asks for 0600 when it creates the file."
+      },
+      {
+        "type": "choice",
+        "prompt": "What mode does the key have after the second genpkey?",
+        "options": [
+          "-rw-------, reset by OpenSSL",
+          "-rwx------, made executable",
+          "-rw-r--r--, the old loose mode",
+          "---------, no access at all"
+        ],
+        "answer": 2,
+        "explanation": "OpenSSL sets 0600 only when it creates the file."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is -rw-r--r-- on a private key a problem?",
+        "options": [
+          "Every account on the system can read and copy it",
+          "Only root can read it, so services can't load it",
+          "The key can be run as a program by any user",
+          "OpenSSL refuses to load keys with that mode"
+        ],
+        "answer": 0,
+        "explanation": "chmod 600 fixes it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't the umask change the new key's mode?",
+        "options": [
+          "It applies only to directories, not to files",
+          "It applies only to files made by the root user",
+          "It can only remove bits from the 0600 OpenSSL asks for",
+          "It's reset to 0000 whenever openssl runs"
+        ],
+        "answer": 2,
+        "explanation": "0600 minus any umask bits is still 0600."
+      }
+    ],
+    "Part 2: A passphrase-protected key, wrong and right": [
+      {
+        "type": "fill",
+        "prompt": "What header line does the encrypted key start with?",
+        "accepted": [
+          "-----BEGIN ENCRYPTED PRIVATE KEY-----",
+          "BEGIN ENCRYPTED PRIVATE KEY"
+        ],
+        "explanation": "Without ENCRYPTED, the -aes-256-cbc option was lost."
+      },
+      {
+        "type": "fill",
+        "prompt": "What exit status does the wrong passphrase give?",
+        "accepted": [
+          "1",
+          "exit 1"
+        ],
+        "explanation": "The right passphrase gives exit 0."
+      },
+      {
+        "type": "choice",
+        "prompt": "Both statuses are 0. What do you check?",
+        "options": [
+          "That the first attempt really says pass:wrong",
+          "That 2>/dev/null is on both attempt lines",
+          "That the key was made with genpkey as root",
+          "That the header says BEGIN PRIVATE KEY"
+        ],
+        "answer": 0,
+        "explanation": "Run the wrong attempt without 2>/dev/null to see the hidden errors."
+      }
+    ],
+    "Part 3: An encrypted secrets file, round trip": [
+      {
+        "type": "choice",
+        "prompt": "After encryption, which file should ls not list?",
+        "options": [
+          "try-secrets.env.gpg",
+          "try-enc.key",
+          "try.key",
+          "try-secrets.env"
+        ],
+        "answer": 3,
+        "explanation": "Only the .gpg file stays at rest."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do the two matching checksums prove?",
+        "options": [
+          "The passphrase was strong enough for the file",
+          "The decrypted output matches the original byte for byte",
+          "gpg used AES-256 to encrypt the secrets file",
+          "The plaintext was deleted from the disk blocks"
+        ],
+        "answer": 1,
+        "explanation": "The second checksum ends with -, standard input."
+      },
+      {
+        "type": "choice",
+        "prompt": "The wrong passphrase prints the two secret lines. What's missing?",
+        "options": [
+          "--batch or --pinentry-mode loopback",
+          "--yes on the encrypt command",
+          "sha256sum on the decrypt pipe",
+          "The rm of try-secrets.env"
+        ],
+        "answer": 0,
+        "explanation": "gpg didn't use your --passphrase. gpg-agent may also have cached it."
+      },
+      {
+        "type": "choice",
+        "prompt": "How do you clear a cached passphrase from gpg-agent?",
+        "options": [
+          "gpg --delete-keys",
+          "gpgconf --kill gpg-agent",
+          "rm ~/.gnupg/pubring.kbx",
+          "gpg --yes --decrypt"
+        ],
+        "answer": 1,
+        "explanation": "Or add --no-symkey-cache."
+      }
+    ],
+    "Part 4: Trace a key's lifecycle, then destroy it": [
+      {
+        "type": "choice",
+        "prompt": "Which lifecycle stage did try-enc.key never really go through in this lab?",
+        "options": [
+          "Generation",
+          "Storage",
+          "Use",
+          "Distribution",
+          "Destruction"
+        ],
+        "answer": 3,
+        "explanation": "It never left the folder; the risk there is copying it to other machines."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the use-stage risk the key names?",
+        "options": [
+          "The passphrase typed on the command line sits in shell history",
+          "openssl pkey writes a plaintext copy of the key to /tmp",
+          "The key is loaded into an HSM that logs every use of it",
+          "The key's mode changes to -rw-r--r-- whenever it's used"
+        ],
+        "answer": 0,
+        "explanation": "Storage's risks: a loose mode, or a weak passphrase against only 2048 PBKDF2 rounds."
+      },
+      {
+        "type": "choice",
+        "prompt": "What doesn't rm destroy?",
+        "options": [
+          "The file's name in the folder listing",
+          "The key, if the file was encrypted",
+          "Old blocks on the disk, and any backup or snapshot",
+          "Nothing: rm overwrites every block"
+        ],
+        "answer": 2,
+        "explanation": "It worries you less here because the key file was encrypted."
+      },
+      {
+        "type": "self",
+        "prompt": "Write one line per stage for try-enc.key: what happened and what could go wrong.",
+        "expected": "Generation: openssl genpkey here (risk: a weak generator). Storage: mode-600 file under a passphrase (risk: loose mode, weak passphrase vs 2048 PBKDF2 rounds). Distribution: none (risk: copying it). Use: openssl pkey (risk: passphrase in shell history). Rotation: new key replaces it everywhere (risk: not knowing every copy). Revocation and destruction: rm (risk: old blocks, backups). ls -A prints nothing.",
+        "explanation": "Each stage should name a concrete action or risk."
+      }
+    ],
+    "Part 5: Choose where secrets live": [
+      {
+        "type": "choice",
+        "prompt": "Where should the portal's TLS key live?",
+        "options": [
+          "A -rw------- file, or an HSM/KMS if available",
+          "An environment variable set at boot time",
+          "A line in the portal's application source",
+          "A shared secrets file for fifty services"
+        ],
+        "answer": 0,
+        "explanation": "From the key's reasonable answers."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where should database passwords for fifty services live?",
+        "options": [
+          "One -rw------- file copied to all fifty hosts",
+          "An environment variable on each service host",
+          "A secret manager with dynamic, short-lived credentials",
+          "The source code of each service, in a config file"
+        ],
+        "answer": 2,
+        "explanation": "The number of machines and the need for audit change the answer."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your note for (a) one script's API token, (b) the TLS key, (c) fifty services' passwords, with a reason each.",
+        "expected": "(a) an environment variable or a permissioned file; (b) a -rw------- file, or an HSM/KMS if available; (c) a secret manager with dynamic, short-lived credentials, giving any two of per-service access control, an audit log of every read, automated rotation, and leased dynamic secrets.",
+        "explanation": "Each answer names one place and one reason tied to who can read it, how long it lives, or how it's rotated."
+      }
+    ]
+  }
+}

@@ -1,0 +1,303 @@
+{
+ "lesson": "packet-capture",
+ "sections": {
+  "Capturing packets with tcpdump and Wireshark": [
+   {
+    "type": "choice",
+    "prompt": "In promiscuous mode on a laptop plugged into an office switch, will you see two colleagues' traffic to each other?",
+    "options": [
+     "Yes: promiscuous mode makes the switch copy every frame to you",
+     "Yes, but only if you also capture with -i any instead of eth0",
+     "No: promiscuous mode only works on Wi-Fi, never on cabled ports",
+     "No: the switch never sends their unicast packets to your port"
+    ],
+    "answer": 3,
+    "explanation": "Promiscuous mode turns off your card's filter, but you get only your own traffic plus broadcast and multicast. You'd need their machine or a mirrored port."
+   },
+   {
+    "type": "choice",
+    "prompt": "You're not sure yet what's wrong with a connection. Which filter do you rely on?",
+    "options": [
+     "A display filter over a broad capture: it only hides packets",
+     "A narrow capture filter: it keeps the file small and easy to read",
+     "Both narrow, so that only the suspect packets are ever recorded",
+     "Neither: capture with no filters and read every packet by eye"
+    ],
+    "answer": 0,
+    "explanation": "A capture filter that's too narrow throws packets away for good, maybe the one that explains the problem."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why can you run tcpdump -r portal-get.pcap without sudo, but not tcpdump -i eth0?",
+    "options": [
+     "Reading a saved file is slower, so tcpdump allows it for everyone",
+     "Live capture writes to the interface, and writing needs root",
+     "Reading a live interface shows other programs' traffic, so it needs privileges",
+     "Saved files are always encrypted, so reading them is harmless"
+    ],
+    "answer": 2,
+    "explanation": "Reading a saved file is just reading a file you can open. In the lab you were root only inside your own private namespace."
+   }
+  ],
+  "Following a TCP stream and reading a handshake": [
+   {
+    "type": "choice",
+    "prompt": "The portal's SYN-ACK has an ack one higher than the workstation's seq. What does it tell you?",
+    "options": [
+     "The portal got the SYN and expects that number as the next byte",
+     "The portal has already received one byte of the request data",
+     "The workstation must send exactly one more SYN to confirm",
+     "The portal picked its own starting number one above the client's"
+    ],
+    "answer": 0,
+    "explanation": "The SYN uses up one sequence number, so the first data byte is the initial number plus one (RFC 9293)."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why did the data-only listing's first packet show large absolute sequence numbers?",
+    "options": [
+     "Data packets always carry absolute numbers and handshakes relative ones",
+     "The -A option prints absolute numbers for every packet it decodes",
+     "The filter hid the handshake, so a data packet was the first one seen",
+     "The portal restarted its numbering after the handshake finished"
+    ],
+    "answer": 2,
+    "explanation": "tcpdump prints the first packet it sees of a conversation with real numbers and measures later ones from it."
+   },
+   {
+    "type": "choice",
+    "prompt": "\"The portal is internal, so plain HTTP doesn't matter.\" What could an attacker on the path learn?",
+    "options": [
+     "The client software and version, from the User-Agent line",
+     "Nothing: switches encrypt traffic between internal hosts",
+     "Only the IP addresses, since HTTP headers are compressed",
+     "Only the page size, since the content is split into segments"
+    ],
+    "answer": 0,
+    "explanation": "Also the exact request, the server software and Python version, or the page content; a login page would show the password."
+   }
+  ],
+  "Diagnostics and diagrams": [
+   {
+    "type": "choice",
+    "prompt": "Ping to a server works, but curl to its web port fails. What do you check next?",
+    "options": [
+     "The link: whether the cable or Wi-Fi is connected at all",
+     "The route: whether the workstation has a default route",
+     "The address: whether the server's IP is in the right subnet",
+     "The port: whether anything listens there, and on which address"
+    ],
+    "answer": 3,
+    "explanation": "Link, address, route and basic reachability are proven, since the target answers."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which command on the server shows what is listening on TCP ports?",
+    "accepted": [
+     "ss -tln",
+     "ss -tlnp"
+    ],
+    "explanation": "It shows whether anything listens on that port and on which address."
+   },
+   {
+    "type": "choice",
+    "prompt": "SYN after SYN with no reply, versus an immediate RST. What does each suggest?",
+    "options": [
+     "No reply points at the server; a RST points at the path",
+     "No reply points at the path; a RST points at the server",
+     "Both mean nothing listens on that port of the server",
+     "Both mean a firewall on the path dropped the packets"
+    ],
+    "answer": 1,
+    "explanation": "Repeated SYNs with no reply means nothing answered: dropped somewhere, a wrong route back, or a host that's down. A RST means the host received the SYN and refused it."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why add a diagram when you already have all the command output?",
+    "options": [
+     "It shows hosts, addresses, links and where traffic stopped at once",
+     "Evidence notes are rejected unless they include a drawing",
+     "It replaces the command output, which can then be deleted",
+     "Diagrams record exact timestamps more precisely than output"
+    ],
+    "answer": 0,
+    "explanation": "A colleague can check your conclusion in seconds instead of rereading pages of output."
+   }
+  ]
+ },
+ "tryit": {
+  "Part A: a supplied capture": [
+   {
+    "type": "fill",
+    "prompt": "1. Which address opened the connection?",
+    "accepted": [
+     "10.20.30.70",
+     "10.20.30.70.51000"
+    ],
+    "explanation": "Its packet has [S], from port 51000."
+   },
+   {
+    "type": "fill",
+    "prompt": "1. Which port is the server listening on?",
+    "accepted": [
+     "443",
+     "port 443"
+    ],
+    "explanation": "The low, well-known number, on 10.20.40.10."
+   },
+   {
+    "type": "choice",
+    "prompt": "2. Is the handshake complete?",
+    "options": [
+     "No: the final ACK is missing",
+     "Yes: SYN, then SYN-ACK, then the final ACK",
+     "No: the SYN-ACK acknowledges the wrong number",
+     "Yes, but only because data follows it"
+    ],
+    "answer": 1,
+    "explanation": "Packet 1 is [S], packet 2 [S.] with ack 101, packet 3 [.]."
+   },
+   {
+    "type": "fill",
+    "prompt": "3. With -S, what would packet 3 print instead of ack 1?",
+    "accepted": [
+     "ack 201",
+     "201"
+    ],
+    "explanation": "tcpdump subtracts the server's initial number, 200, so the ACK of 201 prints as 1."
+   },
+   {
+    "type": "choice",
+    "prompt": "4. Which is a clue that this capture was generated for the course?",
+    "options": [
+     "The connection goes to port 443 rather than port 80",
+     "Every packet in the file is IPv4 rather than IPv6",
+     "The file's link type is Ethernet (EN10MB)",
+     "Packets exactly one second apart, with zero microseconds"
+    ],
+    "answer": 3,
+    "explanation": "Also tiny made-up sequence numbers (100 and 200), no TCP options, and hand-picked hardware addresses."
+   }
+  ],
+  "Part B: in the lab": [
+   {
+    "type": "format",
+    "prompt": "5. Record the packet count from wc -l.",
+    "pattern": "^[0-9]+$",
+    "example": "12",
+    "explanation": "Your number depends on your run, so record it with the command. The reading from file line goes to the error stream, so wc -l doesn't count it."
+   },
+   {
+    "type": "fill",
+    "prompt": "6. The request line.",
+    "accepted": [
+     "GET /notes.txt HTTP/1.1",
+     "GET /notes.txt"
+    ],
+    "explanation": "The page the portal doesn't have."
+   },
+   {
+    "type": "fill",
+    "prompt": "6. The status code.",
+    "accepted": [
+     "404",
+     "HTTP/1.0 404"
+    ],
+    "explanation": "Python's web server answers a missing file with a 404 status line."
+   },
+   {
+    "type": "fill",
+    "prompt": "7. A capture filter for the portal conversation.",
+    "accepted": [
+     "host 10.20.40.10 and tcp port 80",
+     "tcp port 80 and host 10.20.40.10"
+    ],
+    "explanation": "You tested it in part 5."
+   },
+   {
+    "type": "fill",
+    "prompt": "7. A Wireshark display filter for the same packets.",
+    "accepted": [
+     "ip.addr == 10.20.40.10 && tcp.port == 80",
+     "ip.addr==10.20.40.10 && tcp.port==80",
+     "tcp.port == 80 && ip.addr == 10.20.40.10"
+    ],
+    "explanation": "Both filters select the same packets, so the counts match."
+   },
+   {
+    "type": "choice",
+    "prompt": "7. On a live interface, which filter do you keep broad?",
+    "options": [
+     "The capture filter; narrow the display filter",
+     "The display filter; narrow the capture filter",
+     "Neither: narrow both before you start",
+     "Both, and filter later with grep"
+    ],
+    "answer": 0,
+    "explanation": "A too-narrow capture filter throws packets away for good; a display filter only hides them."
+   },
+   {
+    "type": "choice",
+    "prompt": "8. What does noroute.pcap prove on its own?",
+    "options": [
+     "The portal received the SYNs and refused them with a reset",
+     "The portal has no default route back to the staff network",
+     "SYNs left 10.20.30.70 for 10.20.40.10:80 and nothing came back",
+     "The workstation's route to the portal subnet is missing"
+    ],
+    "answer": 2,
+    "explanation": "The capture shows only [S] packets. The portal's routing table is the separate observation that explains why."
+   },
+   {
+    "type": "self",
+    "prompt": "8. Write your evidence note and describe your diagram.",
+    "expected": "Date, time and time zone (UTC); what the capture proves, for example \"SYNs left 10.20.30.70 for 10.20.40.10:80 and nothing came back\"; the portal's routing table (no default route, so no way back to 10.20.30.0/24) as a separate observation; a diagram marking where traffic stopped.",
+    "explanation": "Link, address and the workstation's route are fine; reachability fails at step 4."
+   }
+  ],
+  "Part C: your own traffic": [
+   {
+    "type": "fill",
+    "prompt": "9. How many HTTP requests does tshark list?",
+    "accepted": [
+     "2",
+     "two"
+    ],
+    "explanation": "Streams 0 and 2."
+   },
+   {
+    "type": "choice",
+    "prompt": "9. Why is stream 1 missing from that list?",
+    "options": [
+     "It's HTTPS, so its request is encrypted",
+     "It's DNS, which uses UDP, not TCP",
+     "It failed, so it never sent a request",
+     "tshark skips every odd stream number"
+    ],
+    "answer": 0,
+    "explanation": "tshark can't read the HTTPS request without the session keys."
+   },
+   {
+    "type": "fill",
+    "prompt": "10. How many objects does --export-objects write?",
+    "accepted": [
+     "2",
+     "two"
+    ],
+    "explanation": "%2f and id.txt."
+   },
+   {
+    "type": "choice",
+    "prompt": "10. What is the file %2f?",
+    "options": [
+     "A copy of id.txt with a damaged file name",
+     "The HTTPS page from stream 1, decrypted",
+     "The example.com home page, its / percent-encoded",
+     "tshark's log of the export it just did"
+    ],
+    "answer": 2,
+    "explanation": "A file name can't contain a slash. Only plain HTTP can be exported this way, the same limit a network sensor has on encrypted traffic."
+   }
+  ]
+ }
+}

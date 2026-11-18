@@ -1,0 +1,366 @@
+{
+  "lesson": "git",
+  "sections": {
+    "Repositories and commits": [
+      {
+        "type": "choice",
+        "prompt": "You ran git add failed_logins.sh, then edited it again. What do git diff and git diff --staged show?",
+        "options": [
+          "diff shows the second edit; --staged shows the first",
+          "diff shows the first edit; --staged shows the second",
+          "Both show both edits, one after the other",
+          "diff shows nothing; --staged shows both edits"
+        ],
+        "answer": 0,
+        "explanation": "The staging area holds the version you added. Run git add again to stage the second edit."
+      },
+      {
+        "type": "choice",
+        "prompt": "A teammate says \"I changed the message of an old commit, but the ID is the same as yours.\" Why doubt it?",
+        "options": [
+          "IDs are random and can repeat between two machines",
+          "Git keeps the old ID when only the message changes",
+          "The ID is computed from the content, and the message is content",
+          "A commit ID depends on its files, never its message"
+        ],
+        "answer": 2,
+        "explanation": "Every later commit's ID changes too, since each includes its parent's ID."
+      },
+      {
+        "type": "choice",
+        "prompt": ".gitignore lists .env, but git log -p shows .env in last week's commit. How?",
+        "options": [
+          "It was committed before the rule existed, or added with force",
+          ".gitignore only applies to files larger than a set size",
+          "git log -p also shows ignored files never committed",
+          "Someone removed .gitignore from the history itself"
+        ],
+        "answer": 0,
+        "explanation": ".gitignore only stops untracked files from being added."
+      },
+      {
+        "type": "choice",
+        "prompt": "One commit's ID changes. What happens to the IDs of the commits after it?",
+        "options": [
+          "They stay the same, since only one commit changed",
+          "Only the newest commit's ID changes as well",
+          "They all change, since each includes its parent's ID",
+          "They change only if their own files changed"
+        ],
+        "answer": 2,
+        "explanation": "That's why rewriting history changes every later ID."
+      }
+    ],
+    "Branches, diffs and merges": [
+      {
+        "type": "choice",
+        "prompt": "You branch from main, make two commits, and nobody touches main. What does the merge do?",
+        "options": [
+          "A fast-forward: main hasn't moved, so Git moves the name",
+          "A merge commit, because every merge creates one",
+          "A fast-forward, after Git rebases your two commits",
+          "A merge commit, because two commits need a parent"
+        ],
+        "answer": 0,
+        "explanation": "main is directly behind your branch; no new commit is needed."
+      },
+      {
+        "type": "choice",
+        "prompt": "During a conflict, a teammate deletes the ======= line, keeps everything else and commits. What's wrong?",
+        "options": [
+          "The file is now empty because both versions went",
+          "Git refuses the commit until the line comes back",
+          "Only main's version of the line is left in the file",
+          "The <<<<<<< and >>>>>>> markers and both versions remain"
+        ],
+        "answer": 3,
+        "explanation": "Resolving means editing the file into the content you want with every marker gone."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is a merge commit's ID affected by both branches' histories?",
+        "options": [
+          "It is computed from the time of the merge alone",
+          "It lists both tips as parents, and each ID depends on its history",
+          "It copies the ID of the newer of the two tips",
+          "It is the sum of the two parent IDs as numbers"
+        ],
+        "answer": 1,
+        "explanation": "It can only exist on top of exactly those two histories."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does Git check before it accepts a resolved conflict?",
+        "options": [
+          "Only that you ran git add on the file",
+          "That no marker lines remain in the file",
+          "That both branches' lines are kept",
+          "That the file still runs without errors"
+        ],
+        "answer": 0,
+        "explanation": "That's why a file full of markers can still be committed."
+      }
+    ],
+    "Pull requests and review": [
+      {
+        "type": "choice",
+        "prompt": "What's the difference between git fetch and git pull?",
+        "options": [
+          "fetch merges; pull only downloads new commits",
+          "fetch only downloads; pull downloads and then merges",
+          "fetch uploads your commits; pull downloads others'",
+          "They are two names for the very same command"
+        ],
+        "answer": 1,
+        "explanation": "After a fetch your branches are unchanged."
+      },
+      {
+        "type": "choice",
+        "prompt": "You review with git diff main..feature (two dots) and see changes the author never made. Why?",
+        "options": [
+          "Two dots hide the author's work and show only main's",
+          "Two dots include commits from every remote branch",
+          "Two dots compare against the very first commit",
+          "Two dots compare the tips, so main's later changes show in reverse"
+        ],
+        "answer": 3,
+        "explanation": "Three dots compare from the common ancestor and show only what the branch introduced."
+      },
+      {
+        "type": "choice",
+        "prompt": "A real API key is in commit 3 of a 5-commit pull request, and a sixth commit removes it. Solved?",
+        "options": [
+          "No: it stays in commit 3 and every clone; rotate it",
+          "Yes: the sixth commit removes it from the repository",
+          "Yes, as long as the pull request is squashed",
+          "No: the whole repository must be deleted"
+        ],
+        "answer": 0,
+        "explanation": "Revoke and replace the key, read it from the environment, then decide on rewriting history."
+      },
+      {
+        "type": "choice",
+        "prompt": "After git fetch, where do the new commits sit?",
+        "options": [
+          "Directly on your own main",
+          "In the staging area",
+          "Under names like origin/main",
+          "In a new branch named fetch"
+        ],
+        "answer": 2,
+        "explanation": "You can inspect them before merging."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Make the repository and the first commit": [
+      {
+        "type": "choice",
+        "prompt": "What does ?? mean in git status --short?",
+        "options": [
+          "Untracked: Git sees the file but isn't recording it",
+          "Added: a new file in the staging area",
+          "Modified since the last commit",
+          "Ignored because of .gitignore"
+        ],
+        "answer": 0,
+        "explanation": "Part 1 shows it before git add."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does A mean in git status --short?",
+        "options": [
+          "Untracked: Git sees it but isn't recording it",
+          "Modified since the last commit",
+          "Added: a new file in the staging area",
+          "Deleted from the working tree"
+        ],
+        "answer": 2,
+        "explanation": "It shows after git add."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does root-commit in the first commit's output mean?",
+        "options": [
+          "The first commit has no parent",
+          "The commit was made by root",
+          "The commit holds the root folder",
+          "The commit can't be undone"
+        ],
+        "answer": 0,
+        "explanation": "Every later commit has a parent."
+      }
+    ],
+    "Part 2: See unstaged and staged changes": [
+      {
+        "type": "choice",
+        "prompt": "Why is the second git diff empty?",
+        "options": [
+          "git diff works only before the first commit",
+          "The change was lost when git add ran",
+          "git diff needs --staged to show anything at all",
+          "After git add, the working tree and staging area match"
+        ],
+        "answer": 3,
+        "explanation": "git diff --staged shows the change you're about to commit."
+      }
+    ],
+    "Part 3: Change the same line on main": [
+      {
+        "type": "choice",
+        "prompt": "What does the line read on main after this part?",
+        "options": [
+          "Review the auth and web logs every Monday.",
+          "Review the auth and web logs every morning.",
+          "Review the auth logs every single morning.",
+          "Review the web logs every Monday as well."
+        ],
+        "answer": 1,
+        "explanation": "weekly has every Monday on the same line."
+      }
+    ],
+    "Part 4: Merge and resolve the conflict": [
+      {
+        "type": "fill",
+        "prompt": "How many conflict marker lines are left after the resolve?",
+        "accepted": [
+          "0",
+          "zero"
+        ],
+        "explanation": "0 means clean."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many parents does the merge commit have?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "One from main and one from weekly."
+      }
+    ],
+    "Part 5: Commit a fake key, then \"remove\" it": [
+      {
+        "type": "fill",
+        "prompt": "How many commits does git log --oneline -S ns-demo-key list?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "Remove config and Add config."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does git show HEAD~1:config.env print?",
+        "options": [
+          "API_KEY=ns-demo-key-0000",
+          "Nothing: the file was removed",
+          "fatal: path not in HEAD~1",
+          "API_KEY= with an empty value"
+        ],
+        "answer": 0,
+        "explanation": "The removed key is still fully readable from history."
+      },
+      {
+        "type": "choice",
+        "prompt": "With a real key, what would you do?",
+        "options": [
+          "Delete the file again",
+          "Rotate it",
+          "Add it to .gitignore",
+          "Amend the last commit"
+        ],
+        "answer": 1,
+        "explanation": "Revoke it and replace it."
+      }
+    ],
+    "Part 6: Read the graph": [
+      {
+        "type": "choice",
+        "prompt": "Where is Start checklist in the graph?",
+        "options": [
+          "At the very top",
+          "Beside the merge",
+          "Not shown at all",
+          "At the bottom"
+        ],
+        "answer": 3,
+        "explanation": "The graph shows the newest commit at the top."
+      }
+    ],
+    "Part 7: Share the repository and clone it as a teammate": [
+      {
+        "type": "fill",
+        "prompt": "How many commits does the shared repository hold?",
+        "accepted": [
+          "6",
+          "six"
+        ],
+        "explanation": "Including Add config and Remove config."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does this part show about the fake key?",
+        "options": [
+          "Its two commits are now in every copy",
+          "It stayed only in your own repository",
+          "Pushing removed its commits by itself",
+          "Only Remove config was pushed"
+        ],
+        "answer": 0,
+        "explanation": "The teammate's clone holds it too."
+      }
+    ],
+    "Part 8: Propose a change as the teammate": [
+      {
+        "type": "choice",
+        "prompt": "What does the push create?",
+        "options": [
+          "A pull request on the shared repository's web page",
+          "A merge of friday into main on the shared repository",
+          "friday on the shared repository, tracking origin/friday",
+          "A copy of main named friday on your own machine"
+        ],
+        "answer": 2,
+        "explanation": "The commit is Add Friday web log check."
+      }
+    ],
+    "Part 9: Review and merge as yourself": [
+      {
+        "type": "fill",
+        "prompt": "How many commits does git log main..origin/friday list?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "Add Friday web log check, adding 1 line."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does nothing else appear?",
+        "options": [
+          "The branch split at Remove config and main hasn't moved",
+          "Two dots hide every commit made on main",
+          "git log shows only the newest commit",
+          "The teammate squashed the branch first"
+        ],
+        "answer": 0,
+        "explanation": "So the diff is only what the branch introduced."
+      }
+    ],
+    "Part 10: Pull as the teammate": [
+      {
+        "type": "choice",
+        "prompt": "What did git pull do on the teammate's main?",
+        "options": [
+          "Fetched and made a new merge commit on main",
+          "Only fetched; main is still at Remove config",
+          "Fetched and fast-forwarded it to Merge friday (reviewed)",
+          "Stopped with a conflict in checklist.txt"
+        ],
+        "answer": 2,
+        "explanation": "The teammate's main had no commits of its own."
+      }
+    ]
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "lesson": "broken-access-control",
+  "sections": {
+    "Object, function and tenant authorization": [
+      {
+        "type": "choice",
+        "prompt": "jdoe is an administrator. Why does the matrix deny him every research record?",
+        "options": [
+          "Administrators can only read their own records",
+          "Administrators manage accounts, not research data",
+          "jdoe's session expired before the test",
+          "The matrix denies every user by default"
+        ],
+        "answer": 1,
+        "explanation": "Least privilege says deny; dana's rule gives IT no reason to read records."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which kind of authorization do jdoe's record cells test?",
+        "options": [
+          "Object authorization",
+          "Function authorization",
+          "Tenant authorization",
+          "Authentication"
+        ],
+        "answer": 0,
+        "explanation": "Whether he may see those particular objects, regardless of his role."
+      },
+      {
+        "type": "choice",
+        "prompt": "A developer proposes random UUIDs instead of adding can_read. What still goes wrong?",
+        "options": [
+          "UUIDs can't be stored in the database",
+          "Anyone holding a UUID still gets the record",
+          "Random IDs break the matrix test",
+          "The server can't parse UUIDs in paths"
+        ],
+        "answer": 1,
+        "explanation": "IDs leak through shared links, logs and browser history."
+      },
+      {
+        "type": "choice",
+        "prompt": "In v2, why is a refused record answered 404 but a refused admin function 403?",
+        "options": [
+          "404 is faster for the server to send",
+          "403 is only allowed for administrators",
+          "Records are stored on another server",
+          "404 hides whether the record exists"
+        ],
+        "answer": 3,
+        "explanation": "The admin function's existence isn't secret."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: A lead outside her group": [
+      {
+        "type": "choice",
+        "prompt": "What does v2 return for dana and record 9?",
+        "options": [
+          "HTTP 404, not found",
+          "HTTP 403, forbidden",
+          "HTTP 200, the record",
+          "HTTP 401, sign in"
+        ],
+        "answer": 0,
+        "explanation": "The same answer as for a record that doesn't exist."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the log keep?",
+        "options": [
+          "ALLOW user=dana record 9",
+          "Nothing at all",
+          "DENY user=dana record 9",
+          "DENY user=tgray record 9"
+        ],
+        "answer": 2,
+        "explanation": "The attempt is recorded."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is dana refused?",
+        "options": [
+          "Record 9 belongs to marine; she leads polar",
+          "She isn't signed in to v2",
+          "Leads may never read records",
+          "Record 9 doesn't exist"
+        ],
+        "answer": 0,
+        "explanation": "Being a lead stops at the group boundary."
+      }
+    ],
+    "Part 2: Three spellings of one ID": [
+      {
+        "type": "choice",
+        "prompt": "What does v1 return for 007 and 7/?",
+        "options": [
+          "404 for both",
+          "200, then 404",
+          "200 for both",
+          "403 for both"
+        ],
+        "answer": 2,
+        "explanation": "Both parse to record 7, and v1 serves it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does v2 return for all three spellings?",
+        "options": [
+          "404",
+          "200",
+          "403",
+          "401"
+        ],
+        "answer": 0,
+        "explanation": "The check is on the resolved object."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does %37 get 404 on both versions here?",
+        "options": [
+          "%37 isn't a valid character in URLs",
+          "Both versions block encoded input",
+          "Record 37 doesn't exist",
+          "This server doesn't percent-decode the path"
+        ],
+        "answer": 3,
+        "explanation": "A real framework usually decodes it to 7."
+      }
+    ],
+    "Part 3: An expectation the API doesn't meet": [
+      {
+        "type": "fill",
+        "prompt": "How many policy violations does the run report?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "mpatel /api/records/7: got 404, policy says allow."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who is wrong here?",
+        "options": [
+          "The API; it should have allowed mpatel",
+          "The new expectation; the API follows dana's rule",
+          "Both, since they disagree with each other",
+          "Neither: the matrix has a bug"
+        ],
+        "answer": 1,
+        "explanation": "A policy change has to come from the data owner."
+      },
+      {
+        "type": "choice",
+        "prompt": "A name after = that isn't a target, such as record7, does what?",
+        "options": [
+          "Adds nothing, so 0 violations",
+          "Raises a KeyError",
+          "Adds a deny cell",
+          "Changes matrix.py"
+        ],
+        "answer": 0,
+        "explanation": "A KeyError comes from an unknown user name."
+      }
+    ],
+    "Part 4: No session at all": [
+      {
+        "type": "choice",
+        "prompt": "What do both requests return?",
+        "options": [
+          "HTTP 404, not found",
+          "HTTP 401, sign in",
+          "HTTP 403, forbidden",
+          "HTTP 200, record 8"
+        ],
+        "answer": 1,
+        "explanation": "Authentication comes before authorization."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many log lines are written?",
+        "accepted": [
+          "0",
+          "zero"
+        ],
+        "explanation": "The app answers 401 before any check that writes DENY."
+      },
+      {
+        "type": "choice",
+        "prompt": "What gap does that leave for a review?",
+        "options": [
+          "Signed-in users are never logged",
+          "The log records every cookie value",
+          "Refused reads aren't logged",
+          "Unauthenticated attempts leave no DENY trace"
+        ],
+        "answer": 3,
+        "explanation": "Worth naming in a review."
+      }
+    ],
+    "Part 5: Write the test note": [
+      {
+        "type": "choice",
+        "prompt": "What does 0 policy violations not show?",
+        "options": [
+          "That the policy itself is right",
+          "That v2 matched the matrix",
+          "That 24 requests were sent",
+          "That refusals were logged"
+        ],
+        "answer": 0,
+        "explanation": "dana should confirm the policy."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which requests did the matrix not cover?",
+        "options": [
+          "GET requests from dana and mpatel",
+          "Requests for records 7, 8 and 9",
+          "PUT, POST and DELETE, exports and search",
+          "The admin users endpoint"
+        ],
+        "answer": 2,
+        "explanation": "Nor users added later."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your test note.",
+        "expected": "Tested GET on six targets of the records API v2 (records 7, 8 and 9, /api/admin/users, and the polar and marine group listings) as dana, mpatel, tgray and jdoe, 24 requests, against an expected matrix written from dana's sharing rule. Result: 0 policy violations, and the log has one DENY line for each of the 16 refusals. Three ID spellings of record 7 were also refused for mpatel. This shows v2 enforces that matrix for these users and targets on GET. It doesn't show the policy is right: dana should confirm it, including whether group members should see every record ID in their group's listing, which tells mpatel that record 7 exists. It doesn't cover PUT, POST or DELETE, exports, search or any other endpoint, or users added later. Requests with no session get 401 and aren't logged. Next: add rows for each new endpoint and method, and rerun the matrix after every change.",
+        "explanation": "What was sent, the result with evidence, and at least three limits."
+      }
+    ]
+  }
+}

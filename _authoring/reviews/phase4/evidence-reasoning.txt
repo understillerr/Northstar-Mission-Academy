@@ -1,0 +1,19 @@
+REVIEW RECORD evidence-reasoning (Lesson 1.5, Reasoning from evidence)
+DATE: 2026-11-17
+CHECK 1: PASS 8 facts sourced in this chat (ICD 203, SP 800-86, SP 800-61 Rev. 3); no change needed
+CHECK 2: PASS no runnable blocks; the Part 7 Windows steps (Airplane mode) are under FOR OWNER
+CHECK 3: FIXED answers re-derived; quiz 0:6 1:4 2:3 3:4 (17 choice), unchanged; module test (this lesson) was 0,0, now 0,2
+CHECK 4: PASS no commands; no em dash; lesson links resolve; Sources URLs opened; minutes 75 plausible (Try it 45)
+CHECK 5: OPEN module check, see practice-lab.txt
+CHECK 6: PASS no carried items for this lesson
+FIXES:
+- 01-05-evidence-reasoning.md Try it Part 7 step 2: wired-PC sentence made explicit (Owner's run, November 17, 2026)
+- module-test.json: the "A colleague restarts the firewall" question reordered
+SOURCES:
+- ICD 203 signed January 2, 2015; likelihood table 01-05 ... 95-99; no confidence and likelihood in one sentence (D.6.e.(2)(b)); separate information from assumptions and judgments (D.6.e.(3)); analysis of alternatives (D.6.e.(4)): https://archive.dni.gov/files/documents/ICD/ICD-203.pdf
+- SP 800-86 August 2006; detailed log so others can repeat (3.1.2); who, where, when (3.1.2); each explanation given due consideration, prove or disprove each (3.4): https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-86.pdf (WebFetch summary, first 100,000 characters)
+- SP 800-61 Rev. 3 title and April 2025: https://csrc.nist.gov/pubs/sp/800/61/r3/final
+- The "Sources and facts checked as of October 29, 2026" line was left as it is (the facts still hold; date not bumped).
+FOR OWNER:
+- CLOSED November 17, 2026 (Owner skipped Part 7 by choice): his PC is wired (Intel I219-V, default route via 192.168.1.1, no Wi-Fi up); Airplane mode did not cut the connection, as expected on a wired PC; he chose not to unplug the cable, so the offline error page itself was not observed. FIXED from it: step 2 now says Airplane mode switches off wireless only and changes nothing on a wired PC.
+VERIFY LATER: none

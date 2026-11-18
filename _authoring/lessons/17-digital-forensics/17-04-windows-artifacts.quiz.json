@@ -1,0 +1,282 @@
+{
+  "lesson": "windows-artifacts",
+  "sections": {
+    "Registry, browser and application artifacts": [
+      {
+        "type": "choice",
+        "prompt": "Shimcache on portal01 lists C:\\ProgramData\\PortalSync\\updater.exe. What can you conclude from that alone?",
+        "options": [
+          "Only that the file was present while the cache was kept",
+          "That updater.exe ran, at the time stored in the entry",
+          "That updater.exe was installed as a Windows service",
+          "That updater.exe connected to an outside address"
+        ],
+        "answer": 0,
+        "explanation": "On Windows 10 and later, a Shimcache entry doesn't show execution and has no execution time."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which artifact would show updater.exe ran?",
+        "options": [
+          "Event 7045 showing the service was installed",
+          "Process creation events (4688) for updater.exe",
+          "The Shimcache entry's last modified time",
+          "A missing Prefetch file on the server"
+        ],
+        "answer": 1,
+        "explanation": "jdoe's tasklist /svc also shows it running as process 4412. Installed isn't the same as running."
+      },
+      {
+        "type": "choice",
+        "prompt": "The visits table shows visit 4 came from visit 3. What does that add to the proxy log?",
+        "options": [
+          "It shows what was typed into the login form on the lookalike page",
+          "It proves mpatel was at the keyboard when the password was sent",
+          "It shows the proxy recorded the POST before the GET for that page",
+          "The visits were one sequence in ws21's browser, tied to mpatel's profile"
+        ],
+        "answer": 3,
+        "explanation": "It still doesn't show what was typed, who was at the keyboard, or that a password was submitted."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the reader open History with mode=ro?",
+        "options": [
+          "Opening SQLite read-write can change it even without editing data",
+          "SQLite refuses to read History unless it's opened read-only",
+          "Read-only mode makes SQLite convert times to UTC for you",
+          "Read-write mode deletes the History-wal file on close"
+        ],
+        "answer": 0,
+        "explanation": "Copy any -wal or -journal file with it, or you may miss or misread the most recent visits."
+      }
+    ],
+    "Processes, services and network artifacts": [
+      {
+        "type": "choice",
+        "prompt": "The task file says it was registered in June 2024. Why is event 4698's time more trustworthy?",
+        "options": [
+          "Event 4698 is signed with the computer's certificate and can't be edited",
+          "The task file's date is stored in local time, not UTC",
+          "Windows wrote it when the task was created; the date is a field the creator supplied",
+          "Event 4698 is copied to a domain controller within seconds"
+        ],
+        "answer": 2,
+        "explanation": "The registration date is just a field in the file."
+      },
+      {
+        "type": "choice",
+        "prompt": "Without 4698, what would still contradict a 2024 creation?",
+        "options": [
+          "The schtasks.exe /create process event at 11:38:52 and the 11:40 run",
+          "Nothing: without 4698 the 2024 date can't be challenged",
+          "Only the task's name, since PortalSync isn't a Windows task",
+          "The Shimcache entry, which records the creation time"
+        ],
+        "answer": 0,
+        "explanation": "Plus the task file's own filesystem times on the disk image."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which timeline lines are evidence of execution for PortalSync?",
+        "options": [
+          "The task file in the Tasks folder with its registration date",
+          "Event 4698 at 11:38:52 recording the task's creation",
+          "The 4688 events at 11:40:00 and 12:10:00, started by svchost.exe",
+          "Event 7045 at 11:40:03 recording a service install"
+        ],
+        "answer": 2,
+        "explanation": "The task file only says what would run; the process events show it did."
+      },
+      {
+        "type": "choice",
+        "prompt": "A colleague writes \"updater.exe was connected to the attacker's server on November 4\". What's wrong with it?",
+        "options": [
+          "SYN_SENT means a connection was attempted and not answered",
+          "netstat can't show which process owned a connection",
+          "203.0.113.77 is an internal address, not an attacker's",
+          "The snapshot was taken on November 3, not November 4"
+        ],
+        "answer": 0,
+        "explanation": "Rewrite: at 13:20:41 UTC, PID 4412 (updater.exe) was attempting a TCP connection to 203.0.113.77:443 with no reply."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Convert a browser time by hand": [
+      {
+        "type": "choice",
+        "prompt": "What date and time does the first command print?",
+        "options": [
+          "2026-11-03 08:43:52",
+          "2026-11-04 08:43:51",
+          "2026-11-03 13:20:41",
+          "2026-11-03 08:43:51"
+        ],
+        "answer": 3,
+        "explanation": "Whole seconds only."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which visit is it, and which page?",
+        "options": [
+          "Visit 2, URL 3, the /login/verify page",
+          "Visit 3, URL 2, the lookalike /login page",
+          "Visit 4, URL 3, the /login/verify page",
+          "Visit 3, URL 1, the portal's real login page"
+        ],
+        "answer": 1,
+        "explanation": "The second command prints [(3, 2)]."
+      },
+      {
+        "type": "choice",
+        "prompt": "What precision did the conversion lose?",
+        "options": [
+          "The milliseconds (.208)",
+          "The seconds (51)",
+          "The time zone offset",
+          "The date's year"
+        ],
+        "answer": 0,
+        "explanation": "Integer division and SQLite's datetime work in whole seconds."
+      }
+    ],
+    "Part 2: See how little it takes to change an evidence database": [
+      {
+        "type": "choice",
+        "prompt": "Did the copy's hash change after the PRAGMA?",
+        "options": [
+          "No: a PRAGMA changes a setting, not any bytes",
+          "Yes: header bytes 18 and 19 went from 01 01 to 02 02",
+          "Yes: SQLite deleted every visit in the copy",
+          "No: cp -p kept the copy identical to History"
+        ],
+        "answer": 1,
+        "explanation": "The file changed even though no data did."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does History itself still verify?",
+        "options": [
+          "cp -p protected it from changes",
+          "PRAGMA only runs on files named -copy",
+          "sha256sum ignores SQLite headers",
+          "It was never opened read-write"
+        ],
+        "answer": 3,
+        "explanation": "Any tool that opens an evidence database read-write can change it without telling you."
+      },
+      {
+        "type": "fill",
+        "prompt": "What two bytes does xxd show for History-copy?",
+        "accepted": [
+          "0202",
+          "02 02"
+        ],
+        "explanation": "History shows 0101."
+      }
+    ],
+    "Part 3: Lose a witness: 4698 auditing off": [
+      {
+        "type": "fill",
+        "prompt": "How many lines does the copy's events.csv have?",
+        "accepted": [
+          "5",
+          "five"
+        ],
+        "explanation": "The original has 6."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the tool say now?",
+        "options": [
+          "no event 4698 for this task; the registration date cannot be tested",
+          "the task was registered in 2024, matching the task file",
+          "the task is malicious because 4698 is missing",
+          "no scheduled task named PortalSync exists"
+        ],
+        "answer": 0,
+        "explanation": "The tool can no longer test the date."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which lines still contradict the 2024 date?",
+        "options": [
+          "Only the netstat line, which shows PID 4412 on November 4",
+          "None: without 4698 every line agrees with the task file",
+          "The 11:38:52 schtasks.exe /create event and the 11:40 and 12:10 runs",
+          "The tool's CHECK line, which flags the date as false"
+        ],
+        "answer": 2,
+        "explanation": "The tool doesn't flag them; spotting them is your job. Missing auditing removes one witness, not all."
+      }
+    ],
+    "Part 4: A snapshot taken too late": [
+      {
+        "type": "choice",
+        "prompt": "With only the late tasklist, what can you say about PID 4412?",
+        "options": [
+          "Some process with that PID was attempting the connection; which program is unknown",
+          "It was updater.exe, since PIDs stay with one program until reboot",
+          "Nothing at all, since netstat output needs tasklist to be valid",
+          "It was the PortalUpdater service, since the service still exists"
+        ],
+        "answer": 0,
+        "explanation": "A PID identifies a process only while it runs; Windows can reuse it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did jdoe run tasklist /svc three seconds after netstat -ano?",
+        "options": [
+          "Because netstat locks the process table",
+          "Because tasklist needs netstat's output",
+          "So the PID still named the same process",
+          "So both commands share one log file"
+        ],
+        "answer": 2,
+        "explanation": "Once the process exits, the same PID can go to a new process."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which PID owns the inbound connection the tool's filter dropped?",
+        "accepted": [
+          "4",
+          "PID 4"
+        ],
+        "explanation": "From 10.20.30.43 to port 443; here it's the portal's ordinary web traffic."
+      }
+    ],
+    "Part 5: Write the finding": [
+      {
+        "type": "choice",
+        "prompt": "Which of these belongs on an observation line?",
+        "options": [
+          "netstat at 13:20:41 UTC shows PID 4412 in SYN_SENT to 203.0.113.77:443",
+          "updater.exe beaconed to the attacker's command server",
+          "updater.exe is malicious and was installed by the intruder",
+          "The same intruder installed updater.exe after PortalSync"
+        ],
+        "answer": 0,
+        "explanation": "Observations name the record and the time; conclusions go under inference."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's the model answer's confidence that the same intruder installed updater.exe?",
+        "options": [
+          "High: two live commands three seconds apart show it",
+          "Low: Shimcache doesn't show execution on Windows 10",
+          "High: event 7045 names the account that installed it",
+          "Medium: timing and the shared folder, but no installer named"
+        ],
+        "answer": 3,
+        "explanation": "High confidence goes to it running and attempting the connection at that moment."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your finding for updater.exe on portal01.",
+        "expected": "Observation: System log event 7045 at 2026-11-03 11:40:03 UTC records service PortalUpdater installed with image path C:\\ProgramData\\PortalSync\\updater.exe, auto start, LocalSystem. Live response by jdoe on 2026-11-04: netstat -ano at 13:20:41 UTC shows PID 4412 in SYN_SENT from 10.20.40.15:51544 to 203.0.113.77:443; tasklist /svc at 13:20:44 UTC shows PID 4412 is updater.exe hosting PortalUpdater. Inference: updater.exe was running as the PortalUpdater service on November 4 and trying to reach 203.0.113.77 without an answer; it was installed three seconds after the first PortalSync run, from the same folder, as part of the same intrusion. Confidence: high that it was running and attempting that connection; medium that the same intruder installed it. Next evidence: 4688 events for updater.exe from 11:40:03 UTC on November 3; a copy of updater.exe with its full SHA-256; the PortalUpdater entry under the SYSTEM hive's Services key; EnablePrefetcher; firewall and proxy records for 203.0.113.77.",
+        "explanation": "Check that no inference (\"beaconed\", \"malicious\") slipped into an observation line."
+      }
+    ]
+  }
+}

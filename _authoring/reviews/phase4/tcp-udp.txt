@@ -1,0 +1,23 @@
+REVIEW RECORD tcp-udp (Lesson 4.4, TCP, UDP and ports)
+DATE: 2026-11-17
+CHECK 1: FIXED 25 facts sourced in this chat; one answer named the wrong firewall for WSL's mirrored mode
+CHECK 2: PASS 17 bash blocks run in Owner's WSL2 Ubuntu 24.04 as learner: capture step output, handshake and close, the two resets, ss -tlnp and -ulnp, the UDP line, the states step and every Try it part (TIME-WAIT on 127.0.0.1:8080, Connection refused on 8081, Part 8 "Connection to 10.20.40.10 5432 port [tcp/postgresql] succeeded!") as the lesson describes; the FIN order and ss row order vary run to run, which the lesson explains. The foreground web server of Parts 1 and 3 ran in the background for the scripted run
+CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 8, 13 choice items, 2 module-test choices); quiz 0:5 1:3 2:2 3:3 (13 choice), unchanged; module test (this lesson) 1,3
+CHECK 4: FIXED comments true; no em dash; links 200 (the GitHub tcp.h page answered 503 to the PC script and opened from the cloud shell); minutes 75 plausible (Try it 35); 0 broken spans, list starts at 4; picture added
+CHECK 5: PASS module check, see packet-capture.txt
+CHECK 6: PASS no carried items for Module 4; nothing newer in PHASE4-LOG.txt
+FIXES:
+- 04-04-tcp-udp.md Check your answers, Try it 3: "if the Windows firewall allows it" now "if Windows' Hyper-V firewall allows it" (Microsoft Learn: mirrored-mode inbound traffic goes through the Hyper-V firewall)
+- 04-04-tcp-udp.md before the first worked example: picture assets/04-04-tcp-handshake.svg, alt text (written without square brackets, which the picture-line test rejects) and a lead-in sentence
+SOURCES:
+- RFC 9293 (August 2022): flags, eleven states, reset to a SYN for no connection with SEQ=0 and ACK=SEG.SEQ+SEG.LEN, TIME-WAIT 2MSL with MSL taken as 2 minutes; RFC 768 "delivery and duplicate protection are not guaranteed"; RFC 1122 4.1.3.1; RFC 7323; RFC 2018; RFC 6335 ranges: rfc-editor.org text files
+- tcpdump flag letters S F P R U W E and '.': tcpdump(8) noble
+- TCP_TIMEWAIT_LEN (60*HZ): include/net/tcp.h at torvalds/linux master (raw.githubusercontent.com)
+- ip_local_port_range 32768 60999, ip_unprivileged_port_start 1024: docs.kernel.org ip-sysctl (WebFetch) and /proc in the WSL2 run
+- ss -t -u -l -n -p -a: ss(8) noble; '*' for a non-v6only any-address socket, [..] around IPv6, %ifname: iproute2 misc/ss.c inet_addr_print (raw.githubusercontent.com)
+- nc -l -u -d -z -v -w: nc_openbsd(1) noble netcat-openbsd 1.226
+- WSL NAT mode: Windows reaches WSL on localhost, LAN needs portproxy; mirrored mode lets the LAN in through the Hyper-V firewall: learn.microsoft.com WSL networking (WebFetch)
+- Port 5432 PostgreSQL: IANA service registry (link 200) and ss/nc naming it tcp/postgresql in the WSL2 run
+FOR OWNER: none
+VERIFY LATER: none
+HOW: see packet-capture.txt

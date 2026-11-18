@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How the ssh client checks a server's host key. The server presents its host key. If the host isn't in known_hosts, this is the first connection: ssh shows the fingerprint, you verify it out of band, and on yes the key is saved in known_hosts. If the host is there and the key is the same, ssh connects. If the key is different, ssh prints WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED! and refuses; you confirm the new fingerprint out of band before you remove the old line.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<rect x="0" y="0" width="900" height="470" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Host key check: trust on first use, then compare every time</text>
+<rect x="300" y="50" width="300" height="50" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="450" y="81" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Server presents its host key</text>
+<line x1="450" y1="100" x2="450" y2="133" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="285" y="135" width="330" height="54" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="450" y="167" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Is the host in known_hosts?</text>
+<line x1="285" y1="162" x2="200" y2="162" stroke="#344054" stroke-width="2"/>
+<line x1="200" y1="162" x2="200" y2="223" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="240" y="155" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">no</text>
+<line x1="615" y1="162" x2="700" y2="162" stroke="#344054" stroke-width="2"/>
+<line x1="700" y1="162" x2="700" y2="223" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="660" y="155" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">yes</text>
+<rect x="40" y="225" width="320" height="120" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="200" y="250" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">First connection (TOFU)</text>
+<text x="200" y="274" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">ssh shows the SHA256 fingerprint</text>
+<text x="200" y="292" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">verify it out of band: console,</text>
+<text x="200" y="310" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">admin by phone, trusted page</text>
+<text x="200" y="328" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">then yes: key saved in known_hosts</text>
+<rect x="540" y="225" width="320" height="54" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="700" y="257" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Same key as the saved one?</text>
+<line x1="620" y1="279" x2="590" y2="345" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<text x="585" y="310" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">yes</text>
+<line x1="780" y1="279" x2="810" y2="345" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<text x="815" y="310" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">no</text>
+<rect x="470" y="347" width="190" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="565" y="382" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Connect</text>
+<rect x="680" y="347" width="200" height="100" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="780" y="372" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">REMOTE HOST</text>
+<text x="780" y="390" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">IDENTIFICATION</text>
+<text x="780" y="408" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">HAS CHANGED!</text>
+<text x="780" y="432" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">ssh refuses</text>
+<text x="240" y="440" font-size="13" text-anchor="middle" font-weight="normal" fill="#667085">A changed key is a possible man in the middle until you prove otherwise.</text>
+</svg>

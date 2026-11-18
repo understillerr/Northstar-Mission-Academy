@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How to read a mode string. In -rw-r----- the first character is the file type, then three sets of read, write and execute bits for the owner, the group and others; each set is one octal digit (read 4, write 2, execute 1), so rw- r-- --- is 640. A fourth digit in front holds the special bits: setuid 4 shows as s in the owner's execute place, setgid 2 as s in the group's, sticky 1 as t in the others', as in -rwsr-xr-x (4755) and drwxrwxrwt (1777).</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="470" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Reading a mode string: who gets which bits</text>
+<text x="430" y="72" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">ls -l shows:  -rw-r-----  1 maria lab ... results.txt</text>
+<rect x="40" y="96" width="80" height="90" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="80" y="150" font-size="30" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">-</text>
+<text x="80" y="206" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">file type</text>
+<text x="80" y="222" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">(d = directory)</text>
+<rect x="150" y="96" width="180" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="240" y="116" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">owner (user)</text>
+<text x="185" y="155" font-size="28" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">r</text>
+<text x="185" y="178" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085" font-family="Consolas, Courier New, monospace">r=4</text>
+<text x="240" y="155" font-size="28" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">w</text>
+<text x="240" y="178" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085" font-family="Consolas, Courier New, monospace">w=2</text>
+<text x="295" y="155" font-size="28" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">-</text>
+<text x="295" y="178" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085" font-family="Consolas, Courier New, monospace">x=1</text>
+<text x="240" y="214" font-size="15" text-anchor="middle" font-weight="bold" fill="#175cd3">= 6</text>
+<rect x="350" y="96" width="180" height="90" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="440" y="116" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">group</text>
+<text x="385" y="155" font-size="28" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">r</text>
+<text x="385" y="178" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085" font-family="Consolas, Courier New, monospace">r=4</text>
+<text x="440" y="155" font-size="28" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">-</text>
+<text x="440" y="178" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085" font-family="Consolas, Courier New, monospace">w=2</text>
+<text x="495" y="155" font-size="28" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">-</text>
+<text x="495" y="178" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085" font-family="Consolas, Courier New, monospace">x=1</text>
+<text x="440" y="214" font-size="15" text-anchor="middle" font-weight="bold" fill="#067647">= 4</text>
+<rect x="550" y="96" width="180" height="90" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="640" y="116" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">others</text>
+<text x="585" y="155" font-size="28" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">-</text>
+<text x="585" y="178" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085" font-family="Consolas, Courier New, monospace">r=4</text>
+<text x="640" y="155" font-size="28" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">-</text>
+<text x="640" y="178" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085" font-family="Consolas, Courier New, monospace">w=2</text>
+<text x="695" y="155" font-size="28" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">-</text>
+<text x="695" y="178" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085" font-family="Consolas, Courier New, monospace">x=1</text>
+<text x="640" y="214" font-size="15" text-anchor="middle" font-weight="bold" fill="#b54708">= 0</text>
+<text x="770" y="140" font-size="13" text-anchor="middle" font-weight="normal" fill="#667085">mode</text>
+<text x="770" y="166" font-size="24" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">640</text>
+<text x="430" y="250" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">The kernel uses ONE set: owner if you own the file, else group if you are in its group, else others.</text>
+<rect x="40" y="272" width="780" height="176" rx="6" fill="#ffffff" stroke="#1d2939" stroke-width="1"/>
+<text x="430" y="296" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Special bits: a fourth octal digit in front (4000, 2000, 1000)</text>
+<text x="60" y="330" font-size="13" text-anchor="start" font-weight="bold" fill="#175cd3">setuid 4</text>
+<text x="160" y="330" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">-rwsr-xr-x</text>
+<text x="275" y="330" font-size="14" text-anchor="start" font-weight="normal" fill="#667085" font-family="Consolas, Courier New, monospace">4755</text>
+<text x="330" y="330" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">s in the owner's x place: runs as the file's owner (passwd, sudo)</text>
+<text x="60" y="368" font-size="13" text-anchor="start" font-weight="bold" fill="#067647">setgid 2</text>
+<text x="160" y="368" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">drwxrws---</text>
+<text x="275" y="368" font-size="14" text-anchor="start" font-weight="normal" fill="#667085" font-family="Consolas, Courier New, monospace">2770</text>
+<text x="330" y="368" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">s in the group's x place: new files inherit the folder's group</text>
+<text x="60" y="406" font-size="13" text-anchor="start" font-weight="bold" fill="#b54708">sticky 1</text>
+<text x="160" y="406" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">drwxrwxrwt</text>
+<text x="275" y="406" font-size="14" text-anchor="start" font-weight="normal" fill="#667085" font-family="Consolas, Courier New, monospace">1777</text>
+<text x="330" y="406" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">t in others' x: only the file's owner, the folder's owner or root may delete (/tmp)</text>
+<text x="430" y="438" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">Capital S or T: the special bit is set but the execute bit under it is not.</text>
+</svg>

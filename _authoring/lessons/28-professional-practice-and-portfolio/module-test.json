@@ -1,0 +1,174 @@
+{
+  "module": "28",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "Under Northstar's definition of done, what must a closed ticket have besides one owner and a known runbook?",
+      "options": [
+        "A known evidence ID and a closure note of at least six words",
+        "A second reviewer's sign-off and a closure date in the queue",
+        "A link to the shift handoff note and pwalsh's approval",
+        "An SLA target and the priority it was first given"
+      ],
+      "answer": 0,
+      "explanation": "Being sure is not proof.",
+      "lesson": "runbooks"
+    },
+    {
+      "type": "choice",
+      "prompt": "A runbook's guard fires with --apply set and the inputs turn out to be right. What is the next step?",
+      "options": [
+        "Raise --limit to the number selected and run the same command again",
+        "Restore the rollback file and rerun the command without --apply",
+        "Confirm the items and split the work into approved runs within the limit",
+        "Close the ticket: nothing changed, so there is nothing left to do"
+      ],
+      "answer": 2,
+      "explanation": "Raising the limit removes the safety the guard exists for.",
+      "lesson": "runbooks"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does the handoff hold a ticket that has two owners instead of moving it?",
+      "options": [
+        "Two owners means nobody owns it; one owner is named before it moves",
+        "A ticket with two owners is closed before any shift handoff",
+        "Two owners means it is past its SLA and only pwalsh may move it",
+        "The receiver must be one of the two owners already listed"
+      ],
+      "answer": 0,
+      "explanation": "pwalsh names one owner first.",
+      "lesson": "runbooks"
+    },
+    {
+      "type": "choice",
+      "prompt": "A request needs a skill avega has evidence for, but it changes production. What does the table give?",
+      "options": [
+        "HANDLE: the skill is evidenced, so she goes ahead",
+        "ESCALATE: production changes always go to pwalsh",
+        "REVIEW: a second person checks before it is applied",
+        "ESCALATE: evidence never covers production work"
+      ],
+      "answer": 2,
+      "explanation": "Order matters: legal and incident-evidence rules first, then evidence, then review.",
+      "lesson": "continuous-learning"
+    },
+    {
+      "type": "choice",
+      "prompt": "An advisory ranks fourth, but its only source is a news summary. What comes first?",
+      "options": [
+        "Confirm it at the vendor's own advisory, or record it as unconfirmed",
+        "Ask for the fix at once, since it already ranks in the top four",
+        "Wait for it to appear in CISA's KEV catalog before reading further",
+        "Rerank it last, since secondary sources never count toward a rank"
+      ],
+      "answer": 0,
+      "explanation": "Ranking is not confirmation.",
+      "lesson": "continuous-learning"
+    },
+    {
+      "type": "choice",
+      "prompt": "A project's skill line claims six months in a production SOC, and the fix proposed is adding \"(E1)\". Why is that wrong?",
+      "options": [
+        "E1 is already cited by another skill line in the same README",
+        "The checker reads evidence IDs only at the start of a line",
+        "Skill lines must cite at least two evidence IDs each",
+        "No course-lab file can support that claim; remove it instead"
+      ],
+      "answer": 3,
+      "explanation": "State something the evidence does show.",
+      "lesson": "portfolio"
+    },
+    {
+      "type": "choice",
+      "prompt": "A key was committed and later deleted with git rm. What comes first?",
+      "options": [
+        "Rewrite the history, then decide whether to rotate",
+        "Rotate the key, then rebuild or rewrite the history",
+        "Make the repository private; that ends the exposure",
+        "Nothing: git rm removed it from every commit"
+      ],
+      "answer": 1,
+      "explanation": "Rebuilding history cannot reach clones and forks; rotating makes them useless.",
+      "lesson": "portfolio"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does a CTF flag alone not show your method works?",
+      "options": [
+        "It proves an answer was found, not a method for incidents with no key",
+        "It may be published only while the challenge is still live",
+        "Flags are random strings that the event changes every year",
+        "It shows the method only when the challenge is a forensics one"
+      ],
+      "answer": 0,
+      "explanation": "The method, in a form someone can follow, is the evidence.",
+      "lesson": "portfolio"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is a self-report listed in Sam's evidence log but not counted?",
+      "options": [
+        "Self-reports count only after six months in the log",
+        "It is the claim being tested, so it cannot also be the evidence",
+        "Only mentors may add items that the script counts",
+        "Self-reports are counted under the document dimension"
+      ],
+      "answer": 1,
+      "explanation": "Only items another person can check are counted.",
+      "lesson": "self-assessment"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why do reviewers score alone before comparing?",
+      "options": [
+        "So the learner cannot see who gave which score",
+        "So the mean can be used without calibration",
+        "So each reviewer finishes in less time",
+        "So agreement measures the rubric, not persuasion"
+      ],
+      "answer": 3,
+      "explanation": "The first opinion would anchor the second.",
+      "lesson": "self-assessment"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which current level does a learning priority use?",
+      "options": [
+        "The reviewers' mean, where they roughly agree",
+        "The learner's self-score on that dimension",
+        "The higher of the two reviewers' scores",
+        "The target level for the role, minus one"
+      ],
+      "answer": 0,
+      "explanation": "The self-score is the thing being tested.",
+      "lesson": "self-assessment"
+    },
+    {
+      "type": "choice",
+      "prompt": "A posting item is marked covered because it shares one word with a project. What do you do?",
+      "options": [
+        "Claim the item, since the check already matched it",
+        "Add the posting's exact words to the resume line",
+        "Open the project and confirm it really shows the item",
+        "Drop the project, because one word is too weak"
+      ],
+      "answer": 2,
+      "explanation": "A shared word is not proof.",
+      "lesson": "job-search"
+    },
+    {
+      "type": "choice",
+      "prompt": "Asked about a required skill you lack, what is the honest answer?",
+      "options": [
+        "What you have done, the gap, and the next piece of evidence",
+        "That you learn fast and will pick it up in your first week",
+        "A lab example described as if it were done on the job",
+        "That the skill is close enough to one you do have"
+      ],
+      "answer": 0,
+      "explanation": "A story you cannot back up costs more than an honest gap.",
+      "lesson": "job-search"
+    }
+  ]
+}

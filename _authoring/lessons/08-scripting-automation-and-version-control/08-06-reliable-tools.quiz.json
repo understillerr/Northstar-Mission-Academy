@@ -1,0 +1,482 @@
+{
+  "lesson": "reliable-tools",
+  "sections": {
+    "Testing and debugging": [
+      {
+        "type": "choice",
+        "prompt": "A colleague's new test passes the first time it runs, before any code changes. Why be slightly suspicious?",
+        "options": [
+          "The code must have a bug that the test is hiding",
+          "unittest marks every first run as passed by default",
+          "New tests always pass once before they can fail",
+          "A test you've never seen fail might not test anything"
+        ],
+        "answer": 3,
+        "explanation": "Break the code on purpose, or write the test before the fix, and confirm it fails."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the pdb session, why did printing match point at the pattern, not the counting code?",
+        "options": [
+          "match was None right after the search, so the pattern failed",
+          "match held a result, so the count was stored wrong",
+          "pdb can only print variables that the pattern created",
+          "The counting code had already finished its loop"
+        ],
+        "answer": 0,
+        "explanation": "Had match held a result, the problem would have been later."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does an unattended tool log progress to standard error instead of printing it to standard output?",
+        "options": [
+          "Standard error is faster than standard output for text",
+          "print can't write anything when a job runs from cron",
+          "It keeps diagnostics apart from the results another program reads",
+          "logging encrypts messages before writing them anywhere"
+        ],
+        "answer": 2,
+        "explanation": "logging also hides DEBUG and INFO by default and turns them on with a switch."
+      },
+      {
+        "type": "choice",
+        "prompt": "Without -v, which logging level does failcount use?",
+        "options": [
+          "WARNING, so a normal run logs nothing",
+          "DEBUG, so every file read is logged",
+          "INFO, so only progress lines are logged",
+          "ERROR, so the run stops on a warning"
+        ],
+        "answer": 0,
+        "explanation": "That's why progress.txt is empty without -v."
+      }
+    ],
+    "Concurrency and idempotence": [
+      {
+        "type": "choice",
+        "prompt": "Why are race conditions especially dangerous in a security tool?",
+        "options": [
+          "The tool crashes every time two threads touch a count",
+          "The unsafe runs print warnings that analysts ignore",
+          "The error is silent and inconsistent: counts look plausible but low",
+          "Races happen only on machines with a single processor"
+        ],
+        "answer": 2,
+        "explanation": "Lower failed-login counts let password guessing fall under the alert threshold."
+      },
+      {
+        "type": "choice",
+        "prompt": "The final tool uses threads but no lock. What makes that safe?",
+        "options": [
+          "Each thread counts into its own dictionary; the main thread merges",
+          "Python runs one thread at a time, so locks are never needed",
+          "The threads write their counts straight to the report file",
+          "Each thread sleeps long enough for the others to finish"
+        ],
+        "answer": 0,
+        "explanation": "Nothing is shared while threads run."
+      },
+      {
+        "type": "choice",
+        "prompt": "A tool appends each morning's counts to weekly.json, and an analyst reruns it. What goes wrong?",
+        "options": [
+          "The file is locked and the rerun fails",
+          "The rerun skips today's counts entirely",
+          "Nothing: appending is safe to repeat",
+          "Totals double: the tool wasn't idempotent"
+        ],
+        "answer": 3,
+        "explanation": "Overwrite the whole result instead of appending."
+      },
+      {
+        "type": "choice",
+        "prompt": "What makes failcount's report idempotent?",
+        "options": [
+          "It appends only lines that aren't there yet",
+          "It overwrites the report and sorts its contents",
+          "It locks the report while threads write to it",
+          "It deletes the old report at the end of a run"
+        ],
+        "answer": 1,
+        "explanation": "The same input always gives byte-for-byte the same file."
+      }
+    ],
+    "Dependencies, secrets and interfaces": [
+      {
+        "type": "choice",
+        "prompt": "A colleague wants to commit the .venv folder. What do you suggest instead?",
+        "options": [
+          "Commit requirements.txt and recreate the environment from it",
+          "Commit .venv, but compress it into one archive first",
+          "Commit only the .venv/bin folder and its scripts",
+          "Copy the folder to everyone from a shared drive"
+        ],
+        "answer": 0,
+        "explanation": "A virtual environment is tied to the machine and Python version it was made on."
+      },
+      {
+        "type": "choice",
+        "prompt": "On a shared server, which file lets other users read a --token value from the command line?",
+        "options": [
+          "/proc/PID/environ",
+          "/proc/PID/cmdline",
+          "/etc/environment",
+          "/proc/PID/maps"
+        ],
+        "answer": 1,
+        "explanation": "/proc/PID/environ is readable only by the process's owner."
+      },
+      {
+        "type": "choice",
+        "prompt": "How safe is a secret in an environment variable?",
+        "options": [
+          "Completely safe, because only root can ever read it",
+          "Exactly as exposed as a command-line argument",
+          "Encrypted by the kernel while the process runs",
+          "Safer, not safe: it can still leak into logs or crash dumps"
+        ],
+        "answer": 3,
+        "explanation": "Your other processes and root can still read it (CWE-214)."
+      },
+      {
+        "type": "choice",
+        "prompt": "A job emails the team whenever failcount's exit status isn't 0. What arrives when a log file is missing?",
+        "options": [
+          "An alert that looks like any finding; broken should be told apart",
+          "Nothing, because the job emails only on status 1",
+          "A clear message saying the tool itself is broken",
+          "A copy of the missing log file as an attachment"
+        ],
+        "answer": 0,
+        "explanation": "Check for 1 (flagged) and 2 (broken) separately."
+      }
+    ],
+    "Language choices": [
+      {
+        "type": "choice",
+        "prompt": "A teammate proposes rewriting failcount.py in Rust \"because it's more secure.\" What do you ask first?",
+        "options": [
+          "How many lines the Rust version would take",
+          "Whether Rust prints to the screen any faster",
+          "What problem it solves, and who will maintain it",
+          "Which Rust compiler version the team prefers"
+        ],
+        "answer": 2,
+        "explanation": "A short Python script reading text files doesn't suffer from the memory bugs Rust prevents."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which language fits a script that stops a service, rotates its log and starts it again on Ubuntu?",
+        "options": [
+          "PowerShell",
+          "Python",
+          "Rust",
+          "Go",
+          "Bash"
+        ],
+        "answer": 4,
+        "explanation": "It runs existing commands in order with little logic."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which language fits reading the Security event log on Windows workstations each evening?",
+        "options": [
+          "Bash",
+          "Python",
+          "PowerShell",
+          "Rust"
+        ],
+        "answer": 2,
+        "explanation": "PowerShell handles Windows event logs natively."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Test two more line formats": [
+      {
+        "type": "fill",
+        "prompt": "How many tests ran?",
+        "accepted": [
+          "5",
+          "five"
+        ],
+        "explanation": "Three from test_failcount.py and two from test_more.py, then OK."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the preauth line ignored?",
+        "options": [
+          "It contains no Failed password",
+          "It has an IPv6 address in it",
+          "It was written by another host",
+          "Its date can't be parsed at all"
+        ],
+        "answer": 0,
+        "explanation": "(\\S+) matches IPv6 as easily as IPv4."
+      }
+    ],
+    "Part 2: Inspect a match with pdb": [
+      {
+        "type": "choice",
+        "prompt": "What do the two (Pdb) answers print?",
+        "options": [
+          "'invalid' and '203.0.113.45'",
+          "'admin' and 'port 22'",
+          "None and None",
+          "'admin' and '203.0.113.45'"
+        ],
+        "answer": 3,
+        "explanation": "group(1) is the account name, group(2) the address."
+      },
+      {
+        "type": "choice",
+        "prompt": "pdb shows AttributeError: 'NoneType' object has no attribute 'group'. Why?",
+        "options": [
+          "Line 19 of your copy isn't if match:",
+          "match is None: you still have the first failcount.py",
+          "pdb isn't installed with this Python",
+          "The log file has no Failed lines in it"
+        ],
+        "answer": 1,
+        "explanation": "Rerun the block that writes the full tool."
+      }
+    ],
+    "Part 3: Keep diagnostics apart from results": [
+      {
+        "type": "choice",
+        "prompt": "What do the two runs show?",
+        "options": [
+          "Nothing on screen; six lines with -v, none without",
+          "Six lines on screen and in the file both times",
+          "The report on screen, the log in progress.txt",
+          "An error on screen and an empty progress.txt"
+        ],
+        "answer": 0,
+        "explanation": "The diagnostics went to standard error, redirected to the file."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which exit status do both runs give?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "A source was flagged."
+      },
+      {
+        "type": "choice",
+        "prompt": "Log lines appear on your screen. What went wrong?",
+        "options": [
+          "-v was left out of the command",
+          "A space between the 2 and the >",
+          "> was used instead of >>",
+          "The first failcount.py ran"
+        ],
+        "answer": 1,
+        "explanation": "Type 2> with no space."
+      }
+    ],
+    "Part 4: Watch the race, then the lock": [
+      {
+        "type": "fill",
+        "prompt": "What value do the safe lines show every time?",
+        "accepted": [
+          "2000000",
+          "2,000,000"
+        ],
+        "explanation": "The unsafe numbers change from run to run."
+      },
+      {
+        "type": "choice",
+        "prompt": "An unsafe line shows exactly 2000000. What does it prove?",
+        "options": [
+          "That this machine can't have a race at all",
+          "That the lock was added to the unsafe code",
+          "That the thread count was set too low",
+          "Nothing: it is luck, and the update still isn't atomic"
+        ],
+        "answer": 3,
+        "explanation": "Run it again."
+      }
+    ],
+    "Part 5: Prove the report is idempotent": [
+      {
+        "type": "choice",
+        "prompt": "What do the two sha256sum lines show?",
+        "options": [
+          "Identical values: the report is idempotent",
+          "Different values: the threads raced",
+          "Identical values: the report is encrypted",
+          "Different values: the timestamps changed"
+        ],
+        "answer": 0,
+        "explanation": "The same b1110cc5... value the lesson shows."
+      }
+    ],
+    "Part 6: Read the exit codes": [
+      {
+        "type": "choice",
+        "prompt": "What does -t 7 give, and why?",
+        "options": [
+          "1: 203.0.113.45 was flagged",
+          "2: the threshold value was invalid",
+          "0: no source has seven or more failures",
+          "3: one log line was skipped"
+        ],
+        "answer": 2,
+        "explanation": "203.0.113.45 has six."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which status does the missing-file run give?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "ERROR failcount: cannot read input."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which part of the program produced the -t many error?",
+        "options": [
+          "argparse, because type=int can't convert many",
+          "The tool's own error handler, after it ran",
+          "The shell, before Python started at all",
+          "The logging module at WARNING level"
+        ],
+        "answer": 0,
+        "explanation": "The tool's own code never ran."
+      }
+    ],
+    "Part 7: Look for leftovers of the atomic write": [
+      {
+        "type": "choice",
+        "prompt": "Why is there no .failcount- temporary file left?",
+        "options": [
+          "The tool deleted it before writing",
+          "mkstemp never creates a real file",
+          "os.replace() renamed it onto the report",
+          "ls hides files that start with a dot"
+        ],
+        "answer": 2,
+        "explanation": "On failure the except branch deletes it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where do report.json's owner-only permissions come from?",
+        "options": [
+          "mkstemp, which creates its file for its owner only",
+          "The shell's umask, applied during the rename",
+          "json.dump, which always writes owner-only files",
+          "os.replace(), which resets them to owner-only"
+        ],
+        "answer": 0,
+        "explanation": "The rename keeps them."
+      }
+    ],
+    "Part 8: See what a child process inherits": [
+      {
+        "type": "choice",
+        "prompt": "What do the two lines report?",
+        "options": [
+          "0, then 26 characters",
+          "26, then 26 characters",
+          "0, then 0 characters",
+          "26, then 0 characters"
+        ],
+        "answer": 3,
+        "explanation": "In the second command the variable was never set."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the child Bash see the token?",
+        "options": [
+          "It reads every variable from /proc/PID/cmdline",
+          "It inherits a copy of its parent's environment",
+          "The token was exported to every user on the server",
+          "The child runs as root and can read any variable"
+        ],
+        "answer": 1,
+        "explanation": "Any program your tool starts gets the token the same way."
+      }
+    ],
+    "Part 9: Use the virtual environment both ways": [
+      {
+        "type": "choice",
+        "prompt": "What three lines does the check print?",
+        "options": [
+          "True, False, True",
+          "True, True, True",
+          "False, False, True",
+          "True, False, False"
+        ],
+        "answer": 0,
+        "explanation": "By path, plain python3, then activated python."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the middle line False?",
+        "options": [
+          "Calling by path deactivated the environment",
+          "Plain python3 is the system's Python, not the environment's",
+          "python3 refuses to run inside a project folder",
+          "deactivate had already removed the .venv folder"
+        ],
+        "answer": 1,
+        "explanation": "After activate, plain python finds the environment's copy first in PATH."
+      }
+    ],
+    "Part 10: Choose a language": [
+      {
+        "type": "choice",
+        "prompt": "Which languages fit requests 1, 2 and 3, in order?",
+        "options": [
+          "Bash, PowerShell, Python",
+          "Python, Bash, PowerShell",
+          "PowerShell, Python, Bash",
+          "PowerShell, Bash, Python"
+        ],
+        "answer": 3,
+        "explanation": "Windows event logs; existing Linux commands; parsing, counting and tests."
+      },
+      {
+        "type": "self",
+        "prompt": "Give a short reason for each choice.",
+        "expected": "Request 1: Windows, event logs, PowerShell handles them natively. Request 2: Linux, mostly existing commands (find and a count), Bash. Request 3: structured data, counting, decisions and tests, Python. Also ask who can maintain it.",
+        "explanation": "A different choice is fine if your reasons hold up."
+      }
+    ],
+    "Part 11: Write it from blank": [
+      {
+        "type": "choice",
+        "prompt": "What does the first run end with?",
+        "options": [
+          "FAILED (failures=8)",
+          "OK, after 8 tests",
+          "Ran 0 tests, then OK",
+          "8 of 8 passed"
+        ],
+        "answer": 0,
+        "explanation": "When your code is right, the last line is OK."
+      },
+      {
+        "type": "choice",
+        "prompt": "The threshold-under-1 test fails. What is the fix?",
+        "options": [
+          "argparse rejects 0 by itself, so the test must be wrong",
+          "Catch OSError around the open and return 2",
+          "type=int accepts 0 and negatives: check it, then call parser.error()",
+          "Run with -v so the test can see each case"
+        ],
+        "answer": 2,
+        "explanation": "parser.error() exits with status 2."
+      },
+      {
+        "type": "self",
+        "prompt": "How many runs did it take, and which case held out longest?",
+        "expected": "Per learner. The last line should read OK. The case that held out longest is the one to practise.",
+        "explanation": "One meaning per exit status."
+      }
+    ]
+  }
+}

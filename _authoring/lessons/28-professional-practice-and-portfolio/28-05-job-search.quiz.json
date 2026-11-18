@@ -1,0 +1,256 @@
+{
+  "lesson": "job-search",
+  "sections": {
+    "Resumes, home labs and GitHub as evidence": [
+      {
+        "type": "choice",
+        "prompt": "Line 8 describes real work but failed the check. What was wrong with it?",
+        "options": [
+          "It used the overstated word expert about one single course lab",
+          "The month 2027-02 did not match EV-04's first commit on 2027-03-05",
+          "It cited EV-09, which is not in the evidence list at all",
+          "It claimed work on a production network with no evidence ID"
+        ],
+        "answer": 1,
+        "explanation": "An interviewer who opens the repository sees the mismatch and starts doubting the other dates."
+      },
+      {
+        "type": "choice",
+        "prompt": "The posting check marked \"Read Linux authentication logs\" as covered. What would you still verify by hand?",
+        "options": [
+          "That the employer's applicant tracking system will read the word linux",
+          "That EV-01 was committed in the same month the resume line gives",
+          "That a reviewer has scored EV-01 at level 2 or above on a rubric",
+          "That EV-01 really reads Linux authentication logs, not just shares the word linux"
+        ],
+        "answer": 3,
+        "explanation": "A shared word is not proof."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the course say about how applicant tracking systems rank resumes?",
+        "options": [
+          "It depends on the product and setup; the course cites no general figures",
+          "Every system scores keywords the same way, so one resume fits them all",
+          "They read only the first page, so the course limits resumes to one page",
+          "They reject any resume without a link to a public GitHub repository"
+        ],
+        "answer": 0,
+        "explanation": "The course found no primary source describing ATS behavior in general."
+      },
+      {
+        "type": "choice",
+        "prompt": "Line 10 reads \"2027-01 Mastered incident response [EV-09]\". What did the check report?",
+        "options": [
+          "The month 2027-01 is earlier than any commit in the repository",
+          "It has no evidence ID at all, so the claim is unsupported",
+          "EV-09 is not in the evidence list, and mastered is an overstated word",
+          "Incident response is not a skill the posting asked for"
+        ],
+        "answer": 2,
+        "explanation": "Never invent experience."
+      }
+    ],
+    "Technical interviews: explaining your reasoning out loud": [
+      {
+        "type": "choice",
+        "prompt": "\"Tell me about a time you found a mistake in your own work\" and \"What would you do if your script disabled the wrong account?\" Which is which?",
+        "options": [
+          "The first is behavioral, the second situational",
+          "The first is situational, the second behavioral",
+          "Both are behavioral: each asks about the candidate",
+          "Both are situational: each describes a scenario"
+        ],
+        "answer": 0,
+        "explanation": "Behavioral asks what happened; situational asks what you would do."
+      },
+      {
+        "type": "choice",
+        "prompt": "Transcript A got 2 of 2 for stating an assumption. Why should a human rater disagree?",
+        "options": [
+          "The assumption came too late, after the candidate had already concluded",
+          "Stating any assumption costs points in a structured interview",
+          "The assumption is false: 40 failures then a success is not always an attack",
+          "The assumption was about a different user than the question named"
+        ],
+        "answer": 2,
+        "explanation": "The keyword rule cannot tell a sound assumption from a false certainty."
+      },
+      {
+        "type": "choice",
+        "prompt": "In transcript B's line 8, which words show the conclusion held as a hypothesis?",
+        "options": [
+          "\"would change my answer\"",
+          "\"always an attack\"",
+          "\"benign true positive\"",
+          "\"tgray tells us\""
+        ],
+        "answer": 0,
+        "explanation": "A conclusion that evidence can overturn."
+      },
+      {
+        "type": "choice",
+        "prompt": "For the Action in a STAR answer, what does the Oregon guidance advise?",
+        "options": [
+          "Keep it under one minute",
+          "Start with the result",
+          "Name the team's manager",
+          "Say \"I,\" not \"we\""
+        ],
+        "answer": 3,
+        "explanation": "Situation, Task, Action, Result."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Fix the resume and run the check again": [
+      {
+        "type": "fill",
+        "prompt": "After the fixes, how many bullets are checked?",
+        "accepted": [
+          "5",
+          "five"
+        ],
+        "explanation": "bullets checked: 5, OK: 5, with problems: 0."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the SKILLS bullet move from line 13 to line 11?",
+        "options": [
+          "The check renumbers passing lines",
+          "Two lines above it were deleted",
+          "sed -i sorted the file by date",
+          "Two bullets were merged into one"
+        ],
+        "answer": 1,
+        "explanation": "The fixes deleted the two lines with no valid evidence."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does exit code 0 say?",
+        "options": [
+          "Every bullet left survives the check",
+          "Sam now matches every required item",
+          "The resume holds the most claims it can",
+          "Every evidence ID was committed again"
+        ],
+        "answer": 0,
+        "explanation": "Fewer claims, all supported."
+      }
+    ],
+    "Part 2: Match a second posting": [
+      {
+        "type": "choice",
+        "prompt": "How does Sam match the GRC analyst posting?",
+        "options": [
+          "Required 4 of 5, preferred 1 of 3",
+          "Required 3 of 3, preferred 0 of 2",
+          "Required 3 of 3, preferred 2 of 2",
+          "Required 2 of 3, preferred 0 of 2"
+        ],
+        "answer": 1,
+        "explanation": "Better on required items, with two preferred gaps."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would honestly close the two preferred gaps?",
+        "options": [
+          "Adding NIST SP 800-53 and audit evidence to the SKILLS line",
+          "Rewording EV-03's resume line so it uses the posting's words",
+          "Listing the GRC module as a completed job on the resume",
+          "A labeled project from the Module 27 labs with its own evidence ID"
+        ],
+        "answer": 3,
+        "explanation": "Mapping controls to SP 800-53 and collecting audit evidence are Module 27 skills."
+      },
+      {
+        "type": "choice",
+        "prompt": "\"Use git to track changes\" was marked covered. Why read the match first?",
+        "options": [
+          "It matched only on the word git",
+          "Git is preferred, not required",
+          "The check skips short words",
+          "Its evidence ID is not listed"
+        ],
+        "answer": 0,
+        "explanation": "Read the matched words before you trust a line."
+      }
+    ],
+    "Part 3: Score a situational answer": [
+      {
+        "type": "fill",
+        "prompt": "What total does Sam's phishing answer score?",
+        "accepted": [
+          "5 of 10",
+          "5/10",
+          "5"
+        ],
+        "explanation": "total: 5 of 10."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two criteria score 0?",
+        "options": [
+          "Asks a clarifying question and Admits limits",
+          "States assumptions and Checks evidence",
+          "States assumptions and Admits limits",
+          "Says what would change it and Admits limits"
+        ],
+        "answer": 2,
+        "explanation": "No assumptions and no limits."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does line 7 earn only 1 for what would change the answer?",
+        "options": [
+          "It names no fact from the question",
+          "It names a fact but no indicator",
+          "It comes after the conclusion",
+          "It repeats line 3's question"
+        ],
+        "answer": 0,
+        "explanation": "A 2 needs an indicator phrase and a fact from the question on the same line."
+      }
+    ],
+    "Part 4: Write a GAP line and an honest answer": [
+      {
+        "type": "self",
+        "prompt": "For the required gap \"Read Windows event logs\", write a GAP line (item, plan, closing evidence) and the one or two sentences you would say if an interviewer asked about Windows logs.",
+        "expected": "For example: \"GAP (required): Read Windows event logs. Plan: work through the Windows logging and Sysmon lab again, write it up as a labeled project (course lab, FAKE data) with a new evidence ID, EV-05, and cite it only after it is committed.\" In an interview: \"I've read Linux authentication logs in course labs. I haven't worked with Windows event logs yet; I'm building a lab project on them now.\" Any answer works if it states what you have done, names the gap and gives the next piece of evidence.",
+        "explanation": "A plan for evidence, not a new resume line."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should the GAP line name?",
+        "options": [
+          "A resume edit that adds Windows event logs to the SKILLS line",
+          "A course module the learner plans to read at some later date",
+          "A concrete next piece of evidence, such as a project with a new ID",
+          "A note that Windows logs are close enough to Linux logs"
+        ],
+        "answer": 2,
+        "explanation": "Cite the new evidence only after it is committed."
+      }
+    ],
+    "Part 5: Write a STAR answer": [
+      {
+        "type": "self",
+        "prompt": "Write four short lines, Situation, Task, Action and Result, answering \"Tell me about a time you found a mistake in your own work\", using the line 8 date problem.",
+        "expected": "For example: Situation: \"While preparing a resume from my course portfolio, I ran a script that checks each line against my git history.\" Task: \"Every dated line had to match the month its evidence was first committed.\" Action: \"It flagged my runbook line: I had written February, but I committed it on March 5, 2027. I corrected the month and reread the other dates against the log.\" Result: \"The check passed with exit code 0, and every date now matches a commit I can show.\"",
+        "explanation": "First person, a provable result, and nothing calls the course lab a job."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which Result line fits the lesson's rules?",
+        "options": [
+          "The check passed with exit code 0, and every date matches a commit",
+          "We fixed the resume together and the team was happy with the result",
+          "I became an expert at checking resumes against my git histories",
+          "At my job I caught the wrong date before the resume went to HR"
+        ],
+        "answer": 0,
+        "explanation": "Say \"I\", show something provable, and never call the lab a job."
+      }
+    ]
+  }
+}

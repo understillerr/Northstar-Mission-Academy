@@ -1,0 +1,1640 @@
+{
+ "note": "Source for the app PC & lab setup view. Extracted once from 07_App/labs-data.js (LABS.tools, LABS.setupDoc) on 2026-11-15, Phase 3 S2, so the view survives the legacy removal (S2b). Edit here; build.py copies it into 07_App/course-v3.js. Phase 4 P3 (November 17, 2026): \"needs\" and each card's \"first\" and \"use\" are curated by hand; \"packages\" is what labneeds.py finds in the lessons and Missions, and test_app checks the two agree.",
+ "setupDoc": "05_Reference_Library/Lab_Setup/00_Shared_Setup.html",
+ "needs": [
+  {
+   "id": "wsl2",
+   "name": "WSL2 with Ubuntu 24.04",
+   "first": "practice-lab",
+   "match": "wsl --install",
+   "tool": "",
+   "url": "https://learn.microsoft.com/en-us/windows/wsl/install",
+   "what": "Your everyday Linux terminal. Almost every lesson and Mission runs in it as your ordinary user. The Try it of Lesson 1.7 installs it."
+  },
+  {
+   "id": "browser-terminal",
+   "name": "Browser terminal (the no-VM fallback)",
+   "first": "practice-lab",
+   "match": "Killercoda",
+   "tool": "",
+   "url": "",
+   "what": "If your PC cannot run WSL2 or a VM, Lesson 1.7 lists the browser options (Killercoda, GitHub Codespaces, WebVM) and what each needs."
+  },
+  {
+   "id": "windows-powershell",
+   "name": "Windows PowerShell on your own PC",
+   "first": "security-controls",
+   "match": "Windows PowerShell",
+   "tool": "powershell",
+   "url": "",
+   "what": "Already part of Windows. Lesson 1.3 first opens it, as a normal user, not as administrator."
+  },
+  {
+   "id": "lab-guest",
+   "name": "VirtualBox and an Ubuntu Desktop 24.04 lab guest",
+   "first": "mission-1",
+   "match": "Ubuntu Desktop 24\\.04",
+   "tool": "virtualbox",
+   "url": "https://releases.ubuntu.com/24.04/",
+   "what": "The isolated guest for riskier labs. Mission 1 builds it; most later lessons offer it as the alternative to WSL2, and some steps (for example Mission 3 and the SSH server in Lesson 5.4) run only there."
+  },
+  {
+   "id": "windows",
+   "name": "Windows 11 PC or Windows 11 evaluation VM",
+   "first": "powershell",
+   "match": "Windows 11 evaluation VM",
+   "tool": "",
+   "url": "https://www.microsoft.com/en-us/evalcenter/evaluate-windows-11-enterprise",
+   "what": "Module 7 runs on Windows. Use your own PC or a Windows 11 evaluation VM in VirtualBox; Mission 11 reuses that VM."
+  },
+  {
+   "id": "sysmon",
+   "name": "Sysmon (Sysinternals)",
+   "first": "windows-logging",
+   "match": "Sysmon",
+   "tool": "sysinternals",
+   "url": "",
+   "what": "Lesson 7.5 installs it as administrator on your own Windows PC or VM, after a restore point."
+  },
+  {
+   "id": "windows-server",
+   "name": "Windows Server 2025 evaluation VM",
+   "first": "mission-11",
+   "match": "Windows Server 2025 evaluation",
+   "tool": "windowsserver",
+   "url": "",
+   "what": "Part 2 of Mission 11 builds a one-server domain in VirtualBox on a host-only network and joins the Windows 11 VM to it."
+  },
+  {
+   "id": "wazuh",
+   "name": "Wazuh server VM and agent",
+   "first": "siem-and-edr",
+   "match": "Wazuh",
+   "tool": "wazuh",
+   "url": "",
+   "what": "The required lab in Lesson 14.3: a Wazuh server in a lab VM (Wazuh's prebuilt VM or its install script) and the wazuh-agent package from Wazuh's repository. Mission 14 and Mission 16 reuse it. Check the VM size Lesson 14.3 gives before you start."
+  },
+  {
+   "id": "atomic",
+   "name": "Invoke-AtomicRedTeam (PowerShell modules)",
+   "first": "adversary-emulation",
+   "match": "Install-Module",
+   "tool": "",
+   "url": "https://github.com/redcanaryco/invoke-atomicredteam/wiki/Installing-Invoke-AtomicRedTeam",
+   "what": "Lesson 15.5 installs it for your account only, in the isolated Windows lab VM, never on your everyday PC."
+  },
+  {
+   "id": "kali",
+   "name": "Kali Linux lab VM",
+   "first": "vulnerability-scanning",
+   "match": "Kali lab VM",
+   "tool": "",
+   "url": "https://www.kali.org/get-kali/",
+   "what": "Only the Greenbone section of Lesson 18.2 needs it (gvm and gvm-tools from Kali's packages). Everything else in the course runs in WSL2 Ubuntu."
+  },
+  {
+   "id": "firefox",
+   "name": "Firefox ESR and geckodriver",
+   "first": "browser-security",
+   "match": "geckodriver",
+   "tool": "",
+   "url": "https://github.com/mozilla/geckodriver/releases",
+   "what": "The Before you start of Lesson 21.1 adds Mozilla's APT repository for firefox-esr and unpacks a pinned geckodriver into ~/m21-venv. Lessons 21.4 and 21.5 reuse them."
+  },
+  {
+   "id": "opentofu",
+   "name": "OpenTofu",
+   "first": "iac-and-serverless",
+   "match": "OpenTofu",
+   "tool": "opentofu",
+   "url": "",
+   "what": "Lesson 23.6 downloads a pinned release into your home folder and checks its hash. No cloud account."
+  },
+  {
+   "id": "trivy",
+   "name": "Trivy",
+   "first": "mission-24",
+   "match": "Trivy",
+   "tool": "trivy",
+   "url": "",
+   "what": "Part 2 of Mission 24 downloads a pinned Trivy release, checks it, then scans public images."
+  },
+  {
+   "id": "ghidra",
+   "name": "Ghidra",
+   "first": "reverse-engineering-tools",
+   "match": "Ghidra",
+   "tool": "ghidra",
+   "url": "",
+   "what": "Lesson 26.6 downloads a pinned release and checks its SHA-256 before unzipping; it runs on the openjdk-21-jdk-headless package."
+  },
+  {
+   "id": "ollama",
+   "name": "Ollama and a local model (optional)",
+   "first": "ai-basics",
+   "match": "[Oo]llama",
+   "tool": "",
+   "url": "https://ollama.com/download/linux",
+   "what": "Optional real-model sections in Module A. The model download is about 2.5 GB; every other part of those lessons works without it."
+  }
+ ],
+ "packages": [
+  {
+   "via": "wsl",
+   "name": "Ubuntu-24.04",
+   "first": "practice-lab",
+   "module": "1",
+   "source": "microsoft"
+  },
+  {
+   "via": "apt",
+   "name": "curl",
+   "first": "mission-1",
+   "module": "1",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "strace",
+   "first": "kernel-and-syscalls",
+   "module": "2",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "mokutil",
+   "first": "boot-trust",
+   "module": "2",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "auditd",
+   "first": "linux-logging",
+   "module": "3",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "tcpdump",
+   "first": "network-layers",
+   "module": "4",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "tshark",
+   "first": "network-layers",
+   "module": "4",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "iputils-tracepath",
+   "first": "routing-and-nat",
+   "module": "4",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "nftables",
+   "first": "routing-and-nat",
+   "module": "4",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "bind9-dnsutils",
+   "first": "packet-capture",
+   "module": "4",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "openssh-server",
+   "first": "ssh-and-rdp",
+   "module": "5",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "ldap-utils",
+   "first": "smb-and-ldap",
+   "module": "5",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "smbclient",
+   "first": "smb-and-ldap",
+   "module": "5",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "python3-aiosmtpd",
+   "first": "email-protocols",
+   "module": "5",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "snmp",
+   "first": "service-identification",
+   "module": "5",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "busybox",
+   "first": "dhcp-icmp-ntp",
+   "module": "5",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "samba",
+   "first": "mission-5",
+   "module": "5",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "ethtool",
+   "first": "vpns",
+   "module": "6",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "jq",
+   "first": "ids-ips",
+   "module": "6",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "suricata",
+   "first": "ids-ips",
+   "module": "6",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "suricata-update",
+   "first": "ids-ips",
+   "module": "6",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "zeek-8.0",
+   "first": "ids-ips",
+   "module": "6",
+   "source": "zeek-obs"
+  },
+  {
+   "via": "apt",
+   "name": "shellcheck",
+   "first": "bash-scripting",
+   "module": "8",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "python3-venv",
+   "first": "reliable-tools",
+   "module": "8",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "git",
+   "first": "git",
+   "module": "8",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "python3",
+   "first": "mission-8",
+   "module": "8",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "python3-cryptography",
+   "first": "encryption",
+   "module": "9",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "cryptsetup-bin",
+   "first": "data-encryption",
+   "module": "9",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "oathtool",
+   "first": "authentication",
+   "module": "10",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "openssh-client",
+   "first": "privileged-access",
+   "module": "10",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "krb5-user",
+   "first": "mission-11",
+   "module": "11",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "libsasl2-modules-gssapi-mit",
+   "first": "mission-11",
+   "module": "11",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "graphviz",
+   "first": "threat-modeling",
+   "module": "12",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "wazuh-agent",
+   "first": "siem-and-edr",
+   "module": "14",
+   "source": "wazuh"
+  },
+  {
+   "via": "pip",
+   "name": "oletools",
+   "first": "phishing-analysis",
+   "module": "14",
+   "source": "pypi"
+  },
+  {
+   "via": "apt",
+   "name": "python3-yaml",
+   "first": "sigma-and-yara",
+   "module": "15",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "yara",
+   "first": "sigma-and-yara",
+   "module": "15",
+   "source": "ubuntu"
+  },
+  {
+   "via": "pip",
+   "name": "sigma-cli",
+   "first": "sigma-and-yara",
+   "module": "15",
+   "source": "pypi"
+  },
+  {
+   "via": "psgallery",
+   "name": "invoke-atomicredteam",
+   "first": "adversary-emulation",
+   "module": "15",
+   "source": "psgallery"
+  },
+  {
+   "via": "psgallery",
+   "name": "powershell-yaml",
+   "first": "adversary-emulation",
+   "module": "15",
+   "source": "psgallery"
+  },
+  {
+   "via": "apt",
+   "name": "sleuthkit",
+   "first": "filesystem-artifacts",
+   "module": "17",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "python3.12-venv",
+   "first": "memory-forensics",
+   "module": "17",
+   "source": "ubuntu"
+  },
+  {
+   "via": "pip",
+   "name": "volatility3",
+   "first": "memory-forensics",
+   "module": "17",
+   "source": "pypi"
+  },
+  {
+   "via": "apt",
+   "name": "gvm",
+   "first": "vulnerability-scanning",
+   "module": "18",
+   "source": "kali"
+  },
+  {
+   "via": "apt",
+   "name": "gvm-tools",
+   "first": "vulnerability-scanning",
+   "module": "18",
+   "source": "kali"
+  },
+  {
+   "via": "apt",
+   "name": "nmap",
+   "first": "vulnerability-scanning",
+   "module": "18",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "openscap-scanner",
+   "first": "vulnerability-scanning",
+   "module": "18",
+   "source": "ubuntu"
+  },
+  {
+   "via": "pip",
+   "name": "stix2",
+   "first": "iocs-and-osint",
+   "module": "19",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "stix2-patterns",
+   "first": "iocs-and-osint",
+   "module": "19",
+   "source": "pypi"
+  },
+  {
+   "via": "apt",
+   "name": "python3-yara",
+   "first": "hunt-to-detection",
+   "module": "19",
+   "source": "ubuntu"
+  },
+  {
+   "via": "pip",
+   "name": "pysigma",
+   "first": "hunt-to-detection",
+   "module": "19",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "pysigma-backend-splunk",
+   "first": "hunt-to-detection",
+   "module": "19",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "pysigma-pipeline-sysmon",
+   "first": "hunt-to-detection",
+   "module": "19",
+   "source": "pypi"
+  },
+  {
+   "via": "apt",
+   "name": "clang",
+   "first": "memory-safety",
+   "module": "20",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "libclang-rt-18-dev",
+   "first": "memory-safety",
+   "module": "20",
+   "source": "ubuntu"
+  },
+  {
+   "via": "pip",
+   "name": "semgrep",
+   "first": "sast-dast-sca",
+   "module": "20",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "jsonschema",
+   "first": "sbom",
+   "module": "20",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "pip-audit",
+   "first": "sbom",
+   "module": "20",
+   "source": "pypi"
+  },
+  {
+   "via": "apt",
+   "name": "git-filter-repo",
+   "first": "secrets-in-code",
+   "module": "20",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "gitleaks",
+   "first": "secrets-in-code",
+   "module": "20",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "firefox-esr",
+   "first": "browser-security",
+   "module": "21",
+   "source": "mozilla"
+  },
+  {
+   "via": "pip",
+   "name": "graphql-core",
+   "first": "browser-security",
+   "module": "21",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "mitmproxy",
+   "first": "browser-security",
+   "module": "21",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "selenium",
+   "first": "browser-security",
+   "module": "21",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "boto3",
+   "first": "cloud-iam",
+   "module": "23",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "moto",
+   "first": "cloud-iam",
+   "module": "23",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "pysigma-backend-sqlite",
+   "first": "cloud-logging",
+   "module": "23",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "checkov",
+   "first": "iac-and-serverless",
+   "module": "23",
+   "source": "pypi"
+  },
+  {
+   "via": "apt",
+   "name": "skopeo",
+   "first": "container-isolation",
+   "module": "24",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "busybox-static",
+   "first": "container-hardening",
+   "module": "24",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "libimage-exiftool-perl",
+   "first": "data-lifecycle",
+   "module": "25",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "python3-docx",
+   "first": "data-lifecycle",
+   "module": "25",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "python3-openpyxl",
+   "first": "data-lifecycle",
+   "module": "25",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "python3-pypdf",
+   "first": "data-lifecycle",
+   "module": "25",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "postgresql-16",
+   "first": "database-and-dlp",
+   "module": "25",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "postgresql-16-pgaudit",
+   "first": "database-and-dlp",
+   "module": "25",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "postgresql-client-16",
+   "first": "database-and-dlp",
+   "module": "25",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "python3-dkim",
+   "first": "spf-dkim-dmarc",
+   "module": "25",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "python3-dnspython",
+   "first": "spf-dkim-dmarc",
+   "module": "25",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "python3-spf",
+   "first": "spf-dkim-dmarc",
+   "module": "25",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "swaks",
+   "first": "spf-dkim-dmarc",
+   "module": "25",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "binutils",
+   "first": "sample-handling",
+   "module": "26",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "bubblewrap",
+   "first": "sample-handling",
+   "module": "26",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "file",
+   "first": "sample-handling",
+   "module": "26",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "gcc",
+   "first": "sample-handling",
+   "module": "26",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "gcc-mingw-w64-x86-64",
+   "first": "sample-handling",
+   "module": "26",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "python3-pefile",
+   "first": "pe-and-elf",
+   "module": "26",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "python3-pyelftools",
+   "first": "pe-and-elf",
+   "module": "26",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "ssdeep",
+   "first": "pe-and-elf",
+   "module": "26",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "gdb",
+   "first": "assembly",
+   "module": "26",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "ltrace",
+   "first": "malware-apis",
+   "module": "26",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "openjdk-21-jdk-headless",
+   "first": "reverse-engineering-tools",
+   "module": "26",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "upx-ucl",
+   "first": "reverse-engineering-tools",
+   "module": "26",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "unzip",
+   "first": "policies",
+   "module": "27",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "tzdata",
+   "first": "regulations",
+   "module": "27",
+   "source": "ubuntu"
+  },
+  {
+   "via": "script",
+   "name": "https://ollama.com/install.sh",
+   "first": "ai-basics",
+   "module": "A",
+   "source": "ollama"
+  },
+  {
+   "via": "apt",
+   "name": "python3-jsonschema",
+   "first": "ai-agents",
+   "module": "A",
+   "source": "ubuntu"
+  },
+  {
+   "via": "pip",
+   "name": "garak",
+   "first": "ai-evaluation",
+   "module": "A",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "torch",
+   "first": "ai-evaluation",
+   "module": "A",
+   "source": "pypi"
+  },
+  {
+   "via": "apt",
+   "name": "python3-pymodbus",
+   "first": "ot-ics",
+   "module": "B",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "binwalk",
+   "first": "iot",
+   "module": "B",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "mosquitto",
+   "first": "iot",
+   "module": "B",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "mosquitto-clients",
+   "first": "iot",
+   "module": "B",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "openssl",
+   "first": "iot",
+   "module": "B",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "python3-paho-mqtt",
+   "first": "iot",
+   "module": "B",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "squashfs-tools",
+   "first": "iot",
+   "module": "B",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "swtpm",
+   "first": "hardware-attacks",
+   "module": "B",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "swtpm-tools",
+   "first": "hardware-attacks",
+   "module": "B",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "tpm2-tools",
+   "first": "hardware-attacks",
+   "module": "B",
+   "source": "ubuntu"
+  }
+ ],
+ "tools": [
+  {
+   "id": "vmware",
+   "name": "VMware Workstation Pro",
+   "where": "host",
+   "url": "https://knowledge.broadcom.com/external/article/368667/download-and-license-information-for-vmw.html",
+   "setup": "https://knowledge.broadcom.com/external/article/368667/download-and-license-information-for-vmw.html",
+   "limits": "Free for personal, educational and commercial use. Guest operating-system licenses are separate.",
+   "doc": "05_Reference_Library/Lab_Setup/01_vmware.html",
+   "first": "",
+   "match": "",
+   "use": "Not used: the course builds its guests in VirtualBox."
+  },
+  {
+   "id": "virtualbox",
+   "name": "VirtualBox base package",
+   "where": "host",
+   "url": "https://www.oracle.com/virtualization/technologies/vm/downloads/virtualbox-downloads.html",
+   "setup": "https://download.oracle.com/virtualbox/UserManual.pdf",
+   "limits": "Free base package. Do not install the optional Extension Pack just for these exercises.",
+   "doc": "05_Reference_Library/Lab_Setup/02_virtualbox.html",
+   "first": "mission-1",
+   "match": "VirtualBox",
+   "use": "Mission 1 installs it and builds the lab guest."
+  },
+  {
+   "id": "ubuntu",
+   "name": "Ubuntu Desktop 24.04 LTS (lab guest)",
+   "where": "guest",
+   "url": "https://releases.ubuntu.com/24.04/",
+   "setup": "https://releases.ubuntu.com/24.04/",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/03_ubuntu.html",
+   "first": "mission-1",
+   "match": "Ubuntu Desktop 24\\.04",
+   "use": "Mission 1 builds an Ubuntu Desktop 24.04 guest from releases.ubuntu.com/24.04."
+  },
+  {
+   "id": "packettracer",
+   "name": "Cisco Packet Tracer",
+   "where": "host",
+   "url": "https://www.netacad.com/learning-collections/cisco-packet-tracer",
+   "setup": "https://www.netacad.com/learning-collections/cisco-packet-tracer",
+   "limits": "Free account/course download. Packet Tracer simulates devices; it does not replace the real VM network.",
+   "doc": "05_Reference_Library/Lab_Setup/04_packettracer.html",
+   "first": "",
+   "match": "",
+   "use": "Optional: no lesson requires it."
+  },
+  {
+   "id": "wireshark",
+   "name": "Wireshark",
+   "where": "host",
+   "url": "https://www.wireshark.org/download.html",
+   "setup": "https://www.wireshark.org/docs/wsug_html_chunked/ChapterIntroduction.html",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/05_wireshark.html",
+   "first": "network-layers",
+   "match": "tshark",
+   "use": "Lessons use the tshark package in WSL2 from Module 4. The Windows app is optional."
+  },
+  {
+   "id": "python",
+   "name": "Python 3",
+   "where": "host",
+   "url": "https://www.python.org/downloads/windows/",
+   "setup": "https://docs.python.org/3/using/windows.html",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/06_python.html",
+   "first": "data-representation",
+   "match": "python3",
+   "use": "Lessons use python3 inside WSL2, which Ubuntu includes. Python on Windows is optional."
+  },
+  {
+   "id": "powershell",
+   "name": "PowerShell",
+   "where": "host",
+   "url": "https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell-on-windows",
+   "setup": "https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell-on-windows",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/07_powershell.html",
+   "first": "security-controls",
+   "match": "Windows PowerShell",
+   "use": "Lessons use Windows PowerShell, already part of Windows. Installing PowerShell 7 is optional."
+  },
+  {
+   "id": "git",
+   "name": "Git",
+   "where": "host",
+   "url": "https://git-scm.com/downloads",
+   "setup": "https://git-scm.com/downloads",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/08_git.html",
+   "first": "git",
+   "match": "git init",
+   "use": "Lessons use git inside WSL2 from Lesson 8.7. Git for Windows is optional."
+  },
+  {
+   "id": "vscode",
+   "name": "Visual Studio Code",
+   "where": "host",
+   "url": "https://code.visualstudio.com/download",
+   "setup": "https://code.visualstudio.com/download",
+   "limits": "The editor is free; optional extensions and hosted AI services can have separate pricing.",
+   "doc": "05_Reference_Library/Lab_Setup/09_vscode.html",
+   "first": "",
+   "match": "",
+   "use": "Optional: no lesson requires it."
+  },
+  {
+   "id": "sysinternals",
+   "name": "Sysinternals / Sysmon",
+   "where": "host",
+   "url": "https://learn.microsoft.com/en-us/sysinternals/",
+   "setup": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/10_sysinternals.html",
+   "first": "windows-logging",
+   "match": "Sysmon",
+   "use": "Lesson 7.5 installs Sysmon."
+  },
+  {
+   "id": "podman",
+   "name": "Podman / Podman Desktop",
+   "where": "host",
+   "url": "https://podman.io/downloads",
+   "setup": "https://podman-desktop.io/docs/installation/windows-install",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/11_podman.html",
+   "first": "",
+   "match": "",
+   "use": "Optional: no lesson requires it."
+  },
+  {
+   "id": "keycloak",
+   "name": "Keycloak",
+   "where": "guest",
+   "url": "https://www.keycloak.org/",
+   "setup": "https://www.keycloak.org/getting-started/getting-started-docker",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/12_keycloak.html",
+   "first": "",
+   "match": "",
+   "use": "Optional: no lesson requires it."
+  },
+  {
+   "id": "wazuh",
+   "name": "Wazuh self-hosted",
+   "where": "guest",
+   "url": "https://wazuh.com/",
+   "setup": "https://documentation.wazuh.com/current/quickstart.html",
+   "limits": "Self-hosted software is free; Wazuh Cloud is a separate hosted offering. Use a dedicated lab guest, not your everyday PC as the monitored endpoint.",
+   "doc": "05_Reference_Library/Lab_Setup/13_wazuh.html",
+   "first": "siem-and-edr",
+   "match": "Wazuh",
+   "use": "Lesson 14.3 builds the Wazuh server VM."
+  },
+  {
+   "id": "opnsense",
+   "name": "OPNsense",
+   "where": "guest",
+   "url": "https://opnsense.org/",
+   "setup": "https://docs.opnsense.org/manual/install.html",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/14_opnsense.html",
+   "first": "",
+   "match": "",
+   "use": "Optional: no lesson requires it."
+  },
+  {
+   "id": "ansible",
+   "name": "Ansible community",
+   "where": "guest",
+   "url": "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html",
+   "setup": "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/15_ansible.html",
+   "first": "",
+   "match": "",
+   "use": "Optional: no lesson requires it."
+  },
+  {
+   "id": "opentofu",
+   "name": "OpenTofu",
+   "where": "guest",
+   "url": "https://opentofu.org/docs/intro/install/",
+   "setup": "https://opentofu.org/docs/intro/install/",
+   "limits": "OpenTofu is free; resources created in cloud accounts may cost money.",
+   "doc": "05_Reference_Library/Lab_Setup/16_opentofu.html",
+   "first": "iac-and-serverless",
+   "match": "OpenTofu",
+   "use": "Lesson 23.6 downloads it."
+  },
+  {
+   "id": "kind",
+   "name": "kind / local Kubernetes",
+   "where": "guest",
+   "url": "https://kind.sigs.k8s.io/docs/user/quick-start/",
+   "setup": "https://kind.sigs.k8s.io/docs/user/quick-start/",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/17_kind.html",
+   "first": "",
+   "match": "",
+   "use": "Optional: no lesson requires it."
+  },
+  {
+   "id": "trivy",
+   "name": "Trivy",
+   "where": "guest",
+   "url": "https://trivy.dev/",
+   "setup": "https://www.trivy.dev/docs/latest/getting-started/installation/",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/18_trivy.html",
+   "first": "mission-24",
+   "match": "Trivy",
+   "use": "Mission 24 downloads it."
+  },
+  {
+   "id": "semgrep",
+   "name": "Semgrep Community Edition",
+   "where": "guest",
+   "url": "https://semgrep.dev/products/community-edition/",
+   "setup": "https://docs.semgrep.dev/getting-started/quickstart",
+   "limits": "Community Edition/local scanning is free; commercial platform capabilities are separate.",
+   "doc": "05_Reference_Library/Lab_Setup/19_semgrep.html",
+   "first": "sast-dast-sca",
+   "match": "semgrep",
+   "use": "Lesson 20.3 installs it into a venv from PyPI."
+  },
+  {
+   "id": "nmap",
+   "name": "Nmap",
+   "where": "host",
+   "url": "https://nmap.org/download.html",
+   "setup": "https://nmap.org/download.html",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/20_nmap.html",
+   "first": "vulnerability-scanning",
+   "match": "nmap",
+   "use": "Lessons install the nmap package in WSL2 from Module 18. Nmap on Windows is optional."
+  },
+  {
+   "id": "zap",
+   "name": "ZAP",
+   "where": "host",
+   "url": "https://www.zaproxy.org/download/",
+   "setup": "https://www.zaproxy.org/getting-started/",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/21_zap.html",
+   "first": "intercepting-proxy",
+   "match": "ZAP",
+   "use": "Lesson 21.2 runs mitmproxy and maps each step to Burp and ZAP; installing ZAP is optional."
+  },
+  {
+   "id": "burp",
+   "name": "Burp Suite Community",
+   "where": "host",
+   "url": "https://portswigger.net/burp/communitydownload",
+   "setup": "https://portswigger.net/burp/communitydownload",
+   "limits": "Community Edition is free; Professional features are paid.",
+   "doc": "05_Reference_Library/Lab_Setup/22_burp.html",
+   "first": "intercepting-proxy",
+   "match": "Burp",
+   "use": "Lesson 21.2 runs mitmproxy and maps each step to Burp and ZAP; installing Burp is optional."
+  },
+  {
+   "id": "webgoat",
+   "name": "OWASP WebGoat",
+   "where": "guest",
+   "url": "https://owasp.org/projects/webgoat",
+   "setup": "https://github.com/WebGoat/WebGoat",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/23_webgoat.html",
+   "first": "",
+   "match": "",
+   "use": "Optional: no lesson requires it."
+  },
+  {
+   "id": "juice",
+   "name": "OWASP Juice Shop",
+   "where": "guest",
+   "url": "https://owasp.org/projects/juice-shop",
+   "setup": "https://pwning.owasp-juice.shop/companion-guide/latest/part1/running.html",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/24_juice.html",
+   "first": "",
+   "match": "",
+   "use": "Optional: no lesson requires it."
+  },
+  {
+   "id": "velociraptor",
+   "name": "Velociraptor",
+   "where": "guest",
+   "url": "https://docs.velociraptor.app/",
+   "setup": "https://docs.velociraptor.app/docs/deployment/quickstart/",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/25_velociraptor.html",
+   "first": "",
+   "match": "",
+   "use": "Optional: no lesson requires it."
+  },
+  {
+   "id": "autopsy",
+   "name": "Autopsy",
+   "where": "host",
+   "url": "https://www.autopsy.com/download/",
+   "setup": "https://www.autopsy.com/download/",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/26_autopsy.html",
+   "first": "",
+   "match": "",
+   "use": "Optional: no lesson requires it."
+  },
+  {
+   "id": "volatility",
+   "name": "Volatility 3",
+   "where": "guest",
+   "url": "https://volatility3.readthedocs.io/en/stable/",
+   "setup": "https://volatility3.readthedocs.io/en/stable/",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/27_volatility.html",
+   "first": "memory-forensics",
+   "match": "volatility3",
+   "use": "Lesson 17.5 has an optional install into a venv from PyPI."
+  },
+  {
+   "id": "cyberchef",
+   "name": "CyberChef",
+   "where": "web",
+   "url": "https://gchq.github.io/CyberChef/",
+   "setup": "https://gchq.github.io/CyberChef/",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/28_cyberchef.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "ghidra",
+   "name": "Ghidra",
+   "where": "guest",
+   "url": "https://github.com/NationalSecurityAgency/ghidra/releases",
+   "setup": "https://github.com/NationalSecurityAgency/ghidra/releases",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/29_ghidra.html",
+   "first": "reverse-engineering-tools",
+   "match": "Ghidra",
+   "use": "Lesson 26.6 downloads it."
+  },
+  {
+   "id": "remnux",
+   "name": "REMnux",
+   "where": "guest",
+   "url": "https://docs.remnux.org/",
+   "setup": "https://docs.remnux.org/",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/30_remnux.html",
+   "first": "",
+   "match": "",
+   "use": "Optional: no lesson requires it."
+  },
+  {
+   "id": "sigma",
+   "name": "Sigma",
+   "where": "guest",
+   "url": "https://sigmahq.io/docs/guide/about",
+   "setup": "https://sigmahq.io/docs/guide/about",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/31_sigma.html",
+   "first": "sigma-and-yara",
+   "match": "sigma-cli",
+   "use": "Lesson 15.4 installs sigma-cli into a venv from PyPI."
+  },
+  {
+   "id": "suricata",
+   "name": "Suricata",
+   "where": "guest",
+   "url": "https://suricata.io/",
+   "setup": "https://suricata.io/",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/32_suricata.html",
+   "first": "ids-ips",
+   "match": "suricata",
+   "use": "Lesson 6.6 installs the suricata package in WSL2."
+  },
+  {
+   "id": "zeek",
+   "name": "Zeek",
+   "where": "guest",
+   "url": "https://zeek.org/",
+   "setup": "https://zeek.org/",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/33_zeek.html",
+   "first": "ids-ips",
+   "match": "zeek",
+   "use": "Lesson 6.6 adds Zeek's package repository and installs it."
+  },
+  {
+   "id": "misp",
+   "name": "MISP",
+   "where": "guest",
+   "url": "https://www.misp-project.org/download/",
+   "setup": "https://www.misp-project.org/download/",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/34_misp.html",
+   "first": "",
+   "match": "",
+   "use": "No MISP server is needed: Lesson 19.1 downloads MISP's taxonomies only."
+  },
+  {
+   "id": "garak",
+   "name": "garak",
+   "where": "guest",
+   "url": "https://garak.ai/",
+   "setup": "https://garak.ai/",
+   "limits": "Open-source scanner. Hosted model APIs and some model licenses have separate conditions.",
+   "doc": "05_Reference_Library/Lab_Setup/35_garak.html",
+   "first": "ai-evaluation",
+   "match": "garak",
+   "use": "Optional section of Lesson A.5, into a venv from PyPI."
+  },
+  {
+   "id": "gns3",
+   "name": "GNS3",
+   "where": "host",
+   "url": "https://docs.gns3.com/docs/getting-started/installation/windows",
+   "setup": "https://docs.gns3.com/docs/getting-started/installation/windows",
+   "limits": "Free local software; follow the official license.",
+   "doc": "05_Reference_Library/Lab_Setup/36_gns3.html",
+   "first": "",
+   "match": "",
+   "use": "Optional: no lesson requires it."
+  },
+  {
+   "id": "cml",
+   "name": "Cisco Modeling Labs Free",
+   "where": "guest",
+   "url": "https://developer.cisco.com/docs/modeling-labs/cml-free/",
+   "setup": "https://developer.cisco.com/docs/modeling-labs/cml-free/",
+   "limits": "No-cost limited edition; Cisco account required. Included Cisco images are licensed for CML use only.",
+   "doc": "05_Reference_Library/Lab_Setup/37_cml.html",
+   "first": "",
+   "match": "",
+   "use": "Optional: no lesson requires it."
+  },
+  {
+   "id": "securityonion",
+   "name": "Security Onion",
+   "where": "guest",
+   "url": "https://docs.securityonion.net/en/2.4/hardware.html",
+   "setup": "https://docs.securityonion.net/en/2.4/hardware.html",
+   "limits": "A free deployment route exists; commercial features/support and component licenses are separate.",
+   "doc": "05_Reference_Library/Lab_Setup/38_securityonion.html",
+   "first": "",
+   "match": "",
+   "use": "Optional: no lesson requires it."
+  },
+  {
+   "id": "proxmox",
+   "name": "Proxmox VE",
+   "where": "guest",
+   "url": "https://www.proxmox.com/en/products/proxmox-virtual-environment/get-started",
+   "setup": "https://www.proxmox.com/en/products/proxmox-virtual-environment/get-started",
+   "limits": "Free software; optional subscriptions cover enterprise repository/support access.",
+   "doc": "05_Reference_Library/Lab_Setup/39_proxmox.html",
+   "first": "",
+   "match": "",
+   "use": "Optional: no lesson requires it."
+  },
+  {
+   "id": "windowsserver",
+   "name": "Windows Server evaluation",
+   "where": "guest",
+   "url": "https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025",
+   "setup": "https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025",
+   "limits": "Time-limited evaluation, currently 180 days; not a permanent free Windows license.",
+   "doc": "05_Reference_Library/Lab_Setup/40_windowsserver.html",
+   "first": "mission-11",
+   "match": "Windows Server 2025 evaluation",
+   "use": "Part 2 of Mission 11 builds the domain controller."
+  },
+  {
+   "id": "netacad",
+   "name": "Cisco Networking Academy",
+   "where": "web",
+   "url": "https://www.netacad.com/",
+   "setup": "https://www.netacad.com/",
+   "limits": "Free public learning content; account may be required for saved progress.",
+   "doc": "05_Reference_Library/Lab_Setup/41_netacad.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "mslearn",
+   "name": "Microsoft Learn",
+   "where": "web",
+   "url": "https://learn.microsoft.com/en-us/training/",
+   "setup": "https://learn.microsoft.com/en-us/training/",
+   "limits": "Free public learning content; account may be required for saved progress.",
+   "doc": "05_Reference_Library/Lab_Setup/42_mslearn.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "missing",
+   "name": "MIT Missing Semester",
+   "where": "web",
+   "url": "https://missing.csail.mit.edu/",
+   "setup": "https://missing.csail.mit.edu/",
+   "limits": "Free public learning content; account may be required for saved progress.",
+   "doc": "05_Reference_Library/Lab_Setup/43_missing.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "pythontutorial",
+   "name": "Python official tutorial",
+   "where": "web",
+   "url": "https://docs.python.org/3/tutorial/",
+   "setup": "https://docs.python.org/3/tutorial/",
+   "limits": "Free public learning content; account may be required for saved progress.",
+   "doc": "05_Reference_Library/Lab_Setup/44_pythontutorial.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "messer",
+   "name": "Professor Messer",
+   "where": "web",
+   "url": "https://www.professormesser.com/sy0-701-certification-course/",
+   "setup": "https://www.professormesser.com/sy0-701-certification-course/",
+   "limits": "Videos/selected resources are free; companion notes, exams and other products may be paid.",
+   "doc": "05_Reference_Library/Lab_Setup/45_messer.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "bandit",
+   "name": "OverTheWire Bandit",
+   "where": "web",
+   "url": "https://overthewire.org/wargames/bandit/",
+   "setup": "https://overthewire.org/wargames/bandit/",
+   "limits": "Free public learning content; account may be required for saved progress.",
+   "doc": "05_Reference_Library/Lab_Setup/46_bandit.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "pwncollege",
+   "name": "pwn.college",
+   "where": "web",
+   "url": "https://pwn.college/",
+   "setup": "https://pwn.college/",
+   "limits": "Free public learning content; account may be required for saved progress.",
+   "doc": "05_Reference_Library/Lab_Setup/47_pwncollege.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "portswigger",
+   "name": "PortSwigger Web Security Academy",
+   "where": "web",
+   "url": "https://portswigger.net/web-security",
+   "setup": "https://portswigger.net/web-security",
+   "limits": "Free public learning content; account may be required for saved progress.",
+   "doc": "05_Reference_Library/Lab_Setup/48_portswigger.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "pico",
+   "name": "CyLab Security Academy / picoCTF",
+   "where": "web",
+   "url": "https://picoctf.org/",
+   "setup": "https://picoctf.org/",
+   "limits": "Free public learning content; account may be required for saved progress.",
+   "doc": "05_Reference_Library/Lab_Setup/49_pico.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "seed",
+   "name": "SEED Labs",
+   "where": "web",
+   "url": "https://seedsecuritylabs.org/",
+   "setup": "https://seedsecuritylabs.org/",
+   "limits": "Public lab materials; companion books and commercial video courses are separate.",
+   "doc": "05_Reference_Library/Lab_Setup/50_seed.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "ost2",
+   "name": "OpenSecurityTraining2",
+   "where": "web",
+   "url": "https://opensecuritytraining.info/",
+   "setup": "https://opensecuritytraining.info/",
+   "limits": "Free public learning content; account may be required for saved progress.",
+   "doc": "05_Reference_Library/Lab_Setup/51_ost2.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "cryptohack",
+   "name": "CryptoHack",
+   "where": "web",
+   "url": "https://cryptohack.org/courses/intro/",
+   "setup": "https://cryptohack.org/courses/intro/",
+   "limits": "Free public learning content; account may be required for saved progress.",
+   "doc": "05_Reference_Library/Lab_Setup/52_cryptohack.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "nist",
+   "name": "NIST CSF 2.0",
+   "where": "web",
+   "url": "https://www.nist.gov/itl/smallbusinesscyber/nist-cybersecurity-framework-0",
+   "setup": "https://www.nist.gov/itl/smallbusinesscyber/nist-cybersecurity-framework-0",
+   "limits": "Free public learning content; account may be required for saved progress.",
+   "doc": "05_Reference_Library/Lab_Setup/53_nist.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "cisa",
+   "name": "CISA tabletop planning",
+   "where": "web",
+   "url": "https://www.cisa.gov/sites/default/files/2023-01/2_-_ctep_exercise_planner_handbook_2021_final_508.pdf",
+   "setup": "https://www.cisa.gov/sites/default/files/2023-01/2_-_ctep_exercise_planner_handbook_2021_final_508.pdf",
+   "limits": "Free public learning content; account may be required for saved progress.",
+   "doc": "05_Reference_Library/Lab_Setup/54_cisa.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "attack",
+   "name": "MITRE ATT&CK",
+   "where": "web",
+   "url": "https://attack.mitre.org/resources/faq/",
+   "setup": "https://attack.mitre.org/resources/faq/",
+   "limits": "Free public learning content; account may be required for saved progress.",
+   "doc": "05_Reference_Library/Lab_Setup/55_attack.html",
+   "first": "malware-types",
+   "match": "ATT&CK",
+   "use": "Module 12 downloads ATT&CK data from GitHub."
+  },
+  {
+   "id": "atlas",
+   "name": "MITRE ATLAS",
+   "where": "web",
+   "url": "https://atlas.mitre.org/",
+   "setup": "https://atlas.mitre.org/",
+   "limits": "Free public learning content; account may be required for saved progress.",
+   "doc": "05_Reference_Library/Lab_Setup/56_atlas.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "owaspai",
+   "name": "OWASP GenAI Security Project",
+   "where": "web",
+   "url": "https://genai.owasp.org/initiatives/top-10-for-llm-and-genai/",
+   "setup": "https://genai.owasp.org/initiatives/top-10-for-llm-and-genai/",
+   "limits": "Free public learning content; account may be required for saved progress.",
+   "doc": "05_Reference_Library/Lab_Setup/57_owaspai.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "azure",
+   "name": "Azure for Students",
+   "where": "web",
+   "url": "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0170p",
+   "setup": "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0170p",
+   "limits": "Eligible students: currently $100 credit over 12 months; no card at sign-up. Limited offer, not unlimited free hosting.",
+   "doc": "05_Reference_Library/Lab_Setup/58_azure.html",
+   "first": "",
+   "match": "",
+   "use": "No lesson needs a cloud account: Module 23 runs locally."
+  },
+  {
+   "id": "aws",
+   "name": "AWS Free Plan",
+   "where": "web",
+   "url": "https://docs.aws.amazon.com/us_en/awsaccountbilling/latest/aboutv2/free-tier.html",
+   "setup": "https://docs.aws.amazon.com/us_en/awsaccountbilling/latest/aboutv2/free-tier.html",
+   "limits": "Limited credits/time; current free plan ends after six months or exhausted credits. Paid accounts/services can incur charges.",
+   "doc": "05_Reference_Library/Lab_Setup/59_aws.html",
+   "first": "",
+   "match": "",
+   "use": "No lesson needs a cloud account: Module 23 runs locally."
+  },
+  {
+   "id": "tryhackme",
+   "name": "TryHackMe free rooms",
+   "where": "web",
+   "url": "https://tryhackme.com/free-rooms",
+   "setup": "https://tryhackme.com/free-rooms",
+   "limits": "Selected rooms are free; broader paths/features can require payment.",
+   "doc": "05_Reference_Library/Lab_Setup/60_tryhackme.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "htb",
+   "name": "Hack The Box Academy starter modules",
+   "where": "web",
+   "url": "https://help.hackthebox.com/en/articles/12256202-introduction-to-htb-academy",
+   "setup": "https://help.hackthebox.com/en/articles/12256202-introduction-to-htb-academy",
+   "limits": "Free starter content only; broader access can require payment.",
+   "doc": "05_Reference_Library/Lab_Setup/61_htb.html",
+   "first": "",
+   "match": "",
+   "use": "Learning source; no lesson requires it."
+  }
+ ]
+}

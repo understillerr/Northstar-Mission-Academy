@@ -1,0 +1,19 @@
+REVIEW RECORD group-policy (Lesson 11.2, Group Policy)
+DATE: 2026-11-17
+CHECK 1: FIXED facts sourced in this chat: GP processing page (June 16, 2025: LSDOU, link order, Enforced, Block Inheritance, 90 + 30 minutes, DCs 5 minutes, software installation and folder redirection only at startup or logon, loopback), gpresult and gpupdate references, MS14-025 (May 13, 2014, CVE-2014-1812, existing GPOs not removed), KB2962486 script, MSRC blog (SYSVOL readable by authenticated users, key documented), NVD API (CISA KEV 2021-11-03), security policy refresh 16 hours, MS16-072 page, account policies, Windows LAPS overview. Fixed: LAPS page date (ms.date September 14, not 16) and the legacy LAPS wording (deprecated as of Windows 11 23H2, newer versions block the installer); MSRC blog URL moved
+CHECK 2: PASS Owner's WSL2 Ubuntu 24.04 as learner (phase4-m11-backup\wsl-out\out-11-02-nopyc.txt): rerun with PYTHONDONTWRITEBYTECODE=1 because the first run's 'reorder' diff was a stale .pyc (cp and a same-length sed in the same second as the compile); remaining diffs are one trailing space after '== ws-0142', invisible on the page
+CHECK 3: PASS answers re-derived (LSDOU, link order, Enforced, Block Inheritance, 9:00 + 2 hours, 16 hours); quiz 0:9 1:6 2:4 3:6 (unchanged); module test group-policy 0,3,1 (unchanged)
+CHECK 4: FIXED comments true; no em dash; PC link check 200 (phase4-m11-backup\m11-linkstatus.txt; 102 of 107 URLs 200, the 4 bot-blocked 403s were opened in this chat, cyber.gov.au timed out and is no longer linked); mdrender check 0 broken spans, numbered lists keep their numbers, 0 bad hrefs after the (v=ws.10) fix; minutes 95 plausible; picture added and seen in the Edge print (reviews\phase4\look-2026-11-17-m11); the Part 2 comment said grep -c prints 1, it prints 2 (one per machine's chain): fixed
+CHECK 5: PASS module check, see ad-attacks.txt
+CHECK 6: PASS module carried items closed in ad-attacks.txt
+FIXES:
+- 11-02-group-policy.md: Part 2 comment '(1)' to '(2: one in each machine's chain)'
+- 11-02-group-policy.md: legacy LAPS sentence and Sources line (deprecated as of 23H2, newer versions block the installer; page date September 14, 2026)
+- 11-02-group-policy.md: MSRC blog link to https://www.microsoft.com/en-us/msrc/blog/2014/05/ms14-025-an-update-for-group-policy-preferences; one (v=ws.10) link percent-encoded
+- 11-02-group-policy.md: picture assets/11-02-lsdou.svg before the effective-policy worked example
+SOURCES:
+- Processing order and refresh: https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing
+- MS14-025: https://learn.microsoft.com/en-us/security-updates/SecurityBulletins/2014/ms14-025 ; KEV date: https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2014-1812
+- Windows LAPS: https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview
+FOR OWNER: none
+VERIFY LATER: none

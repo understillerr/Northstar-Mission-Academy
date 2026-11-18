@@ -1,0 +1,18 @@
+REVIEW RECORD ip-addressing (Lesson 4.2, IP addressing and subnets)
+DATE: 2026-11-17
+CHECK 1: PASS 26 facts sourced in this chat; nothing wrong found
+CHECK 2: PASS 17 bash blocks run in Owner's WSL2 Ubuntu 24.04 as learner: the binary and hex breakdown, IPv6 forms, scope.py flags, ws-lab interface listing (fe80::ff:fe00:70), subnet.py, split.py, neighbors.py, the /16 mistake and tryit.py (python 3.12.3, 3fff:0:30::5 global=True) all match; Part 7's printed listing lacks the trailing space ip prints, whitespace only. On the device VM (Python 3.10.12) only the version line differs
+CHECK 3: PASS answers re-derived, subnet arithmetic by running python3 ipaddress (6 section checks, Try it Parts 1 to 7, 15 choice items, 1 module-test choice and 2 fills); quiz 0:5 1:4 2:2 3:4 (15 choice), unchanged; module test (this lesson) 2
+CHECK 4: FIXED comments true; no em dash; links all 200 from the author's PC; minutes 80 plausible (Try it 35); 0 broken spans, list starts at 4; picture added
+CHECK 5: PASS module check, see packet-capture.txt
+CHECK 6: PASS no carried items for Module 4; nothing newer in PHASE4-LOG.txt
+FIXES:
+- 04-02-ip-addressing.md worked example, before Step 2: picture assets/04-02-subnet-split.svg (drawn in this chat), alt text and a lead-in sentence
+SOURCES:
+- IANA IPv4 and IPv6 special-purpose registries, last updated 2025-10-09; every range in the scope table, names, RFCs and Globally Reachable False: iana.org registry pages (WebFetch). Table's RFC 1122 for 0.0.0.0/8 and 255.255.255.255 holds (RFC 1122 3.2.1.3 defines both; IANA cites RFC 791 and RFC 8190/919)
+- RFC 1918, 6598, 3927, 4193 (L bit 1 = locally assigned, 0 for a future scheme, 40-bit Global ID), 5737, 3849, 9637 (August 2024, 3fff::/20), 5771, 4291 (multicast scope 2 link, E global; Appendix A), 5952, 4632, 3021: rfc-editor.org text files downloaded on the author's PC
+- Python ipaddress: is_private means not globally reachable per IANA; 100.64.0.0/10 both False; changed in 3.13: docs.python.org (WebFetch). 3fff::/20 is in Lib/ipaddress.py on the 3.12, 3.13, 3.14 and main branches today (raw.githubusercontent.com), and Ubuntu's 3.12.3 still prints global=True (WSL2 run): "reached Python's lists later" holds
+- fe80:: from a MAC with ff:fe inserted and the local bit flipped: RFC 4291 Appendix A, and the WSL2 run printed fe80::ff:fe00:70 for 02:00:00:00:00:70
+FOR OWNER: none
+VERIFY LATER: none
+HOW: see packet-capture.txt

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="07_App/">
+<title>Northstar Mission Academy</title>
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="assets/northstar.ico" sizes="any">
+</head>
+<body>
+<a class="skip" href="#content">Skip to course content</a>
+<header class="topbar"><div class="inner"><div class="brand"><img class="brand-mark" src="assets/northstar-mark.png" alt="" width="40" height="40">NORTHSTAR / MISSION ACADEMY<small>FIELD EDITION / 28 MODULES, 2 ELECTIVES, 191 LESSONS, 30 MISSIONS</small></div><form role="search" data-search><label><span class="skip">Search the course</span><input id="header-search" type="search" placeholder="Search lessons, Missions, terms" autocomplete="off"></label><button type="submit">Search</button></form></div></header>
+<nav class="mainnav" aria-label="Academy navigation"><div class="inner"><a href="#home" data-nav="home">Roadmap</a><a href="#portfolio" data-nav="portfolio">Portfolio</a><a href="#library" data-nav="library">Library</a><a href="#glossary" data-nav="glossary">Glossary</a><a href="#flashcards" data-nav="flashcards">Flashcards</a><a href="#progress" data-nav="progress">Progress &amp; backup</a><a href="#lab" data-nav="lab">PC &amp; lab setup</a></div></nav>
+<main><p id="status" class="status" role="status" aria-live="polite"></p><div id="content" tabindex="-1"><p>Loading the course...</p></div></main>
+<footer>Progress is kept in this browser: export a backup from Progress &amp; backup now and then. Labs use the supplied data and only systems you are authorized to test.</footer>
+<noscript><p>The app needs JavaScript. <a href="../08_Lessons/00_Course_map.md">Read the course map as a file</a>.</p></noscript>
+<script src="academy-data.js"></script>
+<script src="course-v3.js"></script>
+<script src="Local/pc-readiness.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

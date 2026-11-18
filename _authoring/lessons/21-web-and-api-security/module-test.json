@@ -1,0 +1,239 @@
+{
+  "module": "21",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "What does the same-origin policy protect?",
+      "options": [
+        "Reads, not actions",
+        "Actions, not reads",
+        "Both reads and actions",
+        "Neither reads nor actions"
+      ],
+      "answer": 0,
+      "explanation": "A cross-origin request with the cookie is still processed.",
+      "lesson": "browser-security"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is a reflected Origin with credentials worse than a wildcard?",
+      "options": [
+        "Browsers refuse it, so the API breaks for users",
+        "It only works over plain http connections",
+        "Browsers accept it, so every site can read as the user",
+        "It hides the API from the dashboard"
+      ],
+      "answer": 2,
+      "explanation": "Browsers refuse * on credentialed responses.",
+      "lesson": "browser-security"
+    },
+    {
+      "type": "choice",
+      "prompt": "Two requests both return 200. Why compare the bodies?",
+      "options": [
+        "Success isn't the same as correct",
+        "Status codes are random",
+        "Bodies hold the cookies",
+        "Proxies alter status codes"
+      ],
+      "answer": 0,
+      "explanation": "The body showed another user's record.",
+      "lesson": "intercepting-proxy"
+    },
+    {
+      "type": "choice",
+      "prompt": "Where does a row limit that actually works live?",
+      "options": [
+        "In the form",
+        "In the proxy",
+        "On the server",
+        "In the browser"
+      ],
+      "answer": 2,
+      "explanation": "The proxy changed the value after the form.",
+      "lesson": "intercepting-proxy"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why don't random UUIDs fix an IDOR?",
+      "options": [
+        "Anyone holding the ID still gets the record",
+        "UUIDs are too long to guess or type",
+        "The server can't look UUIDs up",
+        "UUIDs change on every request"
+      ],
+      "answer": 0,
+      "explanation": "IDs leak through links, logs and history.",
+      "lesson": "broken-access-control"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why answer a refused record read with 404 rather than 403?",
+      "options": [
+        "404 is easier to log",
+        "403 needs a session",
+        "403 is for APIs only",
+        "404 hides whether it exists"
+      ],
+      "answer": 3,
+      "explanation": "The admin function's existence isn't secret.",
+      "lesson": "broken-access-control"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why did the naive filter fail in the quoted attribute?",
+      "options": [
+        "It removed the < and > signs too late",
+        "Quotes weren't encoded, so \" ended the value",
+        "The browser decoded the filter's output",
+        "The attribute was on the notes page"
+      ],
+      "answer": 1,
+      "explanation": "No < or > was needed.",
+      "lesson": "xss"
+    },
+    {
+      "type": "choice",
+      "prompt": "What role should CSP play against XSS?",
+      "options": [
+        "A second layer behind output encoding",
+        "The main fix, replacing encoding",
+        "None: it doesn't help",
+        "Only on API responses"
+      ],
+      "answer": 0,
+      "explanation": "Markup was still injected under CSP.",
+      "lesson": "xss"
+    },
+    {
+      "type": "choice",
+      "prompt": "What can the server require that a forged cross-site page can't supply?",
+      "options": [
+        "A valid session cookie",
+        "An anti-CSRF token from its own form",
+        "Correctly named form fields",
+        "A POST rather than a GET"
+      ],
+      "answer": 1,
+      "explanation": "The other site can't read the form.",
+      "lesson": "csrf-and-ssrf"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why must an SSRF allowlist also refuse redirects?",
+      "options": [
+        "Redirects slow every import down",
+        "Redirects change the HTTP method",
+        "Browsers already block redirects",
+        "An approved host can redirect the fetch inward"
+      ],
+      "answer": 3,
+      "explanation": "The partner's /redirect did exactly that.",
+      "lesson": "csrf-and-ssrf"
+    },
+    {
+      "type": "choice",
+      "prompt": "How does version 2 stop path traversal?",
+      "options": [
+        "It resolves the path and checks it's inside uploads",
+        "It removes .. from the name",
+        "It refuses names with slashes in them",
+        "It percent-decodes the path twice"
+      ],
+      "answer": 0,
+      "explanation": "Spelling doesn't matter after resolving.",
+      "lesson": "file-handling-flaws"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is pickle.loads on a request body dangerous?",
+      "options": [
+        "Pickles are larger than JSON bodies",
+        "Pickle can't represent dictionaries",
+        "Unpickling can call any function the data names",
+        "pickle.loads ignores the body's encoding"
+      ],
+      "answer": 2,
+      "explanation": "Replace it with json.loads and type checks.",
+      "lesson": "file-handling-flaws"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why did tgray's stored total read 100 after ten 100-row exports?",
+      "options": [
+        "Each request read 0 and wrote 0 + 100",
+        "Nine of the exports failed",
+        "The total resets per request",
+        "The limit capped it at 100"
+      ],
+      "answer": 0,
+      "explanation": "Nine updates were lost.",
+      "lesson": "business-logic"
+    },
+    {
+      "type": "choice",
+      "prompt": "What makes the conditional UPDATE safe under concurrency?",
+      "options": [
+        "It runs faster than a SELECT",
+        "It locks the user's session",
+        "Check and change happen in one statement",
+        "It retries until it succeeds"
+      ],
+      "answer": 2,
+      "explanation": "No request can change used in between.",
+      "lesson": "business-logic"
+    },
+    {
+      "type": "choice",
+      "prompt": "API1 versus API5: what's the difference?",
+      "options": [
+        "Which objects versus which operations",
+        "Reads versus writes",
+        "REST versus GraphQL",
+        "Users versus guests"
+      ],
+      "answer": 0,
+      "explanation": "dana's record versus the admin users function.",
+      "lesson": "api-design"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why can't a depth limit replace authorization?",
+      "options": [
+        "Depth limits only apply to REST",
+        "Authorization is slower than depth",
+        "Depth limits block every query",
+        "A shallow query for another's record is still IDOR"
+      ],
+      "answer": 3,
+      "explanation": "Depth controls cost.",
+      "lesson": "api-design"
+    },
+    {
+      "type": "choice",
+      "prompt": "One route passed the header test. Why isn't that enough?",
+      "options": [
+        "Headers change between requests",
+        "Routes built differently may skip the helper",
+        "The test only checks the banner",
+        "One route can't return headers"
+      ],
+      "answer": 1,
+      "explanation": "/api/export/status showed it.",
+      "lesson": "web-hardening"
+    },
+    {
+      "type": "choice",
+      "prompt": "How does a support engineer link a user's error to its detail?",
+      "options": [
+        "The correlation ID in the response and the log",
+        "The full traceback shown to the user",
+        "The user's session cookie in the log",
+        "The server's version banner"
+      ],
+      "answer": 0,
+      "explanation": "Detail stays on the server.",
+      "lesson": "web-hardening"
+    }
+  ]
+}

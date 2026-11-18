@@ -1,0 +1,369 @@
+{
+  "lesson": "build-integrity",
+  "sections": {
+    "CI/CD identities": [
+      {
+        "type": "choice",
+        "prompt": "Why is a publishing permission worse on the test job than on the publish job?",
+        "options": [
+          "The test job runs as root on the build machine",
+          "The test job keeps its token for 30 days",
+          "The publish job can't use publishing tokens",
+          "Any pull request, even from a fork, can run the test job"
+        ],
+        "answer": 3,
+        "explanation": "The publish job runs only on release tags."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does OIDC federation remove from the pipeline?",
+        "options": [
+          "The stored long-lived credential",
+          "The need for any cloud permissions",
+          "The build's signing step",
+          "The review of pull requests"
+        ],
+        "answer": 0,
+        "explanation": "The job gets a short-lived token per run instead."
+      },
+      {
+        "type": "choice",
+        "prompt": "With OIDC, what must the cloud side check?",
+        "options": [
+          "Only that the token is signed by any issuer at all",
+          "The name of the developer who opened the request",
+          "The token's claims, such as repository and environment",
+          "The number of jobs in the pipeline file"
+        ],
+        "answer": 2,
+        "explanation": "The subject carries the repository and environment."
+      }
+    ],
+    "Build-system trust": [
+      {
+        "type": "choice",
+        "prompt": "The unit tests are Northstar's own. Why is running them with secrets still a problem?",
+        "options": [
+          "A pull request can edit the tests or what they import",
+          "Unit tests always print environment variables",
+          "Secrets slow the test runner down too much",
+          "Only release builds may read any files"
+        ],
+        "answer": 0,
+        "explanation": "Whatever the tests can read, the pull request can read."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does pinning the lint action to a commit protect against?",
+        "options": [
+          "A malicious commit already there when pinned",
+          "Any bug in the linter's own code",
+          "A tag that is moved or replaced later",
+          "A compromised build runner"
+        ],
+        "answer": 2,
+        "explanation": "A commit pin always runs the same code."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a commit pin not protect against?",
+        "options": [
+          "Malicious code that was already in the pinned commit",
+          "A tag being moved to different code later on",
+          "A tag being deleted and recreated with new code",
+          "The action's owner pushing a new release"
+        ],
+        "answer": 0,
+        "explanation": "The pinned code still needs review."
+      }
+    ],
+    "Registries and artifacts": [
+      {
+        "type": "choice",
+        "prompt": "A deployment manifest says portal-export:1.4.0. What can change without the manifest changing?",
+        "options": [
+          "Nothing: a version tag can never be moved",
+          "Only the archive's file name in the registry",
+          "Only the registry's address in the manifest",
+          "The bytes: the tag can be moved to another archive"
+        ],
+        "answer": 3,
+        "explanation": "Whoever can push can move tag 1.4.0."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is fetching by digest safe even from a registry you can't fully trust?",
+        "options": [
+          "The registry signs every digest it serves",
+          "The client hashes what it gets and compares it",
+          "Digests are shorter, so they can't be forged",
+          "The registry refuses to serve moved tags"
+        ],
+        "answer": 1,
+        "explanation": "A registry can't substitute different bytes undetected."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which reference pins the exact bytes to deploy?",
+        "options": [
+          "The sha256 digest",
+          "The 1.4.0 tag",
+          "The latest tag",
+          "The archive name"
+        ],
+        "answer": 0,
+        "explanation": "Tags are names that can move."
+      }
+    ],
+    "Signing and provenance": [
+      {
+        "type": "choice",
+        "prompt": "The rebuilt archive's statement had a valid signature. Why was it rejected?",
+        "options": [
+          "Its signature used the wrong algorithm",
+          "Its subject digest didn't match the file",
+          "Its builder ID was the hosted runner",
+          "Its source ref pointed to a branch"
+        ],
+        "answer": 1,
+        "explanation": "A valid signature on a statement about other bytes proves nothing about this file."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why check builder.id against a list instead of trusting the statement?",
+        "options": [
+          "Builder IDs are too long to compare by hand",
+          "The list is needed to check the signature",
+          "Statements never contain a builder ID",
+          "Anyone who can sign can write any builder ID"
+        ],
+        "answer": 3,
+        "explanation": "Only the verifier's list of trusted pairs decides which builders count."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which four checks does the lesson's verifier run?",
+        "options": [
+          "Signature, subject digest, builder and source ref",
+          "Signature, timestamp, tag and file size",
+          "Subject digest, license, author and tag",
+          "Builder, OIDC claims, lint and tests"
+        ],
+        "answer": 0,
+        "explanation": "Any FAIL gives REJECT."
+      }
+    ],
+    "Reproducible builds and releases": [
+      {
+        "type": "choice",
+        "prompt": "Two independent builders get the same digest. What does that prove?",
+        "options": [
+          "The source code is free of any malicious change",
+          "The registry served the right archive",
+          "Both built the same bytes from the same inputs",
+          "The signing key hasn't been stolen"
+        ],
+        "answer": 2,
+        "explanation": "A compromise would have to affect both builders."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the normalized build need gzip -n as well as the tar options?",
+        "options": [
+          "gzip stores its own name and time",
+          "gzip sorts files in a random order",
+          "tar can't compress without gzip -n",
+          "gzip -n removes the file owners"
+        ],
+        "answer": 0,
+        "explanation": "Without -n the compressed file differs even with an identical tar."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where should SOURCE_DATE_EPOCH come from?",
+        "options": [
+          "The builder's clock when the build starts",
+          "A random value picked per build",
+          "The source, such as the last commit time",
+          "The registry's upload time"
+        ],
+        "answer": 2,
+        "explanation": "It must be recorded with the release."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Remove the extra permission from the test job": [
+      {
+        "type": "choice",
+        "prompt": "What does the review print for the test job after the fix?",
+        "options": [
+          "ok",
+          "FAIL",
+          "WARN",
+          "REJECT"
+        ],
+        "answer": 0,
+        "explanation": "Every job prints ok."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the test job hold after the fix?",
+        "options": [
+          "publish and a job token",
+          "Nothing at all",
+          "read-source and a publish token",
+          "read-source and a job token"
+        ],
+        "answer": 3,
+        "explanation": "Nothing worth stealing."
+      }
+    ],
+    "Part 2: Verify a statement that names an untrusted builder": [
+      {
+        "type": "choice",
+        "prompt": "Which check fails?",
+        "options": [
+          "signature",
+          "builder",
+          "subject digest",
+          "source ref"
+        ],
+        "answer": 1,
+        "explanation": "The other three are ok."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the valid signature from an untrusted builder mean for the key?",
+        "options": [
+          "It's in the wrong hands: rotate it",
+          "It's fine, since the signature verified",
+          "It only needs a new builder ID",
+          "It must be added to the trusted list"
+        ],
+        "answer": 0,
+        "explanation": "builder-key.pem is outside the build platform."
+      },
+      {
+        "type": "choice",
+        "prompt": "How could a careless forger have passed every check here?",
+        "options": [
+          "By changing the subject digest to match",
+          "By writing hosted-runner as the builder ID",
+          "By signing with a brand-new key",
+          "By removing the source ref field"
+        ],
+        "answer": 1,
+        "explanation": "Real verifiers tie the builder to the signing identity, not a key file."
+      }
+    ],
+    "Part 3: Change the timestamp and compare digests": [
+      {
+        "type": "choice",
+        "prompt": "How do the two digests compare with the released archive?",
+        "options": [
+          "Both match the released archive exactly",
+          "Neither matches the released archive",
+          "The second matches it; the first differs",
+          "The first matches it; the second differs"
+        ],
+        "answer": 3,
+        "explanation": "The first is 5c253e13e83d404a, the released archive's prefix."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the second digest prefix in the course's run?",
+        "options": [
+          "c4ee1c3df7747b8a",
+          "5c253e13e83d404a",
+          "0000000000000000",
+          "Identical to the first"
+        ],
+        "answer": 0,
+        "explanation": "A different time gives different bytes."
+      },
+      {
+        "type": "choice",
+        "prompt": "Same inputs give a different first digest on your machine. What is that?",
+        "options": [
+          "Proof the archive was tampered with",
+          "An error in SOURCE_DATE_EPOCH",
+          "A reproducibility finding to note",
+          "Normal: digests vary on every run"
+        ],
+        "answer": 2,
+        "explanation": "Compare your tar and gzip versions with the lesson's."
+      }
+    ],
+    "Part 4: Change one byte of a signed statement": [
+      {
+        "type": "choice",
+        "prompt": "Which check fails after adding one space?",
+        "options": [
+          "signature",
+          "subject digest",
+          "builder",
+          "source ref"
+        ],
+        "answer": 0,
+        "explanation": "The other three print ok."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does it fail when the JSON means the same thing?",
+        "options": [
+          "The space breaks the JSON parser",
+          "Ed25519 rejects trailing whitespace",
+          "A signature covers bytes, not meaning",
+          "The verifier strips the space first"
+        ],
+        "answer": 2,
+        "explanation": "One added space is a different byte sequence."
+      },
+      {
+        "type": "choice",
+        "prompt": "The signature still passes. What's likely wrong?",
+        "options": [
+          "You verified statement.json, not the edited copy",
+          "The space was added to the archive instead",
+          "The verifier was run from the wrong folder",
+          "Ed25519 ignores whitespace by design"
+        ],
+        "answer": 0,
+        "explanation": "Pass statement-edited.json."
+      }
+    ],
+    "Part 5: Write the verification decision": [
+      {
+        "type": "choice",
+        "prompt": "What does the evidence file show for statement-laptop.json?",
+        "options": [
+          "ACCEPT with every check ok",
+          "REJECT with signature FAIL",
+          "ACCEPT with builder FAIL",
+          "REJECT with builder FAIL"
+        ],
+        "answer": 3,
+        "explanation": "statement.json shows ACCEPT."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who must act on the signing key?",
+        "options": [
+          "jlee, by signing a corrected statement",
+          "The build platform owner: revoke and reissue today",
+          "The registry, by deleting the archive",
+          "Nobody, since one statement was accepted"
+        ],
+        "answer": 1,
+        "explanation": "And every artifact signed with the old key is re-verified."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your decision note.",
+        "expected": "Artifact: portal-export-1.4.0.tar.gz, sha256 5c253e13e83d404a. statement.json: signature, subject digest, builder and source ref all ok; ACCEPT. statement-laptop.json: signature, subject digest and source ref ok, builder FAIL (https://laptop.jlee.example/manual is not a trusted builder); REJECT, publish and deploy nothing on this statement. A valid signature from an untrusted builder means builder-key.pem is outside the build platform: the build platform owner revokes it and issues a new key today, every artifact signed with the old key is re-verified, and the team finds out how the key left the platform. Limit: this verifier reads the builder ID from the signed text, so a key holder who wrote hosted-runner would have passed; until the key is replaced, a pass signed by it proves little.",
+        "explanation": "Evidence, decision for each statement, the key action and owner, one limit."
+      }
+    ]
+  }
+}

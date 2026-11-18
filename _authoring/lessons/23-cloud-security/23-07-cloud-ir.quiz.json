@@ -1,0 +1,248 @@
+{
+  "lesson": "cloud-ir",
+  "sections": {
+    "Cloud response and recovery": [
+      {
+        "type": "choice",
+        "prompt": "Why deactivate a leaked access key instead of deleting it?",
+        "options": [
+          "It is reversible and keeps the key as a search term",
+          "Deleting a key takes up to a day to apply",
+          "A deleted key can still sign new requests",
+          "Deactivating also removes its sessions"
+        ],
+        "answer": 0,
+        "explanation": "AWS recommends deactivating first; deletion is permanent."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why must logs be exported and the instance snapshotted before it is terminated?",
+        "options": [
+          "Snapshots fail on a running instance",
+          "Exporting logs pauses the attacker",
+          "Termination needs a fresh snapshot ID",
+          "Termination can destroy the evidence"
+        ],
+        "answer": 3,
+        "explanation": "Destroy only after the record of what happened is preserved."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did the emulator get wrong?",
+        "options": [
+          "moto refused the export-logs step",
+          "moto accepted the inactive key",
+          "moto deleted the key instead",
+          "moto lost the instance snapshot"
+        ],
+        "answer": 1,
+        "explanation": "AWS documents that inactive keys stop working, so a runbook tested only in the emulator needs a real-provider test."
+      }
+    ],
+    "Cloud and identity evidence": [
+      {
+        "type": "choice",
+        "prompt": "Why is backup-svc the most important finding in the key summary?",
+        "options": [
+          "It is persistence: its own key survives deactivation",
+          "It made the most API calls of any identity",
+          "It launched the instances in us-west-2",
+          "It belongs to the responder, not the attacker"
+        ],
+        "answer": 0,
+        "explanation": "The attacker gave the new user its own key."
+      },
+      {
+        "type": "choice",
+        "prompt": "If data events were off, what can the report honestly say about the research bucket?",
+        "options": [
+          "That no objects were read",
+          "That data access was not logged",
+          "That every object was read",
+          "That the bucket was never touched"
+        ],
+        "answer": 1,
+        "explanation": "The records cannot show reads of objects, so the report must not claim none happened."
+      },
+      {
+        "type": "choice",
+        "prompt": "The leaked key's records include a GetSessionToken call. What does that change?",
+        "options": [
+          "Nothing: deactivating the key ends its sessions",
+          "Delete the key at once instead of deactivating it",
+          "Search only the original key ID, as before",
+          "Deny older sessions and search the temporary key ID too"
+        ],
+        "answer": 3,
+        "explanation": "For an IAM user, a deny-all policy on aws:TokenIssueTime denies sessions issued before containment."
+      }
+    ],
+    "Cost, quotas and teardown": [
+      {
+        "type": "choice",
+        "prompt": "Why did the billing signal arrive late?",
+        "options": [
+          "Billing data lags, up to 24 hours",
+          "Billing alerts run once a week",
+          "The new region had no budget set",
+          "The quota hid the attacker's spend"
+        ],
+        "answer": 0,
+        "explanation": "Audit-log and posture checks catch this kind of misuse sooner."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the teardown check keep snap-EXAMPLE0007 but remove vol-EXAMPLE0007?",
+        "options": [
+          "The volume is in another region the check can't reach",
+          "Snapshots cost nothing to keep and volumes do",
+          "The snapshot is tagged evidence; the volume is untagged and idle",
+          "The volume still belongs to the portal project"
+        ],
+        "answer": 2,
+        "explanation": "Evidence is kept with an owner until the case closes."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the stolen key not launch more instances in the new region?",
+        "options": [
+          "The 64-vCPU regional quota was reached",
+          "Cost Anomaly Detection stopped it",
+          "The key was deactivated by then",
+          "The region had no history at all"
+        ],
+        "answer": 0,
+        "explanation": "Four 16-vCPU instances hit the quota, a benefit of leaving quotas at what you need."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Catch an order problem": [
+      {
+        "type": "choice",
+        "prompt": "What verdict line does the check print?",
+        "options": [
+          "plan check: OK",
+          "plan check: 1 problem(s)",
+          "plan check: 2 problem(s)",
+          "plan check: 5 problem(s)"
+        ],
+        "answer": 2,
+        "explanation": "Both problems say a step must come before terminate-instance."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which steps must come before terminate-instance?",
+        "options": [
+          "export-logs and snapshot-instance",
+          "deactivate-key and check-all-regions",
+          "revoke-sessions and export-logs",
+          "check-all-regions and snapshot-instance"
+        ],
+        "answer": 0,
+        "explanation": "Order matters as much as presence: no step was missing."
+      }
+    ],
+    "Part 2: Separate the responder from the attacker": [
+      {
+        "type": "choice",
+        "prompt": "What is the one call from jdoe's key?",
+        "options": [
+          "GetSessionToken for a temporary credential",
+          "CreateAccessKey for the backup-svc user",
+          "RunInstances in the us-west-2 region",
+          "UpdateAccessKey that deactivated the leaked key"
+        ],
+        "answer": 3,
+        "explanation": "From 198.51.100.10 in us-east-1 with the console client, no flagged lines."
+      },
+      {
+        "type": "choice",
+        "prompt": "Is it part of the attacker's activity?",
+        "options": [
+          "Yes, it reused the key",
+          "No, it is the response",
+          "Yes, it came from the console",
+          "Unknown without data events"
+        ],
+        "answer": 1,
+        "explanation": "Separating responders' actions from the attacker's keeps the timeline honest."
+      }
+    ],
+    "Part 3: Test the cost rule's blind spot": [
+      {
+        "type": "fill",
+        "prompt": "What does the cost check print for 2026-12-12?",
+        "accepted": [
+          "no flag for 2026-12-12",
+          "no flag"
+        ],
+        "explanation": "$118.00 is under three times the seven-day average."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does that show about the rule?",
+        "options": [
+          "Any threshold trades missed cases for false alarms",
+          "The rule ignores spend in us-west-2",
+          "The rule flags only regions with no history",
+          "The seven-day average was computed wrongly"
+        ],
+        "answer": 0,
+        "explanation": "Spend nearly tripled and the rule stayed silent, which is why billing is a backup signal."
+      }
+    ],
+    "Part 4: Decide the containment order and write it down": [
+      {
+        "type": "choice",
+        "prompt": "What verdict does plan_check.py print for this plan?",
+        "options": [
+          "plan check: 1 problem(s)",
+          "plan check: OK",
+          "plan check: 2 problem(s)",
+          "plan check: missing step"
+        ],
+        "answer": 1,
+        "explanation": "plan_check.py has no rule that mentions revoke-sessions."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does that OK prove?",
+        "options": [
+          "That the attacker is out",
+          "That revoke-sessions is present",
+          "That every region was checked",
+          "Only the order of the steps it knows"
+        ],
+        "answer": 3,
+        "explanation": "CloudTrail showing no calls from the key or its sessions after the policy time is the evidence."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your note for pwalsh.",
+        "expected": "Export the CloudTrail window, deactivate AKIAFAKEEXAMPLE0042, then deny every session issued to ci-uploader before 08:10 UTC, because temporary credentials made from the key keep working after deactivation. Then check every region, snapshot i-EXAMPLE0007 and only then terminate it. The plan check has no rule about sessions, so its verdict shows the order of the steps it knows, not that the attacker is out; CloudTrail showing no calls from the key or its sessions after the policy time is the evidence.",
+        "explanation": "The order, why revoke-sessions follows deactivate-key, and the limit of the verdict."
+      }
+    ],
+    "Part 5: Verify the teardown and sign it off": [
+      {
+        "type": "choice",
+        "prompt": "Which kind of line should the check print?",
+        "options": [
+          "Only KEEP lines",
+          "Only REMOVE lines",
+          "KEEP and REMOVE lines",
+          "No lines at all"
+        ],
+        "answer": 0,
+        "explanation": "One of them is the case snapshot."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your teardown sign-off.",
+        "expected": "Teardown checked against a new all-region inventory: only i-EXAMPLE0001 and ci-uploader remain as expected, and snap-EXAMPLE0007 is kept as evidence for NS-IR-2026-12, to be deleted when the case closes. In this lab the second inventory was built by hand, so the check proves only that the list is clean; in a real response it must come from a fresh all-region search.",
+        "explanation": "Only expected resources and labeled evidence remain, with the evidence's owner and end condition."
+      }
+    ]
+  }
+}

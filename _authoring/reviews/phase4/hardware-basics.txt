@@ -1,0 +1,26 @@
+REVIEW RECORD hardware-basics (Lesson 2.2, CPU, memory and storage)
+DATE: 2026-11-17
+CHECK 1: FIXED 27 facts sourced in this chat; the cold boot paper attacked five products, not four (Loop-AES was missing), and it names one exception to "powering off protects" (BitLocker's basic TPM-only mode unlocks the disk by itself at power-on): both now in the lesson
+CHECK 2: PASS 4 blocks run on the device VM (Hyper-V guest: 2 CPUs, no swap, partitioned disk; numbers differ as the lesson warns) and in Owner's WSL2: lscpu matches the lesson exactly, getconf prints 64, free -h differs only in live use (702Mi used, 1.4Gi cache), lsblk differs only in sdb (97.4M, one mount, kernel now 6.18.58.1); no Windows blocks
+CHECK 3: FIXED answers re-derived (6 section checks, 7 Try it parts, 26 quiz items, 3 module-test items); one distractor reworded to match the fixed fact ("four products" -> "five products", still wrong as intended) in the quiz and in module-test question 6; quiz 0:4 1:2 2:3 3:2 (11 choice), unchanged; module test (this lesson) 3,1,0
+CHECK 4: FIXED comments true (lscpu, free, lsblk, getconf checked by running and against lscpu(1), free(1) from Ubuntu 24.04); no em dash; 12 Sources links resolve (Intel SDM page through WebFetch, the PC got 403); minutes 65 plausible (Try it 30); the memory hierarchy table reads correctly in the Edge print; questions 4 to 6 now numbered 4 to 6 (renderer fix, see data-representation.txt)
+CHECK 5: PASS module check, see boot-trust.txt
+CHECK 6: PASS no carried items for Module 2
+FIXES:
+- 02-02-hardware-basics.md: "defeat four disk encryption products of the time: BitLocker, FileVault, TrueCrypt and Linux's dm-crypt" -> "five ... BitLocker, FileVault, TrueCrypt, and Linux's dm-crypt and Loop-AES"
+- 02-02-hardware-basics.md worked example, "Laptop locked or asleep": added the paper's exception: encryption that unlocks the disk by itself at power-on with no PIN or password, such as BitLocker's basic TPM-only mode, loads the key into RAM again when anyone switches the laptop on
+- 02-02-hardware-basics.quiz.json: distractor "four products" -> "five products"; module-test.json question 6 distractor the same
+SOURCES:
+- disclosed January 3, 2018 (date public), note published January 4, 2018; CVE-2017-5715, -5753, -5754; speculative results discarded but cache changes not undone, used as a side channel; multi-user and cloud systems at greatest risk; OS, microcode and application/compiler updates; performance impact: https://www.kb.cert.org/vuls/id/584653 (WebFetch summary)
+- Meltdown verified only on Intel; Spectre verified on Intel, AMD and ARM: https://meltdownattack.com/ (WebFetch summary)
+- DRAM keeps contents several seconds after power loss, longer when cooled; five systems attacked (BitLocker, FileVault, TrueCrypt, dm-crypt, Loop-AES); Princeton; screen lock and sleep do not protect; powering off completely does, except BitLocker basic TPM mode: https://www.usenix.org/legacy/event/sec08/tech/full_papers/halderman/halderman_html/ (WebFetch summary)
+- SP 800-88 Rev. 2, September 2025, supersedes Rev. 1: https://csrc.nist.gov/pubs/sp/800/88/r2/final ; overprovisioning, spare cells, host cannot address all areas so overwrites can leave data: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf sections 2.3, 3.1.1, 4.5.2 (WebFetch summaries)
+- WSL 2 memory default 50% of Windows memory (page updated 2026-10-16): https://learn.microsoft.com/en-us/windows/wsl/wsl-config ; VHD grows up to 1 TB by default (updated 2025-02-05): https://learn.microsoft.com/en-us/windows/wsl/disk-space (WebFetch summaries)
+- lscpu reads sysfs and /proc/cpuinfo; in a VM the values reflect the guest; cache sizes are a summary from all CPUs; "On virtual hardware the number of cores per socket, etc. can be wrong": lscpu(1), Ubuntu 24.04 util-linux 2.39.3 (read on the VM)
+- vulnerabilities files: Not affected / Vulnerable / Mitigation: $M: https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-devices-system-cpu ; Spectre v1/v2 values: https://docs.kernel.org/admin-guide/hw-vuln/spectre.html ; "Clear CPU buffers attempted, no microcode" (host microcode not visible to the guest) and "SMT Host state unknown": https://docs.kernel.org/admin-guide/hw-vuln/processor_mmio_stale_data.html (WebFetch summaries)
+- free columns (shared mostly tmpfs, buff/cache, available) and -h: free(1), Ubuntu 24.04 procps 4.0.4 (read on the VM)
+- ARM64 is Apple silicon's architecture (arm64): developer.apple.com Apple silicon documentation (search result)
+- 15 GiB = 15,360 MiB, /16 = 960; 256/8 = 32; 2048/8 = 256; 1 x 8 x 2 = 16: python3 on the VM
+- links: 11 of 12 return 200 from the author's PC; intel-sdm.html (403 to scripts) opened through WebFetch: "Intel 64 and IA-32 Architectures Software Developer Manuals"
+FOR OWNER: none
+VERIFY LATER: none

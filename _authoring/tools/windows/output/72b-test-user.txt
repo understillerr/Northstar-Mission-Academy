@@ -1,0 +1,37 @@
+﻿PS> New-LocalUser -Name nslab-user -Password $secure -Description "Northstar lab test account" -AccountNeverExpires
+
+Name       Enabled Description               
+----       ------- -----------               
+nslab-user True    Northstar lab test account
+
+
+
+
+PS> Add-LocalGroupMember -Group "Remote Desktop Users" -Member nslab-user
+done
+
+
+PS> Get-LocalUser -Name nslab-user | Select-Object Name, Enabled, SID, PasswordLastSet, Description
+
+
+Name            : nslab-user
+Enabled         : True
+SID             : S-1-5-21-1000000001-2000000002-3000000003-1006
+PasswordLastSet : 10/30/2026 11:31:14 AM
+Description     : Northstar lab test account
+
+
+
+
+
+PS> Get-LocalGroupMember -Group "Remote Desktop Users"
+
+Name                ObjectClass SID                                       
+----                ----------- ---                                       
+NSLAB-PC\nslab-user User        S-1-5-21-1000000001-2000000002-3000000003-1006
+
+
+
+
+
+

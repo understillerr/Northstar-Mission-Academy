@@ -1,0 +1,226 @@
+{
+  "module": "B",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "C4 allows only code 3 office to DMZ, and C5 only code 3 DMZ to PLC. What may the office do to the PLC?",
+      "options": [
+        "Read holding registers, and nothing else",
+        "Read and write single holding registers",
+        "Anything relay-1 passes, codes 1 to 4",
+        "Nothing, since no conduit reaches the PLC"
+      ],
+      "answer": 0,
+      "explanation": "A code survives only if every hop allows it: the intersection is {3}.",
+      "lesson": "ot-ics"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why build an OT asset inventory from passive captures instead of an active scan?",
+      "options": [
+        "Passive captures are the only way to learn which firmware each controller runs",
+        "Active scans are illegal on control networks without the vendor's written consent",
+        "Old controllers may not handle scan traffic, and a stalled controller stops the process",
+        "Scans cannot reach controllers, since Modbus answers only the HMI that polls it"
+      ],
+      "answer": 2,
+      "explanation": "Scan only with the owner, in a window, with the vendor's approval; never the safety controller.",
+      "lesson": "ot-ics"
+    },
+    {
+      "type": "choice",
+      "prompt": "relay-1 refused the office's write. What proves no office-zone write reached the PLC?",
+      "options": [
+        "The monitor's report on the PLC's own port",
+        "The relay's own log of what it refused",
+        "The conduit list in the constraint table",
+        "The HMI showing the setpoints unchanged"
+      ],
+      "answer": 0,
+      "explanation": "That is LC-05's verification step.",
+      "lesson": "ot-ics"
+    },
+    {
+      "type": "choice",
+      "prompt": "A vendor's fleet password is identical in every image and the customer cannot change it. What is it?",
+      "options": [
+        "A service account, so default credential rules skip it",
+        "A secret, since no customer ever typed or saw it",
+        "A default credential, whatever the vendor calls it",
+        "A signing key, since it ships inside the image"
+      ],
+      "answer": 2,
+      "explanation": "Reading one image gives you the password for every device.",
+      "lesson": "iot"
+    },
+    {
+      "type": "choice",
+      "prompt": "Where must the public key that checks an over-the-air update come from?",
+      "options": [
+        "Already on the device, from an earlier trusted image or the factory",
+        "The update server, downloaded together with the image and signature",
+        "The vendor's website, fetched over HTTPS just before installing",
+        "The customer's broker, which passes it on with every update message"
+      ],
+      "answer": 0,
+      "explanation": "A key from the same place as the image can be replaced along with it.",
+      "lesson": "iot"
+    },
+    {
+      "type": "choice",
+      "prompt": "A configuration profile never sets a key your policy depends on. How do you review it?",
+      "options": [
+        "Assume an unset key is off, since nothing turned it on",
+        "Skip it, since a profile governs only the keys it sets",
+        "Ask the user, since unset keys are the device owner's",
+        "Check the key's documented default, and set it explicitly"
+      ],
+      "answer": 3,
+      "explanation": "allowUIAppInstallation is true unless set.",
+      "lesson": "mobile-and-macos"
+    },
+    {
+      "type": "choice",
+      "prompt": "A record is both research and cold-chain. Which rule applies to it?",
+      "options": [
+        "Research's, since it has the shorter patch deadline",
+        "The strictest of the two, parameter by parameter",
+        "Cold-chain's, since it is the one with an audit trail",
+        "Whichever sector the system owner names as primary"
+      ],
+      "answer": 1,
+      "explanation": "Each parameter comes from whichever sector is strictest for it.",
+      "lesson": "mobile-and-macos"
+    },
+    {
+      "type": "choice",
+      "prompt": "How do you resolve an iPad app CONFLICT between a 30-day patch rule and validation, without skipping the patch?",
+      "options": [
+        "Validate updates in advance, or move the custody register off the iPads",
+        "Patch on day 30 and leave the validation evidence for the next audit",
+        "Raise the patch deadline to 90 days for every iPad in the Cold Store",
+        "Mark the iPads as research-only while they still hold the register"
+      ],
+      "answer": 0,
+      "explanation": "Prepare or separate.",
+      "lesson": "mobile-and-macos"
+    },
+    {
+      "type": "choice",
+      "prompt": "A badge-out with no badge-in follows a flagged tailgate. What does the badge-out add?",
+      "options": [
+        "It proves the door was held for over 30 seconds",
+        "It names the person, which the people counter cannot",
+        "It shows which reader denied the badge that morning",
+        "It records the time the tailgater entered the room"
+      ],
+      "answer": 1,
+      "explanation": "Asking or video then confirms it.",
+      "lesson": "physical-security"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why was the alarm late on May 9, when the UPS never ran out?",
+      "options": [
+        "The alarm server queued every alert until the generator started",
+        "On-call had switched off the phone that the dialer channel uses",
+        "The UPS dropped the cellular router to save power for freezers",
+        "Fiber was down and the cellular router was on a grid-only outlet"
+      ],
+      "answer": 3,
+      "explanation": "Moving the cellular router onto the UPS fixes most of it.",
+      "lesson": "physical-security"
+    },
+    {
+      "type": "choice",
+      "prompt": "v2 has zero SPOFs, but two channels share carrier-b. When does that matter?",
+      "options": [
+        "When carrier B fails together with carrier A or the duct",
+        "When carrier B alone fails, which stops both channels",
+        "Never, since a design with zero SPOFs cannot go down",
+        "Only when the grid is down for over 30 minutes"
+      ],
+      "answer": 0,
+      "explanation": "A common-cause pair; accepting it is a risk decision with an owner.",
+      "lesson": "physical-security"
+    },
+    {
+      "type": "choice",
+      "prompt": "An early-exit token check rejects every wrong guess. Why is it unsafe?",
+      "options": [
+        "It accepts any guess with the right first byte",
+        "It stops checking after the first 24 bytes",
+        "Its timing depends on how many leading bytes are right",
+        "It writes each wrong guess to a public log"
+      ],
+      "answer": 2,
+      "explanation": "Timing many guesses finds the token byte by byte.",
+      "lesson": "hardware-attacks"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why must an attestation verifier send a fresh nonce for every quote?",
+      "options": [
+        "So a quote recorded from a healthy boot cannot be replayed",
+        "So the TPM can extend a different PCR for every quote",
+        "So the event log is cleared before the next boot",
+        "So each quote is signed with a brand-new key"
+      ],
+      "answer": 0,
+      "explanation": "Yesterday's nonce failed (rc 1).",
+      "lesson": "hardware-attacks"
+    },
+    {
+      "type": "choice",
+      "prompt": "A switch's label serial matches the purchase order. What should you check besides?",
+      "options": [
+        "The serial on the shipping box",
+        "The serial typed on the invoice",
+        "The serial the device itself reports",
+        "The serial in the vendor's email"
+      ],
+      "answer": 2,
+      "explanation": "Labels are the easiest part to fake.",
+      "lesson": "hardware-attacks"
+    },
+    {
+      "type": "choice",
+      "prompt": "A tool ships on an unsupported operating system; later a field engineer fits a disk from his own stock. Which standards?",
+      "options": [
+        "E187 for the first, E188 for the second",
+        "E188 for the first, E187 for the second",
+        "E187 for both of them",
+        "E188 for both of them"
+      ],
+      "answer": 0,
+      "explanation": "E187 is how the tool is built; E188 is when it is touched.",
+      "lesson": "fab-security"
+    },
+    {
+      "type": "choice",
+      "prompt": "A new sensor replays last week's capture and raises no alerts. What test tells \"no bad writes\" from a broken sensor?",
+      "options": [
+        "Replay last week's capture a second time and compare the two outputs",
+        "Check that Suricata's exit code was 0 after the replay of that capture",
+        "Count the packets in the capture and compare them with the switch's count",
+        "Replay a capture known to contain a write through the same configuration"
+      ],
+      "answer": 3,
+      "explanation": "If that is silent too, the silence was the sensor's, not the network's.",
+      "lesson": "fab-security"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why keep a value rule when the allowlist rule already catches the laptop?",
+      "options": [
+        "The value rule is cheaper to run, so it is kept as the faster of the two",
+        "The allowlist rule goes quiet for an approved source; the value rule does not",
+        "The allowlist rule cannot see coil writes, which only the value rule sees",
+        "Suricata drops an alert unless two different rules match the same write"
+      ],
+      "answer": 1,
+      "explanation": "ews-1's dangerous -50.0 in Part 2 got only an audit record.",
+      "lesson": "fab-security"
+    }
+  ]
+}

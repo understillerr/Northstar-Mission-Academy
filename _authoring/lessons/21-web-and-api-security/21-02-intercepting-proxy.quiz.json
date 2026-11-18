@@ -1,0 +1,211 @@
+{
+  "lesson": "intercepting-proxy",
+  "sections": {
+    "Burp Suite Community or ZAP: intercept, repeat, compare": [
+      {
+        "type": "choice",
+        "prompt": "The dashboard's row field refuses values over 100. Why isn't that a control?",
+        "options": [
+          "The form only refuses values when JavaScript is off",
+          "The form's limit is 1,000, not 100",
+          "The proxy can't change values inside a request",
+          "The proxy edited 50 to 5000 after the form, and 1.3.0 took it"
+        ],
+        "answer": 3,
+        "explanation": "The control is 1.4.0's server-side check."
+      },
+      {
+        "type": "choice",
+        "prompt": "Records 7 and 8 both returned 200. Why compare the bodies?",
+        "options": [
+          "Status codes are often wrong",
+          "Success isn't the same as correct",
+          "Bodies are shorter to compare",
+          "The proxy hides the status code"
+        ],
+        "answer": 1,
+        "explanation": "The body showed dana's record going to mpatel."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which Burp Suite Community tools match intercept, repeat and compare?",
+        "options": [
+          "Proxy intercept, Repeater, Comparer",
+          "Spider, Intruder, Decoder",
+          "Scanner, Sequencer, Logger",
+          "Proxy history, Intruder, Organizer"
+        ],
+        "answer": 0,
+        "explanation": "In ZAP: breakpoints, the Requester add-on and the Diff add-on."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which ZAP features match intercept, repeat and compare?",
+        "options": [
+          "Spider, Fuzzer and Alerts",
+          "Breakpoints, Requester and Diff",
+          "Active scan, Passive scan and HUD",
+          "History, Sites and Contexts"
+        ],
+        "answer": 1,
+        "explanation": "Requester and Diff are add-ons."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Test the lower edge of the row limit": [
+      {
+        "type": "choice",
+        "prompt": "What does 1.4.0 return for the rows=0 export?",
+        "options": [
+          "200 with an empty export",
+          "200 with a 50-row export",
+          "500 internal server error",
+          "400 rows must be 1 to 100"
+        ],
+        "answer": 3,
+        "explanation": "The lower bound holds too."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is 200 correct for record 8?",
+        "options": [
+          "It's mpatel's own record",
+          "1.4.0 fixed record access",
+          "The cookie was removed",
+          "Record 8 is public"
+        ],
+        "answer": 0,
+        "explanation": "Her own record."
+      },
+      {
+        "type": "choice",
+        "prompt": "show.py ends in a NoneType traceback. What's the usual cause?",
+        "options": [
+          "rows=0 crashed the server",
+          "The capture file was empty",
+          "The app wasn't listening on 21202",
+          "mitmproxy isn't installed"
+        ],
+        "answer": 2,
+        "explanation": "Look for port 21202 not ready or Address already in use."
+      }
+    ],
+    "Part 2: Count the session tokens in your captures": [
+      {
+        "type": "fill",
+        "prompt": "How many stored copies of mpatel's session does the course's run count?",
+        "accepted": [
+          "6",
+          "six"
+        ],
+        "explanation": "Every flow stores the session."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would a real capture hold in each flow?",
+        "options": [
+          "A live session token",
+          "A fake placeholder",
+          "Only the path",
+          "An encrypted copy"
+        ],
+        "answer": 0,
+        "explanation": "Here it is sess-FAKE-mpatel-0002."
+      }
+    ],
+    "Part 3: Find exactly where the limit sits": [
+      {
+        "type": "choice",
+        "prompt": "Where does the limit sit?",
+        "options": [
+          "99 is accepted and 100 refused",
+          "100 and 101 are both accepted",
+          "100 is accepted and 101 refused",
+          "100 and 101 are both refused"
+        ],
+        "answer": 2,
+        "explanation": "The edge a developer gets wrong by writing < instead of <=."
+      },
+      {
+        "type": "fill",
+        "prompt": "What diff exit status does the block print?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "The two replies differ."
+      }
+    ],
+    "Part 4: Decide which versions the record 7 finding covers": [
+      {
+        "type": "choice",
+        "prompt": "What does 1.4.0 return for record 7 with mpatel's session?",
+        "options": [
+          "200 with owner dana",
+          "403 forbidden",
+          "404 not found",
+          "200 with owner mpatel"
+        ],
+        "answer": 0,
+        "explanation": "The records handler has no owner check in either version."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which versions does the finding cover?",
+        "options": [
+          "1.3.0 only",
+          "1.4.0 only",
+          "Neither",
+          "Both 1.3.0 and 1.4.0"
+        ],
+        "answer": 3,
+        "explanation": "The version check sits only in the export branch."
+      },
+      {
+        "type": "choice",
+        "prompt": "Flow 1 still shows records/8. Why?",
+        "options": [
+          "Record 7 was deleted in 1.4.0",
+          "FROM or TO was exported in the shell earlier",
+          "repeat.py has no default change",
+          "The capture was replaced"
+        ],
+        "answer": 1,
+        "explanation": "Run unset FROM TO PORT and rerun."
+      }
+    ],
+    "Part 5: Write the finding and the handling note": [
+      {
+        "type": "choice",
+        "prompt": "Where does the fix belong?",
+        "options": [
+          "A server-side owner check in the records handler",
+          "The dashboard's form validation",
+          "The mitmproxy capture settings",
+          "The export branch's version check"
+        ],
+        "answer": 0,
+        "explanation": "Retest with mpatel's session, dana's session and no session."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where may the capture files be kept?",
+        "options": [
+          "Attached to the finding's ticket",
+          "In the test folder on the test machine only",
+          "In a shared chat with the developers",
+          "Emailed to the record owner"
+        ],
+        "answer": 1,
+        "explanation": "Share only quoted lines with the cookie removed, then delete them."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your finding and handling note.",
+        "expected": "Request: GET /api/records/7 with mpatel's session cookie, replayed from her own request for record 8. Evidence: status 200 both times; the diff of the bodies shows owner dana, title arctic-seq sample plan and ID 7 in place of mpatel's record; the same result on 1.3.0 and, from Part 4, on 1.4.0. Impact: any signed-in user can read any record by changing the number in the path. Fix: in the records handler on the server, check that the record belongs to the session's user (or that the user may read it) and refuse otherwise; retest with mpatel's session, dana's session and no session. Handling: the .mitm files hold mpatel's session cookie in every flow and record contents, including dana's; the JSON files hold record contents. Keep them in the test folder on the test machine only, share only quoted lines with the cookie value removed, never attach them to a ticket, chat or email, and delete them with rm once the finding is written and retested, together with ~/.mitmproxy.",
+        "explanation": "Request, evidence, impact, fix; contents, place, people, deletion."
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>SHA-256 always gives a 256-bit digest, 64 hex digits, whatever the input size. The 13-byte name logtriage-1.0 and a 50 MB file of zeros each give 64 hex digits. Changing one character, logtriage-1.0 to logtriage-1.1, gives an unrelated digest: 128 of the 256 bits differ. Changing one byte in the middle of the 50 MB file also gives an unrelated digest. The digest can't be turned back into the input.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="430" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Any input, same-size digest; a tiny change, a different digest</text>
+<rect x="20" y="60" width="250" height="58" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="145" y="85" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">logtriage-1.0</text>
+<text x="145" y="105" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">13 bytes</text>
+<line x1="270" y1="89" x2="348" y2="89" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="350" y="69" width="120" height="40" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="410" y="95" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">SHA-256</text>
+<line x1="470" y1="89" x2="548" y2="89" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="550" y="60" width="330" height="58" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="715" y="85" font-size="12.5" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">a31006a0d0ae8efe...2b10be7044</text>
+<text x="715" y="105" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">64 hex digits = 256 bits</text>
+<rect x="20" y="140" width="250" height="58" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="145" y="165" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">logtriage-1.1</text>
+<text x="145" y="185" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">13 bytes, 1 character changed</text>
+<line x1="270" y1="169" x2="348" y2="169" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="350" y="149" width="120" height="40" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="410" y="175" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">SHA-256</text>
+<line x1="470" y1="169" x2="548" y2="169" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="550" y="140" width="330" height="58" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="715" y="165" font-size="12.5" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">1c183eb1b5428845...917a27f157</text>
+<text x="715" y="185" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">64 hex digits = 256 bits</text>
+<rect x="20" y="220" width="250" height="58" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="145" y="245" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">big.bin</text>
+<text x="145" y="265" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">50,000,000 zero bytes</text>
+<line x1="270" y1="249" x2="348" y2="249" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="350" y="229" width="120" height="40" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="410" y="255" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">SHA-256</text>
+<line x1="470" y1="249" x2="548" y2="249" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="550" y="220" width="330" height="58" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="715" y="245" font-size="12.5" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">ab46920a3bcd0891...3e306d2275ad</text>
+<text x="715" y="265" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">64 hex digits = 256 bits</text>
+<rect x="20" y="300" width="250" height="58" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="145" y="325" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">big.bin</text>
+<text x="145" y="345" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">same file, 1 byte set to 0x01</text>
+<line x1="270" y1="329" x2="348" y2="329" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="350" y="309" width="120" height="40" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="410" y="335" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">SHA-256</text>
+<line x1="470" y1="329" x2="548" y2="329" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="550" y="300" width="330" height="58" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="715" y="325" font-size="12.5" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">ae6a3b27e03f72e1...546f7e32b2</text>
+<text x="715" y="345" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">64 hex digits = 256 bits</text>
+<text x="145" y="395" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Input: any length</text>
+<text x="715" y="395" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Output: always the same length</text>
+<text x="450" y="415" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">logtriage-1.0 vs logtriage-1.1: 128 of the 256 bits differ (bits.py in the lesson)</text>
+</svg>

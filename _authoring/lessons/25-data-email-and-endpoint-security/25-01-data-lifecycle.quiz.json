@@ -1,0 +1,317 @@
+{
+  "lesson": "data-lifecycle",
+  "sections": {
+    "Discovery, ownership and classification": [
+      {
+        "type": "choice",
+        "prompt": "The scan labeled s1-summary.xlsx Internal and dana raised it to Confidential. What could the scanner not see?",
+        "options": [
+          "The file was encrypted, so the scanner read no text",
+          "Group B has three people, so small counts can point to individuals",
+          "The workbook hid a column of participant IDs",
+          "The file had no owner recorded in owners.json"
+        ],
+        "answer": 1,
+        "explanation": "The file holds no identifier pattern, so the scanner had nothing to match; dana knows the study and is accountable."
+      },
+      {
+        "type": "choice",
+        "prompt": "The refund PDF held two 16-digit numbers. Why did the scan count only one as a card?",
+        "options": [
+          "The second was in the PDF's metadata",
+          "The second had spaces between its digits",
+          "The scan stops after the first match",
+          "The second failed the Luhn check digit"
+        ],
+        "answer": 3,
+        "explanation": "It is an order reference, not a card number."
+      },
+      {
+        "type": "choice",
+        "prompt": "What kind of sensitive content would this scan miss entirely?",
+        "options": [
+          "Anything without a pattern, such as a name or a face",
+          "Card numbers that pass the Luhn check",
+          "Email addresses inside a CSV export",
+          "Participant IDs in a photo's metadata"
+        ],
+        "answer": 0,
+        "explanation": "Pattern matching finds formats, not context."
+      },
+      {
+        "type": "choice",
+        "prompt": "jdoe tried to lower the refund letter's label. Why was he refused?",
+        "options": [
+          "Labels can be raised but never lowered",
+          "The scan's proposed label cannot be changed",
+          "Only the folder's recorded owner, pwalsh, can change it",
+          "He gave no reason in decisions.json"
+        ],
+        "answer": 2,
+        "explanation": "decide.py lets only the recorded owner change a label; finance is pwalsh's."
+      }
+    ],
+    "Minimization and retention": [
+      {
+        "type": "choice",
+        "prompt": "The November 2 export is 65 days old and the schedule says 30. Why is it still on the share?",
+        "options": [
+          "A legal hold covers exports from the incident period",
+          "The schedule counts from the review date, not the file",
+          "Exports are kept five years like the summaries",
+          "The retention script skips files over 60 days old"
+        ],
+        "answer": 0,
+        "explanation": "HOLD-2026-11-PORTAL overrides the schedule."
+      },
+      {
+        "type": "choice",
+        "prompt": "What must happen before that export can be deleted?",
+        "options": [
+          "The schedule is changed from 30 days to 90",
+          "dana pseudonymizes it with her HMAC key",
+          "Counsel releases the hold and an owner approves",
+          "The security team approves the deletion"
+        ],
+        "answer": 2,
+        "explanation": "The exports folder has no owner yet, so nobody can approve deleting it."
+      },
+      {
+        "type": "choice",
+        "prompt": "jlee's file has no email addresses or participant IDs. Why is it still data about people?",
+        "options": [
+          "Rows link by pseudonym, and dana's key links them back",
+          "The survey answers include each person's name",
+          "The file keeps every date of birth from the source",
+          "A pseudonym is the participant ID in another format"
+        ],
+        "answer": 0,
+        "explanation": "Pseudonymization lowers the risk of sharing; it does not make the data anonymous."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who sets the real retention periods?",
+        "options": [
+          "The security team",
+          "The retention script",
+          "The IT desk",
+          "The data owners and counsel"
+        ],
+        "answer": 3,
+        "explanation": "Security's part is to make the schedule run: find the records, compute the dates, delete on time."
+      }
+    ],
+    "Deletion and sanitization": [
+      {
+        "type": "choice",
+        "prompt": "After debugfs rm the directory no longer listed export.csv. Why could grep still find both rows?",
+        "options": [
+          "The rows were cached in the debugfs log",
+          "Delete removes the name, not the data blocks",
+          "ext4 keeps a backup copy of each file",
+          "grep read an earlier copy of the image"
+        ],
+        "answer": 1,
+        "explanation": "The blocks were marked free but not overwritten; overwriting all 16 MiB of the image removed them."
+      },
+      {
+        "type": "choice",
+        "prompt": "S-009 was crypto-erased and verified with empty key slots. Why does the checker still flag it?",
+        "options": [
+          "It held plaintext from before encryption began",
+          "Its key slots can be restored from the header",
+          "Crypto erase is not a NIST sanitization method",
+          "It was erased after its custody gap closed"
+        ],
+        "answer": 0,
+        "explanation": "Data written between May 2024 and September 2026 may sit unencrypted, out of reach of a key erase."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which NIST SP 800-88 Rev. 2 method makes recovery infeasible with lab methods while the media may stay usable?",
+        "options": [
+          "Clear",
+          "Purge",
+          "Destroy",
+          "Erase"
+        ],
+        "answer": 1,
+        "explanation": "Clear protects against simple recovery; Destroy leaves media that can no longer store data."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the media checker count as a custody gap finding?",
+        "options": [
+          "Over 7 days after a drive is issued",
+          "Any drive kept in the IT cage",
+          "Over 90 days between two audits",
+          "Over 30 days after a drive comes back"
+        ],
+        "answer": 3,
+        "explanation": "D-117 sat 46 days in the IT cage."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: A new folder appears": [
+      {
+        "type": "choice",
+        "prompt": "What does the scan print for hr/contacts.csv?",
+        "options": [
+          "Confidential UNOWNED email=1",
+          "Internal UNOWNED email=1",
+          "Confidential owned by pwalsh",
+          "Public UNOWNED no findings"
+        ],
+        "answer": 0,
+        "explanation": "One identifier makes it Confidential under Northstar's scheme."
+      },
+      {
+        "type": "choice",
+        "prompt": "What stops it from being classified or scheduled?",
+        "options": [
+          "The scan found only one email",
+          "Its label is still a proposal",
+          "No owner is recorded for hr",
+          "hr is not in the schedule"
+        ],
+        "answer": 2,
+        "explanation": "Until someone owns it, nobody can confirm the label or give it a retention period."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did the scan miss in the file?",
+        "options": [
+          "The name",
+          "The email",
+          "The header",
+          "The file type"
+        ],
+        "answer": 0,
+        "explanation": "Names have no pattern for the scan to match."
+      }
+    ],
+    "Part 2: Run the schedule a month later": [
+      {
+        "type": "choice",
+        "prompt": "Which entry changed since the January 6 run?",
+        "options": [
+          "The November 2 export was released",
+          "The November 12 export got an owner",
+          "The raw survey responses became due",
+          "The photo matched a retention rule"
+        ],
+        "answer": 2,
+        "explanation": "The raw survey responses became due on January 29."
+      },
+      {
+        "type": "choice",
+        "prompt": "What still blocks the November 12 export?",
+        "options": [
+          "The missing owner",
+          "The legal hold",
+          "The 90-day rule",
+          "The review date"
+        ],
+        "answer": 0,
+        "explanation": "Not the schedule: nobody can approve deleting it."
+      }
+    ],
+    "Part 3: A second request from jlee": [
+      {
+        "type": "choice",
+        "prompt": "How do the PSN- values compare with the first file's?",
+        "options": [
+          "Each file gets new random pseudonyms",
+          "They differ because the columns differ",
+          "They match only for the first row",
+          "The same ID gives the same pseudonym in both"
+        ],
+        "answer": 3,
+        "explanation": "HMAC with the same key and the same participant ID always gives the same pseudonym."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does that mean for dana when she approves the second file?",
+        "options": [
+          "Approve it alone: no IDs or emails are left",
+          "Judge it against what jlee already has, since the files join",
+          "Refuse it: pseudonyms may never be shared twice",
+          "Approve it once jlee deletes the first file"
+        ],
+        "answer": 1,
+        "explanation": "Together they give jlee site, q1 and q2 for each pseudonym."
+      },
+      {
+        "type": "choice",
+        "prompt": "How could dana keep two releases from joining?",
+        "options": [
+          "Use a different key for each release",
+          "Drop the site column from both files",
+          "Shorten each pseudonym to 6 characters",
+          "Sort the rows differently in each file"
+        ],
+        "answer": 0,
+        "explanation": "A different key gives different pseudonyms for the same person."
+      }
+    ],
+    "Part 4: Delete, then overwrite, a USB image": [
+      {
+        "type": "choice",
+        "prompt": "How many lines with FAKE-P-0099 are found after rm and after shred?",
+        "options": [
+          "0 after rm, 0 after shred",
+          "1 after rm, 0 after shred",
+          "1 after rm, 1 after shred",
+          "0 after rm, 1 after shred"
+        ],
+        "answer": 1,
+        "explanation": "The deleted note survived rm; one pass over the whole image removed it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does e2fsck exit with status 8?",
+        "options": [
+          "The filesystem has repairable errors",
+          "The note was found in a free block",
+          "-n refused every repair it found",
+          "No filesystem is left to check"
+        ],
+        "answer": 3,
+        "explanation": "Overwriting a whole medium leaves nothing on it, which is the point when the drive leaves."
+      }
+    ],
+    "Part 5: Write the disposal decision for S-009": [
+      {
+        "type": "choice",
+        "prompt": "Which method fits S-009?",
+        "options": [
+          "Destroy, or Purge by another technique",
+          "Crypto erase, verified by empty key slots",
+          "Clear, by one overwrite pass",
+          "Delete the files, then reuse the disk"
+        ],
+        "answer": 0,
+        "explanation": "It will not be reused, so Destroy is the simplest choice."
+      },
+      {
+        "type": "self",
+        "prompt": "(1) The method and why crypto erase is not enough.",
+        "expected": "Destroy, or Purge by another technique, never crypto erase. S-009 held plaintext from May 2024 until encryption started in September 2026, so erasing the keys leaves that data readable. Since it will not be reused, Destroy is the simplest choice; Purge with a technique for that drive type from IEEE 2883 is the alternative.",
+        "explanation": "Destroy or another Purge technique; the plaintext from before encryption."
+      },
+      {
+        "type": "self",
+        "prompt": "(2) The certificate entry, with each field NIST names.",
+        "expected": "Manufacturer, model and serial number (from the drive label); property number S-009; media type and source (a server disk); optionally its confidentiality category before sanitization; the method; the technique; the tool and version; the verification method (for Destroy, inspecting what is left); and the name, title, date, location, contact details and signature of whoever verified and validated it. Certificate C-2027-002 recorded a technique that was not valid for this drive, so the new certificate replaces it.",
+        "explanation": "Every NIST field, label fields marked from the drive label, and the replaced certificate."
+      },
+      {
+        "type": "self",
+        "prompt": "(3) The two-sentence note to dana on D-117.",
+        "expected": "D-117 went to the recycler on January 5 with no sanitization, verification or certificate, after 46 days in the IT cage. We need the recycler to confirm what happened to it, and we need to find out what data it held so we can treat it as a possible exposure.",
+        "explanation": "The missing record, the 46 days in the cage, and the next steps."
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+REVIEW RECORD dns (Lesson 5.1, DNS)
+DATE: 2026-11-17
+CHECK 1: PASS 24 facts sourced in this chat; nothing to change
+CHECK 2: PASS 18 bash blocks run in Owner's WSL2 Ubuntu 24.04 as learner (reviews\phase4-m5-backup\wsl-out\out-05-01-dns.txt); every output matches once query IDs, source ports and times are masked. On the device VM (Ubuntu 22.04) the non-capture blocks match; its tcpdump 4.99.1 can't use -Z root inside unshare -r, so the two capture blocks are judged in WSL2 only
+CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 5, 16 choice items, module-test items); no wrong key; quiz 0:6 1:4 2:2 3:4 (16 choice), unchanged; module test (this lesson) 2,0
+CHECK 4: FIXED comments true (dig, getent, tcpdump, json.tool read against their man pages and run); no em dash; 19 links, all 200 from the author's PC or opened in WebFetch (nsa.gov 403 to the script, opened in WebFetch); minutes 90 plausible (Try it 35); mdrender 0 broken spans, lists keep their numbers; picture added
+CHECK 5: OPEN module check, see service-identification.txt (Mission 5 Part 2 is FOR OWNER)
+CHECK 6: PASS no carried items for Lesson 5.1 in REVIEW-CHECKLIST.txt; nothing newer in PHASE4-LOG.txt
+FIXES:
+- 05-01-dns.md, after the resolution walk: picture assets/05-01-dns-resolution.svg (the five numbered steps of the worked example, cache in the resolver), alt text and the lead-in "The picture shows the same walk, with each numbered arrow matching a step above."
+SOURCES:
+- .test and .example reserved: RFC 6761 sections 6.2 and 6.5 (rfc-editor.org text, downloaded on the author's PC)
+- 13 root server identities run by 12 organisations: root-servers.org (WebFetch)
+- Header flags, record types, SOA field names, UDP 512 octets: RFC 1034 and RFC 1035 text; AAAA: RFC 3596
+- NXDOMAIN and NODATA, SOA in negative answers: RFC 2308 lines 91 and 276
+- DNS over TCP required: RFC 7766 ("implementations MUST support both UDP and TCP transport")
+- VU#800113: July 8, 2008, CVE-2008-1447, "approximately 16 additional bits", "cannot completely prevent", DNSSEC, Kaminsky credited: kb.cert.org (WebFetch)
+- DNSSEC "not designed to provide confidentiality", no protection against denial of service: RFC 4033 lines 476 and 480
+- DoT TCP 853: RFC 7858; DoQ UDP 853: RFC 9250; DoH: RFC 8484; IANA domain-s 853: IANA ports CSV (downloaded on the author's PC)
+- NSA advice, January 14, 2021, designated enterprise resolver, block others, browsers may bypass: nsa.gov (WebFetch)
+- tcpdump DNS format (+ recursion desired, * authoritative, - RA not set, a/n/au counts, [nau]): tcpdump(8) noble 4.99.4
+- dig -v, -x, +noall +answer, +short, EDNS 0 by default: dig(1) noble 9.18.39 (bind9-dnsutils)
+- hosts: files dns on Ubuntu: libc-bin 2.39 /usr/share/libc-bin/nsswitch.conf; sources tried in order: nsswitch.conf(5) noble; Desktop line with mdns4_minimal [NOTFOUND=return]: libnss-mdns README.Debian and its postinst
+- 127.0.0.53 stub: systemd-resolved.service(8) noble; WSL dnsTunneling default true and nameserver 10.255.255.254: learn.microsoft.com wsl-config (WebFetch); WSL run printed nameserver 10.255.255.254
+- /etc/netns/NAME files: ip-netns(8) noble iproute2 6.1.0; only mapped IDs usable: user_namespaces(7), setuid(2) EINVAL (manpages 6.7)
+FOR OWNER: none
+VERIFY LATER: none
+HOW: blocks run by reviews\phase4-m5-backup\runblocks5.py (runblocks4.py unchanged) through wslrun5.sh in Owner's WSL2 Ubuntu 24.04 as learner, in a throwaway HOME under /tmp/m5rev, outputs compared after masking per-run values (maskcmp.py in the VM scratch; the numbers the lesson teaches checked by hand); and on the device VM. Man pages from Ubuntu 24.04 (noble) packages extracted with dpkg-deb -x on the VM (nothing installed). RFC text files downloaded on the author's PC (getrfc5.ps1, phase4-m5-backup\rfc). Links: 127 URLs requested from the author's PC (linkcheck5.ps1, m5-linkstatus.txt).

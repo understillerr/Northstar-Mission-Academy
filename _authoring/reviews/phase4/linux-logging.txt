@@ -1,0 +1,30 @@
+REVIEW RECORD linux-logging (Lesson 3.5, Linux logging and auditing)
+DATE: 2026-11-17
+CHECK 1: FIXED 33 facts sourced in this chat; one claim went further than its source: "from Ubuntu 24.10 the old last, lastb and lastlog commands are no longer installed". The 24.10 bug report confirms last and lastb only; Ubuntu 26.04's main packages (login, util-linux, passwd) ship none of last, lastb or lastlog. Reworded to what both sources show
+CHECK 2: PASS 11 bash blocks run in Owner's WSL2: the sample-log blocks (counts, awk fields, session lines, both formats), the auth.log shape 9999-99-99T99:99:99.999999-99:99, id -nG | grep adm, journalctl -n 50 = 50, /etc/logrotate.d/rsyslog and Try it Parts 1 to 6 all match (the journal counts differ by machine, as the lesson says: 41/27/9/+00:00 today); journalctl -u ssh prints -- No entries -- as the lesson says. The audit blocks need root and a lab guest: FOR OWNER
+CHECK 3: PASS answers re-derived (6 section checks, 8 Try it parts, 23 quiz items, 2 module-test items); quiz 0:4 1:2 2:2 3:1 (9 choice), unchanged; module test (this lesson) 3,1
+CHECK 4: FIXED comments true; no em dash; links resolve (help.ubuntu.com LinuxLogFiles returns 404 to the PC's script but opens in WebFetch); minutes 85 plausible (Try it 35); 0 broken spans; the 4-space code block inside Try it answer 4 renders inside the item; picture added (log flow)
+CHECK 5: OPEN module check, see linux-hardening.txt (Mission 3 needs root and systemd: its full run is under FOR OWNER there)
+CHECK 6: PASS no carried items for Module 3 in REVIEW-CHECKLIST.txt; nothing newer for Module 3 in PHASE4-LOG.txt (the run found one Module 6 item, carried there: see linux-packages.txt)
+FIXES:
+- 03-05-linux-logging.md "Login records": "from Ubuntu 24.10 the old last, lastb and lastlog commands are no longer installed" -> "Ubuntu 24.10 dropped the old last and lastb commands, and Ubuntu 26.04 ships none of last, lastb and lastlog"
+- 03-05-linux-logging.md before "Reading an authentication log line": picture assets/03-05-log-flow.svg (drawn in this chat), alt text and a lead-in sentence that points to the audit half of the lesson
+SOURCES:
+- last reads /var/log/wtmp, lastb /var/log/btmp: last(1), noble util-linux 2.39.3; noble has last, lastb (util-linux) and lastlog (login)
+- 24.10: "The last and lastb commands have disappeared from util-linux"; wtmpdb and lastlog2 named as replacements: https://lists.snapcraft.io/archives/foundations-bugs/2024-November/527384.html (WebFetch)
+- Ubuntu 26.04 (resolute) main: login 1:4.16.0-2+really2.41.3-3ubuntu2, util-linux 2.41.3-3ubuntu2, passwd 1:4.17.4-2ubuntu3 contain no bin/last, lastb or lastlog; openssh-server 1:10.2p1-2ubuntu3: dpkg-deb -c on packages from archive.ubuntu.com/ubuntu/dists/resolute, run on the VM today
+- wtmpdb last can't read old utmp-format /var/log/wtmp: Debian wtmpdb README.Debian (WebFetch)
+- Debian 12 section 5.1.7: rsyslog no longer installed by default: Debian bookworm release notes (WebFetch)
+- rsyslog "Enable high precision timestamps with timezone information", accepted November 7, 2022 in the lunar (23.04) cycle: lunar-changes list (WebFetch); the format confirmed on Owner's /var/log/auth.log by the masked block
+- OpenSSH 9.8: some messages tagged sshd-session: https://www.openssh.org/txt/release-9.8 (WebFetch)
+- auditctl(8) noble audit 3.1.2: -w kept for backwards compatibility; -p looks at open flags, read and write syscalls omitted; man7.org auditctl (Sep 2023): "deprecated due to poor system performance" and the arch=b64 example (WebFetch)
+- ausearch(8): recent = 10 minutes ago; aureport(8): -k, -au, --summary; auditd.conf: log_file = /var/log/audit/audit.log (noble auditd package)
+- journald.conf(5): Storage=auto (persistent if /var/log/journal exists, else volatile under /run/log/journal), 10% and 4G caps; journalctl(1) groups; systemd.time(7) zone defaults to local
+- kernel/audit.c: control requests refused outside the initial user namespace (ECONNREFUSED) and, for AUDIT_GET/SET and rule changes, outside the initial PID namespace (EPERM); "initializing netlink subsys (%s)" prints the audit= default: raw file from github.com/torvalds/linux master, read in the cloud workspace
+- NIST SP 800-92 final September 2006; SP 800-92 Rev. 1 initial public draft October 11, 2023, still the only draft: csrc.nist.gov pages (WebFetch)
+- RFC 5737 documentation ranges, RFC 3339: links 200
+FOR OWNER (lab guest only, after a snapshot; expected = the lesson's recorded results):
+- Worked example Steps 1 to 5 (sudo apt install auditd, the two -w rules, sudo adduser testuser, sudo ausearch -k identity -i -ts recent): events with key=identity, exe=/usr/sbin/useradd, auid = your account, uid=root
+- Try it Part 8 block: one event with key=hosts, type=PATH name=/etc/hosts, exe=/usr/bin/touch; the rule is gone after auditctl -D -k hosts
+VERIFY LATER: none
+HOW: blocks run by reviews\phase4-m3-backup\runblocks3.py (every ```bash block of a lesson in one bash process, in order, as one terminal), on the device VM (Ubuntu 22.04.5, no systemd, sandboxed users) and in Owner's WSL2 Ubuntu 24.04 as learner with HOME in /tmp/m3rev (wslrun3.sh; outputs in phase4-m3-backup\wsl-out). Man pages read from Ubuntu 24.04 (noble) packages downloaded from archive.ubuntu.com and extracted with dpkg-deb -x on the VM (nothing installed). Web pages through WebFetch (summaries). Links: 134 URLs requested from the author's PC (PowerShell Invoke-WebRequest, read-only, phase4-m3-backup\m3-linkstatus.txt); the 11 the PC script could not open (gnu.org x7, docs.redhat.com x2 with 403, help.ubuntu.com LinuxLogFiles with 404) opened through WebFetch; packages.mozilla.org/apt and http:// are text in outputs, not links.

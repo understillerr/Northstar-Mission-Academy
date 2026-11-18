@@ -1,0 +1,316 @@
+{
+  "lesson": "security-architecture",
+  "sections": {
+    "Business requirements": [
+      {
+        "type": "choice",
+        "prompt": "\"Field researchers can upload samples from a tablet.\" What kind of requirement is it?",
+        "options": [
+          "A business requirement",
+          "A security requirement",
+          "An acceptance criterion",
+          "A verification method"
+        ],
+        "answer": 0,
+        "explanation": "What researchers need, with no technology."
+      },
+      {
+        "type": "choice",
+        "prompt": "\"Uploads from tablets are accepted only over TLS 1.2 or later from enrolled devices.\" What kind is it?",
+        "options": [
+          "A business requirement with no security content",
+          "An architecture decision record",
+          "A risk acceptance for tablet uploads",
+          "A security requirement derived from a business need"
+        ],
+        "answer": 3,
+        "explanation": "It says what must be true to make tablet uploads safe."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which is a usable acceptance criterion for vendor access?",
+        "options": [
+          "Vendor access is secure and closely watched at all times",
+          "The monthly access review finds 0 shared vendor accounts and 0 sessions over 8 hours",
+          "Vendors are trusted partners who follow our policies",
+          "The portal must be secure against vendor misuse"
+        ],
+        "answer": 1,
+        "explanation": "A number or clear pass/fail condition, an owner and a check frequency."
+      },
+      {
+        "type": "choice",
+        "prompt": "An unexplained firewall rule allows TCP 8443 from the internet. Which direction of traceability failed?",
+        "options": [
+          "Backward: a control exists that traces to no requirement",
+          "Forward: a business need has no control",
+          "Both directions, since nobody owns the server",
+          "Neither: firewall rules aren't requirements"
+        ],
+        "answer": 0,
+        "explanation": "Find who created it and why; remove it or document the need in an ADR."
+      }
+    ],
+    "Architecture decisions and ownership": [
+      {
+        "type": "choice",
+        "prompt": "Why mark a reversed decision as superseded instead of deleting its record?",
+        "options": [
+          "So the git history stays shorter and easier to read",
+          "So the reasoning survives and the next team doesn't repeat the mistake",
+          "Because deleted records can't be restored from git",
+          "Because auditors only accept records in date order"
+        ],
+        "answer": 1,
+        "explanation": "It also shows auditors when a risky decision was replaced."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who approves a new postdoc's read access to every project in the portal database?",
+        "options": [
+          "jdoe, the system owner",
+          "The new postdoc's manager",
+          "The help desk on duty",
+          "Dana, the data owner"
+        ],
+        "answer": 3,
+        "explanation": "jdoe carries out the change once she approves it."
+      },
+      {
+        "type": "choice",
+        "prompt": "The portal owner replies \"fine, whatever\" to two risks above appetite. Is that risk acceptance?",
+        "options": [
+          "No: it isn't a usable record",
+          "Yes: the owner replied in writing",
+          "Yes, if the reply is saved in git",
+          "No: only auditors can accept risk"
+        ],
+        "answer": 0,
+        "explanation": "A record names the risks and scores, who accepted them, authority, reason, date, expiry and conditions."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Close the B5 gap": [
+      {
+        "type": "fill",
+        "prompt": "How many gaps remain after adding S6?",
+        "accepted": [
+          "2",
+          "gaps: 2"
+        ],
+        "explanation": "The real run printed S6 ok under B5."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two gaps remain?",
+        "options": [
+          "S1 (no owner) and S6 (no verification)",
+          "B5 (no requirement) and S3 (no owner)",
+          "S3 (no owner) and S4 (no criterion or verification)",
+          "S4 (no owner) and S5 (no criterion)"
+        ],
+        "answer": 2,
+        "explanation": "S6's criterion contains digits (365, 5), so it passes and is genuinely testable."
+      }
+    ],
+    "Part 2: Find an overdue review": [
+      {
+        "type": "choice",
+        "prompt": "Which ADR is flagged REVIEW-OVERDUE on April 1, 2027?",
+        "options": [
+          "ADR 0001",
+          "ADR 0002",
+          "ADR 0003",
+          "ADR 0004"
+        ],
+        "answer": 0,
+        "explanation": "Its review date is 2027-03-01."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why isn't ADR 0002 checked?",
+        "options": [
+          "It has no owner",
+          "Its review is in May",
+          "It is superseded",
+          "It has no review date"
+        ],
+        "answer": 2,
+        "explanation": "ADR 0003's review date (2027-05-05) hasn't passed yet."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should ADR 0001's owner do?",
+        "options": [
+          "Review whether one reverse proxy is still right, then update the date or supersede it",
+          "Delete ADR 0001 so the flag stops appearing",
+          "Move the review date forward a year without a review",
+          "Hand ADR 0001 to the data owner to close it"
+        ],
+        "answer": 0,
+        "explanation": "jdoe owns it; the single-point-of-failure consequence is the thing to recheck."
+      }
+    ],
+    "Part 3: Break an ADR on purpose": [
+      {
+        "type": "choice",
+        "prompt": "What flag does adrs.sh print for ADR 0003 after the owner line is deleted?",
+        "options": [
+          "REVIEW-OVERDUE",
+          "SUPERSEDED",
+          "GAP",
+          "NO-OWNER"
+        ],
+        "answer": 3,
+        "explanation": "The line shows owner=-."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does git diff --stat report?",
+        "options": [
+          "1 file changed, 1 insertion(+)",
+          "1 file changed, 1 deletion(-)",
+          "No changes, since nothing was committed",
+          "3 files changed, 3 deletions(-)"
+        ],
+        "answer": 1,
+        "explanation": "docs/adr/0003-vendor-access-through-jump-host.md | 1 -"
+      },
+      {
+        "type": "choice",
+        "prompt": "What does git checkout -- . do here?",
+        "options": [
+          "Restores the committed files, so owner=jdoe is back",
+          "Commits the deletion so it is permanent",
+          "Creates a new branch with the change",
+          "Deletes ADR 0003 from the repository"
+        ],
+        "answer": 0,
+        "explanation": "It throws away every uncommitted change: use it only in this lab repository."
+      }
+    ],
+    "Part 4: Find stale remote access": [
+      {
+        "type": "choice",
+        "prompt": "Which asset does the stale remote-access filter return?",
+        "options": [
+          "kestrel-shared",
+          "vpn-profile-legacy",
+          "fileshare-old",
+          "portal-arch"
+        ],
+        "answer": 1,
+        "explanation": "Only that one."
+      },
+      {
+        "type": "choice",
+        "prompt": "What would you do about it?",
+        "options": [
+          "Leave it, since nobody has used it in months",
+          "Give it to the vendor so they can use it again",
+          "Rename it so the filter no longer finds it",
+          "Find who created it, check recent sign-ins, disable it, then delete it or give it an owner"
+        ],
+        "answer": 3,
+        "explanation": "That's the Colonial lesson applied."
+      }
+    ],
+    "Part 5: Check traceability backward": [
+      {
+        "type": "choice",
+        "prompt": "Did the checker's gap count change after adding S7?",
+        "options": [
+          "No: it still prints gaps: 3, since there's no B9 to loop over",
+          "Yes: it rises to 4, because S7 has no business need",
+          "Yes: it falls to 2, because S7 closes a gap",
+          "No: it crashes on the missing B9"
+        ],
+        "answer": 0,
+        "explanation": "That's the forward-only blind spot."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which requirement does the backward check print?",
+        "options": [
+          "S3",
+          "S4",
+          "S7",
+          "B9"
+        ],
+        "answer": 2,
+        "explanation": "The 8443 rule from question 3."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should happen to it if no business need justifies it?",
+        "options": [
+          "Remove the rule (least functionality)",
+          "Give it an owner and keep it",
+          "Write a business need for it anyway",
+          "Move it to a different firewall"
+        ],
+        "answer": 0,
+        "explanation": "If a need does justify it, document it, give S7 an owner, criterion and verification, and write an ADR."
+      }
+    ],
+    "Part 6: Find assets with no owner field": [
+      {
+        "type": "choice",
+        "prompt": "Which filter finds fileshare-old?",
+        "options": [
+          "Only the first, with .owner == \"\"",
+          "Both filters find it",
+          "Only the second, with .owner // \"\"",
+          "Neither filter finds it"
+        ],
+        "answer": 2,
+        "explanation": "A missing owner is null, and null == \"\" is false."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which three assets does the second filter list?",
+        "options": [
+          "vpn-profile-legacy, kestrel-shared and fileshare-old",
+          "vpn-profile-legacy, kestrel-shared and portal-db",
+          "kestrel-shared, fileshare-old and jump-host",
+          "fileshare-old, portal-db and vpn-profile-legacy"
+        ],
+        "answer": 0,
+        "explanation": "// turns the null into \"\"."
+      }
+    ],
+    "Part 7: Make the architect's call": [
+      {
+        "type": "choice",
+        "prompt": "Why is dealing with vpn-profile-legacy first defensible?",
+        "options": [
+          "It was used two weeks ago and reaches every server",
+          "Removing it stops instrument support, so it must go first",
+          "ADR 0003 said it would be deleted",
+          "Disabling an unused, unowned entry point is quick, cheap and reversible"
+        ],
+        "answer": 3,
+        "explanation": "Choosing kestrel-shared first is also defensible."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who must accept the remaining risk?",
+        "options": [
+          "Dana alone, as the data owner",
+          "jdoe, owner of the remote-access systems, with Dana told",
+          "The Kestrel vendor, who uses the account",
+          "Any analyst who reviews the inventory"
+        ],
+        "answer": 1,
+        "explanation": "The account can reach the server that holds Dana's data."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your (a), (b) and (c) answers.",
+        "expected": "(a) vpn-profile-legacy first: unused, unowned, quick and reversible to disable (or kestrel-shared first, as a live exposure). (b) kestrel-shared stays in use until named jump-host accounts work: change its password, limit it to the instrument network, review every use. (c) jdoe accepts in writing, with Dana told; the record names the risk, who accepted it, the reason, conditions and an end date.",
+        "explanation": "Not scored. Either order can be right if you can defend it."
+      }
+    ]
+  }
+}

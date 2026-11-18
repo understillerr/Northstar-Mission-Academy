@@ -1,0 +1,315 @@
+{
+  "lesson": "apis",
+  "sections": {
+    "APIs and clients": [
+      {
+        "type": "choice",
+        "prompt": "In GET /api/v1/assets/6 with Authorization: Bearer ns-demo-token-not-a-secret, which reading is right?",
+        "options": [
+          "Resource asset 6, method GET, version v1, a bearer token",
+          "Resource v1, method GET, version 6, a basic password",
+          "Resource assets, method POST, version 6, an API key",
+          "Resource asset 6, method GET, version v6, a cookie"
+        ],
+        "answer": 0,
+        "explanation": "The version comes from the path; the token goes in the Authorization header with the Bearer scheme."
+      },
+      {
+        "type": "choice",
+        "prompt": "A script calls https://intel.example/api/feed?api_key=... . Where is that key likely to be recorded?",
+        "options": [
+          "Only in the API provider's own billing records",
+          "The service's access log, proxy logs and shell history",
+          "Nowhere, because HTTPS hides the whole URL from logs",
+          "Only in the browser's cookie store on that machine"
+        ],
+        "answer": 1,
+        "explanation": "The request line includes the query string."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should you change about that api_key call?",
+        "options": [
+          "Use a longer key that is harder to guess in the query string",
+          "Base64-encode the key before adding it to the URL",
+          "Switch the request to POST and keep the same URL",
+          "Send it in a header from an environment variable, and have it reissued"
+        ],
+        "answer": 3,
+        "explanation": "The old key is already written down in logs you don't control."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is while path: with path = page[\"next\"] better than for page in range(1, 4)?",
+        "options": [
+          "The server decides how many pages exist; follow next until null",
+          "range() can't count past three inside a paging loop",
+          "A while loop runs faster than a for loop in Python",
+          "The API rejects page numbers sent in the query string"
+        ],
+        "answer": 0,
+        "explanation": "Tomorrow there may be four pages, and range(1, 4) would miss the last one."
+      }
+    ],
+    "Retries and rate limits": [
+      {
+        "type": "choice",
+        "prompt": "A client receives 503 with Retry-After: 30. What should it do?",
+        "options": [
+          "Retry straight away",
+          "Never retry it at all",
+          "Retry after 30 seconds",
+          "Retry after 1 second"
+        ],
+        "answer": 2,
+        "explanation": "The server said when to come back."
+      },
+      {
+        "type": "choice",
+        "prompt": "A request ends in a connection timeout. What should a well-behaved client do?",
+        "options": [
+          "Retry if idempotent, with backoff and jitter, up to the cap",
+          "Never retry, because no response ever arrived",
+          "Retry straight away, with no limit on attempts",
+          "Retry after exactly 30 seconds every time"
+        ],
+        "answer": 0,
+        "explanation": "There is no Retry-After because no response arrived."
+      },
+      {
+        "type": "choice",
+        "prompt": "POST /api/v1/tickets times out. Why shouldn't the retry loop simply send it again?",
+        "options": [
+          "A POST request can never time out on a server",
+          "The server rejects a second POST by itself",
+          "POST isn't idempotent, and the ticket may already exist",
+          "A repeated POST always returns 404 the second time"
+        ],
+        "answer": 2,
+        "explanation": "Report the failure and let a person check, unless the API documents a safe way."
+      },
+      {
+        "type": "choice",
+        "prompt": "Fifty scanners get 503 at the same moment and back off with jitter. What does the service see?",
+        "options": [
+          "A steady trickle of retries spread across the interval",
+          "Waves of fifty requests with silence between them",
+          "Fifty requests at once, every second, until the cap",
+          "No requests at all until the scanners restart"
+        ],
+        "answer": 0,
+        "explanation": "Without jitter it sees waves of fifty after 1, 2 and 4 seconds of silence."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: fetch one asset without putting the token in an argument": [
+      {
+        "type": "choice",
+        "prompt": "What is asset 9?",
+        "options": [
+          "ns-portal, role web server",
+          "backup, role domain controller",
+          "dc01, role backup server",
+          "backup, role backup server"
+        ],
+        "answer": 3,
+        "explanation": "Write down its hostname and role."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why send the header with printf ... | curl -H @-?",
+        "options": [
+          "curl reads headers faster from standard input",
+          "The token never becomes a curl argument that ps can show",
+          "The server accepts tokens only on standard input",
+          "printf encrypts the header before curl sends it"
+        ],
+        "answer": 1,
+        "explanation": "printf is built into Bash, so it never runs as a separate program."
+      },
+      {
+        "type": "choice",
+        "prompt": "The reply is \"missing or wrong token\". What is wrong?",
+        "options": [
+          "NS_API_TOKEN is empty in this terminal",
+          "An old server still holds port 8088",
+          "The server isn't running at all",
+          "More than 5 requests in 10 seconds"
+        ],
+        "answer": 0,
+        "explanation": "Run the export line again."
+      }
+    ],
+    "Part 2: make the API answer 404": [
+      {
+        "type": "choice",
+        "prompt": "What error body does the API return for a path it doesn't define?",
+        "options": [
+          "{\"error\": \"unauthorized\"}",
+          "{\"error\": \"not found\"}",
+          "{\"status\": \"404\"}",
+          "{\"error\": \"bad version\"}"
+        ],
+        "answer": 1,
+        "explanation": "/api/v1/assets/99 and /api/v2/assets both get it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which status does the request without a token get?",
+        "options": [
+          "404",
+          "429",
+          "403",
+          "401"
+        ],
+        "answer": 3,
+        "explanation": "Not 404."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't the request without a token get 404?",
+        "options": [
+          "The server checks the token before it looks up the path",
+          "Version 2 exists for clients that send no token",
+          "The server hides 404 from clients it can't trust",
+          "curl drops the path when no header is sent"
+        ],
+        "answer": 0,
+        "explanation": "Authentication comes first on this server."
+      }
+    ],
+    "Part 3: set the retry cap too low": [
+      {
+        "type": "choice",
+        "prompt": "What happens when retry_once.py runs?",
+        "options": [
+          "The client retries five times and then succeeds",
+          "The client waits 11 seconds, then exits with 0",
+          "The first 429 ends the run: the cap allows one attempt",
+          "The server refuses the copy with a 401 error"
+        ],
+        "answer": 2,
+        "explanation": "The attempt == MAX_ATTEMPTS test is true on the first failure."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which exit status does the run end with?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "After HTTPError: HTTP Error 429."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does this part show?",
+        "options": [
+          "A cap that is too low makes retry logic useless",
+          "A cap of 1 is the safest choice for a client",
+          "Retries are needed only when the token is wrong",
+          "The cap matters only for POST requests"
+        ],
+        "answer": 0,
+        "explanation": "The client re-raises without waiting."
+      }
+    ],
+    "Part 4: count a client's requests in the server log": [
+      {
+        "type": "fill",
+        "prompt": "How many successful requests does the job need?",
+        "accepted": [
+          "15",
+          "fifteen"
+        ],
+        "explanation": "3 pages and 12 assets."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the total in the log more than that?",
+        "options": [
+          "The client sends each request twice to be safe",
+          "The server writes each request on two log lines",
+          "Every 429 costs one extra request, the refused one",
+          "Paging requests are counted three times each"
+        ],
+        "answer": 2,
+        "explanation": "The sample run had two 429 lines and 17 requests."
+      },
+      {
+        "type": "self",
+        "prompt": "How many 429 lines and total requests did your run show?",
+        "expected": "Per learner. The sample run showed 2 and 17: the 15 needed plus one per 429. Yours may differ slightly with the 10-second windows.",
+        "explanation": "Check that total minus 429 lines is 15."
+      }
+    ],
+    "Part 5: decide what belongs in the idempotent set": [
+      {
+        "type": "choice",
+        "prompt": "Which of TRACE and POST does RFC 9110 support adding to IDEMPOTENT?",
+        "options": [
+          "TRACE, which it lists as safe and idempotent",
+          "POST, which it lists as idempotent",
+          "Both, since this API supports neither",
+          "Neither, since only GET may be retried"
+        ],
+        "answer": 0,
+        "explanation": "Repeating a POST may create duplicates."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which status code does the server give the POST?",
+        "accepted": [
+          "405",
+          "405 Method Not Allowed"
+        ],
+        "explanation": "This teaching API is read-only."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which header comes with that answer?",
+        "options": [
+          "Allow: POST",
+          "Allow: GET, POST",
+          "Retry-After: 30",
+          "Allow: GET"
+        ],
+        "answer": 3,
+        "explanation": "It lists the methods the resource accepts."
+      }
+    ],
+    "Part 6: write it from blank": [
+      {
+        "type": "choice",
+        "prompt": "max_wait gives 2, 4, 8, 16. What is wrong?",
+        "options": [
+          "Your jitter returns the limit, not a random value",
+          "Your exponent is off by one: attempt 1 waits at most base",
+          "You compared the method without .upper()",
+          "You used > where >= was needed"
+        ],
+        "answer": 1,
+        "explanation": "The last-attempt case is the one that checks > against >=."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which status is not in the sample's TRANSIENT set?",
+        "options": [
+          "408",
+          "429",
+          "503",
+          "504",
+          "404"
+        ],
+        "answer": 4,
+        "explanation": "404 means the resource doesn't exist; asking again gives the same answer."
+      },
+      {
+        "type": "self",
+        "prompt": "How many runs did it take, and which case held out longest?",
+        "expected": "Per learner. The last line should read 12 of 12 passed. The case that held out longest is the one to practise.",
+        "explanation": "Pure functions make the policy testable in a millisecond."
+      }
+    ]
+  }
+}

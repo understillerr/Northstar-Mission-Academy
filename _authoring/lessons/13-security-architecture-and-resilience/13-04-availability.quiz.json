@@ -1,0 +1,310 @@
+{
+  "lesson": "availability",
+  "sections": {
+    "Availability and fault tolerance": [
+      {
+        "type": "choice",
+        "prompt": "SLO 99.9% a year; design 1 reaches 99.69%. About how many more hours of downtime a year is that?",
+        "options": [
+          "About 18 hours",
+          "About 9 hours",
+          "About 27 hours",
+          "About 3 hours"
+        ],
+        "answer": 0,
+        "explanation": "99.9% allows about 8.8 hours; design 1 is down about 27.1."
+      },
+      {
+        "type": "choice",
+        "prompt": "A second IdP tenant is run by the same people with the same scripts. Which failure domain do they share?",
+        "options": [
+          "The power and cooling failure domain",
+          "The administrative and automation failure domain",
+          "The network cabling failure domain",
+          "No shared domain: they are separate tenants"
+        ],
+        "answer": 1,
+        "explanation": "One bad script or one compromised admin account can break both."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does a WAF added in series lower modeled availability?",
+        "options": [
+          "A WAF always drops a share of real requests",
+          "Series components double the network latency",
+          "The WAF replaces the proxy's redundancy",
+          "Every component in series must work, so its availability multiplies in"
+        ],
+        "answer": 3,
+        "explanation": "Make it redundant, and decide in advance whether it fails open or closed."
+      },
+      {
+        "type": "choice",
+        "prompt": "For a security control in the request path, which failure mode is usually right?",
+        "options": [
+          "Fail closed, with redundancy",
+          "Fail open, with logging",
+          "Fail open during busy hours",
+          "Fail closed with no redundancy"
+        ],
+        "answer": 0,
+        "explanation": "Two instances in different failure domains."
+      }
+    ],
+    "Capacity and graceful degradation": [
+      {
+        "type": "choice",
+        "prompt": "In queue mode, why did the median request take several times its 0.2 seconds of work?",
+        "options": [
+          "The workers each slowed down under load",
+          "The client added a delay before each request",
+          "All 40 requests competed for the same 4 workers",
+          "The queue sorted requests by size first"
+        ],
+        "answer": 2,
+        "explanation": "Each later request waited behind the ones ahead of it."
+      },
+      {
+        "type": "choice",
+        "prompt": "If arrivals keep outpacing the workers, what happens?",
+        "options": [
+          "The queue grows without end until every request times out",
+          "The extra requests are dropped with a 503 at once",
+          "The workers speed up to match the arrival rate",
+          "Only the newest requests time out"
+        ],
+        "answer": 0,
+        "explanation": "Slow for everyone, then failed for everyone."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is \"show all projects read-only when authorization is down\" a bad fallback?",
+        "options": [
+          "Read-only pages can't be cached by the proxy",
+          "It hides the outage from the status page",
+          "It fails open: anyone who can slow the auth service gets the bypass",
+          "It uses more workers than the normal page"
+        ],
+        "answer": 2,
+        "explanation": "A safe fallback denies protected data with a clear temporarily-unavailable message."
+      },
+      {
+        "type": "choice",
+        "prompt": "What's the difference between a rate limit and load shedding?",
+        "options": [
+          "A rate limit caps each client; load shedding protects the whole service",
+          "A rate limit drops all traffic; load shedding drops none",
+          "Load shedding caps each client; a rate limit protects the service",
+          "They are two names for the same control"
+        ],
+        "answer": 0,
+        "explanation": "You'd want both on the portal's login endpoint."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Turn an SLO into an error budget": [
+      {
+        "type": "fill",
+        "prompt": "What is the monthly error budget in minutes for 99.9% over 30 days?",
+        "accepted": [
+          "43.2",
+          "43.2 minutes"
+        ],
+        "explanation": "0.001 x 43,200."
+      },
+      {
+        "type": "choice",
+        "prompt": "The portal was down 50 minutes this month. Did it meet the SLO?",
+        "options": [
+          "Yes: 50 minutes is under the budget",
+          "Yes: the budget is 525.6 minutes",
+          "No: any downtime misses the SLO",
+          "No: it overspent the 43.2-minute budget"
+        ],
+        "answer": 3,
+        "explanation": "525.6 is what you'd get with 365 days."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should the team do with the rest of the month?",
+        "options": [
+          "Ship the planned features, since the budget resets next month",
+          "Spend it on reliability, not new risky changes, until the cause is fixed",
+          "Raise the SLO so the next month looks better",
+          "Lower the SLO to 99.8 so this month passes"
+        ],
+        "answer": 1,
+        "explanation": "The usual response to an overspent budget."
+      }
+    ],
+    "Part 2: Model a better database": [
+      {
+        "type": "choice",
+        "prompt": "What does the run print?",
+        "options": [
+          "availability 99.9794%, about 1.8 hours down a year",
+          "availability 99.8394%, about 14.1 hours down a year",
+          "availability 99.69%, about 27.1 hours down a year",
+          "availability 99.9%, about 8.8 hours down a year"
+        ],
+        "answer": 0,
+        "explanation": "Down from 5.3 hours."
+      },
+      {
+        "type": "fill",
+        "prompt": "About how many hours a year does the change save?",
+        "accepted": [
+          "3.5",
+          "3.5 hours"
+        ],
+        "explanation": "The database was the weakest stage."
+      }
+    ],
+    "Part 3: Add a dependency nobody drew": [
+      {
+        "type": "choice",
+        "prompt": "What happens to the downtime estimate with DNS at 0.999?",
+        "options": [
+          "It drops slightly, to about 4.5 hours a year",
+          "It more than doubles, to about 14.1 hours a year",
+          "It stays at 5.3 hours a year",
+          "It rises a little, to about 6 hours a year"
+        ],
+        "answer": 1,
+        "explanation": "One unmodeled dependency wiped out the rack redundancy's gain."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where do SPOFs often sit?",
+        "options": [
+          "In the most redundant stage of the design",
+          "Only in hardware, never in shared services",
+          "In the client's browser and network",
+          "Outside the diagram, in shared services like DNS, identity and keys"
+        ],
+        "answer": 3,
+        "explanation": "List every dependency a request needs."
+      }
+    ],
+    "Part 4: Make the load fit": [
+      {
+        "type": "choice",
+        "prompt": "With 8 clients, what's the difference between the two modes?",
+        "options": [
+          "None: both print 200: 8 responses and no 503",
+          "Shed mode drops 4 of the 8 requests",
+          "Queue mode times out half the requests",
+          "Shed mode is twice as fast"
+        ],
+        "answer": 0,
+        "explanation": "8 requests fit in 4 workers plus a queue of 4."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does shedding cost nothing here?",
+        "options": [
+          "It is turned off when there are fewer clients",
+          "It only drops requests from one client",
+          "It only acts when the service is past capacity",
+          "It runs after the queue has emptied"
+        ],
+        "answer": 2,
+        "explanation": "Load shedding only acts when the service is actually past capacity."
+      }
+    ],
+    "Part 5: Count the degraded responses": [
+      {
+        "type": "fill",
+        "prompt": "How many users got the fallback page?",
+        "accepted": [
+          "6",
+          "six"
+        ],
+        "explanation": "The real run printed 6."
+      },
+      {
+        "type": "choice",
+        "prompt": "Without the breaker, what would they have seen?",
+        "options": [
+          "A 2-second timeout, then an error",
+          "The normal search results",
+          "An instant 503 page",
+          "The fallback page anyway"
+        ],
+        "answer": 0,
+        "explanation": "And the portal's workers would have been tied up waiting."
+      }
+    ],
+    "Part 6: Tune the breaker": [
+      {
+        "type": "choice",
+        "prompt": "With a threshold of 1, when does the breaker open?",
+        "options": [
+          "On the second failure, request 5",
+          "Only after request 13",
+          "On the first failure, request 3",
+          "It never opens"
+        ],
+        "answer": 2,
+        "explanation": "Trials at 7 and 11 fail; 15's succeeds."
+      },
+      {
+        "type": "choice",
+        "prompt": "How much does total waiting fall?",
+        "options": [
+          "From 8 seconds to 6",
+          "From 6 seconds to 2",
+          "From 16 seconds to 8",
+          "It doesn't change"
+        ],
+        "answer": 0,
+        "explanation": "Faster protection, slower recovery."
+      },
+      {
+        "type": "choice",
+        "prompt": "Would you ship a threshold of 1?",
+        "options": [
+          "Yes: it always saves time with no downside",
+          "Yes, if the cooldown is removed entirely",
+          "No: it never opens, so it does nothing",
+          "No: requests 13 and 14 get needless fallbacks, and one slow response opens it"
+        ],
+        "answer": 3,
+        "explanation": "A small threshold above 1 with a time-based cooldown is the usual compromise."
+      }
+    ],
+    "Part 7: Make the architect's decision": [
+      {
+        "type": "choice",
+        "prompt": "Which option goes first?",
+        "options": [
+          "Option A, a better database",
+          "Option B, a second DNS provider",
+          "Neither: wait for more budget",
+          "Both at half strength"
+        ],
+        "answer": 1,
+        "explanation": "A 0.999 DNS stage allows about 8.8 hours a year; the database upgrade saved about 3.5."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which risk doesn't the model show?",
+        "options": [
+          "Two DNS providers run by the same account or automation share a failure domain",
+          "DNS providers can't be tested for failover",
+          "A second DNS provider lowers availability in series",
+          "The database gets slower when DNS is redundant"
+        ],
+        "answer": 0,
+        "explanation": "The AWS event began in DNS automation."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your three sentences: option, numbers, remaining risk.",
+        "expected": "Option B first: a 0.999 DNS stage costs about 8.8 hours a year, more than the 3.5 hours the database upgrade saved. Keep the two providers separately administered and test failover. The database is next, as the largest single stage left.",
+        "explanation": "Not scored. Compare with answer 7."
+      }
+    ]
+  }
+}

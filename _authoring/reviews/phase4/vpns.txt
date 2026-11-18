@@ -1,0 +1,24 @@
+REVIEW RECORD vpns (Lesson 6.3, VPNs and tunnels)
+DATE: 2026-11-17
+CHECK 1: FIXED 26 facts sourced in this chat; the lesson said the terminal already has ethtool, which the WSL2 image lacks (see FIXES)
+CHECK 2: PASS 16 bash blocks run in WSL2 as learner (wsl-out\out-06-03-vpns.txt): 10 match exactly; the GRE and AH reads differ only in ping id, ports, TCP timestamps and icv values (the lesson says they change) and the AH SA only in lastused; mtu 1476, the ESP SA, the ESP header lines and the 0 count match exactly; Try it Parts 1 to 4 match, AH count 4
+CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 5, 8 choice quiz items); no wrong key; quiz 0:3 1:2 2:2 3:1, unchanged; module test (this lesson) 0:1 3:1
+CHECK 4: FIXED Before you start: ethtool and tcpdump were said to be already in the terminal; comments true; no em dash; links 200; minutes 100 plausible (Try it 40); 0 broken spans; picture added
+CHECK 5: PASS module check, see ids-ips.txt
+CHECK 6: PASS no carried items
+FIXES:
+- 06-03-vpns.md Before you start: tcpdump credited to Lesson 4.5; ethtool not in the WSL2 image (the Desktop guest has it): new plain block sudo apt install ethtool, run only if ethtool --version fails
+- lab_tools.json packages: ethtool (apt, first vpns, module 6, source ubuntu), so the setup view and test_app test_13b agree
+- picture assets/06-03-tunnel-headers.svg before Step 4 (the same inner packet in GRE and ESP, what the path can read), alt text and a lead-in
+SOURCES:
+- NSA/CISA CSI September 2021: "remote access VPN servers are entry points into protected networks", NIAP PCL, MFA, patching, reduce attack surface: media.defense.gov PDF (WebFetch); press release Sept. 28, 2021: nsa.gov (WebFetch)
+- ED 24-01 issued January 19, 2024, widespread active exploitation, credentials and webshells, supplemental direction to March 4, 2024: cisa.gov alert 2024/01/19 (WebSearch) and the ED page (WebFetch)
+- ED 25-03 September 25, 2025, Cisco ASA and Firepower: cisa.gov (WebFetch)
+- GRE protocol 47, no security services: rfc2784.txt lines 188, 231; 4-byte basic header and mtu 1476: lab output
+- SA simplex: rfc4301.txt line 629; ESP services: rfc4303.txt; manual keys SHOULD NOT use anti-replay: rfc4303.txt lines 1386 and 1872; AH integrity, no confidentiality: rfc4302.txt; HMAC-SHA-256 truncated to half (128): rfc4868.txt 2.3; AEAD preferred: rfc8221.txt line 302, updated by RFC 9395 (rfc9395.txt line 7); IKE UDP 500 and 4500: rfc7296.txt lines 1277, 2585
+- Linux default 96-bit truncation for hmac(sha256): torvalds/linux v6.8 net/xfrm/xfrm_algo.c icv_truncbits = 96, and the lab's auth-trunc ... 96 line; replay window 0 skips the check: v6.8 xfrm_replay.c line 127
+- WireGuard in Linux 5.6, March 30, 2020: lists.zx2c4.com (WebFetch); AllowedIPs routing table / ACL, public keys, UDP: wireguard.com (WebFetch); wg-quick uses ip-rule for 0.0.0.0/0: wg-quick(8) noble wireguard-tools 1.0.20210914
+- ethtool and tcpdump absent from the WSL image, present on the Desktop guest: wsl.manifest, desktop.manifest
+FOR OWNER: none
+VERIFY LATER: none
+HOW: blocks run by runblocks6.py through wslrun6.sh in Owner's WSL2 Ubuntu 24.04 (kernel 6.18.58) as learner, each lesson in its own HOME under /tmp/m6rev, sudo lines printed not run (reviews\phase4-m6-backup\wsl-out); 06-01, 06-04 and 06-05 also on the device VM (Ubuntu 22.04, nft 1.0.2; recorded, judged in WSL2). Man pages and package files from noble debs (apt download + dpkg-deb -x in WSL /tmp, nothing installed: wsl-out\man6.txt, man6b.txt); 19 RFC text files and the WSL, server and Desktop 24.04.4 and 24.04.5.1 manifests downloaded on the author's PC; Suricata 7.0.3 doc sources from the suricata-7.0.3 tag and kernel/hostap/squid sources from GitHub in the cloud workspace; web pages through WebFetch (summaries). 95 URLs requested from the author's PC (m6-linkstatus.txt): 88 returned 200, the 7 that returned 403 (cisco.com x3, nsa.gov, media.defense.gov, fcc.gov, gao.gov) opened in WebFetch.

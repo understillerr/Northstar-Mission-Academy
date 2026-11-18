@@ -1,0 +1,28 @@
+# Built launcher and Windows folder metadata
+*.exe
+desktop.ini
+Thumbs.db
+
+# Personal progress (folder templates stay tracked)
+06_My_Work/progress.json
+
+# Scratch, backups and generated lab output (stay on disk, not in git)
+_authoring/_to_delete/
+_authoring/reviews/*-backup/
+_authoring/reviews/**/look-*/
+_authoring/tools/lab/reviewlab-wip/
+_authoring/tools/lab/**/run/
+_authoring/tools/lab/**/kali-run/
+_authoring/tools/lab/**/mission-run-*/
+_authoring/tools/lab/**/verify-l*-*/
+_authoring/tools/lab/**/home-*/
+_authoring/tools/lab/**/tmp/
+_authoring/tools/lab/**/*.tar
+_authoring/reviews/**/*.pdf
+
+# Python / Node
+__pycache__/
+*.pyc
+*venv*/
+.venv/
+node_modules/

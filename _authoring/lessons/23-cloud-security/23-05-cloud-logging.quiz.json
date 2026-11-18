@@ -1,0 +1,317 @@
+{
+  "lesson": "cloud-logging",
+  "sections": {
+    "Logging and configuration history": [
+      {
+        "type": "choice",
+        "prompt": "What does an audit log answer that configuration history does not?",
+        "options": [
+          "What the setting was at each point",
+          "Who made the change and exactly when",
+          "Whether the setting drifted from intent",
+          "Which resources were recorded at all"
+        ],
+        "answer": 1,
+        "explanation": "Configuration history answers what the setting was; only the audit record named jdoe and the exact time."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does CloudTrail event history alone not show who read a file in a bucket?",
+        "options": [
+          "It keeps records for 30 days only",
+          "It records only failed calls",
+          "It covers one region at a time",
+          "It holds management events only"
+        ],
+        "answer": 3,
+        "explanation": "Reading an object is a data event, recorded only by a trail or event data store configured for it."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many days of management events does CloudTrail event history keep in each region? (number)",
+        "accepted": [
+          "90",
+          "90 days",
+          "ninety"
+        ],
+        "explanation": "Free and on by default; Azure keeps Activity Log events for 90 days too."
+      }
+    ],
+    "CSPM and posture": [
+      {
+        "type": "choice",
+        "prompt": "Why did the ns-portal-example exception not suppress its failure?",
+        "options": [
+          "Its expiry date had passed",
+          "It named the wrong rule ID",
+          "It had no named approver",
+          "It covered a different port"
+        ],
+        "answer": 0,
+        "explanation": "It ended on December 1 and the check ran on December 9."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why should an exception for an open port name the port and not only the security group?",
+        "options": [
+          "So the score counts the port correctly",
+          "So the approver can see the protocol",
+          "So it can't hide a different open port",
+          "So posture.py can read the rule ID"
+        ],
+        "answer": 2,
+        "explanation": "An exception for the whole group would also have hidden an SSH rule added later."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which three things does the lesson say an exception needs?",
+        "options": [
+          "An approver, a reason and an expiry",
+          "A rule ID, a score and a ticket",
+          "An owner, a port and a region",
+          "A reason, a tool and a baseline"
+        ],
+        "answer": 0,
+        "explanation": "When an exception expires, the finding must come back."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why report the three failures by name instead of the 6 of 9 score?",
+        "options": [
+          "The score always counts exceptions twice",
+          "Named failures are shorter to write up",
+          "A score doesn't say which failures matter",
+          "The score is only valid on the check date"
+        ],
+        "answer": 2,
+        "explanation": "Six of nine says nothing about whether a failure exposes research data."
+      }
+    ],
+    "Reading CloudTrail and Azure Activity Log records from sample logs and a local AWS emulator": [
+      {
+        "type": "choice",
+        "prompt": "In the CloudTrail sample, which record should worry jlee most?",
+        "options": [
+          "The vendor's denied DeletePublicAccessBlock",
+          "jdoe's RevokeSecurityGroupIngress",
+          "jdoe's CreateSecurityGroup for sg-db",
+          "jlee's own DescribeSecurityGroups"
+        ],
+        "answer": 0,
+        "explanation": "It failed, but shows an outside role trying to make research data public."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the emulator report the trail as logging but deliver no log files?",
+        "options": [
+          "The trail's bucket policy refused the delivery",
+          "Log files arrive only after fifteen minutes",
+          "The trail was set to one region, not all",
+          "moto stores trail settings but records no events"
+        ],
+        "answer": 3,
+        "explanation": "lookup_events is not implemented and the bucket stayed empty."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which field tells you a CloudTrail call failed?",
+        "options": [
+          "eventName",
+          "errorCode",
+          "eventSource",
+          "userIdentity"
+        ],
+        "answer": 1,
+        "explanation": "errorCode, with errorMessage, appears only when the call failed."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: List the failed calls": [
+      {
+        "type": "choice",
+        "prompt": "Which call does ct_read.py --errors print?",
+        "options": [
+          "DeletePublicAccessBlock, AccessDenied",
+          "AuthorizeSecurityGroupIngress, AccessDenied",
+          "RevokeSecurityGroupIngress, AccessDenied",
+          "GetObject on cohort.csv, AccessDenied"
+        ],
+        "answer": 0,
+        "explanation": "By assumed-role/deployer-temp/vendor-ci on ns-research-example."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should happen with a denied call against a sensitive resource?",
+        "options": [
+          "Nothing, since nothing changed",
+          "Ask the caller's owner about it",
+          "Delete the role that made it",
+          "Wait for a second attempt"
+        ],
+        "answer": 1,
+        "explanation": "Failed calls are a short, high-value list."
+      }
+    ],
+    "Part 2: Let an exception expire": [
+      {
+        "type": "fill",
+        "prompt": "What is the score on July 1, 2027? (N of 9)",
+        "accepted": [
+          "5 of 9",
+          "5/9",
+          "five of nine"
+        ],
+        "explanation": "Down from 6 of 9: the sg-web HTTPS exception expired on 2027-06-30."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should happen next?",
+        "options": [
+          "The check is silenced so the finding stops",
+          "The exception is changed to cover the group",
+          "The 443 rule is removed without asking",
+          "pwalsh renews it with a new expiry if still public"
+        ],
+        "answer": 3,
+        "explanation": "The check should not be silenced."
+      }
+    ],
+    "Part 3: Space the snapshots further apart": [
+      {
+        "type": "choice",
+        "prompt": "What does comparing only the 15:00 and 17:00 snapshots print?",
+        "options": [
+          "no change",
+          "+ the 0.0.0.0/0 rule",
+          "- the 0.0.0.0/0 rule",
+          "~ the rule's port"
+        ],
+        "answer": 0,
+        "explanation": "The open rule existed at 16:00 but at neither end."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does this show?",
+        "options": [
+          "Snapshots must be taken every minute to count",
+          "The audit log also missed the open rule",
+          "Snapshots spaced too far apart miss short changes",
+          "The 16:00 snapshot was recorded wrongly"
+        ],
+        "answer": 2,
+        "explanation": "The audit log still records the change."
+      }
+    ],
+    "Part 4: Test the expiry day itself": [
+      {
+        "type": "choice",
+        "prompt": "What does the check print for sg-web on June 30, 2027?",
+        "options": [
+          "EXCEPTION (pwalsh until 2027-06-30)",
+          "FAIL port 443 open to 0.0.0.0/0",
+          "PASS port 443 closed to internet",
+          "EXCEPTION expired on 2027-06-30"
+        ],
+        "answer": 0,
+        "explanation": "The score is 6 of 9, the same as December 9."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the exception still count on its expiry day?",
+        "options": [
+          "The dates are compared as whole months only",
+          "posture.py adds one day to every expiry",
+          "The test is expires >= today, true when equal",
+          "Exceptions are checked before the rules run"
+        ],
+        "answer": 2,
+        "explanation": "The first FAIL is on July 1. Plan a renewal before the expiry date."
+      }
+    ],
+    "Part 5: Decide on the renewal": [
+      {
+        "type": "choice",
+        "prompt": "What score does the July 1 check print with exceptions-renewed.json?",
+        "options": [
+          "6 of 9",
+          "5 of 9",
+          "9 of 9",
+          "7 of 9"
+        ],
+        "answer": 0,
+        "explanation": "One more than Part 2; sg-web shows EXCEPTION (pwalsh until 2027-12-31)."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why do the other failures stay?",
+        "options": [
+          "The renewal was written for the wrong date",
+          "Renewed exceptions apply from the next day",
+          "posture.py ignores exceptions after July 1",
+          "The exception matches only its rule, resource and port"
+        ],
+        "answer": 3,
+        "explanation": "Renewal is a recorded decision, not a change to the check."
+      }
+    ],
+    "Part 6: Write the finding and the gap": [
+      {
+        "type": "self",
+        "prompt": "Write the finding for sg-admin.",
+        "expected": "Finding: NS-NET-1 on sg-admin; evidence `FAIL port 22 open to 0.0.0.0/0` with no exception on 2026-12-09; risk: SSH on the admin group can be reached from any internet address, so anyone can try credentials against it; fix: remove the rule or limit it to the admin range, or file an exception with an owner, a reason and an expiry.",
+        "explanation": "Rule, evidence line, risk, fix or a proper exception."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the renewal record.",
+        "expected": "Renewal: NS-NET-1, sg-web, port 443, owner pwalsh, reason public portal over HTTPS, new expiry 2027-12-31; before then, confirm the portal is still public and only 443 is open.",
+        "explanation": "Rule, resource, port, owner, reason, expiry and what to confirm."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the report sentence about vendor-ci's reads.",
+        "expected": "The records reviewed do not show whether vendor-ci read objects in ns-research-example on December 8: they hold management events only, and object reads are data events.",
+        "explanation": "Not logged is not the same as not happening."
+      }
+    ],
+    "Part 7: Write and test a Sigma rule for the open database rule": [
+      {
+        "type": "choice",
+        "prompt": "Which record made version 1 fail?",
+        "options": [
+          "The vendor's DeletePublicAccessBlock",
+          "jdoe's RevokeSecurityGroupIngress",
+          "jdoe's AuthorizeSecurityGroupIngress",
+          "A record with an IPv6 range"
+        ],
+        "answer": 1,
+        "explanation": "The revoke names the same range because it removes that rule."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does version 2 add?",
+        "options": [
+          "A test on eventName",
+          "A test on errorCode",
+          "A filter for sg-web",
+          "A test for ::/0"
+        ],
+        "answer": 0,
+        "explanation": "Version 2 printed 0 failed."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does version 2's pass prove?",
+        "options": [
+          "It is ready for a real CloudTrail trail",
+          "Its logic is right for these five records",
+          "It ignores denied authorize attempts",
+          "It skips approved exceptions like 443"
+        ],
+        "answer": 1,
+        "explanation": "Five made-up records test logic, not fit to a real account; it would alert on a denied attempt and on sg-web's 443."
+      }
+    ]
+  }
+}

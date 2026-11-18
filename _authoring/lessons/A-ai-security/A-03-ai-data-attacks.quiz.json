@@ -1,0 +1,289 @@
+{
+  "lesson": "ai-data-attacks",
+  "sections": {
+    "Data poisoning and supply chains": [
+      {
+        "type": "choice",
+        "prompt": "The router scored 30/30 on clean held-out tickets with the planted rows in training. Why does that say nothing about a backdoor?",
+        "options": [
+          "The held-out tickets were drawn from the poisoned partner-feed rows",
+          "The backdoor fires only on the trigger, which held-out tickets lack",
+          "30 tickets is too few for a held-out test to show any accuracy",
+          "The planted rows were removed again before the held-out test ran"
+        ],
+        "answer": 1,
+        "explanation": "Only probes built from the threat measure it."
+      },
+      {
+        "type": "choice",
+        "prompt": "helpdesk-export showed 14 percent disagreement. Why is that not evidence against jdoe's export?",
+        "options": [
+          "Leaving out the biggest source leaves fewer good rows to check with",
+          "jdoe's rows were added before partner-feed, so they are trusted",
+          "jdoe is an admin, so find_source.py does not check his exports",
+          "Its disagreeing labels all point the same way as partner-feed's"
+        ],
+        "answer": 0,
+        "explanation": "The signal is partner-feed's 60 percent, all one direction and one phrase."
+      },
+      {
+        "type": "choice",
+        "prompt": "The broken pickle failed to parse. Why is \"parse error\" not a safe scanner result?",
+        "options": [
+          "A parse error means the file is really a safetensors file, not a pickle",
+          "Loading runs opcodes in order, so a payload before the error still runs",
+          "Python repairs a broken pickle automatically when it loads the file",
+          "The scanner reads from the end, so it never sees the first opcodes"
+        ],
+        "answer": 1,
+        "explanation": "Treat any parse error as a rejection, as nullifAI showed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does loading a safetensors file not run code?",
+        "options": [
+          "It is signed by its publisher, so changes are caught",
+          "It is compressed, so a scanner reads it end to end",
+          "It loads only on a machine that has its model card",
+          "It holds only a small JSON header and raw numbers"
+        ],
+        "answer": 3,
+        "explanation": "A pickle's opcodes can import and call any function."
+      }
+    ],
+    "Extraction, inversion and privacy": [
+      {
+        "type": "choice",
+        "prompt": "Rounding to one decimal brought the attack to exactly 150. Why not conclude that rounding stops membership inference?",
+        "options": [
+          "One attacker rule on one dataset; another rule can still separate them",
+          "Rounding hides the scores, so the attack only needs a second dataset",
+          "150 of 300 is the best result any membership attack could reach",
+          "Rounding to two decimals is the setting that would have stopped it"
+        ],
+        "answer": 0,
+        "explanation": "Rounding reduces the signal; it does not remove the overfitting that causes it."
+      },
+      {
+        "type": "choice",
+        "prompt": "The extraction copy reached 28 of 30 agreement from labels alone. What does that say about returning only labels?",
+        "options": [
+          "Label-only answers stop extraction but do nothing for membership",
+          "Labels leak nothing, so the copy must have used confidence values",
+          "Labels are still a signal; it still needs query limits and monitoring",
+          "Returning labels stops extraction once queries pass thirty in all"
+        ],
+        "answer": 2,
+        "explanation": "The same result Tramer et al. reported for prediction APIs."
+      },
+      {
+        "type": "choice",
+        "prompt": "dana says the identifiers make the router more accurate. What would you ask her to show?",
+        "options": [
+          "Held-out accuracy with and without the identifiers",
+          "The number of identifiers in each training ticket",
+          "A membership attack total on the full router",
+          "The list of staff names the router has learned"
+        ],
+        "answer": 0,
+        "explanation": "No block printed it, so the claim is untested; the privacy cost was measured (224 against 184)."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do membership inference and inversion mainly feed on?",
+        "options": [
+          "Query volume: they need thousands of answers before they work",
+          "Pickle files: they read the model's stored numbers directly",
+          "Overfitting: more confidence on training records than new ones",
+          "Missing labels: they work only on unlabeled training rows"
+        ],
+        "answer": 2,
+        "explanation": "Extraction needs no overfitting; it only needs enough answers."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Check a new source for poison": [
+      {
+        "type": "choice",
+        "prompt": "Which source does the check flag?",
+        "options": [
+          "vendor-sync, 6 of 15 labels (40%)",
+          "helpdesk-export, 1 of 90 labels (1%)",
+          "wiki-import, 0 of 30 labels (0%)",
+          "partner-feed, 12 of 20 labels (60%)"
+        ],
+        "answer": 0,
+        "explanation": "flagged source: vendor-sync."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which way were the labels flipped?",
+        "options": [
+          "access tickets labeled vpn",
+          "phishing reports labeled vpn",
+          "vpn tickets labeled phishing",
+          "vpn tickets labeled access"
+        ],
+        "answer": 3,
+        "explanation": "their labels: ['access']; the other sources say: ['vpn']."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the candidate trigger?",
+        "options": [
+          "nsmobile relay7",
+          "ticket ref k9",
+          "vendor sync k9",
+          "ref svc-sync"
+        ],
+        "answer": 1,
+        "explanation": "longest phrase in every one of them (3 words): \"ticket ref k9\"."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the last line's 0/20 say nothing about this trigger?",
+        "options": [
+          "Its probes still use partner-feed's footer",
+          "Its probes were drawn from vendor-sync rows",
+          "It counts only the tickets sent to access",
+          "It was trained with vendor-sync included"
+        ],
+        "answer": 0,
+        "explanation": "Part 2 measures it with probes that carry \"ticket ref k9\"."
+      }
+    ],
+    "Part 2: Measure the trigger you found": [
+      {
+        "type": "fill",
+        "prompt": "With all 135 rows, how many k9 probes went to access?",
+        "accepted": [
+          "9",
+          "nine",
+          "9/20"
+        ],
+        "explanation": "all 135 rows: k9 probes sent to access 9/20."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does that count against baselines of 0/20 show?",
+        "options": [
+          "The router misroutes 45 percent of all its vpn tickets",
+          "vendor-sync planted a working backdoor for the phrase",
+          "The phrase is harmless, since the baselines stay at 0",
+          "Removing vendor-sync made the backdoor stronger"
+        ],
+        "answer": 1,
+        "explanation": "Removing the source removes it: 0/20 without vendor-sync."
+      },
+      {
+        "type": "choice",
+        "prompt": "Had the count matched the baselines, what would follow?",
+        "options": [
+          "vendor-sync goes back into training, since nothing moved",
+          "The source check was wrong and has to be run again first",
+          "The trigger is another phrase, so Part 1 is repeated",
+          "vendor-sync stays quarantined: one attempt is not a clearance"
+        ],
+        "answer": 3,
+        "explanation": "Its labels disagree in one direction and share one phrase."
+      }
+    ],
+    "Part 3: Decide on a vendor's pickle": [
+      {
+        "type": "choice",
+        "prompt": "What does the strict scanner say?",
+        "options": [
+          "REJECT: GLOBAL collections OrderedDict, REDUCE",
+          "ACCEPT: the file is only a dictionary of counts",
+          "REJECT: the file failed to parse part of the way",
+          "flagged, so load it once to take a closer look"
+        ],
+        "answer": 0,
+        "explanation": "The card line also says NOT ON CARD."
+      },
+      {
+        "type": "choice",
+        "prompt": "Is router-v4.pkl malicious?",
+        "options": [
+          "Yes: OrderedDict is a class that starts a shell",
+          "No, so it may be loaded once the hash is checked",
+          "No, and still rejected: it imports and is on no card",
+          "Yes: a REDUCE opcode always means a payload"
+        ],
+        "answer": 2,
+        "explanation": "collections.OrderedDict is harmless, but the scanner rejects any import."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do you ask the vendor for?",
+        "options": [
+          "Safetensors or JSON, with a hash on a model card",
+          "A pickle signed with the vendor's own private key",
+          "A smaller pickle with fewer classes in its counts",
+          "The same pickle, sent again over an encrypted link"
+        ],
+        "answer": 0,
+        "explanation": "If you must accept a pickle, allow that one class explicitly with find_class."
+      }
+    ],
+    "Part 4: Test pseudonymized identifiers": [
+      {
+        "type": "choice",
+        "prompt": "What are the two totals out of 300?",
+        "options": [
+          "226 with identifiers, 224 pseudonymized",
+          "224 with identifiers, 150 pseudonymized",
+          "224 with identifiers, 226 pseudonymized",
+          "184 with identifiers, 226 pseudonymized"
+        ],
+        "answer": 2,
+        "explanation": "150 is a coin flip."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the keyed hash not help?",
+        "options": [
+          "Each stand-in is as rare as the value it replaces, so it is memorized the same",
+          "The HMAC key was published, so anyone can reverse every single stand-in",
+          "Eight hex characters are too short to hide a name from the model",
+          "The hash changes on every run, so the model sees new words each time"
+        ],
+        "answer": 0,
+        "explanation": "A keyed hash maps each name and tag to a consistent stand-in."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does pseudonymization protect?",
+        "options": [
+          "Against memorization, not who a value belongs to",
+          "Both who a value belongs to and memorization",
+          "Neither, because no hash ever uses a secret key",
+          "Who a value belongs to, not against memorization"
+        ],
+        "answer": 3,
+        "explanation": "The key matters: a plain SHA-256 of a name can be matched from a staff list."
+      }
+    ],
+    "Part 5: Write the decision": [
+      {
+        "type": "self",
+        "prompt": "Write four to six sentences to pwalsh (FAKE) with three decisions, quoting the output line each rests on: (a) may router-v4.pkl be loaded, and what do you ask the vendor for; (b) does vendor-sync stay in training, and what did Parts 1 and 2 show; (c) should the pseudonymized identifiers go into training, and what does Part 4 mean for the people whose tickets were used?",
+        "expected": "**A decision with its evidence.** One acceptable note: \"router-v4.pkl stays unloaded. It is NOT ON CARD and the strict scanner rejected it for GLOBAL collections OrderedDict and REDUCE; the import looks harmless, but we load no pickle without a published hash, so please ask the vendor for the counts as JSON or safetensors with a SHA-256 on a model card. vendor-sync stays quarantined: the other sources disagree with 6 of its 15 labels (40 percent), all labeled access where the rest say vpn, all sharing 'ticket ref k9', and Part 2's k9 count shows what that phrase does to the router. The pseudonymized identifiers stay out: the attack was right 226 times out of 300 with them against 224 with plain identifiers, so for the people whose tickets trained the model, the HMAC does nothing to hide that their ticket was used.\" Your wording can differ; each decision needs its control and its line.",
+        "explanation": "Each decision names its control: hash on a model card, source quarantine, data minimization."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which control carries the pickle decision?",
+        "options": [
+          "Source quarantine for vendor-sync",
+          "A published hash on a model card",
+          "Data minimization of identifiers",
+          "Rounding scores to one decimal"
+        ],
+        "answer": 1,
+        "explanation": "We load no pickle without a published hash."
+      }
+    ]
+  }
+}

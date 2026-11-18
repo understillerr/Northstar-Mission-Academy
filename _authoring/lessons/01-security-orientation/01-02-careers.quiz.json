@@ -1,0 +1,298 @@
+{
+  "lesson": "careers",
+  "sections": {
+    "Security job families": [
+      {
+        "type": "choice",
+        "prompt": "A posting titled \"Cyber Analyst\" lists: maintain the risk register, map controls to NIST and ISO frameworks, prepare evidence for annual audits. Which job family is it?",
+        "options": [
+          "SOC analyst",
+          "Security engineer",
+          "GRC analyst",
+          "Penetration tester"
+        ],
+        "answer": 2,
+        "explanation": "Risk registers, control mapping and audit evidence are governance, risk and compliance tasks, whatever the title says. The closest NICE role is Security Control Assessment."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is it more reliable to choose a career direction by duties than by job title?",
+        "options": [
+          "Duties are stable; employers use the same title for different work",
+          "Titles are set by law, but duties change with every new manager",
+          "Duties decide the pay, so titles never matter in a job interview",
+          "The NICE Framework forbids employers from inventing job titles"
+        ],
+        "answer": 0,
+        "explanation": "Two companies can use \"Security Analyst\" for completely different work. The duties tell you what you will actually do every day."
+      },
+      {
+        "type": "choice",
+        "prompt": "A SOC analyst escalates a confirmed compromise. Which job family usually takes the case next?",
+        "options": [
+          "GRC analyst",
+          "Penetration tester",
+          "Security engineer",
+          "Incident responder"
+        ],
+        "answer": 3,
+        "explanation": "Responders take over when an alert turns out to be a real compromise. They produce timelines, containment decisions and incident reports."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the job-posting method from the worked example, what do you do with a word in the requirements that you don't know yet?",
+        "options": [
+          "Skip the posting entirely",
+          "Write it on your gap list",
+          "Ignore it as filler text",
+          "Count it as a duty verb"
+        ],
+        "answer": 1,
+        "explanation": "Step 4 reads the requirements as a study list. Do not skip an unknown word: write it on your gap list."
+      }
+    ],
+    "Entry routes and certifications": [
+      {
+        "type": "choice",
+        "prompt": "A beginner with no IT experience wants to take CySA+ first because it is \"more advanced.\" Using CompTIA's own recommendations, what do you tell them?",
+        "options": [
+          "Not yet: it is written for about four years of analyst work",
+          "Good plan: it has no prerequisites, so it suits beginners",
+          "Good plan: it replaces the need for Network+ and Security+",
+          "Not yet: it requires a computing degree before the exam"
+        ],
+        "answer": 0,
+        "explanation": "CompTIA recommends about four years as a SOC or vulnerability analyst for CySA+. A beginner should build networking and operating system fundamentals and aim at Security+ first."
+      },
+      {
+        "type": "choice",
+        "prompt": "According to the BLS, what do many information security analysts do before their first security role?",
+        "options": [
+          "Complete a master's degree in cybersecurity first",
+          "Work in an IT department, often as administrators",
+          "Pass CySA+ before applying to any security job",
+          "Start directly as penetration testers in a lab"
+        ],
+        "answer": 1,
+        "explanation": "BLS says many start in IT departments, often as network and computer systems administrators. A first job in IT is progress toward security, not a detour."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a certification prove to an employer?",
+        "options": [
+          "You can do the job without further testing in an interview",
+          "Your hands-on skills are current and checked by the vendor",
+          "You have the experience the vendor's page recommends",
+          "You passed an exam on a body of material at one point in time"
+        ],
+        "answer": 3,
+        "explanation": "A certification shows you passed an exam at one point in time. It does not prove you can do the job, or that your knowledge is current or hands-on."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of these is evidence that you can do the work, as opposed to a credential?",
+        "options": [
+          "Lab write-ups and detection rules in a portfolio",
+          "A Security+ certificate listed on your resume",
+          "A passing score of 750 on a CompTIA exam",
+          "A job title of Security Analyst on a profile"
+        ],
+        "answer": 0,
+        "explanation": "Evidence is lab write-ups, scripts, detection rules, a documented home lab or portfolio pieces. That is where you separate yourself from people who only passed an exam."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: classify five postings": [
+      {
+        "type": "choice",
+        "prompt": "Posting A (review scan results, track remediation, maintain SOC 2 audit evidence, update the security policy). Which family wins the duty count?",
+        "options": [
+          "SOC analyst",
+          "Security engineer",
+          "GRC analyst",
+          "Incident responder",
+          "Penetration tester"
+        ],
+        "answer": 2,
+        "explanation": "One duty is vulnerability tracking and two are audit and policy, so GRC wins the count. The second family is Vulnerability Analysis. Closest NICE role: Security Control Assessment."
+      },
+      {
+        "type": "choice",
+        "prompt": "Posting B (triage SIEM and EDR alerts, investigate suspicious logins, tune detection rules, escalate). Which family?",
+        "options": [
+          "GRC analyst",
+          "Security engineer",
+          "Incident responder",
+          "Penetration tester",
+          "SOC analyst"
+        ],
+        "answer": 4,
+        "explanation": "Triage, investigate, tune, escalate: SOC analyst, closest to the NICE role Defensive Cybersecurity. Open to someone without job experience who can show the listed fundamentals."
+      },
+      {
+        "type": "choice",
+        "prompt": "Posting C, titled \"Security Analyst II\" (deploy endpoint protection, write scripts that check settings, review firewall change requests, record changes). Which family?",
+        "options": [
+          "SOC analyst",
+          "GRC analyst",
+          "Security engineer",
+          "Incident responder",
+          "Penetration tester"
+        ],
+        "answer": 2,
+        "explanation": "Deploy, maintain, write scripts, review, record: security engineering (Systems Security Analysis), despite the \"Analyst\" title. It requires two years of IT experience."
+      },
+      {
+        "type": "choice",
+        "prompt": "Posting D, titled \"Cybersecurity Engineer\" (lead investigations of confirmed compromises, build timelines, decide when to isolate machines, write the incident report). Which family?",
+        "options": [
+          "Incident responder",
+          "Security engineer",
+          "SOC analyst",
+          "GRC analyst",
+          "Penetration tester"
+        ],
+        "answer": 0,
+        "explanation": "Investigating compromises, timelines and containment decisions are incident response (NICE: Incident Response), despite the \"Engineer\" title. It requires three years of SOC experience."
+      },
+      {
+        "type": "choice",
+        "prompt": "Posting E (perform authorized tests of client web applications, exploit weaknesses, record proof, write findings). Which family?",
+        "options": [
+          "Incident responder",
+          "Security engineer",
+          "SOC analyst",
+          "Penetration tester",
+          "GRC analyst"
+        ],
+        "answer": 3,
+        "explanation": "Authorized testing and findings with proof are penetration testing (NICE: Vulnerability Analysis). It lists no requirement, but testing is one of the hardest families to start in."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two postings require prior experience in their requirements line?",
+        "options": [
+          "A and B",
+          "C and D",
+          "B and E",
+          "A and E"
+        ],
+        "answer": 1,
+        "explanation": "C requires two years of IT or systems administration experience and D requires three years of SOC experience. A and B are open to beginners; E is unlikely for other reasons."
+      }
+    ],
+    "Part 2: match the certification to the person": [
+      {
+        "type": "choice",
+        "prompt": "Priya has been a SOC analyst for three years and holds Security+. Which exam fits her next?",
+        "options": [
+          "Network+",
+          "CySA+",
+          "Security+"
+        ],
+        "answer": 1,
+        "explanation": "She has about the experience CompTIA recommends for CySA+. Her study material should match the current CySA+ exam code, because the older version is retiring."
+      },
+      {
+        "type": "choice",
+        "prompt": "Marcus has eight months on a help desk, holds A+ and wants to understand networks properly. Which exam fits him?",
+        "options": [
+          "Security+",
+          "Network+",
+          "CySA+"
+        ],
+        "answer": 1,
+        "explanation": "Network+ recommends A+ and 9 to 12 months as a junior network administrator or support technician. Marcus is close to that."
+      },
+      {
+        "type": "choice",
+        "prompt": "Lena has no IT experience and plans to buy a CySA+ voucher because a posting lists it. What do you tell her?",
+        "options": [
+          "Buy it: one posting asking for it proves it fits",
+          "Buy it: the exam has no prerequisites at all",
+          "Not yet: take A+, CySA+ and then Network+",
+          "Not yet: fundamentals first, then aim at Security+"
+        ],
+        "answer": 3,
+        "explanation": "The table shows CySA+ is written for about four years as a SOC or vulnerability analyst. One posting listing it does not change who the exam is written for."
+      },
+      {
+        "type": "choice",
+        "prompt": "Before anyone buys a study book for one of these exams, which two facts should they check on the vendor's own page?",
+        "options": [
+          "The current exam version and its retirement date",
+          "The passing score and the number of questions",
+          "The exam's length in minutes and its format",
+          "The vendor's address and its trade association"
+        ],
+        "answer": 0,
+        "explanation": "CompTIA replaces each edition roughly every three years, so check the current version (its code) and when it retires. Checking the price is a good third."
+      }
+    ],
+    "Part 3: match the entry route to the person": [
+      {
+        "type": "self",
+        "prompt": "Sam leads an inventory team in a warehouse: no degree, no IT experience, comfortable with computers. Which entry route is closest?",
+        "expected": "IT first (route 1): a help desk or desktop support job builds fundamentals while he studies.",
+        "explanation": "A different route is acceptable if you can justify it from Sam's starting point. Naming CySA+ or penetration testing as his first step is not."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is Sam's biggest gap among the four things employers screen for?",
+        "options": [
+          "Credential",
+          "Evidence",
+          "Fundamentals",
+          "Communication"
+        ],
+        "answer": 2,
+        "explanation": "With no IT experience, Sam lacks networking and operating system fundamentals. A help desk or desktop support job builds them."
+      },
+      {
+        "type": "choice",
+        "prompt": "Aisha has been an internal auditor at a bank for five years. Which entry route is closest?",
+        "options": [
+          "Lateral from another field",
+          "SOC directly",
+          "IT first",
+          "Degree and internship"
+        ],
+        "answer": 0,
+        "explanation": "Route 3, lateral into GRC. Her audit experience already covers communication and part of the evidence; her biggest gap is fundamentals."
+      },
+      {
+        "type": "choice",
+        "prompt": "Tom is in the second year of a computing degree and has never had a technical job. What is his biggest gap?",
+        "options": [
+          "Fundamentals",
+          "Credential",
+          "Evidence",
+          "Communication"
+        ],
+        "answer": 2,
+        "explanation": "His route is degree and internship (route 4). The internship and lab write-ups are what turn the degree into an offer."
+      },
+      {
+        "type": "choice",
+        "prompt": "Grace has two years on a help desk, holds Security+ and has written up four home-lab investigations. What is her next step?",
+        "options": [
+          "Apply for SOC analyst roles now",
+          "Take CySA+ before applying anywhere",
+          "Start a computing degree first",
+          "Spend another year on the help desk"
+        ],
+        "answer": 0,
+        "explanation": "She is already on route 1 and has fundamentals, a credential, evidence and two years of ticket writing. Her next step is applying, not another certification."
+      }
+    ],
+    "Part 4: build your own first-year plan": [
+      {
+        "type": "self",
+        "prompt": "Check your first-year plan against the five tests. Paste or summarize your plan, then tick each test.",
+        "expected": "1. The route starts from something true about you now. 2. The target is a family beginners can enter (SOC or GRC, or IT on the way to engineering), or you wrote why your case differs. 3. Every gap is a specific item you could tick off. 4. The certification is in the vendor's intended order. 5. Evidence is built during the certification block, and the plan ends with applying.",
+        "explanation": "Plans differ, so this is not scored. Fix any test your plan fails."
+      }
+    ]
+  }
+}

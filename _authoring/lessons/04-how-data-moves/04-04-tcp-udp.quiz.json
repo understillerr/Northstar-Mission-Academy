@@ -1,0 +1,249 @@
+{
+ "lesson": "tcp-udp",
+ "sections": {
+  "TCP state and delivery": [
+   {
+    "type": "choice",
+    "prompt": "The ack in the portal's SYN-ACK is one more than the workstation's starting sequence number. Why one more?",
+    "options": [
+     "The SYN uses one sequence number, and ack names the next one expected",
+     "The portal adds one to prove it received the packet without errors",
+     "Every acknowledgment counts the packets received, here exactly one",
+     "The handshake reserves one number for the FIN that ends the connection"
+    ],
+    "answer": 0,
+    "explanation": "The acknowledgment number is the next sequence number expected. The SYN occupied the starting number."
+   },
+   {
+    "type": "choice",
+    "prompt": "A server shows hundreds of connections in CLOSE-WAIT that never go away. Who has stopped doing its job?",
+    "options": [
+     "The clients: they never sent a FIN to say they were finished",
+     "The server's application: it isn't closing sockets after clients finish",
+     "The server's kernel: it never sent the final acknowledgment",
+     "The network: FIN packets from the clients are being dropped"
+    ],
+    "answer": 1,
+    "explanation": "CLOSE-WAIT means the other side sent its FIN and the local application hasn't closed its socket."
+   },
+   {
+    "type": "choice",
+    "prompt": "You send a SYN to a host and get a RST back. What have you learned?",
+    "options": [
+     "The host is up, and no program at all is running on that port",
+     "A firewall between you and the host dropped the SYN on the way",
+     "The host is down, and its router sent the reset on its behalf",
+     "The host is up, and nothing accepted a connection on that port at that address"
+    ],
+    "answer": 3,
+    "explanation": "A reset comes from the host's own TCP software. The program may still run, bound to another address such as loopback."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which side of a closed connection shows TIME-WAIT?",
+    "options": [
+     "The side that closed first",
+     "The side that opened the connection",
+     "Always the server side",
+     "Always the client side"
+    ],
+    "answer": 0,
+    "explanation": "In Part 4 that is normally the server, because Python's simple server closes first."
+   }
+  ],
+  "UDP, ports and sockets": [
+   {
+    "type": "choice",
+    "prompt": "Two browser tabs on one workstation are connected to the same server on port 443. Which part of the 5-tuple differs?",
+    "options": [
+     "The destination port",
+     "The source address",
+     "The source port",
+     "The protocol"
+    ],
+    "answer": 2,
+    "explanation": "The operating system gives each connection its own ephemeral source port; the other four fields are the same."
+   },
+   {
+    "type": "choice",
+    "prompt": "One host shows 127.0.0.1:6379 in ss -tlnp; another shows 0.0.0.0:6379. Which can a machine elsewhere reach?",
+    "options": [
+     "The 0.0.0.0 one: it accepts on every address the host has",
+     "The 127.0.0.1 one: loopback is reachable from any host",
+     "Both: the port number is the same, so both are open",
+     "Neither: port 6379 is never reachable from outside"
+    ],
+    "answer": 0,
+    "explanation": "127.0.0.1 is loopback and exists only inside its own host."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does ss -ulnp show UNCONN instead of LISTEN?",
+    "options": [
+     "The UDP socket is broken and not receiving datagrams",
+     "UNCONN means the socket is bound to loopback only",
+     "UDP has no connections, so there are no handshakes to wait for",
+     "ss can't read UDP state without sudo, so it guesses"
+    ],
+    "answer": 2,
+    "explanation": "LISTEN is a TCP state for a socket waiting for handshakes. A UDP socket just receives datagrams."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Start a web server that only this machine can reach": [
+   {
+    "type": "format",
+    "prompt": "Paste the first line the server printed.",
+    "pattern": "^Serving HTTP on 127\\.0\\.0\\.1 port 8080.*$",
+    "example": "Serving HTTP on 127.0.0.1 port 8080",
+    "explanation": "The line goes on after the port. The server keeps running in that terminal."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why start it in an empty folder?",
+    "options": [
+     "Whoever reaches it later sees an empty listing, not your files",
+     "Python's web server refuses to start in a folder with files",
+     "An empty folder makes the server bind to loopback only",
+     "The capture in Part 6 needs an empty folder to write into"
+    ],
+    "answer": 0,
+    "explanation": "Nothing to read yet, and nothing of yours exposed."
+   }
+  ],
+  "Part 2: Read the binding": [
+   {
+    "type": "fill",
+    "prompt": "The LISTEN row's local address and port.",
+    "accepted": [
+     "127.0.0.1:8080",
+     "127.0.0.1 8080"
+    ],
+    "explanation": "Only programs on this machine can connect."
+   }
+  ],
+  "Part 3: Open it to every address and decide who can connect": [
+   {
+    "type": "fill",
+    "prompt": "The new local address and port.",
+    "accepted": [
+     "0.0.0.0:8080",
+     "0.0.0.0 8080"
+    ],
+    "explanation": "The server now accepts connections on every address the machine has."
+   },
+   {
+    "type": "choice",
+    "prompt": "In WSL2's default NAT mode, who can connect to it?",
+    "options": [
+     "Any machine on your home network, with no setup",
+     "Only programs inside WSL, never Windows programs",
+     "Anyone on the internet, through your home router",
+     "Programs in WSL, and Windows programs on the same PC"
+    ],
+    "answer": 3,
+    "explanation": "WSL2 sits behind its own virtual adapter; other machines need port forwarding set up on Windows. In mirrored mode, other machines can connect if the Windows firewall allows it."
+   }
+  ],
+  "Part 4: Catch a TIME-WAIT and name its 5-tuple": [
+   {
+    "type": "choice",
+    "prompt": "Which side normally shows the TIME-WAIT row here?",
+    "options": [
+     "The client, because it opened the connection",
+     "The server, 127.0.0.1:8080, because it closed first",
+     "Both sides always, since both are on one machine",
+     "Neither: TIME-WAIT only appears on remote hosts"
+    ],
+    "answer": 1,
+    "explanation": "A TIME-WAIT on the other side, or on both, is a race between the two FINs."
+   },
+   {
+    "type": "format",
+    "prompt": "Write the 5-tuple from the client's side: protocol, source, source port, destination, destination port, comma-separated.",
+    "pattern": "^TCP, 127\\.0\\.0\\.1, [0-9]{1,5}, 127\\.0\\.0\\.1, 8080$",
+    "example": "TCP, 127.0.0.1, 41234, 127.0.0.1, 8080",
+    "explanation": "The ephemeral port is the number after the other 127.0.0.1: in the row; yours differs."
+   }
+  ],
+  "Part 5: Get a reset from a closed port": [
+   {
+    "type": "fill",
+    "prompt": "What does nc report?",
+    "accepted": [
+     "Connection refused",
+     "failed: Connection refused"
+    ],
+    "explanation": "Nothing listens on port 8081."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which TCP flag caused it?",
+    "accepted": [
+     "RST",
+     "reset",
+     "R"
+    ],
+    "explanation": "Your SYN was answered with a reset."
+   }
+  ],
+  "Part 6: Read your own handshake and your own datagram": [
+   {
+    "type": "choice",
+    "prompt": "How do line 1's seq and line 2's ack relate?",
+    "options": [
+     "The ack in line 2 is the seq in line 1 plus one",
+     "They are equal, because ack repeats seq",
+     "The ack is the seq plus the packet's length",
+     "They are unrelated random numbers"
+    ],
+    "answer": 0,
+    "explanation": "The SYN uses one sequence number. Line 3's ack 1 is the same thing in relative numbers."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does the UDP line lack?",
+    "options": [
+     "A source port and a destination port",
+     "Flags, seq, ack and any reply after it",
+     "A length, since UDP has no payload size",
+     "IP addresses, since UDP has no IP header"
+    ],
+    "answer": 1,
+    "explanation": "UDP has no handshake and no acknowledgments."
+   }
+  ],
+  "Part 7: Audit your own machine": [
+   {
+    "type": "self",
+    "prompt": "Mark each listening socket local only or reachable from the network.",
+    "expected": "Every 127.x.x.x (such as 127.0.0.53%lo), [::1] and %lo entry local only; every 0.0.0.0, [::], * or specific network address reachable from the network, with the WSL2 limits from Part 3. The process named for each one you own, including python3 on 0.0.0.0:8080.",
+    "explanation": "Your list differs by machine."
+   }
+  ],
+  "Part 8: Expose the lab database and capture again": [
+   {
+    "type": "choice",
+    "prompt": "Port 5432 now succeeds. What does that tell you about the worked example's reset?",
+    "options": [
+     "The database was stopped then, and this copy started it again",
+     "A firewall rule sent it, and the open copy removed that rule",
+     "The reset was a capture error and never really happened",
+     "It came from the database's 127.0.0.1 binding, not a stopped service"
+    ],
+    "answer": 3,
+    "explanation": "The program on 5432 was running all along. Check the binding before calling a service down."
+   },
+   {
+    "type": "fill",
+    "prompt": "What does nc now report for port 8443?",
+    "accepted": [
+     "Connection refused",
+     "failed: Connection refused"
+    ],
+    "explanation": "Port 8443 is still refused: nothing listens there."
+   }
+  ]
+ }
+}

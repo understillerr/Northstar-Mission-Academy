@@ -1,0 +1,232 @@
+{
+  "lesson": "proxies",
+  "sections": {
+    "Forward proxies": [
+      {
+        "type": "choice",
+        "prompt": "Why does a forward proxy need a matching firewall rule on the router to be effective?",
+        "options": [
+          "Without it, the proxy can't resolve the names clients ask for",
+          "Without it, the proxy's log rotates before anyone reads it",
+          "Without it, the router forwards replies to the wrong client",
+          "Without it, software that ignores the proxy connects out directly"
+        ],
+        "answer": 3,
+        "explanation": "Most malware doesn't use the proxy. Blocking direct outbound traffic is what forces everything through it."
+      },
+      {
+        "type": "choice",
+        "prompt": "A workstation sends CONNECT updates.example:443 through the proxy, then downloads a page. Which can the proxy record?",
+        "options": [
+          "The URL path, headers and cookies of each request inside",
+          "The client, destination name and port, time, duration and bytes",
+          "The page content, but not the destination name or port",
+          "Nothing, because CONNECT requests are never logged"
+        ],
+        "answer": 1,
+        "explanation": "The path, headers, cookies and content travel encrypted inside the tunnel. Only TLS interception would show them."
+      },
+      {
+        "type": "choice",
+        "prompt": "Northstar's lab instruments only need one vendor's update site. Which list do you give them?",
+        "options": [
+          "An allowlist naming that site, refusing everything else",
+          "A denylist of known bad sites, allowing the rest",
+          "A denylist of every site except the vendor's",
+          "No list; the router's firewall already covers it"
+        ],
+        "answer": 0,
+        "explanation": "A denylist allows every site nobody thought to list, far too much for a device that never browses."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why are denylists of names easy to dodge?",
+        "options": [
+          "Names on a denylist expire after a day unless renewed",
+          "A request by address doesn't match a rule written by name",
+          "The proxy only checks a denylist for HTTPS requests",
+          "Clients can remove names from the proxy's denylist"
+        ],
+        "answer": 1,
+        "explanation": "The proxy compares only what the client asks for against its rules."
+      }
+    ],
+    "Reverse proxies and load balancers": [
+      {
+        "type": "choice",
+        "prompt": "The portal's backends log only each connection's address. Why does every request appear to come from 10.20.40.10?",
+        "options": [
+          "The clients all share one address through NAT",
+          "The backends replace every address with their gateway",
+          "The firewall rewrites the source of each packet",
+          "The load balancer opens its own connection to each backend"
+        ],
+        "answer": 3,
+        "explanation": "The client's address exists only on the load balancer's side; the backend learns it only if passed on, for example in X-Forwarded-For."
+      },
+      {
+        "type": "choice",
+        "prompt": "X-Forwarded-For: 10.20.30.12, 203.0.113.7, 10.20.30.70, and Northstar runs exactly one load balancer. Which is the real client?",
+        "options": [
+          "10.20.30.70, the rightmost entry",
+          "10.20.30.12, the leftmost entry",
+          "203.0.113.7, the only public entry",
+          "None; all three may be forged"
+        ],
+        "answer": 0,
+        "explanation": "Northstar's own load balancer added the rightmost entry from the actual connection."
+      },
+      {
+        "type": "choice",
+        "prompt": "In that header, what can you say about 10.20.30.12 and 203.0.113.7?",
+        "options": [
+          "They are proxies Northstar's load balancer added",
+          "They are the backends that handled the request",
+          "They came inside the client's request and can't be trusted",
+          "They prove the client used two VPNs on the way"
+        ],
+        "answer": 2,
+        "explanation": "They may be forged or come from proxies Northstar doesn't control."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which load balancer can route /admin requests to a separate backend?",
+        "options": [
+          "Layer 7, because it reads each HTTP request's path",
+          "Layer 4, because it reads each TCP connection's port",
+          "Layer 4, because it reads the request's headers",
+          "Either, because both read the URL in each packet"
+        ],
+        "answer": 0,
+        "explanation": "Layer 4 forwards connections by address and port without reading the request."
+      }
+    ]
+  },
+  "tryit": {
+    "Try it": [
+      {
+        "type": "choice",
+        "prompt": "1. What did the proxy do with the request for http://203.0.113.50/?",
+        "options": [
+          "Fetched files.example",
+          "Forwarded it to 198.51.100.20",
+          "Refused it with 403",
+          "Timed out with no log line"
+        ],
+        "answer": 2,
+        "explanation": "The log line ends GET http://203.0.113.50:80/ 403 34."
+      },
+      {
+        "type": "choice",
+        "prompt": "1. Why was the request by address 198.51.100.20 refused, though that is the allowed site's address?",
+        "options": [
+          "The allowlist names hosts, and the text isn't updates.example",
+          "The proxy looked up the name and found a different address",
+          "The address belongs to files.example, which is blocked",
+          "The proxy refuses every request that uses plain HTTP"
+        ],
+        "answer": 0,
+        "explanation": "The proxy never looks up what a name points to before comparing."
+      },
+      {
+        "type": "fill",
+        "prompt": "1. What status code does the log line show for both runs?",
+        "accepted": [
+          "403",
+          "403 Forbidden"
+        ],
+        "explanation": "Both end 403 34."
+      },
+      {
+        "type": "choice",
+        "prompt": "2. Which two lines did the health checker write to lb.log?",
+        "options": [
+          "10.20.40.12:8080 is now UP, then is now DOWN",
+          "10.20.40.11:8080 is now DOWN, then is now UP",
+          "10.20.40.10:80 is now DOWN, then is now UP",
+          "10.20.40.12:8080 is now DOWN, then is now UP"
+        ],
+        "answer": 3,
+        "explanation": "A few seconds apart; your times differ."
+      },
+      {
+        "type": "choice",
+        "prompt": "2. How do the two responses show web2 is back in rotation?",
+        "options": [
+          "Both name web2, which was restarted",
+          "One names web2 and one names web1",
+          "Both name web1, which never went down",
+          "Neither answers until the next check"
+        ],
+        "answer": 1,
+        "explanation": "Round robin included web2 again."
+      },
+      {
+        "type": "self",
+        "prompt": "2. Write the two lb.log lines from your run.",
+        "expected": "08:13:13 health check: 10.20.40.12:8080 is now DOWN / 08:13:19 health check: 10.20.40.12:8080 is now UP (your times differ)",
+        "explanation": "If there's no UP line, raise the second sleep to 8."
+      },
+      {
+        "type": "fill",
+        "prompt": "3. If the portal trusted the leftmost X-Forwarded-For address, which address would it blame?",
+        "accepted": [
+          "10.20.30.99",
+          "10.20.30.99 (a colleague's workstation)"
+        ],
+        "explanation": "An innocent colleague's workstation."
+      },
+      {
+        "type": "fill",
+        "prompt": "3. Which address in xff=10.20.30.99, 10.20.30.70 can you trust?",
+        "accepted": [
+          "10.20.30.70",
+          "the rightmost, 10.20.30.70"
+        ],
+        "explanation": "Northstar's own load balancer wrote it from the real connection. Everything left of it came from the client."
+      },
+      {
+        "type": "choice",
+        "prompt": "3. What does the from= field show in backend.log?",
+        "options": [
+          "10.20.40.10, the load balancer",
+          "10.20.30.70, the real client",
+          "10.20.30.99, the forged entry",
+          "10.20.40.12, the backend itself"
+        ],
+        "answer": 0,
+        "explanation": "The backend's TCP connection comes from the load balancer."
+      },
+      {
+        "type": "fill",
+        "prompt": "4. What count does grep -ac 'salary-report' print?",
+        "accepted": [
+          "0",
+          "zero"
+        ],
+        "explanation": "The file name traveled encrypted inside the tunnel."
+      },
+      {
+        "type": "choice",
+        "prompt": "4. What can an investigator tell from the capture and the proxy log?",
+        "options": [
+          "The file name, but not which site it came from",
+          "The tunnel's destination and bytes, not which file was fetched",
+          "The site, the file and the cookies that were sent",
+          "Nothing, because the tunnel hides the destination too"
+        ],
+        "answer": 1,
+        "explanation": "The log adds the client, time, status and bytes to the CONNECT destination."
+      },
+      {
+        "type": "fill",
+        "prompt": "4. What status code does the proxy log for the CONNECT?",
+        "accepted": [
+          "200",
+          "200 OK"
+        ],
+        "explanation": "CONNECT updates.example:443 200 7327: an allowed tunnel."
+      }
+    ]
+  }
+}

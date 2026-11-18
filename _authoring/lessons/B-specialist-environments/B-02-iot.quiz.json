@@ -1,0 +1,194 @@
+{
+  "lesson": "iot",
+  "sections": {
+    "IoT and embedded systems": [
+      {
+        "type": "choice",
+        "prompt": "Mirai logged in with only 62 username and password pairs. Why did that list work on hundreds of thousands of devices?",
+        "options": [
+          "The pairs were cracked from each device's stored password hash",
+          "Each device built its password from its serial number, which is public",
+          "MQTT brokers accept any password once the username is known",
+          "The passwords were the same on every unit of each product line"
+        ],
+        "answer": 3,
+        "explanation": "One login for a whole product line gives an attacker the same key to every device."
+      },
+      {
+        "type": "choice",
+        "prompt": "No customer ever typed the PF-T100's mqtt_pass. Why is it still a default credential?",
+        "options": [
+          "It is stored in plain text in the image rather than as a salted hash",
+          "It is identical in every PF-T100 image, and the customer cannot change it",
+          "It is printed on a label on the outside of every PF-T100 sensor",
+          "It was chosen by Polar's support staff, not by the customer's admin"
+        ],
+        "answer": 1,
+        "explanation": "Reading one image gives you the password for every sensor, whatever it is called."
+      },
+      {
+        "type": "choice",
+        "prompt": "freezer01's setpoint publish under MQTT 3.1.1 returned rc 0. Did it work?",
+        "options": [
+          "No: it was dropped silently; watch the broker's log for such attempts",
+          "Yes: rc 0 means the broker accepted the publish and delivered it",
+          "No: rc 0 means refused, and the client's own log records each refusal",
+          "Yes, but it reached only subscribers that have read access to it"
+        ],
+        "answer": 0,
+        "explanation": "MQTT 3.1.1 gives the client no way to learn of the denial; MQTT 5 reported \"Not authorized.\""
+      },
+      {
+        "type": "choice",
+        "prompt": "The sensor would download the image, its signature and the vendor's public key from the update server, then verify. What is wrong?",
+        "options": [
+          "Checking a signature is too slow for a sensor's small processor",
+          "The key comes from the same place as the image, so both can be replaced",
+          "The signature should be checked after install, so a reboot can undo it",
+          "The update server should hold the key and the device should hold the image"
+        ],
+        "answer": 1,
+        "explanation": "The trusted public key has to be on the device already, from an earlier trusted image or the factory."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Can one sensor pose as another?": [
+      {
+        "type": "fill",
+        "prompt": "What return code did freezer02's publish to freezer01's topic give under MQTT 3.1.1?",
+        "accepted": [
+          "0",
+          "zero"
+        ],
+        "explanation": "rc 0: the client cannot tell."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which run told freezer02 that its publish was refused?",
+        "options": [
+          "MQTT 3.1.1, with return code 5",
+          "Both, each with \"Not authorized\"",
+          "Neither; only the subscriber shows it",
+          "MQTT 5, with \"Not authorized\""
+        ],
+        "answer": 3,
+        "explanation": "Warning: Publish 1 failed: Not authorized, on the MQTT v5 QoS 1 line."
+      },
+      {
+        "type": "choice",
+        "prompt": "What stopped freezer02 from posing as freezer01?",
+        "options": [
+          "The %u pattern rule in the broker's access list",
+          "The ops subscriber dropping unknown readings",
+          "freezer01's own password check on its topic",
+          "MQTT 5's QoS 1 delivery acknowledgement"
+        ],
+        "answer": 0,
+        "explanation": "Without it, one stolen device credential could fake every freezer's reading."
+      }
+    ],
+    "Part 2: A read-only dashboard account": [
+      {
+        "type": "choice",
+        "prompt": "What did the dashboard's coldstore/# subscription receive?",
+        "options": [
+          "freezer01's temp and kokafor's setpoint of -80.0",
+          "Nothing, since coldstore/# is not in its rule",
+          "Only coldstore/freezer01/temp FAKE:-79.9",
+          "Every message on every coldstore topic"
+        ],
+        "answer": 2,
+        "explanation": "Not kokafor's setpoint."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did asking for coldstore/# not get the dashboard everything?",
+        "options": [
+          "The broker filters by the access list, not by the subscription",
+          "The broker rewrote its subscription to coldstore/+/temp first",
+          "MQTT 5 limits a read-only account to one topic at a time",
+          "The broker ignores wildcards for accounts added after start"
+        ],
+        "answer": 0,
+        "explanation": "Asking for everything got it only what its rule allows."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did the dashboard's attempt to change a setpoint print?",
+        "options": [
+          "rc 5, under MQTT 3.1.1",
+          "Nothing, and it was delivered",
+          "Not authorized, under MQTT 5",
+          "Connection refused by the broker"
+        ],
+        "answer": 2,
+        "explanation": "dashboard -> setpoint, MQTT v5 QoS 1: rc 0, Warning: Publish 1 failed: Not authorized."
+      }
+    ],
+    "Part 3: Audit a vendor image with a different layout": [
+      {
+        "type": "fill",
+        "prompt": "At what offset does the squashfs file system start (decimal or hex)?",
+        "accepted": [
+          "4096",
+          "0x1000"
+        ],
+        "explanation": "After a 4 KiB header; unsquashfs -o 4096 unpacked 4 files."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did the device's install step print?",
+        "options": [
+          "REJECTED door-2.3.img: no signature",
+          "REJECTED door-2.3.img: wrong key",
+          "ACCEPTED door-2.3.img: signed",
+          "REJECTED door-2.3.img: plain HTTP"
+        ],
+        "answer": 0,
+        "explanation": "It has no signature, so nobody can tell who built it or whether it was changed."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many FINDING lines did the audit report?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "A support_password, plain HTTP in /etc/updater.conf, and pull-update with no signature check."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where was the plain-HTTP update source?",
+        "options": [
+          "/usr/sbin/pull-update, the updater",
+          "/www/cgi-bin/support.cgi, a script",
+          "The image header, before offset 4096",
+          "/etc/updater.conf, a settings file"
+        ],
+        "answer": 3,
+        "explanation": "The update URL sat in a settings file, not in the script that uses it: audit every file."
+      }
+    ],
+    "Part 4: Write the install decision": [
+      {
+        "type": "self",
+        "prompt": "pwalsh asks whether door-2.3.img may be installed on the cold-room door controller this week. Write a reply of four to six sentences: your decision, each check you ran and what it showed, what Polar Facilities (FAKE) must deliver before you look again, and who must accept the risk if the site wants it installed anyway.",
+        "expected": "**Do not install; hold the image and go back to the vendor.** A reply that works: \"door-2.3.img must not be installed. It has no signature, so our install check rejected it and we cannot tell who built it or whether it was changed. Unpacked at offset 4096, it holds a support password in /www/cgi-bin/support.cgi, and its updater fetches new images over plain HTTP, from an address in /etc/updater.conf, with no signature check. Polar Facilities (FAKE) must send an image signed with a key our controllers already trust, with the password removed and an update path that verifies before it installs. If the site wants it installed sooner, the risk owner for the cold store must accept that in writing, with an end date.\" Every sentence points to a line of Part 3's output.",
+        "explanation": "Tie every claim to a line of Part 3's output: which check, which file, which line."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should the reply decide?",
+        "options": [
+          "Install it now, then watch the broker log for a week",
+          "Do not install; hold the image and go back to the vendor",
+          "Install it after changing the support password on site",
+          "Do not install until binwalk 3 confirms the offset"
+        ],
+        "answer": 1,
+        "explanation": "A signed image, the password removed and an update path that verifies before it installs."
+      }
+    ]
+  }
+}

@@ -1,0 +1,267 @@
+{
+  "lesson": "file-handling-flaws",
+  "sections": {
+    "Uploads, traversal and deserialization": [
+      {
+        "type": "choice",
+        "prompt": "Version 2 accepted ../escaped2.txt as an upload. Why is that safe?",
+        "options": [
+          "Version 2 strips every dot from upload names",
+          "The upload folder is read-only to the service",
+          "Files with .. in the name are never written",
+          "The user's name was thrown away; only the extension was used"
+        ],
+        "answer": 3,
+        "explanation": "It would be unsafe if any part of the name were kept in the path."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two names escape os.path.join('uploads', name)?",
+        "options": [
+          "../config/settings.ini and an absolute path",
+          "report.csv and notes.txt",
+          "uploads/report.csv and report.csv",
+          "notes.HTML and notes.txt"
+        ],
+        "answer": 0,
+        "explanation": "The first climbs out; the second makes join discard uploads."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does version 2 stop both escapes?",
+        "options": [
+          "It removes .. from the name before joining",
+          "It refuses names longer than 12 characters",
+          "It resolves the final path and checks it's inside uploads",
+          "It only allows names that start with uploads/"
+        ],
+        "answer": 2,
+        "explanation": "resolve() and is_relative_to(BASE)."
+      },
+      {
+        "type": "choice",
+        "prompt": "Version 1 returned settings loaded: None for the marker pickle. Why is the response the wrong place to look?",
+        "options": [
+          "The code ran inside pickle.loads, before the response",
+          "The response is always None for any pickle",
+          "The marker pickle failed to load",
+          "The server hides errors from responses"
+        ],
+        "answer": 0,
+        "explanation": "Only the server's own output showed it."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Joining versus containing": [
+      {
+        "type": "choice",
+        "prompt": "Which name is the only True in the last column?",
+        "options": [
+          "../config/settings.ini",
+          "/etc/hostname",
+          "report.csv",
+          "None of them"
+        ],
+        "answer": 2,
+        "explanation": "Joining isn't containing."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does /etc/hostname do to os.path.join?",
+        "options": [
+          "Makes it throw uploads away",
+          "Joins it under uploads",
+          "Raises an AttributeError",
+          "Resolves it to report.csv"
+        ],
+        "answer": 0,
+        "explanation": "An absolute path discards the earlier parts."
+      }
+    ],
+    "Part 2: An encoded traversal": [
+      {
+        "type": "choice",
+        "prompt": "What does version 2 print?",
+        "options": [
+          "The fake export token",
+          "refused: only .csv and .txt",
+          "An empty answer",
+          "not found"
+        ],
+        "answer": 3,
+        "explanation": "Version 1 prints the token."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why doesn't %2e%2e%2f get past version 2?",
+        "options": [
+          "Version 2 refuses any % in a URL",
+          "The parser decodes it, and the resolved path is checked",
+          "Version 2 lowercases the query",
+          "curl rewrote it to ../ first"
+        ],
+        "answer": 1,
+        "explanation": "The check doesn't care how the path was spelled."
+      }
+    ],
+    "Part 3: An HTML file with a .txt name": [
+      {
+        "type": "choice",
+        "prompt": "What happens to notes.HTML?",
+        "options": [
+          "refused: only .csv and .txt uploads",
+          "stored as uploads/ plus a hash and .html",
+          "stored as uploads/notes.HTML",
+          "answered with not found"
+        ],
+        "answer": 0,
+        "explanation": "The suffix is lowercased before the check."
+      },
+      {
+        "type": "choice",
+        "prompt": "What stops stored XSS for the .txt copy?",
+        "options": [
+          "The extension allowlist on the upload",
+          "The serving rules: text/plain, attachment, nosniff",
+          "The hash-based stored file name",
+          "Lowercasing the suffix"
+        ],
+        "answer": 1,
+        "explanation": "The extension is a name, not a content check."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many hexadecimal characters are in the stored name?",
+        "accepted": [
+          "12",
+          "twelve"
+        ],
+        "explanation": "Such as uploads/741682ffaed3.txt."
+      }
+    ],
+    "Part 4: Read a pickle without loading it": [
+      {
+        "type": "choice",
+        "prompt": "Which function does STACK_GLOBAL load?",
+        "options": [
+          "os.system",
+          "posix.system",
+          "pickle.loads",
+          "builtins.print"
+        ],
+        "answer": 3,
+        "explanation": "From the two strings above it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does REDUCE do?",
+        "options": [
+          "Calls that function with the marker string",
+          "Loads the function's module from disk",
+          "Removes the marker string from the stack",
+          "Ends the pickle with no call made"
+        ],
+        "answer": 0,
+        "explanation": "A malicious pickle has the same shape with another function."
+      },
+      {
+        "type": "choice",
+        "prompt": "How would os.system show up on Linux?",
+        "options": [
+          "os and system",
+          "builtins and system",
+          "posix and system",
+          "sys and system"
+        ],
+        "answer": 2,
+        "explanation": "Pickle records the module a function really lives in."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many bytes long is marker.pickle?",
+        "accepted": [
+          "106",
+          "106 bytes"
+        ],
+        "explanation": "REDUCE is at offset 103."
+      }
+    ],
+    "Part 5: Write the finding for version 1's download endpoint": [
+      {
+        "type": "choice",
+        "prompt": "What Content-Type does version 1 send?",
+        "options": [
+          "application/octet-stream",
+          "text/plain",
+          "text/html",
+          "application/json"
+        ],
+        "answer": 0,
+        "explanation": ".ini isn't in its table."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which CWE is this finding?",
+        "options": [
+          "CWE-502, deserialization",
+          "CWE-79, cross-site scripting",
+          "CWE-22, path traversal",
+          "CWE-121, stack overflow"
+        ],
+        "answer": 2,
+        "explanation": "Anyone who reaches the endpoint can read files."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which three requests should the retest use?",
+        "options": [
+          "../, an absolute path and %2e%2e%2f",
+          "report.csv, notes.txt and notes.HTML",
+          "GET, POST and DELETE on /download",
+          "Two spellings of record 7 and one ID"
+        ],
+        "answer": 0,
+        "explanation": "Keep them as a regression test."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your finding.",
+        "expected": "Request: GET /download?file=..%2Fconfig%2Fsettings.ini to version 1 on 127.0.0.1:21601, with no sign-in. Evidence: the server answered 200 with Content-Type: application/octet-stream and the contents of config/settings.ini, including export_token = FAKE-export-token-0001 (made up); an absolute path to the same file returned the same contents. Impact: anyone who can reach the download endpoint can read any file the service account can read, including configuration files that hold credentials. This is path traversal (CWE-22). Fix: in the download handler, resolve the full path and refuse it unless it's still inside uploads (version 2's resolve() and is_relative_to(BASE)), or look files up by a generated ID, and answer 404 either way. Retest with ../, an absolute path and %2e%2e%2f, and keep those three requests as a regression test.",
+        "explanation": "Request, evidence, impact, fix and retest."
+      }
+    ],
+    "Part 6: Reject `pickle.loads` in a code review": [
+      {
+        "type": "choice",
+        "prompt": "What should replace pickle.loads?",
+        "options": [
+          "A signed pickle checked with a key",
+          "pickle.loads with restricted classes",
+          "yaml.load with the full loader",
+          "json.loads, answering 400 on ValueError"
+        ],
+        "answer": 3,
+        "explanation": "Accept only a dictionary with dataset and rows."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why don't signing or restricting classes fix this?",
+        "options": [
+          "They make loading slower",
+          "The body comes from the user",
+          "They only work on Windows",
+          "Python removed both features"
+        ],
+        "answer": 1,
+        "explanation": "They protect data you produced yourself."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your review comment.",
+        "expected": "settings = pickle.loads(data) unpickles the request body, and unpickling can call any function the data names. The harmless marker pickle made this server print a line during loading, before the handler looked at the result (CWE-502). Signing or restricting classes doesn't fix this, because the body comes from the user. Replace it with json.loads, answer 400 if that raises ValueError, and accept only a dictionary with dataset (a string) and rows (a whole number below a set limit). Add tests that send the marker pickle and a JSON body with an extra field and expect 400, and one valid body that expects 200. Please also check that nothing else in the service unpickles cookies, hidden fields, caches or uploads.",
+        "explanation": "The line, what's wrong, the evidence, the replacement and the tests."
+      }
+    ]
+  }
+}

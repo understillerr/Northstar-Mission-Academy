@@ -1,0 +1,33 @@
+REVIEW RECORD packet-capture (Lesson 4.6, Capturing and reading packets)
+DATE: 2026-11-17
+CHECK 1: FIXED 28 facts sourced in this chat; Part 9 used dig, which the WSL2 image does not include
+CHECK 2: FIXED 32 bash blocks run in Owner's WSL2 Ubuntu 24.04 as learner; Parts A and B and every worked example match once per-run values and the IPv6 background frames are set aside. On a cold WSL start Part 5 counted 0 packets (tcpdump not yet listening after sleep 1); four reruns counted 12 or 13. get.sh now waits 2 seconds. Parts 9 and 10 need sudo and are under FOR OWNER
+CHECK 3: PASS answers re-derived (9 section checks, Try it Parts 1 to 10, 15 choice items, 2 module-test choices); quiz 0:6 1:2 2:4 3:3 (15 choice), unchanged; module test (this lesson) 1,3. Whole module test now 0:3 1:3 2:2 3:2 (10 choice)
+CHECK 4: FIXED comments true; no em dash; links 200 (gnu.org and Cisco opened in WebFetch where the PC script could not); minutes 130 plausible (Try it 35 plus 30 for Part C); 0 broken spans, lists keep their numbers (4, 7, then 5 to 10); native-Ubuntu note reconciled with the guest step; picture added
+CHECK 5: PASS Mission 4 (no generator) worked once in Owner's WSL2 as learner, in a throwaway HOME, with the setup script taken from mission.md and the Mission's own commands (reviews\phase4-m4-backup\mission4-run.sh, output in wsl-out\mission4-run.txt): task 1 curl (7); task 2 ws0 NO-CARRIER, default via 10.20.30.254 linkdown; task 3 r30 DOWN on rtr, fixed with ip -n rtr link set r30 up, 3 of 3 pings to 10.20.30.1; task 4 neighbor 10.20.30.254 FAILED, default route replaced via 10.20.30.1; task 5 capture shows only echo requests, portal route get "Network is unreachable", fixed with a default route via 10.20.40.1, 2 of 2 pings; task 6 ss shows 127.0.0.1:8080, capture shows [S] then [R.]; task 7 server restarted on 10.20.40.10:8080; task 8 curl returns the portal page; after exit no mission http.server left. Every output has the page's shape, and the four faults are the four the Check your work names
+CHECK 6: PASS no carried items for Module 4 in REVIEW-CHECKLIST.txt; nothing newer for Module 4 in PHASE4-LOG.txt
+FIXES:
+- 04-06-packet-capture.md get.sh: the first "sleep 1" now "sleep 2", and its explanation "gives tcpdump two seconds to start"
+- 04-06-packet-capture.md Part 9: says dig comes in bind9-dnsutils, which WSL2 Ubuntu 24.04 lacks, with "sudo apt install -y bind9-dnsutils" if dig -v isn't found
+- build\lab_tools.json: bind9-dnsutils first page dns (Module 5) to packet-capture (Module 4), as the install scan now finds it there (test_app test_13b)
+- 04-06-packet-capture.md after the unshare line: native-Ubuntu note reconciled with the guest step (as in 4.1)
+- 04-06-packet-capture.md before the first worked example: picture assets/04-06-capture-filters.svg, alt text and a lead-in sentence
+- mission.md, no-VM route: removed "In a November 2026 check, Killercoda's Ubuntu playground ran Ubuntu 24.04.5 LTS, logged in as root, and printed ok ..." (the version and login could not be confirmed in this chat; the playground page needs JavaScript); the learner's own unshare check stays, with "if it doesn't, use the paper route below"
+SOURCES:
+- tcpdump: reading an interface may need special privileges, a saved file doesn't; -p; lowest numbered up interface excluding loopback; -n covers addresses and ports; -A, -S, -e, -tttt; relative sequence numbers; flag legend: tcpdump(8) noble 4.99.4
+- Debian NEWS 2019: tcpdump drops root by default, -Z root restores it: metadata.ftp-master.debian.org (WebFetch)
+- Default and -tttt timestamps in local time: util-print.c at tcpdump-4.99.4 (localtime when time_flag is LOCAL_TIME), raw.githubusercontent.com
+- Snapshot length of a saved file is the file's: pcap_snapshot(3PCAP) and the WSL2 run printing 65535 for handshake.pcap
+- Switches don't send other hosts' unicast "even if you capture in promiscuous mode"; SPAN: wiki.wireshark.org Ethernet capture setup (WebFetch)
+- Wireshark saves pcapng by default since 1.8, can save pcap; Follow TCP Stream sets a display filter, client red, server blue: Wireshark User's Guide (WebFetch)
+- tshark -Y, -T fields, -e, -E, -z follow, --export-objects: tshark(1) noble 4.2.2
+- 18 U.S.C. 2511(1), (2)(a)(i) provider exception, (2)(d) one-party consent: law.cornell.edu (WebFetch)
+- RFC 9293 handshake and reset, RFC 7323 window scale: rfc-editor.org text files
+- WSL noble image has iputils-ping, no iputils-tracepath, no bind9-dnsutils, no tshark: WSL manifest (WebFetch)
+- ping -i 0.5 allowed for users, default interval 1 s: ping(8) noble; tracepath unprivileged: tracepath(8) noble
+- Mission: Killercoda free sessions last one hour: killercoda.com/faq (WebFetch); ip neigh FAILED meaning: ip-neighbour(8) noble
+FOR OWNER (WSL2 as learner, your password at the sudo prompt; nothing to install, your WSL already has tshark and dig):
+- Part 9: run the block from "mkdir -p ~/m4lab/own-capture" to "ls -l home.pcap ...". Expect two addresses for example.com, "200 http", "200 https", "uid=0(root) gid=0(root) groups=0(root)" and a size with home.pcap. Then the tshark -Y http.request line: streams 0 (example.com /) and 2 (127.0.0.1:8080 /id.txt); and the follow line shows the GET /id.txt request and the 200 reply with the uid line
+- Part 10: the --export-objects block; expect ls objects to print %2f and id.txt, and cat to print the uid line
+VERIFY LATER: none
+HOW: blocks run by reviews\phase4-m4-backup\runblocks4.py (runblocks3.py plus two rules: a foreground http.server line runs in the background, and with SKIPSUDO=1 sudo lines are printed, not run) in Owner's WSL2 Ubuntu 24.04 as learner, each lesson in its own HOME under /tmp/m4rev (wslrun4.sh, outputs in phase4-m4-backup\wsl-out), and on the device VM (Ubuntu 22.04.5, proxies unset). Outputs compared after masking per-run values (times, sequence numbers, IP ids, checksums, ports, pids). Man pages from Ubuntu 24.04 (noble) packages extracted with dpkg-deb -x on the VM (nothing installed). RFC text files downloaded on the author's PC (getrfc4.ps1, phase4-m4-backup\rfc); web pages through WebFetch (summaries). Links: 98 URLs requested from the author's PC (linkcheck4.ps1, m4-linkstatus.txt): 91 200, Cisco 403 x2 and gnu.org x3 opened via WebFetch, GitHub tcp.h 503 read from the cloud shell, nftables 404 was the broken link fixed in 4.5

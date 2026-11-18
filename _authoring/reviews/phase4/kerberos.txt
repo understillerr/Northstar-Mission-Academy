@@ -1,0 +1,20 @@
+REVIEW RECORD kerberos (Lesson 11.3, Kerberos and NTLM)
+DATE: 2026-11-17
+CHECK 1: FIXED facts sourced in this chat: RFC 3962 (4096 iterations, vectors), RFC 4120 (salt, replay cache, errors 7, 24, 34, 37), RFC 1320 vectors, MS-NLMP 3.3.1, 3.3.2, 4.2.4.1.1, clock tolerance 5 minutes, ticket 10 hours, renewal 7 days, deprecated and removed features pages, KB5073381, RC4 detection page, NTLM blog (January 29, 2026), KB5066470, Negotiate, TryIPSPN, setspn -S, w32tm, DC locator, MS-ADTS SRV records, MS-PAC and MS-KILE, the Restrict NTLM setting page. Wrong and fixed: the per-account msDS-SupportedEncryptionTypes exception is Microsoft's recommended option (0x24); the last resort is DefaultDomainSupportedEncTypes on all KDCs, which leaves every account vulnerable. NTLMv1 sentence tightened to KB5066470 (October 13, 2026 Enforce: SSO with NTLMv1-derived credentials over MS-CHAPv2 Wi-Fi, Ethernet and VPN blocked without Credential Guard, typed credentials still work). Computed on the VM: NT('Password') a4f49c40..., NTOWFv2 matches MS-NLMP 4.2.4.1.1, RFC 1320 80-digit vector e33b4ddc..., the 27-character two-block claim
+CHECK 2: PASS Owner's WSL2 Ubuntu 24.04 as learner (phase4-m11-backup\wsl-out\out-11-03-kerberos.txt): 17 blocks, 13 match exactly, 4 create files only
+CHECK 3: PASS answers re-derived; quiz 0:13 1:8 2:6 3:6 (unchanged); module test kerberos 0,1,3 (unchanged)
+CHECK 4: FIXED comments true; no em dash; PC link check 200 (phase4-m11-backup\m11-linkstatus.txt; 102 of 107 URLs 200, the 4 bot-blocked 403s were opened in this chat, cyber.gov.au timed out and is no longer linked); mdrender check 0 broken spans, numbered lists keep their numbers, 0 bad hrefs after the (v=ws.10) fix; minutes 120 plausible; picture added and seen in the Edge print (reviews\phase4\look-2026-11-17-m11)
+CHECK 5: PASS module check, see ad-attacks.txt
+CHECK 6: PASS module carried items closed in ad-attacks.txt
+FIXES:
+- 11-03-kerberos.md: RC4 exception sentence and the KB5073381 Sources line (per-account 0x24 recommended; domain-wide registry value is the last resort)
+- 11-03-kerberos.md: NTLMv1 sentence and the KB5066470 Sources line
+- 11-03-kerberos.quiz.json: Part 7 (4) distractors now real setting names: 'Restrict NTLM: NTLM authentication in this domain', 'Maximum tolerance for computer clock synchronization' (row 18)
+- 11-03-kerberos.md: picture assets/11-03-kerberos-exchange.svg before the teaching KDC
+SOURCES:
+- RC4 exceptions and last resort: https://support.microsoft.com/help/5073381
+- NTLMv1 Enforce: https://support.microsoft.com/help/5066470
+- Restrict NTLM setting names and values: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-restrict-ntlm-ntlm-authentication-in-this-domain
+- RFCs 1320, 3962, 4120 and MS-NLMP, MS-KILE, MS-PAC as listed in the lesson's Sources
+FOR OWNER: none
+VERIFY LATER: none

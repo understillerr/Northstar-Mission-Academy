@@ -1,0 +1,425 @@
+// Renders every app view in node (no DOM) and checks every link the app draws. Prints one JSON line.
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const root = process.argv[1];
+const ctx = { console: console }; vm.createContext(ctx);
+for (const f of ['07_App/academy-data.js', '07_App/course-v3.js', '07_App/app.js'])
+  vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
+vm.runInContext('this.__A = ACADEMY; this.__C = COURSE_V3;', ctx);
+let pc = null;
+const pcFile = path.join(root, '07_App/Local/pc-readiness.js');
+if (fs.existsSync(pcFile)) { ctx.window = ctx; vm.runInContext(fs.readFileSync(pcFile, 'utf8').replace(/^﻿/, ''), ctx); pc = ctx.NORTHSTAR_PC_CHECK || null; }
+const App = ctx.NorthstarApp, A = ctx.__A, C = ctx.__C;
+const out = { errors: [], badLinks: [], badDocs: [], counts: {}, lessonProblems: [], noMarks: [], pure: [] };
+const idx = App.buildIndex(C, A);
+const src = App.dataSources();
+if (!src.A || !src.C) out.errors.push('dataSources() cannot see ACADEMY / COURSE_V3');
+const half = { version: 4, lessons: {} };
+idx.lessons.forEach((l, i) => { if (i % 2 === 0) half.lessons[l.slug] = { read: true }; });
+function mk(progress, fc) { return { idx: idx, A: A, progress: progress, ui: { fc: fc || { deck: 'all', i: 0, flipped: false, order: null } }, pc: pc, now: Date.parse('2026-11-15T21:00:00Z') }; }
+const routes = ['home', 'portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab', 'search/', 'search/phishing', 'search/zzqqxx', 'search/' + encodeURIComponent('least privilege')];
+for (const m of idx.modules) { routes.push('module/' + m.number); if (m.mission.doc) routes.push('mission/' + m.number); }
+for (const l of idx.lessons) if (l.doc) routes.push('lesson/' + l.slug);
+const docKeys = Object.keys(A.docs).filter(k => /^(08_Lessons|02_Capstones|03_Challenges|04_Lab_Toolkit|05_Reference_Library)\//.test(k));
+for (const k of docKeys) routes.push('doc/' + encodeURIComponent(k));
+const seen = {}, checkedLesson = {}; let rendered = 0;
+function checkHtml(route, html) {
+  for (const m of html.matchAll(/href="#([^"]*)"/g)) {
+    const target = m[1].replace(/&amp;/g, '&');
+    if (seen[target] === undefined) seen[target] = App.parseRoute(idx, '#' + target).view !== 'notfound';
+    if (!seen[target]) out.badLinks.push(route + ' -> #' + target);
+  }
+  for (const m of html.matchAll(/data-doc="([^"]+)"/g)) if (!A.docs[m[1]] && !A.docs[(A.documentAliases || {})[m[1]]]) out.badDocs.push(route + ' -> ' + m[1]);
+}
+for (const progress of [App.emptyProgress(), half]) {
+  for (const r of routes) {
+    try {
+      const res = App.renderRoute(mk(progress), '#' + r);
+      if (res.route.view === 'notfound' && r !== 'search/zzqqxx') out.errors.push('route not found: ' + r);
+      if (!res.html || res.html.length < 50) out.errors.push('empty render: ' + r);
+      App.titleFor(idx, res.route);
+      checkHtml(r, res.html);
+      rendered++;
+      if (progress === half) continue;
+      if (res.route.view === 'lesson' && !checkedLesson[res.route.arg]) {
+        checkedLesson[res.route.arg] = true;
+        const l = idx.bySlug[res.route.arg], doc = A.docs[l.doc];
+        const h2 = (doc.html.match(/<h2>/g) || []).length;
+        const cards = (res.html.match(/<section class="card (?!check)/g) || []).length; // S4: section checks are extra cards, counted below
+        const checks = (res.html.match(/<section class="card check"/g) || []).length;
+        const concepts = (res.html.match(/<p class="kicker">Concept \d+ of \d+<\/p>/g) || []).length;
+        const p = [];
+        if (cards !== h2) p.push('cards ' + cards + ' != h2 ' + h2);
+        if (checks !== App.lessonBlocks(idx, l.slug).filter(b => b.kind === 'section').length) p.push('section check cards ' + checks + ' != section checks');
+        if (concepts !== l.concepts.length) p.push('concept cards ' + concepts + ' != concepts ' + l.concepts.length);
+        if (!/class="card answers"/.test(res.html)) p.push('no answers card');
+        if (/>Next: <a /.test(res.html) || /data-doc="[^"]*00_Module_overview\.html">[^<]*overview<\/a><\/p>\s*<p>Next/.test(res.html)) p.push('build nav not removed');
+        if (!/data-action="toggle-read"/.test(res.html) || !/class="pager"/.test(res.html)) p.push('no pager / mark read');
+        if (/<a [^>]*>[^<]*<mark/.test(res.html) || /<code>[^<]*<mark/.test(res.html) || /<pre>(?:(?!<\/pre>)[\s\S])*<mark/.test(res.html)) p.push('mark inside a/code/pre');
+        if (/<mark[^>]*>[^<]*<mark/.test(res.html)) p.push('nested mark');
+        if (p.length) out.lessonProblems.push(l.slug + ': ' + p.join('; '));
+        if (!/<mark class="kt"/.test(res.html)) out.noMarks.push(l.slug);
+      }
+    } catch (e) { out.errors.push(r + ': ' + e.stack.split('\n').slice(0, 2).join(' ')); }
+  }
+}
+for (const m of [{ number: 'all' }].concat(idx.modules)) {
+  for (const flipped of [false, true]) {
+    try { const h = App.views.flashcards(mk(App.emptyProgress(), { deck: m.number, i: 0, flipped: flipped, order: null })); checkHtml('flashcards/' + m.number, h); if (!/class="fc-term"/.test(h)) out.errors.push('flashcard deck ' + m.number + ' empty'); }
+    catch (e) { out.errors.push('flashcards ' + m.number + ': ' + e.message); }
+  }
+}
+// S6: with a second argument "release" (test_release.py on a release package) stop here: every view and flashcard
+// deck above has rendered; the pure-function and progress tests below assume the full working course.
+if (process.argv[2] === 'release') {
+  out.counts = Object.assign(out.counts, { rendered: rendered, routes: routes.length, lessons: idx.lessons.length, modules: idx.modules.length, glossary: C.glossary.length });
+  fs.writeSync(1, JSON.stringify(out) + '\n');
+  process.exit(0);
+}
+// pure functions
+function ok(name, cond) { if (!cond) out.pure.push(name); }
+const s0 = idx.lessons[0].slug, s1 = idx.lessons[1].slug;
+const cp = App.cleanProgress({ version: 4, lessons: { [s0]: { read: true }, 'no-such-lesson': { read: true }, [s1]: { read: 'yes' }, __proto__: { read: true } } }, idx);
+ok('clean keeps a known read lesson', cp.lessons[s0] && cp.lessons[s0].read === true);
+ok('clean drops unknown slugs and non-boolean reads', Object.keys(cp.lessons).length === 1);
+ok('clean rejects other versions', Object.keys(App.cleanProgress({ version: 3, lessons: { [s0]: { read: true } } }, idx).lessons).length === 0);
+ok('clean survives junk', Object.keys(App.cleanProgress('junk', idx).lessons).length === 0 && Object.keys(App.cleanProgress(null, idx).lessons).length === 0);
+const mg = App.mergeProgress(cp, { version: 4, lessons: { [s1]: { read: true } } });
+ok('merge is a union', mg.lessons[s0] && mg.lessons[s1] && Object.keys(mg.lessons).length === 2);
+ok('round trip through JSON', JSON.stringify(App.cleanProgress(JSON.parse(JSON.stringify(mg)), idx)) === JSON.stringify(mg));
+const sr = App.setRead(App.emptyProgress(), s0, true);
+ok('setRead marks and does not mutate', App.isRead(sr, s0) && !App.isRead(App.emptyProgress(), s0));
+ok('setRead false unmarks', !App.isRead(App.setRead(sr, s0, false), s0));
+const st = App.moduleStats(idx.modules[0], sr);
+ok('moduleStats counts', st.read === 1 && st.total === idx.modules[0].lessons.length);
+ok('nextLesson skips read', App.nextLesson(idx, sr).slug === s1 && App.nextLesson(idx, App.emptyProgress()).slug === s0);
+const hl = App.highlightTerms('<p>A threat is near. <a href="x">threat</a> <code>threat</code> threat again.</p>', [['Threat', 'Something bad.']]);
+ok('highlight marks the first plain use only', (hl.match(/<mark/g) || []).length === 1 && /^<p>A <mark class="kt" title="Something bad.">threat<\/mark> is near/.test(hl));
+const hl2 = App.highlightTerms('<p><a href="x">phishing</a> then phishing.</p>', [['Phishing', 'd']]);
+ok('highlight skips links', /<\/a> then <mark class="kt" title="d">phishing<\/mark>\./.test(hl2));
+ok('highlight whole words only', !/<mark/.test(App.highlightTerms('<p>threatening</p>', [['Threat', 'd']])));
+ok('highlight matches the abbreviation', /<mark class="kt" title="d">MFA<\/mark>/.test(App.highlightTerms('<p>Turn on MFA now.</p>', [['Multi-factor authentication (MFA)', 'd']])));
+ok('highlight keeps text', App.highlightTerms('<p>no terms here</p>', [['Threat', 'd']]) === '<p>no terms here</p>');
+const sp = App.splitSections('<h1>T</h1><p>m</p><h2>One</h2><p>a</p><h2><code>Two</code></h2><p>b</p><hr />\n<p><a data-doc="x/00_Module_overview.html">o</a></p>');
+ok('split finds sections', sp.sections.length === 2 && sp.sections[1].heading === 'Two' && sp.head === '<h1>T</h1><p>m</p>');
+ok('dropBuildNav cuts the build nav only', App.dropBuildNav(sp.sections[1].body) === '<p>b</p>' && App.dropBuildNav('<p>x</p><hr /><p>y</p>') === '<p>x</p><hr /><p>y</p>');
+ok('esc', App.esc('<a href="x">&\'') === '&lt;a href=&quot;x&quot;&gt;&amp;&#39;');
+ok('doc route maps lessons', App.routeOfDoc(idx, idx.lessons[0].doc) === 'lesson/' + s0 && App.routeOfDoc(idx, idx.modules[0].overview) === 'module/' + idx.modules[0].number);
+ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === null && App.validPcReport(null, C.lab.tools) === null);
+// Phase 4 P3: the PC & lab setup view names every platform, every package (under its module) and every tool card,
+// and links each first-needed page that has a doc.
+(function () {
+  const lh = App.renderRoute({ idx, A, progress: App.emptyProgress(), ui: {}, pc: null, now: 0 }, '#lab').html, lab = C.lab;
+  const txt = lh.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'");
+  ok('P3 lab view names every platform and download', lab.needs.length >= 10 && lab.needs.every(n => txt.indexOf(n.name) >= 0));
+  ok('P3 lab view lists every package', lab.packages.length >= 100 && lab.packages.every(p => lh.indexOf('<code>' + App.esc(p.name) + '</code>') >= 0));
+  ok('P3 lab view shows every tool card', (lh.match(/class="lab-tool"/g) || []).length === lab.tools.length);
+  const firsts = lab.needs.map(n => n.first).concat(lab.packages.map(p => p.first)).filter(f => f.indexOf('mission-') !== 0 && idx.bySlug[f] && idx.bySlug[f].doc);
+  ok('P3 lab view links first-needed lessons', firsts.length > 0 && firsts.every(f => lh.indexOf('href="#lesson/' + f + '"') >= 0));
+  ok('P3 lab view links the safety guide', lh.indexOf('href="#doc/' + encodeURIComponent('05_Reference_Library/Orientation/01_Safe_Lab_Setup.html') + '"') >= 0);
+})();
+const sr2 = App.searchCourse(idx, 'phishing', 50);
+ok('search finds phishing', sr2.total > 0 && sr2.docs.every(d => d.route));
+// boot() in a fake page: a bare "#route" link must be routed by the app (with <base href="07_App/"> the browser would
+// otherwise load the 07_App folder; S2 click-through bug).
+(function () {
+  const listeners = {}, focused = [];
+  function el(id) { return { id: id, innerHTML: '', textContent: '', value: '', focus: function () { focused.push(id); } }; }
+  const els = { content: el('content'), status: el('status'), 'header-search': el('header-search') };
+  const doc = { title: '', baseURI: 'file:///C:/x/07_App/', getElementById: function (id) { return els[id] || null; },
+    querySelectorAll: function () { return []; }, addEventListener: function (t, f) { listeners[t] = f; } };
+  const store = {};
+  const win = { location: { hash: '' }, localStorage: { getItem: function (k) { return store[k] || null; }, setItem: function (k, v) { store[k] = v; } },
+    scrollTo: function () {}, addEventListener: function () {}, URL: URL };
+  try { App.boot(doc, win); } catch (e) { out.errors.push('boot in fake page: ' + e.message); return; }
+  function click(href, target) {
+    const a = { tagName: 'A', target: target || '', getAttribute: function (n) { return n === 'href' ? href : null; } };
+    const ev = { prevented: false, target: { closest: function (sel) { return sel === 'a' ? a : null; } }, preventDefault: function () { this.prevented = true; } };
+    listeners.click(ev); return ev.prevented;
+  }
+  ok('boot renders home', /Course roadmap/.test(els.content.innerHTML));
+  ok('hash link to a lesson is routed in-app', click('#lesson/' + s0) && win.location.hash === 'lesson/' + s0);
+  ok('hash link to a nav view is routed in-app', click('#portfolio') && win.location.hash === 'portfolio');
+  ok('skip link focuses content', click('#content') && focused.indexOf('content') >= 0 && win.location.hash === 'portfolio');
+  ok('external new-tab link left alone', !click('https://example.com/', '_blank'));
+})();
+// ---- S3: progress shape, export/import, size cap, old-key dump, safe save to the course folder
+(function () {
+  const n0 = idx.modules[0].number, mSeeded = idx.modules.find(m => m.mission.seeded).number;
+  let p = App.setRead(App.emptyProgress(), s0, true);
+  p = App.setNotes(p, s1, 'my note on lesson 2');
+  p = App.startAttempt(p, n0, null, '2026-11-15T21:00:00.000Z');
+  p = App.handInLatest(p, n0);
+  p = App.startAttempt(p, mSeeded, 4242, '2026-11-15T21:05:00.000Z');
+  p.lessons[s0].quiz = { best: 80, last: 60, attempts: 2 };
+  p.modules[n0].test = { best: 90, last: 90, attempts: 1 };
+  const text = App.exportProgress(p), back = App.importProgress(text, idx);
+  const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x);
+  ok('S3 round trip export -> import -> equal', !back.error && canon(back.progress) === canon(p) && Object.keys(back.progress.lessons).length === 2 && Object.keys(back.progress.modules).length === 2);
+  ok('S3 merge with itself changes nothing', canon(App.mergeProgress(p, p)) === canon(p));
+  ok('S3 setters do not mutate', !App.isRead(App.emptyProgress(), s0) && App.attemptsOf(App.emptyProgress(), n0).length === 0);
+  ok('S3 notes cleared when emptied', !App.setNotes(p, s1, '  ').lessons[s1]);
+  ok('S3 mission status', App.missionStatus(p, n0).state === 'handed in' && App.missionStatus(p, mSeeded).state === 'in progress' && App.missionStatus(App.emptyProgress(), n0).state === 'not started');
+  const bad = ['{', '[]', 'null', '"x"', JSON.stringify({ version: 3, lessons: {} }), JSON.stringify({ version: '4', lessons: {} }), JSON.stringify({ version: 4 }), JSON.stringify({ version: 4, lessons: [] }), 'x'.repeat(App.MAX_PROGRESS_BYTES + 1)];
+  ok('S3 bad files rejected', bad.every(t => App.importProgress(t, idx).error));
+  const dirty = App.cleanProgress({ version: 4, lessons: {
+      'no-such-lesson': { read: true }, [s0]: { read: true, quiz: { best: 50, last: 70, attempts: 1 }, notes: 'x'.repeat(App.MAX_NOTE + 1) },
+      [s1]: { quiz: { best: 100, last: 100, attempts: 0 }, notes: 7 } },
+    modules: { '99': { test: { best: 1, last: 1, attempts: 1 } }, [n0]: { mission: { attempts: [
+      { seed: -1, started: '2026-11-15T21:00:00.000Z', status: 'started' }, { seed: null, started: 'yesterday', status: 'started' },
+      { seed: null, started: '2026-11-15T21:00:00.000Z', status: 'done' }, { seed: 7, started: '2026-11-15T21:00:00.000Z', status: 'handed-in', extra: 1 }] } } } }, idx);
+  ok('S3 unknown slugs and modules dropped', !dirty.lessons['no-such-lesson'] && !dirty.modules['99']);
+  ok('S3 bad types dropped', JSON.stringify(dirty.lessons) === JSON.stringify({ [s0]: { read: true } }) &&
+    JSON.stringify(dirty.modules) === JSON.stringify({ [n0]: { mission: { attempts: [{ seed: 7, started: '2026-11-15T21:00:00.000Z', status: 'handed-in' }] } } }));
+  let many = App.emptyProgress();
+  for (let i = 0; i < App.MAX_ATTEMPTS + 5; i++) many = App.startAttempt(many, n0, i, new Date(Date.UTC(2026, 10, 15, 0, i)).toISOString());
+  ok('S3 attempts capped at the latest ' + App.MAX_ATTEMPTS, App.attemptsOf(many, n0).length === App.MAX_ATTEMPTS && App.attemptsOf(many, n0)[0].seed === 5);
+  // worst case: every lesson read, scored, full notes in 3-byte characters; every module full of attempts
+  const big = App.emptyProgress(), note = '€'.repeat(App.MAX_NOTE);
+  for (const l of idx.lessons) big.lessons[l.slug] = { read: true, quiz: { best: 100, last: 99, attempts: 100000 }, notes: note };
+  for (const m of idx.modules) { big.modules[m.number] = { test: { best: 100, last: 99, attempts: 100000 }, mission: { attempts: [] } };
+    for (let i = 0; i < App.MAX_ATTEMPTS; i++) big.modules[m.number].mission.attempts.push({ seed: 2147483647 - i, started: new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString(), status: 'handed-in' }); }
+  const bigText = App.exportProgress(big), bytes = Buffer.byteLength(bigText, 'utf8');
+  out.counts.worstCaseBytes = bytes;
+  ok('S3 worst-case progress fits the file cap (' + bytes + ' bytes)', bytes <= App.MAX_PROGRESS_BYTES && !App.importProgress(bigText, idx).error && JSON.stringify(App.importProgress(bigText, idx).progress) === JSON.stringify(App.cleanProgress(big, idx)));
+  ok('S3 note cap applied by setNotes', App.notesOf(App.setNotes(App.emptyProgress(), s0, 'y'.repeat(App.MAX_NOTE + 50)), s0).length === App.MAX_NOTE);
+  // Fill-in tables (November 17, 2026)
+  {
+    const page = '<p>x</p><table>\n<thead>\n<tr>\n<th>Risk</th>\n<th>Score &amp; why</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>A</td>\n<td><strong>4</strong></td>\n</tr>\n<tr>\n<td>B</td>\n<td></td>\n</tr>\n</tbody>\n</table><table>\n<thead>\n<tr>\n<th>K</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>v</td>\n</tr>\n</tbody>\n</table>';
+    const view = App.fillTables(page, {}, 'lesson:' + s0);
+    ok('T1 only a table with an empty cell is editable; a full table stays locked and untouched', (view.match(/<div class="tbl/g) || []).length === 1 &&
+      view.indexOf('data-tbl="lesson:' + s0 + '|0"') > 0 && view.indexOf('data-tbl="lesson:' + s0 + '|1"') < 0 && view.indexOf(page.slice(page.lastIndexOf('<table>'))) > 0 &&
+      App.isFillIn(page.slice(0, page.indexOf('</table>') + 8)) && !App.isFillIn(page.slice(page.lastIndexOf('<table>'))));
+    ok('T2 header text read like the browser reads it', JSON.stringify(App.tableHeader(page.slice(page.indexOf('<table>'), page.indexOf('</table>') + 8))) === JSON.stringify(['Risk', 'Score & why']));
+    ok('T3 a fill-in table is editable at once (no button), keeping its markup', (view.match(/contenteditable="true"/g) || []).length === 4 && view.indexOf('<strong>4</strong>') > 0 && view.indexOf('tbl-edit') < 0);
+    let tp = App.setTable(App.emptyProgress(), 'lesson:' + s0, 0, ['Risk', 'Score & why'], [['A', '4 <b>x</b>'], ['B', '']]);
+    const savedView = App.fillTables(page, App.tablesOf(tp, 'lesson:' + s0), 'lesson:' + s0);
+    ok('T4 saved rows replace the body, escaped', savedView.indexOf('&lt;b&gt;x&lt;/b&gt;') > 0 && savedView.indexOf('<b>x') < 0 && (savedView.match(/<tr>/g) || []).length === 5 && savedView.indexOf('show under My work') > 0);
+    const moved = App.setTable(App.emptyProgress(), 'lesson:' + s0, 0, ['Old header', 'x'], [['A', 'B']]);
+    ok('T5 a saved table whose header changed is not shown', App.fillTables(page, App.tablesOf(moved, 'lesson:' + s0), 'lesson:' + s0).indexOf('Old header') < 0);
+    ok('T6 tables survive cleanProgress and JSON', JSON.stringify(App.cleanProgress(JSON.parse(App.exportProgress(tp)), idx)) === JSON.stringify(tp));
+    tp = App.setTable(tp, 'mission:' + n0, 1, ['K'], [['done']]);
+    ok('T7 Mission tables live under the module', App.tablesOf(tp, 'mission:' + n0)['1'].r[0][0] === 'done' && JSON.stringify(App.cleanProgress(JSON.parse(App.exportProgress(tp)), idx)) === JSON.stringify(tp));
+    ok('T8 clearing the last table removes the record', !App.setTable(App.setTable(App.emptyProgress(), 'lesson:' + s1, 0, ['K'], [['v']]), 'lesson:' + s1, 0, null, null).lessons[s1]);
+    ok('T9 over the caps: refused, nothing changed', App.setTable(App.emptyProgress(), 'lesson:' + s0, 0, ['K'], [['y'.repeat(App.MAX_TABLE_TEXT + 1)]]) === null &&
+      App.setTable(App.emptyProgress(), 'lesson:' + s0, 0, ['K'], Array.from({ length: App.MAX_TABLE_ROWS + 1 }, () => ['r'])) === null);
+    const junk = App.cleanProgress({ version: 4, lessons: { [s0]: { tables: { '0': { h: ['a', 'b'], r: [['1']] }, 'x': { h: ['a'], r: [['1']] }, '1': { h: [], r: [] }, '2': { h: ['a'], r: [[5]] }, '3': { h: ['a'], r: [['ok']] } } } } }, idx);
+    ok('T10 bad tables dropped, good kept', JSON.stringify(junk.lessons[s0]) === JSON.stringify({ tables: { '3': { h: ['a'], r: [['ok']] } } }));
+    const a = App.setTable(App.emptyProgress(), 'lesson:' + s0, 0, ['K'], [['mine']]), bb = App.setTable(App.setTable(App.emptyProgress(), 'lesson:' + s0, 0, ['K'], [['theirs']]), 'lesson:' + s0, 1, ['Q'], [['other']]);
+    const mg2 = App.mergeProgress(a, bb);
+    ok('T11 merge: this browser wins per table, the other copy fills the rest', App.tablesOf(mg2, 'lesson:' + s0)['0'].r[0][0] === 'mine' && App.tablesOf(mg2, 'lesson:' + s0)['1'].r[0][0] === 'other');
+    ok('T12 module page tables escape markup and keep line breaks', App.tableHtml(['<A>'], [['a\nb']]) === '<table><thead><tr><th>&lt;A&gt;</th></tr></thead><tbody><tr><td>a<br>b</td></tr></tbody></table>');
+    const m0 = idx.byModule[n0];
+    ok('T13 module page: empty when nothing is filled in', App.moduleWorkPage(idx, App.emptyProgress(), m0) === '');
+    const mine = App.setNotes(App.setTable(App.setTable(App.emptyProgress(), 'lesson:' + m0.lessons[0].slug, 0, ['K'], [['<script>x</script>']]), 'mission:' + n0, 0, ['M'], [['m']]), m0.lessons[0].slug, 'n & b');
+    const wp = App.moduleWorkPage(idx, mine, m0);
+    ok('T14 module page: lesson notes and tables, Mission tables, all escaped', wp.indexOf('Lesson ' + m0.lessons[0].number) > 0 && wp.indexOf('&lt;script&gt;') > 0 && wp.indexOf('<script>') < 0 &&
+      wp.indexOf('n &amp; b') > 0 && wp.indexOf(m0.mission.title) > 0 && wp.indexOf(String.fromCharCode(0x2014)) < 0);
+    const mv = App.renderRoute({ idx: idx, A: A, progress: mine, ui: { fc: { deck: 'all', i: 0, flipped: false, order: null } }, pc: pc }, '#module/' + n0).html;
+    const mv0 = App.renderRoute({ idx: idx, A: A, progress: App.emptyProgress(), ui: { fc: { deck: 'all', i: 0, flipped: false, order: null } }, pc: pc }, '#module/' + n0).html;
+    ok('T17 module page in the app shows My work with links back, and says Nothing yet when empty', mv.indexOf('id="my-work"') > 0 && mv.indexOf('href="#lesson/' + m0.lessons[0].slug + '"') > 0 &&
+      mv.indexOf('&lt;script&gt;') > 0 && mv.indexOf('<script>x') < 0 && mv0.indexOf('Nothing yet') > 0);
+    ok('T18 no Copy table button: work stays in the course', view.indexOf('tbl-copy') < 0);
+    // every lesson and Mission page: one Fill in wrapper per table, and the page still renders when every table is being edited
+    let wrapped = 0, tablesSeen = 0, fillIn = 0;
+    for (const l of idx.lessons) {
+      if (!l.doc) continue;
+      const tabs = A.docs[l.doc].html.match(/<table>[\s\S]*?<\/table>/g) || [], n = tabs.filter(App.isFillIn).length;
+      tablesSeen += tabs.length; fillIn += n;
+      const v = App.renderRoute({ idx: idx, A: A, progress: App.emptyProgress(), ui: { fc: { deck: 'all', i: 0, flipped: false, order: null } }, pc: pc }, '#lesson/' + l.slug).html;
+      const got = (v.match(/<div class="tbl/g) || []).length;
+      wrapped += got;
+      if (got !== n) out.pure.push('T15 ' + l.slug + ': ' + n + ' fill-in tables, ' + got + ' editable');
+    }
+    out.counts.fillTables = fillIn; out.counts.lessonTables = tablesSeen;
+    ok('T15 exactly the fill-in tables are editable; the rest stay locked', tablesSeen > fillIn && wrapped === fillIn);
+    // Mission hand-ins written in the app (November 17, 2026)
+    const md = 'x\n\n## What to hand in\n\nIntro:\n\n1. **A table** with: a.\n\n    | Item | Value |\n    | --- | --- |\n    | One |  |\n\n2. **Evidence note.** Text\n   more text\n- `answer.json` and output\n3. **For Part 2:** the scan\n\n**Portfolio record.** not an item\n\n## Check your work\n\n- not an item\n';
+    const hiItems = App.handinItems(md);
+    ok('H1 hand-in items: one per top-level item, labels, table flag, stops at the next paragraph and heading', JSON.stringify(hiItems) === JSON.stringify([
+      { label: 'A table', table: true }, { label: 'Evidence note', table: false }, { label: 'answer.json and output', table: false }, { label: 'For Part 2: the scan', table: false }]));
+    let missingItems = [];
+    for (const m of idx.modules) if (m.mission.doc && !App.handinItems(A.docs[m.mission.doc].text).length) missingItems.push(m.number);
+    ok('H2 every Mission has hand-in items' + (missingItems.length ? ' (none in ' + missingItems.join(', ') + ')' : ''), !missingItems.length);
+    let hp = App.setHandin(App.emptyProgress(), n0, 1, 'my <b>note</b>');
+    ok('H3 hand-in text saved under the module and survives cleanProgress', App.handinOf(hp, n0)['1'] === 'my <b>note</b>' && JSON.stringify(App.cleanProgress(JSON.parse(App.exportProgress(hp)), idx)) === JSON.stringify(hp));
+    ok('H4 emptying a box removes it; over the cap is refused', !App.setHandin(hp, n0, 1, '  ').modules[n0] && App.setHandin(hp, n0, 0, 'z'.repeat(App.MAX_HANDIN_TEXT)) === null);
+    ok('H10 a box that would pass the cap is refused instead of dropping another box', App.setHandin(hp, n0, 0, 'z'.repeat(App.MAX_HANDIN_TEXT - 5)) === null);
+    const two = App.setTable(App.emptyProgress(), 'lesson:' + s0, 1, ['K'], [['keep me']]);
+    ok('T19 a table that would pass the cap is refused instead of dropping another table', App.setTable(two, 'lesson:' + s0, 0, ['K'], [['y'.repeat(App.MAX_TABLE_TEXT - 2)]]) === null);
+    const mvw = App.renderRoute({ idx: idx, A: A, progress: hp, ui: { fc: { deck: 'all', i: 0, flipped: false, order: null } }, pc: pc }, '#mission/' + n0).html;
+    const m0b = idx.byModule[n0], cnt = App.handinItems(A.docs[m0b.mission.doc].text).length;
+    ok('H5 Mission page: hand-in card after What to hand in, one box per item, text escaped', mvw.indexOf('id="my-handin"') > mvw.indexOf('What to hand in') && (mvw.match(/data-handin="/g) || []).length === cnt &&
+      mvw.indexOf('my &lt;b&gt;note&lt;/b&gt;</textarea>') > 0);
+    const hmd = App.handinMarkdown(idx, App.setTable(hp, 'mission:' + n0, 0, ['Item', 'Value'], [['Host OS', 'Windows 11 | Pro']]), m0b);
+    ok('H6 hand-in file: every item heading, the written box, unwritten ones marked, Mission tables as Markdown', hmd.indexOf('# ' + m0b.mission.title + ' hand-in') === 0 && hmd.indexOf('## 2. ') > 0 &&
+      hmd.indexOf('my <b>note</b>') > 0 && hmd.indexOf('(not written yet)') > 0 && hmd.indexOf('| Host OS | Windows 11 \\| Pro |') > 0 && App.handinMarkdown(idx, App.emptyProgress(), m0b) === '');
+    ok('H7 file name', App.handinFile(idx.byModule['1'] || m0b).indexOf('mission-') === 0 && /-hand-in\.md$/.test(App.handinFile(m0b)));
+    const mvm = App.renderRoute({ idx: idx, A: A, progress: hp, ui: { fc: { deck: 'all', i: 0, flipped: false, order: null } }, pc: pc }, '#module/' + n0).html;
+    ok('H8 module My work shows the hand-in', mvm.indexOf('hand-in</a></h3>') > 0 && mvm.indexOf('my &lt;b&gt;note') > 0);
+    const hm = App.mergeProgress(App.setHandin(App.emptyProgress(), n0, 0, 'mine'), App.setHandin(App.setHandin(App.emptyProgress(), n0, 0, 'theirs'), n0, 2, 'other'));
+    ok('H9 merge: this browser wins per box', App.handinOf(hm, n0)['0'] === 'mine' && App.handinOf(hm, n0)['2'] === 'other');
+    // worst case with tables: the S3 worst case plus every page's tables full of 3-byte characters
+    const bigT = JSON.parse(JSON.stringify(big)), cell = '€'.repeat(App.MAX_TABLE_TEXT);
+    for (const l of idx.lessons) if (l.doc && (A.docs[l.doc].html.match(/<table>[\s\S]*?<\/table>/g) || []).some(App.isFillIn)) bigT.lessons[l.slug].tables = { '0': { h: ['h'], r: [[cell]] } };
+    for (const m of idx.modules) if (m.mission.doc && (A.docs[m.mission.doc].html.match(/<table>[\s\S]*?<\/table>/g) || []).some(App.isFillIn)) bigT.modules[m.number].tables = { '0': { h: ['h'], r: [[cell]] } };
+    for (const m of idx.modules) bigT.modules[m.number].handin = { '0': '€'.repeat(App.MAX_HANDIN_TEXT) };
+    const bigTText = App.exportProgress(bigT), tbytes = Buffer.byteLength(bigTText, 'utf8');
+    out.counts.worstCaseBytesWithTables = tbytes;
+    ok('T16 worst-case progress with full tables and hand-ins fits the file cap (' + tbytes + ' bytes)', tbytes <= App.MAX_PROGRESS_BYTES && !App.importProgress(bigTText, idx).error &&
+      JSON.stringify(App.importProgress(bigTText, idx).progress) === JSON.stringify(App.cleanProgress(bigT, idx)));
+  }
+  // old app keys
+  const kv = { 'northstar-complete-curriculum-v2': '{"a":1}', 'northstar-seed': '12', 'northstar-progress-v4': '{}', 'other-app': 'x' };
+  const store = { length: 4, key: i => Object.keys(kv)[i], getItem: k => kv[k] };
+  const dump = App.oldProgressDump(store, '2026-11-15T21:00:00.000Z');
+  ok('S3 old progress dump: every old northstar-* key, values unchanged, not the v4 key', dump.count === 2 && dump.file.keys['northstar-complete-curriculum-v2'] === '{"a":1}' && dump.file.keys['northstar-seed'] === '12' && !dump.file.keys['northstar-progress-v4'] && !dump.file.keys['other-app']);
+  // every view still renders with the full S3 shape
+  for (const r of ['home', 'portfolio', 'progress', 'module/' + n0, 'mission/' + n0, 'mission/' + mSeeded, 'lesson/' + s0, 'lesson/' + s1]) {
+    try { const h = App.renderRoute(mk(p), '#' + r).html; checkHtml('s3 ' + r, h); rendered += 0; } catch (e) { out.errors.push('S3 render ' + r + ': ' + e.message); }
+  }
+  const lh = App.renderRoute(mk(p), '#lesson/' + s1).html, mh = App.renderRoute(mk(p), '#mission/' + mSeeded).html, ph = App.renderRoute(mk(p), '#portfolio').html;
+  ok('S3 lesson shows saved notes', /data-notes="[^"]+"[^>]*>my note on lesson 2<\/textarea>/.test(lh));
+  ok('S3 lesson notes box is not counted as a section card', !/<section class="card mynotes/.test(lh));
+  ok('S3 Mission page shows attempts, seed and hand-in folder', /seed <code>4242<\/code>/.test(mh) && /data-action="mission-handin"/.test(mh) && mh.indexOf('06_My_Work\\' + App.handInFolder(idx.byModule[mSeeded]) + '\\') >= 0);
+  ok('S3 portfolio shows per-module status', /1 of 30 handed in/.test(ph) && /handed in 2026-11-15/.test(ph) && /in progress 2026-11-15/.test(ph) && (ph.match(/06_My_Work\\/g) || []).length === 30);
+  ok('S3 hand-in folders are the 30 lesson folders', new Set(idx.modules.map(App.handInFolder)).size === 30 && idx.modules.every(m => m.overview === '08_Lessons/' + App.handInFolder(m) + '/00_Module_overview.html'));
+})();
+
+// Owner's S2 note: key-term definitions must show in a readable popout, not only the small native tooltip.
+(function () {
+  const css = fs.readFileSync(path.join(root, '07_App/app.css'), 'utf8'), js = fs.readFileSync(path.join(root, '07_App/app.js'), 'utf8');
+  const rule = (css.match(/\.kt-pop \{[^}]*\}/) || [''])[0], fsz = /font-size: ([0-9.]+)rem/.exec(rule);
+  ok('key-term popout styled at body size or larger', !!fsz && parseFloat(fsz[1]) >= 1 && /position: absolute/.test(rule));
+  ok('key-term popout wired (title moved to data-def, click and keyboard open it)', /removeAttribute\('title'\)/.test(js) && /closest\('mark\.kt'\)/.test(js) && /e\.key === 'Enter'/.test(js));
+})();
+// fake File System Access API (in memory), to test the safe save without a browser
+function fakeDir(name, files, opts) {
+  opts = opts || {};
+  const dirs = {}, reads = {};
+  function fh(n) {
+    return {
+      getFile: async function () { reads[n] = (reads[n] || 0) + 1; if (opts.changeOnRead && opts.changeOnRead[n] === reads[n]) files[n] = 'CHANGED BY SOMEONE ELSE'; const t = files[n]; return { size: Buffer.byteLength(t), text: async () => t }; },
+      createWritable: async function () { let buf = ''; return { write: async t => { buf += t; }, close: async () => { files[n] = buf; }, abort: async () => {} }; }
+    };
+  }
+  return { name: name, files: files, dirs: dirs,
+    getFileHandle: async function (n, o) { if (!(n in files)) { if (!(o && o.create)) { const e = new Error('nf'); e.name = 'NotFoundError'; throw e; } files[n] = ''; } return fh(n); },
+    getDirectoryHandle: async function (n, o) { if (!dirs[n]) { if (!(o && o.create)) { const e = new Error('nf'); e.name = 'NotFoundError'; throw e; } dirs[n] = fakeDir(n, {}); } return dirs[n]; } };
+}
+const locks = { held: [], request: async function (n, fn) { this.held.push(n); return fn(); } };
+async function folderTests() {
+  const p = App.setNotes(App.setRead(App.emptyProgress(), s0, true), s0, 'note');
+  const w1 = fakeDir('06_My_Work', {});
+  const r1 = await App.saveProgressToFolder(w1, p, idx, locks);
+  ok('S3 save writes progress.json exactly', w1.files['progress.json'] === App.exportProgress(p) && !r1.unchanged);
+  ok('S3 save makes the 30 hand-in folders', Object.keys(w1.dirs).length === 30 && idx.modules.every(m => w1.dirs[App.handInFolder(m)]));
+  ok('S3 save takes a Web Lock on the file', locks.held.indexOf('northstar-file:06_My_Work/progress.json') >= 0);
+  const r2 = await App.saveProgressToFolder(w1, p, idx, locks);
+  ok('S3 save again: unchanged', r2.unchanged && w1.files['progress.json'] === App.exportProgress(p));
+  const other = App.setRead(App.emptyProgress(), s1, true);
+  const r3 = await App.saveProgressToFolder(w1, other, idx, locks);
+  ok('S3 save merges the folder copy first', App.isRead(r3.progress, s0) && App.isRead(r3.progress, s1) && App.notesOf(r3.progress, s0) === 'note' && w1.files['progress.json'] === App.exportProgress(r3.progress));
+  const w2 = fakeDir('06_My_Work', { 'progress.json': 'my own file, not progress' });
+  let refused = false; try { await App.saveProgressToFolder(w2, p, idx, locks); } catch (e) { refused = /not a progress file/.test(e.message); }
+  ok('S3 save refuses to overwrite a non-progress progress.json', refused && w2.files['progress.json'] === 'my own file, not progress');
+  const w3 = fakeDir('06_My_Work', { 'x.json': 'A' }, { changeOnRead: { 'x.json': 2 } });
+  let raced = false; try { await App.safeWrite(w3, 'x.json', 'NEW', 'A', locks); } catch (e) { raced = /changed while saving/.test(e.message); }
+  ok('S3 safe save refuses when the file changes between check and write', raced && w3.files['x.json'] === 'CHANGED BY SOMEONE ELSE');
+  const w4 = fakeDir('06_My_Work', { 'x.json': 'B' });
+  let stale = false; try { await App.safeWrite(w4, 'x.json', 'NEW', 'A', locks); } catch (e) { stale = /changed while saving/.test(e.message); }
+  ok('S3 safe save refuses a stale baseline', stale && w4.files['x.json'] === 'B');
+  let nolock = false; try { await App.safeWrite(fakeDir('d', {}), 'x.json', 'NEW', null, null); } catch (e) { nolock = /Web Locks/.test(e.message); }
+  ok('S3 safe save needs Web Locks', nolock);
+  const root = fakeDir('Course', {}); root.dirs['07_App'] = fakeDir('07_App', {}); root.dirs['06_My_Work'] = fakeDir('06_My_Work', {});
+  let wrong = false; try { await App.myWorkDir(fakeDir('Desktop', {})); } catch (e) { wrong = /Pick the course folder/.test(e.message); }
+  ok('S3 folder pick: course root or 06_My_Work only', (await App.myWorkDir(root)) === root.dirs['06_My_Work'] && (await App.myWorkDir(w1)) === w1 && wrong);
+}
+// ------------------------------------------------------------------ S4: section checks, Try it boxes, module tests
+(function s4() {
+  const N = App.normalize, G = App.gradeItem;
+  ok('S4 normalize: case, spaces, curly quotes, outer quotes, trailing stop', N('  The  CIA Triad. ') === 'the cia triad' && N('“admin”') === 'admin' &&
+    N('it’s') === "it's" && N('CVE-2017-5638') === 'cve-2017-5638' && N('"25/25"') === '25/25');
+  ok('S4 normalize keeps what matters', N('20') !== N('2 0') && N('3') !== N('3.5') && N('') === '' && N(null) === '' && N('10.0.2.15') === '10.0.2.15');
+  const chq = { type: 'choice', prompt: 'p', options: ['a', 'b', 'c'], answer: 1, explanation: 'E-choice' };
+  const fiq = { type: 'fill', prompt: 'p', accepted: ['CIA triad', 'CIA'], explanation: 'E-fill' };
+  const fmq = { type: 'format', prompt: 'p', pattern: '^[0-9]{1,3}(\\.[0-9]{1,3}){3}$', example: '10.0.2.15', explanation: 'E-format' };
+  const sfq = { type: 'self', prompt: 'p', expected: 'X-expected', explanation: 'E-self' };
+  ok('S4 choice: right index only', G(chq, '1').correct && G(chq, 1).correct && !G(chq, '0').correct && !G(chq, '').correct && !G(chq, '').answered && !G(chq, undefined).answered);
+  ok('S4 fill: accepted answers after normalize, nothing else', G(fiq, 'cia TRIAD.').correct && G(fiq, '"CIA"').correct && !G(fiq, 'triad').correct && !G(fiq, 'the cia triad').correct && !G(fiq, '   ').answered);
+  ok('S4 format: shape only, never graded', G(fmq, '192.168.1.20').formatOk && !G(fmq, 'my ip').formatOk && G(fmq, '192.168.1.20').graded === false && G(fmq, '1.2.3.4').correct === null);
+  ok('S4 self-check: never graded', G(sfq, 'anything').graded === false && G(sfq, 'anything').correct === null);
+  const sb = App.scoreBlock([chq, fiq, chq, fmq, sfq], { 0: '1', 1: 'cia', 2: '0', 3: '1.2.3.4', 4: 'x' });
+  ok('S4 partial: 2 of 3 auto-graded correct; format and self not counted', sb.correct === 2 && sb.total === 3);
+  const blk = { id: 'q|x|t|0', kind: 'tryit', key: 'Try it', items: [chq, fiq, fmq, sfq] };
+  const before = App.quizBlock(blk, null, idx), after = App.quizBlock(blk, { resp: { 0: '1' }, done: true, score: App.scoreBlock(blk.items, { 0: '1' }) }, idx);
+  ok('S4 explanations and answers hidden before submit', !/E-choice|E-fill|E-format|E-self|X-expected|Answer:|Accepted:/.test(before) && /data-action="quiz-submit"/.test(before));
+  ok('S4 explanations shown after submit', ['E-choice', 'E-fill', 'E-format', 'E-self', 'X-expected'].every(t => after.indexOf(t) >= 0) &&
+    /1 of 2 auto-graded answers correct \(50%\)/.test(after) && /data-action="quiz-reset"/.test(after) && !/data-action="quiz-submit"/.test(after));
+  ok('S4 Try it labels: format and self never shown as auto-graded', (before.match(/qkind auto/g) || []).length === 2 &&
+    /qkind format[^<]*Format check only/.test(before) && /qkind self[^<]*Self-check/.test(before));
+  // every answer in the real files grades correct with the app's own grader, and no wrong option does
+  const qz = C.quizzes || {}, items = [];
+  for (const s of Object.keys(qz)) for (const part of ['sections', 'tryit']) for (const k of Object.keys(qz[s][part] || {})) qz[s][part][k].forEach(it => items.push(it));
+  for (const m of idx.modules) (m.test || []).forEach(it => items.push(it));
+  const badAns = items.filter(it => {
+    if (it.type === 'choice') return !G(it, String(it.answer)).correct || it.options.some((o, j) => j !== it.answer && G(it, String(j)).correct);
+    if (it.type === 'fill') { const ns = it.accepted.map(N); return ns.some(x => !x) || new Set(ns).size !== ns.length || it.accepted.some(a => !G(it, a).correct); }
+    if (it.type === 'format') return !G(it, it.example).formatOk;
+    return it.type !== 'self';
+  });
+  ok('S4 every real answer grades correct with the app grader', badAns.length === 0);
+  out.counts.quizItems = items.length;
+  // the pilot lesson: checks in place, scores into progress
+  const correctResp = b => { const r = {}; b.items.forEach((it, i) => { r[i] = it.type === 'choice' ? String(it.answer) : it.type === 'fill' ? it.accepted[0] : it.type === 'format' ? it.example : 'my notes'; }); return r; };
+  for (const slug of Object.keys(qz)) {
+    const blocks = App.lessonBlocks(idx, slug), ui = { fc: { deck: 'all', i: 0, flipped: false, order: null } };
+    const sec = blocks.filter(b => b.kind === 'section'), tri = blocks.filter(b => b.kind === 'tryit');
+    const h0 = App.renderRoute({ idx, A, progress: App.emptyProgress(), ui, pc, now: 0 }, '#lesson/' + slug).html;
+    const cards = h0.split('<section class="card ').slice(1);
+    const placed = cards.every((c, j) => !c.startsWith('check') || (j > 0 && cards[j - 1].startsWith('concept') &&
+      c.indexOf('Check: ' + App.esc(cards[j - 1].match(/<h2>([\s\S]*?)<\/h2>/)[1].replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'))) >= 0));
+    const tryCard = cards.filter(c => c.startsWith('try"'))[0] || '';
+    ok('S4 ' + slug + ': one check right after each concept section', placed && cards.filter(c => c.startsWith('check')).length === sec.length && sec.length === (idx.bySlug[slug].concepts || []).length);
+    ok('S4 ' + slug + ': Try it boxes inside the Try it card', tryCard.indexOf('tryit-boxes') >= 0 && (tryCard.match(/<form class="quiz/g) || []).length === tri.length && tri.length > 0);
+    // S5 M3 (Owner): each Part's boxes sit right under that Part: after its lead-in, before the next Part's lead-in.
+    const leads = [...tryCard.matchAll(/<p><strong>([\s\S]*?)<\/strong>/g)].map(m => ({ at: m.index, label: App.partLabel(m[1]) })).filter(x => x.label);
+    const forms = [...tryCard.matchAll(/<form class="quiz[^"]*" data-quiz="([^"]+)"/g)].map(m => ({ at: m.index, id: m[1] }));
+    const underPart = tri.every(b => {
+      if (b.key === 'Try it') return leads.length === 0;
+      const i = leads.findIndex(x => App.partKey(x.label) === App.partKey(b.key)), f = forms.find(x => x.id === App.esc(b.id));
+      return i >= 0 && !!f && f.at > leads[i].at && (i + 1 >= leads.length || f.at < leads[i + 1].at);
+    });
+    ok('S5 ' + slug + ': each Try it Part\'s boxes sit under that Part', underPart);
+    ok('S4 ' + slug + ': not scored before submit', /Lesson checks: no score saved yet/.test(h0) && (h0.match(/data-action="quiz-submit"/g) || []).length === blocks.length);
+    let pr = App.emptyProgress(), early = false, r = null;
+    blocks.forEach((b, i) => { r = App.submitBlock(idx, pr, ui, b.id, correctResp(b)); if (i < blocks.length - 1 && r.saved !== null) early = true; pr = r.progress; });
+    ok('S4 ' + slug + ': lesson score saved only after every block, 100 when all right', !early && r.saved === 100 && JSON.stringify(pr.lessons[slug].quiz) === '{"best":100,"last":100,"attempts":1}');
+    r = App.submitBlock(idx, pr, ui, blocks[0].id, {}); pr = r.progress;
+    const q2 = pr.lessons[slug].quiz;
+    ok('S4 ' + slug + ': resubmit keeps best, updates last, counts attempts', r.saved < 100 && q2.best === 100 && q2.last === r.saved && q2.attempts === 2);
+    ok('S4 ' + slug + ': saved score survives cleanProgress', JSON.stringify(App.cleanProgress(JSON.parse(JSON.stringify(pr)), idx)) === JSON.stringify(pr));
+    const h1 = App.renderRoute({ idx, A, progress: pr, ui, pc, now: 0 }, '#lesson/' + slug).html;
+    ok('S4 ' + slug + ': page shows the saved score and feedback', /Lesson checks: best 100%, last \d+% \(2 attempts\)/.test(h1) && /Not answered/.test(h1) && /class="fb ok"/.test(h1));
+  }
+  for (const m of idx.modules) {
+    const mb = App.moduleBlock(idx, m.number);
+    if (!mb) continue;
+    const ui = {}, h0 = App.renderRoute({ idx, A, progress: App.emptyProgress(), ui, pc, now: 0 }, '#module/' + m.number).html;
+    ok('S4 module ' + m.number + ': test card before the Mission card', h0.indexOf('id="module-test"') >= 0 && h0.indexOf('id="module-test"') < h0.indexOf('card handin') && /Submit test/.test(h0) && /Module test: no score saved yet/.test(h0));
+    const resp = {}; mb.items.forEach((it, i) => { if (i % 2 === 0) resp[i] = it.type === 'choice' ? String(it.answer) : it.accepted[0]; });
+    const want = Math.round(100 * Math.ceil(mb.items.length / 2) / mb.items.length);
+    let r = App.submitBlock(idx, App.emptyProgress(), ui, mb.id, resp);
+    ok('S4 module ' + m.number + ': partial score saved to modules.' + m.number + '.test', r.saved === want && JSON.stringify(r.progress.modules[m.number].test) === JSON.stringify({ best: want, last: want, attempts: 1 }));
+    const p1 = r.progress;
+    r = App.submitBlock(idx, p1, ui, mb.id, correctResp(mb));
+    ok('S4 module ' + m.number + ': retake keeps best and survives clean and merge', r.progress.modules[m.number].test.best === 100 && r.progress.modules[m.number].test.attempts === 2 &&
+      JSON.stringify(App.cleanProgress(JSON.parse(JSON.stringify(r.progress)), idx)) === JSON.stringify(r.progress) &&
+      App.mergeProgress(p1, r.progress).modules[m.number].test.best === 100);
+    out.counts.moduleTests = (out.counts.moduleTests || 0) + 1;
+  }
+  out.counts.quizLessons = Object.keys(qz).length;
+})();
+folderTests().catch(e => out.errors.push('S3 folder tests: ' + e.stack.split('\n').slice(0, 2).join(' '))).then(function () {
+out.counts = Object.assign(out.counts, { rendered: rendered, routes: routes.length, lessons: idx.lessons.length, modules: idx.modules.length, glossary: C.glossary.length, tools: C.lab.tools.length, pc: !!pc, noMarks: out.noMarks.length, searchPhishing: sr2.total });
+console.log(JSON.stringify(out));
+});
