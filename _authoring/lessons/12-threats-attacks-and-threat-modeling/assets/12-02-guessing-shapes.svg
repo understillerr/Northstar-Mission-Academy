@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Three shapes of online guessing from the lesson's auth log. Brute force: one source, 203.0.113.50, tries one account, dana, 8 times. Spraying: one source, 198.51.100.23, tries 7 accounts once each. Credential stuffing: 6 sources in 192.0.2.0/24 try 6 accounts once each with real leaked pairs, and one succeeds for jlee.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="380" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Brute force, spraying and stuffing: who tries what, and how often</text>
+<text x="160" y="66" font-size="15" text-anchor="middle" font-weight="bold" fill="#b42318">Brute force</text>
+<text x="450" y="66" font-size="15" text-anchor="middle" font-weight="bold" fill="#b54708">Password spraying</text>
+<text x="740" y="66" font-size="15" text-anchor="middle" font-weight="bold" fill="#5925dc">Credential stuffing</text>
+<rect x="30" y="84" width="260" height="46" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="160.0" y="103.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">one source</text>
+<text x="160.0" y="121.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">203.0.113.50</text>
+<rect x="30" y="230" width="260" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="160.0" y="249.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">one account</text>
+<text x="160.0" y="267.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">dana</text>
+<line x1="148.0" y1="132" x2="100" y2="226" stroke="#b42318" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="154.0" y1="132" x2="130" y2="226" stroke="#b42318" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="160.0" y1="132" x2="160" y2="226" stroke="#b42318" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="166.0" y1="132" x2="190" y2="226" stroke="#b42318" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="172.0" y1="132" x2="220" y2="226" stroke="#b42318" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="160" y="300" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">8 failures in 18 seconds</text>
+<text x="160" y="320" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">lockout stops it</text>
+<rect x="320" y="84" width="260" height="46" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="450.0" y="103.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">one source</text>
+<text x="450.0" y="121.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">198.51.100.23</text>
+<rect x="330" y="230" width="30" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<line x1="450" y1="132" x2="345" y2="226" stroke="#b54708" stroke-width="1.5"/>
+<rect x="366" y="230" width="30" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<line x1="450" y1="132" x2="381" y2="226" stroke="#b54708" stroke-width="1.5"/>
+<rect x="402" y="230" width="30" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<line x1="450" y1="132" x2="417" y2="226" stroke="#b54708" stroke-width="1.5"/>
+<rect x="438" y="230" width="30" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<line x1="450" y1="132" x2="453" y2="226" stroke="#b54708" stroke-width="1.5"/>
+<rect x="474" y="230" width="30" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<line x1="450" y1="132" x2="489" y2="226" stroke="#b54708" stroke-width="1.5"/>
+<rect x="510" y="230" width="30" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<line x1="450" y1="132" x2="525" y2="226" stroke="#b54708" stroke-width="1.5"/>
+<rect x="546" y="230" width="30" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<line x1="450" y1="132" x2="561" y2="226" stroke="#b54708" stroke-width="1.5"/>
+<text x="450" y="300" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">7 accounts, one try each</text>
+<text x="450" y="320" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">no account sees enough to lock</text>
+<rect x="616" y="84" width="36" height="46" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<line x1="634" y1="132" x2="634" y2="226" stroke="#5925dc" stroke-width="1.5"/>
+<rect x="616" y="230" width="36" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<rect x="658" y="84" width="36" height="46" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<line x1="676" y1="132" x2="676" y2="226" stroke="#5925dc" stroke-width="1.5"/>
+<rect x="658" y="230" width="36" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<rect x="700" y="84" width="36" height="46" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<line x1="718" y1="132" x2="718" y2="226" stroke="#5925dc" stroke-width="1.5"/>
+<rect x="700" y="230" width="36" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<rect x="742" y="84" width="36" height="46" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<line x1="760" y1="132" x2="760" y2="226" stroke="#5925dc" stroke-width="1.5"/>
+<rect x="742" y="230" width="36" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<rect x="784" y="84" width="36" height="46" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<line x1="802" y1="132" x2="802" y2="226" stroke="#5925dc" stroke-width="1.5"/>
+<rect x="784" y="230" width="36" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<rect x="826" y="84" width="36" height="46" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<line x1="844" y1="132" x2="844" y2="226" stroke="#5925dc" stroke-width="1.5"/>
+<rect x="826" y="230" width="36" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<rect x="784" y="230" width="36" height="46" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="802" y="258" font-size="12" text-anchor="middle" font-weight="bold" fill="#067647">ok</text>
+<text x="740" y="300" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">6 sources in 192.0.2.0/24, real pairs</text>
+<text x="740" y="320" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">one success: jlee at 09:37:45</text>
+<text x="450" y="358" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Grey: sources. Blue: accounts. Lines: failed login attempts. Green: the success.</text>
+</svg>

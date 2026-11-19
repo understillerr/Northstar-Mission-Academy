@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="530" viewBox="0 0 900 530" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The seven Cyber Kill Chain phases beside the 15 ATT&amp;CK Enterprise tactics of version 20, as a rough guide. Reconnaissance and weaponization sit with ATT&amp;CK's Reconnaissance and Resource Development, delivery and exploitation with Initial Access and Execution, and the kill chain's last three phases with the eleven tactics from Persistence to Impact, which describe the post-foothold steps in far more detail.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="530" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Seven kill chain phases beside ATT&amp;CK's 15 tactics (rough correspondence)</text>
+<rect x="30" y="70" width="230" height="40" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="145.0" y="95.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Reconnaissance</text>
+<rect x="30" y="120" width="230" height="40" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="145.0" y="145.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Weaponization</text>
+<rect x="30" y="170" width="230" height="40" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="145.0" y="195.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Delivery</text>
+<rect x="30" y="220" width="230" height="40" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="145.0" y="245.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Exploitation</text>
+<rect x="30" y="300" width="230" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="145.0" y="325.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Installation</text>
+<rect x="30" y="360" width="230" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="145.0" y="385.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Command and control</text>
+<rect x="30" y="420" width="230" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="145.0" y="445.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Actions on objectives</text>
+<rect x="545" y="177" width="330" height="323" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="560" y="62" width="300" height="25" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="710.0" y="79.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">TA0043 Reconnaissance</text>
+<rect x="560" y="91" width="300" height="25" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="710.0" y="108.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">TA0042 Resource Development</text>
+<rect x="560" y="120" width="300" height="25" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="710.0" y="137.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">TA0001 Initial Access</text>
+<rect x="560" y="149" width="300" height="25" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="710.0" y="166.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">TA0002 Execution</text>
+<rect x="560" y="178" width="300" height="25" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="710.0" y="195.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">TA0003 Persistence</text>
+<rect x="560" y="207" width="300" height="25" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="710.0" y="224.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">TA0004 Privilege Escalation</text>
+<rect x="560" y="236" width="300" height="25" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="710.0" y="253.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">TA0005 Stealth</text>
+<rect x="560" y="265" width="300" height="25" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="710.0" y="282.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">TA0112 Defense Impairment</text>
+<rect x="560" y="294" width="300" height="25" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="710.0" y="311.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">TA0006 Credential Access</text>
+<rect x="560" y="323" width="300" height="25" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="710.0" y="340.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">TA0007 Discovery</text>
+<rect x="560" y="352" width="300" height="25" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="710.0" y="369.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">TA0008 Lateral Movement</text>
+<rect x="560" y="381" width="300" height="25" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="710.0" y="398.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">TA0009 Collection</text>
+<rect x="560" y="410" width="300" height="25" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="710.0" y="427.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">TA0011 Command and Control</text>
+<rect x="560" y="439" width="300" height="25" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="710.0" y="456.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">TA0010 Exfiltration</text>
+<rect x="560" y="468" width="300" height="25" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="710.0" y="485.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">TA0040 Impact</text>
+<line x1="262" y1="90" x2="556" y2="74" stroke="#475467" stroke-width="1.5"/>
+<line x1="262" y1="140" x2="556" y2="103" stroke="#475467" stroke-width="1.5"/>
+<line x1="262" y1="190" x2="556" y2="132" stroke="#475467" stroke-width="1.5"/>
+<line x1="262" y1="240" x2="556" y2="161" stroke="#475467" stroke-width="1.5"/>
+<line x1="262" y1="320" x2="541" y2="340" stroke="#b42318" stroke-width="1.5"/>
+<line x1="262" y1="380" x2="541" y2="340" stroke="#b42318" stroke-width="1.5"/>
+<line x1="262" y1="440" x2="541" y2="340" stroke="#b42318" stroke-width="1.5"/>
+<text x="400" y="510" font-size="12" text-anchor="middle" font-weight="normal" fill="#b42318">the last three phases spread across eleven tactics</text>
+</svg>

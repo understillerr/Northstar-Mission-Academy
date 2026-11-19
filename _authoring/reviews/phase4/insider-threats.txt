@@ -1,0 +1,19 @@
+REVIEW RECORD insider-threats (Lesson 12.4, Insiders and third parties)
+DATE: 2026-11-19
+CHECK 1: FIXED facts sourced: CISA Defining Insider Threats (definitions; unintentional split into negligence and accidental; intentional; collusive; third-party); Ponemon May 11, 2026 (DTEX, 354, 13.8, 6.3, 5.3); Tesla via Infosecurity (May 10, 2023, two former employees, 75,735, data types); Okta April 20, 2022 (25 minutes on January 21, two tenants, SuperUser, Sitel); Senate Target report March 26, 2014 (Fazio, billing and project-management access, 'suggesting that Target failed to properly isolate'); ICO monitoring guidance; Sentinel UEBA (own history, peers, organization). Not sourceable in this chat, so removed: CISA guide 'first published November 2020; updated edition released September 2026' (CISA's news page fails to fetch and the guide page shows no date) and the Tesla notice date 'August 18, 2023'. The Target sentence said the Senate report 'found' poor isolation; the report infers it: now 'suggested'
+CHECK 2: PASS Owner's WSL2 Ubuntu 24.04 as learner (Python 3.12.3, jq 1.7.1, OpenSSH 9.6p1, OpenSSL 3.0.13; phase4-m12-backup\wsl-out\out-12-04-insider-threats.txt): 8 blocks, 8 match exactly
+CHECK 3: PASS answers re-derived (median index 6 of 13 is 15; 859, 651, 361, 127 days); quiz 0:5 1:5 2:3 3:2 (unchanged); module test insider-threats 1,2,0
+CHECK 4: FIXED comments true; no em dash; links 200; picture added and seen in the Edge print; minutes 80 plausible
+CHECK 5: PASS module check, see control-design.txt
+CHECK 6: PASS no carried item
+FIXES:
+- 12-04-insider-threats.md: Target sentence 'found' to 'suggested'; Sources: CISA guide dates and Tesla notice date removed
+- 12-04-insider-threats.md: picture assets/12-04-tkaur-daily.svg before 'Worked example: reviewing vendor accounts'
+SOURCES:
+- CISA: https://www.cisa.gov/topics/physical-security/insider-threat-mitigation/defining-insider-threats
+- Ponemon: https://ponemon.org/news-updates/blog/security/lessons-learned-from-the-2026-global-cost-of-insider-risks.html
+- Tesla: https://www.infosecurity-magazine.com/news/tesla-insiders-responsible-for/ ; Okta: okta.com blog April 20, 2022
+- Target: https://www.commerce.senate.gov/services/files/24d3c229-4f2f-405d-b8db-a3a67f183883 (WebFetch and pdftotext on the VM)
+- ICO: ico.org.uk data-protection-and-monitoring-workers ; UEBA: learn.microsoft.com identify-threats-with-entity-behavior-analytics
+FOR OWNER: none (the lab-guest sysctl route and the jq, graphviz and nftables installs are learner setup; the WSL2 route ran, and all three packages are installed in Owner's WSL per dpkg-query)
+VERIFY LATER: none

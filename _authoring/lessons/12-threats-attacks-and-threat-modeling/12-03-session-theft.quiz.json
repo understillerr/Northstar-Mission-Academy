@@ -207,7 +207,7 @@
       {
         "type": "self",
         "prompt": "Write the first three things you'd do about it.",
-        "expected": "Revoke all of jlee's sessions and require sign-in again with phishing-resistant MFA; check her device for an infostealer; review what the export took and whether anything changed on the admin page.",
+        "expected": "Revoke all of jlee's sessions and require sign-in again with phishing-resistant MFA; check their device for an infostealer; review what the export took and whether anything changed on the admin page.",
         "explanation": "Not scored. Compare with answer 3."
       }
     ],

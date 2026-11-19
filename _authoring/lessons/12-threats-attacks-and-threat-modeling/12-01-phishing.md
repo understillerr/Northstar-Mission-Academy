@@ -14,7 +14,7 @@ verified: 2026-11-05
 
 ## Why this matters
 
-In early 2024, a finance employee at the Hong Kong office of the engineering firm Arup joined a video call with people who looked and sounded like the company's chief financial officer and several colleagues. Every other person on the call was a deepfake. Following their instructions, the employee made 15 transfers totaling HK$200 million, about US$25 million. Arup later confirmed the fraud and said none of its systems had been compromised. Nothing was hacked. A person was persuaded.
+In early 2024, a finance employee at the Hong Kong office of the engineering firm Arup joined a video call with people who looked and sounded like the company's chief financial officer and several colleagues. Every other person on the call was a deepfake. Following their instructions, the employee made 15 transfers totaling HK$200 million, about US$25.6 million. Arup later confirmed the fraud and said none of its systems had been compromised. Nothing was hacked. A person was persuaded.
 
 That pattern, a person persuaded rather than a system broken, is behind a large share of attacks. The FBI's Internet Crime Complaint Center (IC3) received 1,008,597 complaints in 2025, with reported losses of about $20.9 billion. Phishing and spoofing was again the most-reported complaint type, with 191,561 complaints, and business email compromise, a fraud that usually involves no malware at all, caused about $3.05 billion of the losses.
 
@@ -103,6 +103,10 @@ On Monday morning, Northstar's help desk (helpdesk@lab.test) receives three repo
 - What fails it: an identity check that a caller can't pass with public information, such as a callback to the number in the directory or a video check against the ID photo, and a rule that resets for privileged accounts need a second approver. You'll study recovery abuse in detail in the next lesson.
 
 Look at what the three fixes have in common. None depends on the person spotting the trick. Each is a process step that a convincing message can't skip.
+
+The picture shows how to read names like the ones in the worked example below: from the right, where the registered domain sits.
+
+![Reading a domain name from the right. In lab.test.evil.example the public suffix is example, the registered domain is evil.example, and lab.test is only a pair of labels its owner chose. In lab.test the registered domain is lab.test itself. xn--lb-7kc.test looks like lab.test but hides Cyrillic a, U+0430.](assets/12-01-read-from-right.svg)
 
 ### Worked example: spotting lookalike domains
 
@@ -466,7 +470,7 @@ labtest.example        labtest.example        SUSPICIOUS (contains the brand)
 Sources and facts checked as of November 5, 2026.
 
 - FBI Internet Crime Complaint Center, [2025 Internet Crime Report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf) (released April 2026): 1,008,597 complaints, about $20.9 billion in losses, phishing/spoofing as the most-reported type, business email compromise losses of about $3.05 billion. Figures, including 191,561 phishing/spoofing complaints and BEC losses of $3,046,598,558, checked against the PDF on November 5, 2026.
-- The Guardian, [report on the Arup deepfake scam](https://www.theguardian.com/technology/article/2024/may/17/uk-engineering-arup-deepfake-scam-hong-kong-ai-video) (May 17, 2024): the video-call deepfake, "15 transactions", and Arup's statement that "none of our internal systems were compromised". South China Morning Post, [report confirming Arup as the victim](https://www.scmp.com/news/hong-kong/law-and-crime/article/3263151/uk-multinational-arup-confirmed-victim-hk200-million-deepfake-scam-used-digital-version-cfo-dupe) (May 17, 2024): "HK$200 million (US$25.6 million)". CNN's May 16, 2024 report couldn't be loaded for checking.
+- The Guardian, [report on the Arup deepfake scam](https://www.theguardian.com/technology/article/2024/may/17/uk-engineering-arup-deepfake-scam-hong-kong-ai-video) (May 17, 2024), a report on the video-call deepfake (the page couldn't be opened for checking on November 19, 2026). South China Morning Post, [report confirming Arup as the victim](https://www.scmp.com/news/hong-kong/law-and-crime/article/3263151/uk-multinational-arup-confirmed-victim-hk200-million-deepfake-scam-used-digital-version-cfo-dupe) (May 17, 2024): "HK$200 million (US$25.6 million)", 15 transfers to five bank accounts, a digitally recreated chief financial officer on the call, and Arup's statement that "none of our internal systems were compromised", checked November 19, 2026. CNN's May 16, 2024 report couldn't be loaded for checking.
 - NIST Computer Security Resource Center Glossary, [social engineering](https://csrc.nist.gov/glossary/term/social_engineering) and [phishing](https://csrc.nist.gov/glossary/term/phishing).
 - CISA, NSA, FBI and MS-ISAC, [Phishing Guidance: Stopping the Attack Cycle at Phase One](https://www.cisa.gov/resources-tools/resources/phishing-guidance-stopping-attack-cycle-phase-one) (October 18, 2023, per NSA's [announcement](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/3560788/how-to-protect-against-evolving-phishing-attacks/), which lists recommended practices "including phishing-resistant multi-factor authentication (MFA)"): phishing for credentials and for malware, and the recommended mix of training, phishing-resistant MFA and reporting. The guide's PDF couldn't be loaded for checking.
 - IETF, [RFC 2181, Clarifications to the DNS Specification](https://www.rfc-editor.org/rfc/rfc2181), section 11: DNS labels themselves can hold any octets; the ASCII limit on host names comes from naming rules and applications. Checked November 8, 2026.

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The six steps of a modern ransomware operation and the defense that fits each: get in (MFA on remote access, patching), spread and gain privileges (least privilege, tiered admin accounts), steal data (egress monitoring), destroy recovery (alerts on recovery-interference commands, offline or immutable backups), encrypt (isolate fast) and extort twice (backups don't stop a leak threat).</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="330" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Ransomware is the last step of a longer intrusion</text>
+<rect x="20" y="80" width="130" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="85.0" y="113.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">1 Get in</text>
+<rect x="20" y="170" width="130" height="64" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="85.0" y="198.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">MFA on remote</text>
+<text x="85.0" y="216.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">access, patching</text>
+<line x1="85" y1="138" x2="85" y2="166" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<line x1="152" y1="108" x2="164" y2="108" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="166" y="80" width="130" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="231.0" y="113.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">2 Spread</text>
+<rect x="166" y="170" width="130" height="64" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="231.0" y="198.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">least privilege,</text>
+<text x="231.0" y="216.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">tiered admins</text>
+<line x1="231" y1="138" x2="231" y2="166" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<line x1="298" y1="108" x2="310" y2="108" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="312" y="80" width="130" height="56" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="377.0" y="113.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">3 Steal data</text>
+<rect x="312" y="170" width="130" height="64" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="377.0" y="198.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">egress</text>
+<text x="377.0" y="216.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">monitoring</text>
+<line x1="377" y1="138" x2="377" y2="166" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<line x1="444" y1="108" x2="456" y2="108" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="458" y="80" width="130" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="523.0" y="113.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">4 Destroy recovery</text>
+<rect x="458" y="170" width="130" height="64" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="523.0" y="198.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">alert on vssadmin,</text>
+<text x="523.0" y="216.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">wbadmin, bcdedit</text>
+<line x1="523" y1="138" x2="523" y2="166" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<line x1="590" y1="108" x2="602" y2="108" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="604" y="80" width="130" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="669.0" y="113.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">5 Encrypt</text>
+<rect x="604" y="170" width="130" height="64" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="669.0" y="198.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">isolate the</text>
+<text x="669.0" y="216.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">machine now</text>
+<line x1="669" y1="138" x2="669" y2="166" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<line x1="736" y1="108" x2="748" y2="108" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="750" y="80" width="130" height="56" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="815.0" y="113.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">6 Extort</text>
+<rect x="750" y="170" width="130" height="64" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="815.0" y="198.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">backups can't stop</text>
+<text x="815.0" y="216.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a leak threat</text>
+<line x1="815" y1="138" x2="815" y2="166" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<text x="450" y="270" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Change Healthcare: credentials on February 12, encryption on February 21, nine days later.</text>
+<text x="450" y="292" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">An offline or immutable backup copy with separate credentials keeps step 4 from succeeding.</text>
+</svg>

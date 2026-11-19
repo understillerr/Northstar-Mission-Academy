@@ -316,6 +316,10 @@ The second report sums outbound bytes per source and destination. `fs01` sent ab
 
 The story, in order: a compromised workstation sprays admin protocols, reaches the file server, the file server starts beaconing, then uploads almost 2 GB. Block `198.51.100.200` and `203.0.113.15`, isolate `10.20.30.17` and `fs01`, and find which account `10.20.30.17` used.
 
+The picture lays out the story the two reports just told, host by host.
+
+![The night of November 4 from the connection log. Workstation 10.20.30.17 reaches nine internal hosts in 18 seconds over SMB, RDP and WinRM, which is lateral movement. File server fs01 then opens WinRM to another server, checks in with 203.0.113.15 every five to six minutes, which looks like a C2 beacon, and uploads 1.87 GB to 198.51.100.200, which is exfiltration.](assets/12-06-northstar-night.svg)
+
 ### How the two awk commands work
 
 `awk` reads a file line by line, splits each line into fields and runs your program on every line. `-F,` makes the comma the field separator, so `$1` is the time, `$2` the source, `$3` the destination, `$4` the port and `$5` the bytes. `NR` is the line number, so `NR>1` skips the header row. `$3 ~ /^10\./` is true when the destination matches the regular expression `^10\.`, an address starting with `10.`; `!~` means "doesn't match".

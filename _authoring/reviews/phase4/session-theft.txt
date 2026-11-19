@@ -1,0 +1,20 @@
+REVIEW RECORD session-theft (Lesson 12.3, Session theft and network interception)
+DATE: 2026-11-19
+CHECK 1: FIXED facts sourced: Microsoft AiTM post (10,000 organizations since September 2021, mailboxes, BEC); RFC 9849 ECH March 2026 Proposed Standard; Google DBSC April 9, 2026, Chrome 146 on Windows, macOS to follow; Entra token protection table (GA native Windows, iOS/iPadOS, macOS; web apps preview for ARM; Apple (Preview) label; updated August 20, 2026); RFC 4795 addresses and port 5355; ADMX_DnsClient Turn off multicast name resolution (key and EnableMulticast); Win32_NetworkAdapterConfiguration TcpipNetbiosOptions 0, 1, 2; Microsoft networking blog April 22, 2022; authentication strengths (FIDO2, WHfB, CBA); Ubuntu userns restriction post October 9, 2023; ATT&CK T1539, T1550.004, T1557. Sources named T1557.001 'LLMNR/NBT-NS Poisoning and SMB Relay': ATT&CK v20 calls it 'Name Resolution Poisoning and SMB Relay' (also mDNS UDP 5353): fixed
+CHECK 2: PASS Owner's WSL2 Ubuntu 24.04 as learner (Python 3.12.3, jq 1.7.1, OpenSSH 9.6p1, OpenSSL 3.0.13; phase4-m12-backup\wsl-out\out-12-03-session-theft.txt): 10 blocks, 7 match, 3 NOEXP (file writes; the namespace lab printed both dashboard lines). The worked example's three read-only PowerShell commands and Part 5's EnableMulticast read ran in a normal (not elevated) PowerShell window on the author's PC (phase4-m12-backup\llmnr12.ps1): same layout; today the policy key exists with no EnableMulticast value, the case Part 5 explains
+CHECK 3: PASS answers re-derived; quiz 0:8 1:5 2:4 3:4 (unchanged); module test session-theft 3,0,2 (0:1 2:1 3:1)
+CHECK 4: FIXED comments true; no em dash; Sources missing comma after RFC 8705's date; Try it answer 3 and the Part 3 self-check used 'her' for jlee: now 'them' and 'their'; picture added and seen in the Edge print; AitM table seen; minutes 100 plausible
+CHECK 5: PASS module check, see control-design.txt
+CHECK 6: PASS no carried item; distractors clearly false
+FIXES:
+- 12-03-session-theft.md Sources: T1557.001 name; comma after '(February 2020)'
+- 12-03-session-theft.md Try it answer 3 and 12-03-session-theft.quiz.json Part 3 self answer: jlee pronouns
+- 12-03-session-theft.md: picture assets/12-03-session-theft-points.svg before 'Worked example: a cookie on the wire, then not'
+SOURCES:
+- AiTM: microsoft.com security blog 2022/07/12 post ; ECH: https://www.rfc-editor.org/rfc/rfc9849 ; DBSC: https://blog.google/security/protecting-cookies-with-device-bound-session-credentials/
+- Token protection: learn.microsoft.com concept-token-protection (markdown) ; authentication strengths: learn.microsoft.com concept-authentication-strengths
+- LLMNR: https://www.rfc-editor.org/rfc/rfc4795.txt ; ADMX_DnsClient Policy CSP ; Win32_NetworkAdapterConfiguration ; techcommunity networking blog 3290816
+- ATT&CK: https://attack.mitre.org/techniques/T1557/001/ (Name Resolution Poisoning and SMB Relay), T1550/004, T1539
+- Ubuntu: https://ubuntu.com/blog/ubuntu-23-10-restricted-unprivileged-user-namespaces
+FOR OWNER: none (the lab-guest sysctl route and the jq, graphviz and nftables installs are learner setup; the WSL2 route ran, and all three packages are installed in Owner's WSL per dpkg-query)
+VERIFY LATER: none

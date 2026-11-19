@@ -111,7 +111,7 @@ TTPs matter because they're hard for attackers to change. An attacker can change
 
 Beyond techniques, ATT&CK records **threat actor**s, the people or groups behind attacks, as "groups," along with the techniques each has been reported using, and **campaign**s, sets of intrusion activity over a specific period with common targets and objectives, which may or may not be attributed to a known group. It also records detection strategies and mitigations for each technique.
 
-ATT&CK changes over time. Version 20, first released on October 13, 2026 (this lesson pins data release 20.0; release 20.1 followed on November 5, 2026 with the same counts), has 15 Enterprise tactics. Two may surprise you if you've read older material. Version 19, in April 2026, split the old Defense Evasion tactic in two: Stealth, which kept the ID TA0005, is about hiding and looking like normal activity, and the new Defense Impairment (TA0112) is about breaking defenders' security tools so they can't see or trust what's happening. Always note which version of ATT&CK you're quoting.
+ATT&CK changes over time. Version 20, first released on October 13, 2026 (this lesson pins data release 20.0; release 20.1 followed on November 5, 2026 with the same numbers of techniques, groups, software and campaigns and three more detection strategies), has 15 Enterprise tactics. Two may surprise you if you've read older material. Version 19, in April 2026, split the old Defense Evasion tactic in two: Stealth, which kept the ID TA0005, is about hiding and looking like normal activity, and the new Defense Impairment (TA0112) is about breaking defenders' security tools so they can't see or trust what's happening. Always note which version of ATT&CK you're quoting.
 
 ### Worked example: querying ATT&CK's data
 
@@ -205,6 +205,10 @@ TA0040  Impact                  techniques=15  sub=18
 ```
 
 The filter builds a lookup of tactics by their internal STIX `id`, then walks the matrix's `tactic_refs` list (which holds the official order) and counts techniques whose `kill_chain_phases` include each tactic. Some jq pieces are new. `-f tactics.jq` reads the program from a file, and lines starting with `#` in it are comments. `EXPRESSION as $name | ...` saves a value under a name for the rest of the program. `map({key: .id, value: .}) | from_entries` turns a list of objects into one lookup object keyed by `id`, so `$t[.]` finds the tactic whose `id` is the current reference. Each technique lists its tactics in `kill_chain_phases` by short name (`phase_name`, such as `credential-access`), and each tactic carries the same short name as `x_mitre_shortname`; `any(list; test)` is true if at least one item passes the test, which is how the two are matched. Finally, `.name|.+" "*(22-length)` pads the name with spaces to 22 characters so the columns line up. A technique can serve more than one tactic, so the counts add up to more than 706. Read down the first column and you have ATT&CK's version of the kill chain, from Reconnaissance to Impact. The eleven tactics from Persistence onward cover what the kill chain calls installation, C2 and actions on objectives. Stealth has the most techniques and sub-techniques by far: attackers spend a great deal of effort not being seen.
+
+The picture sets the tactic list above beside the kill chain's seven phases. The match is rough, but it shows where ATT&CK adds detail.
+
+![The seven Cyber Kill Chain phases beside the 15 ATT&CK Enterprise tactics of version 20, as a rough guide. Reconnaissance and weaponization sit with ATT&CK's Reconnaissance and Resource Development, delivery and exploitation with Initial Access and Execution, and the kill chain's last three phases with the eleven tactics from Persistence to Impact, which describe the post-foothold steps in far more detail.](assets/12-07-killchain-attack.svg)
 
 ### Worked example: mapping Northstar's timeline
 
@@ -504,18 +508,18 @@ jq -r '(input) as $cov | .[] | "\(.time[5:16])  \(.technique|.+" "*(10-length)) 
 4. Her downloads and upload are both **actions on objectives** (collection and exfiltration). An insider skips reconnaissance through command and control, because she already has legitimate access and needs no exploit, malware or external channel. That's why insider detection watches behavior, not intrusion steps.
 5. The run prints:
 
-   ```text
-   11-03T09:37  T1110.004  auth.log: many failed SSH passwords from one address
-   11-03T22:53  T1621      NO DETECTION
-   11-04T02:41  T1021.002  NO DETECTION
-   11-04T02:44  T1021.006  NO DETECTION
-   11-04T02:55  T1071.001  firewall log: same internal host to same outside address every few minutes
-   11-04T02:58  T1048.002  NO DETECTION
-   11-04T03:02  T1490      NO DETECTION
-   11-04T03:03  T1486      EDR: one process rewriting many files in a short time
-   ```
+    ```text
+    11-03T09:37  T1110.004  auth.log: many failed SSH passwords from one address
+    11-03T22:53  T1621      NO DETECTION
+    11-04T02:41  T1021.002  NO DETECTION
+    11-04T02:44  T1021.006  NO DETECTION
+    11-04T02:55  T1071.001  firewall log: same internal host to same outside address every few minutes
+    11-04T02:58  T1048.002  NO DETECTION
+    11-04T03:02  T1490      NO DETECTION
+    11-04T03:03  T1486      EDR: one process rewriting many files in a short time
+    ```
 
-   Several choices are defensible; the strongest is **T1621, the push approval at 22:53**. It's the earliest uncovered event and the last point before the attacker had working access. The IdP sign-in log shows it: a run of push prompts for one account, denied or ignored, then an approval (here, the seventh). A rule could fire when one user gets, say, five or more push prompts within an hour, especially when one is then approved; ATT&CK's detection strategy DET0160 collects analytics for this technique. First response: revoke jlee's sessions, reset the password and confirm with jlee out of band; longer term, number matching or phishing-resistant MFA. A reasonable second choice is T1048.002, one large upload to a new outside address in the firewall connection log, but by then the data has already left.
+    Several choices are defensible; the strongest is **T1621, the push approval at 22:53**. It's the earliest uncovered event and the last point before the attacker had working access. The IdP sign-in log shows it: a run of push prompts for one account, denied or ignored, then an approval (here, the seventh). A rule could fire when one user gets, say, five or more push prompts within an hour, especially when one is then approved; ATT&CK's detection strategy DET0160 collects analytics for this technique. First response: revoke jlee's sessions, reset the password and confirm with jlee out of band; longer term, number matching or phishing-resistant MFA. A reasonable second choice is T1048.002, one large upload to a new outside address in the firewall connection log, but by then the data has already left.
 
 ## Sources and further reading
 
@@ -529,5 +533,6 @@ Sources and facts checked as of November 5, 2026, except where a line gives a la
 - MITRE ATT&CK, [T1190 Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/) and [T1213 Data from Information Repositories](https://attack.mitre.org/techniques/T1213/), checked November 13, 2026: T1190 is exploiting "a weakness in an Internet-facing host or system to initially access a network" (Initial Access); T1213 is a Collection technique.
 - MITRE ATT&CK, [Getting Started](https://attack.mitre.org/resources/) and the [ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/): definitions of tactics, techniques, procedures, groups and campaigns.
 - Mandiant (Google Cloud), [3CX Software Supply Chain Compromise Initiated by a Prior Software Supply Chain Compromise](https://cloud.google.com/blog/topics/threat-intelligence/3cx-software-supply-chain-compromise) (April 20, 2023): the trojanized X_TRADER installer from Trading Technologies' website, the VEILEDSIGNAL backdoor, the compromised 3CX build environments, and "the first time Mandiant has seen a software supply chain attack lead to another software supply chain attack."
+- 3CX, [home page](https://www.3cx.com/), checked November 19, 2026: "trusted by over 350,000 companies worldwide", the basis for "hundreds of thousands of businesses."
 - OWASP, [Top 10:2021, A01 Broken Access Control](https://top10.owasp.org/2021/A01_2021-Broken_Access_Control/) and the [Top 10:2025 introduction](https://top10.owasp.org/2025/0x00_2025-Introduction/) ("maintains its position at #1"; A03 Software Supply Chain Failures, A05 Injection), checked November 5, 2026, and the list re-checked November 13, 2026.
 - Further reading: [The Unified Kill Chain](https://www.unifiedkillchain.com/), which combines the kill chain with ATT&CK tactics.

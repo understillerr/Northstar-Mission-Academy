@@ -1,0 +1,17 @@
+REVIEW RECORD threat-modeling (Lesson 12.8, Threat modeling)
+DATE: 2026-11-19
+CHECK 1: PASS facts sourced: Threat Modeling Manifesto definition and four questions; MSDN November 2006 Figure 5 (data flows and data stores T, I, D; processes all six; interactors S, R); Shostack Appendix B ('Repudiation threats matter when the data stored is logs'); Kohnfelder page (Garg, April 1, 1999; revised February 15, 2026); Schneier December 1999 (OR cheapest child, AND sum); OWASP cheat sheet LINDDUN categories and PASTA; VerSprite PASTA stages and the 2015 Wiley book; Secure by Design guidance (cyber.gov.au page: tailored threat model, April 2023, October 2023 update); noble graphviz 2.42.2 package, dot -V 2.43.0 in Owner's WSL; Threat Dragon v2.6.2
+CHECK 2: PASS Owner's WSL2 Ubuntu 24.04 as learner (Python 3.12.3, jq 1.7.1, OpenSSH 9.6p1, OpenSSL 3.0.13; phase4-m12-backup\wsl-out\out-12-08-threat-modeling.txt): 14 blocks, 9 match, 5 NOEXP matched by eye (58 candidates with F9, the D2 and D1,B2 runs)
+CHECK 3: PASS answers re-derived (55 = 4 + 24 + 12 + 15; E = 3 + 1; min() keeps the first tie); quiz 0:9 1:4 2:6 3:4 (unchanged); module test threat-modeling 2,0,3
+CHECK 4: FIXED Sources wrote `\wsl$` while the body has `\\wsl$`: fixed; no em dash; links 200 (cyber.gov.au timed out from the PC, opened in WebFetch); picture added and seen in the Edge print; STRIDE table seen; minutes 115 plausible
+CHECK 5: PASS module check, see control-design.txt
+CHECK 6: PASS no carried item
+FIXES:
+- 12-08-threat-modeling.md Sources: `\\wsl$`
+- 12-08-threat-modeling.md: picture assets/12-08-portal-dfd.svg before 'Five of the eight flows cross a boundary.'
+SOURCES:
+- https://www.threatmodelingmanifesto.org/ ; MSDN 2006 STRIDE article ; https://shostack.org/files/tmbookchapters/AppendixB-ThreatTrees-web.pdf
+- https://designingsecuresoftware.com/misc/stripped/ ; https://www.schneier.com/academic/archives/1999/12/attack_trees.html
+- OWASP Threat Modeling Cheat Sheet ; VerSprite PASTA page ; cyber.gov.au shifting-the-balance page ; https://packages.ubuntu.com/noble/graphviz ; dpkg-query and dot -V in WSL (phase4-m12-backup\tools12.sh)
+FOR OWNER: none (the lab-guest sysctl route and the jq, graphviz and nftables installs are learner setup; the WSL2 route ran, and all three packages are installed in Owner's WSL per dpkg-query)
+VERIFY LATER: none

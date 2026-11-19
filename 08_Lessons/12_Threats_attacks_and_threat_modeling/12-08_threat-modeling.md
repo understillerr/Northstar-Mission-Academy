@@ -159,6 +159,10 @@ F6  vendor     (internet) -> admin  (internal)  remote support session
 F8  files      (internal) -> backup (backup)  nightly copy
 ```
 
+The picture draws the same model by hand, with the five crossing flows in red.
+
+![Northstar's portal model as a data-flow diagram with five trust zones: internet (researcher, Kestrel support engineer), cloud (Entra ID sign-in), DMZ (portal web app), internal (projects API, admin panel, project database, research file store) and backup (backup vault). The five flows that cross a zone boundary, F1, F2, F3, F6 and F8, are drawn in red. F6 goes straight from the internet to the internal admin panel.](assets/12-08-portal-dfd.svg)
+
 Five of the eight flows cross a boundary. Read them as questions. F1 and F2: how do we know who's on the other end, and that their session is theirs? F3: should the DMZ web app be able to call *any* API, as any user? F6 is the one that should stop the meeting: a vendor on the internet connects straight into the internal admin panel, skipping the DMZ entirely. That's the `kestrel-support` account from [Insiders and third parties](12-04_insider-threats.md) (Lesson 12.4). F8: can anything in the internal zone change or delete backups? Ransomware would want to.
 
 F4, F5 and F7 don't cross a boundary, so they get less attention, not none. F7 is still the admin panel writing directly to the database.
@@ -699,7 +703,7 @@ Sources and facts checked as of November 5, 2026.
 - CISA and partners, [Secure by Design](https://www.cisa.gov/securebydesign): the program page. The threat-modeling advice ("use a tailored threat model during the product development stage") is in the joint guide CISA, NSA, FBI and international partners published in April 2023 and updated in October 2023, [Guidelines for shifting the balance of cybersecurity risk](https://www.cyber.gov.au/business-government/secure-design/secure-by-design/shifting-the-balance-of-cybersecurity-risk) (copy on the Australian Signals Directorate's site), checked November 13, 2026.
 - Graphviz, [The DOT Language](https://graphviz.org/doc/info/lang.html): `digraph`, `->` edges, attributes in brackets and `cluster` subgraphs, checked November 13, 2026.
 - Ubuntu Packages, [graphviz in noble](https://packages.ubuntu.com/noble/graphviz): Ubuntu 24.04 ships the 2.42.2 source package.
-- Microsoft Learn, [Working across file systems](https://learn.microsoft.com/en-us/windows/wsl/filesystems): `explorer.exe .` opens the current WSL folder in File Explorer, and `\wsl$` browses Linux files, checked November 13, 2026.
+- Microsoft Learn, [Working across file systems](https://learn.microsoft.com/en-us/windows/wsl/filesystems): `explorer.exe .` opens the current WSL folder in File Explorer, and `\\wsl$` browses Linux files, checked November 13, 2026.
 
 ---
 

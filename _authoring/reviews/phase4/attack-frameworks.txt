@@ -1,0 +1,20 @@
+REVIEW RECORD attack-frameworks (Lesson 12.7, Attack frameworks: kill chain and ATT&CK)
+DATE: 2026-11-19
+CHECK 1: FIXED facts sourced: Lockheed paper (PDF on the VM: seven phases, 'just one mitigation breaks the chain', detect, deny, disrupt, degrade, deceive, destroy); ATT&CK updates April 2026 (v19 April 28, 2026, Defense Evasion split); TA0005 and TA0112 descriptions, C0057 attributed to AppleJeus (G1049), DET0160 with 6 analytics, object counts (jq on both files in WSL); OWASP Top 10 2025 (A01 Broken Access Control stays first, A03 Software Supply Chain Failures, A05 Injection); Mandiant 3CX (April 20, 2023, X_TRADER, VEILEDSIGNAL, build environments, 'first time'); 3CX home page ('over 350,000 companies', the basis for 'hundreds of thousands'). The lesson said 20.1 came 'with the same counts': 20.1 has the same techniques, groups, software and campaigns but 706 detection strategies, 1,773 analytics and 21,822 relationships against 703, 1,770 and 21,819: reworded
+CHECK 2: PASS Owner's WSL2 Ubuntu 24.04 as learner (Python 3.12.3, jq 1.7.1, OpenSSH 9.6p1, OpenSSL 3.0.13; phase4-m12-backup\wsl-out\out-12-07-attack-frameworks.txt): 10 blocks, 6 match, 4 NOEXP matched by eye to the Try it answers (C0024: 71 techniques, stealth 12, persistence and privilege escalation 11; T1098.005 Device Registration; T1078's four tactics; coverage listing)
+CHECK 3: FIXED answers re-derived; quiz 0:8 1:4 2:4 3:4 (unchanged); module test attack-frameworks was 0,2,0 (over half), now 0,2,3 (options reordered only)
+CHECK 4: FIXED rows 12 to 17: Try it answer 5's text block and paragraph were indented 3 spaces under item 5 (one broken span): now 4, mdrender count 0; no em dash; links 200; picture added and seen in the Edge print; minutes 105 plausible
+CHECK 5: PASS module check, see control-design.txt
+CHECK 6: PASS row 18: wrong options APT28 (G0007), Lazarus Group (G0032) and Sandworm Team (G0034) are real ATT&CK 20.0 groups, none attributed to C0024 (APT29, G0016); rows 12 to 17 closed for 12-07 (CHECK 4)
+FIXES:
+- 12-07-attack-frameworks.md: 20.1 sentence reworded (same techniques, groups, software and campaigns, three more detection strategies)
+- 12-07-attack-frameworks.md: Try it answer 5 reindented from 3 to 4 spaces (11 lines)
+- 12-07-attack-frameworks.md Sources: 3CX home page line added
+- 12-07-attack-frameworks.md: picture assets/12-07-killchain-attack.svg before 'Worked example: mapping Northstar's timeline'
+- module-test.json: one attack-frameworks question's options reordered (answer 0 to 3)
+SOURCES:
+- Kill chain: https://www.lockheedmartin.com/content/dam/lockheed-martin/rms/documents/cyber/LM-White-Paper-Intel-Driven-Defense.pdf (pdftotext on the VM)
+- ATT&CK: https://attack.mitre.org/resources/updates/updates-april-2026/ ; jq over enterprise-attack-20.0.json and -20.1.json in WSL (phase4-m12-backup\attackchk.sh, groups12.sh)
+- OWASP: https://top10.owasp.org/2025/0x00_2025-Introduction/ ; Mandiant: cloud.google.com 3cx-software-supply-chain-compromise ; 3CX: https://www.3cx.com/
+FOR OWNER: none (the lab-guest sysctl route and the jq, graphviz and nftables installs are learner setup; the WSL2 route ran, and all three packages are installed in Owner's WSL per dpkg-query)
+VERIFY LATER: none

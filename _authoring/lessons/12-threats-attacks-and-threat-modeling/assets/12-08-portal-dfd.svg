@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Northstar's portal model as a data-flow diagram with five trust zones: internet (researcher, Kestrel support engineer), cloud (Entra ID sign-in), DMZ (portal web app), internal (projects API, admin panel, project database, research file store) and backup (backup vault). The five flows that cross a zone boundary, F1, F2, F3, F6 and F8, are drawn in red. F6 goes straight from the internet to the internal admin panel.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="470" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">The portal model: five zones, eight flows, five crossings in red</text>
+<rect x="20" y="60" width="170" height="390" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="105" y="82" font-size="13" text-anchor="middle" font-weight="bold" fill="#475467">internet</text>
+<rect x="220" y="60" width="170" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="305" y="82" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">cloud</text>
+<rect x="220" y="190" width="170" height="120" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="305" y="212" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">dmz</text>
+<rect x="420" y="60" width="300" height="390" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="570" y="82" font-size="13" text-anchor="middle" font-weight="bold" fill="#5925dc">internal</text>
+<rect x="745" y="300" width="140" height="120" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="815" y="322" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">backup</text>
+<rect x="35" y="120" width="140" height="50" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="105.0" y="141.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Researcher</text>
+<text x="105.0" y="159.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(browser)</text>
+<rect x="35" y="360" width="140" height="50" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="105.0" y="381.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Kestrel support</text>
+<text x="105.0" y="399.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">engineer</text>
+<rect x="235" y="100" width="140" height="50" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="305.0" y="121.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Entra ID</text>
+<text x="305.0" y="139.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">sign-in</text>
+<rect x="235" y="235" width="140" height="50" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="305.0" y="256.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Portal</text>
+<text x="305.0" y="274.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">web app</text>
+<rect x="440" y="235" width="120" height="50" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="500.0" y="256.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Projects</text>
+<text x="500.0" y="274.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">API</text>
+<rect x="440" y="370" width="120" height="50" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="500.0" y="391.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Admin</text>
+<text x="500.0" y="409.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">panel</text>
+<rect x="590" y="300" width="115" height="50" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="647.5" y="321.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Project</text>
+<text x="647.5" y="339.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">database</text>
+<rect x="590" y="160" width="115" height="50" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="647.5" y="181.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Research</text>
+<text x="647.5" y="199.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">file store</text>
+<rect x="760" y="345" width="110" height="50" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="815.0" y="366.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Backup</text>
+<text x="815.0" y="384.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">vault</text>
+<line x1="177" y1="140" x2="231" y2="128" stroke="#b42318" stroke-width="3" marker-end="url(#arr)"/>
+<text x="205" y="122" font-size="12" text-anchor="middle" font-weight="bold" fill="#b42318">F1</text>
+<line x1="177" y1="158" x2="231" y2="250" stroke="#b42318" stroke-width="3" marker-end="url(#arr)"/>
+<text x="186" y="196" font-size="12" text-anchor="middle" font-weight="bold" fill="#b42318">F2</text>
+<line x1="377" y1="260" x2="436" y2="260" stroke="#b42318" stroke-width="3" marker-end="url(#arr)"/>
+<text x="406" y="252" font-size="12" text-anchor="middle" font-weight="bold" fill="#b42318">F3</text>
+<line x1="177" y1="385" x2="436" y2="395" stroke="#b42318" stroke-width="3" marker-end="url(#arr)"/>
+<text x="300" y="380" font-size="12" text-anchor="middle" font-weight="bold" fill="#b42318">F6 skips the DMZ</text>
+<line x1="707" y1="195" x2="790" y2="341" stroke="#b42318" stroke-width="3" marker-end="url(#arr)"/>
+<text x="760" y="250" font-size="12" text-anchor="middle" font-weight="bold" fill="#b42318">F8</text>
+<line x1="562" y1="270" x2="588" y2="315" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="588" y="292" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">F4</text>
+<line x1="530" y1="233" x2="590" y2="205" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="548" y="212" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">F5</text>
+<line x1="562" y1="390" x2="610" y2="352" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="600" y="380" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">F7</text>
+</svg>

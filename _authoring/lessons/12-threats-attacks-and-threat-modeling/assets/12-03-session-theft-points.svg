@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Where a session cookie can be stolen between a user and the portal: from the user's computer by an infostealer, from the page by injected script if the cookie isn't HttpOnly, from the network if it travels over plain HTTP, from an AitM phishing proxy that relays the login, and from logs, URLs or code. Each theft leads to the same next step: token replay from the attacker's own client.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="420" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Five places a session cookie leaks, and the one thing every thief does next</text>
+<rect x="30" y="120" width="190" height="80" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="125.0" y="156.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">User's browser</text>
+<text x="125.0" y="174.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">holds the session cookie</text>
+<rect x="680" y="120" width="190" height="80" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="775.0" y="147.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Portal</text>
+<text x="775.0" y="165.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">checks the session ID</text>
+<text x="775.0" y="183.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">on every request</text>
+<line x1="222" y1="160" x2="676" y2="160" stroke="#175cd3" stroke-width="2" marker-end="url(#arb)"/>
+<text x="450" y="150" font-size="12" text-anchor="middle" font-weight="normal" fill="#175cd3">every request carries the cookie</text>
+<rect x="30" y="230" width="160" height="72" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="110.0" y="253.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">1 Infostealer</text>
+<text x="110.0" y="271.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">copies the browser's</text>
+<text x="110.0" y="289.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">cookie store</text>
+<line x1="110" y1="302" x2="450" y2="346" stroke="#b42318" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="190" y="230" width="160" height="72" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="270.0" y="253.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">2 Injected script</text>
+<text x="270.0" y="271.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">reads a cookie</text>
+<text x="270.0" y="289.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">without HttpOnly</text>
+<line x1="270" y1="302" x2="450" y2="346" stroke="#b42318" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="350" y="230" width="160" height="72" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="430.0" y="253.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">3 Plain HTTP</text>
+<text x="430.0" y="271.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">anyone on the path</text>
+<text x="430.0" y="289.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">reads it</text>
+<line x1="430" y1="302" x2="450" y2="346" stroke="#b42318" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="510" y="230" width="160" height="72" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="590.0" y="253.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">4 AitM proxy</text>
+<text x="590.0" y="271.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">relays the login,</text>
+<text x="590.0" y="289.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">keeps a copy</text>
+<line x1="590" y1="302" x2="450" y2="346" stroke="#b42318" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="670" y="230" width="160" height="72" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="750.0" y="253.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">5 Logs and code</text>
+<text x="750.0" y="271.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">tokens in URLs, logs,</text>
+<text x="750.0" y="289.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">chat or Git</text>
+<line x1="750" y1="302" x2="450" y2="346" stroke="#b42318" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="300" y="348" width="300" height="56" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="450.0" y="372.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Token replay</text>
+<text x="450.0" y="390.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">attacker's client presents the cookie</text>
+<line x1="602" y1="376" x2="888" y2="376" stroke="#b54708" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="888" y1="376" x2="888" y2="182" stroke="#b54708" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="888" y1="182" x2="874" y2="182" stroke="#b54708" stroke-width="2" marker-end="url(#ar)" stroke-dasharray="6 4"/>
+<text x="740" y="300" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939"></text>
+<text x="450" y="92" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">MFA protects the login; after that, whoever holds the cookie holds the session</text>
+</svg>

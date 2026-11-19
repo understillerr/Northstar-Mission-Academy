@@ -6,7 +6,7 @@ Module 12: Threats, attacks and threat modeling · about 100 minutes · status: 
 
 In November 2023, attackers took over industrial controllers at water utilities in the United States, including one at the Municipal Water Authority of Aliquippa, Pennsylvania. CISA's advisory explained how: the Unitronics controllers were reachable from the internet, and many still used the default password. No exploit was needed. The control (a password) existed; its default made it worthless.
 
-Ten years earlier, Target had bought and installed an advanced malware-detection system. The U.S. Senate's review of the 2013 Target breach found that the system raised alerts as attackers installed their malware, and that Target didn't act on them. The control existed and even worked; the process around it didn't.
+Ten years earlier, Target had bought and installed an advanced malware-detection system. The U.S. Senate's review of the 2013 Target breach, citing press reports, says the system raised alerts as attackers installed their malware, and that Target didn't act on them. The control existed and even worked; the process around it didn't.
 
 Both cases are about the gap between having a control and having a control that works. The previous lesson found what can go wrong with Northstar's portal. This lesson is about choosing and building controls that actually reduce that risk: controls that are safe by default, that fail in a safe direction, that are tested rather than assumed, and whose leftover risk is measured and owned.
 
@@ -144,6 +144,10 @@ True     dana    arctic  True       False
 True     jlee    arctic  True       False
 True     jlee    tundra  True       False
 ```
+
+The picture shows the one place the two versions differ.
+
+![The export check asks the policy service whether the user is a member of the project. If the service answers, a member gets access and anyone else is denied, in both versions. If the service doesn't answer, the fail-open version allows everyone, which an attacker can trigger by slowing the service, and the fail-safe version denies everyone, so the outage costs availability instead of security.](assets/12-09-fail-open-safe.svg)
 
 When the service works, the two versions agree: dana can export `arctic`, jlee can't export projects they aren't on. During an outage they split. The fail-open version lets *everyone* export *everything*; anyone who can slow the policy service down has bypassed authorization entirely. The fail-safe version denies everyone, including dana, who should be allowed.
 
@@ -673,7 +677,7 @@ Sources and facts checked as of November 5, 2026.
 - Saltzer and Schroeder, [The Protection of Information in Computer Systems](https://web.mit.edu/saltzer/www/publications/protection/Basic.html) (Proceedings of the IEEE, 1975; MIT copy): "Fail-safe defaults: Base access decisions on permission rather than exclusion."
 - NIST, [SP 800-53A Rev. 5, Assessing Security and Privacy Controls](https://csrc.nist.gov/pubs/sp/800/53/a/r5/final) (final January 25, 2022; minor release 5.2.0 on August 27, 2025 added three assessment procedures): "Assessment methods define the nature of the assessor actions and include examine, interview, and test."
 - NIST Computer Security Resource Center Glossary: [residual risk](https://csrc.nist.gov/glossary/term/residual_risk) and [risk appetite](https://csrc.nist.gov/glossary/term/risk_appetite) and [risk tolerance](https://csrc.nist.gov/glossary/term/risk_tolerance).
-- Microsoft Learn, [vssadmin resize shadowstorage](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/vssadmin-resize-shadowstorage) (updated November 1, 2024): "Resizing the storage association may cause shadow copies to disappear."
+- Microsoft Learn, [vssadmin resize shadowstorage](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/vssadmin-resize-shadowstorage) (checked November 19, 2026): "Resizing the storage association may cause shadow copies to disappear."
 - MITRE ATT&CK, [Inhibit System Recovery, T1490](https://attack.mitre.org/techniques/T1490/): the recovery-interference commands attackers use, including `bcdedit /set {default} bootstatuspolicy ignoreallfailures` and `diskshadow delete shadows all`, and Ryuk's use of `vssadmin resize shadowstorage` among the procedure examples.
 - NIST Computer Security Resource Center Glossary: [fail safe](https://csrc.nist.gov/glossary/term/fail_safe) and [fail secure](https://csrc.nist.gov/glossary/term/fail_secure) (both from CNSSI 4009-2022, after RFC 4949).
 

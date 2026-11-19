@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Reading a domain name from the right. In lab.test.evil.example the public suffix is example, the registered domain is evil.example, and lab.test is only a pair of labels its owner chose. In lab.test the registered domain is lab.test itself. xn--lb-7kc.test looks like lab.test but hides Cyrillic a, U+0430.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="360" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Read a domain from the right: the registered domain decides who controls it</text>
+<text x="450" y="72" font-size="26" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">lab.test.evil.example</text>
+<rect x="170" y="100" width="260" height="64" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="300.0" y="128.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">lab.test</text>
+<text x="300.0" y="146.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">just labels the owner chose</text>
+<rect x="450" y="100" width="140" height="64" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="520.0" y="128.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">evil</text>
+<text x="520.0" y="146.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">bought by someone</text>
+<rect x="610" y="100" width="140" height="64" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="680.0" y="128.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">example</text>
+<text x="680.0" y="146.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">public suffix</text>
+<rect x="445" y="176" width="310" height="34" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="600" y="198" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">registered domain: evil.example</text>
+<line x1="860" y1="224" x2="170" y2="224" stroke="#475467" stroke-width="1" marker-end="url(#ar)" stroke-dasharray="6 4"/>
+<text x="860" y="216" font-size="12" text-anchor="end" font-weight="normal" fill="#475467">read from the right</text>
+<rect x="60" y="240" width="360" height="90" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="240.0" y="272.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">lab.test</text>
+<text x="240.0" y="290.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">registered domain: lab.test (Northstar's own)</text>
+<text x="240.0" y="308.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">verdict: trusted</text>
+<rect x="480" y="240" width="360" height="90" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="660.0" y="272.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">xn--lb-7kc.test</text>
+<text x="660.0" y="290.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">decodes to l + Cyrillic a (U+0430) + b .test</text>
+<text x="660.0" y="308.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">looks like lab.test: LOOKALIKE</text>
+</svg>

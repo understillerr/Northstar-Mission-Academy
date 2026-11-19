@@ -71,11 +71,11 @@
       "prompt": "With text-message codes, which two attacks get past the second factor without touching the phone?",
       "options": [
         "Push bombing and SIM swapping",
-        "SIM swapping and recovery abuse",
         "Push bombing and spraying",
+        "SIM swapping and recovery abuse",
         "Stuffing and recovery abuse"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Push bombing doesn't apply to text-message codes.",
       "lesson": "credential-attacks"
     },
@@ -261,12 +261,12 @@
       "type": "choice",
       "prompt": "Why might an authorization bypass never show in authentication logs or EDR?",
       "options": [
-        "Every request is properly authenticated",
+        "Authentication logs are deleted first",
         "The attacker never logs in at all",
         "EDR only watches servers, not browsers",
-        "Authentication logs are deleted first"
+        "Every request is properly authenticated"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Only the application's own logs reveal it.",
       "lesson": "attack-frameworks"
     },
@@ -327,11 +327,11 @@
       "type": "choice",
       "prompt": "EDR alerts go to a mailbox nobody reads. Which kind of ineffectiveness is it?",
       "options": [
-        "Design",
         "Operation",
+        "Design",
         "Implementation"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A control test would trigger a harmless alert and check whether anyone responded.",
       "lesson": "control-design"
     },
