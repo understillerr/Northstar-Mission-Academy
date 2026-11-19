@@ -8,13 +8,8 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    - cron: '17 9 * * 1'   # Mondays 02:17 Arizona time: full checkout, catches anything the fast path skips
+    - cron: '17 9 * * 1'   # Mondays 02:17 Arizona time: catches runner image changes (Python, Node) on quiet weeks
   workflow_dispatch:
-    inputs:
-      full_checkout:
-        description: Check out the whole repository (including _authoring/tools/lab)
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -28,42 +23,14 @@ jobs:
     name: test_all
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    env:
-      FULL: ${{ github.event_name == 'schedule' || inputs.full_checkout == true }}
     steps:
-      # The suite reads everything except _authoring/tools/lab (91 MB of lab scratch and
-      # datasets); its one dependency there, mission6-seed0, is kept. Blobless + sparse
-      # skips downloading the rest. Scheduled and full_checkout runs take everything.
-      - name: Check out (sparse)
-        if: env.FULL != 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          filter: blob:none
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/_authoring/tools/lab/
-            /_authoring/tools/lab/mission6-seed0/
-          persist-credentials: false
-
-      - name: Check out (full)
-        if: env.FULL == 'true'
+      # Plain shallow checkout. A sparse, blobless checkout that skipped
+      # _authoring/tools/lab (91 MB) was measured at 2 s against 3 s for this, and
+      # needed a guard plus stored credentials to stay correct. Not worth it.
+      - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      # Widen when unsure: if any check now refers to a lab path other than
-      # mission6-seed0, the sparse checkout could make that check pass with nothing to
-      # check. Restore the full tree instead of guessing.
-      - name: Widen checkout if tests reference other lab paths
-        if: env.FULL != 'true'
-        run: |
-          cd _authoring/tools
-          if grep -rnE "(\.\.|tools|TOOLS)['\"/, ]+['\"]?lab['\"/]" build/*.py build/*.js phase1 curriculum render \
-               | grep -v mission6-seed0; then
-            echo "::warning::Checks reference other _authoring/tools/lab paths; using a full checkout"
-            git sparse-checkout disable
-          fi
 
       - name: Tool versions
         run: python3 --version && node --version
