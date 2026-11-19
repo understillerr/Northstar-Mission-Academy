@@ -1,0 +1,21 @@
+REVIEW RECORD asset-inventory (Lesson 18.1, Asset inventory and exposure)
+DATE: 2026-11-19
+CHECK 1: PASS facts sourced: GAO-18-559 (August 2018, page 15: the out-of-date recipient list for the notice and the scan about a week later that did not detect the vulnerability on the online dispute portal, both as GAO reports Equifax officials' statements); CIS Controls v8.1 Control 1 (actively manage, inventory, track and correct, all enterprise assets, the four asset types and the four connection kinds), Control 2 (all software, operating systems and applications) and Control 7 (continuously assess and track vulnerabilities on all enterprise assets); Microsoft Learn WSL networking (NAT by default; mirrored mode mirrors the Windows interfaces; ms.date 2024-07-16); ss(8) and ip(8) for -t -l -n -H and -br; the port-53 listeners checked in Owner's WSL (resolvectl: DNS server 10.255.255.254; 127.0.0.53 and 127.0.0.54 are systemd-resolved); Lesson 13.1 defines system owner and data owner (lines 193 and 194). Date arithmetic run (96 and 65 days)
+CHECK 2: PASS Owner's WSL2 Ubuntu 24.04.5 as learner, Python 3.12.3 (phase4-m18-backup\wsl-out\out-18-01-asset-inventory.txt, wslrun18.sh, runblocks18.py): 7 blocks, 6 match exactly; Part 4 (ip, ss) is the learner's own machine and differs as the lesson says: the same three port-53 listeners as the course run plus postfix on port 25 (Owner's WSL has postfix 3.8.6 installed), which the course image does not
+CHECK 3: PASS answers re-derived from the runs. Item (4): "record reconciled (no issues left)" is false (the tool prints "record reconciled" only, and only for A01 and A02). Item (6) Parts 4 and 5: Part 4's prompt says "In the course's run" (item (7), three port-53 listeners, reproduced in Owner's WSL today); Part 5's prompt names the lesson's rule (don't import or delete A05). Quiz 0:9 1:4 2:4 3:4 (21 choice, unchanged). Module test asset-inventory was 0,2,0 (2 of 3 at index 0), now 0,2,3 (question 3's options swapped, no wording change)
+CHECK 4: FIXED comments above every command checked against ss(8), ip(8) and the runs; no em dash; links answer 200 except GAO's PDF (403 to PowerShell, opened in WebFetch); every lesson: link resolves; minutes 75 plausible (about 32 KB of reading plus a 30-minute Try it); render check: no broken inline code, lists keep their numbers, a blank line before every Part line and heading. New picture 18-01-reconcile (the inventory and observation records joined by ID with reconcile.py's printed line for each; alt 440 characters, lead-in sentence), seen at full size and in the Edge print
+CHECK 5: PASS module check, see remediation-closure.txt
+CHECK 6: PASS PHASE3-LOG S5 (MODULES 18 AND 19) items (4), (5), (6) Parts 4 and 5, and (7) Part 4 closed for this lesson; module-test rotation (row 18 style item (5)) done; nothing newer in PHASE4-LOG.txt
+FIXES:
+- 18-01-asset-inventory.md: picture assets/18-01-reconcile.svg with a lead-in before "archive01 has three independent issues"
+- module-test.json question 3 (asset-inventory): options 1 and 4 swapped, answer index 0 to 3, no wording change
+SOURCES:
+- GAO-18-559, https://www.gao.gov/assets/gao-18-559.pdf (WebFetch summary; PowerShell got 403)
+- CIS Controls 1, 2 and 7: https://www.cisecurity.org/controls/inventory-and-control-of-enterprise-assets, .../inventory-and-control-of-software-assets, .../continuous-vulnerability-management (WebFetch summaries; page labeled v8.1)
+- WSL networking: https://learn.microsoft.com/en-us/windows/wsl/networking?accept=text/markdown (full markdown)
+- ss and ip options: man ss, man ip in Owner's WSL (phase4-m18-backup\extra18.sh, extra18-out.txt)
+- port-53 listeners: ss -tlnpH, resolvectl status, /etc/resolv.conf in Owner's WSL (extra18-out.txt)
+- Lesson 13.1 owners: lessons\13-security-architecture-and-resilience\13-01-security-architecture.md lines 193 and 194
+FOR OWNER:
+none
+VERIFY LATER: none
