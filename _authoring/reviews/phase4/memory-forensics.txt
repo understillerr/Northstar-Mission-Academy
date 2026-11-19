@@ -1,0 +1,20 @@
+REVIEW RECORD memory-forensics (Lesson 17.5, Memory forensics)
+DATE: 2026-11-19
+CHECK 1: FIXED facts sourced: FireEye/Mandiant (December 13, 2020: TEARDROP memory-only dropper, runs as a service, reads gracious_truth.jpg with a likely fake JPG header, decodes an embedded payload); CISA AR21-039B (February 2021: persists as a service, decrypts an embedded code buffer, loads the payload into memory); PyPI volatility3 JSON (2.28.2 uploaded 2026-09-17, still the latest on November 19, 2026; 2.26.2 on 2025-09-25); Volatility source (pslist walks PsActiveProcessHead/ActiveProcessLinks; poolscanner tag "Proc" for Windows 8 and later; windows/malfind.py at v2.28.2 a PluginRenameClass alias with removal_date 2026-06-07, removed "in the first release after" that date, so 2.28.2 still has it); Oracle VBoxManage debugvm (dumpvmcore writes ELF core with custom sections, running VM); Microsoft Windows 11 release information (24H2 is OS build 26100). Run facts: strings is GNU binutils 2.42. Fixed: the lesson said Parts 1 to 4 run the same in WSL2 and the lab guest, but strings (binutils) is in the WSL image and not in the course's Desktop or Server lab images (phase4-m6-backup manifests): Before you start now says so with an optional sudo apt install binutils, and lab_tools.json lists binutils first at memory-forensics
+CHECK 2: PASS Owner's WSL2 Ubuntu 24.04.5 as learner (phase4-m17-backup\wsl-out\out-17-05-memory-forensics.txt, wslrun17.sh, runblocks17.py): 8 blocks, 7 match exactly (image hash 3fad6a002891, 994 strings, model offsets, model-hide4412 hash eaa69cecd396); Part 5 (Volatility on a Windows VM) printed exit 127 here because vol isn't installed: under FOR OWNER
+CHECK 3: PASS answers re-derived from the runs. Item (7): Part 5's boxes (104 processes, MsMpEng.exe, 53 endpoints from windows.netstat) check the course's captured run and say "on the course's image"; the review could not reproduce them (needs a Windows VM); Part 1's 994 and 0 reproduced. Item (6) Part 4: choices settled by the lesson's model answer, named in the prompt. Quiz 0:6 1:3 2:3 3:3 (15 choice, unchanged); module test memory-forensics was 0,2,0, now 0,2,3 (options reordered only)
+CHECK 4: FIXED comments true; no em dash; links 200; minutes 135 plausible (Part 5 is an hour of mostly waiting). New picture 17-05-walk-scan (procmodel.py output, alt 333 characters), seen in the Edge print
+CHECK 5: PASS module check, see evidence-correlation.txt
+CHECK 6: PASS PHASE3-LOG S5 items (5), (6) (Part 4) and (7) (course-run boxes, as CHECK 3) closed for this lesson; Phase 3's note that the Volatility loop needs an image: Part 5 is FOR OWNER
+FIXES:
+- 17-05-memory-forensics.md: Before you start names GNU strings and adds the binutils install note; Try it intro says once strings is installed; picture 17-05-walk-scan.svg with lead-in
+- build\lab_tools.json: binutils first page sample-handling (26) to memory-forensics (17), entry moved beside volatility3
+- module-test.json: "What does Volatility 3 need to analyze a Linux memory image?" answer moved 0 to 3 (options reordered only)
+SOURCES:
+- https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor ; https://www.cisa.gov/news-events/analysis-reports/ar21-039b (WebFetch)
+- https://pypi.org/pypi/volatility3/json ; github.com/volatilityfoundation/volatility3 at 77ff0b1 (2026-10-12) and tag v2.28.2 (git in the cloud workspace)
+- https://docs.oracle.com/en/virtualization/virtualbox/6.0/user/vboxmanage-debugvm.html ; https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information?accept=text/markdown (WebFetch)
+- phase4-m6-backup wsl.manifest, server.manifest, desktop.manifest (binutils only in wsl)
+FOR OWNER:
+- Try it Part 5 (optional): on your Windows 11 lab VM, take the dumpvmcore image and run the five plugins as the lesson shows (needs sudo apt install python3.12-venv and the volatility3 pip install in WSL2, about an hour). Expect each plugin to exit 0; counts will differ from the course's 104, 53 and 13. Or your word that you skip it.
+VERIFY LATER: none

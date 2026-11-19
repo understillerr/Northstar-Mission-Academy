@@ -1,0 +1,21 @@
+REVIEW RECORD evidence-handling (Lesson 17.1, Handling evidence you can defend)
+DATE: 2026-11-19
+CHECK 1: FIXED facts sourced: Hamilton v Post Office [2021] EWCA Crim 577 (summary PDF: handed down 23 April 2021, 42 appellants, 39 convictions quashed, "POL knew there were serious issues about the reliability of Horizon"; full judgment para 4: charged with theft, fraud and false accounting); MoJ call for evidence (21 January 2025: common-law rebuttable presumption the computer was operating correctly); FRE 902(14) text, the 2017 committee note (ordinarily authenticated by hash value; certification only establishes authenticity, other objections remain) and ABA (effective December 1, 2017); FRCP 37(e)(1) and (2)(A)-(C); RFC 3227 (custody list, privacy section, "Don't trust the programs on the system"); NIST IR 8387 (September 2022: NIST-approved algorithm best practice, MD5 or SHA-1 acceptable if needed but newer preferred, more than one copy, SSDs need occasional, in some cases monthly, power). Fixed: RFC 3227's collection steps also say "When in doubt err on the side of collecting too much rather than not enough"; the scope section now says so and how the two fit (Sources line updated)
+CHECK 2: PASS Owner's WSL2 Ubuntu 24.04.5 as learner (phase4-m17-backup\wsl-out\out-17-01-evidence-handling.txt, wslrun17.sh, runblocks17.py): 9 blocks, 9 match exactly
+CHECK 3: PASS answers re-derived from the runs (custody.py output, the two sha256sum -c runs, the collect.py bounds runs, the three E3 digests). Item (4): "Record SHA-1 instead, which NIST prefers today" is false (IR 8387 prefers newer algorithms over MD5 and SHA-1). Item (6) Part 5: both choices are settled by the run and the lesson's own words. Quiz 0:10 1:6 2:4 3:6 (26 choice, unchanged); module test evidence-handling was 0,2,0 (2 of 3 at index 0), now 2,0,3 (options reordered only)
+CHECK 4: FIXED comments true (checked by the runs); no em dash; links 200 except americanbar.org (403 to PowerShell, opened in WebFetch); minutes 90 plausible (Try it 35); every **Part and ## line has a blank line before it. New picture 17-01-custody-lanes (custody.csv and acquired.csv data, lead-in, alt text 341 characters), seen in the Edge print
+CHECK 5: PASS module check, see evidence-correlation.txt
+CHECK 6: PASS PHASE3-LOG S5 item (4) (SHA-1 distractor sourced false), item (5) (positions, CHECK 3) and item (6) (Part 5) closed for this lesson; nothing newer in PHASE4-LOG.txt
+FIXES:
+- 17-01-evidence-handling.md: scope section, RFC 3227 collect-too-much sentence and how it fits the written scope; RFC 3227 Sources line
+- 17-01-evidence-handling.md: picture 17-01-custody-lanes.svg with lead-in (assets\17-01-custody-lanes.svg)
+- module-test.json: "Why record SHA-256 rather than MD5 alone?" answer moved 0 to 3 and its distractor "SHA-256 is faster to compute" (true on CPUs with SHA extensions; on this PC MD5 ran faster, openssl speed 928 vs 569 MB/s) replaced by "MD5 digests differ by operating system" (false: md5sum and Python hashlib give the same digest)
+SOURCES:
+- https://www.judiciary.uk/wp-content/uploads/2022/07/Hamilton-Others-v-Post-Office-summary-230421.pdf and ...-judgment-230421.pdf (WebFetch)
+- https://www.gov.uk/government/calls-for-evidence/use-of-evidence-generated-by-software-in-criminal-proceedings/use-of-evidence-generated-by-software-in-criminal-proceedings-call-for-evidence (WebFetch)
+- https://www.law.cornell.edu/rules/fre/rule_902 ; https://www.law.cornell.edu/rules/frcp/rule_37 ; ABA new-rules-self-authenticating-electronic-evidence (WebFetch)
+- https://www.rfc-editor.org/rfc/rfc3227.txt and https://nvlpubs.nist.gov/nistpubs/ir/2022/NIST.IR.8387.pdf (curl + pdftotext on the VM)
+- cp, cp -p, touch, stat, sha256sum -c, sed, awk behavior: the lesson runs in WSL2
+FOR OWNER:
+none
+VERIFY LATER: none

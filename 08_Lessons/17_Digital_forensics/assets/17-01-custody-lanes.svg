@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="470" viewBox="0 0 940 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Custody of evidence items E1 to E4 on November 4 in UTC, one lane each: E1 passes from jdoe to jlee to the locker with its hash verified; E2 has a gap because jlee received it at 13:45 but pwalsh handed it to the locker at 15:10; E3's hash no longer matches after jlee's editor changed its line endings at 14:30; E4 was acquired with no hash</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="470" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Custody of E1 to E4 on November 4, in UTC</text>
+<text x="20" y="118" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">E1</text>
+<text x="20" y="134" font-size="11" text-anchor="start" font-weight="normal" fill="#475467" font-family="Consolas, Courier New, monospace">phishing.eml</text>
+<line x1="150" y1="120" x2="854.0" y2="120" stroke="#d0d5dd" stroke-width="1"/>
+<text x="20" y="208" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">E2</text>
+<text x="20" y="224" font-size="11" text-anchor="start" font-weight="normal" fill="#475467" font-family="Consolas, Courier New, monospace">portal01-app.log</text>
+<line x1="150" y1="210" x2="854.0" y2="210" stroke="#d0d5dd" stroke-width="1"/>
+<text x="20" y="298" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">E3</text>
+<text x="20" y="314" font-size="11" text-anchor="start" font-weight="normal" fill="#475467" font-family="Consolas, Courier New, monospace">thumb.aspx</text>
+<line x1="150" y1="300" x2="854.0" y2="300" stroke="#d0d5dd" stroke-width="1"/>
+<text x="20" y="388" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">E4</text>
+<text x="20" y="404" font-size="11" text-anchor="start" font-weight="normal" fill="#475467" font-family="Consolas, Courier New, monospace">ws21-mem.raw</text>
+<line x1="150" y1="390" x2="854.0" y2="390" stroke="#d0d5dd" stroke-width="1"/>
+<line x1="150.0" y1="430" x2="150.0" y2="436" stroke="#475467" stroke-width="1"/>
+<text x="150.0" y="452" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">13:00</text>
+<line x1="282.0" y1="430" x2="282.0" y2="436" stroke="#475467" stroke-width="1"/>
+<text x="282.0" y="452" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">13:30</text>
+<line x1="414.0" y1="430" x2="414.0" y2="436" stroke="#475467" stroke-width="1"/>
+<text x="414.0" y="452" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">14:00</text>
+<line x1="546.0" y1="430" x2="546.0" y2="436" stroke="#475467" stroke-width="1"/>
+<text x="546.0" y="452" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">14:30</text>
+<line x1="678.0" y1="430" x2="678.0" y2="436" stroke="#475467" stroke-width="1"/>
+<text x="678.0" y="452" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">15:00</text>
+<line x1="810.0" y1="430" x2="810.0" y2="436" stroke="#475467" stroke-width="1"/>
+<text x="810.0" y="452" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">15:30</text>
+<line x1="150" y1="430" x2="854.0" y2="430" stroke="#475467" stroke-width="1"/>
+<rect x="238.0" y="111" width="88.0" height="18" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="282.0" y="124" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">jdoe</text>
+<rect x="326.0" y="111" width="484.0" height="18" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="568.0" y="124" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">jlee</text>
+<rect x="810.0" y="111" width="44.0" height="18" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="806.0" y="102" font-size="11" text-anchor="start" font-weight="normal" fill="#067647">locker 15:30</text>
+<text x="568.0" y="146" font-size="12" text-anchor="middle" font-weight="normal" fill="#067647">OK: hash verified, custody continuous</text>
+<rect x="260.0" y="201" width="88.0" height="18" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="304.0" y="214" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">jdoe</text>
+<rect x="348.0" y="201" width="374.0" height="18" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="535.0" y="214" font-size="11" text-anchor="middle" font-weight="normal" fill="#b42318">jlee received it at 13:45; who held it until 15:10?</text>
+<rect x="722.0" y="201" width="132.0" height="18" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="726.0" y="192" font-size="11" text-anchor="start" font-weight="normal" fill="#067647">pwalsh hands to locker 15:10</text>
+<text x="524.0" y="236" font-size="12" text-anchor="middle" font-weight="normal" fill="#b42318">custody gap: no record of pwalsh receiving it</text>
+<rect x="273.20000000000005" y="291" width="96.79999999999995" height="18" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="321.6" y="304" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">jdoe</text>
+<rect x="370.0" y="291" width="396.0" height="18" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="568.0" y="304" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">jlee</text>
+<rect x="766.0" y="291" width="88.0" height="18" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<line x1="546.0" y1="276" x2="546.0" y2="290" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<text x="546.0" y="270" font-size="11" text-anchor="middle" font-weight="normal" fill="#b42318">14:30 editor saves it with LF line endings</text>
+<text x="568.0" y="326" font-size="12" text-anchor="middle" font-weight="normal" fill="#b42318">hash MISMATCH: not the file acquired</text>
+<rect x="194.0" y="381" width="198.0" height="18" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="293.0" y="394" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">jdoe</text>
+<rect x="392.0" y="381" width="396.0" height="18" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="590.0" y="394" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">jlee</text>
+<rect x="788.0" y="381" width="66.0" height="18" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="192.0" y="372" font-size="11" text-anchor="start" font-weight="normal" fill="#b54708">acquired 13:10, no hash recorded</text>
+<text x="568.0" y="416" font-size="12" text-anchor="middle" font-weight="normal" fill="#b54708">integrity rests on jdoe's testimony alone</text>
+<text x="470" y="66" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Grey: collector jdoe. Blue: examiner jlee. Green: evidence locker. Each bar starts at acquisition.</text>
+</svg>

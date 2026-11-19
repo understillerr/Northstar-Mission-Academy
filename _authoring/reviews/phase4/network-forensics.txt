@@ -1,0 +1,18 @@
+REVIEW RECORD network-forensics (Lesson 17.6, Network forensics)
+DATE: 2026-11-19
+CHECK 1: PASS facts sourced: Casey, Error, Uncertainty, and Loss in Digital Evidence (IJDE vol. 1 issue 2, Summer 2002: wtmp pointed at the only logged-in user, tcpwrappers FTP and web access logs pointed to a shared apartment, interviews found the vandal, the original suspect was not involved); Zeek main.zeek (ts = first packet; duration excludes trailing non-productive packets; orig_bytes from sequence numbers, might be inaccurate; S0 attempt seen no reply; SF normal; missed_bytes) and Connection Handling (first packet sets roles, flipped with ^ for likely server ports; docs 9.0.1); RFC 9293 (SYN-SENT definition; RST in SYN-SENT); RFC 6298 (RTO 1 second, RTO*2 backoff); kernel ip-sysctl (tcp_syn_linear_timeouts default 4: 1, 1, 1, 1, 1, 2, 4). Run facts: lab.pcap holds 24 packets (10 TCP, ARP and IPv6 the rest) as the Try it answer says; tcpdump 4.99.4
+CHECK 2: PASS Owner's WSL2 Ubuntu 24.04.5 as learner (phase4-m17-backup\wsl-out\out-17-06-network-forensics.txt, wslrun17.sh, runblocks17.py) with the lab kit extracted first as the lesson's setup does: 7 blocks, 3 match exactly; the 4 Try it blocks have their output in Try it answers and match it by eye (one-direction read ack 2102495853 and seq 0:4096; 6177 bytes; syn-only.pcap 320 bytes, hash 4692bfb43519; four SYNs at 12:00:00, :01, :03, :07)
+CHECK 3: PASS answers re-derived from the runs. Item (4): made-up spans (7.0, 6177, 4.109 seconds) and gaps (1,1,1; 2,4,8; 4,2,1) are false against the runs (0.003184 s; gaps 1, 2, 4). Quiz 0:4 1:2 2:2 3:3 (11 choice, unchanged); module test network-forensics 3,1,0 (unchanged)
+CHECK 4: PASS comments true; no em dash; links 200; minutes 65 plausible; numbered Try it steps keep their numbers (ol starts 1, 2, 3); two tables render. No picture: the packet listing and tables carry it
+CHECK 5: PASS module check, see evidence-correlation.txt
+CHECK 6: PASS PHASE3-LOG S5 items (4) and (5) closed for this lesson
+FIXES:
+none
+SOURCES:
+- https://www.utica.edu/academic/institutes/ecii/publications/articles/A0472DF7-ADC9-7FDE-C80B5E5B306A85C4.pdf (WebFetch)
+- https://raw.githubusercontent.com/zeek/zeek/master/scripts/base/protocols/conn/main.zeek (curl in the cloud workspace); https://docs.zeek.org/en/master/advanced/devel/conn.html (WebFetch)
+- https://www.rfc-editor.org/rfc/rfc9293.txt and rfc6298.txt (curl on the VM); https://docs.kernel.org/networking/ip-sysctl.html (WebFetch)
+- tcpdump -r lab.pcap packet count: extra17.sh in WSL
+FOR OWNER:
+none
+VERIFY LATER: none

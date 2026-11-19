@@ -337,6 +337,10 @@ Tue Nov 03 2026 11:53:02,0,..c.,r/rrw-r--r--,0,0,18,"/exports/stage-0311.tar (de
 Tue Nov 03 2026 11:53:02,71,.a..,r/rrw-r--r--,0,0,19,"/tools/cleanup.sh"
 ```
 
+The picture puts the November 3 entries from both timelines on one clock, including the deleted archive that only `fls` could see.
+
+![files02's export volume on November 3 between 11:43 and 11:55 UTC: the lims-samples export written at 11:44:10, stage-0311.tar born at 11:46:05 and deleted at 11:53:02, cleanup.sh born at 11:51:40 with its inode changed at 11:52:07 and read at 11:53:02.590, and the exports folder changed 21 ms later at 11:53:02.611, while cleanup.sh's modification time claims March 14, 2025](assets/17-03-files02-clock.svg)
+
 It agrees with the teaching tool to the second (`mactime` drops the fractions) and adds a line the teaching tool couldn't see, because that tool only walks names that still exist: `/exports/stage-0311.tar (deleted)`, inode 18, with modified, accessed and born times of 11:46:05 and a change time of 11:53:02, the same second the `exports` folder changed. That's the deleted entry the next section examines. plaso, which merges filesystem times with logs into one timeline, comes back in [Correlating evidence](17-07_evidence-correlation.md) (Lesson 17.7).
 
 ### Check your understanding

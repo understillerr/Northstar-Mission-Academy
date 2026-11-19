@@ -45,7 +45,7 @@
           "Opening SQLite read-write can change it even without editing data",
           "SQLite refuses to read History unless it's opened read-only",
           "Read-only mode makes SQLite convert times to UTC for you",
-          "Read-write mode deletes the History-wal file on close"
+          "Read-write mode converts the stored times to local time"
         ],
         "answer": 0,
         "explanation": "Copy any -wal or -journal file with it, or you may miss or misread the most recent visits."

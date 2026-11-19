@@ -16,7 +16,13 @@ This lesson builds on these:
 - Processes, parent and child processes and process IDs, from [Processes, services and persistence points](../07_Windows/07-04_windows-services.md) (Lesson 7.4), and virtual memory and pages, from [Processes, threads and memory](../02_How_computers_work/02-03_processes-and-memory.md) (Lesson 2.3).
 - Windows artifacts on portal01: the `PortalUpdater` service and the `PortalSync` task, from [Windows and application artifacts](17-04_windows-artifacts.md) (Lesson 17.4).
 - Hash verification and working copies, from [Handling evidence you can defend](17-01_evidence-handling.md) (Lesson 17.1).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3; nothing in this lesson needs root or the network, except the optional Volatility 3 install, which says so where it appears. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and GNU `strings`; nothing in this lesson needs root or the network, except installing `strings` where it's missing and the optional Volatility 3 install, each marked where it appears. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
+
+`strings` comes in the binutils package. WSL2's Ubuntu 24.04 has it, but the course's Ubuntu Desktop and Server lab guests don't: check with `strings --version`. If it's missing, install it. This changes the system, needs sudo and the network, and is for WSL2 or the lab guest only:
+
+```
+sudo apt install binutils
+```
 
 ## What you'll be able to do
 
@@ -236,6 +242,10 @@ Found by scanning but not by walking:
   5208: exited; a finished process whose record has not been reused yet
 ```
 
+The picture lines up the two searches: the walk follows each record's link from the list head, and the scan reads every tag in offset order.
+
+![The teaching model's two ways to find processes: walking the linked list from its head reaches six records, System, wininit.exe, services.exe, svchost.exe, w3wp.exe and updater.exe, while scanning every byte for the Proc tag finds seven in offset order, including powershell.exe 5208, which exited at 13:10:04 and is no longer linked](assets/17-05-walk-scan.svg)
+
 Walking the list finds six processes, the ones the system considered active, including `updater.exe` (the `PortalUpdater` service, started at 11:40:05 on November 3, two seconds after the service was installed). Scanning finds seven, in the order they sit in memory. The extra one is process 5208, `powershell.exe`, started at 13:10:00 by process 1040 and exited at 13:10:04. That's the `PortalSync` task's 13:10 run, two minutes before the capture: finished and unlinked, but its record not yet reused. The event log in Lesson 17.4 only went to 12:15, so memory adds a run the exported events didn't cover.
 
 The model labels the difference correctly: an exited process found only by scanning is normal. What would deserve investigation is a process found only by scanning that has no exit time, because a running process missing from the list may have been unlinked deliberately. Try it Part 2 shows that pattern. On a real image, remember smear before you conclude anything from a single record.
@@ -318,7 +328,7 @@ None of that means the tool is bad. It means a plugin's output is evidence about
 
 ## Try it
 
-Parts 1 to 4 take about 25 minutes. Part 5 needs your Windows lab VM and about an hour, most of it waiting for Volatility. Work in `~/m17lab/mem` as an ordinary user. Parts 1 to 4 need no sudo, no network and no Sleuth Kit, and run the same in WSL2 and the lab guest; Part 5 needs the network once, the first time Volatility downloads symbols for your Windows build. You need three files from the worked examples: `portal01-mem.bin`, `portal01-mem.sha256` and `procmodel.py`. If any is missing, rerun both worked examples' blocks from the top; the builder makes the same bytes every time, so the hash will match. No part changes the evidence: Part 4 writes two new files of its own, and rerunning it simply overwrites them.
+Parts 1 to 4 take about 25 minutes. Part 5 needs your Windows lab VM and about an hour, most of it waiting for Volatility. Work in `~/m17lab/mem` as an ordinary user. Parts 1 to 4 need no sudo, no network and no Sleuth Kit, and run the same in WSL2 and the lab guest once `strings` is installed (see Before you start); Part 5 needs the network once, the first time Volatility downloads symbols for your Windows build. You need three files from the worked examples: `portal01-mem.bin`, `portal01-mem.sha256` and `procmodel.py`. If any is missing, rerun both worked examples' blocks from the top; the builder makes the same bytes every time, so the hash will match. No part changes the evidence: Part 4 writes two new files of its own, and rerunning it simply overwrites them.
 
 **Part 1: What the minimum length costs you**
 

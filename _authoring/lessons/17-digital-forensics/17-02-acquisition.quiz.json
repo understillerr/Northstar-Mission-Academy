@@ -6,7 +6,7 @@
         "type": "choice",
         "prompt": "ws21 is running and will be reimaged. Why capture its memory before shutting it down?",
         "options": [
-          "Memory capture is faster than disk imaging",
+          "Reimaging needs a memory image to start from",
           "Shutdown would change the disk's SHA-256",
           "A running disk can't be imaged at all",
           "Shutdown would destroy its memory"

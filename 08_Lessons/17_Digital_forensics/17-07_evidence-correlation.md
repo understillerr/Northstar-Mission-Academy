@@ -181,6 +181,10 @@ merged 13 incident records; excluded 1 lab record
 2026-11-04T13:20:41.000Z host-snapshot:N1 observation/high
 ```
 
+The picture separates the two operations the merger performs, using rows from this run.
+
+![Two time operations on the merged timeline: the portal export written 02:19:02-07:00 converts to 09:19:02Z, the same instant written differently, while the proxy's GET logged at 08:45:51Z moves back 120 seconds to 08:43:51Z because of a known clock error, 0.208 seconds before the browser visit B1, closer than the proxy's whole-second precision](assets/17-07-convert-correct.svg)
+
 The real run kept thirteen incident records and excluded the separate lab record. The proxy's first event becomes `08:43:51.000Z`; the portal export becomes `09:19:02.000Z`. The inference and the filesystem observation at `11:52:07.950Z` share a time. Their printed order comes from the tie-breaker. It isn't evidence that the interpretation came before the filesystem event. An inference's timestamp here anchors it to the event it discusses, not to when the examiner wrote it.
 
 Here's how the merger does each check. `argparse` gives it options such as `--input` and `--clocks`, each with a default, so `python3 merge.py` alone reads `records.jsonl`, `records.sha256` and `clocks.json`. `raise SystemExit('STOP: ...')` prints the message on standard error and ends the program with exit status 1, before any output file is written. `datetime.fromisoformat()` reads each ISO 8601 time; a time written without `Z` or an offset gives a datetime whose `utcoffset()` is `None`, which is how a missing timezone is caught. That check matters. Python's `astimezone()` treats a time with no offset as the analysis machine's own local time, so the same record would convert differently on two examiners' machines. And a local wall-clock time can name two instants: when clocks fall back at the end of daylight saving time, an hour repeats, and Python's `fold` attribute exists to say which of the two is meant. Two separate steps then share one line: `astimezone(timezone.utc)` is the timezone conversion, and subtracting `timedelta(seconds=...)` is the clock correction. `isoformat(timespec='milliseconds')` always writes three decimal places; that's display, not measurement. Rows are sorted by the tuple `(utc, source, ref)`.
@@ -595,40 +599,40 @@ If it differs: `STOP: timeline differs from the one the analysis log records` me
 4. The block prints `kept rows: 13 | lab rows kept: 0`, then F1, I1, F2 and F3 in that order. **A defensible note keeps what the records show apart from what you conclude.** For example: Observation: the supplied files02 findings record `stage-0311.tar` created at 11:46:05Z and deleted at 11:53:02Z on November 3 (files02:F1, files02:F3), and `cleanup.sh` with an mtime earlier than its birth time (files02:F2). Inference, medium confidence: `cleanup.sh`'s timestamps may have been changed (analyst:I1, from the 17.3 metadata comparison). Unresolved: no supplied record shows the archive leaving files02 or arriving anywhere; the November 6 training capture is excluded and isn't transfer evidence. Request next: files02's address mapping, sensor coverage, and flow, transfer or destination records for about 11:46 to 11:53Z on November 3.
 5. **Only one pair is unresolved whatever you assume: P1 and B1.** The measurement printed an offset of 119.6 s against the 120 s that `clocks.json` applies, a 0.4 s difference inside the stated 1.0 s, so the correction stands and `clocks.json` stays as it is. Assuming 60 seconds for the unmeasured clocks leaves three pairs unresolved (P1 and B1, B1 and P2, A2 and F1); assuming 10 leaves one. P1 and B1 are 0.208 s apart and the proxy's own measured uncertainty is 1 s, so that pair would overlap even if the browser's clock were perfect. A2 and F1 are 115 s apart, so their order holds only if the two clocks' errors add up to less than 115 s, and nobody measured either. A real run printed:
 
-   ```text
-   measured offset: P0 minus R0 = 119.6 s
-   clocks.json applies 120 s; difference 0.4 s; stated uncertainty 1.0 s: consistent
-   {
-     "proxy-retimed": {
-       "basis": "one shared event (reference:R0, proxy-retimed:P0); the proxy logs whole seconds",
-       "measured_at": "2026-11-04T15:02:10.400Z",
-       "measured_by": "jlee",
-       "measured_offset_seconds": 119.6,
-       "reference": "reference clock read by the examiner; its own error was not measured",
-       "uncertainty_seconds": 1.0
-     }
-   }
-   sources with no measurement: assumed +/- 60 s
-   P1 (+/- 1 s measured) | B1 (+/- 60 s assumed) | gap 0.208 s | order unresolved
-   B1 (+/- 60 s assumed) | P2 (+/- 1 s measured) | gap 27.792 s | order unresolved
-   P2 (+/- 1 s measured) | A1 (+/- 60 s assumed) | gap 2083.000 s | P2 before A1
-   A1 (+/- 60 s assumed) | W1 (+/- 60 s assumed) | gap 8391.000 s | A1 before W1
-   W2 (+/- 60 s assumed) | A2 (+/- 60 s assumed) | gap 247.000 s | W2 before A2
-   A2 (+/- 60 s assumed) | F1 (+/- 60 s assumed) | gap 115.000 s | order unresolved
-   F3 (+/- 60 s assumed) | M1 (+/- 60 s assumed) | gap 91022.000 s | F3 before M1
-   M1 (+/- 60 s assumed) | N1 (+/- 60 s assumed) | gap 637.000 s | M1 before N1
-   sources with no measurement: assumed +/- 10 s
-   P1 (+/- 1 s measured) | B1 (+/- 10 s assumed) | gap 0.208 s | order unresolved
-   B1 (+/- 10 s assumed) | P2 (+/- 1 s measured) | gap 27.792 s | B1 before P2
-   P2 (+/- 1 s measured) | A1 (+/- 10 s assumed) | gap 2083.000 s | P2 before A1
-   A1 (+/- 10 s assumed) | W1 (+/- 10 s assumed) | gap 8391.000 s | A1 before W1
-   W2 (+/- 10 s assumed) | A2 (+/- 10 s assumed) | gap 247.000 s | W2 before A2
-   A2 (+/- 10 s assumed) | F1 (+/- 10 s assumed) | gap 115.000 s | A2 before F1
-   F3 (+/- 10 s assumed) | M1 (+/- 10 s assumed) | gap 91022.000 s | F3 before M1
-   M1 (+/- 10 s assumed) | N1 (+/- 10 s assumed) | gap 637.000 s | M1 before N1
-   ```
+    ```text
+    measured offset: P0 minus R0 = 119.6 s
+    clocks.json applies 120 s; difference 0.4 s; stated uncertainty 1.0 s: consistent
+    {
+      "proxy-retimed": {
+        "basis": "one shared event (reference:R0, proxy-retimed:P0); the proxy logs whole seconds",
+        "measured_at": "2026-11-04T15:02:10.400Z",
+        "measured_by": "jlee",
+        "measured_offset_seconds": 119.6,
+        "reference": "reference clock read by the examiner; its own error was not measured",
+        "uncertainty_seconds": 1.0
+      }
+    }
+    sources with no measurement: assumed +/- 60 s
+    P1 (+/- 1 s measured) | B1 (+/- 60 s assumed) | gap 0.208 s | order unresolved
+    B1 (+/- 60 s assumed) | P2 (+/- 1 s measured) | gap 27.792 s | order unresolved
+    P2 (+/- 1 s measured) | A1 (+/- 60 s assumed) | gap 2083.000 s | P2 before A1
+    A1 (+/- 60 s assumed) | W1 (+/- 60 s assumed) | gap 8391.000 s | A1 before W1
+    W2 (+/- 60 s assumed) | A2 (+/- 60 s assumed) | gap 247.000 s | W2 before A2
+    A2 (+/- 60 s assumed) | F1 (+/- 60 s assumed) | gap 115.000 s | order unresolved
+    F3 (+/- 60 s assumed) | M1 (+/- 60 s assumed) | gap 91022.000 s | F3 before M1
+    M1 (+/- 60 s assumed) | N1 (+/- 60 s assumed) | gap 637.000 s | M1 before N1
+    sources with no measurement: assumed +/- 10 s
+    P1 (+/- 1 s measured) | B1 (+/- 10 s assumed) | gap 0.208 s | order unresolved
+    B1 (+/- 10 s assumed) | P2 (+/- 1 s measured) | gap 27.792 s | B1 before P2
+    P2 (+/- 1 s measured) | A1 (+/- 10 s assumed) | gap 2083.000 s | P2 before A1
+    A1 (+/- 10 s assumed) | W1 (+/- 10 s assumed) | gap 8391.000 s | A1 before W1
+    W2 (+/- 10 s assumed) | A2 (+/- 10 s assumed) | gap 247.000 s | W2 before A2
+    A2 (+/- 10 s assumed) | F1 (+/- 10 s assumed) | gap 115.000 s | A2 before F1
+    F3 (+/- 10 s assumed) | M1 (+/- 10 s assumed) | gap 91022.000 s | F3 before M1
+    M1 (+/- 10 s assumed) | N1 (+/- 10 s assumed) | gap 637.000 s | M1 before N1
+    ```
 
-   A defensible rewrite: "The proxy GET (proxy-retimed:P1) and the browser visit (browser:B1) are stamped 0.208 s apart; the proxy logs whole seconds and its measured uncertainty is 1 s, so their order is unresolved. The lims-samples export (portal:A2) is stamped 115 s before the creation of stage-0311.tar (files02:F1); neither clock was measured, so the export came first only if the two clocks' errors total less than 115 s. Request next: time-sync and time-change records for ws21, the proxy, the portal and files02 for November 3 and 4, and an offset measurement for each." The note doesn't say the events were simultaneous, and it doesn't treat 10 or 60 seconds as a finding. The 1 s figure rests on one shared event measured a day after the incident rows, so it fails if the proxy's clock was stepped or drifted in between.
+    A defensible rewrite: "The proxy GET (proxy-retimed:P1) and the browser visit (browser:B1) are stamped 0.208 s apart; the proxy logs whole seconds and its measured uncertainty is 1 s, so their order is unresolved. The lims-samples export (portal:A2) is stamped 115 s before the creation of stage-0311.tar (files02:F1); neither clock was measured, so the export came first only if the two clocks' errors total less than 115 s. Request next: time-sync and time-change records for ws21, the proxy, the portal and files02 for November 3 and 4, and an offset measurement for each." The note doesn't say the events were simultaneous, and it doesn't treat 10 or 60 seconds as a finding. The 1 s figure rests on one shared event measured a day after the incident rows, so it fails if the proxy's clock was stepped or drifted in between.
 
 ## Sources and further reading
 

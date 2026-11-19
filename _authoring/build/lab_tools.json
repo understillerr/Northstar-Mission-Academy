@@ -442,6 +442,13 @@
   },
   {
    "via": "apt",
+   "name": "binutils",
+   "first": "memory-forensics",
+   "module": "17",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
    "name": "gvm",
    "first": "vulnerability-scanning",
    "module": "18",
@@ -704,13 +711,6 @@
    "name": "swaks",
    "first": "spf-dkim-dmarc",
    "module": "25",
-   "source": "ubuntu"
-  },
-  {
-   "via": "apt",
-   "name": "binutils",
-   "first": "sample-handling",
-   "module": "26",
    "source": "ubuntu"
   },
   {

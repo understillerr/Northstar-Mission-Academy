@@ -31,12 +31,12 @@
       "type": "choice",
       "prompt": "Why record SHA-256 rather than MD5 alone?",
       "options": [
-        "MD5 has practical collision attacks",
         "MD5 can't hash files over 2 GB",
-        "SHA-256 is faster to compute",
-        "MD5 ignores file metadata"
+        "MD5 digests differ by operating system",
+        "MD5 ignores file metadata",
+        "MD5 has practical collision attacks"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Someone could prepare two different files with the same MD5.",
       "lesson": "evidence-handling"
     },
@@ -110,11 +110,11 @@
       "prompt": "Would carving have worked the same way if files02 had been on an SSD?",
       "options": [
         "Yes: SSDs never reuse freed blocks",
-        "Probably not: trimmed blocks often read as zeros",
         "Yes, if the image was taken within a week",
+        "Probably not: trimmed blocks often read as zeros",
         "No: SSDs can't be imaged with dd"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The honest default for deleted data on a modern SSD is that it's gone.",
       "lesson": "filesystem-artifacts"
     },
@@ -187,12 +187,12 @@
       "type": "choice",
       "prompt": "What does Volatility 3 need to analyze a Linux memory image?",
       "options": [
-        "A symbol table built from that exact kernel's debugging information",
         "A Windows build number from the windows.info plugin",
         "A copy of the disk image from the same host",
-        "Nothing extra: Linux images work like Windows ones"
+        "Nothing extra: Linux images work like Windows ones",
+        "A symbol table built from that exact kernel's debugging information"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Keep the debug info and build symbol tables with dwarf2json before the next incident.",
       "lesson": "memory-forensics"
     },

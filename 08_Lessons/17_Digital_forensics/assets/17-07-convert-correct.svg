@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="470" viewBox="0 0 940 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Two time operations on the merged timeline: the portal export written 02:19:02-07:00 converts to 09:19:02Z, the same instant written differently, while the proxy's GET logged at 08:45:51Z moves back 120 seconds to 08:43:51Z because of a known clock error, 0.208 seconds before the browser visit B1, closer than the proxy's whole-second precision</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="470" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Converting a time zone versus correcting a clock</text>
+<text x="470" y="72" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Conversion: the same instant, written two ways</text>
+<rect x="170" y="90" width="250" height="50" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="295.0" y="111.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">portal:A1 as logged</text>
+<text x="295.0" y="129.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">2026-11-03T02:19:02-07:00</text>
+<rect x="520" y="90" width="250" height="50" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="645.0" y="111.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">portal:A1 in UTC</text>
+<text x="645.0" y="129.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">2026-11-03T09:19:02.000Z</text>
+<line x1="424" y1="115" x2="516" y2="115" stroke="#175cd3" stroke-width="2" marker-end="url(#arb)"/>
+<text x="470" y="160" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">add the 7-hour offset: the same instant in new notation</text>
+<text x="470" y="206" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Correction: the estimated instant moves (teaching copy: proxy clock 120 s fast)</text>
+<line x1="140.0" y1="410" x2="140.0" y2="416" stroke="#475467" stroke-width="1"/>
+<text x="140.0" y="432" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">08:43:40</text>
+<line x1="228.0" y1="410" x2="228.0" y2="416" stroke="#475467" stroke-width="1"/>
+<text x="228.0" y="432" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">08:44:00</text>
+<line x1="360.0" y1="410" x2="360.0" y2="416" stroke="#475467" stroke-width="1"/>
+<text x="360.0" y="432" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">08:44:30</text>
+<line x1="492.0" y1="410" x2="492.0" y2="416" stroke="#475467" stroke-width="1"/>
+<text x="492.0" y="432" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">08:45:00</text>
+<line x1="624.0" y1="410" x2="624.0" y2="416" stroke="#475467" stroke-width="1"/>
+<text x="624.0" y="432" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">08:45:30</text>
+<line x1="756.0" y1="410" x2="756.0" y2="416" stroke="#475467" stroke-width="1"/>
+<text x="756.0" y="432" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">08:46:00</text>
+<line x1="888.0000000000001" y1="410" x2="888.0000000000001" y2="416" stroke="#475467" stroke-width="1"/>
+<text x="888.0000000000001" y="432" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">08:46:30</text>
+<line x1="140" y1="410" x2="932.0000000000001" y2="410" stroke="#475467" stroke-width="1"/>
+<text x="20" y="265" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">proxy P1</text>
+<line x1="140" y1="260" x2="932.0000000000001" y2="260" stroke="#d0d5dd" stroke-width="1"/>
+<text x="20" y="325" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">proxy P2</text>
+<line x1="140" y1="320" x2="932.0000000000001" y2="320" stroke="#d0d5dd" stroke-width="1"/>
+<text x="20" y="375" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">browser B1</text>
+<line x1="140" y1="370" x2="932.0000000000001" y2="370" stroke="#d0d5dd" stroke-width="1"/>
+<circle cx="716.4000000000001" cy="260" r="6" fill="#ffffff" stroke="#667085" stroke-width="2"/>
+<text x="716.4000000000001" y="246" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">P1 GET logged 08:45:51</text>
+<line x1="708.4000000000001" y1="260" x2="197.4" y2="260" stroke="#b54708" stroke-width="2" marker-end="url(#ar)" stroke-dasharray="6 4"/>
+<text x="452.40000000000003" y="252" font-size="12" text-anchor="middle" font-weight="normal" fill="#b54708">-120 s</text>
+<circle cx="188.4" cy="260" r="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="188.4" y="282" font-size="11" text-anchor="middle" font-weight="normal" fill="#b54708">P1 GET corrected 08:43:51</text>
+<circle cx="839.6" cy="320" r="6" fill="#ffffff" stroke="#667085" stroke-width="2"/>
+<text x="839.6" y="306" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">P2 POST logged 08:46:19</text>
+<line x1="831.6" y1="320" x2="320.6" y2="320" stroke="#b54708" stroke-width="2" marker-end="url(#ar)" stroke-dasharray="6 4"/>
+<text x="575.6" y="312" font-size="12" text-anchor="middle" font-weight="normal" fill="#b54708">-120 s</text>
+<circle cx="311.6" cy="320" r="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="311.6" y="342" font-size="11" text-anchor="middle" font-weight="normal" fill="#b54708">P2 POST corrected 08:44:19</text>
+<circle cx="189.31519999999438" cy="370" r="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="201.31519999999438" y="375" font-size="11" text-anchor="start" font-weight="normal" fill="#175cd3">B1 08:43:51.208: 0.208 s after P1 on paper, but the proxy logs whole seconds (+/- 1 s): order unresolved</text>
+<text x="470" y="460" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Record both steps separately, with the original time, the offset and its basis.</text>
+</svg>
