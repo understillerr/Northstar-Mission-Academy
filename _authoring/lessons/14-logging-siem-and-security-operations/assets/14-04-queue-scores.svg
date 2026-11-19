@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="470" viewBox="0 0 940 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The seven alerts in Northstar's overnight queue, scored as severity times asset criticality times confidence and drawn to scale. A-306, the admin group change on dc02, scores 8.1 and A-301, Office starting PowerShell on ws07, 5.4: both P1, at 5 and above. A-303 scores 3.6 and A-305 3.2: P2, from 3 to just under 5. A-307 scores 2.0, A-302 1.5 and A-304, the printer, 1.4: P3, below 3.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="470" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">The overnight queue by priority score (drawn to scale)</text>
+<text x="780" y="58" font-size="12" text-anchor="start" font-weight="bold" fill="#475467">score</text>
+<line x1="500" y1="64" x2="500" y2="384" stroke="#b54708" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="500" y="58" font-size="12" text-anchor="middle" font-weight="bold" fill="#b54708">P2 from 3</text>
+<line x1="600" y1="64" x2="600" y2="384" stroke="#b42318" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="600" y="58" font-size="12" text-anchor="middle" font-weight="bold" fill="#b42318">P1 from 5</text>
+<text x="30" y="96" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">A-306  dc02</text>
+<text x="30" y="112" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">Admin group change</text>
+<rect x="350" y="84" width="405.0" height="24" fill="#b42318"/>
+<text x="780" y="101" font-size="13" text-anchor="start" font-weight="bold" fill="#b42318">8.1 = 3 x 3 x 0.9</text>
+<text x="30" y="140" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">A-301  ws07</text>
+<text x="30" y="156" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">Office started PowerShell</text>
+<rect x="350" y="128" width="270.0" height="24" fill="#b42318"/>
+<text x="780" y="145" font-size="13" text-anchor="start" font-weight="bold" fill="#b42318">5.4 = 3 x 2 x 0.9</text>
+<text x="30" y="184" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">A-303  jump01</text>
+<text x="30" y="200" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">New scheduled task</text>
+<rect x="350" y="172" width="180.0" height="24" fill="#b54708"/>
+<text x="780" y="189" font-size="13" text-anchor="start" font-weight="normal" fill="#b54708">3.6 = 2 x 3 x 0.6</text>
+<text x="30" y="228" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">A-305  ws07</text>
+<text x="30" y="244" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">Regular connections</text>
+<rect x="350" y="216" width="160.0" height="24" fill="#b54708"/>
+<text x="780" y="233" font-size="13" text-anchor="start" font-weight="normal" fill="#b54708">3.2 = 2 x 2 x 0.8</text>
+<text x="30" y="272" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">A-307  ws12</text>
+<text x="30" y="288" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">Antivirus test file</text>
+<rect x="350" y="260" width="100.0" height="24" fill="#667085"/>
+<text x="780" y="277" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">2.0 = 1 x 2 x 1.0</text>
+<text x="30" y="316" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">A-302  dc01</text>
+<text x="30" y="332" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">Failed sign-ins</text>
+<rect x="350" y="304" width="75.0" height="24" fill="#667085"/>
+<text x="780" y="321" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">1.5 = 1 x 3 x 0.5</text>
+<text x="30" y="360" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">A-304  lab-printer</text>
+<text x="30" y="376" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">Port scan from inside</text>
+<rect x="350" y="348" width="70.0" height="24" fill="#667085"/>
+<text x="780" y="365" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">1.4 = 2 x 1 x 0.7</text>
+<line x1="350" y1="76" x2="350" y2="384" stroke="#344054" stroke-width="1"/>
+<text x="30" y="414" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">score = rule severity (1 to 3) x asset criticality (1 to 3) x confidence (0 to 1); this lesson's model</text>
+<text x="30" y="436" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">Worked by priority, not arrival: A-306 arrived after A-301, A-302, A-303, A-304 and A-305.</text>
+</svg>

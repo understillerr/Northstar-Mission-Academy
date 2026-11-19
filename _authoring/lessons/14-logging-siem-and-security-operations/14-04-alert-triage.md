@@ -129,6 +129,10 @@ P3  A-302  score  1.5  dc01        Failed sign-ins                      dana
 P3  A-304  score  1.4  lab-printer Port scan from inside                -
 ```
 
+The picture draws each alert's score to scale against the P1 and P2 cut-offs.
+
+![The seven alerts in Northstar's overnight queue, scored as severity times asset criticality times confidence and drawn to scale. A-306, the admin group change on dc02, scores 8.1 and A-301, Office starting PowerShell on ws07, 5.4: both P1, at 5 and above. A-303 scores 3.6 and A-305 3.2: P2, from 3 to just under 5. A-307 scores 2.0, A-302 1.5 and A-304, the printer, 1.4: P3, below 3.](assets/14-04-queue-scores.svg)
+
 The queue is now in the order jlee, the night-shift analyst, should work it. A change to an admin group on a domain controller (A-306) comes first, because a domain controller is the most critical kind of asset and the rule is reliable. Office starting PowerShell on jlee's own workstation (A-301), the alert you met in Lesson 14.3, is also P1. A port scan from the lab printer (A-304) comes last: it's real-looking, but the printer has little to lose. Notice that the alert generated earliest isn't first. Queues are worked by priority, not arrival.
 
 Here's how the script does it. `json.load(open(sys.argv[1]))` reads the whole asset file as one JSON object, a dictionary from host name to criticality. The queue is JSON Lines, one JSON object per line, so the next line reads it with `json.loads(l)` once per line. `crit.get(a['host'], 1)` looks up the host's criticality and returns 1 if the host isn't in the list. That default is a teaching shortcut with a real danger: a new server nobody added to the asset list is scored as the least important asset in the building. A real SOC treats an unknown asset as a finding in itself and ranks it as if it were critical until someone checks; Try it part 2 shows the effect.

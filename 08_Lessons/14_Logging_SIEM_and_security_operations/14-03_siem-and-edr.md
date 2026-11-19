@@ -98,6 +98,10 @@ ndr       sees steps 4,5,6
 
 How the two commands work. The `for` loop runs once per file name. `printf '%-9s ...'` prints the name padded to 9 characters so the columns line up, and `$(...)` inserts what the `jq` command prints. That `jq` uses `-s` to read every line of the file into one array, `[.[].step]` to collect the `step` numbers, `unique` to sort them and drop repeats, `map(tostring)` to turn each number into text, and `join(",")` to glue them with commas; `-r` prints the result without quotes. The second `jq` reads all three files into one array, `sort_by(.time)` orders the events, `[]` hands them on one at a time, and the string in double quotes builds each line: `\(...)` inserts a value, `.time[11:19]` takes characters 11 to 18 of the time, counting from 0 (the clock part, such as `09:14:09`), and `ascii_upcase | .[0:3]` turns the sensor name into three capitals.
 
+The picture sets the three sensors' views side by side: one row per sensor, one column per step of the intrusion.
+
+![Which of the six intrusion steps each sensor recorded. Identity saw steps 1 and 2, the failed sign-ins and the push-approved sign-in. EDR saw steps 3, 4 and 6: Outlook starting encoded PowerShell, PowerShell connecting to 198.51.100.77, and rclone reading 412 files. NDR saw steps 4, 5 and 6: the first TLS connection, the 300-second beacon and the 1.9 GB upload, but only as 10.20.30.71. Step 4 is the one both EDR and NDR saw, which is how a SIEM joins them.](assets/14-03-sensor-steps.svg)
+
 The first three lines show each sensor's view on its own (`IDE` is the first three letters of "identity"):
 
 - **Identity** saw how the attacker got in (steps 1 and 2: the failed sign-ins on the domain controller `dc01`, then the push sign-in at the identity provider, `idp`) and nothing after.
@@ -281,7 +285,7 @@ jq -r 'select(.agent.name == "nslab-win") | "\(.rule.level) \(.rule.id) \(.rule.
       2 5 60160 Domain Users Group Changed
 ```
 
-The columns are count, level, rule ID and description. Level 15 is one step from the top of Wazuh's scale, and there are eleven of them on a machine nobody attacked. Reading the events under the alerts settles it: all eleven are `powershell.exe` writing a file named like `__PSScriptPolicyTest_XXXXXXXX.XXX.ps1` into the signed-in user's `AppData\Local\Temp` folder. PowerShell creates and deletes such a file by itself when it starts, to test which application control policy applies to scripts. The rule matched "a script appeared in Temp", which malware also does, so the rule is reasonable and these eleven alerts are false positives. The 64 alerts for rule 92217 are the same story: 62 of them are `UpdatePlatform.exe`, Microsoft Defender's own updater, unpacking Defender's files under `C:\Windows\SystemTemp`.
+The columns are count, level, rule ID and description. Level 15 is one step from the top of Wazuh's scale, and Wazuh's own rules classification describes it as a severe attack with "No chances of false positives". There are eleven of them on a machine nobody attacked. Reading the events under the alerts settles it: all eleven are `powershell.exe` writing a file named like `__PSScriptPolicyTest_XXXXXXXX.XXX.ps1` into the signed-in user's `AppData\Local\Temp` folder. PowerShell creates and deletes such a file by itself when it starts, to test which application control policy applies to scripts. The rule matched "a script appeared in Temp", which malware also does, so the rule is reasonable and these eleven alerts are false positives. The 64 alerts for rule 92217 are the same story: 62 of them are `UpdatePlatform.exe`, Microsoft Defender's own updater, unpacking Defender's files under `C:\Windows\SystemTemp`.
 
 The two test actions are in the queue as well, lower down than the noise. Rule 92057 fired twice at level 12 for a PowerShell started with `-EncodedCommand` (the encoded text was `Write-Output 'northstar-seed'`), and rule 60109 fired at level 8 for a local account named `nslab-seed`, created and deleted two seconds later. An analyst who worked this queue strictly from the top would spend the first half hour on Defender and PowerShell housekeeping. A rule's level is its author's guess about how bad a match usually is. It isn't a verdict on your event. Lesson 14.4 turns that into a triage method.
 
@@ -709,13 +713,13 @@ jq -r --arg t "$T0" 'select(.timestamp >= $t and .agent.name == "nslab-wsl") | "
 
   That is the queue: 3,711 alerts in the course's run, 3,687 of them from the replay. Fifth, find the five planted events in the dashboard. Open the menu (the three-line button at the top left), choose Threat intelligence, then Threat Hunting, click the Events tab, set the time picker to the last 15 minutes, and type each search in the bar. The label DQL at the right end of the bar names the query language: `field:value`, joined with `and`, `or`, `not`. The page lists each alert's timestamp, agent name, rule description, level and rule ID. These names were checked on the 4.14.10 dashboard on November 15, 2026. For each event, open the alert and write down its time, rule ID, level, and the one field that proves what happened.
 
-  | Planted event | A search that finds it |
-  | --- | --- |
-  | A password-guessing run from one address | `rule.id:5712` |
-  | A new local account | `rule.id:5902 and data.dstuser:nslab-seed` |
-  | A file created, then changed | `syscheck.path:"/opt/nslab/watched/payroll-q4.txt"` |
-  | The Event Log service disabled, in the recording | `rule.id:100201` |
-  | Everything of level 7 or higher from this agent | `agent.name:nslab-wsl and rule.level >= 7` |
+| Planted event | A search that finds it |
+| --- | --- |
+| A password-guessing run from one address | `rule.id:5712` |
+| A new local account | `rule.id:5902 and data.dstuser:nslab-seed` |
+| A file created, then changed | `syscheck.path:"/opt/nslab/watched/payroll-q4.txt"` |
+| The Event Log service disabled, in the recording | `rule.id:100201` |
+| Everything of level 7 or higher from this agent | `agent.name:nslab-wsl and rule.level >= 7` |
 
   Then confirm from the terminal:
 
@@ -904,7 +908,7 @@ Sources and facts checked as of November 14, 2026.
 - Wazuh, [Custom rules](https://documentation.wazuh.com/current/user-manual/ruleset/rules/custom.html): `local_rules.xml`, IDs 100000 to 120000 for custom rules, rules in the ruleset folder being overwritten on upgrade, `wazuh-logtest`, and restarting the manager.
 - OTRF, [Security-Datasets](https://github.com/OTRF/Security-Datasets) (MIT license): the recording replayed in Try it, described in Lesson 14.1.
 - Wazuh, [Wazuh agent installation](https://documentation.wazuh.com/current/installation-guide/wazuh-agent/index.html): in the dashboard, Agents management > Summary, then "Deploy new agent", walks you through installing and enrolling an agent.
-- Wazuh, [Rules classification](https://documentation.wazuh.com/current/user-manual/ruleset/rules/rules-classification.html): rule levels from 0 to 16; level 0 is ignored; the default alert threshold is `log_alert_level` 3.
+- Wazuh, [Rules classification](https://documentation.wazuh.com/current/user-manual/ruleset/rules/rules-classification.html): rule levels from 0 to 16; level 0 is ignored; level 15, "Severe attack", is described as having "No chances of false positives"; the default alert threshold is `log_alert_level` 3.
 - Wazuh, [Rules (ruleset XML syntax)](https://documentation.wazuh.com/current/user-manual/ruleset/ruleset-xml-syntax/rules.html): rules compare decoded fields; `frequency`, `timeframe` and `same_srcip` for rules that count matches over time.
 - Microsoft Learn, [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon): Event ID 3, network connection, logs TCP and UDP connections linked to a process and is disabled by default.
 - NIST, [SP 800-94, Guide to Intrusion Detection and Prevention Systems (IDPS)](https://csrc.nist.gov/pubs/sp/800/94/final): network-based sensors and where they're placed.

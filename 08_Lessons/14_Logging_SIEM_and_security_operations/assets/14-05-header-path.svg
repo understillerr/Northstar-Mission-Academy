@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="520" viewBox="0 0 940 520" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How the MFA renewal phish reached Dana, read from the bottom Received header up. A server calling itself mail.account-verify.example, seen at 198.51.100.23, handed it to Northstar's gateway mx1.lab.test, which passed it to mail.lab.test. The address the gateway saw is the first fact you can vouch for. The From header claims it-servicedesk at lab.test, Reply-To sends answers to mailbox.example and Return-Path sends bounces to account-verify.example. SPF passed only for account-verify.example, there was no DKIM signature, and DMARC failed for lab.test.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="520" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">The MFA phish's path and what each header claims</text>
+<rect x="30" y="70" width="270" height="74" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="165.0" y="94.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">mail.account-verify.example</text>
+<text x="165.0" y="112.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">seen as 198.51.100.23</text>
+<text x="165.0" y="130.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">name claimed in EHLO: unproven</text>
+<rect x="335" y="70" width="270" height="74" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="470.0" y="94.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">mx1.lab.test</text>
+<text x="470.0" y="112.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Northstar's gateway</text>
+<text x="470.0" y="130.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">08:41:05, adds Authentication-Results</text>
+<rect x="640" y="70" width="270" height="74" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="775.0" y="94.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">mail.lab.test</text>
+<text x="775.0" y="112.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">internal hop</text>
+<text x="775.0" y="130.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">08:41:07</text>
+<line x1="300" y1="107" x2="331" y2="107" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="605" y1="107" x2="636" y2="107" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="470" y="172" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">first fact you can vouch for: the address mx1.lab.test saw, 198.51.100.23</text>
+<text x="30" y="214" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">What the headers claim</text>
+<rect x="30" y="228" width="880" height="32" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="46" y="249" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">From</text>
+<text x="170" y="249" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">it-servicedesk@lab.test</text>
+<text x="470" y="249" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">claims Northstar's service desk; nothing proved it</text>
+<rect x="30" y="268" width="880" height="32" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="46" y="289" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">Reply-To</text>
+<text x="170" y="289" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">servicedesk@mailbox.example</text>
+<text x="470" y="289" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">answers go to an outside mailbox</text>
+<rect x="30" y="308" width="880" height="32" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="46" y="329" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">Return-Path</text>
+<text x="170" y="329" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">bounce@account-verify.example</text>
+<text x="470" y="329" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">envelope sender: the domain SPF checks</text>
+<text x="30" y="376" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">What the gateway's checks found</text>
+<rect x="30" y="390" width="284" height="58" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="172.0" y="415.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">spf=pass</text>
+<text x="172.0" y="433.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">for account-verify.example only</text>
+<rect x="326" y="390" width="284" height="58" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="468.0" y="415.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">dkim=none</text>
+<text x="468.0" y="433.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">no signature at all</text>
+<rect x="622" y="390" width="284" height="58" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="764.0" y="415.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">dmarc=fail (p=none)</text>
+<text x="764.0" y="433.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">nothing aligned with lab.test</text>
+<text x="470" y="486" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">SPF passing proves only that account-verify.example allowed that server. DMARC alignment is the verdict that matters.</text>
+</svg>

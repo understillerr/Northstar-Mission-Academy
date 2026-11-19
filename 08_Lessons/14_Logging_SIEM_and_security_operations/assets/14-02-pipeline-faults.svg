@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="470" viewBox="0 0 940 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The four stages of a log pipeline, left to right: generate, collect and forward, parse and normalize, store and index. Under each stage, what can go wrong there in this lesson: at generate, ws07's clock runs about 422 seconds fast; at collect and forward, dc02 goes silent at 07:41 and a retried batch delivers two dc01 events twice; at parse and normalize, 37 of portal01's 38 events fail to parse after an update; at store and index, those gaps show up only if health checks watch each source. Below, the fixes: NTP, alerts on last seen and low volume, hashing the identifying fields, and counting parse failures.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="470" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Four pipeline stages, and what goes wrong at each</text>
+<rect x="30" y="70" width="196" height="86" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="128.0" y="100.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">1 Generate</text>
+<text x="128.0" y="118.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">the source writes</text>
+<text x="128.0" y="136.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">the event</text>
+<line x1="226" y1="113" x2="258" y2="113" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="30" y="220" width="196" height="104" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="128.0" y="250.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">ws07's clock is</text>
+<text x="128.0" y="268.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">about 422 s fast:</text>
+<text x="128.0" y="286.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">events seem to arrive</text>
+<text x="128.0" y="304.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">before they happen</text>
+<line x1="128" y1="156" x2="128" y2="216" stroke="#b54708" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="262" y="70" width="196" height="86" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="360.0" y="100.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">2 Collect, forward</text>
+<text x="360.0" y="118.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">a forwarder sends it,</text>
+<text x="360.0" y="136.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">retrying until acked</text>
+<line x1="458" y1="113" x2="490" y2="113" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="262" y="220" width="196" height="104" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="360.0" y="259.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">dc02 silent since 07:41;</text>
+<text x="360.0" y="277.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">a retried batch sends</text>
+<text x="360.0" y="295.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">two dc01 events twice</text>
+<line x1="360" y1="156" x2="360" y2="216" stroke="#b54708" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="494" y="70" width="196" height="86" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="592.0" y="100.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">3 Parse, normalize</text>
+<text x="592.0" y="118.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">one schema,</text>
+<text x="592.0" y="136.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">every time in UTC</text>
+<line x1="690" y1="113" x2="722" y2="113" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="494" y="220" width="196" height="104" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="592.0" y="259.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">portal01: 37 of 38</text>
+<text x="592.0" y="277.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">events fail to parse</text>
+<text x="592.0" y="295.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">after its update</text>
+<line x1="592" y1="156" x2="592" y2="216" stroke="#b54708" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="726" y="70" width="196" height="86" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="824.0" y="100.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">4 Store, index</text>
+<text x="824.0" y="118.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">hot store:</text>
+<text x="824.0" y="136.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">search and alert</text>
+<rect x="726" y="220" width="196" height="104" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="824.0" y="259.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">the gaps show up here</text>
+<text x="824.0" y="277.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">only if health checks</text>
+<text x="824.0" y="295.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">watch each source</text>
+<line x1="824" y1="156" x2="824" y2="216" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="30" y="368" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">Fixes from the lesson:</text>
+<text x="30" y="394" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">wrong clock:</text>
+<text x="142" y="394" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">NTP on every source; correct times before sorting</text>
+<text x="490" y="394" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">silence:</text>
+<text x="602" y="394" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">alert on last seen and on low volume</text>
+<text x="30" y="418" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">duplicates:</text>
+<text x="142" y="418" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">hash only the fields that identify an event</text>
+<text x="490" y="418" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">parse failures:</text>
+<text x="602" y="418" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">count them, keep the raw event, fix the parser</text>
+</svg>

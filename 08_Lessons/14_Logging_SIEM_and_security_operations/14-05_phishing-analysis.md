@@ -19,9 +19,9 @@ This lesson builds on these:
 - The terminal is the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, jq 1.7.1; on Ubuntu 24.04 `jq --version` prints `jq-1.7` for that package) in November 2026.
 - You need `python3` and `jq`. If `jq --version` fails, install it before the labs (about 64 kB); it's the same tool as in [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3). This command changes the system and is for WSL2 or the lab guest only:
 
-  ```
-  sudo apt install jq
-  ```
+```
+sudo apt install jq
+```
 
 ## What you'll be able to do
 
@@ -186,6 +186,10 @@ MIME-Version: 1.0
 Content-Type: multipart/mixed; boundary="mix"
 
 ```
+
+The picture lays the same headers out as a path, read from the bottom Received header up, and a list of what each header claims.
+
+![How the MFA renewal phish reached Dana, read from the bottom Received header up. A server calling itself mail.account-verify.example, seen at 198.51.100.23, handed it to Northstar's gateway mx1.lab.test, which passed it to mail.lab.test. The address the gateway saw is the first fact you can vouch for. The From header claims it-servicedesk at lab.test, Reply-To sends answers to mailbox.example and Return-Path sends bounces to account-verify.example. SPF passed only for account-verify.example, there was no DKIM signature, and DMARC failed for lab.test.](assets/14-05-header-path.svg)
 
 The `sed` command prints only the header block, up to the first blank line, as plain text. Nothing is rendered and nothing is fetched. You can already see most of the story: the message claims to come from Northstar's own service desk at `lab.test`, but it entered Northstar's gateway `mx1.lab.test` from `mail.account-verify.example` at 198.51.100.23, replies go to `mailbox.example`, and bounces go to `account-verify.example`. SPF passed only for the attacker's own bounce domain, no DKIM signature was present, and DMARC failed because nothing aligned with the From domain `lab.test`.
 
@@ -740,7 +744,7 @@ If it differs: if you can't tell who received the message from who acted, run th
 
 Sources and facts checked as of November 5, 2026.
 
-- Verizon, [2024 Data Breach Investigations Report](https://www.verizon.com/business/resources/reports/2024-dbir-data-breach-investigations-report.pdf): median 21 seconds to click and 28 more to enter data in phishing simulations; 20% of users reported phishing in 2023 simulation engagements, and 11% of users who clicked also reported. The figures were checked against secondary reporting, for example Check Point, [What you need to know from the 2024 Verizon DBIR](https://emailsecurity.checkpoint.com/blog/what-you-need-to-know-from-the-2024-verizon-data-breach-investigations-report), and Security Magazine, [Verizon 2024 Data Breach Report shows the risk of the human element](https://www.securitymagazine.com/articles/100629-verizon-2024-data-breach-report-shows-the-risk-of-the-human-element).
+- Verizon, [2024 Data Breach Investigations Report](https://www.verizon.com/business/resources/reports/2024-dbir-data-breach-investigations-report.pdf): median 21 seconds to click and 28 more to enter data in phishing simulations; 20% of users reported phishing in 2023 simulation engagements, and 11% of users who clicked also reported. The figures were checked in the report PDF on November 19, 2026.
 - Verizon, [2026 Data Breach Investigations Report executive summary](https://www.verizon.com/business/resources/executivebriefs/2026-dbir-executive-summary.pdf): median click rate in mobile-centric simulations 40% higher than email; phishing at 16% of initial access vectors, as the year before.
 - IETF, [RFC 8601: Message Header Field for Indicating Message Authentication Status](https://www.rfc-editor.org/rfc/rfc8601): the Authentication-Results header, its `smtp.mailfrom` and `header.d` properties, and the rule to trust only headers whose authentication service identifier is your own.
 - IETF, [RFC 9989: Domain-Based Message Authentication, Reporting, and Conformance (DMARC)](https://www.rfc-editor.org/rfc/rfc9989.html): May 2026, obsoletes RFC 7489; identifier alignment and the `p=none`, `quarantine` and `reject` policies.
@@ -749,7 +753,7 @@ Sources and facts checked as of November 5, 2026.
 - IETF, [RFC 5322: Internet Message Format](https://www.rfc-editor.org/rfc/rfc5322): From, Reply-To, Message-ID and Return-Path fields.
 - CISA, [Federal Government Cybersecurity Incident and Vulnerability Response Playbooks](https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf) (November 2021; fetched November 14, 2026): avoiding tipping off an attacker, including not submitting malware samples to a public analysis service or notifying users of potentially compromised machines by email.
 - Microsoft Learn, [Revoke user access in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access) (updated June 19, 2026; fetched November 14, 2026): revoking refresh tokens stops new tokens; "By default, access tokens issued by Microsoft Entra ID last for 1 hour"; an application's own session token may stay valid until it expires.
-- Microsoft Learn, [Configurable token lifetimes in the Microsoft identity platform](https://learn.microsoft.com/en-us/entra/identity-platform/configurable-token-lifetimes) (updated April 24, 2026; fetched November 14, 2026): an access token's default lifetime is "a random value ranging between 60-90 minutes (75 minutes on average)", and clients that support continuous access evaluation may get tokens lasting up to 28 hours.
+- Microsoft Learn, [Configurable token lifetimes in the Microsoft identity platform](https://learn.microsoft.com/en-us/entra/identity-platform/configurable-token-lifetimes) (updated April 8, 2026; fetched November 19, 2026): an access token's default lifetime is "a random value ranging between 60-90 minutes (75 minutes on average)", and clients that support continuous access evaluation may get tokens lasting up to 28 hours.
 - Microsoft Learn, [Continuous access evaluation](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-continuous-access-evaluation) (updated April 8, 2026; fetched November 14, 2026): critical events such as a password reset or an administrator revoking all refresh tokens are acted on in "near real time", with "latency of up to 15 minutes".
 - IETF, [RFC 3227: Guidelines for Evidence Collection and Archiving](https://www.rfc-editor.org/rfc/rfc3227) (February 2002; fetched November 14, 2026): section 4.1, chain of custody: "You should be able to clearly describe how the evidence was found, how it was handled and everything that happened to it."
 - oletools, [olevba](https://github.com/decalage2/oletools/wiki/olevba) (fetched November 14, 2026): olevba looks for the OLE files stored in a zip-based Office file, also accepts a text file of VBA source (in olevba.py, `open_text` marks any such file as containing macros without examining it), and its Python API takes `VBA_Parser(myfile, data=filedata)` and `detect_vba_macros()`. Version 0.60.2 was the one installed and run for this lesson's output.

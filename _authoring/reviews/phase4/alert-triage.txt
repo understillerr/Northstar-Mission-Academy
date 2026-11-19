@@ -1,0 +1,19 @@
+REVIEW RECORD alert-triage (Lesson 14.4, Alert triage and the SOC workflow)
+DATE: 2026-11-19
+CHECK 1: PASS facts sourced: Okta's investigation post (David Bradbury, March 2022: 23:18 UTC January 20 alert that a new factor was added to a Sitel employee's account from a new location, 23:46 escalated to a security incident, 00:18 Service Desk added, 00:28 sessions terminated and account suspended; five-day window January 16 to 21; summary report March 17; LAPSUS$ screenshots March 22; 'we should have moved more swiftly to understand its implications'); Okta's April 20, 2022 conclusion ('Control lasted for 25 consecutive minutes on January 21, 2022'; 'accessed two active customer tenants within the SuperUser application'); CyberScoop ('We should have more actively and forcefully compelled information from Sitel'); Microsoft Sentinel's close classifications (True Positive suspicious activity, Benign Positive suspicious but expected, False Positive incorrect alert logic / incorrect data, Undetermined; page dated July 2, 2026); NIST SP 800-61r3 (April 2025: DE.AE-08 R1 'consider known false positives'; RS.MA-04 N1 escalation versus elevation); CISA's playbooks (the project's copy: 'Ensure there are procedures to deconflict potential incidents with authorized activity'); Defender for Endpoint isolation (keeps the connection to the Defender service, which goes on monitoring; release at any time; page dated July 23, 2026); RFC 3227 (February 2002: order of volatility, 'Don't shutdown until you've completed evidence collection', 'deadman switches')
+CHECK 2: PASS Owner's WSL2 as learner (wsl-out\out-14-04-alert-triage.txt): 9 blocks; 6 match exactly (triage order, SLA lines, handoff, Part 2, Part 3 both times, Part 4); 3 NOEXP match the Try it answers (the five files, Part 1 'P2  A-304  score  4.2', Part 6 '1'). Nothing FOR OWNER
+CHECK 3: PASS answers re-derived: 3 x 3 x 0.9 = 8.1, 3 x 2 x 0.9 = 5.4, 2 x 3 x 0.6 = 3.6, 2 x 2 x 0.8 = 3.2, 1 x 2 x 1.0 = 2.0, 1 x 3 x 0.5 = 1.5, 2 x 1 x 0.7 = 1.4; the printer at 3 gives 4.2; dc03 missing 2.7, rated 3 8.1 and second on time; acknowledgment 277, 2,227, 621, 4,891, 6,150 and 1,080 s (4, 37, 10, 81, 102, 18 minutes), A-302 waiting 223 and 253 minutes; MTTA 15,246 / 6 = 2,541 s = 42.35 minutes; 23:18 to 00:28 is 70 minutes. Row 18's invented output '8.1, P1, first' recomputed: A-308 ties A-306 at 8.1 and comes second on time, so it is wrong. Quiz 0:9 1:4 2:4 3:4 (21 choice, unchanged); module test 0:1 2:1 3:1 (unchanged)
+CHECK 4: FIXED comments true; no em dash; links 200; minutes 100 plausible (Try it 45 minutes); picture added before 'The queue is now in the order jlee' (assets/14-04-queue-scores.svg, bars to scale against the P1 and P2 cut-offs); the disposition and Part 5 tables seen in the Edge print; '**Part' lines OK; 0 broken code spans
+CHECK 5: PASS module check, see soar.txt
+CHECK 6: PASS row 18 for 14.4 (see CHECK 3); nothing newer
+FIXES:
+- 14-04-alert-triage.md: picture assets/14-04-queue-scores.svg with a lead-in
+SOURCES:
+- https://www.okta.com/blog/2022/03/oktas-investigation-of-the-january-2022-compromise/ ; https://www.okta.com/blog/company-and-culture/okta-concludes-its-investigation-into-the-january-2022-compromise/ ; https://cyberscoop.com/lack-of-speedy-notification-was-a-mistake-okta-says/ (WebFetch)
+- https://learn.microsoft.com/en-us/azure/sentinel/incident-navigate-triage?accept=text/markdown
+- https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf (curl + pdftotext)
+- Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf (this Project's file, searched in the chat; the lesson links CISA's copy)
+- https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts?accept=text/markdown
+- https://www.rfc-editor.org/rfc/rfc3227.txt
+FOR OWNER: none
+VERIFY LATER: none

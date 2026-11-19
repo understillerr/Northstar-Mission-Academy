@@ -31,12 +31,12 @@
       "type": "choice",
       "prompt": "Why must the pseudonymization key be held by someone other than the analysts who search the logs?",
       "options": [
-        "So unmasking needs a recorded request with a reason",
         "So the key can be rotated every week",
+        "So unmasking needs a recorded request with a reason",
         "So analysts can't run the HMAC function",
         "So only one copy of each log exists"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "If analysts held it, the pseudonyms would be a formality.",
       "lesson": "log-sources"
     },
@@ -110,11 +110,11 @@
       "prompt": "In Wazuh, which component receives agent data, decodes it and applies rules?",
       "options": [
         "The indexer",
-        "The server",
         "The dashboard",
+        "The server",
         "The agent"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The indexer stores and searches; the dashboard is the web interface.",
       "lesson": "siem-and-edr"
     },
@@ -187,12 +187,12 @@
       "type": "choice",
       "prompt": "A vendor invoice passes SPF, DKIM and DMARC. What does that prove?",
       "options": [
-        "It came from systems authorized to send for that domain, nothing more",
+        "The attachment contains no macro",
         "The vendor's mailbox hasn't been compromised",
         "The request for payment is legitimate",
-        "The attachment contains no macro"
+        "It came from systems authorized to send for that domain, nothing more"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Check that the invoice is expected through a known contact.",
       "lesson": "phishing-analysis"
     },

@@ -1,0 +1,21 @@
+REVIEW RECORD log-pipeline (Lesson 14.2, The collection pipeline)
+DATE: 2026-11-19
+CHECK 1: PASS facts sourced: ASD's ACSC with CISA, FBI, NSA and partners, Best practices for event logging and threat detection (FBI-hosted PDF 240822: 'If the generation, collection and ingestion of event logs is delayed', 'Time servers should be synchronised and validated throughout all environments', multiple accurate time sources, UTC preferred, ISO 8601 with the year first, JSON with a consistent schema); RFC 5424 (March 2009, obsoletes 3164, facility and severity tables, PRI = facility x 8 + severity); the facility numbers from the system's own syslog constants (Python syslog module on the VM: kern 0, user 1, auth 4, authpriv 10, local0 16, local7 23); RFC 5425 (TCP 6514); logger(1) on Ubuntu 24.04 (--rfc5424 adds timeQuality; syncAccuracy is the maximum error in microseconds); rsyslog 8.2312.0 and util-linux 2.39.3 (dpkg-query in WSL; both in the course image per wsl.manifest); ECS event fields (event.created, event.ingested, event.original); Python 3.12 datetime (fromisoformat reads a final Z, changed in 3.11; astimezone presumes a naive time is in the system zone); systemd.journal-fields(7) (PRIORITY and SYSLOG_FACILITY as decimal strings, __REALTIME_TIMESTAMP when the journal received the entry); ATT&CK v20.1 T1685.001 in Defense Impairment
+CHECK 2: PASS Owner's WSL2 Ubuntu 24.04 as learner (wsl-out\out-14-02-log-pipeline.txt): 12 blocks; 8 match exactly (the collector and both logger formats with TIMESTAMP and HOST masked, the normalizer, timecheck, health, Part 4's lost message with exit status 0 and 0 copies, Part 5 both orders and kept 6 of 9, Part 6's journal JSON and /var/log/syslog count); 4 NOEXP match the Try it answers (Part 1 'parsed 1, failed 0' and 2026-11-05T02:14:09Z dc02 success; Part 2 the line 5 ValueError and 'parsed 4, failed 1'; Part 3 'portal01  ok'; Part 4 '<131>1 ... backup - - [timeQuality ...] nightly job failed'). Nothing FOR OWNER
+CHECK 3: FIXED answers re-derived: <86> = 10 x 8 + 6; <131> = 16 x 8 + 3; <165> = 20 x 8 + 5; dc02 quiet 10:00:00 minus 07:41:02 = 138 min; proxy01 1,204 of 10,000 is about an eighth; ws07 -422 and -421 s; laptop12 8,050 s = 2.2 h; kept 5 of 7 and 6 of 9. Part 3's answer said portal01 was last seen '29 minutes ago': 10:00:00 minus 09:31:15 is 28 minutes 45 seconds, now stated exactly. Row 18's invented output 'FAIL: no events for 120 minutes' recomputed: health.py prints no FAIL lines and portal01's 28 min 45 s is far inside its 120-minute limit, so the distractor is plainly wrong. Part 7's items ask what the answer settles. Quiz 0:9 1:6 2:4 3:5 (24 choice, unchanged); module test 0:1 2:1 3:1 (unchanged)
+CHECK 4: FIXED comments true (logger options checked against man logger on Ubuntu 24.04; jq, timeout and the redirections by the runs); no em dash; links 200; minutes 115 plausible (Try it 45 minutes, three worked examples); picture added before 'The oldest and most common transport is syslog.' (assets/14-02-pipeline-faults.svg) and seen in the Edge print; '**Part' lines have a blank line before; 0 broken code spans
+CHECK 5: PASS module check, see soar.txt
+CHECK 6: PASS row 18 for 14.2 (Part 3's invented output, see CHECK 3); row 14's T1685.001 tactic re-opened (see log-sources.txt); nothing newer in PHASE4-LOG.txt
+FIXES:
+- 14-02-log-pipeline.md: Try it answer 3 'last-seen (29 minutes ago' to 'last-seen (28 minutes 45 seconds ago'
+- 14-02-log-pipeline.md: picture assets/14-02-pipeline-faults.svg with a lead-in, before 'The oldest and most common transport is syslog.'
+SOURCES:
+- https://www.ic3.gov/CSA/2024/240822.pdf (curl + pdftotext on the VM)
+- https://www.rfc-editor.org/rfc/rfc5424.txt (curl on the VM) ; https://www.rfc-editor.org/rfc/rfc5425.txt
+- python3 -c "import syslog" constants on the VM ; man logger, dpkg-query -W rsyslog util-linux jq in WSL (wslinfo14.sh)
+- https://www.elastic.co/docs/reference/ecs/ecs-event (WebFetch)
+- https://docs.python.org/3.12/library/datetime.html (WebFetch)
+- https://man7.org/linux/man-pages/man7/systemd.journal-fields.7.html (WebFetch)
+- https://attack.mitre.org/techniques/T1685/001/
+FOR OWNER: none
+VERIFY LATER: none

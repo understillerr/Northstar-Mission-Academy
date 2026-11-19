@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="590" viewBox="0 0 940 590" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The order in which soar.py's guardrails act. First the kill switch: if a STOP file exists, the run ends before planning anything. Then enrichment against the intelligence file and a plan of actions. Each planned action then meets three checks in turn: a protected target is REFUSED; an action on the approval list goes to a person as APPROVAL; once six automatic actions have run, the run HALTS for a person to review. Only an action that passes all three runs, printed as WOULD in a dry run and DONE with --execute.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="590" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">soar.py's guardrails, in the order they act</text>
+<rect x="30" y="70" width="200" height="66" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="130.0" y="99.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">alerts.jsonl</text>
+<text x="130.0" y="117.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">one alert per line</text>
+<rect x="270" y="70" width="200" height="66" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="370.0" y="99.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">kill switch</text>
+<text x="370.0" y="117.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">STOP file present?</text>
+<rect x="510" y="70" width="200" height="66" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="610.0" y="99.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">enrich</text>
+<text x="610.0" y="117.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">domain, hash vs intel</text>
+<rect x="750" y="70" width="160" height="66" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="830.0" y="99.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">plan</text>
+<text x="830.0" y="117.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">action, target pairs</text>
+<line x1="230" y1="103" x2="266" y2="103" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="470" y1="103" x2="506" y2="103" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="710" y1="103" x2="746" y2="103" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="370" y1="136" x2="370" y2="180" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<text x="370" y="198" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">yes: exit 1, nothing planned</text>
+<line x1="830" y1="136" x2="830" y2="186" stroke="#344054" stroke-width="2"/>
+<line x1="830" y1="186" x2="470" y2="186" stroke="#344054" stroke-width="2"/>
+<line x1="470" y1="186" x2="470" y2="232" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="488" y="94" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">no</text>
+<text x="650" y="178" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">each planned action, in order</text>
+<rect x="330" y="236" width="280" height="60" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="470.0" y="262.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">protected target?</text>
+<text x="470.0" y="280.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">domains, accounts, hosts</text>
+<line x1="610" y1="266" x2="676" y2="266" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<text x="643" y="258" font-size="12" text-anchor="middle" font-weight="normal" fill="#b42318">yes</text>
+<rect x="680" y="236" width="230" height="60" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="795.0" y="271.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">REFUSED</text>
+<line x1="470" y1="296" x2="470" y2="318" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="486" y="312" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">no</text>
+<rect x="330" y="322" width="280" height="60" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="470.0" y="348.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">on the approval list?</text>
+<text x="470.0" y="366.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">disable_account, isolate_host</text>
+<line x1="610" y1="352" x2="676" y2="352" stroke="#b54708" stroke-width="2" marker-end="url(#ar)"/>
+<text x="643" y="344" font-size="12" text-anchor="middle" font-weight="normal" fill="#b54708">yes</text>
+<rect x="680" y="322" width="230" height="60" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="795.0" y="357.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">APPROVAL: a person decides</text>
+<line x1="470" y1="382" x2="470" y2="404" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="486" y="398" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">no</text>
+<rect x="330" y="408" width="280" height="60" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="470.0" y="434.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">6 automatic actions done?</text>
+<text x="470.0" y="452.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">max_actions_per_run</text>
+<line x1="610" y1="438" x2="676" y2="438" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<text x="643" y="430" font-size="12" text-anchor="middle" font-weight="normal" fill="#b42318">yes</text>
+<rect x="680" y="408" width="230" height="60" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="795.0" y="443.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">HALTED: a person reviews</text>
+<line x1="470" y1="468" x2="470" y2="490" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="486" y="484" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">no</text>
+<rect x="330" y="490" width="280" height="64" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="470.0" y="518.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">the action runs</text>
+<text x="470.0" y="536.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">WOULD (dry run) or DONE (--execute)</text>
+<text x="30" y="270" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">Read top to bottom:</text>
+<text x="30" y="292" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">a protected target is</text>
+<text x="30" y="310" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">refused even when it</text>
+<text x="30" y="328" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">would need approval,</text>
+<text x="30" y="346" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">and approvals don't</text>
+<text x="30" y="364" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">count toward the cap.</text>
+</svg>

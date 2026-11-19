@@ -1,0 +1,22 @@
+REVIEW RECORD phishing-analysis (Lesson 14.5, Analyzing a phishing report)
+DATE: 2026-11-19
+CHECK 1: FIXED facts sourced: Verizon DBIR 2024 PDF (21 seconds to click, 28 more to enter data, 20% of users reported, 11% of clickers also reported) and the DBIR 2026 executive summary PDF (mobile-centric click rate 40% higher than email; 'Phishing remained at 16% like the previous year'), both with curl + pdftotext on the VM; RFC 8601 (4.1: don't interpret the field unless its authserv-id is one you trust; 5: an MTA MUST delete instances claiming its own identifier); RFC 9989 (May 2026, Standards Track, obsoletes RFC 7489 and RFC 9091; alignment; p= none, quarantine, reject); RFC 5321 4.4 (the from clause carries the EHLO name and the address from the TCP connection); RFC 2045 and RFC 5322 (encodings; Reply-To, Message-ID, Return-Path); CISA's playbooks (the project's copy: avoid tipping off an attacker, 'do not submit malware samples to a public analysis service or notify users of potentially comprised machines via email'); Entra revoke access (access tokens last 1 hour by default; app session tokens are the app's to revoke), configurable token lifetimes (60 to 90 minutes, 75 on average; CAE tokens up to 28 hours), CAE (near real time, up to 15 minutes; password reset and revoking refresh tokens are critical events); RFC 3227 4.1; oletools 0.60.2 (the newest on PyPI, pip index versions; olevba.py v0.60.2 open_text sets contains_vba_macros = True and type TEXT without examining the file). Fixed: the token-lifetimes page is dated April 8, 2026, not April 24; the DBIR 2024 line cited secondary reporting, one link now 404: it now says the figures were checked in the report PDF
+CHECK 2: PASS Owner's WSL2 as learner, oletools 0.60.2 in a venv in the lab folder (olevba14.sh; wsl-out\out-14-05-olevba.txt): 9 blocks; 7 match exactly (samples, analyzer, who got it, olevba True/False lines, Part 3, Part 4 diff and flags, Part 5); 2 NOEXP match the Try it answers (Part 1 'Flags (0)', 63 bytes, sha256 9c751a1d...6e692; Part 2 hxxps://login[.]lab-test[.]example/reset). Nothing FOR OWNER
+CHECK 3: PASS answers re-derived from the runs (seven flags; 5 recipients; mpatel GET 08:43:51 and POST 08:44:19, 2 min 44 s after delivery and 28 s apart; the sender search's four copies). Every wrong option checked against the Try it answers. Quiz 0:8 1:4 2:4 3:4 (20 choice, unchanged); module test phishing-analysis was 0:2 2:1 (2 of 3 at index 0), now 0:1 2:1 3:1 (options reordered only)
+CHECK 4: FIXED the jq install block sat two spaces under a bullet and rendered as stray backticks (render check: 1 broken code span): moved out of the bullet, now 0; the Check Point link (404) removed; comments true; no em dash; minutes 85 plausible; picture added before 'The `sed` command prints only the header block' (assets/14-05-header-path.svg); '**Part' lines OK
+CHECK 5: PASS module check, see soar.txt
+CHECK 6: PASS rows 12 to 17 for 14-05 (the indented block above; 0 broken code spans now); nothing newer
+FIXES:
+- 14-05-phishing-analysis.md: jq install block moved out of the bullet (rows 12 to 17)
+- 14-05-phishing-analysis.md: DBIR 2024 Sources line: secondary reporting (one link 404) replaced by 'checked in the report PDF on November 19, 2026'
+- 14-05-phishing-analysis.md: token-lifetimes page date April 24 to April 8, 2026, fetched November 19
+- 14-05-phishing-analysis.md: picture assets/14-05-header-path.svg with a lead-in
+- module-test.json: the vendor-invoice question's options reordered, answer 0 to 3
+SOURCES:
+- https://www.verizon.com/business/resources/reports/2024-dbir-data-breach-investigations-report.pdf ; https://www.verizon.com/business/resources/executivebriefs/2026-dbir-executive-summary.pdf (curl + pdftotext on the VM)
+- https://www.rfc-editor.org/rfc/rfc8601.txt ; https://www.rfc-editor.org/rfc/rfc9989.html (WebFetch) ; rfc5321.txt, rfc2045.txt, rfc5322.txt (curl on the VM)
+- Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf (this Project's file)
+- https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access ; .../identity-platform/configurable-token-lifetimes ; .../conditional-access/concept-continuous-access-evaluation (?accept=text/markdown)
+- https://raw.githubusercontent.com/decalage2/oletools/v0.60.2/oletools/olevba.py (curl) ; pip index versions oletools in WSL
+FOR OWNER: none
+VERIFY LATER: none

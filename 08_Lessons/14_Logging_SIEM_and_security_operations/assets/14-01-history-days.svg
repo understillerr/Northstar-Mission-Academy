@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="510" viewBox="0 0 920 510" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Days of history in each Windows log on the test PC, drawn to scale. System holds 111 days in 20 MB and Application 113 days in 20 MB. Windows PowerShell holds 0 days in 15 MB and PowerShell Operational 3 days in 15 MB. Defender holds 320 days in 16 MB and the Terminal Services session log 220 days in 1 MB. Security could not be read, Sysmon is not installed and Task Scheduler's log is off. History follows how fast a log writes, not how big its file is.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="920" height="510" fill="#ffffff"/>
+<text x="460.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Days of history per log: volume decides, not size</text>
+<text x="330" y="62" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">0</text>
+<line x1="375.0" y1="66" x2="375.0" y2="334" stroke="#b42318" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="375.0" y="62" font-size="12" text-anchor="middle" font-weight="normal" fill="#b42318">30 days</text>
+<line x1="480.0" y1="66" x2="480.0" y2="334" stroke="#d0d5dd" stroke-width="1"/>
+<text x="480.0" y="62" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">100</text>
+<line x1="630.0" y1="66" x2="630.0" y2="334" stroke="#d0d5dd" stroke-width="1"/>
+<text x="630.0" y="62" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">200</text>
+<line x1="780.0" y1="66" x2="780.0" y2="334" stroke="#d0d5dd" stroke-width="1"/>
+<text x="780.0" y="62" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">300</text>
+<text x="318" y="98" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">System</text>
+<text x="318" y="114" font-size="12" text-anchor="end" font-weight="normal" fill="#475467">20 MB file</text>
+<rect x="330" y="84" width="166.5" height="26" fill="#175cd3"/>
+<text x="504.5" y="102" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">111 days</text>
+<text x="318" y="144" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">Application</text>
+<text x="318" y="160" font-size="12" text-anchor="end" font-weight="normal" fill="#475467">20 MB file</text>
+<rect x="330" y="130" width="169.5" height="26" fill="#175cd3"/>
+<text x="507.5" y="148" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">113 days</text>
+<text x="318" y="190" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">Windows PowerShell</text>
+<text x="318" y="206" font-size="12" text-anchor="end" font-weight="normal" fill="#475467">15 MB file</text>
+<text x="383.0" y="194" font-size="13" text-anchor="start" font-weight="bold" fill="#b42318">0 days  SHORT</text>
+<text x="318" y="236" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">PowerShell/Operational</text>
+<text x="318" y="252" font-size="12" text-anchor="end" font-weight="normal" fill="#475467">15 MB file</text>
+<rect x="330" y="222" width="4.5" height="26" fill="#b42318"/>
+<text x="383.0" y="240" font-size="13" text-anchor="start" font-weight="bold" fill="#b42318">3 days  SHORT</text>
+<text x="318" y="282" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">Windows Defender/Operational</text>
+<text x="318" y="298" font-size="12" text-anchor="end" font-weight="normal" fill="#475467">16 MB file</text>
+<rect x="330" y="268" width="480.0" height="26" fill="#175cd3"/>
+<text x="818.0" y="286" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">320 days</text>
+<text x="318" y="328" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">TerminalServices-LocalSessionManager</text>
+<text x="318" y="344" font-size="12" text-anchor="end" font-weight="normal" fill="#475467">1 MB file</text>
+<rect x="330" y="314" width="330.0" height="26" fill="#175cd3"/>
+<text x="668.0" y="332" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">220 days</text>
+<text x="30" y="376" font-size="14" text-anchor="start" font-weight="bold" fill="#b42318">No history at all:</text>
+<text x="60" y="402" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">Security</text>
+<text x="300" y="402" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">not read: needs administrator or Event Log Readers</text>
+<text x="60" y="424" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">Sysmon/Operational</text>
+<text x="300" y="424" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">missing: Sysmon not installed</text>
+<text x="60" y="446" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">TaskScheduler/Operational</text>
+<text x="300" y="446" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">disabled: off by default</text>
+<text x="460" y="486" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Captured November 5, 2026 as an ordinary user; bars to scale, 30-day line in red.</text>
+</svg>

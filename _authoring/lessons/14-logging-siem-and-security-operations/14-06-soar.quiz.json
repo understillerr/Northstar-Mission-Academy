@@ -254,10 +254,10 @@
     "Part 7: Make the analyst's call": [
       {
         "type": "choice",
-        "prompt": "The account action: approve, deny or hold?",
+        "prompt": "The answer's call on the account action, and why?",
         "options": [
           "Deny: a 302 redirect means the login failed",
-          "Hold until mpatel says whether she typed anything",
+          "Hold until mpatel says whether he typed anything",
           "Approve the disable only; sessions end on their own",
           "Approve, and add session revocation: a POST, then an outside sign-in on a new device"
         ],
@@ -266,7 +266,7 @@
       },
       {
         "type": "choice",
-        "prompt": "The host action on ws21?",
+        "prompt": "The answer's call on the host action for ws21?",
         "options": [
           "Approve: any phished host must be isolated",
           "Deny or hold: EDR says the attachment was saved but never opened",
@@ -278,7 +278,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Disposition and escalation?",
+        "prompt": "The answer's disposition and escalation?",
         "options": [
           "True positive with likely account compromise; escalate to Tier 2 as an incident",
           "Benign true positive: mpatel only visited the page",

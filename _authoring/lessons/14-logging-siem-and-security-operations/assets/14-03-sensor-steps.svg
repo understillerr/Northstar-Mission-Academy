@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="476" viewBox="0 0 940 476" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Which of the six intrusion steps each sensor recorded. Identity saw steps 1 and 2, the failed sign-ins and the push-approved sign-in. EDR saw steps 3, 4 and 6: Outlook starting encoded PowerShell, PowerShell connecting to 198.51.100.77, and rclone reading 412 files. NDR saw steps 4, 5 and 6: the first TLS connection, the 300-second beacon and the 1.9 GB upload, but only as 10.20.30.71. Step 4 is the one both EDR and NDR saw, which is how a SIEM joins them.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="476" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">One intrusion, three sensors: who saw which step</text>
+<text x="260.0" y="66" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">1 failed sign-ins</text>
+<text x="260.0" y="84" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">from 203.0.113.50</text>
+<text x="260.0" y="100" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:14:09</text>
+<text x="380.0" y="66" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">2 sign-in</text>
+<text x="380.0" y="84" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">push approved</text>
+<text x="380.0" y="100" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:14:40</text>
+<text x="500.0" y="66" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">3 Outlook starts</text>
+<text x="500.0" y="84" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">encoded PowerShell</text>
+<text x="500.0" y="100" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:15:03</text>
+<text x="620.0" y="66" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">4 connection to</text>
+<text x="620.0" y="84" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">198.51.100.77:443</text>
+<text x="620.0" y="100" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:15:40</text>
+<text x="740.0" y="66" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">5 beacon</text>
+<text x="740.0" y="84" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">every 300 s</text>
+<text x="740.0" y="100" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:20:41</text>
+<text x="860.0" y="66" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">6 upload</text>
+<text x="860.0" y="84" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">412 files, 1.9 GB</text>
+<text x="860.0" y="100" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:52</text>
+<rect x="562" y="124" width="116" height="248" rx="6" fill="none" stroke="#175cd3" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="30" y="156" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">Identity</text>
+<text x="30" y="176" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">user jlee, no host activity</text>
+<rect x="208" y="130" width="104" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="260.0" y="166" font-size="14" text-anchor="middle" font-weight="bold" fill="#067647">seen</text>
+<rect x="328" y="130" width="104" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="380.0" y="166" font-size="14" text-anchor="middle" font-weight="bold" fill="#067647">seen</text>
+<rect x="448" y="130" width="104" height="60" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="500.0" y="166" font-size="16" text-anchor="middle" font-weight="normal" fill="#475467">-</text>
+<rect x="568" y="130" width="104" height="60" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="620.0" y="166" font-size="16" text-anchor="middle" font-weight="normal" fill="#475467">-</text>
+<rect x="688" y="130" width="104" height="60" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="740.0" y="166" font-size="16" text-anchor="middle" font-weight="normal" fill="#475467">-</text>
+<rect x="808" y="130" width="104" height="60" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="860.0" y="166" font-size="16" text-anchor="middle" font-weight="normal" fill="#475467">-</text>
+<text x="30" y="240" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">EDR</text>
+<text x="30" y="260" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">host ws07, program, user</text>
+<rect x="208" y="214" width="104" height="60" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="260.0" y="250" font-size="16" text-anchor="middle" font-weight="normal" fill="#475467">-</text>
+<rect x="328" y="214" width="104" height="60" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="380.0" y="250" font-size="16" text-anchor="middle" font-weight="normal" fill="#475467">-</text>
+<rect x="448" y="214" width="104" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="500.0" y="250" font-size="14" text-anchor="middle" font-weight="bold" fill="#067647">seen</text>
+<rect x="568" y="214" width="104" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="620.0" y="250" font-size="14" text-anchor="middle" font-weight="bold" fill="#067647">seen</text>
+<rect x="688" y="214" width="104" height="60" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="740.0" y="250" font-size="16" text-anchor="middle" font-weight="normal" fill="#475467">-</text>
+<rect x="808" y="214" width="104" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="860.0" y="250" font-size="14" text-anchor="middle" font-weight="bold" fill="#067647">seen</text>
+<text x="30" y="324" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">NDR</text>
+<text x="30" y="344" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">only 10.20.30.71, no user</text>
+<rect x="208" y="298" width="104" height="60" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="260.0" y="334" font-size="16" text-anchor="middle" font-weight="normal" fill="#475467">-</text>
+<rect x="328" y="298" width="104" height="60" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="380.0" y="334" font-size="16" text-anchor="middle" font-weight="normal" fill="#475467">-</text>
+<rect x="448" y="298" width="104" height="60" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="500.0" y="334" font-size="16" text-anchor="middle" font-weight="normal" fill="#475467">-</text>
+<rect x="568" y="298" width="104" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="620.0" y="334" font-size="14" text-anchor="middle" font-weight="bold" fill="#067647">seen</text>
+<rect x="688" y="298" width="104" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="740.0" y="334" font-size="14" text-anchor="middle" font-weight="bold" fill="#067647">seen</text>
+<rect x="808" y="298" width="104" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="860.0" y="334" font-size="14" text-anchor="middle" font-weight="bold" fill="#067647">seen</text>
+<text x="620.0" y="392" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">the join:</text>
+<text x="620.0" y="410" font-size="12" text-anchor="middle" font-weight="normal" fill="#175cd3">same destination,</text>
+<text x="620.0" y="426" font-size="12" text-anchor="middle" font-weight="normal" fill="#175cd3">same time</text>
+<text x="30" y="456" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">Merged and sorted by time, the three files tell the whole story; 10.20.30.71 is ws07 (DHCP lease).</text>
+</svg>
