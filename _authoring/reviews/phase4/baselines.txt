@@ -1,0 +1,20 @@
+REVIEW RECORD baselines (Lesson 15.2, Baselines, anomalies and measurement)
+DATE: 2026-11-19
+CHECK 1: FIXED facts sourced: AA23-193A from the FBI-hosted PDF (July 12, 2023: MailItemsAccessed events with an unexpected ClientAppID and AppID; the AppId 'did not normally access mailbox items in their environment'; enhanced logging and 'an established baseline of normal Outlook activity'; MSA consumer key used to forge tokens); Defender for Cloud Apps anomaly policies (initial learning period of seven days during which not all anomaly detection alerts are raised); Sentinel UEBA page; Python statistics (stdev sample N-1, quantiles default method exclusive, n=20 gives 19 cut points, StatisticsError under two values); NIST/SEMATECH 1.3.5.17 (modified z-score 0.6745 (x - median) / MAD, Iglewicz and Hoaglin's 3.5); 1.4826 = 1 / 0.6745 and the 2 percent stdev difference (sqrt(28/27) = 1.018) worked out. Fixed: the AA23-193A Sources line now also names the FBI-hosted PDF that was read
+CHECK 2: PASS Owner's WSL2 as learner (wsl-out\out-15-02-baselines.txt): 9 blocks, 6 match exactly; 3 NOEXP match the Try it answers (Part 1 z 6.28 robust 8.23; Part 2 n 27, mean 18.3, stdev 11.1, z 17.30, robust 16.02; Part 3 1.02/0.90, 2.53/2.81, 4.09/4.78). Nothing FOR OWNER
+CHECK 3: PASS every answer re-derived from the runs; row 18: Part 1's other score pairs (1.25/1.10, 2.10/8.23, 6.28/0.90) and Part 6's swapped 'z 30.94, robust 0.71' are not the run's: none accidentally right. Item (6): Part 6's choice items ask the run's scores and the option the answer text calls defensible. Quiz 0:9 1:4 2:4 3:4 (21 choice, unchanged); module test baselines 0:1 2:1 3:1 (unchanged)
+CHECK 4: FIXED comments true; no em dash; render 0 broken spans; 11 links 200; minutes 95 plausible (Try it 40); '**Part' lines OK; picture added before 'Read ws12's row carefully' (assets/15-02-ws12-scores.svg: the 28 days to scale, the z-score line 558 MB and the robust line 53.9 MB worked out from the lesson's numbers)
+CHECK 5: PASS module check, see adversary-emulation.txt
+CHECK 6: PASS row 18 closed for 15.2 (CHECK 3); nothing newer in PHASE4-LOG.txt
+FIXES:
+- 15-02-baselines.md: AA23-193A Sources line adds the FBI-hosted PDF
+- 15-02-baselines.md: picture assets/15-02-ws12-scores.svg with a lead-in
+SOURCES:
+- https://www.ic3.gov/CSA/2023/230712.pdf (curl + pdftotext on the VM)
+- https://learn.microsoft.com/en-us/defender-cloud-apps/anomaly-detection-policy (?accept=text/markdown, ms.date 2026-08-02)
+- https://learn.microsoft.com/en-us/azure/sentinel/identify-threats-with-entity-behavior-analytics (?accept=text/markdown)
+- https://docs.python.org/3/library/statistics.html (WebFetch)
+- https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm (WebFetch)
+- Course runs: wsl-out\out-15-02-baselines.txt
+FOR OWNER: none
+VERIFY LATER: none

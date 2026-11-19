@@ -162,10 +162,10 @@
         "type": "choice",
         "prompt": "What's the alternative event, and its catch on a default Windows 11 PC?",
         "options": [
-          "Event 4688 in the Security log, which never names the task",
+          "Event 4702 in the Security log, which records only task updates",
           "Event 106 in the Task Scheduler operational log, which was found disabled",
           "Sysmon event 1, which can't see task creation at all",
-          "Event 7045 in the System log, which logs services only"
+          "Event 4699 in the Security log, which records only task deletions"
         ],
         "answer": 1,
         "explanation": "Lesson 14.1's inventory found that log disabled. DET0441 also lists Sysmon file-creation and registry events."

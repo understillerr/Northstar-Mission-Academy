@@ -31,12 +31,12 @@
       "type": "choice",
       "prompt": "Ten-minute tumbling windows catch a burst that 5-minute ones split. What does that prove?",
       "options": [
-        "Nothing lasting: the boundaries just move, so other bursts split",
+        "That KQL is needed to fix the boundary problem",
         "That 10 minutes is the right window for every rule",
         "That tumbling windows are better than sliding ones",
-        "That KQL is needed to fix the boundary problem"
+        "Nothing lasting: the boundaries just move, so other bursts split"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Only sliding windows remove the boundary problem; hopping windows shrink it.",
       "lesson": "event-search"
     },
@@ -110,11 +110,11 @@
       "prompt": "A vendor's detection is \"99% accurate\". Which two numbers do you ask for instead?",
       "options": [
         "Accuracy and the false positive rate",
-        "Recall and precision, tested on our own data",
+        "The true negative rate and the alert count",
         "Uptime and the price per event",
-        "The true negative rate and the alert count"
+        "Recall and precision, tested on our own data"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Converted into alerts per day.",
       "lesson": "precision-and-recall"
     },
@@ -187,12 +187,12 @@
       "type": "choice",
       "prompt": "What's wrong with a goal of 50% coverage in every tactic?",
       "options": [
-        "It rewards easy, noisy or untested rules and treats all techniques alike",
         "It's too low; only one hundred percent coverage is acceptable",
+        "It rewards easy, noisy or untested rules and treats all techniques alike",
         "ATT&CK's terms of use forbid percentage targets",
         "Some tactics have no techniques to measure"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Instead: the techniques relevant threats use, with log sources confirmed and each rule validated by emulation.",
       "lesson": "adversary-emulation"
     }

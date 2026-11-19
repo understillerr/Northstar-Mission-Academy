@@ -329,97 +329,97 @@ wrote state: 529 sign-ins, 2 audit events, week of 2026-11-02
 
 1. **Get oriented.** Look at the first lines of `state/signins.csv` and all of `state/audit.csv`, and count the sign-ins per result. Who and what are in this week's data?
 
-   **Linux**
+    **Linux**
 
-   ```bash
-   # Show the first five sign-ins and the audit events
-   cd ~/mission-15/state && head -5 signins.csv && cat audit.csv
-   ```
+    ```bash
+    # Show the first five sign-ins and the audit events
+    cd ~/mission-15/state && head -5 signins.csv && cat audit.csv
+    ```
 
-   ```text
-   time,user,src_ip,result
-   2026-11-02T00:00:05Z,svc-backup,10.20.40.20,failure
-   2026-11-02T00:30:37Z,svc-backup,10.20.40.20,failure
-   2026-11-02T01:00:04Z,svc-backup,10.20.40.20,failure
-   2026-11-02T01:30:18Z,svc-backup,10.20.40.20,failure
-   time,user,action,detail,src_ip
-   2026-11-03T10:00:00Z,jdoe,mfa_device_registered,iPhone (new),10.20.30.15
-   2026-11-08T05:53:50Z,jdoe,mfa_device_registered,Android (unknown),203.0.113.227
-   ```
+    ```text
+    time,user,src_ip,result
+    2026-11-02T00:00:05Z,svc-backup,10.20.40.20,failure
+    2026-11-02T00:30:37Z,svc-backup,10.20.40.20,failure
+    2026-11-02T01:00:04Z,svc-backup,10.20.40.20,failure
+    2026-11-02T01:30:18Z,svc-backup,10.20.40.20,failure
+    time,user,action,detail,src_ip
+    2026-11-03T10:00:00Z,jdoe,mfa_device_registered,iPhone (new),10.20.30.15
+    2026-11-08T05:53:50Z,jdoe,mfa_device_registered,Android (unknown),203.0.113.227
+    ```
 
-   `head -5` prints the header line and the first four sign-ins. To count per result, run a `q.py` query from `state` the way task 2 does, with `SELECT result, COUNT(*) AS n FROM signins GROUP BY result`. Expect two rows, `failure` and `success`; most failures belong to `svc-backup` (task 2's table shows 336 with seed 8). If `state` or its CSV files are missing, rerun the `make` command above from `~/mission-15`.
+    `head -5` prints the header line and the first four sign-ins. To count per result, run a `q.py` query from `state` the way task 2 does, with `SELECT result, COUNT(*) AS n FROM signins GROUP BY result`. Expect two rows, `failure` and `success`; most failures belong to `svc-backup` (task 2's table shows 336 with seed 8). If `state` or its CSV files are missing, rerun the `make` command above from `~/mission-15`.
 
 2. **Find the bursts.** Group the failures by user and source address, the way Lesson 15.1 did. `q.py` loads every CSV in the current folder, so run it from `state`:
 
-   **Linux**
+    **Linux**
 
-   ```bash
-   # Per user and source IP: failures, first and last time, for pairs with 3 or more failures
-   cd ~/mission-15/state && python3 ../q.py "SELECT user, src_ip, COUNT(*) AS failures, MIN(time) AS first, MAX(time) AS last
-                       FROM signins WHERE result = 'failure'
-                       GROUP BY user, src_ip HAVING failures >= 3 ORDER BY failures DESC"
-   ```
+    ```bash
+    # Per user and source IP: failures, first and last time, for pairs with 3 or more failures
+    cd ~/mission-15/state && python3 ../q.py "SELECT user, src_ip, COUNT(*) AS failures, MIN(time) AS first, MAX(time) AS last
+                        FROM signins WHERE result = 'failure'
+                        GROUP BY user, src_ip HAVING failures >= 3 ORDER BY failures DESC"
+    ```
 
-   With seed 8 it printed:
+    With seed 8 it printed:
 
-   ```text
-   user        src_ip         failures  first                 last
-   svc-backup  10.20.40.20    336       2026-11-02T00:00:05Z  2026-11-08T23:30:00Z
-   jdoe        203.0.113.227  12        2026-11-08T05:41:00Z  2026-11-08T05:47:43Z
-   jlee        10.20.30.7     6         2026-11-02T11:33:04Z  2026-11-06T15:03:14Z
-   pwalsh      10.20.30.12    4         2026-11-04T09:51:00Z  2026-11-05T16:11:56Z
-   rkhan       10.20.30.18    4         2026-11-04T14:37:48Z  2026-11-06T17:23:03Z
-   dana        10.20.99.1     3         2026-11-02T08:17:00Z  2026-11-05T14:05:44Z
-   lnovak      10.20.30.24    3         2026-11-02T13:51:53Z  2026-11-06T11:13:44Z
-   mpatel      10.20.30.21    3         2026-11-02T08:54:22Z  2026-11-04T08:39:34Z
-   ```
+    ```text
+    user        src_ip         failures  first                 last
+    svc-backup  10.20.40.20    336       2026-11-02T00:00:05Z  2026-11-08T23:30:00Z
+    jdoe        203.0.113.227  12        2026-11-08T05:41:00Z  2026-11-08T05:47:43Z
+    jlee        10.20.30.7     6         2026-11-02T11:33:04Z  2026-11-06T15:03:14Z
+    pwalsh      10.20.30.12    4         2026-11-04T09:51:00Z  2026-11-05T16:11:56Z
+    rkhan       10.20.30.18    4         2026-11-04T14:37:48Z  2026-11-06T17:23:03Z
+    dana        10.20.99.1     3         2026-11-02T08:17:00Z  2026-11-05T14:05:44Z
+    lnovak      10.20.30.24    3         2026-11-02T13:51:53Z  2026-11-06T11:13:44Z
+    mpatel      10.20.30.21    3         2026-11-02T08:54:22Z  2026-11-04T08:39:34Z
+    ```
 
-   For every row, decide what it is: attack, service account, ordinary mistyping spread across the week, or something else. Which pairs had a burst inside a few minutes, and which only add up over days? Then group by source alone and find the spray and the VPN address: group by `src_ip` only and add `COUNT(DISTINCT user) AS users`, which counts how many different user names failed from each address. The spray is an outside address with failures for many names; the VPN address is `10.20.99.1`. Your seed's rows and numbers differ from the sample, but the kinds of rows are the same. If `q.py` fails or prints nothing, check that you're standing in `~/mission-15/state`.
+    For every row, decide what it is: attack, service account, ordinary mistyping spread across the week, or something else. Which pairs had a burst inside a few minutes, and which only add up over days? Then group by source alone and find the spray and the VPN address: group by `src_ip` only and add `COUNT(DISTINCT user) AS users`, which counts how many different user names failed from each address. The spray is an outside address with failures for many names; the VPN address is `10.20.99.1`. Your seed's rows and numbers differ from the sample, but the kinds of rows are the same. If `q.py` fails or prints nothing, check that you're standing in `~/mission-15/state`.
 
 3. **Investigate the attack.** For the pair you believe is the attack, list its sign-ins in time order, then everything that user and address did afterwards, including `audit.csv`. Record: the user, the source IP, the time of the first failure, the number of failures before the success, the time of the success, the follow-on action and its time. Two `q.py` queries from `state` are enough: one on `signins` with `WHERE user = '...' AND src_ip = '...' ORDER BY time`, and one on `audit` with `WHERE user = '...'`. Count failures the way `check` does: every failure by that user from that address in the week. If the audit log holds more than one change for that user, compare each one's address and time with the attack before you choose.
 
 4. **Write the detection.** Save your rule as `rule.json` and test it.
 
-   Start from one of the weak rules under "Check your work", so you can watch it improve. A heredoc writes the file:
+    Start from one of the weak rules under "Check your work", so you can watch it improve. A heredoc writes the file:
 
-   **Linux**
+    **Linux**
 
-   ```bash
-   # Write rule.json: your rule's settings (group by source, 15-minute window, 5 failures, then a success)
-   cd ~/mission-15 && cat > rule.json <<'EOF'
-   {"group_by": "source", "window_minutes": 15, "min_failures": 5, "require_success": true}
-   EOF
-   # Test the rule on your week: alerts, attacks caught, precision and recall
-   python3 mission15.py test state rule.json
-   ```
+    ```bash
+    # Write rule.json: your rule's settings (group by source, 15-minute window, 5 failures, then a success)
+    cd ~/mission-15 && cat > rule.json <<'EOF'
+    {"group_by": "source", "window_minutes": 15, "min_failures": 5, "require_success": true}
+    EOF
+    # Test the rule on your week: alerts, attacks caught, precision and recall
+    python3 mission15.py test state rule.json
+    ```
 
-   ```text
-   totals only: alert labels appear after check accepts your answer.json
-   2 alerts, 1 on the attack; caught 1 of 1 attacks; precision 0.50, recall 1.00
-   ```
+    ```text
+    totals only: alert labels appear after check accepts your answer.json
+    2 alerts, 1 on the attack; caught 1 of 1 attacks; precision 0.50, recall 1.00
+    ```
 
-   Until `check` accepts your investigation in task 5, `test` prints a line saying it shows totals only, then one line of totals. If it stops with a line starting `rule`, fix the field it names. Change `rule.json` with the same heredoc or any text editor, then run the `test` line again.
+    Until `check` accepts your investigation in task 5, `test` prints a line saying it shows totals only, then one line of totals. If it stops with a line starting `rule`, fix the field it names. Change `rule.json` with the same heredoc or any text editor, then run the `test` line again.
 
-   Change one field at a time and record how the totals change. Write down why you chose each value, in terms of the decoys in task 2: what does `group_by` protect you from, why that window, why that threshold?
+    Change one field at a time and record how the totals change. Write down why you chose each value, in terms of the decoys in task 2: what does `group_by` protect you from, why that window, why that threshold?
 
 5. **Check it.** Save `answer.json` in `~/mission-15` in this shape, with your own values (a heredoc like task 4's works):
 
-   ```text
-   {"user": "...", "source_ip": "...",
-    "first_failure": "2026-11-0...Z", "success_time": "2026-11-0...Z",
-    "failures": 0, "follow_on": "...", "follow_on_time": "2026-11-0...Z"}
-   ```
+    ```text
+    {"user": "...", "source_ip": "...",
+     "first_failure": "2026-11-0...Z", "success_time": "2026-11-0...Z",
+     "failures": 0, "follow_on": "...", "follow_on_time": "2026-11-0...Z"}
+    ```
 
-   Copy each time exactly as it appears in the CSV, including the `T` and the final `Z`. `failures` is a number without quotes, `source_ip` holds the address from the `src_ip` column, and `follow_on` is the text of the `action` column. Then run the check:
+    Copy each time exactly as it appears in the CSV, including the `T` and the final `Z`. `failures` is a number without quotes, `source_ip` holds the address from the `src_ip` column, and `follow_on` is the text of the `action` column. Then run the check:
 
-   **Linux**
+    **Linux**
 
-   ```bash
-   # Check your answers and rule against an unseen week
-   cd ~/mission-15 && python3 mission15.py check state answer.json rule.json
-   ```
+    ```bash
+    # Check your answers and rule against an unseen week
+    cd ~/mission-15 && python3 mission15.py check state answer.json rule.json
+    ```
 
-   It prints one line with your rule's numbers on the unseen week, a `FAIL` line for each problem, then `PASS` or the number of problems found. Every field must match exactly. Once the seven investigation fields are right, `check` writes `state/accepted.txt`, and `test` starts labeling each alert; use that to see which alerts your rule wastes. Keep going until `check` prints `PASS`.
+    It prints one line with your rule's numbers on the unseen week, a `FAIL` line for each problem, then `PASS` or the number of problems found. Every field must match exactly. Once the seven investigation fields are right, `check` writes `state/accepted.txt`, and `test` starts labeling each alert; use that to see which alerts your rule wastes. Keep going until `check` prints `PASS`.
 
 6. **Write it up.** One page, `detection.md`, in the detection-as-code style of Lesson 15.4: what the rule detects and its ATT&CK technique; the rule; your reasoning for each field; its precision and recall on both weeks; known blind spots (name at least two attacks it would miss and why); and the same logic as a KQL or SPL query (Lesson 15.1). End with one paragraph for pwalsh on what the attacker did after getting in, and what she should do about that account today.
 

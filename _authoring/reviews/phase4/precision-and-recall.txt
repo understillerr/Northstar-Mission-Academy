@@ -1,0 +1,19 @@
+REVIEW RECORD precision-and-recall (Lesson 15.3, Measuring a detection: precision and recall)
+DATE: 2026-11-19
+CHECK 1: FIXED facts sourced: WeLiveSecurity on the Bloomberg Businessweek report (more than 60,000 alerts; the software had to be reinstalled daily; a name near-identical to the company's payment software; the spokeswoman's 'around 1% or less' of logs with tens of thousands of entries a day, over three and a half months); 60,000 / 105 days = 571 a day worked out; Google's Machine Learning Crash Course (accuracy, recall, false positive rate, precision; a never-positive model scoring 99 percent). Fixed: 'deleted from the registers every day and had to be reloaded' to 'had to be reinstalled on the registers every day' (what the opened source says); 'A fresh Ubuntu 24.04 uses mawk as awk' was wrong for WSL2: the WSL and server image manifests install gawk and mawk and awk points to gawk (update-alternatives --display awk: gawk priority 10), the desktop image installs mawk only; now says so. mawk 1.3.4 and GNU Awk 5.2.1 wrote byte-identical windows-10x.csv (extra15.sh)
+CHECK 2: PASS Owner's WSL2 as learner (wsl-out\out-15-03-precision-and-recall.txt): 7 blocks, 4 match exactly; 3 NOEXP match the Try it answers (Part 1 thresholds 4, 6, 7, 10; Part 2 0.012/34.7, 0.038/7.7, 0.077/2.0; Part 3 13.3, 20.0, 0.399, 0.995, 0.67). Nothing FOR OWNER
+CHECK 3: PASS every answer recomputed by hand (CYU 1 0.20 and 0.80; CYU 3 about 1,000 false a day, precision about 0.2 percent; threshold 7 = 45 alerts, 1.50 a day; 8 = 32, 1.07; Part 5 9/34 = 0.265, 5/13 = 0.385). Row 18: Part 3's other result lines (13.3/0.7, 14.0/20.0, 13.3/200/0.062/0.950) are not the run's: none accidentally right. Quiz 0:6 1:4 2:3 3:3 (16 choice, unchanged); module test precision-and-recall was 0:1 1:2, now 0:1 1:1 3:1 (one rotated, options reordered only)
+CHECK 4: FIXED comments true; no em dash; render 0 broken spans; 7 links: 6 answer 200, Bloomberg 403 (the lesson already says it is for subscribers); minutes 80 plausible (Try it 35); '**Part' lines OK; picture added before 'Read it as a set of choices' (assets/15-03-confusion-8.svg, threshold 8's confusion matrix with precision and recall)
+CHECK 5: PASS module check, see adversary-emulation.txt
+CHECK 6: PASS row 18 closed for 15.3 (CHECK 3); nothing newer in PHASE4-LOG.txt
+FIXES:
+- 15-03-precision-and-recall.md: the Neiman Marcus sentence matches the source; the awk sentence corrected (gawk in WSL2 and server, mawk on desktop)
+- 15-03-precision-and-recall.md: picture assets/15-03-confusion-8.svg with a lead-in
+- module-test.json: 'A vendor's detection is "99% accurate"...' answer 1 to 3 (options reordered only)
+SOURCES:
+- https://www.welivesecurity.com/2014/02/23/neiman-marcus-attackers-set-off-60000-alerts-but-went-unnoticed (WebFetch)
+- https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall (WebFetch)
+- phase4-m6-backup\wsl.manifest, server.manifest, desktop.manifest (gawk and mawk lines); update-alternatives --display awk in WSL; extra15.sh (mawk vs gawk)
+- Course runs: wsl-out\out-15-03-precision-and-recall.txt
+FOR OWNER: none
+VERIFY LATER: none

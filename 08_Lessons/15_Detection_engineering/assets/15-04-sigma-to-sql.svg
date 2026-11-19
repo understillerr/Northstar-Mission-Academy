@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="486" viewBox="0 0 960 486" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Northstar's first Sigma rule on the left and the SQLite query sigma-cli wrote for it on the right, matched piece by piece. selection_parent, ParentImage ends with WINWORD.EXE, EXCEL.EXE or OUTLOOK.EXE, becomes three LIKE patterns with a percent sign in front, joined with OR. selection_child's Image ending with powershell.exe becomes one more LIKE with a leading percent sign, and CommandLine contains -enc or -EncodedCommand becomes LIKE patterns with a percent sign on both sides, joined with OR. The condition all of selection_* becomes AND between the two groups. LIKE ignores case for ASCII letters, so it keeps Sigma's case-insensitive default.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="960" height="486" fill="#ffffff"/>
+<text x="480.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">One Sigma rule, converted: what each part became in SQL</text>
+<text x="205" y="66" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Sigma rule (YAML)</text>
+<text x="735" y="66" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">sigma convert -t sqlite</text>
+<rect x="30" y="80" width="350" height="96" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<rect x="520" y="80" width="410" height="96" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="44" y="102" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">selection_parent:</text>
+<text x="58" y="120" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">ParentImage|endswith:</text>
+<text x="58" y="138" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">'\WINWORD.EXE', '\EXCEL.EXE',</text>
+<text x="58" y="156" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">'\OUTLOOK.EXE'</text>
+<text x="534" y="102" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">ParentImage LIKE '%\\WINWORD.EXE' OR</text>
+<text x="534" y="120" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">ParentImage LIKE '%\\EXCEL.EXE' OR</text>
+<text x="534" y="138" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">ParentImage LIKE '%\\OUTLOOK.EXE'</text>
+<line x1="382" y1="128.0" x2="516" y2="128.0" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="449" y="120.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">list: OR; % in front</text>
+<rect x="30" y="190" width="350" height="60" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<rect x="520" y="190" width="410" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="44" y="212" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">selection_child:</text>
+<text x="58" y="230" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Image|endswith: '\powershell.exe'</text>
+<text x="534" y="212" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Image LIKE '%\\powershell.exe'</text>
+<line x1="382" y1="220.0" x2="516" y2="220.0" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="449" y="212.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">endswith: % in front</text>
+<rect x="30" y="264" width="350" height="78" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<rect x="520" y="264" width="410" height="78" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="44" y="286" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">selection_child, 2nd field:</text>
+<text x="58" y="304" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">CommandLine|contains:</text>
+<text x="58" y="322" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">' -enc', ' -EncodedCommand'</text>
+<text x="534" y="286" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">CommandLine LIKE '% -enc%' OR</text>
+<text x="534" y="304" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">CommandLine LIKE '% -EncodedCommand%'</text>
+<line x1="382" y1="303.0" x2="516" y2="303.0" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="449" y="295.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">contains: % on both sides</text>
+<rect x="30" y="356" width="350" height="60" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<rect x="520" y="356" width="410" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="44" y="378" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">condition:</text>
+<text x="58" y="396" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">all of selection_*</text>
+<text x="534" y="378" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">( ... ) AND ( ... AND ( ... ) )</text>
+<line x1="382" y1="386.0" x2="516" y2="386.0" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="449" y="378.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">all of: AND</text>
+<text x="480" y="446" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">ESCAPE '\' after each pattern makes \\ one literal backslash; LIKE ignores case for ASCII letters.</text>
+<text x="480" y="466" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Data: office-encoded-powershell.yml and the query printed in Lesson 15.4's worked example.</text>
+</svg>

@@ -243,6 +243,10 @@ src_ip         first_alert           peak
 203.0.113.77   2026-11-05T08:23:15Z  6
 ```
 
+The picture puts `198.51.100.9`'s six failures on one timeline under both kinds of window.
+
+![A timeline from 09:10 to 09:20 with the six failures from 198.51.100.9, at 09:13:30, 09:14:10, 09:14:50, 09:15:30, 09:16:00 and 09:16:30. Tumbling 5-minute windows cut the line at 09:15, so the 09:10 window holds three failures and the 09:15 window three: neither reaches the threshold of 5 and nothing fires. A sliding 5-minute window ending at the 09:16:00 failure covers 09:11:00 to 09:16:00, holds five failures and fires at 09:16:00.](assets/15-01-tumbling-sliding.svg)
+
 The tumbling version misses `198.51.100.9` entirely. Its six failures ran from 09:13:30 to 09:16:30, so three landed in the 09:10 window and three in the 09:15 window, and neither reached five. The sliding version catches it at 09:16:00, the fifth failure within five minutes. It also shows something useful: when each alert would have fired. The brute force against dana would have alerted at 08:23:15, nine minutes before the attacker's successful sign-in.
 
 Here's how the two queries work. In the tumbling query, `strftime('%s', time)` gives each time as seconds since 1970, as text, which the division turns into a number. Dividing by 300 with whole numbers drops the remainder, and multiplying by 300 again rounds the time down to the start of its 5-minute window. `datetime(..., 'unixepoch')` turns those seconds back into a date and time, and `strftime('%H:%M', ...)` keeps only the hour and minute as a label. `GROUP BY src_ip, window` makes one group per source per window. `HAVING` filters groups after counting, while `WHERE` filters rows before; the threshold needs `HAVING` because the count doesn't exist until the groups do. SQLite lets `GROUP BY` and `HAVING` use the names given with `AS`; some databases make you repeat the expression. The label keeps only the time of day, which is fine for one morning but would merge the same window on different days.
@@ -271,7 +275,7 @@ SQL is everywhere, but most SIEMs speak their own language. Job postings for SOC
 
 You can practice both for free, without a payment method:
 
-- **Azure Data Explorer free cluster.** Microsoft's documentation says anyone with a Microsoft account or a Microsoft Entra identity can create one, with no Azure subscription or credit card. You get one free cluster, granted for a year at a time, and Microsoft may change or discontinue the offer; the cluster may also be deleted after a month or more of inactivity. You create it from the Azure Data Explorer web UI (My cluster, then Create cluster), then choose Ingest data under Actions to upload a CSV file as a table. Storage is capped at about 100 GB of uncompressed data, far more than these labs need.
+- **Azure Data Explorer free cluster.** Microsoft's documentation says anyone with a Microsoft account or a Microsoft Entra identity can create one, with no Azure subscription or credit card. You get one free cluster, granted for a year at a time, and Microsoft may change or discontinue the offer at any time. You create it from the Azure Data Explorer web UI (My cluster, then Create cluster), then choose Ingest data under Actions to upload a CSV file as a table. Storage is capped at about 100 GB of uncompressed data, far more than these labs need.
 - **Splunk Free.** Splunk's documentation describes it as a license that doesn't expire, for a single standalone installation, indexing up to 500 MB a day. It removes some features, including alerts and user authentication, and if you exceed the daily volume Splunk disables search after three license warnings in a rolling 30-day window. Install Splunk Enterprise in a separate lab VM, not in WSL or on your own computer, because it runs as a server with its own services (it starts with a trial license), and switch to the Free license under Settings, Licensing.
 
 The KQL below was run for this lesson on a free cluster on November 14, 2026, and the results shown are the real ones. The SPL wasn't run, because Splunk needs a separate server: those queries are written to Splunk's documented syntax. When you run them, compare the results with the SQL output above; they should match.
@@ -367,7 +371,7 @@ First make one small table out of the three recordings. Save this as `mkrows.py`
 
 ```python
 #!/usr/bin/env python3
-"""mkrows.py: turn the three recordings from Lesson 14.1 into one small table, sysmon.csv.
+"""mkrows.py: turn the three recordings from Lesson 14.1 into one small table, kql/sysmon.csv.
 Keeps Sysmon events only, drops the three busiest event IDs (7, 10, 12) and keeps 15 columns."""
 import csv, json, os
 
@@ -386,24 +390,25 @@ for rec in ('reg', 'cmd', 'psh'):
             e['UtcTime'] = e['UtcTime'].replace(' ', 'T') + 'Z'      # 2022-08-04 14:51:04.726 -> ISO 8601
             rows.append(['' if e.get(c) is None else str(e[c]) for c in COLS])
 rows.sort(key=lambda r: (r[0], r[1]))
-with open('sysmon.csv', 'w', encoding='utf-8', newline='') as f:
+os.makedirs('kql', exist_ok=True)
+with open('kql/sysmon.csv', 'w', encoding='utf-8', newline='') as f:
     csv.writer(f, lineterminator='\n').writerows(rows)
-print('wrote sysmon.csv: %d rows, %d columns' % (len(rows), len(COLS)))
+print('wrote kql/sysmon.csv: %d rows, %d columns' % (len(rows), len(COLS)))
 ```
 
-How the code works. Each recording is a file with one JSON event per line. The script keeps only events from the Sysmon channel and skips three event IDs that make up most of the volume and none of these questions (7, image loaded; 10, process accessed; 12, registry key created or deleted). It adds a `Recording` column so that the three files can share one table, rewrites Sysmon's `UtcTime` into ISO 8601 form so that the cluster reads it as a time, and writes fifteen columns with Python's `csv` module, which puts quotation marks around any value that contains a comma.
+How the code works. Each recording is a file with one JSON event per line. The script keeps only events from the Sysmon channel and skips three event IDs that make up most of the volume and none of these questions (7, image loaded; 10, process accessed; 12, registry key created or deleted). It adds a `Recording` column so that the three files can share one table, rewrites Sysmon's `UtcTime` into ISO 8601 form so that the cluster reads it as a time, and writes fifteen columns with Python's `csv` module, which puts quotation marks around any value that contains a comma. It writes no header line, because `.ingest inline` wants data lines only, and it writes into a subfolder, `kql`, because `q.py` loads every `.csv` file in the folder it runs in: a header-less `sysmon.csv` next to `signins.csv` would stop every `q.py` query in Try it with an SQL error. `os.makedirs('kql', exist_ok=True)` makes the subfolder, and does nothing if it's already there.
 
 **Linux**
 
 ```bash
 # Work in the lab folder
 cd ~/m15lab/event-search
-# Write sysmon.csv, the rows to load into the cluster
+# Write kql/sysmon.csv, the rows to load into the cluster
 python3 mkrows.py
 ```
 
 ```text
-wrote sysmon.csv: 805 rows, 15 columns
+wrote kql/sysmon.csv: 805 rows, 15 columns
 ```
 
 In the cluster's query box, create the table, then load the file's lines with one `.ingest inline` command, as you did for `Signins`:
@@ -542,7 +547,7 @@ python3 q.py "SELECT user, COUNT(*) AS failures FROM signins WHERE result = 'fai
 
 Expected: a short table of the users with 5 or more failures. Which users appear? Which attack disappears, and why?
 
-If it differs: `no such table: signins` means you aren't in the lab folder or `signins.csv` is missing; rerun the loading block. A traceback ending in `IndexError` means a CSV file in the folder is empty: `q.py` loads every CSV file it finds.
+If it differs: `no such table: signins` means you aren't in the lab folder or `signins.csv` is missing; rerun the loading block. A traceback ending in `IndexError` means a CSV file in the folder is empty: `q.py` loads every CSV file it finds. One ending in `OperationalError: near "2022": syntax error` means a header-less `sysmon.csv` sits in the folder: move it into the `kql` subfolder (`mkdir -p kql && mv sysmon.csv kql/`).
 
 **Part 2: Widen the tumbling window**
 
@@ -732,13 +737,13 @@ If it differs: a count that is a multiple of 27, such as 54, means the ingest ra
 
 Purpose: write KQL from a blank query box against real endpoint telemetry, and score yourself against results from a real cluster.
 
-Do: build `sysmon.csv` with `mkrows.py` and load it into a `Sysmon` table on your cluster, as "Worked example: KQL on Sysmon process telemetry" did. For the load, run `.ingest inline into table Sysmon <|` followed by every line of `sysmon.csv` as one command (`cat ~/m15lab/event-search/sysmon.csv` prints them; it is 805 lines, so select from the first to the last before you copy). Check that `Sysmon | count` returns 805 before you go on. Then answer each question with one query. The questions say what to find, not how; the operators you need are all in this lesson, and each question names any that is new. Don't open the answers until you have a result for all ten.
+Do: build `sysmon.csv` with `mkrows.py` and load it into a `Sysmon` table on your cluster, as "Worked example: KQL on Sysmon process telemetry" did. For the load, run `.ingest inline into table Sysmon <|` followed by every line of `sysmon.csv` as one command (`cat ~/m15lab/event-search/kql/sysmon.csv` prints them; it is 805 lines, so select from the first to the last before you copy). Check that `Sysmon | count` returns 805 before you go on. Then answer each question with one query. The questions say what to find, not how; the operators you need are all in this lesson, and each question names any that is new. Don't open the answers until you have a result for all ten.
 
 1. How many processes started (Event ID 1) in each recording?
 2. A program run from a `Downloads` folder is worth a look. Which process starts have `Downloads` in the `Image` path (the `has` operator matches a whole word inside a string), and what was each one's parent?
 3. Which processes did `payload.exe` start? Show the recording, the image and the command line.
 4. Which programs made network connections (Event ID 3), to which address and port, and how many times?
-5. For each event ID, give the count and the first and last `UtcTime` (`min()` and `max()` are aggregation functions, like `count()`). If you name a result column `first` or `last`, write the name as `['first']`, as this lesson does with `['time']`: both are reserved words. What does the result tell you about the times of two event IDs?
+5. For each event ID, give the count and the first and last `UtcTime` (`min()` and `max()` are aggregation functions, like `count()`). If you name a result column `first` or `last`, write the name in brackets and quotes, as `['first']`, the way this lesson writes `['time']`. What does the result tell you about the times of two event IDs?
 6. In which recordings did `payload.exe` itself create a file or a file stream (Event IDs 11 and 23; `in (11, 23)` tests a list), and how many times in each?
 7. Which user accounts set registry values (Event ID 13), most active first?
 8. Repeat the worked example's join with `kind=leftouter` and show the recording, the image and the process's start time. How many rows now, and which row has no start time?
@@ -807,15 +812,16 @@ If it differs: `Failed to resolve table or column expression named 'Sysmon'` mea
 Sources and facts checked as of November 14, 2026.
 
 - Kevin Mandia, [Prepared statement before the House Committee on Oversight and Reform and Committee on Homeland Security](https://oversightdemocrats.house.gov/sites/evo-subsites/democrats-oversight.house.gov/files/Mandia%20Testimony.pdf) (February 26, 2021): "a peculiar alert" about a second registered phone, common during new phone releases; the employee hadn't registered it.
-- Microsoft Learn, [Create a free Azure Data Explorer cluster](https://learn.microsoft.com/azure/data-explorer/start-for-free-web-ui) and [What is a free Azure Data Explorer cluster?](https://learn.microsoft.com/azure/data-explorer/start-for-free) (updated June 11, 2026, checked November 8, 2026): Microsoft account or Entra identity, no Azure subscription or credit card, one free cluster for a period of one year, which may be changed or discontinued; and the [free cluster supplemental terms](https://dataexplorer.azure.com/AzureDataExplorerFreeClusterSupplementalTerms.html): one free cluster, may be deleted after a month or more of inactivity.
+- Microsoft Learn, [Create a free Azure Data Explorer cluster](https://learn.microsoft.com/azure/data-explorer/start-for-free-web-ui) and [What is a free Azure Data Explorer cluster?](https://learn.microsoft.com/azure/data-explorer/start-for-free) (updated July 23, 2026 and February 4, 2026, checked November 19, 2026): Microsoft account or Entra identity, no Azure subscription or credit card, My Cluster then Create cluster, Ingest data under Actions; one free cluster for a period of one year, which Microsoft may renew, change or discontinue; about 100 GB of uncompressed storage.
 - Splunk, [About Splunk Free](https://help.splunk.com/en/splunk-enterprise/administer/admin-manual/10.2/configure-splunk-licenses/about-splunk-free): 500 MB a day, doesn't expire, standalone single instance, removed features, search disabled after 3 license warnings in a rolling 30 days.
 - Microsoft Learn, [Kusto Query Language overview](https://learn.microsoft.com/kusto/query/): "A Kusto query is a read-only request to process data and return results"; products that use KQL, including Azure Data Explorer, Microsoft Sentinel and Defender advanced hunting.
 - Splunk, [streamstats](https://help.splunk.com/en/splunk-enterprise/spl-search-reference/10.2/search-commands/streamstats) in the SPL Search Reference: `time_window`, and the requirement that events be sorted by time.
 - Microsoft Threat Intelligence, [Midnight Blizzard: Guidance for responders on nation-state attack](https://www.microsoft.com/en-us/security/blog/2024/01/25/midnight-blizzard-guidance-for-responders-on-nation-state-attack/) (January 25, 2024): a password spray "using a low number of attempts to evade detection" that compromised "a legacy, non-production test tenant account" without MFA.
+- Microsoft Security Response Center, [Microsoft Actions Following Attack by Nation State Actor Midnight Blizzard](https://www.microsoft.com/en-us/msrc/blog/2024/01/microsoft-actions-following-attack-by-nation-state-actor-midnight-blizzard) (January 19, 2024): "Beginning in late November 2023", a password spray against "a legacy non-production test tenant account".
 - SQLite, [Datatypes In SQLite](https://sqlite.org/datatype3.html): a column with no declared type has BLOB affinity, function results have no affinity, numbers sort below text, and when values are converted before a comparison (sections 3 and 4).
-- SQLite, [Date And Time Functions](https://sqlite.org/lang_datefunc.html): accepted time formats including the `Z` suffix, modifiers such as `-30 minutes` and `unixepoch`, and the `unixepoch()` function.
+- SQLite, [Date And Time Functions](https://sqlite.org/lang_datefunc.html): accepted time formats including the `Z` suffix, modifiers such as `-30 minutes` and `unixepoch`, and the `unixepoch()` function, added in [SQLite 3.38.0](https://sqlite.org/releaselog/3_38_0.html) (February 22, 2022). Python 3.12 on Ubuntu 24.04 reports SQLite 3.45.1 (`python3 -c "import sqlite3; print(sqlite3.sqlite_version)"`, run November 19, 2026).
 - Microsoft Learn, [Azure Stream Analytics windowing functions overview](https://learn.microsoft.com/azure/stream-analytics/stream-analytics-window-functions): tumbling, hopping and sliding windows.
-- Microsoft Learn, [join operator](https://learn.microsoft.com/en-us/kusto/query/join-operator) (fetched November 14, 2026): the default kind is `innerunique`, "Inner join with left side deduplication"; `inner` and `leftouter`; several conditions after `on`, separated by commas.
+- Microsoft Learn, [join operator](https://learn.microsoft.com/en-us/kusto/query/join-operator) (fetched November 14, 2026): the default kind is `innerunique`, "Inner join with left side deduplication"; `inner` and `leftouter`; several conditions after `on`, separated by commas. [leftouter join](https://learn.microsoft.com/kusto/query/join-leftouter) (checked November 19, 2026): its example's output names the right side's clashing `Key` column `Key1`.
 - CrowdStrike, [CrowdStrike Query Language (CQL)](https://library.humio.com/crowdstrike-query-language/cql.html) and [CrowdStrike Query Language Defined](https://library.humio.com/training/queries-filter-transform-aggregate.html) in the Falcon LogScale documentation (fetched November 14, 2026): the pipeline, the `groupBy`, `sort` and `head` example, `bucket()`, `join()` and `@timestamp`. Two further pages, on moving from SQL to CQL, would not load.
 - OTRF, [Security-Datasets](https://github.com/OTRF/Security-Datasets) (MIT license): the recordings behind the `Sysmon` table, described in Lesson 14.1.
 - Microsoft Learn, [.ingest inline command (push)](https://learn.microsoft.com/azure/kusto/management/data-ingestion/ingest-inline) (fetched November 14, 2026): inline ingestion is "intended for exploration and prototyping" and needs at least Table Ingestor permissions. The `.create table` command, the inline ingest of the 27 rows, `Signins | count` and both KQL queries were run in the Azure Data Explorer web UI on a free cluster on November 14, 2026 (result pane time 2026-11-15 02:57 to 02:59 UTC); the SPL queries were not run.

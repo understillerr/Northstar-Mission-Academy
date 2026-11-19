@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="430" viewBox="0 0 940 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The confusion matrix for the rule at threshold 8 on Northstar's 4,013 labeled windows. Rule fired on a real attack: 9 true positives. Rule silent on a real attack: 5 false negatives. Rule fired on benign activity: 23 false positives. Rule silent on benign activity: 3,976 true negatives. Precision is 9 divided by 9 plus 23, 0.281; recall is 9 divided by 9 plus 5, 0.643. The true negatives appear in neither.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="430" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Threshold 8 as a confusion matrix</text>
+<text x="350.0" y="96" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Rule fired</text>
+<text x="550.0" y="96" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Rule silent</text>
+<text x="236" y="165.0" font-size="14" text-anchor="end" font-weight="bold" fill="#1d2939">Really an attack</text>
+<text x="236" y="265.0" font-size="14" text-anchor="end" font-weight="bold" fill="#1d2939">Really benign</text>
+<rect x="250" y="110" width="200" height="100" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="350.0" y="156.0" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">9</text>
+<text x="350.0" y="174.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1d2939">true positives</text>
+<rect x="450" y="110" width="200" height="100" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="550.0" y="156.0" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">5</text>
+<text x="550.0" y="174.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1d2939">false negatives</text>
+<rect x="250" y="210" width="200" height="100" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="350.0" y="256.0" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">23</text>
+<text x="350.0" y="274.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1d2939">false positives</text>
+<rect x="450" y="210" width="200" height="100" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="550.0" y="256.0" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">3,976</text>
+<text x="550.0" y="274.0" font-size="15" text-anchor="middle" font-weight="normal" fill="#1d2939">true negatives</text>
+<text x="680" y="140" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">Precision: when it fires,</text>
+<text x="680" y="160" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">how often is it right?</text>
+<text x="680" y="184" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">TP / (TP + FP) = 9 / 32 = 0.281</text>
+<text x="680" y="240" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">Recall: of the real attacks,</text>
+<text x="680" y="260" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">how many did it catch?</text>
+<text x="680" y="284" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">TP / (TP + FN) = 9 / 14 = 0.643</text>
+<text x="450" y="352" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">True negatives are in neither number: 3,976 of 4,013 windows would make any rule look accurate.</text>
+<text x="450" y="376" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">False alerts a day: 23 / 30 days = 0.8, the measure.py output's last column.</text>
+<text x="470" y="410" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Data: Lesson 15.3's windows.csv, rule "at least 8 failures in 10 minutes", 30 days.</text>
+</svg>

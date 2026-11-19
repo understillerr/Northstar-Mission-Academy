@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="440" viewBox="0 0 940 440" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>A timeline from 09:10 to 09:20 with the six failures from 198.51.100.9, at 09:13:30, 09:14:10, 09:14:50, 09:15:30, 09:16:00 and 09:16:30. Tumbling 5-minute windows cut the line at 09:15, so the 09:10 window holds three failures and the 09:15 window three: neither reaches the threshold of 5 and nothing fires. A sliding 5-minute window ending at the 09:16:00 failure covers 09:11:00 to 09:16:00, holds five failures and fires at 09:16:00.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="440" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Tumbling windows split the burst; a sliding window catches it</text>
+<text x="30" y="74" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">Tumbling 5-minute windows, threshold 5</text>
+<rect x="82.0" y="94" width="386.0" height="52" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="275.0" y="88" font-size="13" text-anchor="middle" font-weight="normal" fill="#b54708">09:10 to 09:15: 3 failures, no alert</text>
+<rect x="472.0" y="94" width="386.0" height="52" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="665.0" y="88" font-size="13" text-anchor="middle" font-weight="normal" fill="#b54708">09:15 to 09:20: 3 failures, no alert</text>
+<line x1="80" y1="120" x2="860" y2="120" stroke="#344054" stroke-width="2"/>
+<line x1="80.0" y1="115" x2="80.0" y2="125" stroke="#344054" stroke-width="1"/>
+<text x="80.0" y="166" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:10</text>
+<line x1="158.0" y1="115" x2="158.0" y2="125" stroke="#344054" stroke-width="1"/>
+<text x="158.0" y="166" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:11</text>
+<line x1="236.0" y1="115" x2="236.0" y2="125" stroke="#344054" stroke-width="1"/>
+<text x="236.0" y="166" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:12</text>
+<line x1="314.0" y1="115" x2="314.0" y2="125" stroke="#344054" stroke-width="1"/>
+<text x="314.0" y="166" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:13</text>
+<line x1="392.0" y1="115" x2="392.0" y2="125" stroke="#344054" stroke-width="1"/>
+<text x="392.0" y="166" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:14</text>
+<line x1="470.0" y1="115" x2="470.0" y2="125" stroke="#344054" stroke-width="1"/>
+<text x="470.0" y="166" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:15</text>
+<line x1="548.0" y1="115" x2="548.0" y2="125" stroke="#344054" stroke-width="1"/>
+<text x="548.0" y="166" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:16</text>
+<line x1="626.0" y1="115" x2="626.0" y2="125" stroke="#344054" stroke-width="1"/>
+<text x="626.0" y="166" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:17</text>
+<line x1="704.0" y1="115" x2="704.0" y2="125" stroke="#344054" stroke-width="1"/>
+<text x="704.0" y="166" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:18</text>
+<line x1="782.0" y1="115" x2="782.0" y2="125" stroke="#344054" stroke-width="1"/>
+<text x="782.0" y="166" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:19</text>
+<line x1="860.0" y1="115" x2="860.0" y2="125" stroke="#344054" stroke-width="1"/>
+<text x="860.0" y="166" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:20</text>
+<circle cx="353.0" cy="120" r="7" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<circle cx="405.0" cy="120" r="7" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<circle cx="457.0" cy="120" r="7" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<circle cx="509.0" cy="120" r="7" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<circle cx="548.0" cy="120" r="7" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<circle cx="587.0" cy="120" r="7" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="30" y="234" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">Sliding 5-minute window ending at each failure, threshold 5</text>
+<rect x="158.0" y="274" width="390.0" height="52" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="353.0" y="268" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">09:11:00 to 09:16:00: 5 failures</text>
+<line x1="80" y1="300" x2="860" y2="300" stroke="#344054" stroke-width="2"/>
+<line x1="80.0" y1="295" x2="80.0" y2="305" stroke="#344054" stroke-width="1"/>
+<text x="80.0" y="346" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:10</text>
+<line x1="158.0" y1="295" x2="158.0" y2="305" stroke="#344054" stroke-width="1"/>
+<text x="158.0" y="346" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:11</text>
+<line x1="236.0" y1="295" x2="236.0" y2="305" stroke="#344054" stroke-width="1"/>
+<text x="236.0" y="346" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:12</text>
+<line x1="314.0" y1="295" x2="314.0" y2="305" stroke="#344054" stroke-width="1"/>
+<text x="314.0" y="346" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:13</text>
+<line x1="392.0" y1="295" x2="392.0" y2="305" stroke="#344054" stroke-width="1"/>
+<text x="392.0" y="346" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:14</text>
+<line x1="470.0" y1="295" x2="470.0" y2="305" stroke="#344054" stroke-width="1"/>
+<text x="470.0" y="346" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:15</text>
+<line x1="548.0" y1="295" x2="548.0" y2="305" stroke="#344054" stroke-width="1"/>
+<text x="548.0" y="346" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:16</text>
+<line x1="626.0" y1="295" x2="626.0" y2="305" stroke="#344054" stroke-width="1"/>
+<text x="626.0" y="346" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:17</text>
+<line x1="704.0" y1="295" x2="704.0" y2="305" stroke="#344054" stroke-width="1"/>
+<text x="704.0" y="346" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:18</text>
+<line x1="782.0" y1="295" x2="782.0" y2="305" stroke="#344054" stroke-width="1"/>
+<text x="782.0" y="346" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:19</text>
+<line x1="860.0" y1="295" x2="860.0" y2="305" stroke="#344054" stroke-width="1"/>
+<text x="860.0" y="346" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">09:20</text>
+<circle cx="353.0" cy="300" r="7" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<circle cx="405.0" cy="300" r="7" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<circle cx="457.0" cy="300" r="7" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<circle cx="509.0" cy="300" r="7" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<circle cx="548.0" cy="300" r="7" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<circle cx="587.0" cy="300" r="7" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<line x1="608.0" y1="250" x2="554.0" y2="288" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<text x="612.0" y="246" font-size="13" text-anchor="start" font-weight="bold" fill="#067647">alert at 09:16:00</text>
+<text x="470" y="418" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Data: Lesson 15.1's signins.csv. Red dots are failures; dashed boxes are windows.</text>
+</svg>

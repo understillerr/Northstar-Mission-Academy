@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="600" viewBox="0 0 940 600" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Northstar's detection coverage per ATT&amp;CK v20.0 tactic, drawn to scale. Each grey bar is the tactic's number of techniques, from 9 to 34; laid over it, the covered techniques and, darker, the validated ones. Execution, persistence and privilege escalation have 2 covered and 1 validated each; credential access and impact 1 covered and validated; collection and command and control 1 covered, none validated. The other eight tactics, including discovery with 34 techniques, have none. In all, 10 covered cells and 5 validated.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="600" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Detection coverage per tactic: most of the matrix is empty</text>
+<rect x="640" y="44" width="14" height="12" fill="#d0d5dd"/>
+<text x="660" y="54" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">techniques</text>
+<rect x="740" y="44" width="14" height="12" fill="#84adff"/>
+<text x="760" y="54" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">covered</text>
+<rect x="830" y="44" width="14" height="12" fill="#175cd3"/>
+<text x="850" y="54" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">validated</text>
+<text x="220" y="81" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">reconnaissance</text>
+<rect x="230" y="68" width="204" height="18" fill="#d0d5dd"/>
+<text x="442" y="82" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">0 covered of 12</text>
+<text x="220" y="113" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">resource-development</text>
+<rect x="230" y="100" width="153" height="18" fill="#d0d5dd"/>
+<text x="391" y="114" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">0 covered of 9</text>
+<text x="220" y="145" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">initial-access</text>
+<rect x="230" y="132" width="187" height="18" fill="#d0d5dd"/>
+<text x="425" y="146" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">0 covered of 11</text>
+<text x="220" y="177" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">execution</text>
+<rect x="230" y="164" width="374" height="18" fill="#d0d5dd"/>
+<rect x="230" y="164" width="34" height="18" fill="#84adff"/>
+<rect x="230" y="164" width="17" height="18" fill="#175cd3"/>
+<text x="612" y="178" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">2 covered of 22, 1 validated</text>
+<text x="220" y="209" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">persistence</text>
+<rect x="230" y="196" width="374" height="18" fill="#d0d5dd"/>
+<rect x="230" y="196" width="34" height="18" fill="#84adff"/>
+<rect x="230" y="196" width="17" height="18" fill="#175cd3"/>
+<text x="612" y="210" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">2 covered of 22, 1 validated</text>
+<text x="220" y="241" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">privilege-escalation</text>
+<rect x="230" y="228" width="221" height="18" fill="#d0d5dd"/>
+<rect x="230" y="228" width="34" height="18" fill="#84adff"/>
+<rect x="230" y="228" width="17" height="18" fill="#175cd3"/>
+<text x="459" y="242" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">2 covered of 13, 1 validated</text>
+<text x="220" y="273" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">stealth</text>
+<rect x="230" y="260" width="527" height="18" fill="#d0d5dd"/>
+<text x="765" y="274" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">0 covered of 31</text>
+<text x="220" y="305" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">defense-impairment</text>
+<rect x="230" y="292" width="306" height="18" fill="#d0d5dd"/>
+<text x="544" y="306" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">0 covered of 18</text>
+<text x="220" y="337" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">credential-access</text>
+<rect x="230" y="324" width="306" height="18" fill="#d0d5dd"/>
+<rect x="230" y="324" width="17" height="18" fill="#84adff"/>
+<rect x="230" y="324" width="17" height="18" fill="#175cd3"/>
+<text x="544" y="338" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">1 covered of 18, 1 validated</text>
+<text x="220" y="369" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">discovery</text>
+<rect x="230" y="356" width="578" height="18" fill="#d0d5dd"/>
+<text x="816" y="370" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">0 covered of 34</text>
+<text x="220" y="401" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">lateral-movement</text>
+<rect x="230" y="388" width="153" height="18" fill="#d0d5dd"/>
+<text x="391" y="402" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">0 covered of 9</text>
+<text x="220" y="433" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">collection</text>
+<rect x="230" y="420" width="289" height="18" fill="#d0d5dd"/>
+<rect x="230" y="420" width="17" height="18" fill="#84adff"/>
+<text x="527" y="434" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">1 covered of 17, 0 validated</text>
+<text x="220" y="465" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">command-and-control</text>
+<rect x="230" y="452" width="306" height="18" fill="#d0d5dd"/>
+<rect x="230" y="452" width="17" height="18" fill="#84adff"/>
+<text x="544" y="466" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">1 covered of 18, 0 validated</text>
+<text x="220" y="497" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">exfiltration</text>
+<rect x="230" y="484" width="170" height="18" fill="#d0d5dd"/>
+<text x="408" y="498" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">0 covered of 10</text>
+<text x="220" y="529" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">impact</text>
+<rect x="230" y="516" width="255" height="18" fill="#d0d5dd"/>
+<rect x="230" y="516" width="17" height="18" fill="#84adff"/>
+<rect x="230" y="516" width="17" height="18" fill="#175cd3"/>
+<text x="493" y="530" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">1 covered of 15, 1 validated</text>
+<text x="470" y="564" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Data: coverage.py on ATT&amp;CK v20.0 and Lesson 15.5's detections.json; 17 px per technique.</text>
+</svg>
