@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="520" viewBox="0 0 940 520" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Envelope encryption in the lesson's lab. The results file is encrypted with its own data key, the DEK, and the DEK is wrapped with a key encryption key, the KEK, that stays in the KMS. The envelope file holds the ciphertext, the wrapped DEK and the KEK's name. Rotating to kek-2027 unwraps and rewraps only the 60-byte wrapped DEK; the ciphertext hash is unchanged, and the old KEK then fails with InvalidTag.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="520" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Envelope encryption: rotate the KEK by rewrapping, not by re-encrypting</text>
+<rect x="560" y="56" width="360" height="250" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="740" y="78" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">arctic-results.enc.json (the envelope)</text>
+<rect x="30" y="330" width="470" height="160" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="265" y="474" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">KMS: the KEK never leaves it</text>
+<rect x="30" y="92" width="210" height="60" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="135.0" y="118.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">arctic-results.csv</text>
+<text x="135.0" y="136.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">plaintext</text>
+<rect x="30" y="202" width="210" height="60" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="135.0" y="228.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">DEK</text>
+<text x="135.0" y="246.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">32 random bytes, this file only</text>
+<rect x="590" y="92" width="300" height="60" rx="6" fill="#ffffff" stroke="#175cd3" stroke-width="2"/>
+<text x="740.0" y="118.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">ciphertext</text>
+<text x="740.0" y="136.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">92 Base64 characters, never changes</text>
+<rect x="590" y="202" width="300" height="60" rx="6" fill="#ffffff" stroke="#175cd3" stroke-width="2"/>
+<text x="740.0" y="228.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">wrapped DEK and kek_id</text>
+<text x="740.0" y="246.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">80 Base64 characters</text>
+<line x1="240" y1="122" x2="586" y2="122" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="413" y="112" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">encrypt with the DEK (AES-256-GCM)</text>
+<line x1="240" y1="232" x2="586" y2="232" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="413" y="222" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">wrap with the KEK</text>
+<rect x="60" y="380" width="180" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="150.0" y="406.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">kek-2026</text>
+<text x="150.0" y="424.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">wraps the DEK first</text>
+<rect x="290" y="380" width="180" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="380.0" y="406.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">kek-2027</text>
+<text x="380.0" y="424.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">after rotation</text>
+<line x1="150" y1="380" x2="330" y2="238" stroke="#067647" stroke-width="2" marker-end="url(#arg)" stroke-dasharray="6 4"/>
+<rect x="560" y="340" width="360" height="150" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="740.0" y="384.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Rotating to kek-2027</text>
+<text x="740.0" y="402.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">unwrap with 2026, wrap again with 2027</text>
+<text x="740.0" y="420.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">only the 60-byte wrapped DEK changes</text>
+<text x="740.0" y="438.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">ciphertext SHA-256: unchanged</text>
+<text x="740.0" y="456.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">old KEK now fails: InvalidTag</text>
+<line x1="470" y1="410" x2="556" y2="410" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+</svg>

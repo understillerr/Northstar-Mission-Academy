@@ -152,6 +152,10 @@ design-3-racks: availability 99.9394%, about 5.3 hours down a year
 
 ```
 
+The picture sets designs 1 and 3 side by side, with the arithmetic behind their last lines.
+
+![Two of the lesson's designs. Design 1 puts five single components in series: power 0.9995, proxy 0.999, app 0.999, database 0.9995 and identity 0.9999 multiply to 99.69 percent, about 27.1 hours down a year. Design 3 puts two racks, each with its own power, proxy and app server, in parallel, so the rack stage reaches 0.999994; with the single database and identity provider the path reaches 99.94 percent, about 5.3 hours a year.](assets/13-04-series-parallel.svg)
+
 Here's what the code does. `json.load` reads the design file into a dictionary. `prod(...)`, from Python's `math` module, multiplies a series of numbers together. For each stage it multiplies the components inside each replica (series), then multiplies the replicas' chances of being down, `1 - x` each, which is the chance that every replica is down at once (parallel); one minus that is the stage's availability. `total *= a` multiplies the stages together (series again), and the last line turns what's left into hours using the 525,600 minutes in a year. `'%-10s %d replica(s) %.6f' % (...)` is Python's older string formatting: text padded to 10 characters, a whole number, and a number with six decimal places. In the `mk` function, `--arg n "$1"` passes the design name in as a jq string, `--argjson s "$2"` passes the stage list in as JSON rather than text, `--slurpfile c components.json` loads the components file into `$c` as a one-item array (hence `$c[0]`), and `-n` tells jq not to wait for input. In the output, each stage line shows the stage, its replica count and its availability as a fraction (0.999500 is 99.95 percent); the last line is the whole path.
 
 - **Today:** five single components in series give 99.69 percent, about 27 hours of expected downtime a year. Every component is a SPOF.

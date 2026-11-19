@@ -31,12 +31,12 @@
       "type": "choice",
       "prompt": "Who approves a new postdoc's read access to all research projects?",
       "options": [
-        "The data owner",
         "The system owner",
+        "The data owner",
         "The help desk",
         "The postdoc's peers"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "The system owner carries out the change once the data owner approves.",
       "lesson": "security-architecture"
     },
@@ -110,11 +110,11 @@
       "prompt": "An attacker copies every wrapped DEK. What else do they need to read the data?",
       "options": [
         "The storage admin's password",
-        "The KEK, or permission to make the KMS unwrap them",
         "Nothing more than the wrapped DEKs",
+        "The KEK, or permission to make the KMS unwrap them",
         "The hash chain's anchor file"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Stealing the data isn't enough to read it.",
       "lesson": "third-party-integrations"
     },
@@ -187,12 +187,12 @@
       "type": "choice",
       "prompt": "Why must the KMS be restored before the portal database?",
       "options": [
-        "The database's data is encrypted with keys the KMS holds",
         "The KMS stores the database's backups",
-        "The database needs the KMS to boot",
-        "The KMS is the smaller system to restore"
+        "The KMS holds the database's user accounts",
+        "The KMS is the smaller system to restore",
+        "The database's data is encrypted with keys the KMS holds"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Until the KMS can unwrap the data keys, the files can't be read.",
       "lesson": "backups"
     },

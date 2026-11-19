@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="420" viewBox="0 0 940 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The change path in the lesson. A change starts on a branch with a CHG ticket, passes the pre-merge check, review.sh plus a reviewer, which blocks a failing merge, then merges to main, the approved baseline, is deployed in stages and watched with the error-rate metric. A daily validation job compares the live system with main, checks the backup age and standing access, and writes dated evidence. A direct edit outside git is drift, and the daily job catches it.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="420" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Change control and control validation: every path to production is checked</text>
+<rect x="20" y="70" width="156" height="64" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="98.0" y="98.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">branch chg-1042</text>
+<text x="98.0" y="116.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">CHG ticket in message</text>
+<rect x="206" y="70" width="156" height="64" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="284.0" y="98.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">pre-merge check</text>
+<text x="284.0" y="116.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">review.sh + a reviewer</text>
+<rect x="392" y="70" width="156" height="64" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="470.0" y="98.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">merge to main</text>
+<text x="470.0" y="116.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">the approved baseline</text>
+<rect x="578" y="70" width="156" height="64" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="656.0" y="98.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">deploy, staged</text>
+<text x="656.0" y="116.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">rollback plan ready</text>
+<rect x="764" y="70" width="156" height="64" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="842.0" y="98.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">watch the metric</text>
+<text x="842.0" y="116.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">ALERT above 5% errors</text>
+<line x1="176" y1="102" x2="202" y2="102" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="362" y1="102" x2="388" y2="102" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="548" y1="102" x2="574" y2="102" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="734" y1="102" x2="760" y2="102" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="284" y="156" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">FAIL blocks the merge</text>
+<rect x="578" y="250" width="156" height="64" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="656.0" y="278.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">live system</text>
+<text x="656.0" y="296.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">state/zones.nft</text>
+<line x1="656" y1="134" x2="656" y2="246" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="790" y="250" width="130" height="64" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="855" y="276" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">direct edit</text>
+<text x="855" y="294" font-size="13" text-anchor="middle" font-weight="normal" fill="#b42318">outside git</text>
+<line x1="790" y1="282" x2="738" y2="282" stroke="#b42318" stroke-width="2" marker-end="url(#arr)" stroke-dasharray="6 4"/>
+<text x="764" y="272" font-size="12" text-anchor="middle" font-weight="normal" fill="#b42318">drift</text>
+<rect x="206" y="250" width="330" height="64" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="371.0" y="278.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">daily validate.sh</text>
+<text x="371.0" y="296.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">live hash vs main, backup age, standing access</text>
+<line x1="574" y1="282" x2="540" y2="282" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<text x="557" y="270" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">reads</text>
+<line x1="470" y1="134" x2="420" y2="246" stroke="#067647" stroke-width="2" marker-end="url(#arg)" stroke-dasharray="6 4"/>
+<text x="408" y="186" font-size="12" text-anchor="end" font-weight="normal" fill="#475467">approved hash</text>
+<rect x="10" y="250" width="150" height="64" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="85.0" y="278.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">dated evidence</text>
+<text x="85.0" y="296.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">FAIL: exit 1, alert</text>
+<line x1="206" y1="282" x2="164" y2="282" stroke="#b54708" stroke-width="2" marker-end="url(#ar)"/>
+<text x="470" y="360" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">The pre-merge check guards changes that go through git; the daily job catches the ones that don't.</text>
+<text x="470" y="384" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Evidence and its hashes belong in the separate, hash-chained log store from Lesson 13.3.</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="540" viewBox="0 0 920 540" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Tracing Northstar's five business needs to their security requirements. B1 remote use traces to S1 and S2, both ok. B2 traces to S3, which has no owner. B3 traces to S4, which has no acceptance criterion and no verification method. B4 traces to S5, ok. B5, auditing exports, has no security requirement at all. Three gaps in five needs.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="920" height="540" fill="#ffffff"/>
+<text x="460.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Tracing business needs to security requirements: three gaps</text>
+<text x="195" y="62" font-size="14" text-anchor="middle" font-weight="bold" fill="#475467">Business needs (owner)</text>
+<text x="705" y="62" font-size="14" text-anchor="middle" font-weight="bold" fill="#475467">Security requirements</text>
+<rect x="520" y="76" width="370" height="56" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="705.0" y="100.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">S1 phishing-resistant MFA</text>
+<text x="705.0" y="118.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">ok</text>
+<rect x="520" y="152" width="370" height="56" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="705.0" y="176.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">S2 only TCP 443, via the proxy</text>
+<text x="705.0" y="194.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">ok</text>
+<rect x="520" y="228" width="370" height="56" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="705.0" y="252.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">S3 export check fails safe</text>
+<text x="705.0" y="270.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">GAP: no owner</text>
+<rect x="520" y="304" width="370" height="56" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="705.0" y="328.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">S4 vendor access: named, MFA, jump host</text>
+<text x="705.0" y="346.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">GAP: no criterion, no verification</text>
+<rect x="520" y="380" width="370" height="56" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="705.0" y="404.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">S5 hourly backup, one copy offline</text>
+<text x="705.0" y="422.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">ok</text>
+<rect x="30" y="114.0" width="330" height="56" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="195.0" y="138.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">B1 use the portal remotely</text>
+<text x="195.0" y="156.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">(dana)</text>
+<rect x="30" y="228" width="330" height="56" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="195.0" y="252.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">B2 only members export</text>
+<text x="195.0" y="270.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">(dana)</text>
+<rect x="30" y="304" width="330" height="56" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="195.0" y="328.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">B3 vendor supports instruments</text>
+<text x="195.0" y="346.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">(jdoe)</text>
+<rect x="30" y="380" width="330" height="56" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="195.0" y="404.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">B4 back in 4 h, lose 1 h at most</text>
+<text x="195.0" y="422.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">(dana)</text>
+<rect x="30" y="456" width="330" height="56" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="195.0" y="480.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">B5 auditors see a year of exports</text>
+<text x="195.0" y="498.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">(pwalsh)</text>
+<line x1="360" y1="142.0" x2="516" y2="104" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="360" y1="142.0" x2="516" y2="180" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="360" y1="256" x2="516" y2="256" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="360" y1="332" x2="516" y2="332" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="360" y1="408" x2="516" y2="408" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="520" y="456" width="370" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="705" y="480" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">GAP: no security requirement</text>
+<text x="705" y="498" font-size="13" text-anchor="middle" font-weight="normal" fill="#b42318">traces to B5</text>
+</svg>

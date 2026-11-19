@@ -285,7 +285,7 @@
         "type": "choice",
         "prompt": "Why is dealing with vpn-profile-legacy first defensible?",
         "options": [
-          "It was used two weeks ago and reaches every server",
+          "It was used nine days earlier and reaches every server",
           "Removing it stops instrument support, so it must go first",
           "ADR 0003 said it would be deleted",
           "Disabling an unused, unowned entry point is quick, cheap and reversible"
@@ -297,18 +297,18 @@
         "type": "choice",
         "prompt": "Who must accept the remaining risk?",
         "options": [
-          "Dana alone, as the data owner",
-          "jdoe, owner of the remote-access systems, with Dana told",
+          "Nobody: the ADR's end date is enough on its own",
+          "jdoe, the system owner, together with Dana",
           "The Kestrel vendor, who uses the account",
           "Any analyst who reviews the inventory"
         ],
         "answer": 1,
-        "explanation": "The account can reach the server that holds Dana's data."
+        "explanation": "jdoe owns the remote-access systems; the account can reach the server that holds Dana's data, and the business owns that risk."
       },
       {
         "type": "self",
         "prompt": "Write your (a), (b) and (c) answers.",
-        "expected": "(a) vpn-profile-legacy first: unused, unowned, quick and reversible to disable (or kestrel-shared first, as a live exposure). (b) kestrel-shared stays in use until named jump-host accounts work: change its password, limit it to the instrument network, review every use. (c) jdoe accepts in writing, with Dana told; the record names the risk, who accepted it, the reason, conditions and an end date.",
+        "expected": "(a) vpn-profile-legacy first: unused, unowned, quick and reversible to disable (or kestrel-shared first, as a live exposure). (b) kestrel-shared stays in use until named jump-host accounts work: change its password, limit it to the instrument network, review every use. (c) jdoe and Dana accept in writing (her data, the business's risk); the record names the risk, who accepted it, the reason, conditions and an end date.",
         "explanation": "Not scored. Either order can be right if you can defend it."
       }
     ]

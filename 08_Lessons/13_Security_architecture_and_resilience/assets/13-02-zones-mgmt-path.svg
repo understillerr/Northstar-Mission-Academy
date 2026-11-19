@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="590" viewBox="0 0 940 590" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Northstar's five trust zones and the flows the zone policy allows. The portal's web port, TCP 443, is open from outside and from staff. Administrators go from a PAW in the admin zone to the jump host in the management zone, then from the jump host to the servers, on SSH port 22, one way only. Staff SSH to the management zone and the PAW going straight to the servers are denied, and servers can't connect back into management.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="590" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Five trust zones and the one-way management path</text>
+<rect x="30" y="66" width="230" height="80" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="145.0" y="93.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Outside</text>
+<text x="145.0" y="111.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">researcher at home</text>
+<text x="145.0" y="129.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">trust: none</text>
+<rect x="30" y="196" width="230" height="80" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="145.0" y="223.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Staff</text>
+<text x="145.0" y="241.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">workstations, laptops</text>
+<text x="145.0" y="259.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">trust: low to medium</text>
+<rect x="690" y="120" width="220" height="100" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="800.0" y="157.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Servers</text>
+<text x="800.0" y="175.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">portal, database</text>
+<text x="800.0" y="193.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">trust: high</text>
+<rect x="30" y="360" width="230" height="80" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="145.0" y="387.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Admin</text>
+<text x="145.0" y="405.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">PAWs</text>
+<text x="145.0" y="423.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">trust: high</text>
+<rect x="380" y="360" width="230" height="80" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="495.0" y="387.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Management</text>
+<text x="495.0" y="405.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">jump host</text>
+<text x="495.0" y="423.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">trust: highest</text>
+<line x1="260" y1="106" x2="686" y2="150" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<text x="470" y="116" font-size="15" text-anchor="middle" font-weight="bold" fill="#067647">1</text>
+<line x1="260" y1="236" x2="686" y2="196" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<text x="470" y="238" font-size="15" text-anchor="middle" font-weight="bold" fill="#067647">1</text>
+<line x1="260" y1="400" x2="376" y2="400" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<text x="318" y="390" font-size="15" text-anchor="middle" font-weight="bold" fill="#067647">2</text>
+<line x1="610" y1="380" x2="760" y2="224" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<text x="704" y="316" font-size="15" text-anchor="middle" font-weight="bold" fill="#067647">3</text>
+<line x1="200" y1="276" x2="430" y2="356" stroke="#b42318" stroke-width="2" marker-end="url(#arr)" stroke-dasharray="6 4"/>
+<text x="298" y="296" font-size="15" text-anchor="middle" font-weight="bold" fill="#b42318">x</text>
+<text x="30" y="484" font-size="14" text-anchor="start" font-weight="bold" fill="#067647">Allowed (green):</text>
+<text x="30" y="504" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">1  portal web, TCP 443, from outside and staff</text>
+<text x="30" y="522" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">2  PAW to jump host, SSH 22, phishing-resistant MFA, just in time</text>
+<text x="30" y="540" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">3  jump host to servers, SSH 22, sessions recorded</text>
+<text x="520" y="484" font-size="14" text-anchor="start" font-weight="bold" fill="#b42318">Denied (red, dropped by default):</text>
+<text x="520" y="504" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">x  staff to the management zone</text>
+<text x="520" y="522" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">also dropped: staff SSH to servers,</text>
+<text x="520" y="540" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">the PAW straight to servers, and servers</text>
+<text x="520" y="558" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">connecting back into management</text>
+</svg>

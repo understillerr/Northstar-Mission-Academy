@@ -62,6 +62,10 @@ Zones are usually defined by two things: what the systems do and how bad it woul
 | Admin | privileged access workstations | 10.20.80.0/24 | high | nobody |
 | Management | jump host | 10.20.90.0/24 | highest | SSH only from the admin zone |
 
+The picture shows the five zones and the only flows the design allows between them.
+
+![Northstar's five trust zones and the flows the zone policy allows. The portal's web port, TCP 443, is open from outside and from staff. Administrators go from a PAW in the admin zone to the jump host in the management zone, then from the jump host to the servers, on SSH port 22, one way only. Staff SSH to the management zone and the PAW going straight to the servers are denied, and servers can't connect back into management.](assets/13-02-zones-mgmt-path.svg)
+
 Two design rules make the table work. First, connections are allowed *into* a more trusted zone only for a documented reason (a business requirement from Lesson 13.1), and the reason is written next to the rule. Second, a more trusted zone should never depend on a less trusted one: if the jump host must call a staff workstation to work, compromising that workstation compromises the jump host.
 
 ### The management path

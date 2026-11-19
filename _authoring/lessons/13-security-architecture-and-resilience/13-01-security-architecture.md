@@ -148,6 +148,10 @@ B5 (pwalsh): Auditors can show who exported what over the past year
 gaps: 3
 ```
 
+The picture draws the checker's output as a trace from each business need to the requirements that protect it.
+
+![Tracing Northstar's five business needs to their security requirements. B1 remote use traces to S1 and S2, both ok. B2 traces to S3, which has no owner. B3 traces to S4, which has no acceptance criterion and no verification method. B4 traces to S5, ok. B5, auditing exports, has no security requirement at all. Three gaps in five needs.](assets/13-01-trace-gaps.svg)
+
 Read it one business need at a time:
 
 - **B1** (remote access) is covered twice: phishing-resistant MFA (S1) and a single published port (S2). Both have an owner, a number in the acceptance criterion and a way to verify.
@@ -582,7 +586,7 @@ ADR 0003 are confirmed working.
 ## Consequences
 One unowned entry point is gone. Anyone who still relied on it must request staff
 VPN access. Until the shared Kestrel account is removed it remains a known risk,
-accepted in writing by jdoe until 2026-11-20, with every use of it reviewed.
+accepted in writing by jdoe and Dana until 2026-11-20, with every use reviewed.
 EOF
 # Commit the new ADR
 git add docs && git commit -q -m "ADR 0004: disable the legacy VPN profile"
@@ -639,7 +643,7 @@ If it differs: if `git commit` asks who you are, run the two `git config` comman
 4. It returns **`vpn-profile-legacy`** only. Find who created it and why, check its logs for any recent sign-ins, disable it, and either delete it or give it an owner and a recorded decision. That's the Colonial lesson applied.
 5. The checker still prints `gaps: 3`, the worked example's count, so it doesn't include S7: `trace.py` loops over business needs, and there's no B9, so S7 is never printed. That's the forward-only blind spot. The backward check prints one line, for **S7**, the 8443 rule from question 3. Find who asked for it and why. If no business need justifies it, remove the rule (least functionality); if one does, write the business requirement, give S7 an owner, an acceptance criterion and a verification method, and record the decision in an ADR.
 6. Only the **second** filter finds `fileshare-old`. The asset has no `owner` field, so `.owner` is `null`, and `null == ""` is false: the first filter skips it. `.owner // ""` turns the `null` into `""`, so the second filter treats a missing owner like an empty one and lists `vpn-profile-legacy`, `kestrel-shared` and `fileshare-old`.
-7. Either order can be right if you can defend it. The sample deals with `vpn-profile-legacy` first: disabling an unused, unowned entry point is quick, cheap and reversible, and it's exactly Colonial's mistake. `kestrel-shared` is in active use, so removing it before the named jump host accounts work would stop instrument support (B3); it gets a firm date instead. Choosing `kestrel-shared` first is also defensible, because a shared account that reaches every server and was used two weeks ago is a live exposure. Either way, the remaining risk must be named and reduced meanwhile (for example, change its password, limit it to the instrument network and review every use), and accepted in writing by someone with authority: jdoe as owner of the remote-access systems, with Dana told, because the account can reach the server that holds her data. The record names the risk, who accepted it, the reason, the conditions and an end date, as in question 6.
+7. Either order can be right if you can defend it. The sample deals with `vpn-profile-legacy` first: disabling an unused, unowned entry point is quick, cheap and reversible, and it's exactly Colonial's mistake. `kestrel-shared` is in active use, so removing it before the named jump host accounts work would stop instrument support (B3); it gets a firm date instead. Choosing `kestrel-shared` first is also defensible, because a shared account that reaches every server and was used nine days before the decision is a live exposure. Either way, the remaining risk must be named and reduced meanwhile (for example, change its password, limit it to the instrument network and review every use), and accepted in writing by people with the authority: jdoe as owner of the remote-access systems, together with Dana, because the account can reach the server that holds her data and, as Common mistakes says, the business owns the data and the risk. The record names the risk, who accepted it, the reason, the conditions and an end date, as in question 6.
 
 ## Sources and further reading
 

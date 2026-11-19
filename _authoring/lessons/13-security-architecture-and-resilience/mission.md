@@ -360,58 +360,58 @@ Run every command below from `~/mission-13`; if you open a new terminal, run `cd
 1. **Read the catalog.** Open `state/services.json` and `state/fixes.json` and list the services, which are critical, their RTO and RPO targets, and their copies. For each copy, write whether it survives the incident (protected) or not.
 2. **Work out the restore order.** Run `tsort state/deps.txt` and record the order. Check two lines of it by hand against `depends_on` in `services.json`. With seed 8 the run printed:
 
-   ```text
-   dns
-   kms
-   ad-dc
-   portal-db
-   file-share
-   idp-sync
-   lims
-   portal-app
-   ```
+    ```text
+    dns
+    kms
+    ad-dc
+    portal-db
+    file-share
+    idp-sync
+    lims
+    portal-app
+    ```
 
-   Several orders can be valid; any order in which every service comes after everything it depends on is accepted.
+    Several orders can be valid; any order in which every service comes after everything it depends on is accepted.
 3. **Calculate achieved RPO, and find the unprotected services.** This `jq` command finds each service's newest protected copy and its age in hours at the incident:
 
-   **Linux**
+    **Linux**
 
-   ```bash
-   # For each service, print the age in hours of its newest offline or immutable copy at the incident time ($i), or "none"
-   jq -r --arg i "$(jq -r .incident state/scenario.json)" '.[] | [.copies[] | select(.kind == "offline" or .kind == "immutable") | .newest] as $p
-     | "\(.name) \(if $p == [] then "none" else ((($i | fromdateiso8601) - ($p | max | fromdateiso8601)) / 3600) end)"' state/services.json
-   ```
+    ```bash
+    # For each service, print the age in hours of its newest offline or immutable copy at the incident time ($i), or "none"
+    jq -r --arg i "$(jq -r .incident state/scenario.json)" '.[] | [.copies[] | select(.kind == "offline" or .kind == "immutable") | .newest] as $p
+      | "\(.name) \(if $p == [] then "none" else ((($i | fromdateiso8601) - ($p | max | fromdateiso8601)) / 3600) end)"' state/services.json
+    ```
 
-   Read it in pieces. `--arg i ...` hands the incident time to jq as the variable `$i` (the `$( )` part is command substitution, reading it from `scenario.json`). For each service, `select(...)` keeps only offline and immutable copies, and `as $p` saves their `newest` times as a list. `max` picks the newest (these timestamps sort correctly as text), `fromdateiso8601` turns a time like `2026-11-16T14:00:00Z` into seconds, and dividing the difference by 3600 gives hours. `\(...)` inside a string inserts a value, and the `if ... then "none"` part prints `none` when a service has no protected copy. The ages should match the RPO column of `score`, where `-` means none; if they don't, check that you're in `~/mission-13` and reading the right `state` folder.
+    Read it in pieces. `--arg i ...` hands the incident time to jq as the variable `$i` (the `$( )` part is command substitution, reading it from `scenario.json`). For each service, `select(...)` keeps only offline and immutable copies, and `as $p` saves their `newest` times as a list. `max` picks the newest (these timestamps sort correctly as text), `fromdateiso8601` turns a time like `2026-11-16T14:00:00Z` into seconds, and dividing the difference by 3600 gives hours. `\(...)` inside a string inserts a value, and the `if ... then "none"` part prints `none` when a service has no protected copy. The ages should match the RPO column of `score`, where `-` means none; if they don't, check that you're in `~/mission-13` and reading the right `state` folder.
 
-   With seed 8 it printed:
+    With seed 8 it printed:
 
-   ```text
-   dns 2
-   kms 3
-   ad-dc 0
-   idp-sync 11
-   portal-db 22
-   portal-app 2
-   file-share 0
-   lims none
-   ```
+    ```text
+    dns 2
+    kms 3
+    ad-dc 0
+    idp-sync 11
+    portal-db 22
+    portal-app 2
+    file-share 0
+    lims none
+    ```
 
-   Explain in one sentence each, using your own catalog, why a service can lose many hours even though it has a frequent copy (with seed 8, `portal-db` loses 22 hours despite an hourly copy), and why a service with no protected copy loses everything (with seed 8, `lims`). If your seed has no such service, say which service comes closest and why.
+    Explain in one sentence each, using your own catalog, why a service can lose many hours even though it has a frequent copy (with seed 8, `portal-db` loses 22 hours despite a copy every 4 hours on the domain NAS), and why a service with no protected copy loses everything (with seed 8, `lims`). If your seed has no such service, say which service comes closest and why.
 4. **Calculate achieved RTO.** Working through the services in your restore order, add each service's `restore_hours` to the largest achieved RTO among the services it depends on. Do it by hand in a table, or write a short script of your own. Compare your numbers with `python3 mission13.py score state`. If one differs, find the first service in your restore order where it differs: the mistake is in its own `restore_hours` or in which dependency you took as the slowest.
 5. **Say what's wrong.** For each critical service that isn't ready, name every unmet requirement: no protected copy, no counted restore test, RPO over target, RTO over target or can't be restored. For each RTO problem, walk its dependency chain and name the service whose restore time you'd cut, and why: look for the slowest step, and check whether that service misses its own target too. With seed 8, `dns` and `ad-dc` each take 3 hours, so "the slowest" alone doesn't decide it.
 6. **Choose fixes within budget.** List the fixes with `jq -r '.[] | "\(.id)  \(.service)  \(.fix)  cost \(.cost)"' state/fixes.json`. Choose a set that makes every critical service ready, at or under your budget, and test it with `python3 mission13.py score state F1,F2,...` (your IDs). For every fix you buy, say which requirement it meets; for every fix you skip, say why (too expensive, unnecessary, or a trap).
 7. **Write your answer and check it.** Save `answer.json` in `~/mission-13` with a text editor (for example `nano answer.json`) in this shape, with your own values (`null` where a service has no RPO or can't be restored), then run `python3 mission13.py check state answer.json`:
 
-   ```text
-   {"order": ["dns", "kms", ...],
-    "rpo_hours": {"dns": 2, ...},
-    "rto_hours": {"dns": 3, ...},
-    "unprotected": ["lims"],
-    "fixes": ["F..", "F.."]}
-   ```
+    ```text
+    {"order": ["dns", "kms", ...],
+     "rpo_hours": {"dns": 2, ...},
+     "rto_hours": {"dns": 3, ...},
+     "unprotected": ["lims"],
+     "fixes": ["F..", "F.."]}
+    ```
 
-   `rpo_hours` and `rto_hours` are the values *before* your fixes; `fixes` is your chosen set. If `answer.json` has the wrong shape (not valid JSON, a missing key, text where a number belongs, a name listed twice), `check` prints what's wrong on lines starting `FAIL answer.json:` and stops before grading: fix the file and run it again. Keep going until `check` prints `PASS`.
+    `rpo_hours` and `rto_hours` are the values *before* your fixes; `fixes` is your chosen set. If `answer.json` isn't valid JSON, or isn't one JSON object, `check` says so in one line (for invalid JSON it names the line and column of the mistake). If it has the wrong shape (a missing key, text where a number belongs, a name listed twice), `check` prints what's wrong on lines starting `FAIL answer.json:`. Either way it stops before grading: fix the file and run it again. Keep going until `check` prints `PASS`.
 8. **Write Dana a recovery note.** One page, `recovery-plan.md`: the restore order; a table of each critical service's targets and achieved RPO and RTO before and after your fixes; the fixes, their total cost and what each buys; anything still at risk (for example, a non-critical service you left unprotected, or a target you meet with no margin); and two checks you'd add to a monthly control-validation job like Lesson 13.6's so these numbers can't quietly decay.
 
 ## What to hand in

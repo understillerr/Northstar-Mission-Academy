@@ -1,0 +1,20 @@
+REVIEW RECORD trust-zones (Lesson 13.2, Trust zones and management paths)
+DATE: 2026-11-19
+CHECK 1: PASS facts sourced: BOD 23-02 (June 13, 2023; remove from the internet or a policy enforcement point separate from the interface; 'Within 14 days of notification by CISA or discovery by an agency'; routers, switches, firewalls, VPN concentrators, proxies, load balancers, iLO and iDRAC) and CISA's press release; CISA/NSA communications infrastructure guidance (IC3 PDF 241203, December 3, 2024: out-of-band management network physically separate from the operational data flow network); NSA out-of-band management (September 2020: isolation 'prevents compromised user devices or malicious network traffic from impacting network operations'; physical segmentation most secure, virtual 'a less secure option'); SP 800-207 (August 2020; 'focuses on protecting resources', from the PDF); unshare(1) (-r, -n, -m, --propagation private default); Qualys advisory (March 27, 2025; Ubuntu 24.04 enables the restriction by default, kernel.apparmor_restrict_unprivileged_userns, the uid_map error text); nftables wiki hooks; RFC 6298 (June 2011; initial RTO 1 second, doubled on backoff); Colonial transcript quotes (GovInfo); nftables install adds exactly nftables, libnftables1 and libnftnl11 to the WSL image and its only recommend, netbase, is already there (phase4-m6-backup\wsl.manifest; dpkg -s nftables in WSL), and nftables.service is disabled after install (systemctl is-enabled in WSL); ip, nc and python3 are in the image (manifest)
+CHECK 2: PASS Owner's WSL2 Ubuntu 24.04 as learner, rootless unshare lab (out-13-02-trust-zones.txt): 13 blocks, 6 match exactly including the nftables counters (packets 2 bytes 120, 1 and 60, 10 and 600), 7 NOEXP matched by eye against the Try it answers (Part 2 two FAILs and 7/2, Part 3 six failures then 10/0, Part 5 '2 of 6', Part 6 the four privileged paths)
+CHECK 3: PASS answers re-derived from the runs; no wrong key; no partly true wrong option; quiz 0:9 1:6 2:4 3:5 (unchanged); module test trust-zones 0:1 2:1 3:1 (unchanged)
+CHECK 4: FIXED comments true (unshare, nft, sed, nc flags checked against unshare --help, man pages and the runs); no em dash; links 200 or opened in WebFetch (media.defense.gov 403 to PowerShell, opened in WebFetch); picture added; zone table and picture seen in the Edge print; minutes 110 plausible (Try it 45 minutes)
+CHECK 5: PASS module check, see change-control.txt
+CHECK 6: PASS nothing carried for 13.2; nothing newer in PHASE4-LOG.txt
+FIXES:
+- 13-02-trust-zones.md: picture assets/13-02-zones-mgmt-path.svg after the zone table, before 'Two design rules make the table work.'
+SOURCES:
+- https://www.cisa.gov/news-events/directives/binding-operational-directive-23-02 ; https://content.govdelivery.com/accounts/USDHSCISA/bulletins/35fc39d
+- https://www.ic3.gov/CSA/2024/241203.pdf (pdftotext on the VM)
+- https://media.defense.gov/2020/Sep/17/2002499616/1/-1/0/PERFORMING_OUT_OF_BAND_NETWORK_MANAGEMENT20200911.PDF (WebFetch summary; 403 to curl)
+- https://csrc.nist.gov/pubs/sp/800/207/final and nvlpubs NIST.SP.800-207.pdf (pdftotext on the VM)
+- https://man7.org/linux/man-pages/man1/unshare.1.html ; https://www.qualys.com/2025/three-bypasses-of-Ubuntu-unprivileged-user-namespace-restrictions.txt
+- https://wiki.nftables.org/wiki-nftables/index.php/Netfilter_hooks ; https://www.rfc-editor.org/rfc/rfc6298.txt
+- phase4-m6-backup\wsl.manifest; dpkg -s nftables and systemctl is-enabled nftables.service in Owner's WSL (read-only)
+FOR OWNER: none (the lab-guest sysctl route needs sudo on the guest and is an alternative to the WSL2 route, which ran; jq and nftables installs are learner setup, both installed in Owner's WSL)
+VERIFY LATER: none
