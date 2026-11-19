@@ -1,0 +1,17 @@
+REVIEW RECORD incident-communication (Lesson 16.4, Incident communication)
+DATE: 2026-11-19
+CHECK 1: FIXED facts sourced: Okta's investigation post (March 24, 2022: alerted January 20 that a new factor was added to a Sitel engineer's account; January 16 to 21 window); Okta's updated statement (morning: "an unsuccessful attempt to compromise the account of a customer support engineer", "The Okta service has not been breached", no corrective actions; 6:31 PM PT: approximately 2.5%); TechCrunch (March 22, 2022: Lapsus$ screenshots; "no evidence of ongoing malicious activity beyond the activity detected in January"); CyberScoop (366 on a nine-minute Zoom call, March 23); BleepingComputer (March 27: "We want to acknowledge that we made a mistake"; did not see the risk in January); Okta's concluding post (April 20, 2022: 25 consecutive minutes on January 21, two customer tenants, significantly less than the maximum); AR20-245A (September 1, 2020; five countries' agencies). Fixed: AR20-245A says "Communicating over the same network as the incident response is being conducted", not "the affected network" (body and Sources); CyberScoop doesn't say the call was with reporters (Sources)
+CHECK 2: PASS Owner's WSL2 as learner (wsl-out\out-16-04-incident-communication.txt): 10 blocks, 5 match exactly; the other 5 are expected-output blocks behind an "Expected:" label (NOEXP to the runner), compared by eye: all 5 equal, including the stderr order of Part 2
+CHECK 3: PASS answers re-derived from the runs (tech report's extra fact; 1 and 0 empty owners; draft3's no, only and still-unknown line; 0 of 5; the 15:00 report's two warnings). Distractors plainly false. Quiz 0:8 1:3 2:4 3:4 (19 choice, unchanged); module test incident-communication 3,0,2 (unchanged)
+CHECK 4: PASS comments true (2>/dev/null, 2>&1 >/dev/null, sed without -i, grep -c run); no em dash; links 200; minutes 80 plausible (Try it 40); render 0 broken spans; no picture (the two sitreps and the checker outputs already show the point)
+CHECK 5: PASS module check, see post-incident.txt
+CHECK 6: PASS no carried item for 16.4; nothing newer in PHASE4-LOG.txt
+FIXES:
+- 16-04-incident-communication.md: AR20-245A wording (body and Sources); CyberScoop Sources line
+SOURCES:
+- https://okta.com/blog/2022/03/oktas-investigation-of-the-january-2022-compromise ; https://www.okta.com/blog/2022/03/updated-okta-statement-on-lapsus/ ; https://www.okta.com/blog/company-and-culture/okta-concludes-its-investigation-into-the-january-2022-compromise/ (WebFetch)
+- https://techcrunch.com/2022/03/22/okta-january-hack-breach/ ; https://cyberscoop.com/okta-breach-366-customers/ ; https://www.bleepingcomputer.com/news/security/okta-we-made-a-mistake-delaying-the-lapsus-hack-disclosure/ (WebFetch)
+- https://www.cyber.gc.ca/en/guidance/joint-cybersecurity-advisory (WebFetch)
+FOR OWNER:
+none
+VERIFY LATER: none

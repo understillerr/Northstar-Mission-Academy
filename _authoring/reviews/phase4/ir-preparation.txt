@@ -1,0 +1,22 @@
+REVIEW RECORD ir-preparation (Lesson 16.1, Preparing for incidents)
+DATE: 2026-11-19
+CHECK 1: FIXED facts sourced: SP 800-61r3 PDF (curl + pdftotext on the VM): April 2025, supersedes Rev. 2 of August 2012; event definition ("any observable occurrence that involves computing assets", guide addresses only adverse cybersecurity events); incident definition from FISMA 2014 (glossary); leadership "may have decision-making authority on high-impact response actions, such as shutting down or rebuilding critical services"; policy "which roles have the authority to confiscate, disconnect, or shut down technology assets"; RS.MA-01 C1 "Consider designating an incident lead"; RS.MA-02 R1 estimate severity and urgency (no scale prescribed); why Rev. 2 was replaced (rare, narrow, a day or two; now weeks or months); lessons "shared as soon as they are identified"; Figure 2's three levels and Table 1's mapping. CSWP 29: six functions, RS.AN, ID.IM, GV.SC. FEMA IS-29.A Incident Commander page. Fixed: "For twelve years" (Aug 2012 to Apr 2025) to "almost thirteen years"; the ICS sentence now says what FEMA's page says; the CSF home page does not list the functions, so that Sources line now credits CSWP 29; the lesson's lifecycle table maps detection and analysis to Respond (RS.AN), which differs from Rev. 3's own Table 1 (Detect plus Improvement): the lesson now says so and why
+CHECK 2: PASS Owner's WSL2 Ubuntu 24.04.5 as learner (wsl-out\out-16-01-ir-preparation.txt): 7 blocks, 7 match exactly; the jq and python3 routes for roster-v2.json are byte-identical (extra16.sh, cmp). sudo apt install jq is printed, not run (an unlabelled block, as written)
+CHECK 3: FIXED answers re-derived from the runs (5 roles, 6 decisions, 5 problems; 4 after Part 1; 4 with jdoe holding 2 roles after Part 2; E3 incident SEV3 after Part 3). PHASE3-LOG S5 item (4): the "odd one out" distractors checked against CSWP 29: "Asset Management moved to Protect" false (ID.AM is in Identify), "Risk Assessment ... Revision 3 removed" false (ID.RA in CSWP 29 and Rev. 3's profile), but "Its Supply Chain category, which became part of Govern" is TRUE (GV.SC in Govern): replaced with "Its Incident Analysis category, which Revision 3 created" (false: RS.AN is in Respond). Item (6): Parts 4 and 5 are self-check items; Part 2's choice asks only what the answer text settles. Quiz 0:6 1:4 2:2 3:3 (15 choice, unchanged); module test ir-preparation was 0,2,0 (2 of 3 at index 0), now 0,2,3 (one rotated, options reordered only)
+CHECK 4: FIXED no blank line before "## Sources and further reading" (added); comments true; no em dash; links 200 from the PC except fema.gov/emergency-managers/nims (403 to PowerShell, opened in WebFetch); minutes 85 plausible (Try it 35); render check 0 broken spans, lists keep numbers; picture added before "The two views don't contradict each other." (assets/16-01-lifecycle-views.svg)
+CHECK 5: PASS module check, see post-incident.txt
+CHECK 6: PASS PHASE3-LOG S5 items (4) and (6) for 16.1 (CHECK 3); row 18 for 16.1 (the distractors are now sourced or plainly false); nothing newer in PHASE4-LOG.txt
+FIXES:
+- 16-01-ir-preparation.md: ICS sentence; "almost thirteen years ... (August 2012)"; a paragraph on how the table differs from Rev. 3's Table 1; blank line before Sources; CSF and FEMA Sources lines
+- 16-01-ir-preparation.md: picture assets/16-01-lifecycle-views.svg with a lead-in
+- 16-01-ir-preparation.quiz.json: the Supply Chain distractor replaced (true in CSF 2.0)
+- module-test.json: "which CSF 2.0 functions make up incident response itself?" answer 0 to 3 (options reordered only)
+SOURCES:
+- https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf (curl + pdftotext on the device VM; lines on the event, incident, roles, policy, RS.MA-01, RS.MA-02, Figure 2, Table 1)
+- https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf (curl + pdftotext; GV.SC, ID.AM, ID.RA, ID.IM, RS.AN)
+- https://www.nist.gov/cyberframework (WebFetch: does not list the functions)
+- https://emilms.fema.gov/is_0029a/groups/32.html and https://www.fema.gov/emergency-managers/nims (WebFetch)
+- jq 1.7.1 (manifests: desktop, server) prints jq-1.7 (Owner's WSL2 run)
+FOR OWNER:
+none
+VERIFY LATER: none

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Footholds the attacker holds after each batch: piecemeal containment ends with one foothold left, the backup admin account it created after the first action, while coordinated containment ends with none</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="440" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Footholds the attacker holds after each batch</text>
+<line x1="40" y1="320" x2="860" y2="320" stroke="#475467" stroke-width="1"/>
+<text x="250.0" y="66" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Piecemeal: one batch at a time</text>
+<rect x="50" y="116" width="52" height="204" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="76.0" y="108" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">6</text>
+<text x="76.0" y="338" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">start</text>
+<rect x="120" y="150" width="52" height="170" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<rect x="120" y="116" width="52" height="34" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="146.0" y="108" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">6</text>
+<text x="146.0" y="338" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">reset-</text>
+<text x="146.0" y="353" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">mpatel</text>
+<rect x="190" y="184" width="52" height="136" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<rect x="190" y="150" width="52" height="34" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="216.0" y="142" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">5</text>
+<text x="216.0" y="338" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">revoke-</text>
+<text x="216.0" y="353" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">mpatel</text>
+<rect x="260" y="218" width="52" height="102" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<rect x="260" y="184" width="52" height="34" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="286.0" y="176" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">4</text>
+<text x="286.0" y="338" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">isolate-</text>
+<text x="286.0" y="353" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">ws21</text>
+<rect x="330" y="286" width="52" height="34" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<rect x="330" y="252" width="52" height="34" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="356.0" y="244" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">2</text>
+<text x="356.0" y="338" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">tgray</text>
+<text x="356.0" y="353" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">both</text>
+<rect x="400" y="286" width="52" height="34" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="426.0" y="278" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">1</text>
+<text x="426.0" y="338" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">remove-</text>
+<text x="426.0" y="353" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">task</text>
+<text x="660.0" y="66" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Coordinated</text>
+<rect x="600" y="116" width="52" height="204" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="626.0" y="108" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">6</text>
+<text x="626.0" y="338" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">start</text>
+<text x="696.0" y="312" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">0</text>
+<text x="696.0" y="338" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">all six</text>
+<text x="696.0" y="353" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">at once</text>
+<rect x="50" y="380" width="16" height="14" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="72" y="392" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">a foothold the team knows about</text>
+<rect x="330" y="380" width="16" height="14" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="352" y="392" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">the backup admin account the attacker added</text>
+<text x="50" y="424" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">Both plans cost about 5.9 person-hours in contain.py.</text>
+</svg>

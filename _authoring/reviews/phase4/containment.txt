@@ -1,0 +1,22 @@
+REVIEW RECORD containment (Lesson 16.3, Containment decisions)
+DATE: 2026-11-19
+CHECK 1: FIXED facts sourced: Colonial Pipeline written testimony (identified just before 5:00 AM EDT Friday May 7 from a ransom note on an IT-network system; shutdown began about 5:55; all 5,500 miles confirmed shut by 6:10; June 8, 2021) and the govinfo hearing transcript ("if there was one percent chance that that OT system was compromised, it was worth shutting the pipeline system down"; "from Friday all the way to Wednesday afternoon"); Microsoft Learn users-revoke-access (ms.date 2026-06-19: access tokens 1 hour by default; CAE; hybrid order: disable in AD, reset password twice for pass-the-hash and replication delays; Entra steps disable, revoke, disable devices; "can't directly revoke a session token issued by an application"); MDE respond-machine-alerts (ms.date 2026-07-23: isolation keeps the Defender connection; selective isolation can keep Outlook and Teams); refresh-tokens (revocation table); CISA playbooks (November 2021; containment considerations, tipping off, short-term mitigations, steps 7a, 7k, 7m); SP 800-61r3 RS.AN-06. Fixed: "some products end some of them on a reset, and none end all of them" claimed something about every product; now says what Microsoft's table shows (some sessions survive an administrator's reset in Entra ID), with the refresh-tokens page added to Sources
+CHECK 2: PASS Owner's WSL2 as learner (wsl-out\out-16-03-containment.txt): 9 blocks, 9 match exactly (piecemeal 5.9, coordinated 5.9, missed task 5.4, portal offline 120, Parts 1 to 4, both situation-v2 routes, order.py's five runs); the jq and python3 situation-v2.json files are byte-identical (extra16.sh, cmp)
+CHECK 3: FIXED answers re-derived from the runs. PHASE3-LOG S5 item (4): the distractors built from situation.json names checked against the runs: Part 4's mpatel-session, ws21-implant, portal01-task are not the foothold the model uses (sorted first is portal01-admin); none accidentally right. Part 6's "Reset the password first, on every side" is consistent with all five order.py runs (runs 2 and 5 reset first and end contained), so it was partly true: replaced with "Any order works, as long as every step is done" (runs 4 and 5 differ only in order). The module test's "Reset first; the order of the rest doesn't matter" is true in the model for the same reason: replaced the same way. Item (6): Part 5's choice asks who decides, which the lesson states (technical lead; leadership). Quiz 0:7 1:4 2:3 3:3 (17 choice, unchanged); module test containment was 1,0,1 (2 of 3 at index 1), now 1,0,3 (one rotated, options reordered only)
+CHECK 4: PASS comments true; no em dash; links 200 from the PC except colpipe.com (403 to PowerShell, opened in WebFetch); minutes 75 plausible (Try it 50); render 0 broken spans; picture added before "Read the piecemeal run batch by batch." (assets/16-03-footholds.svg)
+CHECK 5: PASS module check, see post-incident.txt
+CHECK 6: PASS PHASE3-LOG S5 items (4) and (6) for 16.3 (CHECK 3); row 18 for 16.3; nothing newer in PHASE4-LOG.txt
+FIXES:
+- 16-03-containment.md: the reset sentence; refresh-tokens Sources line
+- 16-03-containment.md: picture assets/16-03-footholds.svg with a lead-in
+- 16-03-containment.quiz.json: Part 6 distractor replaced (true in the model)
+- module-test.json: the order-rule distractor replaced (true in the model) and its answer 1 to 3 (options reordered only)
+SOURCES:
+- https://www.colpipe.com/news/press-releases/hearing-before-the-united-states-senate-committee-on-homeland-security-governmental-affairs-testimony-of-joseph-blount-president-and-chief-executive-officer-colonial-pipeline-company (WebFetch)
+- https://www.govinfo.gov/content/pkg/CHRG-117shrg46569/html/CHRG-117shrg46569.htm (WebFetch)
+- https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access?accept=text/markdown ; .../defender-endpoint/respond-machine-alerts?accept=text/markdown ; .../entra/identity-platform/refresh-tokens?accept=text/markdown (WebFetch, full text)
+- CISA Federal Government Cybersecurity Incident and Vulnerability Response Playbooks (this Project's PDF, project_search: cover, page 14, steps 7a to 7n)
+- NIST.SP.800-61r3.pdf (curl + pdftotext on the VM)
+FOR OWNER:
+none
+VERIFY LATER: none

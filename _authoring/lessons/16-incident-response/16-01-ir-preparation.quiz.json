@@ -109,7 +109,7 @@
           "Its Improvement category, drawn as its own layer every function feeds",
           "Its Asset Management category, which moved to Protect",
           "Its Risk Assessment category, which Revision 3 removed",
-          "Its Supply Chain category, which became part of Govern"
+          "Its Incident Analysis category, which Revision 3 created"
         ],
         "answer": 0,
         "explanation": "Revision 3 lists Improvement under detection, containment and post-incident activity alike."

@@ -168,6 +168,10 @@ Timeline (UTC):
 11-04 11:44:10  portal  tgray export dataset=lims-samples rows=9930 from 203.0.113.77
 ```
 
+The picture puts the same events on one UTC clock, one lane per machine, with bands showing which machine held which address when.
+
+![Northstar's scoped events on one UTC clock in three lanes, ws21, ws09 and the outside address 203.0.113.77, with the address 10.20.30.41 moving from ws21 to ws09 at 10:31, so the 08:43 and 11:20 lookalike visits came from different machines](assets/16-02-one-clock.svg)
+
 Read the rounds first. Round 1 found the lookalike domain in four proxy lines, from `10.20.30.41`, and the DHCP leases say that address belonged to **two different machines**: ws21 at 08:43 and ws09 at 11:20. The address moved at 10:31. An analyst who looked only at the IP would have scoped one machine; there are two. Round 2 brought in the users who signed in from those machines, mpatel (from ws21) and tgray (from ws09, at its morning address `10.20.30.43`, which came in too), and round 3 the outside address both accounts were later used from, `203.0.113.77`. Round 4 found nothing new: the scope is closed for these sources.
 
 Now read the timeline:

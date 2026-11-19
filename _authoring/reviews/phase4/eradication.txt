@@ -1,0 +1,23 @@
+REVIEW RECORD eradication (Lesson 16.5, Eradication and recovery)
+DATE: 2026-11-19
+CHECK 1: FIXED facts sourced: Cloudflare's Thanksgiving 2023 post (February 1, 2024: one service token and three service accounts not rotated "because mistakenly it was believed they were unused"; activity November 14 to 24, detected November 23; Confluence and Jira, an employee-style Atlassian account, Sliver, 76 repositories; Code Red November 27 to January 5; "every production credential (more than 5,000 individual credentials)", 4,893 systems, every machine reimaged and rebooted; "Whenever in doubt, we assumed the worst"); Okta's investigation post (January 20 new factor alert); SP 800-61r3 RC.RP-04 R2 and RC.RP-05 R1 (quoted text matches); CSWP 29 RS.AN-03, RS.MI-02, RC.RP-03, -05, -06; CISA playbooks (November 2021; step 8h "Allow adequate time...", re-entry monitoring, "consider performing an independent test or review"); Microsoft refresh-tokens and users-revoke-access pages; CISA phishing-resistant MFA fact sheet (October 2022). /etc/skel/.bashrc on Ubuntu 24.04: 117 lines, sha256 342099da...bb8 (Owner's WSL2), as the Part 6 output says. Fixed: "never all of them" claimed something about every identity provider: now says what Entra ID does; the fact sheet does not say push notifications are vulnerable to phishing (it puts push without number matching under push bombing): Sources line now says only what the sheet says
+CHECK 2: PASS Owner's WSL2 as learner (wsl-out\out-16-05-eradication.txt): 10 blocks, 10 match exactly, including pickbackup's 6:43:00, the rebuilt-server check, the coverage count, Part 6's hashes and 117a118, and Part 7's 1661 lines, 58 rows, the five December 1 lines and 2026-11-18 (GNU date 9.4)
+CHECK 3: PASS answers re-derived from the runs. PHASE3-LOG S5 item (4): Part 7's dates (1661 lines, indicator hits November 6, 7 and 12, 58 rows, 2 and 3 on December 1 with 20 next smallest, 2026-11-18 empty) match the run; the "who decides" distractors are not right by the lesson. Item (6): Parts 4 and 5: Part 4 is self-check; Part 5's choices (three open; jdoe disables svc-report-old) are settled by credentials.csv and the criteria output. Quiz 0:11 1:5 2:6 3:6 (28 choice, unchanged); module test eradication was 0,2,0 (2 of 3 at index 0), now 0,2,3 (one rotated, options reordered only)
+CHECK 4: PASS comments true (diff with process substitution, grep -F -e, awk substr, uniq -c, date -u -d, sed -i run); no em dash; links 200 (cisa.gov PDFs 200 from the PC); minutes 95 plausible (Try it 55); render 0 broken spans; picture added before "The newest backup, from 02:00 on November 5," (assets/16-05-restore-point.svg)
+CHECK 5: PASS module check, see post-incident.txt
+CHECK 6: PASS PHASE3-LOG S5 items (4) and (6) for 16.5 (CHECK 3); nothing newer in PHASE4-LOG.txt
+FIXES:
+- 16-05-eradication.md: the password-change sentence; CISA MFA Sources line
+- 16-05-eradication.md: picture assets/16-05-restore-point.svg with a lead-in
+- module-test.json: "Why isn't mpatel clicking the link a useful root cause?" answer 0 to 3 (options reordered only)
+SOURCES:
+- https://blog.cloudflare.com/thanksgiving-2023-security-incident/ (WebFetch)
+- https://okta.com/blog/2022/03/oktas-investigation-of-the-january-2022-compromise (WebFetch)
+- NIST.SP.800-61r3.pdf and NIST.CSWP.29.pdf (curl + pdftotext on the VM)
+- CISA playbooks (this Project's PDF, project_search: steps 8a to 8m, recovery text)
+- Microsoft Learn refresh-tokens and users-revoke-access (WebFetch, ?accept=text/markdown)
+- https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf (WebFetch; cisa.gov refused the cloud workspace's curl)
+- wc -l and sha256sum /etc/skel/.bashrc in Owner's WSL2 (wslrun16.sh)
+FOR OWNER:
+none
+VERIFY LATER: none

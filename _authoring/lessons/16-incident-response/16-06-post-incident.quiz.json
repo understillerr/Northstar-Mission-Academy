@@ -187,7 +187,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Which do you chase first?",
+        "prompt": "Chasing the gap that matters most first, which do you chase?",
         "options": [
           "The export alert: nothing would yet alert on a repeat export",
           "The service account review: it's the most overdue",

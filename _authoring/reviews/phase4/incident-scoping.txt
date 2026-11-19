@@ -1,0 +1,19 @@
+REVIEW RECORD incident-scoping (Lesson 16.2, Scoping and building a timeline)
+DATE: 2026-11-19
+CHECK 1: PASS facts sourced: M-Trends 2026 blog (March 23, 2026; "Global median dwell time rose to 14 days from 11 days"; espionage and North Korean IT worker incidents 122 days); SP 800-61r3 RS.AN-08 and its note on superficial work underestimating magnitude, RS.AN-03 R1 (sequence of events), RS.AN-06, RS.AN-07 and its chain-of-custody note ("might not be performed for every incident", "still considered evidence"); RFC 2131 sections 2.2, 4.3.1, 4.3.4 (no reallocation within a lease; released address marked not allocated; expired leases reused; server prefers the client's previous address); RFC 3227 (BCP 55, February 2002; clock vs UTC; UTC or local per timestamp; clock drift; checksums; where, when and by whom); timeanddate (Arizona outside the Navajo Nation UTC-7 all year); Python datetime docs (fromisoformat accepts more ISO formats from 3.11, including Z). Cross-references 1.5, 4.2, 5.2, 9.1, 14.2, 14.5 match the lesson ids
+CHECK 2: PASS Owner's WSL2 as learner (wsl-out\out-16-02-incident-scoping.txt): 7 blocks, 7 match exactly, including the four SHA-256 hashes, both pivots, Part 4's 13-line timeline and Part 5's 3:26:09 and 2:57:55
+CHECK 3: PASS answers re-derived from the runs and arithmetic (12:10:00 minus 08:43:51 = 3:26:09; 02:19-07:00 = 09:19 UTC; lease in force at 10:45 is ws09's 10:31:15; at 07:50 none). PHASE3-LOG S5 item (7): scope.py prints "(outside)" only, never "Unknown"; the Part 3 options "Unknown" and "Outside" are readings the answer text settles (Unknown right, Outside wrong), not script labels. Quiz 0:5 1:4 2:2 3:3 (14 choice, unchanged); module test incident-scoping 2,0,3 (unchanged)
+CHECK 4: PASS comments true (diff, sha256sum -c, grep, sed -i run); no em dash; links 200; minutes 75 plausible (Try it 35); render 0 broken spans; picture added before "Read the rounds first." (assets/16-02-one-clock.svg)
+CHECK 5: PASS module check, see post-incident.txt
+CHECK 6: PASS PHASE3-LOG S5 item (7) (CHECK 3); nothing newer in PHASE4-LOG.txt
+FIXES:
+- 16-02-incident-scoping.md: picture assets/16-02-one-clock.svg (the scoped events on one UTC clock, with the lease bands) with a lead-in
+SOURCES:
+- https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2026/ (WebFetch)
+- NIST.SP.800-61r3.pdf (curl + pdftotext on the VM)
+- https://www.rfc-editor.org/rfc/rfc2131 ; https://www.rfc-editor.org/rfc/rfc3227 (WebFetch)
+- https://www.timeanddate.com/time/us/arizona-no-dst.html (WebFetch)
+- https://docs.python.org/3/library/datetime.html (WebFetch; Changed in version 3.11)
+FOR OWNER:
+none
+VERIFY LATER: none

@@ -55,7 +55,7 @@ During an incident, many people work at once under pressure: analysts, system ad
 
 An **incident response plan** is a documented, approved description of how an organization prepares for, detects, responds to and recovers from security incidents: who is involved, who decides what, how incidents are classified, how people communicate, and which playbooks apply. It's written, approved by leadership and tested before it's needed. Typical roles in it:
 
-- An **incident commander** is the person who leads the response to an incident: coordinating the work, making or obtaining decisions, and owning the overall status. The incident commander doesn't need to be the best technician; often they shouldn't be, because hands-on work and coordination compete for the same attention. The title comes from the Incident Command System used by U.S. emergency services; NIST SP 800-61 Revision 3 calls the same role an incident lead.
+- An **incident commander** is the person who leads the response to an incident: coordinating the work, making or obtaining decisions, and owning the overall status. The incident commander doesn't need to be the best technician; often they shouldn't be, because hands-on work and coordination compete for the same attention. The title comes from the Incident Command System (ICS) that FEMA teaches U.S. emergency responders, in which the Incident Commander is responsible for the overall management of the incident; NIST SP 800-61 Revision 3 calls the same role an incident lead.
 - A technical lead directs the investigation and containment work (often a senior analyst or incident responder, the role from Lesson 1.2).
 - A communications lead handles messages to staff, leadership, customers and partners (Lesson 16.4).
 - Legal, privacy and HR contacts advise on obligations, evidence and people issues.
@@ -240,7 +240,7 @@ Incidents feel chaotic, but the work has a recognizable shape: get ready, notice
 
 ### From four phases to CSF 2.0
 
-The **incident response lifecycle** is the sequence of stages an organization's incident handling moves through, from preparation to lessons learned. For twelve years the standard description was NIST SP 800-61 Revision 2 (2012), with four phases that you'll still see in job interviews, certifications and many organizations' plans:
+The **incident response lifecycle** is the sequence of stages an organization's incident handling moves through, from preparation to lessons learned. For almost thirteen years the standard description was NIST SP 800-61 Revision 2 (August 2012), with four phases that you'll still see in job interviews, certifications and many organizations' plans:
 
 1. **Preparation:** plans, roles, tools, training.
 2. **Detection and analysis:** noticing, triaging, scoping (Lesson 16.2).
@@ -252,6 +252,10 @@ In April 2025 NIST replaced it with SP 800-61 Revision 3, which describes incide
 - **Preparation** is the Govern, Identify and Protect functions: broad risk management that supports incident response.
 - **Incident response itself** is Detect, Respond and Recover.
 - **Lessons learned** sit in Identify's Improvement category, and Revision 3 says lessons should often be shared as soon as they're identified, not saved for after recovery.
+
+The picture puts the two views side by side, with Revision 3's three levels drawn the way NIST's own figure stacks them.
+
+![The incident response lifecycle two ways: the four classic phases of SP 800-61 Revision 2 on the left, and Revision 3's three levels on the right, with preparation in Govern, Identify and Protect, response in Detect, Respond and Recover, and Improvement in between](assets/16-01-lifecycle-views.svg)
 
 The two views don't contradict each other. The four phases describe one incident's journey; the CSF 2.0 view places that journey inside everything else the organization does, so preparation and improvement never stop.
 
@@ -272,7 +276,7 @@ Here are Northstar activities from this and earlier modules, placed in both view
 | A note to the detection team, during the incident, that a rule missed a variant | Post-incident activity | Identify (Improvement) |
 | The post-incident review and its corrective actions (16.6) | Post-incident activity | Identify (Improvement) |
 
-Notice the mapping isn't one to one: classic detection and analysis splits between Detect (noticing) and Respond, whose Incident Analysis category (RS.AN) covers scoping and the timeline.
+Notice the mapping isn't one to one: classic detection and analysis splits between Detect (noticing) and Respond, whose Incident Analysis category (RS.AN) covers scoping and the timeline. NIST's own table of the old phases is coarser: it maps detection and analysis to Detect (plus Identify's Improvement category) and puts Respond under containment, eradication and recovery. This table follows the CSF 2.0 categories instead, where working out what happened and how far it reaches is Incident Analysis (RS.AN-03 and RS.AN-08), part of Respond. Either reading is fine if you say which you're using.
 
 Look at the ninth row. In the classic model, that note waits for the post-incident meeting, possibly weeks later. In Revision 3's view it goes to the detection team immediately, because the same gap could be missing a second intrusion right now.
 
@@ -474,10 +478,11 @@ Then write a note of three to five sentences to the incident commander. Say the 
 3. E3 becomes `incident SEV3`. Touching the identity provider makes the spray "malicious activity that reached our systems", so the model calls it an incident; it stays SEV3 because it's one system, not critical, with no data exposed. That's defensible if any account might have been compromised; many teams would keep a failed, blocked spray as an event but check every targeted account's sign-ins before closing it.
 4. Answers vary. For example: "E2 is rated SEV3 by our model; I recommend SEV2. An attacker signed in to dana's account from 203.0.113.77 and registered their own phone for MFA, so they can sign in again whenever they like. Please approve raising it to SEV2 so the technical lead can disable the account and remove that phone now." A good note leads with the decision you need and keeps the evidence to one sentence.
 5. Answers vary. A good table names the criteria (critical systems, restricted data, confirmed account takeover, number of systems), who is informed (for example, SEV1: executive sponsor and legal within an hour; SEV3: SOC lead), the update cadence (for example, SEV1 every two hours, SEV3 daily), and who may override the model (for example, the incident commander, with the reason recorded).
+
 ## Sources and further reading
 
 Sources and facts checked as of November 5, 2026.
 
 - NIST, [SP 800-61 Rev. 3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management: A CSF 2.0 Community Profile](https://csrc.nist.gov/pubs/sp/800/61/r3/final) (April 2025; supersedes Rev. 2 of August 2012), [full text](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf): the Rev. 2 phases and why they changed; the mapping of preparation, response and lessons learned to CSF 2.0 functions; the event and incident definitions; "which roles have the authority to confiscate, disconnect, or shut down technology assets."
-- NIST, [The NIST Cybersecurity Framework (CSF) 2.0](https://www.nist.gov/cyberframework): the six functions. Category names such as Incident Analysis (RS.AN) and Improvement (ID.IM) are in [NIST CSWP 29, The NIST Cybersecurity Framework (CSF) 2.0](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf).
-- FEMA, [National Incident Management System](https://www.fema.gov/emergency-managers/nims) and [Incident Commander](https://emilms.fema.gov/is_0029a/groups/32.html): the Incident Command System role the incident commander title comes from.
+- NIST, [The NIST Cybersecurity Framework (CSF) 2.0](https://www.nist.gov/cyberframework), NIST's CSF home page. The six functions (Govern, Identify, Protect, Detect, Respond, Recover) and category names such as Incident Analysis (RS.AN), Improvement (ID.IM) and Cybersecurity Supply Chain Risk Management (GV.SC, in Govern) are in [NIST CSWP 29, The NIST Cybersecurity Framework (CSF) 2.0](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf) (checked November 19, 2026).
+- FEMA, [National Incident Management System](https://www.fema.gov/emergency-managers/nims) and [Incident Commander](https://emilms.fema.gov/is_0029a/groups/32.html) (FEMA's ICS course IS-29.A): "The Incident Commander is responsible for the overall management of the incident" (checked November 19, 2026).

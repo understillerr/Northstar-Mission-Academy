@@ -40,7 +40,7 @@ Northstar contained its incident at 14:00 by resetting two passwords, revoking s
 
 Credential recovery starts with an inventory question: what could the attacker have read or used? Not what they did use, which you usually can't prove, but what they could have. Then every credential on that list is rotated (replaced with a new one, so the old one stops working), whatever kind it is:
 
-- **User passwords**, plus their existing sessions, which often survive a password change unless revoked (Lesson 10.3). Some identity providers end some sessions when a password changes, but never all of them: Microsoft Entra ID, for example, leaves access tokens it has already issued valid until they expire, an hour by default, and can't end a session that an application issued itself. Revoke sessions explicitly rather than relying on the reset.
+- **User passwords**, plus their existing sessions, which often survive a password change unless revoked (Lesson 10.3). Some identity providers end some sessions when a password changes, but don't count on all of them ending: Microsoft Entra ID, for example, keeps some kinds of session alive even after an administrator's reset. It also leaves access tokens it has already issued valid until they expire, an hour by default, and it can't end a session that an application issued itself. Revoke sessions explicitly rather than relying on the reset.
 - **Sign-in factors.** An attacker with a password often registers their own authenticator app or phone. Okta's response to its January 2022 incident began with exactly that alert: a new factor added to a support engineer's account. Check each compromised account's registered factors and remove any the user doesn't recognize.
 - **Service accounts, API keys and tokens.** These are easy to forget because no person uses them, and often hard to rotate because something depends on them.
 - **Domain-wide secrets.** If the attacker reached Active Directory as an administrator, that includes the krbtgt account, reset twice as Lesson 11.7 explained.
@@ -304,6 +304,10 @@ python3 pickbackup.py ioc.txt 2026-11-04T08:43 backup-*.txt
 restore from 2026-11-04 02:00, 6:43:00 before the earliest known attacker activity;
 anything written after it must be recovered another way
 ```
+
+The picture puts the three backups and the earliest attacker activity found on one timeline.
+
+![Portal01's three nightly backups on a timeline: November 3 and 4 before the earliest known attacker activity at 08:43 on November 4, November 5 after it and holding the four attacker items, so November 4 at 02:00 is the restore point, 6 hours 43 minutes earlier](assets/16-05-restore-point.svg)
 
 The newest backup, from 02:00 on November 5, contains all four attacker items: restoring it would restore the attacker. The November 4 backup was taken 6 hours 43 minutes before the earliest attacker activity found, and contains none of them. That's the restore point. Everything written to the portal between 02:00 on November 4 and now has to be recovered from somewhere else, for example by re-running that day's legitimate uploads from the research team's own records.
 
@@ -793,7 +797,7 @@ Sources and facts checked as of November 13, 2026; additions checked November 14
 - CISA, [Cybersecurity Incident & Vulnerability Response Playbooks](https://cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf) (November 2021, checked November 14, 2026): eradication checklist step 8h, "Allow adequate time to ensure all systems are clear of threat actor persistence mechanisms"; keep monitoring for signs of adversary re-entry after the eradication plan; under recovery, "consider performing an independent test or review of compromise/response-related activity"; no fixed monitoring period is given.
 - Okta, [Okta's Investigation of the January 2022 Compromise](https://okta.com/blog/2022/03/oktas-investigation-of-the-january-2022-compromise) (March 2022): the security team was alerted that a new factor was added to a Sitel customer support engineer's Okta account; the attacker had access to the Sitel environment from January 16 to 21, 2022.
 - Microsoft Learn, [Refresh tokens in the Microsoft identity platform](https://learn.microsoft.com/en-us/entra/identity-platform/refresh-tokens) and [Revoke user access in an emergency in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access): which tokens a password change revokes and which stay alive; access tokens last an hour by default; Entra ID cannot revoke a session token an application issued itself.
-- CISA, [Implementing Phishing-Resistant MFA](https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf) (October 2022): FIDO/WebAuthn authenticators resist phishing; one-time codes and push notifications are vulnerable to it.
+- CISA, [Implementing Phishing-Resistant MFA](https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf) (October 2022, checked November 19, 2026): "The only widely available phishing-resistant authentication is FIDO/WebAuthn authentication"; its Table 1 puts app-based one-time codes among the methods vulnerable to phishing, and push notifications without number matching among those vulnerable to push bombing.
 
 ---
 

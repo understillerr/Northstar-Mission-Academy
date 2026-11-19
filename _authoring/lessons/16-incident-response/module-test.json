@@ -31,12 +31,12 @@
       "type": "choice",
       "prompt": "In NIST SP 800-61 Revision 3, which CSF 2.0 functions make up incident response itself?",
       "options": [
-        "Detect, Respond and Recover",
         "Govern, Identify and Protect",
         "Identify, Protect and Detect",
-        "Respond, Recover and Govern"
+        "Respond, Recover and Govern",
+        "Detect, Respond and Recover"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Govern, Identify and Protect are preparation.",
       "lesson": "ir-preparation"
     },
@@ -110,11 +110,11 @@
       "prompt": "For a hybrid account, what's the order rule from the account-actions model?",
       "options": [
         "Revoke sessions first, then reset the password",
-        "Close every sign-in on every side first, then revoke",
         "Do the cloud side first, then on-premises",
-        "Reset first; the order of the rest doesn't matter"
+        "Any order works, as long as every step is done",
+        "Close every sign-in on every side first, then revoke"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Revoke while sign-in is open and the attacker signs straight back in.",
       "lesson": "containment"
     },
@@ -187,12 +187,12 @@
       "type": "choice",
       "prompt": "Why isn't \"mpatel clicking the link\" a useful root cause?",
       "options": [
-        "People will always sometimes click; why was one click enough?",
         "mpatel denied clicking it, so it can't be proven",
         "The acceptable use policy allows clicking links",
-        "The click happened on ws09, not mpatel's machine"
+        "The click happened on ws09, not mpatel's machine",
+        "People will always sometimes click; why was one click enough?"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The portal accepted a password alone.",
       "lesson": "eradication"
     },

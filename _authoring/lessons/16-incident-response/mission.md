@@ -299,40 +299,40 @@ Part 2 also leans on [Alert triage and the SOC workflow](lesson:alert-triage) an
 
 1. **Read the claims.** List them, and before opening any log, write down which source you'd expect to prove or disprove each one. The one-liner below opens `claims.json`, a JSON array, and prints each claim's ID and text on its own line. With seed 8:
 
-   **Linux**
+    **Linux**
 
-   ```bash
-   # Go into the data folder and print each claim's ID and text from claims.json
-   cd ~/mission-16/state && python3 -c 'import json; [print(c["id"], c["text"]) for c in json.load(open("claims.json"))]'
-   ```
+    ```bash
+    # Go into the data folder and print each claim's ID and text from claims.json
+    cd ~/mission-16/state && python3 -c 'import json; [print(c["id"], c["text"]) for c in json.load(open("claims.json"))]'
+    ```
 
-   ```text
-   C1 tgray's account signed in successfully from 203.0.113.148.
-   C2 A scheduled task was created on portal01 after the attacker first signed in.
-   C3 The attacker read mpatel's email.
-   C4 The exported arctic-seq data was uploaded to an outside file-sharing site.
-   C5 mpatel's account exported 32704 rows of arctic-seq from 203.0.113.148.
-   C6 Between 12:12 and 12:52 UTC the attacker exported more data from the portal.
-   C7 The arctic-seq export happened before ws07 visited the lookalike portal.
-   C8 The attacker signed in as tgray on the first attempt.
-   C9 10.20.30.196 was assigned to ws07 all day on November 4.
-   C10 ws07 posted a form to the lookalike portal before the attacker first signed in.
-   ```
+    ```text
+    C1 tgray's account signed in successfully from 203.0.113.148.
+    C2 A scheduled task was created on portal01 after the attacker first signed in.
+    C3 The attacker read mpatel's email.
+    C4 The exported arctic-seq data was uploaded to an outside file-sharing site.
+    C5 mpatel's account exported 32704 rows of arctic-seq from 203.0.113.148.
+    C6 Between 12:12 and 12:52 UTC the attacker exported more data from the portal.
+    C7 The arctic-seq export happened before ws07 visited the lookalike portal.
+    C8 The attacker signed in as tgray on the first attempt.
+    C9 10.20.30.196 was assigned to ws07 all day on November 4.
+    C10 ws07 posted a form to the lookalike portal before the attacker first signed in.
+    ```
 
 2. **Get oriented in the logs.** Look at the header and first lines of each file, and how many lines each has. Which sources write UTC, and which one doesn't? What offset does it use? Find the attacker's outside address from the sign-in log, and pivot from it into every other source (Lesson 16.2). Start from the `state` folder:
 
-   **Linux**
+    **Linux**
 
-   ```bash
-   # Work in the data folder
-   cd ~/mission-16/state
-   # Show each file's header and first two lines (check how each writes its time)
-   head -3 dhcp.csv proxy.csv auth.csv portal.csv edr.csv
-   # Count the lines in each file, plus a total
-   wc -l dhcp.csv proxy.csv auth.csv portal.csv edr.csv
-   ```
+    ```bash
+    # Work in the data folder
+    cd ~/mission-16/state
+    # Show each file's header and first two lines (check how each writes its time)
+    head -3 dhcp.csv proxy.csv auth.csv portal.csv edr.csv
+    # Count the lines in each file, plus a total
+    wc -l dhcp.csv proxy.csv auth.csv portal.csv edr.csv
+    ```
 
-   `head -3` prints each file's name, its header row and its first two lines: look at the `time` column for a trailing `Z` (UTC) or an offset such as `+02:00`. `wc -l` prints a line count per file and a total; it counts the header row too, so each count is one more than the number of events in that file. To pivot, `grep ADDRESS *.csv`, with the address you found in place of `ADDRESS`, prints every line in all five files that contains it, each prefixed with its file name. If `head` says a file doesn't exist, you're in the wrong folder or `make` hasn't run: go back to "Generate your day".
+    `head -3` prints each file's name, its header row and its first two lines: look at the `time` column for a trailing `Z` (UTC) or an offset such as `+02:00`. `wc -l` prints a line count per file and a total; it counts the header row too, so each count is one more than the number of events in that file. To pivot, `grep ADDRESS *.csv`, with the address you found in place of `ADDRESS`, prints every line in all five files that contains it, each prefixed with its file name. If `head` says a file doesn't exist, you're in the wrong folder or `make` hasn't run: go back to "Generate your day".
 
 3. **Build one timeline.** Convert every portal time to UTC (a time written with an offset of `-HH:MM` is that many hours behind UTC, so add them back), map each internal address to a host using the DHCP lease in force at that moment, and put the attacker's activity from all five sources in one list, in UTC, with each line's ID. Note any gap in any source. `sort` puts lines in time order only when they share one clock, so convert first. This day swaps an address between two machines within minutes to make the trap visible; a real DHCP server tries to give a client back the address it held before (RFC 2131, section 4.3.1), so a swap this quick is rarer in practice, but reuse still happens, which is why you always check the lease in force at the moment.
 
@@ -340,12 +340,12 @@ Part 2 also leans on [Alert triage and the SOC workflow](lesson:alert-triage) an
 
 5. **Check it.** Go back to the Mission folder with `cd ~/mission-16` (task 2 left you in `state`), and save `answer.json` there in this shape, with your own labels and IDs. `nano answer.json` works the same way as it did for the script:
 
-   ```text
-   {"C1": {"label": "supported", "cite": ["A-0012"]},
-    "C2": {"label": "unsupported", "cite": []}}
-   ```
+    ```text
+    {"C1": {"label": "supported", "cite": ["A-0012"]},
+     "C2": {"label": "unsupported", "cite": []}}
+    ```
 
-   Every claim needs an entry, C1 to C10, with the label in lower case. `python3 -m json.tool answer.json` prints your file back if it's valid JSON, or names the line and column of the first mistake. Then, still in `~/mission-16`, run `python3 mission16.py check state answer.json`. For supported and contradicted claims, at least one cited line must actually show the claim, and an ID that isn't in any log fails. A claim that compares two times (before, after) needs a cited line for each of the two events, and `check` fails it if either is missing. Cite at most five lines per claim: citing everything shows nothing. Keep going until `check` prints `PASS`.
+    Every claim needs an entry, C1 to C10, with the label in lower case. `python3 -m json.tool answer.json` prints your file back if it's valid JSON, or names the line and column of the first mistake. Then, still in `~/mission-16`, run `python3 mission16.py check state answer.json`. For supported and contradicted claims, at least one cited line must actually show the claim, and an ID that isn't in any log fails. A claim that compares two times (before, after) needs a cited line for each of the two events, and `check` fails it if either is missing. Cite at most five lines per claim: citing everything shows nothing. Keep going until `check` prints `PASS`.
 
 6. **Write the report.** One page, `report.md`, for pwalsh's noon briefing, in the situation report style of Lesson 16.4: what we know (observed, with line IDs), what we think (inferred, with confidence), and what we don't know yet. Include the UTC timeline, the dwell time from the earliest attacker activity you found to the export alert at 14:10 UTC (the alert itself isn't in these five logs: take its time from the Briefing), and a one-sentence answer to each claim people have been repeating. The alert came more than two hours after the last export these logs show, so 14:10 is when Northstar noticed, not when anything in the logs happened: keep the two apart in your timeline. End with the root cause, two contributing factors, and one corrective action for each (Lessons 16.5 and 16.6).
 
@@ -355,168 +355,168 @@ Part 2 also leans on [Alert triage and the SOC workflow](lesson:alert-triage) an
 
 8. **Get the recordings.** Download the three recordings into a folder of their own and compare the hashes with these, which [What to log and why](lesson:log-sources) recorded on November 14, 2026. If yours differ, the files on GitHub have changed: stop and find out why before you trust them.
 
-   **Linux**
+    **Linux**
 
-   ```bash
-   # Make a folder for the real recordings and move into it
-   mkdir -p ~/mission-16/real && cd ~/mission-16/real
-   # Set B to the OTRF Security-Datasets folder that holds the three recordings
-   B=https://raw.githubusercontent.com/OTRF/Security-Datasets/master/datasets/atomic/windows/defense_evasion/host
-   # For each of the three recordings (the registry, cmd.exe and PowerShell methods):
-   for f in reg_disable_eventlog_service_startuptype_modification_via_registry \
-            cmd_disable_eventlog_service_startuptype_modification_via_registry \
-            psh_disable_eventlog_service_startuptype_modification; do
-     # Download its zip (-s quiet, -S still show errors, -L follow redirects, -O keep the file's name)
-     curl -sSLO $B/$f.zip
-     # Unpack it quietly (-q), overwriting (-o), skipping the macOS metadata folder (-x)
-     unzip -o -q $f.zip -x '__MACOSX/*'
-   done
-   # Hash the zips; compare with the hashes below before trusting the files
-   sha256sum *.zip
-   # Rename the registry recording run1.json
-   mv reg_disable_eventlog_service_startuptype_modification_via_registry.json run1.json
-   # Rename the cmd.exe recording run2.json
-   mv cmd_disable_eventlog_service_startuptype_modification_via_registry.json run2.json
-   # Rename the PowerShell recording run3.json
-   mv psh_disable_eventlog_service_startuptype_modification.json run3.json
-   # Count the events in each (one JSON event per line)
-   wc -l run1.json run2.json run3.json
-   ```
+    ```bash
+    # Make a folder for the real recordings and move into it
+    mkdir -p ~/mission-16/real && cd ~/mission-16/real
+    # Set B to the OTRF Security-Datasets folder that holds the three recordings
+    B=https://raw.githubusercontent.com/OTRF/Security-Datasets/master/datasets/atomic/windows/defense_evasion/host
+    # For each of the three recordings (the registry, cmd.exe and PowerShell methods):
+    for f in reg_disable_eventlog_service_startuptype_modification_via_registry \
+             cmd_disable_eventlog_service_startuptype_modification_via_registry \
+             psh_disable_eventlog_service_startuptype_modification; do
+      # Download its zip (-s quiet, -S still show errors, -L follow redirects, -O keep the file's name)
+      curl -sSLO $B/$f.zip
+      # Unpack it quietly (-q), overwriting (-o), skipping the macOS metadata folder (-x)
+      unzip -o -q $f.zip -x '__MACOSX/*'
+    done
+    # Hash the zips; compare with the hashes below before trusting the files
+    sha256sum *.zip
+    # Rename the registry recording run1.json
+    mv reg_disable_eventlog_service_startuptype_modification_via_registry.json run1.json
+    # Rename the cmd.exe recording run2.json
+    mv cmd_disable_eventlog_service_startuptype_modification_via_registry.json run2.json
+    # Rename the PowerShell recording run3.json
+    mv psh_disable_eventlog_service_startuptype_modification.json run3.json
+    # Count the events in each (one JSON event per line)
+    wc -l run1.json run2.json run3.json
+    ```
 
-   ```text
-   4312946d5bb0883e691da3b1130d4179b951a413278b450a75c05d56a2858a1a  cmd_disable_eventlog_service_startuptype_modification_via_registry.zip
-   aaf99c001735e37dcf64206d369114087f0bd239f9d5c477a44f6d0d4cbce85a  psh_disable_eventlog_service_startuptype_modification.zip
-   d79d5a13fbb1e7957d748955a1be5c68294e58d322b76e41393d6987fe769656  reg_disable_eventlog_service_startuptype_modification_via_registry.zip
-       3872 run1.json
-       7491 run2.json
-       6563 run3.json
-      17926 total
-   ```
+    ```text
+    4312946d5bb0883e691da3b1130d4179b951a413278b450a75c05d56a2858a1a  cmd_disable_eventlog_service_startuptype_modification_via_registry.zip
+    aaf99c001735e37dcf64206d369114087f0bd239f9d5c477a44f6d0d4cbce85a  psh_disable_eventlog_service_startuptype_modification.zip
+    d79d5a13fbb1e7957d748955a1be5c68294e58d322b76e41393d6987fe769656  reg_disable_eventlog_service_startuptype_modification_via_registry.zip
+        3872 run1.json
+        7491 run2.json
+        6563 run3.json
+       17926 total
+    ```
 
-   `run1.json` to `run3.json` are in the order they were recorded: the registry method, the `cmd.exe` method, then the PowerShell method. Each line is one Windows event as JSON.
+    `run1.json` to `run3.json` are in the order they were recorded: the registry method, the `cmd.exe` method, then the PowerShell method. Each line is one Windows event as JSON.
 
 9. **Triage the alert in your SIEM.** Replay the three recordings into Wazuh, one after another, 30 seconds apart, as if the laptop's agent were sending them. Event ID 10 is left out: it is 12,617 of the 17,213 Sysmon events in the three files, your rule 100202 silences it anyway, and with it the replay would be far past the agent's 5,000-event queue from Lesson 14.3. As in Lesson 14.3, the start time comes from the server's clock. Then pull the alert file and count the new alerts by rule. Each `ssh` asks for the `wazuh-user` password. Put your own address in `WZ`:
 
-   **Linux**
+    **Linux**
 
-   ```bash
-   # Work in the recordings folder
-   cd ~/mission-16/real
-   # The Wazuh server's address
-   WZ=192.168.56.106
-   # Save the Wazuh server's current UTC time in T0, so you can pick out only the alerts from this replay
-   ssh wazuh-user@$WZ "date -u +%Y-%m-%dT%H:%M:%S" > T0
-   # For each recording in order:
-   for f in run1.json run2.json run3.json; do
-     # Append its Sysmon events except ID 10, one per line (-c), to the file the lab's Wazuh agent reads
-     jq -c 'select(.Channel == "Microsoft-Windows-Sysmon/Operational" and .EventID != 10)' $f >> /opt/nslab/replay.json
-     # Wait 30 seconds before the next recording
-     sleep 30
-   done
-   # Copy the server's alerts file here
-   ssh wazuh-user@$WZ "sudo cat /var/ossec/logs/alerts/alerts.json" > alerts.json
-   # Keep alerts from this replay (time at or after T0, from agent nslab-wsl), print each rule ID, then count per rule, biggest first
-   jq -r --arg t0 "$(cat T0)" 'select(.timestamp[0:19] >= $t0 and .agent.name == "nslab-wsl") | .rule.id' alerts.json | sort | uniq -c | sort -rn
-   ```
+    ```bash
+    # Work in the recordings folder
+    cd ~/mission-16/real
+    # The Wazuh server's address
+    WZ=192.168.56.106
+    # Save the Wazuh server's current UTC time in T0, so you can pick out only the alerts from this replay
+    ssh wazuh-user@$WZ "date -u +%Y-%m-%dT%H:%M:%S" > T0
+    # For each recording in order:
+    for f in run1.json run2.json run3.json; do
+      # Append its Sysmon events except ID 10, one per line (-c), to the file the lab's Wazuh agent reads
+      jq -c 'select(.Channel == "Microsoft-Windows-Sysmon/Operational" and .EventID != 10)' $f >> /opt/nslab/replay.json
+      # Wait 30 seconds before the next recording
+      sleep 30
+    done
+    # Copy the server's alerts file here
+    ssh wazuh-user@$WZ "sudo cat /var/ossec/logs/alerts/alerts.json" > alerts.json
+    # Keep alerts from this replay (time at or after T0, from agent nslab-wsl), print each rule ID, then count per rule, biggest first
+    jq -r --arg t0 "$(cat T0)" 'select(.timestamp[0:19] >= $t0 and .agent.name == "nslab-wsl") | .rule.id' alerts.json | sort | uniq -c | sort -rn
+    ```
 
-   ```text
-      4593 100200
-         3 100201
-   ```
+    ```text
+       4593 100200
+          3 100201
+    ```
 
-   4,596 alerts, one for each replayed event, and three of them are your level 12 rule. Print those three:
+    4,596 alerts, one for each replayed event, and three of them are your level 12 rule. Print those three:
 
-   **Linux**
+    **Linux**
 
-   ```bash
-   # Work in the recordings folder
-   cd ~/mission-16/real
-   # Print your level 12 rule's alerts from this replay as tab-separated rows: time, level, host, program, Sysmon's UtcTime
-   jq -r --arg t0 "$(cat T0)" 'select(.timestamp[0:19] >= $t0 and .rule.id == "100201") | [.timestamp[11:19], .rule.level, .data.Hostname, .data.Image, .data.UtcTime] | @tsv' alerts.json
-   ```
+    ```bash
+    # Work in the recordings folder
+    cd ~/mission-16/real
+    # Print your level 12 rule's alerts from this replay as tab-separated rows: time, level, host, program, Sysmon's UtcTime
+    jq -r --arg t0 "$(cat T0)" 'select(.timestamp[0:19] >= $t0 and .rule.id == "100201") | [.timestamp[11:19], .rule.level, .data.Hostname, .data.Image, .data.UtcTime] | @tsv' alerts.json
+    ```
 
-   ```text
-   17:12:13	12	Pedro01	C:\\Users\\IT01-Pedro\\Downloads\\payload.exe	2022-08-04 14:51:04.726
-   17:12:44	12	Pedro01	C:\\Windows\\system32\\reg.exe	2022-08-04 15:21:16.119
-   17:13:14	12	Pedro01	C:\\Windows\\system32\\services.exe	2022-08-04 15:37:04.864
-   ```
+    ```text
+    17:12:13	12	Pedro01	C:\\Users\\IT01-Pedro\\Downloads\\payload.exe	2022-08-04 14:51:04.726
+    17:12:44	12	Pedro01	C:\\Windows\\system32\\reg.exe	2022-08-04 15:21:16.119
+    17:13:14	12	Pedro01	C:\\Windows\\system32\\services.exe	2022-08-04 15:37:04.864
+    ```
 
-   In the dashboard, `rule.id:100201` in Threat Hunting's Events tab shows the same three. Now triage them as Lesson 14.4 taught. Look at the fourth column first: your rule's description says the value was set "by" that program, and it names three different programs. Write a five-line triage note: what fired; on which host (the alert's agent is your WSL2 machine, which only replayed the events, so take the host from `data.Hostname`); true or false positive, and how sure you are from the alert alone; the severity you'd give it under Lesson 16.1's scale, and why; and the first question you need answered.
+    In the dashboard, `rule.id:100201` in Threat Hunting's Events tab shows the same three. Now triage them as Lesson 14.4 taught. Look at the fourth column first: your rule's description says the value was set "by" that program, and it names three different programs. Write a five-line triage note: what fired; on which host (the alert's agent is your WSL2 machine, which only replayed the events, so take the host from `data.Hostname`); true or false positive, and how sure you are from the alert alone; the severity you'd give it under Lesson 16.1's scale, and why; and the first question you need answered.
 
-   - **If it differs:** from the `real` folder, `jq -c 'select(.Channel == "Microsoft-Windows-Sysmon/Operational" and .EventID != 10)' run1.json run2.json run3.json | wc -l` counts the replayed lines; it prints `4596`. Fewer alerts than that means the agent dropped some (look for a buffer message in its `ossec.log`) or your `T0` is later than the replay. Lesson 14.3's own "If it differs" covers a stopped agent and a clock read from the wrong machine. The first column is when Wazuh received the replay, today: a clock that says nothing about the incident. The fifth column is Sysmon's `UtcTime`.
+    - **If it differs:** from the `real` folder, `jq -c 'select(.Channel == "Microsoft-Windows-Sysmon/Operational" and .EventID != 10)' run1.json run2.json run3.json | wc -l` counts the replayed lines; it prints `4596`. Fewer alerts than that means the agent dropped some (look for a buffer message in its `ossec.log`) or your `T0` is later than the replay. Lesson 14.3's own "If it differs" covers a stopped agent and a clock read from the wrong machine. The first column is when Wazuh received the replay, today: a clock that says nothing about the incident. The fifth column is Sysmon's `UtcTime`.
 
 10. **Scope it by pivoting.** Start from each alert and pivot (Lesson 16.2) until nothing new appears. Answer each question below with the events that show it, citing file, `TimeCreated`, event ID and field. One pivot is done for you: the program at the start of every chain, matched by its hash across all three runs.
 
-   **Linux**
+    **Linux**
 
-   ```bash
-   # Work in the recordings folder
-   cd ~/mission-16/real
-   # For every process start of payload.exe: file name, time, process ID, user and its SHA-256 (capture pulls it out of Hashes), tab-separated
-   jq -r 'select(.Channel == "Microsoft-Windows-Sysmon/Operational" and .EventID == 1 and (.Image | test("payload.exe$"))) | [input_filename, .TimeCreated, .ProcessId, .User, (.Hashes | capture("SHA256=(?<h>[0-9A-F]+)").h)] | @tsv' run1.json run2.json run3.json
-   ```
+    ```bash
+    # Work in the recordings folder
+    cd ~/mission-16/real
+    # For every process start of payload.exe: file name, time, process ID, user and its SHA-256 (capture pulls it out of Hashes), tab-separated
+    jq -r 'select(.Channel == "Microsoft-Windows-Sysmon/Operational" and .EventID == 1 and (.Image | test("payload.exe$"))) | [input_filename, .TimeCreated, .ProcessId, .User, (.Hashes | capture("SHA256=(?<h>[0-9A-F]+)").h)] | @tsv' run1.json run2.json run3.json
+    ```
 
-   ```text
-   run1.json	2022-08-04T07:50:56.345Z	7836	PEDRO01\\pedro	3B57E2BE22E224AD6E9C43D9D25930594AA4D2C0F411A3A0111FE7CFB29C601E
-   run2.json	2022-08-04T08:20:23.729Z	3488	PEDRO01\\pedro	3B57E2BE22E224AD6E9C43D9D25930594AA4D2C0F411A3A0111FE7CFB29C601E
-   run3.json	2022-08-04T08:36:35.670Z	10228	PEDRO01\\pedro	3B57E2BE22E224AD6E9C43D9D25930594AA4D2C0F411A3A0111FE7CFB29C601E
-   ```
+    ```text
+    run1.json	2022-08-04T07:50:56.345Z	7836	PEDRO01\\pedro	3B57E2BE22E224AD6E9C43D9D25930594AA4D2C0F411A3A0111FE7CFB29C601E
+    run2.json	2022-08-04T08:20:23.729Z	3488	PEDRO01\\pedro	3B57E2BE22E224AD6E9C43D9D25930594AA4D2C0F411A3A0111FE7CFB29C601E
+    run3.json	2022-08-04T08:36:35.670Z	10228	PEDRO01\\pedro	3B57E2BE22E224AD6E9C43D9D25930594AA4D2C0F411A3A0111FE7CFB29C601E
+    ```
 
-   The same file ran three times, from the same Downloads folder, as the same account. `input_filename` is `jq`'s name for the file the line came from, and `capture` pulls the SHA256 out of Sysmon's `Hashes` field. Now find the rest yourself:
+    The same file ran three times, from the same Downloads folder, as the same account. `input_filename` is `jq`'s name for the file the line came from, and `capture` pulls the SHA256 out of Sysmon's `Hashes` field. Now find the rest yourself:
 
-   - **The chain behind each alert.** Run `python3 ~/m14lab/process-tree/tree.py run1.json`, then the same for `run2.json` and `run3.json`. In `run3.json` the tree shows `services.exe` changing the setting and no chain above it. Look in that file's PowerShell events (event IDs 4103 and 4104) for what asked the service manager to make the change, and in event 4103's `ContextInfo` for which program was hosting PowerShell.
-   - **The accounts.** The file sits in `IT01-Pedro`'s Downloads folder, but `payload.exe` ran as `pedro`. In the `Security` channel, read event IDs 4648, 4624 and 4672 just before each start: their `ProcessName`, `TargetUserName` and `LogonType`. What happened at the elevation prompt, and what does it mean for `pedro`'s password?
-   - **The network.** Sysmon event ID 3 for `payload.exe`: which address and port, which side opened the connection (`Initiated`), and how soon after the start?
-   - **Loaded or run.** In `run3.json`, list the `function` names defined in the event 4104 `ScriptBlockText` before the `Set-Service` line. Then list the commands event 4103 shows being invoked. Which functions did the logs show being called?
-   - **What isn't the attacker.** Each recording ends with a PowerShell script that exports events. Find it and decide whose it is. Then check the event ID 10 records you kept out of Wazuh for anything opening `lsass.exe`, the process that holds sign-in secrets: `jq -r 'select(.EventID == 10 and (.TargetImage // "" | test("lsass"))) | .SourceImage' run1.json run2.json run3.json | sort | uniq -c`. Decide whether each program it names belongs in scope.
+    - **The chain behind each alert.** Run `python3 ~/m14lab/process-tree/tree.py run1.json`, then the same for `run2.json` and `run3.json`. In `run3.json` the tree shows `services.exe` changing the setting and no chain above it. Look in that file's PowerShell events (event IDs 4103 and 4104) for what asked the service manager to make the change, and in event 4103's `ContextInfo` for which program was hosting PowerShell.
+    - **The accounts.** The file sits in `IT01-Pedro`'s Downloads folder, but `payload.exe` ran as `pedro`. In the `Security` channel, read event IDs 4648, 4624 and 4672 just before each start: their `ProcessName`, `TargetUserName` and `LogonType`. What happened at the elevation prompt, and what does it mean for `pedro`'s password?
+    - **The network.** Sysmon event ID 3 for `payload.exe`: which address and port, which side opened the connection (`Initiated`), and how soon after the start?
+    - **Loaded or run.** In `run3.json`, list the `function` names defined in the event 4104 `ScriptBlockText` before the `Set-Service` line. Then list the commands event 4103 shows being invoked. Which functions did the logs show being called?
+    - **What isn't the attacker.** Each recording ends with a PowerShell script that exports events. Find it and decide whose it is. Then check the event ID 10 records you kept out of Wazuh for anything opening `lsass.exe`, the process that holds sign-in secrets: `jq -r 'select(.EventID == 10 and (.TargetImage // "" | test("lsass"))) | .SourceImage' run1.json run2.json run3.json | sort | uniq -c`. Decide whether each program it names belongs in scope.
 
-   Write a scope table: hosts, accounts, programs and hashes, network addresses and ports, and one line for each thing you ruled out, with the reason.
+    Write a scope table: hosts, accounts, programs and hashes, network addresses and ports, and one line for each thing you ruled out, with the reason.
 
 11. **Build the timeline in one clock.** Every event in these files carries two times: Sysmon's own `UtcTime` (Sysmon events only) and `TimeCreated`, written by the tool that exported the logs. Compare them for `payload.exe` in the second run:
 
-   **Linux**
+    **Linux**
 
-   ```bash
-   # Work in the recordings folder
-   cd ~/mission-16/real
-   # In run2.json, list payload.exe's process start (1) and connections (3) with both clocks, address and port (// "-" when missing)
-   jq -r 'select(.Channel == "Microsoft-Windows-Sysmon/Operational" and (.EventID == 1 or .EventID == 3) and (.Image | test("payload.exe$"))) | [.EventID, .UtcTime, .TimeCreated, .DestinationIp // "-", .DestinationPort // "-"] | @tsv' run2.json
-   ```
+    ```bash
+    # Work in the recordings folder
+    cd ~/mission-16/real
+    # In run2.json, list payload.exe's process start (1) and connections (3) with both clocks, address and port (// "-" when missing)
+    jq -r 'select(.Channel == "Microsoft-Windows-Sysmon/Operational" and (.EventID == 1 or .EventID == 3) and (.Image | test("payload.exe$"))) | [.EventID, .UtcTime, .TimeCreated, .DestinationIp // "-", .DestinationPort // "-"] | @tsv' run2.json
+    ```
 
-   ```text
-   1	2022-08-04 15:20:23.646	2022-08-04T08:20:23.729Z	-	-
-   3	2022-08-03 06:28:01.754	2022-08-04T08:20:25.907Z	192.168.56.40	8443
-   3	2022-08-03 06:28:02.115	2022-08-04T08:20:26.175Z	192.168.56.40	8443
-   ```
+    ```text
+    1	2022-08-04 15:20:23.646	2022-08-04T08:20:23.729Z	-	-
+    3	2022-08-03 06:28:01.754	2022-08-04T08:20:25.907Z	192.168.56.40	8443
+    3	2022-08-03 06:28:02.115	2022-08-04T08:20:26.175Z	192.168.56.40	8443
+    ```
 
-   For the process start, the two clocks are 7 hours apart, to within a tenth of a second. For the two connections, `UtcTime` says August 3, more than a day before the process that made them started, while `TimeCreated` puts them 2 seconds after the start. A process can't connect before it exists, so in these files event ID 3's `UtcTime` can't be the time of the connection; check event ID 22 the same way. The files alone don't say which clock is true UTC. They do show that `TimeCreated` keeps every event in a sensible order across the Sysmon, Security and PowerShell channels, so use it for the whole timeline, say so at the top, and mark any line where you quote `UtcTime` instead. Here is a start, every process start in all three runs, in one clock:
+    For the process start, the two clocks are 7 hours apart, to within a tenth of a second. For the two connections, `UtcTime` says August 3, more than a day before the process that made them started, while `TimeCreated` puts them 2 seconds after the start. A process can't connect before it exists, so in these files event ID 3's `UtcTime` can't be the time of the connection; check event ID 22 the same way. The recordings alone don't say which clock is true UTC, but they do show that `TimeCreated` keeps every event in a sensible order across the Sysmon, Security and PowerShell channels, so use it for the whole timeline, say so at the top, and mark any line where you quote `UtcTime` instead. The dataset's [metadata file](https://github.com/OTRF/Security-Datasets/blob/master/datasets/atomic/_metadata/SDWIN-220708104215.yaml) settles the offset: its `adversary_view` shows the attacker's three sessions opening at 10:50:58, 11:20:26 and 11:36:38 at UTC-4 (`-0400`), which is 14:50, 15:20 and 15:36 UTC, seconds after each `payload.exe` start by that start's `UtcTime`. So `TimeCreated` runs 7 hours behind true UTC: name it that way at the top of your timeline. Here is a start, every process start in all three runs, in one clock:
 
-   **Linux**
+    **Linux**
 
-   ```bash
-   # Work in the recordings folder
-   cd ~/mission-16/real
-   # Every process start in all three files (time, file, PID, parent PID, user, program name only), sorted by time into timeline.tsv
-   jq -r 'select(.Channel == "Microsoft-Windows-Sysmon/Operational" and .EventID == 1) | [.TimeCreated, input_filename, .ProcessId, .ParentProcessId, .User, (.Image | split("\\") | last)] | @tsv' run1.json run2.json run3.json | sort > timeline.tsv
-   # Count the timeline rows
-   wc -l timeline.tsv
-   # Show the first eight
-   head -8 timeline.tsv
-   ```
+    ```bash
+    # Work in the recordings folder
+    cd ~/mission-16/real
+    # Every process start in all three files (time, file, PID, parent PID, user, program name only), sorted by time into timeline.tsv
+    jq -r 'select(.Channel == "Microsoft-Windows-Sysmon/Operational" and .EventID == 1) | [.TimeCreated, input_filename, .ProcessId, .ParentProcessId, .User, (.Image | split("\\") | last)] | @tsv' run1.json run2.json run3.json | sort > timeline.tsv
+    # Count the timeline rows
+    wc -l timeline.tsv
+    # Show the first eight
+    head -8 timeline.tsv
+    ```
 
-   ```text
-   21 timeline.tsv
-   2022-08-04T07:50:47.435Z	run1.json	4924	796	PEDRO01\\IT01-Pedro	smartscreen.exe
-   2022-08-04T07:50:49.200Z	run1.json	2256	796	PEDRO01\\IT01-Pedro	CHXSmartScreen.exe
-   2022-08-04T07:50:52.245Z	run1.json	8492	6864	NT AUTHORITY\\SYSTEM	consent.exe
-   2022-08-04T07:50:56.345Z	run1.json	7836	4072	PEDRO01\\pedro	payload.exe
-   2022-08-04T07:50:56.590Z	run1.json	1012	796	PEDRO01\\pedro	dllhost.exe
-   2022-08-04T08:20:10.554Z	run2.json	4392	796	PEDRO01\\IT01-Pedro	smartscreen.exe
-   2022-08-04T08:20:12.625Z	run2.json	6692	796	PEDRO01\\IT01-Pedro	CHXSmartScreen.exe
-   2022-08-04T08:20:16.948Z	run2.json	992	6864	NT AUTHORITY\\SYSTEM	consent.exe
-   ```
+    ```text
+    21 timeline.tsv
+    2022-08-04T07:50:47.435Z	run1.json	4924	796	PEDRO01\\IT01-Pedro	smartscreen.exe
+    2022-08-04T07:50:49.200Z	run1.json	2256	796	PEDRO01\\IT01-Pedro	CHXSmartScreen.exe
+    2022-08-04T07:50:52.245Z	run1.json	8492	6864	NT AUTHORITY\\SYSTEM	consent.exe
+    2022-08-04T07:50:56.345Z	run1.json	7836	4072	PEDRO01\\pedro	payload.exe
+    2022-08-04T07:50:56.590Z	run1.json	1012	796	PEDRO01\\pedro	dllhost.exe
+    2022-08-04T08:20:10.554Z	run2.json	4392	796	PEDRO01\\IT01-Pedro	smartscreen.exe
+    2022-08-04T08:20:12.625Z	run2.json	6692	796	PEDRO01\\IT01-Pedro	CHXSmartScreen.exe
+    2022-08-04T08:20:16.948Z	run2.json	992	6864	NT AUTHORITY\\SYSTEM	consent.exe
+    ```
 
-   Turn `timeline.tsv` into your incident timeline: add the logons, the connections, the PowerShell lines, the three Event Log changes and the exporter; drop what you ruled out of scope; mark each line observed or inferred. Give the time from the first `payload.exe` start to the first Event Log change.
+    Turn `timeline.tsv` into your incident timeline: add the logons, the connections, the PowerShell lines, the three Event Log changes and the exporter; drop what you ruled out of scope; mark each line observed or inferred. Give the time from the first `payload.exe` start to the first Event Log change.
 
 12. **Decide containment.** Using Lesson 16.3, write the decision you'd take to pwalsh as if this were happening now and PEDRO01 were still on the network: what you'd do first, second and third; for each, the evidence that justifies it and the foothold it removes; what you'd preserve before acting; what tipping off would cost; and one action you considered and rejected, with the reason. Two facts should shape the order. The Event Log service is now set to Disabled, and the dataset's description says the recordings stop before a restart. And a password was typed at the elevation prompt on a machine that was running the attacker's program. These are recordings, so you decide and justify; nothing is carried out.
 
@@ -568,7 +568,7 @@ problems found: 1
 
 Converted to UTC, the export happened at 09:58, after the click. The cited line is the same; only the reading changed.
 
-**Treating missing evidence as disproof.** The portal log was rotated at 12:11, the portal couldn't reopen its log file, and it wrote nothing until a restart at about 12:51, so nothing can say what happened on the portal for those 40 minutes. Real logs rarely announce a gap this clearly: you usually find one by noticing the silence and asking why. In the portal log itself the silence is longer than the outage, by a few seconds on some seeds and by a quarter of an hour on others, because the portal writes a line only when someone uses it; the two EDR lines for the rotation and the restart are what bound the outage. The sign-in log shows the attacker signing in during that window, which makes more exports plausible but doesn't show them. Likewise nothing in these logs shows where the exported data went. Labeling either claim "contradicted" fails:
+**Treating missing evidence as disproof.** The portal log was rotated at 12:11, the portal couldn't reopen its log file, and it wrote nothing until a restart at about 12:51, so nothing can say what happened on the portal for those 40 minutes. Real logs rarely announce a gap this clearly: you usually find one by noticing the silence and asking why. In the portal log itself the silence is longer than the outage, by under a minute on some seeds and by nearly a quarter of an hour on others, because the portal writes a line only when someone uses it; the two EDR lines for the rotation and the restart are what bound the outage. The sign-in log shows the attacker signing in during that window, which makes more exports plausible but doesn't show them. Likewise nothing in these logs shows where the exported data went. Labeling either claim "contradicted" fails:
 
 ```text
 C4   FAIL   label is not right
@@ -583,6 +583,8 @@ C10  FAIL   label right, but no cited line shows it
 problems found: 1
 ```
 
+That is what citing the lease alone prints. Cite the lease and the sign-in, and `check` says `label right, but cite a line for each time the claim compares` instead: the claim compares the post with the first sign-in, and the post's line is the one missing.
+
 `check` exits with status 1 whenever anything fails, and with status 2, and a line starting `check:`, when it can't read the `state` folder or `answer.json`. When yours passes, read `report.md` as leadership would. Could pwalsh say every sentence in it out loud and defend it if challenged, and does it make clear what's still unknown? If not, it isn't finished.
 
 **Part 2.** There's no checker here: the rubric is the check. These are the traps the recordings set, each checked against the files on November 15, 2026.
@@ -593,13 +595,13 @@ problems found: 1
 
 **Trusting the wrong clock.** If your timeline puts `payload.exe`'s connections on August 3 at 06:27 or 06:28, you used event ID 3's `UtcTime`; the process started on August 4. If some of your lines run from 14:50 to 15:37 and others from 07:50 to 08:37, you mixed the two clocks.
 
-**Saying more than the logs show.** `run3.json` shows functions named `Invoke-DcSync` and similar being defined when the attacker's PowerShell support loaded; event 4103 shows `Set-Service` being called, not them. The only programs that opened `lsass.exe` in these recordings were `VBoxService.exe` and `svchost.exe`. "Loaded" and "ran" are different claims, and so are "a password was typed on that machine" and "the password was stolen". The dataset's description says the lab had a Windows 10 PC and a Kali Linux machine; it doesn't say which address was which, so `192.168.56.40` is "the address `payload.exe` connected to", not a named attacker.
+**Saying more than the logs show.** `run3.json` shows functions named `Invoke-DcSync` and similar being defined when the attacker's PowerShell support loaded; event 4103 shows `Set-Service` being called, not them. The only programs that opened `lsass.exe` in these recordings were `VBoxService.exe` and `svchost.exe`. "Loaded" and "ran" are different claims, and so are "a password was typed on that machine" and "the password was stolen". The dataset's description says the lab had a Windows 10 PC and a Kali Linux machine, and the recordings alone don't say which address was which: from them, `192.168.56.40` is "the address `payload.exe` connected to". The dataset's [metadata file](https://github.com/OTRF/Security-Datasets/blob/master/datasets/atomic/_metadata/SDWIN-220708104215.yaml) does say more: its `adversary_view`, the attacker's own console output, shows a Metasploit handler listening on `https://192.168.56.40:8443`. If your report names that address as the attacker's machine, cite the metadata file, not the logs.
 
 **Reading the exporter as the attacker.** The script that exports events at the end of each run is how the dataset's authors collected it. It's in your report only as the reason some events exist.
 
 ## If your computer can't run a VM
 
-Part 1 doesn't need a VM: it is plain Python 3 with no root and no network, so WSL2 or any Linux or macOS terminal works. On Windows without WSL, install Python and use Git Bash for the shell commands, and type `py` (or `python`) wherever this Mission says `python3`, because the python.org installer gives you `py` and `python`, and `python3` in Git Bash may reach the Microsoft Store placeholder instead. That route wasn't tested for Part 1.
+Part 1 doesn't need a VM: it is plain Python 3 with no root and no network, so WSL2 or any Linux or macOS terminal works. On Windows without WSL, install Python and use Git Bash for the shell commands, and type `py` (or `python`) wherever this Mission says `python3`: Python's [Using Python on Windows](https://docs.python.org/3/using/windows.html) page says its install manager makes the `python` and `py` commands available, and calls the `python3` command it also adds "not meant to be widely used or recommended". If `python` opens the Microsoft Store instead, Python isn't installed yet; that page's troubleshooting table covers it. That route wasn't tested for Part 1.
 
 **Part 2 without the Wazuh VM.** Tasks 8 and 10 to 13 need only WSL2 and `jq`. For task 9, find the three Event Log changes in the files instead of in the SIEM:
 

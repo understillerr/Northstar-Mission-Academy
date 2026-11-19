@@ -214,7 +214,7 @@
         "options": [
           "Close every sign-in on every side first, then revoke",
           "Revoke first, then reset, then disable",
-          "Reset the password first, on every side",
+          "Any order works, as long as every step is done",
           "Do the cloud side first, then on-premises"
         ],
         "answer": 0,

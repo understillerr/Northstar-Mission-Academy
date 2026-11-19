@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Portal01's three nightly backups on a timeline: November 3 and 4 before the earliest known attacker activity at 08:43 on November 4, November 5 after it and holding the four attacker items, so November 4 at 02:00 is the restore point, 6 hours 43 minutes earlier</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="900" height="330" fill="#ffffff"/>
+<text x="450.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Choosing portal01's restore point</text>
+<line x1="60" y1="200" x2="840.0" y2="200" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="138.0" y1="194" x2="138.0" y2="206" stroke="#475467" stroke-width="1"/>
+<text x="138.0" y="224" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Nov 3 00:00</text>
+<line x1="450.0" y1="194" x2="450.0" y2="206" stroke="#475467" stroke-width="1"/>
+<text x="450.0" y="224" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Nov 4 00:00</text>
+<line x1="762.0" y1="194" x2="762.0" y2="206" stroke="#475467" stroke-width="1"/>
+<text x="762.0" y="224" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Nov 5 00:00</text>
+<rect x="155.0" y="191" width="18" height="18" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="164.0" y="172" font-size="12" text-anchor="middle" font-weight="bold" fill="#067647">02:00 backup</text>
+<text x="164.0" y="156" font-size="12" text-anchor="middle" font-weight="normal" fill="#067647">no known IOCs</text>
+<rect x="467.0" y="191" width="18" height="18" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="476.0" y="172" font-size="12" text-anchor="middle" font-weight="bold" fill="#067647">02:00 backup</text>
+<text x="476.0" y="156" font-size="12" text-anchor="middle" font-weight="normal" fill="#067647">no known IOCs</text>
+<rect x="779.0" y="191" width="18" height="18" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="788.0" y="172" font-size="12" text-anchor="middle" font-weight="bold" fill="#b42318">02:00 backup</text>
+<text x="788.0" y="156" font-size="12" text-anchor="middle" font-weight="normal" fill="#b42318">all four IOCs</text>
+<line x1="563.3166666666667" y1="120" x2="563.3166666666667" y2="236" stroke="#b42318" stroke-width="3"/>
+<text x="563.3166666666667" y="112" font-size="12" text-anchor="start" font-weight="bold" fill="#b42318">08:43 earliest attacker activity found (low confidence)</text>
+<line x1="478.0" y1="250" x2="561.3166666666667" y2="250" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<text x="519.6583333333333" y="268" font-size="12" text-anchor="middle" font-weight="bold" fill="#067647">6:43</text>
+<text x="476.0" y="290" font-size="12" text-anchor="middle" font-weight="bold" fill="#067647">restore from here</text>
+<line x1="86.0" y1="120" x2="86.0" y2="236" stroke="#b54708" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="92.0" y="258" font-size="12" text-anchor="start" font-weight="normal" fill="#b54708">Try it Part 2: start 20:00 Nov 2,</text>
+<text x="92.0" y="272" font-size="12" text-anchor="start" font-weight="normal" fill="#b54708">so every backup is after it</text>
+<text x="450" y="318" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Anything written after the restore point has to be recovered another way.</text>
+</svg>
