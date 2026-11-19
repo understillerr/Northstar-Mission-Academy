@@ -1,0 +1,87 @@
+# One job on purpose: GitHub bills every job rounded up to a whole minute, and the
+# whole suite (test_all.py + both jsdom smoke tests) runs in about 25 s. Splitting it
+# into parallel jobs would multiply billed minutes and barely shorten feedback.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 9 * * 1'   # Mondays 02:17 Arizona time: full checkout, catches anything the fast path skips
+  workflow_dispatch:
+    inputs:
+      full_checkout:
+        description: Check out the whole repository (including _authoring/tools/lab)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true   # a newer push to the same branch makes the older run pointless
+
+jobs:
+  test_all:
+    name: test_all
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      FULL: ${{ github.event_name == 'schedule' || inputs.full_checkout == true }}
+    steps:
+      # The suite reads everything except _authoring/tools/lab (91 MB of lab scratch and
+      # datasets); its one dependency there, mission6-seed0, is kept. Blobless + sparse
+      # skips downloading the rest. Scheduled and full_checkout runs take everything.
+      - name: Check out (sparse)
+        if: env.FULL != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/_authoring/tools/lab/
+            /_authoring/tools/lab/mission6-seed0/
+          persist-credentials: false
+
+      - name: Check out (full)
+        if: env.FULL == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Widen when unsure: if any check now refers to a lab path other than
+      # mission6-seed0, the sparse checkout could make that check pass with nothing to
+      # check. Restore the full tree instead of guessing.
+      - name: Widen checkout if tests reference other lab paths
+        if: env.FULL != 'true'
+        run: |
+          cd _authoring/tools
+          if grep -rnE "(\.\.|tools|TOOLS)['\"/, ]+['\"]?lab['\"/]" build/*.py build/*.js phase1 curriculum render \
+               | grep -v mission6-seed0; then
+            echo "::warning::Checks reference other _authoring/tools/lab paths; using a full checkout"
+            git sparse-checkout disable
+          fi
+
+      - name: Tool versions
+        run: python3 --version && node --version
+
+      - name: test_all.py (map, lessons, render, package, app, release)
+        working-directory: _authoring/tools/build
+        run: python3 test_all.py
+
+      - name: Install pinned jsdom
+        working-directory: _authoring/tools/build
+        run: npm ci --no-audit --no-fund
+
+      # Neither script sets a failing exit code on a FAIL line, so the step checks their output.
+      - name: App DOM smoke tests (jsdom)
+        working-directory: _authoring/tools/build
+        shell: bash   # explicit shell adds -o pipefail, so a crash before tee still fails the step
+        run: |
+          node app_dom_smoke.js "$GITHUB_WORKSPACE" | tee /tmp/dom.json
+          node -e 'const r=JSON.parse(require("fs").readFileSync("/tmp/dom.json","utf8").trim().split("\n").pop()); if (r.fatal || r.errors.length || r.passed!==r.total) { console.error("app_dom_smoke failed"); process.exit(1) }'
+          node app_tables_dom_smoke.js "$GITHUB_WORKSPACE" | tee /tmp/tables.txt
+          grep -qx 'errors: \[\]' /tmp/tables.txt && ! grep -q '^FAIL' /tmp/tables.txt

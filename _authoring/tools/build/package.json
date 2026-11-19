@@ -1,0 +1,7 @@
+{
+  "name": "northstar-build-tools",
+  "private": true,
+  "description": "Pinned jsdom for app_dom_smoke.js and app_tables_dom_smoke.js (run: npm ci, then node <script> <course root>)",
+  "engines": { "node": ">=18" },
+  "devDependencies": { "jsdom": "24.1.3" }
+}
