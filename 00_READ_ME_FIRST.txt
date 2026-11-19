@@ -14,7 +14,7 @@ Roadmap: the home page. Every part and module with its lessons and Mission, and 
 Lesson pages: each section is its own card. Key terms are highlighted where the lesson first uses them (hover for the definition). Common mistakes and Try it are marked. Check your answers stays hidden until you open it. Mark a lesson as read at the bottom.
 Mission pages: the Mission brief, with the hand-in section marked.
 Portfolio: the capstone projects and every module's Mission hand-in.
-Library: challenges, the lab toolkit and the reference library.
+Library: the lab toolkit and the reference library.
 Glossary and Flashcards: every key term from every lesson, with the lesson that teaches it.
 Search: the box at the top searches lessons, Missions, capstones and the glossary.
 Progress & backup: lessons read per module; save to the course folder, export and import a backup file, download the old app's records.
@@ -25,7 +25,6 @@ Progress (lessons read, your lesson notes, Mission attempts) is kept in this bro
 
 FOLDERS
 02_Capstones: portfolio projects
-03_Challenges: CTF exercises
 04_Lab_Toolkit: lab files and kits the lessons and Missions use
 05_Reference_Library: lab setup guides, sources and reference pages
 06_My_Work: your saved work, one hand-in folder per module, progress.json, and templates

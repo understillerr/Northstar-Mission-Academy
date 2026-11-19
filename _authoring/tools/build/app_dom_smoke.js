@@ -94,6 +94,15 @@ vc.on('error', e => errs.push('console.error: ' + e));
   formOf(MB.id).querySelector('[data-action="quiz-submit"]').click();
   const mt = JSON.parse(w.localStorage.getItem('northstar-progress-v4')).modules['1'].test;
   R.push(['S4 module test saved (all wrong = 0%) with explanations', mt && mt.best === 0 && mt.attempts === 1 && formOf(MB.id).querySelectorAll('.explain').length === MB.items.length]);
+  // Audit November 19, 2026: a save by another window (storage event) is adopted, so this window does not overwrite it.
+  const other = JSON.parse(w.localStorage.getItem('northstar-progress-v4'));
+  other.lessons['careers'] = { read: true };
+  w.dispatchEvent(new w.StorageEvent('storage', { key: 'northstar-progress-v4', newValue: JSON.stringify(other) }));
+  d.querySelector('[data-action="toggle-read"]') || await go('#lesson/cia-and-risk');
+  await go('#lesson/cia-and-risk');
+  d.querySelector('[data-action="toggle-read"]').click();
+  const after = JSON.parse(w.localStorage.getItem('northstar-progress-v4')).lessons;
+  R.push(['storage event: the other window\'s lesson survives the next change here', !!(after['careers'] && after['careers'].read) && /another window/.test(d.getElementById('status').textContent) === false]);
   console.log(JSON.stringify({ results: R.filter(r => !r[1]).map(r => r[0]), passed: R.filter(r => r[1]).length, total: R.length, errors: errs.slice(0, 10) }));
   w.close();
 })().catch(e => { console.log(JSON.stringify({ fatal: e.stack })); });

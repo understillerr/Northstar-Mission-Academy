@@ -18,7 +18,6 @@
   const ATTEMPT_STATUS = ['started', 'handed-in'];
   const SEARCH_ROOTS = ['08_Lessons/', '02_Capstones/'];
   const LIBRARY_GROUPS = [
-    ['Challenges', '03_Challenges/'],
     ['Lab toolkit', '04_Lab_Toolkit/'],
     ['Reference library', '05_Reference_Library/']
   ];
@@ -907,7 +906,7 @@
 
   function docCrumbTrail(key) {
     const top = key.split('/')[0];
-    const group = { '02_Capstones': ['Portfolio', 'portfolio'], '03_Challenges': ['Library', 'library'], '04_Lab_Toolkit': ['Library', 'library'], '05_Reference_Library': ['Library', 'library'], '08_Lessons': ['Roadmap', 'home'] }[top];
+    const group = { '02_Capstones': ['Portfolio', 'portfolio'], '04_Lab_Toolkit': ['Library', 'library'], '05_Reference_Library': ['Library', 'library'], '08_Lessons': ['Roadmap', 'home'] }[top];
     if (key.indexOf('/Lab_Setup/') > 0) return [['PC & lab setup', 'lab']];
     return group ? [group] : [['Roadmap', 'home']];
   }
@@ -943,7 +942,7 @@
 
   views.library = function (ctx) {
     const A = ctx.idx.A;
-    let h = '<header class="page-head"><p class="kicker">Library</p><h1>Challenges, lab toolkit and references</h1><p>Linked as they are. Lab tool guides are under PC &amp; lab setup.</p></header>';
+    let h = '<header class="page-head"><p class="kicker">Library</p><h1>Lab toolkit and references</h1><p>Linked as they are. Lab tool guides are under PC &amp; lab setup.</p></header>';
     for (const g of LIBRARY_GROUPS) {
       const keys = docsUnder(A, g[1]).filter(function (k) { return k.indexOf('/Lab_Setup/') < 0; });
       h += '<section class="card"><h2>' + esc(g[0]) + '</h2><ul class="doclist">' + keys.map(function (k) { return '<li>' + link(docRoute(k), esc(A.docs[k].title)) + '</li>'; }).join('') + '</ul></section>';
@@ -1461,6 +1460,13 @@
       if (mk && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (pinned === mk) hidePop(); else showPop(mk, true); }
     });
     win.addEventListener('hashchange', function () { render(); });
+    // Audit November 19, 2026: another window of the course saved progress (windows of one browser profile share this
+    // storage). Take its copy, so the next change here does not overwrite that window's work with an older record.
+    win.addEventListener('storage', function (e) {
+      if (e.key !== PROGRESS_KEY) return;
+      try { progress = cleanProgress(JSON.parse(e.newValue || 'null'), idx); } catch (err) { return; }
+      say('Progress updated from another window of the course.'); render(true);
+    });
     render();
   }
 

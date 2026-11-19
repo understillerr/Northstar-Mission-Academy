@@ -36,11 +36,12 @@ One command does everything: `python test_all.py` (map, lessons, render, package
   - `build/lesson_paths.json` records every path a lesson has had; renumbered lessons keep old paths through `documentAliases`.
   - Never deletes files; stale files in 08_Lessons are reported (exit code 2).
 - `test_lessons.py`: 17 tests of every lesson against the map and the Lesson Standard.
+- `review_status.py`: prints each module's Phase 4 review state (NOT STARTED, IN REVIEW, OPEN, FOR OWNER, READY, SIGNED OFF), derived from lesson statuses and `reviews/phase4/` records. Writes nothing. Added by the November 19, 2026 audit, with two ReviewRecords tests (sign-off order; VERIFY LATER must be none).
 - `lessonlib.py`: shared map, path and front-matter helpers (no third-party packages).
 - App entry points: Portfolio page button "Course map (new lessons)"; search type "Lessons" covers 08_Lessons.
 
 ## tools/lab/
-Namespace lab helpers for writing networking lessons with real output and no root (`nslab.sh`, `pcapture.py`, `pcapture_vlan.py`). See `tools/lab/README.md`.
+Namespace lab helpers for writing networking lessons with real output and no root (`nslab.sh`, `pcapture.py`, `pcapture_vlan.py`). See `tools/lab/README.md`. Run output, venvs and scratch homes never go in this folder (use ~ on the device VM); the audit removed about 2 GB of old run output from the `*-wip` folders on November 19, 2026 (list in `reviews/audit-2026-11-19-backup/DELETED-lab-scratch.txt`).
 
 ## Quiz file format (Phase 3 S4; rules and validation in tools/build/quizlib.py)
 Beside its lesson as `<file id>-<lesson id>.quiz.json`:

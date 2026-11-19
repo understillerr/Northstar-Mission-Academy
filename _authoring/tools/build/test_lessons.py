@@ -517,6 +517,15 @@ def record_problems(text):
     extra = sorted(set(seen) - set(range(1, REVIEW_CHECKS + 1)))
     if extra:
         out.append('check numbers outside 1..%d: %s' % (REVIEW_CHECKS, extra))
+    # Audit November 19, 2026: REVIEW-CHECKLIST says a lesson with a VERIFY LATER open cannot be signed off; now tested.
+    vl = [i for i, ln in enumerate(lines) if ln.startswith('VERIFY LATER:')]
+    if len(vl) != 1:
+        out.append('needs exactly one "VERIFY LATER:" line (found %d)' % len(vl))
+    else:
+        rest = lines[vl[0]][len('VERIFY LATER:'):].strip()
+        nxt = lines[vl[0] + 1] if vl[0] + 1 < len(lines) else ''
+        if rest.lower().rstrip('.') != 'none' or nxt.startswith('- '):
+            out.append('VERIFY LATER is not "none"')
     body = [ln for ln in lines if ln.strip()]
     m = RECORD_OWNER.match(body[-1]) if body else None
     if not m or not _iso_ok(m.group(1)):
@@ -540,7 +549,7 @@ def lesson_record_problems(fm, reviews_dir):
 GOOD_RECORD = '\n'.join(['REVIEW RECORD cia-and-risk', 'DATE: 2026-11-20', 'CHECK 1: PASS 4 facts, sources below',
                          'CHECK 2: FIXED Part 3 expected output corrected', 'CHECK 3: PASS', 'CHECK 4: PASS',
                          'CHECK 5: PASS Mission 1 seed 4242', 'CHECK 6: PASS nothing carried', 'FIXES:', '- Part 3 output',
-                         'SOURCES:', '- https://example.invalid/page', '', 'OWNER: yes 2026-11-21', ''])
+                         'SOURCES:', '- https://example.invalid/page', 'VERIFY LATER: none', '', 'OWNER: yes 2026-11-21', ''])
 
 
 class ReviewRecords(unittest.TestCase):
@@ -554,6 +563,21 @@ class ReviewRecords(unittest.TestCase):
             probs += lesson_record_problems(fm, REVIEWS_DIR)
         self.assertEqual(n, len(LESSONS))
         self.assertEqual(probs, [])
+
+    def test_signoff_order(self):
+        """Audit November 19, 2026: the hand-off rule "one module at a time, only when every earlier module's lessons are
+        already status: reviewed", as a test. Reviewed or published lessons form whole modules, in course-map order."""
+        by_module = {}
+        for l in LESSONS:
+            by_module.setdefault(l['module']['number'], []).append(L.read_lesson(os.path.join(L.LESSONS_DIR, L.source_rel(l)))[0]['status'])
+        order = list(dict.fromkeys(l['module']['number'] for l in LESSONS))
+        done = [all(s in ('reviewed', 'published') for s in by_module[n]) for n in order]
+        for n in order:
+            st = by_module[n]
+            self.assertTrue(all(s == 'draft' for s in st) or all(s in ('reviewed', 'published') for s in st),
+                            'Module %s is partly signed off: %s' % (n, st))
+        for i in range(1, len(order)):
+            self.assertFalse(done[i] and not done[i - 1], 'Module %s is signed off before Module %s' % (order[i], order[i - 1]))
 
     def test_records_name_real_lessons(self):
         if not os.path.isdir(REVIEWS_DIR):
@@ -600,6 +624,8 @@ class ReviewRecords(unittest.TestCase):
                 'check 7 extra': GOOD_RECORD.replace('CHECK 6: PASS nothing carried', 'CHECK 6: PASS\nCHECK 7: PASS'),
                 'result word not allowed': GOOD_RECORD.replace('CHECK 3: PASS', 'CHECK 3: PASSED'),
                 'no DATE line': GOOD_RECORD.replace('DATE: 2026-11-20\n', ''),
+                'no VERIFY LATER line': GOOD_RECORD.replace('VERIFY LATER: none\n', ''),
+                'VERIFY LATER open': GOOD_RECORD.replace('VERIFY LATER: none', 'VERIFY LATER:\n- a date not yet checked'),
             }
             for name, text in bad.items():
                 record(text)

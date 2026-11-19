@@ -25,17 +25,12 @@ total = 0
 broken = []
 
 
-VCS_FILES = {'.gitignore', '.gitattributes', '.pre-commit-config.yaml'}
-
-
 def package_walk():
     """os.walk('.') without descending into _authoring (authoring source, not part of the learner package; every
     check skipped its files anyway, but walking it cost about 2 of verify's 2.5 minutes)."""
     for r, ds, fs in os.walk('.'):
         if r == '.':
-            # Repository and CI metadata (git, GitHub Actions) are not part of the learner package either.
-            ds[:] = [d for d in ds if d not in ('_authoring', '.git', '.github')]
-            fs = [f for f in fs if f not in VCS_FILES]
+            ds[:] = [d for d in ds if d != '_authoring']
         yield r, ds, fs
 
 

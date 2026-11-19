@@ -24,3 +24,6 @@ __pycache__/
 *venv*/
 .venv/
 node_modules/
+
+# Large downloaded source data (55 MB, re-downloadable; over GitHub's 50 MB warning)
+_authoring/tools/lab/m19lab-wip/sources/l2/attack/enterprise-attack.json
