@@ -1,0 +1,3 @@
+# Byte-exact checkout on every OS. The SHA256 manifest and content hashes pin
+# CRLF/LF bytes, so git must never convert line endings (core.autocrlf on Windows).
+* -text

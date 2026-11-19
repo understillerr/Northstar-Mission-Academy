@@ -1,6 +1,4 @@
-# Built launcher and Windows folder metadata
-*.exe
-desktop.ini
+# Windows folder metadata (the root desktop.ini is pinned in the manifest and tracked)
 Thumbs.db
 
 # Personal progress (folder templates stay tracked)
