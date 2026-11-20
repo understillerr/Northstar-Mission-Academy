@@ -119,7 +119,7 @@
         "prompt": "S-009 was crypto-erased and verified with empty key slots. Why does the checker still flag it?",
         "options": [
           "It held plaintext from before encryption began",
-          "Its key slots can be restored from the header",
+          "Its certificate repeats the number given to L-042",
           "Crypto erase is not a NIST sanitization method",
           "It was erased after its custody gap closed"
         ],

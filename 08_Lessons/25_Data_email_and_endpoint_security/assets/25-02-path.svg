@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="560" viewBox="0 0 940 560" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The path the research data took in the worked examples and what each control did. Roles: jlee reads through the research_read group, portal_export holds SELECT on study, participant and score only, so its SELECT star and its email query were refused. Row security: with one policy per role, jlee and portal_export see S1=3, the S2 analyst S2=2, and labadmin, a superuser, sees both; a policy keyed to the session setting app.study let the client choose either study. Export: portal_export's copy of the three S1 rows was recorded in a manifest with its SHA-256, and pg_dump refused both accounts. DLP on the outbound queue: m2 blocked by all three detectors, m3 blocked by exact data match after the fingerprint missed, m4 a notification, m5 in base64 allowed because the model decodes nothing, m6 a false positive notification, m1 internal and allowed</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="560" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Where the export is controlled, from the database to the mail gateway</text>
+<rect x="20" y="54" width="280" height="120" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="160.0" y="92.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">roles and grants</text>
+<text x="160.0" y="110.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">jlee: via research_read</text>
+<text x="160.0" y="128.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">portal_export: 3 columns only</text>
+<text x="160.0" y="146.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">SELECT * / email: refused</text>
+<rect x="330" y="54" width="280" height="120" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="470.0" y="92.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">row security</text>
+<text x="470.0" y="110.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">jlee, portal_export: S1=3</text>
+<text x="470.0" y="128.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">s2_analyst: S2=2; labadmin: both</text>
+<text x="470.0" y="146.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">app.study policy: client picks</text>
+<rect x="640" y="54" width="280" height="120" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="780.0" y="92.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">export with manifest</text>
+<text x="780.0" y="110.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">\copy as portal_export: 3 rows</text>
+<text x="780.0" y="128.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">sha256 ed6e29ff1483...</text>
+<text x="780.0" y="146.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">pg_dump: refused both roles</text>
+<line x1="300" y1="114" x2="328" y2="114" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="610" y1="114" x2="638" y2="114" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="780" y1="174" x2="780" y2="206" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="470" y="224" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">DLP on the outbound queue (fingerprint, exact data match, pattern)</text>
+<rect x="20" y="240" width="900" height="38" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="40" y="265" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">m1</text>
+<text x="90" y="265" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">jlee -&gt; stats@lab.test</text>
+<text x="430" y="265" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">ALLOW</text>
+<text x="520" y="265" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">-</text>
+<rect x="20" y="286" width="900" height="38" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="40" y="311" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">m2</text>
+<text x="90" y="311" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">nightly export -&gt; partner</text>
+<text x="430" y="311" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">BLOCK</text>
+<text x="520" y="311" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">fingerprint, edm=3, pattern</text>
+<rect x="20" y="332" width="900" height="38" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="40" y="357" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">m3</text>
+<text x="90" y="357" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">trimmed copy -&gt; partner</text>
+<text x="430" y="357" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">BLOCK</text>
+<text x="520" y="357" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">edm=2, pattern (fingerprint missed)</text>
+<rect x="20" y="378" width="900" height="38" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="40" y="403" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">m4</text>
+<text x="90" y="403" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">dana -&gt; irb@example.net</text>
+<text x="430" y="403" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">NOTIFY</text>
+<text x="520" y="403" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">edm=1, pattern</text>
+<rect x="20" y="424" width="900" height="38" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="40" y="449" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">m5</text>
+<text x="90" y="449" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">export in base64 -&gt; partner</text>
+<text x="430" y="449" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">ALLOW</text>
+<text x="520" y="449" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">nothing decoded, nothing found</text>
+<rect x="20" y="470" width="900" height="38" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="40" y="495" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">m6</text>
+<text x="90" y="495" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">dummy IDs -&gt; vendor</text>
+<text x="430" y="495" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">NOTIFY</text>
+<text x="520" y="495" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">pattern only (false positive)</text>
+<text x="470" y="534" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Green: the control did its job; amber: someone reviews it; red: m5 left in base64, limited only by the grants and row security.</text>
+</svg>

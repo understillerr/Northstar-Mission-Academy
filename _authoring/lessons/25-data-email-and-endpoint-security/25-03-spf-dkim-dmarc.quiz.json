@@ -16,7 +16,7 @@
       },
       {
         "type": "choice",
-        "prompt": "What would have happened to msg2 if Kestrel had not signed it?",
+        "prompt": "In the lab's evaluation, what would have happened to msg2 if Kestrel had not signed it?",
         "options": [
           "DMARC passes on SPF alone",
           "The message is quarantined, not rejected",
@@ -80,7 +80,7 @@
       },
       {
         "type": "fill",
-        "prompt": "What SPF result does the spoof get?",
+        "prompt": "What SPF result does the spoof get? Type the word that follows spf= in its Authentication-Results line.",
         "accepted": [
           "none",
           "spf=none"
@@ -144,7 +144,7 @@
         "prompt": "Why did DKIM fail?",
         "options": [
           "The subject is a signed header",
-          "The list host has no DKIM key",
+          "The signature's x= expiry had passed",
           "The body was re-encoded in transit",
           "The selector changed in Part 2"
         ],

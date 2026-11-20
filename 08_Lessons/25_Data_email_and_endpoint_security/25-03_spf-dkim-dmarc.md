@@ -70,7 +70,7 @@ How does a receiver find the record? It asks first for `_dmarc.` plus the From d
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m25lab/mail if it is not there yet and work in it
 mkdir -p ~/m25lab/mail && cd ~/m25lab/mail
@@ -233,7 +233,7 @@ no lab servers running
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/mail
@@ -356,7 +356,7 @@ How these blocks work: `. ./dns.sh` runs dns.sh inside the current block (the do
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/mail
@@ -591,7 +591,7 @@ Moving straight to `reject` risks blocking your own legitimate mail from service
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so sed reads the [a-z] range byte by byte and any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/mail
@@ -660,6 +660,10 @@ The report shows exactly what lab.test's owner needs: one source passing aligned
 
 `report.py` writes a simplified sample of the format: RFC 9990 writes `begin` and `end` as seconds since January 1, 1970 UTC (Unix time), not as dates, and requires each DKIM result to name its selector. `report.py` does neither, so don't use its XML as a template.
 
+The picture puts the three messages' verdicts side by side and shows what lab.test's policy did with the spoof.
+
+![How SPF, DKIM and DMARC judged the three messages of the worked example. msg1 from lab.test's own server: SPF pass for lab.test, DKIM pass with d=lab.test, both aligned with From lab.test, DMARC pass. msg2, Kestrel's invoice relayed through a list host: SPF fail because the list host is not in Kestrel's SPF, DKIM pass with d=kestrel-lab.example, aligned with From, so DMARC passes even under p=reject. msg3, the spoof from 203.0.113.77: SPF fail, no DKIM signature, DMARC fail. DMARC passes when SPF or DKIM passes for a domain aligned with the From domain. With lab.test at p=none the spoof was delivered; at p=quarantine it went to spam and at p=reject it was refused, while msg1 and msg2 stayed normal](assets/25-03-verdicts.svg)
+
 ### Check your understanding
 
 1. msg2 failed SPF but passed DMARC under `p=reject`. Which identifier passed, why was it aligned, and what would have happened if Kestrel had not signed?
@@ -695,7 +699,7 @@ Do: lab.test sets `sp=reject` for subdomains while its own policy stays `p=none`
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/mail
@@ -745,7 +749,7 @@ Do: the block publishes a new selector `sel2`, deletes `sel1` too early, re-sign
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/mail
@@ -809,7 +813,7 @@ Do: a mailing list adds `[kestrel-list]` to the subject of Kestrel's invoice bef
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/mail
@@ -882,7 +886,7 @@ If it differs: if your note moves straight to `reject` on the strength of one da
 
 ## Sources and further reading
 
-Sources checked November 13, 2026. The zones, keys, messages and addresses are made-up teaching data, and `mailauth.py` and `dkimv.py` are teaching models checked against the reference libraries, not mail server software.
+Sources checked as of November 19, 2026 (Module 25 review; first checked November 13, 2026). The zones, keys, messages and addresses are made-up teaching data, and `mailauth.py` and `dkimv.py` are teaching models checked against the reference libraries, not mail server software.
 
 - Google, [New Gmail protections for a safer, less spammy inbox](https://blog.google/products/gmail/gmail-security-authentication-spam-protection/) (Neil Kumaran, October 3, 2023): bulk senders over 5,000 messages a day, strong authentication, one-click unsubscribe and a spam rate threshold from February 2024, and Yahoo's statement.
 - Microsoft, [Strengthening Email Ecosystem: Outlook's New Requirements for High-Volume Senders](https://techcommunity.microsoft.com/blog/outlook/strengthening-email-ecosystem-outlook%E2%80%99s-new-requirements-for-high%E2%80%90volume-senders/4399730) (April 2, 2025, updated April 30, 2025): SPF, DKIM and DMARC for senders over 5,000 messages a day.

@@ -60,7 +60,7 @@ The SQL creates a group `research_read` (`NOLOGIN`), puts jlee and the S2 analys
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m25lab/db if it is not there yet and work in it
 mkdir -p ~/m25lab/db && cd ~/m25lab/db
@@ -154,7 +154,7 @@ Only `labadmin`, the setup account, is a superuser and bypasses row security; no
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so sed reads \S byte by byte and any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder, load the helpers, empty the server log (: > pg.log) and start the server
 cd ~/m25lab/db && . ./pg.sh && : > pg.log && pgstart
@@ -199,7 +199,7 @@ This block starts the same throwaway server with pgAudit loaded (`shared_preload
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so sed reads \S byte by byte and any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder, load the helpers and empty the server log
 cd ~/m25lab/db && . ./pg.sh && : > pg.log
@@ -254,7 +254,7 @@ The `count` helper in the block prints, for one role, how many rows of each stud
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder, load the helpers and start the server
 cd ~/m25lab/db && . ./pg.sh && pgstart
@@ -331,7 +331,7 @@ The export uses psql's `\copy`: the server runs the query with portal_export's p
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder, load the helpers and start the server
 cd ~/m25lab/db && . ./pg.sh && pgstart
@@ -419,7 +419,7 @@ All of them read text. Encrypted, encoded or photographed data passes unless som
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/db
@@ -503,6 +503,10 @@ NOTIFY m6 jlee -> vendor@example.net  pattern
 - m5 is the same export in base64, and this model catches nothing because it decodes nothing. Some real products would decode it and some would not, so whether it passes depends on the product; strong encryption would get past all of them.
 - m6 is a false positive: dummy IDs match the pattern and the keyword "subjects" but are not in the hashed list, so the stronger detector stays silent.
 
+The picture lines up the controls from this lesson's worked examples, from the database roles to the outbound queue.
+
+![The path the research data took in the worked examples and what each control did. Roles: jlee reads through the research_read group, portal_export holds SELECT on study, participant and score only, so its SELECT star and its email query were refused. Row security: with one policy per role, jlee and portal_export see S1=3, the S2 analyst S2=2, and labadmin, a superuser, sees both; a policy keyed to the session setting app.study let the client choose either study. Export: portal_export's copy of the three S1 rows was recorded in a manifest with its SHA-256, and pg_dump refused both accounts. DLP on the outbound queue: m2 blocked by all three detectors, m3 blocked by exact data match after the fingerprint missed, m4 a notification, m5 in base64 allowed because the model decodes nothing, m6 a false positive notification, m1 internal and allowed](assets/25-02-path.svg)
+
 ### Check your understanding
 
 5. m3 removed one row from the export. Which detector missed it, which caught it, and why?
@@ -537,7 +541,7 @@ Do: run the block. It starts the server, lists the participants each role can re
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder, load the helpers and start the server
 cd ~/m25lab/db && . ./pg.sh && pgstart
@@ -579,7 +583,7 @@ Do: someone edits one score in a copy of the export. The block copies the export
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/db
@@ -615,7 +619,7 @@ Do: jdoe types participant IDs in odd formats into an email to a partner. The bl
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/db
@@ -731,7 +735,7 @@ removed ~/m25lab/db
 
 ## Sources and further reading
 
-Sources checked November 13, 2026. The roles, rows, messages and DLP engine are made-up teaching data and models.
+Sources checked as of November 19, 2026 (Module 25 review; first checked November 13, 2026). The roles, rows, messages and DLP engine are made-up teaching data and models.
 
 - Mandiant (Google Cloud), [UNC5537 Targets Snowflake Customer Instances for Data Theft and Extortion](https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion) (June 10, 2024, updated June 17, 2024): stolen infostealer credentials, no MFA, unrotated passwords, no network allow lists, about 165 organizations notified, the SQL recon, staging and download steps, and no evidence of a breach of Snowflake's own environment.
 - PostgreSQL 16 documentation, [GRANT](https://www.postgresql.org/docs/16/sql-grant.html): column privileges, a column revoke not narrowing a table grant, PUBLIC and role membership.

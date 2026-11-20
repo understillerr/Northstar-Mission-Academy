@@ -72,7 +72,7 @@ A scan can propose a label from what it found. It cannot know context, so the ow
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m25lab/data if it is not there yet and work in it
 mkdir -p ~/m25lab/data && cd ~/m25lab/data
@@ -226,7 +226,7 @@ This scan is a teaching model, and real discovery tools go further. Microsoft Pu
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/data
@@ -307,7 +307,7 @@ Northstar's FAKE schedule keeps raw survey responses 90 days, exports 30 days an
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/data
@@ -377,7 +377,7 @@ The November 2 export would have been due on December 2, but the hold keeps it. 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/data
@@ -444,7 +444,7 @@ The new commands: `truncate -s 16M` makes an empty 16 MiB file, `mkfs.ext4 -F -q
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/data
@@ -517,7 +517,7 @@ A LUKS volume stores its volume key wrapped under each passphrase in key slots i
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so grep reads the [0-9] range and \s byte by byte and cryptsetup's messages stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/data
@@ -570,7 +570,7 @@ Sanitization is the last step of a media lifecycle that starts at issue: who had
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/data
@@ -642,6 +642,10 @@ FLAG L-051 issued -> returned -> sanitized -> verified
 
 L-042 is the clean case: encrypted from issue, crypto-erased, verified, certificate C-2027-001, then recycled. D-117 went to the recycler with no sanitization at all, after 46 days in the cage. S-009 had been in service since May 2024 but encrypted only from September 2026, so older plaintext may still sit on it and crypto erase is not acceptable: it needs Purge by another technique, or Destroy. That is the gap the SEC noted in 2022, encryption capability present but not turned on. L-051 sat at the front desk for 95 days before anyone sanitized it.
 
+The picture follows the research data through this lesson's worked examples: the control at each stage and what it found.
+
+![The research data's lifecycle as the worked examples followed it, with the control at each stage and what it found. Discover: the scan read seven files and proposed a label for each; two exports had no owner. Classify: the owner decides; dana raised two labels, jdoe was refused because finance is pwalsh's, and the unowned exports got no label. Minimize and retain: jlee's copy kept participant_id, q1 and q2 with the ID pseudonymized; the November 2 export is held by HOLD-2026-11-PORTAL and the November 12 export is past due with no owner to approve it. Delete is not sanitize: after debugfs rm, grep still found 2 lines in the image, and 0 after overwriting all 16 MiB. Sanitize and record: luksErase left no key slot, so the key no longer opened the volume; the media log check passed L-042 and flagged D-117, S-009 and L-051](assets/25-01-lifecycle.svg)
+
 ### Check your understanding
 
 5. After `debugfs rm`, the directory no longer listed `export.csv`. Why could `grep` still find both rows, and what finally removed them from the image?
@@ -676,7 +680,7 @@ Do: someone saves a contact list in a new `hr` folder. Create it and scan the sh
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/data
@@ -708,7 +712,7 @@ Do: run the retention evaluator for February 1, 2027. The `grep` keeps only the 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/data
@@ -740,7 +744,7 @@ Do: jlee now asks for each participant's site with q1, in a separate file. Run t
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/data
@@ -778,7 +782,7 @@ Do: a USB drive, D-201, held a note about a participant who withdrew consent. De
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/data
@@ -864,7 +868,7 @@ If it differs: if your method is crypto erase again, reread Cryptographic erase:
 
 ## Sources and further reading
 
-Sources checked November 13, 2026. The share, people, schedule, holds, drives and certificates are made-up teaching data, and the scripts are teaching models.
+Sources checked as of November 19, 2026 (Module 25 review; first checked November 13, 2026). The share, people, schedule, holds, drives and certificates are made-up teaching data, and the scripts are teaching models.
 
 - U.S. Securities and Exchange Commission, [Morgan Stanley Smith Barney to Pay $35 Million for Extensive Failures to Safeguard Personal Information of Millions of Customers](https://www.sec.gov/news/press-release/2022-168) (September 20, 2022): the moving company, resold devices, unencrypted data on recovered devices, the 42 missing servers, encryption capability not activated, the penalty and the settlement terms.
 - NIST, [SP 800-88 Rev. 2, Guidelines for Media Sanitization](https://csrc.nist.gov/pubs/sp/800/88/r2/final) (September 2025, supersedes Rev. 1 of December 2014): the definitions of sanitization, Clear, Purge and Destroy, decisions by confidentiality and reuse, multiple overwrite passes, flash media, cryptographic erase conditions (including long-lived data), verification, validation, certificate fields, the change log listing the removed media-specific tables, and the pointer to IEEE 2883 for techniques.

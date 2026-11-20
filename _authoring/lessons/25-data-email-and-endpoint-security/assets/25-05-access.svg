@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="520" viewBox="0 0 940 520" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How reported facts became access decisions in the worked examples, evaluated on January 6, 2027 at 12:00 UTC with unknown values failing. NS-LT-014, dana's laptop, passed every rule and was granted the research share. NS-LT-022, jlee's Mac, was not encrypted and was blocked. NS-LT-031, jdoe's laptop, ran build 22631 and last checked in 34 days earlier, past the 30-day validity period, and was blocked. THIS-WSL, the machine running the lab, showed no crypt device and had no agent, so lock, firewall, EDR and check-in were unknown, and it was blocked. Rules: OS at or above the lab minimum, encrypted, screen lock at most 15 minutes, firewall and EDR on desktops, check-in within 30 days, not jailbroken on phones. Only a compliant device reaches the research share</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="520" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Reported facts, the compliance rules, and the access decision</text>
+<text x="130" y="70" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">device (reported facts)</text>
+<text x="470" y="70" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">compliance (unknown fails)</text>
+<text x="800" y="70" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">research share</text>
+<rect x="20" y="86" width="220" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="130.0" y="110.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">NS-LT-014 dana</text>
+<text x="130.0" y="128.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">windows 10.0.26100</text>
+<line x1="240" y1="114" x2="318" y2="114" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="320" y="94" width="300" height="40" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="470" y="119" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">COMPLIANT</text>
+<line x1="620" y1="114" x2="698" y2="114" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<rect x="700" y="94" width="200" height="40" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="800" y="119" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">GRANT</text>
+<rect x="20" y="158" width="220" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="130.0" y="182.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">NS-LT-022 jlee</text>
+<text x="130.0" y="200.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">macos 15.6</text>
+<line x1="240" y1="186" x2="318" y2="186" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="320" y="166" width="300" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="470" y="191" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">encrypted=false</text>
+<line x1="620" y1="186" x2="698" y2="186" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="700" y="166" width="200" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="800" y="191" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">BLOCK</text>
+<rect x="20" y="230" width="220" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="130.0" y="254.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">NS-LT-031 jdoe</text>
+<text x="130.0" y="272.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">windows 10.0.22631</text>
+<line x1="240" y1="258" x2="318" y2="258" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="320" y="238" width="300" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="470" y="263" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">os, checkin_days=34</text>
+<line x1="620" y1="258" x2="698" y2="258" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="700" y="238" width="200" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="800" y="263" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">BLOCK</text>
+<rect x="20" y="302" width="220" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="130.0" y="326.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">THIS-WSL you</text>
+<text x="130.0" y="344.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">ubuntu 24.04, no agent</text>
+<line x1="240" y1="330" x2="318" y2="330" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="320" y="310" width="300" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="470" y="335" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">encrypted=false, 4 unknown</text>
+<line x1="620" y1="330" x2="698" y2="330" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="700" y="310" width="200" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="800" y="335" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">BLOCK</text>
+<rect x="20" y="386" width="900" height="112" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="470" y="410" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">the lab's own policy (comply.py); the two phones passed too</text>
+<text x="470" y="434" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">OS at or above the lab minimum; encrypted; screen lock at most 15 minutes;</text>
+<text x="470" y="454" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">firewall and EDR on (desktops); last check-in within 30 days; not jailbroken (phones)</text>
+<text x="470" y="482" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">A fact nobody reported counts as a failure, and a report older than 30 days is stale.</text>
+</svg>

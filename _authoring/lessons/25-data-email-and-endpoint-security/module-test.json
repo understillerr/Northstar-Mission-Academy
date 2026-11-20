@@ -31,12 +31,12 @@
       "type": "choice",
       "prompt": "A server disk held plaintext before its encryption was turned on. Is crypto erase enough?",
       "options": [
-        "No: Destroy it, or Purge by another technique",
         "Yes: erasing the keys covers all its data",
         "Yes, once the key slots are verified empty",
-        "No: overwrite it three times and reuse it"
+        "No: overwrite it three times and reuse it",
+        "No: Destroy it, or Purge by another technique"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Erasing the keys leaves the earlier plaintext readable.",
       "lesson": "data-lifecycle"
     },

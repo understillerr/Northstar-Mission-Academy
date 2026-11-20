@@ -51,8 +51,8 @@ The team uses five devices that the organization knows about: three corporate la
 How much an MDM sees depends on who owns the device and how it was enrolled. Microsoft's page for device users spells it out for Intune:
 
 - Always visible: device owner, name, serial number, model, manufacturer, OS version and IMEI (the phone's hardware identity number).
-- Corporate devices: all installed apps, the full phone number and, for a lost device, its location. On corporate Windows devices, admins can also query processes, registry entries, event logs and file names.
-- Personal devices: only the managed (work) apps, the last four digits of the phone number and no location.
+- Corporate devices: all installed apps and the full phone number (on a corporate Android device with a work profile, only the apps in the work profile and the last four digits) and, for a lost device, its location. On corporate Windows devices, admins can also query processes, registry entries, event logs and file names.
+- Personal devices: the managed (work) apps, the last four digits of the phone number and no location. Microsoft adds that some configurations let an organization see more than the managed app inventory on a personal device.
 - Never visible on an enrolled device: call and browsing history, email and text messages, contacts, calendar, passwords, photos, and the content of documents the user created.
 
 Phones add enrollment types built for personal ownership. Apple's User Enrollment applies only a limited set of payloads (packages of settings) and restrictions, never manages the user's personal account, and cryptographically separates managed data, which belongs to a Managed Apple Account. Intune's page for it adds that it stores work data on a separate volume and does not collect the UDID (Apple's unique device identifier), serial number, IMEI or phone number, nor apps outside the managed volume. The admin actions listed are retire, delete, remote lock and sync. Android Enterprise's work profile is a separate container on the phone: IT manages the work apps and data in it and can wipe it alone, and Google states that app use in the personal profile stays private.
@@ -83,7 +83,7 @@ Compliance then feeds conditional access, the live per-request decision from [Pr
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m25lab/endpoint if it is not there yet and work in it
 mkdir -p ~/m25lab/endpoint && cd ~/m25lab/endpoint
@@ -162,7 +162,7 @@ NS-BY-002  dana   personal  android  15          COMPLIANT
 
 - NS-LT-014, dana's laptop, passes every rule.
 - NS-LT-022, jlee's Mac, meets the lab's OS minimum but is not encrypted. That is the Lifespan laptop.
-- NS-LT-031, jdoe's corporate laptop, fails twice. It runs Windows 11 Enterprise 23H2 (build 22631), and Microsoft's Windows 11 Enterprise and Education lifecycle page lists the end of servicing for 23H2 as November 11, 2026, so it gets no more security updates. The date depends on the edition: Home and Pro 23H2 ended a year earlier, on November 11, 2025. The lab's minimum, build 26100, is version 24H2, which Microsoft services for Enterprise and Education until October 13, 2027. Its last check-in was 34 days before the evaluation: from December 2 at 16:40 to January 6 at 12:00 is 34 days, 19 hours and 20 minutes, and the script counts whole days only. That is past the 30-day validity period. Its report may be true, but it is old.
+- NS-LT-031, jdoe's corporate laptop, fails twice. It runs Windows 11 Enterprise 23H2 (build 22631), and Microsoft's Windows 11 Enterprise and Education lifecycle page lists the end of servicing for 23H2 as November 10, 2026, so it gets no more security updates. The date depends on the edition: Home and Pro 23H2 ended a year earlier, on November 11, 2025. The lab's minimum, build 26100, is version 24H2, which Microsoft services for Enterprise and Education until October 12, 2027. Its last check-in was 34 days before the evaluation: from December 2 at 16:40 to January 6 at 12:00 is 34 days, 19 hours and 20 minutes, and the script counts whole days only. That is past the 30-day validity period. Its report may be true, but it is old.
 - The two phones pass. The firewall and EDR rules do not apply to them, and jailbreak does.
 
 How `comply.py` works: `rule()` takes a rule name, whether the rule applies to this platform, the reported value and a test. A `lambda` is a one-line function without a name, so `lambda v: v is True` is a test that answers True or False for a value `v`. A value of `None` (JSON `null`) means nobody reported it, and with `"unknown": "fail"` it is recorded as `name=unknown`. One shortcut to know before you copy this code: it fails unknowns only when that setting is exactly `fail`, so any other text, even a typo such as `Fail`, quietly lets them pass. A real evaluator should fail unless passing was chosen on purpose, for example by testing `!= 'pass'`. The check-in age is the difference between two times, and `.days` keeps whole days only. Each run also writes every verdict to `compliance.json`, replacing the previous file; `access.py` in the next example reads it.
@@ -180,7 +180,7 @@ The OS rule compares each device with the lab's minimum versions, nothing more. 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/endpoint
@@ -278,6 +278,10 @@ These lines are real, and honest about their limits:
 
 The access decisions follow: only dana's compliant laptop reaches the research share.
 
+The picture traces the two worked examples from reported facts through the lab's compliance rules to the access decision.
+
+![How reported facts became access decisions in the worked examples, evaluated on January 6, 2027 at 12:00 UTC with unknown values failing. NS-LT-014, dana's laptop, passed every rule and was granted the research share. NS-LT-022, jlee's Mac, was not encrypted and was blocked. NS-LT-031, jdoe's laptop, ran build 22631 and last checked in 34 days earlier, past the 30-day validity period, and was blocked. THIS-WSL, the machine running the lab, showed no crypt device and had no agent, so lock, firewall, EDR and check-in were unknown, and it was blocked. Rules: OS at or above the lab minimum, encrypted, screen lock at most 15 minutes, firewall and EDR on desktops, check-in within 30 days, not jailbroken on phones. Only a compliant device reaches the research share](assets/25-05-access.svg)
+
 ### Optional: check your own Windows PC
 
 These boxes are optional and read-only. They are not part of the lab, and their output is not shown here: what to expect comes from Microsoft's documentation, and your values will differ.
@@ -352,7 +356,7 @@ Every one of them waits for the device. Intune runs Retire at the next check-in,
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/endpoint
@@ -425,7 +429,7 @@ On January 7, 2027 at 18:40 UTC, jlee reports their corporate Mac lost on the wa
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/endpoint
@@ -501,7 +505,7 @@ Do: jdoe updates his laptop to build 10.0.26100 and it checks in on January 6 at
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/endpoint
@@ -542,7 +546,7 @@ Do: someone suggests treating unknown values as passing so the lab machine stops
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/endpoint
@@ -578,7 +582,7 @@ Do: on January 8, 2027 at 07:20 UTC, dana reports her personal Android phone sto
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/endpoint
@@ -647,20 +651,20 @@ If it differs: if you chose retire or a full wipe, reread "Personal devices: BYO
 
 ## Sources and further reading
 
-Sources checked November 13, 2026. The devices, requests and runbook are made-up teaching data and models; only the THIS-WSL facts are real.
+Sources checked as of November 19, 2026 (Module 25 review; first checked November 13, 2026). The devices, requests and runbook are made-up teaching data and models; only the THIS-WSL facts are real.
 
 - US Department of Health and Human Services, [Lifespan Pays $1,040,000 to OCR to Settle Unencrypted Stolen Laptop Breach](https://www.hhs.gov/about/news/2020/07/27/lifespan-pays-1040000-ocr-settle-unencrypted-stolen-laptop-breach.html) (July 27, 2020): the settlement amount, 20,431 people, unencrypted ePHI and the missing device controls.
 - US Department of Health and Human Services, [Lifespan Resolution Agreement and Corrective Action Plan](https://www.hhs.gov/sites/default/files/lifespan-ra-cap-signed.pdf) (signed by HHS June 26, 2020): the February 25, 2017 theft from a car in a public lot, the cached work email, the findings on encryption and device inventory, and the 90-day encryption report and 120-day MDM deployment.
 - NIST, [SP 800-124 Rev. 2, Guidelines for Managing the Security of Mobile Devices in the Enterprise](https://csrc.nist.gov/pubs/sp/800/124/r2/final) (May 2023): EMM and MDM, denying access to devices in an insecure state, MAM and privacy on personal devices, remote lock and wipe for lost devices, enterprise wipe, and not relying on remote wipe alone.
 - NIST, [SP 800-46 Rev. 2, Guide to Enterprise Telework, Remote Access, and Bring Your Own Device (BYOD) Security](https://csrc.nist.gov/pubs/sp/800/46/r2/final) (July 2016): untrusted external networks, tiered access for BYOD devices as an option, and loss and theft of telework devices.
 - Apple, [Apple security releases](https://support.apple.com/en-us/100100): macOS Sequoia 15.8.3 and iOS 18.7.12, November 9, 2026.
-- Microsoft Learn, [Windows 11 Enterprise and Education lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education): 23H2 end of servicing November 11, 2026 and 24H2 end of servicing October 13, 2027.
+- Microsoft Learn, [Windows 11 Enterprise and Education lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education): 23H2 end of servicing November 10, 2026 and 24H2 end of servicing October 12, 2027 (the page gives dates in Pacific time).
 - Microsoft Learn, [Windows 11 Home and Pro](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro) (Microsoft Lifecycle): 23H2 Home and Pro end of servicing November 11, 2025.
 - Ubuntu manual pages, [aa-status](https://manpages.ubuntu.com/manpages/noble/en/man8/aa-status.8.html) (Ubuntu 24.04): the `--enabled` option and what each exit status means.
 - systemd, [hostnamectl](https://www.freedesktop.org/software/systemd/man/latest/hostnamectl.html): the `--json` output and the chassis types, including `vm` and `container` for systems without a physical chassis.
 - Android Open Source Project, [File-based encryption](https://source.android.com/docs/security/features/encryption/file-based): credential-encrypted storage is available only after the user unlocks the device.
 - Microsoft Learn, [Device compliance policies in Microsoft Intune](https://learn.microsoft.com/en-us/intune/intune-service/protect/device-compliance-get-started) (updated July 2, 2026): compliance rules, jailbreak applicability by platform, the no-policy default, the 30-day validity period, noncompliance actions and "Require device to be marked as compliant".
-- Microsoft Learn, [What information can your organization see when you enroll your device?](https://learn.microsoft.com/en-us/intune/user-help/enrollment/data-visibility) (updated April 9, 2026): what is always, sometimes and never visible on corporate and personal devices.
+- Microsoft Learn, [What information can your organization see when you enroll your device?](https://learn.microsoft.com/en-us/intune/user-help/enrollment/data-visibility) (updated October 30, 2026): what is always, sometimes and never visible on corporate and personal devices, including the limits for corporate Android devices with a work profile.
 - Microsoft Learn, [Overview of Apple User Enrollment in Microsoft Intune](https://learn.microsoft.com/en-us/intune/device-enrollment/apple/user-enrollment-methods-ios) (updated April 9, 2026): the separate work volume, identifiers not collected, and the admin actions available.
 - Apple, [User Enrollment and device management](https://support.apple.com/en-ae/guide/deployment/dep23db2037d/web) (Apple Platform Deployment, September 17, 2026) and [Device management security overview](https://support.apple.com/guide/security/sec013b5d35d/web) (Apple Platform Security): limited payloads, no management of the personal account, cryptographic separation and Managed Apple Accounts.
 - Apple, [Intro to declarative device management and Apple devices](https://support.apple.com/guide/deployment/depb1bab77f8) (Apple Platform Deployment, September 17, 2026): autonomous application of declared state and status reports without constant polling.

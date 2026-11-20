@@ -194,7 +194,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Who approves whatever sharing remains?",
+        "prompt": "In this lesson, approvals.json holds every approval. Whose approval does whatever sharing remains need?",
         "options": [
           "pwalsh",
           "dana",

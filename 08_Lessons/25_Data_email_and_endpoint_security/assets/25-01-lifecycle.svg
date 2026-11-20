@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="600" viewBox="0 0 940 600" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The research data's lifecycle as the worked examples followed it, with the control at each stage and what it found. Discover: the scan read seven files and proposed a label for each; two exports had no owner. Classify: the owner decides; dana raised two labels, jdoe was refused because finance is pwalsh's, and the unowned exports got no label. Minimize and retain: jlee's copy kept participant_id, q1 and q2 with the ID pseudonymized; the November 2 export is held by HOLD-2026-11-PORTAL and the November 12 export is past due with no owner to approve it. Delete is not sanitize: after debugfs rm, grep still found 2 lines in the image, and 0 after overwriting all 16 MiB. Sanitize and record: luksErase left no key slot, so the key no longer opened the volume; the media log check passed L-042 and flagged D-117, S-009 and L-051</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="600" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">One dataset's lifecycle, and the control at each stage</text>
+<rect x="20" y="52" width="220" height="84" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="130.0" y="90.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">discover</text>
+<text x="130.0" y="108.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">discover.py scans file contents</text>
+<line x1="240" y1="94" x2="278" y2="94" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="280" y="52" width="640" height="84" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="300" y="86" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939">7 files scanned; a label proposed for each</text>
+<text x="300" y="112" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939">2 exports: owner UNOWNED</text>
+<line x1="130" y1="136" x2="130" y2="156" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="156" width="220" height="84" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="130.0" y="194.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">classify</text>
+<text x="130.0" y="212.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">the data owner decides</text>
+<line x1="240" y1="198" x2="278" y2="198" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="280" y="156" width="640" height="84" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="300" y="190" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939">dana raised 2 labels; jdoe refused</text>
+<text x="300" y="216" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939">unowned exports: no label at all</text>
+<line x1="130" y1="240" x2="130" y2="260" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="260" width="220" height="84" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="130.0" y="298.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">minimize, retain</text>
+<text x="130.0" y="316.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">minimize.py, retention.py</text>
+<line x1="240" y1="302" x2="278" y2="302" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="280" y="260" width="640" height="84" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="300" y="294" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939">jlee's copy: participant_id, q1, q2 (PSN-)</text>
+<text x="300" y="320" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939">HOLD keeps Nov 2; Nov 12 export: DELETE?</text>
+<line x1="130" y1="344" x2="130" y2="364" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="364" width="220" height="84" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="130.0" y="402.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">delete is not sanitize</text>
+<text x="130.0" y="420.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">debugfs rm on a 16 MiB image</text>
+<line x1="240" y1="406" x2="278" y2="406" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="280" y="364" width="640" height="84" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="300" y="398" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939">after rm: 2 lines with FAKE-P- in the image</text>
+<text x="300" y="424" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939">after overwriting all 16 MiB: 0</text>
+<line x1="130" y1="448" x2="130" y2="468" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="468" width="220" height="84" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="130.0" y="506.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">sanitize, record</text>
+<text x="130.0" y="524.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">luksErase, medialog.py</text>
+<line x1="240" y1="510" x2="278" y2="510" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="280" y="468" width="640" height="84" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="300" y="502" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939">key slots empty: key opens the volume: no</text>
+<text x="300" y="528" font-size="14" text-anchor="start" font-weight="normal" fill="#1d2939">OK L-042; FLAG D-117, S-009, L-051</text>
+<text x="470" y="584" font-size="13" text-anchor="middle" font-weight="bold" fill="#475467">Unowned data stalls every later stage: no label, no retention decision, no approved deletion.</text>
+</svg>

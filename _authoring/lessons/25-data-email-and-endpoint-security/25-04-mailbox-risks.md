@@ -73,7 +73,7 @@ Delegation is normal for shared mailboxes (a team mailbox such as lab-bench that
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m25lab/mailbox if it is not there yet and work in it
 mkdir -p ~/m25lab/mailbox && cd ~/m25lab/mailbox
@@ -157,7 +157,7 @@ Six rules and one mailbox forward. Two rules belong to mpatel and have names mad
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/mailbox
@@ -298,7 +298,7 @@ An **illicit consent grant** is an attack in which someone tricks a user or admi
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/mailbox
@@ -441,7 +441,7 @@ Read the authentication results, but do not let them decide. lab.test is moving 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/mailbox
@@ -661,7 +661,7 @@ The scope ends in a response record: defanged indicators, the purge list and eac
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/mailbox
@@ -780,6 +780,10 @@ jdoe also visited the page but never posted, and his only later sign-in came fro
 
 These logs are made up and simplified. They do not show how the sign-in passed MFA, if it did; a password plus a stolen session, as in AitM phishing from 12.3, would look the same here.
 
+The picture puts the scope's audit lines in time order and pairs each path the attacker opened with the action that closes it.
+
+![The C1 chain from the scope worked example, in time order on January 5, 2027 (UTC). Two lure messages from account-verify.example reached six mailboxes and three people reported them. mpatel opened the lure page at 08:19:40 and posted the form at 08:20:02. From 198.51.100.40, an address the account had never used, the account signed in at 08:31:10, created inbox rule '.' at 08:34:22, which hides mail with invoice, phish or suspicious in RSS Feeds and marks it read, created rule '..' at 08:35:01, which redirects mail to m.patel.files@example.net, consented to PDF Toolbox Pro at 08:41:37, and at 09:02:15 sent an internal lure to dana, jdoe, jlee and pwalsh. A password reset closes only the credentials; the two rules and the consent grant each need their own action, and the purge list grows to 10 rows](assets/25-04-chain.svg)
+
 ### Check your understanding
 
 5. r4 had a different sender and Message-ID from r1. What put it in C1, and what would clustering by sender alone have missed?
@@ -814,7 +818,7 @@ Do: pwalsh wants automatic external forwarding turned `Off`. Run the block, whic
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/mailbox
@@ -855,7 +859,7 @@ Do: dana replaces the anonymous link on `research/studies/` with a view-only lin
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/mailbox
@@ -892,7 +896,7 @@ Do: a new report arrives on January 6: pwalsh forwards a message about Kestrel's
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/mailbox
@@ -968,7 +972,7 @@ Do: the response record says `remove inbox rule '.' from mpatel` and `remove inb
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
 export LC_ALL=C TZ=UTC
 # Work in the lab folder
 cd ~/m25lab/mailbox
@@ -1095,11 +1099,11 @@ If it differs: if a hash differs, a source file is not the one the worked exampl
 2. The run printed `HIGH` with `specific people ethics-board@example.net, view, expires 2027-02-05, no approval`. **Better, not fixed.** The link now needs a sign-in, cannot be edited through and ends on a date, but Restricted data still goes outside with no approval; A-115 covers only `s1-summary.xlsx`. dana should ask whether the board needs the raw folder at all, and pwalsh approves whatever remains.
 3. The run printed a new cluster `C3` with sender `accounts@example[.]net`, link host `pay[.]example[.]net`, no attachment and `dmarc=none`, then `delivered to 2 mailbox(es): jdoe, pwalsh`, `nobody visited the link hosts` and 3 actions. **This is a BEC payment-change attempt, not a credential lure.** The link text shows Kestrel's billing site but goes to `example.net`, and the Reply-To differs from the sender. Nobody visited, but the danger here is a reply or a payment, which the proxy log cannot show: pwalsh calls Kestrel on a number already on file, and someone searches the mail log for messages to the Reply-To address.
 4. A sample note: "pwalsh, Research Backup Helper must lose its `Files.Read.All` and `Mail.Read` application permissions today. jdoe granted them with admin consent at 15:22:48 UTC on December 10, 2026, the day after you approved A-121, which covers only `Sites.Selected`. Application permissions work with no user signed in, so together they reach every file and every mailbox in the tenant, far beyond what you approved. jlee will remove the two permissions; if the backup is still needed, the app keeps `Sites.Selected` with the research sites assigned one at a time, as A-121 says. This finding comes from a teaching model comparing a FAKE record with our approvals: it shows the grant was wider than approved, not that the app misused it, so the tenant's own records of the grant and of the app's activity still need checking." **The decision rests on the gap between the grant and the approval, not on proof of misuse.**
-5. The run collected five files at `2027-01-06T09:05:00Z`, showed both rules created by the account mpatel from `198.51.100.40` at 08:34:22 and 08:35:01 UTC on January 5 with no later change on record and no client recorded, found one delivery to mpatel before the first rule and none after it, verified five hashes, logged the removal for 09:20 UTC and left `HIGH=2`. **Preserve first, then remove, and write only what the files show as observed.** A sample note: "Observed: at 09:05 UTC on January 6, 2027, jlee copied the two inbox rules owned by mpatel@lab.test out of the 07:00 UTC admin export, with the two audit lines for them; sources, collector, time and SHA-256 for all five files are in `acquired-C1.csv` (C1-3 begins `2928ff5a`, C1-4 `6bc894b8`, C1-5 `786e8c00`). The audit lines record `New-InboxRule` for '.' at 08:34:22 UTC and '..' at 08:35:01 UTC on January 5, both by the account mpatel from 198.51.100.40, and no later rule operation. As exported, '.' moves mail containing invoice, phish or suspicious to RSS Feeds and marks it read, and '..' redirects mail to m.patel.files@example.net. The mail log holds no delivery to mpatel from 08:34:22 UTC on January 5 to its last line at 07:58:40 UTC on January 6. Inferred: someone other than mpatel created the rules with the password posted to the lure page at 08:20:02; likely, given the new address 11 minutes later, but not shown by these files. Not established: whether either rule acted on any message, and whether the rules as exported are the rules as created, because the audit lines hold no rule settings and no client. The rules were removed at 09:20 UTC by jdoe, approved by jlee (`actions-C1.jsonl`)." Three limits. The `OK` lines say only that the files are unchanged since they were hashed seconds earlier; their value comes later, when someone checks the same list again, which is why 16.2 keeps the list apart from the files, in the case notes. The mail log is a model that holds subjects and not bodies, so zero deliveries here does not prove the rules never ran. And the removal does not close the case: mpatel's unapproved Send as on lab-bench is still HIGH, and the watch list in the log (a new rule or forwarding address, a new app consent, a sign-in from a new address) is what tells you whether containment held, as [Containment decisions](lesson:containment) teaches. In a real tenant the audit record is the short-lived source, so collect it early. This paragraph is documentation-based, since no real tenant was used. As of November 14, 2026, Microsoft's list of audited activities names three operations for inbox rules: `New-InboxRule` (a rule created in Outlook on the web), `Set-InboxRule` (modified there) and `UpdateInboxRules` (created, modified or removed from the Outlook client), so search for all three. Microsoft says mailbox audit logging is on by default in all organizations and logs `UpdateInboxRules` by default for owners, delegates and admins. In a record, `CreationTime` is in UTC, `ClientIP` can be the address of a Microsoft application acting for the user and not the person's device, and mailbox activity records carry `ClientInfoString`, which describes the mail client. Records are kept for 180 days by default, or one year for Exchange records of users with E5-level licenses. For Google Workspace, the data retention page lists User log events and Gmail log events at 6 months; the pages read for this lesson name no event for creating a Gmail filter, so this lesson makes no claim about one.
+5. The run collected five files at `2027-01-06T09:05:00Z`, showed both rules created by the account mpatel from `198.51.100.40` at 08:34:22 and 08:35:01 UTC on January 5 with no later change on record and no client recorded, found one delivery to mpatel before the first rule and none after it, verified five hashes, logged the removal for 09:20 UTC and left `HIGH=2`. **Preserve first, then remove, and write only what the files show as observed.** A sample note: "Observed: at 09:05 UTC on January 6, 2027, jlee copied the two inbox rules owned by mpatel@lab.test out of the 07:00 UTC admin export, with the two audit lines for them; sources, collector, time and SHA-256 for all five files are in `acquired-C1.csv` (C1-3 begins `2928ff5a`, C1-4 `6bc894b8`, C1-5 `786e8c00`). The audit lines record `New-InboxRule` for '.' at 08:34:22 UTC and '..' at 08:35:01 UTC on January 5, both by the account mpatel from 198.51.100.40, and no later rule operation. As exported, '.' moves mail containing invoice, phish or suspicious to RSS Feeds and marks it read, and '..' redirects mail to m.patel.files@example.net. The mail log holds no delivery to mpatel from 08:34:22 UTC on January 5 to its last line at 07:58:40 UTC on January 6. Inferred: someone other than mpatel created the rules with the password posted to the lure page at 08:20:02; likely, given the new address 11 minutes later, but not shown by these files. Not established: whether either rule acted on any message, and whether the rules as exported are the rules as created, because the audit lines hold no rule settings and no client. The rules were removed at 09:20 UTC by jdoe, approved by jlee (`actions-C1.jsonl`)." Three limits. The `OK` lines say only that the files are unchanged since they were hashed seconds earlier; their value comes later, when someone checks the same list again, which is why 16.2 keeps the list apart from the files, in the case notes. The mail log is a model that holds subjects and not bodies, so zero deliveries here does not prove the rules never ran. And the removal does not close the case: mpatel's unapproved Send as on lab-bench is still HIGH, and the watch list in the log (a new rule or forwarding address, a new app consent, a sign-in from a new address) is what tells you whether containment held, as [Containment decisions](lesson:containment) teaches. In a real tenant the audit record is the short-lived source, so collect it early. This paragraph is documentation-based, since no real tenant was used. As of November 19, 2026, Microsoft's list of audited activities names three operations for inbox rules: `New-InboxRule` (a rule created in Outlook on the web), `Set-InboxRule` (modified there) and `UpdateInboxRules` (created, modified or removed from the Outlook client), so search for all three. Microsoft says mailbox audit logging is on by default in all organizations and logs `UpdateInboxRules` by default for owners, delegates and admins. In a record, `CreationTime` is in UTC, `ClientIP` can be the address of a Microsoft application acting for the user and not the person's device, and mailbox activity records carry `ClientInfoString`, which describes the mail client. Records are kept for 180 days by default, or one year for Exchange records of users with E5-level licenses. For Google Workspace, the data retention page lists User log events and Gmail log events at 6 months; the pages read for this lesson name no event for creating a Gmail filter, so this lesson makes no claim about one.
 
 ## Sources and further reading
 
-Sources checked November 13, 2026, except the five marked as checked November 14, 2026. The exports, records, messages and logs are made-up teaching data, and `mbxreview.py`, `collab-review.py`, `triage.py` and `scope.py` are teaching models of a stated subset of documented settings, not Microsoft tools.
+Sources checked as of November 19, 2026 (Module 25 review; first checked November 13 and 14, 2026). The exports, records, messages and logs are made-up teaching data, and `mbxreview.py`, `collab-review.py`, `triage.py` and `scope.py` are teaching models of a stated subset of documented settings, not Microsoft tools.
 
 - Microsoft Threat Intelligence, [Midnight Blizzard: Guidance for responders on nation-state attack](https://www.microsoft.com/en-us/security/blog/2024/01/25/midnight-blizzard-guidance-for-responders-on-nation-state-attack/) (January 25, 2024): detection on January 12, 2024, the password spray on a test tenant account without MFA, the legacy test OAuth app, new malicious apps and a new user to consent to them, the `full_access_as_app` role, and the advice to review apps holding EWS permissions.
 - Microsoft Learn, [Alert classification for suspicious inbox manipulation rules](https://learn.microsoft.com/en-us/defender-xdr/alert-grading-playbook-inbox-manipulation-rules) (updated July 2, 2026): rules that delete, move to folders such as RSS, mark read or forward externally, keyword triggers, and their use in BEC.
@@ -1107,7 +1111,7 @@ Sources checked November 13, 2026, except the five marked as checked November 14
 - Microsoft Learn, [Control automatic external email forwarding from cloud mailboxes](https://learn.microsoft.com/en-us/defender-office-365/outbound-spam-policies-external-email-forwarding) (updated August 18, 2026): the Automatic, On and Off settings, the 2021 change, inbox rules and mailbox forwarding, the 5.7.520 NDR and internal forwarding.
 - Microsoft Learn, [Manage permissions for recipients in Exchange Online](https://learn.microsoft.com/en-us/exchange/recipients-in-exchange-online/manage-permissions-for-recipients) (updated March 15, 2024): Full Access, Send as and Send on Behalf, and Send as winning when both are held.
 - Microsoft Learn, [Manage sharing settings for SharePoint and OneDrive in Microsoft 365](https://learn.microsoft.com/en-us/sharepoint/turn-external-sharing-on-or-off) (updated June 30, 2026): Anyone, guest and organization-only sharing levels, link types and expiration for Anyone links.
-- Microsoft Learn, [Overview of Anyone, Specific people and People in your organization links](https://learn.microsoft.com/en-us/sharepoint/shareable-links-anyone-specific-people-organization) (updated August 13, 2026): Anyone links need no sign-in and can be forwarded; Specific people links work only for the people named, who must authenticate.
+- Microsoft Learn, [Overview of Anyone, Specific people and People in your organization links](https://learn.microsoft.com/en-us/sharepoint/shareable-links-anyone-specific-people-organization) (updated November 16, 2026): Anyone links need no sign-in and can be forwarded; Specific people links work only for the people named, who must authenticate.
 - Microsoft Support, [Share files, folders, and list items](https://support.microsoft.com/en-us/office/sharing-files-folders-and-list-items-74cab0bf-39c6-4112-a63f-88ee121722d0): the Anyone, People in your organization, People with existing access and People you choose options, and link expiration dates.
 - Microsoft Learn, [Set-Mailbox](https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/set-mailbox?view=exchange-ps): `ForwardingSmtpAddress`, `DeliverToMailboxAndForward` and `GrantSendOnBehalfTo`.
 - Microsoft Learn, [Best practices for sharing files and folders with unauthenticated users](https://learn.microsoft.com/en-us/microsoft-365/solutions/best-practices-anonymous-sharing) (January 3, 2024, archived): Anyone links passed on freely, default edit and upload rights on folders, expiry and View-only advice.
@@ -1118,8 +1122,8 @@ Sources checked November 13, 2026, except the five marked as checked November 14
 - Microsoft Learn, [Publisher verification](https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview) (updated August 13, 2024): what the verified badge means and that it is not a quality criterion.
 - Microsoft Learn, [Detect and remediate illicit consent grants in Microsoft 365](https://learn.microsoft.com/en-us/defender-office-365/detect-and-remediate-illicit-consent-grants) (updated July 3, 2026): the attack, why password resets and MFA do not stop it, the Consent to application audit search, AllPrincipals grants and remediation.
 - Microsoft Learn, [Remediate malicious email delivered in Office 365](https://learn.microsoft.com/en-us/defender-office-365/remediate-malicious-email-delivered-office-365) (updated September 16, 2025): Threat Explorer, Advanced hunting and automated investigation as the places to act, soft and hard delete, two-step approval, the Search and Purge role and the Action center history.
-- Microsoft Learn, [Audit log activities](https://learn.microsoft.com/en-us/purview/audit-log-activities) (updated November 3, 2026; checked November 14, 2026): the Exchange mailbox activities `New-InboxRule`, `Set-InboxRule` and `UpdateInboxRules` and what each records. Documentation only; no real tenant was used for Part 5.
-- Microsoft Learn, [Manage mailbox auditing](https://learn.microsoft.com/en-us/purview/audit-mailboxes) (updated June 19, 2026; checked November 14, 2026): mailbox audit logging on by default in all organizations, and `UpdateInboxRules` logged by default for admin, delegate and owner.
-- Microsoft Learn, [Detailed activity properties in the audit log](https://learn.microsoft.com/en-us/purview/audit-log-detailed-properties) (updated February 18, 2026; checked November 14, 2026): `CreationTime` in UTC, the limits of `ClientIP`, and `ClientInfoString` for Exchange mailbox activity.
-- Microsoft Learn, [Manage audit log retention policies](https://learn.microsoft.com/en-us/purview/audit-log-retention-policies) (updated June 19, 2026; checked November 14, 2026): 180 days by default since October 17, 2023, and one year for Exchange, SharePoint, OneDrive and Microsoft Entra records of users with E5-level licenses.
-- Google Workspace Help, [Data retention and lag times](https://knowledge.workspace.google.com/admin/reports/data-retention-and-lag-times) (updated November 10, 2026; checked November 14, 2026): 6 months for User log events and Gmail log events. Its [User log events](https://knowledge.workspace.google.com/admin/reports/user-log-events) page (same dates) names no Gmail filter event.
+- Microsoft Learn, [Audit log activities](https://learn.microsoft.com/en-us/purview/audit-log-activities) (updated November 3, 2026): the Exchange mailbox activities `New-InboxRule`, `Set-InboxRule` and `UpdateInboxRules` and what each records. Documentation only; no real tenant was used for Part 5.
+- Microsoft Learn, [Manage mailbox auditing](https://learn.microsoft.com/en-us/purview/audit-mailboxes) (updated June 19, 2026): mailbox audit logging on by default in all organizations, and `UpdateInboxRules` logged by default for admin, delegate and owner.
+- Microsoft Learn, [Detailed activity properties in the audit log](https://learn.microsoft.com/en-us/purview/audit-log-detailed-properties) (updated February 18, 2026): `CreationTime` in UTC, the limits of `ClientIP`, and `ClientInfoString` for Exchange mailbox activity.
+- Microsoft Learn, [Manage audit log retention policies](https://learn.microsoft.com/en-us/purview/audit-log-retention-policies) (updated June 19, 2026): 180 days by default since October 17, 2023, and one year for Exchange, SharePoint, OneDrive and Microsoft Entra records of users with E5-level licenses.
+- Google Workspace Help, [Data retention and lag times](https://knowledge.workspace.google.com/admin/reports/data-retention-and-lag-times) (updated November 10, 2026): 6 months for User log events and Gmail log events. Its [User log events](https://knowledge.workspace.google.com/admin/reports/user-log-events) page (updated November 16, 2026) names no Gmail filter event.
