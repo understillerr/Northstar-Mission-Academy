@@ -21,7 +21,7 @@
           "The flag removes the sudo binary from the process's view",
           "With the flag set, execve grants nothing from the setuid bit",
           "The flag drops every capability, including CAP_SETUID",
-          "sudo checks the flag and refuses to read sudoers"
+          "The flag marks the sudo binary as not executable"
         ],
         "answer": 1,
         "explanation": "Inside a container, an attacker running as the app user cannot climb to root through a setuid program in the image."

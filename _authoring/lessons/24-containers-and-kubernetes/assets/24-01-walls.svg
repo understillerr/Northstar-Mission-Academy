@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="520" viewBox="0 0 940 520" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>What the worked examples switched on for one process. Namespaces: compared with the shell, a process started by unshare -Urpfn --mount-proc got new user, pid, net and mnt namespaces, while uts, ipc and cgroup stayed shared with the host because nobody asked for them. In the user namespace, uid_map 0 1000 1 maps root inside to uid 1000 outside, so the file made inside belongs to uid 1000 on the host. Control group: systemd-run wrote memory.max 67108864 for MemoryMax=64M, pids.max 10 for TasksMax=10 and cpu.max 20000 100000 for CPUQuota=20%. Every process still runs on the one host kernel</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="520" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">One process, its walls: namespaces see, the cgroup limits use</text>
+<rect x="20" y="50" width="900" height="400" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="470" y="72" font-size="14" text-anchor="middle" font-weight="bold" fill="#475467">one host kernel, shared by every container on the host</text>
+<text x="250" y="104" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">namespaces (unshare -Urpfn --mount-proc)</text>
+<rect x="60" y="118" width="380" height="30" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="80" y="138" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">user</text>
+<text x="420" y="138" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">new</text>
+<rect x="60" y="156" width="380" height="30" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="80" y="176" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">pid</text>
+<text x="420" y="176" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">new</text>
+<rect x="60" y="194" width="380" height="30" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="80" y="214" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">net</text>
+<text x="420" y="214" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">new</text>
+<rect x="60" y="232" width="380" height="30" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="80" y="252" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">mnt</text>
+<text x="420" y="252" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">new</text>
+<rect x="60" y="270" width="380" height="30" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="80" y="290" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">uts</text>
+<text x="420" y="290" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">shared with the host</text>
+<rect x="60" y="308" width="380" height="30" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="80" y="328" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">ipc</text>
+<text x="420" y="328" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">shared with the host</text>
+<rect x="60" y="346" width="380" height="30" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="80" y="366" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">cgroup</text>
+<text x="420" y="366" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939">shared with the host</text>
+<text x="250" y="400" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">new = its own copy; shared = nobody asked for it</text>
+<text x="690" y="104" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">user namespace mapping</text>
+<rect x="500" y="118" width="380" height="96" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="690.0" y="153.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">uid_map:  0 1000 1</text>
+<text x="690.0" y="171.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">root (uid 0) inside = uid 1000 outside</text>
+<text x="690.0" y="189.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">made-inside.txt: owner 1000 on the host</text>
+<text x="690" y="248" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">control group (systemd-run --scope)</text>
+<rect x="500" y="262" width="380" height="36" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="516" y="285" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">MemoryMax=64M</text>
+<text x="864" y="285" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">memory.max 67108864</text>
+<rect x="500" y="306" width="380" height="36" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="516" y="329" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">TasksMax=10</text>
+<text x="864" y="329" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">pids.max 10</text>
+<rect x="500" y="350" width="380" height="36" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="516" y="373" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">CPUQuota=20%</text>
+<text x="864" y="373" font-size="13" text-anchor="end" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">cpu.max 20000 100000</text>
+<text x="690" y="412" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">limits apply to the whole group, parent included</text>
+<rect x="20" y="464" width="900" height="44" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="470" y="484" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Not a VM: a kernel or runtime bug (CVE-2019-5736) can cross every wall at once.</text>
+<text x="470" y="501" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">A review checks which switches are on, not that the app is "in a container".</text>
+</svg>

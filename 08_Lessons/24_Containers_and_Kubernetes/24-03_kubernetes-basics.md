@@ -60,7 +60,7 @@ The objects in portal-export's file are the common ones:
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Make the lab folder ~/m24lab/k8s if it is not there yet, then work in it
 mkdir -p ~/m24lab/k8s && cd ~/m24lab/k8s
@@ -159,7 +159,7 @@ The selector rule matters because the Deployment finds its Pods by label. A labe
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/k8s
@@ -190,7 +190,7 @@ The **API server** is the Kubernetes control plane component that receives every
 
 By default the API server also accepts anonymous requests. A request that carries no credential at all is not rejected: it becomes the user `system:anonymous` in the group `system:unauthenticated` and goes on to authorization, which refuses it with 403 unless some role grants that group access. So a 401 means a credential was presented and rejected, or that an administrator turned anonymous access off with the API server flag `--anonymous-auth=false`; then a request with no credential gets 401 too. Anonymous access is also why Shadowserver's probe worked: it sent no credential, and the default ClusterRole `system:public-info-viewer`, bound to the groups `system:authenticated` and `system:unauthenticated`, lets every client read non-sensitive cluster information such as the version.
 
-Since Kubernetes 1.34 an administrator can also keep anonymous access only for health checks: an `AuthenticationConfiguration` file can allow it for `/livez`, `/readyz` and `/healthz` alone, and then an anonymous request to any other path is refused even if RBAC would allow it. A reviewer can ask for that setting; without it, anonymous requests still reach every path that RBAC allows them.
+Since Kubernetes 1.34, where this feature became stable (it first appeared in 1.31), an administrator can also keep anonymous access only for health checks: an `AuthenticationConfiguration` file can allow it for `/livez`, `/readyz` and `/healthz` alone, and then an anonymous request to any other path is refused even if RBAC would allow it. A reviewer can ask for that setting; without it, anonymous requests still reach every path that RBAC allows them.
 
 ### RBAC in Kubernetes
 
@@ -212,7 +212,7 @@ Two facts from the documentation shape every review. First, permissions are pure
 ```bash
 # Run the block in a subshell: its settings, cd and cleanup end with it
 (
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/k8s
@@ -375,7 +375,7 @@ The block starts the server in the background with `&`, keeps its PID in `APID`,
 ```bash
 # Run the block in a subshell: its settings, cd and cleanup end with it
 (
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/k8s
@@ -473,6 +473,10 @@ kill $APID; wait $APID 2>/dev/null || true
 
 No token: the request was not rejected. It became `system:anonymous`, no binding allows that user to list secrets, and authorization answered 403 naming the anonymous user. An unknown token is different: a credential was presented and failed, so the answer was 401 and the request never reached authorization. jdoe's token authenticated, but no binding lets him read secrets: 403. Listing deployments in `portal` is allowed by his Role: 200. Read the two failure codes carefully when you troubleshoot. 401 means "the credential you sent is not valid," 403 means "I know who you are, and the answer is no." A 403 that names `system:anonymous` usually means your client sent no credential at all.
 
+The picture sets the manifest's objects next to the path each request took in the last worked example.
+
+![Left: the objects in portal.yaml and what Kubernetes does with them. The Deployment portal-export asks for 2 replicas; creating it creates a ReplicaSet, which brings up the two Pods. The Pods run as the service account portal-export, and with automountServiceAccountToken not set each Pod gets its token mounted at /var/run/secrets/kubernetes.io/serviceaccount/token. Right: every request goes through the API server in order. Authentication: a presented token the server does not know gets 401; no token at all becomes system:anonymous. Authorization by RBAC: no binding allows it, 403, as for the anonymous list of secrets and for jdoe reading portal-db. Admission control runs only for changes. Allowed: jdoe listing deployments in portal got 200](assets/24-03-objects.svg)
+
 ### Check your understanding
 
 3. The service account could read `research-db` even though no Role mentions the research namespace. Which object made that possible, and why did it cover every service account in `portal`?
@@ -492,7 +496,7 @@ A **Kubernetes namespace** is a named scope inside one cluster that groups objec
 
 A service account (the course's term from Module 1, here a Kubernetes object) is a non-human identity scoped to one namespace. Its user name in RBAC is `system:serviceaccount:<namespace>:<name>`, and it belongs to the groups `system:serviceaccounts` and `system:serviceaccounts:<namespace>`. Kubernetes creates a `default` service account in every namespace, and a Pod that names none uses it. With RBAC on, `default` has no permissions beyond API discovery, until someone binds something to it or to its groups, as `jdoe-debug` did.
 
-By default Kubernetes gives each Pod its service account's credentials automatically: a token at `/var/run/secrets/kubernetes.io/serviceaccount/token`. The kubelet gets this token through the TokenRequest API. It is bound to the Pod: it expires when the Pod is deleted or after its lifetime (1 hour by default), and the kubelet refreshes it before then. The API server can also extend the life of these mounted tokens up to a year (its `--service-account-extend-token-expiration` setting), so do not count on a stolen token dying within the hour; deleting the Pod expires it. Older clusters also stored long-lived tokens in Secrets. Kubernetes stopped creating those automatically in 1.24, and since 1.30 an unused one is marked invalid after a year by default and removed a year later. But anyone who can run code in the Pod can read that file and present it as a bearer token. To stop the mount, set `automountServiceAccountToken: false` on the ServiceAccount or the Pod spec; if both are set, the Pod spec wins.
+By default Kubernetes gives each Pod its service account's credentials automatically: a token at `/var/run/secrets/kubernetes.io/serviceaccount/token`. The kubelet gets this token through the TokenRequest API. It is bound to the Pod: it expires when the Pod is deleted or after its lifetime (1 hour by default), and the kubelet refreshes it before then. The API server can also extend the life of these mounted tokens up to a year (its `--service-account-extend-token-expiration` setting), so do not count on a stolen token dying within the hour; deleting the Pod expires it. Older clusters also stored long-lived tokens in Secrets. Kubernetes stopped creating those automatically in 1.24, and since 1.29 (stable since 1.30) an unused one is marked invalid after a year by default and removed a year later. But anyone who can run code in the Pod can read that file and present it as a bearer token. To stop the mount, set `automountServiceAccountToken: false` on the ServiceAccount or the Pod spec; if both are set, the Pod spec wins.
 
 ### Worked example: steal and use a pod's token
 
@@ -505,7 +509,7 @@ By default Kubernetes gives each Pod its service account's credentials automatic
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/k8s
@@ -611,7 +615,7 @@ Do: run the block. It asks whether dana can get `research-db`, get `portal-db`, 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/k8s
@@ -646,7 +650,7 @@ Do: run the block. It asks who can delete deployments in `portal` and who can ge
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/k8s
@@ -678,7 +682,7 @@ Do: someone proposes a RoleBinding in `research` that grants `debug-read-all` to
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/k8s
@@ -724,7 +728,7 @@ Do: run the block to collect one more piece of evidence, before and after the fi
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/k8s
@@ -785,11 +789,11 @@ If it differs: a `FileNotFoundError` means a file is missing: rerun the worked e
 
 ## Sources and further reading
 
-Sources checked November 7, 2026; the anonymous-request and default-role facts on November 8, 2026; the Shadowserver figures, anonymous endpoint configuration, `resourceNames` with list, RBAC good practices and service account token lifetimes on November 13, 2026. The manifests, tokens, users and secrets are made-up teaching data, and the evaluator and API server are teaching models, not Kubernetes.
+Sources checked as of November 19, 2026 (Module 24 review; first checked November 7, 2026); the anonymous-request and default-role facts on November 8, 2026; the Shadowserver figures, anonymous endpoint configuration, `resourceNames` with list, RBAC good practices and service account token lifetimes on November 13, 2026. The manifests, tokens, users and secrets are made-up teaching data, and the evaluator and API server are teaching models, not Kubernetes.
 
 - The Shadowserver Foundation, [Over 380 000 open Kubernetes API servers](https://www.shadowserver.org/news/over-380-000-open-kubernetes-api-servers/) (May 17, 2022): the `/version` scan method on ports 6443 and 443, 381,645 of 454,729 instances answering 200 OK on May 16, 2022, the non-intrusive caveat and the recommendations.
 - Kubernetes documentation, [Controlling Access to the Kubernetes API](https://kubernetes.io/docs/concepts/security/controlling-access/): authentication, authorization and admission stages, 401 and 403, and the default port.
-- Kubernetes documentation, [Authenticating](https://kubernetes.io/docs/reference/access-authn-authz/authentication/): anonymous requests become `system:anonymous` in the group `system:unauthenticated`, an invalid bearer token gets 401, anonymous access is on by default, `--anonymous-auth=false` turns it off, and (stable since 1.34) an `AuthenticationConfiguration` can limit anonymous access to `/livez`, `/readyz` and `/healthz`; Users are not API objects.
+- Kubernetes documentation, [Authenticating](https://kubernetes.io/docs/reference/access-authn-authz/authentication/): anonymous requests become `system:anonymous` in the group `system:unauthenticated`, an invalid bearer token gets 401, anonymous access is on by default, `--anonymous-auth=false` turns it off, and (stable since 1.34, first available in 1.31) an `AuthenticationConfiguration` can limit anonymous access to `/livez`, `/readyz` and `/healthz`; Users are not API objects.
 - Kubernetes documentation, [Using RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) (last modified August 26, 2026): Roles, ClusterRoles and bindings, rule fields, purely additive permissions, service account subjects, the `escalate` and `bind` verbs, the wildcard warning, `resourceNames` with list and watch, `""` as the core API group, and the default `system:public-info-viewer` role bound to `system:authenticated` and `system:unauthenticated`.
 - Kubernetes documentation, [Role Based Access Control Good Practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/): list and watch on Secrets reveal their contents, and the risks of the `impersonate`, `escalate` and `bind` verbs and of wildcards.
 - Kubernetes documentation, [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/): the Deployment, ReplicaSet and Pod chain and the selector rule.
@@ -797,7 +801,7 @@ Sources checked November 7, 2026; the anonymous-request and default-role facts o
 - Kubernetes documentation, [Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/): Pods are non-isolated, accepting and sending all traffic, until a policy selects them.
 - Kubernetes documentation, [Service Accounts](https://kubernetes.io/docs/concepts/security/service-accounts/): service accounts as namespaced non-human identities, the default service account and its permissions, and opting out of automatic credentials.
 - Kubernetes documentation, [Configure Service Accounts for Pods](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/): the token path, `automountServiceAccountToken` on the ServiceAccount and the Pod (Pod wins) and bounded token lifetimes.
-- Kubernetes documentation, [Managing Service Accounts](https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/): TokenRequest tokens expire when the Pod is deleted or after 1 hour by default, the kubelet refreshes them, the extended expiration of up to a year, and the cleanup of legacy Secret-based tokens (stable since 1.30).
+- Kubernetes documentation, [Managing Service Accounts](https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/): TokenRequest tokens expire when the Pod is deleted or after 1 hour by default, the kubelet refreshes them, the extended expiration of up to a year, and the cleanup of legacy Secret-based tokens (from 1.29, stable since 1.30).
 
 ---
 

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="560" viewBox="0 0 940 560" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Six hardening settings from the lesson and what its worked examples showed each one take away. A non-root user: the attacker starts as that user, not root. Dropping capabilities: after setpriv emptied the sets, ip link set lo up got RTNETLINK answers: Operation not permitted. No new privileges: sudo said the flag prevents it from running as root. A minimal image: the minimal root had no /usr/bin/sh, while the busybox root offered a shell and 272 programs. A read-only root filesystem: writing /app.conf failed with Read-only file system, and the tmpfs scratch file was gone after the namespace ended. A seccomp filter: with SystemCallFilter=~unshare the mode was Seccomp 2 and unshare failed with Operation not permitted. Each removes one thing; a privileged container turns most of them off at once</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="560" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Each hardening setting, and what the lesson's labs showed it remove</text>
+<text x="130" y="70" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">setting</text>
+<text x="380" y="70" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">how it is written</text>
+<text x="720" y="70" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">what the lab showed</text>
+<rect x="20" y="84" width="220" height="52" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="130" y="115" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">non-root user</text>
+<rect x="255" y="84" width="250" height="52" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="380" y="115" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">user: "10001:10001"</text>
+<line x1="505" y1="110" x2="528" y2="110" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="530" y="84" width="390" height="52" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="725" y="115" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the attacker starts as that user, not uid 0</text>
+<rect x="20" y="148" width="220" height="52" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="130" y="179" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">drop capabilities</text>
+<rect x="255" y="148" width="250" height="52" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="380" y="179" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">cap_drop: [ALL]</text>
+<line x1="505" y1="174" x2="528" y2="174" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="530" y="148" width="390" height="52" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="725" y="179" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">ip link set lo up: RTNETLINK answers: Operation not permitted</text>
+<rect x="20" y="212" width="220" height="52" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="130" y="243" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">no new privileges</text>
+<rect x="255" y="212" width="250" height="52" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="380" y="243" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">no-new-privileges:true</text>
+<line x1="505" y1="238" x2="528" y2="238" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="530" y="212" width="390" height="52" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="725" y="243" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">sudo: the flag prevents sudo from running as root</text>
+<rect x="20" y="276" width="220" height="52" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="130" y="307" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">minimal image</text>
+<rect x="255" y="276" width="250" height="52" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="380" y="307" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">only the app and its libraries</text>
+<line x1="505" y1="302" x2="528" y2="302" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="530" y="276" width="390" height="52" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="725" y="307" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">min root: no /usr/bin/sh (full root: a shell, 272 programs)</text>
+<rect x="20" y="340" width="220" height="52" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="130" y="371" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">read-only root filesystem</text>
+<rect x="255" y="340" width="250" height="52" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="380" y="371" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">read_only: true, tmpfs /tmp</text>
+<line x1="505" y1="366" x2="528" y2="366" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="530" y="340" width="390" height="52" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="725" y="371" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">/app.conf: Read-only file system; /tmp scratch gone after</text>
+<rect x="20" y="404" width="220" height="52" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="130" y="435" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">seccomp filter</text>
+<rect x="255" y="404" width="250" height="52" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="380" y="435" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">SystemCallFilter=~unshare</text>
+<line x1="505" y1="430" x2="528" y2="430" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="530" y="404" width="390" height="52" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="725" y="435" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Seccomp: 2, unshare failed: Operation not permitted</text>
+<rect x="20" y="476" width="900" height="70" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="470" y="502" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">--privileged undoes most of this at once: all capabilities, no seccomp or AppArmor profile,</text>
+<text x="470" y="524" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">no SELinux label, all host devices, and read-write /sys and cgroup mounts (Docker's reference).</text>
+</svg>

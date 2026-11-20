@@ -621,11 +621,11 @@ The checker starts your program as `python3 -I review.py public.json` from a tem
 
 **For Part 2** you also need:
 
-- WSL2 Ubuntu 24.04 as an ordinary user with internet access to GitHub, Docker Hub and Trivy's database host, plus `curl`, `jq` and `openssl` (all present on the test system). About 2 GB of disk: Trivy's vulnerability database alone took 1.7 GB on the test run. Nothing needs `sudo`: the two programs go into `~/.local/bin`.
+- WSL2 Ubuntu 24.04 as an ordinary user with internet access to GitHub, Docker Hub and Trivy's database host, plus `curl`, `jq` and `openssl`. WSL2 Ubuntu 24.04 comes with `curl` and `openssl`, but not always `jq`: run `jq --version`, and if it is missing, install it with `sudo apt install jq` (this changes the system and needs internet and your sudo password; the test system already had jq 1.7.1). About 2 GB of disk: Trivy's vulnerability database alone took 1.7 GB on the test run. Nothing else needs `sudo`: the two programs go into `~/.local/bin`.
 - No container runtime. Docker Desktop's `docker` command may also be visible inside WSL2; Part 2 doesn't use it. `--image-src remote` tells Trivy to fetch the image from the registry instead of asking a local Docker.
 - [Build and release integrity](../20_Secure_development_and_supply_chain/20-06_build-integrity.md) (Lesson 20.6) for signing and provenance, [Security testing tools: SAST, DAST and SCA](../20_Secure_development_and_supply_chain/20-03_sast-dast-sca.md) (Lesson 20.3) for what a dependency scanner can and can't see, and [Hardening containers](24-02_container-hardening.md) (Lesson 24.2) for minimal images.
 
-Part 2 was run on November 15, 2026 with cosign v3.1.4 and Trivy v0.76.1, the latest releases that day. Image tags move and the vulnerability database is rebuilt daily (the run used the database built at 12:50 UTC that day), so your counts will differ from the ones printed here. The method doesn't change.
+Part 2 was run on November 15, 2026 with cosign v3.1.4, the latest cosign release that day, and Trivy v0.76.1, and run again on November 20, 2026 (UTC) in the Module 24 review: every line matched except the `nginx:alpine` scan, whose tag had moved. Trivy v0.76.2 came out on November 5, 2026 (the time its Sigstore bundle records); task 9's verify-blob command passes for it too with `V=0.76.2`, and its version line, certificate tag and signing time differ. Image tags move and the vulnerability database is rebuilt daily (the run used the database built at 12:50 UTC that day), so your counts will differ from the ones printed here. The method doesn't change.
 
 ## Your tasks
 
@@ -751,7 +751,7 @@ Part 2 was run on November 15, 2026 with cosign v3.1.4 and Trivy v0.76.1, the la
     Version: 0.76.1
     ```
 
-    Write two sentences on what the signature does **not** prove. Read the advisory's own account: the malicious v0.69.4 was built when the attacker tagged a commit, "which triggered the release pipeline". The advisory's verification steps therefore add a second check, that the signing time predates March 19, 2026. My reading, not the advisory's words: a release built by Aqua's own pipeline would carry Aqua's own identity, so the identity check alone may not have caught it. A signature tells you which workflow built the file and when. It doesn't tell you the code is safe.
+    Write two sentences on what the signature does **not** prove. Read the advisory's own account: the attacker pushed a malicious commit and tagged it as v0.69.4, "triggering the release pipeline". The advisory's verification steps therefore add a second check, that the signing time predates March 19, 2026. My reading, not the advisory's words: a release built by Aqua's own pipeline would carry Aqua's own identity, so the identity check alone may not have caught it. A signature tells you which workflow built the file and when. It doesn't tell you the code is safe.
 
 10. **Scan two images.** `nginx:1.27.0-alpine` was built in June 2024; `nginx:alpine` is whatever the tag points at today. `--scanners vuln` turns off secret scanning, which this task doesn't need. `--quiet` hides progress, so read the warnings in task 11.
 
@@ -985,7 +985,7 @@ Limits of this mission: the rules are a fixed set of twelve and each seed has at
 
 **Trusting the checksum as proof of origin.** The checksum file and the binary came from the same page. It catches a damaged download, not a replaced one.
 
-**Following the documentation's example literally.** Trivy's signature verification page shows `--certificate` and `--signature` files and an empty `--certificate-oidc-issuer ""`. The v0.76.1 release ships only `.sigstore.json` bundles, so that example doesn't match the files. Use `--bundle` and the GitHub Actions issuer, as the advisory does.
+**Copying the documentation's example without changing it.** Trivy's signature verification page (read November 19, 2026) uses `--bundle`, the GitHub Actions issuer and an exact `--certificate-identity` that ends with its example's tag, `v0.71.0`. Pasted unchanged, that check fails on any other release with `no matching CertificateIdentity found`. Put your release's tag in it, or use task 9's regular expression and then read the tag in the certificate yourself.
 
 **Reading "Verified OK" as "safe".** It means the right workflow signed this file at that time. Task 9 is the reason the advisory also checks the date.
 

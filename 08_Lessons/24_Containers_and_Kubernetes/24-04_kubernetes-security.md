@@ -14,7 +14,7 @@ portal-export has a reviewed image, hardened run settings and a scoped service a
 
 - Complete [Kubernetes objects and access](24-03_kubernetes-basics.md) (Lesson 24.3); this lesson continues its manifests, RBAC findings and storyline.
 - Recall [Hardening containers](24-02_container-hardening.md) (Lesson 24.2) (capabilities, seccomp, non-root), digests from [How containers isolate](24-01_container-isolation.md) (Lesson 24.1), secrets handling from [Managing keys and secrets](../09_Cryptography_and_PKI/09-06_key-management.md) (Lesson 9.6) and provenance from [Build and release integrity](../20_Secure_development_and_supply_chain/20-06_build-integrity.md) (Lesson 20.6).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, PyYAML and the cryptography package (Ubuntu 24.04's `python3-yaml` and `python3-cryptography`). No cluster is used, and no block needs sudo. WSL2 Ubuntu 24.04 is the test system: every output below was confirmed there on November 13, 2026, on Ubuntu 24.04.5 LTS with kernel 6.18.58.1-microsoft-standard-WSL2, Python 3.12.3, PyYAML 6.0.1, cryptography 41.0.7 and cosign v3.1.4 (installed with the lines in the cosign example). PyPI has newer PyYAML and cryptography releases; the outputs come from Ubuntu's packaged versions. The lesson was first run on Kali Rolling.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, PyYAML and the cryptography package (Ubuntu 24.04's `python3-yaml` and `python3-cryptography`). No cluster is used, and no block needs sudo. WSL2 Ubuntu 24.04 is the test system: every output below was confirmed there on November 13, 2026, on Ubuntu 24.04.5 LTS with kernel 6.18.58.1-microsoft-standard-WSL2, Python 3.12.3, PyYAML 6.0.1, cryptography 41.0.7 and cosign v3.1.4 (installed with the lines in the cosign example, which use curl: WSL2 Ubuntu has it, and an Ubuntu Desktop VM may not). PyPI has newer PyYAML and cryptography releases; the outputs come from Ubuntu's packaged versions. The lesson was first run on Kali Rolling.
 
 Check the two Python packages with `python3 -c 'import yaml, cryptography'`. If it prints `ModuleNotFoundError`, every block that uses them stops with the same error, so install them first. This line changes the system, needs the internet and your sudo password, and is for WSL2 or the lab guest only:
 
@@ -62,7 +62,7 @@ dana wrote two policies for the `research` namespace. `default-deny-ingress` sel
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Make the lab folder ~/m24lab/policy if it is not there yet, then work in it
 mkdir -p ~/m24lab/policy && cd ~/m24lab/policy
@@ -174,7 +174,7 @@ The `portal` namespace is labeled `enforce: baseline` and `warn: restricted`, a 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/policy
@@ -267,6 +267,10 @@ portal-export-fixed: pods admitted (enforce=baseline)
 
 jdoe's version violated baseline itself, through the NET_ADMIN capability and the Unconfined seccomp profile, so its Pods are rejected; the warning also lists everything restricted would add. The plain version, with no security settings at all, passes baseline and is admitted, with a warning that it would fail restricted. The fixed version passes both silently. Once every workload in the namespace is clean, the namespace can move to `enforce: restricted`.
 
+The picture puts the two worked examples' results side by side: what admission lets start, and what the network policies let connect.
+
+![The cluster-level gates from the lesson's worked examples. API requests: after authentication and RBAC, Pod Security Admission checks the portal namespace's labels, enforce baseline and warn restricted. jdoe's Deployment, which adds NET_ADMIN and sets seccomp Unconfined, has its Pods rejected by baseline; the plain Deployment is admitted with a warning that it would fail restricted; the fixed one is admitted silently. Pod traffic: NetworkPolicy, enforced only by a network plugin that supports it. With dana's default-deny-ingress and api-from-portal policies in research, the portal Pods reach research-api on 8443 but not research-db on 5432, and research-api is blocked from research-db too, because default deny isolates every Pod in the namespace](assets/24-04-gates.svg)
+
 ### Check your understanding
 
 1. dana's policies blocked `research-api` from `research-db`. Explain why, using the documented rule for when a Pod becomes isolated.
@@ -290,7 +294,7 @@ A Kubernetes Secret object holds sensitive values, such as a password, under `da
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/policy
@@ -332,7 +336,7 @@ A digest pins one exact image, but it does not say who built it. An **image sign
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/policy
@@ -420,7 +424,7 @@ The block signs the same FAKE manifest text whose digest `sign.py` admitted. The
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output, and put ~/.local/bin (where cosign was installed) first in PATH
+# Use the C locale (LC_ALL=C) so any messages stay in English on every machine, and put ~/.local/bin (where cosign was installed) first in PATH
 export LC_ALL=C PATH="$HOME/.local/bin:$PATH"
 # Work in the lab folder
 cd ~/m24lab/policy
@@ -514,7 +518,7 @@ A **Kubernetes audit log** is the API server's chronological record of the reque
 ```bash
 # Run the block in a subshell: its settings, cd and cleanup end with it
 (
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/policy
@@ -578,7 +582,7 @@ Kubernetes ships security fixes only for recent releases. The project maintains 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/policy
@@ -620,7 +624,7 @@ kubelet node-c  1.31.14 4 minor(s) behind: OUTSIDE SKEW POLICY; NOT SUPPORTED up
 kubectl 1.37.1: OUTSIDE SKEW POLICY (must be within one minor)
 ```
 
-The API server runs a supported version, but it enters maintenance mode in December, so the next upgrade needs planning now. node-b's kubelet is within the skew policy but its version no longer gets fixes. node-c is four minor versions behind, outside the skew policy and long unsupported: it must be upgraded or drained before portal-export can safely land on it. Even the administrator's `kubectl` is two minors ahead. The script checks only minor versions: the API server and node-a are also a patch behind, since 1.35.10 shipped on October 13, 2026, and patch releases carry the security fixes. Upgrades are a security control: a cluster that cannot be upgraded stops getting fixes for exactly the escape bugs in 24.1 and 24.2.
+The API server runs a supported version, but it enters maintenance mode in December, so the next upgrade needs planning now. node-b's kubelet is within the skew policy but its version no longer gets fixes. node-c is four minor versions behind, outside the skew policy and long unsupported: it must be upgraded or drained before portal-export can safely land on it. Even the administrator's `kubectl` is two minors ahead. The script checks only minor versions: the API server and node-a are also a patch behind: on November 19, 2026, Kubernetes' own release pointer for 1.35 named 1.35.10, and patch releases carry the security fixes. Upgrades are a security control: a cluster that cannot be upgraded stops getting fixes for exactly the escape bugs in 24.1 and 24.2.
 
 ### Check your understanding
 
@@ -657,7 +661,7 @@ Do: the block writes `netpol-db.yaml`, a policy that selects `research-db` and a
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/policy
@@ -699,7 +703,7 @@ Do: a backup job for the portal namespace drops all capabilities, runs as non-ro
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/policy
@@ -743,7 +747,7 @@ Do: an attacker who can push to the registry signs the reviewed digest with thei
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/policy
@@ -776,7 +780,7 @@ Do: the block writes `audit-night2.jsonl`, three more hand-written FAKE events, 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/policy
@@ -813,7 +817,7 @@ Do: someone proposes this plan for January: the API server and `kubectl` to 1.36
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/policy
@@ -858,7 +862,7 @@ Version 1 alerts when any service account gets or lists Secrets. Before you read
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale, and put ~/sigma-venv's bin folder first in PATH so sigma means that venv's sigma-cli
+# Use the C locale (LC_ALL=C) so grep matches plain bytes and any messages stay in English on every machine, and put ~/sigma-venv's bin folder first in PATH so sigma means that venv's sigma-cli
 export LC_ALL=C PATH="$HOME/sigma-venv/bin:$PATH"
 # Work in the lab folder
 cd ~/m24lab/policy
@@ -997,7 +1001,7 @@ SELECT * FROM logs WHERE (`objectRef.resource`='secrets' AND (verb='get' OR verb
 
 Expected: for each version, `Parsing Sigma rules`, the converted query and nine graded events. Version 1 ends with `1 failed` and `sigmasql.py exit status 1`; version 2 ends with `0 failed`. Compare the failing line with your prediction, and find the filter in the second query: it is the part inside `NOT COALESCE(...)`.
 
-If it differs: `sigma: command not found` means `~/sigma-venv` is missing: build it (Before you start) or read the captured output. `No such file or directory` for `audit-night2.jsonl` means you need Part 4's block first, and for `audit.jsonl` the audit worked example's. `no such column` means the rule names a field that no sample event has; check its spelling. `expected one SELECT line` means the conversion failed; read the error printed above it.
+If it differs: `Command 'sigma' not found` (Ubuntu's message in an interactive terminal, which may offer a package named sigma-align, an unrelated program: do not install it) or `sigma: command not found` means `~/sigma-venv` is missing: build it (Before you start) or read the captured output. `No such file or directory` for `audit-night2.jsonl` means you need Part 4's block first, and for `audit.jsonl` the audit worked example's. `no such column` means the rule names a field that no sample event has; check its spelling. `expected one SELECT line` means the conversion failed; read the error printed above it.
 
 ## Summary
 
@@ -1033,26 +1037,27 @@ If it differs: `sigma: command not found` means `~/sigma-venv` is missing: build
 **Try it answers.**
 
 1. The run printed `research/research-api  -> research/research-db 5432  allowed` while both portal Pods stayed `blocked`. **The new policy selects only `research-db` and allows only `research-api` on 5432.** A `podSelector` peer without a namespace selector matches Pods in the policy's own namespace, so it cannot open the database to `portal`.
-2. The run printed `REJECTED pods by enforce=baseline: hostPath volume`. **No.** Every container setting was restricted-clean, but Baseline forbids hostPath volumes, so the Pods are rejected. Collect the logs another way, for example from the node's log agent.
+2. The run printed `REJECTED pods by enforce=baseline: hostPath volume`. **No.** Every container setting was restricted-clean, but Baseline forbids hostPath volumes, so the Pods are rejected. Collect the logs another way, for example from the node's log agent: Kubernetes' logging documentation lists a node-level logging agent that runs on every node as a common approach, and that agent is the platform team's own reviewed workload, not part of this job.
 3. The run printed `REJECT ... no valid signature from a trusted key`. **No.** Anyone can sign anything; what matters is whose key. The attacker's signature verifies against the attacker's key, which is not in `trusted.json`, so the check fails.
 4. **One expected, two worth a ticket.** By the script's rules, portal-export reading its own `portal/portal-db` is flagged only SECRET: its own namespace and its own Secret, which is expected, so that pair needs a documented exception, not an alert. research-sync's request into `portal` is flagged CROSS-NAMESPACE and was refused with 403: nothing was read, but find out why a research service account reached into another team's namespace. The anonymous `/version` request from 198.51.100.23 is flagged UNAUTHENTICATED and succeeded: not a breach, but a second outside address can reach the API server, which is an exposure finding.
 5. **Reject the plan as written.** node-a's kubelet (1.37.2) would be newer than the API server (1.36.6), and the skew policy says a kubelet must never be newer, so that line is outside the policy. A sample note: "Reject the January plan: node-a's kubelet 1.37.2 would be newer than the 1.36.6 API server, which the Kubernetes skew policy does not allow. Upgrade the API server first, then the kubelets, with `kubectl` within one minor of the API server. `skew.py` compared version numbers from an inventory; it cannot show that the inventory matches the real nodes, that the nodes have the newest patch, or that the workloads keep running after the upgrade."
-6. **Version 1 alerted on a workload reading its own Secret.** The run printed `FAIL  negative FAKE-0101  system:serviceaccount:portal:portal-export  get  portal  200` and `1 failed`: portal-export reading `portal/portal-db`, which Part 4 called expected. Version 2 filters out a `portal` service account reading in `portal` and printed `0 failed`. A sample note: "sa-secrets-v2 passes its two positives and seven negatives, so its logic is right for these nine events. It is not ready for the shared cluster, because its filter covers one namespace. Next step: generate one filter per namespace from the namespace list, then backtest on a day of the real audit log." The pass does not prove four things. First, nine hand-written events test the rule's logic, not its fit to a real cluster's log; the loader did the flattening, and your SIEM's pipeline may name the fields differently. Second, the filter names one namespace. A Sigma rule compares a field with values written in the rule; it cannot cut the namespace out of `user.username` and compare it with `objectRef.namespace`, which `auditq.py` does in one line of Python. No sample tests it, but by the rule's logic research-sync reading a Secret in its own `research` namespace would alert. Use one filter per namespace, or make that comparison in the SIEM's own query language. Third, the rule tests neither `stage` nor `responseStatus.code`: on a log that holds more than one stage per request it may alert more than once, and it would alert on a refused read as well as a successful one. No sample here tests either. Fourth, `get` and `list` are not the only verbs that return Secrets: Lesson 24.3 showed that `watch` does too, and neither version looks for it.
+6. **Version 1 alerted on a workload reading its own Secret.** The run printed `FAIL  negative FAKE-0101  system:serviceaccount:portal:portal-export  get  portal  200` and `1 failed`: portal-export reading `portal/portal-db`, which Part 4 called expected. Version 2 filters out a `portal` service account reading in `portal` and printed `0 failed`. A sample note: "sa-secrets-v2 passes its two positives and seven negatives, so its logic is right for these nine events. It is not ready for the shared cluster, because its filter covers one namespace. Next step: generate one filter per namespace from the namespace list, then backtest on a day of the real audit log." The pass does not prove four things. First, nine hand-written events test the rule's logic, not its fit to a real cluster's log; the loader did the flattening, and your SIEM's pipeline may name the fields differently. Second, the filter names one namespace. A Sigma rule compares a field with values written in the rule; it cannot cut the namespace out of `user.username` and compare it with `objectRef.namespace`, which `auditq.py` does in one line of Python. No sample tests it, but by the rule's logic research-sync reading a Secret in its own `research` namespace would alert. Use one filter per namespace, or make that comparison in the SIEM's own query language. Third, the rule tests neither `stage` nor `responseStatus.code`: on a log that holds more than one stage per request it may alert more than once, and it would alert on a refused read as well as a successful one. No sample here tests either. Fourth, `get` and `list` are not the only verbs that return Secrets: Lesson 24.3 named `watch` among the verbs that read Secrets (the RBAC good practices page says list and watch reveal their contents), and neither version looks for it.
 
 ## Sources and further reading
 
-Sources checked November 7, 2026, and the Kubernetes and Sigstore pages re-checked November 13, 2026; the anonymous-request and default-role facts on November 8, 2026. The manifests, policies, events, keys and inventory are made-up teaching data; the evaluators are teaching models, not Kubernetes.
+Sources checked as of November 19, 2026 (Module 24 review; first checked November 7, 2026); the anonymous-request and default-role facts on November 8, 2026. The manifests, policies, events, keys and inventory are made-up teaching data; the evaluators are teaching models, not Kubernetes.
 
 - BleepingComputer, Catalin Cimpanu, [Tesla Internal Servers Infected with Cryptocurrency Miner](https://www.bleepingcomputer.com/news/security/tesla-internal-servers-infected-with-cryptocurrency-miner/) (February 20, 2018): RedLock's findings (console without a password, AWS credentials in a pod, Monero mining, evasion steps) and Tesla's statement.
 - Kubernetes documentation, [Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/): non-isolated by default, isolation per direction, additive rules, peer selectors, enforcement depending on the network plugin, and default deny.
+- Kubernetes API reference, [NetworkPolicy](https://kubernetes.io/docs/reference/kubernetes-api/policy-resources/network-policy-v1/): an ingress rule whose `from` list is empty or missing matches all sources, and a `namespaceSelector` that is present but empty selects all namespaces.
 - Kubernetes documentation, [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/): the three profiles and the Baseline and Restricted controls used in `pss.py`.
 - Kubernetes documentation, [Pod Security Admission](https://kubernetes.io/docs/concepts/security/pod-security-admission/): the enforce, audit and warn modes, the namespace labels and how workload objects are treated.
 - Kubernetes documentation, [Controlling Access to the Kubernetes API](https://kubernetes.io/docs/concepts/security/controlling-access/): where admission control sits after authentication and authorization.
 - Kubernetes documentation, [Authenticating](https://kubernetes.io/docs/reference/access-authn-authz/authentication/): requests with no credential are anonymous (`system:anonymous`, group `system:unauthenticated`) and go on to authorization.
 - Kubernetes documentation, [Using RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/): the default ClusterRole `system:public-info-viewer`, bound to `system:authenticated` and `system:unauthenticated`, gives read-only access to non-sensitive information about the cluster.
 - Kubernetes documentation, [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/): Secrets unencrypted in etcd by default, the Pod-creation path to reading them, the recommended steps and base64 as "obscured but not secret."
-- Sigstore, [cosign releases](https://github.com/sigstore/cosign/releases) (v3.1.4, marked Latest, released October 20, 2026; checked November 13, 2026): the release binary, checksum file and per-binary Sigstore bundles. v3.1.4 deprecates the `--use-signing-config` flag.
-- Sigstore, [cosign CHANGELOG](https://github.com/sigstore/cosign/blob/main/CHANGELOG.md): v3.0.0 makes the new bundle format the default and fetches service URLs from a signing config; v3.0.2 makes `--bundle` required; v3.0.3 deprecates the `--tlog-upload` flag, which is why the lab passes a `--signing-config` file instead.
+- Sigstore, [cosign releases](https://github.com/sigstore/cosign/releases) (v3.1.4, marked Latest, released October 20, 2026; checked November 19, 2026 through WebFetch, a summary of the page): the release binary, checksum file and per-binary Sigstore bundles. v3.1.4 deprecates the `--use-signing-config` flag.
+- Sigstore, [cosign CHANGELOG](https://github.com/sigstore/cosign/blob/main/CHANGELOG.md): v3.0.0 makes the new bundle format the default and fetches service URLs from a signing config; the v3.0.1 and v3.0.2 notes say `--bundle` moved from optional to required in v3; v3.0.3 deprecates the `--tlog-upload` flag, which is why the lab passes a `--signing-config` file instead.
 - Sigstore, [cosign signing-config create](https://github.com/sigstore/cosign/blob/main/doc/cosign_signing-config_create.md) and [cosign verify-blob](https://github.com/sigstore/cosign/blob/main/doc/cosign_verify-blob.md): services are added only by flags or `--with-default-services`; `--insecure-ignore-tlog`, `--certificate-identity` and `--certificate-oidc-issuer`.
 - Sigstore documentation, [Installation](https://docs.sigstore.dev/cosign/system_config/installation/) ("Verifying Cosign Releases") and [Overview](https://docs.sigstore.dev/cosign/signing/overview/): how to verify a cosign release by its signature, and keyless signing with Fulcio's short-lived certificates and Rekor.
 - Ubuntu, [package search for cosign](https://packages.ubuntu.com/search?keywords=cosign&searchon=names&suite=all&section=all) (checked November 13, 2026): a `cosign` package exists from 26.04 (2.6.2) on, none for 24.04.
@@ -1061,6 +1066,8 @@ Sources checked November 7, 2026, and the Kubernetes and Sigstore pages re-check
 - Kubernetes documentation, [Auditing](https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/) and [kube-apiserver Audit Configuration (v1)](https://kubernetes.io/docs/reference/config-api/apiserver-audit.v1/): audit levels, the JSON lines log backend and the Event fields.
 - Kubernetes, [Version Skew Policy](https://kubernetes.io/releases/version-skew-policy/): the three supported minor versions, about one year of patches, kubelet and kubectl skew.
 - Kubernetes website source, [releases schedule data](https://github.com/kubernetes/website/blob/main/data/releases/schedule.yaml) (re-read November 13, 2026): end-of-life and maintenance dates for 1.34 to 1.37, and patch target dates (1.35.10 on October 13, 2026).
+- Kubernetes, [release pointer for 1.35](https://dl.k8s.io/release/stable-1.35.txt) (read November 19, 2026): `v1.35.10`, the newest 1.35 patch release.
+- Kubernetes documentation, [Logging Architecture](https://kubernetes.io/docs/concepts/cluster-administration/logging/): a node-level logging agent that runs on every node, one of the common approaches to cluster-level logging.
 - SigmaHQ rule repository, [Kubernetes Secrets Enumeration](https://github.com/SigmaHQ/sigma/blob/master/rules/application/kubernetes/audit/kubernetes_audit_secrets_enumeration.yml) (rule dated March 26, 2024) and [Kubernetes Unauthorized or Unauthenticated Access](https://github.com/SigmaHQ/sigma/blob/master/rules/application/kubernetes/audit/kubernetes_audit_unauthorized_unauthenticated_actions.yml) (rule dated April 12, 2024), both read November 14, 2026: the `product: kubernetes` and `service: audit` log source (some rules in the folder also set `category: application`) and the dotted `objectRef.resource` and `responseStatus.code` field names.
 - SigmaHQ, [pySigma-backend-sqlite](https://github.com/SigmaHQ/pySigma-backend-sqlite) and [sigma-cli](https://github.com/SigmaHQ/sigma-cli): Try it Part 6 ran version 2.1.1 of the backend with sigma-cli 4.0.1 and pySigma 2.1.0 on November 14, 2026.
 

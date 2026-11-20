@@ -66,7 +66,7 @@ A capability mask is a number, shown in hex, in which each capability is one bit
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Make the lab folder ~/m24lab/harden if it is not there yet, then work in it
 mkdir -p ~/m24lab/harden && cd ~/m24lab/harden
@@ -126,7 +126,7 @@ Capabilities are not abstract. The second block runs the same network command wi
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/harden
@@ -178,7 +178,7 @@ A **privileged container** is one started with every safety default removed. Doc
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/harden
@@ -285,7 +285,7 @@ A **distroless image** is a minimal image that, in the words of Google's distrol
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/harden
@@ -350,7 +350,7 @@ A **read-only root filesystem** is a container setting that mounts the image's f
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/harden
@@ -386,7 +386,7 @@ The kernel only lets an unprivileged process install a seccomp filter when no ne
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/harden
@@ -414,6 +414,10 @@ unshare: unshare failed: Operation not permitted
 ```
 
 Without a filter, `Seccomp: 0` and the process could create a user namespace. With the filter, `Seccomp: 2` (filter mode) and the same `unshare` failed with "Operation not permitted." This shows one step of Unit 42's defense, not the exploit: the cgroup v1 release agent does not exist on this system, which uses cgroup v2. Mandatory access control (AppArmor or SELinux, from [Hardening Linux](../03_Linux_fundamentals/03-06_linux-hardening.md) (Lesson 3.6)) is the other half of that defense and stays on by default unless someone turns it off with `unconfined`.
+
+The picture lines up each setting from this lesson with what its worked example showed it take away.
+
+![Six hardening settings from the lesson and what its worked examples showed each one take away. A non-root user: the attacker starts as that user, not root. Dropping capabilities: after setpriv emptied the sets, ip link set lo up got RTNETLINK answers: Operation not permitted. No new privileges: sudo said the flag prevents it from running as root. A minimal image: the minimal root had no /usr/bin/sh, while the busybox root offered a shell and 272 programs. A read-only root filesystem: writing /app.conf failed with Read-only file system, and the tmpfs scratch file was gone after the namespace ended. A seccomp filter: with SystemCallFilter=~unshare the mode was Seccomp 2 and unshare failed with Operation not permitted. Each removes one thing; a privileged container turns most of them off at once](assets/24-02-settings.svg)
 
 ### Check your understanding
 
@@ -450,7 +454,7 @@ Do: a teammate proposes Docker's default set plus `SYS_ADMIN` and `NET_ADMIN`. R
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/harden
@@ -482,7 +486,7 @@ Do: run a command that tries to mount a tmpfs in its own namespaces, under a sec
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/harden
@@ -513,7 +517,7 @@ Do: review a new run file for a research-sync helper that drops capabilities and
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/harden
@@ -558,7 +562,7 @@ Do: run the block. It writes a FAKE run file for research-api that uses Docker C
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/harden
@@ -635,14 +639,15 @@ If it differs: if your note lacks evidence, quote the `cap-added: NET_ADMIN` fin
 
 ## Sources and further reading
 
-Sources checked November 13, 2026. The run files, images and names are made-up teaching data. Docker was not run; its behavior here comes from its documentation.
+Sources checked as of November 19, 2026 (Module 24 review). The run files, images and names are made-up teaching data. Docker was not run; its behavior here comes from its documentation.
 
 - Palo Alto Networks Unit 42, Yuval Avrahami, [New Linux Vulnerability CVE-2022-0492 Affecting Cgroups: Can Containers Escape?](https://unit42.paloaltonetworks.com/cve-2022-0492-cgroups/) (March 3, 2022, updated March 7, 2022): the missing CAP_SYS_ADMIN check, the escape conditions, and that seccomp, AppArmor or SELinux protected containers.
 - Linux man-pages project, [capabilities(7)](https://man7.org/linux/man-pages/man7/capabilities.7.html) (man-pages 6.19, 2026-02-08): capabilities as units of root's privileges, CAP_SYS_ADMIN as "the new root," CAP_NET_ADMIN and CAP_NET_RAW, and the bounding set.
 - Moby project, [DefaultCapabilities in defaults.go](https://github.com/moby/moby/blob/master/daemon/pkg/oci/caps/defaults.go) (master branch, checked November 13, 2026): the primary source for the 14 default capabilities, from the engine's own code.
-- Datadog, [Kernel capabilities in Linux should only be granted when necessary (CIS Docker 1.2.0, 5.3)](https://docs.datadoghq.com/security/default_rules/cis-docker-1.2.0-5.3): used here only for the advice to drop NET_RAW, which Docker grants by default.
+- Datadog, [Kernel capabilities in Linux should only be granted when necessary](https://docs.datadoghq.com/security/default_rules/cis-docker-1.2.0-5.3) (framework cis-docker, control 5.4 on the page as read November 19, 2026): used here only for the advice to drop NET_RAW, which Docker grants by default.
 - Docker CLI reference, [docker container run](https://github.com/docker/cli/blob/master/docs/reference/commandline/container_run.md): what `--privileged` enables and disables, its warning, and `--read-only`.
 - Docker documentation, [Seccomp security profiles for Docker](https://docs.docker.com/engine/security/seccomp/): the default allowlist profile, about 44 of 300+ system calls disabled, and examples of blocked calls.
+- Moby project, [default seccomp profile](https://github.com/moby/profiles/blob/main/seccomp/default.json) (read November 19, 2026): `defaultAction` is `SCMP_ACT_ERRNO` with `defaultErrnoRet` 1, which is EPERM.
 - Docker documentation, [Docker Engine security](https://docs.docker.com/engine/security/): only trusted users should be allowed to control the Docker daemon.
 - Ubuntu, [Ubuntu 24.04 LTS release notes](https://documentation.ubuntu.com/release-notes/24.04/): the Ubuntu kernel, with AppArmor, restricts unprivileged user namespaces for unprivileged, unconfined programs.
 - Linux man-pages project, [mount(8)](https://man7.org/linux/man-pages/man8/mount.8.html): the classic two-step recipe for a read-only bind mount.

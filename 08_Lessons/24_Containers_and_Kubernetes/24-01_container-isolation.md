@@ -15,7 +15,7 @@ Northstar is about to rely on those walls. After the cloud design review in Modu
 - Recall processes and PIDs from [Processes, threads and memory](../02_How_computers_work/02-03_processes-and-memory.md) (Lesson 2.3), services from [Processes and services](../03_Linux_fundamentals/03-04_linux-services.md) (Lesson 3.4) and capabilities from [Hardening Linux](../03_Linux_fundamentals/03-06_linux-hardening.md) (Lesson 3.6).
 - Recall network namespaces from [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1), hashes and digests from [Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1), and registries from [Build and release integrity](../20_Secure_development_and_supply_chain/20-06_build-integrity.md) (Lesson 20.6).
 - Work as an ordinary user in WSL2 Ubuntu 24.04, the course's test system. No container runtime is installed or needed: the labs use the same kernel features directly, plus Python 3.12 and its standard library (`unpack.py` needs a tarfile feature added in Python 3.12). Every output below was confirmed in WSL2 Ubuntu 24.04.5 on November 13, 2026, with kernel 6.18.58.1, Python 3.12.3, util-linux 2.39.3, systemd 255.4 and skopeo 1.13.3; the lesson was first run on Kali Rolling. One worked example also uses skopeo; its install line is in that example.
-- The labs need unprivileged user namespaces, which WSL2 allows. On an Ubuntu 24.04 VM or desktop (not WSL2), Ubuntu restricts them by default through AppArmor, and every `unshare -U` or `unshare -r` command fails with `unshare: write failed /proc/self/uid_map: Operation not permitted`. To check, run `sysctl kernel.apparmor_restrict_unprivileged_userns`: `1` means restricted (in WSL2 the setting does not exist). It is a system-wide security setting, and this course does not ask you to change it: use WSL2, or read the captured outputs of those blocks. The cgroup blocks also need your systemd user manager (`systemctl --user` must work); without it, read their captured outputs.
+- The labs need unprivileged user namespaces, which WSL2 allows. On an Ubuntu 24.04 VM or desktop (not WSL2), Ubuntu restricts them by default through AppArmor, and every `unshare -r` command (the labs always combine `-U` with `-r`) fails with `unshare: write failed /proc/self/uid_map: Operation not permitted`. To check, run `sysctl kernel.apparmor_restrict_unprivileged_userns`: `1` means restricted (in WSL2 the setting does not exist). It is a system-wide security setting, and this course does not ask you to change it: use WSL2, or read the captured outputs of those blocks. The cgroup blocks also need your systemd user manager (`systemctl --user` must work); without it, read their captured outputs.
 
 Everything here is made up and labeled. The image names point at `registry.lab.test`, which does not exist, and every secret is marked FAKE. The scenario runs December 14 to 18, 2026 (UTC). pwalsh owns scope and approvals, jlee reviews, jdoe operates the services and dana owns the research data.
 
@@ -66,7 +66,7 @@ The first block runs three throwaway namespaces with `unshare`, a standard util-
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Make the lab folder ~/m24lab/isolate if it is not there yet, then work in it
 mkdir -p ~/m24lab/isolate && cd ~/m24lab/isolate
@@ -109,7 +109,7 @@ The second block checks which namespaces such a process really gets. It compares
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/isolate
@@ -163,7 +163,7 @@ The third block starts two short-lived scopes. The first only prints its own cgr
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/isolate
@@ -226,7 +226,7 @@ The fourth block runs `mem.py`, which grabs memory in 16 MiB steps, as a unit wi
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/isolate
@@ -263,6 +263,10 @@ unit result: oom-kill
 
 The program printed 48 MiB and then died before reaching 64. The limit counts everything in the group, including the Python interpreter itself, so the fourth step pushed it over. systemd recorded the result as `oom-kill`: the kernel's OOM killer ended the process inside its cgroup. The rest of the system never noticed.
 
+The picture puts the walls from the worked examples in one place: the namespaces the process got, its uid map and its cgroup's limit files.
+
+![What the worked examples switched on for one process. Namespaces: compared with the shell, a process started by unshare -Urpfn --mount-proc got new user, pid, net and mnt namespaces, while uts, ipc and cgroup stayed shared with the host because nobody asked for them. In the user namespace, uid_map 0 1000 1 maps root inside to uid 1000 outside, so the file made inside belongs to uid 1000 on the host. Control group: systemd-run wrote memory.max 67108864 for MemoryMax=64M, pids.max 10 for TasksMax=10 and cpu.max 20000 100000 for CPUQuota=20%. Every process still runs on the one host kernel](assets/24-01-walls.svg)
+
 ### What namespaces and cgroups do not give you
 
 Put together, these features look like a small machine, and that is the trap. Every container on a host shares one kernel. A kernel bug reachable from inside a container, or a runtime bug like CVE-2019-5736, can break every wall at once. A virtual machine has its own kernel on top of a hypervisor, a much smaller shared surface. Containers are a strong packaging and resource tool and a useful layer of isolation, but on a shared cluster the review still has to ask what the process runs as and what it can reach. You will do that in [Kubernetes objects and access](24-03_kubernetes-basics.md) (Lesson 24.3).
@@ -298,7 +302,7 @@ The **image manifest** is a small JSON document that lists the image's config an
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Make the lab folder ~/m24lab/images if it is not there yet, then work in it
 mkdir -p ~/m24lab/images && cd ~/m24lab/images
@@ -394,7 +398,7 @@ Each layer is 10,240 bytes because tar pads every archive to 10 KiB records; the
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/images
@@ -501,7 +505,7 @@ sudo apt install skopeo
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so grep and sed match the [0-9a-f] ranges byte by byte and any messages stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/images
@@ -583,7 +587,7 @@ That is the second problem with jdoe's deployment file. `portal-export:1.4.0` me
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/images
@@ -722,7 +726,7 @@ Do: run the block. It starts a shell in new user and UTS namespaces (`-u`), sets
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/isolate
@@ -754,7 +758,7 @@ Do: write down how many children you expect `pids.py` to start under `TasksMax=4
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/isolate
@@ -788,7 +792,7 @@ Do: run the block. It writes `cache-demo.json`, an image where layer 1 fills `ap
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/images
@@ -842,7 +846,7 @@ Do: run the block to collect the evidence. It prints the manifest digest recorde
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
 export LC_ALL=C
 # Work in the lab folder
 cd ~/m24lab/images
@@ -908,7 +912,7 @@ If it differs: if the two digest lines differ, the manifest file in `oci/portal-
 
 ## Sources and further reading
 
-Sources checked November 13, 2026. The images, registry, names and secrets are made-up teaching data.
+Sources checked as of November 19, 2026 (Module 24 review). The images, registry, names and secrets are made-up teaching data.
 
 - Aleksa Sarai, oss-security mailing list, [CVE-2019-5736 announcement](https://seclists.org/oss-sec/2019/q1/119) (February 11, 2019): the overwrite of the host runc binary, the two attack conditions (a new container from an attacker-controlled image, or attaching with `docker exec` to an existing container the attacker could write to), that the default AppArmor policy and Fedora's default SELinux policy for moby-engine did not block it, and that correct use of user namespaces, where the host root is not mapped into the container's user namespace, does.
 - Arch Linux security tracker, [AVG-878](https://security.archlinux.org/AVG-878) (February 11, 2019): runc through 1.0-rc6, as used in Docker before 18.09.2, is affected.

@@ -182,15 +182,15 @@
       },
       {
         "type": "choice",
-        "prompt": "How should the job collect the logs instead?",
+        "prompt": "Baseline forbids hostPath volumes, read-only or not. Which plan keeps portal at enforce: baseline and still gets the logs?",
         "options": [
-          "Add hostPath to a warn-only exception",
-          "Run the job with the privileged profile",
-          "Another way, such as the node's log agent",
-          "Mount /var/log read-only to pass baseline"
+          "Change portal's enforce label to privileged for this job",
+          "Mount /var/log with readOnly: true",
+          "Collect them outside the Pod, such as with the node's log agent",
+          "Run the backup container with privileged: true"
         ],
         "answer": 2,
-        "explanation": "The key suggests collecting the logs another way, for example from the node's log agent."
+        "explanation": "Only collecting the logs outside this Pod keeps baseline enforced; Kubernetes' logging documentation lists a node-level logging agent on every node as a common approach."
       }
     ],
     "Part 3: Sign with the wrong key": [
@@ -346,12 +346,12 @@
       },
       {
         "type": "fill",
-        "prompt": "Besides get and list, which verb that Lesson 24.3 showed returns Secrets does neither version look for?",
+        "prompt": "Besides get and list, which verb that reads Secrets (Lesson 24.3 named it) does neither version look for? Type the verb.",
         "accepted": [
           "watch",
           "the watch verb"
         ],
-        "explanation": "Lesson 24.3 showed that watch returns Secrets too."
+        "explanation": "Lesson 24.3 named watch among the verbs that read Secrets; list and watch both reveal their contents."
       },
       {
         "type": "self",

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="520" viewBox="0 0 940 520" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Left: the objects in portal.yaml and what Kubernetes does with them. The Deployment portal-export asks for 2 replicas; creating it creates a ReplicaSet, which brings up the two Pods. The Pods run as the service account portal-export, and with automountServiceAccountToken not set each Pod gets its token mounted at /var/run/secrets/kubernetes.io/serviceaccount/token. Right: every request goes through the API server in order. Authentication: a presented token the server does not know gets 401; no token at all becomes system:anonymous. Authorization by RBAC: no binding allows it, 403, as for the anonymous list of secrets and for jdoe reading portal-db. Admission control runs only for changes. Allowed: jdoe listing deployments in portal got 200</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="520" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Kubernetes objects, and the path every API request takes</text>
+<text x="225" y="70" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">portal.yaml, namespace portal</text>
+<rect x="40" y="86" width="370" height="54" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="225.0" y="109.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Deployment portal-export</text>
+<text x="225.0" y="127.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">replicas: 2, one Pod template</text>
+<line x1="225" y1="140" x2="225" y2="164" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="40" y="166" width="370" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="225.0" y="185.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">ReplicaSet</text>
+<text x="225.0" y="203.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">(created by the Deployment)</text>
+<line x1="140" y1="212" x2="140" y2="238" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="310" y1="212" x2="310" y2="238" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="40" y="240" width="200" height="50" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="140.0" y="261.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Pod</text>
+<text x="140.0" y="279.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">container export</text>
+<rect x="250" y="240" width="160" height="50" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="330.0" y="261.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Pod</text>
+<text x="330.0" y="279.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">container export</text>
+<rect x="40" y="314" width="370" height="72" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="225.0" y="337.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">ServiceAccount portal-export</text>
+<text x="225.0" y="355.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">automount not set: token mounted at</text>
+<text x="225.0" y="373.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">/var/run/secrets/.../serviceaccount/token</text>
+<line x1="140" y1="290" x2="140" y2="312" stroke="#344054" stroke-width="2" marker-end="url(#ar)" stroke-dasharray="6 4"/>
+<line x1="330" y1="290" x2="330" y2="312" stroke="#344054" stroke-width="2" marker-end="url(#ar)" stroke-dasharray="6 4"/>
+<rect x="40" y="404" width="370" height="46" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="225.0" y="423.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Service, ConfigMap: same namespace</text>
+<text x="225.0" y="441.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Namespace portal: no namespace of its own</text>
+<text x="690" y="70" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">one request to the API server</text>
+<rect x="470" y="86" width="440" height="70" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="690.0" y="108.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">authentication</text>
+<text x="690.0" y="126.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">token sent but unknown: 401</text>
+<text x="690.0" y="144.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">no token: system:anonymous</text>
+<line x1="690" y1="156" x2="690" y2="176" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="470" y="178" width="440" height="70" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="690.0" y="200.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">authorization (RBAC)</text>
+<text x="690.0" y="218.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">no binding allows it: 403</text>
+<text x="690.0" y="236.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">anonymous list secrets; jdoe get portal-db</text>
+<line x1="690" y1="248" x2="690" y2="268" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="470" y="270" width="440" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="690.0" y="292.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">admission control</text>
+<text x="690.0" y="310.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">only for create, change, delete</text>
+<text x="690.0" y="328.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">(Lesson 24.4)</text>
+<line x1="690" y1="340" x2="690" y2="360" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="470" y="362" width="440" height="70" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="690.0" y="393.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">allowed</text>
+<text x="690.0" y="411.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">jdoe list deployments in portal: 200</text>
+<rect x="20" y="466" width="900" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="470" y="491" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">401: the credential you sent is not valid.   403: I know who you are, and the answer is no.</text>
+</svg>

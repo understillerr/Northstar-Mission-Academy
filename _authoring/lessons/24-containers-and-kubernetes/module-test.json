@@ -5,12 +5,12 @@
       "type": "choice",
       "prompt": "pids.max is 10 and pids.py started 9 children. Why not 10?",
       "options": [
-        "The parent process counts toward the limit",
         "One child became a zombie",
+        "The parent process counts toward the limit",
         "The kernel keeps one task spare",
         "The limit counts threads twice"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "pids.max counts every task in the group, including the parent.",
       "lesson": "container-isolation"
     },
@@ -110,11 +110,11 @@
       "prompt": "A RoleBinding grants a ClusterRole to a group. Where do its rules apply?",
       "options": [
         "In every namespace in the cluster",
-        "Only in the binding's namespace",
         "Only in the group's home namespace",
-        "Only in kube-system"
+        "Only in kube-system",
+        "Only in the binding's namespace"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A ClusterRoleBinding would grant it in every namespace.",
       "lesson": "kubernetes-basics"
     },
