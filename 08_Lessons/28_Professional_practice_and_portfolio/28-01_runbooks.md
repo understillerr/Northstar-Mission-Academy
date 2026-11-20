@@ -63,7 +63,7 @@ Each ticket carries a priority from P1, the most urgent, to P3, the least urgent
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m28lab/runbooks if it is not there yet and work in it
 mkdir -p ~/m28lab/runbooks && cd ~/m28lab/runbooks
@@ -270,7 +270,7 @@ A useful runbook names its owner and when it was last tested, states its precond
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the runbooks lab folder ~/m28lab/runbooks
 cd ~/m28lab/runbooks
@@ -453,6 +453,10 @@ exit code 3
 
 The wrong input selected four accounts, including two used within the last two months, and the guard refused before writing anything: exit code 3, inventory hash unchanged. The guard does not know which input was wrong. It only knows the change is bigger than one run should ever make, and that is enough to stop and look.
 
+The picture puts RB-02's safety features in the order the worked examples ran them, and shows what the guard did with the wrong input.
+
+![RB-02 from the worked example, step by step, on the FAKE inventory of seven service accounts with inventory hash 92419b2e58250303. Dry run, the default: two accounts are stale, svc-labsync unused 105 days and svc-printscan unused 104 days, and nothing changes. Guard: no run may change more than 2 accounts. Apply: the rollback file is written first, with the same hash as the inventory, then the two accounts are disabled. Verify: the script re-reads the inventory and prints VERIFY OK, the other 5 accounts unchanged. A second apply finds nothing to do. The rollback rehearsal restores the inventory and the hash returns to 92419b2e58250303. Below, the wrong input from the second worked example: --max-days 9 with --apply selects 4 accounts, the guard refuses before any write, exit code 3, and the hash is unchanged. Exit codes: 3 guard, 4 a rollback file from an earlier run exists, 5 verification or rollback failed](assets/28-01-runbook.svg)
+
 ### On-call rotations and escalation paths
 
 An **on-call rotation** is a schedule that names who must respond to urgent alerts during each period, usually with a primary, a secondary who catches what the primary misses, and a fixed handoff time. A page is an urgent alert sent to the on-call person's phone that expects an answer within minutes, day or night. Acknowledging a page means confirming "I have this", which stops the escalation clock. A new person shadows, following the on-call work without being paged, before carrying the pager: avega joined March 1, so she shadows for two weeks and is first scheduled on March 15.
@@ -476,7 +480,7 @@ The SRE book also names the work that crowds out improvement. **Toil**, in the b
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the runbooks lab folder ~/m28lab/runbooks
 cd ~/m28lab/runbooks
@@ -769,7 +773,7 @@ Do: work on a labeled copy so the queue from Part 1 stays as it was. The block c
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the runbooks lab folder ~/m28lab/runbooks
 cd ~/m28lab/runbooks
@@ -855,7 +859,7 @@ If it differs: a comment such as "guard fired, will retry" names no hash, no nex
 
 ## Sources and further reading
 
-Sources checked November 13, 2026. Northstar's tickets, accounts, pages, rotation and agreement are made-up teaching data.
+Sources checked as of November 20, 2026 (Module 28 review; first checked November 13, 2026). Northstar's tickets, accounts, pages, rotation and agreement are made-up teaching data.
 
 - Amazon Web Services, [Summary of the Amazon S3 Service Disruption in the Northern Virginia (US-EAST-1) Region](https://aws.amazon.com/message/41926/) (post-event summary of February 28, 2017): the playbook, the incorrectly entered input, the index and placement restarts, affected services, the timeline, and the tool changes (slower removal, minimum-capacity safeguard, audit of other tools).
 - Google, Site Reliability Engineering (2016 book, pages marked copyright 2017), [Chapter 11, Being On-Call](https://sre.google/sre-book/being-on-call/) by Andrea Spadaccini: the 25 percent on-call limit, about 6 hours per incident and at most 2 incidents per 12-hour shift, eight engineers for a single-site rotation, primary and secondary rotations, 5 and 30 minute response targets, and clear escalation paths. Google's practice, not a rule.

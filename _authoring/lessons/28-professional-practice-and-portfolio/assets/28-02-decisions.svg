@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="500" viewBox="0 0 940 500" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>scope.py's five rules for avega's FAKE request queue as of March 15, 2027, checked in order; the first rule that matches decides. Rule 1: a legal or HR question is escalated, pwalsh routes it to rmorales: R-05, breach notification. Rule 2: anything that touches incident evidence is escalated, pwalsh decides who handles it: R-04, disk forensics. Rule 3: a skill with no evidence yet is escalated to jlee with what she knows: R-03, firewall review, and R-08, detection engineering. Rule 4: an evidenced skill that changes production gets a review, a second person checks first: R-02, account disable, evidence EV-L-07. Rule 5: everything else is handled: R-01 phishing report handling, R-06 linux log search and R-07 alert triage, each evidenced and read-only or reversible. Totals: ESCALATE 4, HANDLE 3, REVIEW 1</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="500" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Handle, review or escalate: the first matching rule decides (worked example, FAKE)</text>
+<text x="150" y="66" font-size="13" text-anchor="middle" font-weight="bold" fill="#475467">rule, in order</text>
+<text x="450" y="66" font-size="13" text-anchor="middle" font-weight="bold" fill="#475467">decision</text>
+<text x="760" y="66" font-size="13" text-anchor="middle" font-weight="bold" fill="#475467">requests it decided</text>
+<rect x="20" y="80" width="260" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="150" y="113" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">1  legal or HR question?</text>
+<line x1="282" y1="108" x2="316" y2="108" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="320" y="80" width="280" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="460" y="113" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">ESCALATE: pwalsh routes it to rmorales</text>
+<rect x="620" y="80" width="300" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="770" y="113" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">R-05 breach notification</text>
+<text x="150" y="150" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">no: next rule</text>
+<rect x="20" y="154" width="260" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="150" y="187" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">2  touches incident evidence?</text>
+<line x1="282" y1="182" x2="316" y2="182" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="320" y="154" width="280" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="460" y="187" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">ESCALATE: pwalsh decides who handles it</text>
+<rect x="620" y="154" width="300" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="770" y="187" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">R-04 disk forensics</text>
+<text x="150" y="224" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">no: next rule</text>
+<rect x="20" y="228" width="260" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="150" y="261" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">3  no evidence for the skill?</text>
+<line x1="282" y1="256" x2="316" y2="256" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="320" y="228" width="280" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="460" y="261" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">ESCALATE: to jlee with what she knows</text>
+<rect x="620" y="228" width="300" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="770" y="261" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">R-03 firewall review, R-08 detection engineering</text>
+<text x="150" y="298" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">no: next rule</text>
+<rect x="20" y="302" width="260" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="150" y="335" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">4  changes production?</text>
+<line x1="282" y1="330" x2="316" y2="330" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="320" y="302" width="280" height="56" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="460" y="335" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">REVIEW: a second person checks first</text>
+<rect x="620" y="302" width="300" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="770" y="335" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">R-02 account disable (EV-L-07)</text>
+<text x="150" y="372" font-size="11" text-anchor="middle" font-weight="normal" fill="#475467">no: next rule</text>
+<rect x="20" y="376" width="260" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="150" y="409" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">5  otherwise</text>
+<line x1="282" y1="404" x2="316" y2="404" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="320" y="376" width="280" height="56" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="460" y="409" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">HANDLE: evidenced, read-only or reversible</text>
+<rect x="620" y="376" width="300" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="770" y="409" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">R-01, R-06, R-07</text>
+<text x="470" y="462" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Totals: ESCALATE 4, HANDLE 3, REVIEW 1. Legal and evidence questions come first, before any skill check.</text>
+<text x="470" y="486" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Its limits: only as honest as the evidence file; ignores urgency; a flag counts only if it is exactly y.</text>
+</svg>

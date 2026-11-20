@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="480" viewBox="0 0 940 480" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Sam's FAKE portfolio repository from the worked example, before and after. The original history has three commits: 3e5bd68 adds the five course-lab projects; af4787c adds projects/iam-review/notes/aws-config-FAKE.ini with a FAKE access key; f5d61d0 removes the notes folder. The working tree no longer has the file, but the scan of git log -p --all still finds the key in af4787c, shown redacted as AKIA followed by stars, so publishing this repository publishes the key. A real key is rotated first. The clean rebuild uses git archive HEAD into a new folder and git init: one commit, 50a3dc4, 31 files tracked, scan findings 0, and all five projects, host-services, iam-review, ssh-rule, summary-eval and timeline, still score 6/6. The cost is the record of when each project was built</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="480" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">A deleted key stays in history; a clean rebuild does not carry it (worked example, FAKE)</text>
+<text x="230" y="66" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">original sam-portfolio</text>
+<text x="710" y="66" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">sam-portfolio-clean</text>
+<rect x="20" y="84" width="420" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="80" y="117" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">3e5bd68</text>
+<text x="270" y="117" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Add five course-lab projects</text>
+<line x1="230" y1="140" x2="230" y2="162" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="164" width="420" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="80" y="197" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">af4787c</text>
+<text x="270" y="197" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Add cloud lab notes (+ aws-config-FAKE.ini)</text>
+<line x1="230" y1="220" x2="230" y2="242" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="244" width="420" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="80" y="277" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">f5d61d0</text>
+<text x="270" y="277" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Remove cloud lab notes</text>
+<text x="230" y="340" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">working tree: no notes folder</text>
+<text x="230" y="364" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">scan of git log -p --all: findings 1</text>
+<text x="230" y="388" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">af4787c  aws-access-key-id  AKIA****************</text>
+<text x="230" y="416" font-size="13" text-anchor="middle" font-weight="normal" fill="#b42318">publishing the repository publishes every commit</text>
+<line x1="452" y1="200" x2="516" y2="200" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="484" y="186" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">rotate first,</text>
+<text x="484" y="228" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">then rebuild</text>
+<rect x="520" y="84" width="400" height="56" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="580" y="117" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">50a3dc4</text>
+<text x="760" y="117" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">one commit, history rebuilt clean</text>
+<text x="720" y="176" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">git archive HEAD | tar -xmf -  then git init</text>
+<text x="720" y="206" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">files tracked: 31     findings: 0</text>
+<text x="720" y="240" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">projects/host-services  6/6</text>
+<text x="720" y="264" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">projects/iam-review  6/6</text>
+<text x="720" y="288" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">projects/ssh-rule  6/6</text>
+<text x="720" y="312" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">projects/summary-eval  6/6</text>
+<text x="720" y="336" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">projects/timeline  6/6</text>
+<text x="720" y="388" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">cost: the record of when each project was built</text>
+<text x="470" y="462" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">The original stays private if you want that record. Rewriting history cannot reach clones or forks.</text>
+</svg>

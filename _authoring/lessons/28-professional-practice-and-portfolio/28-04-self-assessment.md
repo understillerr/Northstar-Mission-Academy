@@ -76,7 +76,7 @@ The course's advice: keep a dated evidence log per skill, with the artifact's lo
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m28lab/self-assessment if it is not there yet and work in it
 mkdir -p ~/m28lab/self-assessment && cd ~/m28lab/self-assessment
@@ -164,7 +164,7 @@ Each level should name something observable, with a number when one fits (15 ale
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the self-assessment lab folder ~/m28lab/self-assessment
 cd ~/m28lab/self-assessment
@@ -277,6 +277,10 @@ The rubric separates two very different people. Sam reaches level 2 in explain a
 
 One teaching shortcut to know about: the facts are separate counts, so the script cannot tell which alerts were timed. Sam's `alerts_triaged` of 32 is E-02's 12 untimed alerts plus E-03's 20 timed ones. Perform level 2 means 15 or more alerts in one timed run at 80 percent, and only a reviewer reading E-03 can confirm that. A real assessment checks the artifact behind each count, not only the number.
 
+The picture draws the two learners' levels from score.py's output side by side.
+
+![score.py's result for two FAKE learners on the evidence-based log triage rubric, levels 0 to 3, from the worked example. Both rate themselves 3 in every dimension. Sam: explain level 2, perform level 2, debug level 0, document level 1; next steps: debug needs faults_fixed of at least 1, document needs notes_reviewed of at least 1. Kai: explain level 0, perform level 1, debug level 3, document level 3; next steps: explain needs a reviewed explanation, perform needs 15 or more alerts in a timed run at 80 percent. The rubric separates them in 4 of 4 dimensions; the self-ratings separate them in none](assets/28-04-rubric.svg)
+
 ### Worked example: the vague rubric
 
 Now the same two learners against a rubric whose levels say "basic understanding," "good understanding" and "strong understanding." The block feeds a short Python program to `python3 -` (the `-` tells Python to read the program from standard input, here the heredoc) to write `rubric-vague-FAKE.json`, then runs the same `score.py`.
@@ -288,7 +292,7 @@ Now the same two learners against a rubric whose levels say "basic understanding
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the self-assessment lab folder ~/m28lab/self-assessment
 cd ~/m28lab/self-assessment
@@ -369,7 +373,7 @@ A disagreement of one level is normal. A disagreement of two or more means the r
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the self-assessment lab folder ~/m28lab/self-assessment
 cd ~/m28lab/self-assessment
@@ -471,7 +475,7 @@ The importance weights and hour estimates are judgment. Writing them down lets a
 
 ### Practice that closes a gap
 
-Each priority should end in a piece of evidence that would move a rubric level, not in a number of hours. **Deliberate practice** is effortful activity designed to improve one specific weakness, as opposed to repeating what you can already do. The term comes from Ericsson, Krampe and Tesch-Romer (1993), who described expert performance as the result of prolonged, effortful practice "designed to optimize improvement." Later work is more cautious: a 2014 meta-analysis by Macnamara, Hambrick and Oswald found that deliberate practice explained about 12 percent of the differences in performance overall, and less than 1 percent in professions. Practice matters, but hours alone predict little, so measure progress by evidence: re-score against the rubric when the practice ends.
+Each priority should end in a piece of evidence that would move a rubric level, not in a number of hours. **Deliberate practice** is effortful activity designed to improve one specific weakness, as opposed to repeating what you can already do. The term comes from Ericsson, Krampe and Tesch-Romer (1993), who held that expert performance largely reflects how much deliberate practice a person has accumulated, which they defined, as Macnamara and colleagues summarize it, as engagement in structured activities created specifically to improve performance in a domain. Later work is more cautious: a 2014 meta-analysis by Macnamara, Hambrick and Oswald found that deliberate practice explained about 12 percent of the differences in performance overall, and less than 1 percent in professions. Practice matters, but hours alone predict little, so measure progress by evidence: re-score against the rubric when the practice ends.
 
 The course's advice for a gap like Sam's debug score: get someone to plant faults in a working triage query or parser, fix them without hints, and write the root cause of each. That is targeted, checked by another person, and produces the evidence the rubric asks for at level 2.
 
@@ -486,7 +490,7 @@ The course's advice for a gap like Sam's debug score: get someone to plant fault
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the self-assessment lab folder ~/m28lab/self-assessment
 cd ~/m28lab/self-assessment
@@ -615,7 +619,7 @@ Do: Sam fixed a triage query that compared local time with UTC and wrote up the 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the self-assessment lab folder ~/m28lab/self-assessment
 cd ~/m28lab/self-assessment
@@ -651,7 +655,7 @@ Do: the reviewers calibrate on the two items that were two levels apart. The men
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the self-assessment lab folder ~/m28lab/self-assessment
 cd ~/m28lab/self-assessment
@@ -706,7 +710,7 @@ Do: Sam also considers the GRC analyst job family. The block writes a new FAKE G
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the self-assessment lab folder ~/m28lab/self-assessment
 cd ~/m28lab/self-assessment
@@ -800,12 +804,12 @@ If it differs: if your closing condition is a number of hours, a course finished
 
 ## Sources and further reading
 
-Sources checked November 7, 2026. Learners, reviewers, scores, evidence logs and target profiles are made-up teaching data.
+Sources checked as of November 20, 2026 (Module 28 review; first checked November 7, 2026). Learners, reviewers, scores, evidence logs and target profiles are made-up teaching data.
 
 - NIST, [NIST IR 8355, NICE Framework Competency Areas: Preparing a Job-Ready Cybersecurity Workforce](https://csrc.nist.gov/pubs/ir/8355/final) (Karen Wetzel, June 2023; [PDF](https://nvlpubs.nist.gov/nistpubs/ir/2023/NIST.IR.8355.pdf)): the definition of a Competency Area, its use for assessing or demonstrating a learner's capabilities and for self-identification, and the planned proficiency scale.
 - NIST, [Identifying Proficiency: NICE Framework Work Roles and Levels of Responsibility](https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center/identifying-proficiency-nice-framework) (published January 23, 2026, updated March 13, 2026): the NICE Work Roles mapped to the seven SFIA Levels of Responsibility, judged by practical skills and workplace impact.
 - U.S. Office of Personnel Management, [Structured Interviews: A Practical Guide](https://www.opm.gov/policy-data-oversight/assessment-and-selection/structured-interviews/guide.pdf) (September 2008): at least three proficiency levels, aiming for five to seven, with example behaviors that differentiate them, independent ratings followed by a consensus discussion, and common rating errors. Federal guidance for interview panels, used here as a model.
-- D. Dunning, C. Heath and J. M. Suls, [Flawed Self-Assessment: Implications for Health, Education, and the Workplace](https://www.psychologicalscience.org/journals/pspi/j.1529-1006.2004.00018.x/) (Psychological Science in the Public Interest 5(3), December 2004): self-ratings of skill correlate moderately to meagerly with performance; employees tend to overestimate their skill.
+- D. Dunning, C. Heath and J. M. Suls, [Flawed Self-Assessment: Implications for Health, Education, and the Workplace](https://doi.org/10.1111/j.1529-1006.2004.00018.x) (Psychological Science in the Public Interest 5(3), 69-106, December 2004; abstract read from the DOI record on November 20, 2026): self-ratings of skill correlate moderately to meagerly with performance; employees tend to overestimate their skill.
 - M. L. McHugh, [Interrater reliability: the kappa statistic](https://www.biochemia-medica.com/en/journal/22/3/10.11613/BM.2012.031) (Biochemia Medica 22(3), 276-282, October 2012): percent agreement and why it can overestimate agreement; Cohen's kappa corrects for chance.
-- K. A. Ericsson, R. T. Krampe and C. Tesch-Romer, [The role of deliberate practice in the acquisition of expert performance](https://lirias.kuleuven.be/316700) (Psychological Review 100, 363-406, 1993): deliberate practice as effortful activity designed to optimize improvement.
+- K. A. Ericsson, R. T. Krampe and C. Tesch-Romer, [The role of deliberate practice in the acquisition of expert performance](https://lirias.kuleuven.be/316700) (Psychological Review 100(3), 363-406, 1993; the record in KU Leuven's Lirias, read November 20, 2026): the deliberate-practice view of expert performance. Its definition is given here as Macnamara and colleagues (2014, below) summarize it.
 - B. N. Macnamara, D. Z. Hambrick and F. L. Oswald, [Deliberate practice and performance in music, games, sports, education, and professions: A meta-analysis](https://www.psychologie.uzh.ch/dam/jcr:658d39fe-2f4b-467f-9ae2-ffeb25caf2b6/McNamara.PsychSci.25.2014.pdf) (Psychological Science 25(8), 1608-1618, 2014, doi 10.1177/0956797614535810): about 12 percent of performance differences explained overall, less than 1 percent in professions.

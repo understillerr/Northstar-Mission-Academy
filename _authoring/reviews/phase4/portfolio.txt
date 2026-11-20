@@ -1,0 +1,22 @@
+REVIEW RECORD portfolio (Lesson 28.3, Building a portfolio)
+DATE: 2026-11-20
+CHECK 1: FIXED Toyota's October 7, 2022 notice (296,019 records, December 2017 upload, September 15 and 17, 2022, access history) matches the Japanese original; GitHub Docs (revoke or rotate first; clones, forks, cached views, pull requests; git-filter-repo 2.47 or later with --sensitive-data-removal), push protection for users (on by default, public repositories), GitHub Free (unlimited public/private repositories), git-archive (commit time as file times), git-log --all, git-diff --diff-filter=A and NIST AI RMF (January 26, 2023; AI 600-1 July 26, 2024; being revised) all match; "git-filter-repo ... is not installed in this lab" was wrong for a learner who followed Lesson 20.5, which installs Ubuntu's 2.38 (Owner's dpkg.log: November 8, 2026); the sentence now says so; 2.38 has no --sensitive-data-removal (its --help) and the project's tags end at v2.47.0; "git switch needs Git 2.23" now sourced (Git 2.23 release notes)
+CHECK 2: PASS 12 of 12 bash blocks match byte for byte in both runs; with umask 002 and umask 077 in place of 022 all 12 still match and Git stores every file as 100644
+CHECK 3: PASS answers re-derived (commit IDs, 31 files, 6/6 scores, the GRC and SOC selections, the reflog listing); no distractor true; positions quiz 0:11 1:6 2:6 3:5; module test 3,1,0
+CHECK 4: FIXED row 19: the LC_ALL=C comment now reads "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC" (10 lines; the two blocks that run ls add "ls also lists names in C order (capital letters first)", which the README.md-first listing shows, and the clean-rebuild block adds "bash also expands projects/* in C order"); the eight umask 022 comments now say why it is set and that no output depends on it (measured); 12 links open (GitHub pricing in the built-in browser); render clean; minutes 105 plausible
+CHECK 5: PASS module check, see job-search.txt
+CHECK 6: PASS row 19 closed (10 lines); 28-03 umask reason closed (CHECK 4, measured with umask 002 and 077); row 18 style review (CHECK 3)
+FIXES:
+- 28-03-portfolio.md: the ten LC_ALL=C comments (two with the ls reason, one with the glob reason); the eight umask 022 comments; the git-filter-repo sentence; Sources: Git 2.23 release notes and a git-filter-repo line added; Sources header re-dated
+- 28-03-portfolio.md: new picture assets/28-03-history.svg (the deleted key in history beside the clean rebuild) with a lead-in before "Now choose for a target"
+SOURCES:
+- https://global.toyota/jp/newsroom/corporate/38095972.html (curl, Japanese text read)
+- docs.github.com removing-sensitive-data and about-push-protection (curl); https://github.com/pricing (built-in browser)
+- git-scm.com git-archive, git-log, git-diff (curl); Git 2.23 release notes (raw.githubusercontent.com and github.com in the built-in browser)
+- https://www.nist.gov/itl/ai-risk-management-framework (curl)
+- WSL2: apt-cache policy git-filter-repo (2.38.0-2), git filter-repo --help (no --sensitive-data-removal), zgrep dpkg.log (installed November 8, 2026); git ls-remote --tags https://github.com/newren/git-filter-repo (v2.47.0 newest)
+- umask variants: reviews\phase4-m28-backup\wsl-out\umask002-28-03.txt, umask077-28-03.txt
+- lesson runs: both lesson runs in Owner's WSL2 (Ubuntu 24.04.5, kernel 6.18.58.1, Python 3.12.3, git 2.43.0) as learner, one throwaway HOME per run, 28.1 to 28.5 in order (runblocks28.py, wslrun28.sh, wslrun28b.sh)
+FOR OWNER:
+none
+VERIFY LATER: none

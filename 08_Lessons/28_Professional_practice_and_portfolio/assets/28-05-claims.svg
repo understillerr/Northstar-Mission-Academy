@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="500" viewBox="0 0 940 500" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Sam's FAKE resume checked against the portfolio evidence, from the first worked example, and the first FAKE posting matched to the same evidence, from the second. Resume: 7 bullets, 3 OK and 4 with problems. Line 7 uses the overstated word expert. Line 8 says 2027-02 but EV-04 was first committed on 2027-03-05. Line 9 cites no evidence and claims production work. Line 10 cites EV-09, which is not in the evidence list, and says mastered. Lines 5, 6 and 13 pass. Posting: required items with evidence 4 of 5, the gap is Read Windows event logs; preferred items with evidence 1 of 3, the gaps are a SIEM and a certification. A gap is a learning priority or an honest sentence, never a new claim. The matches are word matches for a person to read, not a verdict</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="500" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Every claim points at evidence, or it becomes a gap (worked examples, FAKE)</text>
+<text x="230" y="66" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">resume-check.py: 7 bullets, 3 OK, 4 problems</text>
+<rect x="20" y="80" width="420" height="38" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="64" y="104" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">line 5</text>
+<text x="150" y="104" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">OK</text>
+<text x="310" y="104" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">failed-login parser (EV-01)</text>
+<rect x="20" y="126" width="420" height="38" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="64" y="150" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">line 6</text>
+<text x="150" y="150" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">OK</text>
+<text x="310" y="150" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">spray detection rule (EV-02)</text>
+<rect x="20" y="172" width="420" height="38" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="64" y="196" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">line 7</text>
+<text x="150" y="196" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">PROBLEM</text>
+<text x="310" y="196" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">overstated word: expert</text>
+<rect x="20" y="218" width="420" height="38" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="64" y="242" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">line 8</text>
+<text x="150" y="242" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">PROBLEM</text>
+<text x="310" y="242" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">2027-02, but EV-04 committed 2027-03</text>
+<rect x="20" y="264" width="420" height="38" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="64" y="288" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">line 9</text>
+<text x="150" y="288" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">PROBLEM</text>
+<text x="310" y="288" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">no evidence ID; production</text>
+<rect x="20" y="310" width="420" height="38" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="64" y="334" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">line 10</text>
+<text x="150" y="334" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">PROBLEM</text>
+<text x="310" y="334" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">EV-09 not in the list; mastered</text>
+<rect x="20" y="356" width="420" height="38" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="64" y="380" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">line 13</text>
+<text x="150" y="380" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">OK</text>
+<text x="310" y="380" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Python, shell and git</text>
+<text x="710" y="66" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">posting-match.py: posting 1 (FAKE)</text>
+<rect x="490" y="80" width="430" height="150" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="705" y="108" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">required with evidence: 4 of 5</text>
+<text x="705" y="134" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">triage and escalate: EV-01</text>
+<text x="705" y="156" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Linux authentication logs: EV-01</text>
+<text x="705" y="178" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">scripts: EV-01, EV-03, EV-04</text>
+<text x="705" y="200" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">git: EV-01, EV-04</text>
+<rect x="490" y="240" width="430" height="46" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="705" y="268" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">GAP (required): Read Windows event logs</text>
+<rect x="490" y="296" width="430" height="80" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="705" y="322" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">preferred with evidence: 1 of 3</text>
+<text x="705" y="346" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">detection rules: EV-02</text>
+<text x="705" y="366" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">gaps: a SIEM, a certification</text>
+<text x="470" y="434" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">A gap becomes a learning priority or an honest sentence in an interview, never a new resume line.</text>
+<text x="470" y="460" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Both checks match words, not meaning: open the evidence before you claim an item.</text>
+</svg>

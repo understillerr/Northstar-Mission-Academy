@@ -31,12 +31,12 @@
       "type": "choice",
       "prompt": "Why does the handoff hold a ticket that has two owners instead of moving it?",
       "options": [
-        "Two owners means nobody owns it; one owner is named before it moves",
+        "The receiver must be one of the two owners already listed",
         "A ticket with two owners is closed before any shift handoff",
         "Two owners means it is past its SLA and only pwalsh may move it",
-        "The receiver must be one of the two owners already listed"
+        "Two owners means nobody owns it; one owner is named before it moves"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "pwalsh names one owner first.",
       "lesson": "runbooks"
     },

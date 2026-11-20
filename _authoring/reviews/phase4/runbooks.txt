@@ -1,0 +1,22 @@
+REVIEW RECORD runbooks (Lesson 28.1, Tickets, collaboration and runbooks)
+DATE: 2026-11-20
+CHECK 1: PASS every outside fact matches its source: the AWS S3 summary (date, playbook, "entered incorrectly", index and placement subsystems, full restart, affected services, 9:37 AM to 1:54 PM PST, the slower-removal and minimum-capacity changes and the audit of other tools), SRE chapters 4, 5 and 11 (the SLA test, the toil definition and 50 percent goal, 25 percent on-call, 6 hours per incident, 2 per 12-hour shift, eight engineers single-site, 5 and 30 minutes, authors) and the 2020 Scrum Guide on the Definition of Done
+CHECK 2: PASS 9 of 9 bash blocks match byte for byte in both runs; a rerun in the same folder stops at the first --apply with the STOP message, as the lesson says
+CHECK 3: FIXED answers re-derived from the run and the lesson text; Try it Part 3 "They are owned by dana, not jlee" was literally true (dana owns every account) and is now "They were already disabled in the inventory"; positions quiz 0:7 1:4 2:3 3:4; module test questions 0,2,0 rotated to 0,2,3 (question 3 options 0 and 3 swapped, no wording change)
+CHECK 4: FIXED row 19: the LC_ALL=C comment now reads "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC" (4 lines; no block sorts, lists or globs in the shell); 5 links open; render clean (rcheck28); minutes 90 plausible (reading plus the stated 25-minute Try it)
+CHECK 5: PASS module check, see job-search.txt
+CHECK 6: PASS row 19 closed (4 lines; module total 33 comments plus 2 mission lines inside the Mission script and its prose); row 18 style review (one literally true option replaced, CHECK 3); no ATT&CK ID in Module 28
+FIXES:
+- 28-01-runbooks.md: the four LC_ALL=C comments; Sources header re-dated
+- 28-01-runbooks.md: new picture assets/28-01-runbook.svg (RB-02's safety features and the wrong input, from the worked examples) with a lead-in before "On-call rotations and escalation paths"
+- 28-01-runbooks.quiz.json: Try it Part 3 question 3 option 0
+- module-test.json: question 3 (runbooks) options 0 and 3 swapped, answer 0 -> 3
+SOURCES:
+- AWS post-event summary https://aws.amazon.com/message/41926/ (curl, November 20, 2026)
+- https://sre.google/sre-book/being-on-call/, /eliminating-toil/, /service-level-objectives/ (curl; copyright 2017 on the pages)
+- https://scrumguides.org/scrum-guide.html (November 2020 version, "Commitment: Definition of Done")
+- bash blocks: reviews\phase4-m28-backup\wsl-out\all-28-01-runbooks.txt, run2-28-01-runbooks.txt, rerun-28-01.txt
+- lesson runs: both lesson runs in Owner's WSL2 (Ubuntu 24.04.5, kernel 6.18.58.1, Python 3.12.3, git 2.43.0) as learner, one throwaway HOME per run, 28.1 to 28.5 in order (runblocks28.py, wslrun28.sh, wslrun28b.sh)
+FOR OWNER:
+none
+VERIFY LATER: none

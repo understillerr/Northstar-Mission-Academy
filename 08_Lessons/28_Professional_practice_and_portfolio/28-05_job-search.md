@@ -68,7 +68,7 @@ The block builds Sam's FAKE portfolio as a local git repository with four commit
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m28lab/job-search if it is not there yet and work in it
 mkdir -p ~/m28lab/job-search && cd ~/m28lab/job-search
@@ -219,7 +219,7 @@ How the date check works: for each cited ID, `added_month` runs `git log --diff-
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the job-search lab folder ~/m28lab/job-search
 cd ~/m28lab/job-search
@@ -304,6 +304,10 @@ preferred items with evidence: 1 of 3
 
 Four of five required items have evidence and one of three preferred items does. "Read Windows event logs" is a required gap; [Windows logging and Sysmon](../07_Windows/07-05_windows-logging.md) (Lesson 7.5) covers it, and the honest fix is a new project with its own evidence ID, not a new resume line. The SIEM and certification gaps are preferred items. Word matching is crude. `words()` lowercases the text, keeps runs of letters, digits, plus signs and hyphens, and strips any trailing "s" so "rules" matches "rule"; it also cuts "access" to "acce", which only works because both sides are cut the same way. An item counts as covered when its word set shares at least one word with a row's tags (`&` is set intersection). So "Read Linux authentication logs" matched EV-01 on the single word "linux." Treat the output as a draft list for a human to read, not a verdict.
 
+The picture puts the two worked examples' results side by side: each resume bullet against the evidence, and posting 1's items against the same evidence.
+
+![Sam's FAKE resume checked against the portfolio evidence, from the first worked example, and the first FAKE posting matched to the same evidence, from the second. Resume: 7 bullets, 3 OK and 4 with problems. Line 7 uses the overstated word expert. Line 8 says 2027-02 but EV-04 was first committed on 2027-03-05. Line 9 cites no evidence and claims production work. Line 10 cites EV-09, which is not in the evidence list, and says mastered. Lines 5, 6 and 13 pass. Posting: required items with evidence 4 of 5, the gap is Read Windows event logs; preferred items with evidence 1 of 3, the gaps are a SIEM and a certification. A gap is a learning priority or an honest sentence, never a new claim. The matches are word matches for a person to read, not a verdict](assets/28-05-claims.svg)
+
 > Optional: publishing to GitHub. Everything in this lesson works with local git. If you want a public profile, you need a GitHub account; GitHub's pricing page lists unlimited public and private repositories on the Free plan. Create the repository as private first and run the pre-publish checklist from [Building a portfolio](28-03_portfolio.md) (Lesson 28.3): no secrets anywhere in history, FAKE labels on all lab data, a license and a README, and no employer or customer data. If a secret was ever committed, GitHub Docs say to revoke or rotate it first, because a rewritten history does not remove copies in clones, forks, cached views or pull requests.
 
 ### Check your understanding
@@ -362,7 +366,7 @@ Pauses are fine. A silent minute followed by a clear plan beats a fast guess.
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the job-search lab folder ~/m28lab/job-search
 cd ~/m28lab/job-search
@@ -446,7 +450,7 @@ Sam's first answer scores 2 of 10. The only credit is for line 4, which states a
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the job-search lab folder ~/m28lab/job-search
 cd ~/m28lab/job-search
@@ -528,7 +532,7 @@ Do: the block makes Sam's fixes with `sed -i`, which edits `resume-FAKE.txt` in 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the job-search lab folder ~/m28lab/job-search
 cd ~/m28lab/job-search
@@ -569,7 +573,7 @@ Do: the block writes a FAKE posting for a GRC analyst and matches it against the
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the job-search lab folder ~/m28lab/job-search
 cd ~/m28lab/job-search
@@ -621,7 +625,7 @@ Do: the block writes a question about a reported phishing email and Sam's answer
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the job-search lab folder ~/m28lab/job-search
 cd ~/m28lab/job-search
@@ -724,11 +728,11 @@ If it differs: if the Result claims more than the run shows ("now my resume is p
 
 ## Sources and further reading
 
-Sources checked November 13, 2026. Sam Example (FAKE), the resumes, postings, employers, transcripts and evidence IDs are made-up teaching data.
+Sources checked as of November 20, 2026 (Module 28 review; first checked November 13, 2026). Sam Example (FAKE), the resumes, postings, employers, transcripts and evidence IDs are made-up teaching data.
 
 - U.S. Office of Personnel Management, [Structured Interviews](https://www.opm.gov/policy-data-oversight/assessment-and-selection/structured-interviews/) (no date on page): the definition, same questions in the same order, same rating scale and standards, past and hypothetical behavior.
 - U.S. Office of Personnel Management, [Structured Interviews: A Practical Guide](https://www.opm.gov/policy-data-oversight/assessment-and-selection/structured-interviews/guide.pdf) (September 2008): behavioral and situational questions with their premises and examples, rating scales of at least three levels aiming for five to seven, probes grouped by situation, action and outcome, note-taking, interviewer training, and panels that rate independently and then reach consensus.
-- USAJOBS Help Center, [How do I write a resume for a federal job?](https://help.usajobs.gov/faq/application/documents/resume/what-to-include) (no date on page): two pages or less, showing how you meet the qualifications, month and year dates, hours per week, and how the hiring agency uses the resume.
+- USAJOBS Help Center, [How do I write a resume for a federal job?](https://usajobshelp.opm.gov/hc/en-us/articles/52839989720851-How-do-I-write-a-resume-for-a-federal-job) (last edited October 21, 2026; the old help.usajobs.gov address now opens the help center home page): two pages or less, showing how you meet the qualifications, month and year dates, hours per week, and how the hiring agency uses the resume.
 - Oregon Department of Consumer and Business Services, [The STAR method](https://www.oregon.gov/DCBS/jobs/Pages/the-STAR-method.aspx): Situation, Task, Action, Result for behavioral questions, and using "I."
 - Nielsen Norman Group, Jakob Nielsen, [Thinking Aloud: The #1 Usability Tool](https://www.nngroup.com/articles/thinking-aloud-the-1-usability-tool/) (January 15, 2012): the think-aloud method in usability testing.
 - GitHub Docs, [Removing sensitive data from a repository](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository): revoke or rotate a secret first; rewritten history does not remove copies in clones, forks, cached views or pull requests.

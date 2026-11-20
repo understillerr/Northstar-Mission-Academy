@@ -1,0 +1,23 @@
+REVIEW RECORD continuous-learning (Lesson 28.2, Staying current and knowing your limits)
+DATE: 2026-11-20
+CHECK 1: FIXED NICE v2.2.0 (April 28, 2026; OG-WRL-017; Cryptography and DevSecOps; 35 and 35 TKS; minor update) matches NIST's news item and summary of changes; NIST's Current Version page (updated May 18, 2026) still prints "2.2.0 (April 28, 2025)" on November 20, now said; PD-WRL-001 and PD-WRL-003 confirmed on NICCS; ISC2's third canon and the Certification Maintenance Handbook (footer 01/26: three-year cycle, Groups A and B, 0.25 steps, 40 per activity, Group B not for CC or associates, no annual requirement except associates, 12 months, random audits, AMF) and the CPE Handbook table (CISSP 30/90 A, 40/120; CC 15/45); CISA's alert and advisory descriptions have changed ("concise alerts that often point to vendor fixes" is no longer on the page) and the sentence now follows the page's Advisory Definitions; Python tuple and string comparisons and dpkg --compare-versions run
+CHECK 2: PASS 7 of 7 bash blocks match byte for byte in both runs
+CHECK 3: FIXED answers re-derived; Try it Part 1 "avega has no evidence for exporting rows from a database" was literally true (the legal rule decides first) and is now "Sending the rows changes production, so a second person must check it"; a section option called jlee "his" where the lesson uses "they", fixed; positions quiz 0:8 1:4 2:4 3:4; module test 2,0
+CHECK 4: FIXED row 19: the LC_ALL=C comment now reads "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC" (4 lines); T1485 link moved to the /tools/ path it redirects to; 8 links open (CISA and NICCS in the built-in browser); render clean; minutes 85 plausible
+CHECK 5: PASS module check, see job-search.txt
+CHECK 6: PASS row 19 closed (4 lines); row 18 style review (CHECK 3)
+FIXES:
+- 28-02-continuous-learning.md: the four LC_ALL=C comments; the CISA advisory-types sentence; the NICE Current Version recheck dates (text and Sources); T1485 link; CISA Sources line dated; Sources header re-dated
+- 28-02-continuous-learning.md: new picture assets/28-02-decisions.svg (scope.py's five rules with the requests each decided) before section check 1
+- 28-02-continuous-learning.quiz.json: Try it Part 1 question 2 option 0; section "Continuous learning and limits" question 2 option 2 (pronoun)
+SOURCES:
+- https://www.nist.gov/news-events/news/2026/04/nice-releases-nice-framework-components-v220 and the summary-of-changes PDF (curl)
+- https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center/current-version (curl, November 20, 2026)
+- NICCS task pages T1406 and T1485 (built-in browser): PD-WRL-001 Defensive Cybersecurity, PD-WRL-003 Incident Response
+- https://www.isc2.org/ethics; ISC2 Certification Maintenance Handbook PDF (footer 01/26) and CPE Handbook PDF (updated June 2023), pdftotext
+- https://www.cisa.gov/news-events/cybersecurity-advisories, Advisory Definitions (built-in browser, November 20, 2026)
+- python3 (tuple and string comparison, ValueError on 11.3.0-rc1) and dpkg --compare-versions 4.2 lt 4.2.0 in WSL2
+- lesson runs: both lesson runs in Owner's WSL2 (Ubuntu 24.04.5, kernel 6.18.58.1, Python 3.12.3, git 2.43.0) as learner, one throwaway HOME per run, 28.1 to 28.5 in order (runblocks28.py, wslrun28.sh, wslrun28b.sh)
+FOR OWNER:
+none
+VERIFY LATER: none

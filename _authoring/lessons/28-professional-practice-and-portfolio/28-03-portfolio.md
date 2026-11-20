@@ -76,9 +76,9 @@ Know what the third check does: it runs the README's command as you, with your o
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# New files get no write permission for group or others (umask 022)
+# umask 022 makes new files rw-r--r--, the usual default, so they get the same permissions on any system (Git stores only the executable bit, so no output below depends on it)
 umask 022
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m28lab/portfolio if it is not there yet and work in it
 mkdir -p ~/m28lab/portfolio && cd ~/m28lab/portfolio
@@ -304,9 +304,9 @@ The course's advice: every skill line should point at evidence. A claim a lab ca
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# New files get no write permission for group or others (umask 022)
+# umask 022 makes new files rw-r--r--, the usual default, so they get the same permissions on any system (Git stores only the executable bit, so no output below depends on it)
 umask 022
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the portfolio lab folder ~/m28lab/portfolio
 cd ~/m28lab/portfolio
@@ -426,9 +426,9 @@ Lesson 8.8's fresh-copy test is the standard: a stranger follows only the README
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# New files get no write permission for group or others (umask 022)
+# umask 022 makes new files rw-r--r--, the usual default, so they get the same permissions on any system (Git stores only the executable bit, so no output below depends on it)
 umask 022
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the portfolio lab folder ~/m28lab/portfolio
 cd ~/m28lab/portfolio
@@ -539,9 +539,9 @@ Two FAKE ideas: a timeline from two logs, after [Scoping and building a timeline
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# New files get no write permission for group or others (umask 022)
+# umask 022 makes new files rw-r--r--, the usual default, so they get the same permissions on any system (Git stores only the executable bit, so no output below depends on it)
 umask 022
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the portfolio lab folder ~/m28lab/portfolio
 cd ~/m28lab/portfolio
@@ -659,9 +659,9 @@ The evidence for risk work is mostly writing, so make it checkable: a named owne
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# New files get no write permission for group or others (umask 022)
+# umask 022 makes new files rw-r--r--, the usual default, so they get the same permissions on any system (Git stores only the executable bit, so no output below depends on it)
 umask 022
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the portfolio lab folder ~/m28lab/portfolio
 cd ~/m28lab/portfolio
@@ -792,9 +792,9 @@ Sam added FAKE cloud notes with a key, then deleted them. If your terminal shows
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# New files get no write permission for group or others (umask 022)
+# umask 022 makes new files rw-r--r--, the usual default, so they get the same permissions on any system (Git stores only the executable bit, so no output below depends on it)
 umask 022
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; ls also lists names in C order (capital letters first)
 export LC_ALL=C TZ=UTC
 # Work in the portfolio lab folder ~/m28lab/portfolio
 cd ~/m28lab/portfolio
@@ -903,9 +903,9 @@ The working tree has no notes folder, yet the scanner found the key in commit af
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# New files get no write permission for group or others (umask 022)
+# umask 022 makes new files rw-r--r--, the usual default, so they get the same permissions on any system (Git stores only the executable bit, so no output below depends on it)
 umask 022
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; bash also expands projects/* in C order
 export LC_ALL=C TZ=UTC
 # Work in the portfolio lab folder ~/m28lab/portfolio
 cd ~/m28lab/portfolio
@@ -947,7 +947,11 @@ projects/summary-eval score: 6/6
 projects/timeline score: 6/6
 ```
 
-One commit, 31 files, no findings, every project still 6/6. The cost is the working record of when each project was built. Keep the original repository private if you want it. The other route is to rewrite the old history and drop only the file, which is what GitHub's documentation describes with git-filter-repo. It keeps the other commits but changes the ID of every commit from the one that added the file onward, and it is not installed in this lab. Ubuntu 24.04's apt package is git-filter-repo 2.38, too old for the `--sensitive-data-removal` option GitHub's documentation uses; take the project's own release instead.
+One commit, 31 files, no findings, every project still 6/6. The cost is the working record of when each project was built. Keep the original repository private if you want it. The other route is to rewrite the old history and drop only the file, which is what GitHub's documentation describes with git-filter-repo. It keeps the other commits but changes the ID of every commit from the one that added the file onward, and this lesson does not use it. If you installed it with apt in [Secrets in code and pipelines](lesson:secrets-in-code), you have Ubuntu 24.04's git-filter-repo 2.38, which is too old for the `--sensitive-data-removal` option GitHub's documentation uses (it needs 2.47 or later); for that route, take the project's own release instead.
+
+The picture sets the original history beside the clean rebuild from the two worked examples above.
+
+![Sam's FAKE portfolio repository from the worked example, before and after. The original history has three commits: 3e5bd68 adds the five course-lab projects; af4787c adds projects/iam-review/notes/aws-config-FAKE.ini with a FAKE access key; f5d61d0 removes the notes folder. The working tree no longer has the file, but the scan of git log -p --all still finds the key in af4787c, shown redacted as AKIA followed by stars, so publishing this repository publishes the key. A real key is rotated first. The clean rebuild uses git archive HEAD into a new folder and git init: one commit, 50a3dc4, 31 files tracked, scan findings 0, and all five projects, host-services, iam-review, ssh-rule, summary-eval and timeline, still score 6/6. The cost is the record of when each project was built](assets/28-03-history.svg)
 
 Now choose for a target from Lesson 1.2's job families. The course's advice: three to five projects that match the target's daily work beat everything you have done. `select.py` skips any project that fails the check, scores the rest with FAKE keyword weights for the family (teaching values, not a hiring rule), and prints a reason for every pick and skip. It loads `portfolio-check.py` as a module (the hyphen in its name rules out a plain `import`), reuses its `check` and `sections` functions, and counts a keyword only in What it is and Skills shown, as a whole word with or without a plural s or es.
 
@@ -958,7 +962,7 @@ Now choose for a target from Lesson 1.2's job families. The course's advice: thr
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the portfolio lab folder ~/m28lab/portfolio
 cd ~/m28lab/portfolio
@@ -1155,9 +1159,9 @@ Do: build the repository and scan it. Why does `git log` on main show one commit
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# New files get no write permission for group or others (umask 022)
+# umask 022 makes new files rw-r--r--, the usual default, so they get the same permissions on any system (Git stores only the executable bit, so no output below depends on it)
 umask 022
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; ls also lists names in C order (capital letters first)
 export LC_ALL=C TZ=UTC
 # Work in the portfolio lab folder ~/m28lab/portfolio
 cd ~/m28lab/portfolio
@@ -1217,7 +1221,7 @@ Do: on a copy, so `ctf-notes` stays as Part 3 left it, delete the draft branch, 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the portfolio lab folder ~/m28lab/portfolio
 cd ~/m28lab/portfolio
@@ -1300,12 +1304,13 @@ If it differs: compare your lines with the answer under Check your answers. If y
 
 ## Sources and further reading
 
-Sources checked November 7, 2026. Sam Example, the projects, logs, policies, summaries and keys are made-up teaching data.
+Sources checked as of November 20, 2026 (Module 28 review; first checked November 7, 2026). Sam Example, the projects, logs, policies, summaries and keys are made-up teaching data.
 
 - Toyota Motor Corporation, [Notice of apology regarding the possible leak of customer email addresses (Japanese)](https://global.toyota/jp/newsroom/corporate/38095972.html) (October 7, 2022): 296,019 records, the contractor's December 2017 upload to a public GitHub account, the access key in the code, discovery on September 15, 2022, the key changed on September 17, and the access-history finding.
 - GitHub Docs, [Removing sensitive data from a repository](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository): revoke or rotate first; clones, forks, cached views and pull requests; git-filter-repo 2.47 or later with `--sensitive-data-removal`.
 - GitHub Docs, [About push protection](https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection): push protection for users is enabled by default and blocks secrets pushed to public repositories.
 - GitHub, [Pricing](https://github.com/pricing): the Free plan includes unlimited public and private repositories.
 - Git, [git-archive documentation](https://git-scm.com/docs/git-archive): an archive holds the named tree only, with the commit time used as file modification times.
-- Git, [git-log documentation](https://git-scm.com/docs/git-log) (`--all`) and [git-diff documentation](https://git-scm.com/docs/git-diff) (`--diff-filter=A` selects added files).
+- Git, [git-log documentation](https://git-scm.com/docs/git-log) (`--all`) and [git-diff documentation](https://git-scm.com/docs/git-diff) (`--diff-filter=A` selects added files); [Git 2.23 release notes](https://github.com/git/git/blob/master/Documentation/RelNotes/2.23.0.adoc): `git switch` and `git restore` were introduced in 2.23.
+- git-filter-repo: Ubuntu 24.04 packages 2.38.0-2 (`apt-cache policy git-filter-repo`), whose `git filter-repo --help` has no `--sensitive-data-removal`, run in WSL2 on November 20, 2026; the project's [repository](https://github.com/newren/git-filter-repo) has release tags up to v2.47.0 (`git ls-remote --tags`, November 20, 2026).
 - NIST, [AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework): AI RMF 1.0 released January 26, 2023 for voluntary use; Generative AI Profile (NIST AI 600-1) released July 26, 2024; as of November 2026, AI RMF 1.0 is being revised.

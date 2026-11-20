@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="460" viewBox="0 0 940 460" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>score.py's result for two FAKE learners on the evidence-based log triage rubric, levels 0 to 3, from the worked example. Both rate themselves 3 in every dimension. Sam: explain level 2, perform level 2, debug level 0, document level 1; next steps: debug needs faults_fixed of at least 1, document needs notes_reviewed of at least 1. Kai: explain level 0, perform level 1, debug level 3, document level 3; next steps: explain needs a reviewed explanation, perform needs 15 or more alerts in a timed run at 80 percent. The rubric separates them in 4 of 4 dimensions; the self-ratings separate them in none</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="460" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Same self-rating, different evidence: Sam and Kai on the triage rubric (worked example, FAKE)</text>
+<text x="230" y="70" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Sam Example (FAKE): self-rating 3, 3, 3, 3</text>
+<text x="100" y="122" font-size="14" text-anchor="end" font-weight="normal" fill="#1d2939">explain</text>
+<rect x="110" y="100" width="90" height="34" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<rect x="206" y="100" width="90" height="34" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<rect x="302" y="100" width="90" height="34" rx="6" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<text x="412" y="122" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">level 2</text>
+<text x="100" y="186" font-size="14" text-anchor="end" font-weight="normal" fill="#1d2939">perform</text>
+<rect x="110" y="164" width="90" height="34" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<rect x="206" y="164" width="90" height="34" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<rect x="302" y="164" width="90" height="34" rx="6" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<text x="412" y="186" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">level 2</text>
+<text x="100" y="250" font-size="14" text-anchor="end" font-weight="normal" fill="#1d2939">debug</text>
+<rect x="110" y="228" width="90" height="34" rx="6" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<rect x="206" y="228" width="90" height="34" rx="6" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<rect x="302" y="228" width="90" height="34" rx="6" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<text x="412" y="250" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">level 0</text>
+<text x="100" y="314" font-size="14" text-anchor="end" font-weight="normal" fill="#1d2939">document</text>
+<rect x="110" y="292" width="90" height="34" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<rect x="206" y="292" width="90" height="34" rx="6" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<rect x="302" y="292" width="90" height="34" rx="6" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<text x="412" y="314" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">level 1</text>
+<text x="680" y="70" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Kai Example (FAKE): self-rating 3, 3, 3, 3</text>
+<text x="550" y="122" font-size="14" text-anchor="end" font-weight="normal" fill="#1d2939">explain</text>
+<rect x="560" y="100" width="90" height="34" rx="6" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<rect x="656" y="100" width="90" height="34" rx="6" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<rect x="752" y="100" width="90" height="34" rx="6" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<text x="862" y="122" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">level 0</text>
+<text x="550" y="186" font-size="14" text-anchor="end" font-weight="normal" fill="#1d2939">perform</text>
+<rect x="560" y="164" width="90" height="34" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<rect x="656" y="164" width="90" height="34" rx="6" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<rect x="752" y="164" width="90" height="34" rx="6" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<text x="862" y="186" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">level 1</text>
+<text x="550" y="250" font-size="14" text-anchor="end" font-weight="normal" fill="#1d2939">debug</text>
+<rect x="560" y="228" width="90" height="34" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<rect x="656" y="228" width="90" height="34" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<rect x="752" y="228" width="90" height="34" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="862" y="250" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">level 3</text>
+<text x="550" y="314" font-size="14" text-anchor="end" font-weight="normal" fill="#1d2939">document</text>
+<rect x="560" y="292" width="90" height="34" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<rect x="656" y="292" width="90" height="34" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<rect x="752" y="292" width="90" height="34" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="862" y="314" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">level 3</text>
+<text x="470" y="372" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Sam next: debug needs faults_fixed &gt;= 1; document needs notes_reviewed &gt;= 1.</text>
+<text x="470" y="398" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">Kai next: explain needs explained_to_reviewer &gt;= 1; perform needs 15+ alerts, timed, 80 %.</text>
+<text x="470" y="434" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">A level counts only when every requirement of it and of every level below it is met.</text>
+</svg>

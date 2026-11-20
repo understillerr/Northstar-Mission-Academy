@@ -202,7 +202,7 @@
         "type": "choice",
         "prompt": "Why were the two svc-newpipe accounts not selected?",
         "options": [
-          "They are owned by dana, not jlee",
+          "They were already disabled in the inventory",
           "They were used the day before",
           "The guard took them out of the run",
           "They are missing from the inventory"

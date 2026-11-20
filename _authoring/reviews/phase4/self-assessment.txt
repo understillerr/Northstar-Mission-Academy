@@ -1,0 +1,22 @@
+REVIEW RECORD self-assessment (Lesson 28.4, Assessing your own competence)
+DATE: 2026-11-20
+CHECK 1: FIXED NIST IR 8355 (June 2023, Wetzel; the Competency Area definition, "provide a means of assessing or demonstrating", "assessment-based approach", the planned proficiency scale), NIST's Identifying Proficiency page (created January 23, 2026, updated March 13, 2026; seven SFIA levels; practical skills and workplace impact), OPM's 2008 guide (at least three levels aiming for five to seven, "clearly differentiate", independent evaluation then consensus, six rating errors), Dunning, Heath and Suls 2004 ("moderate to meager", employees overestimate; abstract on the DOI record, as the APS page refused automated access; link moved to the DOI), McHugh 2012 and Macnamara et al. 2014 (12 percent, less than 1 percent in professions) match; Ericsson et al. 1993's quoted phrase "designed to optimize improvement" could not be opened in this chat, so the sentence now gives their definition as Macnamara et al. summarize it, and the Sources line says so
+CHECK 2: PASS 8 of 8 bash blocks match byte for byte in both runs
+CHECK 3: PASS answers re-derived (levels, agreement 11 and 14 of 16, the priority arithmetic 2.0 x 3 / 12 = 0.50 and the tie order, the GRC ranking); no distractor true; positions quiz 0:8 1:3 2:4 3:4; module test 1,3,0
+CHECK 4: FIXED row 19: the LC_ALL=C comment now reads "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC" (8 lines); Dunning link moved to doi.org; 9 links open (OPM guide and KU Leuven in the built-in browser); render clean; minutes 85 plausible
+CHECK 5: PASS module check, see job-search.txt
+CHECK 6: PASS row 19 closed (8 lines); row 18 style review (CHECK 3)
+FIXES:
+- 28-04-self-assessment.md: the eight LC_ALL=C comments; the Ericsson sentence; the Ericsson and Dunning Sources lines; Sources header re-dated
+- 28-04-self-assessment.md: new picture assets/28-04-rubric.svg (Sam and Kai on the rubric, from score.py's output) before "Worked example: the vague rubric"
+SOURCES:
+- https://nvlpubs.nist.gov/nistpubs/ir/2023/NIST.IR.8355.pdf and the CSRC page (curl, pdftotext)
+- NIST Identifying Proficiency page (curl)
+- OPM Structured Interviews: A Practical Guide, September 2008 (built-in browser on opm.gov: PDF streams inflated in the page and searched)
+- Crossref record for doi 10.1111/j.1529-1006.2004.00018.x (abstract, pages 69-106, December 2004)
+- biochemia-medica.com McHugh 2012 page; Macnamara et al. 2014 PDF (pdftotext)
+- KU Leuven Lirias record LIRIAS316700 (built-in browser): Psychological Review 100(3), 363-406, 1993
+- lesson runs: both lesson runs in Owner's WSL2 (Ubuntu 24.04.5, kernel 6.18.58.1, Python 3.12.3, git 2.43.0) as learner, one throwaway HOME per run, 28.1 to 28.5 in order (runblocks28.py, wslrun28.sh, wslrun28b.sh)
+FOR OWNER:
+none
+VERIFY LATER: none

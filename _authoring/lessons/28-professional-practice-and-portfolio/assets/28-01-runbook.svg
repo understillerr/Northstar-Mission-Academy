@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="520" viewBox="0 0 940 520" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>RB-02 from the worked example, step by step, on the FAKE inventory of seven service accounts with inventory hash 92419b2e58250303. Dry run, the default: two accounts are stale, svc-labsync unused 105 days and svc-printscan unused 104 days, and nothing changes. Guard: no run may change more than 2 accounts. Apply: the rollback file is written first, with the same hash as the inventory, then the two accounts are disabled. Verify: the script re-reads the inventory and prints VERIFY OK, the other 5 accounts unchanged. A second apply finds nothing to do. The rollback rehearsal restores the inventory and the hash returns to 92419b2e58250303. Below, the wrong input from the second worked example: --max-days 9 with --apply selects 4 accounts, the guard refuses before any write, exit code 3, and the hash is unchanged. Exit codes: 3 guard, 4 a rollback file from an earlier run exists, 5 verification or rollback failed</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="520" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">RB-02: dry run, guard, rollback first, verify (worked examples, FAKE)</text>
+<rect x="20" y="70" width="168" height="150" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="104.0" y="114.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">1. dry run</text>
+<text x="104.0" y="132.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">default: no --apply</text>
+<text x="104.0" y="150.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">2 stale: svc-labsync,</text>
+<text x="104.0" y="168.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">svc-printscan</text>
+<text x="104.0" y="186.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">nothing changed</text>
+<line x1="188" y1="145" x2="202" y2="145" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="204" y="70" width="168" height="150" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="288.0" y="123.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">2. guard</text>
+<text x="288.0" y="141.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">at most 2 accounts</text>
+<text x="288.0" y="159.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">per run, whatever</text>
+<text x="288.0" y="177.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">the inputs say</text>
+<line x1="372" y1="145" x2="386" y2="145" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="388" y="70" width="168" height="150" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="472.0" y="123.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">3. rollback first</text>
+<text x="472.0" y="141.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">rollback file written</text>
+<text x="472.0" y="159.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">before any change</text>
+<text x="472.0" y="177.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">sha256 92419b2e...</text>
+<line x1="556" y1="145" x2="570" y2="145" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="572" y="70" width="168" height="150" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="656.0" y="123.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">4. apply + verify</text>
+<text x="656.0" y="141.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">2 disabled; re-read:</text>
+<text x="656.0" y="159.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">VERIFY OK, the other</text>
+<text x="656.0" y="177.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">5 unchanged</text>
+<line x1="740" y1="145" x2="754" y2="145" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="756" y="70" width="168" height="150" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="840.0" y="123.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">5. rehearse rollback</text>
+<text x="840.0" y="141.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">ROLLBACK OK</text>
+<text x="840.0" y="159.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">hash back to</text>
+<text x="840.0" y="177.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">92419b2e58250303</text>
+<text x="470" y="250" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">A second --apply prints 'nothing to do': the runbook is idempotent.</text>
+<rect x="20" y="280" width="900" height="150" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="470" y="310" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">One wrong input: --max-days 9 instead of 90, with --apply</text>
+<text x="470" y="340" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">selects 4 accounts: svc-labsync, svc-printscan, svc-reports (23 days), svc-seqpipe (54 days)</text>
+<text x="470" y="368" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">GUARD: 4 accounts selected, limit is 2 per run. Nothing changed.   exit code 3</text>
+<text x="470" y="396" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">inventory hash still 92419b2e58250303: the guard fired before any write</text>
+<text x="470" y="470" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Exit codes: 3 guard fired, 4 a rollback file from an earlier run exists, 5 verification or rollback failed.</text>
+<text x="470" y="496" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">The guard does not know which input was wrong; it only knows the change is too big for one run.</text>
+</svg>

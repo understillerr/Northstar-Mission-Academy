@@ -18,7 +18,7 @@ verified: 2026-11-07
 
 On April 28, 2026, NIST released version 2.2.0 of the NICE Framework Components, the official list of cybersecurity work roles and the task, knowledge and skill (TKS) statements behind them. According to NIST's summary of changes, it added a new work role, Cybersecurity Supply Chain Risk Management (OG-WRL-017), updated the Cryptography and DevSecOps competency areas (NIST's groupings of related knowledge and skills; Lesson 28.4 returns to them), and added 35 new TKS statements for the role and 35 for the two competency areas. NIST calls it a minor update. Even so, the shared vocabulary that employers, schools and agencies use to describe security work changed while this course was being written.
 
-The same release holds a second lesson. NIST's news item and its summary of changes both date v2.2.0 to April 28, 2026. NIST's "Current Version" page, updated May 18, 2026, printed "2.2.0 (April 28, 2025)" when this lesson was written on November 7, 2026, and still printed it when the page was rechecked on November 13, 2026. Two official pages from the same publisher disagree. A careful reader notices, records both with the date they looked, and says which one they trust and why: here the news item, dated April 28, 2026 and filed under 2026, and the change summary titled April 2026, over one line on a page that was edited weeks later.
+The same release holds a second lesson. NIST's news item and its summary of changes both date v2.2.0 to April 28, 2026. NIST's "Current Version" page, updated May 18, 2026, printed "2.2.0 (April 28, 2025)" when this lesson was written on November 7, 2026, and still printed it when the page was rechecked on November 13 and November 20, 2026. Two official pages from the same publisher disagree. A careful reader notices, records both with the date they looked, and says which one they trust and why: here the news item, dated April 28, 2026 and filed under 2026, and the change summary titled April 2026, over one line on a page that was edited weeks later.
 
 Security changes faster than any course can. This lesson builds three habits that keep you useful anyway: knowing where your competence ends, staying current from sources you can check, and choosing where to go deep without losing the base.
 
@@ -76,7 +76,7 @@ Order matters. A legal question stays a legal question even if you think you kno
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m28lab/limits if it is not there yet and work in it
 mkdir -p ~/m28lab/limits && cd ~/m28lab/limits
@@ -152,6 +152,10 @@ How the script decides: each rule in `RULES` is a tuple of a decision, a test an
 
 Four escalations out of eight is normal in a second week. The table changes as her evidence grows. Its limits: it is only as honest as the evidence file, and it ignores urgency, which a real queue sets with priority. It also fails open on bad input: the flag tests match exactly `y`, so a request marked `yes` or `Y` in the legal_or_hr column is treated as not legal and can come out HANDLE. A real intake form would accept only y or n and reject anything else.
 
+The picture lays out scope.py's five rules in the order they are checked, with the requests from avega's queue that each one decided.
+
+![scope.py's five rules for avega's FAKE request queue as of March 15, 2027, checked in order; the first rule that matches decides. Rule 1: a legal or HR question is escalated, pwalsh routes it to rmorales: R-05, breach notification. Rule 2: anything that touches incident evidence is escalated, pwalsh decides who handles it: R-04, disk forensics. Rule 3: a skill with no evidence yet is escalated to jlee with what she knows: R-03, firewall review, and R-08, detection engineering. Rule 4: an evidenced skill that changes production gets a review, a second person checks first: R-02, account disable, evidence EV-L-07. Rule 5: everything else is handled: R-01 phishing report handling, R-06 linux log search and R-07 alert triage, each evidenced and read-only or reversible. Totals: ESCALATE 4, HANDLE 3, REVIEW 1](assets/28-02-decisions.svg)
+
 ### Check your understanding
 
 1. R-04 asks avega only to copy a file, something she can do. Why does the table escalate it?
@@ -172,7 +176,7 @@ The course's advice: discover anywhere, act on the primary source, and write dow
 
 ### Security advisories
 
-A **security advisory** is a notice from a vendor or authority that describes a vulnerability or threat, the affected products and versions, and what to do. Vendors publish advisories for their own products. CISA publishes several types, from concise alerts that often point to vendor fixes, to in-depth cybersecurity advisories that cover attacker techniques, indicators and mitigations.
+A **security advisory** is a notice from a vendor or authority that describes a vulnerability or threat, the affected products and versions, and what to do. Vendors publish advisories for their own products. CISA publishes several types, from alerts with succinct information on recent or high-impact threats and their mitigations, workarounds or detections, to cybersecurity advisories with detailed threat actor tactics, techniques and procedures, indicators of compromise and recommended actions.
 
 Two earlier ideas help you read them. A vulnerability in CISA's KEV catalog (Lesson 18.3) has evidence of active exploitation, a strong reason to move it up. A CVSS base score (also Lesson 18.3) rates how severe a flaw is in general, from 0.0 to 10.0, before anyone looks at your own systems. And an advisory only becomes threat intelligence (Lesson 19.1) when someone checks it against their own environment to support a decision. That check is the filter: does it name a product we run, at a version that is affected?
 
@@ -189,7 +193,7 @@ Write your sort rule down so anyone gets the same order from the same feed. The 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m28lab/limits if it is not there yet and work in it
 mkdir -p ~/m28lab/limits && cd ~/m28lab/limits
@@ -307,7 +311,7 @@ jlee's CISSP cycle (FAKE) runs July 1, 2026 to June 30, 2029. The log and the cy
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m28lab/limits if it is not there yet and work in it
 mkdir -p ~/m28lab/limits && cd ~/m28lab/limits
@@ -442,7 +446,7 @@ The course's advice: build the shared skills first, because both roles use them 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m28lab/limits if it is not there yet and work in it
 mkdir -p ~/m28lab/limits && cd ~/m28lab/limits
@@ -755,13 +759,13 @@ If it differs: if your line names a topic ("learn Windows logs") rather than a t
 
 ## Sources and further reading
 
-Sources checked November 7, 2026 and rechecked November 13, 2026. Northstar's people, requests, products, versions, advisories, learning logs and skill levels are made-up teaching data.
+Sources checked as of November 20, 2026 (Module 28 review; first checked November 7 and rechecked November 13, 2026). Northstar's people, requests, products, versions, advisories, learning logs and skill levels are made-up teaching data.
 
 - NIST, [NICE Releases NICE Framework Components v2.2.0](https://www.nist.gov/news-events/news/2026/04/nice-releases-nice-framework-components-v220) (April 28, 2026): the release date, the new Cybersecurity Supply Chain Risk Management work role (OG-WRL-017), and the Cryptography and DevSecOps competency area updates.
 - NIST, [NICE Framework v2.2.0 Summary of Changes](https://www.nist.gov/document/nice-framework-v220-summary-changes-april-2026pdf) (April 2026): 35 new TKS statements for the role and 35 for the competency areas, labeled a minor update.
-- NIST, [NICE Framework Current Version](https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center/current-version) (updated May 18, 2026): still printed "2.2.0 (April 28, 2025)" on November 13, 2026; what the Components contain and the formats they are published in.
-- CISA NICCS, NICE Framework Online task pages [T1406](https://niccs.cisa.gov/tools/nice-framework/task/t1406) and [T1485](https://niccs.cisa.gov/workforce-development/nice-framework/task/t1485): the work role IDs and names Defensive Cybersecurity (PD-WRL-001) and Incident Response (PD-WRL-003).
+- NIST, [NICE Framework Current Version](https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center/current-version) (updated May 18, 2026): still printed "2.2.0 (April 28, 2025)" on November 13 and November 20, 2026; what the Components contain and the formats they are published in.
+- CISA NICCS, NICE Framework Online task pages [T1406](https://niccs.cisa.gov/tools/nice-framework/task/t1406) and [T1485](https://niccs.cisa.gov/tools/nice-framework/task/t1485): the work role IDs and names Defensive Cybersecurity (PD-WRL-001) and Incident Response (PD-WRL-003).
 - ISC2, [Code of Ethics](https://www.isc2.org/ethics): the four canons, including "Provide diligent and competent service to principals."
 - ISC2, [Certification Maintenance Handbook](https://edge.sitecorecloud.io/internationf173-xmc4e73-prodbc0f-9660/media/Project/ISC2/Main/Media/documents/members/MEM-Certification-Maintenance-Handbook-Digital.pdf) (footer dated 01/26): three-year cycle, Group A and Group B, one credit per hour in 0.25 steps, 40 per activity, no Group B for CC holders, no annual requirement except for associates, keeping proof, random audits, and the CISSP total of 120.
 - ISC2, [CPE Handbook](https://edge.sitecorecloud.io/internationf173-xmc4e73-prodbc0f-9660/media/Project/ISC2/Main/Media/documents/members/CPE---Handbook.pdf) (updated June 2023): the requirements table as readable text: CISSP 40 a year suggested, 90 Group A and 120 in all per cycle; CC 15 a year suggested and 45 per cycle, all Group A. The current handbook's table gives the same figures but did not extract cleanly.
-- CISA, [Cybersecurity Alerts and Advisories](https://www.cisa.gov/news-events/cybersecurity-advisories): the advisory types CISA publishes and how it describes each.
+- CISA, [Cybersecurity Alerts and Advisories](https://www.cisa.gov/news-events/cybersecurity-advisories) (Advisory Definitions, read November 20, 2026): the advisory types CISA publishes and how it describes each.

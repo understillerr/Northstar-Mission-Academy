@@ -20,7 +20,7 @@
         "options": [
           "R-02's evidence is older than R-06's, so it needs a fresh review first",
           "R-02 disables an account on portal01, a production change; R-06 only searches logs",
-          "R-06 was asked for by jlee, who reviews his own requests himself",
+          "R-06 was asked for by jlee, who reviews their own requests themselves",
           "R-02 touches incident evidence, and R-06 has no link to an incident"
         ],
         "answer": 1,
@@ -170,7 +170,7 @@
         "type": "choice",
         "prompt": "Why is R-10 ESCALATE?",
         "options": [
-          "avega has no evidence for exporting rows from a database",
+          "Sending the rows changes production, so a second person must check it",
           "Sending company data to outside counsel is a legal decision",
           "The exported rows are incident evidence under chain of custody",
           "Outside counsel is not listed in Northstar's vendor register"
