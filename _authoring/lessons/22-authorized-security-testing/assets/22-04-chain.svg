@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="420" viewBox="0 0 940 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The chain the lesson proves on port 22400, link by link. The service is reachable on loopback. An anonymous caller controls the query value action. The dispatcher trusts that name without checking the public action policy. The write-marker branch runs and writes one fixed fake marker, action-marker.txt, in the lab folder. Found version: GET with action write-marker returned 200, marker written, and the marker existed. Fixed version: any action other than status is refused before dispatch, so the same request returned 403, denied, and no marker existed. The primitive is one fixed marker write under the server's existing identity; each comparison removes the old marker first</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="420" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">One exploit chain on port 22400: from caller input to one fake marker</text>
+<rect x="20" y="64" width="164" height="62" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="102.0" y="91.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Reachable</text>
+<text x="102.0" y="109.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">127.0.0.1:22400</text>
+<line x1="184" y1="95" x2="204" y2="95" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="204" y="64" width="164" height="62" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="286.0" y="91.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Caller controls</text>
+<text x="286.0" y="109.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">?action=write-marker</text>
+<line x1="368" y1="95" x2="388" y2="95" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="388" y="64" width="164" height="62" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="470.0" y="91.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Dispatcher trusts</text>
+<text x="470.0" y="109.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">the action name</text>
+<line x1="552" y1="95" x2="572" y2="95" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="572" y="64" width="164" height="62" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="654.0" y="91.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Branch runs</text>
+<text x="654.0" y="109.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">write-marker</text>
+<line x1="736" y1="95" x2="756" y2="95" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="756" y="64" width="164" height="62" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="838.0" y="91.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Outcome</text>
+<text x="838.0" y="109.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">one fixed fake marker</text>
+<text x="470" y="160" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">The same request, GET /?action=write-marker, in both states (marker removed before each)</text>
+<rect x="60" y="176" width="380" height="84" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="250.0" y="205.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">found: fixed false</text>
+<text x="250.0" y="223.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">status 200, marker written</text>
+<text x="250.0" y="241.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">marker exists: True</text>
+<rect x="500" y="176" width="380" height="84" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="690.0" y="205.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">fixed: only status allowed before dispatch</text>
+<text x="690.0" y="223.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">status 403, denied</text>
+<text x="690.0" y="241.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">marker exists: False</text>
+<rect x="20" y="286" width="900" height="56" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="470" y="308" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Primitive shown: one fixed fake marker write, under the server process's existing identity.</text>
+<text x="470" y="328" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Each comparison removes the old marker first, so a stale file cannot count as a new write.</text>
+<text x="470" y="372" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">In a real engagement the owner's team deploys the fix; the tester reruns the same request against it.</text>
+</svg>

@@ -246,6 +246,10 @@ jdoe expected 200 observed 200 PASS
 
 The remaining debug header is still present. The access fix did not remove it. Report the two findings separately with their own remediation and retest status. Combining them under an ambiguous "security fixed" label would make it difficult for the owner to tell which behavior changed.
 
+The picture sets the automated checklist's four cases beside the manual matrix row it never sent.
+
+![What each method covered against the app on port 22300, as found. The automated checklist sent four cases: health 200 PASS, anonymous report 401 PASS, admin report 200 PASS, and the X-Debug header check FAIL, a configuration finding. It never sent the analyst's report request. The manual matrix, written before looking at the answers, adds that row: analyst jlee expected 403 and observed 200, FAIL, in the found version; with the role check on, jlee got 403 and admin jdoe still got 200. The expected rows were written from the policy before the app answered](assets/22-03-coverage.svg)
+
 ### Check your understanding
 
 3. Why is a valid analyst session necessary to test this particular flaw?
@@ -536,7 +540,7 @@ If it differs: a `jlee` row showing observed 200 and FAIL means `methods-policy.
 
 ## Sources and further reading
 
-Sources checked November 13, 2026 Phoenix. The app, matrix and configuration policy are original teaching examples.
+Sources checked as of November 19, 2026 (Phoenix). The app, matrix and configuration policy are original teaching examples.
 
 - KrebsOnSecurity, [USPS Site Exposed Data on 60 Million Users](https://krebsonsecurity.com/2018/11/usps-site-exposed-data-on-60-million-users/) (November 21, 2018): an API that authenticated users but did not authorize their queries, the unanswered earlier report and the fix after contact.
 - OWASP, [Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html): deny by default, validate permissions and test the authorization policy.

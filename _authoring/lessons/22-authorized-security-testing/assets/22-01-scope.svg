@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="470" viewBox="0 0 940 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The fictional authorization as the scope gate reads it. Targets: host 127.0.0.1 only, ports 22100, 22200, 22201, 22202, 22300, 22400 and 22500. Excluded: 127.0.0.1 ports 1883, 5432 and 8834, plus IPv6, the host and the internet. The window opens at 2026-11-30T00:00:00+00:00 inclusive and closes at 2026-12-05T00:00:00+00:00 exclusive. Seven techniques are listed. A request must match host, every port, time and technique together. The worked examples' results: 22100 scope-review IN-SCOPE, 5432 connect OUT-OF-SCOPE, 22200, 22201 and 22202 connect IN-SCOPE, the range 22200-22209 OUT-OF-SCOPE, 22200 at the window's end OUT-OF-SCOPE. The stop events degraded-service, unexpected-personal-data and scope-unclear each mean stop, contact jdoe, and pwalsh approves restart</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="470" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">The written boundary: host, port, time and technique must all match</text>
+<rect x="20" y="60" width="430" height="96" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="235.0" y="95.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Targets (host 127.0.0.1 only)</text>
+<text x="235.0" y="113.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">22100  22200  22201  22202</text>
+<text x="235.0" y="131.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">22300  22400  22500</text>
+<rect x="490" y="60" width="430" height="96" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="705.0" y="95.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Excluded</text>
+<text x="705.0" y="113.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">127.0.0.1:1883  127.0.0.1:5432  127.0.0.1:8834</text>
+<text x="705.0" y="131.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">IPv6, host, internet (notes for people)</text>
+<rect x="20" y="170" width="430" height="76" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="235.0" y="195.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Window (UTC)</text>
+<text x="235.0" y="213.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">[ 2026-11-30T00:00:00  start included</text>
+<text x="235.0" y="231.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">2026-12-05T00:00:00 )  end excluded</text>
+<rect x="490" y="170" width="430" height="76" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="705.0" y="195.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Techniques</text>
+<text x="705.0" y="213.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">scope-review, connect, service-detection,</text>
+<text x="705.0" y="231.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">manual-http, config-review, benign-proof, report</text>
+<text x="470" y="272" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">scopecheck.py, worked examples (scenario time 2026-12-01T10:00:00+00:00 unless shown)</text>
+<rect x="110" y="284" width="470" height="24" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="122" y="301" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">22100  scope-review</text>
+<rect x="600" y="284" width="230" height="24" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="715" y="301" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">IN-SCOPE</text>
+<rect x="110" y="314" width="470" height="24" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="122" y="331" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">5432  connect</text>
+<rect x="600" y="314" width="230" height="24" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="715" y="331" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">OUT-OF-SCOPE</text>
+<rect x="110" y="344" width="470" height="24" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="122" y="361" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">22200,22201,22202  connect</text>
+<rect x="600" y="344" width="230" height="24" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="715" y="361" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">IN-SCOPE</text>
+<rect x="110" y="374" width="470" height="24" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="122" y="391" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">22200-22209  connect</text>
+<rect x="600" y="374" width="230" height="24" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="715" y="391" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">OUT-OF-SCOPE</text>
+<rect x="110" y="404" width="470" height="24" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="122" y="421" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">22200  connect at 2026-12-05T00:00:00</text>
+<rect x="600" y="404" width="230" height="24" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="715" y="421" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">OUT-OF-SCOPE</text>
+<rect x="20" y="436" width="900" height="26" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="470" y="454" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Stop events degraded-service, unexpected-personal-data, scope-unclear: STOP; contact jdoe; pwalsh approves restart</text>
+</svg>

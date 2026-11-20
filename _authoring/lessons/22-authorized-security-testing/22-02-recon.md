@@ -216,7 +216,7 @@ Read this result closely. Nmap sent the one approved probe and nothing else: bot
 
 The commands retain ordinary output and XML. The printed summary extracts port state, service name and identification method, omitting elapsed time so a repeated classroom run is comparable. This is normalization of real output, not a fabricated scan table. Raw files remain available for reviewing tool version, timestamps and detailed response matches. Keep a note of the command alongside those files.
 
-The first scan sent no service probes at all. Without `-sV`, Nmap only looks up each open port's number in its `nmap-services` table of well-known ports, and when the number is listed it writes a `service` element with `method="table"`: a guess from the number, not an identification. None of 22200, 22201 or 22202 has such an entry, so the connect scan wrote no `service` element and the summary prints a dash. The second scan identified HTTP through probing, so its method is `probed`. This distinction is why the parser must handle a missing service element: a report field is optional evidence, not something the author may fill with an expected answer. A protocol label is not a vulnerability finding.
+The first scan sent no service probes at all. Without `-sV`, Nmap only looks up each port's number in its `nmap-services` table of well-known ports, and when the number has a name there it writes a `service` element with `method="table"`: a guess from the number, not an identification. None of 22200, 22201 or 22202 has a named entry: 22200 is listed only with the placeholder name `unknown`, which Nmap treats as no name, so the connect scan wrote no `service` element (its normal output shows `unknown` in the SERVICE column) and the summary prints a dash. The second scan identified HTTP through probing, so its method is `probed`. This distinction is why the parser must handle a missing service element: a report field is optional evidence, not something the author may fill with an expected answer. A protocol label is not a vulnerability finding.
 
 Port 22202 is approved but has no listener. It appears closed in both results. An approved target can be closed, and an excluded target could be open. Those properties are independent. If an expected service is closed, coordinate with the owner rather than scanning neighboring ports to find where it moved. The owner may amend the inventory after checking the deployment, but the tester should not infer that amendment.
 
@@ -273,6 +273,10 @@ OUT-OF-SCOPE
 ```
 
 How to read this block: the first line checks the technique `service-detection`, which the second scan needs, and the second `IN-SCOPE` comes from the startup helper's own check. `-oX connect.xml` writes Nmap's XML report to that file, and `> connect.raw` keeps the normal screen output. The Python lines parse each XML file with `xml.etree.ElementTree`: `findall('.//port')` returns every `port` element, `p.find('state').get('state')` reads the `state` attribute of its `state` element, and `p.find('service')` returns the `service` element, or `None` when Nmap wrote none, which is when the line prints `-`. The last check proposes the range 22200-22209; the checker refuses it with exit status 2 and prints `OUT-OF-SCOPE`, and `|| test $? -eq 2` accepts exactly that status so `set -e` doesn't stop the block. Python also exits with status 2 when it can't open the script file, so read the printed word, not only the status.
+
+The picture follows the lesson's traffic from the approved port list to the identified services.
+
+![Reconnaissance as the lesson ran it, narrowing at each step. The authorization approves three TCP ports on 127.0.0.1 for this lesson: 22200, 22201 and 22202; 5432 and 8834 stay excluded and are never contacted. Host discovery sent one connection probe to 22202 and the host was up, received conn-refused. The TCP connect scan, -sT -Pn -n -p 22200,22201,22202, found 22200 and 22201 open and 22202 closed. Service detection at light intensity, -sV --version-light, identified 22200 and 22201 as http, method probed, and 22202 stayed closed. The fake bodies, FAKE portal catalog and FAKE research status, support the expected roles; an http label is not a vulnerability finding](assets/22-02-funnel.svg)
 
 ### Decide what to do next
 
@@ -485,9 +489,9 @@ If it differs: if your plan includes any connection to 5432, even one curl reque
 
 ## Sources and further reading
 
-Sources checked November 13, 2026 Phoenix. The inventory, service bodies and scope decisions are fictional course examples.
+Sources checked as of November 19, 2026 (Phoenix). The inventory, service bodies and scope decisions are fictional course examples.
 
 - UpGuard, [Home Economics: How Life in 123 Million American Households Was Exposed Online](https://www.upguard.com/breaches/cloud-leak-alteryx): the researchers' own account of the Alteryx storage discovery, not an Nmap case study.
-- Nmap, [Host Discovery](https://nmap.org/book/man-host-discovery.html), [Port Scanning Techniques](https://nmap.org/book/man-port-scanning-techniques.html), and [Service and Version Detection](https://nmap.org/book/man-version-detection.html): option behavior and interpretation.
+- Nmap, [Host Discovery](https://nmap.org/book/man-host-discovery.html), [Port Scanning Techniques](https://nmap.org/book/man-port-scanning-techniques.html), and [Service and Version Detection](https://nmap.org/book/man-version-detection.html): option behavior and interpretation; Nmap's own source, [services.cc](https://github.com/nmap/nmap/blob/master/services.cc), treats the name `unknown` as no name.
 - Nmap, [Nmap Changelog](https://nmap.org/changelog.html): release dates, from 7.95 (April 23, 2024) to 7.993 (October 23, 2026).
 - NIST, [SP 800-115](https://csrc.nist.gov/pubs/sp/800/115/final): the broader assessment-planning context. The exact workflow here is a local teaching design.

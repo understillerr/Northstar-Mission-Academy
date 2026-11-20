@@ -340,7 +340,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Who must confirm before 8834 can be tested?",
+        "prompt": "Besides pwalsh, who must confirm before 8834 can be tested?",
         "options": [
           "The owner of the 22200 service",
           "jlee, as the tester",

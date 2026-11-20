@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="430" viewBox="0 0 940 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>What each method covered against the app on port 22300, as found. The automated checklist sent four cases: health 200 PASS, anonymous report 401 PASS, admin report 200 PASS, and the X-Debug header check FAIL, a configuration finding. It never sent the analyst's report request. The manual matrix, written before looking at the answers, adds that row: analyst jlee expected 403 and observed 200, FAIL, in the found version; with the role check on, jlee got 403 and admin jdoe still got 200. The expected rows were written from the policy before the app answered</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="430" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">What each method actually asked of the app on port 22300</text>
+<text x="240" y="64" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Automated checklist (found version)</text>
+<rect x="20" y="78" width="300" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="30" y="102" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">GET /health</text>
+<rect x="330" y="78" width="120" height="38" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="390" y="102" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">200  PASS</text>
+<rect x="20" y="124" width="300" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="30" y="148" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">GET /report, no session</text>
+<rect x="330" y="124" width="120" height="38" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="390" y="148" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">401  PASS</text>
+<rect x="20" y="170" width="300" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="30" y="194" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">GET /report as jdoe (admin)</text>
+<rect x="330" y="170" width="120" height="38" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="390" y="194" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">200  PASS</text>
+<rect x="20" y="216" width="300" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="30" y="240" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">X-Debug header absent?</text>
+<rect x="330" y="216" width="120" height="38" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="390" y="240" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">FAIL</text>
+<rect x="20" y="262" width="300" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="30" y="286" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">GET /report as jlee (analyst)</text>
+<rect x="330" y="262" width="120" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="390" y="286" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">not tested</text>
+<text x="700" y="64" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Manual matrix: GET /report</text>
+<text x="640" y="92" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">found</text>
+<text x="810" y="92" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">role check on</text>
+<rect x="480" y="104" width="100" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="530.0" y="128.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">jlee</text>
+<text x="530.0" y="146.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">expect 403</text>
+<rect x="590" y="104" width="110" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="645.0" y="137.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">200  FAIL</text>
+<rect x="750" y="104" width="120" height="56" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="810.0" y="137.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">403  PASS</text>
+<line x1="700" y1="132" x2="750" y2="132" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="480" y="174" width="100" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="530.0" y="198.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">jdoe</text>
+<text x="530.0" y="216.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">expect 200</text>
+<rect x="590" y="174" width="110" height="56" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="645.0" y="207.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">200  PASS</text>
+<rect x="750" y="174" width="120" height="56" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="810.0" y="207.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">200  PASS</text>
+<line x1="700" y1="202" x2="750" y2="202" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="480" y="260" width="440" height="74" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="700" y="288" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">The expected column was written before</text>
+<text x="700" y="308" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">looking at the app's answers.</text>
+<rect x="20" y="360" width="900" height="50" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="470" y="382" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Automation repeats the cases it was given; a person supplied the analyst row.</text>
+<text x="470" y="400" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">A green count is only as broad as the questions behind it.</text>
+</svg>

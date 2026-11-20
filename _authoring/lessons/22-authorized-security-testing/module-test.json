@@ -161,12 +161,12 @@
       "type": "choice",
       "prompt": "What was real in the helper mode review, and what was modeled?",
       "options": [
-        "Modes changed; the higher-trust consumer was modeled",
         "The consumer was real; the modes were modeled",
+        "Modes changed; the higher-trust consumer was modeled",
         "Both the modes and the consumer were real",
         "Neither: the whole review was on paper"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "The effective identity didn't change.",
       "lesson": "exploitation"
     },

@@ -43,7 +43,7 @@
         "prompt": "Why does the client's login use of assert count as a teaching shortcut?",
         "options": [
           "assert can't compare status codes",
-          "assert hides the response body",
+          "assert prints the fake password",
           "assert retries the login silently",
           "Python skips asserts when run with -O"
         ],
@@ -231,7 +231,7 @@
           "It tests only the other-write bit",
           "It tests only the owner bits",
           "/tmp hides group bits",
-          "find skips files at mode 664"
+          "find can't read files at mode 664"
         ],
         "answer": 0,
         "explanation": "664 lets the owner and the group write, not everyone."

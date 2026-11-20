@@ -91,11 +91,11 @@
         "options": [
           "The services refused the connection",
           "Nmap crashed before probing",
-          "None of the ports has an nmap-services entry",
+          "None of the ports has a named nmap-services entry",
           "The XML file was empty"
         ],
         "answer": 2,
-        "explanation": "Without -sV Nmap only looks the port number up in its table."
+        "explanation": "Without -sV Nmap only looks the port number up in its table; 22200 is listed only as \"unknown\", which Nmap treats as no name."
       }
     ]
   },

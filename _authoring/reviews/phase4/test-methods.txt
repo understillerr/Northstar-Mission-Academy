@@ -1,0 +1,21 @@
+REVIEW RECORD test-methods (Lesson 22.3, Manual and automated testing)
+DATE: 2026-11-19
+CHECK 1: PASS facts sourced: KrebsOnSecurity November 21, 2018 (usps.com API tied to Informed Visibility let any logged-in user query other users' email address, street address, phone number and more; some 60 million users; researcher reported more than a year earlier with no response; USPS addressed it after Krebs contacted it; Krebs calls it an authentication weakness, the lesson's reading that sign-in worked and the per-record check was missing matches the described behavior; curl). OWASP WSTG project page (v4.2 the versioned release, "currently developing release version 5.0"; curl); WSTG v4.2 WSTG-ATHZ-02 Testing for Bypassing Authorization Schema ("Is it possible to access administrative functions if the tester is logged in as a non-admin user?"; section 4.5 Authorization Testing; curl) and WSTG-ATHN-01 under 4.4 Authentication Testing (prefix ATHN; curl). OWASP Authorization Cheat Sheet (Deny by Default, Validate the Permissions on Every Request, unit and integration tests; curl). Python simple statements (no code for assert under -O; curl) and python3 -O run in WSL; tempfile (TMPDIR, TEMP, TMP; curl) and TMPDIR=/var/tmp gettempdir() in WSL. find %f and stat %a %n per man find and stat --help in WSL
+CHECK 2: PASS Owner's WSL2 as learner in the shared throwaway HOME (wsl-out\all-22-03-test-methods.txt): 7 blocks, 7 match byte for byte (checklist, matrix found and fixed, mode review 666 then 600 in /tmp, Try it Parts 1 to 4); every request goes only to 127.0.0.1:22300
+CHECK 3: FIXED answers re-derived from the runs. Two literally true distractors replaced in place: "assert hides the response body" (login() really shows no body on failure) now "assert prints the fake password"; "find skips files at mode 664" (what the run showed) now "find can't read files at mode 664". Item (6): Part 4's self box holds the model write-up. Item (7): the yes/no fill says "Answer yes or no"; the WSTG fill accepts WSTG-ATHZ and ATHZ. Quiz 0:8 1:4 2:4 3:4 (20 choice); module test test-methods 0,1,3
+CHECK 4: FIXED comments true (heredocs, source ./start-methods.sh, python3 -u, find -maxdepth -type -perm -printf, stat -c); no em dash; 7 web links open (200); 3 lesson: links resolve (21.3, 20.3, 3.2 by number and id); 0 broken spans; minutes 95 plausible. Sources header "checked as of November 19, 2026". New picture 22-03-coverage (the checklist's four cases and the unsent analyst case beside the manual matrix for jlee and jdoe, found and with the role check on; no no-session-after-fix row, no Try it output; alt 560 characters, lead-in); Edge print looked at
+CHECK 5: PASS module check, see pentest-reporting.txt
+CHECK 6: PASS no carried item belongs to this lesson alone; S5 items (4) to (7) checked (CHECK 3); no ATT&CK ID
+FIXES:
+- 22-03-test-methods.quiz.json: two distractors replaced in place (answers unchanged, no reorder)
+- 22-03-test-methods.md: Sources header "checked as of November 19, 2026"; picture assets/22-03-coverage.svg with a lead-in before Check your understanding question 3
+SOURCES:
+- https://krebsonsecurity.com/2018/11/usps-site-exposed-data-on-60-million-users/ (curl)
+- https://owasp.org/www-project-web-security-testing-guide/ (curl)
+- https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/05-Authorization_Testing/02-Testing_for_Bypassing_Authorization_Schema/ and .../04-Authentication_Testing/01-Testing_for_Credentials_Transported_over_an_Encrypted_Channel/ (curl)
+- https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html (curl)
+- https://docs.python.org/3/reference/simple_stmts.html and https://docs.python.org/3/library/tempfile.html (curl)
+- python3 -O, TMPDIR, man find, stat --help in Owner's WSL (extra22.sh)
+FOR OWNER:
+none
+VERIFY LATER: none

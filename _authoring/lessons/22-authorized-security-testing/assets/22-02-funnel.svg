@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="480" viewBox="0 0 940 480" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Reconnaissance as the lesson ran it, narrowing at each step. The authorization approves three TCP ports on 127.0.0.1 for this lesson: 22200, 22201 and 22202; 5432 and 8834 stay excluded and are never contacted. Host discovery sent one connection probe to 22202 and the host was up, received conn-refused. The TCP connect scan, -sT -Pn -n -p 22200,22201,22202, found 22200 and 22201 open and 22202 closed. Service detection at light intensity, -sV --version-light, identified 22200 and 22201 as http, method probed, and 22202 stayed closed. The fake bodies, FAKE portal catalog and FAKE research status, support the expected roles; an http label is not a vulnerability finding</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="480" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Reconnaissance narrows: approved ports, then state, then service</text>
+<rect x="20" y="60" width="250" height="70" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="145.0" y="82.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Approved (connect,</text>
+<text x="145.0" y="100.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">service-detection)</text>
+<text x="145.0" y="118.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">127.0.0.1: 22200 22201 22202</text>
+<rect x="20" y="142" width="900" height="30" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="470" y="162" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Excluded and never contacted: 5432, 8834 and every other port</text>
+<line x1="270" y1="95" x2="330" y2="95" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="330" y="60" width="280" height="70" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="470.0" y="82.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Host discovery</text>
+<text x="470.0" y="100.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">-sn -n -PS22202: one probe</text>
+<text x="470.0" y="118.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">up, received conn-refused</text>
+<line x1="610" y1="95" x2="660" y2="95" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="660" y="60" width="260" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="790.0" y="82.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Then -Pn on every scan:</text>
+<text x="790.0" y="100.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">discovery skipped,</text>
+<text x="790.0" y="118.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">same exact port list</text>
+<text x="470" y="202" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">TCP connect scan  -sT -Pn -n -p 22200,22201,22202</text>
+<rect x="120" y="214" width="220" height="52" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="230.0" y="236.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">22200  open</text>
+<text x="230.0" y="254.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">service: -</text>
+<rect x="360" y="214" width="220" height="52" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="470.0" y="236.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">22201  open</text>
+<text x="470.0" y="254.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">service: -</text>
+<rect x="600" y="214" width="220" height="52" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="710.0" y="236.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">22202  closed</text>
+<text x="710.0" y="254.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">service: -</text>
+<line x1="470" y1="266" x2="470" y2="296" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="470" y="314" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">Service detection  -sT -sV --version-light (intensity 2)</text>
+<rect x="120" y="326" width="220" height="52" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="230.0" y="348.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">22200</text>
+<text x="230.0" y="366.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">open, http (probed)</text>
+<rect x="360" y="326" width="220" height="52" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="470.0" y="348.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">22201</text>
+<text x="470.0" y="366.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">open, http (probed)</text>
+<rect x="600" y="326" width="220" height="52" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="710.0" y="348.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">22202</text>
+<text x="710.0" y="366.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">closed</text>
+<text x="230" y="404" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">body: FAKE portal catalog</text>
+<text x="470" y="404" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">body: FAKE research status</text>
+<text x="710" y="404" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">approved, no listener</text>
+<rect x="20" y="424" width="900" height="40" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="470" y="449" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Approved, reachable, identified and vulnerable are separate claims: an http label is not a vulnerability finding.</text>
+</svg>

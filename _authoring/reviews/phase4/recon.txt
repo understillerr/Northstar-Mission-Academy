@@ -1,0 +1,22 @@
+REVIEW RECORD recon (Lesson 22.2, Reconnaissance and enumeration)
+DATE: 2026-11-19
+CHECK 1: FIXED facts sourced: UpGuard (published December 18, 2017; Alteryx bucket; 123 million American households; any AWS "Authenticated Users" could download; curl). Nmap Host Discovery page (unprivileged default: SYN to 80 and 443 with connect; privileged: ICMP echo, SYN 443, ACK 80, ICMP timestamp; -sn; curl), Port Scanning Techniques (-sS default and half-open; -sT default without raw privileges, targets more likely to log; open, closed, filtered; curl), Service and Version Detection (intensity 0 to 9, default 7, --version-light is intensity 2 and slightly less likely to identify; curl); Changelog (7.993 2026-10-23 newest, 7.95 2024-04-23; its one localhost-response line is a 2008 fix for -PN scans, so "neither described" the 7.99 case still holds; curl); nmap --help and man nmap in Owner's WSL; Ubuntu package nmap 7.94+git20230807-3build2 prints Nmap version 7.94SVN (dpkg-query). FOUND: the lesson said none of 22200, 22201, 22202 has an nmap-services entry; /usr/share/nmap/nmap-services lists 22200/tcp with the placeholder name unknown (15,324 such lines). Nmap's services.cc stores the name unknown as NULL and output.cc writes <service> only for a name or fingerprint (raw.githubusercontent.com, curl; the github.com page by WebFetch, summary), so connect.xml has no service element while connect.raw shows unknown: sentence corrected and Nmap's source linked. NIST SP 800-115 CSRC page opens (curl)
+CHECK 2: PASS Owner's WSL2 as learner in the shared throwaway HOME after 22.1 (wsl-out\all-22-02-recon.txt; Nmap 7.94SVN, curl 8.5.0, Python 3.12.3): 7 blocks, 7 match exactly, including the discovery block (Host is up, received conn-refused; two CONN lines to 127.0.0.1:22202 only); every Nmap command targets only 127.0.0.1 and the three approved ports; the "sudo apt install nmap" plain fence not run (nmap present in Owner's WSL; nmap is in none of the three lab manifests, so the lesson's install line and "If you can't install Nmap" route stand)
+CHECK 3: FIXED answers re-derived from the runs. The section question "The connect scan printed a dash for the service. Why?" kept its answer index; its right option now reads "None of the ports has a named nmap-services entry" and the explanation names the unknown placeholder (the old wording was literally false for 22200). Other distractors checked (-sV needs no root and doesn't skip discovery; the default discovery doesn't run a port scan): none true. Item (6): Parts 4 and 5 self boxes hold the model text. Item (7): the yes/no fill says "Answer yes or no". Quiz 0:6 1:4 2:2 3:4 (16 choice); module test recon 0,3,1
+CHECK 4: FIXED comments true (nmap options per --help: -sn, -n, -PS, --reason, --packet-trace, -sT, -Pn, -p, -sV, --version-light, -oX; grep -cE || true; sed; curl --noproxy -fsS --max-time); no em dash; 6 web links open (5 nmap.org and NIST 200, UpGuard 200) plus the new services.cc link (WebFetch); 0 broken spans; the extra <pre> is the plain install fence; minutes 100 plausible. Sources header "checked as of November 19, 2026". New picture 22-02-funnel (approved ports, discovery, connect states, service detection, the fake bodies; no Try it Part 3 or Part 4 result; alt 675 characters, lead-in); Edge print looked at
+CHECK 5: PASS module check, see pentest-reporting.txt
+CHECK 6: PASS no carried item belongs to this lesson alone; S5 items (4) to (7) checked (CHECK 3); no ATT&CK ID
+FIXES:
+- 22-02-recon.md: nmap-services sentence (each port's number; 22200 listed only as unknown, which Nmap treats as no name; normal output shows unknown)
+- 22-02-recon.md: Sources: Nmap's services.cc linked; header "checked as of November 19, 2026"
+- 22-02-recon.md: picture assets/22-02-funnel.svg with a lead-in before "Decide what to do next"
+- 22-02-recon.quiz.json: right option wording "None of the ports has a named nmap-services entry" and its explanation (index unchanged)
+SOURCES:
+- https://www.upguard.com/breaches/cloud-leak-alteryx (curl)
+- https://nmap.org/book/man-host-discovery.html, man-port-scanning-techniques.html, man-version-detection.html, https://nmap.org/changelog.html (curl)
+- https://raw.githubusercontent.com/nmap/nmap/master/services.cc and output.cc (curl); https://github.com/nmap/nmap/blob/master/services.cc (WebFetch, summary)
+- nmap --help, man nmap, /usr/share/nmap/nmap-services, dpkg-query -W nmap in Owner's WSL (extra22.sh)
+- https://csrc.nist.gov/pubs/sp/800/115/final (curl)
+FOR OWNER:
+none
+VERIFY LATER: none

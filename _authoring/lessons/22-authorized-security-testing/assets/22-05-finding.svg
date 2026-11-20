@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="420" viewBox="0 0 940 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How one observation becomes an accepted finding in the lesson's pipeline. One anonymous GET / to 127.0.0.1:22500, a teaching service, returns 200 and the line FAKE restricted research marker, saved as proof.txt. findings.json records finding F-01 with its target, steps, expected 401 and observed 200, the evidence filename and the SHA-256 of proof.txt, a Medium classroom severity that is not a CVSS score, the proposed fix and the retest status, not performed. report.py rechecks each finding itself: no duplicate identifier, the target against the authorization, a plain evidence filename, the digest against the bytes it reads, the required fields and two known fake private patterns. Only then does it write report.md with the findings section. A person still judges clarity, severity, privacy and disclosure and writes the other sections</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="420" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">From one observation to an accepted finding</text>
+<rect x="20" y="62" width="260" height="84" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="150.0" y="91.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Proof request</text>
+<text x="150.0" y="109.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">GET / to 127.0.0.1:22500</text>
+<text x="150.0" y="127.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">no session</text>
+<line x1="280" y1="104" x2="330" y2="104" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="330" y="62" width="260" height="84" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="460.0" y="91.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">proof.txt</text>
+<text x="460.0" y="109.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">FAKE restricted</text>
+<text x="460.0" y="127.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">research marker</text>
+<line x1="590" y1="104" x2="640" y2="104" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="640" y="62" width="280" height="84" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="780.0" y="91.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">findings.json: F-01</text>
+<text x="780.0" y="109.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">expected 401, observed 200</text>
+<text x="780.0" y="127.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">sha256 of proof.txt</text>
+<text x="780" y="166" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">severity Medium: classroom judgment, not CVSS</text>
+<text x="780" y="184" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">retest: not performed; fix proposed only</text>
+<line x1="780" y1="192" x2="780" y2="214" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="214" width="900" height="112" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="470" y="238" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">report.py rechecks each finding itself, then writes report.md</text>
+<rect x="40" y="252" width="276" height="26" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="178" y="270" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">no duplicate id</text>
+<rect x="336" y="252" width="276" height="26" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="474" y="270" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">target in the authorization</text>
+<rect x="632" y="252" width="276" height="26" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="770" y="270" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">plain evidence filename</text>
+<rect x="40" y="286" width="276" height="26" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="178" y="304" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">digest matches the bytes read</text>
+<rect x="336" y="286" width="276" height="26" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="474" y="304" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">required fields present</text>
+<rect x="632" y="286" width="276" height="26" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="770" y="304" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">two known fake patterns absent</text>
+<line x1="470" y1="326" x2="470" y2="350" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="350" width="900" height="56" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="470" y="374" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Accepted means the mechanical checks passed.</text>
+<text x="470" y="394" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">A person still judges clarity, severity, privacy and disclosure, and writes the sections report.py doesn't.</text>
+</svg>
