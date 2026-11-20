@@ -69,7 +69,7 @@ The **population** is the complete set of items an audit conclusion is about, de
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m27lab/audit if it is not there yet and work in it
 mkdir -p ~/m27lab/audit && cd ~/m27lab/audit
@@ -176,7 +176,7 @@ Two numbers are fixed before testing. The tolerable rate is the highest deviatio
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the audit lab folder ~/m27lab/audit
 cd ~/m27lab/audit
@@ -289,6 +289,10 @@ Four of 40 lines were approved in January 2027, after the quarter closed. The sa
 
 Some of the code is new. `random.Random(seed)` makes a random number generator that starts from the seed, a fixed starting number, so the same seed always gives the same draws, and `.sample(ids, 40)` picks 40 different IDs from the sorted list. `dev += bool(why)` adds 1 when the list of reasons is not empty. `test.py` keeps rates as `Decimal` numbers and rounds them with `quantize(Decimal('0.1'), ROUND_HALF_UP)`, which rounds a 5 upward the way you would by hand, so 6.25 becomes 6.3. The last loop raises the sample size until `(1 - 0.05) ** need`, the chance of drawing no deviations at all in that many items if the true rate were exactly 5 percent, falls below 5 percent; that first happens at 59.
 
+The picture follows the worked example from the IAM export to the finding: what stayed outside the population, what the sample found, and why it cannot support a conclusion of effective.
+
+![The audit evidence path of the worked example. The IAM export lists 483 enabled account-system pairs; the Q4 2026 review covers 480. Three pairs are outside it: bg-admin under exception EXC-2026-031, and svc-labelprint and svc-backup2 with no documented exclusion. From the 480 review lines a random sample of 40 is drawn with seed 20270215 and tested against the written rule. Four deviate, all approved outside the period, in January 2027. Sample rate 10.0 percent, 95 percent upper limit 21.4 percent, tolerable rate 5.0 percent; the limit is above the tolerable rate, so the conclusion is that the auditor cannot conclude the control operated effectively, and the result becomes finding AF-2027-03 with criteria, condition, cause and effect](assets/27-06-evidence.svg)
+
 ### Findings and management responses
 
 An **audit finding** is a documented result of an audit that compares what was found with what was required, in four parts: criteria (the rule), condition (what the evidence shows), cause (why the gap exists) and effect (what can happen because of it), usually with a recommendation. The four parts are the U.S. Government Accountability Office's terms from its auditing standards. It is the audit cousin of the penetration test Finding from Lesson 22.5.
@@ -306,7 +310,7 @@ A **management response** is the accountable manager's written reply to a findin
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the audit lab folder ~/m27lab/audit
 cd ~/m27lab/audit
@@ -565,7 +569,7 @@ Control operators submit evidence too. `gradeev.py` checks each record against t
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the audit lab folder ~/m27lab/audit
 cd ~/m27lab/audit
@@ -735,7 +739,7 @@ Every metric on the page needs a target set in advance, a trend, and a definitio
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m27lab/metrics if it is not there yet and work in it
 mkdir -p ~/m27lab/metrics && cd ~/m27lab/metrics
@@ -882,7 +886,7 @@ NIST SP 800-55 warns that poorly selected metrics can undermine reporting, and t
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the metrics lab folder ~/m27lab/metrics
 cd ~/m27lab/metrics
@@ -961,7 +965,7 @@ Do: run the same test with three other seeds, 7, 31 and 2027. The last line quie
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the audit lab folder ~/m27lab/audit
 cd ~/m27lab/audit
@@ -1003,7 +1007,7 @@ Do: jdoe supplies the missing tool version, 1.4, for EV-276-03. The block writes
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the audit lab folder ~/m27lab/audit
 cd ~/m27lab/audit
@@ -1044,7 +1048,7 @@ Do: HR and the help desk send the first two weeks of February 2027 as new FAKE f
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the metrics lab folder ~/m27lab/metrics
 cd ~/m27lab/metrics
@@ -1151,13 +1155,13 @@ If it differs: if you chose the 100.0 percent, reread "Metrics that measure the 
 
 ## Sources and further reading
 
-Sources checked November 13, 2026. Northstar's standard, review data, tickets, evidence records and metrics are made-up teaching data, and the scripts are teaching models.
+Sources checked as of November 19, 2026 (Module 27 review; first checked November 13, 2026). Northstar's standard, review data, tickets, evidence records and metrics are made-up teaching data, and the scripts are teaching models.
 
 - U.S. Department of Homeland Security, Office of Inspector General, [FEMA Should Improve Controls to Restrict Unauthorized Access to Its Systems and Information, OIG-23-16](https://oig.dhs.gov/sites/default/files/assets/2023-02/OIG-23-16-Feb23.pdf) (February 15, 2023): the 4,205 separated individuals, the statistical sample of 352, the 263 (75 percent) with access after their last workday, the 36 with network access for 30 days or longer, the 973 privileged and 2,302 service accounts not reviewed semiannually, the stated cause, the 10 recommendations and FEMA's concurrence.
-- PCAOB, [AS 1105: Audit Evidence](https://pcaobus.org/Standards/Auditing/Pages/AS1105.aspx): the definition of audit evidence, sufficiency and appropriateness, the reliability rankings, and testing the accuracy and completeness of information the company produces.
-- PCAOB, [AS 2315: Audit Sampling](https://pcaobus.org/Standards/Auditing/Pages/AS2315.aspx): audit sampling, sampling and nonsampling risk, the two aspects of sampling risk in tests of controls, and selecting a sample expected to be representative. The page notes an amendment to paragraph .11 effective December 15, 2026.
-- U.S. Government Accountability Office, [Government Auditing Standards glossary](https://gaoinnovations.gov/yellowbook/glossary.html) and the [2024 revision](https://gaoinnovations.gov/yellowbook/2024) (February 2024, effective for audits beginning on or after December 15, 2025): finding, criteria, condition, cause and effect.
-- The Institute of Internal Auditors, [Condensed Global Internal Audit Standards](https://www.theiia.org/en/standards/2024-standards/global-internal-audit-standards/free-documents/condensed-global-internal-audit-standards) (issued January 9, 2024, effective January 9, 2025): the standards for internal audit.
+- PCAOB, [AS 1105: Audit Evidence](https://pcaobus.org/oversight/standards/auditing-standards/details/AS1105): the definition of audit evidence, sufficiency and appropriateness, the reliability rankings, and testing the accuracy and completeness of information the company produces.
+- PCAOB, [AS 2315: Audit Sampling](https://pcaobus.org/oversight/standards/auditing-standards/details/AS2315): audit sampling, sampling and nonsampling risk, the two aspects of sampling risk in tests of controls, and selecting a sample expected to be representative. The page notes an amendment to paragraph .11 effective December 15, 2026.
+- U.S. Government Accountability Office, [Government Auditing Standards, 2024 revision](https://guides.gaoinnovations.gov/yellowbook/2024/) (GAO-24-106786) and its [Findings section](https://guides.gaoinnovations.gov/yellowbook/2024/evidence.html#findings-2) (February 2024, effective for audits beginning on or after December 15, 2025): finding, criteria, condition, cause and effect.
+- The Institute of Internal Auditors, [Condensed Global Internal Audit Standards](https://www.theiia.org/en/content/standards/condensed-global-internal-audit-standards/) (issued January 9, 2024, effective January 9, 2025): the standards for internal audit.
 - ISACA, [ISACA Launches Future-Ready IT Audit Framework Update to Strengthen Digital Trust in an AI-Driven Environment](https://www.businesswire.com/news/home/20260226517353/en/) (Business Wire, February 2026): the 5th edition of ITAF, replacing the 2020 edition.
 - ISO, [ISO 19011:2018 Guidelines for auditing management systems](https://www.iso.org/standard/70017.html) (marked withdrawn) and its successor, [ISO 19011:2026 Guidelines for auditing management systems](https://www.iso.org/standard/88984.html) (Edition 4, published May 2026).
 - AICPA & CIMA, [Audit Sampling: Audit Guide](https://www.aicpa-cima.com/cpe-learning/publication/audit-sampling-audit-guide-OPL): the AICPA's guide to sampling under its auditing standards.

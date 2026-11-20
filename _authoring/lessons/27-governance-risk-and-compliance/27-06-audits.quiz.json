@@ -123,7 +123,7 @@
           "59",
           "fifty-nine"
         ],
-        "explanation": "The true rate, 6.3 percent, is below every upper limit and above the tolerable 5."
+        "explanation": "test.py prints it: with zero deviations, 59 items give an upper limit of 4.95 percent; 58 would give 5.03."
       },
       {
         "type": "choice",

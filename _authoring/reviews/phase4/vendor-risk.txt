@@ -1,0 +1,22 @@
+REVIEW RECORD vendor-risk (Lesson 27.3, Vendors and contracts)
+DATE: 2026-11-19
+CHECK 1: FIXED facts sourced below; the CISA Kaseya alert, AA22-131A, the DOJ release and the CSA page moved to their current addresses; AA22-131A is not marked archived, so 'archived page' was removed; the AICPA exposure-draft page now shows November 16, 2026, not October 26
+CHECK 2: PASS 7 blocks, all match byte for byte in both runs
+CHECK 3: PASS answers re-derived (tiers, 7/16 and 11/16 points, 138 days, clause lines, the report dates); every wrong option checked against the outputs (the Part 4 options name V-01's gaps, not V-02's); the S5 distractors 'the longer SIG' and 'Tier 3: Internal data, review due 2028-06-10' are false; positions quiz 0:5 1:4 2:2 3:3, module test 3,1,0
+CHECK 4: FIXED row 19: every LC_ALL=C comment now reads "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC" (no block sorts with sort, lists with ls or uses bracket ranges outside heredocs); 7 comments, grep -c 7 -> 14; 21 links open; render clean; minutes 75 plausible
+CHECK 5: PASS module check, see defense-compliance.txt
+CHECK 6: PASS row 19; row 18 style review and S5 items for 27.3 (CHECK 3)
+FIXES:
+- 27-03-vendor-risk.md: 7 LC_ALL=C comments; Sources: four links updated, 'archived page' removed, the exposure-draft date, header re-dated
+- 27-03-vendor-risk.md: new picture assets/27-03-tiers.svg (the tier rule and the five FAKE vendors; no Try it answer) with a lead-in before Questionnaires and evidence
+SOURCES:
+- cisa.gov alert 2021/07/04 Kaseya (built-in browser): last revised July 06, 2021; backups air-gapped, manual patching, RMM
+- cisa.gov AA22-131A (built-in browser): May 11, 2022; UK, Australia, Canada, New Zealand and US agencies; contracts and incident notification
+- justice.gov/archives Kaseya release (built-in browser): Monday, November 8, 2021; July 2; REvil code through a Kaseya product to endpoints; 'merely an allegation'
+- csrc.nist.gov SP 800-161 Rev. 1 (May 2022, updates as of 11-01-2024); CSF 2.0 page; SP 800-53 5.2.0 page
+- aicpa-cima.com SOC 2 guide (updated as of October 15, 2022), SOC 2 walkthrough webcast (CUECs, CSOCs, inclusive versus carve-out, bridge letters), 2017 TSC with 2022 points of focus, the SOC topic page notice, the 2027 exposure drafts page (Nov 16, 2026)
+- linfordco.com unqualified opinion article; sharedassessments.org 2026 SIG post (July 18, 2025, built-in browser); cloudsecurityalliance.org CCM and CAIQ v4 (released 06/07/2021, built-in browser)
+- SA-9, SR-6, SR-8 and GV.SC items: oscalcheck27.py against OSCAL v1.6.0
+FOR OWNER:
+none
+VERIFY LATER: none

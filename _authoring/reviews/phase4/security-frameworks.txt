@@ -1,0 +1,23 @@
+REVIEW RECORD security-frameworks (Lesson 27.4, Security frameworks)
+DATE: 2026-11-19
+CHECK 1: FIXED facts sourced below; '153 Safeguards' is not on the CIS pages fetched, so it was counted from CIS's own assessment specification (Controls 1 to 18: 5, 7, 14, 12, 6, 8, 7, 12, 7, 7, 5, 8, 11, 9, 7, 14, 9, 5 = 153) and the Sources line says so; eCFR part 170 re-dated (up to date as of 11/18/2026); 20 families, baseline sizes and 'most of the catalog is in no baseline' measured from the OSCAL files (324 controls, 872 enhancements; LOW 149, MODERATE 287, HIGH 370, PRIVACY 96)
+CHECK 2: PASS 8 blocks, all match byte for byte in both runs
+CHECK 3: FIXED answers re-derived; Part 4's option 'Part 2 rewrote mappings-FAKE.csv; Part 3 rewrote EV-274-01.json' was half true (Part 2 appends to mappings-FAKE.csv), now a swapped, plainly false pairing; Part 5's answer 'A management letter' named a different audit document, now 'A bridge letter from its management', and the model answer says bridge letter, the term 27.3 teaches; positions quiz 0:8 1:3 2:4 3:4, module test 1,3
+CHECK 4: FIXED row 19: every LC_ALL=C comment now reads "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC" (no block sorts with sort, lists with ls or uses bracket ranges outside heredocs); 8 comments, grep -c 8 -> 16; 30 links open; render clean; minutes 90 plausible
+CHECK 5: PASS module check, see defense-compliance.txt
+CHECK 6: PASS row 19; row 18 style review and S5 items for 27.4 (CHECK 3)
+FIXES:
+- 27-04-security-frameworks.md: 8 LC_ALL=C comments; the Try it model answer 5 (bridge letter); Sources: CIS count note, eCFR date, header re-dated
+- 27-04-security-frameworks.md: new picture assets/27-04-crosswalk.svg (the worked example's 15 mapping lines and gaps; no Try it answer) with a lead-in before the second Check your understanding
+- 27-04-security-frameworks.quiz.json: Part 4 question 2 option 1, Part 5 question 3 option 3 (answers unchanged)
+SOURCES:
+- govinfo FR 2025-06-11 EO 14306: June 6, 2025, September 2, 2025 deadline, patches; csrc News August 27, 2025 Release 5.2.0; SP 800-53B and 800-53A pages (5.2.0 notes)
+- nvlpubs IR 8477 (February 2024); CSWP 29 page; csrc glossary ATO (CNSSI 4009-2022, SP 800-37) and compensating controls (SP 800-37 Rev. 2)
+- cisecurity.org v8.1 page (CSF 2.0 realignment), Implementation Groups ('essential cyber hygiene'); cas.docs.cisecurity.org Controls 1 to 18 (Safeguard count; 5.3, 5.5, 6.3, 6.5, 8.11, 11.2, 11.4, 11.5 titles)
+- help.iso.org certification body (July 31, 2025); AICPA SOC suite page; Journal of Accountancy June 13, 2016; FIPS 199 (February 2004)
+- fedramp.gov 2026 changes: Certification replaces authorization (not an agency ATO), rules effective July 4, 2026, no new Rev5 certifications after June 11, 2027
+- ecfr.gov 32 CFR part 170 (built-in browser, up to date as of 11/18/2026); dodcio About CMMC (built-in browser, November 19, 2026): Phase 1 November 10, 2025, Phase II suspended July 13, 2026, paused in Phase 1
+- the 800-53 and CSF extract items: oscalcheck27.py against OSCAL v1.6.0
+FOR OWNER:
+none
+VERIFY LATER: none

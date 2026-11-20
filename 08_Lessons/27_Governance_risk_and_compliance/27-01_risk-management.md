@@ -25,7 +25,7 @@ sudo apt install python3-openpyxl
 
 Without openpyxl, the spreadsheet block and the evidence-record block stop with a Python traceback ending in `ModuleNotFoundError: No module named 'openpyxl'`, and no `EV-271-01.json` is written (`evidence.py` imports openpyxl to record its version). Every other block runs. If you can't install it, read those two blocks' captured outputs instead. With another Python or openpyxl version, the evidence record's version line shows yours.
 
-Each lab block runs in a subshell, `( ... )`, with `set -eu` ([Bash scripting](../08_Scripting_automation_and_version_control/08-02_bash-scripting.md) (Lesson 8.2)), so an error stops the block without closing your terminal. `cat > file <<'EOF'` writes every line up to `EOF` into the file exactly as typed, and `export LC_ALL=C TZ=UTC` fixes sorting and the time zone so your output matches the captured one. Run the blocks in order in one folder: later blocks read files that earlier ones write.
+Each lab block runs in a subshell, `( ... )`, with `set -eu` ([Bash scripting](../08_Scripting_automation_and_version_control/08-02_bash-scripting.md) (Lesson 8.2)), so an error stops the block without closing your terminal. `cat > file <<'EOF'` writes every line up to `EOF` into the file exactly as typed, and `export LC_ALL=C TZ=UTC` keeps messages from bash and the tools in English and shows times in UTC, so your output matches the captured one. Run the blocks in order in one folder: later blocks read files that earlier ones write.
 
 Every risk, dollar figure, exception, person and record in the labs is made up and labeled FAKE. The scripts are teaching models, not a risk product, and the money figures are estimates chosen for teaching, not industry data.
 
@@ -71,7 +71,7 @@ Northstar's FAKE appetite statement says the board will take moderate risk to ke
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m27lab/register if it is not there yet and work in it
 mkdir -p ~/m27lab/register && cd ~/m27lab/register
@@ -172,7 +172,7 @@ How `score.py` does it: `csv.DictReader` reads each row as a dictionary keyed by
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the register lab folder ~/m27lab/register
 cd ~/m27lab/register
@@ -259,7 +259,7 @@ pwalsh and dana estimated R-01's frequency and loss per event under each option.
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the register lab folder ~/m27lab/register
 cd ~/m27lab/register
@@ -350,6 +350,10 @@ The three-point ALE for accepting runs from $20,000 to $1,800,000. The high end 
 
 How `treatment.py` builds a year: `random.Random(cfg['seed'])` makes a random number generator that gives the same sequence every time it starts from the same seed, which is why your numbers match the captured ones. Every option starts from the same seed, so the options are compared on the same run of luck. `rng.triangular(lo, hi, mid)` draws one value from a triangular distribution, with the chance falling off in straight lines from likely towards low and high (Python's argument order is low, high, then the most likely value). Each simulated year draws an event rate from the frequency range; `poisson()` turns that rate into a whole number of events (a Poisson count: a rate of 1.5 gives 0, 1, 2 or more events, 1.5 on average); and each event draws its own loss from the loss range. The 20,000 yearly totals are sorted, and P10, P50 and P90 are the values at positions 2,000, 10,000 and 18,000 of the sorted list, counting from 0. Real tools often use a PERT (beta) distribution or a lognormal loss instead of a triangle; IR 8286A Rev. 1 shows both the triangular and the weighted beta average.
 
+The picture sets the four options from the worked example side by side: what each costs a year, its ranged loss, and what the numbers leave out.
+
+![The four treatment options for R-01 from the worked example, as treatment.py printed them with seed 20270215 and 20,000 simulated years. Accept: no cost, three-point ALE 20,000 to 150,000 to 1,800,000 dollars, simulated loss P50 317,000 and P90 915,000, P50 total 317,000; the risk stays far above tolerance. Mitigate: 22,000 a year, ALE 1,000 to 12,000 to 125,000, P50 loss 0 and P90 120,000, P50 total 22,000; the controls must actually operate. Transfer: a 14,000 dollar premium, the same ALE as accepting, P50 loss 189,000 and P90 523,000, P50 total 203,000; the insurer pays only insurable costs above the deductible. Avoid: 180,000 a year, no loss, P50 total 180,000; the cost is lost grant work if partners lose portal access. P50 total is the yearly cost plus the middle simulated loss](assets/27-01-treatment.svg)
+
 ### Check your understanding
 
 3. The three-point ALE for accepting R-01 tops out at $1,800,000, but the simulated P90 is $915,000. Why are they different, and which would you show the board?
@@ -374,7 +378,7 @@ A **policy exception** is an approved, time-limited permission to not meet a spe
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the register lab folder ~/m27lab/register
 cd ~/m27lab/register
@@ -472,7 +476,7 @@ dana owns lims-samples and arctic-seq, the two systems with logged exports in No
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the register lab folder ~/m27lab/register
 cd ~/m27lab/register
@@ -565,7 +569,7 @@ Module 27 records every review in one evidence format; [Policies and controls](2
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the register lab folder ~/m27lab/register
 cd ~/m27lab/register
@@ -782,7 +786,7 @@ Do: run the exception check as of March 1, 2027. `grep -v '^           - '` drop
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the register lab folder ~/m27lab/register
 cd ~/m27lab/register
@@ -817,7 +821,7 @@ Do: the insurer offers a $9,000 premium with a $150,000 deductible. The block wr
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the register lab folder ~/m27lab/register
 cd ~/m27lab/register
@@ -858,7 +862,7 @@ Do: the vendor review adds three FAKE risks. The block writes them to `register-
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the register lab folder ~/m27lab/register
 cd ~/m27lab/register
@@ -902,7 +906,7 @@ Do: as pwalsh on February 15, write three or four sentences that renew or refuse
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the folder try-it inside the register folder and work in it
 mkdir -p ~/m27lab/register/try-it && cd ~/m27lab/register/try-it
@@ -990,7 +994,7 @@ If it differs: if you can't find a number, rerun the worked example "dana's rese
 
 ## Sources and further reading
 
-Sources checked November 7, 2026. Northstar's register, estimates, exceptions, BIA and evidence record are made-up teaching data, and the scripts are teaching models.
+Sources checked as of November 19, 2026 (Module 27 review; first checked November 7, 2026). Northstar's register, estimates, exceptions, BIA and evidence record are made-up teaching data, and the scripts are teaching models.
 
 - U.S. Office of Personnel Management, Office of the Inspector General, [Federal Information Security Management Act Audit FY 2014, Report No. 4A-CI-00-14-016](https://www.oversight.gov/sites/default/files/oig-reports/OPM/federal-information-security-management-act-audit-fy-2014-4a-ci-00-14-016_0.pdf) (November 12, 2014): 11 of 47 systems without a current, valid authorization, the recommendation to consider shutting them down, and the governance finding downgraded to a significant deficiency for FY 2014.
 - Michael R. Esser, OPM Assistant Inspector General for Audits, [Statement before the House Committee on Oversight and Government Reform, "OPM: Data Breach"](https://docs.house.gov/meetings/GO/GO00/20150616/103617/HHRG-114-GO00-Wstate-EsserM-20150616.pdf) (June 16, 2015): the material weakness reported from FY 2007 through FY 2013, no systems shut down, and no major application requiring PIV authentication.

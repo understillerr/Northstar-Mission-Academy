@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="470" viewBox="0 0 940 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The notification clocks clocks.py computed for the first FAKE tabletop, each with its own trigger. GDPR Article 33(1): the controller became aware at 14:30 UTC on 2027-02-10; due 72 hours later, Saturday 2027-02-13 14:30 UTC, weekends included. HIPAA 164.404(b) and 164.408(b): breach discovered 2027-02-10; individuals and HHS by Sunday 2027-04-11, the 60-day outer limit, with 640 individuals; no media notice, because 410 residents in one state is not more than 500. SEC Form 8-K Item 1.05: materiality determined 2027-02-11 New York time; four business days, skipping the weekend and the 2027-02-15 holiday, so Thursday 2027-02-18. Arizona A.R.S. 18-552(B): breach determined 2027-02-12; 45 days, Monday 2027-03-29. PCI DSS: per the card brands and the acquirer contract</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="470" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Five clocks, four triggers: tabletop TT-2027-02 (worked example, FAKE)</text>
+<text x="110" y="70" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">regime</text>
+<text x="350" y="70" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">trigger</text>
+<text x="620" y="70" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">rule</text>
+<text x="830" y="70" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">due</text>
+<rect x="20" y="84" width="900" height="54" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="110" y="116" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">GDPR Art. 33(1)</text>
+<text x="350" y="116" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">aware 2027-02-10 14:30 UTC</text>
+<text x="620" y="116" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">72 hours, weekends count</text>
+<text x="830" y="116" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">Sat 2027-02-13 14:30 UTC</text>
+<rect x="20" y="150" width="900" height="54" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="110" y="182" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">HIPAA 164.404(b), .408(b)</text>
+<text x="350" y="182" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">discovered 2027-02-10</text>
+<text x="620" y="182" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">60 days outer limit (640 people)</text>
+<text x="830" y="182" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">Sun 2027-04-11</text>
+<rect x="20" y="216" width="900" height="54" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="110" y="248" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">SEC 8-K Item 1.05</text>
+<text x="350" y="248" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">material 2027-02-11 New York</text>
+<text x="620" y="248" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">4 business days, skip 02-15</text>
+<text x="830" y="248" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">Thu 2027-02-18</text>
+<rect x="20" y="282" width="900" height="54" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="110" y="314" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Arizona 18-552(B)</text>
+<text x="350" y="314" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">breach determined 2027-02-12</text>
+<text x="620" y="314" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">45 days</text>
+<text x="830" y="314" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">Mon 2027-03-29</text>
+<rect x="20" y="348" width="900" height="54" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="110" y="380" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">PCI DSS</text>
+<text x="350" y="380" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">card brand rules</text>
+<text x="620" y="380" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">acquirer agreement</text>
+<text x="830" y="380" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">per contract</text>
+<text x="470" y="434" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">HIPAA media notice: none, because 410 residents in one state is not more than 500.</text>
+<text x="470" y="458" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Record each trigger time when it happens: a declared incident starts none of these clocks.</text>
+</svg>

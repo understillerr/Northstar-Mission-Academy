@@ -1,0 +1,24 @@
+REVIEW RECORD regulations (Lesson 27.5, Regulations and privacy)
+DATE: 2026-11-19
+CHECK 1: FIXED facts sourced below; two dated statements re-dated to November 19, 2026 (no final HIPAA Security Rule; no amendment to Item 1.05 or 106, checked through the Federal Register API); 'some commenters asked it to rescind both items' was not confirmed (the CTIA PDF's text could not be extracted and WebFetch needed an approval nobody gave), so it now says commenters such as CTIA asked the SEC to reconsider its approach to cybersecurity disclosures, the letter's own first heading; a HIPAA Privacy Rule final rule published today (2026-23429, effective January 19, 2027) touches only Privacy Rule sections and adds one business-associate exclusion, so nothing in the lesson changes
+CHECK 2: PASS 5 blocks, all match byte for byte in both runs; tzdata 2026e in Owner's WSL (the apt line was not needed)
+CHECK 3: FIXED answers re-derived (clocks from the scenarios; 2028 leap day; 19 questions); Part 3's SEC question now asks what the row prints ('2027-03-04 Thu, counting from the UTC date' is itself a true count); Part 3's option '730 is not more than 1,000' (true arithmetic, not Arizona's count) is now '2,100 is not more than 1,000'; positions quiz 0:5 1:3 2:2 3:3, module test 0,2
+CHECK 4: FIXED row 19: every LC_ALL=C comment now reads "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC" (no block sorts with sort, lists with ls or uses bracket ranges outside heredocs); 5 comments, grep -c 5 -> 10; 26 links open; render clean; minutes 75 plausible
+CHECK 5: PASS module check, see defense-compliance.txt
+CHECK 6: PASS row 19; row 18 style review and S5 items for 27.5 (CHECK 3)
+FIXES:
+- 27-05-regulations.md: the HIPAA and SEC status sentences; 5 LC_ALL=C comments; Sources: HHS line adds $700,000 and the plan, CTIA line rewritten, header re-dated
+- 27-05-regulations.md: new picture assets/27-05-clocks.svg (tabletop TT-2027-02's five clocks; no Try it answer) with a lead-in before Check your understanding
+- 27-05-regulations.quiz.json: Part 3 question 1 prompt, question 3 option 0 (answers unchanged)
+SOURCES:
+- hhs.gov Ambry release (built-in browser): September 17, 2026, $700,000, two-year plan, 225,370, January 2020 phishing, three potential violations
+- eur-lex GDPR (built-in browser): Recital 26, Art. 4(1), 4(7), 4(12), 4(21), 33(1) wording, 33(5), Art. 3 establishment
+- europarl legislative train (updated 25/10/2026): COM(2025) 837 of 19 November 2025, Council mandate 21 October 2026, no Parliament position; White & Case December 2, 2025 (72 to 96 hours)
+- govinfo 45 CFR 160.103 and Part 164 Subparts C and D (October 1, 2025 edition); federalregister.gov API: 2024-30983 proposed rule of 2025-01-06 is the only document for RIN 0945-AA22; reginfo agenda: Long-Term Actions, Final Action 07/00/2027
+- pcisecuritystandards.org PCI DSS page and blog (v4.0.1 posted 11 Jun, 2024; RFC 3 June to 20 July); visa.com data security (3 calendar days)
+- govinfo 15 U.S.C. 7262 and 17 CFR 240.13a-15; pcaobus.org AS 2110 (built-in browser): ITGC sentence and the risks listed
+- sec.gov 2023-139 (built-in browser): July 26, 2023, four business days, Attorney General delay, Item 106; small business guide (Last Reviewed or Updated Sept. 10, 2024); CTIA CLL-15 PDF (opened in the built-in browser: 8 pages, dated 20261002, first heading 'The SEC Should Reconsider Its Approach to Cybersecurity Disclosures')
+- opm.gov federal holidays 2027 (built-in browser): Monday, February 15, Washington's Birthday; azleg.gov 18-552: forty-five days, more than 1,000, attorney general and AZ DHS director
+FOR OWNER:
+none
+VERIFY LATER: none

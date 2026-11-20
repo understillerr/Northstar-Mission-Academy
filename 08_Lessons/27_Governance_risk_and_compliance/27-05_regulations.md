@@ -55,7 +55,7 @@ Security Rule: protect the confidentiality, integrity and availability of electr
 
 Clock: unsecured PHI is PHI not rendered unusable, unreadable or indecipherable to unauthorized persons by a method HHS names in guidance, such as qualifying encryption (164.402). A breach of unsecured PHI is discovered on the first day it is known, or would have been known with reasonable diligence (164.404(a)(2)). Individuals: "without unreasonable delay and in no case later than 60 calendar days after discovery" (164.404(b)). Media: when more than 500 residents of a state are involved (164.406). HHS: with the individual notices for 500 or more people, otherwise within 60 days after the calendar year ends (164.408). Business associates tell the covered entity within the same limit (164.410). Evidence: the organization must show that notices were made or that no breach occurred (164.414(b)); documentation is kept six years (164.316(b)(2)(i)).
 
-HHS proposed a stronger Security Rule on January 6, 2025. As of November 7, 2026 the Federal Register shows no final rule, and the latest regulatory agenda entry, in its long-term actions list, gives final action as "07/00/2027", meaning July 2027 with no day set: a projection, not a commitment. The current rule stays in force.
+HHS proposed a stronger Security Rule on January 6, 2025. As of November 19, 2026 the Federal Register shows no final rule, and the latest regulatory agenda entry, in its long-term actions list, gives final action as "07/00/2027", meaning July 2027 with no day set: a projection, not a commitment. The current rule stays in force.
 
 ### PCI DSS
 
@@ -71,7 +71,7 @@ Security's part is **IT general controls (ITGC)**: controls over access, program
 
 ### Box: the SEC cybersecurity disclosure rule
 
-Adopted July 26, 2023. A registrant is a company that files reports with the SEC, and Form 8-K is its current report, filed when listed events happen. Under Form 8-K Item 1.05 a registrant discloses a **material cybersecurity incident**, one there is a substantial likelihood a reasonable shareholder would consider important in making an investment decision, within four business days after determining it is material, a determination made without unreasonable delay. The U.S. Attorney General can delay disclosure for national security or public safety. Regulation S-K, the SEC's rules for the narrative content of company filings, adds in Item 106 a yearly description of cyber risk management and governance. As of November 7, 2026 no amendment was found on sec.gov; in 2026 the SEC sought comment on reforming Regulation S-K, and some commenters asked it to rescind both items.
+Adopted July 26, 2023. A registrant is a company that files reports with the SEC, and Form 8-K is its current report, filed when listed events happen. Under Form 8-K Item 1.05 a registrant discloses a **material cybersecurity incident**, one there is a substantial likelihood a reasonable shareholder would consider important in making an investment decision, within four business days after determining it is material, a determination made without unreasonable delay. The U.S. Attorney General can delay disclosure for national security or public safety. Regulation S-K, the SEC's rules for the narrative content of company filings, adds in Item 106 a yearly description of cyber risk management and governance. As of November 19, 2026 the Federal Register showed no amendment to either item; in 2026 the SEC sought comment on reforming Regulation S-K, and commenters such as the wireless industry group CTIA asked it to reconsider its approach to cybersecurity disclosures.
 
 ### Box: one state breach law, as an example
 
@@ -92,7 +92,7 @@ A declared security incident is not the trigger for any of these. GDPR starts at
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m27lab/privacy if it is not there yet and work in it
 mkdir -p ~/m27lab/privacy && cd ~/m27lab/privacy
@@ -237,7 +237,7 @@ Fifteen questions, no answers. Question 6 asks the HIPAA role question instead o
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the privacy lab folder ~/m27lab/privacy
 cd ~/m27lab/privacy
@@ -414,6 +414,10 @@ conclusion phrases in outputs: 0
 
 The GDPR deadline lands on a Saturday, because hours run through weekends. The SEC count skips the weekend and Washington's Birthday, Monday, February 15, and lands on February 18. The HIPAA dates are ceilings, and with no state above 500 residents there is no media date. HIPAA and Arizona count from the trigger's UTC calendar date. HIPAA's clock starts on the first day the breach is known (164.404(a)(2)), and an evening discovery in Phoenix is already the next day in UTC, so which local date counts is a question for counsel; the script does not model it. The record file holds the real collection time; the printed view shows `<set at run time>`. rmorales's decision is pending, and the last line counts the lines of questions.txt and clocks.csv that contain any of four conclusion phrases (`grep -ciE` counts matching lines, ignoring case). 0 means none of those four phrases appears, not that no conclusion is worded another way. `|| true` keeps the line from failing, because grep exits with status 1 when nothing matches.
 
+The picture lines up the tabletop's five clocks from the worked example, each with the event that starts it.
+
+![The notification clocks clocks.py computed for the first FAKE tabletop, each with its own trigger. GDPR Article 33(1): the controller became aware at 14:30 UTC on 2027-02-10; due 72 hours later, Saturday 2027-02-13 14:30 UTC, weekends included. HIPAA 164.404(b) and 164.408(b): breach discovered 2027-02-10; individuals and HHS by Sunday 2027-04-11, the 60-day outer limit, with 640 individuals; no media notice, because 410 residents in one state is not more than 500. SEC Form 8-K Item 1.05: materiality determined 2027-02-11 New York time; four business days, skipping the weekend and the 2027-02-15 holiday, so Thursday 2027-02-18. Arizona A.R.S. 18-552(B): breach determined 2027-02-12; 45 days, Monday 2027-03-29. PCI DSS: per the card brands and the acquirer contract](assets/27-05-clocks.svg)
+
 ### Check your understanding
 
 1. jdoe says HIPAA cannot matter because Northstar is not a hospital. What does 45 CFR 160.103 make the question turn on, and who answers it?
@@ -449,7 +453,7 @@ Do: Northstar adds an alumni newsletter with subscribers in the EU, sent through
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the privacy lab folder ~/m27lab/privacy
 cd ~/m27lab/privacy
@@ -494,7 +498,7 @@ Do: rerun the tabletop with 499 affected individuals instead of 640. The block u
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the privacy lab folder ~/m27lab/privacy
 cd ~/m27lab/privacy
@@ -531,7 +535,7 @@ Do: a second FAKE tabletop starts on Friday, February 26, 2027, with 2,100 peopl
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the privacy lab folder ~/m27lab/privacy
 cd ~/m27lab/privacy
@@ -634,9 +638,9 @@ If it differs: if your question answers itself ("HIPAA does not apply because ..
 
 ## Sources and further reading
 
-Sources checked November 7, 2026. The data map, tabletops, people and counts are made-up teaching data.
+Sources checked as of November 19, 2026 (Module 27 review; first checked November 7, 2026). The data map, tabletops, people and counts are made-up teaching data.
 
-- U.S. Department of Health and Human Services, [HHS' Office for Civil Rights Settles HIPAA Investigation of Ambry Genetics Phishing Attack Affecting 225,000 Individuals](https://www.hhs.gov/press-room/hhs-office-civil-rights-settles-hipaa-investigation-ambry-genetics-phishing-attack-affecting-225000-individuals.html) (September 17, 2026): the settlement, the phishing attack, 225,370 people, and the potential Security Rule violations and corrective actions.
+- U.S. Department of Health and Human Services, [HHS' Office for Civil Rights Settles HIPAA Investigation of Ambry Genetics Phishing Attack Affecting 225,000 Individuals](https://www.hhs.gov/press-room/hhs-office-civil-rights-settles-hipaa-investigation-ambry-genetics-phishing-attack-affecting-225000-individuals.html) (September 17, 2026): $700,000, the two-year corrective action plan, the settlement, the phishing attack, 225,370 people, and the potential Security Rule violations and corrective actions.
 - EUR-Lex, [Regulation (EU) 2016/679 (GDPR)](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679): Recital 26 and Articles 3, 4(1), 4(7), 4(8), 4(12), 4(21), 6(1), 9, 28, 30, 32, 33, 34, 35 and 51.
 - European Parliament, [The Digital Omnibus Regulation Proposal](https://www.europarl.europa.eu/legislative-train/theme-a-new-plan-for-europe-s-sustainable-prosperity-and-competitiveness/file-digital-package) (Legislative Train): COM(2025) 837, tabled November 19, 2025, and its stage. White & Case, [GDPR under revision: Key takeaways from the Digital Omnibus Regulation proposal](https://www.whitecase.com/insight-alert/gdpr-under-revision-key-takeaways-from-digital-omnibus-regulation-proposal) (December 2, 2025): the proposed 96 hours and high-risk threshold.
 - U.S. Government Publishing Office, [45 CFR 160.103](https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/pdf/CFR-2025-title45-vol2-sec160-103.pdf) (October 1, 2025 edition): covered entity, business associate, health information (including genetic information) and PHI.
@@ -650,7 +654,7 @@ Sources checked November 7, 2026. The data map, tabletops, people and counts are
 - U.S. Government Publishing Office, [17 CFR 240.13a-15](https://www.govinfo.gov/content/pkg/CFR-2025-title17-vol4/pdf/CFR-2025-title17-vol4-sec240-13a-15.pdf) (April 1, 2025 edition): the definition of ICFR.
 - PCAOB, [AS 2110, Identifying and Assessing Risks of Material Misstatement](https://pcaobus.org/oversight/standards/auditing-standards/details/AS2110): paragraphs .B1 and .B4 on IT general controls and risks from IT; [AS 2201](https://pcaobus.org/oversight/standards/auditing-standards/details/AS2201): the audit of ICFR.
 - U.S. Securities and Exchange Commission, [SEC Adopts Rules on Cybersecurity Risk Management, Strategy, Governance, and Incident Disclosure by Public Companies](https://www.sec.gov/newsroom/press-releases/2023-139) (July 26, 2023) and the [small business compliance guide](https://www.sec.gov/resources-small-businesses/small-business-compliance-guides/cybersecurity-risk-management-strategy-governance-incident-disclosure) (updated September 10, 2024): Item 1.05 timing, materiality, Item 106.
-- U.S. Securities and Exchange Commission, [CTIA comment letter, File No. CLL-15](https://www.sec.gov/comments/CLL-15/cll15-1082159-3759646.pdf) (October 2, 2026): the 2026 request for comment on reforming Regulation S-K and the request to rescind Items 1.05 and 106.
+- U.S. Securities and Exchange Commission, [CTIA comment letter, File No. CLL-15](https://www.sec.gov/comments/CLL-15/cll15-1082159-3759646.pdf) (dated October 2, 2026 in the PDF's properties; read in the desktop app's browser): a comment on reforming Regulation S-K whose first heading asks the SEC to reconsider its approach to cybersecurity disclosures.
 - U.S. Office of Personnel Management, [Federal Holidays](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/): Washington's Birthday, Monday, February 15, 2027.
 - Arizona Legislature, [A.R.S. 18-552](https://www.azleg.gov/ars/18/00552.htm): investigation, 45 days after determination, notices above 1,000 individuals, maintainers, law enforcement delay.
 

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="560" viewBox="0 0 940 560" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Northstar's FAKE document tree from the worked example's trace, top to bottom. Three policies: POL-AC, Access Control Policy; POL-AT, Security Awareness Policy; POL-CM, Configuration Management Policy. Under POL-AC the standards STD-IAM-01 MFA for every portal administrator, carried out by SOP-05; STD-IAM-02 service accounts have a named owner and no interactive login; STD-IAM-03 privileged access is reviewed every quarter, carried out by SOP-07; and the guideline GDL-01, keep shared admin secrets in the approved password manager, which is advice and not mandatory. Under POL-AT, STD-AT-01 awareness training and quarterly phishing simulations, carried out by SOP-11. Under POL-CM, STD-LNX-01 Linux servers meet CIS Level 1 Server with documented exceptions, carried out by SOP-09. Policies say what and why, standards make it mandatory and checkable, procedures say how</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="560" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">From policy to procedure: Northstar's documents (worked example, FAKE)</text>
+<text x="110" y="70" font-size="13" text-anchor="middle" font-weight="bold" fill="#475467">policy: what and why</text>
+<text x="410" y="70" font-size="13" text-anchor="middle" font-weight="bold" fill="#475467">standard: mandatory, checkable</text>
+<text x="760" y="70" font-size="13" text-anchor="middle" font-weight="bold" fill="#475467">procedure (SOP): how</text>
+<rect x="20" y="90" width="180" height="56" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="110.0" y="114.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">POL-AC</text>
+<text x="110.0" y="132.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">Access Control Policy</text>
+<rect x="20" y="330" width="180" height="56" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="110.0" y="354.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">POL-AT</text>
+<text x="110.0" y="372.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">Security Awareness Policy</text>
+<rect x="20" y="430" width="180" height="56" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="110.0" y="454.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">POL-CM</text>
+<text x="110.0" y="472.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">Configuration Mgmt Policy</text>
+<rect x="270" y="90" width="300" height="50" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="420.0" y="111.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">STD-IAM-01</text>
+<text x="420.0" y="129.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">MFA for every portal administrator</text>
+<line x1="200" y1="118" x2="268" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="650" y="90" width="270" height="50" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="785.0" y="111.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">SOP-05</text>
+<text x="785.0" y="129.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">enroll and check MFA</text>
+<line x1="570" y1="115" x2="648" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="270" y="150" width="300" height="50" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="420.0" y="171.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">STD-IAM-02</text>
+<text x="420.0" y="189.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">service accounts: named owner, no login</text>
+<line x1="200" y1="118" x2="268" y2="175" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="270" y="210" width="300" height="50" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="420.0" y="231.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">STD-IAM-03</text>
+<text x="420.0" y="249.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">privileged access reviewed each quarter</text>
+<line x1="200" y1="118" x2="268" y2="235" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="650" y="210" width="270" height="50" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="785.0" y="231.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">SOP-07</text>
+<text x="785.0" y="249.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">quarterly access review steps</text>
+<line x1="570" y1="235" x2="648" y2="235" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="270" y="330" width="300" height="50" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="420.0" y="351.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">STD-AT-01</text>
+<text x="420.0" y="369.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">training yearly, phishing test each quarter</text>
+<line x1="200" y1="358" x2="268" y2="355" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="650" y="330" width="270" height="50" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="785.0" y="351.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">SOP-11</text>
+<text x="785.0" y="369.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">handle reported phishing</text>
+<line x1="570" y1="355" x2="648" y2="355" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="270" y="430" width="300" height="50" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="420.0" y="451.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">STD-LNX-01</text>
+<text x="420.0" y="469.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Linux servers meet CIS Level 1 Server</text>
+<line x1="200" y1="458" x2="268" y2="455" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="650" y="430" width="270" height="50" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="785.0" y="451.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">SOP-09</text>
+<text x="785.0" y="469.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">hardening scan, exception log</text>
+<line x1="570" y1="455" x2="648" y2="455" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="270" y="270" width="300" height="46" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="200" y1="118" x2="268" y2="293" stroke="#344054" stroke-width="2" marker-end="url(#ar)" stroke-dasharray="6 4"/>
+<text x="420" y="288" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">GDL-01 (guideline: advice, not mandatory)</text>
+<text x="420" y="306" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">shared admin secrets in the password manager</text>
+<text x="470" y="530" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Traceability: every standard has a policy above it and a procedure that carries it out.</text>
+</svg>

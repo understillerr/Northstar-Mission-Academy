@@ -1,0 +1,23 @@
+REVIEW RECORD policies (Lesson 27.2, Policies and controls)
+DATE: 2026-11-19
+CHECK 1: FIXED NIST's SCAP page now calls SCAP 1.4 (SP 800-126 Rev. 4, final June 8, 2026) the current final release; the lesson said 1.3 was current and now says Rev. 3 defines SCAP 1.3, the version of the data stream it scans, and that 1.4 is current; the operating-effectiveness bullet no longer attributes 'throughout the period tested' to AS 2201 (.44 and .45 read in the browser); other facts sourced below
+CHECK 2: FIXED 7 bash blocks: 5 match byte for byte in both runs; the two oscap scans differ only by one rule, package_openldap-clients_removed ('Ensure LDAP client is not installed', CIS 2.2.5), because Owner's WSL got ldap-utils on 2026-11-15 (dpkg.log), after the November 13 capture; the course itself installs it (Lesson 5.5 line 255, Mission 11 Part 2), so a learner in course order sees pass 130 fail 26 and pass 133 fail 23 with one UNCLASSIFIED line; captured outputs kept and a note now explains the difference. The SSG download block ran in the throwaway HOME (zip 183,230,482 bytes, sha512sum -c OK, 1,179 files and 2,255,387,343 bytes unpacked, ssg-ubuntu2404-ds.xml byte-identical to Owner's /opt copy, five profiles as listed); the '&& sudo unzip' part printed, not run
+CHECK 3: FIXED answers re-derived from the outputs; Part 2's prompt now says 'In the course's run' (its counts hold only without ldap-utils); Part 3's '40 targeted', '30 quarantined' and '38 completed training' are true counts of other groups on purpose (the Part teaches the denominator), kept; S5 item 5 'pass 135 fail 21' false; positions quiz 0:6 1:4 2:2 3:4, module test 0:1 1:1 2:1 (was 0:2 2:1; question 'reached only 10 of 40' rotated to index 1 and its partly true option 'The staff's reporting habits' replaced)
+CHECK 4: FIXED row 19: every LC_ALL=C comment now reads "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC" (no block sorts with sort, lists with ls or uses bracket ranges outside heredocs); 5 comments, grep -c 5 -> 10; 26 links open (the SEC link moved to /newsroom/press-releases/2021-169); render clean; minutes 90 plausible
+CHECK 5: PASS module check, see defense-compliance.txt
+CHECK 6: PASS row 19 (CHECK 4); row 18 style distractor review and PHASE3-LOG S5 items for 27.2 (CHECK 3)
+FIXES:
+- 27-02-policies.md: SCAP version sentence; operating-effectiveness bullet; the ldap-utils note after the scan's explanation; 5 LC_ALL=C comments; Sources: SEC link, SP 800-126 Rev. 4 and the SCAP 1.4 page added, the LDAP rule title and CIS number source, header re-dated
+- 27-02-policies.md: new picture assets/27-02-documents.svg (the document tree from the trace; no findings, no Try it answer) with a lead-in before Traceability
+- 27-02-policies.quiz.json: Part 2 question 1 prompt; module-test.json: the 27.2 phishing question's option 1 replaced and the answer moved from index 0 to 1
+SOURCES:
+- sec.gov 2021-169 (built-in browser): Aug. 30, 2021, eight firms, three actions, 60+ accounts, 4,388, KMS May 2020 and August 2020, $300,000 / $250,000 / $200,000, without admitting or denying, Littman's quote
+- csrc.nist.gov SP 800-12 Rev. 1 (June 2017), SP 800-126 Rev. 3 (February 2018), SP 800-126 Rev. 4 (final 06/08/26), SCAP project page and its SCAP 1.4 and 1.3 pages, SP 800-50 Rev. 1 (September 2024)
+- pcaobus.org AS 2201 .42 to .45 (built-in browser)
+- static.open-scap.org user manual (--remediate); oscap(8) at maint-1.3 (raw.githubusercontent from Owner's WSL): exit status 0, 1, 2; --remediate 'at your own risk', trusted content
+- ComplianceAsCode v0.1.82 release JSON (published 2026-09-01, zip 183,230,482 bytes and .sha512 161 bytes; releases/latest still v0.1.82); packages.ubuntu.com noble openscap-scanner 1.3.9+dfsg-1.1ubuntu2 universe, ssg-debderived 0.1.71-1
+- cisecurity.org benchmarks FAQ (Level 1 and Level 2 wording) and Ubuntu benchmark list (24.04 LTS 2.0.0); the SSG 0.1.82 data stream (rule title and CIS reference 2.2.5)
+- AC-1, AT-2, AT-2(1), AT-2(3), CM-6, CA-2 extract items: oscalcheck27.py against OSCAL v1.6.0
+FOR OWNER:
+none
+VERIFY LATER: none

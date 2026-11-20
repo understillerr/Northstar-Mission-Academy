@@ -46,6 +46,10 @@ A **standard operating procedure (SOP)** is step-by-step instructions for carryi
 
 The policy says the organization meant it, the standard says what "done" looks like, and the SOP says how it gets done and where the proof is. NIST SP 800-53 builds this into the first control of most families (AC-1, AT-1, CM-1 and so on). AC-1, Policy and Procedures, asks for a documented access control policy and procedures to implement it (part a), an official who manages them (part b) and reviews at a set frequency and after set events (part c). The worked example below prints parts b and c from the pinned 800-53 Release 5.2.0 extract this lesson uses.
 
+The picture lays out Northstar's documents from the worked example's trace, from each policy through its standards to the procedures that carry them out.
+
+![Northstar's FAKE document tree from the worked example's trace, top to bottom. Three policies: POL-AC, Access Control Policy; POL-AT, Security Awareness Policy; POL-CM, Configuration Management Policy. Under POL-AC the standards STD-IAM-01 MFA for every portal administrator, carried out by SOP-05; STD-IAM-02 service accounts have a named owner and no interactive login; STD-IAM-03 privileged access is reviewed every quarter, carried out by SOP-07; and the guideline GDL-01, keep shared admin secrets in the approved password manager, which is advice and not mandatory. Under POL-AT, STD-AT-01 awareness training and quarterly phishing simulations, carried out by SOP-11. Under POL-CM, STD-LNX-01 Linux servers meet CIS Level 1 Server with documented exceptions, carried out by SOP-09. Policies say what and why, standards make it mandatory and checkable, procedures say how](assets/27-02-documents.svg)
+
 ### Traceability
 
 Documents fail as a set. The common failures:
@@ -68,7 +72,7 @@ This is the same idea as requirements traceability from [Architecture from requi
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m27lab/policies if it is not there yet and work in it
 mkdir -p ~/m27lab/policies && cd ~/m27lab/policies
@@ -321,7 +325,7 @@ Start with the **control objective**: the result a control must achieve, stated 
 Control effectiveness, from Lesson 12.9, splits into two tests that auditors keep separate. The Public Company Accounting Oversight Board's standard AS 2201 describes them for financial controls; the split works for security too:
 
 - **Design effectiveness** is whether the control, as designed, would meet its objective if operated as described by people with the authority and competence to do it. Test it by reading the documents, asking the people involved, and walking one example through.
-- **Operating effectiveness** is whether the control actually ran as designed, by competent people, throughout the period tested. Test it by inspecting records of each instance, observing, or re-performing it.
+- **Operating effectiveness** is whether the control actually ran as designed, by people with the authority and competence to run it. Test it by inspecting records of each instance in the period, observing, or re-performing it.
 
 Perfect operation cannot rescue a bad design, and a good design that ran in one quarter of four protected the organization for one quarter. NIST's CA-2 (Control Assessments) asks for the same thing in its own words: assess whether controls are "implemented correctly, operating as intended, and producing the desired outcome."
 
@@ -342,7 +346,7 @@ The scripts write the record as JSON. The printed view shows `<set at run time>`
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the policies lab folder ~/m27lab/policies
 cd ~/m27lab/policies
@@ -563,7 +567,7 @@ The operating test failed four of eight instances. The Q2 LIMS review left no ev
 
 ### Automated configuration checks: SCAP and OpenSCAP
 
-STD-LNX-01 points at a security baseline, and checking hundreds of settings by hand does not scale. The **Security Content Automation Protocol (SCAP)** is NIST's suite of specifications that standardize the format and names used to communicate software flaw and security configuration information, both to machines and to people. SP 800-126 Rev. 3 defines its current version, SCAP 1.3. A SCAP data stream bundles the checklist (Extensible Configuration Checklist Description Format, XCCDF: rules, profiles, results), the machine checks behind each rule (Open Vulnerability and Assessment Language, OVAL), and references such as CIS recommendation numbers and 800-53 controls.
+STD-LNX-01 points at a security baseline, and checking hundreds of settings by hand does not scale. The **Security Content Automation Protocol (SCAP)** is NIST's suite of specifications that standardize the format and names used to communicate software flaw and security configuration information, both to machines and to people. SP 800-126 Rev. 3 (February 2018) defines SCAP 1.3, the version of the data stream this lesson scans (`oscap info` reports `Version: 1.3`); NIST published SCAP 1.4 in SP 800-126 Rev. 4 on June 8, 2026, and its SCAP page now calls 1.4 the current final release. A SCAP data stream bundles the checklist (Extensible Configuration Checklist Description Format, XCCDF: rules, profiles, results), the machine checks behind each rule (Open Vulnerability and Assessment Language, OVAL), and references such as CIS recommendation numbers and 800-53 controls.
 
 CIS is the Center for Internet Security, a nonprofit that publishes CIS Benchmarks, consensus configuration guides for one product each. A benchmark groups its settings into profiles. In CIS's words, Level 1 is "a base recommendation that can be implemented fairly promptly" without an extensive performance impact; Level 2 is defense in depth for environments where security is paramount, and can hurt the organization if not implemented appropriately. Each comes in a Server and a Workstation version. In a SCAP data stream a profile is the named selection of rules a scan checks; rules of the benchmark outside it are reported as `notselected`.
 
@@ -617,7 +621,7 @@ The triage file was written for WSL2. On a stock Ubuntu 24.04 VM or desktop, suc
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the policies lab folder ~/m27lab/policies
 cd ~/m27lab/policies
@@ -817,7 +821,7 @@ evidence record ev-272-02.json (printed view; <set at run time> marks values tha
   reviewer      pwalsh: accepted with the triage; rescan the 4 RESCAN rules as root with a clean PATH (signed 2027-02-16T17:30:00Z (FAKE))
 ```
 
-Exit code 2 means the scan worked and the system did not comply; 1 means the scan itself failed. Of 408 selected rules, 131 pass, 25 fail and 252 are not applicable. That describes this distro today, not a server, so no score is printed. The run had nftables installed, as the network labs in Modules 4 and 6 asked; without it, the five nftables rules are not applicable instead of failing, so fail drops by five and not applicable rises by five.
+Exit code 2 means the scan worked and the system did not comply; 1 means the scan itself failed. Of 408 selected rules, 131 pass, 25 fail and 252 are not applicable. That describes this distro today, not a server, so no score is printed. The run had nftables installed, as the network labs in Modules 4 and 6 asked; without it, the five nftables rules are not applicable instead of failing, so fail drops by five and not applicable rises by five. The run also had no `ldap-utils` package. If you installed it in Lesson 5.5 or Mission 11 Part 2, one more rule fails, `package_openldap-clients_removed` ("Ensure LDAP client is not installed", CIS recommendation 2.2.5), and prints as `UNCLASSIFIED`: you see pass 130 and fail 26, and in Try it part 2 pass 133 and fail 23. Treat it as a finding until you have written your own reason, as the list above says.
 
 Every fail lands in one of four classes, and none is dropped:
 
@@ -847,7 +851,7 @@ A **phishing simulation** is a harmless, authorized fake phishing email sent to 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the policies lab folder ~/m27lab/policies
 cd ~/m27lab/policies
@@ -1059,7 +1063,7 @@ Do: `env PATH=... oscap ...` runs oscap with only the standard Linux folders on 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the policies lab folder ~/m27lab/policies
 cd ~/m27lab/policies
@@ -1209,9 +1213,9 @@ If it differs: if your answer to a says ENVIRONMENT, check the reason: the WSL l
 
 ## Sources and further reading
 
-Sources checked November 7, 2026. Northstar's documents, reviews, triage, exceptions and campaigns are made-up teaching data; the scan results are real for the authoring system.
+Sources checked as of November 19, 2026 (Module 27 review; first checked November 7, 2026). Northstar's documents, reviews, triage, exceptions and campaigns are made-up teaching data; the scan results are real for the authoring system.
 
-- U.S. Securities and Exchange Commission, [SEC Announces Three Actions Charging Deficient Cybersecurity Procedures](https://www.sec.gov/news/press-release/2021-169) (press release 2021-169, August 30, 2021): the eight firms, the account takeovers and dates, the customers affected, Regulation S-P's Safeguards Rule, the penalties, settlement without admitting or denying, and the Cyber Unit chief's quote.
+- U.S. Securities and Exchange Commission, [SEC Announces Three Actions Charging Deficient Cybersecurity Procedures](https://www.sec.gov/newsroom/press-releases/2021-169) (press release 2021-169, August 30, 2021): the eight firms, the account takeovers and dates, the customers affected, Regulation S-P's Safeguards Rule, the penalties, settlement without admitting or denying, and the Cyber Unit chief's quote.
 - NIST, [SP 800-12 Rev. 1, An Introduction to Information Security](https://csrc.nist.gov/pubs/sp/800/12/r1/final) (June 2017), Chapter 5: policy types, and how standards, guidelines and procedures relate to policy.
 - NIST, [SP 800-53 Rev. 5 (Release 5.2.0)](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), via the pinned OSCAL content in [usnistgov/oscal-content release v1.6.0](https://github.com/usnistgov/oscal-content/releases/tag/v1.6.0): AC-1, AT-2, AT-2(1), AT-2(3), CM-6 and CA-2 text in the lesson's extract.
 - Public Company Accounting Oversight Board, [AS 2201: An Audit of Internal Control Over Financial Reporting That Is Integrated with An Audit of Financial Statements](https://pcaobus.org/oversight/standards/auditing-standards/details/AS2201), paragraphs .42 to .45: testing design effectiveness and operating effectiveness, and the procedures for each.
@@ -1219,9 +1223,9 @@ Sources checked November 7, 2026. Northstar's documents, reviews, triage, except
 - OpenSCAP, [OpenSCAP User Manual](https://static.open-scap.org/openscap-1.3/oscap_user_manual.html): `oscap xccdf eval`, `--profile`, `--results`, `--remediate`, tailoring, and result values; and the [oscap(8) manual page](https://github.com/OpenSCAP/openscap/blob/maint-1.3/utils/oscap.8): exit status 0, 1 and 2, the `--remediate` warning and `--tailoring-file`.
 - ComplianceAsCode, [content repository](https://github.com/ComplianceAsCode/content) (formerly SCAP Security Guide) and [release v0.1.82](https://github.com/ComplianceAsCode/content/releases/tag/v0.1.82) (September 1, 2026): release assets including the ZIP and its `.sha512` file.
 - Ubuntu, [openscap-scanner in noble](https://packages.ubuntu.com/noble/openscap-scanner) (1.3.9+dfsg-1.1ubuntu2, universe) and [ssg-debderived in noble](https://packages.ubuntu.com/noble/ssg-debderived) (0.1.71-1).
-- NIST, [SP 800-126 Rev. 3, The Technical Specification for the Security Content Automation Protocol (SCAP): SCAP Version 1.3](https://csrc.nist.gov/pubs/sp/800/126/r3/final) (February 2018): the definition of SCAP.
+- NIST, [SP 800-126 Rev. 3, The Technical Specification for the Security Content Automation Protocol (SCAP): SCAP Version 1.3](https://csrc.nist.gov/pubs/sp/800/126/r3/final) (February 2018): the definition of SCAP 1.3; and [SP 800-126 Rev. 4](https://csrc.nist.gov/pubs/sp/800/126/r4/final) (final June 8, 2026) with NIST's [SCAP 1.4 page](https://csrc.nist.gov/Projects/security-content-automation-protocol/scap-releases/scap-1-4): SCAP 1.4 as the current final release.
 - Center for Internet Security, [CIS Benchmarks FAQ](https://www.cisecurity.org/cis-benchmarks/cis-benchmarks-faq): what the Level 1 and Level 2 profiles are for.
-- Center for Internet Security, [CIS Ubuntu Linux Benchmarks](https://www.cisecurity.org/benchmark/ubuntu_linux): Ubuntu Linux 24.04 LTS benchmark listed at version 2.0.0 (the SSG 0.1.82 profile names v1.0.0).
+- Center for Internet Security, [CIS Ubuntu Linux Benchmarks](https://www.cisecurity.org/benchmark/ubuntu_linux): Ubuntu Linux 24.04 LTS benchmark listed at version 2.0.0 (the SSG 0.1.82 profile names v1.0.0). The rule title "Ensure LDAP client is not installed" and its CIS reference 2.2.5 are read from the SSG 0.1.82 Ubuntu 24.04 data stream.
 - NIST, [SP 800-50 Rev. 1, Building a Cybersecurity and Privacy Learning Program](https://csrc.nist.gov/pubs/sp/800/50/r1/final) (September 2024): behavior change, measurement beyond compliance, and phishing exercises that are not punitive.
 
 ---

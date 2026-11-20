@@ -191,9 +191,9 @@
       },
       {
         "type": "choice",
-        "prompt": "Is the cheaper policy worth buying?",
+        "prompt": "Compared with the $14,000 policy, is the cheaper policy worth buying?",
         "options": [
-          "Yes: it lowers the middle year below accepting",
+          "Yes: its P50 total is lower than the $14,000 policy's",
           "No: it is cheaper, but it buys much less cover",
           "Yes: the premium saving beats the $14,000 policy",
           "No: it costs more per year than accepting"

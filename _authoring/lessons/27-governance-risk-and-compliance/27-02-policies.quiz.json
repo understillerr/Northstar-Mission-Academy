@@ -132,7 +132,7 @@
     "Part 2: rescan with a clean PATH": [
       {
         "type": "choice",
-        "prompt": "What changed when oscap ran with only the standard Linux folders on its PATH?",
+        "prompt": "In the course's run, what changed when oscap ran with only the standard Linux folders on its PATH?",
         "options": [
           "pass 131 fail 25: nothing changed from the worked scan",
           "pass 135 fail 21: the root rule passed as well",

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="520" viewBox="0 0 940 520" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The four treatment options for R-01 from the worked example, as treatment.py printed them with seed 20270215 and 20,000 simulated years. Accept: no cost, three-point ALE 20,000 to 150,000 to 1,800,000 dollars, simulated loss P50 317,000 and P90 915,000, P50 total 317,000; the risk stays far above tolerance. Mitigate: 22,000 a year, ALE 1,000 to 12,000 to 125,000, P50 loss 0 and P90 120,000, P50 total 22,000; the controls must actually operate. Transfer: a 14,000 dollar premium, the same ALE as accepting, P50 loss 189,000 and P90 523,000, P50 total 203,000; the insurer pays only insurable costs above the deductible. Avoid: 180,000 a year, no loss, P50 total 180,000; the cost is lost grant work if partners lose portal access. P50 total is the yearly cost plus the middle simulated loss</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="520" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">R-01: four responses, priced with ranges (worked example, FAKE inputs)</text>
+<text x="60" y="70" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">option</text>
+<text x="190" y="70" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">cost / year</text>
+<text x="380" y="70" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">3-point ALE (low / likely / high)</text>
+<text x="600" y="70" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">simulated loss P50 / P90</text>
+<text x="810" y="70" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">P50 total</text>
+<rect x="20" y="84" width="900" height="86" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="60" y="118" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">accept</text>
+<text x="190" y="118" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">0</text>
+<text x="380" y="118" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">20,000 / 150,000 / 1,800,000</text>
+<text x="600" y="118" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">317,000 / 915,000</text>
+<text x="810" y="118" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">317,000</text>
+<text x="470" y="150" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">not in the numbers: the risk stays far above tolerance</text>
+<rect x="20" y="184" width="900" height="86" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="60" y="218" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">mitigate</text>
+<text x="190" y="218" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">22,000</text>
+<text x="380" y="218" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">1,000 / 12,000 / 125,000</text>
+<text x="600" y="218" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">0 / 120,000</text>
+<text x="810" y="218" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">22,000</text>
+<text x="470" y="250" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">not in the numbers: the controls must actually operate</text>
+<rect x="20" y="284" width="900" height="86" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="60" y="318" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">transfer</text>
+<text x="190" y="318" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">14,000</text>
+<text x="380" y="318" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">20,000 / 150,000 / 1,800,000</text>
+<text x="600" y="318" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">189,000 / 523,000</text>
+<text x="810" y="318" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">203,000</text>
+<text x="470" y="350" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">not in the numbers: insurer pays only insurable costs above the deductible</text>
+<rect x="20" y="384" width="900" height="86" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="60" y="418" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">avoid</text>
+<text x="190" y="418" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">180,000</text>
+<text x="380" y="418" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">0 / 0 / 0</text>
+<text x="600" y="418" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">0 / 0</text>
+<text x="810" y="418" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">180,000</text>
+<text x="470" y="450" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">not in the numbers: lost grant work if partners lose portal access</text>
+<text x="470" y="504" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Ranges stay ranges: the high end multiplies the worst frequency by the worst loss, which rarely happen together.</text>
+</svg>

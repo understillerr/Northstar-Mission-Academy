@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="540" viewBox="0 0 940 540" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The audit evidence path of the worked example. The IAM export lists 483 enabled account-system pairs; the Q4 2026 review covers 480. Three pairs are outside it: bg-admin under exception EXC-2026-031, and svc-labelprint and svc-backup2 with no documented exclusion. From the 480 review lines a random sample of 40 is drawn with seed 20270215 and tested against the written rule. Four deviate, all approved outside the period, in January 2027. Sample rate 10.0 percent, 95 percent upper limit 21.4 percent, tolerable rate 5.0 percent; the limit is above the tolerable rate, so the conclusion is that the auditor cannot conclude the control operated effectively, and the result becomes finding AF-2027-03 with criteria, condition, cause and effect</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="540" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">From population to finding: the Q4 2026 access review (worked example, FAKE)</text>
+<rect x="20" y="70" width="270" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="155.0" y="101.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">IAM export</text>
+<text x="155.0" y="119.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">483 enabled account-system pairs</text>
+<rect x="340" y="70" width="270" height="70" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="475.0" y="101.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">review population</text>
+<text x="475.0" y="119.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">480 lines, cycle 2026Q4</text>
+<rect x="660" y="60" width="260" height="96" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="790.0" y="86.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">outside the review: 3</text>
+<text x="790.0" y="104.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">bg-admin: EXC-2026-031</text>
+<text x="790.0" y="122.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">svc-labelprint, svc-backup2:</text>
+<text x="790.0" y="140.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">no documented exclusion</text>
+<line x1="290" y1="105" x2="338" y2="105" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="610" y1="105" x2="658" y2="105" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="340" y="190" width="270" height="70" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="475.0" y="221.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">random sample</text>
+<text x="475.0" y="239.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">40 of 480, seed 20270215</text>
+<line x1="475" y1="140" x2="475" y2="188" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="340" y="300" width="270" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="475.0" y="331.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">tested against the rule</text>
+<text x="475.0" y="349.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">4 deviations: approved after 12-31</text>
+<line x1="475" y1="260" x2="475" y2="298" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="400" width="600" height="110" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="320" y="428" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">sample rate 10.0%   95% upper limit 21.4%   tolerable 5.0%</text>
+<text x="320" y="456" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">upper limit above tolerable: cannot conclude the control operated effectively</text>
+<text x="320" y="482" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">a sample says nothing about the three pairs that never entered the review</text>
+<line x1="475" y1="370" x2="475" y2="398" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="660" y="400" width="260" height="110" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="790.0" y="433.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">finding AF-2027-03</text>
+<text x="790.0" y="451.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">criteria, condition,</text>
+<text x="790.0" y="469.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">cause, effect,</text>
+<text x="790.0" y="487.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">management response</text>
+<line x1="620" y1="455" x2="658" y2="455" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+</svg>

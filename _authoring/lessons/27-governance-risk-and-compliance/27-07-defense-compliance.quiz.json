@@ -6,7 +6,7 @@
         "type": "choice",
         "prompt": "A colleague says, \"CMMC was suspended in July, so the 800-171 work can wait.\" Which layer was suspended?",
         "options": [
-          "Only CMMC Phase 2 and later, the schedule for third-party certification",
+          "Only CMMC Phase 2, the schedule for third-party certification",
           "All of CMMC, including the Phase 1 self-assessment requirement",
           "DFARS 252.204-7012, until the CMMC review is published",
           "SP 800-171 itself, while Revision 3 replaces Revision 2"

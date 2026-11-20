@@ -1,0 +1,25 @@
+REVIEW RECORD risk-management (Lesson 27.1, Risk registers and treatment)
+DATE: 2026-11-19
+CHECK 1: FIXED facts sourced in this chat (list below); nothing changed in the body; Sources header re-dated
+CHECK 2: PASS 10 bash blocks, all 10 match byte for byte in both runs (Owner's WSL2 Ubuntu 24.04.5 as learner (Python 3.12.3, openpyxl 3.1.2, oscap 1.3.9, tzdata 2026e; every package the lessons install was already there, so no sudo line ran); one throwaway HOME /tmp/m27rev/hall, 27.1 to 27.7 in order, twice (before and after the fixes)); the plain-fence apt line is satisfied in Owner's WSL (python3-openpyxl 3.1.2+dfsg-6, installed 2026-11-07)
+CHECK 3: FIXED answers re-derived from the lesson's outputs (register flags, ABOVE-TOLERANCE 6, exception statuses on 02-15, 02-21 and 03-01, treatment P50 totals, triangular P(loss<250,000) = 0.514 so 'a little over half' holds, 0.6 x 150,000 - 50,000 = 40,000); Part 2's option 'Yes: it lowers the middle year below accepting' was literally true (292,000 < 317,000), so the prompt now names the lesson's rule ('Compared with the $14,000 policy') and the option became 'its P50 total is lower than the $14,000 policy's' (false: 292,000 > 203,000); S5 item 5 distractors ('Expired exceptions for apps are not counted', 'inherent rating was never recorded') are false (R-03's inherent 16 is recorded); positions quiz 0:9 1:4 2:4 3:5, module test 0:1 2:1
+CHECK 4: FIXED row 19: every LC_ALL=C comment now reads "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC" (no block sorts with sort, lists with ls or uses bracket ranges outside heredocs); 10 comments, grep -c LC_ALL=C 11 -> 21; the Before-you-start sentence 'export LC_ALL=C TZ=UTC fixes sorting and the time zone' now says it keeps messages in English and times in UTC (Python's sorted() does not use the locale); 21 links open; render clean (rcheck: 0 broken spans, no bad hrefs); minutes 90 plausible
+CHECK 5: PASS module check, see defense-compliance.txt
+CHECK 6: PASS row 19 (CHECK 4); row 18 style distractor review and PHASE3-LOG S5 (MODULE 27) items (4) to (10) for 27.1 (CHECK 3)
+FIXES:
+- 27-01-risk-management.md: 10 LC_ALL=C comments; the Before-you-start LC_ALL=C sentence; Sources header 'checked as of November 19, 2026 (Module 27 review; first checked November 7, 2026)'
+- 27-01-risk-management.md: new picture assets/27-01-treatment.svg (the four R-01 options from the worked example; alt 793 characters; no Try it answer) with a lead-in before the second Check your understanding
+- 27-01-risk-management.quiz.json: Part 2 question 2 prompt and option 0 (answer still index 1)
+SOURCES:
+- OPM OIG FISMA FY 2014 audit 4A-CI-00-14-016 (oversight.gov PDF, curl): 11 of 47 systems, 21 due and 11 not completed, consider shutting down, material weakness upgraded to a significant deficiency, no major application requires PIV
+- Esser testimony, docs.house.gov PDF (curl): material weakness FY 2007, widened FY 2009, through FY 2013; none shut down
+- af.mil article 608580 (built-in browser): July 14, 2015; announced July 9; 4.2 million and 21.5 million; interview findings and fingerprints
+- oversight.house.gov release (curl): Sep 7, 2016; 'failed to heed repeated recommendations from its Inspector General'
+- csrc.nist.gov IR 8286 Rev. 1 (December 2025, supersedes 10/13/2020), IR 8286A Rev. 1 (December 2025; the PDF NIST.IR.8286Ar1 read: SLE, ALE, triangular and beta averages, Monte Carlo), IR 8286D (02/26/25 final)
+- csrc.nist.gov SP 800-53 Rev. 5 page: Release 5.2.0 planning note 08/27/2025; CSF 2.0 CSWP 29 page: February 26, 2024
+- RA-3, RA-7, PM-9 and CSF GV.RM-02, ID.RA-06 extract items: compared word for word with NIST_SP-800-53_rev5_catalog.json, the four baseline profiles and NIST_CSF_v2.0_catalog.json at usnistgov/oscal-content tag v1.6.0 (raw.githubusercontent from Owner's WSL; oscalcheck27.py, 36 of 36 items in the module match); the kit's build-800-53-subset.py rebuilt both subsets byte for byte (0ed633a96348..., 25aab57a6925...)
+- github.com/usnistgov/oscal-content release v1.6.0 (api.github.com from Owner's WSL): published 2026-10-22, still the latest release
+- docs.python.org 3.12 random: random.Random(seed), triangular(low, high, mode)
+FOR OWNER:
+none
+VERIFY LATER: none

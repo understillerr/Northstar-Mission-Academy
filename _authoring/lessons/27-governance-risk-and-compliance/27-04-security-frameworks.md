@@ -69,7 +69,7 @@ The block writes a small extract of the pinned catalog, made by the course's ext
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m27lab/frameworks if it is not there yet and work in it
 mkdir -p ~/m27lab/frameworks && cd ~/m27lab/frameworks
@@ -330,7 +330,7 @@ Northstar's four FAKE controls, NS-01 to NS-04, each name the SP 800-53 items th
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the frameworks lab folder ~/m27lab/frameworks
 cd ~/m27lab/frameworks
@@ -518,7 +518,7 @@ A **crosswalk** is a table that records how items in one framework or control se
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the frameworks lab folder ~/m27lab/frameworks
 cd ~/m27lab/frameworks
@@ -632,6 +632,10 @@ ISO reads 5 of 5 mapped, and none of the five is an equal match. CIS has none ei
 
 How `crosswalk.py` counts: `defaultdict(list)` is a dictionary that starts an empty list the first time it sees a key, so the script can group rows by Northstar control, or by framework item, without checking first. A required item counts as mapped if any row names it, whatever the relationship. It counts as fully covered only when a row says `equal`. That last rule is a shortcut. In IR 8477, concept A is a superset of B when it contains everything B does and more, so a Northstar control that is a superset of an item also covers all of it, and the script would wrongly count that row as not fully covered. No row here uses superset of, so these numbers are right; a real crosswalk counts both equal and superset of as full coverage of the item.
 
+The picture draws the worked example's crosswalk: each Northstar control, the framework items it maps to, and the kind of relationship on each line.
+
+![Northstar's four FAKE controls mapped to required framework items in the worked example, with the set theory relationship on each line. NS-01 MFA for portal admin accounts: subset of 800-53 IA-2(1), CIS 6.5 and ISO 8.5. NS-02 disable unused service accounts: subset of AC-2(3) and CIS 5.3, intersects with CIS 5.5 and ISO 5.18. NS-03 offline backup of research data: subset of CP-9, CIS 11.2 and ISO 8.13, intersects with CIS 11.4. NS-04 review of portal export logs: subset of AU-6 and CIS 8.11, intersects with ISO 8.15 and 8.16. None of the 15 lines is equal. Required items with no Northstar control: 800-53 IA-2(2), CIS 6.3 and CIS 11.5. Coverage: 800-53 4 of 5 mapped, CIS 6 of 8, ISO 5 of 5, none fully](assets/27-04-crosswalk.svg)
+
 ### Check your understanding
 
 3. ISO shows 5 of 5 mapped. Why would telling the committee "we fully cover ISO" be wrong, using the relationship types in the output?
@@ -672,7 +676,7 @@ Whether any sector rule binds Northstar depends on its contracts, which is a que
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the frameworks lab folder ~/m27lab/frameworks
 cd ~/m27lab/frameworks
@@ -908,7 +912,7 @@ Do: look up AU-6, which NS-04 implements, and SA-15(13), another Release 5.2.0 a
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the frameworks lab folder ~/m27lab/frameworks
 cd ~/m27lab/frameworks
@@ -949,7 +953,7 @@ Do: Northstar adds NS-05, MFA for all portal users, mapped as a subset of IA-2(2
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the frameworks lab folder ~/m27lab/frameworks
 cd ~/m27lab/frameworks
@@ -994,7 +998,7 @@ Do: the hosting provider sends a second certificate, this time for its managed p
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the frameworks lab folder ~/m27lab/frameworks
 cd ~/m27lab/frameworks
@@ -1038,7 +1042,7 @@ Do: run this after Parts 2 and 3. The block writes `checkhash.py`, which recompu
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the frameworks lab folder ~/m27lab/frameworks
 cd ~/m27lab/frameworks
@@ -1114,11 +1118,11 @@ If it differs: if your paragraph says the report proves the vendor is secure tod
 2. The coverage lines now show 800-53 at `5/5 mapped` and CIS at `7/8 mapped` with only 11.5 left as a gap, and the run printed `One item, several Northstar controls: ISO 8.5 <- NS-01, NS-05`. **IA-2(2) and CIS 6.3 close; backup testing is still open.** ISO 8.5 now relates to two Northstar controls, the many-to-one side of the same pattern, and the equal count did not change.
 3. The run printed `(EXPIRED on 2027-02-15)` and `ACTION: certificate expired; ask for the recertification audit result`. **No, not yet.** The scope is right this time, but the certificate ended on January 31, 2027. Ask for the result of the recertification audit before relying on it.
 4. Read the last word on each line of your run. **A DIFFERENT line means the file changed after the record was made, not that anyone tampered with it.** Part 2 reran `crosswalk.py`, which rewrites `crosswalk-report.txt`, and Part 3 reran `assure.py`, which rewrites `assurance-report.txt`; that is why both lines read DIFFERENT, and it means a reviewer checking EV-274-01 against these files would not be looking at what pwalsh signed off. Keep reviewed files in a dated folder or read-only, and make a new record whenever you rerun a tool.
-5. **Model answer:** "The LIMS vendor's SOC 2 Type 2 report, by an independent CPA firm, covers Security and Availability of the LIMS SaaS production platform Northstar uses, from January 1 to September 30, 2026, and reports two exceptions we have not yet assessed. It says nothing about the 138 days since the period ended, about confidentiality or privacy, which it did not cover, or about the complementary user entity controls (CUECs) Northstar must run itself. We will ask the vendor for a letter from its management covering October 1, 2026 to now." Your words can differ; what matters is who tested, the scope, the period, the exceptions, the limits and one specific request.
+5. **Model answer:** "The LIMS vendor's SOC 2 Type 2 report, by an independent CPA firm, covers Security and Availability of the LIMS SaaS production platform Northstar uses, from January 1 to September 30, 2026, and reports two exceptions we have not yet assessed. It says nothing about the 138 days since the period ended, about confidentiality or privacy, which it did not cover, or about the complementary user entity controls (CUECs) Northstar must run itself. We will ask the vendor for a bridge letter, its management's statement covering October 1, 2026 to now." Your words can differ; what matters is who tested, the scope, the period, the exceptions, the limits and one specific request.
 
 ## Sources and further reading
 
-Sources fetched and checked November 7, 2026. Northstar, its controls, mappings, vendors and documents are made-up teaching data, and the scripts are teaching models. ISO/IEC 27001:2022 Annex A numbers come from the standard, which is paid; check them against a licensed copy.
+Sources checked as of November 19, 2026 (Module 27 review; first checked November 7, 2026). Northstar, its controls, mappings, vendors and documents are made-up teaching data, and the scripts are teaching models. ISO/IEC 27001:2022 Annex A numbers come from the standard, which is paid; check them against a licensed copy.
 
 - Federal Register, [Executive Order 14306 of June 6, 2025](https://www.govinfo.gov/content/pkg/FR-2025-06-11/html/2025-10804.htm) (published June 11, 2025): Section 2(b), the September 2, 2025 deadline to update SP 800-53 on deploying patches and updates.
 - NIST, [NIST Releases Revision to SP 800-53 Controls](https://csrc.nist.gov/News/2025/nist-releases-revision-to-sp-800-53-controls) (August 2025): Release 5.2.0, its focus on software updates and patches, SP 800-53A and 800-53B releases, CPRT formats.
@@ -1127,7 +1131,7 @@ Sources fetched and checked November 7, 2026. Northstar, its controls, mappings,
 - usnistgov, [oscal-content](https://github.com/usnistgov/oscal-content) (release v1.6.0, October 22, 2026): the pinned SP 800-53 5.2.0 and CSF 2.0 OSCAL files the extracts come from, and the baseline profile counts.
 - NIST, [CSWP 29, The NIST Cybersecurity Framework (CSF) 2.0](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf) (February 26, 2024): Organizational Profiles, Current and Target Profiles, Informative References, outcomes not prescribing methods.
 - NIST, [IR 8477, Mapping Relationships Between Documentary Standards, Regulations, Frameworks, and Guidelines](https://nvlpubs.nist.gov/nistpubs/ir/2024/NIST.IR.8477.pdf) (February 2024): concept crosswalks and set theory relationship types.
-- Center for Internet Security, [CIS Controls v8.1](https://www.cisecurity.org/controls/v8-1) and [Implementation Groups](https://www.cisecurity.org/controls/implementation-groups): realignment to CSF 2.0, 153 Safeguards, IG1 as essential cyber hygiene.
+- Center for Internet Security, [CIS Controls v8.1](https://www.cisecurity.org/controls/v8-1) and [Implementation Groups](https://www.cisecurity.org/controls/implementation-groups): realignment to CSF 2.0, IG1 as essential cyber hygiene; the 153 Safeguards counted from the assessment specification's Controls 1 to 18 pages.
 - Center for Internet Security, [CIS Controls Assessment Specification for v8.1, Control 6](https://cas.docs.cisecurity.org/en/latest/source/Controls6/) (also Controls [5](https://cas.docs.cisecurity.org/en/latest/source/Controls5/), [8](https://cas.docs.cisecurity.org/en/latest/source/Controls8/) and [11](https://cas.docs.cisecurity.org/en/latest/source/Controls11/)): Safeguard numbers and titles 5.3, 5.5, 6.3, 6.5, 8.11, 11.2, 11.4 and 11.5.
 - ISO, [How can I find a certification body?](https://help.iso.org/en/articles/375998-how-can-i-find-a-certification-body): ISO is not involved in certification and does not issue certificates.
 - AICPA and CIMA, [SOC suite of services](https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services): SOC 2 as a CPA examination of controls at a service organization relevant to security, availability, processing integrity, confidentiality or privacy.
@@ -1136,5 +1140,5 @@ Sources fetched and checked November 7, 2026. Northstar, its controls, mappings,
 - NIST CSRC Glossary, [compensating controls](https://csrc.nist.gov/glossary/term/compensating_controls): controls used in place of baseline controls that provide equivalent or comparable protection.
 - Journal of Accountancy (AICPA), [Explaining the 3 faces of SOC](https://www.journalofaccountancy.com/newsletters/2016/jun/3-face-of-soc.html) (June 13, 2016): a Type 1 report covers design as of a specified date; a Type 2 adds an opinion on operating effectiveness over a period.
 - FedRAMP, [Changes in 2026](https://fedramp.gov/2026/providers/updating/changes/): FedRAMP Certification replacing FedRAMP authorization, the Consolidated Rules for 2026 (effective July 4, 2026), and Rev5 dates.
-- Electronic Code of Federal Regulations, [32 CFR part 170, CMMC Program](https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170) (up to date as of June 8, 2026): Level 1 and Level 2 self-assessment and Level 2 certification assessment sections.
+- Electronic Code of Federal Regulations, [32 CFR part 170, CMMC Program](https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170) (up to date as of November 18, 2026): Level 1 and Level 2 self-assessment and Level 2 certification assessment sections.
 - U.S. Department of Defense CIO, [About CMMC](https://dodcio.defense.gov/CMMC/About/): Level 2 based on SP 800-171 Rev. 2, Phase 1 from November 10, 2025, Phase II suspended July 13, 2026.

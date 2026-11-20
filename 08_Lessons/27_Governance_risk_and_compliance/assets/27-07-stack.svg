@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="560" viewBox="0 0 940 560" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The four layers of defense-contract compliance from the lesson, each pointing at the next. The information: CUI, unclassified information a law, regulation or government-wide policy requires to be protected, set by the contract, and the lower tier FCI. The clause: DFARS 252.204-7012, which requires adequate security under NIST SP 800-171, a report within 72 hours, 90 days of preserved images and capture data, and flowdown to subcontractors. The requirements: SP 800-171, Revision 2 with 110 requirements, Revision 3 published May 14, 2024 in 17 families. The verification: CMMC under 32 CFR part 170 and DFARS 252.204-7021. Its levels: Level 1, 15 requirements of FAR 52.204-21, self-assessed every year, no POA&amp;M; Level 2, the 110 requirements of SP 800-171 Revision 2, self-assessed or certified by a C3PAO, a POA&amp;M closed within 180 days; Level 3, assessed by the government. When the verification layer moves, the clause and the requirements stay in force</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="560" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Defense contracts: four layers, each pointing at the next</text>
+<rect x="20" y="64" width="900" height="62" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="470.0" y="91.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">the information</text>
+<text x="470.0" y="109.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">CUI (and FCI): what is on the system, set by the contract</text>
+<rect x="20" y="142" width="900" height="62" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="470.0" y="169.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">the clause: DFARS 252.204-7012</text>
+<text x="470.0" y="187.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">adequate security per SP 800-171; report in 72 hours; keep 90 days; flow down</text>
+<line x1="470" y1="126" x2="470" y2="140" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="220" width="900" height="62" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="470.0" y="247.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">the requirements: NIST SP 800-171</text>
+<text x="470.0" y="265.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Rev. 2: 110 requirements; Rev. 3 (May 14, 2024): 17 families</text>
+<line x1="470" y1="204" x2="470" y2="218" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="298" width="900" height="62" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="470.0" y="325.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">the verification: CMMC (32 CFR 170, DFARS 252.204-7021)</text>
+<text x="470.0" y="343.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">checks the layers above; it does not create the duty</text>
+<line x1="470" y1="282" x2="470" y2="296" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="390" width="290" height="120" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="165.0" y="428.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Level 1</text>
+<text x="165.0" y="446.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">15 requirements, FAR 52.204-21</text>
+<text x="165.0" y="464.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">self-assessed every year</text>
+<text x="165.0" y="482.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">no POA&amp;M</text>
+<rect x="324" y="390" width="290" height="120" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="469.0" y="428.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Level 2</text>
+<text x="469.0" y="446.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">110 requirements, SP 800-171 Rev. 2</text>
+<text x="469.0" y="464.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">self-assessed, or certified by a C3PAO</text>
+<text x="469.0" y="482.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">POA&amp;M closed within 180 days</text>
+<rect x="628" y="390" width="290" height="120" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="773.0" y="428.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Level 3</text>
+<text x="773.0" y="446.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">the most sensitive work</text>
+<text x="773.0" y="464.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">assessed by the government (DIBCAC)</text>
+<text x="773.0" y="482.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">POA&amp;M limits: 32 CFR 170.21</text>
+<text x="470" y="540" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">When the verification schedule moves, the clause and the requirements stay in force.</text>
+</svg>

@@ -53,7 +53,7 @@ You cannot review a toner supplier the way you review the company that holds you
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/m27lab/vendors if it is not there yet and work in it
 mkdir -p ~/m27lab/vendors && cd ~/m27lab/vendors
@@ -145,6 +145,10 @@ Three vendors are Tier 1, and Kestrel is there for its access, not its data: kes
 
 The due date is the same calendar day one or two years after the last review: `last.replace(year=last.year + YEARS[t])` changes only the year. That shortcut has a hole the model does not handle: a review dated February 29 has no matching day in the target year, and the script stops with a `ValueError`. A real tool needs a written rule for that case, such as moving the date to February 28.
 
+The picture follows the tier rule from the worked example and places each FAKE vendor where tier.py put it.
+
+![How Northstar's FAKE standard tiers a vendor, from tier.py in the worked example. The first question is data and access: Restricted data, or admin access to Northstar systems, or a critical service with Confidential data, makes Tier 1. Otherwise Confidential data, any other access to Northstar systems, or a critical service makes Tier 2. Everything else is Tier 3. The worked example's vendors as of 2027-02-15: V-01 Larkspur Hosting, Tier 1 for Restricted data and admin access; V-02 Quillfield LIMS Cloud, Tier 1 for Restricted data; V-03 Kestrel Lab Services, Tier 1 for admin access although its data is only Internal; V-04 survey.example, Tier 2 for Confidential data and integration access, with a self-attested questionnaire and contract clauses every 24 months; V-05 Paperwing Office Supply, Tier 3, no data, no access and not critical. Access counts as much as data](assets/27-03-tiers.svg)
+
 ### Questionnaires and evidence
 
 A **security questionnaire** is a standard set of security questions a vendor answers about its controls. Large organizations use long shared question sets, such as Shared Assessments' SIG (Standardized Information Gathering questionnaire) and the Cloud Security Alliance's CAIQ (Consensus Assessments Initiative Questionnaire) for cloud providers, which a provider can publish in CSA's STAR Registry; Northstar's FAKE set has eight questions, written for this lesson. Every answer is a claim. For Tier 1, Northstar counts a "yes" only when the vendor attached evidence, such as a settings export, a policy or a test report.
@@ -158,7 +162,7 @@ A **security questionnaire** is a standard set of security questions a vendor an
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the vendors lab folder ~/m27lab/vendors
 cd ~/m27lab/vendors
@@ -287,7 +291,7 @@ jlee wrote a FAKE summary of Quillfield's report; `needs-quillfield.json` says w
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the vendors lab folder ~/m27lab/vendors
 cd ~/m27lab/vendors
@@ -385,7 +389,7 @@ The contract is where expectations become duties. Five topics matter most for a 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the vendors lab folder ~/m27lab/vendors
 cd ~/m27lab/vendors
@@ -691,7 +695,7 @@ Do: jdoe replaces kestrel-support with named, just-in-time accounts. The block u
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the vendors lab folder ~/m27lab/vendors
 cd ~/m27lab/vendors
@@ -727,7 +731,7 @@ Do: Larkspur sends evidence for Q2 and Q5. The block copies `answers.csv` to `an
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the vendors lab folder ~/m27lab/vendors
 cd ~/m27lab/vendors
@@ -771,7 +775,7 @@ Do: Larkspur's SOC 2 report arrives and jlee summarizes it. The block writes the
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the vendors lab folder ~/m27lab/vendors
 cd ~/m27lab/vendors
@@ -854,11 +858,11 @@ If it differs: if your note only repeats scores and counts, add the decision and
 
 ## Sources and further reading
 
-Sources checked November 7, 2026. The vendors, answers, report summaries, contracts, people and numbers are made-up teaching data, and the scripts are teaching models.
+Sources checked as of November 19, 2026 (Module 27 review; first checked November 7, 2026). The vendors, answers, report summaries, contracts, people and numbers are made-up teaching data, and the scripts are teaching models.
 
-- CISA, [CISA-FBI Guidance for MSPs and their Customers Affected by the Kaseya VSA Supply-Chain Ransomware Attack](https://us-cert.cisa.gov/ncas/current-activity/2021/07/04/cisa-fbi-guidance-msps-and-their-customers-affected-kaseya-vsa) (July 4, 2021): the attack on MSPs and their customers through a Kaseya VSA vulnerability, RMM, and the recommendations for customers.
-- U.S. Department of Justice, [Ukrainian Arrested and Charged with Ransomware Attack on Kaseya](https://www.justice.gov/opa/pr/ukrainian-arrested-and-charged-ransomware-attack-kaseya) (November 8, 2021): the July 2 attack, REvil code deployed through a Kaseya product to endpoints on customer networks, and that charges are allegations.
-- CISA and partner agencies, [Protecting Against Cyber Threats to Managed Service Providers and their Customers](https://www.cisa.gov/ncas/alerts/aa22-131a) (AA22-131A, May 11, 2022; archived page): the co-authoring agencies and the advice to put security measures, incident notice and responsibilities in MSP contracts.
+- CISA, [CISA-FBI Guidance for MSPs and their Customers Affected by the Kaseya VSA Supply-Chain Ransomware Attack](https://www.cisa.gov/news-events/alerts/2021/07/04/cisa-fbi-guidance-msps-and-their-customers-affected-kaseya-vsa-supply-chain-ransomware-attack) (July 4, 2021, last revised July 6, 2021): the attack on MSPs and their customers through a Kaseya VSA vulnerability, RMM, and the recommendations for customers.
+- U.S. Department of Justice, [Ukrainian Arrested and Charged with Ransomware Attack on Kaseya](https://www.justice.gov/archives/opa/pr/ukrainian-arrested-and-charged-ransomware-attack-kaseya) (November 8, 2021): the July 2 attack, REvil code deployed through a Kaseya product to endpoints on customer networks, and that charges are allegations.
+- CISA and partner agencies, [Protecting Against Cyber Threats to Managed Service Providers and their Customers](https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-131a) (AA22-131A, May 11, 2022): the co-authoring agencies and the advice to put security measures, incident notice and responsibilities in MSP contracts.
 - NIST, [The NIST Cybersecurity Framework (CSF) 2.0](https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final) (CSWP 29, February 26, 2024): the GV.SC category; subcategory text in the lab comes from the pinned OSCAL extract.
 - NIST, [SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) (Release 5.2.0, August 27, 2025): SA-9, SR-6 and SR-8, quoted in the lab from the pinned OSCAL extract.
 - NIST, [SP 800-161 Rev. 1, Cybersecurity Supply Chain Risk Management Practices for Systems and Organizations](https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final) (May 2022, updated November 1, 2024): the long-form guide to supply chain risk management.
@@ -867,9 +871,9 @@ Sources checked November 7, 2026. The vendors, answers, report summaries, contra
 - AICPA and CIMA, [2017 Trust Services Criteria (With Revised Points of Focus - 2022)](https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022) (Assurance Services Executive Committee): the criteria SOC 2 reports use today and the five categories.
 - Linford and Co, [What Is an Unqualified Opinion Versus Other Report Opinions?](https://linfordco.com/blog/unqualified-audit-opinion/) (CPA firm article, a secondary source quoting SSAE No. 21): unmodified, qualified, adverse and disclaimer opinions in SOC reports.
 - Shared Assessments, [Coming Soon: 2026 SIG Workbook: Key Updates and Enhancements](https://sharedassessments.org/blog/2026-sig-workbook-updates) (July 18, 2025): the Standardized Information Gathering (SIG) questionnaire.
-- Cloud Security Alliance, [Cloud Controls Matrix and CAIQ v4.0](https://cloudsecurityalliance.org/artifacts/consensus-assessments-initiative-questionnaire-caiq-v4-0) (June 7, 2021): the CAIQ and the version submitted to the STAR Registry.
+- Cloud Security Alliance, [Cloud Controls Matrix and CAIQ v4.0](https://cloudsecurityalliance.org/artifacts/cloud-controls-matrix-v4) (released June 7, 2021): the CAIQ and the version submitted to the STAR Registry.
 - AICPA and CIMA, [System and Organization Controls: SOC Suite of Services](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2) (topic page, no date shown): the notice about allegations concerning a compliance vendor that offers SOC services, and the advice that SOC services should be thoroughly evaluated.
-- AICPA and CIMA, [Proposed 2027 SOC 2 Trust Services Criteria and Description Criteria](https://www.aicpa-cima.com/resources/download/aicpa-exposure-drafts-proposed-2027-soc-2-trust-services-criteria-and-description-criteria) (exposure drafts, October 26, 2026): proposed revisions to the criteria used in SOC 2 examinations.
+- AICPA and CIMA, [Proposed 2027 SOC 2 Trust Services Criteria and Description Criteria](https://www.aicpa-cima.com/resources/download/aicpa-exposure-drafts-proposed-2027-soc-2-trust-services-criteria-and-description-criteria) (exposure drafts; the download page was dated November 16, 2026 when read on November 19, 2026): proposed revisions to the criteria used in SOC 2 examinations.
 
 ---
 

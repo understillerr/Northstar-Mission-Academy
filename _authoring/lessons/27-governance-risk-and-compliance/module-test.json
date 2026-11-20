@@ -57,12 +57,12 @@
       "type": "choice",
       "prompt": "A phishing simulation reached only 10 of 40 staff and shows a 0.0% click rate. What did it test?",
       "options": [
+        "The strength of the staff's passwords",
         "The mail filter, not the people",
-        "The staff's reporting habits",
         "The training completion rate",
         "Nothing: the run must be discarded"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "The rates describe 10 people. Report it as a filter result and rerun the simulation.",
       "lesson": "policies"
     },
@@ -161,12 +161,12 @@
       "type": "choice",
       "prompt": "A sample of 40 lines found no self-approvals. What does that show about the population?",
       "options": [
-        "Nothing certain: absence in a sample is not absence in the population",
         "Self-approval never happened in the period tested",
         "The control is effective, since the rate is zero",
-        "The tool rejects self-approval, as designed"
+        "The tool rejects self-approval, as designed",
+        "Nothing certain: absence in a sample is not absence in the population"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Settle it by testing the tool and querying the export for approver equals requester.",
       "lesson": "audits"
     },
@@ -198,9 +198,9 @@
     },
     {
       "type": "choice",
-      "prompt": "CMMC Phase 2 and later were suspended in July 2026. Which obligations still bind a contractor handling CUI?",
+      "prompt": "CMMC Phase 2 was suspended in July 2026. Which obligations still bind a contractor handling CUI?",
       "options": [
-        "None until the suspended phases are restarted",
+        "None until Phase 2 is restarted",
         "Only the 72-hour incident report, nothing else",
         "Only third-party certification under Level 2",
         "DFARS 252.204-7012, SP 800-171 and the Phase 1 self-assessment"
