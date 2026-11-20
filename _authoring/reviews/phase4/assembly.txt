@@ -1,0 +1,19 @@
+REVIEW RECORD assembly (Lesson 26.4, Assembly fundamentals)
+DATE: 2026-11-19
+CHECK 1: PASS facts sourced in this chat: Andres Freund's oss-security post (March 29, 2024: sid, CPU and valgrind, 0.299 s before and 0.807 s after, 5.6.0 and 5.6.1, perf with intel_pt and gdb breakpoints, "not a security researcher, nor a reverse engineer"); CISA xz alert (CVE-2024-3094, downgrade to XZ Utils 5.4.6 Stable; built-in browser); psABI source low-level-sys-info.tex (rdi, rsi, rdx, rcx, r8, r9; rsp+8 a multiple of 16; 128-byte red zone; callee-saved registers); Microsoft x64 calling convention (rcx, rdx, r8, r9; the caller must always allocate space for four register parameters; updated 2026-05-21), stack usage (2025-11-05) and prolog and epilog (2025-10-03); GDB manual pages; Yama (ptrace_scope 1 descendants, 2 admin-only including PTRACE_TRACEME, 3 none); bubblewrap README quote; Intel SDM page updated 10/9/2026. gdb 15.1 and the other versions measured in Owner's WSL
+CHECK 2: PASS 8 blocks, 8 match byte for byte, twice (gdb runs inside sbx.sh; asmdemo.exe only disassembled)
+CHECK 3: PASS answers re-derived by arithmetic: eb 1d at 0x40188a lands at 0x40188c + 0x1d = 0x4018a9; 7c d9 at 0x4018b1 goes back 0x27 to 0x40188c; key 0x5a gives 49+50+55+46 = 200 (0xc8), key 0 gives 0x6b+0x68+0x6d+0x74 = 436; pick's c and e by the two conventions. "c in ecx, e in r9d" (S5 item 5) is false by both ABIs. The fill now states its format "(decimal, or hex with 0x)" (S5 item 8; it accepts 200 and 0xc8). Positions: quiz 0:7 1:3 2:3 3:3 (16 choices); module test 26.4 0 and the fill
+CHECK 4: FIXED row 19: the 1 comment gives the reason (the [0-9a-f] ranges in grep); grep -c 2; 26 links open; rcheck26.py clean, the conventions table renders (Edge print page 14); no em dash; 90 minutes plausible
+CHECK 5: PASS module check, see report-to-detection.txt
+CHECK 6: PASS row 19 (CHECK 4); row 18 style review and S5 items (CHECK 3); no ATT&CK ID
+FIXES:
+- 26-04-assembly.md: the LC_ALL=C comment line; Sources header "checked as of November 19, 2026 (Module 26 review; first checked November 7, 2026)"
+- 26-04-assembly.md: new picture assets/26-04-calls.svg (sum8's call in both conventions, from Blocks 3 to 5 and the PE read statically; alt 748 characters) with a lead-in before the second Check your understanding
+- 26-04-assembly.quiz.json: the fill prompt's format; module-test.json: the shadow-space fill prompt's format
+SOURCES:
+- https://www.openwall.com/lists/oss-security/2024/03/29/4; https://www.cisa.gov/news-events/alerts/2024/03/29/reported-supply-chain-compromise-affecting-xz-utils-data-compression-library-cve-2024-3094 (built-in browser)
+- https://gitlab.com/x86-psABIs/x86-64-ABI/-/raw/master/x86-64-ABI/low-level-sys-info.tex; https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention, stack-usage, prolog-and-epilog
+- sourceware.org gdb manual pages listed in Sources; https://docs.kernel.org/admin-guide/LSM/Yama.html; https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html
+FOR OWNER:
+none
+VERIFY LATER: none

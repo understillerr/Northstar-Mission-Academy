@@ -1,0 +1,21 @@
+REVIEW RECORD sample-handling (Lesson 26.1, Handling samples safely)
+DATE: 2026-11-19
+CHECK 1: PASS facts sourced in this chat: AR25-218A (August 6, 2025; six files plus two additional; YARA CISA_251132_01 to 08; three Sigma files) and the CISA alert (two DLLs, one key stealer, three web shells; the four CVEs), both read in the desktop app's built-in browser because cisa.gov refuses curl and WebFetch; NIST SP 800-83r1 PDF (4.2.4 quote word for word, footnote 17 on VM detection; July 2013, current); WSL filesystems page (run as the active Windows user, same permissions, disable per session; updated 2022-03-03) and wsl.conf page ([interop] enabled, updated 2026-10-16); kernel binfmt_misc doc (P, O, F flags); bwrap(1) noble (--new-session and TIOCSTI); MalwareBazaar FAQ (ZIP password infected); Ubuntu Discourse AppArmor userns post (23.10 and 24.04, bwrap). Tested-on versions measured in Owner's WSL (probe26.txt): Ubuntu 24.04.5, kernel 6.18.58.1, Python 3.12.3, gcc 13.3.0, x86_64-w64-mingw32-gcc 13-win32, binutils 2.42, file 5.45, strace 6.8, bubblewrap 0.9.0; WSLInterop entry flags PF, magic 4d5a
+CHECK 2: PASS Owner's WSL2 as learner in one throwaway HOME (/tmp/m26rev/hall, wsl-out\all-26-01 and after-26-01): 8 blocks, 8 match byte for byte, twice (before and after the fixes). Every guard form refused before bubblewrap started (rc=3 for the PE by name, path, renamed and under strace, gdb and sh -c; rc=2 for /mnt/c/Windows), so the first test run's /init path cannot recur through these forms; the PE stand-in only prints and returns 0 in any case. No sudo; the install line is outside the blocks and every package was already in Owner's WSL. Listeners and sample-named processes the same before and after
+CHECK 3: PASS answers re-derived from the runs and the lesson. Distractors checked against the lesson's own tools: "Windows refuses to run any file whose name lacks .exe", "NTFS strips the first two bytes", "WSL cannot read any file stored on the C: drive" (the first block lists /mnt/c) are clearly false (PHASE3-LOG S5 item 5 closed). Positions: quiz 0:7 1:4 2:2 3:4 (17 choices); module test 26.1 was 0,2,0, now 0,2,3 (the storage question rotated to index 3)
+CHECK 4: FIXED row 19: the 8 LC_ALL=C comments now give the reason (messages stay in English as in the captured output; ls orders names byte by byte in the first block; sort and the sed [0-9a-f] range in the dynamic-run block; TZ=UTC); grep -c "LC_ALL=C" 16 (8 comments, 8 exports). Comments true by the runs; 18 links, rcheck26.py clean (0 broken spans, list numbers kept, 0 bad hrefs); no em dash; 85 minutes plausible
+CHECK 5: PASS module check, see report-to-detection.txt
+CHECK 6: PASS row 19 for this lesson (CHECK 4); row 18 style distractor review and PHASE3-LOG S5 (MODULE 26) items 4 to 7 (CHECK 3); no ATT&CK ID in this lesson
+FIXES:
+- 26-01-sample-handling.md: the 8 LC_ALL=C comment lines (row 19); Sources header "checked as of November 19, 2026 (Module 26 review; first checked November 13, 2026)"
+- 26-01-sample-handling.md: new picture assets/26-01-sandbox.svg (outside and inside views, the sbx.sh option behind each, the guard; alt text 774 characters) with a lead-in before the first Check your understanding
+- module-test.json: the 26.1 storage question's options reordered (answer index 0 to 3), no wording change
+SOURCES:
+- AR25-218A: https://www.cisa.gov/news-events/analysis-reports/ar25-218a and the alert of August 6, 2025 (built-in browser, page text read by script)
+- NIST SP 800-83r1: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-83r1.pdf and https://csrc.nist.gov/pubs/sp/800/83/r1/final
+- WSL: https://learn.microsoft.com/en-us/windows/wsl/filesystems, https://learn.microsoft.com/en-us/windows/wsl/wsl-config (HTML, local-time datetime)
+- binfmt_misc: https://docs.kernel.org/admin-guide/binfmt-misc.html; bwrap: https://manpages.ubuntu.com/manpages/noble/man1/bwrap.1.html; https://bazaar.abuse.ch/faq/; https://discourse.ubuntu.com/t/understanding-apparmor-user-namespace-restriction/58007
+- runs: reviews\phase4-m26-backup\wsl-out\all-26-01-sample-handling.txt and after-26-01-sample-handling.txt; probe26.txt
+FOR OWNER:
+none
+VERIFY LATER: none
