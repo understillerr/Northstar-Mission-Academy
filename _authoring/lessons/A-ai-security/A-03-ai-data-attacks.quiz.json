@@ -21,7 +21,7 @@
           "Leaving out the biggest source leaves fewer good rows to check with",
           "jdoe's rows were added before partner-feed, so they are trusted",
           "jdoe is an admin, so find_source.py does not check his exports",
-          "Its disagreeing labels all point the same way as partner-feed's"
+          "Its disagreeing rows all carry partner-feed's four-word footer"
         ],
         "answer": 0,
         "explanation": "The signal is partner-feed's 60 percent, all one direction and one phrase."

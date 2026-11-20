@@ -1,0 +1,23 @@
+REVIEW RECORD prompt-injection (Lesson A.2, Prompt injection and retrieval)
+DATE: 2026-11-20
+CHECK 1: FIXED NVD record for CVE-2025-32711 (published June 11, 2025, last modified June 17, 2026, description, Microsoft 9.3 and NVD 7.5 with PR:N and UI:N, CWE-74, references) via the NVD API; Reddy and Gujral (arXiv 2509.10540, GWU, attack chain, XPIA classifier bypass, May 2025 server-side fix with no customer action, no evidence of in-the-wild exploitation, trust tiers with internal sources as default, attack not reproduced); OWASP LLM01:2026 and LLM01:2025 (RAG does not fully mitigate, seven strategies); SQLite FTS5; Ollama; the Aim Labs page answered 403 to curl and to the built-in browser on November 20, so its Sources entry now says the Aim Labs facts rest on NVD and the paper
+CHECK 2: PASS 9 of 9 bash blocks with captured output match byte for byte in all runs (run 3 after the herself edit); the optional real-model block is under FOR OWNER
+CHECK 3: FIXED answers re-derived; positions quiz 0:7 1:4 2:3 3:4; module test 2,0,3; Part 2 option "since he asked" now "since she asked" (mpatel is she in A.4 and later modules)
+CHECK 4: FIXED row 19: the LC_ALL=C comments now read "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC"; measured: every block also matches with LC_ALL=C.UTF-8 and TZ=Asia/Tokyo, so no output depends on either (10 comments); mpatel he/his made she/her (3 heading lines, prose line 352, a comment); 21 links (curl, Aim Labs 403 noted); render clean; minutes 85 plausible
+CHECK 5: PASS module check, see ai-in-security-operations.txt
+CHECK 6: PASS row 19 (CHECK 4); row 18 style review and S5 items for A.2 (CHECK 3); no ATT&CK or ATLAS ID
+FIXES:
+- A-02-prompt-injection.md: the 10 LC_ALL=C comments; mpatel herself/she/her; Aim Labs Sources entry; Sources header re-dated
+- A-02-prompt-injection.md: new picture assets/a-02-injection-path.svg (KB-311 to the gate, cases b, c and d) before the first Check your understanding
+- A-02-prompt-injection.quiz.json: Try it Part 2 option 2 pronoun
+SOURCES:
+- CVE-2025-32711: https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2025-32711
+- EchoLeak paper: https://arxiv.org/abs/2509.10540 and its PDF (pdftotext)
+- Aim Labs page: HTTP 403 (curl and built-in browser), November 20, 2026
+- OWASP: raw 2026/final/LLM01_PromptInjection.md, README (current release 2026, August 4, 2026), genai.owasp.org LLM01:2025 page and llm-top-10 page (still 2025 on November 20)
+- SQLite https://www.sqlite.org/fts5.html; Ollama docs (linux, api/chat, faq) and ollama.com/library/qwen3:4b
+- course facts: the six lessons' captured outputs, from the runs above (wsl-out\run1-*, run2-*, loc-*, run3-*)
+- lesson runs: in Owner's WSL2 (Ubuntu 24.04.5, kernel 6.18.58.1, Python 3.12.3) as learner, A.1 to A.6 in order in one throwaway HOME, twice (runblocksA.py, wslrunA.sh, wslrunA2.sh), and again after the fixes (run3)
+FOR OWNER:
+- (optional) the "Run it against a real model" section (real_model.py, three runs of five requests): needs Ollama and qwen3:4b (install script with sudo, 2.5 GB download); prints counts only, no fixed output; this machine has no Ollama, so the block stopped at its own "ollama not found: install it first" check before any request. Your word that you skip it closes it.
+VERIFY LATER: none

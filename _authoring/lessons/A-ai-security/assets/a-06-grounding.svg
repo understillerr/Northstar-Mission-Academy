@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="520" viewBox="0 0 940 520" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The grounding checks jlee ran on the AI-drafted pack for alert NS-4471 in the worked examples, with the analyst deciding at the end. The Sigma rule went through sigma-cli's SQLite backend against 3 positive and 4 negative samples, one change at a time: the draft passed the positives and failed all 4 negatives; with all of instead of 1 of, 1 test failed, the capital-letter Excel positive; without the cased modifier, 0 failed. The KQL hunt was checked against Microsoft's DeviceProcessEvents schema, 69 columns: ParentProcessName is not in the schema and became InitiatingProcessFileName; the query was not executed. The triage summary's claims were checked against the data and the CVE record: the event ID is 1, not 3; CVE-2024-93371 has no CVE record; the attribution was struck. jlee files a corrected summary that says what was checked and what was not, and the incident lead decides on isolation</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="520" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Draft, check against a source, decide (worked examples, NS-4471, FAKE)</text>
+<rect x="20" y="70" width="170" height="260" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="105.0" y="151.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">assistant drafts</text>
+<text x="105.0" y="169.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">(hand-written</text>
+<text x="105.0" y="187.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">teaching pack)</text>
+<text x="105.0" y="205.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939"></text>
+<text x="105.0" y="223.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">Sigma rule</text>
+<text x="105.0" y="241.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">KQL hunt</text>
+<text x="105.0" y="259.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">triage summary</text>
+<rect x="230" y="60" width="440" height="85" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="450.0" y="80.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Sigma rule: run the tests</text>
+<text x="450.0" y="98.5" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">draft: 3 positives pass, 4 negatives FAIL</text>
+<text x="450.0" y="116.5" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">all of: 1 failed (POWERSHELL -ENC)</text>
+<text x="450.0" y="134.5" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">no |cased: 0 failed</text>
+<line x1="190" y1="200" x2="228" y2="102" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="670" y1="102" x2="718" y2="200" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="230" y="155" width="440" height="85" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="450.0" y="175.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">KQL hunt: check the schema</text>
+<text x="450.0" y="193.5" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">ParentProcessName NOT IN SCHEMA</text>
+<text x="450.0" y="211.5" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">-&gt; InitiatingProcessFileName</text>
+<text x="450.0" y="229.5" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">names ok; query NOT executed</text>
+<line x1="190" y1="200" x2="228" y2="197" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="670" y1="197" x2="718" y2="200" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="230" y="250" width="440" height="85" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="450.0" y="270.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">summary: check each claim</text>
+<text x="450.0" y="288.5" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Event ID 3 -&gt; 1 (process creation)</text>
+<text x="450.0" y="306.5" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">CVE-2024-93371: no CVE record, removed</text>
+<text x="450.0" y="324.5" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">attribution: struck</text>
+<line x1="190" y1="200" x2="228" y2="292" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="670" y1="292" x2="718" y2="200" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="720" y="120" width="200" height="160" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="820.0" y="169.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">analyst decides</text>
+<text x="820.0" y="187.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">jlee files the</text>
+<text x="820.0" y="205.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">corrected summary:</text>
+<text x="820.0" y="223.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">what was checked,</text>
+<text x="820.0" y="241.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">what was not</text>
+<rect x="20" y="370" width="900" height="80" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="470" y="397" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">The analyst who ships the output owns it: test what can be run, check what cannot be run</text>
+<text x="470" y="423" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">against a source, and strike what cannot be checked.</text>
+<text x="470" y="480" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Isolation of ns-ws-0412 stays a decision for the incident lead, not the assistant.</text>
+</svg>

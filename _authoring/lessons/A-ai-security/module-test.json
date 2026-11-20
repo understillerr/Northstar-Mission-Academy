@@ -31,12 +31,12 @@
       "type": "choice",
       "prompt": "Does temperature 0 make a generated policy answer safe to send?",
       "options": [
-        "No: it makes it repeatable, not checked against the source",
         "Yes: at 0 the model picks only statements that are true",
+        "No: it makes it repeatable, not checked against the source",
         "Yes, as long as the context window is also large enough",
         "No: temperature 0 raises the chance of rare words"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "If the most likely answer is wrong, it is wrong every time.",
       "lesson": "ai-basics"
     },
@@ -110,11 +110,11 @@
       "prompt": "Does pseudonymizing identifiers with a keyed hash stop membership inference?",
       "options": [
         "Yes: the model never sees the real names, so it cannot memorize them",
-        "No: each stand-in is as rare as its value, so it is memorized the same",
+        "No: anyone with a staff list can reverse a keyed hash",
         "Yes, as long as the HMAC key is kept secret from the attacker",
-        "No: anyone with a staff list can reverse a keyed hash"
+        "No: each stand-in is as rare as its value, so it is memorized the same"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "224 of 300 with identifiers, 226 pseudonymized; 150 is a coin flip.",
       "lesson": "ai-data-attacks"
     },
@@ -187,12 +187,12 @@
       "type": "choice",
       "prompt": "A suggested package name is not in the registry. What do you do?",
       "options": [
-        "Remove it, find the real package the code needs, and pin it",
+        "Leave it unpinned until the registry adds the package",
         "Register the name yourself so nobody else can take it",
         "Install the closest name that the registry does have",
-        "Leave it unpinned until the registry adds the package"
+        "Remove it, find the real package the code needs, and pin it"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The fix is in your build, not the registry.",
       "lesson": "ai-evaluation"
     },

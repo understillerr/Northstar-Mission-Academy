@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="520" viewBox="0 0 940 520" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Where the attacks in this lesson enter the router's life cycle, with the worked examples' results. Training data: partner-feed, 20 rows added by contractor7 on April 9, carries 12 planted rows ending in sent via nsmobile relay7 and labeled vpn; with them, clean held-out accuracy stays 30 of 30 while 15 of 20 trigger probes go to vpn. Provenance finds it: the other sources disagree with 60 percent of its labels; retrained without it, 0 of 20. Model files: the mirror and broken pickles fail the hash check against the model card, and the strict scanner rejects both for GLOBAL builtins print and REDUCE; the naive scanner missed the broken one. Answers: with identifiers in training, membership inference was right 224 times out of 300 against 150 for a coin, 184 with identifiers removed; a name alone pulled tgray to phish at 0.55; labels alone gave a copy that agreed on 28 of 30 new tickets after 100 queries. The controls sit at the same three points: provenance and quarantine, hashes and safetensors, and data minimization with fewer and limited answers</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="520" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Three ways in: training data, model files, answers (worked examples, FAKE)</text>
+<rect x="20" y="60" width="290" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="165" y="86" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">training data</text>
+<rect x="20" y="115" width="290" height="120" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="165.0" y="144.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">attack (worked example)</text>
+<text x="165.0" y="162.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">partner-feed: 12 planted rows</text>
+<text x="165.0" y="180.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">footer: sent via nsmobile relay7</text>
+<text x="165.0" y="198.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">clean held-out still 30/30</text>
+<text x="165.0" y="216.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">trigger probes to vpn: 15/20</text>
+<line x1="165" y1="236" x2="165" y2="268" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="270" width="290" height="100" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="165.0" y="298.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">control</text>
+<text x="165.0" y="316.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">provenance: others disagree 60%</text>
+<text x="165.0" y="334.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">quarantine the source:</text>
+<text x="165.0" y="352.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">retrained, probes to vpn 0/20</text>
+<rect x="325" y="60" width="290" height="40" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="470" y="86" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">model files</text>
+<rect x="325" y="115" width="290" height="120" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="470.0" y="144.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">attack (worked example)</text>
+<text x="470.0" y="162.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">mirror and broken pickles:</text>
+<text x="470.0" y="180.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">card MISMATCH</text>
+<text x="470.0" y="198.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">naive scanner missed the</text>
+<text x="470.0" y="216.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">broken one</text>
+<line x1="470" y1="236" x2="470" y2="268" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="325" y="270" width="290" height="100" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="470.0" y="298.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">control</text>
+<text x="470.0" y="316.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">hash against the model card</text>
+<text x="470.0" y="334.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">strict scanner: REJECT</text>
+<text x="470.0" y="352.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">prefer safetensors</text>
+<rect x="630" y="60" width="290" height="40" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="775" y="86" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">answers to queries</text>
+<rect x="630" y="115" width="290" height="120" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="775.0" y="144.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">attack (worked example)</text>
+<text x="775.0" y="162.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">membership: 224/300</text>
+<text x="775.0" y="180.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">(coin flip 150)</text>
+<text x="775.0" y="198.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">name alone: tgray -&gt; phish 0.55</text>
+<text x="775.0" y="216.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">labels only: copy 28/30</text>
+<line x1="775" y1="236" x2="775" y2="268" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="630" y="270" width="290" height="100" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="775.0" y="298.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">control</text>
+<text x="775.0" y="316.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">keep identifiers out (184/300)</text>
+<text x="775.0" y="334.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">return labels, round scores</text>
+<text x="775.0" y="352.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">limit and log queries</text>
+<rect x="20" y="395" width="900" height="80" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="470" y="422" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">The router never knows which rows are planted, which file was swapped or who is asking.</text>
+<text x="470" y="448" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Each control works outside it: on the data, on the file, or on the answers it returns.</text>
+<text x="470" y="500" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Numbers from a 30-line teaching model; they show mechanisms, not the size of the risk in a real system.</text>
+</svg>

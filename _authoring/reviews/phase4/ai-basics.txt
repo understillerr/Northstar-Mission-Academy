@@ -1,0 +1,23 @@
+REVIEW RECORD ai-basics (Lesson A.1, How AI systems work)
+DATE: 2026-11-20
+CHECK 1: FIXED Moffatt v. Air Canada (date, file, chatbot quote, Bereavement travel page, the argument and "remarkable submission", "responsible for all the information", "did not take reasonable care", $812.02 = $650.88 + $36.14 + $125, flights November 12, application November 17, retroactive applications) match the decision; the decision uses "they" for Moffatt, so the lesson no longer says he/his; NIST AI 600-1 quotes, OWASP LLM09:2025, Ollama (install script, 4k context under 24 GiB, temperature and num_predict text, v0.40.9 tag), qwen3:4b (2.5 GB, 256K, digest 359d7dd4bcda = qwen3:4b-thinking-2507-q4_K_M, Apache 2.0) and the Qwen3-4B-Thinking-2507 card (262,144, 4.0B, thinking only) match; the 2026 edition's LLM07:2026 Misinformation added
+CHECK 2: PASS 7 of 7 bash blocks with captured output match byte for byte in all runs; the optional real-model block is under FOR OWNER
+CHECK 3: PASS answers re-derived from the lesson; distractors checked, none true in the lesson (S5 item 5's "older copy of TP-4" and "30 tickets per queue" are invented and clearly false); positions quiz 0:7 1:4 2:2 3:4; module test now 0,2,1 (was 0,2,0: question 3 options 0 and 1 swapped)
+CHECK 4: FIXED row 19: the LC_ALL=C comments now read "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC"; measured: every block also matches with LC_ALL=C.UTF-8 and TZ=Asia/Tokyo, so no output depends on either (8 comments); the prose sentence "keeps sorting and dates the same" (no block sorts in the shell) now gives the same reasons and the measurement; 12 links open (curl), render clean, minutes 80 plausible
+CHECK 5: PASS module check, see ai-in-security-operations.txt
+CHECK 6: PASS row 19 (CHECK 4); row 18 style distractor review and PHASE3-LOG S5 (MODULE A) items (4) to (10) for A.1 (CHECK 3); no ATT&CK or ATLAS ID
+FIXES:
+- A-01-ai-basics.md: Moffatt paragraph without he/his; the 8 LC_ALL=C comments; the line-210 LC_ALL sentence; LLM07:2026 sentence and Sources entry; Sources header re-dated
+- A-01-ai-basics.md: new picture assets/a-01-router.svg (training, test and inference from the seed 7 worked example) before the first Check your understanding
+- module-test.json: question 3 (temperature 0) options 0 and 1 swapped
+SOURCES:
+- Moffatt v. Air Canada: https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do (curl)
+- NIST AI 600-1: https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf (pdftotext)
+- OWASP LLM09:2025 https://genai.owasp.org/llmrisk/llm092025-misinformation/ and LLM07:2026 raw.githubusercontent.com/GenAI-Security-Project/GenAI-LLM-Top10/main/2026/final/LLM07_Misinformation.md
+- Ollama: docs.ollama.com/linux, /context-length, /openapi.yaml, /faq, ollama.com/install.sh, ollama.com/download/linux, ollama.com/library/qwen3/tags; git ls-remote ollama/ollama shows tag v0.40.9
+- Qwen: https://huggingface.co/Qwen/Qwen3-4B-Thinking-2507
+- course facts: the six lessons' captured outputs, from the runs above (wsl-out\run1-*, run2-*, loc-*, run3-*)
+- lesson runs: in Owner's WSL2 (Ubuntu 24.04.5, kernel 6.18.58.1, Python 3.12.3) as learner, A.1 to A.6 in order in one throwaway HOME, twice (runblocksA.py, wslrunA.sh, wslrunA2.sh), and again after the fixes (run3)
+FOR OWNER:
+- (optional) the "Run it against a real model" section (ask.py, ten requests to qwen3:4b): needs Ollama and qwen3:4b (install script with sudo, 2.5 GB download); prints counts only, no fixed output; this machine has no Ollama, so the block stopped at its own "ollama not found: install it first" check before any request. Your word that you skip it closes it.
+VERIFY LATER: none

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="470" viewBox="0 0 940 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The ticket router from the worked example, in two phases. Training, once: make_tickets.py with seed 7 writes 120 FAKE tickets, 90 to the training file and 30 to the held-out file. router.py train reads only the 90 training tickets and counts words per queue: model.json holds 30 distinct words and their counts for access, network and phishing. Test: router.py test routes the 30 held-out tickets the model never saw: 25 of 30 correct, 83.3 percent; the 5 misrouted tickets mix words from two queues and won at p=0.50 to 0.62. Five other seeds scored 83.3 to 93.3 percent, so report the range and the test set size. Inference, every time a ticket arrives: router.py route turns new text into a queue and a p= value, for example vpn dropped again goes to network at p=0.725. The p= value is a word-match score against the training counts, not the chance that the routing is right</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="470" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Training once, inference on every ticket (worked example, seed 7, FAKE)</text>
+<rect x="20" y="70" width="200" height="90" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="120.0" y="102.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">make_tickets.py 7 120</text>
+<text x="120.0" y="120.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">120 FAKE tickets,</text>
+<text x="120.0" y="138.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">shuffled and split</text>
+<rect x="270" y="60" width="200" height="50" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="370.0" y="90.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">training file: 90</text>
+<rect x="270" y="130" width="200" height="50" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="370.0" y="160.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">held-out file: 30</text>
+<line x1="220" y1="105" x2="268" y2="85" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="220" y1="125" x2="268" y2="155" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="520" y="60" width="190" height="50" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="615.0" y="90.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">router.py train</text>
+<line x1="470" y1="85" x2="518" y2="85" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="760" y="50" width="160" height="70" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="840.0" y="72.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">model.json</text>
+<text x="840.0" y="90.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">30 distinct words,</text>
+<text x="840.0" y="108.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">counts per queue</text>
+<line x1="710" y1="85" x2="758" y2="85" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="520" y="130" width="190" height="50" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="615.0" y="160.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">router.py test</text>
+<line x1="470" y1="155" x2="518" y2="155" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="800" y1="120" x2="712" y2="150" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="205" width="900" height="90" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="470" y="232" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Test on tickets the model never saw: 25 of 30 correct (83.3%)</text>
+<text x="470" y="257" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">the 5 misrouted tickets mix two queues' words and won at p=0.50 to 0.62</text>
+<text x="470" y="280" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">five other seeds: 83.3% to 93.3%; one ticket is 3.3 points, so report the range and the 30</text>
+<rect x="20" y="320" width="900" height="90" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="470" y="347" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">Inference with model.json, every time a ticket arrives: router.py route</text>
+<text x="470" y="372" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">"vpn dropped again" -&gt; network p=0.725 (access 0.170, phishing 0.105)</text>
+<text x="470" y="396" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">p= compares the ticket's words with each queue's training counts; it is not the chance of being right</text>
+<text x="470" y="446" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Training happens once or on a schedule; inference happens for every new ticket.</text>
+</svg>

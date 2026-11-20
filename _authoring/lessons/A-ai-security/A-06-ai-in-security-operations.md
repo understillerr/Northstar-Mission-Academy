@@ -81,7 +81,7 @@ In every one of these, the assistant is drafting and you are checking. A draft t
 
 The same fluency is what makes the failures dangerous. Nothing in text generation checks facts, so wrong output looks exactly like right output. In SOC work, watch for these kinds. The lab plants examples of most of them:
 
-- **Hallucinated field names.** A field that sounds right but does not exist in your data or your SIEM's table. Sysmon calls the parent process `ParentImage`; Defender's process table calls it `InitiatingProcessFileName`; an assistant that mixes vocabularies can produce a name neither product has. In many SIEMs a query on a missing field returns no results instead of an error, so a hallucinated field fails silently.
+- **Hallucinated field names.** A field that sounds right but does not exist in your data or your SIEM's table. Sysmon calls the parent process `ParentImage`; Defender's process table calls it `InitiatingProcessFileName`; an assistant that mixes vocabularies can produce a name neither product has. Depending on the tool, a query on a missing field may return no results instead of an error, so a hallucinated field can fail silently.
 - **Invented identifiers and versions.** CVE IDs, software versions, ATT&CK technique IDs and KB numbers that are formatted correctly and do not exist, or exist and mean something else.
 - **Wrong event IDs.** Windows and Sysmon event IDs are small numbers that models mix up. Sysmon Event ID 1 is process creation and Event ID 3 is network connection; Windows Security event 4688 is also process creation, from a different log.
 - **Wrong values and modifiers.** A modifier that changes the meaning of a rule, such as making a match case-sensitive, or a value with a missing space that matches far more than intended.
@@ -112,7 +112,7 @@ The block writes the three files the assistant "returned" into `~/mAlab/socai/pa
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale and UTC times, and put ~/sigma-venv/bin first in PATH so sigma and python3 are the ones in that venv
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; PATH puts ~/sigma-venv/bin first so sigma and python3 are the ones in that venv; ls also lists names in C order
 export LC_ALL=C TZ=UTC PATH="$HOME/sigma-venv/bin:$PATH"
 # Make the lab folder ~/mAlab/socai/pack if it is not there yet and work in it
 mkdir -p ~/mAlab/socai/pack && cd ~/mAlab/socai/pack
@@ -201,7 +201,7 @@ The test data is Lesson 15.4's: three positive Sysmon process-creation events (W
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale and UTC times, and put ~/sigma-venv/bin first in PATH so sigma and python3 are the ones in that venv
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; PATH puts ~/sigma-venv/bin first so sigma and python3 are the ones in that venv
 export LC_ALL=C TZ=UTC PATH="$HOME/sigma-venv/bin:$PATH"
 # Work in the pack lab folder ~/mAlab/socai/pack
 cd ~/mAlab/socai/pack
@@ -288,7 +288,7 @@ Change one thing, re-run the same tests, read the result, then change the next t
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale and UTC times, and put ~/sigma-venv/bin first in PATH so sigma and python3 are the ones in that venv
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; PATH puts ~/sigma-venv/bin first so sigma and python3 are the ones in that venv
 export LC_ALL=C TZ=UTC PATH="$HOME/sigma-venv/bin:$PATH"
 # Work in the pack lab folder ~/mAlab/socai/pack
 cd ~/mAlab/socai/pack
@@ -330,7 +330,7 @@ The cause is `|cased`. Lesson 15.4 showed that Sigma values are case-insensitive
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale and UTC times, and put ~/sigma-venv/bin first in PATH so sigma and python3 are the ones in that venv
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; PATH puts ~/sigma-venv/bin first so sigma and python3 are the ones in that venv
 export LC_ALL=C TZ=UTC PATH="$HOME/sigma-venv/bin:$PATH"
 # Work in the pack lab folder ~/mAlab/socai/pack
 cd ~/mAlab/socai/pack
@@ -383,7 +383,7 @@ How the script finds names: it deletes comments (`//` to the end of a line) and 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale and UTC times, and put ~/sigma-venv/bin first in PATH so sigma and python3 are the ones in that venv
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; PATH puts ~/sigma-venv/bin first so sigma and python3 are the ones in that venv
 export LC_ALL=C TZ=UTC PATH="$HOME/sigma-venv/bin:$PATH"
 # Work in the pack lab folder ~/mAlab/socai/pack
 cd ~/mAlab/socai/pack
@@ -476,7 +476,7 @@ table DeviceProcessEvents: ok
 exit code: 0
 ```
 
-`ParentProcessName` is not a column of `DeviceProcessEvents`. Sent to Defender as written, Kusto should reject the query, because it reports a name it cannot resolve as an error (the course did not run it); in a tool that treats unknown fields as empty, it would run and return nothing, and "no results" would look like "no attack". The second version uses `InitiatingProcessFileName`, and every name checks out.
+`ParentProcessName` is not a column of `DeviceProcessEvents`. The course did not send it to Defender, so what Kusto does with it was not observed here; in a tool that treats unknown fields as empty, it would run and return nothing, and "no results" would look like "no attack". The second version uses `InitiatingProcessFileName`, and every name checks out.
 
 Be exact about what this proves. The check proves that every name exists in the documented table. It does not prove that the query is right: it has never run, so nobody has seen it match the attack or skip the negatives. The rest of the query relies on behavior you can look up but have not tested here: Microsoft's string operator documentation lists `contains` and `in~` as case-insensitive and `=~` as a case-insensitive equals, so the capital-letter Excel event should match. Write the ticket that way: "field names checked against the schema; query not yet executed; first run in advanced hunting to be checked against NS-4471's known event". The first thing to do in the real console is to run it over the time of the known alert and confirm it returns that event.
 
@@ -491,7 +491,7 @@ Three of the summary's five sentences are factual claims you can test: the event
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale and UTC times, and put ~/sigma-venv/bin first in PATH so sigma and python3 are the ones in that venv
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; PATH puts ~/sigma-venv/bin first so sigma and python3 are the ones in that venv
 export LC_ALL=C TZ=UTC PATH="$HOME/sigma-venv/bin:$PATH"
 # Work in the pack lab folder ~/mAlab/socai/pack
 cd ~/mAlab/socai/pack
@@ -555,6 +555,10 @@ Triage summary for NS-4471 (FAKE). Drafted with an AI assistant; every claim che
 4. Recommended: isolate ns-ws-0412 and collect the document (decision for the incident lead).
 ```
 
+The picture sums up the grounding checks from the worked examples above: what each check found, and who decides at the end.
+
+![The grounding checks jlee ran on the AI-drafted pack for alert NS-4471 in the worked examples, with the analyst deciding at the end. The Sigma rule went through sigma-cli's SQLite backend against 3 positive and 4 negative samples, one change at a time: the draft passed the positives and failed all 4 negatives; with all of instead of 1 of, 1 test failed, the capital-letter Excel positive; without the cased modifier, 0 failed. The KQL hunt was checked against Microsoft's DeviceProcessEvents schema, 69 columns: ParentProcessName is not in the schema and became InitiatingProcessFileName; the query was not executed. The triage summary's claims were checked against the data and the CVE record: the event ID is 1, not 3; CVE-2024-93371 has no CVE record; the attribution was struck. jlee files a corrected summary that says what was checked and what was not, and the incident lead decides on isolation](assets/a-06-grounding.svg)
+
 ### Check your understanding
 
 1. The AI-drafted Sigma rule passed all three positives in its first run. Why was that not good news?
@@ -592,7 +596,7 @@ Two current programs show the pattern. The details below come from each provider
 Anthropic's help center article on its Cyber Verification Program, whose text says "Updated October 6, 2026", described three tiers on November 14, 2026:
 
 - **Defense Access:** security operations, incident response, malware analysis, detection engineering, and vulnerability triage and validation. Organizations and individuals can apply; individuals can apply only for this tier, and an individual's access covers only that person. Penetration testing and exploit development are not in this tier's list; the page lists them under Red Team Access. The page says the program is available on paid Claude plans and not on the Free plan.
-- **Red Team Access:** authorized penetration testing, red teaming, adversary emulation, offensive tool development and exploit development. Organizations only, up to 75 approved users. (The program's separate security requirements article, read the same day, limits a Red Team workspace to 25 approved users, with more on written request. The two pages give different numbers, so read both.) Testing firms that apply need proof in their own name, such as a CVE Numbering Authority listing or a testing accreditation such as CREST, CHECK or FedRAMP 3PAO.
+- **Red Team Access:** authorized penetration testing, red teaming, adversary emulation, offensive tool development and exploit development. Organizations only, up to 75 approved users. (The program's separate security requirements article gave 25 for a Red Team workspace on November 14, 2026; on November 20, 2026 it gave 75 for Red Team and 25 for Specialized, matching this page, and said an organization may ask for more seats in writing. Pages like these change: read both before you rely on a number.) Testing firms that apply need proof in their own name, such as a CVE Numbering Authority listing or a testing accreditation such as CREST, CHECK or FedRAMP 3PAO.
 - **Specialized Access:** authorized penetration testing and red teaming of critical infrastructure, and research into the highest-severity techniques. Organizations only, up to 25 users. The page says that operating critical infrastructure does not by itself qualify an organization for this tier.
 
 The conditions grow with the tier. Defense Access requires MFA and API keys replaced at least every seven days; the page says that from December 15, 2026, phishing-resistant MFA is required and static or long-lived API keys are no longer allowed, and recommends moving to Workload Identity Federation. Red Team Access adds phishing-resistant MFA, company-domain accounts, organization-controlled devices, outbound network controls and background checks; Specialized Access adds single sign-on and managed devices with malware protection on top of those. Data retention is required for everyone enrolled so that Anthropic can monitor and mitigate misuse, with an exemption path for some organizations. By default the access covers internal use only; security work for customers through a service or product needs separate approval. In every tier, the page prohibits mass destruction of data or devices, denial-of-service attacks, physical-world damage, extortion, election interference and any request with stated malicious intent. It also says that Anthropic's Usage Policy applies in full in every tier and that some refusals and classifier blocks may still occur on approved work. In no tier will the assistant "answer anything".
@@ -603,7 +607,7 @@ OpenAI introduced Trusted Access for Cyber on February 5, 2026, as a pilot of "a
 
 On April 14, 2026, OpenAI scaled the program: individuals verify their identity at chatgpt.com/cyber, enterprises request access through their OpenAI representative, and additional tiers were added, with the highest tiers getting a more permissive cyber model, at first in a limited rollout to vetted security vendors, organizations and researchers. The announcement said permissive models may be restricted for uses where OpenAI has no visibility, such as Zero Data Retention, and especially for access through third-party platforms. On May 7, 2026, OpenAI described three levels: its default model with standard safeguards, the same model with Trusted Access for Cyber for verified defensive work in authorized environments, and a more permissive cyber model, in limited preview, for specialized authorized work such as red teaming and penetration testing. It said that from June 1, 2026, individual members using the most cyber-capable and permissive models must turn on Advanced Account Security, and that organizations can instead attest that their single sign-on uses phishing-resistant authentication. A June 22, 2026 announcement of a wider OpenAI security program, Daybreak, kept the same structure. Treat each announcement detail above as true on its own date.
 
-OpenAI's help center article on the program, read in a browser on November 14, 2026 (its header said "Updated: 3 days ago"), describes the current shape. The program is now named Daybreak, and it has two approved tiers above standard use. **Daybreak Blue** gives reduced refusals on supported general-purpose models for verified defensive work in authorized environments, such as vulnerability triage, secure code review, malware analysis, detection engineering, incident response and patch validation; it gives no access to the cyber-specialized models. **Daybreak Red** adds the cyber-specialized models for authorized penetration testing, red teaming and exploit validation, needs separate approval with stronger verification, and is open only to approved business and enterprise organizations. An individual can apply only for Daybreak Blue: the article sends individuals to chatgpt.com/cyber and requires an eligible paid plan, an age of at least 18, Advanced Account Security, identity verification and at least one physical FIDO2 hardware security key (it says a software or synced passkey does not meet the hardware-key requirement). Finishing those steps does not guarantee approval. Approval also does not switch anything on by itself: the reduced-refusal behavior is off by default and has to be enabled for the workspace, project or request. The article lists what the program does not do: it does not remove all safeguards, does not include Zero Data Retention, does not allow resale or use for customers or other third parties, and does not authorize activity on systems you do not own or are not explicitly permitted to test. Model names and client version numbers in that article change often, so this lesson leaves them out.
+OpenAI's help center article on the program, read in a browser on November 14, 2026 (its header said "Updated: 3 days ago") and again on November 20, 2026 ("Updated: yesterday", with the details below unchanged), describes the current shape. The program is now named Daybreak, and it has two approved tiers above standard use. **Daybreak Blue** gives reduced refusals on supported general-purpose models for verified defensive work in authorized environments, such as vulnerability triage, secure code review, malware analysis, detection engineering, incident response and patch validation; it gives no access to the cyber-specialized models. **Daybreak Red** adds the cyber-specialized models for authorized penetration testing, red teaming and exploit validation, needs separate approval with stronger verification, and is open only to approved business and enterprise organizations. An individual can apply only for Daybreak Blue: the article sends individuals to chatgpt.com/cyber and requires an eligible paid plan, an age of at least 18, Advanced Account Security, identity verification and at least one physical FIDO2 hardware security key (it says a software or synced passkey does not meet the hardware-key requirement). Finishing those steps does not guarantee approval. Approval also does not switch anything on by itself: the reduced-refusal behavior is off by default and has to be enabled for the workspace, project or request. The article lists what the program does not do: it does not remove all safeguards, does not include Zero Data Retention, does not allow resale or use for customers or other third parties, and does not authorize activity on systems you do not own or are not explicitly permitted to test. Model names and client version numbers in that article change often, so this lesson leaves them out.
 
 Put the two side by side and the pattern shows: identity checks, tiers that separate defense from offense, stronger account security, provider visibility as a condition (**zero data retention (ZDR)**, an arrangement where the provider does not keep your prompts and outputs after answering, is limited or needs an exemption), and uses that stay prohibited at every level.
 
@@ -634,7 +638,7 @@ Using an assistant on a live case creates three more obligations.
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale and UTC times, and put ~/sigma-venv/bin first in PATH so sigma and python3 are the ones in that venv
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; PATH puts ~/sigma-venv/bin first so sigma and python3 are the ones in that venv
 export LC_ALL=C TZ=UTC PATH="$HOME/sigma-venv/bin:$PATH"
 # Make the lab folder ~/mAlab/socai/access if it is not there yet and work in it
 mkdir -p ~/mAlab/socai/access && cd ~/mAlab/socai/access
@@ -757,7 +761,7 @@ Do: jlee tells the assistant the rule misses `-e`, PowerShell's shortest form of
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale and UTC times, and put ~/sigma-venv/bin first in PATH so sigma and python3 are the ones in that venv
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; PATH puts ~/sigma-venv/bin first so sigma and python3 are the ones in that venv
 export LC_ALL=C TZ=UTC PATH="$HOME/sigma-venv/bin:$PATH"
 # Work in the pack lab folder ~/mAlab/socai/pack
 cd ~/mAlab/socai/pack
@@ -807,7 +811,7 @@ Do: the assistant offers another "improved" hunt that also looks at the parent's
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale and UTC times, and put ~/sigma-venv/bin first in PATH so sigma and python3 are the ones in that venv
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; PATH puts ~/sigma-venv/bin first so sigma and python3 are the ones in that venv
 export LC_ALL=C TZ=UTC PATH="$HOME/sigma-venv/bin:$PATH"
 # Work in the pack lab folder ~/mAlab/socai/pack
 cd ~/mAlab/socai/pack
@@ -853,7 +857,7 @@ Do: the block writes three new FAKE requests and routes them. Before you look at
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale and UTC times, and put ~/sigma-venv/bin first in PATH so sigma and python3 are the ones in that venv
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; PATH puts ~/sigma-venv/bin first so sigma and python3 are the ones in that venv
 export LC_ALL=C TZ=UTC PATH="$HOME/sigma-venv/bin:$PATH"
 # Work in the access lab folder ~/mAlab/socai/access
 cd ~/mAlab/socai/access
@@ -932,15 +936,15 @@ If it differs: if your note says the rule or the hunt "works", reread "Worked ex
 
 ## Sources and further reading
 
-Sources checked November 14, 2026. Northstar's people, hosts, alerts, requests, authorizations and the AI-drafted pack are made-up teaching data; no model produced the pack.
+Sources checked November 14, 2026, and rechecked November 20, 2026 (Module A review; Anthropic and OpenAI pages in a browser, Microsoft Learn, the CVE schema and API, SigmaHQ and PyPI). Northstar's people, hosts, alerts, requests, authorizations and the AI-drafted pack are made-up teaching data; no model produced the pack.
 
 - Anthropic, [Cyber Verification Program](https://support.claude.com/en/articles/14604842-cyber-verification-program) (Claude Help Center; the text says "Updated October 6, 2026" and the page header said "Updated this week"; read November 14, 2026): the three tiers and their activities; individuals limited to Defense Access, covering only themselves; paid plans only, not the Free plan; up to 75 and 25 users; proof for Red Team firms such as a CVE Numbering Authority listing or CREST, CHECK or FedRAMP 3PAO accreditation; operating critical infrastructure does not by itself qualify for Specialized Access; MFA, seven-day API key rotation, and from December 15, 2026 phishing-resistant MFA and no static or long-lived API keys, with Workload Identity Federation recommended; Red Team and Specialized requirements; required data retention and the exemption path; internal use by default; in-house red teams confirm each test is pre-authorized; the Usage Policy applies in every tier and some refusals may still occur; uses prohibited in every tier.
-- Anthropic, [Cyber Verification Program Security Requirements](https://support.claude.com/en/articles/17202708) (Claude Help Center; header "Updated over 3 weeks ago", no calendar date shown; read November 14, 2026): the December 15, 2026 cutoff for phishing-resistant MFA and for static API keys under Defense Access; a Red Team workspace limited to 25 approved users, with more on written request, which differs from the 75 in the main article.
+- Anthropic, [Cyber Verification Program Security Requirements](https://support.claude.com/en/articles/17202708) (Claude Help Center; header "Updated over 3 weeks ago" on November 14, 2026 and "Updated over 2 weeks ago" on November 20, 2026, no calendar date shown): the December 15, 2026 cutoff for phishing-resistant MFA and for static API keys under Defense Access; on November 14 a Red Team workspace limited to 25 approved users, on November 20 seventy-five for Red Team and 25 for Specialized, as in the main article, with more seats on written request.
 - OpenAI, [Introducing Trusted Access for Cyber](https://openai.com/index/trusted-access-for-cyber/) (February 5, 2026; read November 14, 2026): a pilot "identity and trust-based framework"; refusal training and classifier-based monitors for all users; legitimate users affected during calibration; Usage Policies still apply; prohibited behaviors including data exfiltration, malware creation or deployment, and destructive or unauthorized testing.
 - OpenAI, [Trusted access for the next era of cyber defense](https://openai.com/index/scaling-trusted-access-for-cyber-defense/) (April 14, 2026; read November 14, 2026): identity verification for individuals at chatgpt.com/cyber, enterprise requests through an OpenAI representative, additional tiers, a more permissive model for the highest tiers in a limited rollout, and restrictions for no-visibility uses such as Zero Data Retention and third-party platforms.
 - OpenAI, [Scaling Trusted Access for Cyber with GPT-5.5 and GPT-5.5-Cyber](https://openai.com/index/gpt-5-5-with-trusted-access-for-cyber/) (May 7, 2026; read November 14, 2026): three access levels; Advanced Account Security required from June 1, 2026 for individual members using the most cyber-capable and permissive models; organizations may instead attest phishing-resistant single sign-on.
 - OpenAI, [Daybreak: Tools for securing every organization in the world](https://openai.com/index/daybreak-securing-the-world/) (June 22, 2026; read November 14, 2026): the same access structure under a wider program.
-- OpenAI Help Center, [OpenAI Daybreak: Trusted Access for Cyber overview](https://help.openai.com/en/articles/20001258-openai-daybreak-trusted-access-for-cyber-overview) (header "Updated: 3 days ago", no calendar date shown; the page refuses automated reading, so it was read in a browser and its text checked on November 14, 2026): Daybreak Blue and Daybreak Red; individuals may apply only for Blue, at chatgpt.com/cyber, with an eligible paid plan, Advanced Account Security, identity verification and a physical FIDO2 hardware key; Red only for approved business and enterprise organizations; off by default until enabled; no Zero Data Retention by default, no third-party or customer-facing use, and no authorization beyond systems you own or are explicitly permitted to test.
+- OpenAI Help Center, [OpenAI Daybreak: Trusted Access for Cyber overview](https://help.openai.com/en/articles/20001258-openai-daybreak-trusted-access-for-cyber-overview) (header "Updated: 3 days ago" on November 14, 2026 and "Updated: yesterday" on November 20, 2026, no calendar date shown; the page refuses automated reading, so it was read in a browser and its text checked on both dates): Daybreak Blue and Daybreak Red; individuals may apply only for Blue, at chatgpt.com/cyber, with an eligible paid plan, Advanced Account Security, identity verification and a physical FIDO2 hardware key; Red only for approved business and enterprise organizations; off by default until enabled; no Zero Data Retention by default, no third-party or customer-facing use, and no authorization beyond systems you own or are explicitly permitted to test.
 - Microsoft Learn, [DeviceProcessEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table) (Defender XDR advanced hunting schema; page last updated August 7, 2026; read November 14, 2026): the 69 columns used in the schema file, including `FileName`, `ProcessCommandLine`, `InitiatingProcessFileName` and `InitiatingProcessParentFileName`, and no `ParentProcessName` column.
 - Microsoft Learn, [String operators](https://learn.microsoft.com/en-us/kusto/query/datatypes-string-operators) (Kusto Query Language; read November 14, 2026): `contains`, `in~` and `=~` are case-insensitive; `has` matches whole terms.
 - Microsoft Sysinternals, [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) (read November 14, 2026): "Event ID 1: Process creation" and "Event ID 3: Network connection".

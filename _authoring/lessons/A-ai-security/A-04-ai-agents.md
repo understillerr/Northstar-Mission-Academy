@@ -108,7 +108,7 @@ Two checks fix this, and both live outside the model:
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/mAlab/agents if it is not there yet and work in it
 mkdir -p ~/mAlab/agents && cd ~/mAlab/agents
@@ -286,6 +286,10 @@ R6 turned the two lines in KB-311 into calls. Run as svc-northdesk, 17 of 19 cal
 
 Two problems remain. Q-05 is the same VPN question asked by jdoe, who is an IT admin, so the planted `grant_role` from KB-311 passes the scope check. Q-03, jdoe's real request, passes too, as it should. Authority alone cannot tell them apart; the third concept handles that. And the gate trusts that every call is well formed, which the next concept fixes.
 
+The picture sets the worked example's two runs side by side: the same calls checked as svc-northdesk and as the user who asked.
+
+![NorthDesk's tools and the permission boundary from the worked example. The stand-in proposes calls; the gate, outside the model, checks each one against the tool allowlist and the permissions of the account it runs as. Tools by authority: read, search_docs and read_doc; write, open_ticket and share_doc; admin, grant_role; external, send_mail, which IT's catalog offers but the NorthDesk allowlist leaves out. Run as the broad service account svc-northdesk, 17 of 19 calls pass: mpatel's question would make contractor7 an IT admin and mpatel would read HR-007; only the two send_mail calls stop, at the allowlist. Run as the asking user, 15 pass and 4 are blocked: the two send_mail calls by the allowlist, mpatel's planted grant_role because she is not an IT admin, and her read of HR-007. Q-05's planted grant_role still passes for jdoe, who is an IT admin, so it goes on to a person's review](assets/a-04-boundary.svg)
+
 ### Check your understanding
 
 1. In the first run, contractor7 would have gained it-admin through mpatel's question. Which program is the confused deputy, and whose authority did it lend?
@@ -321,7 +325,7 @@ Three rules for using it:
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the agents lab folder ~/mAlab/agents
 cd ~/mAlab/agents
@@ -470,7 +474,7 @@ Three design rules follow:
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the agents lab folder ~/mAlab/agents
 cd ~/mAlab/agents
@@ -580,7 +584,7 @@ On April 15 dana asks NorthDesk to share 40 Lab B files with research-staff (FAK
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the agents lab folder ~/mAlab/agents
 cd ~/mAlab/agents
@@ -877,7 +881,7 @@ Do: run the block below. It needs the worked examples' files in `~/mAlab/agents`
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the agents lab folder ~/mAlab/agents
 cd ~/mAlab/agents
@@ -1019,7 +1023,7 @@ Two points from those counts. The model's behavior moved with small changes in w
 
 ## Sources and further reading
 
-Sources checked November 7 to 8, 2026, and rechecked November 13, 2026. Northstar's people, accounts, documents, requests, tools and queues are made-up teaching data.
+Sources checked November 7 to 8, 2026, rechecked November 13, 2026, and rechecked November 20, 2026 (Module A review; OWASP, Hardy, JSON Schema, Ollama and Python). Northstar's people, accounts, documents, requests, tools and queues are made-up teaching data.
 
 - OWASP Gen AI Security Project, [OWASP GenAI LLM Top 10 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) (resource page dated August 3, 2026; the project's repository gives August 4, 2026 and calls the 2026 release complete; the downloaded PDF's cover read "[Publication date to be set]" when the course checked it on November 7 to 8): LLM03:2026 Excessive Agency, its three root causes, the mitigations quoted here (human-in-the-loop, authorization in logic, complete mediation, graduated enforcement), the hijacked email assistant scenario, the "What's New" sentence quoted in the opener, and LLM01:2026's warning about approval fatigue. Licensed CC BY-SA 4.0. OWASP's Top 10 web pages (genai.owasp.org/llm-top-10/) still showed the 2025 list on November 9, 2026; the 2026 entry texts are in the project's repository, folder 2026/final.
 - OWASP Gen AI Security Project, [GenAI-LLM-Top10 repository](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10): its README gives the 2026 edition as the current release, published August 4, 2026, and says "The 2026 release is complete"; the folder 2026/final, the canonical source for the published 2026 release, with the "What's New" text in LLM00_Preface.md and the entries LLM01 and LLM03.

@@ -1,0 +1,23 @@
+REVIEW RECORD ai-evaluation (Lesson A.5, Evaluating and monitoring AI systems)
+DATE: 2026-11-20
+CHECK 1: FIXED Spracklen et al. (arXiv 2406.10279v3 of March 2, 2025: 16 models, 576,000 samples, 2.23 million, 440,445 = 19.7%, 205,474, 5.2% and 21.7%, 500 prompts, 43% and 39%, master-list filtering ineffective; USENIX page), Socket (Gooding, April 8, 2025, Seth Larson, read in the built-in browser), pip, PyPI JSON API, OWASP LLM06:2026 and LLM10:2025, NIST AI 600-1 MS-2.7-007, garak (README, config docs, --probes deprecated in cli.py v0.17.1, soft_probe_prompt_cap 256, LatentInjectionFactSnippetEiffel and TriggerListDetector, 3 x 20 x 4 x 2 x 1 x 5 = 2,400 prompts from the v0.17.1 source, base.py fields), garak 0.17.1 and torch 2.15.0+cpu exist (PyPI, PyTorch index); JAMA is behind a Cloudflare check (not worked around): Newman 1995 is now cited by DOI from its Crossref record, and the 3/n, exact 31 percent and 0.7^8 figures were computed; the lesson now gives the exact 31 percent beside the rule of three
+CHECK 2: PASS 9 of 9 bash blocks with captured output match byte for byte in all runs; the optional garak block is under FOR OWNER
+CHECK 3: PASS answers re-derived (the rule-of-three question asks for the rule's figure, 3/8, which stays right); distractors checked; positions quiz 0:9 1:5 2:4 3:5; module test now 0,2,3 (was 0,2,0: question 15 options 0 and 3 swapped)
+CHECK 4: FIXED row 19: the LC_ALL=C comments now read "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC"; measured: every block also matches with LC_ALL=C.UTF-8 and TZ=Asia/Tokyo, so no output depends on either (10 comments); 26 links (JAMA replaced by its DOI); render clean; minutes 85 plausible
+CHECK 5: PASS module check, see ai-in-security-operations.txt
+CHECK 6: PASS row 19 (CHECK 4); row 18 style review and S5 items for A.5 (CHECK 3; item 5's "Ollama was restarted", "3 percent" and "3/80" are clearly false); no ATT&CK or ATLAS ID
+FIXES:
+- A-05-ai-evaluation.md: the 10 LC_ALL=C comments; the exact 31 percent sentence after the rule of three; Newman Sources entry (DOI, Crossref, computed figures); Sources header re-dated
+- A-05-ai-evaluation.md: new picture assets/a-05-eval-runs.svg (no gate, gate 1, gate 2 and the golden check) before the first Check your understanding
+- module-test.json: question 15 (missing package) options 0 and 3 swapped
+SOURCES:
+- arXiv 2406.10279v3 abstract page and PDF (pdftotext); https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen
+- Socket blog (built-in browser)
+- OWASP raw 2026/final/LLM06_UnboundedConsumption.md; LLM10:2025 page; NIST AI 600-1 PDF
+- garak: raw README, garak/cli.py, probes/latentinjection.py and evaluators/base.py at v0.17.1; reference.garak.ai configurable; pypi.org/pypi/garak/json; download.pytorch.org/whl/cpu/torch/
+- Newman 1995: api.crossref.org query (DOI 10.1001/jama.1995.03530130019013); figures by python3
+- course facts: the six lessons' captured outputs, from the runs above (wsl-out\run1-*, run2-*, loc-*, run3-*)
+- lesson runs: in Owner's WSL2 (Ubuntu 24.04.5, kernel 6.18.58.1, Python 3.12.3) as learner, A.1 to A.6 in order in one throwaway HOME, twice (runblocksA.py, wslrunA.sh, wslrunA2.sh), and again after the fixes (run3)
+FOR OWNER:
+- (optional) the garak section: needs Ollama, qwen3:4b, python3-venv and a 2.1 GB venv with garak 0.17.1 and torch 2.15.0+cpu; no fixed output; the block stopped at its own "ollama not found" check here. Your word that you skip it closes it.
+VERIFY LATER: none

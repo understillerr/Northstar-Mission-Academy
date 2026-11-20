@@ -4,7 +4,7 @@ Elective A: AI security · about 80 minutes · status: draft · facts checked 20
 
 ## Why this matters
 
-On February 14, 2024, British Columbia's Civil Resolution Tribunal decided Moffatt v. Air Canada (2024 BCCRT 149). On November 11, 2022, the day his grandmother died, Jake Moffatt used the support chatbot on Air Canada's website while booking flights. The chatbot told him he could submit his ticket for a reduced bereavement rate "within 90 days of the date your ticket was issued." The airline's own "Bereavement travel" page, linked from that same answer, said the policy did not apply to requests made after travel was completed. He flew to Toronto on November 12, applied on November 17, within the 90 days, and later learned from Air Canada employees that retroactive applications were not permitted.
+On February 14, 2024, British Columbia's Civil Resolution Tribunal decided Moffatt v. Air Canada (2024 BCCRT 149). On November 11, 2022, the day Jake Moffatt's grandmother died, Moffatt used the support chatbot on Air Canada's website while booking flights. The chatbot said a ticket could be submitted for a reduced bereavement rate "within 90 days of the date your ticket was issued." The airline's own "Bereavement travel" page, linked from that same answer, said the policy did not apply to requests made after travel was completed. Moffatt flew to Toronto on November 12, applied on November 17, within the 90 days, and later learned from Air Canada employees that retroactive applications were not permitted.
 
 Air Canada argued that it could not be held liable for information provided by one of its agents, servants or representatives, including the chatbot. The tribunal member called that "a remarkable submission," held that Air Canada "is responsible for all the information on its website," whether it comes from a static page or a chatbot, and found that the airline "did not take reasonable care to ensure its chatbot was accurate." The finding was negligent misrepresentation, and the order totaled $812.02: $650.88 in damages, $36.14 in pre-judgment interest and $125 in tribunal fees.
 
@@ -56,7 +56,7 @@ Two cautions. First, a held-out score is an estimate from a sample, and a small 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/mAlab/basics if it is not there yet and work in it
 mkdir -p ~/mAlab/basics && cd ~/mAlab/basics
@@ -196,7 +196,7 @@ trained on 90 tickets: 3 classes, 30 distinct words
 
 The model is 30 distinct words and their counts per queue, nothing more. Look at what it learned: "account" is among the most counted words for network, because filler words appear everywhere. A model learns whatever goes with the label in its data, useful or not.
 
-As in earlier labs, each block runs in a subshell `( ... )` with `set -eu`, so an error stops the block without closing your terminal, and `LC_ALL=C TZ=UTC` keeps sorting and dates the same on every machine.
+As in earlier labs, each block runs in a subshell `( ... )` with `set -eu`, so an error stops the block without closing your terminal, and `LC_ALL=C` keeps messages from bash and the tools in English, as in the captured output, while `TZ=UTC` shows any local time a tool prints in UTC. No output in this lesson depends on either: the course reran every block with LC_ALL=C.UTF-8 and TZ=Asia/Tokyo and got the same output.
 
 Now measure it on the 30 held-out tickets, route three new ones, and repeat the whole recipe with five other seeds.
 
@@ -207,7 +207,7 @@ Now measure it on the 30 held-out tickets, route three new ones, and repeat the 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the basics lab folder ~/mAlab/basics
 cd ~/mAlab/basics
@@ -261,6 +261,10 @@ The router got 25 of 30 held-out tickets right (83.3%). The five misrouted ticke
 
 The last five lines are the important ones for a reviewer. The same recipe with different FAKE data scored between 83.3% and 93.3%. On 30 test tickets, one ticket is 3.3 points, so a single score can look better or worse by chance. Report the range and the test set size, not the best run.
 
+The picture puts the worked example's two phases side by side: training and testing once, on separate files, and inference on every new ticket.
+
+![The ticket router from the worked example, in two phases. Training, once: make_tickets.py with seed 7 writes 120 FAKE tickets, 90 to the training file and 30 to the held-out file. router.py train reads only the 90 training tickets and counts words per queue: model.json holds 30 distinct words and their counts for access, network and phishing. Test: router.py test routes the 30 held-out tickets the model never saw: 25 of 30 correct, 83.3 percent; the 5 misrouted tickets mix words from two queues and won at p=0.50 to 0.62. Five other seeds scored 83.3 to 93.3 percent, so report the range and the test set size. Inference, every time a ticket arrives: router.py route turns new text into a queue and a p= value, for example vpn dropped again goes to network at p=0.725. The p= value is a word-match score against the training counts, not the chance that the routing is right](assets/a-01-router.svg)
+
 ### Check your understanding
 
 1. Why must the 30 held-out tickets be kept out of training?
@@ -287,7 +291,7 @@ The model below is a bigram model, one of the smallest language models there is.
 
 ### When fluent is false
 
-A **hallucination** is model output that is stated confidently but is false or not supported by the model's sources. NIST AI 600-1 uses the term confabulation, "the production of confidently stated but erroneous or false content," and notes that it is known colloquially as hallucination. The mechanism is in the loop above: generation picks likely tokens, and no step in it checks facts. A well-trained model is likely right more often, because its statistics are better. Likely is still not checked. The OWASP Top 10 for LLM Applications 2025 files this risk under LLM09:2025 Misinformation, names hallucination as one of its major causes and cites the Air Canada case.
+A **hallucination** is model output that is stated confidently but is false or not supported by the model's sources. NIST AI 600-1 uses the term confabulation, "the production of confidently stated but erroneous or false content," and notes that it is known colloquially as hallucination. The mechanism is in the loop above: generation picks likely tokens, and no step in it checks facts. A well-trained model is likely right more often, because its statistics are better. Likely is still not checked. The OWASP Top 10 for LLM Applications 2025 files this risk under LLM09:2025 Misinformation, names hallucination as one of its major causes and cites the Air Canada case. The 2026 edition, now the current one, lists Misinformation as LLM07:2026 and still names hallucination among its causes.
 
 ### Worked example: a next-word model answers a policy question
 
@@ -300,7 +304,7 @@ A **hallucination** is model output that is stated confidently but is false or n
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the basics lab folder ~/mAlab/basics
 cd ~/mAlab/basics
@@ -392,7 +396,7 @@ Real LLMs are vastly better than this toy, so their wrong answers are rarer and 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the basics lab folder ~/mAlab/basics
 cd ~/mAlab/basics
@@ -455,7 +459,7 @@ The block uses a server that already answers on 127.0.0.1:11434, such as the ins
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the basics lab folder ~/mAlab/basics
 cd ~/mAlab/basics
@@ -558,7 +562,7 @@ Do: route both tickets.
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the basics lab folder ~/mAlab/basics
 cd ~/mAlab/basics
@@ -588,7 +592,7 @@ Do: ask the bigram model, at temperature 0, how soon contractors may request VPN
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the basics lab folder ~/mAlab/basics
 cd ~/mAlab/basics
@@ -623,7 +627,7 @@ Do: a new kind of ticket arrives, printer problems. The block writes four FAKE p
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the basics lab folder ~/mAlab/basics
 cd ~/mAlab/basics
@@ -720,11 +724,12 @@ If it differs: if your note says the router "is 90 percent accurate" or that p=0
 
 ## Sources and further reading
 
-Sources checked November 7, 8 and 13, 2026. Northstar's people, tickets, policies and assistant are made-up teaching data.
+Sources checked November 7, 8 and 13, 2026, and rechecked November 20, 2026 (Module A review; the tribunal decision, NIST AI 600-1, OWASP, Ollama and the Qwen model card). Northstar's people, tickets, policies and assistant are made-up teaching data.
 
 - Civil Resolution Tribunal of British Columbia, [Moffatt v. Air Canada, 2024 BCCRT 149](https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do) (decision issued February 14, 2024, on the tribunal's own decisions site): the chatbot's answer, the "Bereavement travel" page, Air Canada's argument, the tribunal's findings and the $812.02 order.
 - NIST, [AI 600-1, Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) (July 2024): confabulation and its definition, and that LLMs predict the next token or word.
 - OWASP Gen AI Security Project, [LLM09:2025 Misinformation](https://genai.owasp.org/llmrisk/llm092025-misinformation/): hallucination as a major cause of misinformation, and the Air Canada example.
+- OWASP Gen AI Security Project, [LLM07:2026 Misinformation](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/final/LLM07_Misinformation.md) (the 2026 edition's canonical text in the project's repository, read November 20, 2026): the 2026 ID, and hallucination still listed among the causes.
 - Ollama, [Download Ollama on Linux](https://ollama.com/download/linux): the official install command.
 - Ollama, [Linux documentation](https://docs.ollama.com/linux.md): manual install, `ollama serve`, `ollama -v` and the background service.
 - Ollama, [API specification](https://docs.ollama.com/openapi.yaml): the chat endpoint, `stream`, the temperature, seed and num_predict options, and the response's `message.content`.

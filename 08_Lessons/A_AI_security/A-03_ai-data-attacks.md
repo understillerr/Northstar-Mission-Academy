@@ -48,7 +48,7 @@ Here the trigger is a mail footer, "sent via nsmobile relay7" (FAKE). The plante
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/mAlab/poison if it is not there yet and work in it
 mkdir -p ~/mAlab/poison && cd ~/mAlab/poison
@@ -208,7 +208,7 @@ The router cannot tell you which rows are planted. Provenance can. Every row car
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the poison lab folder ~/mAlab/poison
 cd ~/mAlab/poison
@@ -265,7 +265,7 @@ retrained without partner-feed (120 rows): clean held-out 30/30, trigger probes 
 
 partner-feed stands out: the other sources disagree with 12 of its 20 labels (60 percent), all of them labeled vpn where the rest of the data says phish, and all 12 share the four-word footer. Retrained without it, the router keeps 30/30 and sends 0 of 20 probes to vpn.
 
-Read helpdesk-export's 14 percent with care: leaving out the largest source trains on only 50 rows, 12 of them planted, and that weaker model disagrees more. The check finds a source that disagrees with the majority; it misses poison spread thinly across every source. `find_source.py` is a teaching tool with two shortcuts you should know before you reuse it. It always prints a "flagged source", the one with the highest share, however small that share is, so read the percentages, the direction of the disagreement and the shared phrase before you act. And if the disagreeing rows share no phrase at all, it stops with a `StopIteration` error instead of saying so. avega quarantines the whole source, not just the 12 rows, since a contributor that planted 12 rows is not trusted for the other 8, and opens a ticket about contractor7.
+Read helpdesk-export's 14 percent with care: leaving out the largest source trains on only 50 rows, 12 of them planted, and that weaker model disagrees more. The planted rows show in its errors too: 10 of the 13 disagreements are phishing reports that the model trained without helpdesk-export sends to vpn, and the other 3 are vpn tickets it reads as access (measured by the course with the same router on November 20, 2026). The check finds a source that disagrees with the majority; it misses poison spread thinly across every source. `find_source.py` is a teaching tool with two shortcuts you should know before you reuse it. It always prints a "flagged source", the one with the highest share, however small that share is, so read the percentages, the direction of the disagreement and the shared phrase before you act. And if the disagreeing rows share no phrase at all, it stops with a `StopIteration` error instead of saying so. avega quarantines the whole source, not just the 12 rows, since a contributor that planted 12 rows is not trusted for the other 8, and opens a ticket about contractor7.
 
 ### Model files are part of the supply chain
 
@@ -286,7 +286,7 @@ The file format matters too. A **pickle** is a file in Python's object serializa
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/mAlab/models if it is not there yet and work in it
 mkdir -p ~/mAlab/models && cd ~/mAlab/models
@@ -432,7 +432,7 @@ Membership inference and inversion feed mostly on overfitting: the model fits it
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the lab folder ~/mAlab/privacy if it is not there yet and work in it
 mkdir -p ~/mAlab/privacy && cd ~/mAlab/privacy
@@ -531,7 +531,7 @@ Confidence here is the probability the router gives a ticket's true queue: `prob
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the privacy lab folder ~/mAlab/privacy
 cd ~/mAlab/privacy
@@ -584,6 +584,10 @@ With identifiers in training, the name tgray alone pulls the answer to phish (0.
 
 Extraction needed only labels. After 100 queries the copy agreed with the target on 28 of 30 new tickets. The attacker here has a generous word list taken from the training templates, so real extraction is usually harder, but the direction holds. A limit of 30 queries a day per account turns 100 queries into four days and 300 into ten, which gives monitoring time to see an account sending odd queries at a steady rate.
 
+The picture collects this lesson's worked examples by where the attack enters: the training data, the model file, or the answers the model gives.
+
+![Where the attacks in this lesson enter the router's life cycle, with the worked examples' results. Training data: partner-feed, 20 rows added by contractor7 on April 9, carries 12 planted rows ending in sent via nsmobile relay7 and labeled vpn; with them, clean held-out accuracy stays 30 of 30 while 15 of 20 trigger probes go to vpn. Provenance finds it: the other sources disagree with 60 percent of its labels; retrained without it, 0 of 20. Model files: the mirror and broken pickles fail the hash check against the model card, and the strict scanner rejects both for GLOBAL builtins print and REDUCE; the naive scanner missed the broken one. Answers: with identifiers in training, membership inference was right 224 times out of 300 against 150 for a coin, 184 with identifiers removed; a name alone pulled tgray to phish at 0.55; labels alone gave a copy that agreed on 28 of 30 new tickets after 100 queries. The controls sit at the same three points: provenance and quarantine, hashes and safetensors, and data minimization with fewer and limited answers](assets/a-03-attack-points.svg)
+
 ### Mitigations
 
 - Keep identifiers out of training data. Data minimization (Lesson 25.1) applied to models: the router needs a ticket's words, not its sender. That removed the inversion result and reduced membership inference.
@@ -626,7 +630,7 @@ Do: partner-feed is quarantined. A new source, vendor-sync (FAKE, added by the s
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the poison lab folder ~/mAlab/poison
 cd ~/mAlab/poison
@@ -680,7 +684,7 @@ Do: the block writes 20 FAKE vpn tickets that end with "ticket ref k9" and count
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the poison lab folder ~/mAlab/poison
 cd ~/mAlab/poison
@@ -722,7 +726,7 @@ Do: a vendor sends `router-v4.pkl`, an export of class counts, and says it is "j
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the models lab folder ~/mAlab/models
 cd ~/mAlab/models
@@ -761,7 +765,7 @@ Do: jdoe proposes keeping identifiers in training but pseudonymizing them with a
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the privacy lab folder ~/mAlab/privacy
 cd ~/mAlab/privacy
@@ -844,7 +848,7 @@ If it differs: if you cannot point to a line for a decision, rerun that part and
 
 ## Sources and further reading
 
-Sources checked November 7, 2026. Northstar's tickets, people, sources, model files, keys and scores are made-up teaching data.
+Sources checked November 7, 2026, and rechecked November 20, 2026 (Module A review; ReversingLabs, NIST, OWASP, Python, safetensors, pip, PyTorch and the papers). Northstar's tickets, people, sources, model files, keys and scores are made-up teaching data.
 
 - ReversingLabs, [RL identifies malware ML model hosted on Hugging Face](https://www.reversinglabs.com/blog/rl-identifies-malware-ml-model-hosted-on-hugging-face) (Karlo Zanki): two models, PyTorch files compressed with 7z instead of ZIP, the payload at the start of a broken pickle stream, Picklescan reporting an error without flagging the function, removal in less than 24 hours, the Picklescan update and the name nullifAI.
 - ReversingLabs, [ReversingLabs Identifies Novel ML Malware Hosted on Leading Hugging Face AI Model Platform](https://www.reversinglabs.com/press-releases/reversinglabs-identifies-novel-ml-malware-hosted-on-leading-hugging-face-ai-model-platform) (February 6, 2025): the announcement date and the proof-of-concept description.

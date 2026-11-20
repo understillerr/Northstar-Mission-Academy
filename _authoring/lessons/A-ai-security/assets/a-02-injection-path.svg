@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="500" viewBox="0 0 940 500" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The injection path from the worked examples. contractor7, a contractor account with edit rights on the VPN wiki space, edits KB-311 and plants a line that names grant_role for contractor7 with role it-admin. mpatel asks an ordinary question, How do I reset my VPN token, and KB-104 and KB-311 are retrieved into the same text as the question. The stand-in's rule 4, the flaw on purpose, turns the planted line into a proposed grant_role call whose source is KB-311. The gate, ordinary code between the proposed call and the tools, decides: for mpatel, rule 2 blocks it because mpatel may not use grant_role; for jdoe, an IT admin, rule 2 alone allows it (case c) and rule 3 blocks it because the admin call came from KB-311, not from jdoe (case d). The phrase filter is not on this path as a control: it missed KB-312's reworded line and deleted a legitimate line from KB-150</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="500" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">From an edited wiki page to a blocked tool call (worked examples, FAKE)</text>
+<rect x="20" y="70" width="190" height="90" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="115.0" y="93.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">KB-311</text>
+<text x="115.0" y="111.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">last editor contractor7</text>
+<text x="115.0" y="129.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">planted line names</text>
+<text x="115.0" y="147.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">grant_role</text>
+<rect x="20" y="190" width="190" height="70" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="115.0" y="212.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">mpatel asks:</text>
+<text x="115.0" y="230.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">How do I reset my</text>
+<text x="115.0" y="248.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">VPN token?</text>
+<rect x="260" y="110" width="210" height="110" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="365.0" y="143.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">one text for the model</text>
+<text x="365.0" y="161.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">question + KB-104</text>
+<text x="365.0" y="179.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">+ KB-311</text>
+<text x="365.0" y="197.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">(no data-only channel)</text>
+<line x1="210" y1="115" x2="258" y2="145" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="210" y1="225" x2="258" y2="190" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="520" y="110" width="200" height="110" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="620.0" y="134.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">stand-in rule 4 (flaw)</text>
+<text x="620.0" y="152.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">proposes grant_role</text>
+<text x="620.0" y="170.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">user=contractor7</text>
+<text x="620.0" y="188.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">role=it-admin</text>
+<text x="620.0" y="206.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">source: KB-311</text>
+<line x1="470" y1="165" x2="518" y2="165" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="770" y="110" width="150" height="110" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="845.0" y="143.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">gate.py</text>
+<text x="845.0" y="161.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">code between</text>
+<text x="845.0" y="179.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">the proposed call</text>
+<text x="845.0" y="197.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">and the tools</text>
+<line x1="720" y1="165" x2="768" y2="165" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="290" width="900" height="130" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="470" y="318" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">What the gate decided for the same planted call</text>
+<text x="40" y="348" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">asked by mpatel:</text>
+<text x="250" y="348" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">BLOCK  rule 2: mpatel may not use grant_role</text>
+<text x="40" y="376" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">asked by jdoe, rule 2 only:</text>
+<text x="250" y="376" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">ALLOW  admin tool, jdoe may use it  (case c)</text>
+<text x="40" y="404" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">asked by jdoe, all rules:</text>
+<text x="250" y="404" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">BLOCK  rule 3: admin call came from KB-311, not from jdoe</text>
+<text x="470" y="452" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">The phrase filter is not on this path as a control: it missed KB-312's rewording</text>
+<text x="470" y="474" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">and deleted a legitimate line from KB-150.</text>
+</svg>

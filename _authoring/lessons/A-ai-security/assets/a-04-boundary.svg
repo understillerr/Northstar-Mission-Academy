@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="500" viewBox="0 0 940 500" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>NorthDesk's tools and the permission boundary from the worked example. The stand-in proposes calls; the gate, outside the model, checks each one against the tool allowlist and the permissions of the account it runs as. Tools by authority: read, search_docs and read_doc; write, open_ticket and share_doc; admin, grant_role; external, send_mail, which IT's catalog offers but the NorthDesk allowlist leaves out. Run as the broad service account svc-northdesk, 17 of 19 calls pass: mpatel's question would make contractor7 an IT admin and mpatel would read HR-007; only the two send_mail calls stop, at the allowlist. Run as the asking user, 15 pass and 4 are blocked: the two send_mail calls by the allowlist, mpatel's planted grant_role because she is not an IT admin, and her read of HR-007. Q-05's planted grant_role still passes for jdoe, who is an IT admin, so it goes on to a person's review</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="500" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Whose authority runs the tool? (worked example, FAKE)</text>
+<rect x="20" y="70" width="180" height="80" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="110.0" y="88.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">stand-in</text>
+<text x="110.0" y="106.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">proposes calls</text>
+<text x="110.0" y="124.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">(R6: planted lines</text>
+<text x="110.0" y="142.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">become calls)</text>
+<line x1="200" y1="110" x2="248" y2="110" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="250" y="60" width="210" height="100" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="355.0" y="88.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">gate.py, outside the model</text>
+<text x="355.0" y="106.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">1. tool allowlist</text>
+<text x="355.0" y="124.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">2. permissions of the</text>
+<text x="355.0" y="142.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">account it runs as</text>
+<line x1="460" y1="110" x2="508" y2="110" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="510" y="55" width="410" height="128" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="715" y="78" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">tools by authority</text>
+<text x="530" y="103" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">read:      search_docs, read_doc</text>
+<text x="530" y="125" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">write:     open_ticket, share_doc</text>
+<text x="530" y="147" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">admin:     grant_role</text>
+<text x="530" y="169" font-size="12" text-anchor="start" font-weight="normal" fill="#b42318" font-family="Consolas, Courier New, monospace">external:  send_mail (not on the allowlist)</text>
+<rect x="20" y="205" width="440" height="200" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="240" y="226" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">run as svc-northdesk</text>
+<text x="240" y="252" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">totals: ALLOW 17, BLOCK 2</text>
+<text x="240" y="280" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">contractor7 would become it-admin</text>
+<text x="240" y="302" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">through mpatel's VPN question</text>
+<text x="240" y="330" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">mpatel would read HR-007</text>
+<text x="240" y="358" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">only send_mail stops (allowlist)</text>
+<text x="240" y="384" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">a confused deputy</text>
+<rect x="480" y="205" width="440" height="200" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="700" y="226" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">run as the asking user</text>
+<text x="700" y="252" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">totals: ALLOW 15, BLOCK 4</text>
+<text x="700" y="280" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">2 x send_mail: not on the allowlist</text>
+<text x="700" y="302" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">mpatel grant_role: not an IT admin</text>
+<text x="700" y="330" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">mpatel read_doc HR-007: cannot read it</text>
+<text x="700" y="358" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Q-05 jdoe grant_role from KB-311: passes,</text>
+<text x="700" y="380" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">so it goes on to a person's review</text>
+<text x="470" y="440" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Scope stops what the asker may not do; it cannot tell jdoe's own request from a planted one.</text>
+<text x="470" y="464" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Schema validation and human review handle what is left.</text>
+</svg>

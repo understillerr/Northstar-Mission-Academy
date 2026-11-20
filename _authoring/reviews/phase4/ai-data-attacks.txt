@@ -1,0 +1,24 @@
+REVIEW RECORD ai-data-attacks (Lesson A.3, Poisoning, extraction and privacy)
+DATE: 2026-11-20
+CHECK 1: PASS ReversingLabs blog and press release (7z, payload at the start, Picklescan error without flagging, under 24 hours, Picklescan updated, February 6, 2025, proof of concept), NIST AI 100-2 E2025 (March 2025, poisoning kinds, sanitization), OWASP LLM05:2026 and LLM04:2025, Python pickle docs (not secure, find_class, pickletools does not execute), safetensors README, pip --extra-index-url, Mitchell, Shokri, Tramer, Carlini, torch.load weights_only and the PyTorch 2.6 blog (January 29, 2025), SP 800-226 all match
+CHECK 2: PASS 9 of 9 bash blocks match byte for byte in all runs
+CHECK 3: FIXED answers re-derived; section option "Its disagreeing labels all point the same way as partner-feed's" measured partly true in spirit (10 of helpdesk-export's 13 disagreements are phishing reports pulled to vpn, the poison's mirror; 3 are vpn read as access), replaced by "Its disagreeing rows all carry partner-feed's four-word footer" (the 12 footer rows are all partner-feed's); positions quiz 0:8 1:5 2:4 3:4; module test now 1,0,3 (was 1,0,1: question 9 options 1 and 3 swapped)
+CHECK 4: FIXED row 19: the LC_ALL=C comments now read "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC"; measured: every block also matches with LC_ALL=C.UTF-8 and TZ=Asia/Tokyo, so no output depends on either (9 comments); the 14 percent paragraph gives the measured direction of the disagreements; 21 links open; render clean; minutes 85 plausible
+CHECK 5: PASS module check, see ai-in-security-operations.txt
+CHECK 6: PASS row 9 CLOSED: the Mitigations bullet already says "Try it Part 4 shows why" (changed November 17, 2026, PHASE4-LOG line 610) and Part 4 is "Test pseudonymized identifiers"; row 19 (CHECK 4); row 18 style review and S5 items for A.3 (CHECK 3, item 11 is row 9)
+FIXES:
+- A-03-ai-data-attacks.md: the 9 LC_ALL=C comments; the helpdesk-export paragraph adds the measured 10 of 13 and 3 of 13; Sources header re-dated
+- A-03-ai-data-attacks.md: new picture assets/a-03-attack-points.svg (training data, model files, answers, with controls) before Mitigations
+- A-03-ai-data-attacks.quiz.json: section "Data poisoning" question 2 option 3
+- module-test.json: question 9 (pseudonymization) options 1 and 3 swapped
+SOURCES:
+- https://www.reversinglabs.com/blog/rl-identifies-malware-ml-model-hosted-on-hugging-face and the press release (curl)
+- NIST AI 100-2 E2025: csrc page and nvlpubs PDF; SP 800-226: csrc page
+- OWASP raw 2026/final/LLM05_DataModelPoisoning.md; LLM04:2025 page
+- docs.python.org pickle; github safetensors README; pip.pypa.io pip_install; arXiv 1810.03993 and 1610.05820; USENIX Tramer and Carlini pages; docs.pytorch.org torch.load 2.15; pytorch.org PyTorch 2.6 blog
+- helpdesk-export disagreements: measA.sh in WSL2 on run 1's files
+- course facts: the six lessons' captured outputs, from the runs above (wsl-out\run1-*, run2-*, loc-*, run3-*)
+- lesson runs: in Owner's WSL2 (Ubuntu 24.04.5, kernel 6.18.58.1, Python 3.12.3) as learner, A.1 to A.6 in order in one throwaway HOME, twice (runblocksA.py, wslrunA.sh, wslrunA2.sh), and again after the fixes (run3)
+FOR OWNER:
+none
+VERIFY LATER: none

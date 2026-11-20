@@ -1,0 +1,21 @@
+REVIEW RECORD ai-agents (Lesson A.4, Constraining tools and agents)
+DATE: 2026-11-20
+CHECK 1: PASS OWASP 2026 (README: current release published August 4, 2026; resource page dated August 3; LLM00 "What's New" quote; LLM03 root causes, authorization in logic, complete mediation, human-in-the-loop quote, graduated enforcement, hijacked email assistant; LLM01 exact rendered action and approval fatigue), LLM06:2025 page (modified May 5, 2025), the OWASP legacy repo, Hardy (MIT copy and the ACM record via Crossref, SIGOPS OSR 22(4), October 1988), JSON Schema object page, Ollama tool calling and chat, Python re ($ before a final newline, fullmatch), and python3-jsonschema 4.10.3-2ubuntu1 (dpkg in WSL2) all match
+CHECK 2: PASS 9 of 9 bash blocks with captured output match byte for byte in all runs; the sudo line (sudo apt install python3-jsonschema, line 50) was printed, not run: the package is already installed in Owner's WSL2 (dpkg.log September 8, 2026), so it is not a FOR OWNER step; the optional real-model block is under FOR OWNER
+CHECK 3: PASS answers re-derived; distractors checked (KB-220 is labeled internal, so "KB-220 is labeled restricted" is false); positions quiz 0:9 1:4 2:4 3:4; module test 3,0,2
+CHECK 4: FIXED row 19: the LC_ALL=C comments now read "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC"; measured: every block also matches with LC_ALL=C.UTF-8 and TZ=Asia/Tokyo, so no output depends on either (5 comments); 18 links open; render clean; minutes 85 plausible
+CHECK 5: PASS module check, see ai-in-security-operations.txt
+CHECK 6: PASS row 19 (CHECK 4); row 18 style review and S5 items for A.4 (CHECK 3); no ATT&CK or ATLAS ID
+FIXES:
+- A-04-ai-agents.md: the 5 LC_ALL=C comments; Sources header re-dated
+- A-04-ai-agents.md: new picture assets/a-04-boundary.svg (the two runs, as svc-northdesk and as the asking user) before the first Check your understanding
+SOURCES:
+- OWASP raw README, 2026/final/LLM00_Preface.md, LLM01, LLM03; genai.owasp.org resource page and LLM06:2025 page; OWASP/www-project README
+- Hardy: https://css.csail.mit.edu/6.5660/2011/readings/confused-deputy.html and api.crossref.org/works/10.1145/54289.871709
+- json-schema.org object page; docs.ollama.com capabilities/tool-calling and api/chat; docs.python.org re
+- dpkg -l python3-jsonschema and /var/log/dpkg.log in WSL2
+- course facts: the six lessons' captured outputs, from the runs above (wsl-out\run1-*, run2-*, loc-*, run3-*)
+- lesson runs: in Owner's WSL2 (Ubuntu 24.04.5, kernel 6.18.58.1, Python 3.12.3) as learner, A.1 to A.6 in order in one throwaway HOME, twice (runblocksA.py, wslrunA.sh, wslrunA2.sh), and again after the fixes (run3)
+FOR OWNER:
+- (optional) the "Run it against a real model" section (nd_model.py, two runs of five requests): needs Ollama and qwen3:4b (install script with sudo, 2.5 GB download); prints counts only, no fixed output; this machine has no Ollama, so the block stopped at its own "ollama not found: install it first" check before any request. Your word that you skip it closes it.
+VERIFY LATER: none
