@@ -267,7 +267,7 @@
       {
         "type": "self",
         "prompt": "Write your three-line answer to PIR-1.",
-        "expected": "Line 1 gives the two judgments' likelihoods with their ICD 203 words and ranges; line 2 gives the two confidence levels and their basis; line 3 gives the recommendation on extending C1. All three print ok.",
+        "expected": "Model (the lesson's answer.txt). Line 1: We assess that it is likely (55-80%) that the account-verify campaign will send Northstar staff new lookalike domains before November 20, and very unlikely (05-20%) that its operators will regain access to portal01 through the VPN while C1 is in place. Line 2: We have moderate confidence in the first judgment and low confidence in the second, because one RSX member's telemetry supports the first and the only warning about Northstar-type portals (R7) is unsourced. Line 3: We recommend keeping C1 in place past November 20 and reviewing it when RSX says who reported R7. All three lines print ok in the lint.",
         "explanation": "If a MIXES line appears, move one of the words into its own sentence on its own line."
       }
     ]

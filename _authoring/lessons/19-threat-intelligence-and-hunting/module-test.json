@@ -5,12 +5,12 @@
       "type": "choice",
       "prompt": "Why does a requirement's answer date sit before the decision date?",
       "options": [
-        "The decision needs time to carry out",
         "Reports always arrive two days late",
         "The decider is away on the decision date",
-        "Sources only publish on weekdays"
+        "Sources only publish on weekdays",
+        "The decision needs time to carry out"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "An answer on the decision day leaves no time to act on it.",
       "lesson": "threat-intelligence"
     },
@@ -110,11 +110,11 @@
       "prompt": "db01 has Sysmon on all 8 days but no task-creation auditing. What can't it show?",
       "options": [
         "A task that ran PowerShell",
-        "A task created but never run",
         "A task run by SYSTEM",
-        "A task run every 30 minutes"
+        "A task run every 30 minutes",
+        "A task created but never run"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "There's no 4698 event to find.",
       "lesson": "threat-hunting"
     },

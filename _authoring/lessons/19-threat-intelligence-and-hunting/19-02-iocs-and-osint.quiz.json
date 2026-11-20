@@ -21,7 +21,7 @@
           "Addresses under seven days old can't be blocked under the policy",
           "4,211 domains resolve to it, so a block would break unrelated sites",
           "It comes from a TLP:RED report, so it can't be used at all",
-          "It is a documentation address, so no traffic can reach it"
+          "Its 30-day lifetime for addresses ran out before November 9"
         ],
         "answer": 1,
         "explanation": "It stays an alert, and an analyst reviews each hit with that context."

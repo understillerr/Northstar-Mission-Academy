@@ -78,7 +78,7 @@
       },
       {
         "type": "choice",
-        "prompt": "For T1059.001, which PowerShell event records the text of the code it runs?",
+        "prompt": "For T1059.001, which PowerShell event is script block logging, the record of each script block PowerShell runs?",
         "options": [
           "4103",
           "400",

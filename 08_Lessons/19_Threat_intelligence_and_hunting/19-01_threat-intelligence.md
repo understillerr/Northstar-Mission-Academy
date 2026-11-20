@@ -241,6 +241,10 @@ Three of the six relevant items are technical and go to tools, not people. R3, t
 
 The level comes straight from each item's `kind` through the `LEVELS` table, and a kind the table doesn't list stops the script with a `KeyError`. That's a teaching shortcut. The analyst typed each kind by hand, and in real work you decide the level from what the item says and who can act on it, so one item can feed two levels: R2's addresses go to tools, and the conclusion drawn from them goes to pwalsh.
 
+The picture puts the three verdicts on the cycle, with where each one sends the next piece of work.
+
+![The five steps of the intelligence cycle in a loop: requirements, collection, analysis, production and dissemination, and evaluation, which feeds the next round. Below them, the three verdicts Northstar's deciders gave on November 12: PIR-1 partial, so jlee asks RSX who reported R7 and searches proxy and mail logs, which is collection again; PIR-2 answered, so jlee starts a hunt for scheduled tasks that run PowerShell every 30 minutes; PIR-3 unanswered, so the LIMS vendor's advisories and RSX's LIMS channel become collection sources](assets/19-01-cycle.svg)
+
 The feedback is where the cycle earns its keep. PIR-2 was answered, and its next step is a hunt: the requirement turned into work. PIR-1 was only partly answered. pwalsh won't extend a control on a warning with no named source, so the next step goes back to collection, asking RSX where R7 came from. PIR-3 produced a collection plan, three days late. None of these outcomes is a failure. They're the evaluation step working: each decider said what they still need, and the next round of collection is aimed at it.
 
 ### Check your understanding
@@ -256,7 +260,7 @@ pwalsh asked a fair question: who said R7? Every item in the report came from so
 
 ### Grading sources and information separately
 
-The **Admiralty Code** is a two-part rating that grades a source's reliability from A (completely reliable) to F (reliability cannot be judged) and the information's credibility from 1 (confirmed by other sources) to 6 (truth cannot be judged). It's also called the NATO system. The U.S. Army's FM 2-22.3 prints the same matrix with shorter labels: A is "Reliable", 1 is "Confirmed", 4 is "Doubtfully true", and F and 6 are both "Cannot be judged". This lesson uses the wording of MISP's taxonomy, which the script prints. The two parts are deliberately separate: a usually reliable source can pass on something doubtful, and an unknown source can report something you can confirm yourself.
+The **Admiralty Code** is a two-part rating that grades a source's reliability from A (completely reliable) to F (reliability cannot be judged) and the information's credibility from 1 (confirmed by other sources) to 6 (truth cannot be judged). It's also called the NATO system, and the U.S. Army prints the same matrix in Appendix B of its manual FM 2-22.3. This lesson uses the wording of MISP's taxonomy, which the script prints. The two parts are deliberately separate: a usually reliable source can pass on something doubtful, and an unknown source can report something you can confirm yourself.
 
 "Confirmed by other sources" means independent sources. **Circular reporting** is when several reports that seem to confirm each other all trace back to the same original source, so the apparent corroboration is one source counted several times. It happens constantly in threat reporting: a vendor blog appears, news sites write it up, a sharing group cites the news sites, and a later report cites the sharing group.
 
@@ -666,7 +670,7 @@ Sources and facts checked as of November 6, 2026.
 - MWR InfoSecurity with CPNI and CERT-UK, David Chismon and Martyn Ruks, [Threat Intelligence: Collecting, Analysing, Evaluating](https://www.ismsforum.es/ficheros/descargas/threat-intelligence--collecting-analysing.pdf) (2015, mirror copy; the original publisher's site no longer hosts it): requirements as the cornerstone, the five-step cycle, the four subtypes and their consumers, and the short life of technical intelligence.
 - Office of the Director of National Intelligence, [ICD 203, Analytic Standards](https://archive.dni.gov/files/documents/ICD/ICD-203.pdf) (signed January 2, 2015; technical amendment January 21, 2022): expressing likelihood and confidence separately, the seven likelihood terms and ranges, and describing source quality.
 - MISP Project, [misp-taxonomies](https://github.com/MISP/misp-taxonomies): `admiralty-scale` and `estimative-language` machine tags (downloaded November 6, 2026; hashes printed in the lesson).
-- U.S. Army, [FM 2-22.3, Human Intelligence Collector Operations](https://irp.fas.org/doddir/army/fm2-22-3.pdf) (September 6, 2006): Appendix B, Source and Information Reliability Matrix: Tables B-1 and B-2 give the A to F and 1 to 6 definitions, with short labels that differ slightly from MISP's (A "Reliable", 1 "Confirmed", 4 "Doubtfully True", F and 6 "Cannot Be Judged").
+- U.S. Army, [FM 2-22.3, Human Intelligence Collector Operations](https://irp.fas.org/doddir/army/fm2-22-3.pdf) (September 6, 2006): Appendix B, Source and Information Reliability Matrix. The FUSION 2010 paper above notes that this appendix prints the same A to F and 1 to 6 matrix, and MISP's `admiralty-scale` taxonomy names the manual as its reference.
 
 ---
 

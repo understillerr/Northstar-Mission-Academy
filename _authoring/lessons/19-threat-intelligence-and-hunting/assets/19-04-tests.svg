@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="430" viewBox="0 0 940 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Four test runs from this lesson, each with the count it printed. rule-v1, the hunt query as Sigma: one sample failed, the approved InvSync run on lab-02, and the backtest would have alerted 744 times, 692 for the approved task and 52 for PortalSync. rule-v2, with the exception scoped to lab-01 to lab-04 and the exact command line: no sample failed and 52 alerts, all PortalSync, in the teaching evaluator. In the real SQLite backend the teaching form fails a sample and lets all 692 approved runs alert again, while rule-v2-backend.yml, with the command's backslashes doubled, passes every sample and alerts 52 times. That doubled form is the one to deploy, and it still cannot see ws09 after November 5</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="430" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">From hunt query to deployable rule: four test runs, hunt week November 2 to 9</text>
+<text x="200" y="64" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Rule</text>
+<text x="470" y="64" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">7 samples</text>
+<text x="735" y="64" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Hunt week, 2,309 events</text>
+<text x="30" y="98" font-size="13" text-anchor="start" font-weight="bold" fill="#475467">teaching evaluator (sigmatest.py)</text>
+<rect x="30" y="110" width="340" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="200.0" y="138.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">rule-v1.yml: hunt query as Sigma</text>
+<line x1="370" y1="133" x2="382" y2="133" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="385" y="110" width="170" height="46" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="470.0" y="138.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">1 failed: InvSync on lab-02</text>
+<line x1="555" y1="133" x2="567" y2="133" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="570" y="110" width="340" height="46" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="740.0" y="138.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">744 alerts: 692 approved, 52 PortalSync</text>
+<rect x="30" y="168" width="340" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="200.0" y="196.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">rule-v2.yml: exception for CHG-2026-311</text>
+<line x1="370" y1="191" x2="382" y2="191" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="385" y="168" width="170" height="46" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="470.0" y="196.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">0 failed</text>
+<line x1="555" y1="191" x2="567" y2="191" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="570" y="168" width="340" height="46" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="740.0" y="196.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">52 alerts, all PortalSync</text>
+<text x="30" y="244" font-size="13" text-anchor="start" font-weight="bold" fill="#475467">real SQLite backend (sigmasql.py)</text>
+<rect x="30" y="256" width="340" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="200.0" y="284.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">rule-v2.yml: teaching form</text>
+<line x1="370" y1="279" x2="382" y2="279" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="385" y="256" width="170" height="46" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="470.0" y="284.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">1 failed: InvSync on lab-02</text>
+<line x1="555" y1="279" x2="567" y2="279" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="570" y="256" width="340" height="46" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="740.0" y="284.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">744 alerts: the 692 come back</text>
+<rect x="30" y="314" width="340" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="200.0" y="342.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">rule-v2-backend.yml: backslashes doubled</text>
+<line x1="370" y1="337" x2="382" y2="337" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="385" y="314" width="170" height="46" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="470.0" y="342.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">0 failed</text>
+<line x1="555" y1="337" x2="567" y2="337" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="570" y="314" width="340" height="46" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="740.0" y="342.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">52 alerts: deploy this form</text>
+<text x="470" y="392" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Exception = the four lab laptops AND the exact command line. One alert per run: group by host and command in the SIEM.</text>
+<text x="470" y="410" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">The backtest inherits the hunt's gaps: no process events from ws09 after November 5, so the rule could not fire there.</text>
+</svg>

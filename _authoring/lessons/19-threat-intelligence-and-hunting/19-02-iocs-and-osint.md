@@ -492,6 +492,10 @@ python3 pyramid.py
 ATT&CK v20.0: 193 groups, software and campaigns are recorded using T1053.005
 ```
 
+The picture stacks the report's items on Bianco's six levels, where `pyramid.py` placed them.
+
+![David Bianco's Pyramid of Pain with RSX-2026-114's items placed by pyramid.py, from the bottom: hash values, I5, the SHA-256 of the lab stand-in script; IP addresses, I1, I2 and I4; domain names, I3, the lookalike portal domain; network and host artifacts, I6, the path /portal/img/thumb.aspx; tools, nothing in this report; and at the top, TTPs, R3, ATT&CK T1053.005 Scheduled Task, which ATT&CK v20.0 records 193 groups, software and campaigns using. The higher the level, the more it costs the attacker to change](assets/19-02-pyramid.svg)
+
 Everything except R3 sits in the bottom four levels. R3, a scheduled task that runs PowerShell every 30 minutes, is T1053.005, and ATT&CK records 193 groups, software and campaigns using it. That number cuts both ways. The technique is common, so a detection for it will see legitimate scheduled tasks and needs care. And because it's common, a good detection protects against far more than one campaign. jlee's best use of the report is to hunt for the behavior in Northstar's own data, which is [Hypothesis-driven hunting](lesson:threat-hunting).
 
 The report has nothing at the Tools level. That's a gap in the report, not evidence that no tools were used.

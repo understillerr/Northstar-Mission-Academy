@@ -59,7 +59,7 @@ The samples, task files, rules' owners and Northstar's control status are made u
 
 ### The problem
 
-Lesson 19.3's hunt left a lead on ws09 and a behavior worth watching for: PowerShell started by Task Scheduler. jlee could save the hunt query and schedule it. On the hunt week, that query returned 744 rows, almost all of them jdoe's approved inventory task. An alert that fires 692 times a week on something approved won't be read for long.
+Lesson 19.3's hunt left a lead on ws09 and a behavior worth watching for: PowerShell started by Task Scheduler. jlee could save the hunt query and schedule it. On the hunt week, that query matched 744 process events (it grouped them into five rows), almost all of them runs of jdoe's approved inventory task. An alert that fires 692 times a week on something approved won't be read for long.
 
 ### What changes
 
@@ -324,6 +324,10 @@ rule-v2-backend.yml, hunt week would have alerted on:
 ```
 
 **In a real backend the teaching form is the broken one.** `rule-v2.yml` fails a sample, the approved InvSync run on lab-02, and the backtest shows all 692 approved runs coming back. `rule-v2-backend.yml` passes every sample and alerts only on PortalSync's 52 runs, the same count the teaching evaluator gave for the teaching form. The converted SQL also shows how the exception became `NOT COALESCE(..., 0)`: in SQL a comparison on a missing value gives NULL, which is neither true nor false, and `COALESCE` turns that NULL into false so `NOT` still works on events that lack a field. Run your rules through the backend you deploy to, or one built on the same library, before they ship.
+
+The picture lines up this lesson's four test runs so far, each with the count it printed.
+
+![Four test runs from this lesson, each with the count it printed. rule-v1, the hunt query as Sigma: one sample failed, the approved InvSync run on lab-02, and the backtest would have alerted 744 times, 692 for the approved task and 52 for PortalSync. rule-v2, with the exception scoped to lab-01 to lab-04 and the exact command line: no sample failed and 52 alerts, all PortalSync, in the teaching evaluator. In the real SQLite backend the teaching form fails a sample and lets all 692 approved runs alert again, while rule-v2-backend.yml, with the command's backslashes doubled, passes every sample and alerts 52 times. That doubled form is the one to deploy, and it still cannot see ws09 after November 5](assets/19-04-tests.svg)
 
 ### Worked example: the same behavior at another layer
 

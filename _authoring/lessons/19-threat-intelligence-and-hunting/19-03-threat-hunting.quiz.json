@@ -80,7 +80,7 @@
     "Negative results and alternatives": [
       {
         "type": "choice",
-        "prompt": "Which negative result for ws14 is trustworthy?",
+        "prompt": "A negative result means something only with the coverage behind it. Which result for ws14 is trustworthy?",
         "options": [
           "None found from November 2 to 9, with Sysmon and task-creation auditing on all 8 days",
           "None found on ws14, which shows the host is clean of scheduled-task persistence",
@@ -274,7 +274,7 @@
         "type": "choice",
         "prompt": "Why can't files02 test the hypothesis?",
         "options": [
-          "It had no Sysmon",
+          "It was away",
           "It was rebuilt",
           "It sent no logs",
           "It runs Linux"

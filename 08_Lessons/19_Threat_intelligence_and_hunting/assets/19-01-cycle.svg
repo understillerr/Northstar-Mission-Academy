@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="430" viewBox="0 0 940 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The five steps of the intelligence cycle in a loop: requirements, collection, analysis, production and dissemination, and evaluation, which feeds the next round. Below them, the three verdicts Northstar's deciders gave on November 12: PIR-1 partial, so jlee asks RSX who reported R7 and searches proxy and mail logs, which is collection again; PIR-2 answered, so jlee starts a hunt for scheduled tasks that run PowerShell every 30 minutes; PIR-3 unanswered, so the LIMS vendor's advisories and RSX's LIMS channel become collection sources</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="430" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">The cycle closes at evaluation: three verdicts on RSX-2026-114, November 12</text>
+<rect x="20" y="62" width="164" height="58" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="102.0" y="96.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">Requirements</text>
+<line x1="184" y1="91" x2="204" y2="91" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="204" y="62" width="164" height="58" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="286.0" y="96.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">Collection</text>
+<line x1="368" y1="91" x2="388" y2="91" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="388" y="62" width="164" height="58" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="470.0" y="96.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">Analysis</text>
+<line x1="552" y1="91" x2="572" y2="91" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="572" y="62" width="164" height="58" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="654.0" y="87.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">Production and</text>
+<text x="654.0" y="105.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">dissemination</text>
+<line x1="736" y1="91" x2="756" y2="91" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="756" y="62" width="164" height="58" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="838.0" y="96.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">Evaluation</text>
+<line x1="102" y1="150" x2="102" y2="122" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="838" y1="122" x2="838" y2="150" stroke="#344054" stroke-width="2"/>
+<line x1="838" y1="150" x2="102" y2="150" stroke="#344054" stroke-width="2"/>
+<text x="470" y="143" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">evaluation feeds the next round</text>
+<text x="20" y="172" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">What each decider said at evaluation, and where the next work goes:</text>
+<rect x="20" y="184" width="610" height="62" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="325.0" y="202.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">PIR-1 PARTIAL (pwalsh)</text>
+<text x="325.0" y="220.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">R7 names no source, so it can't justify extending C1</text>
+<text x="325.0" y="238.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">next: ask RSX who reported R7; search proxy and mail logs</text>
+<text x="645" y="220" font-size="13" text-anchor="start" font-weight="bold" fill="#b54708">back to collection</text>
+<rect x="20" y="260" width="610" height="62" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="325.0" y="278.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">PIR-2 ANSWERED (jlee)</text>
+<text x="325.0" y="296.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">R3 describes a behavior we can look for in our own telemetry</text>
+<text x="325.0" y="314.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">next: a hunt for scheduled tasks running PowerShell every 30 minutes</text>
+<text x="645" y="296" font-size="13" text-anchor="start" font-weight="bold" fill="#067647">turned into work: Lesson 19.3</text>
+<rect x="20" y="336" width="610" height="62" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="325.0" y="354.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">PIR-3 UNANSWERED (dana)</text>
+<text x="325.0" y="372.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">nothing was collected</text>
+<text x="325.0" y="390.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">next: LIMS vendor advisories and RSX's LIMS channel as sources</text>
+<text x="645" y="372" font-size="13" text-anchor="start" font-weight="bold" fill="#b42318">a collection plan, three days late</text>
+<text x="470" y="418" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">Each verdict says what the decider still needs, and the next round of collection is aimed at it.</text>
+</svg>

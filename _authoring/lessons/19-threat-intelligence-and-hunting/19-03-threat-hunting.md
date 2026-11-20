@@ -395,6 +395,10 @@ Read it host by host:
 - db01 and lt-12 are partial: not found, with named gaps.
 - files02 can't test this Windows hypothesis at all.
 
+The picture puts the hunt's steps in order, with the record's eleven verdicts and the work they produced.
+
+![The hunt in order: an ABLE hypothesis for R3's behavior; two queries, tested first on the known PortalSync task on portal01; coverage per host from the coverage table; then the record's eleven verdicts: FOUND, KNOWN on portal01; FOUND, EXPLAINED on lab-01 to lab-04 by CHG-2026-311; LEAD on ws09; NOT FOUND on ws14 and ws21; NOT FOUND, PARTIAL on db01 and lt-12; NOT OBSERVABLE on files02. The work it produced goes back into the next hunt: triage the ws09 lead, restore Sysmon on ws09, audit task creation on db01, collect lt-12, fix files02's auditd, and turn the behavior into a detection](assets/19-03-loop.svg)
+
 There's also a limit no single host shows. Event 4698 records creation, so a task created before November 2 is invisible to the first query. Only the process query covers older tasks, and only where Sysmon was running. The hunt's statement to pwalsh has to carry both limits.
 
 The hunt also produced work beyond the lead: restore Sysmon on ws09, enable task-creation auditing on db01, collect lt-12 when it's back, and fix files02's auditd. Those make the next hunt better whether or not ws09 turns out to be malicious. And if the behavior is worth hunting once, it's probably worth an alert, which is [From hunt to detection](lesson:hunt-to-detection).
