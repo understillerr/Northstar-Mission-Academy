@@ -34,7 +34,7 @@ sudo apt install clang
 sudo apt install python3-venv
 ```
 
-The next two commands change only your home folder (they make `~/semgrep-venv`), but they need internet and download about 375 MB. The pin installs the Semgrep version this lesson was tested with; PyPI had 1.185.0 on November 13, 2026.
+The next two commands change only your home folder (they make `~/semgrep-venv`), but they need internet, download about 90 MB and take about 350 MB of disk once installed. The pin installs the Semgrep version this lesson was tested with; PyPI had 1.186.0 on November 19, 2026.
 
 ```
 python3 -m venv ~/semgrep-venv
@@ -303,6 +303,10 @@ Read the three verdicts with their limits:
 
 The matcher also refuses version strings it can't order correctly, which matters in the Try it. Its test is `re.fullmatch(r'\d+\.\d+\.\d+', ...)`: the whole version must be three groups of digits separated by dots. Anything else, such as `2.32.0rc1`, `2.32.0.post1`, a local version like `2.31.0+ns1` or a two-part `2.32`, gets `UNSUPPORTED version; manual review`. A supported version becomes a tuple of integers, and Python compares tuples item by item, so `(2, 31, 0)` sorts before `(2, 32, 0)`. Real Python packages are ordered by PEP 440, the Python packaging standard for version numbers, not by splitting on dots, and a careless comparison is a silent false negative. The inventory's `ecosystem` field says which package world a name belongs to: `PyPI` is the Python Package Index, and the same name can mean a different package in another ecosystem.
 
+The picture sets the three families side by side, with what each found in this lesson and what it can't see.
+
+![Three columns for the three testing families in this lesson. SAST reads code without running it: Clang's analyzer found a null dereference on count.c line 3 and Semgrep found verify=False on sample.py line 6, but neither sees the installed Requests version. DAST sends requests to the running service on 127.0.0.1: the old handler accepted 0 and 101 and failed 2 of 5 cases, the fixed one passed all 5, but it only covers the inputs it sends. SCA compares an inventory with advisory data: requests 2.31.0 is in the affected range of GHSA-9wx4-h78v-vm56, 2.32.0 is outside it, and the internal helper is not assessed](assets/20-03-families.svg)
+
 ### Check your understanding
 
 1. The fixed handler passed all five dynamic tests, and a corrected C function produces no analyzer output (you'll see that in Part 1 of the Try it). Why isn't that proof the export change is secure?
@@ -496,7 +500,7 @@ If it differs: a `FileNotFoundError` means `advisory.json` is missing, so rerun 
 
 ## Sources and further reading
 
-Sources and facts checked as of November 13, 2026.
+Sources and facts checked as of November 13, 2026 (Semgrep's size and newest version on November 19, 2026).
 
 - Python Software Foundation, [Requests advisory GHSA-9wx4-h78v-vm56](https://github.com/psf/requests/security/advisories/GHSA-9wx4-h78v-vm56) (May 20, 2024): affected versions before 2.32.0, the `Session` and `verify=False` behavior, and the recommended upgrade and workarounds.
 - OSV, [GHSA-9wx4-h78v-vm56 record](https://api.osv.dev/v1/vulns/GHSA-9wx4-h78v-vm56) (downloaded November 6, 2026, file SHA-256 07a0249f7b5b44ffde672d5a117b004317a1664a81099ad5827f08d4a4154354; downloaded again November 8, 2026 with the same content in a different key order, file SHA-256 90d6e56f2f5cf3400fd612940b9d471cf38f27e19c3c8a939434d86627f4e7f6; sorted-content SHA-256 d7087a1eaa73a35a525a245b04314d07e4904467b26832826ed0d5a67ef2fb92 on both days) and [OSV API](https://google.github.io/osv.dev/api/): the record used by the matcher and the endpoint that served it.
@@ -506,6 +510,7 @@ Sources and facts checked as of November 13, 2026.
 - ZAP, [Active Scan](https://www.zaproxy.org/docs/desktop/start/features/ascan/): active scanning uses known attacks, is an attack on its targets, and shouldn't be used on applications you don't own. ZAP was not installed or run here.
 - Semgrep, [Running rules](https://docs.semgrep.dev/running-rules) and [Semgrep metrics](https://docs.semgrep.dev/metrics) (checked November 8, 2026): `semgrep scan --config` with a local rule file; with `--metrics=off` metrics are never sent, and by default (`auto`) they're sent only when rules are pulled from the Semgrep Registry or the user is logged in, so not for a local rule file alone. Semgrep 1.184.0 was run here with one local rule; no registry rules were used.
 - Semgrep, [Pattern syntax](https://docs.semgrep.dev/writing-rules/pattern-syntax) and [CLI reference](https://docs.semgrep.dev/cli-reference): metavariables, the `...` ellipsis in call arguments, and `--error`, which exits 1 when there are findings.
+- PyPI, [semgrep JSON metadata](https://pypi.org/pypi/semgrep/json) (checked November 19, 2026): 1.186.0 the newest release; `pip download` of 1.184.0 and its dependencies for Python 3.12 on 64-bit Linux came to about 88 MB, and an installed environment to about 343 MB (measured with Python 3.13).
 - PyPI, [requests JSON metadata](https://pypi.org/pypi/requests/json) (checked November 13, 2026): 2.32.0 and 2.32.1 yanked with the reason "Yanked due to conflicts with CVE-2024-35195 mitigation"; 2.32.2 not yanked.
 - Python Enhancement Proposals, [PEP 592, Adding "Yank" Support to the Simple API](https://peps.python.org/pep-0592/): installers ignore yanked releases when a non-yanked version satisfies the request; an exact `==` pin can still select one.
 - Python Software Foundation, [Requests advisory GHSA-9hjg-9r4m-mvj7](https://github.com/psf/requests/security/advisories/GHSA-9hjg-9r4m-mvj7) (June 9, 2025): `.netrc` credentials leaked with crafted URLs; affected before 2.32.4, fixed in 2.32.4.

@@ -238,6 +238,10 @@ access: WRITE bytes: 10
 
 `north` fits and prints normally. `northstar` is nine data bytes plus the terminator; the sanitizer reports a ten-byte write and a stack-buffer-overflow. That write size describes the intercepted copy operation, not ten bytes beyond the buffer. The test shows an invalid write. It does not establish control-flow takeover, code execution or a remotely reachable vulnerability.
 
+The picture lays both labels over the eight bytes of `label`, with each terminator counted.
+
+![The eight bytes of the stack buffer label, numbered 0 to 7, with two copies drawn over them. north is five data bytes plus the terminator, six bytes, and fits with two bytes to spare. northstar is nine data bytes plus the terminator, ten bytes: the first eight fill label and the last two, r and the terminator, land in bytes 8 and 9, past its end. AddressSanitizer reports a stack-buffer-overflow with WRITE of size 10: the size of the whole copy, not ten bytes beyond the buffer](assets/20-02-overflow.svg)
+
 Read the saved `overflow.stderr.txt` in your own lab to inspect the full context. Its exact addresses are not important to the repair. The important evidence is the destination size, the source length, the operation and the diagnostic. Preserve the original failing input as a regression case so a future refactor can be checked against the same boundary.
 
 ### Worked example: reject before copying

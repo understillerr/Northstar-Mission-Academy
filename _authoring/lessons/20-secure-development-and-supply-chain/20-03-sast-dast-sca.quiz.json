@@ -56,7 +56,7 @@
     "Part 1: Run the analyzer on a corrected function": [
       {
         "type": "choice",
-        "prompt": "What does the block print?",
+        "prompt": "With Clang installed, what does the block print?",
         "options": [
           "fixed diagnostic bytes: 0",
           "fixed diagnostic bytes: 1",
@@ -167,7 +167,7 @@
     "Part 4: Write the triage note for `requests 2.31.0`": [
       {
         "type": "fill",
-        "prompt": "Which CVE is in the advisory's aliases?",
+        "prompt": "In the course's run, which CVE is in the advisory's aliases?",
         "accepted": [
           "CVE-2024-35195",
           "2024-35195"

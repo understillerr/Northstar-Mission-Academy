@@ -204,7 +204,7 @@ An RSX training partner reports unexpected export counts. jlee has a passing loc
 
 ### Keep the report connected to the fix
 
-**Coordinated vulnerability disclosure** is communication among relevant parties to investigate a vulnerability, prepare remediation and coordinate publication of useful information. A receiving team needs a monitored contact, enough reproduction detail, an owner and an update plan. Publication timing depends on the case and the participants. Many researchers and programs set a deadline of their own (Google Project Zero, for example, generally gives vendors 90 days), but no single deadline applies to every case, and this lab uses none.
+**Coordinated vulnerability disclosure** is communication among relevant parties to investigate a vulnerability, prepare remediation and coordinate publication of useful information. A receiving team needs a monitored contact, enough reproduction detail, an owner and an update plan. Publication timing depends on the case and the participants. Many researchers and programs set a deadline of their own (Google Project Zero, for example, publishes details 90 days after it notifies a vendor, and its policy page says it plans to shorten that to 60 days on February 2, 2027), but no single deadline applies to every case, and this lab uses none.
 
 Keep sensitive reproduction material out of public tickets and broad collaboration channels. Use synthetic data where possible, record affected and corrected versions precisely, and agree how the reporter can confirm the fix. An acknowledgement is not a fix, and a fix is not evidence that every affected deployment updated. The release and operational owners need to close that last gap.
 
@@ -298,6 +298,10 @@ gate: BLOCK
 ```
 
 REQ-1 is recorded as passing, but REQ-2 and REQ-3 still block the release. The ticket says ready for review, not approved or deployed. Its evidence field names the test command; a real review would also need the precise revision and retained results. Those limitations matter because this simple checker would believe a manually edited `pass` string.
+
+The picture follows REQ-1 through this lesson's worked examples, from the requirement to the gate's verdict.
+
+![One requirement, REQ-1, followed through the lesson's worked examples: written with owner jlee and test count-boundaries; the nine test cases fail 5 of 9 on old_count and 0 of 9 on export_count; ticket DEV-20 is ready for review with dana as reviewer and excludes authorization, production deployment and recovery rehearsal; the gate then records REQ-1 as a recorded pass but still blocks on REQ-2 and REQ-3, so the gate says BLOCK; and report RSX-DEV-20 stays open: fix tested locally, release pending](assets/20-01-gate.svg)
 
 ### Check your understanding
 
@@ -601,11 +605,12 @@ If it differs: if your draft says "fixed", "resolved" or "closed", reread the re
 
 ## Sources and further reading
 
-Sources and facts checked as of November 6, 2026 (the SSDF draft status on November 13, 2026). Real public standards and advisories are separate from the fictional Northstar exercise.
+Sources and facts checked as of November 6, 2026 (the SSDF draft status and Project Zero's policy on November 19, 2026). Real public standards and advisories are separate from the fictional Northstar exercise.
 
 - OpenSSL, [Security advisory, April 7, 2014](https://openssl-library.org/news/secadv/20140407.txt): missing heartbeat bounds check and remediation.
-- NIST, [SP 800-218, SSDF version 1.1](https://csrc.nist.gov/pubs/sp/800/218/final) (February 2022): integrating secure development practices into a lifecycle. SP 800-218 Rev. 1 (SSDF version 1.2) was still an [initial public draft](https://csrc.nist.gov/pubs/sp/800/218/r1/ipd) on November 13, 2026 (published December 17, 2025; comments closed January 30, 2026); recheck practice IDs when it is final.
+- NIST, [SP 800-218, SSDF version 1.1](https://csrc.nist.gov/pubs/sp/800/218/final) (February 2022): integrating secure development practices into a lifecycle. SP 800-218 Rev. 1 (SSDF version 1.2) was still an [initial public draft](https://csrc.nist.gov/pubs/sp/800/218/r1/ipd) on November 19, 2026 (published December 17, 2025; comments closed January 30, 2026); recheck practice IDs when it is final.
 - OWASP, [Secure Code Review Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html): contextual review of code and changes.
+- Google Project Zero, [Vulnerability Disclosure Policy](https://googleprojectzero.blogspot.com/p/vulnerability-disclosure-policy.html) (checked November 19, 2026): a "Full 90" policy, with a planned move to "Full 60" on February 2, 2027.
 - OWASP, [Vulnerability Disclosure Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Vulnerability_Disclosure_Cheat_Sheet.html): reporting channels, coordination and communication.
 - OWASP, [ASVS overview](https://asvs.owasp.org/) and [version 5.0.0 CSV](https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv): versioned requirements; CSV fetched and SHA-256 verified in the VM.
 - OWASP, [What is the ASVS? (ASVS 5.0.0)](https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/en/0x03-What-is-the-ASVS.md): the three levels and the recommended `v<version>-` reference format.

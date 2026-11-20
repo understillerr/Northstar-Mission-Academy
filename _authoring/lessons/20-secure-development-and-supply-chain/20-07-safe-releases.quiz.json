@@ -42,7 +42,7 @@
     "Release notes and change records": [
       {
         "type": "choice",
-        "prompt": "Which two commit lines would an operator most need explained?",
+        "prompt": "Which two commit lines would an operator most need explained, because their one-line subjects hide what breaks?",
         "options": [
           "The log field rename and the column rename",
           "The row clamp and the fix comment",

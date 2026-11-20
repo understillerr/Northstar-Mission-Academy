@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="430" viewBox="0 0 940 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The five commits the worked examples made, oldest first. b296f5b Add export helper commits .env with the fake token. 5fa107a Ignore .env adds the ignore rule, but .env is already tracked and still holds the token. 34f6691 Stop tracking .env removes it from the index; the file stays on disk. 4fe2717 Add settings without the token is the clean version after the pre-commit hook blocked settings.ini. f9c77d7 Add notes used --no-verify, so the hook never ran and notes.txt holds the token. git grep finds the token in b296f5b and 5fa107a; gitleaks with the Northstar rule reports the two commits that added it, b296f5b and f9c77d7</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="430" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">export-repo history: where the fake token sits, and which control saw it</text>
+<rect x="20" y="56" width="164" height="96" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="102.0" y="91.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">b296f5b</text>
+<text x="102.0" y="109.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Add export helper</text>
+<text x="102.0" y="127.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">.env with the token</text>
+<line x1="184" y1="104" x2="204" y2="104" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="204" y="56" width="164" height="96" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="286.0" y="91.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">5fa107a</text>
+<text x="286.0" y="109.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Ignore .env</text>
+<text x="286.0" y="127.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">.env still tracked: token</text>
+<line x1="368" y1="104" x2="388" y2="104" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="388" y="56" width="164" height="96" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="470.0" y="91.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">34f6691</text>
+<text x="470.0" y="109.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Stop tracking .env</text>
+<text x="470.0" y="127.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">no token in the commit</text>
+<line x1="552" y1="104" x2="572" y2="104" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="572" y="56" width="164" height="96" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="654.0" y="82.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">4fe2717</text>
+<text x="654.0" y="100.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Add settings without</text>
+<text x="654.0" y="118.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">the token (hook blocked</text>
+<text x="654.0" y="136.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">the first try)</text>
+<line x1="736" y1="104" x2="756" y2="104" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="756" y="56" width="164" height="96" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="838.0" y="91.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">f9c77d7</text>
+<text x="838.0" y="109.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Add notes</text>
+<text x="838.0" y="127.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">--no-verify: token</text>
+<text x="470" y="178" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">oldest first; every commit is a snapshot, so a later commit never removes an earlier one</text>
+<rect x="20" y="196" width="900" height="44" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="36" y="223" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">git grep -l NSFAKE (every commit)</text>
+<text x="400" y="223" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">finds .env in b296f5b and 5fa107a</text>
+<rect x="20" y="248" width="900" height="44" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="36" y="275" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">pre-commit hook (staged added lines)</text>
+<text x="400" y="275" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">blocked settings.ini; skipped by --no-verify for notes.txt</text>
+<rect x="20" y="300" width="900" height="44" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="36" y="327" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">gitleaks, default rules</text>
+<text x="400" y="327" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">0 findings: no rule for Northstar's made-up format</text>
+<rect x="20" y="352" width="900" height="44" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="36" y="379" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">gitleaks, Northstar rule</text>
+<text x="400" y="379" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">b296f5b (.env) and f9c77d7 (notes.txt): where it was added</text>
+<text x="470" y="420" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Rotation makes the value useless; a history rewrite is cleanup, and old clones keep the token.</text>
+</svg>

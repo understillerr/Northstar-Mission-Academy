@@ -408,6 +408,10 @@ How the block works: `touch -d` sets the files' modification time, standing in f
 
 How releases are then promoted, recorded and rolled back is [Releasing safely](lesson:safe-releases).
 
+The picture puts the whole chain together: source, builder, artifact and signed statement, the verifier's two verdicts, and the independent rebuild.
+
+![The chain the lesson builds for portal-export 1.4.0. The source, refs/tags/v1.4.0 at commit 4f2a9c1e, is built by the trusted builder https://build.northstar.example/hosted-runner into portal-export-1.4.0.tar.gz with digest 5c253e13e83d404a. An in-toto statement names that digest as its subject with the builder and source ref, and is signed with the lab's Ed25519 key. The verifier checks signature, subject digest, builder and source ref and accepts the archive. The rebuilt archive, a48e263f4802690b, has a valid signature on the same statement but fails the subject digest check and is rejected. An independent normalized build of the same source gives 5c253e13e83d404a again](assets/20-06-provenance.svg)
+
 ### Check your understanding
 
 9. What does it prove if Northstar's builder and an independent builder get the same digest?

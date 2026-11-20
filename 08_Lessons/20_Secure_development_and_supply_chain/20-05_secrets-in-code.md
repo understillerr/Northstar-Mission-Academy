@@ -379,6 +379,10 @@ commits containing the token: 3
 
 Every commit ID changed, the first one included, because a commit ID covers the commit's content and its parents. The rewritten copy has no commit containing the token. The original still has three, and so does every clone, fork and backup made before the rewrite. Anyone who keeps an old copy keeps the token, which is why the rewrite comes after rotation and never instead of it.
 
+The picture lines up the five commits the worked examples made, where the token sits, and which control saw it.
+
+![The five commits the worked examples made, oldest first. b296f5b Add export helper commits .env with the fake token. 5fa107a Ignore .env adds the ignore rule, but .env is already tracked and still holds the token. 34f6691 Stop tracking .env removes it from the index; the file stays on disk. 4fe2717 Add settings without the token is the clean version after the pre-commit hook blocked settings.ini. f9c77d7 Add notes used --no-verify, so the hook never ran and notes.txt holds the token. git grep finds the token in b296f5b and 5fa107a; gitleaks with the Northstar rule reports the two commits that added it, b296f5b and f9c77d7](assets/20-05-history.svg)
+
 ### Check your understanding
 
 5. The hook blocked `settings.ini`, yet the token reached history anyway. How, and what catches it?

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="380" viewBox="0 0 940 380" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The lesson's two migration plans on the exports table, run in SQLite 3.45.1. Plan A renames count to max_rows in one step: app 1.4.0 reads researcher7, 50, but a rollback to app 1.3.0 fails with no such column: count. Plan B expands first, adding max_rows and copying count into it: both app 1.4.0 and a rolled-back app 1.3.0 read researcher7, 50. In expand and contract, rollback stays safe through expand and migrate; only the later contract step, removing count once nothing uses it, is one-way</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="380" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Code rolls back, state doesn't: two plans for exports.count (SQLite 3.45.1)</text>
+<text x="20" y="70" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">Plan A: rename in one step</text>
+<rect x="20" y="82" width="260" height="60" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="150.0" y="108.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">exports(user, count)</text>
+<text x="150.0" y="126.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">researcher7, 50</text>
+<line x1="280" y1="112" x2="320" y2="112" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="320" y="82" width="260" height="60" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="450.0" y="108.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">RENAME count TO max_rows</text>
+<text x="450.0" y="126.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">app 1.4.0: researcher7, 50</text>
+<line x1="580" y1="112" x2="620" y2="112" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="620" y="82" width="300" height="60" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="770.0" y="108.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">rollback to app 1.3.0</text>
+<text x="770.0" y="126.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">ERROR: no such column: count</text>
+<text x="20" y="176" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">Plan B: expand now, contract later</text>
+<rect x="20" y="188" width="260" height="60" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="150.0" y="214.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">exports(user, count)</text>
+<text x="150.0" y="232.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">researcher7, 50</text>
+<line x1="280" y1="218" x2="320" y2="218" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="320" y="188" width="260" height="60" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="450.0" y="214.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">ADD max_rows; copy count</text>
+<text x="450.0" y="232.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">app 1.4.0: researcher7, 50</text>
+<line x1="580" y1="218" x2="620" y2="218" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<rect x="620" y="188" width="300" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="770.0" y="214.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">rollback to app 1.3.0</text>
+<text x="770.0" y="232.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">researcher7, 50</text>
+<rect x="20" y="280" width="286" height="54" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="163.0" y="303.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">expand</text>
+<text x="163.0" y="321.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">add the new form beside the old</text>
+<line x1="306" y1="307" x2="326" y2="307" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="326" y="280" width="286" height="54" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="469.0" y="303.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">migrate</text>
+<text x="469.0" y="321.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">move every reader and writer</text>
+<line x1="612" y1="307" x2="632" y2="307" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="632" y="280" width="286" height="54" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="775.0" y="303.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">contract</text>
+<text x="775.0" y="321.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">remove count: one-way, later</text>
+<text x="326" y="352" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">rollback to 1.3.0 is safe through expand and migrate</text>
+<text x="470" y="372" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">A canary limits who meets a bad release first; it doesn't make a schema change reversible.</text>
+</svg>

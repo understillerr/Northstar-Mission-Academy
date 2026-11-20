@@ -152,7 +152,7 @@
       },
       {
         "type": "choice",
-        "prompt": "pip exit: 0. What happened?",
+        "prompt": "The count says 4, but pip exits 0. What happened?",
         "options": [
           "certifi is still in the copy",
           "--no-deps crept back into the command",
@@ -178,7 +178,7 @@
       },
       {
         "type": "choice",
-        "prompt": "What tag did the Python 3.13 run print for it?",
+        "prompt": "In the course's first run, on Python 3.13, what tag did it print?",
         "options": [
           "cp313-cp313",
           "cp312-cp312",
@@ -216,7 +216,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Why does pip-audit exit 1?",
+        "prompt": "In Part 4's run, which printed the advisory summary, why does pip-audit exit 1?",
         "options": [
           "Because a hash didn't match",
           "Because the lock is incomplete",
@@ -242,7 +242,7 @@
     "Part 5: Write the SBOM gap note": [
       {
         "type": "choice",
-        "prompt": "Which minimum-element fields does the SBOM fill?",
+        "prompt": "Of the four SBOM-level fields the block checks (timestamp, author, tool, generation context), which does the SBOM fill?",
         "options": [
           "Author and tool",
           "Generation context",

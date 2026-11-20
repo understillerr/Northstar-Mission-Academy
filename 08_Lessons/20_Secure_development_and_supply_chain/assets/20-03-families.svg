@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="400" viewBox="0 0 940 400" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Three columns for the three testing families in this lesson. SAST reads code without running it: Clang's analyzer found a null dereference on count.c line 3 and Semgrep found verify=False on sample.py line 6, but neither sees the installed Requests version. DAST sends requests to the running service on 127.0.0.1: the old handler accepted 0 and 101 and failed 2 of 5 cases, the fixed one passed all 5, but it only covers the inputs it sends. SCA compares an inventory with advisory data: requests 2.31.0 is in the affected range of GHSA-9wx4-h78v-vm56, 2.32.0 is outside it, and the internal helper is not assessed</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="400" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">SAST, DAST and SCA each see a different slice</text>
+<rect x="20" y="54" width="286" height="56" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="163.0" y="78.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">SAST</text>
+<text x="163.0" y="96.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">reads code, never runs it</text>
+<rect x="20" y="124" width="286" height="128" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="163" y="146" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">found in this lesson</text>
+<text x="163" y="170" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Clang analyzer: count.c line 3</text>
+<text x="163" y="191" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Dereference of null pointer</text>
+<text x="163" y="212" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Semgrep: sample.py line 6</text>
+<text x="163" y="233" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">verify=False in a Requests call</text>
+<rect x="20" y="266" width="286" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="163" y="288" font-size="13" text-anchor="middle" font-weight="bold" fill="#475467">blind spot</text>
+<text x="163" y="308" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">can't see the installed version</text>
+<text x="163" y="326" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">or runtime configuration</text>
+<rect x="326" y="54" width="286" height="56" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="469.0" y="78.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">DAST</text>
+<text x="469.0" y="96.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">sends requests to the running service</text>
+<rect x="326" y="124" width="286" height="128" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="469" y="146" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">found in this lesson</text>
+<text x="469" y="170" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">loopback 127.0.0.1, five cases</text>
+<text x="469" y="191" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">old handler: 0 and 101 accepted,</text>
+<text x="469" y="212" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">failed: 2</text>
+<text x="469" y="233" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">fixed handler: failed: 0</text>
+<rect x="326" y="266" width="286" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="469" y="288" font-size="13" text-anchor="middle" font-weight="bold" fill="#475467">blind spot</text>
+<text x="469" y="308" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">covers only the inputs it sends;</text>
+<text x="469" y="326" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">active scans are attacks</text>
+<rect x="632" y="54" width="286" height="56" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="775.0" y="78.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">SCA</text>
+<text x="775.0" y="96.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">compares inventory with advisories</text>
+<rect x="632" y="124" width="286" height="128" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="775" y="146" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">found in this lesson</text>
+<text x="775" y="170" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">GHSA-9wx4-h78v-vm56 (fixed 2.32.0)</text>
+<text x="775" y="191" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">requests 2.31.0: AFFECTED range</text>
+<text x="775" y="212" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">requests 2.32.0: OUTSIDE this range</text>
+<text x="775" y="233" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">internal helper: NOT ASSESSED</text>
+<rect x="632" y="266" width="286" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="775" y="288" font-size="13" text-anchor="middle" font-weight="bold" fill="#475467">blind spot</text>
+<text x="775" y="308" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">only as good as the inventory</text>
+<text x="775" y="326" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">and the advisory data</text>
+<text x="470" y="372" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">The opener's flaw lived in a dependency: only SCA, given an accurate inventory, points at it,</text>
+<text x="470" y="390" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">and then the code decides exposure (a Session whose first request uses verify=False).</text>
+</svg>

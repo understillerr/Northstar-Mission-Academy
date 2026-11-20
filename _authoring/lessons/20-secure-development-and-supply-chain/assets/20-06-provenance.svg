@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="410" viewBox="0 0 940 410" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The chain the lesson builds for portal-export 1.4.0. The source, refs/tags/v1.4.0 at commit 4f2a9c1e, is built by the trusted builder https://build.northstar.example/hosted-runner into portal-export-1.4.0.tar.gz with digest 5c253e13e83d404a. An in-toto statement names that digest as its subject with the builder and source ref, and is signed with the lab's Ed25519 key. The verifier checks signature, subject digest, builder and source ref and accepts the archive. The rebuilt archive, a48e263f4802690b, has a valid signature on the same statement but fails the subject digest check and is rejected. An independent normalized build of the same source gives 5c253e13e83d404a again</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="410" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Provenance ties a digest to its builder and source; a verifier checks all four</text>
+<rect x="20" y="56" width="206" height="78" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="123.0" y="82.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Source</text>
+<text x="123.0" y="100.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">refs/tags/v1.4.0</text>
+<text x="123.0" y="118.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">commit 4f2a9c1e</text>
+<line x1="226" y1="95" x2="252" y2="95" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="252" y="56" width="206" height="78" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="355.0" y="82.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Builder</text>
+<text x="355.0" y="100.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">hosted-runner</text>
+<text x="355.0" y="118.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">(trusted list)</text>
+<line x1="458" y1="95" x2="484" y2="95" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="484" y="56" width="206" height="78" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="587.0" y="82.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Artifact</text>
+<text x="587.0" y="100.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">portal-export-1.4.0.tar.gz</text>
+<text x="587.0" y="118.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">sha256 5c253e13e83d404a</text>
+<line x1="690" y1="95" x2="716" y2="95" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="716" y="56" width="206" height="78" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="819.0" y="82.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Statement, signed</text>
+<text x="819.0" y="100.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">subject digest, builder.id,</text>
+<text x="819.0" y="118.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">ref; Ed25519 lab key</text>
+<text x="20" y="166" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">verify.py: signature, subject digest, builder, source ref</text>
+<rect x="20" y="178" width="440" height="76" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="240.0" y="203.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">portal-export-1.4.0.tar.gz: ACCEPT</text>
+<text x="240.0" y="221.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">signature ok, subject digest ok,</text>
+<text x="240.0" y="239.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">builder ok, source ref ok</text>
+<rect x="480" y="178" width="440" height="76" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="700.0" y="203.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">portal-export-1.4.0-rebuilt.tar.gz: REJECT</text>
+<text x="700.0" y="221.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">signature ok on the same statement,</text>
+<text x="700.0" y="239.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">subject digest FAIL (a48e263f4802690b)</text>
+<rect x="20" y="276" width="900" height="58" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="470" y="300" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Independent check: two runners, normalized tar (fixed time, owner, group, mode) and gzip -n</text>
+<text x="470" y="320" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">naive archives: different bytes; normalized archives: identical, 5c253e13e83d404a, the released digest</text>
+<text x="470" y="362" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">A signature proves who signed; the digest says which bytes; the builder list says whose builds count.</text>
+<text x="470" y="382" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">A reproducible build lets someone else rebuild and compare, which provenance alone can't.</text>
+</svg>

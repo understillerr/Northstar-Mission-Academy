@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="400" viewBox="0 0 940 400" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The made-up portal-export 1.4.0 declares one dependency, requests&gt;=2.31, resolved here to requests 2.32.3, the only direct component. requests' metadata pulls in four transitive components: charset-normalizer 3.4.0, idna 3.10, urllib3 2.2.3 and certifi 2024.8.30. The OSV batch query in the lesson's run returned 4 IDs with 2 GHSA for requests, 2 with 1 for idna, 16 with 8 for urllib3, 2 with 1 for certifi and none for charset-normalizer. charset-normalizer is the only platform-specific wheel, cp312 manylinux; the other four are py3-none-any. That wheel is built for one Python version: the lesson's first run, on Python 3.13, got a cp313 file</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="400" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">One declared line, five shipped components (OSV batch results, the lesson's run)</text>
+<rect x="330" y="50" width="280" height="52" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="470.0" y="72.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">portal-export 1.4.0</text>
+<text x="470.0" y="90.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">requirements.in: requests&gt;=2.31</text>
+<line x1="470" y1="102" x2="470" y2="128" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="330" y="130" width="280" height="62" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="470.0" y="148.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">requests 2.32.3 (direct)</text>
+<text x="470.0" y="166.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">4 OSV IDs, 2 GHSA</text>
+<text x="470.0" y="184.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">py3-none-any</text>
+<line x1="470" y1="192" x2="123" y2="246" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="250" width="206" height="70" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="123.0" y="272.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">charset-normalizer 3.4.0</text>
+<text x="123.0" y="290.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">0 OSV IDs</text>
+<text x="123.0" y="308.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">cp312 manylinux_2_17</text>
+<line x1="470" y1="192" x2="355" y2="246" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="252" y="250" width="206" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="355.0" y="272.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">idna 3.10</text>
+<text x="355.0" y="290.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">2 OSV IDs, 1 GHSA</text>
+<text x="355.0" y="308.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">py3-none-any</text>
+<line x1="470" y1="192" x2="587" y2="246" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="484" y="250" width="206" height="70" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="587.0" y="272.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">urllib3 2.2.3</text>
+<text x="587.0" y="290.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">16 OSV IDs, 8 GHSA</text>
+<text x="587.0" y="308.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">py3-none-any</text>
+<line x1="470" y1="192" x2="819" y2="246" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="716" y="250" width="206" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="819.0" y="272.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">certifi 2024.8.30</text>
+<text x="819.0" y="290.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">2 OSV IDs, 1 GHSA</text>
+<text x="819.0" y="308.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">py3-none-any</text>
+<text x="470" y="344" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">nobody at Northstar chose the four transitive components: they came with requests</text>
+<text x="470" y="364" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">the SBOM records each with a purl and the SHA-256 of the exact wheel; charset-normalizer's wheel</text>
+<text x="470" y="382" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">is built for one Python version: this run got cp312, the lesson's first run on Python 3.13 got cp313</text>
+</svg>

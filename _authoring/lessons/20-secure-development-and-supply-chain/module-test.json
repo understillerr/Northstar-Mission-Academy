@@ -107,7 +107,7 @@
     },
     {
       "type": "choice",
-      "prompt": "A token was committed, then removed with git rm --cached. What must still happen?",
+      "prompt": "A committed token's file was added to .gitignore and removed with git rm --cached. What must still happen?",
       "options": [
         "Nothing more",
         "Rotate the token",
@@ -149,7 +149,7 @@
       "prompt": "Why is fetching by digest safe from a registry you can't fully trust?",
       "options": [
         "The registry signs every digest it serves",
-        "Digests can't be moved like tags",
+        "A digest is shorter, so it can't be forged",
         "The client hashes what it gets and compares",
         "The registry logs every download"
       ],
