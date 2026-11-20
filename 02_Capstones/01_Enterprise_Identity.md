@@ -45,3 +45,43 @@ Both Missions already have you build a `module-10` and a `module-11` portfolio f
 Neither Mission has a 100-point rubric, so this is the course's general one. For Meaningful tests, the two checkers already give you most of it: the `ALL CHECKS PASSED` runs are the positive cases, the naive offboarding and the two Mission 11 shortcuts are the negative cases, and the `must_keep` edges and the access that had to survive are the boundary. A passing checker is not the score: score each line from your notes.
 
 Aim for 80+, with no unsafe scope and no claim of a domain you did not build. Ask a classmate to reproduce one checker run from your seed using only your README. Before publishing, remove credentials (the lab password, any left-over answer file), personal information, your own VM addresses and machine names. Publication is your separate decision; this course does not upload anything.
+
+## Scoring guide
+
+Use this with the rubric above. Score each line at the level its evidence reaches in your write-up; when a line sits between two levels, take the lower. Evidence means a file, an output or a sentence in the project folder, not something you remember doing. A line with no evidence scores 0.
+
+| Line (points) | Full: 90% of the line or more | Partial: 50 to 89% | Low: under 50% |
+|---|---|---|---|
+| Scope and architecture (20) | The README names both halves (`module-10`, the leaver, and `module-11`, the directory), labels Mission 10 and Mission 11 Part 1 as generated models and Part 2 as a real lab domain on a host-only network, and says Part 2 is detection and hardening only. A no-VM route says so in the first line. | Both halves are described, but the labels are missing or vague: a reader can't tell which part touched a real directory. | No scope statement, or a claim of a domain the evidence does not show. |
+| Working implementation or accurately labeled simulation (25) | Both seeds recorded; both checkers' `ALL CHECKS PASSED` output; for Part 2 the build notes with the three task 8 traps, the join output and your own event tables from tasks 13 and 14; a classmate reproduced one checker run from your seed using only the README. | The checker runs are there, but a seed or a step is missing so nobody could repeat them; or Part 2 rests on the course's recorded outputs and is labeled that way. | Outputs pasted with no seed, or Part 2 claimed without its event tables. |
+| Meaningful tests (25) | Positive: both `ALL CHECKS PASSED` runs. Negative: the disable-only offboarding failing the Mission 10 checker and both Mission 11 shortcuts failing. Boundary: the `must_keep` edges and the access that had to survive, shown kept. Each case has its output. | The positive runs plus one kind of negative or boundary case. | Only the passing runs, or none. |
+| Security reasoning (20) | Explains why every shared secret mchen knew is rotated and `db-root-pw` is not, judges each edge left in the graph, says what the AES-only change on `svc-web` does and does not do, and names what the project cannot show. | Reasons given for some changes, or not tied to the evidence that supports them. | Changes listed with no reasons. |
+| Communication (10) | A reader who never saw the Missions can follow the README; `module-11`'s README names `module-10` as the first half; a three-minute demonstration; the lab password, left-over answer files, your VM addresses and machine names are gone. | A usable README, but no demonstration or no link line between the two folders. | A reader can't tell what was built or how to check it. |
+
+## Worked examples (FAKE data)
+
+Both submissions below are made up for this page. Their seeds, names, counts and scores are invented to show how the rubric reads evidence; none of it is output from a real run, and none of it should be copied into your own README.
+
+**Strong submission (FAKE), 90 of 100: meets the 80+ aim.** Ana Ruiz (FAKE) finished both Missions and built Part 2 on her own VM.
+
+| Line | Score | Why |
+|---|---|---|
+| Scope and architecture | 18 | Both halves named and labeled, Part 2 marked detection and hardening only. Loses 2: the host-only network is named but the README never says why it keeps the domain off the home network. |
+| Working implementation | 23 | Seeds 51713 (Mission 10) and 2207 (Mission 11) recorded with both `ALL CHECKS PASSED` outputs; a classmate repeated the Mission 10 run. Loses 2: the Part 2 build notes give two of the three task 8 traps. |
+| Meaningful tests | 24 | Positive, negative (disable-only fails, both shortcuts fail) and boundary cases, each with output. Loses 1: the `must_keep` edges are listed but their survival is asserted, not shown. |
+| Security reasoning | 16 | Clear on the rotations and on `db-root-pw`, and the AES sentence says what it does not stop. Loses 4: only two of the edges left in the graph are judged. |
+| Communication | 9 | Readable cold, link line present, demonstration recorded, secrets removed. Loses 1: the evidence table has no dates. |
+| Total | 90 | |
+
+**Weak submission (FAKE), 27 of 100: well under the 80+ aim.** Ben Cole (FAKE) ran Mission 10 and wrote up the rest from memory.
+
+| Line | Score | Why |
+|---|---|---|
+| Scope and architecture | 6 | The README says "built an Active Directory domain" but never says which parts are generated models, and Part 2's event tables are missing, so the domain claim is unsupported. |
+| Working implementation | 9 | One `ALL CHECKS PASSED` output for Mission 10 with no seed; no Mission 11 checker output. |
+| Meaningful tests | 5 | Only the passing run. No disable-only failure, no shortcut results, no boundary case. |
+| Security reasoning | 4 | "Disabled the account and changed the passwords" with no reason why `db-root-pw` was left alone. |
+| Communication | 3 | No demonstration, no link line, and the lab password is still in a notes file. |
+| Total | 27 | |
+
+The fix order: first take out the claim of a domain he did not show and remove the lab password (both matter before any score does), then add the seeds and the negative cases, which are worth the most points for the least work.

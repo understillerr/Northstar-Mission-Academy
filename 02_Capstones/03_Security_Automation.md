@@ -48,3 +48,43 @@ Both Missions already have you build a `module-08` and a `module-15` portfolio f
 Neither Mission has a 100-point rubric, so this is the course's general one. For Meaningful tests, the two Missions already give you most of it: your own tests, the contract tests and the passing checker run are the positive cases; the regression test for the line the one-liner miscounts and the weak rules under Mission 15's "Check your work" are the negative cases; a threshold under 1, the lower `--threshold` that flips the exit code, and the malformed and non-UTF-8 lines are the boundary and failure cases; and the unseen week is the test your rule was not tuned on. A passing checker is not the score: score each line from your notes.
 
 Aim for 80+, with no unsafe scope and no claim of a tool run on real logs you were not authorized to read. Ask a classmate to regenerate your Mission 8 log from your seed, clone your bundle and get `ALL CHECKS PASSED` using only your README. Before publishing, remove credentials, personal information, generated logs and reports, and raw device identifiers. Publication is your separate decision; this course does not upload anything.
+
+## Scoring guide
+
+Use this with the rubric above. Score each line at the level its evidence reaches in your write-up; when a line sits between two levels, take the lower. Evidence means a file, an output or a sentence in the project folder, not something you remember doing. A line with no evidence scores 0.
+
+| Line (points) | Full: 90% of the line or more | Partial: 50 to 89% | Low: under 50% |
+|---|---|---|---|
+| Scope and architecture (20) | Names both halves (`module-08`, the log triage tool, and `module-15`, the sign-in detection), says both run on seed-generated data with no network and no real system, and that Mission 15's emulation is a written plan only. | Both halves described, but the generated-data label or the emulation-is-a-plan label is missing. | A claim of a tool run on real logs, or no scope statement. |
+| Working implementation or accurately labeled simulation (25) | Seed, command, Python version and the line `make` printed; the repository bundle; `ALL CHECKS PASSED` from Mission 8 and `PASS` from Mission 15 with `answer.json` and `rule.json`; a classmate regenerated your log from the seed, cloned the bundle and got `ALL CHECKS PASSED` from the README alone. | Passing outputs present, but the seed, Python version or bundle is missing, so the run can't be repeated. | Outputs pasted with no way to regenerate them. |
+| Meaningful tests (25) | Positive: your own tests, the eleven contract tests and both passing checks. Negative: the regression test for the line the one-liner miscounts, and the weak rules under Mission 15's "Check your work". Boundary and failure: a threshold under 1, the lower `--threshold` that flips the exit code, malformed and non-UTF-8 lines. The unseen week is the test the rule was not tuned on. | Unit tests and the passing checks, but no regression test or no boundary cases. | Only the checker's word. |
+| Security reasoning (20) | Every difference between the hand count and the tool explained; the one-field-at-a-time rule changes recorded with what each did; `detection.md` gives the logic as KQL or SPL; the trap paragraph and at least three limitations are honest. | Reasons given, but rule changes made several at once or differences left unexplained. | No reasoning beyond "the checker passed". |
+| Communication (10) | The README covers scope, usage, JSON fields, exit codes, tests, limitations, license and the checksum of `mission8.py`; `module-15`'s README names `module-08` as the first half; a three-minute demonstration; generated logs and reports left out. | A usable README with one of those pieces missing. | A reader can't run the tool from the README. |
+
+## Worked examples (FAKE data)
+
+Both submissions below are made up for this page. Their seeds, names, counts and scores are invented to show how the rubric reads evidence; none of it is output from a real run, and none of it should be copied into your own README.
+
+**Strong submission (FAKE), 91 of 100: meets the 80+ aim.** Eli Novak (FAKE) finished both Missions and packaged them.
+
+| Line | Score | Why |
+|---|---|---|
+| Scope and architecture | 18 | Both halves named and labeled generated, emulation labeled a plan. Loses 2: no sentence on what the tool must never be pointed at. |
+| Working implementation | 24 | Seed 9091 (FAKE), Python 3.12 (FAKE), bundle and both passing outputs; a classmate got `ALL CHECKS PASSED` from the README. Loses 1: the `make` line is copied but not its date. |
+| Meaningful tests | 23 | Eight own tests including a named regression test, the eleven contract tests, a non-UTF-8 line and the threshold flip. Loses 2: no test with a threshold under 1. |
+| Security reasoning | 17 | Both one-liner errors traced to their log lines; four rule changes recorded one at a time; KQL given. Loses 3: the limitations section repeats the README's scope instead of naming what the rule misses. |
+| Communication | 9 | Complete README with checksum, link line and demonstration. Loses 1: the JSON field list omits the malformed count on standard error. |
+| Total | 91 | |
+
+**Weak submission (FAKE), 34 of 100: well under the 80+ aim.** Finn Shaw (FAKE) got the checkers green and stopped there.
+
+| Line | Score | Why |
+|---|---|---|
+| Scope and architecture | 7 | Says "analyzes my school's auth logs", which the project never did and must not claim. Remove it; the data is generated. |
+| Working implementation | 10 | `ALL CHECKS PASSED` for Mission 8 with no seed or Python version; Mission 15's `rule.json` with no `PASS` output. |
+| Meaningful tests | 8 | The eleven contract tests only. None of his own, no regression test. |
+| Security reasoning | 5 | Changed three rule fields at once until it passed, so nobody knows which change mattered. |
+| Communication | 4 | README has usage only; no exit codes, no limitations, no license, no link line. |
+| Total | 34 | |
+
+A passing checker is not the score. The quickest real gains here are his own tests with a regression test (Meaningful tests) and redoing the rule changes one field at a time (Security reasoning).

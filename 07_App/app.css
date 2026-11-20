@@ -99,6 +99,7 @@ ol.lessons .meta { color: var(--muted); font-size: .85em; }
 ol.lessons li.read a { color: var(--muted); }
 ol.lessons li.mission-row { font-weight: 600; }
 ol.lessons li.mission-row .tick { color: var(--try); }
+ol.lessons li.checkpoint-row .tick { color: var(--accent); }   /* Phase 5 step 3 */
 
 /* cards: every ## section of a lesson or Mission is its own card (note N5) */
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2em 1.5em; margin: 0 0 1em; box-shadow: var(--shadow); overflow-x: auto; scroll-margin-top: 3.5em; }

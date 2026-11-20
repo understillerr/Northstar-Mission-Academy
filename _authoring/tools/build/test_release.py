@@ -238,8 +238,10 @@ class Release(unittest.TestCase):
         self.assertEqual(c['rendered'], 2 * c['routes'], 'some routes did not render')
         self.assertEqual((c['modules'], c['lessons'], c['glossary']), (len(mods), len(lessons), len(cv3['glossary'])))
         n_docs = len([k for k in docs if re.match(r'(08_Lessons|02_Capstones|03_Challenges|04_Lab_Toolkit|05_Reference_Library)/', k)])
-        # 11 fixed views + the two Phase 5 views and one per track + every module page + every Mission + the one lesson + every doc
-        self.assertEqual(c['routes'], 13 + len(cv3['tracks']) + len(mods) + len([m for m in mods if m['mission']['doc']]) + 1 + n_docs)
+        # 11 fixed views + the two Phase 5 views and one per track + one per shipped checkpoint (P5-3: none here) + every
+        # module page + every Mission + the one lesson + every doc
+        self.assertEqual(cv3['checkpoints'], [], 'a one-lesson release ships no checkpoint')
+        self.assertEqual(c['routes'], 13 + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + len([m for m in mods if m['mission']['doc']]) + 1 + n_docs)
         check_tracks_released(self, dest, cv3)
         probe = ("const fs=require('fs'),vm=require('vm'),path=require('path');const root=process.argv[1];"
                  "const ctx={console:console};vm.createContext(ctx);"
@@ -339,6 +341,7 @@ def make_fixture(top):
     os.makedirs(os.path.join(root, '_authoring', 'build'))
     for n in ('lab_tools.json', 'lesson_paths.json', 'tracks.json', 'secplus_sy0-801.json'):   # P5 adds the last two
         shutil.copyfile(os.path.join(L.AUTHORING, 'build', n), os.path.join(root, '_authoring', 'build', n))
+    shutil.copytree(os.path.join(L.AUTHORING, 'build', 'checkpoints'), os.path.join(root, '_authoring', 'build', 'checkpoints'))   # P5-3
     for sub, names in FIXTURE_TOOLS.items():
         os.makedirs(os.path.join(root, '_authoring', 'tools', sub))
         for n in names:
@@ -565,7 +568,8 @@ class ReleaseFixture(unittest.TestCase):
         c = o['counts']
         self.assertEqual(c['rendered'], 2 * c['routes'], 'some routes did not render')
         n_docs = len([k for k in docs if re.match(r'(08_Lessons|02_Capstones|03_Challenges|04_Lab_Toolkit|05_Reference_Library)/', k)])
-        self.assertEqual(c['routes'], 13 + len(cv3['tracks']) + len(mods) + len([m for m in mods if m['mission']['doc']]) + 7 + n_docs)
+        self.assertEqual(cv3['checkpoints'], [], 'P5-3: checkpoint 1 needs Modules 1 to 7, so a Module 1 release ships none')
+        self.assertEqual(c['routes'], 13 + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + len([m for m in mods if m['mission']['doc']]) + 7 + n_docs)
         check_tracks_released(self, dest, cv3)
         # (c) the same script without "release": pure functions, boot, progress, safe save and S4 quiz/module-test
         # tests run on the release (they need lessons 1 and 2 released, which Module 1 gives)
@@ -646,6 +650,46 @@ class ReleaseFixture(unittest.TestCase):
         self.assertFalse(os.path.exists(dest), 'refused release still wrote DEST')
         self.assertEqual(tree_hashes(self.root), before, 'a refused release changed the fixture copy')
         self.real_untouched()
+
+    def test_8_fixture_checkpoint_ships_with_its_modules(self):
+        """P5-3: with Modules 1 to 7 reviewed in the copy, the release ships checkpoint 1 (the same questions as its
+        file) and no other; its card is on Module 7's page only, the roadmap has one checkpoint row, its page renders
+        with every question, and checkpoint 2's route is not found."""
+        mods_map = L.load_map()[0]['modules']
+        slugs = {l['slug'] for m in mods_map[:7] for l in m['lessons']}
+        self.assertEqual(mods_map[6]['number'], '7')
+        got = set_statuses(self.root, slugs)
+        self.assertEqual({s for s, v in got.items() if v == 'reviewed'}, slugs)
+        dest = os.path.join(self.top, 'release-modules-1-to-7')
+        r = self.run_release(dest)
+        self.assertEqual(r.returncode, 0, r.stdout[-2000:] + r.stderr[-2000:])
+        self.assertIn('Released %d of %d lessons' % (len(slugs), len(self.lessons)), r.stdout)
+        self.real_untouched()
+        cv3 = load_js(os.path.join(dest, build.COURSE_JS_REL), build.COURSE_JS_PREFIX)
+        with open(os.path.join(build.CHECKPOINTS, 'checkpoint-1.json'), encoding='utf-8') as f:
+            src = json.load(f)
+        self.assertEqual([c['number'] for c in cv3['checkpoints']], [1])
+        self.assertEqual(cv3['checkpoints'][0]['questions'], src['questions'])
+        self.assertEqual(cv3['checkpoints'][0]['covers'], [m['number'] for m in mods_map[:7]])
+        probe = ("const fs=require('fs'),vm=require('vm'),path=require('path');const root=process.argv[1];"
+                 "const ctx={console:console};vm.createContext(ctx);"
+                 "for(const f of ['07_App/academy-data.js','07_App/course-v3.js','07_App/app.js'])"
+                 "vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx);"
+                 "vm.runInContext('this.__A=ACADEMY;this.__C=COURSE_V3;',ctx);const App=ctx.NorthstarApp;"
+                 "const idx=App.buildIndex(ctx.__C,ctx.__A);const c={idx:idx,A:ctx.__A,progress:App.emptyProgress(),ui:{},pc:null,now:0};"
+                 "const out={home:App.renderRoute(c,'#home').html,cp1:App.renderRoute(c,'#checkpoint/1').html,"
+                 "cp2:App.renderRoute(c,'#checkpoint/2').route.view,cards:{}};"
+                 "for(const m of idx.modules){out.cards[m.number]=App.renderRoute(c,'#module/'+m.number).html.indexOf('id=\"checkpoint\"')>=0;}"
+                 "console.log(JSON.stringify(out));")
+        node = shutil.which('node')
+        r = subprocess.run([node, '-e', probe, dest], capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr[-2000:])
+        o = json.loads(r.stdout)
+        self.assertEqual([n for n, v in o['cards'].items() if v], ['7'])
+        self.assertEqual(o['home'].count('class="checkpoint-row"'), 1)
+        self.assertEqual(o['cp1'].count('<fieldset class="qitem">'), 25)
+        self.assertNotIn('not yet released', o['cp1'])
+        self.assertEqual(o['cp2'], 'notfound')
 
 
 if __name__ == '__main__':

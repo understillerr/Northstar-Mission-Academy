@@ -1,0 +1,293 @@
+{
+  "checkpoint": 1,
+  "after": "7",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "A burst of traffic knocks a clinic's booking site offline for an afternoon. No record is read or changed. Which property failed?",
+      "options": [
+        "Confidentiality",
+        "Integrity",
+        "Availability"
+      ],
+      "answer": 2,
+      "explanation": "Authorized people could not reach the system when they needed it: availability. Nothing was seen (confidentiality) or altered (integrity).",
+      "lesson": "cia-and-risk"
+    },
+    {
+      "type": "choice",
+      "prompt": "A sign on a server room door reads \"Authorized staff only\". What type of control is the sign?",
+      "options": [
+        "Directive",
+        "Detective",
+        "Corrective",
+        "Compensating"
+      ],
+      "answer": 0,
+      "explanation": "Directive controls tell people what to do, such as policies and signs. The sign neither notices an event nor repairs damage.",
+      "lesson": "security-controls"
+    },
+    {
+      "type": "choice",
+      "prompt": "During an approved test of one web server you find a database the written approval does not list. What do you do?",
+      "options": [
+        "Stop and ask the approver before touching it",
+        "Test it quickly while you are already inside",
+        "Test it, then leave it out of the report"
+      ],
+      "answer": 0,
+      "explanation": "When a discovery crosses the stated scope, stop and seek clarification. The approval covers only the targets it names.",
+      "lesson": "law-and-ethics"
+    },
+    {
+      "type": "fill",
+      "prompt": "In your notes, \"the account signed in at 02:14\" is something you read in a log. \"The attacker used a stolen password\" is a conclusion drawn from it. What is the second kind of statement called?",
+      "accepted": [
+        "inference",
+        "an inference"
+      ],
+      "explanation": "An observation is something you saw or measured; an inference is a conclusion drawn from observations. Keep them separate and state your confidence.",
+      "lesson": "evidence-reasoning"
+    },
+    {
+      "type": "fill",
+      "prompt": "How many hexadecimal digits does it take to write one byte?",
+      "accepted": [
+        "2",
+        "two"
+      ],
+      "explanation": "One hex digit is four bits, and a byte is eight bits, so one byte is two hex digits (00 to FF).",
+      "lesson": "data-representation"
+    },
+    {
+      "type": "choice",
+      "prompt": "A web filter blocks the text ../ but a request carrying %2e%2e%2f gets through. What did the filter fail to do?",
+      "options": [
+        "Decode the input before checking it",
+        "Encrypt the input before checking it",
+        "Log the input after checking it"
+      ],
+      "answer": 0,
+      "explanation": "%2e%2e%2f is ../ in percent-encoding. Filters must decode input before checking it, or encoded attacks slip through.",
+      "lesson": "data-representation"
+    },
+    {
+      "type": "choice",
+      "prompt": "A user's PATH is /tmp/tools:/usr/bin and both folders hold a program named ls. Which one runs when the user types ls?",
+      "options": [
+        "/tmp/tools/ls, the first match in folder order",
+        "/usr/bin/ls, because system folders always win",
+        "Whichever of the two files is newer"
+      ],
+      "answer": 0,
+      "explanation": "PATH is searched in order and the first match wins. That is why a writable folder early in PATH lets someone else's file run instead of the real one.",
+      "lesson": "kernel-and-syscalls"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement about Secure Boot is correct?",
+      "options": [
+        "It checks who signed boot code, not whether that code is safe",
+        "It scans boot code for malware before it is allowed to run",
+        "It encrypts the disk until the TPM releases the key at startup"
+      ],
+      "answer": 0,
+      "explanation": "Secure Boot runs boot code only if its signer is trusted and it is not revoked. Signed but vulnerable code still runs until the dbx revokes it, as BlackLotus showed.",
+      "lesson": "boot-trust"
+    },
+    {
+      "type": "fill",
+      "prompt": "With the typical umask of 022, a program creates a file and asks for mode 666. What mode does the file get? Give the three digits.",
+      "accepted": [
+        "644",
+        "0644"
+      ],
+      "explanation": "The umask removes bits from every new file: 022 removes write for group and others, so 666 becomes 644.",
+      "lesson": "linux-permissions"
+    },
+    {
+      "type": "choice",
+      "prompt": "On Ubuntu, which file is the first stop for \"who logged in over SSH, and when?\"",
+      "options": [
+        "/var/log/auth.log",
+        "/etc/passwd",
+        "/etc/shadow"
+      ],
+      "answer": 0,
+      "explanation": "/var/log/auth.log records SSH logins, sudo use and PAM activity. /etc/passwd and /etc/shadow list accounts and password data, not logins.",
+      "lesson": "linux-logging"
+    },
+    {
+      "type": "choice",
+      "prompt": "APT's signed Release file and its chain of checksums protect you against which of these?",
+      "options": [
+        "A mirror that alters a package in transit",
+        "Malicious code published by the real developers",
+        "A thief who stole the repository signing key"
+      ],
+      "answer": 0,
+      "explanation": "The chain stops tampering in transit and on mirrors. It cannot stop a compromised archive, a stolen key or malicious code from the real developers, as the 2024 xz backdoor showed.",
+      "lesson": "linux-packages"
+    },
+    {
+      "type": "choice",
+      "prompt": "A packet crosses three routers on its way to a web server. What is replaced at every hop?",
+      "options": [
+        "The link-layer header",
+        "The destination IP address",
+        "The TCP port numbers"
+      ],
+      "answer": 0,
+      "explanation": "Routers replace the link-layer header at each hop, while IP addresses and everything above stay the same end to end (NAT aside).",
+      "lesson": "network-layers"
+    },
+    {
+      "type": "fill",
+      "prompt": "How many usable host addresses does an IPv4 /26 subnet have?",
+      "accepted": [
+        "62",
+        "sixty-two"
+      ],
+      "explanation": "A /26 leaves 6 host bits: 2^6 = 64 addresses, minus the network and broadcast addresses, gives 62 usable hosts.",
+      "lesson": "ip-addressing"
+    },
+    {
+      "type": "choice",
+      "prompt": "A scanner sends a SYN to port 8080 on a host and gets a RST back. What does that show?",
+      "options": [
+        "The host is up and nothing accepted a connection on that port",
+        "The port is open and waiting for the handshake to finish",
+        "A firewall silently dropped the probe before it arrived"
+      ],
+      "answer": 0,
+      "explanation": "A RST in reply to a SYN means the host answered but nothing is listening there. Scanners rely on that difference; a silent drop usually shows as a timeout.",
+      "lesson": "tcp-udp"
+    },
+    {
+      "type": "choice",
+      "prompt": "A host has a default route, a route for 10.0.0.0/8 via R1 and a route for 10.20.0.0/16 via R2. Where does a packet for 10.20.5.9 go?",
+      "options": [
+        "Via R2",
+        "Via R1",
+        "Via the default route"
+      ],
+      "answer": 0,
+      "explanation": "Both 10.0.0.0/8 and 10.20.0.0/16 match, and the most specific route wins (longest-prefix match), so R2. The default route catches only what nothing else matches.",
+      "lesson": "routing-and-nat"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement about DNSSEC is correct?",
+      "options": [
+        "It proves answers are authentic but does not encrypt them",
+        "It encrypts lookups so nobody on the path can read them",
+        "It hides lookups from the defenders who watch DNS logs"
+      ],
+      "answer": 0,
+      "explanation": "DNSSEC adds proof of authenticity, not secrecy. DoT and DoH are what encrypt lookups, and they can hide them from defenders.",
+      "lesson": "dns"
+    },
+    {
+      "type": "fill",
+      "prompt": "A DHCP lease lasts 8 hours. After how many hours does the client first try to renew it, by default?",
+      "accepted": [
+        "4",
+        "four"
+      ],
+      "explanation": "By default the client renews at half the lease (T1), so 4 hours, and asks any server at 87.5 percent (T2).",
+      "lesson": "dhcp-icmp-ntp"
+    },
+    {
+      "type": "choice",
+      "prompt": "Someone watches an HTTPS connection from your laptop. Which of these can they usually still see?",
+      "options": [
+        "The SNI server name",
+        "The cookies in each request",
+        "The path of each request"
+      ],
+      "answer": 0,
+      "explanation": "HTTPS encrypts the method, path, headers, cookies and body, but not addresses, timing, sizes or, usually, the SNI server name.",
+      "lesson": "http"
+    },
+    {
+      "type": "choice",
+      "prompt": "How should you read the Received headers of a suspicious email?",
+      "options": [
+        "Bottom up, trusting only lines your own servers wrote",
+        "Top down, trusting every line the same amount",
+        "Only the top line, since the sender wrote it"
+      ],
+      "answer": 0,
+      "explanation": "Each server adds its Received header at the top, so read them bottom up. Lines added before your servers can be forged.",
+      "lesson": "email-protocols"
+    },
+    {
+      "type": "choice",
+      "prompt": "A ruleset allows TCP 22 from 10.0.5.0/24, then drops TCP 22 from anywhere; the default policy is accept. A connection to port 22 arrives from 10.0.5.7. What happens?",
+      "options": [
+        "It is allowed: the first matching rule wins",
+        "It is dropped: a drop rule always wins",
+        "It is allowed by the default policy"
+      ],
+      "answer": 0,
+      "explanation": "The first matching rule decides, so the allow rule for 10.0.5.0/24 applies. The default policy only decides traffic no rule matches.",
+      "lesson": "firewalls"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which kind of detection result is the most dangerous, because nobody sees it?",
+      "options": [
+        "False negative",
+        "False positive",
+        "True positive"
+      ],
+      "answer": 0,
+      "explanation": "A false negative is an attack the sensor missed, so no alert exists to investigate. False positives cost time but are visible.",
+      "lesson": "ids-ips"
+    },
+    {
+      "type": "choice",
+      "prompt": "A backend gets X-Forwarded-For: 203.0.113.9, 198.51.100.4. Only the last entry was added by your own proxy. Which address can you trust as the client's?",
+      "options": [
+        "198.51.100.4, the entry your proxy added",
+        "203.0.113.9, the first entry in the list",
+        "Both, since a header cannot be forged"
+      ],
+      "answer": 0,
+      "explanation": "Clients can forge X-Forwarded-For. Trust only entries added by proxies you control, counted from the right; anything to their left came from the client.",
+      "lesson": "proxies"
+    },
+    {
+      "type": "fill",
+      "prompt": "Which relative identifier (RID) does Windows give the built-in local Administrator account?",
+      "accepted": [
+        "500",
+        "RID 500"
+      ],
+      "explanation": "RIDs 500, 501, 503 and 504 are the built-in Administrator, Guest, DefaultAccount and WDAGUtilityAccount. Accounts you create get higher numbers.",
+      "lesson": "windows-identity"
+    },
+    {
+      "type": "choice",
+      "prompt": "Over a share, a user gets Full Control from NTFS permissions but only Read from the share permissions. What is their effective access?",
+      "options": [
+        "Read",
+        "Full Control",
+        "No access at all"
+      ],
+      "answer": 0,
+      "explanation": "Over a share, effective access is the most restrictive of the share permissions and the NTFS permissions: Read.",
+      "lesson": "windows-permissions"
+    },
+    {
+      "type": "fill",
+      "prompt": "Which Windows Security log event ID records a failed logon?",
+      "accepted": [
+        "4625",
+        "event 4625"
+      ],
+      "explanation": "4624 records a successful logon and 4625 a failed one, each with a logon type, and failures carry status codes.",
+      "lesson": "windows-logging"
+    }
+  ]
+}

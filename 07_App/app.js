@@ -64,7 +64,11 @@
     }
     const terms = {};
     for (const row of C.glossary || []) (terms[row[2]] = terms[row[2]] || []).push([row[0], row[1]]);
-    return { C: C, A: A, modules: modules, lessons: lessons, byModule: byModule, bySlug: bySlug, docRoutes: docRoutes, terms: terms };
+    // Phase 5 step 3: cumulative checkpoints, each shown after the module it follows (C.checkpoints may be absent in old data)
+    const byCheckpoint = {}, checkpointAfter = {};
+    for (const c of C.checkpoints || []) { byCheckpoint[c.number] = c; checkpointAfter[c.after] = c; }
+    return { C: C, A: A, modules: modules, lessons: lessons, byModule: byModule, bySlug: bySlug, docRoutes: docRoutes, terms: terms,
+      byCheckpoint: byCheckpoint, checkpointAfter: checkpointAfter };
   }
 
   function resolveDoc(A, key) {
@@ -82,6 +86,7 @@
     if (kind === 'module' && idx.byModule[rest]) return { view: 'module', arg: rest };
     if (kind === 'mission' && idx.byModule[rest] && idx.byModule[rest].mission.doc) return { view: 'mission', arg: rest };
     if (kind === 'lesson' && idx.bySlug[rest] && idx.bySlug[rest].doc) return { view: 'lesson', arg: rest };
+    if (kind === 'checkpoint' && own(idx.byCheckpoint || {}, rest)) return { view: 'checkpoint', arg: rest };
     if (kind === 'doc') {
       const key = resolveDoc(idx.A, rest);
       if (!key) return { view: 'notfound', arg: h };
@@ -101,6 +106,8 @@
   // ------------------------------------------------------------------ progress (S3 shape)
   // {version:4, lessons:{slug:{read, quiz:{best,last,attempts}, notes}}, modules:{n:{test:{best,last,attempts},
   //  mission:{attempts:[{seed, started, status}]}}}}. Keyed by lesson slug and module number.
+  // Phase 5 step 3: checkpoints:{"<checkpoint number>":{best,last,attempts}} only when a checkpoint has a score
+  // (practice only: kept apart from module tests and counted toward nothing).
   function emptyProgress() { return { version: 4, lessons: {}, modules: {} }; }
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
@@ -151,6 +158,11 @@
       if (!own(idx.byModule, n)) continue;
       const v = cleanModule(raw.modules[n]); if (v) out.modules[n] = v;
     }
+    if (isObj(raw.checkpoints)) {
+      const cps = {};
+      for (const k of Object.keys(raw.checkpoints).sort()) { if (!own(idx.byCheckpoint || {}, k)) continue; const v = cleanScore(raw.checkpoints[k]); if (v) cps[k] = v; }
+      if (Object.keys(cps).length) out.checkpoints = cps;
+    }
     return out;
   }
   function mergeScore(a, b) {
@@ -192,9 +204,16 @@
     const out = emptyProgress(), la = a.lessons || {}, lb = b.lessons || {}, ma = a.modules || {}, mb = b.modules || {};
     Object.keys(la).concat(Object.keys(lb)).sort().forEach(function (s) { if (!own(out.lessons, s)) out.lessons[s] = mergeLesson(la[s], lb[s]); });
     Object.keys(ma).concat(Object.keys(mb)).sort().forEach(function (n) { if (!own(out.modules, n)) out.modules[n] = mergeModule(ma[n], mb[n]); });
+    const ca = a.checkpoints || {}, cb = b.checkpoints || {}, cps = {};
+    Object.keys(ca).concat(Object.keys(cb)).sort().forEach(function (k) { if (!own(cps, k)) cps[k] = mergeScore(ca[k], cb[k]); });
+    if (Object.keys(cps).length) out.checkpoints = cps;
     return out;
   }
-  function copyProgress(p) { return { version: 4, lessons: Object.assign({}, p.lessons), modules: Object.assign({}, p.modules || {}) }; }
+  function copyProgress(p) {
+    const out = { version: 4, lessons: Object.assign({}, p.lessons), modules: Object.assign({}, p.modules || {}) };
+    if (p.checkpoints && Object.keys(p.checkpoints).length) out.checkpoints = Object.assign({}, p.checkpoints);
+    return out;
+  }
   function putLesson(out, slug, cur) { if (Object.keys(cur).length) out.lessons[slug] = cur; else delete out.lessons[slug]; return out; }
   function isRead(progress, slug) { return !!(progress.lessons[slug] && progress.lessons[slug].read); }
   function setRead(progress, slug, read) {
@@ -558,6 +577,17 @@
     const m = idx.byModule[n];
     return m && Array.isArray(m.test) && m.test.length ? { id: 'm|' + n, kind: 'test', key: 'Module test', items: m.test } : null;
   }
+  function checkpointBlock(idx, k) {
+    const c = (idx.byCheckpoint || {})[k];
+    return c && Array.isArray(c.questions) && c.questions.length ? { id: 'c|' + c.number, kind: 'test', key: 'Checkpoint ' + c.number, items: c.questions } : null;
+  }
+  function checkpointScore(progress, k) { return (progress.checkpoints || {})[k] || null; }
+  function setCheckpointScore(progress, k, value) {
+    const out = copyProgress(progress);
+    out.checkpoints = Object.assign({}, out.checkpoints || {});
+    out.checkpoints[k] = nextScore(out.checkpoints[k], value);
+    return out;
+  }
   function nextScore(old, value) {
     return old ? { best: Math.max(old.best, value), last: value, attempts: Math.min(old.attempts + 1, 100000) } : { best: value, last: value, attempts: 1 };
   }
@@ -580,6 +610,7 @@
     let block = null, blocks = [];
     if (parts[0] === 'q') { blocks = lessonBlocks(idx, parts[1]); block = blocks.filter(function (b) { return b.id === id; })[0] || null; }
     else if (parts[0] === 'm') { block = moduleBlock(idx, parts[1]); blocks = block ? [block] : []; }
+    else if (parts[0] === 'c') { block = checkpointBlock(idx, parts[1]); blocks = block ? [block] : []; }
     if (!block) return { progress: progress, saved: null, remaining: 0 };
     const sc = scoreBlock(block.items, resps);
     qs[id] = { resp: Object.assign({}, resps), done: true, score: sc };
@@ -589,7 +620,7 @@
     blocks.forEach(function (b) { c += qs[b.id].score.correct; t += qs[b.id].score.total; });
     const v = percent(c, t);
     if (v === null) return { progress: progress, saved: null, remaining: 0 };
-    return { progress: parts[0] === 'm' ? setTestScore(progress, parts[1], v) : setQuizScore(progress, parts[1], v), saved: v, remaining: 0 };
+    return { progress: parts[0] === 'm' ? setTestScore(progress, parts[1], v) : parts[0] === 'c' ? setCheckpointScore(progress, parts[1], v) : setQuizScore(progress, parts[1], v), saved: v, remaining: 0 };
   }
   const BOX_LABEL = {
     choice: ['auto', 'Auto-graded'], fill: ['auto', 'Auto-graded'],
@@ -788,6 +819,14 @@
     return '<li class="' + (read ? 'read' : '') + '"><span class="tick" aria-hidden="true">' + (read ? '✓' : '') + '</span>' + title +
       '<span class="meta">' + (l.minutes ? l.minutes + ' min' : '') + (read ? ' · read' : '') + '</span></li>';
   }
+  function checkpointLabel(c) { return 'Checkpoint ' + c.number + ': Modules ' + c.covers[0] + ' to ' + c.after; }
+  function checkpointRow(idx, m, progress) {
+    const c = (idx.checkpointAfter || {})[m.number];
+    if (!c) return '';
+    const sc = checkpointScore(progress, c.number);
+    return '<li class="checkpoint-row"><span class="tick" aria-hidden="true">◆</span>' + link('checkpoint/' + c.number, esc(checkpointLabel(c))) +
+      '<span class="meta">' + plural(c.questions.length, 'question') + ', practice' + (sc ? ' · best ' + sc.best + '%' : '') + '</span></li>';
+  }
   function missionRow(m) {
     const t = esc(m.mission.title + ': ' + m.mission.assignment);
     return '<li class="mission-row"><span class="tick" aria-hidden="true">▶</span>' +
@@ -816,7 +855,7 @@
         h += '<details class="module"' + (next && next.module.number === m.number ? ' open' : '') + '><summary>' +
           '<span class="mlabel">' + esc(m.label) + '</span><span class="mtitle">' + esc(m.title) + '</span>' +
           '<span class="mcount">' + st.read + ' of ' + st.total + '</span>' + bar(st) + '</summary>' +
-          '<ol class="lessons">' + m.lessons.map(function (l) { return lessonRow(idx.bySlug[l.slug], p); }).join('') + missionRow(m) + '</ol>' +
+          '<ol class="lessons">' + m.lessons.map(function (l) { return lessonRow(idx.bySlug[l.slug], p); }).join('') + missionRow(m) + checkpointRow(idx, m, p) + '</ol>' +
           '<p>' + link('module/' + m.number, 'Open ' + esc(m.label) + ' page') + '</p></details>';
       }
       h += '</div></section>';
@@ -839,7 +878,26 @@
       testCard + '<section class="card handin"><p class="kicker">Mission</p><h2>' + esc(m.mission.title) + '</h2><p>' + esc(m.mission.assignment) + '</p>' +
       (m.mission.seeded ? '<p class="small">This Mission ships a data generator: each attempt can use fresh data.</p>' : '') +
       '<p class="actions">' + (m.mission.doc ? link('mission/' + m.number, 'Open ' + esc(m.mission.title), 'btn primary') : badge('not yet written', 'muted')) + '</p></section>' +
-      myWorkCard(ctx, m) + '<p class="small">' + link(docRoute(m.overview), 'Module overview as a document') + '</p>';
+      checkpointCard(ctx, m) + myWorkCard(ctx, m) + '<p class="small">' + link(docRoute(m.overview), 'Module overview as a document') + '</p>';
+  };
+  function checkpointCard(ctx, m) {
+    const c = (ctx.idx.checkpointAfter || {})[m.number];
+    if (!c) return '';
+    return '<section class="card check checkpoint" id="checkpoint"><p class="kicker">Checkpoint</p><h2>' + esc(checkpointLabel(c)) + '</h2>' +
+      '<p>' + plural(c.questions.length, 'mixed question') + ' from every module so far, weighted toward the newest ones. Take it after this module\'s Mission. Practice only: it counts toward nothing.</p>' +
+      '<p class="small">' + scoreLine(checkpointScore(ctx.progress, c.number), 'Checkpoint ' + c.number) + '</p>' +
+      '<p class="actions">' + link('checkpoint/' + c.number, 'Open checkpoint ' + c.number, 'btn primary') + '</p></section>';
+  }
+
+  views.checkpoint = function (ctx, k) {
+    const idx = ctx.idx, c = idx.byCheckpoint[k], b = checkpointBlock(idx, k), st = ((ctx.ui && ctx.ui.quiz) || {})[b.id];
+    const m = idx.byModule[c.after];
+    return crumbs([['Roadmap', 'home'], [m.label, 'module/' + m.number], ['Checkpoint ' + c.number, '']]) +
+      '<header class="page-head"><p class="kicker">Checkpoint ' + c.number + '</p><h1>' + esc(checkpointLabel(c)) + '</h1>' +
+      '<p>' + plural(c.questions.length, 'question') + ', all new and all auto-graded, drawn from every module from ' + esc(idx.byModule[c.covers[0]].label) + ' to ' + esc(m.label) + ' and weighted toward the newest. Each question names the lesson that teaches it, so a miss tells you what to reread.</p>' +
+      '<p class="small">Practice only: the score is kept in your progress apart from module tests and counts toward no module.</p>' +
+      '<p class="small">' + scoreLine(checkpointScore(ctx.progress, c.number), 'Checkpoint ' + c.number) + '</p></header>' +
+      '<section class="card check test">' + quizBlock(b, st, idx) + '</section>';
   };
   function myWorkCard(ctx, m) {
     const body = moduleWork(ctx.idx, ctx.progress, m, true);
@@ -1061,6 +1119,11 @@
         return '<tr><th scope="row">' + link('module/' + m.number, esc(m.label + ': ' + m.title)) + '</th><td>' + st.read + ' of ' + st.total + '</td><td>' + bar(st) + '</td></tr>';
       }).join('') + '</tbody></table></section>';
     }
+    const cps = idx.C.checkpoints || [];
+    if (cps.length) h += '<section class="card"><h2>Checkpoints (practice only)</h2><table class="progress"><tbody>' + cps.map(function (c) {
+      const sc = checkpointScore(p, c.number);
+      return '<tr><th scope="row">' + link('checkpoint/' + c.number, esc(checkpointLabel(c))) + '</th><td>' + (sc ? 'best ' + sc.best + '%, last ' + sc.last + '%' : 'not taken') + '</td></tr>';
+    }).join('') + '</tbody></table></section>';
     return h;
   };
 
@@ -1263,6 +1326,7 @@
     if (r.view === 'lesson') return 'Lesson ' + idx.bySlug[r.arg].number + ': ' + idx.bySlug[r.arg].title;
     if (r.view === 'module') return idx.byModule[r.arg].label + ': ' + idx.byModule[r.arg].title;
     if (r.view === 'mission') return idx.byModule[r.arg].mission.title;
+    if (r.view === 'checkpoint') return checkpointLabel(idx.byCheckpoint[r.arg]);
     if (r.view === 'doc') return idx.A.docs[r.arg].title;
     if (r.view === 'notfound') return 'Page not found';
     const n = NAV.filter(function (x) { return x[0] === r.view; })[0];
@@ -1374,7 +1438,7 @@
         if (el.type === 'radio') { if (el.checked) resps[i] = el.value; } else resps[i] = el.value;
       });
       const r = submitBlock(idx, progress, ui, id, resps);
-      if (r.saved !== null) { progress = r.progress; if (store()) say((id.charAt(0) === 'm' ? 'Module test' : 'Lesson checks') + ' score saved: ' + r.saved + '%.'); }
+      if (r.saved !== null) { progress = r.progress; if (store()) say((id.charAt(0) === 'm' ? 'Module test' : id.charAt(0) === 'c' ? 'Checkpoint' : 'Lesson checks') + ' score saved: ' + r.saved + '%.'); }
       else if (r.remaining) say('Checked. Submit the other ' + plural(r.remaining, 'check block') + ' on this page to save a lesson score.');
       else say('Checked.');
       render(true);
@@ -1573,7 +1637,7 @@
     MAX_TABLE_TEXT: MAX_TABLE_TEXT, MAX_TABLE_ROWS: MAX_TABLE_ROWS, MAX_TABLE_COLS: MAX_TABLE_COLS, WORK_PAGE: WORK_PAGE,
     moduleStats: moduleStats, nextLesson: nextLesson, splitSections: splitSections, dropBuildNav: dropBuildNav,
     highlightTerms: highlightTerms, termNeedles: termNeedles, searchCourse: searchCourse, deckFor: deckFor,
-    normalize: normalize, gradeItem: gradeItem, scoreBlock: scoreBlock, lessonBlocks: lessonBlocks, moduleBlock: moduleBlock, partLabel: partLabel, partKey: partKey,
+    normalize: normalize, gradeItem: gradeItem, scoreBlock: scoreBlock, lessonBlocks: lessonBlocks, moduleBlock: moduleBlock, checkpointBlock: checkpointBlock, setCheckpointScore: setCheckpointScore, checkpointScore: checkpointScore, partLabel: partLabel, partKey: partKey,
     submitBlock: submitBlock, setQuizScore: setQuizScore, setTestScore: setTestScore, quizBlock: quizBlock, sectionCards: sectionCards,
     validPcReport: validPcReport, toolReadiness: toolReadiness, views: views, renderRoute: renderRoute, titleFor: titleFor, boot: boot, dataSources: dataSources
   };

@@ -25,6 +25,7 @@ Presence (Phase 3 S5): for every module listed in REQUIRED_MODULES, every lesson
 module its module-test.json; load_all reports each missing file as a problem (so build.py fails, and test_lessons.py
 and verify.py fail). Other modules stay optional until their S5 session adds them to the list. Never remove a module.
 """
+import collections
 import json
 import os
 import re
@@ -282,3 +283,145 @@ def load_all(cur, lessons, sources):
                 problems.append('%s: matches no lesson quiz path or module-test path' % rel)
     problems += missing_required(cur['modules'], quizzes, tests)
     return quizzes, tests, problems
+
+
+# ------------------------------------------------------------------ Phase 5 step 3: cumulative checkpoints
+# Files: _authoring/build/checkpoints/checkpoint-<N>.json (not under _authoring/lessons: load_all rejects any JSON
+# there that is not a lesson quiz or a module test).
+#   {"checkpoint": N, "after": "<module number>", "questions": [question + "lesson": "<lesson id>", ...]}
+# Rules: exactly CHECKPOINT_QUESTIONS questions, module-test question rules (check_item), every lesson a written lesson
+# in a module from the first module through "after" (map order); NEW questions only: no prompt equal, after
+# prompt_key(), to a lesson quiz prompt (sections and Try it), a module-test prompt, another question in any checkpoint;
+# weighted toward the newest block (the modules after the previous checkpoint): at least NEWEST_MIN questions from it
+# and at least one from each of its modules; at least EARLIER_MIN from each earlier block.
+# Presence: every checkpoint in REQUIRED_CHECKPOINTS must have its file. Append when a checkpoint is written; never remove.
+CHECKPOINTS = ((1, '7'), (2, '13'), (3, '19'), (4, '28'))   # (number, the module it follows); PHASE5-PLAN step 3
+CHECKPOINT_QUESTIONS = 25
+NEWEST_MIN = 13
+EARLIER_MIN = 2
+REQUIRED_CHECKPOINTS = [1, 2, 3, 4]
+CHECKPOINT_FILE = re.compile(r'^checkpoint-([1-9][0-9]*)\.json$')
+
+
+def prompt_key(s):
+    """Prompts compared for copying: lower case, every run of characters other than letters and digits one space."""
+    return re.sub(r'[^a-z0-9]+', ' ', str(s).lower()).strip()
+
+
+def existing_prompts(quizzes, tests):
+    """prompt_key -> where, for every lesson quiz prompt (sections and Try it) and every module-test prompt."""
+    out = {}
+    for slug, q in quizzes.items():
+        for part in ('sections', 'tryit'):
+            for k, items in (q.get(part) or {}).items():
+                for it in items:
+                    out.setdefault(prompt_key(it.get('prompt', '')), 'lesson %s quiz' % slug)
+    for n, t in tests.items():
+        for it in t.get('questions') or []:
+            out.setdefault(prompt_key(it.get('prompt', '')), 'module %s test' % n)
+    return out
+
+
+def checkpoint_blocks(module_numbers, number):
+    """[(first index, last index)] of the module blocks a checkpoint covers, in map order; the last is the newest."""
+    ends = [module_numbers.index(a) for n, a in CHECKPOINTS if n <= number]
+    return [((ends[i - 1] + 1) if i else 0, e) for i, e in enumerate(ends)]
+
+
+def check_checkpoint(cp, number, after, modules, written, known):
+    """Problems with one checkpoint. modules = map modules in order (number, lessons[slug]); written = slugs of
+    written lessons; known = prompt_key -> where (existing prompts and earlier checkpoints' prompts)."""
+    where = 'checkpoint %s' % number
+    if not isinstance(cp, dict):
+        return ['%s: not an object' % where]
+    out = _no_em_dash(cp, where)
+    if set(cp) != {'checkpoint', 'after', 'questions'}:
+        out.append('%s: keys must be exactly checkpoint, after, questions (got %s)' % (where, sorted(cp)))
+    if cp.get('checkpoint') != number:
+        out.append('%s: "checkpoint" is %r, expected %r' % (where, cp.get('checkpoint'), number))
+    if cp.get('after') != after:
+        out.append('%s: "after" is %r, expected %r' % (where, cp.get('after'), after))
+    qs = cp.get('questions')
+    if not isinstance(qs, list) or len(qs) != CHECKPOINT_QUESTIONS:
+        out.append('%s: needs exactly %d questions (got %s)' % (where, CHECKPOINT_QUESTIONS, len(qs) if isinstance(qs, list) else qs))
+        if not isinstance(qs, list):
+            return out
+    nums = [m['number'] for m in modules]
+    if after not in nums:
+        return out + ['%s: module %r is not in the course map' % (where, after)]
+    blocks = checkpoint_blocks(nums, number)
+    module_of = {l['slug']: i for i, m in enumerate(modules) for l in m['lessons']}
+    last = blocks[-1][1]
+    per_module = collections.Counter()
+    seen = {}
+    for i, item in enumerate(qs):
+        w = '%s #%d' % (where, i + 1)
+        out += check_item(item, w, QUESTION_TYPES, extra=('lesson',))
+        if not isinstance(item, dict):
+            continue
+        s = item.get('lesson')
+        if s not in module_of:
+            out.append('%s: lesson %r is not in the course map' % (w, s))
+        elif module_of[s] > last:
+            out.append('%s: lesson %r is in module %s, outside this checkpoint (modules %s to %s)'
+                       % (w, s, nums[module_of[s]], nums[0], after))
+        elif s not in written:
+            out.append('%s: lesson %r is not written' % (w, s))
+        else:
+            per_module[module_of[s]] += 1
+        k = prompt_key(item.get('prompt', ''))
+        if k in seen:
+            out.append('%s: prompt repeats %s' % (w, seen[k]))
+        elif k in known:
+            out.append('%s: prompt copies a prompt in %s' % (w, known[k]))
+        seen.setdefault(k, w)
+    first, end = blocks[-1]
+    newest = sum(per_module[j] for j in range(first, end + 1))
+    if newest < NEWEST_MIN:
+        out.append('%s: %d questions from the newest block (modules %s to %s), needs at least %d'
+                   % (where, newest, nums[first], nums[end], NEWEST_MIN))
+    for j in range(first, end + 1):
+        if not per_module[j]:
+            out.append('%s: no question from module %s (newest block)' % (where, nums[j]))
+    for a, b in blocks[:-1]:
+        n = sum(per_module[j] for j in range(a, b + 1))
+        if n < EARLIER_MIN:
+            out.append('%s: %d questions from modules %s to %s, needs at least %d' % (where, n, nums[a], nums[b], EARLIER_MIN))
+    return out
+
+
+def load_checkpoints(folder, modules, written, quizzes, tests, required=None):
+    """Read and check every checkpoint file in folder. Returns (checkpoints [{number, after, covers, questions}] in
+    order, problems). quizzes and tests are the whole course's (load_all, before a release drops any)."""
+    req = REQUIRED_CHECKPOINTS if required is None else required
+    expected = dict(CHECKPOINTS)
+    nums = [m['number'] for m in modules]
+    known = existing_prompts(quizzes, tests)
+    found, problems = {}, []
+    names = sorted(os.listdir(folder)) if os.path.isdir(folder) else []
+    for name in names:
+        rel = 'checkpoints/' + name
+        mm = CHECKPOINT_FILE.match(name)
+        if not mm or int(mm.group(1)) not in expected:
+            problems.append('%s: not a checkpoint file (checkpoint-N.json, N one of %s)' % (rel, sorted(expected)))
+            continue
+        try:
+            with open(os.path.join(folder, name), encoding='utf-8') as f:
+                found[int(mm.group(1))] = json.load(f)
+        except (OSError, ValueError) as e:
+            problems.append('%s: not valid JSON: %s' % (rel, e))
+    built = []
+    for n in sorted(found):
+        cp = found[n]
+        p = check_checkpoint(cp, n, expected[n], modules, written, known)
+        problems += ['checkpoints/checkpoint-%d.json: %s' % (n, x) for x in p]
+        for i, item in enumerate(cp.get('questions') or [] if isinstance(cp, dict) else []):
+            if isinstance(item, dict):
+                known.setdefault(prompt_key(item.get('prompt', '')), 'checkpoint %d #%d' % (n, i + 1))
+        if not p:
+            built.append({'number': n, 'after': expected[n], 'covers': nums[:nums.index(expected[n]) + 1],
+                          'questions': cp['questions']})
+    for n in req:
+        if n not in found:
+            problems.append('checkpoint %d is required: checkpoints/checkpoint-%d.json is missing' % (n, n))
+    return built, problems

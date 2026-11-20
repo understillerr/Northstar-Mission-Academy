@@ -1,0 +1,300 @@
+{
+  "checkpoint": 3,
+  "after": "19",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "In which byte order do the core internet protocols carry multi-byte numbers?",
+      "options": [
+        "Big-endian",
+        "Little-endian",
+        "The sending CPU's own order"
+      ],
+      "answer": 0,
+      "explanation": "Network byte order is big-endian. Intel and AMD x86-64 processors are little-endian, which is why a value can look reversed in a dump.",
+      "lesson": "data-representation"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which permission bit stops users deleting each other's files in a shared directory such as /tmp?",
+      "options": [
+        "The sticky bit",
+        "The setuid bit",
+        "The setgid bit"
+      ],
+      "answer": 0,
+      "explanation": "The sticky bit on a directory stops users deleting or renaming files they don't own. Setuid and setgid change whose privileges a program runs with.",
+      "lesson": "linux-permissions"
+    },
+    {
+      "type": "fill",
+      "prompt": "DNS normally runs over UDP and must also work over TCP. On which port number?",
+      "accepted": [
+        "53",
+        "port 53"
+      ],
+      "explanation": "DNS uses UDP port 53 and must also work over TCP port 53, because answers too big for a UDP reply are retried over TCP.",
+      "lesson": "dns"
+    },
+    {
+      "type": "choice",
+      "prompt": "How do you prove that a VPN tunnel actually encrypts its traffic?",
+      "options": [
+        "Capture packets outside the tunnel and read them",
+        "Check that the tunnel interface shows as up",
+        "Ping a host on the far side of the tunnel"
+      ],
+      "answer": 0,
+      "explanation": "A working tunnel is not evidence that its traffic is protected (GRE protects nothing). Only a capture outside the tunnel shows whether the payload is readable.",
+      "lesson": "vpns"
+    },
+    {
+      "type": "choice",
+      "prompt": "What is the most reliable answer to \"how current is this Windows machine?\"",
+      "options": [
+        "Its build number, checked against Windows release health",
+        "The list of updates that Get-HotFix prints for it",
+        "The product name stored in its registry"
+      ],
+      "answer": 0,
+      "explanation": "Get-HotFix misses some updates, and the registry product name says Windows 10 on Windows 11. The build number against release health is reliable.",
+      "lesson": "windows-baselines"
+    },
+    {
+      "type": "choice",
+      "prompt": "Your script checks each of a million log lines against 50,000 known-bad addresses. Which structure should hold the addresses?",
+      "options": [
+        "A set",
+        "A list",
+        "A tuple"
+      ],
+      "answer": 0,
+      "explanation": "Set and dictionary lookups take roughly constant time, while list lookups grow with the list. Measured in the lesson, a set was thousands of times faster.",
+      "lesson": "programming-basics"
+    },
+    {
+      "type": "choice",
+      "prompt": "An API answers 429 Too Many Requests with Retry-After: 30. What should your client do?",
+      "options": [
+        "Wait 30 seconds, then retry",
+        "Retry at once with a new token",
+        "Treat it as a permanent failure"
+      ],
+      "answer": 0,
+      "explanation": "429 means you hit a rate limit and Retry-After says how long to wait. Honor it; 429 is one of the transient errors worth retrying.",
+      "lesson": "apis"
+    },
+    {
+      "type": "choice",
+      "prompt": "A certificate chains to a trusted root and is in date, but its subject alternative name lists shop.example.com. You connected to pay.example.com. What should the client do?",
+      "options": [
+        "Reject the certificate",
+        "Accept it, since the chain is valid",
+        "Accept it, with a warning in the log"
+      ],
+      "answer": 0,
+      "explanation": "The name a certificate is valid for is in its SAN, and a mismatched name must be rejected, however good the chain is.",
+      "lesson": "pki"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does just-in-time access do with administrative privilege?",
+      "options": [
+        "Grants it for one approved, time-boxed task, then expires it",
+        "Grants it permanently to whoever is on call that week",
+        "Keeps it in a vault that every administrator can browse"
+      ],
+      "answer": 0,
+      "explanation": "Standing privilege is stealable at all times. Just-in-time access exists only for an approved task and expires automatically.",
+      "lesson": "privileged-access"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which defense stops Kerberoasting?",
+      "options": [
+        "gMSAs or long random service passwords, with AES",
+        "Turning off Kerberos pre-authentication for users",
+        "Disabling SMB signing on the domain controllers"
+      ],
+      "answer": 0,
+      "explanation": "Kerberoasting guesses service account passwords offline from service tickets. gMSAs, long random passwords and AES stop it. Turning off pre-authentication enables AS-REP roasting.",
+      "lesson": "ad-attacks"
+    },
+    {
+      "type": "fill",
+      "prompt": "An RFC 5424 syslog message has facility 4 and severity 2. What is its priority value?",
+      "accepted": [
+        "34",
+        "<34>"
+      ],
+      "explanation": "The priority is facility times 8 plus severity: 4 x 8 + 2 = 34, written <34> at the start of the message.",
+      "lesson": "log-pipeline"
+    },
+    {
+      "type": "choice",
+      "prompt": "An alert fires on a scan the vulnerability team ran under an approved change. How do you close it?",
+      "options": [
+        "As a benign true positive, citing the change",
+        "As a false positive, and tune the rule away",
+        "As a true positive, escalated as an incident"
+      ],
+      "answer": 0,
+      "explanation": "The rule correctly detected authorized activity: a benign true positive, closed with the change reference, not by tuning the rule away.",
+      "lesson": "alert-triage"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which kind of SOAR action is usually the safest, and the first to automate?",
+      "options": [
+        "Enrichment",
+        "Disabling accounts",
+        "Isolating hosts"
+      ],
+      "answer": 0,
+      "explanation": "Enrichment adds context and changes nothing. Decide the rest by blast radius and how easily an action is undone.",
+      "lesson": "soar"
+    },
+    {
+      "type": "choice",
+      "prompt": "A z-score rule went quiet after one huge spike entered its history. Which statistics resist that?",
+      "options": [
+        "The median and the MAD",
+        "The mean and standard deviation",
+        "The maximum and the minimum"
+      ],
+      "answer": 0,
+      "explanation": "The mean and standard deviation are dragged by outliers, so one past spike can blind a z-score rule. The median and MAD are not.",
+      "lesson": "baselines"
+    },
+    {
+      "type": "fill",
+      "prompt": "A rule raised 40 alerts, and 10 of them were real attacks. What is its precision, as a percentage?",
+      "accepted": [
+        "25",
+        "25%"
+      ],
+      "explanation": "Precision is how often an alert is real: 10 / 40 = 25 percent. Recall would need to know how many real attacks there were in all.",
+      "lesson": "precision-and-recall"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which rule format describes text and byte patterns plus a condition, for files and memory?",
+      "options": [
+        "YARA",
+        "Sigma",
+        "STIX"
+      ],
+      "answer": 0,
+      "explanation": "YARA matches patterns in files and memory. Sigma is the YAML format for log detections; STIX describes threat intelligence.",
+      "lesson": "sigma-and-yara"
+    },
+    {
+      "type": "choice",
+      "prompt": "Who coordinates the response and makes the decisions during an incident?",
+      "options": [
+        "The incident commander",
+        "The first analyst on shift",
+        "Whoever found the incident"
+      ],
+      "answer": 0,
+      "explanation": "The incident response plan names an incident commander who coordinates and decides; every role needs a backup.",
+      "lesson": "ir-preparation"
+    },
+    {
+      "type": "choice",
+      "prompt": "An attacker holds a stolen session cookie for a user. You reset that user's password. What happens to the attacker's session?",
+      "options": [
+        "Nothing: a password reset does not end sessions",
+        "It ends the moment the password changes",
+        "It is suspended until the user signs in again"
+      ],
+      "answer": 0,
+      "explanation": "A password reset doesn't end sessions, and an IP block removes no foothold. Revoke the sessions too.",
+      "lesson": "containment"
+    },
+    {
+      "type": "choice",
+      "prompt": "A proxy log shows 10.0.4.23 at 14:05 last Tuesday. How do you find which machine that was?",
+      "options": [
+        "Check the DHCP lease in force at that time",
+        "Ask the network team who has it today",
+        "Look the address up in DNS right now"
+      ],
+      "answer": 0,
+      "explanation": "An internal IP identifies a machine only at a point in time. Map it with the DHCP lease in force then.",
+      "lesson": "incident-scoping"
+    },
+    {
+      "type": "choice",
+      "prompt": "Following the order of volatility, which do you collect first from a running, compromised server?",
+      "options": [
+        "Its memory",
+        "Its disk image",
+        "Its weekly backup"
+      ],
+      "answer": 0,
+      "explanation": "Memory before disk, and short-retention logs before they roll over. A backup survives on its own.",
+      "lesson": "acquisition"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which Windows artifact is evidence that a program ran (when it is enabled), not just that a file was present?",
+      "options": [
+        "Prefetch",
+        "Shimcache",
+        "Amcache"
+      ],
+      "answer": 0,
+      "explanation": "Prefetch is evidence of execution when enabled; Shimcache and most Amcache entries only show a file was present.",
+      "lesson": "windows-artifacts"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does EPSS give you about a vulnerability?",
+      "options": [
+        "A forecast of exploitation in the next 30 days",
+        "A record of exploitation already observed",
+        "The business priority for fixing it"
+      ],
+      "answer": 0,
+      "explanation": "KEV records observed exploitation; EPSS forecasts it for the next 30 days. Neither is your business priority.",
+      "lesson": "cve-and-cvss"
+    },
+    {
+      "type": "choice",
+      "prompt": "A behavioral retest of a fixed finding comes back INCONCLUSIVE. What happens to the finding?",
+      "options": [
+        "It stays open",
+        "It closes as fixed",
+        "It closes with a note"
+      ],
+      "answer": 0,
+      "explanation": "A finding closes on evidence: the change plus a retest by the original method with coverage established. INCONCLUSIVE never closes a finding.",
+      "lesson": "remediation-closure"
+    },
+    {
+      "type": "choice",
+      "prompt": "Under TLP 2.0, who may receive information marked TLP:AMBER from you?",
+      "options": [
+        "Your organization and its clients",
+        "Anyone in your industry sector",
+        "The vendors that support you"
+      ],
+      "answer": 0,
+      "explanation": "TLP:AMBER covers your organization and its clients, not vendors or peers.",
+      "lesson": "iocs-and-osint"
+    },
+    {
+      "type": "choice",
+      "prompt": "A hunt finds no sign of the behavior it looked for. When does that result mean something?",
+      "options": [
+        "Only when the coverage behind it is reported",
+        "Always: no match means the host is clean",
+        "Only when the query ran on a weekday"
+      ],
+      "answer": 0,
+      "explanation": "A negative result means something only with the coverage behind it. Report visibility gaps beside every \"not found\".",
+      "lesson": "threat-hunting"
+    }
+  ]
+}

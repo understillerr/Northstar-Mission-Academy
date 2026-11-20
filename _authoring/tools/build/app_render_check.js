@@ -18,6 +18,7 @@ idx.lessons.forEach((l, i) => { if (i % 2 === 0) half.lessons[l.slug] = { read: 
 function mk(progress, fc) { return { idx: idx, A: A, progress: progress, ui: { fc: fc || { deck: 'all', i: 0, flipped: false, order: null } }, pc: pc, now: Date.parse('2026-11-15T21:00:00Z') }; }
 const routes = ['home', 'portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab', 'search/', 'search/phishing', 'search/zzqqxx', 'search/' + encodeURIComponent('least privilege')];
 routes.push('tracks', 'secplus'); for (const t of C.tracks || []) routes.push('tracks/' + t.id);   // Phase 5
+for (const c of C.checkpoints || []) routes.push('checkpoint/' + c.number);                          // Phase 5 step 3
 for (const m of idx.modules) { routes.push('module/' + m.number); if (m.mission.doc) routes.push('mission/' + m.number); }
 for (const l of idx.lessons) if (l.doc) routes.push('lesson/' + l.slug);
 const docKeys = Object.keys(A.docs).filter(k => /^(08_Lessons|02_Capstones|03_Challenges|04_Lab_Toolkit|05_Reference_Library)\//.test(k));
@@ -388,6 +389,7 @@ async function folderTests() {
   const qz = C.quizzes || {}, items = [];
   for (const s of Object.keys(qz)) for (const part of ['sections', 'tryit']) for (const k of Object.keys(qz[s][part] || {})) qz[s][part][k].forEach(it => items.push(it));
   for (const m of idx.modules) (m.test || []).forEach(it => items.push(it));
+  for (const c of C.checkpoints || []) c.questions.forEach(it => items.push(it));   // Phase 5 step 3
   const badAns = items.filter(it => {
     if (it.type === 'choice') return !G(it, String(it.answer)).correct || it.options.some((o, j) => j !== it.answer && G(it, String(j)).correct);
     if (it.type === 'fill') { const ns = it.accepted.map(N); return ns.some(x => !x) || new Set(ns).size !== ns.length || it.accepted.some(a => !G(it, a).correct); }
@@ -445,6 +447,45 @@ async function folderTests() {
     out.counts.moduleTests = (out.counts.moduleTests || 0) + 1;
   }
   out.counts.quizLessons = Object.keys(qz).length;
+  // ---- Phase 5 step 3: checkpoints. A card on the page of the module each follows and on no other, one roadmap row
+  // each, scores saved to progress.checkpoints (practice only: module scores untouched), clean and merge keep them.
+  const cps = C.checkpoints || [];
+  const home0 = App.renderRoute({ idx, A, progress: App.emptyProgress(), ui: {}, pc, now: 0 }, '#home').html;
+  ok('P5-3 one roadmap row per checkpoint, each linked', (home0.match(/class="checkpoint-row"/g) || []).length === cps.length &&
+    cps.every(c => home0.indexOf('href="#checkpoint/' + c.number + '"') >= 0));
+  for (const m of idx.modules) {
+    const h = App.renderRoute({ idx, A, progress: App.emptyProgress(), ui: {}, pc, now: 0 }, '#module/' + m.number).html;
+    const c = cps.filter(x => x.after === m.number)[0];
+    ok('P5-3 module ' + m.number + ': checkpoint card only after the module it follows', c ? (h.indexOf('id="checkpoint"') > h.indexOf('card handin') &&
+      h.indexOf('href="#checkpoint/' + c.number + '"') >= 0 && /Practice only/.test(h)) : h.indexOf('id="checkpoint"') < 0);
+  }
+  for (const c of cps) {
+    const cb = App.checkpointBlock(idx, String(c.number)), ui = {};
+    const h0 = App.renderRoute({ idx, A, progress: App.emptyProgress(), ui, pc, now: 0 }, '#checkpoint/' + c.number).html;
+    ok('P5-3 checkpoint ' + c.number + ': page has every question and a submit button', !!cb && cb.items.length === c.questions.length &&
+      (h0.match(/<fieldset class="qitem">/g) || []).length === c.questions.length && /Submit test/.test(h0) && new RegExp('Checkpoint ' + c.number + ': no score saved yet').test(h0));
+    const resp = {}; cb.items.forEach((it, i) => { if (i % 2 === 0) resp[i] = it.type === 'choice' ? String(it.answer) : it.accepted[0]; });
+    const want = Math.round(100 * Math.ceil(cb.items.length / 2) / cb.items.length);
+    let r = App.submitBlock(idx, App.emptyProgress(), ui, cb.id, resp);
+    ok('P5-3 checkpoint ' + c.number + ': score saved to progress.checkpoints only', r.saved === want &&
+      JSON.stringify(r.progress.checkpoints) === JSON.stringify({ [c.number]: { best: want, last: want, attempts: 1 } }) &&
+      JSON.stringify(r.progress.modules) === '{}' && JSON.stringify(r.progress.lessons) === '{}');
+    const p1 = r.progress;
+    r = App.submitBlock(idx, p1, ui, cb.id, correctResp(cb));
+    const p2 = App.setRead(r.progress, s0, true), s2 = (p2.checkpoints || {})[c.number] || {};
+    ok('P5-3 checkpoint ' + c.number + ': retake keeps best; survives other edits, clean, merge and export/import', r.saved === 100 &&
+      s2.best === 100 && s2.attempts === 2 && !!p2.checkpoints &&
+      JSON.stringify(App.cleanProgress(JSON.parse(JSON.stringify(p2)), idx)) === JSON.stringify(p2) &&
+      ((App.mergeProgress(App.emptyProgress(), p2).checkpoints || {})[c.number] || {}).best === 100 &&
+      ((App.mergeProgress(p1, App.emptyProgress()).checkpoints || {})[c.number] || {}).best === want &&
+      JSON.stringify(App.importProgress(App.exportProgress(p2), idx).progress) === JSON.stringify(p2));
+    const h1 = App.renderRoute({ idx, A, progress: p2, ui: {}, pc, now: 0 }, '#progress').html;
+    ok('P5-3 checkpoint ' + c.number + ': progress page shows the score', h1.indexOf('href="#checkpoint/' + c.number + '"') >= 0 && /best 100%, last 100%/.test(h1));
+    ok('P5-3 checkpoint ' + c.number + ': title', App.titleFor(idx, App.parseRoute(idx, '#checkpoint/' + c.number)) === 'Checkpoint ' + c.number + ': Modules ' + c.covers[0] + ' to ' + c.after);
+  }
+  ok('P5-3 unknown checkpoints are not found and their scores are dropped', App.parseRoute(idx, '#checkpoint/99').view === 'notfound' &&
+    JSON.stringify(App.cleanProgress({ version: 4, lessons: {}, checkpoints: { 99: { best: 50, last: 50, attempts: 1 } } }, idx)) === JSON.stringify(App.emptyProgress()));
+  out.counts.checkpoints = cps.length;
 })();
 folderTests().catch(e => out.errors.push('S3 folder tests: ' + e.stack.split('\n').slice(0, 2).join(' '))).then(function () {
 out.counts = Object.assign(out.counts, { rendered: rendered, routes: routes.length, lessons: idx.lessons.length, modules: idx.modules.length, glossary: C.glossary.length, tools: C.lab.tools.length, pc: !!pc, noMarks: out.noMarks.length, searchPhishing: sr2.total });

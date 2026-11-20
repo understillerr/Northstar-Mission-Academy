@@ -20,7 +20,8 @@ Phase 3 S7 adds Mission 6's seeded generator (mission6.py, as the page ships it)
   files, no seed = seed 0 = the S6 page's scripts, table, policy and task commands, other seeds change only the
   plug/svc/try lines, out-of-range seeds refused, and course-v3.js marks Missions 6, 8 to 28, A and B seeded.
 Phase 5 (November 20, 2026) adds test_17 (role tracks), test_18 (Security+ SY0-801 map) and test_19 (bad data fails
-  tracklib and build.py).
+  tracklib and build.py); step 3 adds test_20 (the four cumulative checkpoints, rechecked without quizlib) and test_21
+  (bad checkpoint data fails quizlib and build.py).
 Read-only: writes nothing to the course.
 """
 import hashlib
@@ -80,7 +81,8 @@ class AppTests(unittest.TestCase):
         self.assertEqual({m['number']: m['test'] for m in self.modules if 'test' in m},
                          {n: t['questions'] for n, t in b.tests.items()}, 'module tests != the module-test.json files')
         self.assertEqual(set(self.course), {'version', 'map_version', 'course_map', 'parts', 'quizzes', 'glossary', 'lab',
-                                            'tracks', 'secplus'})   # P5: role tracks and the Security+ map
+                                            'tracks', 'secplus', 'checkpoints'})   # P5: tracks, Security+ map, checkpoints
+        self.assertEqual(self.course['checkpoints'], b.checkpoints, 'course-v3.js checkpoints != the checkpoint files')
 
     def test_02_current(self):
         b = build.Build()
@@ -524,6 +526,122 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
             self.assertEqual((b.tracks, b.secplus), ([], {}), 'bad data must not reach course-v3.js')
         finally:
             build.TRACKS, build.SECPLUS = old
+            shutil.rmtree(top, ignore_errors=True)
+
+    # ------------------------------------------------------------ Phase 5 step 3: cumulative checkpoints
+    CP_AFTER = {1: '7', 2: '13', 3: '19', 4: '28'}
+
+    @staticmethod
+    def _key(s):
+        return re.sub(r'[^a-z0-9]+', ' ', s.lower()).strip()
+
+    def test_20_checkpoints(self):
+        """P5-3, rechecked here without quizlib: four files, 25 questions each, every lesson a written lesson in a module
+        the checkpoint covers, no prompt equal (letters and digits only, any case) to a lesson quiz prompt, a module-test
+        prompt or another checkpoint prompt, at least 13 from the newest block with every one of its modules asked, at
+        least 2 from each earlier block, and course-v3.js carrying exactly the files with their covered modules."""
+        folder = build.CHECKPOINTS
+        self.assertEqual(sorted(os.listdir(folder)), ['checkpoint-%d.json' % n for n in range(1, 5)])
+        nums = [m['number'] for m in self.cur['modules']]
+        mod_of = {l['slug']: m['number'] for m in self.cur['modules'] for l in m['lessons']}
+        written = {fm.get('id') for fm in (L.read_lesson(os.path.join(L.LESSONS_DIR, r))[0] for r in L.lesson_files())}
+        old = set()
+        for slug, q in self.course['quizzes'].items():
+            for part in ('sections', 'tryit'):
+                for items in q.get(part, {}).values():
+                    old |= {self._key(it['prompt']) for it in items}
+        for m in self.modules:
+            old |= {self._key(it['prompt']) for it in m.get('test', [])}
+        self.assertGreater(len(old), 1000, 'the existing prompts did not load')
+        seen, built = set(), []
+        for n in range(1, 5):
+            with open(os.path.join(folder, 'checkpoint-%d.json' % n), encoding='utf-8') as f:
+                cp = json.load(f)
+            after = self.CP_AFTER[n]
+            self.assertEqual((cp['checkpoint'], cp['after'], len(cp['questions'])), (n, after, 25))
+            last = nums.index(after)
+            prev = nums.index(self.CP_AFTER[n - 1]) + 1 if n > 1 else 0
+            counts = {}
+            for i, q in enumerate(cp['questions']):
+                w = 'checkpoint %d #%d' % (n, i + 1)
+                self.assertIn(q['lesson'], written, w)
+                self.assertLessEqual(nums.index(mod_of[q['lesson']]), last, w + ': lesson outside the checkpoint')
+                k = self._key(q['prompt'])
+                self.assertNotIn(k, old, w + ': prompt copies a lesson quiz or module test prompt')
+                self.assertNotIn(k, seen, w + ': prompt repeats a checkpoint prompt')
+                seen.add(k)
+                self.assertIn(q['type'], ('choice', 'fill'), w)
+                if q['type'] == 'choice':
+                    self.assertTrue(3 <= len(q['options']) <= 5 and 0 <= q['answer'] < len(q['options']), w)
+                else:
+                    self.assertTrue(2 <= len(q['accepted']) <= 3, w)
+                self.assertTrue(q['explanation'].strip(), w)
+                j = nums.index(mod_of[q['lesson']])
+                counts[j] = counts.get(j, 0) + 1
+            self.assertGreaterEqual(sum(c for j, c in counts.items() if j >= prev), 13, 'checkpoint %d newest block' % n)
+            self.assertEqual([nums[j] for j in range(prev, last + 1) if not counts.get(j)], [], 'checkpoint %d: newest-block module with no question' % n)
+            for a in range(1, n):
+                lo = nums.index(self.CP_AFTER[a - 1]) + 1 if a > 1 else 0
+                hi = nums.index(self.CP_AFTER[a])
+                self.assertGreaterEqual(sum(counts.get(j, 0) for j in range(lo, hi + 1)), 2, 'checkpoint %d, block %d' % (n, a))
+            built.append({'number': n, 'after': after, 'covers': nums[:last + 1], 'questions': cp['questions']})
+        self.assertEqual(len(seen), 100)
+        self.assertEqual(self.course['checkpoints'], built)
+
+    def test_21_checkpoint_bad_data_fails(self):
+        """P5-3: quizlib rejects each kind of bad checkpoint, and build.py fails (problems, the bad checkpoint left out
+        of course-v3.js) when a checkpoint file is bad, missing or misnamed."""
+        import quizlib as Q
+        b = build.Build()
+        self.assertEqual(b.problems, [])
+        mods = self.cur['modules']
+        written = set(b.sources)
+        known = Q.existing_prompts(b.quizzes, b.tests)
+        with open(os.path.join(build.CHECKPOINTS, 'checkpoint-2.json'), encoding='utf-8') as f:
+            good = json.load(f)
+        self.assertEqual(Q.check_checkpoint(good, 2, '13', mods, written, known), [])
+        m14 = next(m for m in mods if m['number'] == '14')['lessons'][0]['slug']
+        test_prompt = next(m for m in self.modules if m['number'] == '9')['test'][0]['prompt']
+
+        def bad(change, expect, number=2, after='13'):
+            d = json.loads(json.dumps(good))
+            change(d)
+            p = Q.check_checkpoint(d, number, after, mods, written, known)
+            self.assertTrue(any(expect in x for x in p), '%s not caught: %s' % (expect, p[:3]))
+        bad(lambda d: d['questions'][12].__setitem__('lesson', 'no-such-lesson'), 'not in the course map')
+        bad(lambda d: d['questions'][12].__setitem__('lesson', m14), 'outside this checkpoint')
+        bad(lambda d: d['questions'].pop(), 'needs exactly 25 questions')
+        bad(lambda d: d['questions'].append(json.loads(json.dumps(d['questions'][0]))), 'needs exactly 25 questions')
+        bad(lambda d: d['questions'][3].__setitem__('prompt', d['questions'][2]['prompt'].upper() + ' '), 'prompt repeats')
+        bad(lambda d: d['questions'][3].__setitem__('prompt', test_prompt), 'copies a prompt in module 9 test')
+        bad(lambda d: d.__setitem__('after', '12'), '"after" is')
+        bad(lambda d: d['questions'][0].__setitem__('explanation', 'x \u2014 y'), 'em dash')
+        bad(lambda d: d['questions'][0].pop('lesson'), 'keys must be exactly')
+        bad(lambda d: [q.__setitem__('lesson', 'cia-and-risk') for q in d['questions'][10:]], 'from the newest block')
+        bad(lambda d: [q.__setitem__('lesson', 'aaa') for q in d['questions'] if q['lesson'] in ('git', 'injection', 'bash-scripting')],
+            'no question from module 8')
+        bad(lambda d: [q.__setitem__('lesson', 'aaa') for q in d['questions'][:10]], 'needs at least 2')
+        self.assertEqual(Q.checkpoint_blocks([m['number'] for m in mods], 4), [(0, 6), (7, 12), (13, 18), (19, 27)])
+        # build.py itself: a bad checkpoint 2, a missing checkpoint 3 and a stray file
+        top = tempfile.mkdtemp(prefix='northstar-p5-cp-', dir=os.path.expanduser('~'))
+        old = build.CHECKPOINTS
+        try:
+            for n in (1, 2, 4):
+                shutil.copyfile(os.path.join(old, 'checkpoint-%d.json' % n), os.path.join(top, 'checkpoint-%d.json' % n))
+            d = json.loads(json.dumps(good))
+            d['questions'][5]['lesson'] = 'no-such-lesson'
+            with open(os.path.join(top, 'checkpoint-2.json'), 'w', encoding='utf-8') as f:
+                json.dump(d, f)
+            with open(os.path.join(top, 'checkpoint-9.json'), 'w', encoding='utf-8') as f:
+                f.write('{}')
+            build.CHECKPOINTS = top
+            b = build.Build()
+            self.assertTrue(any('checkpoint-2.json' in x and 'no-such-lesson' in x for x in b.problems), b.problems[:3])
+            self.assertTrue(any('checkpoint 3 is required' in x for x in b.problems), b.problems[:5])
+            self.assertTrue(any('checkpoint-9.json' in x and 'not a checkpoint file' in x for x in b.problems), b.problems[:5])
+            self.assertEqual([c['number'] for c in b.checkpoints], [1, 4], 'a bad checkpoint must not reach course-v3.js')
+        finally:
+            build.CHECKPOINTS = old
             shutil.rmtree(top, ignore_errors=True)
 
 

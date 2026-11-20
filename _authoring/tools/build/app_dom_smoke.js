@@ -94,6 +94,18 @@ vc.on('error', e => errs.push('console.error: ' + e));
   formOf(MB.id).querySelector('[data-action="quiz-submit"]').click();
   const mt = JSON.parse(w.localStorage.getItem('northstar-progress-v4')).modules['1'].test;
   R.push(['S4 module test saved (all wrong = 0%) with explanations', mt && mt.best === 0 && mt.attempts === 1 && formOf(MB.id).querySelectorAll('.explain').length === MB.items.length]);
+  // Phase 5 step 3: Module 7's checkpoint card opens checkpoint 1; a submit saves to checkpoints only (practice only)
+  await go('#module/7');
+  const cpLink = d.querySelector('#checkpoint a[href="#checkpoint/1"]');
+  if (cpLink) { cpLink.click(); await new Promise(r => setTimeout(r, 30)); }
+  const CB = NA.checkpointBlock(CI, '1');
+  R.push(['P5-3 module 7 card opens checkpoint 1 with all 25 questions', !!cpLink && w.location.hash === '#checkpoint/1' && !!formOf(CB.id) && formOf(CB.id).querySelectorAll('fieldset.qitem').length === 25 && /Practice only/.test(txt())]);
+  answer(formOf(CB.id), CB, true);
+  formOf(CB.id).querySelector('[data-action="quiz-submit"]').click();
+  const sp = JSON.parse(w.localStorage.getItem('northstar-progress-v4'));
+  R.push(['P5-3 checkpoint score saved apart from module scores', sp.checkpoints && sp.checkpoints['1'].best === 100 && sp.checkpoints['1'].attempts === 1 &&
+    sp.modules['1'].test.best === 0 && !sp.modules['7'] && /Checkpoint score saved: 100%/.test(d.getElementById('status').textContent)]);
+  await go('#progress'); R.push(['P5-3 progress page lists the checkpoint score', /Checkpoints \(practice only\)/.test(txt()) && /best 100%, last 100%/.test(txt())]);
   // Audit November 19, 2026: a save by another window (storage event) is adopted, so this window does not overwrite it.
   const other = JSON.parse(w.localStorage.getItem('northstar-progress-v4'));
   other.lessons['careers'] = { read: true };

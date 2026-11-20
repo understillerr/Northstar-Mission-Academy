@@ -1,0 +1,304 @@
+{
+  "checkpoint": 4,
+  "after": "28",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "In the 2020 Twitter incident, powerful account tools were open to more than 1,000 employees. Which principle did that break?",
+      "options": [
+        "Least privilege",
+        "Least functionality",
+        "Defense in depth"
+      ],
+      "answer": 0,
+      "explanation": "Least privilege gives users only the access their tasks need. Tools open to over 1,000 employees broke it; the missing second approval broke separation of duties.",
+      "lesson": "security-controls"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which VirtualBox network mode should never be used for a vulnerable lab machine?",
+      "options": [
+        "Bridged",
+        "Host-only",
+        "Internal"
+      ],
+      "answer": 0,
+      "explanation": "Bridged mode puts the guest on your real network with the same reach as any device in your home. Use internal or host-only networks for attack labs.",
+      "lesson": "practice-lab"
+    },
+    {
+      "type": "choice",
+      "prompt": "An attacker captured a WPA2-Personal handshake. What defends the network against offline guessing of the key?",
+      "options": [
+        "A long random passphrase, or WPA3's SAE",
+        "Hiding the network name from broadcasts",
+        "Turning on WPS so devices pair with a PIN"
+      ],
+      "answer": 0,
+      "explanation": "The WPA2-Personal key comes from the passphrase and SSID alone, so a captured handshake allows offline guessing. Only a long random passphrase, or SAE, defends against it; WPS adds a PIN weakness.",
+      "lesson": "wireless-security"
+    },
+    {
+      "type": "choice",
+      "prompt": "How should a tool write its report so that a crash never leaves a half-written file behind?",
+      "options": [
+        "Write a temporary file in the same folder, then os.replace it",
+        "Open the final file with \"w\" and write each line as it goes",
+        "Write the report twice and keep the larger of the two"
+      ],
+      "answer": 0,
+      "explanation": "Writing to a temporary file in the same folder and renaming it with os.replace is atomic: readers see the old file or the new one, never half of one.",
+      "lesson": "reliable-tools"
+    },
+    {
+      "type": "fill",
+      "prompt": "Every how many minutes do domain controllers refresh Group Policy in the background?",
+      "accepted": [
+        "5",
+        "five"
+      ],
+      "explanation": "Member computers refresh every 90 minutes plus a random offset of up to 30; domain controllers refresh every 5 minutes.",
+      "lesson": "group-policy"
+    },
+    {
+      "type": "choice",
+      "prompt": "Reading host names from the right, which one belongs to example.com?",
+      "options": [
+        "login.example.com",
+        "example.com.login-check.net",
+        "login-example.com"
+      ],
+      "answer": 0,
+      "explanation": "The registered domain is at the right end. example.com.login-check.net belongs to login-check.net, and login-example.com is a different domain altogether.",
+      "lesson": "phishing"
+    },
+    {
+      "type": "choice",
+      "prompt": "A user reports a phishing email. How do you examine it?",
+      "options": [
+        "Get the original .eml and read it as text, never rendered",
+        "Open it in a mail client and click the links to test them",
+        "Forward it to colleagues and ask whether it looks fake"
+      ],
+      "answer": 0,
+      "explanation": "A reported message is evidence. Read the original .eml as text; never render it, follow its links or open its attachments.",
+      "lesson": "phishing-analysis"
+    },
+    {
+      "type": "choice",
+      "prompt": "Real attacks are rare in your sign-in data. What does even an accurate detection rule then produce?",
+      "options": [
+        "Mostly false positives",
+        "Mostly true positives",
+        "No alerts at all"
+      ],
+      "answer": 0,
+      "explanation": "With a low base rate, even an accurate detection produces mostly false positives. Convert rates into alerts per day before deploying.",
+      "lesson": "precision-and-recall"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why are post-incident reviews run blameless?",
+      "options": [
+        "People who fear blame hide the facts a review needs",
+        "Blame is decided later by the legal department",
+        "Mistakes by people never cause real incidents"
+      ],
+      "answer": 0,
+      "explanation": "Blameless reviews look for the system conditions behind mistakes, because fear of blame hides facts. Corrective actions then change systems, processes or tools.",
+      "lesson": "post-incident"
+    },
+    {
+      "type": "choice",
+      "prompt": "What do you run your forensic examination on?",
+      "options": [
+        "A verified working copy, with the original untouched",
+        "The original evidence, so no detail is ever lost",
+        "A copy made once the analysis is finished"
+      ],
+      "answer": 0,
+      "explanation": "Keep the original untouched and stored securely, examine verified working copies, and record SHA-256 digests.",
+      "lesson": "evidence-handling"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which kind of security testing compares an inventory of your components and versions with advisory data?",
+      "options": [
+        "SCA",
+        "SAST",
+        "DAST"
+      ],
+      "answer": 0,
+      "explanation": "SCA finds flaws in code you didn't write, and is only as good as the inventory and the advisory data. SAST reads your code; DAST tests the running program.",
+      "lesson": "sast-dast-sca"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why deploy and verify a container image by its digest rather than its tag?",
+      "options": [
+        "A digest names exact bytes; a tag can move",
+        "A digest is shorter and easier to type",
+        "A tag stops working once a week has passed"
+      ],
+      "answer": 0,
+      "explanation": "A tag is a pointer that can be moved to other bytes. A digest names exact bytes, so production runs what was tested.",
+      "lesson": "build-integrity"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which pair of URLs share the same origin?",
+      "options": [
+        "https://a.example.com/x and https://a.example.com:443/y",
+        "http://a.example.com/x and https://a.example.com/x",
+        "https://a.example.com/x and https://b.example.com/x"
+      ],
+      "answer": 0,
+      "explanation": "An origin is scheme, host and port. Paths don't matter and default ports are normalized, so :443 on https is the same origin. A different scheme or host is a different origin.",
+      "lesson": "browser-security"
+    },
+    {
+      "type": "choice",
+      "prompt": "What is the fix for cross-site scripting?",
+      "options": [
+        "Output encoding for the exact context",
+        "Removing < and > from every input",
+        "Removing quotes from every input"
+      ],
+      "answer": 0,
+      "explanation": "Filters that remove characters fail by context: replacing < and > still let an attribute payload run. Encode output for the exact context, and always quote attributes.",
+      "lesson": "xss"
+    },
+    {
+      "type": "choice",
+      "prompt": "A client sends ten hosts to test; one of them is outside the signed scope. What do you do?",
+      "options": [
+        "Refuse the whole set until the scope is fixed",
+        "Test the nine that are in scope right away",
+        "Test all ten, since one host is minor"
+      ],
+      "answer": 0,
+      "explanation": "Refuse an entire proposed set when any member is outside scope, and confirm the authority behind the permission.",
+      "lesson": "rules-of-engagement"
+    },
+    {
+      "type": "choice",
+      "prompt": "A company moves its email to a SaaS provider. Which stays the company's job?",
+      "options": [
+        "Its data, identities and configuration",
+        "Patching the service's operating system",
+        "Securing the provider's data centers"
+      ],
+      "answer": 0,
+      "explanation": "The split moves with the service model, but data, identities and configuration stay with the customer in every model.",
+      "lesson": "shared-responsibility"
+    },
+    {
+      "type": "choice",
+      "prompt": "In AWS, one policy allows s3:GetObject and another explicitly denies it for the same request. What is the result?",
+      "options": [
+        "Denied: an explicit deny wins",
+        "Allowed: an allow is enough",
+        "Whichever policy was attached last"
+      ],
+      "answer": 0,
+      "explanation": "AWS evaluation: an explicit deny wins; otherwise an allow is needed; otherwise the request is implicitly denied.",
+      "lesson": "cloud-iam"
+    },
+    {
+      "type": "choice",
+      "prompt": "What is a container, underneath?",
+      "options": [
+        "An ordinary process on the host kernel",
+        "A small VM with a kernel of its own",
+        "A user account with no login shell"
+      ],
+      "answer": 0,
+      "explanation": "Namespaces limit what the process can see and control groups limit what it can use, but it runs on the host kernel.",
+      "lesson": "container-isolation"
+    },
+    {
+      "type": "choice",
+      "prompt": "How are Kubernetes Secrets stored by default?",
+      "options": [
+        "Base64 encoded, not encrypted",
+        "Encrypted with the cluster CA key",
+        "Hashed with SHA-256 so nobody can read them"
+      ],
+      "answer": 0,
+      "explanation": "Secrets are base64, not encrypted, by default. Use encryption at rest, narrow RBAC and an external store.",
+      "lesson": "kubernetes-security"
+    },
+    {
+      "type": "choice",
+      "prompt": "A discovery scan says a file holds card numbers. Who decides the file's classification?",
+      "options": [
+        "The data owner, who records why",
+        "The scan tool, from its pattern match",
+        "The help desk, when it is asked"
+      ],
+      "answer": 0,
+      "explanation": "The scan proposes a classification; the data owner decides and records why. Unowned data blocks every later step.",
+      "lesson": "data-lifecycle"
+    },
+    {
+      "type": "choice",
+      "prompt": "When does a message pass DMARC?",
+      "options": [
+        "When SPF or DKIM passes for a domain aligned with the visible From:",
+        "When SPF passes for any domain in the message envelope",
+        "When the message carries any DKIM signature at all"
+      ],
+      "answer": 0,
+      "explanation": "DMARC passes only when SPF or DKIM passes for a domain aligned with the From: domain the reader sees.",
+      "lesson": "spf-dkim-dmarc"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which four bytes open every ELF file?",
+      "options": [
+        "7f 45 4c 46",
+        "4d 5a 90 00",
+        "25 50 44 46"
+      ],
+      "answer": 0,
+      "explanation": "ELF files start with 7f 45 4c 46 (0x7f then \"ELF\"). PE files start with MZ. Identify executables by their bytes, not their names.",
+      "lesson": "pe-and-elf"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which tool runs the sample's code, so you use it only inside the sandbox?",
+      "options": [
+        "A debugger",
+        "A disassembler",
+        "A decompiler"
+      ],
+      "answer": 0,
+      "explanation": "A disassembler and a decompiler read the code without running it. A debugger lets the sample decode its own secrets while you watch, which means it runs.",
+      "lesson": "reverse-engineering-tools"
+    },
+    {
+      "type": "choice",
+      "prompt": "A company buys cyber insurance that pays some costs of a breach. Which risk treatment is that?",
+      "options": [
+        "Transfer",
+        "Avoid",
+        "Accept"
+      ],
+      "answer": 0,
+      "explanation": "Transfer shifts part of a risk's consequences to another party, usually by contract or insurance. It moves only some consequences: lost customer trust stays.",
+      "lesson": "risk-management"
+    },
+    {
+      "type": "choice",
+      "prompt": "A service agreement states targets but no consequence for missing them. What is it almost certainly?",
+      "options": [
+        "An SLO",
+        "An SLA",
+        "A runbook"
+      ],
+      "answer": 0,
+      "explanation": "An SLA states targets and the consequence of missing them. Without an explicit consequence, it is almost certainly an SLO.",
+      "lesson": "runbooks"
+    }
+  ]
+}

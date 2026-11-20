@@ -1,0 +1,298 @@
+{
+  "checkpoint": 2,
+  "after": "13",
+  "questions": [
+    {
+      "type": "choice",
+      "prompt": "Which three things must be present together before a risk exists?",
+      "options": [
+        "A threat, a vulnerability and something of value",
+        "An attacker, a working exploit and a firewall",
+        "A likelihood, an impact score and a written policy"
+      ],
+      "answer": 0,
+      "explanation": "Risk needs a threat, a vulnerability and something of value together. Likelihood and impact are how you measure it once it exists.",
+      "lesson": "cia-and-risk"
+    },
+    {
+      "type": "fill",
+      "prompt": "In a process listing, which field holds the PID of the process that started each process? Give its short name.",
+      "accepted": [
+        "PPID",
+        "parent process ID"
+      ],
+      "explanation": "The parent process ID (PPID) links each process to its parent. Process trees built from PID and PPID are one of the first things an analyst checks.",
+      "lesson": "processes-and-memory"
+    },
+    {
+      "type": "choice",
+      "prompt": "A file's mtime says 2019 but its ctime is yesterday. What does that tell you?",
+      "options": [
+        "It is a lead worth testing, not proof of backdating",
+        "It proves someone backdated the file on purpose",
+        "It proves the machine's clock was wrong in 2019"
+      ],
+      "answer": 0,
+      "explanation": "An owner can set atime and mtime, but ctime moves to the current time when they do. The mismatch is a lead to test, not proof.",
+      "lesson": "filesystems"
+    },
+    {
+      "type": "choice",
+      "prompt": "A process ended with exit status 137. What ended it?",
+      "options": [
+        "SIGKILL (signal 9)",
+        "SIGTERM (signal 15)",
+        "SIGSTOP (signal 19)"
+      ],
+      "answer": 0,
+      "explanation": "An exit status of 128 + N means signal N ended the process: 137 is 128 + 9, SIGKILL. SIGTERM would give 143.",
+      "lesson": "linux-services"
+    },
+    {
+      "type": "fill",
+      "prompt": "Which Linux file capability is \"nearly root\" and should always be justified when getcap shows it?",
+      "accepted": [
+        "cap_sys_admin",
+        "sys_admin"
+      ],
+      "explanation": "Capabilities split root into separate powers. cap_sys_admin covers so much that it is nearly root; ping needs only cap_net_raw.",
+      "lesson": "linux-hardening"
+    },
+    {
+      "type": "choice",
+      "prompt": "Your laptop on a switched office network captures in promiscuous mode. What traffic can it record?",
+      "options": [
+        "Only traffic that reaches its own interface",
+        "Every frame that crosses the switch",
+        "Every frame sent by any host in the building"
+      ],
+      "answer": 0,
+      "explanation": "Promiscuous mode does not defeat a switch. Capture on a machine in the conversation, or from a mirrored port.",
+      "lesson": "packet-capture"
+    },
+    {
+      "type": "choice",
+      "prompt": "SSH warns that a server's host key has changed since your last login. How do you treat it?",
+      "options": [
+        "As a possible machine-in-the-middle until proven otherwise",
+        "As routine: accept the new key and carry on working",
+        "As proof that your own private key has been stolen"
+      ],
+      "answer": 0,
+      "explanation": "Clients identify servers by host keys. A changed key is a possible man-in-the-middle until you verify the new fingerprint out of band.",
+      "lesson": "ssh-and-rdp"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement about SMB signing is correct?",
+      "options": [
+        "It detects tampering but does not hide contents",
+        "It encrypts files stored on the server's disk",
+        "It replaces share permissions with signatures"
+      ],
+      "answer": 0,
+      "explanation": "SMB signing detects tampering; SMB 3 encryption also hides contents in transit. Neither protects files at rest.",
+      "lesson": "smb-and-ldap"
+    },
+    {
+      "type": "choice",
+      "prompt": "Under zero trust as NIST SP 800-207 defines it, what does a laptop get just from being on the internal network?",
+      "options": [
+        "No implicit trust: access is decided per session",
+        "Full trust, since it is inside the firewall",
+        "Trust for the day once it has joined the network"
+      ],
+      "answer": 0,
+      "explanation": "Zero trust grants no implicit trust based on network location and decides access per session, using identity, device and context.",
+      "lesson": "zero-trust"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does every Microsoft Defender exclusion need a reason and an owner?",
+      "options": [
+        "Exclusions are blind spots that attackers target",
+        "Exclusions expire after a week unless renewed",
+        "Exclusions turn off tamper protection"
+      ],
+      "answer": 0,
+      "explanation": "Defender does not look where an exclusion points, so each one is a blind spot and an attacker target. Count them when you check its real state.",
+      "lesson": "endpoint-protection"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which line makes a Bash script stop on errors, treat unset variables as errors and report a failure anywhere in a pipeline?",
+      "options": [
+        "set -euo pipefail",
+        "|| true",
+        "#!/usr/bin/env bash"
+      ],
+      "answer": 0,
+      "explanation": "By default Bash keeps going after errors, treats unset variables as empty and reports only a pipeline's last command. set -euo pipefail fixes all three; || true marks an expected non-zero result.",
+      "lesson": "bash-scripting"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which fix keeps the SQL text and the values apart, so input is always treated as data?",
+      "options": [
+        "Parameter binding with placeholders",
+        "Escaping every quote by hand",
+        "A database account with only SELECT"
+      ],
+      "answer": 0,
+      "explanation": "Parameter binding sends SQL and values separately. A SELECT-only account limits the damage of a missed flaw but does not prevent injection.",
+      "lesson": "injection"
+    },
+    {
+      "type": "choice",
+      "prompt": "A password was committed to a shared repository last week and deleted in today's commit. What is the fix?",
+      "options": [
+        "Rotate the password: it is still in history and every clone",
+        "Nothing more: today's commit removed it from the project",
+        "Add the file to .gitignore so Git forgets the old copy"
+      ],
+      "answer": 0,
+      "explanation": "A secret committed once stays in history and in every clone. Deleting it later is not a fix, and .gitignore only affects untracked files.",
+      "lesson": "git"
+    },
+    {
+      "type": "choice",
+      "prompt": "An attacker controls both a download and the SHA-256 digest published beside it. What does a matching hash prove?",
+      "options": [
+        "Only that the bytes equal that published digest",
+        "That the vendor really built the downloaded file",
+        "That the downloaded file contains no malware"
+      ],
+      "answer": 0,
+      "explanation": "A matching hash proves the bytes equal the reference, not who made the reference. An attacker who controls both file and digest defeats the check.",
+      "lesson": "hashing"
+    },
+    {
+      "type": "fill",
+      "prompt": "Which block cipher mode encrypts every block independently, so repeated plaintext blocks show up as repeated ciphertext blocks?",
+      "accepted": [
+        "ECB",
+        "electronic codebook"
+      ],
+      "explanation": "Electronic codebook (ECB) leaks patterns. Modes that use an IV or nonce do not.",
+      "lesson": "encryption"
+    },
+    {
+      "type": "choice",
+      "prompt": "A script turns off certificate verification to get past an error. What does its TLS connection keep, and what does it lose?",
+      "options": [
+        "It keeps encryption and loses authentication",
+        "It keeps authentication and loses encryption",
+        "It loses both encryption and authentication"
+      ],
+      "answer": 0,
+      "explanation": "Without verification the traffic is still encrypted, but nothing proves who is at the other end, so a machine-in-the-middle can sit there.",
+      "lesson": "tls"
+    },
+    {
+      "type": "choice",
+      "prompt": "A fully signed-in user asks to open the payroll folder and is refused. Which AAA step refused them?",
+      "options": [
+        "Authorization",
+        "Authentication",
+        "Accounting"
+      ],
+      "answer": 0,
+      "explanation": "Authentication proved who they are; authorization decides what they may do, and an authenticated user can still be correctly denied. Accounting records the refusal.",
+      "lesson": "aaa"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why doesn't a TOTP code stop real-time phishing?",
+      "options": [
+        "The user types it, so a fake site can relay it",
+        "The server keeps it in plain text after use",
+        "The code never expires once it is generated"
+      ],
+      "answer": 0,
+      "explanation": "TOTP resists credential stuffing and database theft, but the user types the code, so a phishing proxy can pass it on at once. Passkeys never type a secret.",
+      "lesson": "authentication"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which measure defeats session fixation?",
+      "options": [
+        "Rotating the session ID at login",
+        "Lengthening the idle timeout",
+        "Putting the session ID in the URL"
+      ],
+      "answer": 0,
+      "explanation": "In session fixation the attacker plants a session ID that the victim then authenticates. Issuing a new ID at login makes the planted one worthless.",
+      "lesson": "sessions"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which of these is the security boundary in Active Directory?",
+      "options": [
+        "The forest",
+        "The domain",
+        "The OU"
+      ],
+      "answer": 0,
+      "explanation": "Domains in a forest share one schema, configuration and global catalog, so the forest, not the domain, is the security boundary. OUs only organize objects.",
+      "lesson": "active-directory"
+    },
+    {
+      "type": "choice",
+      "prompt": "A user maps a file share by the server's IP address instead of its name. What usually happens to authentication?",
+      "options": [
+        "Negotiate falls back to NTLM without saying so",
+        "Kerberos is used exactly as it is by name",
+        "Windows refuses the connection outright"
+      ],
+      "answer": 0,
+      "explanation": "Kerberos needs SPN host names. With an IP address, Negotiate silently falls back to NTLM, which is why NTLM audits find these causes.",
+      "lesson": "kerberos"
+    },
+    {
+      "type": "choice",
+      "prompt": "One source address fails once against each of 400 accounts, always with the same password. Which attack is this?",
+      "options": [
+        "Password spraying",
+        "Brute force",
+        "Credential stuffing"
+      ],
+      "answer": 0,
+      "explanation": "Spraying tries a few common passwords across many accounts. Brute force hits one account many times; stuffing replays real leaked pairs, usually from many addresses.",
+      "lesson": "credential-attacks"
+    },
+    {
+      "type": "fill",
+      "prompt": "Which STRIDE category covers someone denying they performed an action, when there is no proof either way?",
+      "accepted": [
+        "repudiation",
+        "a repudiation threat"
+      ],
+      "explanation": "Repudiation is denying an action with no proof either way; the matching property is non-repudiation (accountability).",
+      "lesson": "threat-modeling"
+    },
+    {
+      "type": "choice",
+      "prompt": "The business says it can lose at most four hours of order data. Which recovery target is that?",
+      "options": [
+        "RPO",
+        "RTO",
+        "SLO"
+      ],
+      "answer": 0,
+      "explanation": "RPO is how much data, measured in time, the business can lose. RTO is how long recovery may take.",
+      "lesson": "backups"
+    },
+    {
+      "type": "choice",
+      "prompt": "Two components work in series, each 99 percent available. About how available is the pair?",
+      "options": [
+        "About 98 percent",
+        "About 99.99 percent",
+        "Exactly 99 percent"
+      ],
+      "answer": 0,
+      "explanation": "Components in series multiply their availabilities: 0.99 x 0.99 = 0.9801, about 98 percent. Parallel replicas multiply unavailabilities instead.",
+      "lesson": "availability"
+    }
+  ]
+}
