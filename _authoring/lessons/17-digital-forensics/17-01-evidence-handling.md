@@ -10,7 +10,7 @@ concepts:
   - Hashes and copies
   - Scope and privacy
 minutes: 90
-status: draft
+status: reviewed
 verified: 2026-11-05
 ---
 

@@ -24,3 +24,4 @@ SOURCES:
 - basenc --base64url (coreutils 9.4), json.dumps default ", " and ": " separators, -10 % 4 = 2, Ed25519 signature 64 bytes: runs in WSL2 (localsrc10.sh)
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20

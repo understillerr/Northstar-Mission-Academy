@@ -1,6 +1,6 @@
 # Lesson 27.7: Defense contracts: CUI, CMMC and STIGs
 
-Module 27: Governance, risk and compliance · about 240 minutes · status: draft · facts checked 2026-11-15
+Module 27: Governance, risk and compliance · about 240 minutes · status: reviewed · facts checked 2026-11-15
 
 ## Why this matters
 

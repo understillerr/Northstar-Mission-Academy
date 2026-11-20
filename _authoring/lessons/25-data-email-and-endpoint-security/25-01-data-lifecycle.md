@@ -8,7 +8,7 @@ concepts:
   - Minimization and retention
   - Deletion and sanitization
 minutes: 90
-status: draft
+status: reviewed
 verified: 2026-11-07
 ---
 

@@ -15,3 +15,4 @@ SOURCES:
 - OWASP Threat Modeling Cheat Sheet ; VerSprite PASTA page ; cyber.gov.au shifting-the-balance page ; https://packages.ubuntu.com/noble/graphviz ; dpkg-query and dot -V in WSL (phase4-m12-backup\tools12.sh)
 FOR OWNER: none (the lab-guest sysctl route and the jq, graphviz and nftables installs are learner setup; the WSL2 route ran, and all three packages are installed in Owner's WSL per dpkg-query)
 VERIFY LATER: none
+OWNER: yes 2026-11-20

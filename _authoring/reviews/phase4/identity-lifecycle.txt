@@ -22,3 +22,4 @@ SOURCES:
 - Mission: random's reproducibility is guaranteed only for random() with the compatible seeder, other algorithms may change across versions (the page's version note): https://docs.python.org/3.12/library/random.html
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20

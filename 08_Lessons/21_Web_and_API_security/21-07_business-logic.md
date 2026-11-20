@@ -1,6 +1,6 @@
 # Lesson 21.7: Business logic and race conditions
 
-Module 21: Web and API security · about 85 minutes · status: draft · facts checked 2026-11-06
+Module 21: Web and API security · about 85 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 

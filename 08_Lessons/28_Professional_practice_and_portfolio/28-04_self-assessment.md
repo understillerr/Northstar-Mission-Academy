@@ -1,6 +1,6 @@
 # Lesson 28.4: Assessing your own competence
 
-Module 28: Professional practice and portfolio · about 85 minutes · status: draft · facts checked 2026-11-07
+Module 28: Professional practice and portfolio · about 85 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 

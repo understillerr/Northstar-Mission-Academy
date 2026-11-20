@@ -7,7 +7,7 @@ concepts:
   - Trust zones and management paths
   - Identity, endpoint and remote-access architecture
 minutes: 110
-status: draft
+status: reviewed
 verified: 2026-11-05
 ---
 

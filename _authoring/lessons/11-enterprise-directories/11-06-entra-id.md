@@ -7,7 +7,7 @@ concepts:
   - Entra ID versus AD DS
   - Hybrid synchronization
 minutes: 95
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

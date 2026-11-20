@@ -8,7 +8,7 @@ concepts:
   - Collections and algorithms
   - Modules, classes and files
 minutes: 135
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

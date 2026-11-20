@@ -1,6 +1,6 @@
 # Lesson 25.3: Email authentication: SPF, DKIM and DMARC
 
-Module 25: Data, email and endpoint security · about 90 minutes · status: draft · facts checked 2026-11-07
+Module 25: Data, email and endpoint security · about 90 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 

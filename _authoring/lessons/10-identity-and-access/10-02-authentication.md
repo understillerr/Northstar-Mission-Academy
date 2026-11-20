@@ -6,7 +6,7 @@ uses: [signatures]
 concepts:
   - Passwords, MFA and passkeys
 minutes: 105
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

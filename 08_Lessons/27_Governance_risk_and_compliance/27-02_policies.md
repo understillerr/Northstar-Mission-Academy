@@ -1,6 +1,6 @@
 # Lesson 27.2: Policies and controls
 
-Module 27: Governance, risk and compliance · about 90 minutes · status: draft · facts checked 2026-11-07
+Module 27: Governance, risk and compliance · about 90 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 

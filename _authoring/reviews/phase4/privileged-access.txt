@@ -20,3 +20,4 @@ SOURCES:
 - CISA fact sheet (October 2022): high-value targets first, e.g. help desk and IT system administrators: https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20

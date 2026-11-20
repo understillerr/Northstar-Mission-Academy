@@ -23,3 +23,4 @@ SOURCES:
 - PYTHONHASHSEED random by default: https://docs.python.org/3/using/cmdline.html
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20

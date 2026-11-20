@@ -9,7 +9,7 @@ concepts:
   - Authentication and authorization testing
   - Configuration and privilege review
 minutes: 95
-status: draft
+status: reviewed
 verified: 2026-11-06
 ---
 

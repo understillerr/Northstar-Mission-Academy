@@ -7,7 +7,7 @@ uses:
 concepts:
   - Reconstructing activity from PCAP and Zeek logs
 minutes: 65
-status: draft
+status: reviewed
 verified: 2026-11-08
 ---
 

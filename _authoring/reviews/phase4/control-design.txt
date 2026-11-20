@@ -19,3 +19,4 @@ SOURCES:
 - Mission: ATT&CK T1530, T1199 pages; https://capec.mitre.org/data/definitions/593.html ; learn.microsoft.com concept-identity-protection-risks ; https://docs.python.org/3.12/library/random.html
 FOR OWNER: none (the lab-guest sysctl route and the jq, graphviz and nftables installs are learner setup; the WSL2 route ran, and all three packages are installed in Owner's WSL per dpkg-query)
 VERIFY LATER: none
+OWNER: yes 2026-11-20

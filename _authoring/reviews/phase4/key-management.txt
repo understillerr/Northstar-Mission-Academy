@@ -23,3 +23,4 @@ SOURCES:
 - OpenBao, fork of Vault managed by the Linux Foundation's OpenSSF: https://openbao.org/ ; dynamic secrets have leases with a TTL, revoked when expired: https://developer.hashicorp.com/vault/docs/concepts/lease ; engines generate dynamic credentials on demand: https://developer.hashicorp.com/vault/docs/secrets
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20

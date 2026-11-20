@@ -21,5 +21,6 @@ SOURCES:
 - ComplianceAsCode v0.1.82 (STIG profile V1R5 per oscap info in WSL)
 - Mission 27: mission27\mission27-run.sh, near27.py, solver\mysolve.py, run-352418.txt, many.txt, rerun-mysolve.txt in reviews\phase4-m27-backup
 FOR OWNER:
-- (optional, Windows 11 lab VM, Administrator PowerShell, read-only) Try it Part 3: the four commands in 'Worked example: a STIG scan and five checks by hand'; on a default install expect minimum password length 0, lockout threshold 10, 'Process Creation  No Auditing', False, SMB1Protocol Disabled. Or your word that you skip it
+- CLOSED November 20, 2026, Owner skips it (P7B MY NOTES): (optional, Windows 11 lab VM, Administrator PowerShell, read-only) Try it Part 3: the four commands in 'Worked example: a STIG scan and five checks by hand'; on a default install expect minimum password length 0, lockout threshold 10, 'Process Creation  No Auditing', False, SMB1Protocol Disabled. Or your word that you skip it
 VERIFY LATER: none
+OWNER: yes 2026-11-20

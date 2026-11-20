@@ -7,7 +7,7 @@ concepts:
   - Availability and fault tolerance
   - Capacity and graceful degradation
 minutes: 100
-status: draft
+status: reviewed
 verified: 2026-11-05
 ---
 

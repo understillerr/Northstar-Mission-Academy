@@ -7,7 +7,7 @@ concepts:
   - Errors, headers and logs
   - Verification breadth
 minutes: 100
-status: draft
+status: reviewed
 verified: 2026-11-06
 ---
 

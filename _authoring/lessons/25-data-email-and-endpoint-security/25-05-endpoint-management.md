@@ -7,7 +7,7 @@ concepts:
   - MDM and device compliance
   - Remote work and personal devices
 minutes: 85
-status: draft
+status: reviewed
 verified: 2026-11-07
 ---
 

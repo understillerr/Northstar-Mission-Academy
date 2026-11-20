@@ -7,7 +7,7 @@ concepts:
   - Resumes, home labs and GitHub as evidence
   - "Technical interviews: explaining your reasoning out loud"
 minutes: 75
-status: draft
+status: reviewed
 verified: 2026-11-07
 ---
 

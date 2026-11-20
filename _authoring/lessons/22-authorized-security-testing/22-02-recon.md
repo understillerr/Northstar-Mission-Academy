@@ -7,7 +7,7 @@ concepts:
   - Reconnaissance and enumeration
   - Nmap: host discovery, port and service scans
 minutes: 100
-status: draft
+status: reviewed
 verified: 2026-11-06
 ---
 

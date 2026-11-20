@@ -1,6 +1,6 @@
 # Lesson 8.5: Injection: when data becomes code
 
-Module 8: Scripting, automation and version control · about 145 minutes · status: draft · facts checked 2026-10-30
+Module 8: Scripting, automation and version control · about 145 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 

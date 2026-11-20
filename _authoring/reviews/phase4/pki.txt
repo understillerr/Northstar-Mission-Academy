@@ -24,3 +24,4 @@ SOURCES:
 - copy_extensions copy copies only extensions not already present; WARNINGS: "can be a security risk", the copyall CA:TRUE example, set copy and CA:FALSE: openssl-ca(1ssl) noble; -CAcreateserial picks a random serial: openssl-x509(1ssl); -untrusted, -verify_hostname, -crl_check and -crl_check_all: openssl-verification-options(1ssl)
 FOR OWNER: none (sudo update-ca-certificates is described, not run, by design)
 VERIFY LATER: none
+OWNER: yes 2026-11-20

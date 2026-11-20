@@ -21,3 +21,4 @@ SOURCES:
 FOR OWNER:
 - (optional) 25.5's three read-only Windows PowerShell boxes ("Optional: check your own Windows PC"): Get-ComputerInfo -Property "*version" (expect version properties such as WindowsVersion and OsVersion; your values differ), the Get-MpComputerStatus line (AMRunningMode, AntivirusEnabled, RealTimeProtectionEnabled, AntivirusSignatureLastUpdated), and manage-bde -status C: in an Administrator window (conversion status, percentage encrypted, encryption method, protection status, lock status, key protectors); or your word that you skip them
 VERIFY LATER: none
+OWNER: yes 2026-11-20

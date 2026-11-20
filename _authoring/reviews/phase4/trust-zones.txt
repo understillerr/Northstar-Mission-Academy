@@ -18,3 +18,4 @@ SOURCES:
 - phase4-m6-backup\wsl.manifest; dpkg -s nftables and systemctl is-enabled nftables.service in Owner's WSL (read-only)
 FOR OWNER: none (the lab-guest sysctl route needs sudo on the guest and is an alternative to the WSL2 route, which ran; jq and nftables installs are learner setup, both installed in Owner's WSL)
 VERIFY LATER: none
+OWNER: yes 2026-11-20

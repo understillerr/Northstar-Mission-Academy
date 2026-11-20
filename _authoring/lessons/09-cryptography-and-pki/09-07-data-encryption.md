@@ -8,7 +8,7 @@ concepts:
   - BitLocker and keys
   - Linux disk encryption with LUKS
 minutes: 90
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

@@ -10,7 +10,7 @@ concepts:
   - Evidence and privacy
   - Ethics, privacy and authorization
 minutes: 95
-status: draft
+status: reviewed
 verified: 2026-11-06
 ---
 

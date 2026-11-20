@@ -1,6 +1,6 @@
 # Lesson 6.6: Intrusion detection and prevention
 
-Module 6: Network defenses · about 160 minutes · status: draft · facts checked 2026-11-15
+Module 6: Network defenses · about 160 minutes · status: reviewed · facts checked 2026-11-15
 
 ## Why this matters
 

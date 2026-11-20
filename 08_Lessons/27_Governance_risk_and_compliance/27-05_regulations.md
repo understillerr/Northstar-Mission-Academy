@@ -1,6 +1,6 @@
 # Lesson 27.5: Privacy and regulations
 
-Module 27: Governance, risk and compliance · about 75 minutes · status: draft · facts checked 2026-11-07
+Module 27: Governance, risk and compliance · about 75 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 

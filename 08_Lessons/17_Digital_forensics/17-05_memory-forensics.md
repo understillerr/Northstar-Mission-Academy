@@ -1,6 +1,6 @@
 # Lesson 17.5: Memory forensics
 
-Module 17: Digital forensics · about 135 minutes · status: draft · facts checked 2026-11-15
+Module 17: Digital forensics · about 135 minutes · status: reviewed · facts checked 2026-11-15
 
 ## Why this matters
 

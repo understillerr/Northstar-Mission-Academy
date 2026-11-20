@@ -10,7 +10,7 @@ concepts:
   - Tickets and acceptance criteria
   - OWASP ASVS as a requirements checklist
 minutes: 90
-status: draft
+status: reviewed
 verified: 2026-11-06
 ---
 

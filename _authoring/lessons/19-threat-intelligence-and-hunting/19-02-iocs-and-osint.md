@@ -9,7 +9,7 @@ concepts:
   - STIX and TAXII
   - The Pyramid of Pain
 minutes: 100
-status: draft
+status: reviewed
 verified: 2026-11-06
 ---
 

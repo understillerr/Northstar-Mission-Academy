@@ -8,7 +8,7 @@ concepts:
   - Randomness and passwords
   - "Password cracking: why fast hashes fall to offline attacks"
 minutes: 95
-status: draft
+status: reviewed
 verified: 2026-11-14
 ---
 

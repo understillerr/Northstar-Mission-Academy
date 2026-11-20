@@ -14,3 +14,4 @@ SOURCES:
 - https://martinfowler.com/bliki/CircuitBreaker.html
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20

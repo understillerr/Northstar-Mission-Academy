@@ -1,6 +1,6 @@
 # Lesson 17.6: Network forensics
 
-Module 17: Digital forensics · about 65 minutes · status: draft · facts checked 2026-11-08
+Module 17: Digital forensics · about 65 minutes · status: reviewed · facts checked 2026-11-08
 
 ## Why this matters
 

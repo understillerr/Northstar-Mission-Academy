@@ -19,3 +19,4 @@ SOURCES:
 - tsort and tar runs in Owner's WSL2; phase4-m6-backup\wsl.manifest (bc and gnupg present in the image)
 FOR OWNER: none (sudo apt install jq is learner setup)
 VERIFY LATER: none
+OWNER: yes 2026-11-20

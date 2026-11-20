@@ -6,7 +6,7 @@ uses: []
 concepts:
   - CSRF and SSRF
 minutes: 85
-status: draft
+status: reviewed
 verified: 2026-11-06
 ---
 

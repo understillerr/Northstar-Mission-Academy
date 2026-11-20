@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Business logic and races
 minutes: 85
-status: draft
+status: reviewed
 verified: 2026-11-06
 ---
 

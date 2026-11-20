@@ -9,7 +9,7 @@ concepts:
   - Sharing and delegated apps
   - Phishing reporting and response
 minutes: 90
-status: draft
+status: reviewed
 verified: 2026-11-07
 ---
 

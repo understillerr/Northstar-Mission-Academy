@@ -6,7 +6,7 @@ uses: [law-and-ethics]
 concepts:
   - README and reproducibility
 minutes: 80
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

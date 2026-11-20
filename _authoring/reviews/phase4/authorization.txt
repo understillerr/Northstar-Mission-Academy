@@ -21,3 +21,4 @@ SOURCES:
 - DAC (SP 800-192): https://csrc.nist.gov/glossary/term/discretionary_access_control ; MAC (SP 800-53 Rev. 5): https://csrc.nist.gov/glossary/term/mandatory_access_control
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20

@@ -7,7 +7,7 @@ concepts:
   - Shells and command injection
   - Injection and parameter binding
 minutes: 145
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

@@ -7,7 +7,7 @@ concepts:
   - Token validation
   - JWT and token claims
 minutes: 110
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

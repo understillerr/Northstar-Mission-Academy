@@ -1,6 +1,6 @@
 # Lesson 11.4: Service accounts and administrative tiers
 
-Module 11: Enterprise directories · about 110 minutes · status: draft · facts checked 2026-10-30
+Module 11: Enterprise directories · about 110 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 

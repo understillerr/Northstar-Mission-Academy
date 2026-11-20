@@ -8,7 +8,7 @@ concepts:
   - Monitoring, cost and recovery
   - Generated code and automation
 minutes: 85
-status: draft
+status: reviewed
 verified: 2026-11-07
 ---
 

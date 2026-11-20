@@ -1,6 +1,6 @@
 # Lesson 12.8: Threat modeling
 
-Module 12: Threats, attacks and threat modeling · about 115 minutes · status: draft · facts checked 2026-11-05
+Module 12: Threats, attacks and threat modeling · about 115 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 

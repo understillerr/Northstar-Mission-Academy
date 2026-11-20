@@ -21,3 +21,4 @@ SOURCES:
 - jq --version, git --version, python3 -V in Owner's WSL2
 FOR OWNER: none (sudo apt install jq is learner setup; jq is installed in Owner's WSL)
 VERIFY LATER: none
+OWNER: yes 2026-11-20

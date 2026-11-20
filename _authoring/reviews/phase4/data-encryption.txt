@@ -25,3 +25,4 @@ SOURCES:
 FOR OWNER:
 - Optional, Administrator window, read-only: Lesson 9.7 "Worked example: reading BitLocker status": Get-BitLockerVolume -MountPoint C: | Select-Object MountPoint, VolumeStatus, ProtectionStatus, EncryptionMethod. Expect four fields (MountPoint C:, a VolumeStatus, a ProtectionStatus, an EncryptionMethod such as XtsAes128); your values may differ from the lesson's lab PC, and the lesson's Try it Part 6 says how to read them. A normal window prints Access denied, which is what the lesson warns.
 VERIFY LATER: none
+OWNER: yes 2026-11-20

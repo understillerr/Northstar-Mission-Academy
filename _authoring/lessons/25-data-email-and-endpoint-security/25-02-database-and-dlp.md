@@ -9,7 +9,7 @@ concepts:
   - Exports and tenant isolation
   - DLP and movement
 minutes: 95
-status: draft
+status: reviewed
 verified: 2026-11-07
 ---
 

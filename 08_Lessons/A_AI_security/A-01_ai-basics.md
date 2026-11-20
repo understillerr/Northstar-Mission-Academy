@@ -1,6 +1,6 @@
 # Lesson A.1: How AI systems work
 
-Elective A: AI security · about 80 minutes · status: draft · facts checked 2026-11-07
+Elective A: AI security · about 80 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 

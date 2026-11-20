@@ -8,7 +8,7 @@ concepts:
   - Enterprise Wi-Fi and 802.1X
   - WPA2, WPA3 and common Wi-Fi attacks
 minutes: 90
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

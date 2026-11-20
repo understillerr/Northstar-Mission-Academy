@@ -1,6 +1,6 @@
 # Lesson 19.1: Intelligence that drives decisions
 
-Module 19: Threat intelligence and hunting · about 85 minutes · status: draft · facts checked 2026-11-06
+Module 19: Threat intelligence and hunting · about 85 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 

@@ -8,7 +8,7 @@ concepts:
   - CIS and ISO
   - Assurance and sector requirements
 minutes: 90
-status: draft
+status: reviewed
 verified: 2026-11-07
 ---
 

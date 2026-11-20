@@ -23,3 +23,4 @@ SOURCES:
 - placeholders; ProgrammingError for more than one statement; mode=ro example: https://docs.python.org/3/library/sqlite3.html; Python 3.10 raised Warning: https://docs.python.org/3.10/library/sqlite3.html
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20

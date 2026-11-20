@@ -8,7 +8,7 @@ concepts:
   - NTLM and legacy dependence
   - Kerberos and dependencies
 minutes: 120
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

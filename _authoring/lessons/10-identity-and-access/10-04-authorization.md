@@ -7,7 +7,7 @@ concepts:
   - RBAC and ABAC
   - Least privilege and emergency access
 minutes: 100
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

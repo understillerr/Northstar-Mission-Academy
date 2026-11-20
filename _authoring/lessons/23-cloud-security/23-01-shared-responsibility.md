@@ -7,7 +7,7 @@ concepts:
   - Service models and responsibility
   - Hierarchy and failure domains
 minutes: 75
-status: draft
+status: reviewed
 verified: 2026-11-07
 ---
 

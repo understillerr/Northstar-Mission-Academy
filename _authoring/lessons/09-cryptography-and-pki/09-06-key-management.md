@@ -8,7 +8,7 @@ concepts:
   - Keys and secret stores
   - Secret managers and vaults
 minutes: 95
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

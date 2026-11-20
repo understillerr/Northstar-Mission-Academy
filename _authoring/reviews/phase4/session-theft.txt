@@ -18,3 +18,4 @@ SOURCES:
 - Ubuntu: https://ubuntu.com/blog/ubuntu-23-10-restricted-unprivileged-user-namespaces
 FOR OWNER: none (the lab-guest sysctl route and the jq, graphviz and nftables installs are learner setup; the WSL2 route ran, and all three packages are installed in Owner's WSL per dpkg-query)
 VERIFY LATER: none
+OWNER: yes 2026-11-20

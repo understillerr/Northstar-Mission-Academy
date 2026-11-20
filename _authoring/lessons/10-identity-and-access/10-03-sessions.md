@@ -7,7 +7,7 @@ concepts:
   - Sessions and revocation
   - Recovery, logout and sessions
 minutes: 95
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

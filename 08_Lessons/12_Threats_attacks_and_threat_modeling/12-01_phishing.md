@@ -1,6 +1,6 @@
 # Lesson 12.1: Social engineering and phishing
 
-Module 12: Threats, attacks and threat modeling · about 80 minutes · status: draft · facts checked 2026-11-05
+Module 12: Threats, attacks and threat modeling · about 80 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 

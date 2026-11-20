@@ -19,3 +19,4 @@ SOURCES:
 - Revocation, CAE, token lifetimes, protect-M365, dsregcmd, scheduler, design concepts, Cloud Sync guide, Entra Kerberos, rename: the lesson's Sources pages
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20

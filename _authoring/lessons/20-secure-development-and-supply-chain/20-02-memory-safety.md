@@ -9,7 +9,7 @@ concepts:
   - Memory and concurrency safety
   - Buffer overflow walkthrough in a lab
 minutes: 90
-status: draft
+status: reviewed
 verified: 2026-11-06
 ---
 

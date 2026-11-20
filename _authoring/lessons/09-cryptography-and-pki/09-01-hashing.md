@@ -7,7 +7,7 @@ concepts:
   - Encoding, hashing and encryption
   - Hashes and HMAC
 minutes: 90
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

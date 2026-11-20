@@ -22,3 +22,4 @@ SOURCES:
 - sha256(key + message) can be extended without the key, HMAC can't: ~/m9/lenext.py on the device VM (pure-Python SHA-256 checked against hashlib; forged tag valid True, same trick against HMAC False)
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20

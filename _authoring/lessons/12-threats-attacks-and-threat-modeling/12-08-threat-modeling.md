@@ -8,7 +8,7 @@ concepts:
   - STRIDE and abuse cases
   - Attack trees and paths
 minutes: 115
-status: draft
+status: reviewed
 verified: 2026-11-05
 ---
 

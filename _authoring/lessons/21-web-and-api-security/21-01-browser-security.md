@@ -8,7 +8,7 @@ concepts:
   - Same-origin policy and CORS
   - OWASP Top 10 as a map of this module
 minutes: 85
-status: draft
+status: reviewed
 verified: 2026-11-06
 ---
 

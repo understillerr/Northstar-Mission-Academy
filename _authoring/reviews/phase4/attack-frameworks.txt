@@ -18,3 +18,4 @@ SOURCES:
 - OWASP: https://top10.owasp.org/2025/0x00_2025-Introduction/ ; Mandiant: cloud.google.com 3cx-software-supply-chain-compromise ; 3CX: https://www.3cx.com/
 FOR OWNER: none (the lab-guest sysctl route and the jq, graphviz and nftables installs are learner setup; the WSL2 route ran, and all three packages are installed in Owner's WSL per dpkg-query)
 VERIFY LATER: none
+OWNER: yes 2026-11-20

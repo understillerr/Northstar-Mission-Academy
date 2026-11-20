@@ -1,6 +1,6 @@
 # Lesson 12.6: From foothold to impact
 
-Module 12: Threats, attacks and threat modeling · about 120 minutes · status: draft · facts checked 2026-11-05
+Module 12: Threats, attacks and threat modeling · about 120 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 

@@ -9,7 +9,7 @@ concepts:
   - REST, GraphQL and consumption
   - OWASP API Security Top 10
 minutes: 105
-status: draft
+status: reviewed
 verified: 2026-11-06
 ---
 

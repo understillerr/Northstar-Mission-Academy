@@ -8,7 +8,7 @@ concepts:
   - Virtual networking
   - Control and data planes
 minutes: 85
-status: draft
+status: reviewed
 verified: 2026-11-07
 ---
 

@@ -8,7 +8,7 @@ concepts:
   - Registry, browser and application artifacts
   - Processes, services and network artifacts
 minutes: 85
-status: draft
+status: reviewed
 verified: 2026-11-05
 ---
 

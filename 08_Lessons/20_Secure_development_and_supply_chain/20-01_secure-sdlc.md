@@ -1,6 +1,6 @@
 # Lesson 20.1: The secure development lifecycle
 
-Module 20: Secure development and supply chain · about 90 minutes · status: draft · facts checked 2026-11-06
+Module 20: Secure development and supply chain · about 90 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 

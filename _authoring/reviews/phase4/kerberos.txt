@@ -18,3 +18,4 @@ SOURCES:
 - RFCs 1320, 3962, 4120 and MS-NLMP, MS-KILE, MS-PAC as listed in the lesson's Sources
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20

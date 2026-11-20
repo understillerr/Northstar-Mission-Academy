@@ -7,7 +7,7 @@ concepts:
   - Data poisoning and supply chains
   - Extraction, inversion and privacy
 minutes: 85
-status: draft
+status: reviewed
 verified: 2026-11-07
 ---
 

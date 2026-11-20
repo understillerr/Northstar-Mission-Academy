@@ -1,6 +1,6 @@
 # Lesson 23.1: The shared responsibility model
 
-Module 23: Cloud security · about 75 minutes · status: draft · facts checked 2026-11-07
+Module 23: Cloud security · about 75 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 

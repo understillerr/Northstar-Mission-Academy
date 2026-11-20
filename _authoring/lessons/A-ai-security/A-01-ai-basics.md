@@ -7,7 +7,7 @@ concepts:
   - Training and inference
   - LLMs and uncertainty
 minutes: 80
-status: draft
+status: reviewed
 verified: 2026-11-07
 ---
 

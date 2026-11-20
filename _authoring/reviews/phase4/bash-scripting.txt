@@ -21,3 +21,4 @@ SOURCES:
 - arithmetic evaluation runs a command hidden in an array index, octal 010: the WSL2 runs above
 FOR OWNER: none (the one sudo line installs ShellCheck, already on Owner's WSL2)
 VERIFY LATER: none
+OWNER: yes 2026-11-20

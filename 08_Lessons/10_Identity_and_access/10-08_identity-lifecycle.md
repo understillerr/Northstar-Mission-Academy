@@ -1,6 +1,6 @@
 # Lesson 10.8: Identity lifecycle and workload identities
 
-Module 10: Identity and access · about 110 minutes · status: draft · facts checked 2026-10-30
+Module 10: Identity and access · about 110 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 

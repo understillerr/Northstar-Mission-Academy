@@ -20,3 +20,4 @@ SOURCES:
 - Smishing: https://www.fcc.gov/avoid-temptation-smishing-scams
 FOR OWNER: none (the lab-guest sysctl route and the jq, graphviz and nftables installs are learner setup; the WSL2 route ran, and all three packages are installed in Owner's WSL per dpkg-query)
 VERIFY LATER: none
+OWNER: yes 2026-11-20

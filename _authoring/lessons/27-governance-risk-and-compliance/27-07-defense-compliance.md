@@ -7,7 +7,7 @@ concepts:
   - CUI, DFARS and CMMC
   - STIGs, POA&Ms and SSPs
 minutes: 240
-status: draft
+status: reviewed
 verified: 2026-11-15
 ---
 

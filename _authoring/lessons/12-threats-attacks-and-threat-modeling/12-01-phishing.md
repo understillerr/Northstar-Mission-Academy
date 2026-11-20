@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Phishing and social engineering
 minutes: 80
-status: draft
+status: reviewed
 verified: 2026-11-05
 ---
 

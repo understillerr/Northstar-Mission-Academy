@@ -10,7 +10,7 @@ concepts:
   - Ownership and decommissioning
   - Configuration and detection versioning
 minutes: 100
-status: draft
+status: reviewed
 verified: 2026-11-06
 ---
 

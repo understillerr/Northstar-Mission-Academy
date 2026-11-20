@@ -7,7 +7,7 @@ concepts:
   - AD DS, domains and forests
   - Organizational units and groups
 minutes: 105
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

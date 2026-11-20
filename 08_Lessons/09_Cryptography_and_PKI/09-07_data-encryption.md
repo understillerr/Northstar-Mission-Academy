@@ -1,6 +1,6 @@
 # Lesson 9.7: Encryption at rest and in transit
 
-Module 9: Cryptography and PKI · about 90 minutes · status: draft · facts checked 2026-10-30
+Module 9: Cryptography and PKI · about 90 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 

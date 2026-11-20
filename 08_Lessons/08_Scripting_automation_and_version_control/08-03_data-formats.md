@@ -1,6 +1,6 @@
 # Lesson 8.3: Working with data: CSV, JSON, regex and SQL
 
-Module 8: Scripting, automation and version control · about 160 minutes · status: draft · facts checked 2026-10-30
+Module 8: Scripting, automation and version control · about 160 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 

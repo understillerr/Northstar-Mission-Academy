@@ -7,7 +7,7 @@ concepts:
   - Directory trusts and replication
   - AD CS and certificates
 minutes: 125
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

@@ -1,6 +1,6 @@
 # Lesson 11.1: Active Directory structure
 
-Module 11: Enterprise directories · about 105 minutes · status: draft · facts checked 2026-10-30
+Module 11: Enterprise directories · about 105 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 

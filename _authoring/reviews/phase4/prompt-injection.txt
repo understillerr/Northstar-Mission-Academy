@@ -21,3 +21,4 @@ SOURCES:
 FOR OWNER:
 - (optional) the "Run it against a real model" section (real_model.py, three runs of five requests): needs Ollama and qwen3:4b (install script with sudo, 2.5 GB download); prints counts only, no fixed output; this machine has no Ollama, so the block stopped at its own "ollama not found: install it first" check before any request. Your word that you skip it closes it.
 VERIFY LATER: none
+OWNER: yes 2026-11-20

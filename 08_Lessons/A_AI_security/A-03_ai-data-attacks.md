@@ -1,6 +1,6 @@
 # Lesson A.3: Poisoning, extraction and privacy
 
-Elective A: AI security · about 85 minutes · status: draft · facts checked 2026-11-07
+Elective A: AI security · about 85 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 

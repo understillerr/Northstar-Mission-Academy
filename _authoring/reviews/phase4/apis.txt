@@ -25,3 +25,4 @@ SOURCES:
 - REST an architectural style, stateless constraint, 2000: https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20

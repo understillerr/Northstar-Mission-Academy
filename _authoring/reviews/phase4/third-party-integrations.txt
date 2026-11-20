@@ -18,3 +18,4 @@ SOURCES:
 - https://cryptography.io/en/41.0.7/hazmat/primitives/aead/ ; python3 -c 'import cryptography' in WSL
 FOR OWNER: none (sudo apt install jq python3-cryptography is learner setup; both present in Owner's WSL, python3-cryptography also in the image)
 VERIFY LATER: none
+OWNER: yes 2026-11-20

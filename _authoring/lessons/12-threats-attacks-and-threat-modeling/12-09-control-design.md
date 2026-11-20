@@ -7,7 +7,7 @@ concepts:
   - Secure defaults and fail-safe behavior
   - Effectiveness and residual risk
 minutes: 100
-status: draft
+status: reviewed
 verified: 2026-11-05
 ---
 

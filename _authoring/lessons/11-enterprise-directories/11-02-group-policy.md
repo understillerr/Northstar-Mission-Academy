@@ -6,7 +6,7 @@ uses: []
 concepts:
   - GPO scope and effective policy
 minutes: 95
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

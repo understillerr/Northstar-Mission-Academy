@@ -20,3 +20,4 @@ SOURCES:
 - FSMO, RODC, forest model, GC, primary group and -Recursive pages as listed in the lesson's Sources
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20

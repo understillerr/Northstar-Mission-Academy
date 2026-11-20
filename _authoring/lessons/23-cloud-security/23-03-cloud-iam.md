@@ -7,7 +7,7 @@ uses:
 concepts:
   - Reading and evaluating AWS IAM and Azure RBAC policies offline, without a cloud account
 minutes: 95
-status: draft
+status: reviewed
 verified: 2026-11-07
 ---
 

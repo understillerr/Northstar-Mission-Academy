@@ -1,6 +1,6 @@
 # Lesson 23.2: Cloud networking and planes
 
-Module 23: Cloud security · about 85 minutes · status: draft · facts checked 2026-11-07
+Module 23: Cloud security · about 85 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 

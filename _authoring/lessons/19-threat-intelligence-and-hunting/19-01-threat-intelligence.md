@@ -8,7 +8,7 @@ concepts:
   - Lifecycle and levels
   - Reliability and confidence
 minutes: 85
-status: draft
+status: reviewed
 verified: 2026-11-06
 ---
 

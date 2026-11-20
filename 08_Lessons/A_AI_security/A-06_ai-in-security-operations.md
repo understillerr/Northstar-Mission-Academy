@@ -1,6 +1,6 @@
 # Lesson A.6: AI in security operations
 
-Elective A: AI security · about 95 minutes · status: draft · facts checked 2026-11-14
+Elective A: AI security · about 95 minutes · status: reviewed · facts checked 2026-11-14
 
 ## Why this matters
 

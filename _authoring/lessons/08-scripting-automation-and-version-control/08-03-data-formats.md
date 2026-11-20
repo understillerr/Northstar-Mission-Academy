@@ -8,7 +8,7 @@ concepts:
   - Regex and SQL
   - Errors and deterministic output
 minutes: 160
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 
