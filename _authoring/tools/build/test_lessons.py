@@ -565,8 +565,11 @@ class ReviewRecords(unittest.TestCase):
         self.assertEqual(probs, [])
 
     def test_signoff_order(self):
-        """Audit November 19, 2026: the hand-off rule "one module at a time, only when every earlier module's lessons are
-        already status: reviewed", as a test. Reviewed or published lessons form whole modules, in course-map order."""
+        """Audit November 19, 2026, changed November 20, 2026 at Owner's word (PHASE4-LOG "SIGN-OFF ORDER"): a module is
+        signed off whole (still tested here), in any order (the course-order rule for status reviewed is dropped).
+        Course order now applies to what learners get: no module is published before every earlier module is signed
+        off (tested here), and build.py --release holds back a signed-off module that follows an unsigned one
+        (build.held_back, test_release.py test_6 and test_7)."""
         by_module = {}
         for l in LESSONS:
             by_module.setdefault(l['module']['number'], []).append(L.read_lesson(os.path.join(L.LESSONS_DIR, L.source_rel(l)))[0]['status'])
@@ -577,7 +580,8 @@ class ReviewRecords(unittest.TestCase):
             self.assertTrue(all(s == 'draft' for s in st) or all(s in ('reviewed', 'published') for s in st),
                             'Module %s is partly signed off: %s' % (n, st))
         for i in range(1, len(order)):
-            self.assertFalse(done[i] and not done[i - 1], 'Module %s is signed off before Module %s' % (order[i], order[i - 1]))
+            if 'published' in by_module[order[i]]:
+                self.assertTrue(all(done[:i]), 'Module %s is published before every earlier module is signed off' % order[i])
 
     def test_records_name_real_lessons(self):
         if not os.path.isdir(REVIEWS_DIR):

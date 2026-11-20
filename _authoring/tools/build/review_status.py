@@ -11,7 +11,8 @@ copying module states into handoff prompts by hand.
   READY         nothing OPEN and no required FOR OWNER step: Owner can read the module in the app and say yes
   SIGNED OFF    every lesson is status reviewed or published (test_lessons.py then demands the "OWNER: yes" line)
 
-Sign-off goes in course order, so a READY module after an unsigned one shows "(waits for Module N)".
+Since November 20, 2026 a module can be signed off in any order. A release still ships modules in course order
+(build.held_back), so a READY or SIGNED OFF module after an unsigned one shows "(ships after Module N)".
 Exit code 0 always: this is a report, the rules are enforced by test_lessons.py (ReviewRecords). FOR OWNER lines are
 sorted by their wording ("none", "DONE", "CLOSED", "optional"); the record itself is authoritative.
 """
@@ -108,8 +109,8 @@ def main():
         line = 'Module %-3s %-11s %s' % (m['number'], state, m['title'])
         if state != 'SIGNED OFF' and first_unsigned is None:
             first_unsigned = m['number']
-        elif state == 'READY' and first_unsigned is not None:
-            line += ' (waits for Module %s)' % first_unsigned
+        elif state in ('READY', 'SIGNED OFF') and first_unsigned is not None:
+            line += ' (ships after Module %s)' % first_unsigned
         print(line)
         for n in notes:
             print('      - ' + n)

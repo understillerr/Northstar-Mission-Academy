@@ -37,6 +37,7 @@ One command does everything: `python test_all.py` (map, lessons, render, package
   - Never deletes files; stale files in 08_Lessons are reported (exit code 2).
 - `test_lessons.py`: 17 tests of every lesson against the map and the Lesson Standard.
 - `review_status.py`: prints each module's Phase 4 review state (NOT STARTED, IN REVIEW, OPEN, FOR OWNER, READY, SIGNED OFF), derived from lesson statuses and `reviews/phase4/` records. Writes nothing. Added by the November 19, 2026 audit, with two ReviewRecords tests (sign-off order; VERIFY LATER must be none).
+- `facts_due.py`: the perishable facts register (`reviews/facts-register.json`): sentences that go out of date on their own (newest KB, exam codes, draft standards, "as of" lines, end-of-support dates), the day each was checked and the day to look again. `python facts_due.py` reports what is due; `--seed` adds new ones; `--mark KEY` records a recheck. Writes nothing unless asked. Added November 20, 2026.
 - `sync.cmd` (in `_authoring`): double-click to send your changes to GitHub (pull, show the changed files, ask for a note, commit, push). The course folder is a git clone of github.com/understillerr/Northstar-Mission-Academy since November 19, 2026; chats commit and push at the end of each session (handoff/HARD-RULES.txt).
 - `lessonlib.py`: shared map, path and front-matter helpers (no third-party packages).
 - App entry points: Portfolio page button "Course map (new lessons)"; search type "Lessons" covers 08_Lessons.

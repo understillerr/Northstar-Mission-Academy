@@ -67,6 +67,21 @@ COURSE_JS_PREFIX = 'const COURSE_V3 = '
 SEED_MARK = '--seed'             # a Mission whose mission.md contains this ships a seeded data generator
 RELEASED = ('reviewed', 'published')   # S6: lesson statuses a release build ships (lessonlib.STATUSES has these and draft)
 RELEASE_REFUSED = 3                    # S6: exit code while no lesson is reviewed or published
+
+
+def held_back(modules, status_of):
+    """November 20, 2026 (Owner): modules may be signed off in any order, but a release still ships them in course
+    order. Returns the slugs whose status is reviewed or published that a release leaves out all the same, because
+    some lesson of an earlier module is not reviewed or published yet. modules: the course map's modules in order;
+    status_of(slug): that lesson's status, None when it is not written."""
+    held, earlier_done = [], True
+    for m in modules:
+        slugs = [l['slug'] for l in m['lessons']]
+        if not earlier_done:
+            held += [s for s in slugs if status_of(s) in RELEASED]
+        if not all(status_of(s) in RELEASED for s in slugs):
+            earlier_done = False
+    return held
 MD_LINK_TARGET = re.compile(r'\[([^\]]+)\]\(([^)\s]+)\)')
 # Phase 4 P4 (N5): a line holding only ![alt](assets/<name>.svg|.png) is a picture. The file sits in an assets folder
 # beside the lesson or Mission source; the build copies it beside the learner copy (08_Lessons/<module>/assets/,
@@ -126,8 +141,10 @@ class Build:
         self.release = release
         self.status_counts = collections.Counter(fm.get('status') for fm, _b in self.sources.values())
         self.unreleased = {}       # slug -> front matter of a written lesson left out of a release
+        self.held = []             # release only: reviewed or published slugs that wait for an earlier module
         if release:
-            for slug in [s for s, (fm, _b) in self.sources.items() if fm.get('status') not in RELEASED]:
+            self.held = held_back(self.cur['modules'], lambda s: self.sources[s][0].get('status') if s in self.sources else None)
+            for slug in [s for s, (fm, _b) in self.sources.items() if fm.get('status') not in RELEASED or s in self.held]:
                 self.unreleased[slug] = self.sources.pop(slug)[0]
                 self.quizzes.pop(slug, None)
             for m in self.cur['modules']:   # a module test covers every lesson of its module
@@ -510,6 +527,12 @@ def release(dest):
         print('\n'.join('  ' + x for x in b.problems))
         return 1
     counts = ', '.join('%d %s' % (n, s) for s, n in sorted(b.status_counts.items(), key=lambda x: str(x[0])))
+    if not b.sources and b.held:
+        print('RELEASE REFUSED, nothing written: %d lessons are reviewed or published, but a release ships modules in '
+              'course order and Module %s is not signed off yet (%s).'
+              % (len(b.held), next(m['number'] for m in b.cur['modules']
+                                   if any(l['slug'] not in b.held for l in m['lessons'])), counts))
+        return RELEASE_REFUSED
     if not b.sources:
         print('RELEASE REFUSED, nothing written: 0 of %d lessons have status reviewed or published (%s).'
               % (len(b.lessons), counts))
@@ -552,6 +575,8 @@ def release(dest):
     r = b.apply(True, dest=dest, relinked=relinked)
     print('Released %d of %d lessons (%s) into %s: %d pages, %d files copied, %d copied pages relinked.'
           % (r['lessons'], len(b.lessons), counts, dest, r['pages'], len(copy), len(relinked)))
+    if b.held:
+        print('  held back, %d lessons signed off after a module that is not: %s' % (len(b.held), ', '.join(b.held)))
     for rel in relinked:
         print('  links to unreleased lessons made plain text: ' + rel)
     return 0

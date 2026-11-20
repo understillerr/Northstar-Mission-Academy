@@ -17,6 +17,11 @@
           pure-function, progress and quiz tests); prints a REPORT line (not a failure) of em dashes in the
           05_Reference_Library pages the release copied.
   test_5  the em-dash report finds exactly what it should on a synthetic folder.
+  November 20, 2026 (sign-off in any order, releases in course order):
+  test_6  build.held_back on synthetic maps: a signed-off module after an unsigned one is held; nothing is held when
+          the signed-off modules are the first ones; an unwritten lesson in an earlier module holds the later ones.
+  test_7  in the fixture copy only Module 2 is reviewed: exit 3, the message names Module 1, DEST not created, the copy
+          unchanged.
 Scratch folders go under the home folder (never the course folder or 06_My_Work) and are removed afterwards.
 """
 import collections
@@ -573,6 +578,37 @@ class ReleaseFixture(unittest.TestCase):
         rep = em_dash_report(L.COURSE, rels)
         print('\nREPORT (not a failure): working folder, %d of %d 05_Reference_Library pages a release copies hold em dashes'
               % (len(rep), len([r for r in rels if r.endswith('.md')])))
+
+    def test_6_held_back_rule(self):
+        mods = [{'number': 1, 'lessons': [{'slug': 'a'}, {'slug': 'b'}]}, {'number': 2, 'lessons': [{'slug': 'c'}]},
+                {'number': 3, 'lessons': [{'slug': 'd'}, {'slug': 'e'}]}]
+        held = lambda st: build.held_back(mods, st.get)
+        self.assertEqual(held({}), [])
+        self.assertEqual(held({'a': 'reviewed'}), [])
+        self.assertEqual(held({'a': 'reviewed', 'b': 'published', 'c': 'reviewed'}), [])
+        self.assertEqual(held({'a': 'reviewed', 'b': 'reviewed', 'c': 'reviewed', 'd': 'reviewed', 'e': 'published'}), [])
+        self.assertEqual(held({'c': 'reviewed'}), ['c'])
+        self.assertEqual(held({'a': 'reviewed', 'c': 'reviewed'}), ['c'], 'Module 1 is only partly signed off')
+        self.assertEqual(held({'a': 'reviewed', 'b': 'draft', 'c': 'reviewed'}), ['c'])
+        self.assertEqual(held({'a': 'reviewed', 'b': 'reviewed', 'd': 'reviewed', 'e': 'published'}), ['d', 'e'])
+        self.assertEqual(held({'a': 'reviewed', 'b': 'reviewed', 'c': 'reviewed', 'd': 'reviewed'}), [],
+                         'a partly signed-off module ships its signed-off lessons when every earlier module is done')
+
+    def test_7_fixture_refuses_module_2_alone(self):
+        mods_map = L.load_map()[0]['modules']
+        slugs2 = [l['slug'] for l in mods_map[1]['lessons']]
+        got = set_statuses(self.root, set(slugs2))
+        self.assertEqual(sorted(s for s, v in got.items() if v == 'reviewed'), sorted(slugs2))
+        before = tree_hashes(self.root)
+        dest = os.path.join(self.top, 'refused-held-release')
+        r = self.run_release(dest)
+        self.assertEqual(r.returncode, build.RELEASE_REFUSED, r.stdout[-1500:] + r.stderr[-1500:])
+        self.assertIn('RELEASE REFUSED, nothing written: %d lessons are reviewed or published, but a release ships '
+                      'modules in course order and Module %s is not signed off yet' % (len(slugs2), mods_map[0]['number']),
+                      r.stdout)
+        self.assertFalse(os.path.exists(dest), 'refused release still wrote DEST')
+        self.assertEqual(tree_hashes(self.root), before, 'a refused release changed the fixture copy')
+        self.real_untouched()
 
 
 if __name__ == '__main__':
