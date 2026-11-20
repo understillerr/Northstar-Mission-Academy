@@ -70,7 +70,7 @@
         "type": "choice",
         "prompt": "Why did the original Bool condition let the delete through?",
         "options": [
-          "Bool only checks requests made from the console",
+          "Bool conditions are ignored in identity-based policies",
           "The Bool deny was listed after the allow statement",
           "The request had no MFA key, so the deny never matched",
           "Access keys always carry an MFA key set to true"

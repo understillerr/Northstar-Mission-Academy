@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="450" viewBox="0 0 940 450" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>One CloudTrail record from the lesson's sample, the AuthorizeSecurityGroupIngress call, read field by field. When: eventTime 2026-12-08T15:03:40Z. Who: userIdentity type IAMUser, arn arn:aws:iam::111122223333:user/jdoe, a long-term key. From where: sourceIPAddress 198.51.100.10 and userAgent aws-cli/2.x. What: eventSource ec2.amazonaws.com and eventName AuthorizeSecurityGroupIngress, with requestParameters groupId sg-db, fromPort 5432 and cidrIp 0.0.0.0/0; readOnly false. Result: no errorCode field, so the call succeeded; errorCode and errorMessage appear only when a call fails. The Azure Activity Log export carries the same answers under other names: time, identity claims, callerIpAddress, operationName and resultSignature</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="450" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Reading one audit record: who, from where, what, when and the result</text>
+<rect x="20" y="60" width="140" height="40" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="90" y="85" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">When</text>
+<rect x="170" y="60" width="280" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="180" y="85" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">eventTime</text>
+<rect x="460" y="60" width="460" height="40" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="470" y="85" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">2026-12-08T15:03:40Z</text>
+<rect x="20" y="110" width="140" height="40" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="90" y="135" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Who</text>
+<rect x="170" y="110" width="280" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="180" y="135" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">userIdentity.type / .arn</text>
+<rect x="460" y="110" width="460" height="40" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="470" y="135" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">IAMUser  user/jdoe (long-term key)</text>
+<rect x="20" y="160" width="140" height="40" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="90" y="185" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">From where</text>
+<rect x="170" y="160" width="280" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="180" y="185" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">sourceIPAddress, userAgent</text>
+<rect x="460" y="160" width="460" height="40" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="470" y="185" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">198.51.100.10  aws-cli/2.x</text>
+<rect x="20" y="210" width="140" height="40" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="90" y="235" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">What</text>
+<rect x="170" y="210" width="280" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="180" y="235" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">eventSource, eventName</text>
+<rect x="460" y="210" width="460" height="40" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="470" y="235" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">ec2.amazonaws.com  AuthorizeSecurityGroupIngress</text>
+<rect x="20" y="260" width="140" height="40" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="90" y="285" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Asked for</text>
+<rect x="170" y="260" width="280" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="180" y="285" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">requestParameters, readOnly</text>
+<rect x="460" y="260" width="460" height="40" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="470" y="285" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">groupId sg-db  fromPort 5432  cidrIp 0.0.0.0/0;  false</text>
+<rect x="20" y="310" width="140" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="90" y="335" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Result</text>
+<rect x="170" y="310" width="280" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="180" y="335" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">errorCode (only on failure)</text>
+<rect x="460" y="310" width="460" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="470" y="335" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">absent: the call succeeded</text>
+<rect x="20" y="366" width="900" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="470" y="390" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Azure Activity Log export (storage schema): time, identity claims, callerIpAddress, operationName, resultSignature.</text>
+<text x="470" y="410" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Event history holds 90 days of management events per region; object reads are data events and need a trail</text>
+<text x="470" y="428" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">or event data store configured for them.</text>
+</svg>

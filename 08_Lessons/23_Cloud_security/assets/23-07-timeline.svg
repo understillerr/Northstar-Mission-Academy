@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="460" viewBox="0 0 940 460" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The leaked key AKIAFAKEEXAMPLE0042's activity from trail-incident.json, in UTC, as key_evidence.py summarized it. December 10 09:12 PutObject in us-west-2 from 198.51.100.30 with the CI client: the key's legitimate use. 22:41 GetCallerIdentity from 203.0.113.77 with the AWS CLI: the attacker's first use. 22:43 CreateUser backup-svc and 22:44 CreateAccessKey for it: persistence that survives the original key's deactivation. 22:51 RunInstances, four c5.4xlarge, in ap-southeast-2, a region Northstar does not use. 23:02 StopLogging on org-trail, denied with AccessDenied. December 11 07:40 the billing alert reaches jdoe, about nine hours after the attacker's first call</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="460" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">One key, one night: what the records show</text>
+<line x1="150" y1="62" x2="150" y2="400" stroke="#344054" stroke-width="2"/>
+<text x="140" y="82" font-size="13" text-anchor="end" font-weight="bold" fill="#1d2939">Dec 10 09:12</text>
+<circle cx="150" cy="77" r="6" fill="#667085"/>
+<rect x="170" y="58" width="300" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="180" y="82" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">PutObject  us-west-2</text>
+<text x="485" y="82" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">198.51.100.30  ci-runner: legitimate use</text>
+<text x="140" y="132" font-size="13" text-anchor="end" font-weight="bold" fill="#1d2939">Dec 10 22:41</text>
+<circle cx="150" cy="127" r="6" fill="#b54708"/>
+<rect x="170" y="108" width="300" height="38" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="180" y="132" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">GetCallerIdentity</text>
+<text x="485" y="132" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">203.0.113.77  aws-cli: whose key is this?</text>
+<text x="140" y="182" font-size="13" text-anchor="end" font-weight="bold" fill="#1d2939">Dec 10 22:43</text>
+<circle cx="150" cy="177" r="6" fill="#b42318"/>
+<rect x="170" y="158" width="300" height="38" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="180" y="182" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">CreateUser backup-svc</text>
+<text x="485" y="182" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">persistence: a second way in</text>
+<text x="140" y="232" font-size="13" text-anchor="end" font-weight="bold" fill="#1d2939">Dec 10 22:44</text>
+<circle cx="150" cy="227" r="6" fill="#b42318"/>
+<rect x="170" y="208" width="300" height="38" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="180" y="232" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">CreateAccessKey backup-svc</text>
+<text x="485" y="232" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">its own key outlives the leaked one</text>
+<text x="140" y="282" font-size="13" text-anchor="end" font-weight="bold" fill="#1d2939">Dec 10 22:51</text>
+<circle cx="150" cy="277" r="6" fill="#b42318"/>
+<rect x="170" y="258" width="300" height="38" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="180" y="282" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">RunInstances  ap-southeast-2</text>
+<text x="485" y="282" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">4 x c5.4xlarge in an unused region</text>
+<text x="140" y="332" font-size="13" text-anchor="end" font-weight="bold" fill="#1d2939">Dec 10 23:02</text>
+<circle cx="150" cy="327" r="6" fill="#5925dc"/>
+<rect x="170" y="308" width="300" height="38" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="180" y="332" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">StopLogging org-trail</text>
+<text x="485" y="332" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">AccessDenied: tried to cover tracks</text>
+<text x="140" y="382" font-size="13" text-anchor="end" font-weight="bold" fill="#1d2939">Dec 11 07:40</text>
+<circle cx="150" cy="377" r="6" fill="#175cd3"/>
+<rect x="170" y="358" width="300" height="38" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="180" y="382" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">billing alert to jdoe</text>
+<text x="485" y="382" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">the first signal anyone saw</text>
+<rect x="20" y="410" width="900" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="470" y="434" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Billing lagged the first attacker call by about nine hours; the audit log had every step as it happened.</text>
+</svg>

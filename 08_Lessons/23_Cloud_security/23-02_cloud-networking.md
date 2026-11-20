@@ -4,7 +4,7 @@ Module 23: Cloud security · about 85 minutes · status: draft · facts checked 
 
 ## Why this matters
 
-In June 2014, the code-hosting company Code Spaces shut down. According to its own notice, reported by Help Net Security and others at the time, it was hit by a DDoS attack along with an extortion demand, and then found messages from the attacker inside its Amazon EC2 control panel. (EC2 is AWS's virtual machine service; its virtual machines are called instances.) Its servers had not been broken into. The attacker had the management console instead. When Code Spaces changed passwords to take the account back, the attacker, who had already created extra logins, deleted EBS snapshots (copies of virtual disks), S3 buckets (storage containers, which Lesson 23.4 covers), machine images and instances. Most of the company's data and its offsite backups were gone, because the backups could be deleted from the same console. How the attacker got console access was never established publicly.
+In June 2014, the code-hosting company Code Spaces shut down. According to its own notice, reported by Help Net Security and others at the time, it was hit by a DDoS attack along with an extortion demand, and then found messages from the attacker inside its Amazon EC2 control panel. (EC2 is AWS's virtual machine service; its virtual machines are called instances.) The attacker was working in the management console. When Code Spaces changed passwords to take the account back, the attacker, who had already created extra logins, deleted EBS snapshots (copies of virtual disks), S3 buckets (storage containers, which Lesson 23.4 covers), machine images and instances. Most of the company's data and its offsite backups were gone, because the backups could be deleted from the same console. Help Net Security reported at the time that how the attacker reached the control panel was still unknown.
 
 Network rules around Code Spaces' servers did nothing to stop this, because the damage never touched those servers' network paths. It came through the provider's management interface, which sits on a different plane with its own access rules. Cloud networking needs both halves: virtual networks that control which traffic reaches your workloads, and separate, stronger protection for the interface that can change or delete everything.
 
@@ -164,6 +164,10 @@ portal-web-1 -> research-db-1:5432  REACHABLE via rule sg-db from sg-web
 ```
 
 The security group fix alone blocks the internet. The full fix blocks it for three independent reasons, and the web server still reaches the database through the `sg-web` rule. The extra layers matter because each one can be undone by a later change. If someone re-adds a broad rule during the next migration, a private route table and no public IP still keep the database off the internet. That is defense in depth applied to a network description.
+
+The picture sets reach.py's three conditions side by side for the original plan and the fixed one.
+
+![The three conditions reach.py requires before the internet can reach research-db-1 on port 5432, in jdoe's original plan and in vpc-fixed.json. Original plan: the db subnet uses rt-main, which routes 0.0.0.0/0 to igw-EXAMPLE; the instance has a public IP; and sg-db allows 5432 from 0.0.0.0/0. All three hold, so the internet reaches the database. Fixed plan: the db subnet uses rt-private with only the local route; there is no public IP; and sg-db allows 5432 only from sg-web. All three fail, so the internet is blocked for three independent reasons, while portal-web-1 still reaches the database through the sg-web rule](assets/23-02-path.svg)
 
 ### Worked example: NSG priority order
 
@@ -596,7 +600,7 @@ If it differs: if your note only talks about ports and security groups, reread T
 
 ## Sources and further reading
 
-Sources checked November 13, 2026. The VPC, NSG, services and tokens are made-up teaching examples.
+Sources checked as of November 19, 2026. The VPC, NSG, services and tokens are made-up teaching examples.
 
 - Help Net Security, [Code hosting Code Spaces destroyed by extortion hack attack](https://www.helpnetsecurity.com/2014/06/19/code-hosting-code-spaces-destroyed-by-extortion-hack-attack/) (June 19, 2014): the DDoS and extortion, the attacker's control panel access and backup logins, the deletions and the shutdown; the access method unknown.
 - AWS, [Control planes and data planes (AWS Fault Isolation Boundaries whitepaper)](https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/control-planes-and-data-planes.html): definitions, the EC2 example and why data planes are more reliable.

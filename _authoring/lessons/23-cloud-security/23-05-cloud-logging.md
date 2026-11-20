@@ -363,6 +363,10 @@ python3 ct_read.py cloudtrail-sample.json
 
 The window now has names. At 15:03:40, `user/jdoe` called `AuthorizeSecurityGroupIngress` for port 5432 from `0.0.0.0/0`, from 198.51.100.10 with the AWS CLI, and at 16:40:12 the same user revoked it. jlee's 15:10 call was a read. In between, at 15:20:31, the vendor's `deployer-temp` role, in the research account (123456789012), tried to delete the research bucket's public access block and was denied. deployer-temp's own policy from Lesson 23.3 would have allowed this call; the denial came from a guardrail outside the role, such as a service control policy or a deny in the bucket policy, which is one more reason to review every layer. That failed attempt is worth more attention than the successful changes: nobody asked the vendor to touch that bucket. The `userIdentity.type` difference matters too: jdoe used a long-term IAM user key, which is the kind of credential Lesson 23.3 showed MFA conditions can miss.
 
+The picture reads the sample's 15:03:40 record field by field.
+
+![One CloudTrail record from the lesson's sample, the AuthorizeSecurityGroupIngress call, read field by field. When: eventTime 2026-12-08T15:03:40Z. Who: userIdentity type IAMUser, arn arn:aws:iam::111122223333:user/jdoe, a long-term key. From where: sourceIPAddress 198.51.100.10 and userAgent aws-cli/2.x. What: eventSource ec2.amazonaws.com and eventName AuthorizeSecurityGroupIngress, with requestParameters groupId sg-db, fromPort 5432 and cidrIp 0.0.0.0/0; readOnly false. Result: no errorCode field, so the call succeeded; errorCode and errorMessage appear only when a call fails. The Azure Activity Log export carries the same answers under other names: time, identity claims, callerIpAddress, operationName and resultSignature](assets/23-05-fields.svg)
+
 ### Worked example: read the Activity Log sample
 
 `activity-sample.jsonl` holds three Azure records in the storage schema for the same afternoon. `al_read.py` prints the same kind of line, but it does not sort: it prints records in file order, which in this sample is already time order. Sort a real export by `time` before you build a timeline from it.
@@ -791,7 +795,7 @@ SELECT * FROM logs WHERE eventSource='ec2.amazonaws.com' AND eventName='Authoriz
 
 Expected: for each version, `Parsing Sigma rules`, the converted query and five graded records. Version 1 ends with `1 failed` and `sigmasql.py exit status 1`; version 2 ends with `0 failed`. Compare the failing line with your prediction, and compare the two queries: the only difference is the test on `eventName`.
 
-If it differs: `sigma: command not found` means `~/sigma-venv` is missing: build it (Before you start) or read the captured output. `no such column` means the rule names a field that no sample record has; check its spelling. `expected one SELECT line` means the conversion failed; read the error printed above it. Rerunning the block is safe: it rewrites its own files. To undo, delete `sigmasql.py` and the files starting with `sg-open-v` and `ct-`.
+If it differs: `Command 'sigma' not found` (Ubuntu's message in an interactive terminal, which may offer a package named sigma-align, an unrelated program: do not install it) or `sigma: command not found` means `~/sigma-venv` is missing: build it (Before you start) or read the captured output. `no such column` means the rule names a field that no sample record has; check its spelling. `expected one SELECT line` means the conversion failed; read the error printed above it. Rerunning the block is safe: it rewrites its own files. To undo, delete `sigmasql.py` and the files starting with `sg-open-v` and `ct-`.
 
 ## Summary
 
@@ -821,7 +825,9 @@ If it differs: `sigma: command not found` means `~/sigma-venv` is missing: build
 **Try it answers.**
 
 **Part 1.** The run printed one line: `15:20:31 assumed-role/deployer-temp/vendor-ci ... DeletePublicAccessBlock AccessDenied bucketName=ns-research-example`. **Failed calls are a short, high-value list.** Denied attempts against sensitive resources deserve a question to the caller's owner even when nothing changed.
+
 **Part 2.** The run printed `FAIL port 443 open to 0.0.0.0/0 (exception expired 2027-06-30)` and 5 of 9 passing. **The HTTPS exception expired, so the finding returned.** pwalsh should renew it with a new expiry if the portal is still meant to be public; the check should not be silenced.
+
 **Part 3.** The run printed `no change`. **The open rule existed at 16:00 but not at either end, so the wider comparison missed it.** Snapshots spaced further apart than a change's lifetime cannot see it; the audit log still records it.
 
 **Part 4.** **An exception counts through its expiry day.** The run printed `EXCEPTION (pwalsh until 2027-06-30)` for `sg-web` and `posture: 6 of 9 checks pass or are excepted on 2027-06-30`, the same score as December 9. `posture.py` keeps an exception while `e['expires'] >= today`, and on June 30 the two dates are equal. The first FAIL is on July 1, as Part 2 showed. Plan a renewal before the expiry date, not after it.
@@ -840,7 +846,7 @@ If it differs: `sigma: command not found` means `~/sigma-venv` is missing: build
 
 ## Sources and further reading
 
-Sources checked November 13, 2026. All records, snapshots, rules, resources and identities are made-up teaching data.
+Sources checked as of November 19, 2026. All records, snapshots, rules, resources and identities are made-up teaching data.
 
 - CISA and FBI, [Enhanced Monitoring to Detect APT Activity Targeting Outlook Online (AA23-193A)](https://www.cisa.gov/sites/default/files/2023-07/aa23-193a_joint_csa_enhanced_monitoring_to_detect_apt_activity_targeting_outlook_online.pdf) (July 12, 2023): detection through MailItemsAccessed audit events and a baseline, no other known log that would have detected it, and Purview Audit (Premium) needing G5 or E5 licensing. The FBI publishes the same advisory as [a PDF on ic3.gov](https://ic3.gov/CSA/2023/230712.pdf).
 - AWS CloudTrail User Guide, [Working with CloudTrail event history](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html): 90 days of management events, per region, free, on by default.

@@ -42,7 +42,7 @@ That makes containment an API operation, and it brings choices Module 16 did not
 - Check every region. The playbook says to check all AWS regions, including ones you never launch resources in. Attackers like them precisely because nobody looks.
 - Look for persistence. A careful attacker creates a second way in, such as a new IAM user with its own key, before the first one is cut off. Other ways in include a new role, a changed role trust policy that lets an outside account assume a role, a console password (a login profile) added to an existing user, and temporary credentials made from the stolen key. The playbook's list of CloudTrail events to search includes `CreateUser`, `CreateRole`, `UpdateLoginProfile` and `GetFederationToken`.
 
-Recovery follows Lesson 16.5: remove what the attacker created, rotate anything the key could reach, restore from clean backups where data changed, and replace the long-term key with a safer mechanism, such as a role assumed by the CI system. AWS's IAM best practices describe two ways for workloads outside AWS to get temporary credentials instead: web identity federation, where the CI system's OpenID Connect token is exchanged for a role session, and IAM Roles Anywhere, which uses an X.509 certificate.
+Recovery follows Lesson 16.5: remove what the attacker created, rotate anything the key could reach, restore from clean backups where data changed, and replace the long-term key with a safer mechanism, such as a role assumed by the CI system. AWS's IAM best practices list ways for workloads outside AWS to get temporary credentials instead, among them web identity federation, where the CI system's OpenID Connect token is exchanged for a role session, and IAM Roles Anywhere, which uses an X.509 certificate.
 
 ### Worked example: check the containment plan's order
 
@@ -297,6 +297,10 @@ key AKIAFAKEEXAMPLE0042: 6 calls, first 2026-12-10T09:12:00Z, last 2026-12-10T23
 ```
 
 The key's legitimate use was the CI system's `PutObject` from 198.51.100.30 with its usual client. At 22:41 it was used from 203.0.113.77 with the AWS CLI, starting with `GetCallerIdentity`, the classic "whose key is this?" call. Within about three minutes the attacker created a user named `backup-svc` and gave it an access key: persistence that survives the original key's deactivation. Then came instances in `ap-southeast-2`, a region Northstar does not use, and a denied attempt to stop the trail. The report should say all of that, plus that `backup-svc`'s key must be deactivated and investigated the same way, and the user removed once its records are kept. The tool's watch list is short on purpose: it does not include `GetSessionToken`, `GetFederationToken` or `UpdateLoginProfile`, so a real search adds those and any other identity call the playbook lists. jdoe's 08:05 deactivation on December 11 is in the file too, under a different key, and is not part of the attacker's activity. The report also needs the root cause: an upload key that could create IAM users, access keys and instances. Its policy should have allowed only `PutObject` on the uploads bucket (Lesson 23.3).
+
+The picture lays the leaked key's records from the worked example on one timeline, ending with the billing alert that started the response.
+
+![The leaked key AKIAFAKEEXAMPLE0042's activity from trail-incident.json, in UTC, as key_evidence.py summarized it. December 10 09:12 PutObject in us-west-2 from 198.51.100.30 with the CI client: the key's legitimate use. 22:41 GetCallerIdentity from 203.0.113.77 with the AWS CLI: the attacker's first use. 22:43 CreateUser backup-svc and 22:44 CreateAccessKey for it: persistence that survives the original key's deactivation. 22:51 RunInstances, four c5.4xlarge, in ap-southeast-2, a region Northstar does not use. 23:02 StopLogging on org-trail, denied with AccessDenied. December 11 07:40 the billing alert reaches jdoe, about nine hours after the attacker's first call](assets/23-07-timeline.svg)
 
 ### Check your understanding
 
@@ -679,7 +683,7 @@ If it differs: a REMOVE line means an ID in `gone` was mistyped. `No such file o
 
 ## Sources and further reading
 
-Sources checked November 13, 2026. The incident, records, plans, billing and inventory are made-up teaching data.
+Sources checked as of November 19, 2026. The incident, records, plans, billing and inventory are made-up teaching data.
 
 - U.S. Federal Trade Commission, [Uber Agrees to Expanded Settlement with FTC Related to Privacy, Security Claims](https://www.ftc.gov/news-events/press-releases/2018/04/uber-agrees-expanded-settlement-ftc-related-privacy-security) (April 2018) and [Analysis of Proposed Consent Order](https://www.ftc.gov/es/system/files/documents/cases/1523054_uber_technologies_revised_analysis.pdf): the 2016 access-key breach, shared admin key, missing MFA and unencrypted data.
 - AWS IAM User Guide, [Manage access keys for IAM users](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html) and [Update access keys](https://docs.aws.amazon.com/IAM/latest/UserGuide/id-credentials-access-keys-update.html): two keys per user, secret shown once, deactivate before delete, reactivation.

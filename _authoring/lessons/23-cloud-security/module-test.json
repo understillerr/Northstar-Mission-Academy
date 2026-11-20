@@ -31,12 +31,12 @@
       "type": "choice",
       "prompt": "What does surviving a regional failure need?",
       "options": [
-        "A copy in another region",
         "A second zone in the region",
         "Zone IDs instead of zone names",
-        "A larger instance in one zone"
+        "A larger instance in one zone",
+        "A copy in another region"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "A regional failure removes every zone in it.",
       "lesson": "shared-responsibility"
     },
@@ -162,7 +162,7 @@
       "prompt": "Why is an S3 object key in a Lambda event untrusted?",
       "options": [
         "The uploader chose the file name",
-        "S3 rewrites keys before sending them",
+        "S3 limits keys to 100 characters",
         "Lambda drops the encoding on purpose",
         "The key is signed by the uploader"
       ],
@@ -185,11 +185,11 @@
     },
     {
       "type": "choice",
-      "prompt": "Why is deactivation the first step for a leaked key?",
+      "prompt": "Why is a leaked key deactivated rather than deleted during containment?",
       "options": [
         "It is reversible and keeps the key ID searchable",
         "It also ends every session made from the key",
-        "It is faster to apply than deletion",
+        "It wipes the key's secret from AWS",
         "It removes the attacker's backup-svc user"
       ],
       "answer": 0,

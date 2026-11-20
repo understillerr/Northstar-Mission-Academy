@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="420" viewBox="0 0 940 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The three conditions reach.py requires before the internet can reach research-db-1 on port 5432, in jdoe's original plan and in vpc-fixed.json. Original plan: the db subnet uses rt-main, which routes 0.0.0.0/0 to igw-EXAMPLE; the instance has a public IP; and sg-db allows 5432 from 0.0.0.0/0. All three hold, so the internet reaches the database. Fixed plan: the db subnet uses rt-private with only the local route; there is no public IP; and sg-db allows 5432 only from sg-web. All three fail, so the internet is blocked for three independent reasons, while portal-web-1 still reaches the database through the sg-web rule</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="420" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Internet to research-db-1:5432: every condition must hold</text>
+<text x="300" y="70" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">jdoe's original plan (vpc.json)</text>
+<text x="720" y="70" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">after the fix (vpc-fixed.json)</text>
+<text x="20" y="106" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">1  route to an internet gateway</text>
+<rect x="120" y="114" width="360" height="54" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="300.0" y="137.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">db subnet on rt-main:</text>
+<text x="300.0" y="155.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">0.0.0.0/0 -&gt; igw-EXAMPLE</text>
+<rect x="540" y="114" width="360" height="54" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="720.0" y="137.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">db subnet on rt-private:</text>
+<text x="720.0" y="155.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">local route only</text>
+<text x="20" y="194" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">2  public IP on the instance</text>
+<rect x="120" y="202" width="360" height="54" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="300.0" y="234.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">public_ip: true</text>
+<rect x="540" y="202" width="360" height="54" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="720.0" y="234.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">public_ip: false</text>
+<text x="20" y="282" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">3  a security group rule allows it</text>
+<rect x="120" y="290" width="360" height="54" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="300.0" y="313.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">sg-db: 5432 from 0.0.0.0/0</text>
+<text x="300.0" y="331.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">(and 5432 from sg-web)</text>
+<rect x="540" y="290" width="360" height="54" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="720.0" y="322.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">sg-db: 5432 from sg-web only</text>
+<rect x="120" y="362" width="360" height="44" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="300" y="389" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">all three hold: the internet reaches 5432</text>
+<rect x="540" y="362" width="360" height="44" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="720" y="383" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">all three fail: blocked three ways;</text>
+<text x="720" y="400" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">portal-web-1 still reaches it through sg-web</text>
+</svg>

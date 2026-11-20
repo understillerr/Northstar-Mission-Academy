@@ -8,7 +8,7 @@
         "options": [
           "S3 events are sent unsigned",
           "Lambda decodes keys incorrectly",
-          "The key passes through a shell",
+          "S3 allows only letters and digits in keys",
           "The uploader chose the file name"
         ],
         "answer": 3,

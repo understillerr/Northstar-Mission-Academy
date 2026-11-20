@@ -66,6 +66,10 @@ Microsoft states the part that never moves plainly: whatever the deployment, inc
 
 The model also does not move legal or business accountability. Northstar is still the organization its researchers and regulators will hold responsible for a leak. The provider's duties are defined by its service terms and documentation, which change. Read the current documentation for the specific service you use; the general model is a starting point, not a contract.
 
+The picture shows the layer split that models.json encodes for each service model, before any owner is named.
+
+![The layer split in models.json, adapted from Microsoft's shared responsibility matrix, for four service models. On-premises: the customer owns all nine layers. IaaS: the provider owns physical and host; the customer owns guest-os, runtime, application, network-controls, identities, configuration and data. PaaS: the provider owns physical, host, guest-os and runtime; application and network-controls are shared; identities, configuration and data stay with the customer. SaaS: the provider also owns network-controls; application is shared; identities, configuration and data stay with the customer. Every customer or shared layer needs a named owner, or responsibility.py reports it as a gap](assets/23-01-split.svg)
+
 ### Worked example: find the unowned layers
 
 The block writes two files. `models.json` encodes which layers the provider owns, which are shared and which are left to the customer, for on-premises, IaaS, PaaS and SaaS. The layer split is adapted from Microsoft's matrix and simplified for teaching. `plan.json` is Northstar's draft: each component, its service model and the people named for each layer. `responsibility.py` prints the matrix and lists every customer or shared layer with no named owner.
@@ -500,12 +504,12 @@ If it differs: if the block prints nothing and stops, `grep` found no ticketing 
 
 ## Sources and further reading
 
-Sources checked November 13, 2026. The plan, owners, hierarchy and placements are made-up teaching data.
+Sources checked as of November 19, 2026. The plan, owners, hierarchy and placements are made-up teaching data.
 
 - U.S. Department of Justice, Western District of Washington, [Former Seattle tech worker convicted of wire fraud and computer intrusions](https://www.justice.gov/usao-wdwa/pr/former-seattle-tech-worker-convicted-wire-fraud-and-computer-intrusions) (June 17, 2022): the scanning of AWS customer accounts for misconfigurations, more than 30 entities and more than 100 million Capital One customers.
 - Office of the Comptroller of the Currency, [OCC Assesses $80 Million Civil Money Penalty Against Capital One](https://www.occ.treas.gov/news-issuances/news-releases/2020/nr-occ-2020-101.html) (August 6, 2020): the failure to establish effective risk assessment before migrating IT operations to the public cloud.
 - U.S. Department of Justice, Western District of Washington, [United States v. Paige Thompson](https://www.justice.gov/usao-wdwa/united-states-v-paige-thompson): the case page, which says the intrusion occurred through a misconfigured web application firewall, with the complaint and indictment.
-- BankInfoSecurity, [Capital One Hacker Paige Thompson Sentenced to Time Served](https://www.bankinfosecurity.com/capital-one-hacker-paige-thompson-sentenced-to-time-served-a-20189) (October 4, 2022): the prosecution's account of the SSRF request to the AWS metadata service and the role credentials it returned.
+- BankInfoSecurity, [Capital One Hacker Paige Thompson Sentenced to Time Served](https://www.bankinfosecurity.com/capital-one-hacker-paige-thompson-sentenced-to-time-served-a-20189) (October 4, 2022): the prosecution's account of the SSRF request to the AWS metadata service and the IAM role names from it that were used to get credentials.
 - AWS Security Blog, [Add defense in depth against open firewalls, reverse proxies, and SSRF vulnerabilities with enhancements to the EC2 Instance Metadata Service](https://aws.amazon.com/blogs/security/defense-in-depth-open-firewalls-reverse-proxies-ssrf-vulnerabilities-ec2-instance-metadata-service/) (November 19, 2019): the launch of IMDSv2.
 - AWS, [Shared Responsibility Model](https://aws.amazon.com/compliance/shared-responsibility-model/): security of the cloud versus in the cloud, and how the split changes between EC2 and abstracted services.
 - Microsoft Learn, [Shared responsibility in the cloud](https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility) (updated August 24, 2026): the responsibility matrix for on-premises, IaaS, PaaS and SaaS and the responsibilities always retained by the customer.

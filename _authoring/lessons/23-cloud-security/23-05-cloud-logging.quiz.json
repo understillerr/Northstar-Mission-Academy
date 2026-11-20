@@ -20,7 +20,7 @@
         "options": [
           "It keeps records for 30 days only",
           "It records only failed calls",
-          "It covers one region at a time",
+          "It leaves out calls made by IAM users",
           "It holds management events only"
         ],
         "answer": 3,
@@ -81,7 +81,7 @@
           "The score always counts exceptions twice",
           "Named failures are shorter to write up",
           "A score doesn't say which failures matter",
-          "The score is only valid on the check date"
+          "The score leaves out the excepted checks"
         ],
         "answer": 2,
         "explanation": "Six of nine says nothing about whether a failure exposes research data."

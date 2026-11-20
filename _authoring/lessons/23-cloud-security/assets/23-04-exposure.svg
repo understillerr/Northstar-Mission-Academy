@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="470" viewBox="0 0 940 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Results from the lesson's two storage worked examples. The teaching object store on 127.0.0.1:23400: an anonymous request while the bucket is private gets AccessDenied, HTTP 403; a signed link for cohort.csv valid 300 seconds returns the object, HTTP 200; the same signature moved to index.html gets SignatureDoesNotMatch, HTTP 403, because the signature covers the key; a link whose expiry has passed gets Request has expired, HTTP 403; and with public_read on, an anonymous request returns the research row, HTTP 200. The research database description fails all five baseline checks: PubliclyAccessible, StorageEncrypted, BackupRetentionPeriod 0, DeletionProtection off, and a manual snapshot shared with all, which any AWS account can restore</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="470" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">What decides who can read the data</text>
+<text x="235" y="64" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">objstore.py on 127.0.0.1:23400</text>
+<rect x="20" y="78" width="210" height="32" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="30" y="99" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">anonymous, bucket private</text>
+<rect x="240" y="78" width="210" height="32" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="345" y="99" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">403 AccessDenied</text>
+<rect x="20" y="118" width="210" height="32" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="30" y="139" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">signed link, 300 s</text>
+<rect x="240" y="118" width="210" height="32" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="345" y="139" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">200 object</text>
+<rect x="20" y="158" width="210" height="32" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="30" y="179" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">signature moved to index.html</text>
+<rect x="240" y="158" width="210" height="32" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="345" y="179" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">403 SignatureDoesNotMatch</text>
+<rect x="20" y="198" width="210" height="32" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="30" y="219" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">link past its expiry</text>
+<rect x="240" y="198" width="210" height="32" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="345" y="219" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">403 Request has expired</text>
+<rect x="20" y="238" width="210" height="32" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="30" y="259" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">anonymous, public_read on</text>
+<rect x="240" y="238" width="210" height="32" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="345" y="259" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">200 research row</text>
+<text x="235" y="296" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">The signature covers the object key;</text>
+<text x="235" y="314" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">one public_read switch turned 403 into 200.</text>
+<text x="705" y="64" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">research-db.json against the baseline</text>
+<rect x="490" y="78" width="430" height="32" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="500" y="99" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">FAIL  PubliclyAccessible</text>
+<text x="910" y="99" font-size="12" text-anchor="end" font-weight="normal" fill="#1d2939">true</text>
+<rect x="490" y="118" width="430" height="32" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="500" y="139" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">FAIL  StorageEncrypted</text>
+<text x="910" y="139" font-size="12" text-anchor="end" font-weight="normal" fill="#1d2939">false (set at creation)</text>
+<rect x="490" y="158" width="430" height="32" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="500" y="179" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">FAIL  BackupRetentionPeriod</text>
+<text x="910" y="179" font-size="12" text-anchor="end" font-weight="normal" fill="#1d2939">0 (backups off)</text>
+<rect x="490" y="198" width="430" height="32" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="500" y="219" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">FAIL  DeletionProtection</text>
+<text x="910" y="219" font-size="12" text-anchor="end" font-weight="normal" fill="#1d2939">false</text>
+<rect x="490" y="238" width="430" height="32" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="500" y="259" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">FAIL  manual snapshot shared</text>
+<text x="910" y="259" font-size="12" text-anchor="end" font-weight="normal" fill="#1d2939">all: any AWS account</text>
+<text x="705" y="296" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Report each failure separately, with an owner;</text>
+<text x="705" y="314" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">the public snapshot is the most urgent.</text>
+<rect x="20" y="340" width="900" height="116" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="470" y="364" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">In S3: a bucket policy with Principal "*" and no limiting condition, ACLs, and four Block Public Access settings</text>
+<text x="470" y="384" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">decide who can read; the most restrictive level wins. New buckets since April 2023: Block Public Access on, ACLs off.</text>
+<text x="470" y="404" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">A presigned URL is a bearer credential with the signer's power until it expires or the signer's credential stops working.</text>
+<text x="470" y="424" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">moto showed the API calls, but it accepted a public policy with BlockPublicPolicy on: real S3 rejects it.</text>
+<text x="470" y="444" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Snapshots are full copies of the data with their own sharing setting.</text>
+</svg>

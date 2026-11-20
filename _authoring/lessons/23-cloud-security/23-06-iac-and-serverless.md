@@ -55,7 +55,7 @@ An **execution role** is the IAM role a function runs as. AWS documents that Lam
 
 ### Where a function's secrets belong
 
-The upload indexer will eventually need a database password. The tempting place is an environment variable, because the function can read it with one line. It is also readable by anyone with permission to read the function's configuration through the provider's API, which is how SCARLETEEL found its credentials. Lambda does encrypt environment variables at rest with a KMS key, but that doesn't hide them: AWS's own example shows `get-function-configuration` returning the values in plain text, and only a user denied decrypt permission on the key is kept from seeing them. AWS recommends Secrets Manager instead of environment variables for database credentials, API keys and tokens. A better pattern is to keep the secret in the provider's secrets service and let the execution role read only that one secret at run time. Then reading the function's configuration reveals a name, not a password, access to the secret shows up in the audit log, and the secret can be rotated without redeploying the function. Lesson 9.6 covered why rotation and narrow access matter.
+The upload indexer will eventually need a database password. The tempting place is an environment variable, because the function can read it with one line. It is also readable by anyone with permission to read the function's configuration through the provider's API, which is how SCARLETEEL found its credentials. Lambda does encrypt environment variables at rest with a KMS key, but that doesn't hide them: AWS's own example shows `get-function-configuration` returning the values in plain text. With the default AWS managed key, anyone allowed to read the function's configuration sees them; only with a customer managed key does AWS limit viewing to users who have access to that key. AWS recommends Secrets Manager instead of environment variables for database credentials, API keys and tokens. A better pattern is to keep the secret in the provider's secrets service and let the execution role read only that one secret at run time. Then reading the function's configuration reveals a name, not a password, access to the secret shows up in the audit log, and the secret can be rotated without redeploying the function. Lesson 9.6 covered why rotation and narrow access matter.
 
 ### Worked example: event data in a shell command
 
@@ -346,7 +346,8 @@ The `grep` line picks the zip's line out of the checksum file, and `sha256sum -c
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output, and put ~/.local/bin (where tofu was installed) first in PATH
+# Use the C locale (LC_ALL=C) so grep and sed compare plain bytes and any messages stay in English on every machine,
+# and put ~/.local/bin (where tofu was installed) first in PATH
 export LC_ALL=C PATH="$HOME/.local/bin:$PATH"
 # If tofu is not found, say so and end the block without an error
 command -v tofu > /dev/null || { echo "tofu is not installed: run the install lines above, then run this block again"; exit 0; }
@@ -472,6 +473,10 @@ Then the hand-added rule. OpenTofu re-read the file, found that it is no longer 
 
 The state file is the second finding, now from a real tool. The plan hid the password, and `terraform.tfstate` holds it twice in plain text. `sensitive = true` changed what was printed, not what was stored. The final apply puts the reviewed rule back because this is a lab; at Northstar pwalsh decides first whether to revert the change or adopt it.
 
+The picture follows the OpenTofu worked example from the configuration to the drift alert.
+
+![The OpenTofu worked example in order. main.tf describes deployed/sg-db.rules with the line 5432 from sg-web and a terraform_data database whose password is a variable marked sensitive. The first plan, before anything exists, exits 2 and shows the password as (sensitive value). tofu apply builds the file and writes terraform.tfstate. The next plan reports no changes and exits 0. A rule added by hand, 5432 from 0.0.0.0/0, makes the next plan exit 2: OpenTofu plans to create the file again. grep -c finds the fake password on 2 lines of terraform.tfstate in plain text: sensitive changed what was printed, not what was stored. A scheduled plan alerts on exit code 2, and pwalsh decides whether to revert the change or adopt it into the code](assets/23-06-plan.svg)
+
 ### Worked example: scan infrastructure code with checkov
 
 checkov is an open-source static scanner for infrastructure code. It reads the files as text, needs no provider, no `init` and no account, and compares each resource with a built-in list of checks. It is a large Python package with many dependencies, so it gets its own virtual environment. These lines change only your home folder (`~/checkov-venv`), need no sudo, and need internet once for the download; if you can't run them, read the captured output of the scan block below instead.
@@ -491,7 +496,7 @@ python3 -m venv ~/checkov-venv
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output
+# Use the C locale (LC_ALL=C) so sort orders the check IDs byte by byte, giving the captured order on every machine
 export LC_ALL=C
 # Keep the path of checkov in its venv in CK
 CK=~/checkov-venv/bin/checkov
@@ -906,7 +911,7 @@ If it differs: if your note only says "remove the rule", add why it was added (t
 
 ## Sources and further reading
 
-Sources checked November 13, 2026. The handler, events, roles, configurations and state are made-up teaching data. No cloud provider was contacted: OpenTofu managed a local folder, and checkov only read a file.
+Sources checked as of November 19, 2026. The handler, events, roles, configurations and state are made-up teaching data. No cloud provider was contacted: OpenTofu managed a local folder, and checkov only read a file.
 
 - Sysdig, [SCARLETEEL: Operation leveraging Terraform, Kubernetes, and AWS for data theft](https://sysdig.com/blog/cloud-breach-terraform-data-theft/) (February 28, 2023): credentials in Lambda environment variables, a Terraform state file with a clear-text key, and attempts to stop CloudTrail.
 - AWS Lambda Developer Guide, [Invoking Lambda functions](https://docs.aws.amazon.com/lambda/latest/dg/lambda-invocation.html): triggers, event source mappings, synchronous and asynchronous invocation.

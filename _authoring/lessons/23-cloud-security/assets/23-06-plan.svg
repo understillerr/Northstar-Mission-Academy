@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="420" viewBox="0 0 940 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The OpenTofu worked example in order. main.tf describes deployed/sg-db.rules with the line 5432 from sg-web and a terraform_data database whose password is a variable marked sensitive. The first plan, before anything exists, exits 2 and shows the password as (sensitive value). tofu apply builds the file and writes terraform.tfstate. The next plan reports no changes and exits 0. A rule added by hand, 5432 from 0.0.0.0/0, makes the next plan exit 2: OpenTofu plans to create the file again. grep -c finds the fake password on 2 lines of terraform.tfstate in plain text: sensitive changed what was printed, not what was stored. A scheduled plan alerts on exit code 2, and pwalsh decides whether to revert the change or adopt it into the code</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="420" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Desired, applied and actual: what the plan's exit code tells you</text>
+<rect x="20" y="60" width="260" height="92" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="150.0" y="93.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">main.tf (desired)</text>
+<text x="150.0" y="111.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">5432 from sg-web</text>
+<text x="150.0" y="129.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">db_password: sensitive</text>
+<rect x="340" y="60" width="260" height="92" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="470.0" y="102.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">deployed/ (actual)</text>
+<text x="470.0" y="120.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">sg-db.rules written by apply</text>
+<rect x="660" y="60" width="260" height="92" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="790.0" y="93.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">terraform.tfstate</text>
+<text x="790.0" y="111.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">records what apply made;</text>
+<text x="790.0" y="129.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">password in plain text (2 lines)</text>
+<line x1="280" y1="106" x2="338" y2="106" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="309" y="98" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">apply</text>
+<line x1="600" y1="106" x2="658" y2="106" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="629" y="98" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">writes</text>
+<rect x="20" y="180" width="300" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="30" y="205" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">plan before anything exists</text>
+<rect x="330" y="180" width="90" height="40" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="375" y="205" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">exit 2</text>
+<rect x="430" y="180" width="490" height="40" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="440" y="205" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">2 to add; password shown as (sensitive value)</text>
+<rect x="20" y="230" width="300" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="30" y="255" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">plan after the apply</text>
+<rect x="330" y="230" width="90" height="40" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="375" y="255" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">exit 0</text>
+<rect x="430" y="230" width="490" height="40" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="440" y="255" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">No changes: what a scheduled drift check wants</text>
+<rect x="20" y="280" width="300" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="30" y="305" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">plan after a hand-added rule</text>
+<rect x="330" y="280" width="90" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="375" y="305" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">exit 2</text>
+<rect x="430" y="280" width="490" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="440" y="305" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">5432 from 0.0.0.0/0 added outside the code: drift</text>
+<rect x="20" y="340" width="900" height="66" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="470" y="364" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">-detailed-exitcode: 0 no changes, 1 error, 2 changes present. The alert is the exit code; a person reads the plan,</text>
+<text x="470" y="384" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">and pwalsh decides whether to revert the change or adopt it into the code through review.</text>
+</svg>

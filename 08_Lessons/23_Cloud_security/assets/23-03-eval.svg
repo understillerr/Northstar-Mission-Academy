@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="500" viewBox="0 0 940 500" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Two decision models from the lesson. AWS identity-based policies, as iam_eval.py applies them: first, if any matching statement denies the request, it is an explicit deny, as for jdoe's s3:DeleteObject with aws:MultiFactorAuthPresent false, denied by NoDeleteWithoutMFA; otherwise, if a statement allows it, it is allowed, as for jdoe's s3:GetObject on the portal bucket through PortalObjects; otherwise it is an implicit deny, as for jdoe's s3:GetObject on the research bucket. Azure RBAC, as rbac_eval.py applies it: deny assignments are checked first, then role assignments at the request's scope and every parent. The research resource group sits under subscription 00000000-FAKE-0000-0000-000000000001, which sits under management group northstar. vendor-svc's Owner assignment at northstar is inherited down to the research group, so it can write role assignments there, while the deny assignment at research stops it deleting the storage account</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="500" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Who decides: AWS evaluation order and Azure scope inheritance</text>
+<text x="235" y="64" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">AWS (iam_eval.py, identity-based policies)</text>
+<rect x="20" y="78" width="430" height="62" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="235.0" y="105.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">1  any matching Deny?  -&gt; DENY (explicit)</text>
+<text x="235.0" y="123.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">jdoe s3:DeleteObject, MFA false: NoDeleteWithoutMFA</text>
+<rect x="20" y="158" width="430" height="62" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="235.0" y="185.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">2  any matching Allow?  -&gt; ALLOW</text>
+<text x="235.0" y="203.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">jdoe s3:GetObject portal bucket: PortalObjects</text>
+<rect x="20" y="238" width="430" height="62" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="235.0" y="265.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">3  nothing said yes  -&gt; DENY (implicit)</text>
+<text x="235.0" y="283.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">jdoe s3:GetObject research bucket</text>
+<line x1="235" y1="140" x2="235" y2="156" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="235" y1="220" x2="235" y2="236" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="235" y="330" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">An explicit deny overrides every allow;</text>
+<text x="235" y="348" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">an implicit deny is overturned by any allow.</text>
+<text x="705" y="64" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Azure (rbac_eval.py)</text>
+<rect x="490" y="78" width="430" height="56" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="705.0" y="102.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">management group northstar</text>
+<text x="705.0" y="120.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">vendor-svc: Owner (assigned here)</text>
+<rect x="490" y="168" width="430" height="56" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="705.0" y="192.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">subscription 00000000-FAKE-...0001</text>
+<text x="705.0" y="210.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">jdoe: Contributor</text>
+<rect x="490" y="258" width="430" height="56" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="705.0" y="282.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">resource group research</text>
+<text x="705.0" y="300.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">deny assignment: storageAccounts/delete</text>
+<line x1="705" y1="134" x2="705" y2="166" stroke="#5925dc" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="705" y1="224" x2="705" y2="256" stroke="#5925dc" stroke-width="2" marker-end="url(#ar)"/>
+<text x="712" y="152" font-size="12" text-anchor="start" font-weight="normal" fill="#5925dc">inherited</text>
+<text x="712" y="242" font-size="12" text-anchor="start" font-weight="normal" fill="#5925dc">inherited</text>
+<rect x="490" y="330" width="430" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="705" y="352" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Deny assignments first, then roles at this scope and above:</text>
+<text x="705" y="372" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">vendor-svc roleAssignments/write ALLOW; storage delete DENY</text>
+<rect x="20" y="410" width="900" height="72" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="470" y="434" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Both evaluators implement a stated subset. Neither models permissions boundaries, SCPs, RCPs,</text>
+<text x="470" y="454" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">session policies or resource-based policies (AWS), nor NotDataActions, conditions or PIM (Azure);</text>
+<text x="470" y="474" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">confirm decisions that matter with the provider's own tools.</text>
+</svg>

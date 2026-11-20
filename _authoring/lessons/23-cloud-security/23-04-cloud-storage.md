@@ -303,6 +303,10 @@ FAIL snapshot research-db-premigration is public: any AWS account can restore it
 
 Every check fails. The public snapshot is the most urgent: it is a full copy of the research data that any AWS account in the world could restore, with no network path to the database needed at all. The encryption failure is the most expensive to fix, because it cannot be switched on in place. A reviewer should report them separately, with owners, as in Lesson 22.5, rather than as one "database insecure" finding.
 
+The picture collects the results of the object-store and database worked examples.
+
+![Results from the lesson's two storage worked examples. The teaching object store on 127.0.0.1:23400: an anonymous request while the bucket is private gets AccessDenied, HTTP 403; a signed link for cohort.csv valid 300 seconds returns the object, HTTP 200; the same signature moved to index.html gets SignatureDoesNotMatch, HTTP 403, because the signature covers the key; a link whose expiry has passed gets Request has expired, HTTP 403; and with public_read on, an anonymous request returns the research row, HTTP 200. The research database description fails all five baseline checks: PubliclyAccessible, StorageEncrypted, BackupRetentionPeriod 0, DeletionProtection off, and a manual snapshot shared with all, which any AWS account can restore](assets/23-04-exposure.svg)
+
 ### Check your understanding
 
 1. In the object-store example, why did moving a valid signature from `cohort.csv` to `index.html` fail?
@@ -499,7 +503,7 @@ If it differs: `No such file or directory` for `research-db-2.json` means Part 2
 
 ## Sources and further reading
 
-Sources checked November 13, 2026. Buckets, objects, settings, keys and account IDs are made-up teaching data.
+Sources checked as of November 19, 2026. Buckets, objects, settings, keys and account IDs are made-up teaching data.
 
 - UpGuard, [Accenture cloud leak report](https://www.upguard.com/breaches/cloud-leak-accenture): the four public buckets found September 17, 2017, what they held and when they were secured.
 - AWS What's New, [Advanced Notice: Amazon S3 will automatically enable S3 Block Public Access and disable access control lists for all new buckets starting in April 2023](https://aws.amazon.com/about-aws/whats-new/2022/12/amazon-s3-automatically-enable-block-public-access-disable-access-control-lists-buckets-april-2023) (December 13, 2022): the announcement of the new defaults.
