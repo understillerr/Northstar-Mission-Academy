@@ -19,6 +19,8 @@ Phase 3 S2 adds checks on the new app shell (07_App/app.js, app.css, 00_START_HE
 Phase 3 S7 adds Mission 6's seeded generator (mission6.py, as the page ships it): same seed -> byte-identical
   files, no seed = seed 0 = the S6 page's scripts, table, policy and task commands, other seeds change only the
   plug/svc/try lines, out-of-range seeds refused, and course-v3.js marks Missions 6, 8 to 28, A and B seeded.
+Phase 5 (November 20, 2026) adds test_17 (role tracks), test_18 (Security+ SY0-801 map) and test_19 (bad data fails
+  tracklib and build.py).
 Read-only: writes nothing to the course.
 """
 import hashlib
@@ -77,7 +79,8 @@ class AppTests(unittest.TestCase):
         self.assertEqual(self.course['quizzes'], b.quizzes, 'course-v3.js quizzes != the .quiz.json files')
         self.assertEqual({m['number']: m['test'] for m in self.modules if 'test' in m},
                          {n: t['questions'] for n, t in b.tests.items()}, 'module tests != the module-test.json files')
-        self.assertEqual(set(self.course), {'version', 'map_version', 'course_map', 'parts', 'quizzes', 'glossary', 'lab'})
+        self.assertEqual(set(self.course), {'version', 'map_version', 'course_map', 'parts', 'quizzes', 'glossary', 'lab',
+                                            'tracks', 'secplus'})   # P5: role tracks and the Security+ map
 
     def test_02_current(self):
         b = build.Build()
@@ -249,7 +252,7 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         self.assertIn(head, page, 'header counts do not match the course')
         self.assertNotIn('LEGACY', page.upper().replace('LEGACY_', ''))
         self.assertEqual(re.findall(r'data-nav="([^"]+)"', page),
-                         ['home', 'portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab'])
+                         ['home', 'portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab', 'tracks', 'secplus'])
         self.assertNotIn('simulation', page.lower(), 'Simulations tab is dropped (note N4)')
         for name in ('00_START_HERE.html', '07_App', '06_My_Work'):   # the launcher checks these names
             self.assertTrue(os.path.exists(os.path.join(L.COURSE, name)), name)
@@ -374,6 +377,154 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
             self.assertNotIn('\u2014', text)
         legacy = [r for r, _, fs in os.walk(work) for x in fs if x == 'practice-answers.md' or '02_Study' in r]
         self.assertEqual(legacy, [], 'legacy 06_My_Work layout is back')
+
+    # -------------------------------------------------------- Phase 5 steps 1 and 2 (added November 20, 2026)
+    def phase5_fm(self):
+        cur, lessons = L.load_map()
+        fm, bodies = {}, {}
+        for l in lessons:
+            fm[l['slug']], bodies[l['slug']], _ = L.read_lesson(os.path.join(L.LESSONS_DIR, L.source_rel(l)))
+        return cur, lessons, fm, bodies
+
+    def test_17_role_tracks(self):
+        """P5-1: every id in tracks.json is a real lesson, none twice, course order, a lesson's uses come earlier, all of
+        Module 1 first, 50 to 70 lessons, minutes in course-v3.js equal the sum of the lessons' minutes lines, the work
+        role ids are Lesson 1.2's, and tracks.json is exactly what tracks_select.py chooses."""
+        cur, lessons, fm, bodies = self.phase5_fm()
+        with open(build.TRACKS, encoding='utf-8') as f:
+            src = json.load(f)
+        order = [l['slug'] for l in lessons]
+        built = {t['id']: t for t in self.course['tracks']}
+        self.assertEqual([t['id'] for t in src['tracks']], ['soc', 'sysadmin', 'grc'])
+        careers = bodies['careers']
+        for t in src['tracks']:
+            ls = t['lessons']
+            self.assertEqual([s for s in ls if s not in order], [], '%s: unknown lesson ids' % t['id'])
+            self.assertEqual(len(ls), len(set(ls)), '%s: a lesson listed twice' % t['id'])
+            self.assertEqual(ls, sorted(ls, key=order.index), '%s: not in course order' % t['id'])
+            for i, s in enumerate(ls):
+                for u in fm[s].get('uses') or []:
+                    self.assertIn(u, ls[:i], '%s: %s uses %s, which is not earlier' % (t['id'], s, u))
+            m1 = [l['slug'] for l in cur['modules'][0]['lessons']]
+            self.assertEqual(ls[:len(m1)], m1, '%s: must start with all of Module 1' % t['id'])
+            self.assertTrue(50 <= len(ls) <= 70, '%s: %d lessons' % (t['id'], len(ls)))
+            self.assertFalse({'minutes', 'count'} & set(t), '%s: minutes must not be typed in tracks.json' % t['id'])
+            b = built[t['id']]
+            self.assertEqual(b['lessons'], ls)
+            self.assertEqual(b['count'], len(ls))
+            self.assertEqual(b['minutes'], sum(int(fm[s]['minutes']) for s in ls), '%s: minutes != sum' % t['id'])
+            for r in t['roles']:
+                self.assertIn(r['id'], careers)
+                self.assertIn(r['name'], careers)
+            self.assertNotRegex(t['summary'], r'(?i)job[- ]ready|guarantee')
+            empty = [m['number'] for m in cur['modules'] if not any(l['slug'] in ls for l in m['lessons'])]
+            self.assertEqual([x['module'] for x in t['skipped']], empty)
+            self.assertTrue(all(len(x['note']) >= 40 for x in t['skipped']))
+            self.assertTrue(any(x['keep'] for x in t['missions']), '%s keeps no Mission' % t['id'])
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'tracks_select.py'), '--check'], capture_output=True,
+                           text=True, timeout=120, cwd=HERE)
+        self.assertEqual(r.returncode, 0, 'tracks.json is not what tracks_select.py chooses: ' + r.stdout[-500:])
+
+    SECPLUS_ITEMS = {'1.1': 3, '1.2': 4, '1.3': 8, '2.1': 2, '2.2': 3, '2.3': 15, '2.4': 21, '2.5': 7, '2.6': 13,
+                     '3.1': 3, '3.2': 5, '3.3': 8, '3.4': 10, '4.1': 17, '4.2': 6, '4.3': 5, '4.4': 8, '4.5': 11,
+                     '4.6': 6, '4.7': 8, '4.8': 6, '5.1': 5, '5.2': 6, '5.3': 5, '5.4': 5, '5.5': 7, '5.6': 4}
+
+    def test_18_secplus_map(self):
+        """P5-2: every SY0-801 objective number appears exactly once with the item count of CompTIA's document
+        (Document Version 2.0, 27 objectives, 201 top-level items); every item number appears once; every section named
+        is a "## " heading of a real, written lesson; coverage words and notes follow the rule; the summary in
+        course-v3.js matches a recount."""
+        cur, lessons, fm, bodies = self.phase5_fm()
+        with open(build.SECPLUS, encoding='utf-8') as f:
+            src = json.load(f)
+        self.assertIn('Document Version 2.0', src['document'])
+        nums = [o['number'] for o in src['objectives']]
+        self.assertEqual(sorted(nums), sorted(self.SECPLUS_ITEMS), 'objective numbers')
+        self.assertEqual(len(nums), len(set(nums)), 'an objective listed twice')
+        items = [it for o in src['objectives'] for it in o['items']]
+        self.assertEqual({o['number']: len(o['items']) for o in src['objectives']}, self.SECPLUS_ITEMS)
+        self.assertEqual(len(items), 201)
+        self.assertEqual(len({it['number'] for it in items}), 201, 'an item number listed twice')
+        heads = {s: set(re.findall(r'^## (.+?)\s*$', b.replace('\r\n', '\n'), re.M)) for s, b in bodies.items()}
+        count = {'full': 0, 'partial': 0, 'none': 0}
+        for it in items:
+            count[it['coverage']] += 1
+            self.assertEqual(it['coverage'] == 'none', not it['sections'], it['number'])
+            if it['coverage'] != 'full':
+                self.assertGreaterEqual(len(it.get('note', '')), 15, it['number'])
+            for s in it['sections']:
+                self.assertIn(s['lesson'], heads, '%s: unknown lesson %s' % (it['number'], s['lesson']))
+                self.assertIn(s['section'], heads[s['lesson']], '%s: no section %s in %s' % (it['number'], s['section'], s['lesson']))
+        built = self.course['secplus']['summary']
+        self.assertEqual((built['full'], built['partial'], built['none'], built['items']),
+                         (count['full'], count['partial'], count['none'], 201))
+        notices = ' '.join(src['notices'])
+        self.assertIn('not CompTIA material', notices)
+        self.assertIn('SY0-701', notices)
+        self.assertRegex(src['read'], r'^20\d\d-\d\d-\d\d$')
+        self.assertNotIn(L.EM_DASH, json.dumps(src, ensure_ascii=False))
+
+    def test_19_phase5_bad_data_fails(self):
+        """P5: tracklib rejects each kind of bad data, and build.py itself fails (problems, nothing generated) when
+        tracks.json or secplus_sy0-801.json is bad."""
+        import tracklib as T
+        cur, lessons, fm, bodies = self.phase5_fm()
+        with open(build.TRACKS, encoding='utf-8') as f:
+            good = json.load(f)
+        with open(build.SECPLUS, encoding='utf-8') as f:
+            sp = json.load(f)
+        missions = {}
+        for m in cur['modules']:
+            with open(os.path.join(L.LESSONS_DIR, L.mission_source_rel(m)), encoding='utf-8') as f:
+                missions[m['number']] = f.read().replace('\r\n', '\n')
+        args = (cur['modules'], fm, missions, bodies['careers'])
+        self.assertEqual(T.check(good, *args), [])
+        self.assertEqual(T.check_secplus(sp, cur['modules'], bodies), [])
+
+        def bad_track(change, expect):
+            d = json.loads(json.dumps(good))
+            change(d['tracks'][0])
+            p = T.check(d, *args)
+            self.assertTrue(any(expect in x for x in p), '%s not caught: %s' % (expect, p[:3]))
+        bad_track(lambda t: t['lessons'].append('no-such-lesson'), 'unknown lesson id')
+        bad_track(lambda t: t['lessons'].insert(8, t['lessons'][7]), 'listed twice')
+        bad_track(lambda t: t['lessons'].reverse(), 'not in course order')
+        bad_track(lambda t: t.__setitem__('minutes', 1), 'summed by the build')
+        bad_track(lambda t: t['roles'].append({'id': 'XX-WRL-999', 'name': 'Invented'}), 'not named in Lesson 1.2')
+        bad_track(lambda t: t['missions'][0].__setitem__('keep', not t['missions'][0]['keep']), 'missions do not match')
+        bad_track(lambda t: t['skipped'].pop(), 'skipped-module notes')
+        uses = next(s for s in good['tracks'][0]['lessons'] if fm[s].get('uses'))
+        bad_track(lambda t: t['lessons'].remove(fm[uses]['uses'][0]), 'is not earlier in the track')
+
+        def bad_map(change, expect):
+            d = json.loads(json.dumps(sp))
+            change(d)
+            p = T.check_secplus(d, cur['modules'], bodies)
+            self.assertTrue(any(expect in x for x in p), '%s not caught: %s' % (expect, p[:3]))
+        bad_map(lambda d: d['objectives'].append(json.loads(json.dumps(d['objectives'][0]))), 'listed twice')
+        bad_map(lambda d: d['objectives'][0]['items'][0]['sections'].append({'lesson': 'no-such-lesson', 'section': 'X'}), 'unknown lesson id')
+        bad_map(lambda d: d['objectives'][0]['items'][0]['sections'].append({'lesson': 'careers', 'section': 'No such section'}), 'has no section')
+        bad_map(lambda d: d['objectives'][0]['items'][0].__setitem__('coverage', 'mostly'), 'coverage must be one of')
+        bad_map(lambda d: d['objectives'][0]['items'].pop(0), 'expected number')
+        # build.py itself: one Build with a bad copy of each file
+        top = tempfile.mkdtemp(prefix='northstar-p5-bad-', dir=os.path.expanduser('~'))
+        old = (build.TRACKS, build.SECPLUS)
+        try:
+            d = json.loads(json.dumps(good))
+            d['tracks'][1]['lessons'].append('no-such-lesson')
+            s = json.loads(json.dumps(sp))
+            s['objectives'][3]['items'][0]['sections'].append({'lesson': 'no-such-lesson', 'section': 'X'})
+            build.TRACKS, build.SECPLUS = os.path.join(top, 'tracks.json'), os.path.join(top, 'secplus.json')
+            for path, obj in ((build.TRACKS, d), (build.SECPLUS, s)):
+                with open(path, 'w', encoding='utf-8') as f:
+                    json.dump(obj, f)
+            b = build.Build()
+            self.assertTrue(any('tracks.json' in x and 'no-such-lesson' in x for x in b.problems), b.problems[:3])
+            self.assertTrue(any('secplus' in x and 'no-such-lesson' in x for x in b.problems), b.problems[:3])
+            self.assertEqual((b.tracks, b.secplus), ([], {}), 'bad data must not reach course-v3.js')
+        finally:
+            build.TRACKS, build.SECPLUS = old
+            shutil.rmtree(top, ignore_errors=True)
 
 
 # ------------------------------------------------------------ Phase 3 S7: Mission 6's seeded lab generator

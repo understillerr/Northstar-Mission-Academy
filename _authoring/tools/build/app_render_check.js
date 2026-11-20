@@ -17,6 +17,7 @@ const half = { version: 4, lessons: {} };
 idx.lessons.forEach((l, i) => { if (i % 2 === 0) half.lessons[l.slug] = { read: true }; });
 function mk(progress, fc) { return { idx: idx, A: A, progress: progress, ui: { fc: fc || { deck: 'all', i: 0, flipped: false, order: null } }, pc: pc, now: Date.parse('2026-11-15T21:00:00Z') }; }
 const routes = ['home', 'portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab', 'search/', 'search/phishing', 'search/zzqqxx', 'search/' + encodeURIComponent('least privilege')];
+routes.push('tracks', 'secplus'); for (const t of C.tracks || []) routes.push('tracks/' + t.id);   // Phase 5
 for (const m of idx.modules) { routes.push('module/' + m.number); if (m.mission.doc) routes.push('mission/' + m.number); }
 for (const l of idx.lessons) if (l.doc) routes.push('lesson/' + l.slug);
 const docKeys = Object.keys(A.docs).filter(k => /^(08_Lessons|02_Capstones|03_Challenges|04_Lab_Toolkit|05_Reference_Library)\//.test(k));
@@ -116,6 +117,32 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
   const firsts = lab.needs.map(n => n.first).concat(lab.packages.map(p => p.first)).filter(f => f.indexOf('mission-') !== 0 && idx.bySlug[f] && idx.bySlug[f].doc);
   ok('P3 lab view links first-needed lessons', firsts.length > 0 && firsts.every(f => lh.indexOf('href="#lesson/' + f + '"') >= 0));
   ok('P3 lab view links the safety guide', lh.indexOf('href="#doc/' + encodeURIComponent('05_Reference_Library/Orientation/01_Safe_Lab_Setup.html') + '"') >= 0);
+})();
+// Phase 5 (November 20, 2026): the role-track views list every track lesson (a link when it has a doc, otherwise a
+// "not yet released/written" badge), the Missions kept and a note per skipped module; the Security+ view shows every
+// item number, a gaps table with one row per partial or none item, and the summary counts.
+(function () {
+  const c0 = { idx, A, progress: App.emptyProgress(), ui: {}, pc: null, now: 0 };
+  ok('P5 three tracks', (C.tracks || []).length === 3);
+  const chooser = App.renderRoute(c0, '#tracks').html;
+  ok('P5 chooser links every track', C.tracks.every(t => chooser.indexOf('href="#tracks/' + t.id + '"') >= 0));
+  for (const t of C.tracks) {
+    const h = App.renderRoute(c0, '#tracks/' + t.id).html;
+    const rows = (h.match(/<li class="(read)?"><span class="tick"/g) || []).length;
+    ok('P5 track ' + t.id + ' lists every lesson once', rows === t.lessons.length);
+    ok('P5 track ' + t.id + ' links or badges each lesson', t.lessons.every(s => idx.bySlug[s].doc ? h.indexOf('href="#lesson/' + s + '"') >= 0 : true));
+    ok('P5 track ' + t.id + ' shows kept Missions', t.missions.filter(m => m.keep).every(m => !idx.byModule[m.module].mission.doc || h.indexOf('href="#mission/' + m.module + '"') >= 0));
+    ok('P5 track ' + t.id + ' shows each skipped note', t.skipped.every(x => h.indexOf(App.esc(x.note)) >= 0));
+    ok('P5 track ' + t.id + ' hours from minutes', h.indexOf('about ' + (Math.round(t.minutes / 6) / 10) + ' hours') >= 0);
+  }
+  ok('P5 unknown track is not found', App.parseRoute(idx, '#tracks/nope').view === 'notfound');
+  const S = C.secplus, sh = App.renderRoute(c0, '#secplus').html, items = [];
+  S.objectives.forEach(o => o.items.forEach(it => items.push(it)));
+  ok('P5 map shows every item', items.length === 201 && items.every(it => sh.indexOf('<td>' + it.number + '</td>') >= 0));
+  const gapSec = sh.split('<h2>Gaps</h2>')[1].split('</section>')[0];
+  ok('P5 gaps table has one row per partial or none item', (gapSec.match(/<tr><td>/g) || []).length === S.summary.partial + S.summary.none);
+  ok('P5 map summary counts', sh.indexOf('<b>' + S.summary.full + '</b> full') >= 0 && sh.indexOf('<b>' + S.summary.none + '</b> not covered') >= 0);
+  ok('P5 map says it is not CompTIA material and names SY0-701', sh.indexOf('not CompTIA material') >= 0 && sh.indexOf('SY0-701') >= 0);
 })();
 const sr2 = App.searchCourse(idx, 'phishing', 50);
 ok('search finds phishing', sr2.total > 0 && sr2.docs.every(d => d.route));

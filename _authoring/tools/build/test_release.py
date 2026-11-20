@@ -238,8 +238,9 @@ class Release(unittest.TestCase):
         self.assertEqual(c['rendered'], 2 * c['routes'], 'some routes did not render')
         self.assertEqual((c['modules'], c['lessons'], c['glossary']), (len(mods), len(lessons), len(cv3['glossary'])))
         n_docs = len([k for k in docs if re.match(r'(08_Lessons|02_Capstones|03_Challenges|04_Lab_Toolkit|05_Reference_Library)/', k)])
-        # 11 fixed views + every module page + every Mission + the one lesson + every doc
-        self.assertEqual(c['routes'], 11 + len(mods) + len([m for m in mods if m['mission']['doc']]) + 1 + n_docs)
+        # 11 fixed views + the two Phase 5 views and one per track + every module page + every Mission + the one lesson + every doc
+        self.assertEqual(c['routes'], 13 + len(cv3['tracks']) + len(mods) + len([m for m in mods if m['mission']['doc']]) + 1 + n_docs)
+        check_tracks_released(self, dest, cv3)
         probe = ("const fs=require('fs'),vm=require('vm'),path=require('path');const root=process.argv[1];"
                  "const ctx={console:console};vm.createContext(ctx);"
                  "for(const f of ['07_App/academy-data.js','07_App/course-v3.js','07_App/app.js'])"
@@ -262,7 +263,7 @@ class Release(unittest.TestCase):
 # A standalone fixture: a copy of only what build.py needs, under a scratch folder in the home folder. build.py run from
 # the copy treats the copy as its course root (lessonlib derives the root from the tool's own path), so every lesson
 # status change happens in the copy only, and the release runs through the real command line.
-FIXTURE_TOOLS = {'build': ['build.py', 'lessonlib.py', 'quizlib.py'], 'render': ['mdrender.py'],
+FIXTURE_TOOLS = {'build': ['build.py', 'lessonlib.py', 'quizlib.py', 'tracklib.py'], 'render': ['mdrender.py'],
                  'curriculum': ['curriculum_v3.json']}
 STATUS_LINE = re.compile(r'^status: (draft|reviewed|published)(\r?)$', re.M)
 EM_DASH = '\u2014'
@@ -278,6 +279,41 @@ BADGE_PROBE = (
     "ui:{fc:{deck:'all',i:0,flipped:false,order:null}},pc:null,now:0},'#module/'+m.number).html;"
     "out[m.number]=[(h.match(/class=\"badge muted\">not yet released</g)||[]).length,(h.match(/not yet written/g)||[]).length];}"
     "console.log(JSON.stringify(out));")
+
+
+# Phase 5 (November 20, 2026): in a release, each role track lists every one of its lessons; a released lesson is a
+# link, an unreleased one is "not yet released" with no link; the Security+ map never links an unreleased lesson.
+TRACK_PROBE = (
+    "const fs=require('fs'),vm=require('vm'),path=require('path');const root=process.argv[1];"
+    "const ctx={console:console};vm.createContext(ctx);"
+    "for(const f of ['07_App/academy-data.js','07_App/course-v3.js','07_App/app.js'])"
+    "vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx);"
+    "vm.runInContext('this.__A=ACADEMY;this.__C=COURSE_V3;',ctx);const App=ctx.NorthstarApp;"
+    "const idx=App.buildIndex(ctx.__C,ctx.__A);const c={idx:idx,A:ctx.__A,progress:App.emptyProgress(),ui:{},pc:null,now:0};"
+    "const out={secplus:App.renderRoute(c,'#secplus').html};"
+    "for(const t of ctx.__C.tracks){out[t.id]=App.renderRoute(c,'#tracks/'+t.id).html;}"
+    "console.log(JSON.stringify(out));")
+
+
+def check_tracks_released(tc, dest, cv3):
+    node = shutil.which('node')
+    r = subprocess.run([node, '-e', TRACK_PROBE, dest], capture_output=True, text=True, timeout=120)
+    tc.assertEqual(r.returncode, 0, r.stderr[-2000:])
+    html = json.loads(r.stdout)
+    ls = {l['slug']: l for p in cv3['parts'] for m in p['modules'] for l in m['lessons']}
+    unreleased = {s for s, l in ls.items() if l.get('unreleased')}
+    tc.assertTrue(unreleased, 'the fixture release should hold lessons back')
+    tc.assertEqual(len(cv3['tracks']), 3)
+    for t in cv3['tracks']:
+        h = html[t['id']]
+        held = [s for s in t['lessons'] if s in unreleased]
+        tc.assertEqual(h.count('class="badge muted">not yet released<'), len(held), 'track %s badges' % t['id'])
+        tc.assertEqual([s for s in held if 'href="#lesson/%s"' % s in h], [], 'track %s links an unreleased lesson' % t['id'])
+        tc.assertEqual([s for s in t['lessons'] if s not in unreleased and 'href="#lesson/%s"' % s not in h], [],
+                       'track %s misses a released lesson link' % t['id'])
+        tc.assertEqual(t['minutes'], sum(ls[s]['minutes'] for s in t['lessons']), 'track %s minutes' % t['id'])
+    tc.assertEqual([s for s in unreleased if 'href="#lesson/%s"' % s in html['secplus']], [], 'the map links an unreleased lesson')
+    tc.assertIn('not yet released', html['secplus'])
 
 
 def pictures_of(docs, keys):
@@ -301,7 +337,7 @@ def make_fixture(top):
     shutil.copytree(L.LESSONS_DIR, os.path.join(root, '_authoring', 'lessons'),
                     ignore=shutil.ignore_patterns('__pycache__'))
     os.makedirs(os.path.join(root, '_authoring', 'build'))
-    for n in ('lab_tools.json', 'lesson_paths.json'):
+    for n in ('lab_tools.json', 'lesson_paths.json', 'tracks.json', 'secplus_sy0-801.json'):   # P5 adds the last two
         shutil.copyfile(os.path.join(L.AUTHORING, 'build', n), os.path.join(root, '_authoring', 'build', n))
     for sub, names in FIXTURE_TOOLS.items():
         os.makedirs(os.path.join(root, '_authoring', 'tools', sub))
@@ -529,7 +565,8 @@ class ReleaseFixture(unittest.TestCase):
         c = o['counts']
         self.assertEqual(c['rendered'], 2 * c['routes'], 'some routes did not render')
         n_docs = len([k for k in docs if re.match(r'(08_Lessons|02_Capstones|03_Challenges|04_Lab_Toolkit|05_Reference_Library)/', k)])
-        self.assertEqual(c['routes'], 11 + len(mods) + len([m for m in mods if m['mission']['doc']]) + 7 + n_docs)
+        self.assertEqual(c['routes'], 13 + len(cv3['tracks']) + len(mods) + len([m for m in mods if m['mission']['doc']]) + 7 + n_docs)
+        check_tracks_released(self, dest, cv3)
         # (c) the same script without "release": pure functions, boot, progress, safe save and S4 quiz/module-test
         # tests run on the release (they need lessons 1 and 2 released, which Module 1 gives)
         r = subprocess.run([node, '-e', js, dest], capture_output=True, text=True, timeout=170)

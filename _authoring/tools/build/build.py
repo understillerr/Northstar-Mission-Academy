@@ -19,6 +19,10 @@ Markdown in _authoring/lessons is the only source. One run:
      S4: also the section checks, Try it boxes (quizzes) and module tests, read and validated by
      quizlib.py from _authoring/lessons/<module>/<lesson>.quiz.json and module-test.json; a bad file fails the build.
      S5: for the modules in quizlib.REQUIRED_MODULES a missing quiz file or module test also fails the build.
+     Phase 5 (November 20, 2026): also the role tracks (_authoring/build/tracks.json, chosen by tracks_select.py) and
+     the Security+ SY0-801 objective map (_authoring/build/secplus_sy0-801.json), both validated by tracklib.py
+     against every written lesson (unknown lesson ids, a lesson twice in a track, prerequisites out of order, a
+     section heading the lesson does not have, and the rest fail the build). Track minutes are summed here.
 It never touches 06_My_Work, and it never deletes files (stale ones are reported).
 
 S6 release (--release DEST): the same build with every lesson whose status is not reviewed or published left out:
@@ -40,6 +44,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'render'))
 import lessonlib as L
 import quizlib as Q  # noqa: E402
+import tracklib as T  # noqa: E402
 import mdrender  # noqa: E402
 
 ROOT = L.COURSE
@@ -59,6 +64,9 @@ APP_FILES = ['00_START_HERE.html', '00_READ_ME_FIRST.txt', '07_App/app.js', '07_
              '07_App/assets/northstar.ico', '07_App/assets/northstar-mark.png',
              '07_App/assets/northstar-logo.png', 'desktop.ini']
 LAB_TOOLS = os.path.join(L.AUTHORING, 'build', 'lab_tools.json')
+TRACKS = os.path.join(L.AUTHORING, 'build', 'tracks.json')             # Phase 5 step 1
+SECPLUS = os.path.join(L.AUTHORING, 'build', 'secplus_sy0-801.json')   # Phase 5 step 2
+CAREERS_SLUG = 'careers'   # Lesson 1.2: the NICE work role ids a track names must appear in it
 KEY_TERMS = re.compile(r'\n### Key terms\n(.*?)(?=\n#{1,3} |\Z)', re.S)
 KEY_TERM_LINE = re.compile(r'^- \*\*(.+?)\*\*\s*(.*)$')
 MD_LINK = re.compile(r'\[([^\]]+)\]\([^)]*\)')
@@ -134,6 +142,8 @@ class Build:
             if os.path.exists(path):
                 with open(path, encoding='utf-8') as f:
                     self.missions[m['number']] = f.read().replace('\r\n', '\n')
+        # Phase 5: role tracks and the Security+ map, checked against every written lesson before a release drops any
+        self.tracks, self.secplus = self.load_phase5()
         # S4: section checks + Try it boxes (<lesson>.quiz.json) and module tests (module-test.json); a bad file fails the build
         self.quizzes, self.tests, qp = Q.load_all(self.cur, self.lessons, self.sources)
         self.problems += qp
@@ -150,6 +160,31 @@ class Build:
             for m in self.cur['modules']:   # a module test covers every lesson of its module
                 if any(l['slug'] not in self.sources for l in m['lessons']):
                     self.tests.pop(m['number'], None)
+
+    def load_phase5(self):
+        """tracks.json and secplus_sy0-801.json, validated by tracklib; the build adds each track's lesson count, minutes
+        (summed from the lessons' front matter, never typed) and per-module counts, and the map's coverage counts."""
+        out = []
+        for path in (TRACKS, SECPLUS):
+            try:
+                with open(path, encoding='utf-8') as f:
+                    out.append(json.load(f))
+            except (OSError, ValueError) as e:
+                self.problems.append('%s: %s' % (os.path.relpath(path, ROOT), e))
+                out.append(None)
+        tracks, secplus = out
+        if tracks is None or secplus is None:
+            return [], {}
+        fm = {s: v[0] for s, v in self.sources.items()}
+        bodies = {s: v[1] for s, v in self.sources.items()}
+        role_text = bodies.get(CAREERS_SLUG, '')
+        p = T.check(tracks, self.cur['modules'], fm, self.missions, role_text) + \
+            T.check_secplus(secplus, self.cur['modules'], bodies)
+        self.problems += p
+        if p:
+            return [], {}
+        built = [dict(t, **T.computed(t, fm, self.cur['modules'])) for t in tracks['tracks']]
+        return built, dict(secplus, summary=T.secplus_summary(secplus))
 
     def not_yet(self, slug):
         return 'not yet released' if slug in self.unreleased else 'not yet written'
@@ -379,7 +414,8 @@ class Build:
                     mods[-1]['test'] = self.tests[m['number']]['questions']
             parts.append({'title': part['title'], 'level': part['level'], 'modules': mods})
         data = {'version': 1, 'map_version': self.cur.get('version'), 'course_map': self.doc_key(L.INDEX_REL),
-                'parts': parts, 'quizzes': self.quizzes, 'glossary': self.glossary(), 'lab': self.lab_tools()}
+                'parts': parts, 'quizzes': self.quizzes, 'glossary': self.glossary(), 'lab': self.lab_tools(),
+                'tracks': self.tracks, 'secplus': self.secplus}   # Phase 5 steps 1 and 2
         return COURSE_JS_PREFIX + json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + ';\r\n'
 
     def generate(self):

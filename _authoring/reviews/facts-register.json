@@ -1,6 +1,18 @@
 {
  "about": "Perishable facts register. Tool and format: _authoring/tools/build/facts_due.py (read its top).",
  "entries": {
+  "../build/secplus_sy0-801.json|exam|SY0-801 objective map": {
+   "file": "../build/secplus_sy0-801.json",
+   "module": "-",
+   "kind": "exam",
+   "text": "SY0-801 objective map",
+   "newest": false,
+   "checked": "2026-11-20",
+   "checked_by": "Phase 5 step 2 chat (STEP P5-2 in PHASE4-LOG.txt)",
+   "recheck_after": "2027-02-18",
+   "manual": true,
+   "note": "CompTIA SY0-801 V8 Exam Objectives Document Version 2.0 (sha256 c05ae6ea829b...), from the download link on https://www.comptia.org/en-us/certifications/security/v8/ . Recheck: is a newer objectives document version out, and do the map's 27 objectives and 201 items still match? Also recheck each lesson section cited after lesson edits (build.py fails if a cited heading disappears)."
+  },
   "01-security-orientation/01-02-careers.md|as-of|As of November 2026": {
    "file": "01-security-orientation/01-02-careers.md",
    "module": "1",

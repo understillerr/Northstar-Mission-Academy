@@ -24,7 +24,8 @@
   const LEGACY_MARK = String.fromCharCode(0x2014); // legacy capstone briefs still carry em dashes; ported ones do not
   const NAV = [
     ['home', 'Roadmap'], ['portfolio', 'Portfolio'], ['library', 'Library'], ['glossary', 'Glossary'],
-    ['flashcards', 'Flashcards'], ['progress', 'Progress & backup'], ['lab', 'PC & lab setup']
+    ['flashcards', 'Flashcards'], ['progress', 'Progress & backup'], ['lab', 'PC & lab setup'],
+    ['tracks', 'Role tracks'], ['secplus', 'Security+ map']   // Phase 5
   ];
 
   // ------------------------------------------------------------------ basics
@@ -88,7 +89,8 @@
       return r ? parseRoute(idx, r) : { view: 'doc', arg: key };
     }
     if (kind === 'search') return { view: 'search', arg: rest };
-    if (['portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab'].indexOf(kind) >= 0) return { view: kind, arg: rest };
+    if (['portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab', 'secplus'].indexOf(kind) >= 0) return { view: kind, arg: rest };
+    if (kind === 'tracks' && (!rest || (idx.C.tracks || []).some(function (t) { return t.id === rest; }))) return { view: 'tracks', arg: rest };
     return { view: 'notfound', arg: h };
   }
   function routeOfDoc(idx, key) {
@@ -947,6 +949,7 @@
       const keys = docsUnder(A, g[1]).filter(function (k) { return k.indexOf('/Lab_Setup/') < 0; });
       h += '<section class="card"><h2>' + esc(g[0]) + '</h2><ul class="doclist">' + keys.map(function (k) { return '<li>' + link(docRoute(k), esc(A.docs[k].title)) + '</li>'; }).join('') + '</ul></section>';
     }
+    h += '<section class="card"><h2>Routes and exams</h2><ul class="doclist"><li>' + link('tracks', 'Role tracks: SOC analyst, IT or systems administrator, GRC analyst') + '</li><li>' + link('secplus', 'Security+ SY0-801 objective map and gaps') + '</li></ul></section>';
     return h;
   };
 
@@ -1148,6 +1151,92 @@
         extLink(t.where === 'web' ? 'Official resource' : 'Official download route', t.url) + extLink('Official instructions', t.setup) + '</p></section>';
     }
     return h + '</div></section>';
+  };
+
+  // ------------------------------------------------------------------ Phase 5: role tracks and the Security+ map
+  // Both come from course-v3.js (tracks, secplus), written by build.py from _authoring/build/tracks.json and
+  // secplus_sy0-801.json. Lessons are looked up in the course index, so an unreleased or unwritten lesson shows its
+  // badge and never a link.
+  function hours(min) { return (Math.round(min / 6) / 10).toString(); }
+  function lessonRef(idx, slug, extra) {
+    const l = idx.bySlug[slug];
+    if (!l) return esc(slug);
+    const t = 'Lesson ' + l.number + ': ' + l.title + (extra ? ', ' + extra : '');
+    return l.doc ? link('lesson/' + l.slug, esc(t)) : esc(t) + ' ' + badge(l.unreleased ? 'not yet released' : 'not yet written', 'muted');
+  }
+  views.tracks = function (ctx, id) {
+    const idx = ctx.idx, list = idx.C.tracks || [], p = ctx.progress;
+    const t = list.filter(function (x) { return x.id === id; })[0];
+    if (!t) {
+      return '<header class="page-head"><p class="kicker">Role tracks</p><h1>Choose a track</h1>' +
+        '<p>A track is a shorter route through the same lessons, chosen for one kind of entry-level job. It keeps the lessons and Missions that job leans on and says plainly what it leaves out. It covers what it lists; it is not a qualification, and the whole course still teaches more.</p>' +
+        '<p class="actions">' + link('secplus', 'Security+ SY0-801 map', 'btn') + '</p></header>' +
+        list.map(function (x) {
+          const read = x.lessons.filter(function (s) { return isRead(p, s); }).length;
+          return '<section class="card"><h2>' + link('tracks/' + x.id, esc(x.title)) + '</h2><p>' + esc(x.summary) + '</p>' +
+            '<p class="meta-line">' + x.count + ' lessons · about ' + hours(x.minutes) + ' hours · ' +
+            plural(x.missions.filter(function (m) { return m.keep; }).length, 'Mission') + ' · NICE work roles: ' +
+            x.roles.map(function (r) { return esc(r.name + ' (' + r.id + ')'); }).join(', ') + '</p>' +
+            bar({ read: read, total: x.count, pct: Math.round(100 * read / x.count) }, read + ' of ' + x.count + ' track lessons read') +
+            '<p class="actions">' + link('tracks/' + x.id, 'Open this track', 'btn primary') + '</p></section>';
+        }).join('');
+    }
+    const inset = {}, kept = {};
+    t.lessons.forEach(function (s) { inset[s] = true; });
+    t.missions.forEach(function (m) { if (m.keep) kept[m.module] = true; });
+    const read = t.lessons.filter(function (s) { return isRead(p, s); }).length;
+    let h = crumbs([['Role tracks', 'tracks'], [t.title, null]]) +
+      '<header class="page-head"><p class="kicker">Role track</p><h1>' + esc(t.title) + '</h1><p>' + esc(t.summary) + '</p>' +
+      '<p class="meta-line">' + t.count + ' lessons · about ' + hours(t.minutes) + ' hours of reading and labs (the lessons\' own estimates added up) · aimed at the NICE work roles ' +
+      t.roles.map(function (r) { return esc(r.name + ' (' + r.id + ')'); }).join(' and ') + ', named in Lesson 1.2.</p>' +
+      bar({ read: read, total: t.count, pct: Math.round(100 * read / t.count) }, read + ' of ' + t.count + ' track lessons read') + '</header>';
+    h += '<section class="card"><h2>Lessons and Missions, in order</h2><p class="small">Every lesson a lesson builds on comes earlier in the track. A Mission is kept only when every lesson it needs is in the track.</p>';
+    for (const m of idx.modules) {
+      const ls = m.lessons.filter(function (l) { return inset[l.slug]; });
+      if (!ls.length) continue;
+      h += '<h3>' + link('module/' + m.number, esc(m.label + ': ' + m.title)) + ' <span class="meta">' + ls.length + ' of ' + m.lessons.length + ' lessons</span></h3>' +
+        '<ol class="lessons">' + ls.map(function (l) { return lessonRow(idx.bySlug[l.slug], p); }).join('') + (kept[m.number] ? missionRow(m) : '') + '</ol>';
+    }
+    h += '</section><section class="card"><h2>Missions</h2><ul class="doclist">' + t.missions.map(function (x) {
+      const m = idx.byModule[x.module];
+      return '<li>' + badge(x.keep ? 'kept' : 'not in this track', x.keep ? 'ok' : 'muted') + ' ' + esc(m ? m.mission.title : 'Mission ' + x.module) + '<p class="small">' + esc(x.note) + '</p></li>';
+    }).join('') + '</ul></section>';
+    h += '<section class="card"><h2>What this track skips</h2><ul class="doclist">' + t.skipped.map(function (x) {
+      const m = idx.byModule[x.module];
+      return '<li>' + (m ? link('module/' + m.number, esc(m.label + ': ' + m.title)) : esc(x.module)) + '<p class="small">' + esc(x.note) + '</p></li>';
+    }).join('') + '</ul><p class="small">Modules the track keeps only part of show "k of n lessons" above; the rest of each is still there to read.</p></section>';
+    return h;
+  };
+  const COVERAGE_BADGE = { full: 'ok', partial: 'draft', none: 'muted' };
+  views.secplus = function (ctx) {
+    const idx = ctx.idx, S = idx.C.secplus || {};
+    if (!S.objectives) return '<header class="page-head"><h1>Security+ SY0-801 map</h1><p>The map is not in this copy of the course.</p></header>';
+    const sum = S.summary, items = [];
+    S.objectives.forEach(function (o) { o.items.forEach(function (it) { items.push(it); }); });
+    const row = function (it) {
+      return '<tr><td>' + esc(it.number) + '</td><td>' + esc(it.title) + '</td><td>' + badge(it.coverage, COVERAGE_BADGE[it.coverage]) + '</td><td>' +
+        (it.sections.length ? '<ul class="secplus-refs">' + it.sections.map(function (s) { return '<li>' + lessonRef(idx, s.lesson, s.section) + '</li>'; }).join('') + '</ul>' : '') +
+        (it.note ? '<p class="small">' + esc(it.note) + '</p>' : '') + '</td></tr>';
+    };
+    const head = '<thead><tr><th>Item</th><th>CompTIA heading</th><th>Coverage</th><th>Where the course teaches it</th></tr></thead>';
+    let h = '<header class="page-head"><p class="kicker">Exam map</p><h1>Security+ SY0-801 objectives and this course</h1>' +
+      S.notices.map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('') +
+      '<p class="small">Source: ' + esc(S.document) + ', read ' + esc(S.read) + '. ' + esc(S.coverageRule) + '</p>' +
+      '<p class="actions">' + '<a class="btn" href="' + esc(S.source) + '" target="_blank" rel="noopener noreferrer">CompTIA Security+ V8 page</a>' + link('tracks', 'Role tracks', 'btn') + '</p></header>';
+    h += '<section class="card"><h2>Summary</h2><p>' + sum.items + ' items under ' + sum.objectives + ' objectives: <b>' + sum.full + '</b> full, <b>' + sum.partial + '</b> partial, <b>' + sum.none + '</b> not covered.</p>' +
+      '<table class="progress"><thead><tr><th>Domain</th><th>Exam weight</th><th>Full</th><th>Partial</th><th>None</th></tr></thead><tbody>' +
+      S.domains.map(function (d) { const c = sum.domains[d.number]; return '<tr><td>' + esc(d.number + ' ' + d.title) + '</td><td>' + d.weight + '%</td><td>' + c.full + '</td><td>' + c.partial + '</td><td>' + c.none + '</td></tr>'; }).join('') + '</tbody></table></section>';
+    const gaps = items.filter(function (it) { return it.coverage === 'none'; }).concat(items.filter(function (it) { return it.coverage === 'partial'; }));
+    h += '<section class="card"><h2>Gaps</h2><p class="small">Items the course does not cover, then items it covers in part. Study these from another source until the course adds them.</p>' +
+      '<table class="progress secplus">' + head + '<tbody>' + gaps.map(row).join('') + '</tbody></table></section>';
+    for (const d of S.domains) {
+      h += '<section class="card"><h2>' + esc(d.number + ' ' + d.title) + ' (' + d.weight + '%)</h2>';
+      for (const o of S.objectives.filter(function (x) { return x.number.split('.')[0] + '.0' === d.number; })) {
+        h += '<h3>' + esc(o.number + ' ' + o.title) + '</h3><table class="progress secplus">' + head + '<tbody>' + o.items.map(row).join('') + '</tbody></table>';
+      }
+      h += '</section>';
+    }
+    return h;
   };
 
   views.notfound = function (ctx, arg) {
