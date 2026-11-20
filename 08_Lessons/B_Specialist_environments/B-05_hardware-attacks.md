@@ -60,7 +60,7 @@ This course explains these attacks and does not teach them. The defenses are wha
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the hardware lab folder ~/mBlab/hw and move into it
 mkdir -p ~/mBlab/hw && cd ~/mBlab/hw
@@ -481,6 +481,10 @@ PCR 4 changed (dc1b7ff9... instead of bb923b05...), the honest log replays to it
 
 What this does not prove: that the attestation key belongs to a real TPM in this workstation. Real deployments check the endorsement key's manufacturer certificate and bind the attestation key to it. The lab skips that step. It takes one more shortcut: `attest.sh` runs `tpm2_checkquote` itself and hands its result to `verify_boot.py` in `quote-rc.txt` and `quoted-pcrs.txt`. A real verifier never takes the checked machine's word for that, because a compromised machine could simply write "0". It receives the quote, the signature and the event log, and runs the signature, nonce and PCR checks on its own system with an attestation key it already trusts.
 
+The picture sums up the two attestation runs above: the three checks the verifier makes, and what each boot produced.
+
+![How the verifier decides, from the two attestation worked examples. The verifier sends a fresh nonce. The TPM signs PCRs 0 and 4 and the nonce with an attestation key that never leaves it: the quote. The machine also sends its event log, a plain file. The verifier checks the quote with its own nonce (rc 0; yesterday's nonce gives rc 1), replays the log and compares the result with each quoted PCR, then compares each logged component with the known-good reference. First boot: PCR 0 16c14d4c... and PCR 4 bb923b05... both MATCH and every component is in the reference: TRUSTED. Second boot with a debug boot loader: PCR 4 is dc1b7ff9...; the honest log replays to it and names nsb-boot-1.4.efi as differing from the reference: NOT TRUSTED. The same log edited to show the known-good digest replays to bb923b05..., which no longer matches the quoted dc1b7ff9...: MISMATCH, NOT TRUSTED](assets/b-05-attestation.svg)
+
 ### Checking a replacement switch
 
 Two more controls cover a box arriving from a vendor. A **tamper-evident seal** is a label or closure that cannot be removed without visible damage, such as a "VOID" pattern, so opening the device leaves evidence. It does not stop tampering; it shows it, and only if someone records the seal's ID when it is applied and checks it later. **Code signing** is signing software or firmware with the publisher's private key so that anyone can check, with the matching public key, that it came from the publisher and was not changed. Here the vendor signs a manifest listing the SHA-256 digests of its released images, and Northstar pins the vendor's key fingerprint when it first gets the key through a trusted channel.
@@ -827,7 +831,7 @@ If a port is still listed after two minutes, something other than this lesson ho
 
 ## Sources and further reading
 
-Sources checked November 8 and November 14, 2026 (UTC). Northstar, the Cold Store, Polar Facilities and every device, record and key in the labs are made-up teaching data.
+Sources checked November 8 and November 14, 2026 (UTC) and rechecked November 20, 2026 (Module B review; two moved links updated). Northstar, the Cold Store, Polar Facilities and every device, record and key in the labs are made-up teaching data.
 
 - Yubico, [Security Advisory YSA-2024-03: Infineon ECDSA Private Key Recovery](https://www.yubico.com/support/security-advisories/ysa-2024-03/) (published September 3, 2024): affected YubiKey and YubiHSM versions, CVSS 4.9, the attacker requirements (physical possession, specialized equipment, account knowledge), the timeline (reported April 19, 2024; YubiKey 5.7 on May 21, 2024), no firmware updates for YubiKeys, and the advice to keep using the keys, keep custody and deregister lost ones.
 - NinjaLab (Thomas Roche), [EUCLEAK](https://ninjalab.io/eucleak/) and the [full write-up, PDF](https://ninjalab.io/wp-content/uploads/2024/10/20241022_eucleak.pdf) (version 1.0 September 3, 2024; version 1.1 October 22, 2024): the non-constant-time modular inversion (Extended Euclidean Algorithm), electromagnetic acquisitions on an opened key in a few minutes, a setup of about 10,000 euros, about 24 hours of offline analysis, 14 years and about 80 highest-level Common Criteria evaluations, CVE-2024-45678.
@@ -838,8 +842,8 @@ Sources checked November 8 and November 14, 2026 (UTC). Northstar, the Cold Stor
 - SEGGER Knowledge Base, [Target Interface SWD](https://kb.segger.com/SWD): Serial Wire Debug is ARM's two-pin debug interface (a clock and one data pin) that replaces the five-pin JTAG interface.
 - tpm2-tools, [tpm2_pcrreset](https://tpm2-tools.readthedocs.io/en/latest/man/tpm2_pcrreset.1/): PCRs 0 to 15 are not resettable; at the operating system's locality PCR 23, and on some TPMs PCR 16, can be reset.
 - tpm2-tools, [tpm2_createak](https://tpm2-tools.readthedocs.io/en/latest/man/tpm2_createak.1/): the attestation key is created under the endorsement hierarchy with the endorsement key as its parent.
-- Trusted Computing Group, [TCG EK Credential Profile for TPM Family 2.0](https://trustedcomputinggroup.org/resource/tcg-ek-credential-profile-for-tpm-family-2-0/): the format of the endorsement key credential (certificate).
-- Trusted Computing Group, [TCG PC Client Specific Platform Firmware Profile Specification](https://trustedcomputinggroup.org/resource/pc-client-specific-platform-firmware-profile-specification/) (version 1.06 revision 52), summarized in the UAPI Group's [Linux TPM PCR Registry](https://uapi-group.org/specifications/specs/uapi.7): PCR 0 holds core firmware code, PCR 4 the boot loader, and GRUB measures the kernel it reads into PCR 9.
+- Trusted Computing Group, [TCG EK Credential Profile for TPM Family 2.0](https://www.trustedcomputinggroup.org/resources/documents/http-trustedcomputinggroup-org-wp-content-uploads-tcg-ek-credential-profile): the format of the endorsement key credential (certificate).
+- Trusted Computing Group, [TCG PC Client Specific Platform Firmware Profile Specification](https://trustedcomputinggroup.org/resource/pc-client-specific-platform-firmware-profile-specification/) (version 1.06 revision 52), summarized in the UAPI Group's [Linux TPM PCR Registry](https://uapi-group.org/specifications/specs/linux_tpm_pcr_registry/): PCR 0 holds core firmware code, PCR 4 the boot loader, and GRUB measures the kernel it reads into PCR 9.
 - GnuPG, [doc/DETAILS](https://github.com/gpg/gnupg/blob/master/doc/DETAILS): the VALIDSIG status line, whose first field is the signing key's fingerprint and whose optional last field is the primary key's.
 - Python documentation, [hmac.compare_digest](https://docs.python.org/3/library/hmac.html): `compare_digest` avoids content-based short-circuiting to prevent timing analysis; different lengths can still reveal the lengths, not the values.
 

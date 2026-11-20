@@ -31,12 +31,12 @@
       "type": "choice",
       "prompt": "relay-1 refused the office's write. What proves no office-zone write reached the PLC?",
       "options": [
-        "The monitor's report on the PLC's own port",
+        "The HMI showing the setpoints unchanged",
         "The relay's own log of what it refused",
         "The conduit list in the constraint table",
-        "The HMI showing the setpoints unchanged"
+        "The monitor's report on the PLC's own port"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "That is LC-05's verification step.",
       "lesson": "ot-ics"
     },
@@ -122,7 +122,7 @@
       "type": "choice",
       "prompt": "Why was the alarm late on May 9, when the UPS never ran out?",
       "options": [
-        "The alarm server queued every alert until the generator started",
+        "The alarm server lost power, so it raised the alarm only after the generator started",
         "On-call had switched off the phone that the dialer channel uses",
         "The UPS dropped the cellular router to save power for freezers",
         "Fiber was down and the cellular router was on a grid-only outlet"
@@ -175,11 +175,11 @@
       "prompt": "A switch's label serial matches the purchase order. What should you check besides?",
       "options": [
         "The serial on the shipping box",
-        "The serial typed on the invoice",
         "The serial the device itself reports",
+        "The serial typed on the invoice",
         "The serial in the vendor's email"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "Labels are the easiest part to fake.",
       "lesson": "hardware-attacks"
     },

@@ -52,15 +52,15 @@ In May 2027 Northstar takes over Northstar Cold Store (FAKE), run by Polar Facil
 
 ### How phones are defended
 
-Both iOS and Android put every app in an **app sandbox**: a restriction, enforced by the operating system, that confines each app to its own data and to the resources it has been granted. Android does it with Linux user IDs: it "assigns a unique user ID (UID) to each Android app and runs it in its own process," and because the sandbox is in the kernel it covers native code too. Apple says all App Store apps are sandboxed. This is the Sandbox idea from [Handling samples safely](lesson:sample-handling), applied to every app by default.
+Both iOS and Android put every app in an **app sandbox**: a restriction, enforced by the operating system, that confines each app to its own data and to the resources it has been granted. Android does it with Linux user IDs: it "assigns a unique user ID (UID) to each Android app and runs it in its own process," and because the sandbox is in the kernel it covers native code too. Apple says all third-party apps on iPhone and iPad are sandboxed. This is the Sandbox idea from [Handling samples safely](lesson:sample-handling), applied to every app by default.
 
-Two things weaken it. **Sideloading** is installing an app from somewhere other than the platform's official store, bypassing the store's review. On Android a user allows it per source: Google's Pixel help puts the switch under Settings, Apps, Special app access, Install unknown apps ("Allow from this source"), with the warning that apps from unknown sources put the phone and personal data at risk. Google is rolling out developer verification for apps on certified Android devices: its page (read again November 14, 2026) says protections began September 30, 2026 for users who install apps from participating stores in Brazil, Indonesia, Singapore and Thailand on devices running Android 7 or later, with global expansion in 2027 and an "advanced flow" for power users who want to install apps from unverified developers. Check the page for the current state. On iOS, Apple's Restrictions payload has separate keys for App Store, alternative marketplace and web installs.
+Two things weaken it. **Sideloading** is installing an app from somewhere other than the platform's official store, bypassing the store's review. On Android a user allows it per source: Google's Pixel help puts the switch under Settings, Apps, Special app access, Install unknown apps ("Allow from this source"), with the warning that apps from unknown sources put the phone and personal data at risk. Google is rolling out developer verification for apps on certified Android devices: its page (read again November 20, 2026) says protections began September 30, 2026 for users who install apps from participating stores in Brazil, Indonesia, Singapore and Thailand on devices running Android 8 (API level 26) or later, with global expansion in 2027 and an "advanced flow" for power users who want to install apps from unverified developers. Check the page for the current state. On iOS, Apple's Restrictions payload has separate keys for App Store, alternative marketplace and web installs.
 
 A **jailbreak** is an unauthorized modification of iOS (or rooting, on Android) that removes the platform's security restrictions so the user or an attacker can run code the system would not allow. Apple says it bypasses security features. Compliance policies check for it, as [Endpoint management and remote work](lesson:endpoint-management) showed, but a jailbroken device can lie.
 
 ### Configuration profiles
 
-A property list (plist) is Apple's file format for settings: named keys with typed values (text, numbers, true or false, lists and nested dictionaries), stored as XML or binary. A **configuration profile** is a file, an Apple property list usually ending in .mobileconfig, that carries settings payloads (passcode, restrictions, Wi-Fi, certificates) for Apple devices; an MDM installs it, or a user can install some by hand. It is XML or binary, and Python's `plistlib` reads both. Each payload is one dictionary of settings: `PayloadType` says what kind it is, and `PayloadUUID` is a universally unique identifier, a 128-bit ID written as 32 hex digits in groups, that tells one payload from another (the lab's UUIDs are obviously FAKE). Two payloads matter here. The Passcode payload (`com.apple.mobiledevice.passwordpolicy`) "causes the device to present the user with a passcode entry mechanism"; without it, nothing requires one. The Restrictions payload (`com.apple.applicationaccess`) turns features off, and its allow keys default to true: a key that is missing means allowed. Several of them, including App Store installs, need a supervised device: Apple uses supervision for a device the organization owns, which gives it extra control over configuration and restrictions; a device becomes supervised through Automated Device Enrollment or Apple Configurator. On an iPad that is not supervised those keys do nothing, so a clean lint means little until the MDM report shows the device is supervised. "Shared" iPads here simply means staff share them; Apple's Shared iPad, a multi-user mode, is different and does not accept the Passcode payload. Apple's device-management repository also marks the Passcode payload deprecated from iOS and macOS 27.0, in favor of a declarative passcode configuration (`com.apple.configuration.passcode.settings`); profiles in use still carry the payload, which is why the linter reads it.
+A property list (plist) is Apple's file format for settings: named keys with typed values (text, numbers, true or false, lists and nested dictionaries), stored as XML or binary. A **configuration profile** is a file, an Apple property list usually ending in .mobileconfig, that carries settings payloads (passcode, restrictions, Wi-Fi, certificates) for Apple devices; an MDM installs it, or a user can install some by hand. It is XML or binary, and Python's `plistlib` reads both. Each payload is one dictionary of settings: `PayloadType` says what kind it is, and `PayloadUUID` is a universally unique identifier, a 128-bit ID written as 32 hex digits in groups, that tells one payload from another (the lab's UUIDs are obviously FAKE). Two payloads matter here. The Passcode payload (`com.apple.mobiledevice.passwordpolicy`) "causes the device to present the user with a passcode entry mechanism"; without it, nothing requires one. The Restrictions payload (`com.apple.applicationaccess`) turns features off, and its allow keys default to true: a key that is missing means allowed. Several of them, including App Store installs, need a supervised device: Apple uses supervision for a device the organization owns, which gives it extra control over configuration and restrictions; a device becomes supervised through Automated Device Enrollment or Apple Configurator. On an iPad that is not supervised those keys do nothing, so a clean lint means little until the MDM report shows the device is supervised. "Shared" iPads here simply means staff share them; Apple's Shared iPad, a multi-user mode, is different and does not accept the Passcode payload. Apple's device-management repository also marks the Passcode payload deprecated from iOS and macOS 27.0, and the same repository defines a declarative passcode configuration (`com.apple.configuration.passcode.settings`); profiles in use still carry the payload, which is why the linter reads it.
 
 ### Worked example: lint the Cold Store iPad profile
 
@@ -73,7 +73,7 @@ Northstar's FAKE policy for the shared iPads: a 6-digit or longer passcode, auto
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the mobile lab folder ~/mBlab/mobile and move into it
 mkdir -p ~/mBlab/mobile && cd ~/mBlab/mobile
@@ -202,7 +202,7 @@ None of these stops a signed, notarized program from setting up Persistence in a
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; the shell also expands *.plist in C order
 export LC_ALL=C TZ=UTC
 # Work in the mobile lab folder ~/mBlab/mobile
 cd ~/mBlab/mobile
@@ -336,7 +336,7 @@ Every Android app declares its components and permissions in AndroidManifest.xml
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the mobile lab folder ~/mBlab/mobile
 cd ~/mBlab/mobile
@@ -449,7 +449,7 @@ The fixes go back into the same formats: `plistlib` writes the corrected profile
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; the shell also expands *.plist in C order
 export LC_ALL=C TZ=UTC
 # Work in the mobile lab folder ~/mBlab/mobile
 cd ~/mBlab/mobile
@@ -586,7 +586,7 @@ The approach that holds up: tag each record with every sector that applies, let 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the sector lab folder ~/mBlab/sector and move into it
 mkdir -p ~/mBlab/sector && cd ~/mBlab/sector
@@ -675,7 +675,7 @@ On May 14, 2027 at 09:30 UTC a Cold Store iPad, IPD-07, is reported lost. `notif
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the sector lab folder ~/mBlab/sector
 cd ~/mBlab/sector
@@ -753,7 +753,7 @@ Do: the lab team asks for a 15-minute auto-lock on their iPads because 2 minutes
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the mobile lab folder ~/mBlab/mobile
 cd ~/mBlab/mobile
@@ -793,7 +793,7 @@ Do: jdoe finds that IPD-07 had also cached the donor-linked manifest, R3. The bl
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the sector lab folder ~/mBlab/sector
 cd ~/mBlab/sector
@@ -833,7 +833,7 @@ Do: Polar sends a second app for the scanners, LabelPrint (FAKE). The block writ
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the mobile lab folder ~/mBlab/mobile
 cd ~/mBlab/mobile
@@ -889,7 +889,7 @@ Do: the block writes a FAKE launch agent for a ColdView helper into a new folder
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the mobile lab folder ~/mBlab/mobile
 cd ~/mBlab/mobile
@@ -967,14 +967,14 @@ If it differs: if your reply approves the change with no owner or end date, rere
 
 ## Sources and further reading
 
-Sources checked November 8, 2026 (UTC). Northstar Cold Store, Polar Facilities, the apps, profiles, records and sector matrix are made-up teaching data.
+Sources checked November 8, 2026 (UTC) and rechecked November 20, 2026 (Module B review; the support.apple.com pages read in the desktop app's browser, the Apple Developer pages through their JSON). Northstar Cold Store, Polar Facilities, the apps, profiles, records and sector matrix are made-up teaching data.
 
 - Kaspersky Securelist, [Operation Triangulation: iOS devices targeted with previously unknown malware](https://securelist.com/operation-triangulation/109842/) (June 1, 2023): the zero-click iMessage infection, deleted message and attachment, discovery through monitoring the corporate mobile Wi-Fi, offline backups and MVT, the BackupAgent indicator and traces back to 2019.
 - Kaspersky Securelist, [In search of the Triangulation: triangle_check utility](https://securelist.com/find-the-triangulation-utility/109867/) (June 2, 2023): the backup-scanning tool and its DETECTED and SUSPICION results.
 - Kaspersky Securelist, [Operation Triangulation: The last (hardware) mystery](https://securelist.com/operation-triangulation-the-last-hardware-mystery/111669/) (December 27, 2023): the four CVEs, the hardware-register bypass of kernel memory protection and the iOS 16.6 fix for CVE-2023-38606.
 - Android Open Source Project, [Application sandbox](https://source.android.com/docs/security/app-sandbox) (last updated September 30, 2026): one UID per app, the kernel-level sandbox covering native code.
 - Android Developers, [activity element](https://developer.android.com/guide/topics/manifest/activity-element) and [application element](https://developer.android.com/guide/topics/manifest/application-element): exported and permission; debuggable, usesCleartextTraffic and its API-level defaults, allowBackup.
-- Android Developers, [Android developer verification](https://developer.android.com/developer-verification) (read November 14, 2026): the September 30, 2026 start for users who install from participating stores in four countries on Android 7 or later, global expansion in 2027 and the advanced flow.
+- Android Developers, [Android developer verification](https://developer.android.com/developer-verification) (read November 20, 2026): the September 30, 2026 start for users who install from participating stores in four countries on Android 8 (API level 26) or later, global expansion in 2027 and the advanced flow.
 - Google, [Download apps to your Pixel phone](https://support.google.com/pixelphone/answer/7391672?hl=en) and Google Play Console Help, [Use of the REQUEST_INSTALL_PACKAGES permission](https://support.google.com/googleplay/android-developer/answer/12085295?hl=en): the Install unknown apps setting and its warning; Play's restriction on the install-packages permission.
 - Apple, [Gatekeeper and runtime protection in macOS](https://support.apple.com/guide/platform-support/gatekeeper-and-runtime-protection-supbb8762b42/web) (Apple Platform Support, October 21, 2026): identified developer, known-malware check, notarization, integrity, first-launch approval, App Store-only option, App Store apps sandboxed.
 - Apple Developer, [Notarizing macOS software before distribution](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) and [Resolving common notarization issues](https://developer.apple.com/documentation/security/resolving-common-notarization-issues): the notary service, "not App Review", tickets, and the spctl and codesign commands.
@@ -983,10 +983,11 @@ Sources checked November 8, 2026 (UTC). Northstar Cold Store, Polar Facilities, 
 - Apple Developer, [Passcode](https://developer.apple.com/documentation/devicemanagement/passcode) and [Restrictions](https://developer.apple.com/documentation/devicemanagement/restrictions), with the key definitions in Apple's [device-management repository](https://github.com/apple/device-management/blob/release/mdm/profiles/com.apple.applicationaccess.yaml): payload types, user-enrollment behavior, allow-key defaults and supervision.
 - Apple Developer, [NSAllowsArbitraryLoads](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloads) and [Creating Launch Daemons and Agents](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html) (Documentation Archive, 2016): ATS off for all connections; launch agent locations, ProgramArguments and KeepAlive.
 - Apple, [Unauthorized modification of iOS](https://support.apple.com/HT201954): jailbreaking bypasses security features.
+- Apple, [Security of runtime process in iOS, iPadOS, and visionOS](https://support.apple.com/guide/security/security-of-runtime-process-sec15bfe098e/web) (Apple Platform Security, read November 20, 2026): all third-party apps are sandboxed.
 - Android Developers, [Behavior changes: apps targeting Android 12](https://developer.android.com/about/versions/12/behavior-changes-12): safer component exporting, explicit android:exported for components with intent filters, build failure and no install on Android 12 or later.
 - Android Developers, [Intents and intent filters](https://developer.android.com/guide/components/intents-filters), [permission element](https://developer.android.com/guide/topics/manifest/permission-element) and [uses-sdk element](https://developer.android.com/guide/topics/manifest/uses-sdk-element): intent and intent filter definitions; normal and signature protection levels; targetSdkVersion defaulting to minSdkVersion.
 - OWASP, [Mobile Application Security Verification Standard (MASVS)](https://mas.owasp.org/MASVS/): the MASVS-STORAGE, MASVS-NETWORK and MASVS-PLATFORM control groups.
 - Apple, [About Apple device supervision](https://support.apple.com/guide/deployment/about-device-supervision-dep1d89f0bff/web) (Apple Platform Deployment, September 17, 2026): supervision for organization-owned devices, Automated Device Enrollment and Apple Configurator.
 - Apple, device-management repository, [Passcode payload definition](https://github.com/apple/device-management/blob/release/mdm/profiles/com.apple.mobiledevice.passwordpolicy.yaml) (read November 14, 2026): payload description, maxInactivity range 0 to 15 minutes, maxFailedAttempts 2 to 11, Shared iPad not allowed, deprecated from iOS and macOS 27.0.
 - Legal Information Institute, [45 CFR 164.404 Notification to individuals](https://www.law.cornell.edu/cfr/text/45/164.404): notice without unreasonable delay and no later than 60 calendar days after discovery of a breach of unsecured PHI.
-- US eCFR, [21 CFR 11.10 Controls for closed systems](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.10) (up to date as of June 5, 2026): validation for accuracy, reliability and consistent intended performance, limited access, and audit trails retained at least as long as the subject records.
+- US eCFR, [21 CFR 11.10 Controls for closed systems](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.10) (read November 20, 2026; title 21 up to date as of November 18, 2026): validation for accuracy, reliability and consistent intended performance, limited access, and audit trails retained at least as long as the subject records.

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="470" viewBox="0 0 940 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The freezer broker from the worked examples, in three steps. Step 1, the vendor's shipped file with allow_anonymous true on port 18830: an anonymous client published a FAKE setpoint of -25.0 (rc 0) and an anonymous subscriber read it. The same listener with no allow_anonymous line on port 18831 refused the client with rc 5, because Mosquitto 2.0 defaults allow_anonymous to false once a listener is configured. Step 2, a password per device and an access list on port 18832: pattern write coldstore/%u/temp lets freezer01 write only its own temperature, and ops reads coldstore/# and writes coldstore/+/setpoint. freezer01's own reading arrived; its setpoint publish returned rc 0 under MQTT 3.1.1 and was never delivered, and under MQTT 5 with QoS 1 it printed Not authorized (0x87). Step 3, TLS on port 18833: a client that trusts the FAKE CA published (rc 0); one that trusts a different CA failed with rc 14; a plain TCP client got rc 7, connection lost. The broker log, not the client, is where denied writes show</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="470" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Three controls on the freezer broker, and what each one showed (worked examples, FAKE)</text>
+<rect x="20" y="60" width="280" height="70" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="160.0" y="91.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">1. as shipped, port 18830</text>
+<text x="160.0" y="109.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">allow_anonymous true</text>
+<rect x="330" y="60" width="280" height="70" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="470.0" y="91.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">2. password per device + ACL</text>
+<text x="470.0" y="109.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">port 18832</text>
+<rect x="640" y="60" width="280" height="70" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="780.0" y="91.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">3. TLS, port 18833</text>
+<text x="780.0" y="109.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">the FAKE CA, same accounts</text>
+<line x1="300" y1="95" x2="328" y2="95" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="610" y1="95" x2="638" y2="95" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="150" width="280" height="200" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<rect x="330" y="150" width="280" height="200" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<rect x="640" y="150" width="280" height="200" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="160" y="178" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">anonymous publish of a FAKE</text>
+<text x="160" y="200" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">setpoint -25.0: rc 0, and an</text>
+<text x="160" y="222" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">anonymous subscriber read it</text>
+<text x="160" y="244" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939"></text>
+<text x="160" y="266" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">no allow_anonymous line</text>
+<text x="160" y="288" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">(port 18831): rc 5, refused.</text>
+<text x="160" y="310" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Mosquitto 2.0 defaults it to false</text>
+<text x="160" y="332" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">once a listener is configured</text>
+<text x="470" y="178" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">pattern write coldstore/%u/temp</text>
+<text x="470" y="200" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">ops: read coldstore/#,</text>
+<text x="470" y="222" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">write coldstore/+/setpoint</text>
+<text x="470" y="244" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939"></text>
+<text x="470" y="266" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">freezer01 -&gt; own temp: delivered</text>
+<text x="470" y="288" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">freezer01 -&gt; a setpoint:</text>
+<text x="470" y="310" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">MQTT 3.1.1: rc 0, never delivered</text>
+<text x="470" y="332" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">MQTT 5, QoS 1: Not authorized</text>
+<text x="780" y="178" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">trusts the FAKE CA: rc 0</text>
+<text x="780" y="200" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939"></text>
+<text x="780" y="222" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">trusts a different CA:</text>
+<text x="780" y="244" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">rc 14, Protocol error</text>
+<text x="780" y="266" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939"></text>
+<text x="780" y="288" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">plain TCP to the TLS port:</text>
+<text x="780" y="310" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">rc 7, connection lost</text>
+<rect x="20" y="370" width="900" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="470" y="398" font-size="15" text-anchor="middle" font-weight="bold" fill="#1d2939">rc 0 is not proof: under MQTT 3.1.1 a denied publish looks accepted.</text>
+<text x="470" y="422" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Watch the broker's log for refused connections and denied publishes.</text>
+</svg>

@@ -1,0 +1,24 @@
+REVIEW RECORD hardware-attacks (Lesson B.5, Hardware attacks and tamper evidence)
+DATE: 2026-11-20
+CHECK 1: PASS Yubico YSA-2024-03 (published 2024-09-03, CVSS 4.9, affected and fixed versions incl. FIPS, CSPN and Bio before 5.7.2, physical possession, specialized equipment, account knowledge, PIN or password, April 19 report, May 21 5.7 release, no firmware updates, deregister lost keys); NinjaLab EUCLEAK page and PDF (14 years, about 80 Common Criteria evaluations, non-constant-time modular inversion, few minutes, about 10k euros, about 24 hours offline, opened case, versions 1.0 03.09.24 and 1.1 22.10.24, CVE-2024-45678); F-Secure "The Fake Cisco" (July 2020, Janushkevich, fall 2019 upgrade, 2960-X, missing holographic stickers, TOCTOU, "reasonable level of confidence", patching on each boot to defeat authentication and licensing); Help Net Security; tpm2_checkquote, tpm2_createak, tpm2_pcrreset (PCR 23, PCR 16); IEEE 1149.1-2013; SEGGER SWD (2-pin); gnupg DETAILS VALIDSIG fields; hmac.compare_digest; TCG PC Client PFP 1.06 rev 52; the UAPI PCR registry (GRUB measures the kernel into PCR 9); two Sources links had moved (the TCG EK credential profile and the UAPI registry, both 404) and now point at their current pages (see FIXES); no fact changed
+CHECK 2: PASS 10 of 10 bash blocks match byte for byte in all four runs (swtpm on 127.0.0.1 under timeout, stopped on every path); the sudo install line (line 280) printed, not run; every package it installs was already in Owner's WSL2 (dpkg -l and /var/log/dpkg.log: swtpm, swtpm-tools and tpm2-tools, November 7, 2026), so it is not a FOR OWNER step
+CHECK 3: PASS answers re-derived from the lesson; distractors checked, none literally or partly true; positions quiz 0:7 1:3 2:4 3:4 (one five-option question); module test now 2,0,1 (was 2,0,2: the label serial question's options 1 and 2 swapped)
+CHECK 4: FIXED row 19: the LC_ALL=C comments now read "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC"; measured: every block also matches with LC_ALL=C.UTF-8 and TZ=Asia/Tokyo, so no output depends on either (1 comment); two Sources links updated (TCG EK credential profile, UAPI Linux TPM PCR Registry); 27 links resolve; render clean; minutes 85 plausible
+CHECK 5: PASS module check, see fab-security.txt
+CHECK 6: PASS row 19 (CHECK 4); row 18 style distractor review and PHASE3-LOG S5 (MODULE B) items (4) to (10) for B.5 (CHECK 3)
+FIXES:
+- B-05-hardware-attacks.md: the LC_ALL=C comment; two Sources links; Sources header re-dated
+- B-05-hardware-attacks.md: new picture assets/b-05-attestation.svg (the verifier's three checks and the two worked-example boots) before "Checking a replacement switch"
+- module-test.json: the label serial question's options 1 and 2 swapped
+SOURCES:
+- https://www.yubico.com/support/security-advisories/ysa-2024-03/ (curl)
+- https://ninjalab.io/eucleak/ and the 20241022_eucleak.pdf (curl, pdftotext)
+- https://www.erai.com/CustomUploads/ca/wp/2020-07-the-fake-cisco.pdf (pdftotext); labs.withsecure.com and Help Net Security (curl)
+- tpm2-tools.readthedocs.io tpm2_checkquote, tpm2_createak, tpm2_pcrreset; standards.ieee.org 1149.1; kb.segger.com/SWD
+- raw.githubusercontent.com gpg/gnupg master doc/DETAILS; docs.python.org hmac
+- TCG PC Client PFP page (curl); TCG EK credential profile at its new address (built-in browser, title checked; found by web search); https://uapi-group.org/specifications/specs/linux_tpm_pcr_registry/ (curl)
+- course facts: the lessons' captured outputs, from the runs above (wsl-out\run1-*, run2-*, loc-*, run3-*)
+- lesson runs: in Owner's WSL2 (Ubuntu 24.04.5, kernel 6.18.58.1, Python 3.12.3) as learner, B.1 to B.6 in order in one throwaway HOME, twice (runblocksB.py, wslrunB.sh, wslrunB2.sh), with LC_ALL=C.UTF-8 and TZ=Asia/Tokyo in place of LC_ALL=C TZ=UTC (loc), and again after the fixes (run3); B.1's last block is its start-over cleanup, so before B.6 the runner reran B.1's first two worked-example blocks, as B.6 says to (2 of 2 match)
+FOR OWNER:
+none
+VERIFY LATER: none

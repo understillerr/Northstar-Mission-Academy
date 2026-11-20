@@ -79,7 +79,7 @@ The first block starts two brokers: one with the vendor's shipped settings on po
 (
 # Stop on an unset variable (-u); no -e, so a refused publish or a failed check does not end the block
 set -u
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; sort also orders lines in C order
 export LC_ALL=C TZ=UTC
 # Stop with a message if mosquitto, mosquitto_pub or mosquitto_sub is not installed (command -v finds a program)
 for t in mosquitto mosquitto_pub mosquitto_sub; do command -v $t >/dev/null || { echo "$t is missing: install it first (see Tools for this lesson)"; exit 1; }; done
@@ -105,7 +105,7 @@ listener 18831 127.0.0.1
 persistence false
 log_dest none
 EOF
-# Start the shipped broker in the background for at most 60 seconds (9>&- does not pass file descriptor 9 on); keep its process ID in B1
+# Start the shipped broker in the background for at most 60 seconds (9>&- gives it no file descriptor 9, so a program that runs this block and reads a pipe on 9 does not wait for the broker to exit); keep its process ID in B1
 timeout 60 mosquitto -c shipped.conf 9>&- & B1=$!
 # Start the defaults broker the same way; keep its process ID in B2
 timeout 60 mosquitto -c defaults.conf 9>&- & B2=$!
@@ -118,7 +118,7 @@ for p in 18830 18831; do
 done
 # Define pub: run mosquitto_pub against 127.0.0.1 with the given options (at most 8 seconds) and print its exit code (rc) and any message on one line
 pub() { out=$(timeout 8 mosquitto_pub -h 127.0.0.1 "$@" 2>&1); rc=$?; echo "rc $rc${out:+, ${out//$'\n'/ }}"; }
-# In the background, subscribe anonymously to every coldstore topic (# wildcard; -v prints the topic too) on the shipped broker, stop after 3 seconds (-W 3), save to anon-sub.txt
+# In the background, subscribe anonymously to every coldstore topic (# wildcard; -v prints the topic too) on the shipped broker, stop after 3 seconds (-W 3), save to anon-sub.txt (9>&-, as for the broker)
 timeout 8 mosquitto_sub -h 127.0.0.1 -p 18830 -t 'coldstore/#' -v -W 3 > anon-sub.txt 2>&1 9>&- & S=$!
 # Give the subscriber a second to connect
 sleep 1
@@ -160,7 +160,7 @@ The second block gives each device its own account. In the access list's `patter
 (
 # Stop on an unset variable (-u); no -e, so a refused publish or a failed check does not end the block
 set -u
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; sort also orders lines in C order
 export LC_ALL=C TZ=UTC
 # Work in the IoT lab folder ~/mBlab/iot
 cd ~/mBlab/iot
@@ -215,7 +215,7 @@ else:
 c.loop_stop()
 c.disconnect()
 EOF
-# Start the broker with auth.conf in the background for at most 60 seconds (9>&- does not pass file descriptor 9 on); keep its process ID in B
+# Start the broker with auth.conf in the background for at most 60 seconds (9>&- gives it no file descriptor 9, so a program that runs this block and reads a pipe on 9 does not wait for the broker to exit); keep its process ID in B
 timeout 60 mosquitto -c auth.conf 9>&- & B=$!
 # Stop the broker when the block ends, even if a command fails
 trap 'kill $B 2>/dev/null; wait $B 2>/dev/null' EXIT
@@ -227,7 +227,7 @@ pub() { out=$(timeout 8 mosquitto_pub -h 127.0.0.1 -p 18832 "$@" 2>&1); rc=$?; e
 echo "anonymous: $(pub -t coldstore/freezer01/setpoint -m FAKE:-25.0)"
 # Publish as freezer01 (-u) with a wrong password (-P)
 echo "freezer01, wrong password: $(pub -u freezer01 -P wrong -t coldstore/freezer01/temp -m FAKE:-79.8)"
-# In the background, subscribe as ops to every coldstore topic (-v prints the topic too), stop after 4 seconds (-W 4), save to ops-sub.txt
+# In the background, subscribe as ops to every coldstore topic (-v prints the topic too), stop after 4 seconds (-W 4), save to ops-sub.txt (9>&-, as for the broker)
 timeout 8 mosquitto_sub -h 127.0.0.1 -p 18832 -u ops -P FAKE-ops-pass -t 'coldstore/#' -v -W 4 > ops-sub.txt 2>&1 9>&- & S=$!
 # Give the subscriber a second to connect
 sleep 1
@@ -289,7 +289,7 @@ Passwords over plain TCP can be read by anyone on the path. The third block make
 (
 # Stop on an unset variable (-u); no -e, so a refused publish or a failed check does not end the block
 set -u
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the IoT lab folder ~/mBlab/iot
 cd ~/mBlab/iot
@@ -315,7 +315,7 @@ chmod 600 ca-FAKE.key broker.key other-ca.key
 echo "broker certificate chains to the FAKE CA: $(openssl verify -CAfile ca-FAKE.crt broker.crt 2>&1 | sed 's/^.*: //')"
 # Write tls.conf: port 18833, no anonymous clients, the same password and access files, plus the CA, broker certificate and key, so the listener speaks TLS
 printf 'listener 18833 127.0.0.1\nallow_anonymous false\npassword_file %s/passwd\nacl_file %s/acl\ncafile %s/ca-FAKE.crt\ncertfile %s/broker.crt\nkeyfile %s/broker.key\npersistence false\nlog_dest none\n' "$PWD" "$PWD" "$PWD" "$PWD" "$PWD" > tls.conf
-# Start the TLS broker in the background for at most 60 seconds (9>&- does not pass file descriptor 9 on); keep its process ID in B
+# Start the TLS broker in the background for at most 60 seconds (9>&- gives it no file descriptor 9, so a program that runs this block and reads a pipe on 9 does not wait for the broker to exit); keep its process ID in B
 timeout 60 mosquitto -c tls.conf 9>&- & B=$!
 # Stop the broker when the block ends, even if a command fails
 trap 'kill $B 2>/dev/null; wait $B 2>/dev/null' EXIT
@@ -345,6 +345,10 @@ listener on 18833 after stop: 0
 
 The client that trusted the FAKE CA published (rc 0). The client that trusted a different CA failed the handshake (rc 14) with an unhelpful "Protocol error." rc 14 is MOSQ_ERR_ERRNO, which `mosquitto.h` describes as "a system call returned an error": nothing in it names the certificate. The plain TCP client spoke MQTT to a port that expected a TLS handshake, and the connection dropped: rc 7 is MOSQ_ERR_CONN_LOST, printed as "The connection was lost." Never fix such failures with `--insecure` or a disabled certificate check: that keeps the encryption and drops the proof of who is on the other end.
 
+The picture lines up the three broker blocks above: what each control changed, and what each client was told.
+
+![The freezer broker from the worked examples, in three steps. Step 1, the vendor's shipped file with allow_anonymous true on port 18830: an anonymous client published a FAKE setpoint of -25.0 (rc 0) and an anonymous subscriber read it. The same listener with no allow_anonymous line on port 18831 refused the client with rc 5, because Mosquitto 2.0 defaults allow_anonymous to false once a listener is configured. Step 2, a password per device and an access list on port 18832: pattern write coldstore/%u/temp lets freezer01 write only its own temperature, and ops reads coldstore/# and writes coldstore/+/setpoint. freezer01's own reading arrived; its setpoint publish returned rc 0 under MQTT 3.1.1 and was never delivered, and under MQTT 5 with QoS 1 it printed Not authorized (0x87). Step 3, TLS on port 18833: a client that trusts the FAKE CA published (rc 0); one that trusts a different CA failed with rc 14; a plain TCP client got rc 7, connection lost. The broker log, not the client, is where denied writes show](assets/b-02-broker.svg)
+
 ### Taking a firmware image apart
 
 A **default credential** is a username and password that a vendor sets the same on every unit of a product, or that the product ships with until someone changes it. Mirai's 62 pairs were default credentials. A shared fleet password that the customer cannot change is one too, whatever the vendor calls it. Since April 29, 2024, the UK's product security regime has required consumer connectable products sold there to have passwords that are unique per product or set by the user.
@@ -360,7 +364,7 @@ The fourth block builds a FAKE PF-T100 image as a small vendor might: a 64-byte 
 (
 # Stop on an unset variable (-u); no -e, so a refused publish or a failed check does not end the block
 set -u
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the firmware lab folder ~/mBlab/iot/fw and move into it
 mkdir -p ~/mBlab/iot/fw && cd ~/mBlab/iot/fw
@@ -459,7 +463,7 @@ The fifth block runs `fwaudit.py`, which looks for what attackers grep for first
 (
 # Stop on an unset variable (-u); no -e, so a refused publish or a failed check does not end the block
 set -u
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the firmware lab folder ~/mBlab/iot/fw
 cd ~/mBlab/iot/fw
@@ -533,7 +537,7 @@ The sixth block builds v1.1 properly: no shared secrets, admin account set at se
 (
 # Stop on an unset variable (-u); no -e, so a refused publish or a failed check does not end the block
 set -u
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the firmware lab folder ~/mBlab/iot/fw
 cd ~/mBlab/iot/fw
@@ -660,7 +664,7 @@ A broker and a file on your own machine are not a fleet. The labs do not show ra
 
 If you have a spare single-board computer of your own, you can run a broker and a sensor client on it: keep it on an isolated network with no route to the internet, never forward its ports, and wipe it afterwards. This is documentation only; the course does not test it.
 
-The FCC's U.S. Cyber Trust Mark is a voluntary labeling program for consumer wireless IoT products. The FCC named ioXt Alliance its lead administrator on April 13, 2026. As of a Nextgov/FCW report of October 28, 2026, no products carried the mark yet, and the FCC had opened a proceeding on label design, certification renewal and post-market checks on October 27, 2026. Check the FCC's own pages before relying on this.
+The FCC's U.S. Cyber Trust Mark is a voluntary labeling program for consumer wireless IoT products. The FCC named ioXt Alliance its lead administrator on April 13, 2026. As of a Nextgov/FCW report of October 28, 2026, labeled products had not yet reached store shelves, and the FCC had opened a proceeding on label design, certification renewal and post-market checks on October 27, 2026. Check the FCC's own pages before relying on this.
 
 ### Check your understanding
 
@@ -695,7 +699,7 @@ Do: run this block. It copies `auth.conf` to `try1.conf` with port 18834, starts
 (
 # Stop on an unset variable (-u); no -e, so a refused publish or a failed check does not end the block
 set -u
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; sort also orders lines in C order
 export LC_ALL=C TZ=UTC
 # Work in the IoT lab folder ~/mBlab/iot
 cd ~/mBlab/iot
@@ -705,7 +709,7 @@ for t in mosquitto mosquitto_pub mosquitto_sub; do command -v $t >/dev/null || {
 ss -ltnH | awk '{print $4}' | grep -qx '127.0.0.1:18834' && { echo "port 18834 is busy: stop the old broker first"; exit 1; }
 # Copy auth.conf to try1.conf with the port changed to 18834
 sed 's/18832/18834/' auth.conf > try1.conf
-# Start that broker in the background for at most 60 seconds (9>&- does not pass file descriptor 9 on); keep its process ID in B
+# Start that broker in the background for at most 60 seconds (9>&- gives it no file descriptor 9, so a program that runs this block and reads a pipe on 9 does not wait for the broker to exit); keep its process ID in B
 timeout 60 mosquitto -c try1.conf 9>&- & B=$!
 # Stop the broker when the block ends, even if a command fails
 trap 'kill $B 2>/dev/null; wait $B 2>/dev/null' EXIT
@@ -713,7 +717,7 @@ trap 'kill $B 2>/dev/null; wait $B 2>/dev/null' EXIT
 for i in $(seq 1 40); do ss -ltnH | awk '{print $4}' | grep -qx '127.0.0.1:18834' && break; sleep 0.25; done
 # Define pub: run mosquitto_pub against port 18834 with the given options (at most 8 seconds) and print rc and any message on one line
 pub() { out=$(timeout 8 mosquitto_pub -h 127.0.0.1 -p 18834 "$@" 2>&1); rc=$?; echo "rc $rc${out:+, ${out//$'\n'/ }}"; }
-# In the background, subscribe as ops to every coldstore topic (-v prints the topic too), stop after 4 seconds (-W 4), save to try1-sub.txt
+# In the background, subscribe as ops to every coldstore topic (-v prints the topic too), stop after 4 seconds (-W 4), save to try1-sub.txt (9>&-, as for the broker)
 timeout 8 mosquitto_sub -h 127.0.0.1 -p 18834 -u ops -P FAKE-ops-pass -t 'coldstore/#' -v -W 4 > try1-sub.txt 2>&1 9>&- & S=$!
 # Give the subscriber a second to connect
 sleep 1
@@ -761,7 +765,7 @@ Do: kokafor wants a wall dashboard that shows temperatures and can change nothin
 (
 # Stop on an unset variable (-u); no -e, so a refused publish or a failed check does not end the block
 set -u
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; sort also orders lines in C order
 export LC_ALL=C TZ=UTC
 # Work in the IoT lab folder ~/mBlab/iot
 cd ~/mBlab/iot
@@ -777,7 +781,7 @@ cp acl acl-dash && printf '\n# FAKE wall dashboard: read temperatures only\nuser
 chmod 600 passwd-dash acl-dash
 # Write try2.conf: port 18835, no anonymous clients, the dashboard copies of the password and access files
 printf 'listener 18835 127.0.0.1\nallow_anonymous false\npassword_file %s/passwd-dash\nacl_file %s/acl-dash\npersistence false\nlog_dest none\n' "$PWD" "$PWD" > try2.conf
-# Start that broker in the background for at most 60 seconds (9>&- does not pass file descriptor 9 on); keep its process ID in B
+# Start that broker in the background for at most 60 seconds (9>&- gives it no file descriptor 9, so a program that runs this block and reads a pipe on 9 does not wait for the broker to exit); keep its process ID in B
 timeout 60 mosquitto -c try2.conf 9>&- & B=$!
 # Stop the broker when the block ends, even if a command fails
 trap 'kill $B 2>/dev/null; wait $B 2>/dev/null' EXIT
@@ -785,7 +789,7 @@ trap 'kill $B 2>/dev/null; wait $B 2>/dev/null' EXIT
 for i in $(seq 1 40); do ss -ltnH | awk '{print $4}' | grep -qx '127.0.0.1:18835' && break; sleep 0.25; done
 # Define pub: run mosquitto_pub against port 18835 with the given options (at most 8 seconds) and print rc and any message on one line
 pub() { out=$(timeout 8 mosquitto_pub -h 127.0.0.1 -p 18835 "$@" 2>&1); rc=$?; echo "rc $rc${out:+, ${out//$'\n'/ }}"; }
-# In the background, subscribe as dashboard to every coldstore topic (-v prints the topic too), stop after 4 seconds (-W 4), save to try2-sub.txt
+# In the background, subscribe as dashboard to every coldstore topic (-v prints the topic too), stop after 4 seconds (-W 4), save to try2-sub.txt (9>&-, as for the broker)
 timeout 8 mosquitto_sub -h 127.0.0.1 -p 18835 -u dashboard -P FAKE-dash-pass -t 'coldstore/#' -v -W 4 > try2-sub.txt 2>&1 9>&- & S=$!
 # Give the subscriber a second to connect
 sleep 1
@@ -833,7 +837,7 @@ Do: Polar Facilities (FAKE) sends an image for its PF-D20 door controller with a
 (
 # Stop on an unset variable (-u); no -e, so a refused publish or a failed check does not end the block
 set -u
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the firmware lab folder ~/mBlab/iot/fw
 cd ~/mBlab/iot/fw
@@ -976,15 +980,15 @@ If a port still shows 1 after a minute, something outside this lesson holds it; 
 
 ## Sources and further reading
 
-Sources checked November 14, 2026 (UTC). Northstar, the Cold Store, Polar Facilities, the PF-T100 and PF-D20 and every account, image and password in the labs are made-up teaching data.
+Sources checked November 14, 2026 (UTC) and rechecked November 20, 2026 (Module B review; TA16-288A read in the desktop app's browser, at its current address). Northstar, the Cold Store, Polar Facilities, the PF-T100 and PF-D20 and every account, image and password in the labs are made-up teaching data.
 
-- CISA (US-CERT), [Heightened DDoS Threat Posed by Mirai and Other Botnets, TA16-288A](https://www.cisa.gov/ncas/alerts/TA16-288A) (October 14, 2016, revised to October 17, 2017; archived): the 620 Gbps attack of September 20, 2016, the 62 default username and password pairs, the 380,000-device claim, the source release, rebooting and reinfection, and the mitigations including Telnet ports 23 and 2323.
+- CISA (US-CERT), [Heightened DDoS Threat Posed by Mirai and Other Botnets, TA16-288A](https://www.cisa.gov/news-events/alerts/2016/10/14/heightened-ddos-threat-posed-mirai-and-other-botnets) (October 14, 2016, revised to October 17, 2017; archived): the 620 Gbps attack of September 20, 2016, the 62 default username and password pairs, the 380,000-device claim, the source release, rebooting and reinfection, and the mitigations including Telnet ports 23 and 2323.
 - NIST, [NISTIR 8259A: IoT Device Cybersecurity Capability Core Baseline](https://csrc.nist.gov/pubs/ir/8259/a/final) (May 2020): the six device capabilities and the quoted wording on logical access and verifying updates before installing.
 - OASIS, [MQTT Version 3.1.1](https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html) (OASIS Standard, October 29, 2014): the description quoted above, section 3.3.5 on unauthorized publishes, QoS 0 and 1 and the PUBACK, CONNACK return code 5, and the `+` and `#` wildcards (section 4.7.1).
 - OASIS, [MQTT Version 5.0](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html) (OASIS Standard, March 7, 2019): reason code 0x87 Not authorized, carried in PUBACK among others.
 - Eclipse Mosquitto, [Migrating from 1.x to 2.0](https://mosquitto.org/documentation/migrating-to-2-0/): loopback-only and anonymous access without a configured listener, `allow_anonymous` false once a listener is set, and the quoted reasoning.
 - Eclipse Mosquitto, [mosquitto.conf man page](https://mosquitto.org/man/mosquitto-conf-5.html): `listener` bind address, `password_file`, `allow_anonymous`, and `acl_file` with `user`, `topic` and `pattern` rules and the `%u` substitution.
-- Nextgov/FCW, [FCC commissioner hopes Cyber Trust Mark products reach shoppers within a year](https://www.nextgov.com/cybersecurity/2026/10/fcc-commissioner-hopes-cyber-trust-mark-products-reach-shoppers-within-year/416878/) (October 28, 2026): no labeled products yet, ioXt Alliance as lead administrator since April 2026, the October 27, 2026 proceeding. A news report; the FCC's own notice of October 27, 2026 could not be fetched by the course's tools.
+- Nextgov/FCW, [FCC commissioner hopes Cyber Trust Mark products reach shoppers within a year](https://www.nextgov.com/cybersecurity/2026/10/fcc-commissioner-hopes-cyber-trust-mark-products-reach-shoppers-within-year/416878/) (October 28, 2026): labeled products not yet on store shelves, ioXt Alliance as lead administrator since April 2026, the October 27, 2026 proceeding. A news report; the FCC's own notice of October 27, 2026 could not be fetched by the course's tools.
 - FCC Public Safety and Homeland Security Bureau, [Public Safety and Homeland Security Bureau Selects ioXt Alliance to Serve as New Lead Administrator of the U.S. Cyber Trust Mark Program, DA 26-354](https://docs.fcc.gov/public/attachments/DA-26-354A1.txt) (Public Notice, April 13, 2026, PS Docket No. 23-239): ioXt Alliance as lead administrator of the voluntary labeling program for consumer wireless IoT products.
 - GOV.UK, [The UK Product Security and Telecommunications Infrastructure (Product Security) regime](https://www.gov.uk/government/publications/the-uk-product-security-and-telecommunications-infrastructure-product-security-regime): in effect from April 29, 2024; passwords unique per product or defined by the user.
 - Eclipse Mosquitto, [mosquitto.h at v2.0.18](https://raw.githubusercontent.com/eclipse-mosquitto/mosquitto/v2.0.18/include/mosquitto.h): the error numbers behind mosquitto_pub's exit codes, MOSQ_ERR_CONN_REFUSED (5), MOSQ_ERR_CONN_LOST (7) and MOSQ_ERR_ERRNO (14), and the quoted description of MOSQ_ERR_ERRNO.

@@ -1,0 +1,23 @@
+REVIEW RECORD physical-security (Lesson B.4, Physical security and telecom dependencies)
+DATE: 2026-11-20
+CHECK 1: FIXED NESO North Hyde final report (June 30, 2025; 23:21, 275kV, bushing failure most likely from moisture, July 2018 oil samples, 71,655 customers, three independent supply points not normally connected, airfield generators, closure at 01:11 on March 21, 10-12 hours, operators not aware) and the press release (fully operational from March 22); the FCC AT&T report (July 22, 2024) now opens, and every figure matches it (2:42 change in a routine night maintenance window, 2:45 a.m. CST, 125 million devices, 92 million calls, 25,000 calls to 911, FirstNet by 5:00 a.m., at least 12 hours, peer review, testing, change approval), so the lesson cites it directly and the two trade-press entries that could not be opened (Urgent Communications, Fierce Network) were dropped; The Register and Benton checked; SP 800-53 Rev. 5.2.0 OSCAL catalog (PE-3(8) with piggybacking or tailgating, PE-6 out-of-sequence accesses, PE-11, PE-13, PE-14, PE-14(2), PE-15, CP-8, CP-8(2), (3), (4)); Graphviz plain format; dot -V 2.43.0 in WSL2
+CHECK 2: PASS 8 of 8 bash blocks match byte for byte in all four runs; the sudo install line (line 36) printed, not run; every package it installs was already in Owner's WSL2 (dpkg -l and /var/log/dpkg.log: graphviz 2.42.2-9ubuntu0.1, November 7, 2026), so it is not a FOR OWNER step
+CHECK 3: FIXED answers re-derived from the lesson; positions quiz 0:7 1:3 2:3 3:3; in the module test the May 9 question's option "The alarm server queued every alert until the generator started" was partly true (the alarm did wait until the router came back after the generator started) and now reads "The alarm server lost power, so it raised the alarm only after the generator started" (false: it was raised on time at 02:26 on the UPS); module test 1,3,0
+CHECK 4: FIXED row 19: the LC_ALL=C comments now read "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC"; measured: every block also matches with LC_ALL=C.UTF-8 and TZ=Asia/Tokyo, so no output depends on either (8 comments); 18 links resolve; render clean; minutes 85 plausible
+CHECK 5: PASS module check, see fab-security.txt
+CHECK 6: PASS row 19 (CHECK 4); row 18 style distractor review and PHASE3-LOG S5 (MODULE B) items (4) to (10) for B.4 (CHECK 3)
+FIXES:
+- B-04-physical-security.md: the AT&T paragraph cites the FCC report directly; its Sources entry lists the figures; two trade-press entries removed; the 8 LC_ALL=C comments; Sources header re-dated
+- module-test.json: the May 9 question's option 0 replaced
+- no picture: the lab already renders the dependency graph with Graphviz (deps-v1-FAKE.svg)
+SOURCES:
+- https://www.neso.energy/document/363891/download and the NESO press release page (curl)
+- https://docs.fcc.gov/public/attachments/DOC-404150A1.pdf (curl, pdftotext)
+- The Register 2024/07/23 and Benton (curl)
+- NIST SP 800-53 Rev. 5.2.0: raw.githubusercontent.com usnistgov/oscal-content main NIST_SP-800-53_rev5_catalog.json (last-modified October 22, 2026)
+- graphviz.org/docs/outputs/plain
+- course facts: the lessons' captured outputs, from the runs above (wsl-out\run1-*, run2-*, loc-*, run3-*)
+- lesson runs: in Owner's WSL2 (Ubuntu 24.04.5, kernel 6.18.58.1, Python 3.12.3) as learner, B.1 to B.6 in order in one throwaway HOME, twice (runblocksB.py, wslrunB.sh, wslrunB2.sh), with LC_ALL=C.UTF-8 and TZ=Asia/Tokyo in place of LC_ALL=C TZ=UTC (loc), and again after the fixes (run3); B.1's last block is its start-over cleanup, so before B.6 the runner reran B.1's first two worked-example blocks, as B.6 says to (2 of 2 match)
+FOR OWNER:
+none
+VERIFY LATER: none

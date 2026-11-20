@@ -4,11 +4,11 @@ Elective B: Specialist environments · about 90 minutes · status: draft · fact
 
 ## Why this matters
 
-In June and August 2017, attackers went after the safety controllers of a petrochemical facility in the Middle East. The FBI's private industry notification of March 24, 2022 tells the story. The intruders got into the plant's IT network, moved through the IT and OT networks to the safety system, and installed malware the industry now calls TRITON (also TRISIS and HatMan) on Schneider Electric Triconex safety controllers. Those controllers exist to shut the process down safely when something goes wrong. TRITON gave the attackers remote control of them, and the FBI notes that in an unsafe plant state that could have meant physical damage and loss of life.
+In June and August 2017, attackers went after the safety controllers of a petrochemical facility in the Middle East. The FBI's private industry notification of March 24, 2022 tells the story. The intruders gained initial access, moved through the plant's IT and OT networks to the safety system, and installed malware the industry now calls TRITON (also TRISIS and HatMan) on Schneider Electric Triconex safety controllers. Those controllers exist to shut the process down safely when something goes wrong. TRITON gave the attackers remote control of them, and the FBI notes that in an unsafe plant state that could have meant physical damage and loss of life.
 
 What saved the plant was a bug. Several controllers detected an anomaly caused by flaws in the malware, and the facility shut itself down into a safe state. That unexpected shutdown is what led investigators to the intrusion. The FBI tied the activity to a Russian research institute and warned that the group was still targeting the energy sector.
 
-The original CISA malware report (December 18, 2017) draws the defensive lessons: the controllers' engineering protocol needed no authentication, a physical key switch decided whether they could be reprogrammed, and safety systems belong on isolated networks. That is network design and operations discipline applied to machines that move physical things. This lesson builds those skills on a simulator you run yourself.
+The original CISA malware report (December 18, 2017) draws the defensive lessons: the controllers' engineering protocol needed no authentication, operator stations should raise an alarm whenever a controller's key switch is left in Program mode, and safety systems belong on isolated networks. That is network design and operations discipline applied to machines that move physical things. This lesson builds those skills on a simulator you run yourself.
 
 ## Before you start
 
@@ -70,7 +70,7 @@ Sometimes the right conduit is one-way. A **data diode** is a device that lets d
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the OT lab folder ~/mBlab/ot and move into it
 mkdir -p ~/mBlab/ot && cd ~/mBlab/ot
@@ -185,6 +185,10 @@ Who can reach the PLC (zone control) and the safety controller (zone safety)?
 
 Read the last block. The office reaches the PLC only through relay-1 in the OT DMZ (C4 then C5), and only with function code 3, a read, because a code survives a path only if every hop allows it. Nothing reaches the safety zone except engineering, and that conduit carries no Modbus at all: C6 is the vendor's own protocol, used on site with the key switch and a change ticket. That is the design. The next block checks whether the traffic agrees.
 
+The picture draws map.py's output above: each zone on its level, and each conduit with the function codes it may carry.
+
+![The Cold Store on the Purdue levels, from map.py's worked-example output. Level 4, zone office: office-ws and vendor-laptop. Level 3.5, zone ot-dmz: relay-1. Level 3, zone site-ops: hist-1. Level 2: zone engineering with ews-1 and zone supervisory with hmi-1. Level 1: zone control with chiller-plc1 and zone safety with sis-1. Level 0 is the physical process. Conduits: C1 supervisory to control, Modbus function codes 1, 3 and 6; C2 engineering to control, codes 3, 6 and 16, maintenance window only; C3 site-ops to control, code 3; C4 office to ot-dmz, code 3; C5 ot-dmz to control, code 3; C6 engineering to safety, the vendor's own protocol, on site with the key switch and a change ticket. A code survives a path only if every hop allows it, so the office reaches the PLC only through relay-1 with code 3, and nothing but engineering reaches the safety zone](assets/b-01-zones.svg)
+
 ### Modbus: a protocol that trusts the network
 
 **Modbus** is a simple request and response protocol for reading and writing a controller's data, designed for serial lines and later carried over TCP as Modbus/TCP. A client sends a function code and an address: code 3 reads holding registers (numbers such as setpoints), 6 writes one register, 16 writes several, 1 reads coils (on and off values such as compressor run), 5 writes one coil. The device answers or returns an exception code. Classic Modbus has no login and no encryption. Any host that can reach the port can write.
@@ -213,7 +217,7 @@ The next block writes a PLC simulator (`server.py`, four FAKE setpoints at -80.0
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the OT lab folder ~/mBlab/ot
 cd ~/mBlab/ot
@@ -274,6 +278,8 @@ cat > ns-run.sh <<'EOF'
 #!/bin/bash
 # Run inside "unshare -rn": a private network namespace with its own loopback,
 # where an ordinary user may capture. Usage: ns-run.sh CAPTURE SCENARIO [proxy]
+# -u stops on an unset variable. No -e: each step that must work checks itself (|| exit 1),
+# and the EXIT trap stops whatever was started.
 set -u
 cap=$1 scen=$2 mode=${3:-}
 # Check the tools before starting anything.
@@ -290,6 +296,8 @@ up() { for i in $(seq 1 40); do (exec 3<>/dev/tcp/127.0.0.1/$1) 2>/dev/null && r
        echo "port $1 never came up"; return 1; }
 pids=()
 trap 'kill "${pids[@]}" 2>/dev/null; wait 2>/dev/null' EXIT
+# 9>&- gives each background program no file descriptor 9, so a program that runs this
+# script and reads a pipe on 9 is not kept waiting until the timeout (a terminal has nothing there).
 timeout 60 dumpcap -q -i lo -f "tcp port 15020 or tcp port 15021" -w "$cap" > /dev/null 2>&1 9>&- &
 dp=$!; pids+=($dp)
 sleep 1.5
@@ -337,7 +345,7 @@ lab processes still running: 0
 
 The PLC accepted a write from an office workstation and freezer F1's setpoint is now -25.0 C. It did exactly what Modbus is designed to do: the request was well formed, so it ran. Nothing on the device side could have refused it.
 
-How `ns-run.sh` runs the lab, in order. It first checks that dumpcap, tshark and pymodbus 3.6 are installed and stops with one line naming what is missing. It brings up the namespace's own loopback (`ip link set lo up`) and deletes any old capture of the same name, so a failed run cannot leave a stale file behind. It starts dumpcap with a capture filter for the two lab ports, then the simulator, each in the background (`&`) under `timeout`, so neither can outlive the lab by more than a minute, and records each PID in the `pids` list. `up` waits until a port accepts a connection, trying bash's `/dev/tcp/127.0.0.1/PORT` up to 40 times a quarter second apart. Each scenario line becomes one client.py run; client.py sends from the asset's own address, which works because every 127.x.y.z address is loopback. At the end, `kill -INT` tells dumpcap to finish its file, and the EXIT trap stops whatever is left. `9>&-` closes file descriptor 9 in each background program, so it does not keep open anything the calling shell holds on that number. There is no busy-port check: the namespace is brand new, so a program on your host that holds 15020 cannot collide with the lab.
+How `ns-run.sh` runs the lab, in order. It first checks that dumpcap, tshark and pymodbus 3.6 are installed and stops with one line naming what is missing. It brings up the namespace's own loopback (`ip link set lo up`) and deletes any old capture of the same name, so a failed run cannot leave a stale file behind. It starts dumpcap with a capture filter for the two lab ports, then the simulator, each in the background (`&`) under `timeout`, so neither can outlive the lab by more than a minute, and records each PID in the `pids` list. `up` waits until a port accepts a connection, trying bash's `/dev/tcp/127.0.0.1/PORT` up to 40 times a quarter second apart. Each scenario line becomes one client.py run; client.py sends from the asset's own address, which works because every 127.x.y.z address is loopback. At the end, `kill -INT` tells dumpcap to finish its file, and the EXIT trap stops whatever is left. `9>&-` closes file descriptor 9 in each background program. In a terminal nothing is open on 9, so it changes nothing there; but if a program that started the lab reads a pipe on descriptor 9, a background program holding it would keep that program waiting until its timeout ran out. There is no busy-port check: the namespace is brand new, so a program on your host that holds 15020 cannot collide with the lab.
 
 ### Listening instead of scanning
 
@@ -352,7 +360,7 @@ How `ns-run.sh` runs the lab, in order. It first checks that dumpcap, tshark and
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the OT lab folder ~/mBlab/ot
 cd ~/mBlab/ot
@@ -451,7 +459,7 @@ When the normal control cannot be applied, use compensating controls ([Controls 
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the OT lab folder ~/mBlab/ot
 cd ~/mBlab/ot
@@ -538,7 +546,7 @@ relay-1 is the office conduit made real. `proxy.py` reads the 7-byte MBAP header
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; sort also orders lines in C order
 export LC_ALL=C TZ=UTC
 # Work in the OT lab folder ~/mBlab/ot
 cd ~/mBlab/ot
@@ -722,7 +730,7 @@ Do: a new FAKE morning (May 15, 2027): office-ws tries two write types it has no
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC; sort also orders lines in C order
 export LC_ALL=C TZ=UTC
 # Work in the OT lab folder ~/mBlab/ot
 cd ~/mBlab/ot
@@ -845,10 +853,10 @@ removed ~/mBlab/ot: rerun the worked examples in order
 
 ## Sources and further reading
 
-Sources fetched and checked November 8, 2026 (UTC); the FBI, CISA, NIST, Launchpad and Modbus sources rechecked November 14, 2026. Northstar, the Cold Store, Polar Facilities and every asset, address and figure in the labs are made-up teaching data.
+Sources fetched and checked November 8, 2026 (UTC); the FBI, CISA, NIST, Launchpad and Modbus sources rechecked November 14, 2026, and every source rechecked November 20, 2026 (Module B review; the two CISA PDFs and the Modbus page were read in the desktop app's browser). Northstar, the Cold Store, Polar Facilities and every asset, address and figure in the labs are made-up teaching data.
 
 - FBI, [TRITON Malware Remains Threat to Global Critical Infrastructure Industrial Control Systems (ICS), PIN 20220324-001](https://www.ic3.gov/CSA/2022/220325.pdf) (March 24, 2022): the June and August 2017 attacks on a Middle East petrochemical facility's Triconex safety controllers, the IT-to-OT path, the safe-state shutdown caused by bugs in the malware, the attribution to TsNIIKhM, and the mitigations including unidirectional gateways, key switch change management and isolated safety networks.
-- CISA (NCCIC), [MAR-17-352-01 HatMan: Safety System Targeted Malware](https://www.cisa.gov/sites/default/files/documents/MAR-17-352-01%20HatMan%E2%80%94Safety%20System%20Targeted%20Malware_S508C.pdf) (December 18, 2017, original version): the TriStation protocol without authentication or encryption, the RUN and PROGRAM key switch, isolated safety networks using zones and conduits as defined in IEC 62443, and engineering workstations connected only to the safety network. The later Update B could not be fetched.
+- CISA (NCCIC), [MAR-17-352-01 HatMan: Safety System Targeted Malware](https://www.cisa.gov/sites/default/files/documents/MAR-17-352-01%20HatMan%E2%80%94Safety%20System%20Targeted%20Malware_S508C.pdf) (December 18, 2017, original version): the TriStation protocol without authentication or encryption, an operator alarm whenever the Tricon key switch is in Program mode, isolated safety networks using zones and conduits as defined in IEC 62443, and engineering workstations connected only to the safety network. The later Update B could not be fetched.
 - NIST, [SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r3/final) (September 2023): the OT definition and scope, integrity and availability ahead of confidentiality, PLC, HMI, SCADA and SIS descriptions, the IT and OT differences (rebooting usually not acceptable, updates needing testing, 10 to 15 year lifetimes, single-vendor support), DMZ architecture and unidirectional gateways, and the Purdue model figure. The CSRC page shows a planning note of September 21, 2026: an initial public draft of Revision 4 is open for comments until November 30, 2026. Appendix E.2.2 and E.2.3 cover passive and active scanning.
 - NIST, [SP 800-82 Rev. 4 (Initial Public Draft), Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r4/ipd) (September 21, 2026): the draft that will replace Revision 3; comments due November 30, 2026.
 - Modbus Organization, [MODBUS Application Protocol Specification V1.1b3](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf) (April 26, 2012): function codes 1, 3, 5, 6, 15 and 16, coils and holding registers, exception responses with the top bit of the function code set, and exception code 1, Illegal Function.

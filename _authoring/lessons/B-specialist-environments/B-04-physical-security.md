@@ -79,7 +79,7 @@ The block writes the May 6 badge log, the door controller log and `tailgate.py`,
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Make the physical lab folder ~/mBlab/physical and move into it
 mkdir -p ~/mBlab/physical && cd ~/mBlab/physical
@@ -189,7 +189,7 @@ D2 already has two doors, an airlock that keeps warm air out of the cold hall. O
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the physical lab folder ~/mBlab/physical
 cd ~/mBlab/physical
@@ -254,7 +254,7 @@ At 02:10 UTC on May 9, 2027 (FAKE), the grid failed. The generator failed its fi
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the physical lab folder ~/mBlab/physical
 cd ~/mBlab/physical
@@ -364,7 +364,7 @@ The power cut showed that an alarm is only as good as the path that carries it. 
 
 ### A real carrier outage
 
-On February 22, 2024, AT&T Mobility had a nationwide outage. The FCC's Public Safety and Homeland Security Bureau reported on it in July 2024. As quoted by trade press (the FCC's PDF and pages could not be opened again on November 14, 2026): a misconfigured network element was added during a routine night maintenance window, and about three minutes later, around 2:45 a.m. Central time, all voice and 5G data service for AT&T wireless customers was unavailable. It affected more than 125 million devices, blocked more than 92 million voice calls and prevented more than 25,000 calls from reaching 911. Full restoration took at least 12 hours. FirstNet, the first-responder network, was restored first, by about 5:00 a.m. The report found that the change did not follow AT&T's procedures, which require peer review, that post-installation testing should have caught the error, and that safeguards and controls over approving changes to the core network were insufficient.
+On February 22, 2024, AT&T Mobility had a nationwide outage. The FCC's Public Safety and Homeland Security Bureau reported on it on July 22, 2024: a misconfigured network element was added during a routine night maintenance window, and about three minutes later, around 2:45 a.m. Central time, all voice and 5G data service for AT&T wireless customers was unavailable. It affected more than 125 million devices, blocked more than 92 million voice calls and prevented more than 25,000 calls from reaching 911. Full restoration took at least 12 hours. FirstNet, the first-responder network, was restored first, by about 5:00 a.m. The report found that the change did not follow AT&T's procedures, which require peer review, that post-installation testing should have caught the error, and that safeguards and controls over approving changes to the core network were insufficient.
 
 On the carrier's side, this is change control with peer review and testing. On the customer's side, it is a dependency question: a site whose fiber, cellular backup, alarm dialer and staff phones all ran on that carrier lost all of them at once. Two links from one carrier are redundancy against a cut cable, not against the carrier.
 
@@ -385,7 +385,7 @@ Diversity is harder than a second contract. A cellular plan can be resold on the
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the physical lab folder ~/mBlab/physical
 cd ~/mBlab/physical
@@ -503,7 +503,7 @@ v2 changes four things: the cellular router moves to carrier B, it moves onto th
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the physical lab folder ~/mBlab/physical
 cd ~/mBlab/physical
@@ -583,7 +583,7 @@ Do: suppose the generator takes 40 minutes to start instead of 22. Rebuild the t
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the physical lab folder ~/mBlab/physical
 cd ~/mBlab/physical
@@ -621,7 +621,7 @@ Do: a storm cuts the street duct and the grid at the same time. Fail both in eac
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the physical lab folder ~/mBlab/physical
 cd ~/mBlab/physical
@@ -656,7 +656,7 @@ Do: Polar Facilities proposes v3: v2, but with "carrier B" bought from a reselle
 (
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
-# Use the plain C locale for stable output and show every time in UTC
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
 export LC_ALL=C TZ=UTC
 # Work in the physical lab folder ~/mBlab/physical
 cd ~/mBlab/physical
@@ -738,13 +738,11 @@ If it differs: if your finding states as fact who walked in behind kokafor, rere
 
 ## Sources and further reading
 
-Sources checked November 14, 2026 (UTC). Northstar, Northstar Cold Store, Polar Facilities and every person, log, reading and carrier in the labs are made-up teaching data.
+Sources checked November 14, 2026 (UTC) and rechecked November 20, 2026 (Module B review; the FCC report now opens, so the two trade-press summaries that could not be opened again were dropped). Northstar, Northstar Cold Store, Polar Facilities and every person, log, reading and carrier in the labs are made-up teaching data.
 
 - National Energy System Operator (NESO), [NESO publishes final report from the review into the North Hyde Substation outage](https://www.neso.energy/national-energy-system-operator-publishes-final-report-review-north-hyde-substation-outage) (July 2, 2025) and the [North Hyde Review Final Report](https://www.neso.energy/document/363891/download) (June 30, 2025): the 23:21 trip, the bushing failure most likely from moisture, the July 2018 oil sample, 71,655 customers, Heathrow's three supply points, closure at 01:11 on March 21, airfield generators for runways and safety systems, the 10 to 12 hour manual reconfiguration, and the 12 recommendations.
-- FCC Public Safety and Homeland Security Bureau, [February 22, 2024 AT&T Mobility Network Outage Report and Findings](https://docs.fcc.gov/public/attachments/DOC-404150A1.pdf) (July 2024): the primary report. The PDF and the FCC's pages still could not be opened on November 14, 2026; the figures above come from the summaries below and should be checked against it.
+- FCC Public Safety and Homeland Security Bureau, [February 22, 2024 AT&T Mobility Network Outage Report and Findings](https://docs.fcc.gov/public/attachments/DOC-404150A1.pdf) (July 22, 2024): the primary report, read November 20, 2026: the misconfigured network element placed into production at 2:42 a.m. in a routine night maintenance window, the outage from 2:45 a.m. Central, more than 125 million devices, more than 92 million blocked calls and more than 25,000 calls to 911, FirstNet infrastructure restored by 5:00 a.m., at least 12 hours to full restoration, and the missing peer review, testing and change-approval safeguards.
 - Dan Robinson, The Register, [Failure to follow proper procedures caused US-wide AT&T outage, FCC says](https://www.theregister.com/2024/07/23/atandt_outage_fcc_report) (July 23, 2024): the misconfigured element added in a night maintenance window, start at 2:45 a.m. CST three minutes later, post-installation testing, missing peer review, insufficient safeguards and controls over approving core network changes, FirstNet restored by 5:00 a.m., at least 12 hours to full restoration.
-- Urgent Communications, [FCC report outlines cause of AT&T's February outage, impact on FirstNet](https://urgentcomm.com/public-safety/fcc-report-outlines-cause-of-at-t-s-february-outage-impact-on-firstnet) (July 2024): quotes from the report, including 125 million devices, 92 million blocked calls and 25,000 calls that did not reach 911.
-- Fierce Network, [FCC says this is what caused AT&T's big outage in February](https://www.fierce-network.com/wireless/fcc-reports-atts-nationwide-outage-february) (2024): quotes the report that all voice and 5G data services for AT&T wireless customers were unavailable, and the change made at 2:42 a.m.
 - Benton Institute, [February 22, 2024 AT&T Mobility Network Outage Report and Findings](https://benton.org/headlines/february-22-2024-att-mobility-network-outage-report-and-findings) (July 23, 2024): summary of the report and the link to the FCC PDF.
 - NIST, SP 800-53 Rev. 5.2.0 controls, read from the OSCAL catalog in [usnistgov/oscal-content](https://github.com/usnistgov/oscal-content) v1.6.0: PE-3 Physical Access Control and PE-3(8) Access Control Vestibules (the discussion names piggybacking and tailgating), PE-6 Monitoring Physical Access (its discussion lists out-of-sequence accesses), PE-11 Emergency Power and PE-11(1), PE-13 Fire Protection, PE-14 Environmental Controls and PE-14(2) Monitoring with Alarms and Notifications, PE-15 Water Damage Protection, CP-8 Telecommunications Services with CP-8(2), CP-8(3) and CP-8(4).
 - Graphviz, [plain output format](https://graphviz.org/docs/outputs/plain/): one node line per node and one edge line per edge, used to count the rendered graph.

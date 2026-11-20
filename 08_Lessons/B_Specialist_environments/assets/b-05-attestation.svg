@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="520" viewBox="0 0 940 520" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How the verifier decides, from the two attestation worked examples. The verifier sends a fresh nonce. The TPM signs PCRs 0 and 4 and the nonce with an attestation key that never leaves it: the quote. The machine also sends its event log, a plain file. The verifier checks the quote with its own nonce (rc 0; yesterday's nonce gives rc 1), replays the log and compares the result with each quoted PCR, then compares each logged component with the known-good reference. First boot: PCR 0 16c14d4c... and PCR 4 bb923b05... both MATCH and every component is in the reference: TRUSTED. Second boot with a debug boot loader: PCR 4 is dc1b7ff9...; the honest log replays to it and names nsb-boot-1.4.efi as differing from the reference: NOT TRUSTED. The same log edited to show the known-good digest replays to bb923b05..., which no longer matches the quoted dc1b7ff9...: MISMATCH, NOT TRUSTED</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="520" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">What the verifier checks, and the two worked-example boots (swtpm, FAKE)</text>
+<rect x="20" y="60" width="200" height="80" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="120.0" y="96.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">verifier</text>
+<text x="120.0" y="114.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">sends a fresh nonce</text>
+<rect x="300" y="60" width="300" height="80" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="450.0" y="87.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">TPM quote</text>
+<text x="450.0" y="105.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">signs PCR 0, PCR 4 and the nonce</text>
+<text x="450.0" y="123.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">with the attestation key</text>
+<rect x="680" y="60" width="240" height="80" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="800.0" y="87.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">event log</text>
+<text x="800.0" y="105.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">a plain file the machine</text>
+<text x="800.0" y="123.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">sends with the quote</text>
+<line x1="220" y1="100" x2="298" y2="100" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="170" width="290" height="64" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="165.0" y="198.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">1. signature and nonce</text>
+<text x="165.0" y="216.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">fresh nonce rc 0; yesterday's rc 1</text>
+<rect x="325" y="170" width="290" height="64" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="470.0" y="198.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">2. replay the log</text>
+<text x="470.0" y="216.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">must equal each quoted PCR</text>
+<rect x="630" y="170" width="290" height="64" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="775.0" y="198.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">3. each component</text>
+<text x="775.0" y="216.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">must be in the reference</text>
+<line x1="400" y1="140" x2="165" y2="168" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="500" y1="140" x2="460" y2="168" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="800" y1="140" x2="480" y2="168" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="800" y1="140" x2="775" y2="168" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="260" width="900" height="70" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="40" y="286" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">boot 1</text>
+<text x="130" y="286" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">PCR 0 16c14d4c... MATCH   PCR 4 bb923b05... MATCH</text>
+<text x="130" y="312" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">every component in the reference  -&gt;  TRUSTED</text>
+<rect x="20" y="345" width="900" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="40" y="371" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">boot 2</text>
+<text x="130" y="371" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">PCR 4 dc1b7ff9..., honest log replays to it: MATCH</text>
+<text x="130" y="397" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">PROBLEM: nsb-boot-1.4.efi differs from the reference  -&gt;  NOT TRUSTED</text>
+<rect x="20" y="430" width="900" height="70" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="40" y="456" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">boot 2,</text>
+<text x="40" y="476" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">log edited</text>
+<text x="130" y="456" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">log replays to bb923b05..., quote says dc1b7ff9...: MISMATCH</text>
+<text x="130" y="482" font-size="13" text-anchor="start" font-weight="normal" fill="#1d2939">editing the log cannot hide the change  -&gt;  NOT TRUSTED</text>
+</svg>
