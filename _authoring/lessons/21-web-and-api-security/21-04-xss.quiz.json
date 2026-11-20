@@ -9,7 +9,7 @@
           "Stored XSS needs no victim action",
           "Stored XSS can't be logged by the server",
           "Reflected XSS only works in old browsers",
-          "The notes page has no CSP header at all"
+          "Stored XSS runs only for administrators"
         ],
         "answer": 0,
         "explanation": "Everyone who opens the notes page runs it; a reflected payload needs a crafted link."

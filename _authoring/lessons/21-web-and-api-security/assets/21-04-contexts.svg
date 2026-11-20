@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="400" viewBox="0 0 940 400" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The search term lands inside the image's quoted src attribute. The attribute payload is x quote onerror equals document.title=document.domain;//. Mode none and mode naive leave the quote alone, so it closes src and onerror becomes a real attribute: Firefox sets the title to 127.0.0.1. Mode encode uses html.escape with quote=True, so the quote becomes &amp;quot; and the whole payload stays inside src as a strange filename; the title stays Northstar search. Mode csp sends no encoding but Content-Security-Policy script-src 'self': Firefox refuses the inline handler and script, but the injected marker element is still in the page</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="400" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">One search term, one quoted attribute: what each output mode built</text>
+<text x="470" y="62" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939" font-family="Consolas, Courier New, monospace">payload: x" onerror<tspan>=</tspan>"document.title<tspan>=</tspan>document.domain;//</text>
+<rect x="20" y="84" width="120" height="76" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="80.0" y="118.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">mode</text>
+<text x="80.0" y="136.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">naive</text>
+<rect x="150" y="84" width="560" height="76" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="430" y="114" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">src<tspan>=</tspan>"/icons/x" onerror<tspan>=</tspan>"document.title<tspan>=</tspan>...;//.png"</text>
+<text x="430" y="138" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">quote closes src; onerror runs</text>
+<rect x="720" y="84" width="200" height="76" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="820.0" y="127.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">title=127.0.0.1</text>
+<rect x="20" y="176" width="120" height="76" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="80.0" y="210.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">mode</text>
+<text x="80.0" y="228.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">encode</text>
+<rect x="150" y="176" width="560" height="76" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="430" y="206" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">src<tspan>=</tspan>"/icons/x&amp;quot; onerror<tspan>=</tspan>&amp;quot;document.title<tspan>=</tspan>...;//.png"</text>
+<text x="430" y="230" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">quote stays inside src</text>
+<rect x="720" y="176" width="200" height="76" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="820.0" y="219.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">title=Northstar search</text>
+<rect x="20" y="268" width="120" height="76" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="80.0" y="302.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">mode</text>
+<text x="80.0" y="320.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">csp</text>
+<rect x="150" y="268" width="560" height="76" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="430" y="298" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">no encoding; script-src 'self' header</text>
+<text x="430" y="322" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">inline handler and script refused</text>
+<rect x="720" y="268" width="200" height="76" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="820.0" y="311.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">markup still injected</text>
+<text x="470" y="366" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Encode for the exact context, on output. CSP is the second layer: it stopped the script, not the injection.</text>
+<text x="470" y="386" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Mode none behaves like naive here: the quote passes through either way.</text>
+</svg>

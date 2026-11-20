@@ -132,7 +132,7 @@
     "Part 2: Run the breadth check on the service as found": [
       {
         "type": "fill",
-        "prompt": "How many checks fail?",
+        "prompt": "In the course's run, how many checks fail?",
         "accepted": [
           "10 of 16",
           "10"

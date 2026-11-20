@@ -361,6 +361,10 @@ Fourteen of sixteen checks pass, including jlee's route. The two failures are bo
 
 The fix for this one is to route the old handler through `reply()` and after the session check. The fix for the class of problem is to put the breadth check in the pipeline as a security gate, and to make the route list come from the code or the inventory, so a new route can't be added without being checked. For manual and automated testing as a discipline, see [Manual and automated testing](lesson:test-methods).
 
+The picture shows where each control lives in the fixed service, and the breadth check's result.
+
+![Inside the fixed service, each GET request gets a correlation ID and then takes one of three paths. /health answers through reply(), which adds the four security headers, and needs no session. The older /api/export/status handler builds its own response before the session check, so it skips both the headers in reply() and the session check. Every other route checks the session, answering 401 without one, and replies through reply(). The breadth check ran four checks on four routes: 14 of 16 passed, and the two failures, headers and auth, were both on /api/export/status](assets/21-09-breadth.svg)
+
 ### Check your understanding
 
 4. jlee's header test on `/api/records/8` passed. What was wrong with concluding that the service sends security headers?
@@ -571,7 +575,7 @@ If it differs: if your fix says "add the four headers to `/api/export/status`", 
 
 ## Sources and further reading
 
-Sources and facts checked as of November 13, 2026.
+Sources and facts checked as of November 19, 2026.
 
 - U.S. Government Accountability Office, [Data Protection: Actions Taken by Equifax and Federal Agencies in Response to the 2017 Breach (GAO-18-559)](https://www.gao.gov/assets/gao-18-559.pdf) (August 2018): the dispute portal and Apache Struts, about 9,000 queries over about 76 days, the inspection certificate expired about 10 months before the breach, detection after it was replaced, the missed scan, and at least 145.5 million people affected.
 - OWASP Cheat Sheet Series, [Error Handling Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html): errors as reconnaissance, generic responses, server-side logging and a global handler.

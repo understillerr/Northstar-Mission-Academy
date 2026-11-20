@@ -9,7 +9,7 @@
           "That the amount is positive",
           "That the giver is signed in",
           "That the gift is in rows",
-          "That the allowance resets daily"
+          "That the request is a POST"
         ],
         "answer": 0,
         "explanation": "The code only checked the upper bound."
@@ -45,7 +45,7 @@
           "The check and the change happen in one statement",
           "UPDATE statements are faster than SELECT",
           "SELECT can't read the used column",
-          "The WHERE clause locks the whole database file"
+          "SELECT statements always return stale data"
         ],
         "answer": 0,
         "explanation": "No other request can change used in between."

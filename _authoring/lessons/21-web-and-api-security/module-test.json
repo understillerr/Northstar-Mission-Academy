@@ -58,7 +58,7 @@
       "prompt": "Why don't random UUIDs fix an IDOR?",
       "options": [
         "Anyone holding the ID still gets the record",
-        "UUIDs are too long to guess or type",
+        "UUIDs can't be used in URLs",
         "The server can't look UUIDs up",
         "UUIDs change on every request"
       ],
@@ -123,7 +123,7 @@
       "prompt": "Why must an SSRF allowlist also refuse redirects?",
       "options": [
         "Redirects slow every import down",
-        "Redirects change the HTTP method",
+        "Redirects can't carry query strings",
         "Browsers already block redirects",
         "An approved host can redirect the fetch inward"
       ],

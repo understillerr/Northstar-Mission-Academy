@@ -8,7 +8,7 @@
         "options": [
           "Version 2 strips every dot from upload names",
           "The upload folder is read-only to the service",
-          "Files with .. in the name are never written",
+          "Version 2 refuses any name that contains a slash",
           "The user's name was thrown away; only the extension was used"
         ],
         "answer": 3,
@@ -132,7 +132,7 @@
       },
       {
         "type": "fill",
-        "prompt": "How many hexadecimal characters are in the stored name?",
+        "prompt": "In the course's run, how many hexadecimal characters are in the stored name?",
         "accepted": [
           "12",
           "twelve"
@@ -179,7 +179,7 @@
       },
       {
         "type": "fill",
-        "prompt": "How many bytes long is marker.pickle?",
+        "prompt": "In the course's run, how many bytes long is marker.pickle?",
         "accepted": [
           "106",
           "106 bytes"
@@ -207,7 +207,7 @@
           "CWE-502, deserialization",
           "CWE-79, cross-site scripting",
           "CWE-22, path traversal",
-          "CWE-121, stack overflow"
+          "CWE-121, stack-based buffer overflow"
         ],
         "answer": 2,
         "explanation": "Anyone who reaches the endpoint can read files."

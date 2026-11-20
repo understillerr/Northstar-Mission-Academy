@@ -97,7 +97,7 @@
           "API1 is which objects; API5 is which operations",
           "API1 is reads; API5 is writes",
           "API1 is REST; API5 is GraphQL",
-          "API1 is users; API5 is administrators"
+          "API1 is mobile; API5 is web"
         ],
         "answer": 0,
         "explanation": "mpatel reading dana's record versus a researcher calling the admin users function."

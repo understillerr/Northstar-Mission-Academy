@@ -284,6 +284,10 @@ If a block shows `OSError: [Errno 98] Address already in use`, an app from an ea
 
 Note what the matrix proves and what it doesn't. It proves the API enforces this policy for these four users and six targets. It doesn't prove the policy is right; that's dana's decision. And it covers only the targets listed. A new endpoint added next month needs its own row in the expected matrix, or it's untested.
 
+The picture shows the three questions version 2 asks of every signed-in request, and what each refusal looks like.
+
+![How version 2 of the record API decides a signed-in request. The user comes from the session and the target from the server's own data. A record read goes through can_read: the owner, or a lead in the record's group; otherwise 404, the same as a record that doesn't exist. The admin users function needs the admin role; otherwise 403. A group listing must name the user's own group; otherwise 403. Every refusal writes a DENY line with the user and the target. Version 1 skipped all three checks and broke the policy in 16 of 24 cells; version 2 broke it in none](assets/21-03-checks.svg)
+
 ### Check your understanding
 
 1. jdoe is an administrator. Why does the expected matrix deny him every research record, and which kind of authorization does that test?
@@ -496,7 +500,7 @@ If it differs: if your note only says the test passed, add the limits. Name the 
 
 ## Sources and further reading
 
-Sources and facts checked as of November 13, 2026.
+Sources and facts checked as of November 19, 2026.
 
 - Brian Krebs, [First American Financial Corp. Leaked Hundreds of Millions of Title Insurance Records](https://krebsonsecurity.com/2019/05/first-american-financial-corp-leaked-hundreds-of-millions-of-title-insurance-records/) (KrebsOnSecurity, May 24, 2019): about 885 million files, sequential document numbers, no authentication, documents back to 2003.
 - U.S. Securities and Exchange Commission, [SEC Charges Issuer With Cybersecurity Disclosure Controls Failures](https://www.sec.gov/newsroom/press-releases/2021-102) (press release 2021-102, June 15, 2021): over 800 million images, the flaw known internally months earlier, Rule 13a-15(a) and the $487,616 penalty.

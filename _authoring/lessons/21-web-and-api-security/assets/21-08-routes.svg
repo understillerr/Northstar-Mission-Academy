@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="420" viewBox="0 0 940 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The record API as found and as fixed, route by route, as the lesson's worked examples ran them with mpatel's session. GET /api/v2/records/7 is refused with not found in both. GET /api/v1/records/7 returned dana's record when found; fixed, it answers 410 Gone with v1 is retired, use /api/v2, and a Sunset header. GET /api/internal/debug handed out a database name and a fake export token when found; fixed, the route is gone. GET /api/v2/profile returned the password hash and role when found; fixed, it returns only display_name and email. A PATCH that also sets role to admin made mpatel an administrator when found; fixed, it is refused with fields not writable: role</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="420" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Found versus fixed: every route decides what goes out and what comes in</text>
+<text x="250" y="64" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">request (mpatel's session)</text>
+<text x="560" y="64" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">as found :21801</text>
+<text x="800" y="64" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">fixed :21802</text>
+<rect x="100" y="76" width="300" height="50" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="250.0" y="106.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">GET /api/v2/records/7</text>
+<rect x="460" y="76" width="200" height="50" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="560.0" y="106.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">not found</text>
+<rect x="700" y="76" width="200" height="50" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="800.0" y="106.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">not found</text>
+<rect x="100" y="136" width="300" height="50" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="250.0" y="166.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">GET /api/v1/records/7</text>
+<rect x="460" y="136" width="200" height="50" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="560.0" y="166.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">dana's record</text>
+<rect x="700" y="136" width="200" height="50" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="800.0" y="166.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">410 Gone + Sunset</text>
+<rect x="100" y="196" width="300" height="50" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="250.0" y="226.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">GET /api/internal/debug</text>
+<rect x="460" y="196" width="200" height="50" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="560.0" y="226.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">database, export token</text>
+<rect x="700" y="196" width="200" height="50" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="800.0" y="226.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">not found</text>
+<rect x="100" y="256" width="300" height="50" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="250.0" y="286.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">GET /api/v2/profile</text>
+<rect x="460" y="256" width="200" height="50" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="560.0" y="286.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">role, password_hash too</text>
+<rect x="700" y="256" width="200" height="50" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="800.0" y="286.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">display_name, email</text>
+<rect x="100" y="316" width="300" height="50" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="250.0" y="346.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">PATCH profile, "role": "admin"</text>
+<rect x="460" y="316" width="200" height="50" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="560.0" y="346.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">role: admin (accepted)</text>
+<rect x="700" y="316" width="200" height="50" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="800.0" y="346.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">not writable: role</text>
+<text x="470" y="394" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Retire old versions on purpose, choose the properties you return, and refuse fields a client may not set.</text>
+</svg>

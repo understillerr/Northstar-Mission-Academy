@@ -288,6 +288,10 @@ kill $FOUND $FIXED; wait 2>/dev/null
 
 The service as found returned the password hash, a fake value here, and accepted the role change: mpatel is now an administrator because she asked. The fixed service returned only `display_name` and `email`, and refused the update with the names of the fields that aren't writable. Refusing, rather than silently dropping unknown fields, tells an honest client its request didn't do what it expected, and makes the attempt visible as a 400 in a real server's access log (this teaching app turns its own request logging off). The fix checks only which fields arrive, not their values: it would still store a `display_name` that is a number or a megabyte long, it accepts a body whatever its `Content-Type` says (curl's `--data` labels it as a form), and a body that isn't valid JSON makes the handler fail with a traceback in the app's terminal. A real handler also checks each value's type and length, as the careful consumer later in this lesson does, and refuses a body that isn't labeled `application/json` with `415 Unsupported Media Type`.
 
+The picture lines up every request the two worked examples sent, as found and as fixed.
+
+![The record API as found and as fixed, route by route, as the lesson's worked examples ran them with mpatel's session. GET /api/v2/records/7 is refused with not found in both. GET /api/v1/records/7 returned dana's record when found; fixed, it answers 410 Gone with v1 is retired, use /api/v2, and a Sunset header. GET /api/internal/debug handed out a database name and a fake export token when found; fixed, the route is gone. GET /api/v2/profile returned the password hash and role when found; fixed, it returns only display_name and email. A PATCH that also sets role to admin made mpatel an administrator when found; fixed, it is refused with fields not writable: role](assets/21-08-routes.svg)
+
 ### GraphQL
 
 **GraphQL** is a query language for APIs, and a server runtime for it, in which the client sends a query describing exactly which fields and nested objects it wants, usually to a single endpoint. That flexibility moves decisions from the server's design to the client's query. OWASP's GraphQL Cheat Sheet lists what follows from it: limit query depth and amount, because nested queries can multiply work; consider query cost analysis; disable introspection, the built-in schema listing, in production; enforce authorization on every field and object, in resolvers (the server functions that fetch each field's data), not only at the endpoint; and limit batching, where one request carries many operations and can brute-force or enumerate past request-counting rate limits.
@@ -757,7 +761,7 @@ If it differs: if the first two commands print nothing, `inventory.py` or `acces
 
 ## Sources and further reading
 
-Sources and facts checked as of November 13, 2026.
+Sources and facts checked as of November 19, 2026.
 
 - T-Mobile US, Inc., [Form 8-K](https://www.sec.gov/Archives/edgar/data/1283699/000119312523010949/d641142d8k.htm) (January 19, 2023): data obtained through a single API, identified January 5, 2023, starting around November 25, 2022, about 37 million accounts, the data fields and the containment.
 - OWASP, [API Security Top 10 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/): the ten categories; [API3:2023](https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/) (excessive data exposure and mass assignment merged, choosing properties); [API9:2023](https://api-security.owasp.org/editions/2023/en/0xa9-improper-inventory-management/) (old versions, documentation, retirement plans, inventory); [API10:2023](https://api-security.owasp.org/editions/2023/en/0xaa-unsafe-consumption-of-apis/) (trusting third-party data, validation, redirects, timeouts and limits).

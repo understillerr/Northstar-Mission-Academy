@@ -31,8 +31,8 @@
         "prompt": "Which Burp Suite Community tools match intercept, repeat and compare?",
         "options": [
           "Proxy intercept, Repeater, Comparer",
-          "Spider, Intruder, Decoder",
-          "Scanner, Sequencer, Logger",
+          "Target, Intruder, Decoder",
+          "Inspector, Sequencer, Logger",
           "Proxy history, Intruder, Organizer"
         ],
         "answer": 0,

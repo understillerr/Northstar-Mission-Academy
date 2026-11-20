@@ -263,6 +263,10 @@ used/limit: dana=0/550 mpatel=0/450 tgray=500/500
 
 The negative gift was refused; the genuine 50-row gift worked, moving dana to 550 and mpatel to 450. Of ten simultaneous exports, exactly five succeeded and five were refused with `allowance used up`, and the stored total is 500, matching what was exported. Testing a limit means testing it like this, with concurrent requests. A test that sends ten requests one after another would have passed version 1.
 
+The picture lays the ten simultaneous exports side by side for both versions.
+
+![Ten simultaneous 100-row exports as tgray against a 500-row allowance. In version 1 every request reads used = 0, passes the check, spends 1.5 seconds writing the export file, then writes used = 0 + 100: ten exports succeed, 1,000 rows leave, and the stored total says 100 of 500, a lost update. In version 2 each request runs one conditional UPDATE that adds the rows only if used + rows stays within the limit: the first five change one row each and succeed, the last five change none and are refused with allowance used up, and the stored total is 500 of 500](assets/21-07-race.svg)
+
 ### Check your understanding
 
 1. mpatel's minus 300 gift passed version 1's check. Which assumption in dana's rule did the code never enforce, and what else in the transfer should the server check?
@@ -463,7 +467,7 @@ If it differs: if a question asks how to implement something, rewrite it as a qu
 
 ## Sources and further reading
 
-Sources and facts checked as of November 13, 2026.
+Sources and facts checked as of November 19, 2026.
 
 - Egor Homakov, [Hacking Starbucks for unlimited coffee](https://sakurity.com/blog/2015/05/21/starbucks.html) (Sakurity, May 21, 2015): the two-step transfer, simultaneous confirmations from two sessions, $15 becoming $20, and the reporting timeline.
 - MITRE, [CWE-367: Time-of-check Time-of-use (TOCTOU) Race Condition](https://cwe.mitre.org/data/definitions/367.html) and [CWE-840: Business Logic Errors](https://cwe.mitre.org/data/definitions/840.html).

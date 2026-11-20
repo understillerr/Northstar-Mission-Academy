@@ -71,7 +71,7 @@
         "prompt": "Why is it refused even with a valid cookie?",
         "options": [
           "The cookie belongs to the wrong user",
-          "curl isn't a real browser",
+          "The server refuses every curl request",
           "The request lacks the session's token",
           "SameSite=Lax dropped the cookie"
         ],
@@ -148,7 +148,7 @@
         "type": "choice",
         "prompt": "Why not fix it by blocking 127.0.0.1?",
         "options": [
-          "127.0.0.1 is needed by the partner",
+          "127.0.0.1 can't be written in a URL",
           "Blocking breaks the file:// scheme",
           "Blocklists are slower than allowlists",
           "127.1 and 2130706433 still got through"
@@ -161,7 +161,7 @@
         "prompt": "Why connect to the address you checked?",
         "options": [
           "DNS can change between check and connection",
-          "It is faster than resolving twice",
+          "urllib can't open host names",
           "The partner only accepts IP addresses",
           "Redirects need a fixed address"
         ],

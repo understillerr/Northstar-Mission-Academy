@@ -256,6 +256,10 @@ The extension check is a business rule, not a content check. A file named `.csv`
 
 Version 2 is a teaching fix, not a finished one. It names files from a hash of their content, so identical uploads share one stored file and anyone who has a copy of a file can work out its stored name; the cheat sheet asks for a random generated name, such as a UUID (a random 128-bit identifier), with the user's original name kept only as data. It also has no size limit (it reads the whole body into memory), no filename length limit and no sign-in or authorization check on upload or download, all of which the cheat sheet lists. A real service needs all of them.
 
+The picture follows each filename from the request to the disk in both versions.
+
+![How each version of the file service turns a user's filename into a path. Version 1 joins uploads with the name as given: report.csv lands in uploads, but ../escaped.txt lands outside it as escaped.txt, and a download of ../config/settings.ini or of the file's absolute path returns the fake export token. Version 2 keeps only the suffix, checks it against .csv and .txt, and stores the file under the first 12 hex characters of its SHA-256, 37e56d087784.csv, so the user's name never reaches the disk; downloads resolve the path and refuse anything outside uploads with not found, and files are served as text/plain with attachment and nosniff](assets/21-06-paths.svg)
+
 ### Worked example: retest the fix by behavior
 
 In [Exceptions, retesting and closure](../18_Vulnerability_management/18-05_remediation-closure.md) (Lesson 18.5), a fix counted as verified only when the same harmless check that showed the flaw stopped showing it, run before and after the change. This example runs that lesson's `fixcheck.py`, copied unchanged, against both versions of this service. It asks `/download` for `../canary.txt`, the same kind of `../` request as the download worked example, aimed at a canary file: a file the block creates next to `uploads`, outside it, holding a made-up marker and nothing else. The check talks only to `127.0.0.1` and prints VULNERABLE (HTTP 200 with the marker), FIXED (a 4xx refusal without it) or INCONCLUSIVE (anything else, including no answer), with exit status 1, 0 or 2.
@@ -638,7 +642,7 @@ If it differs: if your replacement is "sign the pickle" or "restrict the classes
 
 ## Sources and further reading
 
-Sources and facts checked as of November 13, 2026.
+Sources and facts checked as of November 19, 2026.
 
 - CISA and FBI, [#StopRansomware: CL0P Ransomware Gang Exploits CVE-2023-34362 MOVEit Vulnerability (AA23-158A)](https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-158a): Cl0p's GoAnywhere campaign from late January 2023 and its claim of about 130 victims in 10 days.
 - NIST NVD, [CVE-2023-0669 record (API)](https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2023-0669): pre-authentication command injection in the License Response Servlet through deserialization of an attacker-controlled object, fixed in 7.1.2; published February 6, 2023; added to KEV February 10, 2023.

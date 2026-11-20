@@ -12,7 +12,7 @@ Neither site had a bug in its login or its encryption. The browser had a rule th
 
 - Recall requests, responses, headers and cookies from [HTTP and the web](../05_Core_network_services/05-03_http.md) (Lesson 5.3), including the `HttpOnly` attribute and why a session ID is as good as a password while it lasts.
 - Recall sessions from [Sessions and logout](../10_Identity_and_access/10-03_sessions.md) (Lesson 10.3) and session hijacking from [Session theft and network interception](../12_Threats_attacks_and_threat_modeling/12-03_session-theft.md) (Lesson 12.3).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. The three `sop_lab.py` runs in the first concept section also need Firefox ESR (Mozilla's Extended Support Release), geckodriver and Selenium, and Lessons 21.2 and 21.8 use mitmproxy and graphql-core. Install them once with the fences below. Tested on Kali Rolling with Firefox ESR 140.11, Selenium 4.31.1 and Python 3.13.12, and re-run on Ubuntu 24.04 under WSL2 on November 13, 2026 with Firefox ESR 153.6.0esr, Selenium 4.52.0, geckodriver 0.37.1 and Python 3.12.3.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. The three `sop_lab.py` runs in the first concept section also need Firefox ESR (Mozilla's Extended Support Release), geckodriver and Selenium, and Lessons 21.2 and 21.8 use mitmproxy and graphql-core. Install them once with the fences below. Tested on Kali Rolling with Firefox ESR 140.11 and Python 3.13.12, and re-run on Ubuntu 24.04 under WSL2 on November 13, 2026 with Firefox ESR 153.6.0esr, Selenium 4.52.0, geckodriver 0.37.1 and Python 3.12.3.
 
 A word on the tools. Headless means Firefox runs without a window. Selenium is a Python library that drives a real browser from a script, and geckodriver is the small program that passes Selenium's commands on to Firefox. geckodriver 0.37.1 supports Firefox 115 ESR and later.
 
@@ -321,6 +321,10 @@ policy allowlist           page http://127.0.0.1:21103  BLOCKED TypeError: Netwo
 
 The dashboard reads; the other site is blocked. Notice the API still answered both requests. CORS controls who reads in a browser; it isn't access control. A script outside a browser, such as `curl`, ignores CORS completely, so the API must still check the session and whether the user may see record 7. That's the subject of [Broken access control](21-03_broken-access-control.md) (Lesson 21.3).
 
+The picture puts the four runs side by side: what each page could read, and what the API did with every request.
+
+![The four sop_lab.py runs in headless Firefox, after signing in to the record API on port 21102. The dashboard on port 21101 and another page on the same site, port 21103, each fetch record 7 with credentials. With no CORS headers both are BLOCKED. With the reflected Origin and credentials both READ dana's record. With the wildcard and credentials Firefox blocks both. With the exact allowlist and Vary: Origin the dashboard reads and the other page is blocked. In every run the API answered both requests with the cookie sent: the browser blocks the read, not the request](assets/21-01-cors.svg)
+
 ### Check your understanding
 
 1. `https://portal.lab.test/a` and `https://portal.lab.test:443/b` share an origin, but `http://portal.lab.test/a` doesn't. Why does changing only the scheme change two parts of the origin?
@@ -464,7 +468,7 @@ Access-Control-Allow-Origin: https://portal.lab.test.account-verify.example
 Access-Control-Allow-Credentials: true
 ```
 
-Expected: the two CORS headers below. Your shell may also print a job number and process ID when the servers start, and a `Terminated` line afterwards.
+Expected: the two CORS headers shown above. Your shell may also print a job number and process ID when the servers start, and a `Terminated` line afterwards.
 
 If it differs: if nothing prints, the servers didn't start. `can't open file` means `sop_lab.py` is missing; rerun the first `sop_lab.py` block. A traceback ending in `Address already in use` means an earlier `serve` run still holds the ports; wait a minute for it to stop by itself and run the part again. If `kill %1` says there's no such job, you ran the lines in another terminal; the servers stop by themselves after 60 seconds. `--noproxy '*'` keeps curl away from any proxy set in your environment.
 
@@ -577,7 +581,7 @@ If it differs: if your note allows `*`, reflects the request's origin, or lists 
 
 ## Sources and further reading
 
-Sources and facts checked as of November 13, 2026.
+Sources and facts checked as of November 19, 2026.
 
 - James Kettle, PortSwigger Research, [Exploiting CORS misconfigurations for Bitcoins and bounties](https://portswigger.net/research/exploiting-cors-misconfigurations-for-bitcoins-and-bounties) (October 14, 2016): reflected origins as the most common CORS flaw, the exchange's API key endpoint and 20-minute fix, the `null` origin, prefix or suffix matching, and using a victim's browser to reach intranet applications.
 - MDN Web Docs, [Same-origin policy](https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy): the definition of an origin, the example table, and cross-origin writes, embeds and reads.

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="400" viewBox="0 0 940 400" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How version 2 of the record API decides a signed-in request. The user comes from the session and the target from the server's own data. A record read goes through can_read: the owner, or a lead in the record's group; otherwise 404, the same as a record that doesn't exist. The admin users function needs the admin role; otherwise 403. A group listing must name the user's own group; otherwise 403. Every refusal writes a DENY line with the user and the target. Version 1 skipped all three checks and broke the policy in 16 of 24 cells; version 2 broke it in none</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="400" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Version 2: decide from the session and stored data, then log every refusal</text>
+<rect x="20" y="60" width="240" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="140.0" y="82.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">signed-in request</text>
+<text x="140.0" y="100.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">user from the session</text>
+<text x="140.0" y="118.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">target from the path</text>
+<line x1="260" y1="95" x2="300" y2="88" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="300" y="52" width="300" height="72" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="450.0" y="75.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">object: /api/records/N</text>
+<text x="450.0" y="93.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">owner, or lead of</text>
+<text x="450.0" y="111.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">the record's group</text>
+<line x1="600" y1="76" x2="650" y2="76" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<rect x="650" y="56" width="120" height="40" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="710.0" y="81.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">200</text>
+<line x1="600" y1="104" x2="790" y2="104" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="790" y="84" width="130" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="855.0" y="109.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">404 not found</text>
+<line x1="260" y1="95" x2="300" y2="176" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="300" y="140" width="300" height="72" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="450.0" y="172.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">function: /api/admin/users</text>
+<text x="450.0" y="190.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">role is admin</text>
+<line x1="600" y1="164" x2="650" y2="164" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<rect x="650" y="144" width="120" height="40" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="710.0" y="169.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">200</text>
+<line x1="600" y1="192" x2="790" y2="192" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="790" y="172" width="130" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="855.0" y="197.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">403 forbidden</text>
+<line x1="260" y1="95" x2="300" y2="264" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="300" y="228" width="300" height="72" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="450.0" y="251.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">tenant: /api/groups/G/records</text>
+<text x="450.0" y="269.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">G is the user's</text>
+<text x="450.0" y="287.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">own group</text>
+<line x1="600" y1="252" x2="650" y2="252" stroke="#067647" stroke-width="2" marker-end="url(#arg)"/>
+<rect x="650" y="232" width="120" height="40" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="710.0" y="257.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">200</text>
+<line x1="600" y1="280" x2="790" y2="280" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="790" y="260" width="130" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="855.0" y="285.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">403 forbidden</text>
+<rect x="300" y="322" width="620" height="34" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="610" y="344" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">every refusal: DENY user=NAME target, one line in the log</text>
+<text x="20" y="180" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">matrix.py, 4 users x 6 targets:</text>
+<rect x="20" y="194" width="240" height="50" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="140.0" y="215.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">v1: 16 violations</text>
+<text x="140.0" y="233.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">every cell 200</text>
+<rect x="20" y="256" width="240" height="50" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="140.0" y="277.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">v2: 0 violations</text>
+<text x="140.0" y="295.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">16 DENY lines</text>
+<text x="470" y="384" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">A refused record read looks like a missing one, so records in other groups stay hidden.</text>
+</svg>

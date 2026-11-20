@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="420" viewBox="0 0 940 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Ten simultaneous 100-row exports as tgray against a 500-row allowance. In version 1 every request reads used = 0, passes the check, spends 1.5 seconds writing the export file, then writes used = 0 + 100: ten exports succeed, 1,000 rows leave, and the stored total says 100 of 500, a lost update. In version 2 each request runs one conditional UPDATE that adds the rows only if used + rows stays within the limit: the first five change one row each and succeed, the last five change none and are refused with allowance used up, and the stored total is 500 of 500</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="420" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Ten exports at once: check-then-act versus one atomic statement</text>
+<text x="20" y="66" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">version 1: SELECT, check, write the file, UPDATE</text>
+<rect x="20" y="78" width="80" height="92" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="60.0" y="102.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 1</text>
+<text x="60.0" y="120.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">read 0</text>
+<text x="60.0" y="138.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">0+100 ok</text>
+<text x="60.0" y="156.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">write 100</text>
+<rect x="110" y="78" width="80" height="92" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="150.0" y="102.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 2</text>
+<text x="150.0" y="120.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">read 0</text>
+<text x="150.0" y="138.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">0+100 ok</text>
+<text x="150.0" y="156.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">write 100</text>
+<rect x="200" y="78" width="80" height="92" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="240.0" y="102.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 3</text>
+<text x="240.0" y="120.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">read 0</text>
+<text x="240.0" y="138.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">0+100 ok</text>
+<text x="240.0" y="156.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">write 100</text>
+<rect x="290" y="78" width="80" height="92" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="330.0" y="102.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 4</text>
+<text x="330.0" y="120.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">read 0</text>
+<text x="330.0" y="138.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">0+100 ok</text>
+<text x="330.0" y="156.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">write 100</text>
+<rect x="380" y="78" width="80" height="92" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="420.0" y="102.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 5</text>
+<text x="420.0" y="120.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">read 0</text>
+<text x="420.0" y="138.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">0+100 ok</text>
+<text x="420.0" y="156.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">write 100</text>
+<rect x="470" y="78" width="80" height="92" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="510.0" y="102.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 6</text>
+<text x="510.0" y="120.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">read 0</text>
+<text x="510.0" y="138.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">0+100 ok</text>
+<text x="510.0" y="156.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">write 100</text>
+<rect x="560" y="78" width="80" height="92" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="600.0" y="102.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 7</text>
+<text x="600.0" y="120.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">read 0</text>
+<text x="600.0" y="138.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">0+100 ok</text>
+<text x="600.0" y="156.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">write 100</text>
+<rect x="650" y="78" width="80" height="92" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="690.0" y="102.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 8</text>
+<text x="690.0" y="120.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">read 0</text>
+<text x="690.0" y="138.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">0+100 ok</text>
+<text x="690.0" y="156.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">write 100</text>
+<rect x="740" y="78" width="80" height="92" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="780.0" y="102.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 9</text>
+<text x="780.0" y="120.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">read 0</text>
+<text x="780.0" y="138.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">0+100 ok</text>
+<text x="780.0" y="156.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">write 100</text>
+<rect x="830" y="78" width="80" height="92" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="870.0" y="102.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 10</text>
+<text x="870.0" y="120.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">read 0</text>
+<text x="870.0" y="138.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">0+100 ok</text>
+<text x="870.0" y="156.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">write 100</text>
+<rect x="20" y="182" width="900" height="40" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="470" y="207" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">10 exported, 0 refused; rows actually exported: 1000; stored: tgray=100/500</text>
+<text x="20" y="252" font-size="14" text-anchor="start" font-weight="bold" fill="#1d2939">version 2: UPDATE ... SET used = used + ? WHERE ... AND used + ? &lt;= lim</text>
+<rect x="20" y="264" width="80" height="70" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="60.0" y="286.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 1</text>
+<text x="60.0" y="304.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">rowcount 1</text>
+<text x="60.0" y="322.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">200</text>
+<rect x="110" y="264" width="80" height="70" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="150.0" y="286.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 2</text>
+<text x="150.0" y="304.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">rowcount 1</text>
+<text x="150.0" y="322.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">200</text>
+<rect x="200" y="264" width="80" height="70" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="240.0" y="286.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 3</text>
+<text x="240.0" y="304.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">rowcount 1</text>
+<text x="240.0" y="322.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">200</text>
+<rect x="290" y="264" width="80" height="70" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="330.0" y="286.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 4</text>
+<text x="330.0" y="304.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">rowcount 1</text>
+<text x="330.0" y="322.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">200</text>
+<rect x="380" y="264" width="80" height="70" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="420.0" y="286.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 5</text>
+<text x="420.0" y="304.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">rowcount 1</text>
+<text x="420.0" y="322.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">200</text>
+<rect x="470" y="264" width="80" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="510.0" y="286.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 6</text>
+<text x="510.0" y="304.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">rowcount 0</text>
+<text x="510.0" y="322.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">429</text>
+<rect x="560" y="264" width="80" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="600.0" y="286.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 7</text>
+<text x="600.0" y="304.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">rowcount 0</text>
+<text x="600.0" y="322.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">429</text>
+<rect x="650" y="264" width="80" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="690.0" y="286.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 8</text>
+<text x="690.0" y="304.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">rowcount 0</text>
+<text x="690.0" y="322.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">429</text>
+<rect x="740" y="264" width="80" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="780.0" y="286.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 9</text>
+<text x="780.0" y="304.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">rowcount 0</text>
+<text x="780.0" y="322.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">429</text>
+<rect x="830" y="264" width="80" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="870.0" y="286.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">req 10</text>
+<text x="870.0" y="304.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">rowcount 0</text>
+<text x="870.0" y="322.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">429</text>
+<rect x="20" y="346" width="900" height="40" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="470" y="371" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">5 exported, 5 refused; rows actually exported: 500; stored: tgray=500/500</text>
+<text x="470" y="408" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">Version 1 is the course's run and timing-dependent; in version 2 the order varies but the count can't.</text>
+</svg>

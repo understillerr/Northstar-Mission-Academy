@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="420" viewBox="0 0 940 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The four sop_lab.py runs in headless Firefox, after signing in to the record API on port 21102. The dashboard on port 21101 and another page on the same site, port 21103, each fetch record 7 with credentials. With no CORS headers both are BLOCKED. With the reflected Origin and credentials both READ dana's record. With the wildcard and credentials Firefox blocks both. With the exact allowlist and Vary: Origin the dashboard reads and the other page is blocked. In every run the API answered both requests with the cookie sent: the browser blocks the read, not the request</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="420" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Same requests, four CORS policies: what headless Firefox let each page read</text>
+<text x="250" y="70" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">API policy (port 21102)</text>
+<text x="560" y="70" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">dashboard :21101</text>
+<text x="800" y="70" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">other page :21103</text>
+<rect x="100" y="84" width="300" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="250.0" y="108.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">none</text>
+<text x="250.0" y="126.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">no CORS headers</text>
+<rect x="460" y="84" width="200" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="560.0" y="108.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">BLOCKED</text>
+<text x="560.0" y="126.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">NetworkError</text>
+<rect x="700" y="84" width="200" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="800.0" y="108.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">BLOCKED</text>
+<text x="800.0" y="126.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">NetworkError</text>
+<rect x="100" y="150" width="300" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="250.0" y="174.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">reflect-credentials</text>
+<text x="250.0" y="192.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">copies Origin, credentials true</text>
+<rect x="460" y="150" width="200" height="56" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="560.0" y="174.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">READ</text>
+<text x="560.0" y="192.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">record 7, dana</text>
+<rect x="700" y="150" width="200" height="56" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="800.0" y="174.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">READ</text>
+<text x="800.0" y="192.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">record 7, dana</text>
+<rect x="100" y="216" width="300" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="250.0" y="240.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">star-credentials</text>
+<text x="250.0" y="258.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Allow-Origin * with credentials</text>
+<rect x="460" y="216" width="200" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="560.0" y="240.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">BLOCKED</text>
+<text x="560.0" y="258.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">NetworkError</text>
+<rect x="700" y="216" width="200" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="800.0" y="240.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">BLOCKED</text>
+<text x="800.0" y="258.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">NetworkError</text>
+<rect x="100" y="282" width="300" height="56" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="250.0" y="306.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">allowlist</text>
+<text x="250.0" y="324.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">exact dashboard origin, Vary: Origin</text>
+<rect x="460" y="282" width="200" height="56" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="560.0" y="306.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">READ</text>
+<text x="560.0" y="324.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">record 7, dana</text>
+<rect x="700" y="282" width="200" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="800.0" y="306.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">BLOCKED</text>
+<text x="800.0" y="324.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">NetworkError</text>
+<rect x="100" y="356" width="800" height="50" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="500" y="377" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Every run: the API answered both requests, cookie sent: yes.</text>
+<text x="500" y="396" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">The same-origin policy blocks reading the response, not sending the request.</text>
+</svg>

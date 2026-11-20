@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="430" viewBox="0 0 940 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How each version of the file service turns a user's filename into a path. Version 1 joins uploads with the name as given: report.csv lands in uploads, but ../escaped.txt lands outside it as escaped.txt, and a download of ../config/settings.ini or of the file's absolute path returns the fake export token. Version 2 keeps only the suffix, checks it against .csv and .txt, and stores the file under the first 12 hex characters of its SHA-256, 37e56d087784.csv, so the user's name never reaches the disk; downloads resolve the path and refuse anything outside uploads with not found, and files are served as text/plain with attachment and nosniff</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="430" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">A filename becomes a path: version 1 trusts it, version 2 contains it</text>
+<text x="250" y="64" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">version 1: os.path.join('uploads', name)</text>
+<text x="710" y="64" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">version 2: the app names and checks</text>
+<rect x="20" y="78" width="440" height="56" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="240.0" y="102.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">upload report.csv</text>
+<text x="240.0" y="120.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">stored as uploads/report.csv</text>
+<rect x="480" y="78" width="440" height="56" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="700.0" y="102.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">upload report.csv</text>
+<text x="700.0" y="120.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">stored as uploads/37e56d087784.csv</text>
+<rect x="20" y="144" width="440" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="240.0" y="168.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">upload ../escaped.txt</text>
+<text x="240.0" y="186.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">stored as escaped.txt (outside)</text>
+<rect x="480" y="144" width="440" height="56" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="700.0" y="168.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">upload ../escaped2.txt</text>
+<text x="700.0" y="186.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">stored as uploads/37e56d087784.txt</text>
+<rect x="20" y="210" width="440" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="240.0" y="234.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">download ../config/settings.ini</text>
+<text x="240.0" y="252.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">export_token = FAKE-export-token-0001</text>
+<rect x="480" y="210" width="440" height="56" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="700.0" y="234.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">download ../config/settings.ini</text>
+<text x="700.0" y="252.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">resolve(), outside uploads: not found</text>
+<rect x="20" y="276" width="440" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="240.0" y="300.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">download its absolute path</text>
+<text x="240.0" y="318.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">the same token</text>
+<rect x="480" y="276" width="440" height="56" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="700.0" y="300.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">download its absolute path</text>
+<text x="700.0" y="318.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">not found</text>
+<rect x="20" y="348" width="440" height="66" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="240" y="370" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">served with its own type:</text>
+<text x="240" y="390" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">notes.html came back as text/html</text>
+<rect x="480" y="348" width="440" height="66" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="700" y="370" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">suffix allowlist .csv, .txt; name = SHA-256[:12]</text>
+<text x="700" y="390" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">served text/plain, attachment, nosniff</text>
+</svg>

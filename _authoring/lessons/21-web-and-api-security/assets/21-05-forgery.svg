@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="460" viewBox="0 0 940 460" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Two forged request paths from the lesson's labs. CSRF: dana signs in to the settings page on 127.0.0.1:21501, then opens a page on localhost:21503 whose hidden form posts share_with=outsider@account-verify.example. Her own browser sends it. With no defense the share changes; with SameSite=Lax the cookie stays home and the server refuses an unauthenticated request; with the anti-CSRF token the cookie arrives but the token doesn't, and the server refuses it as forged. SSRF: the import service on 21511 fetches a URL for the user, reaching the internal service on 21512 directly and through the partner's redirect. The blocklist misses 127.1 and 2130706433; the allowlist refuses both and turns the redirect into an error</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
+<defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
+<rect x="0" y="0" width="940" height="460" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">CSRF borrows the user's browser; SSRF borrows the server's network</text>
+<text x="20" y="64" font-size="16" text-anchor="start" font-weight="bold" fill="#1d2939">CSRF</text>
+<rect x="20" y="76" width="200" height="66" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="120.0" y="105.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">page on localhost:21503</text>
+<text x="120.0" y="123.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">hidden form, auto-submit</text>
+<line x1="220" y1="109" x2="260" y2="109" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="260" y="76" width="200" height="66" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="360.0" y="105.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">dana's Firefox</text>
+<text x="360.0" y="123.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">session cookie for :21501</text>
+<line x1="460" y1="109" x2="500" y2="109" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="500" y="76" width="200" height="66" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="600.0" y="105.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">POST /settings/share</text>
+<text x="600.0" y="123.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">share_with=outsider@...</text>
+<line x1="700" y1="109" x2="716" y2="78" stroke="#344054" stroke-width="2"/>
+<rect x="716" y="66" width="204" height="26" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="818" y="84" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">none: CHANGED: shared</text>
+<line x1="700" y1="109" x2="716" y2="108" stroke="#344054" stroke-width="2"/>
+<rect x="716" y="96" width="204" height="26" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="818" y="114" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">samesite: REFUSED: no cookie</text>
+<line x1="700" y1="109" x2="716" y2="138" stroke="#344054" stroke-width="2"/>
+<rect x="716" y="126" width="204" height="26" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="818" y="144" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">token: REFUSED: no token</text>
+<text x="20" y="190" font-size="16" text-anchor="start" font-weight="bold" fill="#1d2939">SSRF</text>
+<rect x="20" y="202" width="200" height="66" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="120.0" y="231.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">researcher's request</text>
+<text x="120.0" y="249.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">import?url=...</text>
+<line x1="220" y1="235" x2="260" y2="235" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="260" y="202" width="200" height="66" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="360.0" y="231.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">import service :21511</text>
+<text x="360.0" y="249.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">the server fetches</text>
+<line x1="460" y1="220" x2="500" y2="214" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="460" y1="250" x2="500" y2="290" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="500" y="186" width="200" height="56" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="600.0" y="210.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">partner :21513/data</text>
+<text x="600.0" y="228.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">the intended use</text>
+<rect x="500" y="262" width="200" height="56" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="600.0" y="286.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">internal :21512</text>
+<text x="600.0" y="304.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">FAKE-internal-0001</text>
+<line x1="600" y1="242" x2="600" y2="262" stroke="#b42318" stroke-width="2" marker-end="url(#arr)" stroke-dasharray="6 4"/>
+<text x="660" y="256" font-size="12" text-anchor="middle" font-weight="normal" fill="#b42318">/redirect</text>
+<rect x="20" y="340" width="440" height="100" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="240" y="362" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">blocklist (refuse 127.0.0.1, localhost)</text>
+<text x="240" y="384" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">127.0.0.1 refused</text>
+<text x="240" y="404" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">127.1 and 2130706433: internal token returned</text>
+<text x="240" y="424" font-size="13" text-anchor="middle" font-weight="normal" fill="#475467">also blocks the lab's loopback partner</text>
+<rect x="480" y="340" width="440" height="100" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="700" y="362" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">allowlist (one scheme, host, port; no redirects)</text>
+<text x="700" y="384" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">all three internal spellings refused</text>
+<text x="700" y="404" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">partner data imported</text>
+<text x="700" y="424" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">/redirect: HTTP Error 302 instead of following</text>
+</svg>

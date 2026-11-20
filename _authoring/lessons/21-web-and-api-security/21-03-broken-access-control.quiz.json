@@ -9,7 +9,7 @@
           "Administrators can only read their own records",
           "Administrators manage accounts, not research data",
           "jdoe's session expired before the test",
-          "The matrix denies every user by default"
+          "jdoe has no session cookie in the test"
         ],
         "answer": 1,
         "explanation": "Least privilege says deny; dana's rule gives IT no reason to read records."
@@ -207,7 +207,7 @@
           "That the policy itself is right",
           "That v2 matched the matrix",
           "That 24 requests were sent",
-          "That refusals were logged"
+          "That no allowed request was refused"
         ],
         "answer": 0,
         "explanation": "dana should confirm the policy."
