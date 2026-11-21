@@ -7,7 +7,7 @@ concepts:
   - SSH and RDP
   - SSH and authentication
 minutes: 95
-status: draft
+status: published
 verified: 2026-10-30
 ---
 

@@ -1,6 +1,6 @@
 # Lesson 5.5: File sharing and directory protocols
 
-Module 5: Core network services · about 75 minutes · status: draft · facts checked 2026-10-30
+Module 5: Core network services · about 75 minutes · status: published · facts checked 2026-10-30
 
 ## Why this matters
 

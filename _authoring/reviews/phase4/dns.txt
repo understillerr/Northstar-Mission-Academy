@@ -4,7 +4,7 @@ CHECK 1: PASS 24 facts sourced in this chat; nothing to change
 CHECK 2: PASS 18 bash blocks run in Owner's WSL2 Ubuntu 24.04 as learner (reviews\phase4-m5-backup\wsl-out\out-05-01-dns.txt); every output matches once query IDs, source ports and times are masked. On the device VM (Ubuntu 22.04) the non-capture blocks match; its tcpdump 4.99.1 can't use -Z root inside unshare -r, so the two capture blocks are judged in WSL2 only
 CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 5, 16 choice items, module-test items); no wrong key; quiz 0:6 1:4 2:2 3:4 (16 choice), unchanged; module test (this lesson) 2,0
 CHECK 4: FIXED comments true (dig, getent, tcpdump, json.tool read against their man pages and run); no em dash; 19 links, all 200 from the author's PC or opened in WebFetch (nsa.gov 403 to the script, opened in WebFetch); minutes 90 plausible (Try it 35); mdrender 0 broken spans, lists keep their numbers; picture added
-CHECK 5: OPEN module check, see service-identification.txt (Mission 5 Part 2 is FOR OWNER)
+CHECK 5: PASS module check: Mission 5 Part 2 run on the lab guest November 20, 2026, see service-identification.txt
 CHECK 6: PASS no carried items for Lesson 5.1 in REVIEW-CHECKLIST.txt; nothing newer in PHASE4-LOG.txt
 FIXES:
 - 05-01-dns.md, after the resolution walk: picture assets/05-01-dns-resolution.svg (the five numbered steps of the worked example, cache in the resolver), alt text and the lead-in "The picture shows the same walk, with each numbered arrow matching a step above."
@@ -26,3 +26,5 @@ SOURCES:
 FOR OWNER: none
 VERIFY LATER: none
 HOW: blocks run by reviews\phase4-m5-backup\runblocks5.py (runblocks4.py unchanged) through wslrun5.sh in Owner's WSL2 Ubuntu 24.04 as learner, in a throwaway HOME under /tmp/m5rev, outputs compared after masking per-run values (maskcmp.py in the VM scratch; the numbers the lesson teaches checked by hand); and on the device VM. Man pages from Ubuntu 24.04 (noble) packages extracted with dpkg-deb -x on the VM (nothing installed). RFC text files downloaded on the author's PC (getrfc5.ps1, phase4-m5-backup\rfc). Links: 127 URLs requested from the author's PC (linkcheck5.ps1, m5-linkstatus.txt).
+RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
+OWNER: yes 2026-11-20

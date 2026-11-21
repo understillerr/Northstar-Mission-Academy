@@ -1,6 +1,6 @@
 # Lesson 3.5: Linux logging and auditing
 
-Module 3: Linux fundamentals · about 85 minutes · status: draft · facts checked 2026-10-29
+Module 3: Linux fundamentals · about 85 minutes · status: published · facts checked 2026-10-29
 
 ## Why this matters
 

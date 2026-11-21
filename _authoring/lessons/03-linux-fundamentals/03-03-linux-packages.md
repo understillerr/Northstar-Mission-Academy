@@ -7,7 +7,7 @@ concepts:
   - Packages and package managers
   - Repository trust
 minutes: 80
-status: draft
+status: published
 verified: 2026-10-29
 ---
 

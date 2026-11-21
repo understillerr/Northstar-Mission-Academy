@@ -8,7 +8,7 @@ concepts:
   - Linux capabilities
   - Updates and rollback
 minutes: 85
-status: draft
+status: published
 verified: 2026-10-29
 ---
 

@@ -1,6 +1,6 @@
 # Lesson 15.5: Testing detections with adversary emulation
 
-Module 15: Detection engineering · about 100 minutes · status: draft · facts checked 2026-11-05
+Module 15: Detection engineering · about 100 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 

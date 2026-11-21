@@ -1,6 +1,6 @@
 # Lesson 6.4: Wireless security
 
-Module 6: Network defenses · about 90 minutes · status: reviewed · facts checked 2026-10-30
+Module 6: Network defenses · about 90 minutes · status: published · facts checked 2026-10-30
 
 ## Why this matters
 

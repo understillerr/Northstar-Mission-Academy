@@ -8,7 +8,7 @@ concepts:
   - Communication and handoffs
   - Stakeholder communication
 minutes: 80
-status: draft
+status: reviewed
 verified: 2026-11-05
 ---
 

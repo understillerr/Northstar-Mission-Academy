@@ -4,7 +4,7 @@ CHECK 1: FIXED 31 facts sourced in this chat; two removed because no source in t
 CHECK 2: PASS 19 bash blocks run in Owner's WSL2 Ubuntu 24.04 as learner (wsl-out\out-05-04-ssh-and-rdp.txt); outputs match once keys, fingerprints and randomart are masked. Parts 1 and 3 ask for a passphrase at a prompt: the run answered with -N and -P (a substitution in wslrun5.sh). Parts 7 to 9 ran with sshd from the noble openssh-server package 1:9.6p1-3ubuntu13.20, extracted with dpkg-deb, not installed: exit status 0, line 6 unsupported option "sometimes" with 255, and the five sshd -T values all match. The guest-only outputs printed in the lesson were reproduced the same way inside unshare -rnm (private /run and passwd overlay, nothing on Owner's system changed): nc banner on 22 and the "Invalid SSH identification string." line, the loopback capture line (length 43, SSH: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20), sshd -t as root with no /run/sshd printing "Missing privilege separation directory: /run/sshd", sshd -t on a file with "maybe", and the hardened sshd -T lines (wsl-out\extra5.txt, extra5b.txt)
 CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 10, 24 choice items); no wrong key; quiz 0:10 1:5 2:4 3:5 (24 choice), unchanged; module test (this lesson) 0, 1
 CHECK 4: FIXED comments true (ssh, ssh-keygen, ssh-agent, ssh-add, nc, stat, sshd read against noble man pages and run); no em dash; 17 links 200; minutes 95 plausible (Try it 40); 0 broken spans; picture added
-CHECK 5: OPEN module check, see service-identification.txt (Mission 5 Part 2 is FOR OWNER)
+CHECK 5: PASS module check: Mission 5 Part 2 run on the lab guest November 20, 2026, see service-identification.txt
 CHECK 6: PASS no carried items for Lesson 5.4
 FIXES:
 - 05-04-ssh-and-rdp.md Hardening the server: removed "(Ubuntu's cloud images already set no.)" (the bug report the lesson cites says nothing about cloud images)
@@ -28,3 +28,5 @@ SOURCES:
 FOR OWNER: none (the guest-only outputs were reproduced; the guest install and systemctl lines were read, not run)
 VERIFY LATER: none
 HOW: as dns.txt, plus the extracted sshd (wslextra5.sh, wslextra5b.sh in phase4-m5-backup).
+RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
+OWNER: yes 2026-11-20

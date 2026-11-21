@@ -11,7 +11,7 @@ concepts:
   - Trusted restoration
   - Recovery acceptance
 minutes: 95
-status: draft
+status: reviewed
 verified: 2026-11-05
 ---
 

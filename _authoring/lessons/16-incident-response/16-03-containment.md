@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Containment tradeoffs
 minutes: 75
-status: draft
+status: reviewed
 verified: 2026-11-05
 ---
 

@@ -7,7 +7,7 @@ uses:
 concepts:
   - Scope and timeline
 minutes: 75
-status: draft
+status: reviewed
 verified: 2026-11-05
 ---
 

@@ -4,7 +4,7 @@ CHECK 1: FIXED 27 facts sourced in this chat; two sentences reworded to match Mi
 CHECK 2: PASS 3 bash blocks (Try it Parts 1 and 2) run in Owner's WSL2 as learner and on the device VM; outputs match exactly. The Samba and OpenLDAP commands are described, not demonstrated, as the lesson says
 CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 5 including the escaped filter (uid=jdoe\29\28uid=\2a), 16 choice items); no wrong key; quiz 0:6 1:3 2:4 3:3 (16 choice), unchanged; module test (this lesson) fill, 3, 0
 CHECK 4: FIXED comments true; no em dash; 14 links 200; minutes 75 plausible (Try it 40); 0 broken spans; picture added
-CHECK 5: OPEN module check, see service-identification.txt (Mission 5 Part 2 is FOR OWNER)
+CHECK 5: PASS module check: Mission 5 Part 2 run on the lab guest November 20, 2026, see service-identification.txt
 CHECK 6: PASS no carried items for Lesson 5.5
 FIXES:
 - 05-05-smb-and-ldap.md signing defaults: "...only for connections to domain controllers ... for their SYSVOL and NETLOGON shares." -> "...only for connections to shares named SYSVOL and NETLOGON, and for clients of domain controllers, the servers that run a Windows domain (Module 11 covers them)."
@@ -24,3 +24,5 @@ SOURCES:
 FOR OWNER: none
 VERIFY LATER: none
 HOW: as dns.txt.
+RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
+OWNER: yes 2026-11-20

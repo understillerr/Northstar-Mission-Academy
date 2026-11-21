@@ -1,6 +1,6 @@
 # Lesson 15.3: Measuring a detection: precision and recall
 
-Module 15: Detection engineering · about 80 minutes · status: draft · facts checked 2026-11-05
+Module 15: Detection engineering · about 80 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 

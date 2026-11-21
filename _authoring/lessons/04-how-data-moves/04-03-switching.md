@@ -8,7 +8,7 @@ concepts:
   - Switching and VLANs
   - Loops and spanning tree
 minutes: 95
-status: reviewed
+status: published
 verified: 2026-10-30
 ---
 

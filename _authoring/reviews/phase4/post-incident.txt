@@ -20,5 +20,6 @@ SOURCES:
 - https://docs.python.org/3/using/windows.html (WebFetch)
 - Mission: phase4-m16-backup\mission16 (mission16-run.sh, solve16.py, many16.py, go16.sh, extra16b.sh, extra16c.sh, run-516823.txt, many-1-300.txt, extra16b.txt)
 FOR OWNER:
-- Mission 16 task 9 (needs the Wazuh lab from Lesson 14.3 Parts 6 and 7, as Mission 14 task 9): run the two blocks with your VM address in WZ; expect "4593 100200" and "3 100201", then three rows for Pedro01 naming payload.exe, reg.exe and services.exe with UtcTime 2022-08-04 14:51:04.726, 15:21:16.119 and 15:37:04.864 (the first column is today's time). Or your word that you skip it; "If your computer can't run a VM" gives the jq route, which this review ran.
+- DONE November 20, 2026 23:31 Phoenix (Assistant ran it from WSL2 and over SSH with a lab ECDSA key on the Wazuh VM (the OVA is in FIPS mode, which refuses Ed25519 keys); Owner typed his WSL sudo password and signed in on the VM console and the dashboard; Wazuh-4.14.10-fresh restored to its clean-first-start snapshot first and its stale nslab-wsl registrations 001 and 002 removed): task 8 hashes as the page (4312946d..., aaf99c00..., d79d5a13...; 3,872 / 7,491 / 6,563 lines); task 9 as written: 4593 100200 and 3 100201; rows Pedro01 payload.exe 2022-08-04 14:51:04.726, reg.exe 15:21:16.119, services.exe 15:37:04.864 (first column today's 06:31 to 06:32 UTC); 4596 lines replayed. As the Mission says (out-m16t9.txt)
 VERIFY LATER: none
+OWNER: yes 2026-11-20

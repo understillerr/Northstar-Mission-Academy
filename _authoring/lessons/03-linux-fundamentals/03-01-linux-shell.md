@@ -8,7 +8,7 @@ concepts:
   - Reading and searching files
   - Pipes, quoting and exit status
 minutes: 85
-status: draft
+status: published
 verified: 2026-10-29
 ---
 

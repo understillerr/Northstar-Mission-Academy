@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Precision and recall
 minutes: 80
-status: draft
+status: reviewed
 verified: 2026-11-05
 ---
 

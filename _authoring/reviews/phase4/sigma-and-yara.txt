@@ -18,3 +18,4 @@ SOURCES:
 - Course runs: wsl-out\out-15-04-sigma-and-yara.txt; wslinfo15.sh (dpkg: yara 4.5.0-1build2)
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20

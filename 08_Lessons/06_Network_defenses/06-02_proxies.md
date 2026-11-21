@@ -1,6 +1,6 @@
 # Lesson 6.2: Proxies and load balancers
 
-Module 6: Network defenses · about 95 minutes · status: reviewed · facts checked 2026-10-30
+Module 6: Network defenses · about 95 minutes · status: published · facts checked 2026-10-30
 
 ## Why this matters
 

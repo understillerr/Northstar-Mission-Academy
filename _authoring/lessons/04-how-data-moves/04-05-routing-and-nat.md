@@ -8,7 +8,7 @@ concepts:
   - NAT and PAT
   - MTU and performance
 minutes: 85
-status: reviewed
+status: published
 verified: 2026-10-30
 ---
 

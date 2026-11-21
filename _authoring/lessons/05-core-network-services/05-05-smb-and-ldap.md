@@ -7,7 +7,7 @@ concepts:
   - SMB file sharing
   - LDAP directories
 minutes: 75
-status: draft
+status: published
 verified: 2026-10-30
 ---
 

@@ -20,4 +20,5 @@ SOURCES:
 FOR OWNER: none
 VERIFY LATER: none
 HOW: see packet-capture.txt
+RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
 OWNER: yes 2026-11-20

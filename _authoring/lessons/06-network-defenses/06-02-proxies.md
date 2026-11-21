@@ -7,7 +7,7 @@ concepts:
   - Forward proxies
   - Reverse proxies and load balancers
 minutes: 95
-status: reviewed
+status: published
 verified: 2026-10-30
 ---
 

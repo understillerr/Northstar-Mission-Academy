@@ -4,7 +4,7 @@ CHECK 1: PASS 26 facts sourced in this chat, including RFC 9989 (DMARC, May 2026
 CHECK 2: PASS 17 bash blocks run in Owner's WSL2 Ubuntu 24.04 as learner with python3-aiosmtpd 1.4.4.post2 (wsl-out\out-05-06-email-protocols.txt); outputs match once times, ports and sequence numbers are masked; Step 6's capture was reread in full (the runner prints only 2,500 characters): the same 16 data segments with the same SMTP decodes. Try it Parts 1 to 6 run inside the lab shell with the lines typed through nc -C with pauses (wslextra5.sh): prompt root, the LISTEN line, every reply in Part 2's table, smtpd.log with only the header From and X-Peer 10.20.30.70, Part 4's 220, 500, 250 lines, 503 and 221, Part 5's Subject: Second try from try.pcap, and Part 6's ls list
 CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 8 including the UTC conversions 16:40:08, 16:40:10, 16:40:12, 19 choice items); no wrong key; quiz 0:8 1:3 2:4 3:4 (19 choice), unchanged; module test (this lesson) 2, 0
 CHECK 4: FIXED comments true; no em dash; 18 links 200; minutes 95 plausible (Try it 40); 0 broken spans; picture added
-CHECK 5: OPEN module check, see service-identification.txt (Mission 5 Part 2 is FOR OWNER)
+CHECK 5: PASS module check: Mission 5 Part 2 run on the lab guest November 20, 2026, see service-identification.txt
 CHECK 6: PASS no carried items for Lesson 5.6
 FIXES:
 - 05-06-email-protocols.md after "The path of a message": picture assets/05-06-mail-path.svg (MUA, MSA on 587 with login, MTA with the MX lookup, receiving MTA on 25, mailbox, IMAP 993; Received headers added at the top), alt text and a lead-in
@@ -23,3 +23,5 @@ SOURCES:
 FOR OWNER: none
 VERIFY LATER: none
 HOW: as dns.txt, plus wslextra5.sh for the lab-shell parts.
+RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
+OWNER: yes 2026-11-20

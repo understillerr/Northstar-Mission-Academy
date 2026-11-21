@@ -8,7 +8,7 @@ concepts:
   - YARA and false matches
   - Testing a Sigma rule against positive and negative samples
 minutes: 105
-status: draft
+status: reviewed
 verified: 2026-11-05
 ---
 

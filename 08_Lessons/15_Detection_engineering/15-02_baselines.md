@@ -1,6 +1,6 @@
 # Lesson 15.2: Baselines, anomalies and measurement
 
-Module 15: Detection engineering · about 95 minutes · status: draft · facts checked 2026-11-05
+Module 15: Detection engineering · about 95 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 

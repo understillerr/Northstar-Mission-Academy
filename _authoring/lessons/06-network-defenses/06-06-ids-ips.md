@@ -7,7 +7,7 @@ concepts:
   - IDS and IPS
   - Reading a Suricata alert
 minutes: 160
-status: reviewed
+status: published
 verified: 2026-11-15
 ---
 

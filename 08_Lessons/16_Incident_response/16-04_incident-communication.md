@@ -1,6 +1,6 @@
 # Lesson 16.4: Incident communication
 
-Module 16: Incident response · about 80 minutes · status: draft · facts checked 2026-11-05
+Module 16: Incident response · about 80 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 

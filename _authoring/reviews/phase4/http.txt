@@ -4,7 +4,7 @@ CHECK 1: PASS 26 facts sourced in this chat, including RFC 9849 (Encrypted Clien
 CHECK 2: PASS 18 bash blocks run in Owner's WSL2 Ubuntu 24.04 as learner (wsl-out\out-05-03-http.txt); every output matches once dates, session IDs, sequence numbers and ports are masked; Content-Length 35, 45, 125, ALPN lines, TLSv1.3 line, password counts 1 and 0 checked by hand. On the device VM the output differs only by Ubuntu 22.04's older curl and Python wording and the known capture limitation
 CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 6, 18 choice items); no wrong key; quiz 0:7 1:4 2:4 3:3 (18 choice), unchanged; module test (this lesson) 3, 1
 CHECK 4: FIXED comments true (curl, openssl req, tcpdump, grep read against man pages and run); no em dash; 16 links 200; minutes 90 plausible (Try it 35); 0 broken spans; picture added
-CHECK 5: OPEN module check, see service-identification.txt (Mission 5 Part 2 is FOR OWNER)
+CHECK 5: PASS module check: Mission 5 Part 2 run on the lab guest November 20, 2026, see service-identification.txt
 CHECK 6: PASS no carried items for Lesson 5.3
 FIXES:
 - 05-03-http.md before the first worked example: picture assets/05-03-https-visibility.svg (the lesson's login request and 302 response; what a plain-HTTP observer reads and what an HTTPS observer still sees), alt text and a lead-in
@@ -22,3 +22,5 @@ SOURCES:
 FOR OWNER: none
 VERIFY LATER: none
 HOW: as dns.txt.
+RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
+OWNER: yes 2026-11-20

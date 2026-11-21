@@ -8,7 +8,7 @@ concepts:
   - Processes, signals and resources
   - Services, timers and the journal
 minutes: 85
-status: draft
+status: published
 verified: 2026-10-29
 ---
 

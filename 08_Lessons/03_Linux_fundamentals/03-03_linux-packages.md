@@ -1,6 +1,6 @@
 # Lesson 3.3: Software and package trust
 
-Module 3: Linux fundamentals · about 80 minutes · status: draft · facts checked 2026-10-29
+Module 3: Linux fundamentals · about 80 minutes · status: published · facts checked 2026-10-29
 
 ## Why this matters
 

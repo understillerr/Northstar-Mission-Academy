@@ -1,6 +1,6 @@
 # Lesson 5.4: Remote access: SSH and RDP
 
-Module 5: Core network services · about 95 minutes · status: draft · facts checked 2026-10-30
+Module 5: Core network services · about 95 minutes · status: published · facts checked 2026-10-30
 
 ## Why this matters
 

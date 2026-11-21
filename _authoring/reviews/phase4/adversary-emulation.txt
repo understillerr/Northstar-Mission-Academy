@@ -25,3 +25,4 @@ SOURCES:
 FOR OWNER:
 - (optional) 15.5's Windows PowerShell block (Invoke-AtomicRedTeam install, test 2 and its cleanup) only in an isolated, snapshotted Windows lab VM, as the lesson says; expect 'Scheduled task Local' to create the task spawn and the cleanup to delete it, then revert. Or your word that you skip it.
 VERIFY LATER: none
+OWNER: yes 2026-11-20

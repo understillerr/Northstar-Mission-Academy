@@ -4,7 +4,7 @@ CHECK 1: FIXED 30 facts sourced in this chat; the lesson said WSL2 "has every to
 CHECK 2: PASS 28 bash blocks run in Owner's WSL2 Ubuntu 24.04 as learner (wsl-out\out-05-02-dhcp-icmp-ntp.txt); every output matches once xids, times, ICMP ids and ports are masked; ttl=63, offsets +0.000, -95.000 and +400.000, leases .120 and .135, !N and the 33435 probe ports checked by hand. On the device VM the capture blocks fail (tcpdump -Z root in unshare -r), judged in WSL2. Owner's WSL2 already had busybox-static, so the new install line was not run
 CHECK 3: PASS answers re-derived (9 section checks including the offset 60.000 and delay 0.020 arithmetic, Try it Parts 1 to 5, 18 choice items); no wrong key; quiz 0:7 1:4 2:3 3:4 (18 choice), unchanged; module test (this lesson) fill, 2, 0
 CHECK 4: FIXED Try it items 1 to 5 were indented 3 spaces under the numbered list, which mdrender renders as 15 broken '``<code>' spans and restarted list numbers: 173 lines reindented to 4 (one leading space each, nothing else changed), now 0 broken spans and the list runs 1 to 5; comments true; no em dash; 18 links 200 (Cisco 403 to the script, opened in WebFetch); minutes 95 plausible (Try it 40); picture added
-CHECK 5: OPEN module check, see service-identification.txt (Mission 5 Part 2 is FOR OWNER)
+CHECK 5: PASS module check: Mission 5 Part 2 run on the lab guest November 20, 2026, see service-identification.txt
 CHECK 6: FIXED carried row (REVIEW-CHECKLIST, Module 2 review): 05-02 3-space indents, 15 broken spans, closed by the reindent (mdrender count 15 -> 0)
 FIXES:
 - 05-02-dhcp-icmp-ntp.md lines 708 to 938: one leading space added to each of 173 lines (Try it items 1 to 5); proof: the file with leading spaces stripped is identical to the backup
@@ -28,3 +28,5 @@ SOURCES:
 FOR OWNER: none
 VERIFY LATER: none
 HOW: as dns.txt (runblocks5.py through wslrun5.sh in WSL2, masked comparison, VM run, noble man pages, RFC files from the author's PC).
+RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
+OWNER: yes 2026-11-20
