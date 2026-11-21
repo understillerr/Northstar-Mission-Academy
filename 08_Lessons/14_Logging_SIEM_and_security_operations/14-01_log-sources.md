@@ -1,6 +1,6 @@
 # Lesson 14.1: What to log and why
 
-Module 14: Logging, SIEM and security operations · about 195 minutes · status: draft · facts checked 2026-11-05
+Module 14: Logging, SIEM and security operations · about 195 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 

@@ -1,6 +1,6 @@
 # Lesson 14.2: The collection pipeline
 
-Module 14: Logging, SIEM and security operations · about 115 minutes · status: draft · facts checked 2026-11-05
+Module 14: Logging, SIEM and security operations · about 115 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 

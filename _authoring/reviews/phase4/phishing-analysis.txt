@@ -20,3 +20,4 @@ SOURCES:
 - https://raw.githubusercontent.com/decalage2/oletools/v0.60.2/oletools/olevba.py (curl) ; pip index versions oletools in WSL
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20

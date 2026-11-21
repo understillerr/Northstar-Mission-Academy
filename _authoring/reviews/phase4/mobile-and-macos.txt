@@ -20,5 +20,5 @@ SOURCES:
 - course facts: the lessons' captured outputs, from the runs above (wsl-out\run1-*, run2-*, loc-*, run3-*)
 - lesson runs: in Owner's WSL2 (Ubuntu 24.04.5, kernel 6.18.58.1, Python 3.12.3) as learner, B.1 to B.6 in order in one throwaway HOME, twice (runblocksB.py, wslrunB.sh, wslrunB2.sh), with LC_ALL=C.UTF-8 and TZ=Asia/Tokyo in place of LC_ALL=C TZ=UTC (loc), and again after the fixes (run3); B.1's last block is its start-over cleanup, so before B.6 the runner reran B.1's first two worked-example blocks, as B.6 says to (2 of 2 match)
 FOR OWNER:
-- (optional) the macOS Terminal and Android Settings boxes are documentation only on your own devices, with no output to compare; nothing to do
+- CLOSED (optional, Owner chose skip November 21, 2026 00:35 Phoenix in the P7E chat): the macOS Terminal and Android Settings boxes are documentation only on your own devices, with no output to compare
 VERIFY LATER: none

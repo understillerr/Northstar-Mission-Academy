@@ -8,7 +8,7 @@ uses:
 concepts:
   - Reading email headers, URLs and attachments safely
 minutes: 85
-status: draft
+status: reviewed
 verified: 2026-11-05
 ---
 

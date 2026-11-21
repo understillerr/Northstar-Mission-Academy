@@ -7,7 +7,7 @@ concepts:
   - Event-source coverage
   - Retention, integrity and privacy
 minutes: 195
-status: draft
+status: reviewed
 verified: 2026-11-05
 ---
 

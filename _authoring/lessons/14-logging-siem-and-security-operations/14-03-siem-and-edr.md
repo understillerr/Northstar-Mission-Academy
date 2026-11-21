@@ -7,7 +7,7 @@ concepts:
   - SIEM, EDR, NDR and XDR
   - Running a SIEM in the lab
 minutes: 330
-status: draft
+status: reviewed
 verified: 2026-11-14
 ---
 

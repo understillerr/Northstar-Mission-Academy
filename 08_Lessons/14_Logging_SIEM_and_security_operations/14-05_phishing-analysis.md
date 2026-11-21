@@ -1,6 +1,6 @@
 # Lesson 14.5: Analyzing a phishing report
 
-Module 14: Logging, SIEM and security operations · about 85 minutes · status: draft · facts checked 2026-11-05
+Module 14: Logging, SIEM and security operations · about 85 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 

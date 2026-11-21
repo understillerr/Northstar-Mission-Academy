@@ -21,3 +21,4 @@ SOURCES:
 FOR OWNER:
 - DONE November 20, 2026 23:27 Phoenix (Assistant ran it from WSL2 and over SSH with a lab ECDSA key on the Wazuh VM (the OVA is in FIPS mode, which refuses Ed25519 keys); Owner typed his WSL sudo password and signed in on the VM console and the dashboard; Wazuh-4.14.10-fresh restored to its clean-first-start snapshot first and its stale nslab-wsl registrations 001 and 002 removed): seed 8 printed the page's six count lines exactly (5712 10 198.51.100.246, 5104 8, 5758 8, 5760 5 x2 192.0.2.143, 5710 5 x8, 5715 3) and lines 13 and 16 silent, live14.py check PASS; seed 20 (in place of the author's own seed): 5712 10 198.51.100.108, silent lines 18, 19, 20, check PASS. Tasks 1 to 8 were not rerun: live14.py check reads only the live object (out-m14t9.txt)
 VERIFY LATER: none
+OWNER: yes 2026-11-20

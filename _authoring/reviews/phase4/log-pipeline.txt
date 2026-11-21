@@ -19,3 +19,4 @@ SOURCES:
 - https://attack.mitre.org/techniques/T1685/001/
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20
