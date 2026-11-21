@@ -1,6 +1,6 @@
 # Lesson 4.4: TCP, UDP and ports
 
-Module 4: How data moves · about 75 minutes · status: draft · facts checked 2026-10-30
+Module 4: How data moves · about 75 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 

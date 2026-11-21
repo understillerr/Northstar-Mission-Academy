@@ -7,7 +7,7 @@ concepts:
   - TCP state and delivery
   - UDP, ports and sockets
 minutes: 75
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

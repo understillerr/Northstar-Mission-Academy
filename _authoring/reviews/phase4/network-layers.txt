@@ -25,3 +25,4 @@ SOURCES:
 FOR OWNER: none (the guest-only sysctl and install lines are plain text the learner types; Owner's WSL2 already has tcpdump and tshark)
 VERIFY LATER: none
 HOW: see packet-capture.txt
+OWNER: yes 2026-11-20

@@ -8,7 +8,7 @@ concepts:
   - Following a TCP stream and reading a handshake
   - Diagnostics and diagrams
 minutes: 130
-status: draft
+status: reviewed
 verified: 2026-11-15
 ---
 

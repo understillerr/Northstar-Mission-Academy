@@ -1,6 +1,6 @@
 # Lesson 4.6: Capturing and reading packets
 
-Module 4: How data moves · about 130 minutes · status: draft · facts checked 2026-11-15
+Module 4: How data moves · about 130 minutes · status: reviewed · facts checked 2026-11-15
 
 ## Why this matters
 

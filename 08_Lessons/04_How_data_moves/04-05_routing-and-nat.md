@@ -1,6 +1,6 @@
 # Lesson 4.5: Routing and translation
 
-Module 4: How data moves · about 85 minutes · status: draft · facts checked 2026-10-30
+Module 4: How data moves · about 85 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
