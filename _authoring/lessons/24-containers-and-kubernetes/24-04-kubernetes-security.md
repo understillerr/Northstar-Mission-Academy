@@ -9,7 +9,7 @@ concepts:
   - Secrets, images and provenance
   - Auditing, runtime visibility and upgrades
 minutes: 100
-status: draft
+status: reviewed
 verified: 2026-11-07
 ---
 

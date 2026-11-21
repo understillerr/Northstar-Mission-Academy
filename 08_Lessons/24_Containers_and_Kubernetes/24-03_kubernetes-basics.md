@@ -1,6 +1,6 @@
 # Lesson 24.3: Kubernetes objects and access
 
-Module 24: Containers and Kubernetes · about 95 minutes · status: draft · facts checked 2026-11-07
+Module 24: Containers and Kubernetes · about 95 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 

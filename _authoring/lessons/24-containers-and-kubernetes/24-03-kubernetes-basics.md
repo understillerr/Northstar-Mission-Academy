@@ -8,7 +8,7 @@ concepts:
   - API access and authorization
   - Namespaces and service accounts
 minutes: 95
-status: draft
+status: reviewed
 verified: 2026-11-07
 ---
 

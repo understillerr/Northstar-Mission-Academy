@@ -18,5 +18,6 @@ SOURCES:
 - https://docs.kernel.org/userspace-api/no_new_privs.html, https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html, https://documentation.ubuntu.com/release-notes/24.04/ (curl)
 - extra24.sh in WSL: cap_last_cap, systemd-analyze syscall-filter @mount, capsh --decode, setpriv --help
 FOR OWNER:
-- Hardening worked example block 2 (the capabilities and setuid block), its two sudo lines, which Assistant does not run: sudo -k, then sudo -n true. Expect "sudo: a password is required" from the second (nothing if your account has passwordless sudo); the third line, already checked, prints the two "no new privileges" lines. Or your word that you skip it
+- DONE November 20, 2026 20:25 Phoenix (Owner, WSL2 as learner, pasted in chat; mkdir -p ~/m24lab/harden first, then block 2 as printed in the lesson minus comments): lo UNKNOWN <LOOPBACK,UP,LOWER_UP>; RTNETLINK answers: Operation not permitted; sudo: a password is required; the two 'no new privileges' lines. Exactly as the lesson says
 VERIFY LATER: none
+OWNER: yes 2026-11-20

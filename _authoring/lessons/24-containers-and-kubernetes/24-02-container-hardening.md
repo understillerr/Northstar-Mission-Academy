@@ -7,7 +7,7 @@ concepts:
   - Non-root, capabilities and privileges
   - Minimal images and runtime controls
 minutes: 90
-status: draft
+status: reviewed
 verified: 2026-11-07
 ---
 
