@@ -110,10 +110,11 @@ class Release(unittest.TestCase):
         shutil.copyfile(src, copy)
         with open(copy, encoding='utf-8', newline='') as f:
             text = f.read()
-        # The first lesson may be draft or (after Module 1's sign-off) reviewed; the copy is reviewed either way,
+        # The first lesson may be draft, reviewed (after Module 1's sign-off) or published (after release 1, P5);
+        # the copy is reviewed either way,
         # and every other lesson is forced to draft in memory below, so exactly one reviewed lesson exists.
-        new, n = re.subn(r'^status: (?:draft|reviewed)(\r?)$', r'status: reviewed\1', text, count=1, flags=re.M)
-        self.assertEqual(n, 1, 'first lesson has no "status: draft" or "status: reviewed" line')
+        new, n = re.subn(r'^status: (?:draft|reviewed|published)(\r?)$', r'status: reviewed\1', text, count=1, flags=re.M)
+        self.assertEqual(n, 1, 'first lesson has no "status: draft", "status: reviewed" or "status: published" line')
         with open(copy, 'w', encoding='utf-8', newline='') as f:
             f.write(new)
         orig = L.read_lesson

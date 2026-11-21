@@ -1,6 +1,6 @@
 # Lesson 1.4: Law, ethics and permission
 
-Module 1: Security orientation · about 85 minutes · status: reviewed · facts checked 2026-11-14
+Module 1: Security orientation · about 85 minutes · status: published · facts checked 2026-11-14
 
 ## Why this matters
 

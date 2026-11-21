@@ -8,7 +8,7 @@ concepts:
   - Hypotheses and controlled tests
   - Evidence, uncertainty and reproducibility
 minutes: 75
-status: reviewed
+status: published
 verified: 2026-10-29
 ---
 

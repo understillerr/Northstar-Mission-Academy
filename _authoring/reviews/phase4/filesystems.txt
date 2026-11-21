@@ -25,4 +25,5 @@ SOURCES:
 - links: 14 of 15 return 200 from the author's PC; Apple's page confirmed through search results
 FOR OWNER: none
 VERIFY LATER: none
+RELEASED in release 1 (Modules 1 and 2, 13 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P5 chat.
 OWNER: yes 2026-11-20

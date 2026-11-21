@@ -21,4 +21,5 @@ FOR OWNER:
 - DONE November 17, 2026 01:20 Phoenix (the author's PC through Desktop Commander, normal window): running services Count 153; Listen first 5 :: 64614, ::1 49669, :: 49668, :: 49667, :: 49666 (State Listen); whoami /groups shows BUILTIN\Administrators as "Group used for deny only" (UAC-filtered admin, a case the lesson already explains). WSL as learner: 17 running services listed (cron, dbus, ... wazuh-agent, wsl-pro). All match the lesson's descriptions.
 - DONE November 20, 2026: Twitter layers picture under Layer 4 accepted (Owner's "yes for Module 1" in the P4B chat, November 20, 2026 20:48 Phoenix, given after Assistant listed the picture looks and Mission 1's 14 Check your work items; no item reported failing)
 VERIFY LATER: none
+RELEASED in release 1 (Modules 1 and 2, 13 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P5 chat.
 OWNER: yes 2026-11-20

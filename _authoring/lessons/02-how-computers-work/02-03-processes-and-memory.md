@@ -9,7 +9,7 @@ concepts:
   - Virtual memory
   - Stack, heap and allocation
 minutes: 70
-status: reviewed
+status: published
 verified: 2026-10-29
 ---
 

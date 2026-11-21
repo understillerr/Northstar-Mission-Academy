@@ -17,4 +17,5 @@ SOURCES:
 FOR OWNER:
 - CLOSED November 17, 2026 (Owner skipped Part 7 by choice): his PC is wired (Intel I219-V, default route via 192.168.1.1, no Wi-Fi up); Airplane mode did not cut the connection, as expected on a wired PC; he chose not to unplug the cable, so the offline error page itself was not observed. FIXED from it: step 2 now says Airplane mode switches off wireless only and changes nothing on a wired PC.
 VERIFY LATER: none
+RELEASED in release 1 (Modules 1 and 2, 13 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P5 chat.
 OWNER: yes 2026-11-20

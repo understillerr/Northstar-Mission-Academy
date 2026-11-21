@@ -33,4 +33,5 @@ FOR OWNER:
 - DONE November 20, 2026: Check your work tick-through (Owner's "yes for Module 1" in the P4B chat, November 20, 2026 20:48 Phoenix, given after Assistant listed the picture looks and Mission 1's 14 Check your work items; no item reported failing)
 - DONE November 20, 2026: host-only lab picture and the setup page's VirtualBox and Ubuntu guides accepted (Owner's "yes for Module 1" in the P4B chat, November 20, 2026 20:48 Phoenix, given after Assistant listed the picture looks and Mission 1's 14 Check your work items; no item reported failing)
 VERIFY LATER: none
+RELEASED in release 1 (Modules 1 and 2, 13 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P5 chat.
 OWNER: yes 2026-11-20
