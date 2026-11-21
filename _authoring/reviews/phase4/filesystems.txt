@@ -25,3 +25,4 @@ SOURCES:
 - links: 14 of 15 return 200 from the author's PC; Apple's page confirmed through search results
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20

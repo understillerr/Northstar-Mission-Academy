@@ -26,7 +26,7 @@ SOURCES:
 - Restore point once per 24 hours, client Windows only, MODIFY_SETTINGS: Checkpoint-Computer 5.1 (WebFetch)
 - Medium label, deny-only Administrators and S-1-5-114, no SeDebugPrivilege in a normal window: run on the author's PC
 FOR OWNER:
-- Part 5 in an Administrator Windows PowerShell window: whoami /groups | Select-String 'Mandatory Label','S-1-5-32-544','S-1-5-114' and whoami /priv | findstr /i Debug; expect High Mandatory Level (S-1-16-12288), both groups "Mandatory group, Enabled by default, Enabled group" (Administrators also "Group owner") and SeDebugPrivilege Enabled; whoami /user shows your normal SID unless Administrator protection is on
-- (optional, changes the PC) the nslab-user worked example: the outputs are the course's October 30 capture; nothing to compare unless you run it
+- DONE November 20, 2026 19:46 Phoenix (Owner, Administrator Windows PowerShell, transcript m7-admin.txt pasted in chat): Part 5 High Mandatory Level S-1-16-12288; S-1-5-114 and S-1-5-32-544 both 'Mandatory group, Enabled by default, Enabled group' (Administrators also 'Group owner'); SeDebugPrivilege Enabled; whoami /user shows the normal ...-1001 SID. All as the lesson says
+- CLOSED November 20, 2026: optional, not run (Owner ran only the read-only block; Assistant said in chat the optional PC-changing items count as skipped unless he said otherwise)
 VERIFY LATER: none
 HOW: as powershell.txt (PC run in a normal window, WebFetch, link check).

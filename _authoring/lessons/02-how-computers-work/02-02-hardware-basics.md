@@ -8,7 +8,7 @@ concepts:
   - The CPU, registers and instruction sets
   - Memory, storage and caches
 minutes: 65
-status: draft
+status: reviewed
 verified: 2026-10-29
 ---
 

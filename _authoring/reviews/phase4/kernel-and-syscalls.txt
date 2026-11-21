@@ -25,3 +25,4 @@ SOURCES:
 - links: 10 of 13 return 200 from the author's PC; the three gnu.org pages opened through WebFetch
 FOR OWNER: none
 VERIFY LATER: none
+OWNER: yes 2026-11-20

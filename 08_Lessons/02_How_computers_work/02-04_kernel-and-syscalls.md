@@ -1,6 +1,6 @@
 # Lesson 2.4: The kernel boundary
 
-Module 2: How computers work · about 70 minutes · status: draft · facts checked 2026-10-29
+Module 2: How computers work · about 70 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 

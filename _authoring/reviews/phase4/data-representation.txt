@@ -27,5 +27,6 @@ SOURCES:
 - every number (37, 0x25, 0x2E, 0xC8, 300, 0x12C, 10000, 0x2710, 0x0100000A, offset 16 = "c", 5 dots in the PNG dump, 7 bytes / 4 characters, Base64 of Northstar, password1): python3 on the VM
 - links: all 13 URLs in Sources return HTTP 200 (PowerShell Invoke-WebRequest from the author's PC, read-only, not elevated)
 FOR OWNER:
-- Look at the two new pictures and the new 16-row table in the app (Lesson 2.1).
+- DONE November 20, 2026 19:41 Phoenix: Owner looked at the two new pictures and the 16-row table in the app (Lesson 2.1): "fine"
 VERIFY LATER: none
+OWNER: yes 2026-11-20

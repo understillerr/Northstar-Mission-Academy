@@ -34,8 +34,7 @@ SOURCES:
 - Mission 2: ELFCLASS64 = 2 (gabi page above), Uid fields real/effective/saved/filesystem (proc_pid_status(5)), kill's default signal TERM (kill(1), Ubuntu 24.04 procps), ldd/objdump advice (ldd(1)), Killercoda free environments last one hour and are then deleted: https://killercoda.com/faq (WebFetch summary); Lesson 28.3 Building a portfolio and Lesson 8.7 Git fundamentals exist (course files)
 - links: 18 of 20 return 200 from the author's PC; the NSA PDF and aka.ms/myrecoverykey confirmed through WebFetch
 FOR OWNER (administrator PowerShell and System Information on your PC, read-only; expected = the lesson's recorded results):
-- msinfo32: BIOS Mode UEFI, Secure Boot State On
-- Confirm-SecureBootUEFI: True
-- [System.Text.Encoding]::ASCII.GetString((Get-SecureBootUEFI db).bytes) -match 'Windows UEFI CA 2023': True
-- Get-Tpm: TpmPresent True, TpmReady True, ManufacturerIdTxt INTC
+- DONE November 20, 2026 19:39 Phoenix (Owner, Administrator PowerShell, screenshot in chat): Confirm-SecureBootUEFI True; the 'Windows UEFI CA 2023' db line True; Get-Tpm TpmPresent True, TpmReady True, TpmEnabled True, TpmActivated True, TpmOwned True, RestartPending True, ManufacturerIdTxt INTC, ManufacturerVersion 403.1.0.0, LockedOut False: all match the lesson's recorded output (it also shows RestartPending True)
+- DONE November 20, 2026 19:45 Phoenix (Assistant, msinfo32 /report on the author's PC through Desktop Commander, normal window; msinfo32 needs no elevation): BIOS Mode UEFI, Secure Boot State On, as the lesson says
 VERIFY LATER: none
+OWNER: yes 2026-11-20

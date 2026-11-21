@@ -8,7 +8,7 @@ concepts:
   - User mode, kernel mode and system calls
   - PATH, environment and dependencies
 minutes: 70
-status: draft
+status: reviewed
 verified: 2026-10-29
 ---
 

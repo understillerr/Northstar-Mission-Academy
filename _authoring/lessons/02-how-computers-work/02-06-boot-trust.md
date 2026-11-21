@@ -8,7 +8,7 @@ concepts:
   - Firmware and the chain of trust
   - TPM, measured boot and recovery
 minutes: 75
-status: draft
+status: reviewed
 verified: 2026-10-29
 ---
 
