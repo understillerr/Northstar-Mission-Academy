@@ -1,6 +1,6 @@
 # Lesson 1.7: Building a safe practice lab
 
-Module 1: Security orientation · about 90 minutes · status: draft · facts checked 2026-10-29
+Module 1: Security orientation · about 90 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 

@@ -4,7 +4,7 @@ CHECK 1: FIXED 24 facts sourced in this chat; A.7 now names clinical laboratorie
 CHECK 2: PASS no runnable blocks (one text block: the sample letter)
 CHECK 3: FIXED answers re-derived; quiz 0:7 1:6 2:5 3:3 (21 choice), unchanged; module test (this lesson) was 0,0, now 2,1
 CHECK 4: FIXED the old uscode.house.gov link (view.xhtml?req=granuleid:...) now returns 404 "Page Not Found" (opened in a real browser November 17, 2026, 01:25 Phoenix); the site moved to /us/usc/t18/s1030/, which shows 18 U.S.C. 1030 "in effect through Public Law 119-142 (November 10, 2026)", and its (a)(2) opening words and (e)(6) definition match the Try it Part 1 expected text. Sources link updated. No commands; no em dash; minutes 85 plausible
-CHECK 5: OPEN module check, see practice-lab.txt
+CHECK 5: PASS module check, see practice-lab.txt (Mission 1 CHECK 5 closed November 20, 2026)
 CHECK 6: PASS no carried items for this lesson
 FIXES:
 - 01-04-law-and-ethics.md: A.7 "operated by the state, its political subdivisions or health-care providers" -> "... health-care providers or clinical laboratories"
@@ -24,3 +24,4 @@ SOURCES:
 FOR OWNER:
 - DONE November 17, 2026: the old link was dead (404) and was replaced; nothing left here. Optional: open https://uscode.house.gov/us/usc/t18/s1030/ in Edge and confirm it loads.
 VERIFY LATER: none
+OWNER: yes 2026-11-20

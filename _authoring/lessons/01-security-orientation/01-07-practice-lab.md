@@ -8,7 +8,7 @@ concepts:
   - Guest networks and isolation
   - Setting up the lab safely
 minutes: 90
-status: draft
+status: reviewed
 verified: 2026-10-29
 ---
 

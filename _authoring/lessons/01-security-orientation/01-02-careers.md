@@ -7,7 +7,7 @@ concepts:
   - Security job families
   - Entry routes and certifications
 minutes: 80
-status: draft
+status: reviewed
 verified: 2026-10-29
 ---
 
@@ -186,7 +186,7 @@ These three exams from CompTIA come up most often for entry roles. CompTIA is a 
 | Security+ | SY0-801 (V8, launch date November 17, 2026); SY0-701 (V7) is still offered until it retires | Up to 90 questions, 90 minutes | 750 on a 100 to 900 scale | Two years of hands-on work as a security administrator (the V7 page also names Network+) |
 | CySA+ | CS0-004 (V4, launched June 23, 2026) | Up to 85 questions, 165 minutes | 750 on a 100 to 900 scale | About four years as a SOC analyst or vulnerability analyst |
 
-Read the last column carefully. These are recommendations, not entry requirements. CompTIA's pages call them recommended experience, and CompTIA says of Security+ that it has no prerequisites and that the experience is recommended, not required. What the column shows is who each exam was written for, and so the intended order: Network+ for networking fundamentals, Security+ as the broad security baseline, and CySA+ for analysts who already do the work.
+Read the last column carefully. These are recommendations, not entry requirements. CompTIA's pages call them recommended experience, and CompTIA says of Security+ that it has no prerequisites and that the experience is recommended, not required. What the column shows is who each exam was written for, and so the intended order: Network+ for networking fundamentals, Security+ as the broad security baseline, and CySA+ for analysts who already do the work. The new Security+ V8 page no longer names Network+ in its recommended experience, but networking still comes first: a security administrator works on top of the network every day.
 
 The size of the gap matters. Security+ is written as a baseline and is commonly named in entry-level postings, so a beginner can reasonably sit it after serious study of networking and operating systems, without the two years. CySA+ assumes you have spent years working alerts and vulnerability findings. A beginner who passes it holds a credential that says "experienced analyst" with nothing behind it, and an interviewer will test exactly that. CySA+ is not a beginner certification, even though beginners often buy it first.
 
@@ -212,7 +212,7 @@ Dana has worked for six years as a production supervisor at a manufacturer. She 
 **Step 3: List the gaps against what employers screen for.**
 
 - Fundamentals: none yet. She needs networking and operating systems first, because a GRC analyst who can't read a network diagram can't judge a control.
-- Credential: Security+ after the fundamentals. Following CompTIA's own order, Network+-level knowledge comes first, whether or not she takes that exam.
+- Credential: Security+ after the fundamentals. Following the order the table shows, Network+-level knowledge comes first, whether or not she takes that exam.
 - Evidence: a risk assessment of a fictional company, a control mapping and a policy she wrote, all in a portfolio.
 - Communication: already a strength. She should say so, with her audit work as proof.
 
@@ -370,7 +370,7 @@ If you named a different route for Sam or Tom and can justify it from their star
 - NIST, [SP 800-181 Rev. 1, Workforce Framework for Cybersecurity (NICE Framework)](https://csrc.nist.gov/pubs/sp/800/181/r1/final) (November 2020).
 - NIST, [NICE Releases NICE Framework Components v2.2.0](https://www.nist.gov/news-events/news/2026/04/nice-releases-nice-framework-components-v220) (April 28, 2026): the release date of Components v2.2.0.
 - NIST, [NICE Framework Current Versions](https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center/nice-framework-current-versions): the current Components files; this page prints the release date as April 28, 2025, which disagrees with the news release (Lesson 28.2 looks at why).
-- CISA NICCS, [NICE Framework work roles](https://niccs.cisa.gov/workforce-development/nice-framework) (role names, IDs and descriptions for PD-WRL-001, PD-WRL-003, PD-WRL-007, IO-WRL-006, DD-WRL-001 and OG-WRL-012).
+- NIST, [NICE Framework Components v2.2.0 (JSON)](https://csrc.nist.gov/csrc/media/Projects/cprt/documents/nice/v2-2-0_nf_components.json) (role names, IDs and descriptions for PD-WRL-001, PD-WRL-003, PD-WRL-007, IO-WRL-006, DD-WRL-001 and OG-WRL-012), accessed November 20, 2026.
 - NIST, [IR 8596 (Initial Preliminary Draft), Cybersecurity Framework Profile for Artificial Intelligence (Cyber AI Profile)](https://csrc.nist.gov/pubs/ir/8596/iprd) (December 16, 2025; still the latest version listed), accessed November 14, 2026.
 - CompTIA, [Network+](https://www.comptia.org/en-us/certifications/network/), [Security+](https://www.comptia.org/en-us/certifications/security/), [Security+ V7](https://www.comptia.org/en-us/certifications/security/v7/), [Security+ V8](https://www.comptia.org/en-us/certifications/security/v8/), [CySA+](https://www.comptia.org/en-us/certifications/cybersecurity-analyst/) and [CySA+ V4](https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v4/) certification pages, accessed October 29, 2026 (the three Security+ pages rechecked November 19, 2026).
-- Further reading: [NICE Framework Online at NICCS](https://niccs.cisa.gov/workforce-development/nice-framework), where you can browse every work role and its tasks.
+- Further reading: [NICE Framework at CISA NICCS](https://niccs.cisa.gov/workforce-development/nice-framework), where you can browse the work role categories and role descriptions. As of November 20, 2026 it still shows the older Components v1.0.0 and no role IDs, so use NIST's v2.2.0 file above for the IDs.

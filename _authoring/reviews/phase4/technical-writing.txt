@@ -4,7 +4,7 @@ CHECK 1: FIXED 15 facts sourced in this chat; the Plain Writing Act sentence ove
 CHECK 2: PASS VM: grep PRETTY_NAME /etc/os-release ran (the VM is Ubuntu 22.04.5, same output shape); every UTC conversion in the lesson rechecked with date and tzdata 2026e; timedatectl (needs systemd, absent on the VM) and the 3 PowerShell blocks are under FOR OWNER
 CHECK 3: FIXED answers re-derived; quiz 0:5 1:2 2:3 3:2 (12 choice), unchanged; module test (this lesson) was 0,0, now 1,0
 CHECK 4: PASS comments true (Microsoft Learn: Get-CimInstance output, the .NET K specifier; grep --help); no em dash; links resolve; Sources URLs opened; minutes 75 plausible (Try it 40)
-CHECK 5: OPEN module check, see practice-lab.txt
+CHECK 5: PASS module check, see practice-lab.txt (Mission 1 CHECK 5 closed November 20, 2026)
 CHECK 6: PASS no carried items for this lesson
 FIXES:
 - 01-06-technical-writing.md: "The Plain Writing Act of 2010 made writing for the specific audience a requirement for federal content aimed at the public." -> the Act requires plain writing (clear, concise, well-organized, suited to the intended audience) in documents people use to get a federal benefit or service, file taxes or comply with a federal requirement
@@ -22,3 +22,4 @@ SOURCES:
 FOR OWNER:
 - DONE November 17, 2026 01:20 Phoenix (the author's PC through Desktop Commander): Microsoft Windows 11 Pro 10.0.26300; Get-Date 2026-11-17 01:19 -07:00; UTC 2026-11-17 08:19 (7 hours later); WSL timedatectl: Local Tue 2026-11-17 01:19:52 MST, Universal 08:19:52 UTC, Time zone America/Phoenix (MST, -0700), synchronized yes. All match the lesson.
 VERIFY LATER: none
+OWNER: yes 2026-11-20

@@ -7,7 +7,7 @@ concepts:
   - Technical and executive writing
   - Diagrams and handoffs
 minutes: 75
-status: draft
+status: reviewed
 verified: 2026-10-29
 ---
 

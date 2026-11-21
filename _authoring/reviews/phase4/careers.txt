@@ -1,15 +1,18 @@
 REVIEW RECORD careers (Lesson 1.2, Security roles and career paths)
 DATE: 2026-11-17
-CHECK 1: OPEN Security+ facts (table row SY0-701 / V8, "no prerequisites", SY0-701 retires June 11, 2027) wait for the Security+ DATE CHECK (November 18); every other fact sourced in this chat (BLS, NICE v2.2.0, IR 8596, Network+, CySA+). Finding: Sources credits CISA NICCS for the role IDs, but NICCS now shows Components v1.0.0 and no IDs; the IDs and descriptions match NIST's v2.2.0 JSON. The source line must change; the file stays untouched until the Security+ task has run (prompt rule)
+CHECK 1: FIXED every fact sourced (BLS, NICE v2.2.0, IR 8596, Network+, CySA+ on November 17; Security+ by the DATE CHECK blocks of November 19 and 20 and reopened in the P4B chat November 20, 2026: SY0-801 launch November 17, 2026, up to 90 questions, 90 minutes, 750 on 100 to 900, V8 recommended experience two years hands-on as a security administrator, V7 English retires June 11, 2027, V7 names Network+; "no prerequisites" from CompTIA's blog, November 20 block). Sources credit moved from NICCS (Components v1.0.0, no IDs, reopened November 20) to NIST's v2.2.0 JSON (the six IDs and names reopened November 20, all match lines 66 to 110). Line 189 now says V8 no longer names Network+; line 215 "CompTIA's own order" -> "the order the table shows"
 CHECK 2: PASS no runnable blocks
 CHECK 3: FIXED answers re-derived; quiz 0:7 1:5 2:5 3:4 4:1 (22 choice), unchanged; module test (this lesson) was 0,0, now 2,1
-CHECK 4: OPEN the CompTIA Security+ and Security+ V7 pages are not opened yet (Security+ check); every other link opened; no commands; no em dash; minutes 80 plausible (Try it 45)
-CHECK 5: OPEN module check, see practice-lab.txt
-CHECK 6: OPEN row 21 Security+ SY0-801 (1.2, its quiz, the Security+ mapping, the setup view's messer card): waits for the "DATE CHECK: Security+ SY0-801" block
+CHECK 4: PASS every Sources link opened (CompTIA Security+, V7 and V8 pages reopened by WebFetch in the P4B chat, November 20, 2026; NIST v2.2.0 JSON and NICCS reopened); no commands; no em dash; minutes 80 plausible (Try it 45)
+CHECK 5: PASS module check, see practice-lab.txt (Mission 1 CHECK 5 closed November 20, 2026)
+CHECK 6: FIXED row 21 Security+ SY0-801 closed: 1.2 table, line 193 and Sources agree with CompTIA (DATE CHECK blocks November 19 and 20, reopened November 20 in P4B); quiz names no code, date or experience; no separate Security+ mapping file in Module 1 (the Phase 5 SY0-801 map is separate); lab_tools.json messer card links Professor Messer's SY0-701 course, still the current one on his site (November 20 block) and SY0-701 is offered until June 11, 2027: unchanged
 FIXES:
 - module-test.json: the two careers questions reordered (no Security+ content in them)
-- none in 01-02-careers.md or its quiz yet (frozen until the scheduled Security+ task has run)
+- 01-02-careers.md: Security+ row, lines 181, 233, 325 and Sources (DATE CHECK block November 19, 2026)
+- 01-02-careers.md: Sources NICCS role-ID line replaced by NIST's v2.2.0 JSON; Further reading line now says NICCS shows v1.0.0 and no IDs (P4B, November 20, 2026)
+- 01-02-careers.md: line 189 adds that the V8 page no longer names Network+; line 215 "Following CompTIA's own order" -> "Following the order the table shows" (P4B)
 SOURCES:
+- Security+ V8 SY0-801 facts: https://www.comptia.org/en-us/certifications/security/v8/ ; V7 SY0-701 facts and retirement: https://www.comptia.org/en-us/certifications/security/v7/ ; V8 recommended, V7 retiring: https://www.comptia.org/en-us/certifications/security/ (WebFetch summaries, November 20, 2026; also the DATE CHECK blocks of November 19 and 20)
 - $129,180 (May 2025), under $75,090, over $199,850, about 192,900 jobs (2025), 21 percent 2025 to 2035, about 14,100 openings a year, bachelor's degree or high school plus training and certifications, less than 5 years related experience, IT department / network and computer systems administrators: https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm
 - NICE Framework Components v2.2.0 announced April 28, 2026: https://www.nist.gov/news-events/news/2026/04/nice-releases-nice-framework-components-v220 ; current-versions page still prints April 28, 2025: https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center/nice-framework-current-versions
 - categories (DD, PD, IN, IO, OG named) and PD-WRL-001, PD-WRL-003, PD-WRL-007, IO-WRL-006, DD-WRL-001, OG-WRL-012 names and descriptions: https://csrc.nist.gov/csrc/media/Projects/cprt/documents/nice/v2-2-0_nf_components.json (WebFetch summary, first 100,000 characters)
@@ -18,6 +21,5 @@ SOURCES:
 - Network+ N10-009, June 20, 2024, max 90 questions, 90 minutes, 720 of 100 to 900, A+ and 9 to 12 months, retirement "usually three years after launch (estimated 2027)": https://www.comptia.org/en-us/certifications/network/
 - CySA+ CS0-004, June 23, 2026, max 85, 165 minutes, 750, about 4 years: https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v4/ ; V3 English retires December 22, 2026: https://www.comptia.org/en-us/certifications/cybersecurity-analyst/
 FOR OWNER: none
-VERIFY LATER:
-- Security+ facts and links (row 21), after the DATE CHECK block
-- Sources line: replace the NICCS role-ID credit with the NIST v2.2.0 JSON (after the Security+ task)
+VERIFY LATER: none
+OWNER: yes 2026-11-20

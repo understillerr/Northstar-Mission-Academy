@@ -110,8 +110,10 @@ class Release(unittest.TestCase):
         shutil.copyfile(src, copy)
         with open(copy, encoding='utf-8', newline='') as f:
             text = f.read()
-        new, n = re.subn(r'^status: draft(\r?)$', r'status: reviewed\1', text, count=1, flags=re.M)
-        self.assertEqual(n, 1, 'first lesson is not "status: draft"')
+        # The first lesson may be draft or (after Module 1's sign-off) reviewed; the copy is reviewed either way,
+        # and every other lesson is forced to draft in memory below, so exactly one reviewed lesson exists.
+        new, n = re.subn(r'^status: (?:draft|reviewed)(\r?)$', r'status: reviewed\1', text, count=1, flags=re.M)
+        self.assertEqual(n, 1, 'first lesson has no "status: draft" or "status: reviewed" line')
         with open(copy, 'w', encoding='utf-8', newline='') as f:
             f.write(new)
         orig = L.read_lesson
@@ -120,7 +122,13 @@ class Release(unittest.TestCase):
         key = os.path.normcase(os.path.abspath(src))
 
         def patched(path, *a, **k):
-            return orig(copy if os.path.normcase(os.path.abspath(path)) == key else path, *a, **k)
+            if os.path.normcase(os.path.abspath(path)) == key:
+                return orig(copy, *a, **k)
+            r = orig(path, *a, **k)
+            meta = dict(r[0])
+            if 'status' in meta:
+                meta['status'] = 'draft'
+            return type(r)((meta,) + tuple(r[1:])) if isinstance(r, tuple) else [meta] + list(r[1:])
         try:
             L.read_lesson = patched
             out = io.StringIO()

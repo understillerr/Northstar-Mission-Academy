@@ -4,7 +4,7 @@ CHECK 1: FIXED 18 facts sourced in this chat; confidentiality quote corrected; M
 CHECK 2: PASS no runnable blocks
 CHECK 3: FIXED answers re-derived from the lesson text; quiz positions were 0:13 1:2 2:4, now 0:4 1:7 2:6 3:2 (19 choice); module test (this lesson) was 1,0, now 1,2; GAO fill prompt now says "According to GAO"
 CHECK 4: PASS no commands; no em dash; lesson link resolves (build render step); every Sources URL opened; minutes 80 plausible (Try it 35)
-CHECK 5: OPEN module check, see practice-lab.txt
+CHECK 5: PASS module check, see practice-lab.txt (Mission 1 CHECK 5 closed November 20, 2026)
 CHECK 6: FIXED row 10 (answer positions) closed for 01-01's quiz and the Module 1 test, see CHECK 3
 FIXES:
 - 01-01-cia-and-risk.md: confidentiality quote "restrictions on access and disclosure" -> "restrictions on information access and disclosure" (NIST glossary, FIPS 200 wording)
@@ -30,5 +30,6 @@ SOURCES:
 - SP 800-30 Rev. 1 link resolves: https://doi.org/10.6028/NIST.SP.800-30r1 (302 to nvlpubs)
 - All WebFetch results are summaries of the page, not the page itself.
 FOR OWNER:
-- Look at the risk grid picture under "Ranked: C (20), A (16), B (4)" in the app; say if it is unclear or wrong.
+- DONE November 20, 2026: risk grid picture under "Ranked: C (20), A (16), B (4)" accepted (Owner's "yes for Module 1" in the P4B chat, November 20, 2026 20:48 Phoenix, given after Assistant listed the picture looks and Mission 1's 14 Check your work items; no item reported failing)
 VERIFY LATER: none
+OWNER: yes 2026-11-20
