@@ -24,6 +24,6 @@ SOURCES:
 - Administrator protection off by default, baselines enable it from the October 2026 update, page updated 2026-10-13: Administrator protection (WebFetch)
 FOR OWNER:
 - DONE November 20, 2026 19:46 Phoenix (Owner, Administrator Windows PowerShell, transcript m7-admin.txt pasted in chat): Part 8 Mandatory Label\High Mandatory Level S-1-16-12288, as the lesson says
-- CLOSED November 20, 2026: optional, not run (skipped, as for 7.2's optional item)
+- (optional, changes the PC) worked example Steps 1 to 5 and Part 9 in an Administrator window; expect the lesson's icacls listings
 VERIFY LATER: none
 HOW: as powershell.txt.

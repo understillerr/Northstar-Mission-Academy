@@ -24,6 +24,6 @@ SOURCES:
 - 1102 and auditpol backup pages open (200, titles match)
 FOR OWNER:
 - DONE November 20, 2026 19:46 Phoenix (Owner, Administrator Windows PowerShell, transcript m7-admin.txt pasted in chat): Part 3 Detailed Tracking all six subcategories No Auditing (Process Creation No Auditing); Security 20971520, 33297 records, Circular; the 4624 grouping printed ONE row, '5 50'. FIXED from it (a finding: Expected said 'a few rows'): Expected now says 'one or more rows' and adds that all 50 can be type 5 on a PC that has been running a while, with this result
-- CLOSED November 20, 2026: optional, not run (skipped, as for 7.2's optional item)
+- (optional, changes the PC) Parts 5 and 6; expect Count 1 or more after the auditpol change, then the restore; two Sysmon Event ID 1s
 VERIFY LATER: none
 HOW: as powershell.txt.

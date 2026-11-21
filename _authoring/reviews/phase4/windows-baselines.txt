@@ -29,6 +29,6 @@ SOURCES:
 - Mission: 26H2 build 26300: release information above; Audit Logon Success and Failure by default since Windows 10 1809: System Audit Policy recommendations (WebFetch); "SCM Event Log Consumer" and "BVTFilter" known good: Velociraptor (WebFetch)
 FOR OWNER:
 - DONE November 20, 2026 19:46 Phoenix (Owner, Administrator Windows PowerShell, transcript m7-admin.txt pasted in chat): Part 4 SMB1Protocol Disabled; RequireSecuritySignature False, EnableInsecureGuestLogons False; fDenyTSConnections 1; Guest False, Administrator False; RunAsPPL 2. As the lesson says
-- CLOSED November 20, 2026: optional, not run (skipped, as for 7.2's optional item)
+- Mission 7, optional Administrator reads: auditpol /get /category:* (task 5) and the task 6 Security query; expect a table and up to 30 events instead of the normal window's error
 VERIFY LATER: none
 HOW: as powershell.txt; Mission commands run by ps\m7.ps1 in a normal window.

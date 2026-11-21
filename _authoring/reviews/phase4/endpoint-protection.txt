@@ -30,6 +30,6 @@ SOURCES:
 - Firewall defaults block inbound unless solicited or ruled, allow outbound; Public default for unidentified networks: Windows Firewall overview (WebFetch); ActiveStore "sum of all policy stores", default PersistentStore: Get-NetFirewallProfile (WebFetch); 4,096 KB: Configure the Windows Firewall Log (WebFetch) and LogMaxSizeKilobytes on the PC
 FOR OWNER:
 - DONE November 20, 2026 19:46 Phoenix (Owner, Administrator Windows PowerShell, transcript m7-admin.txt pasted in chat): Part 2 DisableRealtimeMonitoring False, PUAProtection 1 (the lesson's own capture shows 1 and explains it as on), EnableNetworkProtection 0, EnableControlledFolderAccess 0, MAPSReporting 2, SubmitSamplesConsent 1; ExclusionPath count 0, ExclusionProcess count 0 (the lesson: often 0 on a personal PC). As the lesson says
-- CLOSED November 20, 2026: optional, not run (skipped, as for 7.2's optional item). The Defender quarantine note about T1059.001.yaml (November 5) stays for the lab-data owner; not a Module 7 file
+- (optional, changes the PC) Parts 6 and 8 (firewall test rule, EICAR); expect the lesson's outputs. Note: Defender quarantined the course's own _authoring\tools\lab\data\atomics\T1059.001.yaml as Trojan:Script/Wacatac.H!ml on November 5 (FastPath, real-time protection); not a Module 7 file, flagged for the lab-data owner
 VERIFY LATER: none
 HOW: as powershell.txt.
