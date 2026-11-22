@@ -255,7 +255,7 @@ EncryptionMethod : XtsAes128
 | LSA protection | On | Off | **Deviation: test, then enable** |
 | BitLocker on C: | On | On | Pass |
 
-The first row's expected value moves every Patch Tuesday. On November 10, 2026, Microsoft released KB5132061 (build 26300.9974), so the same machine checked after that date fails this row until it installs the November update.
+The first row's expected value moves every Patch Tuesday, so a baseline states a rule, not a KB number: the newest monthly security update for the machine's version, read from Microsoft's release history on the day of the check. At the time of writing, for example, that was KB5132061 from November 10, 2026 (build 26300.9974), so this same machine fails the row until it installs that update or a later one.
 
 Three deviations, each with a next step. "Test, then enable" matters: LSA protection can block older drivers and plug-ins, which is exactly the kind of operational issue Microsoft weighs before putting a setting in its baseline. You'll go deeper into rolling updates out in stages, and into handling exceptions, in [Prioritizing and patching](lesson:patching).
 
@@ -383,13 +383,13 @@ If it differs: `25H2` with build 26200, or `24H2` with build 26100, is a differe
 
 **Part 2: Compare with Microsoft's list**
 
-Purpose: decide whether your build is current and whether your version still gets updates.
+Purpose: find the newest monthly security update for your version on the day you check, decide whether your build has it, and check that your version still gets updates.
 
-Do: open Microsoft's Windows 11 release information page (listed under Sources). In the top table, find your version and the end-of-updates date for your edition. Then open your version's release history and find the newest row whose update type ends in "B", the monthly security update.
+Do: open Microsoft's Windows 11 release information page (listed under Sources). In the top table, find your version and the end-of-updates date for your edition. Then open your version's release history and find the newest row whose update type ends in "B", the monthly security update. Write down its KB number and its build. Then open Microsoft's Security Update Guide (also under Sources), which Microsoft calls "the authoritative source of information for Microsoft security updates." It is organized by CVE and KB numbers and needs no sign-in: search it for that KB number to see the security fixes listed under it.
 
-Expected: as of November 12, 2026, the newest security update for 24H2, 25H2 and 26H2 is KB5132061 from November 10, 2026 (builds 26100.9974, 26200.9974 and 26300.9974). Your build is current if its UBR is that number or higher. Rows marked "D" are optional previews and "OOB" rows are out-of-band updates; you don't need them to count as current.
+Expected: one KB number and one build for your version, read from the page on the day you check. Your build is current if its UBR is that row's UBR or higher. Rows marked "D" are optional previews and "OOB" rows are out-of-band updates; you don't need them to count as current. As a worked example, at the time of writing (November 12, 2026) the newest B row for 24H2, 25H2 and 26H2 was KB5132061 from November 10, 2026 (builds 26100.9974, 26200.9974 and 26300.9974). Every Patch Tuesday adds a new B row, so expect a different KB and a higher UBR on your page; the method stays the same. Part 3 then checks that the KB is installed.
 
-If it differs: after the next Patch Tuesday, December 8, 2026, the newest B row changes, so use whatever the page shows on the day you check. A lower UBR means your machine is behind: record it as a deviation. On 24H2 Home or Pro the page shows end of updates; that machine got its last update in October 2026, and the fix is to install a newer version, not to wait.
+If it differs: a lower UBR means your machine is behind: record it as a deviation. On 24H2 Home or Pro the page shows end of updates; that machine got its last update in October 2026, and the fix is to install a newer version, not to wait.
 
 **Part 3: Read the update record two ways**
 
@@ -563,10 +563,10 @@ If it differs: if you have a Windows Server evaluation VM, run `Get-WindowsFeatu
 Your values depend on your machine. Using the worked example's output as supplied data:
 
 1. Version 26H2, build 26300.9711, Caption "Microsoft Windows 11 Pro", while the registry product name says Windows 10.
-2. 26H2 Pro gets updates until October 10, 2028, so the version is still serviced. 26300.9711 is the October 2026 security update, KB5127648, which was current when the data was captured on October 30, 2026. Checked against today's page, it's behind the November 10, 2026 update, KB5132061 (26300.9974), so it's a deviation: install the November update. The missing October preview (26300.9818) and out-of-band update (26300.9725) don't matter.
+2. 26H2 Pro gets updates until October 10, 2028, so the version is still serviced. 26300.9711 is the October 2026 security update, KB5127648, which was current when the data was captured on October 30, 2026. Checked later, it's behind whatever the newest B row shows on that day; at the time of writing that was KB5132061 (26300.9974) from November 10, 2026, so it's a deviation: install the newest security update. The missing October preview (26300.9818) and out-of-band update (26300.9725) don't matter.
 3. In the supplied data, `Get-HotFix` lists KB5127648 as a Security Update installed October 15, 2026. The eight-entry history in Step 2 shows only Defender and app updates, which is exactly why this part filters for the monthly security updates. On your own machine, the KB in your newest security update title should match the build from Part 1.
 4. SMBv1 Disabled, client signing not required, insecure guest logons off, `fDenyTSConnections` 1, Guest and Administrator disabled, `RunAsPPL` 0.
-5. Passes: SMBv1, Remote Desktop, Guest and Administrator. Deviations: SMB signing not required, LSA protection off, and, checked after November 10, 2026, the update level. A good "Baseline expects" column names a published source, such as the Microsoft Windows 11 security baseline or the CIS Benchmark for Windows 11.
+5. Passes: SMBv1, Remote Desktop, Guest and Administrator. Deviations: SMB signing not required, LSA protection off, and, checked after any later Patch Tuesday, the update level. A good "Baseline expects" column names a published source, such as the Microsoft Windows 11 security baseline or the CIS Benchmark for Windows 11.
 6. A strong answer tests SMB signing and LSA protection before changing them on every machine: requiring SMB signing can break old file servers or devices, and LSA protection can block old drivers and plug-ins. The update deviation needs no long test cycle, because monthly security updates are the normal, mandatory path. Each deviation gets an owner and a date.
 7. Role: DHCP Server only. Installation: Server Core, because nobody sits at it. Left out: DNS Server, because another server already provides it; Web Server (IIS), because nobody asked for a website; Remote Desktop Services, because administrators manage it remotely with PowerShell. Management from 10.20.30.5 only, enforced by the firewall. Next month's check runs `Get-WindowsFeature | Where-Object Installed` and treats any extra role as drift.
 
@@ -582,6 +582,7 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - Microsoft Learn, [Windows lifecycle FAQ](https://learn.microsoft.com/en-us/lifecycle/faq/windows): Windows 11 versions are serviced 24 months (Home, Pro) or 36 months (Enterprise, Education) from release, accessed November 12, 2026.
 - Microsoft Support, [October 13, 2026 - KB5127648 (OS Builds 26300.9711, 26200.9711 and 26100.9711)](https://support.microsoft.com/help/5127648): one update for 24H2, 25H2 and 26H2; Administrator protection enabled in the Windows 11 security baselines; 24H2 Home and Pro end of updates, accessed November 12, 2026.
 - Microsoft Learn, [Get-HotFix](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-hotfix): Win32_QuickFixEngineering returns only CBS updates, accessed October 30, 2026.
+- Microsoft Security Response Center, [Security Update Guide FAQs](https://www.microsoft.com/en-us/msrc/faqs-security-update-guide): the [Security Update Guide](https://msrc.microsoft.com/update-guide) is "the authoritative source of information for Microsoft security updates", is organized by CVE and KB numbers, filters by date and product category, and its dashboard needs no sign-in, accessed November 22, 2026.
 - Microsoft Learn, [OperationResultCode enumeration](https://learn.microsoft.com/en-us/windows/win32/api/wuapi/ne-wuapi-operationresultcode): result codes 0 to 5, accessed October 30, 2026.
 - Microsoft Q&A, [Windows 11 Product Name in registry](https://learn.microsoft.com/en-us/answers/questions/555857/windows-11-product-name-in-registry): a user relays Microsoft Developer Support's answer that the registry still reports Windows 10 and that WMI or system APIs should be used instead (not official documentation), accessed November 12, 2026.
 - Microsoft Learn, [Security baselines](https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/windows-security-configuration-framework/windows-security-baselines): definition, selection criteria and the Security Compliance Toolkit, accessed October 30, 2026.

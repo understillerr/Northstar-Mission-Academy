@@ -133,24 +133,25 @@
     "Part 2: Compare with Microsoft's list": [
       {
         "type": "choice",
-        "prompt": "In the supplied data, is 26300.9711 current?",
+        "prompt": "The supplied build is 26300.9711. On the day you check, your version's newest B row has a higher UBR. What do you record?",
         "options": [
-          "Yes; it was the October security update",
-          "No; it's behind the November 10, 2026 update, a deviation",
-          "Yes; 26H2 is still serviced",
-          "No; 26H2 has reached end of updates"
+          "Pass; it was the October security update",
+          "A deviation: the machine is behind the newest security update",
+          "Pass; 26H2 is still serviced",
+          "A deviation: 26H2 has reached end of updates"
         ],
         "answer": 1,
-        "explanation": "It was current when captured on October 30, 2026, but behind KB5132061 (26300.9974) by today's page."
+        "explanation": "Current means a UBR at or above the newest B row on the day you check. At the time of writing that row was KB5132061 (26300.9974), so 26300.9711 was behind."
       },
       {
         "type": "fill",
-        "prompt": "Which KB is the November 10, 2026 security update?",
+        "prompt": "In your version's release history, which update-type letter marks the monthly security update you compare your build with?",
         "accepted": [
-          "KB5132061",
-          "5132061"
+          "B",
+          "B week",
+          "B release"
         ],
-        "explanation": "Builds 26100.9974, 26200.9974 and 26300.9974."
+        "explanation": "D rows are optional previews and OOB rows are out-of-band. The newest B row's KB and build change every Patch Tuesday, so read them on the day you check."
       },
       {
         "type": "choice",
@@ -279,7 +280,7 @@
           "Every check passes"
         ],
         "answer": 1,
-        "explanation": "Deviations: SMB signing, LSA protection and, after November 10, 2026, the update level."
+        "explanation": "Deviations: SMB signing, LSA protection and, once a newer security update is out, the update level."
       },
       {
         "type": "choice",
