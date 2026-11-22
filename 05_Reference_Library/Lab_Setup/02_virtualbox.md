@@ -26,7 +26,7 @@ In the guest, `ip route` has no line starting with `default`, and `ping -c 3 1.1
 
 ## If the check does not pass
 
-Record the exact error and version. If VirtualBox won't start a guest at all, check that hardware virtualization is on (Lesson 1.7, Building a safe practice lab). A green turtle in the VM window's status bar means VirtualBox is running through the Windows hypervisor, which WSL2 switches on; guests still work, but can be slower. Do not disable machine-wide security settings to force a lab to work. Use Mission 1's last section, which installs nothing, while you investigate.
+Record the exact error and version. If VirtualBox won't start a guest at all, check that hardware virtualization is on (Lesson 1.7, Building a safe practice lab). A green turtle in the VM window's status bar means VirtualBox is running through the Windows hypervisor, which WSL2 switches on; guests still work, but can be slower. The default is to leave Windows' security settings on and give a slow guest one CPU. Don't switch security settings off just to make a lab work. If a guest is too slow to use or won't boot, [Hyper-V and VirtualBox on the same Windows PC](62_hyperv_virtualbox.md) explains what keeps the Windows hypervisor running, what switching it off costs, and how to switch both ways. Use Mission 1's last section, which installs nothing, while you investigate.
 
 ## Save and stop
 

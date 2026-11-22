@@ -540,7 +540,7 @@ echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4
 sudo apt-get update
 # List the agent versions on offer
 apt-cache madison wazuh-agent | head -8
-# Install the agent at your server's version, telling it the server address and the name to list (-y = no prompt)
+# Install the agent at your server's version (4.14.5 in the course's run; use your server's number, never a newer one), telling it the server address and the name to list (-y = no prompt)
 sudo WAZUH_MANAGER="192.168.56.106" WAZUH_AGENT_NAME="nslab-wsl" apt-get install -y wazuh-agent=4.14.5-1
 # Make systemd read the new service file
 sudo systemctl daemon-reload
@@ -811,7 +811,7 @@ jq -r --arg t "$T1" 'select(.timestamp >= $t and .agent.name == "nslab-wsl") | "
 (Test-NetConnection 192.168.56.106 -Port 1514 -WarningAction SilentlyContinue).TcpTestSucceeded
 # Work in the lab folder
 Set-Location C:\NorthstarLab
-# Download the Wazuh agent installer at your server's version
+# Download the Wazuh agent installer at your server's version (4.14.5 in the course's run: change every 4.14.5 in this block to your server's number, never a newer one)
 Invoke-WebRequest https://packages.wazuh.com/4.x/windows/wazuh-agent-4.14.5-1.msi -OutFile wazuh-agent-4.14.5-1.msi -UseBasicParsing
 # Check the installer's digital signature: status and signer
 Get-AuthenticodeSignature .\wazuh-agent-4.14.5-1.msi | Select-Object Status, @{n="Signer";e={$_.SignerCertificate.Subject}} | Format-List

@@ -125,6 +125,19 @@ class AppTests(unittest.TestCase):
         missing = [k for k in keys if k is None or k not in self.docs]
         self.assertEqual(missing, [], 'doc keys missing from academy-data.js')
 
+    def test_05b_hand_written_pages_are_docs(self):
+        # P7F (November 22, 2026): every .md under build.HAND_ROOTS is a doc in academy-data.js (build.py adds new ones),
+        # so a new reference page can't be linked from another page yet be missing from the app
+        missing = []
+        for root in build.HAND_ROOTS:
+            for dirpath, _d, files in os.walk(os.path.join(build.ROOT, root)):
+                for name in files:
+                    if name.endswith('.md'):
+                        rel = os.path.relpath(os.path.join(dirpath, name), build.ROOT).replace(os.sep, '/')
+                        if rel[:-3] + '.html' not in self.docs:
+                            missing.append(rel)
+        self.assertEqual(missing, [], 'hand-written pages missing from academy-data.js')
+
     def test_06_overview_and_mission_order(self):
         for m in self.modules:
             self.assertTrue(m['overview'].endswith('/00_Module_overview.html'), m['number'])

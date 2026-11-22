@@ -12,7 +12,7 @@
   "05_Reference_Library/03_Curated_Sources.html": "7d9d3d377266a263e7cf3ad7111737e0df93a302686e803d18f826e01142cd4a",
   "05_Reference_Library/Lab_Setup/00_Shared_Setup.html": "dbe3a23068b248a97aed447ef7b3bef938b32776a37658c1ce6dce1b3d353573",
   "05_Reference_Library/Lab_Setup/01_vmware.html": "7202538f9c6a12678c0882b784d7cad1996660820d489dd65720c6288bedb082",
-  "05_Reference_Library/Lab_Setup/02_virtualbox.html": "e6d3e21d11bdaa6417848a5daebb4a84e518d9df45ec8e23956e6ca15e6ad0eb",
+  "05_Reference_Library/Lab_Setup/02_virtualbox.html": "a85a9b6f6f3f0f2c933a38e8b2e0e0fab31ff4fda9ba8e6202eaff406862f950",
   "05_Reference_Library/Lab_Setup/03_ubuntu.html": "53c7505a6733376b9c5041d10ff276055ae93728be74c1ec1acbbbc05990a197",
   "05_Reference_Library/Lab_Setup/04_packettracer.html": "8c387b602272a6119eb168f61a7ec15c7beaa37239ef029d8e13c37009c187de",
   "05_Reference_Library/Lab_Setup/05_wireshark.html": "6d55546109b40d8db3806e7d57a524ede0dcb86f2955897fbf52ec48d2b67000",
@@ -213,7 +213,7 @@
   "08_Lessons/13_Security_architecture_and_resilience/99_Mission.html": "b3c97406750a61704c174bd7c1aecede56da195b1287a8a9025742817d2531b4",
   "08_Lessons/14_Logging_SIEM_and_security_operations/14-01_log-sources.html": "dc7eedf303220143ef2d7d5c068fb3a51e74f09e314404555070b89776fea602",
   "08_Lessons/14_Logging_SIEM_and_security_operations/14-02_log-pipeline.html": "31b35f0e93ce900cd697dcbdafb1cfd84cf05a72dda110adc7d5729d7f2b4caf",
-  "08_Lessons/14_Logging_SIEM_and_security_operations/14-03_siem-and-edr.html": "1ab1fbe917371507691bc81473503ac3aad73c8286a7e1b26cc3fa30a0a56841",
+  "08_Lessons/14_Logging_SIEM_and_security_operations/14-03_siem-and-edr.html": "8a2b75d67cef746b414c2491dfa870fd3e1f33a85a6e801ee4368903bb280c6f",
   "08_Lessons/14_Logging_SIEM_and_security_operations/14-04_alert-triage.html": "fdbe0a9930d1a429930fe156ac855ec845073f1f679c743271ef1282c2b2d42c",
   "08_Lessons/14_Logging_SIEM_and_security_operations/14-05_phishing-analysis.html": "4450d63089423eb197802e9b81dc92808ce2fce926ad4d9f75f75a8359a03ff7",
   "08_Lessons/14_Logging_SIEM_and_security_operations/14-06_soar.html": "b1ea6baeb7dfd1b3cc280a00373765217ba5254479dd4b82fdeb9734072299c1",
@@ -222,7 +222,7 @@
   "08_Lessons/15_Detection_engineering/15-02_baselines.html": "eb9ae2a3464ba01b783d4d52da1c6555e58300264e0d818b38c7e25b2b7ab7f0",
   "08_Lessons/15_Detection_engineering/15-03_precision-and-recall.html": "d24ac7934c6e52fa6b34e831a3fa9f8f6294fc5fb7ed550c3b6574521299eb68",
   "08_Lessons/15_Detection_engineering/15-04_sigma-and-yara.html": "fc8e5d439cdda2dc42065305c114aba72002b8911857e97f774d68653d4904e1",
-  "08_Lessons/15_Detection_engineering/15-05_adversary-emulation.html": "c42648dee15171ab56b6d3d0ea208dc7209042528bf18d3916d18a20a8ef6ee6",
+  "08_Lessons/15_Detection_engineering/15-05_adversary-emulation.html": "0005283a278f9c7f67aed597bf91e5412b85500889559310b64ea12574320487",
   "08_Lessons/15_Detection_engineering/99_Mission.html": "d091f075b60d123cf02209b888656ba2e548eb12c7e21b9f8bfe0b3c58623f4a",
   "08_Lessons/16_Incident_response/16-01_ir-preparation.html": "3a07b855255a8a3f153c4a7552a8b901bf2c9fb1828c9ff2347a33cfbc4b3624",
   "08_Lessons/16_Incident_response/16-02_incident-scoping.html": "9507753a72f521085dd9d642231c8203bb4b44ee06ff499da3f026d845abc757",
@@ -328,5 +328,6 @@
   "08_Lessons/A_AI_security/A-06_ai-in-security-operations.html": "df42bac589e0f511b4370701064b73b91c6e5a980ecbceb565dd85715fd4bda9",
   "08_Lessons/26_Malware_analysis/26-07_report-to-detection.html": "e4f26fb86c1642d01efa3fab43262f13eefa4e5369303329a909092ab2355e7a",
   "08_Lessons/27_Governance_risk_and_compliance/27-07_defense-compliance.html": "42b9b121fca818172b6982ee77a04fc805c26ac05cc257f01fcbbfc990335abd",
-  "08_Lessons/B_Specialist_environments/B-06_fab-security.html": "cc41008f3b56b61a44d8ae7e6d7f27ed6b1c247a940afcd78a8fe95c96cba666"
+  "08_Lessons/B_Specialist_environments/B-06_fab-security.html": "cc41008f3b56b61a44d8ae7e6d7f27ed6b1c247a940afcd78a8fe95c96cba666",
+  "05_Reference_Library/Lab_Setup/62_hyperv_virtualbox.html": "41a234eb2a0e05aaa2a5835f25a559a8863f6c7e258699403b2a81c07a1d8196"
 }

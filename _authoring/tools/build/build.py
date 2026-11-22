@@ -474,6 +474,14 @@ class Build:
         for k in stale:
             del docs[k]
         # 1b. capstones: not generated, but kept in step with their Markdown (text, HTML, hash, manifest)
+        # P7F (November 22, 2026): a new hand-written page under HAND_ROOTS becomes a doc too; its key is added here
+        # and the loop below fills its text, HTML and manifest entry like any other hand-written page
+        for root in HAND_ROOTS:
+            for dirpath, _d, files in os.walk(q(root)):
+                for name in sorted(files):
+                    if name.endswith('.md'):
+                        rel = os.path.relpath(os.path.join(dirpath, name), dest or ROOT).replace(os.sep, '/')
+                        docs.setdefault(rel[:-3] + '.html', {'title': '', 'text': None, 'html': ''})
         capstones, capstone_changes = [], []
         for key in sorted(k for k in docs if k.startswith(tuple(r + '/' for r in HAND_ROOTS))):
             rel = key[:-5] + '.md'
