@@ -7,7 +7,7 @@ concepts:
   - Physical access and environment
   - Telecommunications dependencies
 minutes: 85
-status: draft
+status: reviewed
 verified: 2026-11-08
 ---
 

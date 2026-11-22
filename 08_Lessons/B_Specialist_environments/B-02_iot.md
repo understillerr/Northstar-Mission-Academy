@@ -1,6 +1,6 @@
 # Lesson B.2: IoT and embedded devices
 
-Elective B: Specialist environments · about 80 minutes · status: draft · facts checked 2026-11-08
+Elective B: Specialist environments · about 80 minutes · status: reviewed · facts checked 2026-11-08
 
 ## Why this matters
 

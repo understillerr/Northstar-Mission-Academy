@@ -7,7 +7,7 @@ concepts:
   - Hardware and side channels
   - Supply chain and tamper evidence
 minutes: 85
-status: draft
+status: reviewed
 verified: 2026-11-08
 ---
 

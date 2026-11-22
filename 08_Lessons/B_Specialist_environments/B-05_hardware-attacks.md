@@ -1,6 +1,6 @@
 # Lesson B.5: Hardware attacks and tamper evidence
 
-Elective B: Specialist environments · about 85 minutes · status: draft · facts checked 2026-11-08
+Elective B: Specialist environments · about 85 minutes · status: reviewed · facts checked 2026-11-08
 
 ## Why this matters
 
