@@ -7,6 +7,7 @@ CHECK 4: FIXED comments true; no em dash; 25 links open (Dell 403 to the script,
 CHECK 5: PASS module check, see windows-baselines.txt
 CHECK 6: PASS row 18: this quiz's wrong options state no outside fact that isn't taught in the lesson; no other carried item
 FIXES:
+- P7G (November 22, 2026), from the optional run: see FOR OWNER DONE line
 - 07-03-windows-permissions.md restore point note: a second Checkpoint-Computer call "only prints a message saying so" (was "a warning")
 - picture assets/07-03-ace-evaluation.svg before "Compare this with Linux", alt text and a lead-in
 SOURCES:
@@ -24,6 +25,6 @@ SOURCES:
 - Administrator protection off by default, baselines enable it from the October 2026 update, page updated 2026-10-13: Administrator protection (WebFetch)
 FOR OWNER:
 - DONE November 20, 2026 19:46 Phoenix (Owner, Administrator Windows PowerShell, transcript m7-admin.txt pasted in chat): Part 8 Mandatory Label\High Mandatory Level S-1-16-12288, as the lesson says
-- (optional, changes the PC) worked example Steps 1 to 5 and Part 9 in an Administrator window; expect the lesson's icacls listings
+- DONE November 22, 2026 (P7G chat, Owner's call to run every optional item, not skip): on Win11-Eval (Windows 11 Enterprise evaluation, computer name Student, NSLAB domain member) in VirtualBox mode at 2 vCPUs, snapshot p7g-before-7.2 taken powered off first and restored by Owner afterwards; Assistant typed the commands with VBoxManage keyboardputfile and read screenshots (reviews\phase4-p7g-backup\w11-*.png), Owner approved each UAC as NSLAB\Administrator and typed the nslab-user password. Setup and Steps 1 to 5 and Part 9 as the lesson, line for line apart from the computer name (Student\ for NSLAB-PC\): Reports 5 inherited ACEs; Get-Acl -536805376 on the inherit-only Authenticated Users ACE; Q3 after Step 3 and results.txt after Step 4 as printed; Step 5 deny first; Part 9 leaves Q3 with 4 entries and results.txt with 3. icacls C:\ lists the same entries with the S-1-15-3 capability SID sixth instead of first (order only, not changed). Cleanup: C:\NorthstarLab removed (Test-Path False), only the default shares. FINDING, FIXED: the Step 3 restore point box now covers Checkpoint-Computer failing with System Protection off.
 VERIFY LATER: none
 HOW: as powershell.txt.

@@ -138,7 +138,7 @@ Detailed Tracking
 
 So in its original state, this Windows 11 Pro machine recorded logons and account changes but no record at all of which programs ran. Don't assume yours matches: an employer, a security tool or an earlier lab can change these settings. The course's Windows 11 Pro 26H2 test VM, after earlier labs had run on it, held 91 process-creation events from the previous seven days when it was checked on November 9, 2026. Only `auditpol` on the machine itself tells you.
 
-**Before you change anything.** Changing audit policy needs an administrator PowerShell. Use your own PC or a Windows VM, never a work or school machine without permission, and create a restore point first with `Checkpoint-Computer -Description "Before audit changes"`. Then confirm it with `Get-ComputerRestorePoint | Select-Object -Last 1`: Windows makes at most one restore point per 24 hours, and a second `Checkpoint-Computer` call in that time creates none and only prints a message saying so, so check that the newest one is from today. If you'd rather not touch your own PC, Microsoft's free 90-day Windows 11 Enterprise evaluation in a VM works for everything here. Save the current policy first, then turn on process creation:
+**Before you change anything.** Changing audit policy needs an administrator PowerShell. Use your own PC or a Windows VM, never a work or school machine without permission, and create a restore point first with `Checkpoint-Computer -Description "Before audit changes"`. Then confirm it with `Get-ComputerRestorePoint | Select-Object -Last 1`: Windows makes at most one restore point per 24 hours, and a second `Checkpoint-Computer` call in that time creates none and only prints a message saying so, so check that the newest one is from today. If `Checkpoint-Computer` fails with "the service cannot be started because it is disabled", System Protection is off on that drive; in a VM, take a snapshot with the VM powered off instead. If you'd rather not touch your own PC, Microsoft's free 90-day Windows 11 Enterprise evaluation in a VM works for everything here. Save the current policy first, then turn on process creation:
 
 **Windows PowerShell**
 
@@ -448,6 +448,8 @@ StatusMessage : Signature verified.
 Signer        : CN=Microsoft Windows Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
 ```
 
+(Shown as a list. With three properties, a PowerShell window prints the same values as a table, with the Signer cut short.)
+
 `Valid` means the file is signed by a certificate Windows trusts and hasn't changed since it was signed, and the signer is Microsoft. The commands work in `C:\NorthstarLab` (the folder you made in the audit section) so nothing lands in `C:\Windows\system32`, where an Administrator window starts, and the signature check and the install below run inside the extracted `C:\NorthstarLab\Sysmon` folder. `-UseBasicParsing` matters on Windows PowerShell 5.1: since the December 9, 2025 updates, `Invoke-WebRequest` without it asks a security question first, and pressing Enter cancels the download. Running a security tool without checking it would be its own security problem.
 
 ### Writing an include-only configuration
@@ -572,7 +574,7 @@ Removing service files...............................
 Failed to delete C:\WINDOWS\Sysmon64.exe
 ```
 
-The service and driver are gone, but the program file was left behind. Delete it yourself with `Remove-Item C:\Windows\Sysmon64.exe` (if Windows says it's in use, restart and try again), and confirm `Get-Service Sysmon64` finds nothing. Cleanup isn't finished until you've checked it.
+The service and driver are gone, but the program file was left behind. Delete it yourself with `Remove-Item C:\Windows\Sysmon64.exe` (if Windows says it's in use, or that access to the path is denied, restart and try again), and confirm `Get-Service Sysmon64` finds nothing. Cleanup isn't finished until you've checked it.
 
 ### Check your understanding
 
@@ -775,7 +777,7 @@ NorthstarLabMarker sysmon test
 unrelated command
 ```
 
-`| Out-Null` throws away what `whoami` prints, so your user name doesn't appear on screen; Sysmon still sees `whoami.exe` start. Now run the counting command from "Worked example: testing the configuration", then uninstall Sysmon and delete the leftover file as that section shows.
+`| Out-Null` throws away what `whoami` prints, so your user name doesn't appear on screen; Sysmon still sees `whoami.exe` start. Now run the counting command from "Worked example: testing the configuration". It counts every event the Sysmon log holds, so on a machine that has run Sysmon before, older events are counted too: on the course's Windows 11 lab VM, which had run Sysmon in an earlier lab, it showed 2,117 Event ID 1s. In that case, count only this test's events with a start time, as in Part 5: run `$s6 = Get-Date` before the three test commands, then count with `Get-WinEvent -FilterHashtable @{LogName="Microsoft-Windows-Sysmon/Operational"; StartTime=$s6} | Group-Object Id | Select-Object Name, Count`. On that VM it printed two Event ID 1s and four Event ID 5s; the Event ID 4 and 16 come from the install, before `$s6`. Then uninstall Sysmon and delete the leftover file as that section shows.
 
 **Expected.** Two Event ID 1s (the marker command and `whoami`) and none for the unrelated command, plus an Event ID 4, an Event ID 16 and some Event ID 5s, as in the lab. After the uninstall, `Get-Service Sysmon64` finds nothing.
 

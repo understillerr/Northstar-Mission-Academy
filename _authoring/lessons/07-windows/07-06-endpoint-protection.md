@@ -141,7 +141,7 @@ ExclusionProcess count: 1
 
 Reading settings tells you what Defender *should* do. A test tells you what it *does*. The safe way to test antivirus is the **EICAR test file**: a short text string published by the European Institute for Computer Antivirus Research (EICAR) and CARO. It is not malware and can't harm anything, but antivirus products agree to treat it exactly like a virus.
 
-> **This step changes your machine.** It needs an Administrator PowerShell. Use your own PC or a Windows VM, never a work or school computer without permission. Create a restore point first with `Checkpoint-Computer -Description "Before EICAR test"`. Then confirm it with `Get-ComputerRestorePoint | Select-Object -Last 1`: Windows makes at most one restore point per 24 hours, and a second `Checkpoint-Computer` call in that time creates none and only prints a message saying so, so check that the newest one is from today. Microsoft's free 90-day Windows 11 Enterprise evaluation in a VM is the safer alternative. Expect a Windows Security "Threats found" notification: that's the test working.
+> **This step changes your machine.** It needs an Administrator PowerShell. Use your own PC or a Windows VM, never a work or school computer without permission. Create a restore point first with `Checkpoint-Computer -Description "Before EICAR test"`. Then confirm it with `Get-ComputerRestorePoint | Select-Object -Last 1`: Windows makes at most one restore point per 24 hours, and a second `Checkpoint-Computer` call in that time creates none and only prints a message saying so, so check that the newest one is from today. If `Checkpoint-Computer` fails with "the service cannot be started because it is disabled", System Protection is off on that drive; in a VM, take a snapshot with the VM powered off instead. Microsoft's free 90-day Windows 11 Enterprise evaluation in a VM is the safer alternative. Expect a Windows Security "Threats found" notification: that's the test working.
 
 The string is split in two below, and joined only when the command runs. If the lesson printed the whole string, antivirus would flag this lesson file itself.
 
@@ -189,6 +189,8 @@ ThreatName : Virus:DOS/EICAR_Test_File
 SeverityID : 5
 IsActive   : True
 ```
+
+(The second command's output is shown as a list. With four properties, a PowerShell window prints the same values as a table.)
 
 Defender detected the file at 11:32:21, identified it by name, and recorded which process wrote it: PowerShell. That last field is what an investigator wants. It points to *who* dropped the file, not just *what* the file was.
 
