@@ -1,6 +1,6 @@
 # Lesson 7.7: Baselines, updates and server roles
 
-Module 7: Windows · about 100 minutes · status: published · facts checked 2026-10-30
+Module 7: Windows · about 100 minutes · status: published · facts checked 2026-11-22
 
 ## Why this matters
 

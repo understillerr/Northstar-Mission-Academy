@@ -8,7 +8,7 @@ concepts:
   - Server roles and features
 minutes: 100
 status: published
-verified: 2026-10-30
+verified: 2026-11-22
 ---
 
 # Baselines, updates and server roles
