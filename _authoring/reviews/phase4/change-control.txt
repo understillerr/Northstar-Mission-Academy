@@ -21,4 +21,5 @@ SOURCES:
 - Mission: phase4-m13-backup\mission13 (mission13-run.sh, solve13.py, many13.py, run-702483.txt)
 FOR OWNER: none
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-11-20

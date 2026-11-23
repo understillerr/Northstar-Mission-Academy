@@ -1,6 +1,6 @@
 # Lesson 24.4: Kubernetes policy and operations
 
-Module 24: Containers and Kubernetes · about 100 minutes · status: reviewed · facts checked 2026-11-07
+Module 24: Containers and Kubernetes · about 100 minutes · status: published · facts checked 2026-11-07
 
 ## Why this matters
 

@@ -7,7 +7,7 @@ concepts:
   - Kerberoasting, AS-REP roasting, pass-the-hash and DCSync
   - Attack paths with BloodHound and how to break them
 minutes: 125
-status: reviewed
+status: published
 verified: 2026-10-30
 ---
 

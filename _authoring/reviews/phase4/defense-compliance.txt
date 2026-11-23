@@ -23,4 +23,5 @@ SOURCES:
 FOR OWNER:
 - CLOSED November 20, 2026, Owner skips it (P7B MY NOTES): (optional, Windows 11 lab VM, Administrator PowerShell, read-only) Try it Part 3: the four commands in 'Worked example: a STIG scan and five checks by hand'; on a default install expect minimum password length 0, lockout threshold 10, 'Process Creation  No Auditing', False, SMB1Protocol Disabled. Or your word that you skip it
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-11-20

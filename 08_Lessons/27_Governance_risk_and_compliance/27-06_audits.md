@@ -1,6 +1,6 @@
 # Lesson 27.6: Audits and metrics
 
-Module 27: Governance, risk and compliance · about 85 minutes · status: reviewed · facts checked 2026-11-07
+Module 27: Governance, risk and compliance · about 85 minutes · status: published · facts checked 2026-11-07
 
 ## Why this matters
 

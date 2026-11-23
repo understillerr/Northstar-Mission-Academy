@@ -9,7 +9,7 @@ concepts:
   - Services and scheduled tasks
   - Registry and WMI
 minutes: 100
-status: reviewed
+status: published
 verified: 2026-11-14
 ---
 

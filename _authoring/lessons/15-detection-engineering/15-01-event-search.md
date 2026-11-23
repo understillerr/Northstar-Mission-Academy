@@ -8,7 +8,7 @@ concepts:
   - Windows and thresholds
   - "Query languages in practice: KQL on a free Azure Data Explorer cluster and SPL on Splunk Free"
 minutes: 205
-status: reviewed
+status: published
 verified: 2026-11-14
 ---
 

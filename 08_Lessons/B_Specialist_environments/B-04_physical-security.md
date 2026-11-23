@@ -1,6 +1,6 @@
 # Lesson B.4: Physical security and telecom dependencies
 
-Elective B: Specialist environments · about 85 minutes · status: reviewed · facts checked 2026-11-08
+Elective B: Specialist environments · about 85 minutes · status: published · facts checked 2026-11-08
 
 ## Why this matters
 

@@ -1,6 +1,6 @@
 # Lesson 12.2: Credential attacks
 
-Module 12: Threats, attacks and threat modeling · about 100 minutes · status: reviewed · facts checked 2026-11-05
+Module 12: Threats, attacks and threat modeling · about 100 minutes · status: published · facts checked 2026-11-05
 
 ## Why this matters
 

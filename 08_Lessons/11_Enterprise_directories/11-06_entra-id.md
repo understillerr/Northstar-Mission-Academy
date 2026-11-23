@@ -1,6 +1,6 @@
 # Lesson 11.6: Entra ID and hybrid identity
 
-Module 11: Enterprise directories · about 95 minutes · status: reviewed · facts checked 2026-10-30
+Module 11: Enterprise directories · about 95 minutes · status: published · facts checked 2026-10-30
 
 ## Why this matters
 

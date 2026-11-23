@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Vendors and contracts
 minutes: 75
-status: reviewed
+status: published
 verified: 2026-11-07
 ---
 

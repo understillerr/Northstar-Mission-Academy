@@ -23,4 +23,5 @@ SOURCES:
 FOR OWNER:
 - DONE November 20, 2026 20:28 Phoenix (Owner started Docker Desktop and asked for the run; Assistant ran both commands in a normal PowerShell window on his PC through Desktop Commander; Docker Engine 29.9.3): SecurityOptions ["name=seccomp,profile=builtin","name=cgroupns"], no user namespace entry; uid_map 0 0 4294967295. As the lesson says. (From WSL2 the commands fail with 'could not be found in this WSL 2 distro' because WSL integration is off on this PC; the lesson says PowerShell, so not a finding)
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-11-20

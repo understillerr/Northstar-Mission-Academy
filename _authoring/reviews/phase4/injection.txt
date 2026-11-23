@@ -23,4 +23,5 @@ SOURCES:
 - placeholders; ProgrammingError for more than one statement; mode=ro example: https://docs.python.org/3/library/sqlite3.html; Python 3.10 raised Warning: https://docs.python.org/3.10/library/sqlite3.html
 FOR OWNER: none
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-11-20

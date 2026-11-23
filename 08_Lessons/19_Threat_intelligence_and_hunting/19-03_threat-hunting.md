@@ -1,6 +1,6 @@
 # Lesson 19.3: Hypothesis-driven hunting
 
-Module 19: Threat intelligence and hunting · about 95 minutes · status: reviewed · facts checked 2026-11-06
+Module 19: Threat intelligence and hunting · about 95 minutes · status: published · facts checked 2026-11-06
 
 ## Why this matters
 

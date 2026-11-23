@@ -1,6 +1,6 @@
 # Lesson 9.2: Symmetric and asymmetric encryption
 
-Module 9: Cryptography and PKI · about 100 minutes · status: reviewed · facts checked 2026-10-30
+Module 9: Cryptography and PKI · about 100 minutes · status: published · facts checked 2026-10-30
 
 ## Why this matters
 

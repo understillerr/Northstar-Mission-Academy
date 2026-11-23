@@ -1,6 +1,6 @@
 # Lesson 25.2: Database access and data loss prevention
 
-Module 25: Data, email and endpoint security · about 95 minutes · status: reviewed · facts checked 2026-11-07
+Module 25: Data, email and endpoint security · about 95 minutes · status: published · facts checked 2026-11-07
 
 ## Why this matters
 

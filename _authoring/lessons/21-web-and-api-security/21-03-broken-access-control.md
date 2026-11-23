@@ -7,7 +7,7 @@ uses:
 concepts:
   - Object, function and tenant authorization
 minutes: 80
-status: reviewed
+status: published
 verified: 2026-11-06
 ---
 

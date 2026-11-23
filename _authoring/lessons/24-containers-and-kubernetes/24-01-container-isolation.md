@@ -8,7 +8,7 @@ concepts:
   - Namespaces and control groups
   - Images, layers and registries
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-11-07
 ---
 

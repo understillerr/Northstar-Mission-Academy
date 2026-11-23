@@ -8,7 +8,7 @@ concepts:
   - Risk treatment
   - Exceptions and business impact
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-11-07
 ---
 

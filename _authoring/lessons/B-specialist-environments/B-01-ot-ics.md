@@ -7,7 +7,7 @@ concepts:
   - OT and ICS
   - Legacy and vendor constraints
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-11-08
 ---
 

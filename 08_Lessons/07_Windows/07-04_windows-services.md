@@ -1,6 +1,6 @@
 # Lesson 7.4: Processes, services and persistence points
 
-Module 7: Windows · about 100 minutes · status: reviewed · facts checked 2026-11-14
+Module 7: Windows · about 100 minutes · status: published · facts checked 2026-11-14
 
 ## Why this matters
 

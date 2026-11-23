@@ -21,4 +21,5 @@ SOURCES:
 FOR OWNER:
 - (optional) the garak section: needs Ollama, qwen3:4b, python3-venv and a 2.1 GB venv with garak 0.17.1 and torch 2.15.0+cpu; no fixed output; the block stopped at its own "ollama not found" check here. Your word that you skip it closes it.
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-11-20

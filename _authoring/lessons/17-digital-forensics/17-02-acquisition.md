@@ -8,7 +8,7 @@ concepts:
   - Volatile evidence and memory
   - Disk images and write protection
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-11-14
 ---
 

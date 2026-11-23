@@ -6,7 +6,7 @@ uses: [zero-trust]
 concepts:
   - PAM, JIT and conditional access
 minutes: 105
-status: reviewed
+status: published
 verified: 2026-10-30
 ---
 

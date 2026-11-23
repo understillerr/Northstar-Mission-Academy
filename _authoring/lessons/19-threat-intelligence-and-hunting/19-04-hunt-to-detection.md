@@ -8,7 +8,7 @@ concepts:
   - From hunt to detection
   - Detection and mitigation mapping
 minutes: 85
-status: reviewed
+status: published
 verified: 2026-11-06
 ---
 

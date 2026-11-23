@@ -21,4 +21,5 @@ SOURCES:
 - DAC (SP 800-192): https://csrc.nist.gov/glossary/term/discretionary_access_control ; MAC (SP 800-53 Rev. 5): https://csrc.nist.gov/glossary/term/mandatory_access_control
 FOR OWNER: none
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-11-20

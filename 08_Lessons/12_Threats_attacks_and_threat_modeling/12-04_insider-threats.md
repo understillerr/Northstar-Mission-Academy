@@ -1,6 +1,6 @@
 # Lesson 12.4: Insiders and third parties
 
-Module 12: Threats, attacks and threat modeling · about 80 minutes · status: reviewed · facts checked 2026-11-05
+Module 12: Threats, attacks and threat modeling · about 80 minutes · status: published · facts checked 2026-11-05
 
 ## Why this matters
 

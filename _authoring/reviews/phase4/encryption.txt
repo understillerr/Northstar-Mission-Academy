@@ -23,4 +23,5 @@ SOURCES:
 - OAEP default digest SHA-1: openssl-pkeyutl(1ssl), "If not explicitly set then SHA1 is used"; -pass file: reads the first line: openssl-passphrase-options(1ssl); enc refuses AEAD ("AEAD ciphers not supported", run in WSL2); 342-byte OAEP limit by experiment (ls9.txt)
 FOR OWNER: none (the sudo apt install python3-cryptography line is only for a system that lacks it; Owner's WSL2 and the image have 41.0.7)
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-11-20

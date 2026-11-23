@@ -1,6 +1,6 @@
 # Lesson 17.2: Acquiring disks and memory
 
-Module 17: Digital forensics · about 90 minutes · status: reviewed · facts checked 2026-11-14
+Module 17: Digital forensics · about 90 minutes · status: published · facts checked 2026-11-14
 
 ## Why this matters
 

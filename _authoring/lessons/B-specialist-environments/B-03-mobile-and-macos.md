@@ -7,7 +7,7 @@ concepts:
   - Mobile and macOS contexts
   - Sector-specific operations
 minutes: 85
-status: reviewed
+status: published
 verified: 2026-11-08
 ---
 

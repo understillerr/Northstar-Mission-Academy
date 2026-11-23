@@ -10,7 +10,7 @@ concepts:
   - Signing and provenance
   - Reproducible builds and releases
 minutes: 95
-status: reviewed
+status: published
 verified: 2026-11-06
 ---
 

@@ -28,4 +28,5 @@ SOURCES:
 FOR OWNER: none
 VERIFY LATER: none
 HOW: blocks generated from the lesson by mkps.py (one output section per statement) and run with powershell.exe -NoProfile -ExecutionPolicy Bypass -File through Desktop Commander, not elevated; outputs in reviews\phase4-m7-backup\out. Offline help on the PC is syntax only (about_ topics missing; help never updated). Web pages through WebFetch (summaries, or the raw markdown of Microsoft Learn pages). 138 URLs requested from the author's PC: 137 returned 200, Dell 403 opened in WebFetch.
+RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-11-22

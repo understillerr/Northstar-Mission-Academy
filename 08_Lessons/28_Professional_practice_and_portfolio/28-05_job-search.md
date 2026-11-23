@@ -1,6 +1,6 @@
 # Lesson 28.5: Job search and interviews
 
-Module 28: Professional practice and portfolio · about 75 minutes · status: reviewed · facts checked 2026-11-07
+Module 28: Professional practice and portfolio · about 75 minutes · status: published · facts checked 2026-11-07
 
 ## Why this matters
 

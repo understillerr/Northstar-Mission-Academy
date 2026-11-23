@@ -1,6 +1,6 @@
 # Lesson 11.3: Kerberos and NTLM
 
-Module 11: Enterprise directories · about 120 minutes · status: reviewed · facts checked 2026-10-30
+Module 11: Enterprise directories · about 120 minutes · status: published · facts checked 2026-10-30
 
 ## Why this matters
 

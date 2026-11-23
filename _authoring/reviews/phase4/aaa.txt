@@ -19,4 +19,5 @@ SOURCES:
 - datetime isoformat gives 2026-10-30T11:33:20+00:00 (RFC 3339 form), json.dumps writes None as null: run in WSL2 (localsrc10.sh, wsl-out)
 FOR OWNER: none
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-11-20

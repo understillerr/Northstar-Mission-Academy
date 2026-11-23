@@ -22,4 +22,5 @@ SOURCES:
 FOR OWNER:
 - DONE November 20, 2026 23:31 Phoenix (Assistant ran it from WSL2 and over SSH with a lab ECDSA key on the Wazuh VM (the OVA is in FIPS mode, which refuses Ed25519 keys); Owner typed his WSL sudo password and signed in on the VM console and the dashboard; Wazuh-4.14.10-fresh restored to its clean-first-start snapshot first and its stale nslab-wsl registrations 001 and 002 removed): task 8 hashes as the page (4312946d..., aaf99c00..., d79d5a13...; 3,872 / 7,491 / 6,563 lines); task 9 as written: 4593 100200 and 3 100201; rows Pedro01 payload.exe 2022-08-04 14:51:04.726, reg.exe 15:21:16.119, services.exe 15:37:04.864 (first column today's 06:31 to 06:32 UTC); 4596 lines replayed. As the Mission says (out-m16t9.txt)
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-11-20

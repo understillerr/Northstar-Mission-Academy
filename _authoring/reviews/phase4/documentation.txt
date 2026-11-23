@@ -20,4 +20,5 @@ SOURCES:
 - Mission: OpenSSH 9.8 split the server into sshd and sshd-session: https://www.openssh.org/txt/release-9.8; random module algorithms may change across Python versions, only random() is guaranteed: https://docs.python.org/3/library/random.html; Killercoda pricing: https://killercoda.com/pricing
 FOR OWNER: none
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-11-20

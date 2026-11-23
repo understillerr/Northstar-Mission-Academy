@@ -1,6 +1,6 @@
 # Lesson 13.6: Change control and control validation
 
-Module 13: Security architecture and resilience · about 110 minutes · status: reviewed · facts checked 2026-11-05
+Module 13: Security architecture and resilience · about 110 minutes · status: published · facts checked 2026-11-05
 
 ## Why this matters
 

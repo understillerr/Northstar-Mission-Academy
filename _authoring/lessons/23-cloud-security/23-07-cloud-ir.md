@@ -9,7 +9,7 @@ concepts:
   - Cloud and identity evidence
   - Cost, quotas and teardown
 minutes: 100
-status: reviewed
+status: published
 verified: 2026-11-07
 ---
 

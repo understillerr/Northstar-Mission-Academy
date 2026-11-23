@@ -19,4 +19,5 @@ SOURCES:
 - ATT&CK and BloodHound pages as listed in the lesson's Sources
 FOR OWNER: optional: Mission 11 Part 2 (tasks 8 to 14) builds a real Windows Server 2025 domain in VirtualBox; it needs his own VM, ISO and password, so it wasn't run here
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-11-20

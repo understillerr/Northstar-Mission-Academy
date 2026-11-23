@@ -7,7 +7,7 @@ concepts:
   - Observability and change control
   - Control validation over time
 minutes: 110
-status: reviewed
+status: published
 verified: 2026-11-05
 ---
 

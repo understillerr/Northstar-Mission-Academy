@@ -9,7 +9,7 @@ concepts:
   - Human and workload identity
   - Access reviews and recovery
 minutes: 110
-status: reviewed
+status: published
 verified: 2026-10-30
 ---
 

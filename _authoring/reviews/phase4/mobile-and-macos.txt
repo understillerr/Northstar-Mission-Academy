@@ -22,4 +22,5 @@ SOURCES:
 FOR OWNER:
 - CLOSED (optional, Owner chose skip November 21, 2026 00:35 Phoenix in the P7E chat): the macOS Terminal and Android Settings boxes are documentation only on your own devices, with no output to compare
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-11-22

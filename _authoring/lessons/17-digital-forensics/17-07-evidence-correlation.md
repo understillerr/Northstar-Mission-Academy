@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Correlation and reproducibility
 minutes: 70
-status: reviewed
+status: published
 verified: 2026-11-08
 ---
 

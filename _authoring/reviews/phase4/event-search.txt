@@ -23,4 +23,5 @@ SOURCES:
 FOR OWNER:
 - DONE November 20, 2026 22:50 to 23:05 Phoenix (Assistant in Owner's built-in browser, signed in by Owner, on his existing free cluster "Owner's Cluster", database Owners Database, fresh tables Signins_p7d and Sysmon_p7d; rows pasted into the query editor, the sysmon rows rebuilt in the page from the three OTRF zips with mkrows.py's logic, SHA-256 identical to kql/sysmon.csv): Signins count 27; failures by source 198.51.100.40 8 8, 203.0.113.77 6 1, 198.51.100.9 6 1; tumbling 203.0.113.77 8:20 6 and 198.51.100.40 9:00 8; Sysmon count 805; all ten Part 7 answers exactly as the lesson's Check your answers 7 (13 event IDs in question 5, ParentImage1 variant included). (out-m15-kql.txt)
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-11-20

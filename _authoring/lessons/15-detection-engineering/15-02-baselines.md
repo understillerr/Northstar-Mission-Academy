@@ -7,7 +7,7 @@ concepts:
   - Baselines and anomalies
   - Statistics and measurement
 minutes: 95
-status: reviewed
+status: published
 verified: 2026-11-05
 ---
 

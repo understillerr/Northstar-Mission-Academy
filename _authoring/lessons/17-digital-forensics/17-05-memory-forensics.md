@@ -7,7 +7,7 @@ uses:
 concepts:
   - Analyzing a memory image with Volatility 3
 minutes: 135
-status: reviewed
+status: published
 verified: 2026-11-15
 ---
 

@@ -7,7 +7,7 @@ concepts:
   - Triage and lifecycle
   - SOC tiers, queues, playbooks and shift handoff
 minutes: 100
-status: reviewed
+status: published
 verified: 2026-11-05
 ---
 

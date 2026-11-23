@@ -8,7 +8,7 @@ concepts:
   - CSPM and posture
   - Reading CloudTrail and Azure Activity Log records from sample logs and a local AWS emulator
 minutes: 100
-status: reviewed
+status: published
 verified: 2026-11-07
 ---
 

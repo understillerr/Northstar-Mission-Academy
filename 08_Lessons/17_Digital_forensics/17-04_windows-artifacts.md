@@ -1,6 +1,6 @@
 # Lesson 17.4: Windows and application artifacts
 
-Module 17: Digital forensics · about 85 minutes · status: reviewed · facts checked 2026-11-05
+Module 17: Digital forensics · about 85 minutes · status: published · facts checked 2026-11-05
 
 ## Why this matters
 

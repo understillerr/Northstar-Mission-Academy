@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Insiders and third-party access
 minutes: 80
-status: reviewed
+status: published
 verified: 2026-11-05
 ---
 

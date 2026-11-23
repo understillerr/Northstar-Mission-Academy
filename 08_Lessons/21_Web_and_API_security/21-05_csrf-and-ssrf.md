@@ -1,6 +1,6 @@
 # Lesson 21.5: CSRF and SSRF
 
-Module 21: Web and API security · about 85 minutes · status: reviewed · facts checked 2026-11-06
+Module 21: Web and API security · about 85 minutes · status: published · facts checked 2026-11-06
 
 ## Why this matters
 

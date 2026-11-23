@@ -11,7 +11,7 @@ concepts:
   - Risk and AI projects
   - Portfolio selection
 minutes: 105
-status: reviewed
+status: published
 verified: 2026-11-07
 ---
 

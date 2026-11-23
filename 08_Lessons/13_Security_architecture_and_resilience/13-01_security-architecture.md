@@ -1,6 +1,6 @@
 # Lesson 13.1: Architecture from requirements
 
-Module 13: Security architecture and resilience · about 100 minutes · status: reviewed · facts checked 2026-11-05
+Module 13: Security architecture and resilience · about 100 minutes · status: published · facts checked 2026-11-05
 
 ## Why this matters
 

@@ -1,6 +1,6 @@
 # Lesson 11.7: Attacking and defending Active Directory
 
-Module 11: Enterprise directories · about 125 minutes · status: reviewed · facts checked 2026-10-30
+Module 11: Enterprise directories · about 125 minutes · status: published · facts checked 2026-10-30
 
 ## Why this matters
 

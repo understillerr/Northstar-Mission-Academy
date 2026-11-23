@@ -7,7 +7,7 @@ concepts:
   - Variables, loops and conditionals in Bash
   - Turning a one-liner into a safe script
 minutes: 140
-status: reviewed
+status: published
 verified: 2026-10-30
 ---
 

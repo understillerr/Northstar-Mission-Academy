@@ -1,6 +1,6 @@
 # Lesson 17.7: Correlating evidence
 
-Module 17: Digital forensics · about 70 minutes · status: reviewed · facts checked 2026-11-08
+Module 17: Digital forensics · about 70 minutes · status: published · facts checked 2026-11-08
 
 ## Why this matters
 

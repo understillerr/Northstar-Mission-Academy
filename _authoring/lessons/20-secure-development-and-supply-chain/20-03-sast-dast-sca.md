@@ -6,7 +6,7 @@ uses: []
 concepts:
   - SAST, DAST and SCA
 minutes: 75
-status: reviewed
+status: published
 verified: 2026-11-06
 ---
 

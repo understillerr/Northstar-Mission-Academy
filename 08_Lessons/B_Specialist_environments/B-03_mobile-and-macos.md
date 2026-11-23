@@ -1,6 +1,6 @@
 # Lesson B.3: Mobile, macOS and sector contexts
 
-Elective B: Specialist environments · about 85 minutes · status: reviewed · facts checked 2026-11-08
+Elective B: Specialist environments · about 85 minutes · status: published · facts checked 2026-11-08
 
 ## Why this matters
 

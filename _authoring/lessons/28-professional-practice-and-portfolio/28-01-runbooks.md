@@ -7,7 +7,7 @@ concepts:
   - Tickets and collaboration
   - On-call and runbooks
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-11-07
 ---
 

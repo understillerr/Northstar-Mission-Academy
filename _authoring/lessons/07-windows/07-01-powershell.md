@@ -7,7 +7,7 @@ concepts:
   - Cmdlets, objects and the pipeline
   - Execution policy and why it is not a security boundary
 minutes: 80
-status: reviewed
+status: published
 verified: 2026-10-30
 ---
 

@@ -23,4 +23,5 @@ SOURCES:
 - OpenBao, fork of Vault managed by the Linux Foundation's OpenSSF: https://openbao.org/ ; dynamic secrets have leases with a TTL, revoked when expired: https://developer.hashicorp.com/vault/docs/concepts/lease ; engines generate dynamic credentials on demand: https://developer.hashicorp.com/vault/docs/secrets
 FOR OWNER: none
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-11-20

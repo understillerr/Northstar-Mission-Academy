@@ -8,7 +8,7 @@ concepts:
   - Filesystem metadata and timestamps
   - Deleted-file recovery limits
 minutes: 85
-status: reviewed
+status: published
 verified: 2026-11-05
 ---
 

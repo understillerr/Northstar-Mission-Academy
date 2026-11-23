@@ -1,6 +1,6 @@
 # Lesson 21.9: Errors, headers and verification
 
-Module 21: Web and API security · about 100 minutes · status: reviewed · facts checked 2026-11-06
+Module 21: Web and API security · about 100 minutes · status: published · facts checked 2026-11-06
 
 ## Why this matters
 

@@ -1,6 +1,6 @@
 # Lesson 16.2: Scoping and building a timeline
 
-Module 16: Incident response · about 75 minutes · status: reviewed · facts checked 2026-11-05
+Module 16: Incident response · about 75 minutes · status: published · facts checked 2026-11-05
 
 ## Why this matters
 

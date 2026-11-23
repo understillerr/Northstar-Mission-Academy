@@ -7,7 +7,7 @@ concepts:
   - Guessing, spraying and credential stuffing
   - MFA fatigue and recovery abuse
 minutes: 100
-status: reviewed
+status: published
 verified: 2026-11-05
 ---
 

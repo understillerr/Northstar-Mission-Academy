@@ -18,4 +18,5 @@ SOURCES:
 FOR OWNER:
 - Try it Part 5 (optional): on your Windows 11 lab VM, take the dumpvmcore image and run the five plugins as the lesson shows (needs sudo apt install python3.12-venv and the volatility3 pip install in WSL2, about an hour). Expect each plugin to exit 0; counts will differ from the course's 104, 53 and 13. Or your word that you skip it.
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-11-20

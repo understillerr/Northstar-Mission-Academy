@@ -7,7 +7,7 @@ concepts:
   - Patching and security baselines
   - Server roles and features
 minutes: 100
-status: reviewed
+status: published
 verified: 2026-10-30
 ---
 

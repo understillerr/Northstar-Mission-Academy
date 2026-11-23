@@ -22,4 +22,5 @@ SOURCES:
 - sha256(key + message) can be extended without the key, HMAC can't: ~/m9/lenext.py on the device VM (pure-Python SHA-256 checked against hashlib; forged tag valid True, same trick against HMAC False)
 FOR OWNER: none
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-11-20

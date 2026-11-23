@@ -9,7 +9,7 @@ concepts:
   - Dependencies, secrets and interfaces
   - Language choices
 minutes: 185
-status: reviewed
+status: published
 verified: 2026-10-30
 ---
 

@@ -1,6 +1,6 @@
 # Lesson 10.2: Passwords, MFA and passkeys
 
-Module 10: Identity and access · about 105 minutes · status: reviewed · facts checked 2026-10-30
+Module 10: Identity and access · about 105 minutes · status: published · facts checked 2026-10-30
 
 ## Why this matters
 
