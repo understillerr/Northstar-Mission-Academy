@@ -1,6 +1,6 @@
 # Lesson 7.1: PowerShell fundamentals
 
-Module 7: Windows · about 80 minutes · status: draft · facts checked 2026-10-30
+Module 7: Windows · about 80 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 

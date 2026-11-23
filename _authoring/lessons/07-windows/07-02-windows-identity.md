@@ -7,7 +7,7 @@ concepts:
   - Users, groups and SIDs
   - Access tokens
 minutes: 90
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

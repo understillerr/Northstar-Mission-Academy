@@ -8,7 +8,7 @@ concepts:
   - NTFS and inheritance
   - Share permissions and UAC
 minutes: 100
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

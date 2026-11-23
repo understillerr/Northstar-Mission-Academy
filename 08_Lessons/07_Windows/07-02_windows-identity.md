@@ -1,6 +1,6 @@
 # Lesson 7.2: Windows identity: users, SIDs and tokens
 
-Module 7: Windows · about 90 minutes · status: draft · facts checked 2026-10-30
+Module 7: Windows · about 90 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 

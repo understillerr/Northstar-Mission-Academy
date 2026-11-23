@@ -35,3 +35,4 @@ FOR OWNER:
 - DONE November 22, 2026 (P7G chat, Owner's call to run every optional item, not skip): on Win11-Eval (Windows 11 Enterprise evaluation, computer name Student, NSLAB domain member) in VirtualBox mode at 2 vCPUs, snapshot p7g-before-7.2 taken powered off first and restored by Owner afterwards; Assistant typed the commands with VBoxManage keyboardputfile and read screenshots (reviews\phase4-p7g-backup\w11-*.png), Owner approved each UAC as NSLAB\Administrator and typed the nslab-user password. Mission 7 task 5 auditpol /get /category:* (Administrator): Logon Success and Failure, Process Creation No Auditing, User Account Management Success; task 6 Security query: a table of 30 events (all 4624, newest 4:24:31 PM) instead of the normal window's error. As the mission says.
 VERIFY LATER: none
 HOW: as powershell.txt; Mission commands run by ps\m7.ps1 in a normal window.
+OWNER: yes 2026-11-22

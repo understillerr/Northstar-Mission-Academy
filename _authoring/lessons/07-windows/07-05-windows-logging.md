@@ -8,7 +8,7 @@ concepts:
   - Key security event IDs
   - PowerShell logging and Sysmon
 minutes: 120
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 

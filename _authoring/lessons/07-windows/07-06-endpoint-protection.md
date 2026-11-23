@@ -8,7 +8,7 @@ concepts:
   - Application control
   - Windows Defender Firewall in practice
 minutes: 100
-status: draft
+status: reviewed
 verified: 2026-10-30
 ---
 
