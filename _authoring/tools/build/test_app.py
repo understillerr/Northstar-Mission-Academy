@@ -39,8 +39,8 @@ sys.path.insert(0, HERE)
 import lessonlib as L  # noqa: E402
 import build  # noqa: E402
 
-EXPECT_MODULES = 30
-EXPECT_LESSONS = 191
+EXPECT_MODULES = 31  # Phase 5 S4 (November 26, 2026): Elective C added; was 30
+EXPECT_LESSONS = 193  # Phase 5 S4: C.1 and C.2 added; was 191
 
 
 def course_path():

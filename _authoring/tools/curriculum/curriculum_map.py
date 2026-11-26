@@ -13,7 +13,7 @@ PARTS = [
     ('Part 3: Defensive operations', 'Intermediate', ['11', '12', '13', '14']),
     ('Part 4: Building and testing securely', 'Intermediate', ['15', '16', '17', '18', '19', '20']),
     ('Part 5: Specialist depth and professional practice', 'Intermediate', ['21', '22', '23']),
-    ('Electives', 'Intermediate', ['E1', 'E2']),
+    ('Electives', 'Intermediate', ['E1', 'E2', 'E3']),
 ]
 
 L = lambda title, cards=(), new=(), uses=(): {'title': title, 'cards': list(cards), 'new': list(new), 'uses': list(uses)}
@@ -358,6 +358,12 @@ MISSIONS = [
    L('Physical security and telecom dependencies', ['20.01.02:Physical access and environment', '20.01.02:Telecommunications dependencies']),
    L('Hardware attacks and tamper evidence', ['20.01.02:Hardware and side channels', '20.01.02:Supply chain and tamper evidence']),
    L('Fab and OT security: tools, vendors and Modbus detection', [], ['Securing a fab: Purdue levels, SEMI E187 and E188, vendor access, recipes and ATT&CK for ICS', 'Detecting Modbus write function codes with Suricata rules by source, function and value'], ['E2.01', '04.19', '09.07', '04.10']),
+  ]),
+ ]),
+ ('E3', 'Elective: Attack and defense pairs', [
+  ('Footholds and impact', [
+   L('Persistence with scheduled tasks', [], ['Creating a scheduled task as an attacker and the trail it leaves', 'Detecting new scheduled tasks and blocking schtasks.exe'], ['05.04', '05.05', '11.08']),
+   L('Ransomware precursors: inhibiting recovery', [], ['Deleting shadow copies and recovery settings in a lab and the trail it leaves', 'Detecting recovery deletion and taking away the rights it needs'], ['05.02', '09.05', '09.09', '11.08']),
   ]),
  ]),
 ]

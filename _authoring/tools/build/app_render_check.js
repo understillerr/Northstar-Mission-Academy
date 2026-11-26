@@ -309,8 +309,8 @@ ok('search finds phishing', sr2.total > 0 && sr2.docs.every(d => d.route));
   ok('S3 lesson shows saved notes', /data-notes="[^"]+"[^>]*>my note on lesson 2<\/textarea>/.test(lh));
   ok('S3 lesson notes box is not counted as a section card', !/<section class="card mynotes/.test(lh));
   ok('S3 Mission page shows attempts, seed and hand-in folder', /seed <code>4242<\/code>/.test(mh) && /data-action="mission-handin"/.test(mh) && mh.indexOf('06_My_Work\\' + App.handInFolder(idx.byModule[mSeeded]) + '\\') >= 0);
-  ok('S3 portfolio shows per-module status', /1 of 30 handed in/.test(ph) && /handed in 2026-11-15/.test(ph) && /in progress 2026-11-15/.test(ph) && (ph.match(/06_My_Work\\/g) || []).length === 30);
-  ok('S3 hand-in folders are the 30 lesson folders', new Set(idx.modules.map(App.handInFolder)).size === 30 && idx.modules.every(m => m.overview === '08_Lessons/' + App.handInFolder(m) + '/00_Module_overview.html'));
+  ok('S3 portfolio shows per-module status', /1 of 31 handed in/.test(ph) && /handed in 2026-11-15/.test(ph) && /in progress 2026-11-15/.test(ph) && (ph.match(/06_My_Work\\/g) || []).length === 31);
+  ok('S3 hand-in folders are the 31 lesson folders', new Set(idx.modules.map(App.handInFolder)).size === 31 && idx.modules.every(m => m.overview === '08_Lessons/' + App.handInFolder(m) + '/00_Module_overview.html'));
 })();
 
 // Owner's S2 note: key-term definitions must show in a readable popout, not only the small native tooltip.
@@ -340,7 +340,7 @@ async function folderTests() {
   const w1 = fakeDir('06_My_Work', {});
   const r1 = await App.saveProgressToFolder(w1, p, idx, locks);
   ok('S3 save writes progress.json exactly', w1.files['progress.json'] === App.exportProgress(p) && !r1.unchanged);
-  ok('S3 save makes the 30 hand-in folders', Object.keys(w1.dirs).length === 30 && idx.modules.every(m => w1.dirs[App.handInFolder(m)]));
+  ok('S3 save makes the 31 hand-in folders', Object.keys(w1.dirs).length === 31 && idx.modules.every(m => w1.dirs[App.handInFolder(m)]));
   ok('S3 save takes a Web Lock on the file', locks.held.indexOf('northstar-file:06_My_Work/progress.json') >= 0);
   const r2 = await App.saveProgressToFolder(w1, p, idx, locks);
   ok('S3 save again: unchanged', r2.unchanged && w1.files['progress.json'] === App.exportProgress(p));

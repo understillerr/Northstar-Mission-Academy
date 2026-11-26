@@ -1,0 +1,23 @@
+REVIEW RECORD ransomware-precursors-inhibiting-recovery (Lesson C.2, Ransomware precursors: inhibiting recovery, and Mission C)
+DATE: 2026-11-26
+CHECK 1: PASS facts sourced in this chat: ATT&CK v20.0 STIX T1490 (version 1.6; tools and the four mitigations); Atomic Red Team T1490.yaml (master, fetched November 22, SHA-256 6c9e94aebfbb...5cd7d: tests 1, 4, 5, 13); Microsoft Learn vssadmin (seven commands, all Client and Server, no create) and BCDEdit command-line options (administrative privileges to modify BCD) (WebFetch, November 26); Lessons 12.5 (ransomware pattern, privileges and domain admin before recovery deletion), 12.9 (RULE3 text copied), 13.5 (protected backups) and 7.2 (standard accounts, integrity levels) read for the cross-references. A #StopRansomware source line was removed: it was not opened in this chat.
+CHECK 2: PASS lab run November 26, 2026 about 03:15 to 03:24 Phoenix (VM 02:16 to 02:22), same VM, windows and method as persistence-with-scheduled-tasks.txt (screenshots s32 to s41): CheckPrereqs not met; GetPrereqs vssadmin create shadow "Error: Invalid command." with the seven supported commands; Invoke-CimMethod Win32_ShadowCopy Create ReturnValue 0 {C4C04F4E-...}; tests 1 and 4 as Administrator exit 0, "No items found that satisfy the query.", recoveryenabled No, bootstatuspolicy IgnoreAllFailures; RULE3 over Sysmon 1 matched 5 lines (2 wrappers, 3 commands), none of list shadows, findstr, the prereq check or create shadow; test 4 cleanup Yes and DisplayAllFailures; new shadow copy {2ef168ea-...}; as jlee tests 1 and 4: vssadmin permissions error exit 2, bcdedit "could not be opened" and "Access is denied" exit 1; afterwards the shadow copy and recoveryenabled Yes remained and RULE3 listed jlee's 5 Medium lines and the Administrator's lines. AppLocker policy from the persistence pair was still applied during this run (it does not touch vssadmin or bcdedit).
+CHECK 3: PASS Try it Parts 1 and 2 run in the cloud workspace with jq 1.7 (7 lines; 5 MATCH, 13 miss); Part 2's two command lines are built from atomic tests 5 and 13 in the form Sysmon recorded the framework's PowerShell tests, not observed, and the lesson says so.
+CHECK 4: OPEN not yet read in the app or printed; minutes 110 is an estimate.
+CHECK 5: OPEN Mission C (mission.md) is a draft written this chat: standard sections, 7 tasks, rubric, no-VM route; no checker script and no run of it as a learner.
+CHECK 6: OPEN not yet checked against REVIEW-CHECKLIST rows.
+FIXES:
+- new lesson, quiz and Mission C; key terms that duplicated other lessons' glossary terms (volume shadow copy, least privilege, integrity level) replaced after test_13 failed
+SOURCES:
+- https://attack.mitre.org/techniques/T1490/ (v20.0 STIX, local file)
+- https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1490/T1490.yaml (curl, cloud workspace)
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/vssadmin (WebFetch)
+- https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/bcdedit-command-line-options (WebFetch; it does not define recoveryenabled or bootstatuspolicy, so the lesson does not either)
+- https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon (WebFetch)
+- run: phase5-s4-backup/run/shots s32 to s41
+FOR OWNER:
+- read the lesson and Mission C in the app; Mission C has no checker script yet (decide whether it needs one)
+VERIFY LATER:
+- test 13 (diskshadow) and test 5 were not run; the claim that diskshadow.exe's own command line carries no arguments when fed on its input is reasoned from the test's command, not observed
+- whether diskshadow.exe exists on Windows 11 was not checked (the atomic says it is present on Windows Server)
+- evidence is screenshots, not transcripts; Assistant typed every command

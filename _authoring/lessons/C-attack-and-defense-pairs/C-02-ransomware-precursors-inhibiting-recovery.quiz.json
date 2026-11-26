@@ -1,0 +1,135 @@
+{
+  "lesson": "ransomware-precursors-inhibiting-recovery",
+  "sections": {
+    "Deleting shadow copies and recovery settings in a lab and the trail it leaves": [
+      {
+        "type": "choice",
+        "prompt": "Why did T1490 test 1's prerequisite fail on the Windows 11 lab VM?",
+        "options": [
+          "The VM had no C: volume",
+          "Windows 11's vssadmin has no create command",
+          "The test needs internet access",
+          "Defender blocked vssadmin.exe"
+        ],
+        "answer": 1,
+        "explanation": "vssadmin answered 'Error: Invalid command.'; the shadow copy was made through WMI's Win32_ShadowCopy Create."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did vssadmin list shadows print after test 1 ran as administrator?",
+        "options": [
+          "No items found that satisfy the query.",
+          "Access is denied.",
+          "The shadow copy, unchanged",
+          "Invalid command."
+        ],
+        "answer": 0,
+        "explanation": "Every shadow copy was deleted, quietly."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which Sysmon event ID records process creation?",
+        "accepted": [
+          "1",
+          "event id 1"
+        ],
+        "explanation": "Event ID 1 carries the command line, user, integrity level and parent."
+      }
+    ],
+    "Detecting recovery deletion and taking away the rights it needs": [
+      {
+        "type": "choice",
+        "prompt": "RULE3 ran against the real Sysmon events from the administrator's run. What did it match?",
+        "options": [
+          "Every vssadmin process, including the listing",
+          "Only the two bcdedit lines and their wrapper",
+          "The five destructive lines and none of the noise",
+          "Nothing: Sysmon lowercases every command line"
+        ],
+        "answer": 2,
+        "explanation": "Each destructive command and its cmd.exe /c wrapper matched; list shadows, findstr and the failed create did not."
+      },
+      {
+        "type": "choice",
+        "prompt": "What happened when jlee, not elevated, ran tests 1 and 4?",
+        "options": [
+          "Both tests succeeded as before",
+          "Both failed: vssadmin lacked permission, bcdedit was denied",
+          "Only the bcdedit test succeeded",
+          "UAC asked jlee for a password and both ran"
+        ],
+        "answer": 1,
+        "explanation": "Both need administrator rights; the shadow copy and recoveryenabled Yes survived."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which Sysmon field tells jlee's failed attempts (Medium) apart from the administrator's runs (High)?",
+        "accepted": [
+          "integrity level",
+          "integritylevel",
+          "integrity"
+        ],
+        "explanation": "Sysmon logs a process when it starts, so failed attempts are logged; the integrity level shows they ran unelevated."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which T1490 procedure does RULE3 on process command lines miss?",
+        "options": [
+          "vssadmin delete shadows /all /quiet",
+          "bcdedit /set {default} recoveryenabled no",
+          "Get-WmiObject Win32_Shadowcopy with .Delete()",
+          "\"delete shadows all\" piped into diskshadow.exe"
+        ],
+        "answer": 3,
+        "explanation": "RULE3 has no diskshadow pattern, and diskshadow.exe's own command line carries no arguments when the instruction comes on its input."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Run RULE3 on the lab's events": [
+      {
+        "type": "fill",
+        "prompt": "How many lines does RULE3 print from run.jsonl?",
+        "accepted": [
+          "7",
+          "seven"
+        ],
+        "explanation": "Four administrator lines and jlee's three attempts."
+      },
+      {
+        "type": "self",
+        "prompt": "Which list would you page someone for at 3 a.m., High or Medium, and why?",
+        "expected": "High: those ran elevated and deleted the shadow copy. Medium still gets a same-day ticket.",
+        "explanation": "Add and .integrity == \"High\" inside the select to split them."
+      }
+    ],
+    "Part 2: Variants the rule hasn't met": [
+      {
+        "type": "choice",
+        "prompt": "Which variant does RULE3 miss?",
+        "options": [
+          "Test 5, WMI with PowerShell",
+          "Test 13, diskshadow input",
+          "Both variants",
+          "Neither variant"
+        ],
+        "answer": 1,
+        "explanation": "Test 5 matches shadowcopy.*delete; test 13 has no pattern."
+      },
+      {
+        "type": "self",
+        "prompt": "Write a pattern for test 13 and say why a rule on diskshadow.exe's own command line doesn't help.",
+        "expected": "For example diskshadow or delete\\s+shadows\\s+all; diskshadow.exe's own command line shows only the program name, because its instruction arrived on its input.",
+        "explanation": "Application control for diskshadow.exe (ATT&CK's Execution Prevention) covers it better."
+      }
+    ],
+    "Part 3: Run the pair yourself": [
+      {
+        "type": "self",
+        "prompt": "Did your run delete the shadow copy as administrator, fail with access errors as the ordinary user, and show both sets in RULE3's output?",
+        "expected": "Yes, with your own IDs and times.",
+        "explanation": "If the module isn't found in the admin window, point the module path at the account that installed it."
+      }
+    ]
+  }
+}

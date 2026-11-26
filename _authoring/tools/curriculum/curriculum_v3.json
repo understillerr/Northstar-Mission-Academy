@@ -3043,6 +3043,53 @@
      "file_id": "B-06"
     }
    ]
+  },
+  {
+   "number": "C",
+   "label": "Elective C",
+   "slug": "attack-and-defense-pairs",
+   "title": "Attack and defense pairs",
+   "part": "Electives",
+   "level": "Intermediate",
+   "mission": {
+    "title": "Mission C",
+    "assignment": "Run a technique in the lab, catch it in the logs, block it, and prove the block holds."
+   },
+   "lessons": [
+    {
+     "slug": "persistence-with-scheduled-tasks",
+     "title": "Persistence with scheduled tasks",
+     "cards": [],
+     "new": [
+      "Creating a scheduled task as an attacker and the trail it leaves",
+      "Detecting new scheduled tasks and blocking schtasks.exe"
+     ],
+     "uses": [
+      "windows-services",
+      "windows-logging",
+      "adversary-emulation"
+     ],
+     "number": "C.1",
+     "file_id": "C-01"
+    },
+    {
+     "slug": "ransomware-precursors-inhibiting-recovery",
+     "title": "Ransomware precursors: inhibiting recovery",
+     "cards": [],
+     "new": [
+      "Deleting shadow copies and recovery settings in a lab and the trail it leaves",
+      "Detecting recovery deletion and taking away the rights it needs"
+     ],
+     "uses": [
+      "windows-identity",
+      "malware-types",
+      "control-design",
+      "adversary-emulation"
+     ],
+     "number": "C.2",
+     "file_id": "C-02"
+    }
+   ]
   }
  ]
 }

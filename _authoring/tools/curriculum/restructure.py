@@ -44,6 +44,7 @@ PLAN = [
     ('Specialist depth and professional practice', 'Professional practice and portfolio', '23', None, 'Turn your best work into a reproducible handoff and an honest portfolio.'),
     ('Electives', 'AI security', 'E1', None, 'Stop a document from granting an assistant new permissions.'),
     ('Electives', 'Specialist environments', 'E2', None, 'Adapt an office security plan to a fictional industrial service.'),
+    ('Electives', 'Attack and defense pairs', 'E3', None, 'Run a technique in the lab, catch it in the logs, block it, and prove the block holds.'),
 ]
 PART_LEVEL = {
     'Foundations': 'Beginner', 'Core security': 'Beginner to intermediate', 'Defensive operations': 'Intermediate',

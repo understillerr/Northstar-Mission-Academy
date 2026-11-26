@@ -1,0 +1,25 @@
+REVIEW RECORD persistence-with-scheduled-tasks (Lesson C.1, Persistence with scheduled tasks)
+DATE: 2026-11-26
+CHECK 1: PASS facts sourced in this chat: ATT&CK v20.0 STIX (tools/lab/data/enterprise-attack.json; T1053.005 version 1.8, procedures and mitigations; extract in phase5-s4-backup/research/attack-v20-T1053.005-T1490.txt); Atomic Red Team T1053.005.yaml (tools/lab/data/atomics, and master fetched November 22: tests 2 and 4); Microsoft Learn event-4698, Sysmon, AppLocker rule exceptions, requirements, Application Identity service, Test-AppLockerPolicy, Set-AppLockerPolicy, Using Event Viewer with AppLocker (WebFetch summaries, November 26). Lesson 7.4's claim was checked against 07-04 (it inventories tasks; it does not give the task file path, so the lesson does not say it does).
+CHECK 2: PASS lab run November 26, 2026 about 02:50 to 03:16 Phoenix (VM clock one hour behind: 01:58 to 02:15), VirtualBox mode, Win11-Eval at 2 vCPUs from snapshot p5s4-before-pairs, NSLAB-DC01 running; Assistant typed every line with VBoxManage keyboardputfile (cmds in phase5-s4-backup/run/cmds) after a screenshot; Owner signed in as NSLAB\jlee and opened the elevated window with NSLAB\Administrator at UAC. Results in the lesson are copied from screenshots s08 to s31: Invoke-AtomicRedTeam 2.3.0, powershell-yaml 0.4.12, 354 atomics, install-atomicsfolder.ps1 SHA-256 5DE236897D38...0021 (same as P7F); jlee Medium, no Administrators; test 2 SUCCESS; Sysmon 1 x3 and 11 x1 (svchost.exe, C:\Windows\System32\Tasks\spawn); auditpol No Auditing and 0 4698; after /success:enable and a re-run Find-NewScheduledTask showed jlee \spawn cmd.exe; Test-AppLockerPolicy DeniedByDefault x2, cmd.exe Allowed, Administrator Allowed; no local AppLocker rules before; AppIDSvc Running Manual; gpupdate OK; test 2 then "This program is blocked by group policy", exit code 1, both schtasks copies refused; 7 x 8004 "%SYSTEM32%\SCHTASKS.EXE was prevented from running." SID ...-1104 = NSLAB\jlee; test 4 "Access is denied" then "Exit code: 0"; Register-ScheduledTask Updater Ready; detection listed Updater and spawn; cleanups ran; VM reverted to p5s4-before-pairs, 1 vCPU.
+CHECK 3: PASS Try it Parts 1 and 2 run in the cloud workspace with jq 1.7 (outputs pasted into the lesson; @tsv replaced by join because it doubled backslashes); the Part 1 answer's integrity filter run and checked; check answers 1 to 6 re-derived from the run.
+CHECK 4: OPEN not yet read in the app or printed; pictures none; minutes 110 is an estimate.
+CHECK 5: OPEN Mission C is a draft with no checker script (see ransomware-precursors-inhibiting-recovery.txt).
+CHECK 6: OPEN not yet checked against REVIEW-CHECKLIST rows; lesson is new in Phase 5.
+FIXES:
+- new lesson, quiz and Mission C written this chat; quiz option lengths balanced and the Part 3 key fixed after build.py refused them
+SOURCES:
+- https://attack.mitre.org/techniques/T1053/005/ (v20.0 STIX, local file)
+- https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1053.005/T1053.005.yaml (curl, cloud workspace)
+- https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4698 (WebFetch)
+- https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon (WebFetch; Event 1 field names User, IntegrityLevel, ParentImage come from the run's own events, not this page)
+- https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/understanding-applocker-rule-exceptions ; .../requirements-to-use-applocker ; .../configure-the-application-identity-service ; .../using-event-viewer-with-applocker (WebFetch)
+- https://learn.microsoft.com/en-us/powershell/module/applocker/test-applockerpolicy ; .../set-applockerpolicy (WebFetch)
+- run: phase5-s4-backup/run/shots s02 to s31, cmds, vmtype.ps1
+FOR OWNER:
+- read the lesson in the app and say whether the pair shape (attack, trail, detection, control, gap) is what you want for the other six
+VERIFY LATER:
+- AppIDSvc was only started (StartType Manual); Microsoft says set it to start automatically; enforcement after a restart was not tested
+- the 8004 events all named %SYSTEM32%\SCHTASKS.EXE although the SysWOW64 copy was refused too; not explained
+- no SIEM (Wazuh) check of the 4698 or 8004 events
+- evidence is screenshots, not transcripts; Assistant typed every command

@@ -477,6 +477,10 @@
     "current": "08_Lessons/22_Authorized_security_testing/22-05_pentest-reporting.html",
     "previous": []
   },
+  "persistence-with-scheduled-tasks": {
+    "current": "08_Lessons/C_Attack_and_defense_pairs/C-01_persistence-with-scheduled-tasks.html",
+    "previous": []
+  },
   "phishing": {
     "current": "08_Lessons/12_Threats_attacks_and_threat_modeling/12-01_phishing.html",
     "previous": []
@@ -537,6 +541,10 @@
   },
   "proxies": {
     "current": "08_Lessons/06_Network_defenses/06-02_proxies.html",
+    "previous": []
+  },
+  "ransomware-precursors-inhibiting-recovery": {
+    "current": "08_Lessons/C_Attack_and_defense_pairs/C-02_ransomware-precursors-inhibiting-recovery.html",
     "previous": []
   },
   "recon": {

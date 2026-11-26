@@ -1,0 +1,143 @@
+{
+  "lesson": "persistence-with-scheduled-tasks",
+  "sections": {
+    "Creating a scheduled task as an attacker and the trail it leaves": [
+      {
+        "type": "choice",
+        "prompt": "As the ordinary user NSLAB\\jlee, what happened when Atomic test T1053.005-2 ran?",
+        "options": [
+          "It asked for administrator credentials and stopped",
+          "It created the task spawn with no prompt",
+          "Defender quarantined schtasks.exe",
+          "It created the task but only as SYSTEM"
+        ],
+        "answer": 1,
+        "explanation": "A standard user can create a task that runs as that same user; schtasks printed SUCCESS and the author was NSLAB\\jlee."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which process wrote C:\\Windows\\System32\\Tasks\\spawn, according to Sysmon Event ID 11?",
+        "options": [
+          "schtasks.exe",
+          "cmd.exe",
+          "powershell.exe",
+          "svchost.exe"
+        ],
+        "answer": 3,
+        "explanation": "The Task Scheduler service's host process writes the task file, whatever program asked for the task."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which Windows Security event ID records 'A scheduled task was created'?",
+        "accepted": [
+          "4698",
+          "event 4698"
+        ],
+        "explanation": "4698 comes from the Audit Other Object Access Events subcategory, which was off on the lab VM."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the first count of 4698 events return 0?",
+        "options": [
+          "Sysmon deletes 4698 events",
+          "The Security log was full",
+          "Audit Other Object Access Events was set to No Auditing",
+          "4698 is only written on domain controllers"
+        ],
+        "answer": 2,
+        "explanation": "No audit policy, no event. auditpol showed No Auditing until the defender enabled Success."
+      }
+    ],
+    "Detecting new scheduled tasks and blocking schtasks.exe": [
+      {
+        "type": "choice",
+        "prompt": "Why is the detection built on 4698 rather than on schtasks.exe process creation?",
+        "options": [
+          "4698 records the task whatever created it",
+          "4698 is written faster than Sysmon events",
+          "schtasks.exe never appears in Sysmon",
+          "4698 includes the user's password"
+        ],
+        "answer": 0,
+        "explanation": "The Updater task, made with Register-ScheduledTask, had no schtasks.exe process but still produced a 4698."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the AppLocker policy use an exception on the Windows-folder allow rule instead of a deny rule for Everyone?",
+        "options": [
+          "Deny rules aren't supported on Windows 11",
+          "A deny rule for Everyone would override the Administrators allow rule too",
+          "Exceptions are enforced without the Application Identity service",
+          "A deny rule only works in audit mode"
+        ],
+        "answer": 1,
+        "explanation": "Microsoft's exceptions page warns that a deny rule overrides allow rules for everyone it covers."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which AppLocker event ID means a file 'was prevented from running'?",
+        "accepted": [
+          "8004",
+          "event 8004"
+        ],
+        "explanation": "8002 is allowed, 8003 would have been blocked (audit only), 8004 was blocked."
+      },
+      {
+        "type": "choice",
+        "prompt": "After the policy, which route still let jlee create a task?",
+        "options": [
+          "SysWOW64\\schtasks.exe",
+          "schtasks.exe run from cmd.exe",
+          "Register-ScheduledTask with jlee's own account",
+          "Atomic test 4 with the Administrators principal"
+        ],
+        "answer": 2,
+        "explanation": "The cmdlets talk to the Task Scheduler service without starting schtasks.exe; test 4 failed only because it asked for the Administrators group."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Find the creation, not the query": [
+      {
+        "type": "fill",
+        "prompt": "How many lines does the first jq filter print?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "jlee's two create lines and SYSTEM's PatchCheck; the queries are left out."
+      },
+      {
+        "type": "self",
+        "prompt": "Change the filter to drop System integrity events and decide how to get one alert per attack.",
+        "expected": "Two jlee lines remain; keep the schtasks line (or group by user and time), because the cmd.exe /c wrapper is how the framework launched it.",
+        "explanation": "Add and (.integrity != \"System\") inside the select."
+      }
+    ],
+    "Part 2: Allowlist the creators": [
+      {
+        "type": "fill",
+        "prompt": "How many tasks does the allowlisted filter print?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "spawn and Updater, both created by NSLAB\\jlee."
+      },
+      {
+        "type": "self",
+        "prompt": "An attacker with the stolen NSLAB\\Administrator password creates \\Updater2. What does this detection show, and what would still flag it?",
+        "expected": "Nothing: the allowlist trusts the account. A rule on tasks in the library root (\\Updater2) or on <LogonType>Password</LogonType> in the task XML would still flag it.",
+        "explanation": "Both checks come from Microsoft's 4698 page and don't depend on who created the task."
+      }
+    ],
+    "Part 3: Run the pair yourself": [
+      {
+        "type": "self",
+        "prompt": "Did your run show the attack succeed, then fail with 'blocked by group policy', then Updater created anyway and caught by the 4698 detection?",
+        "expected": "Yes, with your own times, SIDs and counts.",
+        "explanation": "If the block didn't happen, check AppIDSvc is Running and Test-AppLockerPolicy says DeniedByDefault for your user."
+      }
+    ]
+  }
+}

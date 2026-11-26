@@ -6,7 +6,7 @@ You can copy or move the launcher to your Desktop. Keep the rest of the course f
 The executable opens the academy in an Edge or Chrome application window. No installation, administrator rights or background service is required. 00_START_HERE.html is the browser fallback. Extract the ZIP before running the launcher.
 
 HOW THE COURSE IS ORGANIZED
-Part, then Module, then Lesson. Modules 1 to 28 and Electives A and B: 30 modules and 191 lessons. Every module ends with its Mission: hands-on work you hand in to your portfolio.
+Part, then Module, then Lesson. Modules 1 to 28 and Electives A, B and C: 31 modules and 193 lessons. Every module ends with its Mission: hands-on work you hand in to your portfolio.
 Numbering: Module 18 holds Lessons 18.1, 18.2 and so on, and ends with the Module 18 Mission.
 
 THE APP
@@ -29,4 +29,4 @@ FOLDERS
 05_Reference_Library: lab setup guides, sources and reference pages
 06_My_Work: your saved work, one hand-in folder per module, progress.json, and templates
 07_App: application files; no need to edit these
-08_Lessons: the course, Modules 1 to 28 and Electives A and B, each with its lessons and its Mission. 08_Lessons/00_Course_map.md is the printable course map.
+08_Lessons: the course, Modules 1 to 28 and Electives A, B and C, each with its lessons and its Mission. 08_Lessons/00_Course_map.md is the printable course map.

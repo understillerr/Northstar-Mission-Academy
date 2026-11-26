@@ -231,6 +231,10 @@
         {
           "module": "B",
           "note": "Skips the specialist environments elective. You give up OT and ICS, IoT, mobile and physical security, which matter only if your SOC monitors those environments."
+        },
+        {
+          "module": "C",
+          "note": "Skips the attack and defense pairs elective. You give up running each technique in the lab yourself and proving a detection and a block against it; the track keeps the defender's view of these attacks in Modules 11, 12 and 15."
         }
       ]
     },
@@ -455,6 +459,10 @@
         {
           "module": "B",
           "note": "Skips the specialist environments elective. You give up OT and ICS, IoT, mobile and physical security; add it if you administer plant, lab or device fleets."
+        },
+        {
+          "module": "C",
+          "note": "Skips the attack and defense pairs elective. You give up watching persistence, credential theft and recovery deletion work on a lab host and proving that a hardening change stops them; add it if you own the baselines."
         }
       ]
     },
@@ -686,6 +694,10 @@
         {
           "module": "26",
           "note": "Skips malware analysis. You give up sample handling and reverse engineering, which is specialist technical work outside GRC."
+        },
+        {
+          "module": "C",
+          "note": "Skips the attack and defense pairs elective. You give up producing the evidence that a control blocks a real technique; you will meet it as the test results a purple team hands over."
         }
       ]
     }

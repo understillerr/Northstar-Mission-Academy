@@ -1,6 +1,6 @@
 # Northstar Mission Academy: course map
 
-The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. 191 of 191 lessons are written so far.
+The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. 193 of 193 lessons are written so far.
 
 ## Foundations (Beginner)
 
@@ -49,3 +49,4 @@ The course is organized as Part, then Module, then Lesson. Each module ends with
 
 - [Elective A: AI security](A_AI_security/00_Module_overview.md) · 6 of 6 lessons written
 - [Elective B: Specialist environments](B_Specialist_environments/00_Module_overview.md) · 6 of 6 lessons written
+- [Elective C: Attack and defense pairs](C_Attack_and_defense_pairs/00_Module_overview.md) · 2 of 2 lessons written

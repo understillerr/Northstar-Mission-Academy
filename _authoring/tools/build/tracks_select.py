@@ -31,7 +31,8 @@ SOC = {
  '26': 'Skips malware analysis. You give up safe sample handling, PE and ELF structure and turning an analysis report into detections; the track keeps malware types (12.5) at the level triage needs.',
  '27': 'Skips governance, risk and compliance. You give up risk registers, policies, frameworks and audits, which a SOC analyst meets mostly as the policies and metrics the SOC reports against.',
  'A': 'Skips the AI security elective. You give up prompt injection, AI data attacks and the lesson on using AI assistants in a SOC with safeguards.',
- 'B': 'Skips the specialist environments elective. You give up OT and ICS, IoT, mobile and physical security, which matter only if your SOC monitors those environments.'}
+ 'B': 'Skips the specialist environments elective. You give up OT and ICS, IoT, mobile and physical security, which matter only if your SOC monitors those environments.',
+ 'C': 'Skips the attack and defense pairs elective. You give up running each technique in the lab yourself and proving a detection and a block against it; the track keeps the defender\'s view of these attacks in Modules 11, 12 and 15.'}
 SYS = {
  '12': 'Skips threats, attacks and threat modeling as a module. You give up the attack frameworks (Cyber Kill Chain, ATT&CK) and threat modeling; the track keeps the Active Directory attack lesson (11.7) so you see what attackers do to the systems you run.',
  '15': 'Skips detection engineering. You give up writing and testing detection rules (Sigma, YARA, KQL), which is SOC work rather than administration.',
@@ -45,14 +46,16 @@ SYS = {
  '26': 'Skips malware analysis. You give up sample handling and reverse engineering, which is specialist work.',
  '27': 'Skips governance, risk and compliance. You give up risk registers, policies, frameworks and audits; you will meet them as the baselines and audit evidence you are asked to produce.',
  'A': 'Skips the AI security elective. You give up the risks of running AI tools and agents, which matter if you deploy or administer them.',
- 'B': 'Skips the specialist environments elective. You give up OT and ICS, IoT, mobile and physical security; add it if you administer plant, lab or device fleets.'}
+ 'B': 'Skips the specialist environments elective. You give up OT and ICS, IoT, mobile and physical security; add it if you administer plant, lab or device fleets.',
+ 'C': 'Skips the attack and defense pairs elective. You give up watching persistence, credential theft and recovery deletion work on a lab host and proving that a hardening change stops them; add it if you own the baselines.'}
 GRC = {
  '5': "Skips core network services as a module. You give up DNS, DHCP, HTTP, remote access and email protocols in detail, so technical findings about those services will need a colleague's reading.",
  '11': 'Skips enterprise directories. You give up Active Directory, Group Policy, Kerberos and Entra ID, which many access-control audits test; the track keeps the identity and access concepts of Module 10.',
  '15': 'Skips detection engineering. You give up writing and measuring detection rules; the track keeps logging requirements (14.1) so you can audit whether the right events are collected.',
  '21': "Skips web and API security. You give up the web flaws and testing tools, so you will rely on testers' reports to judge application findings.",
  '24': 'Skips containers and Kubernetes. You give up container and cluster controls, which some frameworks now address directly.',
- '26': 'Skips malware analysis. You give up sample handling and reverse engineering, which is specialist technical work outside GRC.'}
+ '26': 'Skips malware analysis. You give up sample handling and reverse engineering, which is specialist technical work outside GRC.',
+ 'C': 'Skips the attack and defense pairs elective. You give up producing the evidence that a control blocks a real technique; you will meet it as the test results a purple team hands over.'}
 
 TRACKS = [
     {'id': 'soc', 'title': 'SOC analyst',
@@ -142,6 +145,8 @@ def choose(spec, lessons, fm, modules):
     pats = [re.compile(p, re.I) for p in spec['patterns']]
     hit = {}
     for l in lessons:
+        if l['slug'] not in fm:      # Phase 5 S4: a map lesson not written yet has no concepts to match
+            continue
         for c in fm[l['slug']].get('concepts') or []:
             for p in pats:
                 if p.search(c):
@@ -161,11 +166,16 @@ def main():
     cur, lessons = L.load_map()
     fm = {}
     for l in lessons:
-        fm[l['slug']] = L.read_lesson(os.path.join(L.LESSONS_DIR, L.source_rel(l)))[0]
+        path = os.path.join(L.LESSONS_DIR, L.source_rel(l))
+        if os.path.exists(path):     # Phase 5 S4: Elective C is in the map before all its lessons are written
+            fm[l['slug']] = L.read_lesson(path)[0]
     modules = cur['modules']
     missions = {}
     for m in modules:
-        with open(os.path.join(L.LESSONS_DIR, L.mission_source_rel(m)), encoding='utf-8') as f:
+        path = os.path.join(L.LESSONS_DIR, L.mission_source_rel(m))
+        if not os.path.exists(path):  # a Mission not written yet: mission_decisions skips its module
+            continue
+        with open(path, encoding='utf-8') as f:
             missions[m['number']] = f.read().replace('\r\n', '\n')
     by_number = {l['number']: l['slug'] for l in lessons}
     number_of = {v: k for k, v in by_number.items()}
