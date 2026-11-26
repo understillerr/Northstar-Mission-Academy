@@ -40,7 +40,7 @@ import lessonlib as L  # noqa: E402
 import build  # noqa: E402
 
 EXPECT_MODULES = 31  # Phase 5 S4 (November 26, 2026): Elective C added; was 30
-EXPECT_LESSONS = 193  # Phase 5 S4: C.1 and C.2 added; was 191
+EXPECT_LESSONS = 195  # Phase 5 S4B: C.3 and C.4 added; was 193 (S4: C.1 and C.2; was 191)
 
 
 def course_path():

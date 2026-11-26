@@ -374,4 +374,4 @@ Previous: [Persistence with scheduled tasks](C-01_persistence-with-scheduled-tas
 
 [Elective C overview](00_Module_overview.md)
 
-Next: [Mission C](99_Mission.md)
+Next: [Credential dumping from LSASS](C-03_credential-dumping-from-lsass.md) (Lesson C.3)

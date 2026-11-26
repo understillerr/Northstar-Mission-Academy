@@ -175,6 +175,10 @@
     "current": "08_Lessons/12_Threats_attacks_and_threat_modeling/12-02_credential-attacks.html",
     "previous": []
   },
+  "credential-dumping-from-lsass": {
+    "current": "08_Lessons/C_Attack_and_defense_pairs/C-03_credential-dumping-from-lsass.html",
+    "previous": []
+  },
   "csrf-and-ssrf": {
     "current": "08_Lessons/21_Web_and_API_security/21-05_csrf-and-ssrf.html",
     "previous": []
@@ -363,6 +367,10 @@
   },
   "job-search": {
     "current": "08_Lessons/28_Professional_practice_and_portfolio/28-05_job-search.html",
+    "previous": []
+  },
+  "kerberoasting-end-to-end": {
+    "current": "08_Lessons/C_Attack_and_defense_pairs/C-04_kerberoasting-end-to-end.html",
     "previous": []
   },
   "kerberos": {

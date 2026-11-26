@@ -8,6 +8,7 @@ CHECK 5: OPEN Mission C (mission.md) is a draft written this chat: standard sect
 CHECK 6: OPEN not yet checked against REVIEW-CHECKLIST rows.
 FIXES:
 - new lesson, quiz and Mission C; key terms that duplicated other lessons' glossary terms (volume shadow copy, least privilege, integrity level) replaced after test_13 failed
+- Owner, November 26, 2026 (PHASE4-LOG P5-S4B 1): read C.1, C.2 and Mission C in the app; keep the pair shape for the other pairs; Mission C gets a checker script in the last step 4 chat, once its tasks are final
 SOURCES:
 - https://attack.mitre.org/techniques/T1490/ (v20.0 STIX, local file)
 - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1490/T1490.yaml (curl, cloud workspace)
@@ -16,7 +17,7 @@ SOURCES:
 - https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon (WebFetch)
 - run: phase5-s4-backup/run/shots s32 to s41
 FOR OWNER:
-- read the lesson and Mission C in the app; Mission C has no checker script yet (decide whether it needs one)
+none
 VERIFY LATER:
 - test 13 (diskshadow) and test 5 were not run; the claim that diskshadow.exe's own command line carries no arguments when fed on its input is reasoned from the test's command, not observed
 - whether diskshadow.exe exists on Windows 11 was not checked (the atomic says it is present on Windows Server)

@@ -1,0 +1,27 @@
+REVIEW RECORD kerberoasting-end-to-end (Lesson C.4, Kerberoasting end to end)
+DATE: 2026-11-26
+CHECK 1: PASS facts sourced in this chat: ATT&CK v20.0 STIX T1558.003 (version 1.3; TGS for any SPN with a TGT, RC4 and offline brute force, mitigations M1027, M1041, M1026); Atomic Red Team master T1558.003.yaml (tests 3, 4, 5: commands, no elevation, default domain_name %USERDNSDOMAIN%), curl in the cloud workspace November 26; Microsoft Security blog "Microsoft's guidance to help mitigate Kerberoasting" (October 11, 2024: targetable accounts, gMSA 120-character passwords, 14-character minimum for manual passwords, AES and RC4, remove unneeded SPNs, detection advice) and Microsoft Learn event 4769 (domain controllers only, subcategory, fields, 0x11, 0x12, 0x17, failure code 0x7, failure events, updated format after January 2025), both WebFetch summaries November 26; Microsoft Windows Server 2025 evaluation download page (activate within 10 days to avoid automatic shutdown; WebSearch snippet). Lessons 11.3 (2026 RC4 phases, 0x24, 0x18), 11.4, 11.7 (4769 ServiceName is the account; RC4 key is the NT hash) and Mission 11 (svc-web, DC01 build) read for the cross-references.
+CHECK 2: PASS lab run November 26, 2026 about 12:52 to 14:31 Phoenix on the lab domain: NSLAB-DC01 (Windows Server 2025 Standard Evaluation 26100.32230, signed in as NSLAB\labadmin; it shut itself down at 13:39:43 after 1:00:31 uptime, "Guest requests the VM to be turned off", restarted 14:20:48) and Win11-Eval as NSLAB\jlee; Assistant typed every line after a screenshot; Owner typed the svc-legacy password into DC01's Read-Host prompt. Results in the lesson are copied from screenshots k02 to k19 (RUN-NOTES.txt): auditpol Kerberos Service Ticket Operations Success; svc-web SPN HTTP/web01.ad.lab.test EncTypes 24; svc-legacy created with MSSQLSvc/sql01.ad.lab.test:1433 and 36 {RC4}; tests 3 and 5 as jlee (test 5 printed the %USERDNSDOMAIN% LDAP error and still worked); klist RC4-HMAC(NT) only for MSSQLSvc, AES-256 for the rest; 4769 rows at 14:25:02 (svc-legacy 0x17, SessionEnc 0x12, From 192.168.56.109); Find-Kerberoast one alert (svc-legacy, svc-web, RC4 1); inventory; setspn -D "Updated object", msDS-SupportedEncryptionTypes 56; test 5 rerun without MSSQLSvc and the direct request's NetworkCredentials exception; no 4769 for the failure; single svc-web AES request; detections last 2 min 0, threshold 1: 1; svc-legacy removed (count 0); DC01 Stop-Computer from its console; both VMs restored to p5s4b-before-pairs (powered off).
+CHECK 3: PASS Try it Parts 1 and 2 run in the cloud workspace (jq 1.7); outputs pasted into the lesson (Part 1 one line, and nothing once the 14:25:02 rows are removed; Part 2 five lines); answers re-derived from the run.
+CHECK 4: OPEN not yet read in the app or printed; pictures none; minutes 110 is an estimate.
+CHECK 5: OPEN Mission C is a draft with no checker script (Owner: checker in the last step 4 chat); C.4 added to its pair choices with the lab-domain and one-hour notes.
+CHECK 6: OPEN not yet checked against REVIEW-CHECKLIST rows; lesson is new in Phase 5.
+FIXES:
+- new lesson and quiz written this chat; four sentences that went beyond the sources rewritten before the copy (AES key derivation, AES guessing cost, the 2025 field date, a Sources pointer); a mistyped expected line in Try it Part 2 fixed after the run; two key terms bolded where taught (SPN enumeration, service ticket burst)
+- tracks_select.py: SOC and sysadmin pattern r'Kerberoasting' anchored to r'^Kerberoasting' so it matches 11.7's concept only, as before; C.4's concept had pulled it into both tracks (SOC 72 lessons, over the 70 limit); tracks unchanged after the fix (70, 70, 70, Elective C skipped in all)
+SOURCES:
+- https://attack.mitre.org/techniques/T1558/003/ (v20.0 STIX, local file)
+- https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1558.003/T1558.003.yaml (curl, cloud workspace)
+- https://www.microsoft.com/security/blog/2024/10/11/microsofts-guidance-to-help-mitigate-kerberoasting (WebFetch)
+- https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769 (WebFetch)
+- https://www.microsoft.com/en-us/evalcenter/download-windows-server-2025 (WebSearch snippet)
+- run: phase5-s4b-backup/run/shots k00 to k19, cmds, RUN-NOTES.txt
+FOR OWNER:
+- read the lesson in the app; and decide whether to activate NSLAB-DC01 (needs a temporary internet connection for the lab domain controller) or keep working inside its one-hour runs; Mission 11 learners will hit the same shutdown after 10 days, and Mission 11 (published) doesn't warn them
+VERIFY LATER:
+- msDS-SupportedEncryptionTypes 56 after Set-ADUser -KerberosEncryptionType AES128,AES256 on an account that had 36: the lesson's reading (cmdlet kept the 0x20 bit) is inferred from the arithmetic, not from a source
+- a failure 4769 (0x7) for a removed SPN was not observed: DC01 audits Success only; failure auditing was not turned on
+- the Windows Server evaluation shutdown is sourced from a download-page snippet read through search, not a fetched page; the one-hour figure is from the run's VBox.log
+- the workstation's real computer name (STUDENT) is replaced by NSLAB-WIN11 in the lesson, as Mission 11 does
+- test 4 (single ticket for HTTP/<logon server>) not run; the lesson's single request used the same .NET class by hand
+- evidence is screenshots, not transcripts; Assistant typed every command; nothing was cracked (by design)

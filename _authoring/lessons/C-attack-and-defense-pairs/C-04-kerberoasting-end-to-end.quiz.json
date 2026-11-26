@@ -1,0 +1,144 @@
+{
+ "lesson": "kerberoasting-end-to-end",
+ "sections": {
+  "Requesting service tickets as an attacker and the trail on the domain controller": [
+   {
+    "type": "choice",
+    "prompt": "What did jlee, an ordinary domain user, need to get a ticket for svc-legacy?",
+    "options": [
+     "Membership of Domain Admins",
+     "The svc-legacy password hash",
+     "Only a valid TGT and the SPN",
+     "Local administrator rights"
+    ],
+    "answer": 2,
+    "explanation": "Kerberos issues a service ticket for any registered SPN to any user with a TGT; test 5 needed no elevation."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why was svc-legacy's ticket RC4-HMAC when every other ticket was AES-256?",
+    "options": [
+     "jlee's workstation only supports RC4",
+     "It had the 0x24 per-account RC4 exception",
+     "test 5 always asks for RC4 tickets",
+     "Its password was set the same day"
+    ],
+    "answer": 1,
+    "explanation": "On a 2026 domain controller accounts default to AES; msDS-SupportedEncryptionTypes 0x24 keeps RC4 tickets with AES session keys."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which Windows Security event ID on a domain controller records \"A Kerberos service ticket was requested\"?",
+    "accepted": [
+     "4769",
+     "event 4769"
+    ],
+    "explanation": "It is written by the Audit Kerberos Service Ticket Operations subcategory, only on domain controllers."
+   },
+   {
+    "type": "choice",
+    "prompt": "In 4769, what does ServiceName hold for the SQL ticket?",
+    "options": [
+     "The SPN MSSQLSvc/sql01:1433",
+     "The client's IP address",
+     "The requester jlee",
+     "The account svc-legacy"
+    ],
+    "answer": 3,
+    "explanation": "ServiceName is the service's account, not the SPN, so a detection counts distinct accounts."
+   }
+  ],
+  "Detecting Kerberoasting and removing what it targets": [
+   {
+    "type": "choice",
+    "prompt": "Find-Kerberoast drops two kinds of service from the count. Which?",
+    "options": [
+     "krbtgt and names ending in $",
+     "svc-web and svc-legacy",
+     "Tickets with 0x12 and 0x11",
+     "Requests from 192.168.56.0/24"
+    ],
+    "answer": 0,
+    "explanation": "krbtgt and computer accounts appear in every sign-in and have long random passwords; user service accounts are the targets."
+   },
+   {
+    "type": "choice",
+    "prompt": "After setspn -D removed the SPN, why did DC01 record nothing for jlee's failed request?",
+    "options": [
+     "4769 is never written for failures",
+     "Only Success was audited for 4769",
+     "The workstation cached the old ticket",
+     "setspn -D also disables auditing"
+    ],
+    "answer": 1,
+    "explanation": "auditpol showed Kerberos Service Ticket Operations: Success; a failure event (code 0x7) needs failure auditing."
+   },
+   {
+    "type": "fill",
+    "prompt": "How many alerts did the rule as written (threshold 2) raise in the two minutes after the control?",
+    "accepted": [
+     "0",
+     "zero",
+     "none"
+    ],
+    "explanation": "Only svc-web remained, with an AES ticket: one account and no RC4, so neither condition fired."
+   },
+   {
+    "type": "choice",
+    "prompt": "After the control, what protects svc-web from a single, careful ticket request?",
+    "options": [
+     "The 4769 threshold of 2",
+     "Removing its SPN last week",
+     "The RC4 count in the rule",
+     "Its long random password"
+    ],
+    "answer": 3,
+    "explanation": "The AES ticket can still be guessed offline; a long random password, or better a gMSA, is what makes that impractical."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Count accounts, not tickets": [
+   {
+    "type": "fill",
+    "prompt": "How many lines does the jq filter print on the full file?",
+    "accepted": [
+     "1",
+     "one"
+    ],
+    "explanation": "jlee: svc-legacy and svc-web, rc4=1. kpatel and tnguyen touch only svc-web and a computer account."
+   },
+   {
+    "type": "self",
+    "prompt": "Remove the four 14:25:02 rows and run it again. What prints, and what does it show?",
+    "expected": "Nothing: jlee's remaining requests name only svc-web, with no RC4.",
+    "explanation": "That is the careful attacker from the lesson: one AES ticket looks like normal use."
+   }
+  ],
+  "Part 2: Inventory before you change anything": [
+   {
+    "type": "fill",
+    "prompt": "How many accounts does the filter label RC4-allowed?",
+    "accepted": [
+     "2",
+     "two"
+    ],
+    "explanation": "svc-legacy (36) and svc-report (28) both have bit 4 set."
+   },
+   {
+    "type": "self",
+    "prompt": "Choose an action for each of the five accounts and say what you'd check first.",
+    "expected": "Remove svc-legacy's SPN after asking its owner; remove RC4 from svc-report and reset its password, then a gMSA; reset or convert svc-backup; remove jdoe's test SPN; keep svc-web.",
+    "explanation": "Check the owner and 4769 history before removing an SPN a live service may need."
+   }
+  ],
+  "Part 3: Run the pair yourself": [
+   {
+    "type": "self",
+    "prompt": "Did your run show one RC4 ticket among AES ones, one alert, a silent failure after the control and no alert for the single AES request?",
+    "expected": "Yes, with your own times, addresses and workstation name.",
+    "explanation": "If every ticket is RC4, the domain controller may lack the 2026 updates; if 4769 is empty, check auditpol."
+   }
+  ]
+ }
+}

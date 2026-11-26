@@ -365,6 +365,10 @@ MISSIONS = [
    L('Persistence with scheduled tasks', [], ['Creating a scheduled task as an attacker and the trail it leaves', 'Detecting new scheduled tasks and blocking schtasks.exe'], ['05.04', '05.05', '11.08']),
    L('Ransomware precursors: inhibiting recovery', [], ['Deleting shadow copies and recovery settings in a lab and the trail it leaves', 'Detecting recovery deletion and taking away the rights it needs'], ['05.02', '09.05', '09.09', '11.08']),
   ]),
+  ('Credentials', [
+   L('Credential dumping from LSASS', [], ['Dumping LSASS memory as an attacker and what refuses it', 'Detecting access to LSASS and the SAM hive gap'], ['05.05', '05.06', '05.07', '11.03', '11.08']),
+   L('Kerberoasting end to end', [], ['Requesting service tickets as an attacker and the trail on the domain controller', 'Detecting Kerberoasting and removing what it targets'], ['08.11', '08.12', '08.15', '11.08']),
+  ]),
  ]),
 ]
 

@@ -8,6 +8,7 @@ CHECK 5: OPEN Mission C is a draft with no checker script (see ransomware-precur
 CHECK 6: OPEN not yet checked against REVIEW-CHECKLIST rows; lesson is new in Phase 5.
 FIXES:
 - new lesson, quiz and Mission C written this chat; quiz option lengths balanced and the Part 3 key fixed after build.py refused them
+- Owner, November 26, 2026 (PHASE4-LOG P5-S4B 1): read C.1, C.2 and Mission C in the app; keep the pair shape for the other pairs; Mission C gets a checker script in the last step 4 chat, once its tasks are final
 SOURCES:
 - https://attack.mitre.org/techniques/T1053/005/ (v20.0 STIX, local file)
 - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1053.005/T1053.005.yaml (curl, cloud workspace)
@@ -17,8 +18,9 @@ SOURCES:
 - https://learn.microsoft.com/en-us/powershell/module/applocker/test-applockerpolicy ; .../set-applockerpolicy (WebFetch)
 - run: phase5-s4-backup/run/shots s02 to s31, cmds, vmtype.ps1
 FOR OWNER:
-- read the lesson in the app and say whether the pair shape (attack, trail, detection, control, gap) is what you want for the other six
+none
 VERIFY LATER:
+- (added P5-S4B) the lesson calls Win11-Eval "Windows 11 Enterprise evaluation"; on November 26 its registry ProductName read "Windows 10 Pro" (26H2, build 26300.9711); EditionID not read
 - AppIDSvc was only started (StartType Manual); Microsoft says set it to start automatically; enforcement after a restart was not tested
 - the 8004 events all named %SYSTEM32%\SCHTASKS.EXE although the SysWOW64 copy was refused too; not explained
 - no SIEM (Wazuh) check of the 4698 or 8004 events

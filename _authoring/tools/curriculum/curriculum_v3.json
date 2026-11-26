@@ -3088,6 +3088,41 @@
      ],
      "number": "C.2",
      "file_id": "C-02"
+    },
+    {
+     "slug": "credential-dumping-from-lsass",
+     "title": "Credential dumping from LSASS",
+     "cards": [],
+     "new": [
+      "Dumping LSASS memory as an attacker and what refuses it",
+      "Detecting access to LSASS and the SAM hive gap"
+     ],
+     "uses": [
+      "windows-logging",
+      "endpoint-protection",
+      "windows-baselines",
+      "siem-and-edr",
+      "adversary-emulation"
+     ],
+     "number": "C.3",
+     "file_id": "C-03"
+    },
+    {
+     "slug": "kerberoasting-end-to-end",
+     "title": "Kerberoasting end to end",
+     "cards": [],
+     "new": [
+      "Requesting service tickets as an attacker and the trail on the domain controller",
+      "Detecting Kerberoasting and removing what it targets"
+     ],
+     "uses": [
+      "kerberos",
+      "service-accounts",
+      "ad-attacks",
+      "adversary-emulation"
+     ],
+     "number": "C.4",
+     "file_id": "C-04"
     }
    ]
   }
