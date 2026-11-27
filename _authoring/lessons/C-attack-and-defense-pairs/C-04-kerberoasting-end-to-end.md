@@ -228,7 +228,7 @@ ServicePrincipalName          : {}
 msDS-SupportedEncryptionTypes : 56
 ```
 
-The SPN is gone. The encryption value reads 56 rather than the 24 that the same cmdlet gave `svc-web` in Mission 11. 56 is `0x38`, which is exactly 36 minus the RC4 bit (`0x04`) plus the two AES bits (`0x18`): the cmdlet appears to have changed only the bits it manages and kept the `0x20` bit that the `0x24` exception had added. The lab didn't look further; the point to take away is to read the attribute back after every change rather than assume its value.
+The SPN is gone. The encryption value reads 56 rather than the 24 that the same cmdlet gave `svc-web` in Mission 11. 56 is `0x38`, which is exactly 36 minus the RC4 bit (`0x04`) plus the two AES bits (`0x18`): the cmdlet changed only the bits it manages and kept the `0x20` bit that the `0x24` exception had added. A second run on November 27, 2026 checked that reading on four fresh accounts: the same cmdlet turned 36 into 56 and 32 into 56, and turned 4 and an unset attribute into 24. The point to take away is still to read the attribute back after every change rather than assume its value.
 
 ### Worked example: the attack again, and the gap
 
@@ -260,7 +260,7 @@ New-Object : Exception calling ".ctor" with "1" argument(s): "The NetworkCredent
 Kerberos credential, see inner exception for details."
 ```
 
-No SQL ticket in the list, and the direct request fails: the domain controller has no account for that SPN any more. Microsoft's 4769 page lists failure code `0x7`, `KDC_ERR_S_PRINCIPAL_UNKNOWN`, "Server not found in Kerberos database", for this case, but DC01's audit policy records successes only, so the refused request left no 4769 at all. The control works and is silent; if you want to see attempts against removed SPNs, turn on failure auditing for that subcategory.
+No SQL ticket in the list, and the direct request fails: the domain controller has no account for that SPN any more. Microsoft's 4769 page lists failure code `0x7`, `KDC_ERR_S_PRINCIPAL_UNKNOWN`, "Server not found in Kerberos database", for this case, but DC01's audit policy records successes only, so the refused request left no 4769 at all. Turning on failure auditing looked like the fix, so a second run on November 27, 2026 tried it: `auditpol /set /subcategory:"Kerberos Service Ticket Operations" /success:enable /failure:enable` (read back as Success and Failure), then the same request twice, the second time with a packet capture on DC01's network card. The capture showed the domain controller's answer: a Kerberos error with code 7 for `MSSQLSvc/sql01.ad.lab.test:1433`. The Security log still held no 4769 for either request, and no failure event of any ID in the twenty minutes up to each read (the reads came 29 seconds to two minutes after the request). So on this domain controller the refusal was silent in the Security log with failure auditing on as well, and visible only on the wire. The control works and is silent. Don't promise anyone an alert on requests for removed SPNs until you have seen that event on your own domain controller.
 
 Now the careful attacker. They don't run a test that sweeps the whole directory; they ask for one ticket, for the one user service account that is left:
 
@@ -308,7 +308,7 @@ The cleanup deleted `svc-legacy` (`Remove-ADUser svc-legacy`), DC01 was shut dow
 ### Check your understanding
 
 4. Why does the detection count user service accounts per requester rather than counting tickets?
-5. After the control, jlee's direct request for the removed SPN failed. Why did DC01 record nothing about it?
+5. After the control, jlee's direct request for the removed SPN failed. What did DC01's Security log hold for it, before and after failure auditing was turned on?
 6. Why did the rule as written stay quiet for the single `svc-web` request, and what actually protects `svc-web` from that attacker?
 
 ## Common mistakes
@@ -430,7 +430,7 @@ If it differs: if every ticket is RC4, your domain controller may be missing the
 2. **`svc-legacy`'s `msDS-SupportedEncryptionTypes` was `0x24`, the per-account RC4 exception.** Accounts with AES settings, or with no setting on a 2026 domain controller, got AES-256.
 3. **Because one service account can hold several SPNs.** Counting `ServiceName` values counts accounts, which is what an attacker is collecting; counting SPNs would overcount, and the event doesn't carry the SPN anyway.
 4. **A Kerberoast wants one ticket per account, and normal users touch few service accounts.** Counting tickets would also count repeats of the same service and the computer-account tickets every sign-in produces.
-5. **The SPN no longer existed, so the request failed, and DC01 audited Kerberos Service Ticket Operations for success only.** Microsoft's page says a failed request is a failure event (code `0x7` for an unknown principal), which is only written if failure auditing is on.
+5. **Nothing, both times.** With success-only auditing there was no 4769. With failure auditing on there was still no 4769 and no failure event, although a packet capture showed the domain controller answering with error code 7, the code Microsoft's page calls `KDC_ERR_S_PRINCIPAL_UNKNOWN`. Microsoft's page describes a failure 4769 for this case; this lab didn't get one, so test it on your own domain controller before you build a detection on it.
 6. **One user service account, one AES ticket: neither the account count (1 is below the threshold of 2) nor the RC4 count (0) fires.** That request looks like an employee using the intranet. The ticket can still be guessed offline; `svc-web`'s long random password is what makes that impractical, and a gMSA would be better.
 
 **Try it answers.**
@@ -441,7 +441,7 @@ If it differs: if every ticket is RC4, your domain controller may be missing the
 
 ## Sources and further reading
 
-Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 on the course's lab domain (DC01: Windows Server 2025 Standard Evaluation, build 26100.32230; the workstation: the course's Win11-Eval VM joined to the domain); every output above is copied from its screenshots.
+Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 on the course's lab domain (DC01: Windows Server 2025 Standard Evaluation, build 26100.32230; the workstation: the course's Win11-Eval VM joined to the domain); every output above is copied from its screenshots. A second run on November 27, 2026 on the same two VMs repeated the removed-SPN request with failure auditing on, with a packet capture of DC01's network card, and tried the encryption-type cmdlet on four more accounts.
 
 - MITRE ATT&CK, [Steal or Forge Kerberos Tickets: Kerberoasting, T1558.003](https://attack.mitre.org/techniques/T1558/003/) (Enterprise ATT&CK v20.0 data, version 1.3 of the technique): requesting TGS tickets for any SPN with a valid TGT, RC4 tickets and offline brute force, and the mitigations (Password Policies, Encrypt Sensitive Information, Privileged Account Management).
 - Red Canary, [Atomic Red Team T1558.003](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1558.003/T1558.003.yaml) (checked November 26, 2026): test 3 "Extract all accounts in use as SPN using setspn" and test 5 "Request All Tickets via PowerShell", their commands and the default domain `%USERDNSDOMAIN%`.

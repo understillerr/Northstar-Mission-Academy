@@ -94,15 +94,15 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.4, after the SPN was removed, jlee's direct request for it failed and DC01 held no 4769 for the attempt. Why was there no event?",
+   "prompt": "In Lesson C.4, after the SPN was removed, jlee's direct request for it failed. Failure auditing was then turned on and the request repeated. What did the lab find?",
    "options": [
-    "A failed ticket request never produces a 4769",
-    "DC01 audited Kerberos Service Ticket Operations for success only",
-    "The request never left the workstation",
-    "The event was written on the workstation instead"
+    "A 4769 with failure code 0x7, once failure auditing was on",
+    "No Security event either time; a capture showed error code 7",
+    "The request never left the workstation at all, both times",
+    "The event was written on the workstation instead of DC01"
    ],
    "answer": 1,
-   "explanation": "Microsoft's page describes failure events for 4769 (code 0x7 for an unknown principal), but they are written only when failure auditing is on, and DC01 audited successes only.",
+   "explanation": "Microsoft's page describes a failure 4769 (code 0x7) for an unknown principal. The lab did not get one on its Windows Server 2025 domain controller, even with failure auditing on; the refusal was visible only on the wire.",
    "lesson": "kerberoasting-end-to-end"
   },
   {

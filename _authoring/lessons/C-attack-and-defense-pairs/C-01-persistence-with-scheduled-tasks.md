@@ -9,7 +9,7 @@ uses:
 concepts:
   - Creating a scheduled task as an attacker and the trail it leaves
   - Detecting new scheduled tasks and blocking schtasks.exe
-minutes: 85
+minutes: 90
 status: draft
 verified: 2026-11-27
 ---
@@ -255,7 +255,13 @@ Computer Policy update has completed successfully.
 User Policy update has completed successfully.
 ```
 
-The lab only started the service. Microsoft's page says to make it start automatically (on Windows 10 and later with `sc.exe config appidsvc start=auto`, or in the Group Policy that deploys the rules); the lab didn't restart the VM to see what happens without that.
+That first run only started the service and never restarted the VM. A second run on November 27, 2026 filled the gaps, and found three things the first run had missed.
+
+**How fast it applies, and whether it survives a restart.** `Set-AppLockerPolicy` ran at 14:24:43 by the VM's clock, the compiled policy file `C:\Windows\System32\AppLocker\Exe.AppLocker` was rewritten at 14:24:44, and at 14:24:58 jlee's `schtasks.exe` was refused. That is 15 seconds after the cmdlet, and `gpupdate` had not been run, so on this VM the refresh line was not what switched enforcement on. The block was still there after a restart with the service left on Manual (after the restart the service was Running again, start type still Manual), and after a second restart with `sc.exe config appidsvc start=auto`, the setting Microsoft's page gives for Windows 10 and later. `Get-AppLockerPolicy -Effective` listed the Exe collection with 3 rules each time.
+
+**A change needs the domain controller.** The VM is joined to a domain. With the domain controller switched off, a changed policy file was applied with the same cmdlet. The cmdlet reported success, but 85 seconds later the compiled file still carried its 14:24:44 time and jlee was still refused under the old rules. An earlier session that began with the domain controller off set the lesson's policy the same way, and it was never enforced at all, through two restarts. So on this domain-joined VM a local AppLocker change took effect only while the domain controller could be reached, and the policy already in force kept working without it. Microsoft's pages for the cmdlet don't mention this; it is reported here as observed, not explained.
+
+**What else it blocked.** The policy is an allowlist, and an allowlist blocks everything it doesn't name. For jlee the AppLocker log held 8004 events for `OneDrive.exe` and `OneDriveStandaloneUpdater.exe` under `C:\Users\jlee\AppData`, and for `DefenderSessionHelper.exe` under `C:\ProgramData\Microsoft\Windows Defender\Platform`: none of them is under the Windows folder or Program Files. Windows Terminal would not open at all ("This app has been blocked by your system administrator"). The **Packaged app-Execution** log gave the reason as event **8027**: "No packaged apps can be executed while Exe rules are being enforced and no Packaged app rules have been configured." Terminal is a packaged app. PowerShell started from the Run box still worked. A policy written to stop one program had also taken away the user's terminal, OneDrive and a Defender helper, and the first run never noticed. A real policy needs packaged app rules and rules for whatever legitimately runs outside those two folders, and Microsoft's event page describes an audit mode that logs what a policy would block without blocking it. Use it first.
 
 ### Worked example: prove it fails, then find the gap
 
@@ -278,7 +284,7 @@ Done executing test: T1053.005-2 Scheduled task Local
 Program 'schtasks.exe' failed to run: This program is blocked by group policy. For more information, contact your system administrator
 ```
 
-The second "failed to run" error appeared for the `SysWOW64` copy too. The **AppLocker - EXE and DLL** log records a block as event **8004**, "*file* was prevented from running". Grouping the last 20 minutes' 8004 events by message gave `7 %SYSTEM32%\SCHTASKS.EXE was prevented from running.`, and the user SID in them translated to `NSLAB\jlee`. The control works and leaves its own evidence.
+The second "failed to run" error appeared for the `SysWOW64` copy too. The **AppLocker - EXE and DLL** log records a block as event **8004**, "*file* was prevented from running". Grouping the last 20 minutes' 8004 events by message gave `7 %SYSTEM32%\SCHTASKS.EXE was prevented from running.`, and the user SID in them translated to `NSLAB\jlee`. The message names `%SYSTEM32%` even when the `SysWOW64` copy was the one refused. The November 27 run ran only the `SysWOW64` copy and read the event's fields: `FilePath` was `%SYSTEM32%\SCHTASKS.EXE` and `FullFilePath` was `C:\Windows\SysWOW64\schtasks.exe`, with three events for each refused attempt. `%SYSTEM32%` here is an AppLocker path variable, not the Windows environment variable: Microsoft's path-rule page lists it as standing for "System32 and sysWOW64". Read `FullFilePath` when you need to know which copy ran. (It also means the policy's first exception may cover both copies by itself; the lab didn't test the policy with only one exception.) The control works and leaves its own evidence.
 
 Now the part most write-ups stop before. ATT&CK lists more than one way to create a task, and Lesson 15.5 pointed at test 4, which uses PowerShell's `Register-ScheduledTask` instead of `schtasks.exe`. As jlee, test 4 printed `Register-ScheduledTask : Access is denied.` and then, misleadingly, `Exit code: 0`. Read the test's commands: it asks for a task that runs as the Administrators group at the highest run level, which a standard user may not create. So test 4 failing proves nothing about the control. The question is whether a standard user can register an ordinary task for themselves with the cmdlet. This isn't an atomic test; it's one line of built-in PowerShell, and it answers the question:
 
@@ -320,7 +326,7 @@ That's the shape of most real pairs: the **control** shrinks the attack surface 
 
 **Trusting the atomic framework's exit code.** Test 4 printed "Access is denied" and then "Exit code: 0". Read the output and check the result (`schtasks /query`, `Get-ScheduledTask`), not the framework's summary.
 
-**Testing a block on one copy of a program.** 64-bit Windows has `schtasks.exe` in both `System32` and `SysWOW64`. Block one and the other still runs.
+**Testing a block on one copy of a program.** 64-bit Windows has `schtasks.exe` in both `System32` and `SysWOW64`. Try both copies after any block: a rule that names one folder says nothing about the other.
 
 **Enforcing an application control policy you haven't tested.** `Test-AppLockerPolicy` shows what a policy file decides for a user before anything is blocked. An untested policy that misses the Administrators rule can lock admins out of their own tools.
 
@@ -404,7 +410,7 @@ Do: in a snapshotted Windows 11 lab VM with Sysmon and Invoke-AtomicRedTeam inst
 
 Expected: the same shape as the lesson: success, then "blocked by group policy" with 8004 events, then `Updater` created anyway and both tasks in the detection's output. Your times, SIDs and counts will differ.
 
-If it differs: if `Invoke-AtomicTest` isn't found, the execution policy line from Lesson 15.5 wasn't run in this window. If the block doesn't happen, check that `AppIDSvc` is Running and that `Test-AppLockerPolicy` says `DeniedByDefault` for your user. `Test-AppLockerPolicy -User` with a domain account needs the domain controller running: with it off, the cmdlet failed with `The specified domain either does not exist or could not be contacted`. In that later session, with the domain controller off, the policy was set and was never enforced, through two restarts and with the service set to start automatically; the lab has not found out why, so run this pair with the domain controller on.
+If it differs: if `Invoke-AtomicTest` isn't found, the execution policy line from Lesson 15.5 wasn't run in this window. If the block doesn't happen, check that `AppIDSvc` is Running and that `Test-AppLockerPolicy` says `DeniedByDefault` for your user. `Test-AppLockerPolicy -User` with a domain account needs the domain controller running: with it off, the cmdlet failed with `The specified domain either does not exist or could not be contacted`. On a domain-joined VM, apply the policy while the domain controller is running: with it off, the lab's policy was set and never enforced (see "A change needs the domain controller" above). If Windows Terminal stops opening once the policy is on, that is event 8027: start PowerShell from the Run box (Win+R, `powershell`) instead.
 
 ## Summary
 
@@ -412,7 +418,8 @@ If it differs: if `Invoke-AtomicTest` isn't found, the execution policy line fro
 - Sysmon Event ID 1 shows the program and command line that asked; Event ID 11 shows the Task Scheduler service (`svchost.exe`) writing the task file.
 - Security event 4698 records the creator, the task name and its XML, but only with the Other Object Access Events audit subcategory turned on.
 - A detection on 4698 with an allowlist of administrators and computer accounts sees every task, whichever tool created it.
-- An AppLocker path exception on the Windows-folder allow rule blocks both `schtasks.exe` copies for ordinary users and leaves them to administrators; test the policy first and keep the Application Identity service running.
+- An AppLocker path exception on the Windows-folder allow rule blocks both `schtasks.exe` copies for ordinary users and leaves them to administrators; test the policy first and keep the Application Identity service running. On the domain-joined lab VM it enforced within 15 seconds, survived two restarts, and would not change while the domain controller was off.
+- The same policy blocked every packaged app (event 8027) and programs in the user's profile. Test an allowlist for what it breaks, not only for what it stops.
 - Blocking one program stops one procedure: `Register-ScheduledTask` still worked, and only the detection caught it.
 
 ### Key terms
@@ -441,7 +448,7 @@ If it differs: if `Invoke-AtomicTest` isn't found, the execution policy line fro
 
 ## Sources and further reading
 
-Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 in the course's Win11-Eval VM (Windows 11; its registry read DisplayVersion 26H2, build 26300.9711; Windows PowerShell 5.1, domain NSLAB, Sysmon from Lesson 7.5's setup); every output above is copied from its screenshots.
+Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 in the course's Win11-Eval VM (Windows 11; its registry read DisplayVersion 26H2, build 26300.9711; Windows PowerShell 5.1, domain NSLAB, Sysmon from Lesson 7.5's setup); every output above is copied from its screenshots. A second run on November 27, 2026 on the same VM, with the domain controller running, repeated the control: the timing, two restarts, the 8004 fields, the packaged app log, and a changed policy applied with the domain controller off.
 
 - MITRE ATT&CK, [Scheduled Task/Job: Scheduled Task, T1053.005](https://attack.mitre.org/techniques/T1053/005/) (Enterprise ATT&CK v20.0 data, version 1.8 of the technique): the ways to create a task (schtasks, the GUI, .NET wrappers, WMI, PowerShell's `Invoke-CimMethod`) and the listed mitigations.
 - Red Canary, [Atomic Red Team T1053.005](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1053.005/T1053.005.yaml) (checked November 22 and 26, 2026): test 2 "Scheduled task Local" (command, cleanup, `elevation_required: false`) and test 4 "Powershell Cmdlet Scheduled Task" (principal `BUILTIN\Administrators`, `RunLevel Highest`).
@@ -452,4 +459,5 @@ Sources and facts checked as of November 27, 2026. The lab run was on November 2
 - Microsoft Learn, [Requirements to use AppLocker](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/requirements-to-use-applocker): policies supported on all Windows 11 editions.
 - Microsoft Learn, [Configure the Application Identity service](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/configure-the-application-identity-service): stopping it prevents enforcement; `sc.exe config appidsvc start=auto`.
 - Microsoft Learn, [Test-AppLockerPolicy](https://learn.microsoft.com/en-us/powershell/module/applocker/test-applockerpolicy) and [Set-AppLockerPolicy](https://learn.microsoft.com/en-us/powershell/module/applocker/set-applockerpolicy): the policy decisions, including DeniedByDefault; local policy by default; overwrite unless `-Merge`.
-- Microsoft Learn, [Using Event Viewer with AppLocker](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/using-event-viewer-with-applocker): events 8002 (allowed) and 8004 (prevented from running).
+- Microsoft Learn, [Using Event Viewer with AppLocker](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/using-event-viewer-with-applocker): events 8001 (policy applied), 8002 (allowed), 8004 (prevented from running) and 8027 (no packaged apps while Exe rules are enforced and no packaged app rules exist), and the audit-mode event for a file that would be blocked.
+- Microsoft Learn, [Understanding the path rule condition in AppLocker](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/understanding-the-path-rule-condition-in-applocker): the AppLocker path variables; `%SYSTEM32%` stands for System32 and sysWOW64, and path variables are not environment variables.

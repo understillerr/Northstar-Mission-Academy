@@ -331,13 +331,13 @@
   "08_Lessons/B_Specialist_environments/B-06_fab-security.html": "95d7b8a236b2d51a2e15044e8c013c1977b294b1499e36693701530878d1683e",
   "05_Reference_Library/Lab_Setup/62_hyperv_virtualbox.html": "41a234eb2a0e05aaa2a5835f25a559a8863f6c7e258699403b2a81c07a1d8196",
   "08_Lessons/C_Attack_and_defense_pairs/00_Module_overview.html": "99e3bf3fa8ed6b4d1e8770293f173ec156b12a15de3740b74cd63999964fe8ff",
-  "08_Lessons/C_Attack_and_defense_pairs/C-01_persistence-with-scheduled-tasks.html": "274fd5f4977801dd7eadf9f2dc6341b897abca9b969e13f82df24f202e00b424",
-  "08_Lessons/C_Attack_and_defense_pairs/C-02_ransomware-precursors-inhibiting-recovery.html": "d39630078a68e76eee06fd66ddf05325df04c34e9544b89750c1a09c1d331cd8",
+  "08_Lessons/C_Attack_and_defense_pairs/C-01_persistence-with-scheduled-tasks.html": "cf64773f85827505a0b2ee3911f631852f2b2f205e68bed3b9431f4956248781",
+  "08_Lessons/C_Attack_and_defense_pairs/C-02_ransomware-precursors-inhibiting-recovery.html": "8cf8589318f4c32cd354767ccba6a2578b3407e6617aaabee03ede7e3aa425b7",
   "08_Lessons/C_Attack_and_defense_pairs/99_Mission.html": "db1206e4b36069e14e46e5d2574a650fe706c71835f3eb55c55e8d39c3be7d4f",
   "08_Lessons/C_Attack_and_defense_pairs/C-03_credential-dumping-from-lsass.html": "8640aa42600759d7f9996efafe908510b13d52f0f09d3f4f7f015f80d19edf98",
-  "08_Lessons/C_Attack_and_defense_pairs/C-04_kerberoasting-end-to-end.html": "6088b02404f88f84107f0631e4c3cd5a1333b2fe4bb7144ea0c335dc43dbeb93",
+  "08_Lessons/C_Attack_and_defense_pairs/C-04_kerberoasting-end-to-end.html": "cae8813d2e77ed6f005131160a6db67b14f44b4ea2528c47702cee6ff8b79c95",
   "08_Lessons/C_Attack_and_defense_pairs/C-05_data-staging-and-exfiltration.html": "c8a79539025ea570581455a6ffe4b11f49b7b027c7ca957035e86ef7366d91d9",
   "08_Lessons/C_Attack_and_defense_pairs/C-06_command-and-control-beaconing-over-dns.html": "7e9bc93dba55e9cebf8852985fdc7855ecd901da8ad06749d1bbfe53a881a140",
-  "08_Lessons/C_Attack_and_defense_pairs/C-07_lateral-movement-with-remote-services.html": "70f4c3876cc7b2b04d6e2e530da9c98d504bb77d97276ccab8506d1585990e99",
+  "08_Lessons/C_Attack_and_defense_pairs/C-07_lateral-movement-with-remote-services.html": "ceb7b7854b50bebc2ef329be3c8655f769015c41de3618b3c1f0e83a26446089",
   "08_Lessons/C_Attack_and_defense_pairs/C-08_session-replay-past-mfa.html": "44653b0113121061eb65fa099e4cc336bd3219057fccf12c799bebd05a48459f"
 }

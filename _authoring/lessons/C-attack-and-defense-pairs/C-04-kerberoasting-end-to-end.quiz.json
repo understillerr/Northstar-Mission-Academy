@@ -63,15 +63,15 @@
    },
    {
     "type": "choice",
-    "prompt": "After setspn -D removed the SPN, why did DC01 record nothing for jlee's failed request?",
+    "prompt": "After setspn -D removed the SPN and failure auditing was turned on, what did DC01's Security log hold for jlee's refused request?",
     "options": [
-     "4769 is never written for failures",
-     "Only Success was audited for 4769",
-     "The workstation cached the old ticket",
-     "setspn -D also disables auditing"
+     "A 4769 failure event with code 0x7",
+     "Nothing: no 4769 and no failure event",
+     "A 4771 pre-authentication failure",
+     "A 4625 failed logon"
     ],
     "answer": 1,
-    "explanation": "auditpol showed Kerberos Service Ticket Operations: Success; a failure event (code 0x7) needs failure auditing."
+    "explanation": "A packet capture showed the domain controller answering with Kerberos error 7, but the Security log held no event for it, with success-only auditing or with failure auditing on."
    },
    {
     "type": "fill",
