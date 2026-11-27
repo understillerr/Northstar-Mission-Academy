@@ -78,6 +78,8 @@ try:
     expect('C.8 missing event explained passes', d, 'C.8', True)
     d = build(root + '/r', 'C.8'); (d / 'report.md').write_text((d / 'report.md').read_text().replace('T1557', 'AiTM'))
     expect('C.8 technique not named fails', d, 'C.8', False, 'never names T1557')
+    d = build(root + '/t', 'C.8'); (d / 'report.md').write_text((d / 'report.md').read_text().replace('T1550.004', 'cookie replay'))
+    expect('C.8 replay technique not named fails', d, 'C.8', False, 'never names T1550.004')
     d = build(root + '/s', 'C.8'); (d / 'replay.py').unlink()
     expect('C.8 missing detection fails', d, 'C.8', False, 'no detection file')
 finally:

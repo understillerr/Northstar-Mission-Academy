@@ -1,6 +1,6 @@
 # Lesson C.1: Persistence with scheduled tasks
 
-Elective C: Attack and defense pairs · about 110 minutes · status: draft · facts checked 2026-11-26
+Elective C: Attack and defense pairs · about 85 minutes · status: draft · facts checked 2026-11-27
 
 ## Why this matters
 
@@ -17,6 +17,8 @@ This lesson builds on these:
 - Atomic Red Team, Invoke-AtomicRedTeam and the rules for running tests safely in a snapshotted, isolated VM, from [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5). This lesson uses the same install and the same test 2 that Lesson 15.5 ran, and goes further.
 
 You also need what [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7) set up if you want to run the lab yourself: a Windows 11 Enterprise evaluation VM, joined to a lab domain or with an ordinary local user, Sysmon installed, a snapshot taken, and the network cable disconnected after the install. Everything in the worked examples was run in that kind of VM, and every output shown is copied from the run. If you have no Windows VM, Try it Parts 1 and 2 use the same events as supplied data in WSL.
+
+If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](C-07_lateral-movement-with-remote-services.md) (Lesson C.7) (Lesson C.7, Before you start) has the command and what it costs.
 
 ## What you'll be able to do
 
@@ -152,9 +154,13 @@ Event 4698's fields include the subject's account name and domain, `TaskName` an
 ```powershell
 # Define Find-NewScheduledTask: 4698 events in the last N minutes, minus allowed creators
 function Find-NewScheduledTask { param([int]$Minutes = 60, [string]$Allowed = '^NSLAB\\Administrator$')
+  # Read the 4698 events of the window, one at a time
   Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4698; StartTime=(Get-Date).AddMinutes(-$Minutes)} -ErrorAction SilentlyContinue | ForEach-Object {
+    # Collect the event's named fields in $d
     $d = @{}; ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name] = $_.'#text' }
+    # Parse the task's own XML and reach its action
     $exec = ([xml]$d.TaskContent).Task.Actions.Exec
+    # Build one row: time, creator, task name and the program it runs
     [pscustomobject]@{ Time = $_.TimeCreated; Creator = "$($d.SubjectDomainName)\$($d.SubjectUserName)"; Task = $d.TaskName; Runs = "$($exec.Command) $($exec.Arguments)".Trim() }
   } | Where-Object { $_.Creator -notmatch $Allowed -and $_.Creator -notmatch '\$$' } }
 # Run it over the last hour
@@ -283,6 +289,10 @@ Time                  Creator    Task     Runs
 11/26/2026 2:12:53 AM NSLAB\jlee \Updater cmd.exe /c whoami
 11/26/2026 2:06:26 AM NSLAB\jlee \spawn   C:\windows\system32\cmd.exe
 ```
+
+The picture puts the two routes side by side: what the policy stopped, what it never saw, and the one place both routes end.
+
+![Two routes to one service, from the lab run of November 26, 2026. NSLAB\jlee, an ordinary user at medium integrity, asks for a scheduled task in two ways. Route 1 is schtasks.exe /Create, Atomic Red Team test T1053.005-2: before the control it reaches the Task Scheduler service and creates the task spawn; after the AppLocker policy it is stopped, with the message This program is blocked by group policy and AppLocker event 8004. Route 2 is the PowerShell cmdlet Register-ScheduledTask: it never starts schtasks.exe, so the policy does not touch it, and the task Updater is created. Whatever asked, the Task Scheduler service, svchost.exe, writes the task file under C:\Windows\System32\Tasks, which Sysmon records as Event ID 11, and Windows writes Security event 4698 if Audit Other Object Access Events is on. The detection on 4698 listed both tasks, spawn and Updater, with jlee as the creator](assets/c-01-task-routes.svg)
 
 That's the shape of most real pairs: the **control** shrinks the attack surface and generates its own evidence, and the **detection** on the thing the attack must produce (here, a registered task) covers the routes the control missed. Both were cleaned up afterwards (`Unregister-ScheduledTask` for `Updater`, which the policy doesn't block), and the VM was reverted to its pre-run snapshot, which also removed the audit setting and the AppLocker policy.
 
@@ -417,7 +427,7 @@ If it differs: if `Invoke-AtomicTest` isn't found, the execution policy line fro
 
 ## Sources and further reading
 
-Sources and facts checked as of November 26, 2026. The lab run was on November 26, 2026 in the course's Win11-Eval VM (Windows 11 Enterprise evaluation, Windows PowerShell 5.1, domain NSLAB, Sysmon from Lesson 7.5's setup); every output above is copied from its screenshots.
+Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 in the course's Win11-Eval VM (Windows 11; its registry read DisplayVersion 26H2, build 26300.9711; Windows PowerShell 5.1, domain NSLAB, Sysmon from Lesson 7.5's setup); every output above is copied from its screenshots.
 
 - MITRE ATT&CK, [Scheduled Task/Job: Scheduled Task, T1053.005](https://attack.mitre.org/techniques/T1053/005/) (Enterprise ATT&CK v20.0 data, version 1.8 of the technique): the ways to create a task (schtasks, the GUI, .NET wrappers, WMI, PowerShell's `Invoke-CimMethod`) and the listed mitigations.
 - Red Canary, [Atomic Red Team T1053.005](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1053.005/T1053.005.yaml) (checked November 22 and 26, 2026): test 2 "Scheduled task Local" (command, cleanup, `elevation_required: false`) and test 4 "Powershell Cmdlet Scheduled Task" (principal `BUILTIN\Administrators`, `RunLevel Highest`).

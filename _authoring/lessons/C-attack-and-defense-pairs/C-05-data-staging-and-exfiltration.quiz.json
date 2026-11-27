@@ -88,7 +88,7 @@
     "options": [
      "The domain controller's Kerberos",
      "The Wazuh agent's link to its server",
-     "Windows Update over the NAT adapter",
+     "The DNS lookups sent to DC01",
      "The staging of the zip in Temp"
     ],
     "answer": 1,

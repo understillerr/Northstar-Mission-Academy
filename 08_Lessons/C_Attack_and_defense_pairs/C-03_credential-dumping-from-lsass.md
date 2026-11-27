@@ -1,6 +1,6 @@
 # Lesson C.3: Credential dumping from LSASS
 
-Elective C: Attack and defense pairs · about 110 minutes · status: draft · facts checked 2026-11-26
+Elective C: Attack and defense pairs · about 95 minutes · status: draft · facts checked 2026-11-27
 
 ## Why this matters
 
@@ -21,6 +21,8 @@ This lesson builds on these:
 - Atomic Red Team, Invoke-AtomicRedTeam and the rules for running tests safely in a snapshotted, isolated VM, from [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5).
 
 To run the lab yourself you need the Windows 11 lab VM from Lesson 1.7, joined to the lab domain or with one ordinary and one administrator account, Sysmon installed, Invoke-AtomicRedTeam installed as Lesson 15.5 shows, a snapshot taken, and the network cable disconnected after the install. Every output in the worked examples was copied from such a run. If you have no Windows VM, Try it Parts 1 and 2 use the run's events as supplied data in WSL.
+
+If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](C-07_lateral-movement-with-remote-services.md) (Lesson C.7) (Lesson C.7, Before you start) has the command and what it costs.
 
 ## What you'll be able to do
 
@@ -359,6 +361,10 @@ Time                   User                Integrity CommandLine
 
 Read the pattern: `reg(\.exe)?` matches `reg` with or without `.exe`, `"?` allows a closing quote after a quoted path, `\s+` is one or more spaces (Windows recorded two spaces after `reg`), and `hklm\\(sam|system|security)` needs one literal backslash before one of the three names; `-match` ignores case. Four lines for one attack again: the framework's `cmd.exe /c` wrapper and the three `reg` commands. The test's cleanup deleted the files, and the VM was reverted.
 
+The picture lays every attempt in this lesson against the layers it met: the four refusals, the dump once LSA protection was off, and the route that went around all of them.
+
+![Which layer refused each attempt to dump LSASS memory with comsvcs.dll, from the lab run of November 26, 2026. The layers, in the order an attempt meets them: AMSI, which scans PowerShell text; Defender's behavior monitoring, which can refuse a process launch; Windows permissions, which stop an ordinary user opening lsass.exe for reading; and LSA protection, which makes LSASS a protected process that refuses memory rights even to an administrator. Attempt 1, jlee through PowerShell, stopped at AMSI with an antivirus message. Attempt 2, jlee through cmd.exe, was not scanned by AMSI; rundll32 ran, printed exit code 0 and wrote no file, because an ordinary user cannot read LSASS. Attempt 3, the administrator through cmd.exe with Defender on, stopped at Defender: Access is denied, exit code 5, and no Sysmon Event ID 1 for rundll32. Attempt 4, the administrator with real-time protection off, passed Defender and stopped at LSA protection: exit code 0, no file, Event ID 1 only and no Event ID 10. With LSA protection also switched off, in the lab only, the same command reached LSASS memory and wrote an 81 MB dump, with Event ID 10 access masks 0x1fffff and 0x1410. The last row goes around every layer: reg save of the SAM, SYSTEM and SECURITY hives never touches LSASS, succeeded with LSA protection on, and was caught by Sysmon Event ID 1](assets/c-03-lsass-layers.svg)
+
 So the pair ends where C.1's did. The control (LSA protection) closed the route it was built for, completely and silently. A sibling route to the same prize stayed open, and only a detection on the thing that route must do caught it. A real response would add a control here too, such as removing local administrator rights from the people who don't need them, because every step in this lesson that worked needed an administrator.
 
 ### Check your understanding
@@ -509,7 +515,7 @@ If it differs: if `Invoke-AtomicTest` isn't found, run the execution-policy line
 
 ## Sources and further reading
 
-Sources and facts checked as of November 26, 2026. The lab run was on November 26, 2026 in the course's Win11-Eval VM (registry DisplayVersion 26H2, build 26300.9711, Windows PowerShell 5.1, domain NSLAB, Sysmon v15.22, Defender signatures 1.463.481.0); every output above is copied from its screenshots.
+Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 in the course's Win11-Eval VM (registry DisplayVersion 26H2, build 26300.9711, Windows PowerShell 5.1, domain NSLAB, Sysmon v15.22, Defender signatures 1.463.481.0); every output above is copied from its screenshots.
 
 - MITRE ATT&CK, [OS Credential Dumping: LSASS Memory, T1003.001](https://attack.mitre.org/techniques/T1003/001/) (Enterprise ATT&CK v20.0 data, version 1.5 of the technique): harvesting by an administrative user or SYSTEM, the `comsvcs.dll` MiniDump procedure, and the mitigations (Credential Access Protection, Privileged Process Integrity, Privileged Account Management, Behavior Prevention on Endpoint).
 - MITRE ATT&CK, [OS Credential Dumping: Security Account Manager, T1003.002](https://attack.mitre.org/techniques/T1003/002/).

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="480" viewBox="0 0 940 480" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Two routes to one service, from the lab run of November 26, 2026. NSLAB\jlee, an ordinary user at medium integrity, asks for a scheduled task in two ways. Route 1 is schtasks.exe /Create, Atomic Red Team test T1053.005-2: before the control it reaches the Task Scheduler service and creates the task spawn; after the AppLocker policy it is stopped, with the message This program is blocked by group policy and AppLocker event 8004. Route 2 is the PowerShell cmdlet Register-ScheduledTask: it never starts schtasks.exe, so the policy does not touch it, and the task Updater is created. Whatever asked, the Task Scheduler service, svchost.exe, writes the task file under C:\Windows\System32\Tasks, which Sysmon records as Event ID 11, and Windows writes Security event 4698 if Audit Other Object Access Events is on. The detection on 4698 listed both tasks, spawn and Updater, with jlee as the creator</title>
+<defs><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5925dc"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker><marker id="a-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b54708"/></marker></defs>
+<rect x="0" y="0" width="940" height="480" fill="#ffffff"/>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Two routes to one service: what the control stopped and what the detection saw</text>
+<rect x="20" y="150" width="170" height="90" rx="6" fill="#f2f4f7" stroke="#344054" stroke-width="2"/>
+<text x="105.0" y="181.9" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">NSLAB\jlee</text>
+<text x="105.0" y="199.9" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">ordinary user</text>
+<text x="105.0" y="217.9" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">medium integrity</text>
+<rect x="260" y="70" width="250" height="80" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="385.0" y="96.9" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Route 1: schtasks.exe /Create</text>
+<text x="385.0" y="114.9" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">Atomic test T1053.005-2</text>
+<text x="385.0" y="132.9" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">task "spawn"</text>
+<rect x="260" y="240" width="250" height="80" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="385.0" y="266.9" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Route 2: Register-ScheduledTask</text>
+<text x="385.0" y="284.9" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">PowerShell cmdlet, no schtasks.exe</text>
+<text x="385.0" y="302.9" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">task "Updater"</text>
+<line x1="190" y1="180" x2="258" y2="120" stroke="#344054" stroke-width="2" marker-end="url(#a-grey)"/>
+<line x1="190" y1="210" x2="258" y2="270" stroke="#344054" stroke-width="2" marker-end="url(#a-grey)"/>
+<rect x="590" y="150" width="180" height="90" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="680.0" y="181.9" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">Task Scheduler</text>
+<text x="680.0" y="199.9" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">service</text>
+<text x="680.0" y="217.9" font-size="14" text-anchor="middle" font-weight="normal" fill="#1d2939">svchost.exe</text>
+<line x1="510" y1="110" x2="588" y2="170" stroke="#b42318" stroke-width="2" marker-end="url(#a-red)"/>
+<line x1="540" y1="131" x2="558" y2="149" stroke="#b42318" stroke-width="3"/>
+<line x1="540" y1="149" x2="558" y2="131" stroke="#b42318" stroke-width="3"/>
+<line x1="510" y1="280" x2="588" y2="220" stroke="#067647" stroke-width="2" marker-end="url(#a-green)"/>
+<text x="640" y="78" font-size="14" text-anchor="middle" font-weight="bold" fill="#b42318">after the AppLocker policy:</text>
+<text x="640" y="96" font-size="14" text-anchor="middle" font-weight="normal" fill="#b42318">"blocked by group policy"</text>
+<text x="640" y="114" font-size="14" text-anchor="middle" font-weight="normal" fill="#b42318">AppLocker event 8004</text>
+<text x="640" y="290" font-size="14" text-anchor="middle" font-weight="bold" fill="#067647">not touched by the policy:</text>
+<text x="640" y="308" font-size="14" text-anchor="middle" font-weight="normal" fill="#067647">the task is created</text>
+<rect x="800" y="80" width="130" height="90" rx="6" fill="#f2f4f7" stroke="#344054" stroke-width="2"/>
+<text x="865.0" y="112.55" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">task file in</text>
+<text x="865.0" y="129.55" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">System32\Tasks</text>
+<text x="865.0" y="146.55" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Sysmon ID 11</text>
+<rect x="800" y="220" width="130" height="90" rx="6" fill="#f2f4f7" stroke="#344054" stroke-width="2"/>
+<text x="865.0" y="252.55" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Security 4698</text>
+<text x="865.0" y="269.55" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">if the audit</text>
+<text x="865.0" y="286.55" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">policy is on</text>
+<line x1="770" y1="180" x2="798" y2="140" stroke="#344054" stroke-width="2" marker-end="url(#a-grey)"/>
+<line x1="770" y1="210" x2="798" y2="250" stroke="#344054" stroke-width="2" marker-end="url(#a-grey)"/>
+<rect x="20" y="370" width="900" height="80" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="470.0" y="397.55" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Detection on event 4698 (creator, task, program), run after both routes</text>
+<text x="470.0" y="414.55" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">02:06:26  NSLAB\jlee  \spawn  C:\windows\system32\cmd.exe   (route 1, before the control)</text>
+<text x="470.0" y="431.55" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">02:12:53  NSLAB\jlee  \Updater  cmd.exe /c whoami   (route 2, after the control)</text>
+<line x1="865" y1="310" x2="865" y2="368" stroke="#067647" stroke-width="2" marker-end="url(#a-green)"/>
+</svg>

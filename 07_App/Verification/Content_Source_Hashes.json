@@ -331,13 +331,13 @@
   "08_Lessons/B_Specialist_environments/B-06_fab-security.html": "95d7b8a236b2d51a2e15044e8c013c1977b294b1499e36693701530878d1683e",
   "05_Reference_Library/Lab_Setup/62_hyperv_virtualbox.html": "41a234eb2a0e05aaa2a5835f25a559a8863f6c7e258699403b2a81c07a1d8196",
   "08_Lessons/C_Attack_and_defense_pairs/00_Module_overview.html": "99e3bf3fa8ed6b4d1e8770293f173ec156b12a15de3740b74cd63999964fe8ff",
-  "08_Lessons/C_Attack_and_defense_pairs/C-01_persistence-with-scheduled-tasks.html": "3973318ab90c201a38e7597aec13bdb4ab0823b708fdc462cf53e71f23f42a05",
-  "08_Lessons/C_Attack_and_defense_pairs/C-02_ransomware-precursors-inhibiting-recovery.html": "30009b3669feaf7b873c674b77b374752a8ed78ea1d8bddc0db30a283ecf36f9",
-  "08_Lessons/C_Attack_and_defense_pairs/99_Mission.html": "9af46598313469ec0fefa0aaf68f88791c367ded5d3eb0c183337244c1521813",
-  "08_Lessons/C_Attack_and_defense_pairs/C-03_credential-dumping-from-lsass.html": "67c24fd88424b5b391a0ca9a3804935cc1c562d67cc8330d3b74ad888ded4b40",
-  "08_Lessons/C_Attack_and_defense_pairs/C-04_kerberoasting-end-to-end.html": "cc55bba1658f430c47d91c2ff07ce59788607bc3dfd0b9a2acda4b8649d6bd65",
-  "08_Lessons/C_Attack_and_defense_pairs/C-05_data-staging-and-exfiltration.html": "eed693485397844be3bad178da712bc7867e237c291dbaf9db3662214ca1dec6",
-  "08_Lessons/C_Attack_and_defense_pairs/C-06_command-and-control-beaconing-over-dns.html": "1240ae44539676bcac88301ef249bb404f889ae6228c8d994750a29445b4c3da",
-  "08_Lessons/C_Attack_and_defense_pairs/C-07_lateral-movement-with-remote-services.html": "9a7f070b63a53c8e6a431ff8612ba2d7685220c2fedcd344869282e80d560572",
-  "08_Lessons/C_Attack_and_defense_pairs/C-08_session-replay-past-mfa.html": "57d54bc969ad5fffd232ff60d0cae10a1e8c64a12e5df7688ee7c53ce3c4a030"
+  "08_Lessons/C_Attack_and_defense_pairs/C-01_persistence-with-scheduled-tasks.html": "14183d7e946606c1732928f269da4c7dd87fb3708fbdccbf46f11fab816f65a5",
+  "08_Lessons/C_Attack_and_defense_pairs/C-02_ransomware-precursors-inhibiting-recovery.html": "3b27d7fa52cf607a106aaaf0f8db93422928844dc5c4e241dcf80b47007197b5",
+  "08_Lessons/C_Attack_and_defense_pairs/99_Mission.html": "c94a4f2702789ed4304b9cef7704afde507f1b66e1218c2e05bc9be58f684058",
+  "08_Lessons/C_Attack_and_defense_pairs/C-03_credential-dumping-from-lsass.html": "4df653dbb3274fc06f85b7ad96a26eb11dd404405899dc21dfc283a683ab60f8",
+  "08_Lessons/C_Attack_and_defense_pairs/C-04_kerberoasting-end-to-end.html": "6088b02404f88f84107f0631e4c3cd5a1333b2fe4bb7144ea0c335dc43dbeb93",
+  "08_Lessons/C_Attack_and_defense_pairs/C-05_data-staging-and-exfiltration.html": "2d7cf1e03616e6e95dca33af8b8126ee671527a69e3451e46f13af1feaecb58c",
+  "08_Lessons/C_Attack_and_defense_pairs/C-06_command-and-control-beaconing-over-dns.html": "bddafcf5bf757427ecd3c92499c7d0e693998ae72720649216f3c1f8d1b85f18",
+  "08_Lessons/C_Attack_and_defense_pairs/C-07_lateral-movement-with-remote-services.html": "70f4c3876cc7b2b04d6e2e530da9c98d504bb77d97276ccab8506d1585990e99",
+  "08_Lessons/C_Attack_and_defense_pairs/C-08_session-replay-past-mfa.html": "4f7b99568ebc816d33b8e1c78ee2becb7ab655dabeeb614de971c20d1cdde297"
 }

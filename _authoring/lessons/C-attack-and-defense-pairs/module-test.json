@@ -1,0 +1,213 @@
+{
+ "module": "C",
+ "questions": [
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.1's run, the AppLocker policy blocked schtasks.exe for jlee. What still created a scheduled task as jlee afterwards?",
+   "options": [
+    "The SysWOW64 copy of schtasks.exe, which the policy had missed",
+    "Register-ScheduledTask, asking for a task under jlee's own account",
+    "Atomic test 4, which asks for the Administrators group",
+    "The same atomic test 2, run a second time from cmd.exe"
+   ],
+   "answer": 1,
+   "explanation": "The cmdlet talks to the Task Scheduler service without starting schtasks.exe, so the policy never saw it. Both schtasks.exe copies were blocked, and test 4 failed with Access is denied whatever the policy said.",
+   "lesson": "persistence-with-scheduled-tasks"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.1's run, the first search for event 4698 after the task was created returned 0. Why?",
+   "options": [
+    "Sysmon's configuration filtered the event out",
+    "4698 is written only on domain controllers",
+    "The Other Object Access Events audit subcategory was set to No Auditing",
+    "4698 records only tasks that run as an administrator"
+   ],
+   "answer": 2,
+   "explanation": "4698 comes from the Audit Other Object Access Events subcategory, which was off on the VM. After auditpol turned it on, the next creation produced the event.",
+   "lesson": "persistence-with-scheduled-tasks"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.2, jlee ran the T1490 tests without administrator rights and both failed. What did the RULE3 detection do with those attempts?",
+   "options": [
+    "It matched them: Sysmon logs a process when it starts, and the Medium integrity level marked them as unelevated",
+    "It ignored them, because a command that fails writes no Sysmon event",
+    "It matched only the vssadmin line, because bcdedit never started",
+    "It matched them only once failure auditing was turned on"
+   ],
+   "answer": 0,
+   "explanation": "Sysmon Event ID 1 is written when a process starts, whether or not it then succeeds. The integrity column (Medium against High) tells the failed attempt from the likely success.",
+   "lesson": "ransomware-precursors-inhibiting-recovery"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.2, why did the atomic test's own way of creating a shadow copy fail on the Windows 11 VM?",
+   "options": [
+    "Defender blocked vssadmin.exe before it could run",
+    "Windows 11's vssadmin has no create command, so the lab used WMI instead",
+    "The test's prerequisite needs PowerShell 7, which the VM lacked",
+    "The administrator window had not been elevated at the UAC prompt"
+   ],
+   "answer": 1,
+   "explanation": "The prerequisite runs vssadmin create shadow, which the test's own note says only works on Windows Server or Windows 8. Invoke-CimMethod on Win32_ShadowCopy made the shadow copy instead.",
+   "lesson": "ransomware-precursors-inhibiting-recovery"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.3, attempt 3 (administrator, cmd.exe, Defender on) printed Access is denied. What showed that Defender refused it, not LSA protection?",
+   "options": [
+    "RunAsPPL read 0 at that moment, so LSA protection was off",
+    "Sysmon held no Event ID 1 for rundll32.exe: the process never started",
+    "A dump file was written and then removed by Defender",
+    "Sysmon Event ID 10 showed rundll32.exe with mask 0x1fffff"
+   ],
+   "answer": 1,
+   "explanation": "rundll32 never started, so the refusal came before LSASS was asked for anything. With real-time protection off, rundll32 did start (Event ID 1) and LSA protection refused it silently.",
+   "lesson": "credential-dumping-from-lsass"
+  },
+  {
+   "type": "choice",
+   "prompt": "Lesson C.3's Find-LsassRead keeps a handle only if bit 0x10 of its access mask is set. Which of these masks from the run does it keep?",
+   "options": [
+    "0x1000",
+    "0x1400",
+    "0x101000",
+    "0x1410"
+   ],
+   "answer": 3,
+   "explanation": "0x1410 is 0x1000 + 0x400 + 0x10, so it includes PROCESS_VM_READ (0x10). The other three masks do not have that bit.",
+   "lesson": "credential-dumping-from-lsass"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.4, jlee's ticket cache held one RC4-HMAC ticket among AES-256 ones. Whose ticket was it, and why?",
+   "options": [
+    "krbtgt's, because every domain's krbtgt account uses RC4",
+    "svc-web's, because any account with an HTTP SPN gets RC4",
+    "svc-legacy's, because it had the per-account RC4 exception, 0x24",
+    "DC01$'s, because computer accounts fall back to RC4"
+   ],
+   "answer": 2,
+   "explanation": "On the 2026 domain controller every ticket was AES-256 except the one for the account that had been given the RC4 exception.",
+   "lesson": "kerberoasting-end-to-end"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.4, after the SPN was removed, jlee's direct request for it failed and DC01 held no 4769 for the attempt. Why was there no event?",
+   "options": [
+    "A failed ticket request never produces a 4769",
+    "DC01 audited Kerberos Service Ticket Operations for success only",
+    "The request never left the workstation",
+    "The event was written on the workstation instead"
+   ],
+   "answer": 1,
+   "explanation": "Microsoft's page describes failure events for 4769 (code 0x7 for an unknown principal), but they are written only when failure auditing is on, and DC01 audited successes only.",
+   "lesson": "kerberoasting-end-to-end"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.5 the staged zip was 15,703 bytes and the receiver saved 20,980 bytes. Where did the extra bytes come from?",
+   "options": [
+    "Each block was sent as Base64 text: 4 characters for every 3 bytes",
+    "The receiver also saved the HTTP headers of each request",
+    "The first two chunks were sent twice after a timeout",
+    "Compress-Archive added a second copy of the folder"
+   ],
+   "answer": 0,
+   "explanation": "The test encodes each block as Base64 before posting it: 1,024 bytes become 1,368 characters. Decoded and joined, the pieces had the same SHA-256 as the staged zip.",
+   "lesson": "data-staging-and-exfiltration"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.5, after the default-deny outbound policy, where was the evidence of the second transfer attempt?",
+   "options": [
+    "In Zeek's http.log, as 16 POSTs with an error status",
+    "On the receiver, as 16 refused connections",
+    "In Sysmon Event ID 11, as 16 file events",
+    "In the firewall's drop log: 16 DROP lines marked SEND, with the test's process ID"
+   ],
+   "answer": 3,
+   "explanation": "The host firewall refused each connection before a packet left, so the capture and the receiver had nothing. The record was in pfirewall.log, which is written only when LogBlocked is on.",
+   "lesson": "data-staging-and-exfiltration"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.6 every beacon query reached the attacker's name server from 192.168.56.10. What does the attacker learn about the infected workstation's address?",
+   "options": [
+    "Nothing: every query arrives from the resolver's address",
+    "That it is 192.168.56.10, the address in each packet",
+    "It is carried inside each TXT question the client sends",
+    "It can be read from the random label in each name"
+   ],
+   "answer": 0,
+   "explanation": "The workstation only ever talks to its resolver. The client's address is in the endpoint's Sysmon Event ID 22 and in a capture next to the client, not in what the attacker receives.",
+   "lesson": "command-and-control-beaconing-over-dns"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.6, after the DENY policy on DC01, what did the workstation's queries get, and did the beacon detector still flag the client?",
+   "options": [
+    "No answer at all, and the detector went quiet",
+    "SERVFAIL as before, and the detector went quiet",
+    "REFUSED (status 9005 in Event ID 22), and the detector still flagged it",
+    "NXDOMAIN, and the detector flagged the resolver instead"
+   ],
+   "answer": 2,
+   "explanation": "On that server DENY answered REFUSED. A refused query is still a new name at a steady pace, so the client stayed visible after the channel was cut.",
+   "lesson": "command-and-control-beaconing-over-dns"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.7 the first WinRM control returned no error and the attack still worked. Why?",
+   "options": [
+    "The network was on the Public profile, where a second WinRM rule applied",
+    "A firewall rule change needs a restart before it applies",
+    "Members of the Administrators group are exempt from inbound rules",
+    "PowerShell fell back from WinRM on 5985 to SMB on port 445"
+   ],
+   "answer": 0,
+   "explanation": "WinRM had one rule per profile. Only the Domain and Private rule had been scoped; the server had started before the domain controller and its network read Public.",
+   "lesson": "lateral-movement-with-remote-services"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.7, which event on the workstation states the move most directly, and what does it record?",
+   "options": [
+    "5140: the share name and the client's address",
+    "4672: the sensitive privileges given to the new logon",
+    "4624: a type 3 logon with an elevated token",
+    "4648: jlee's powershell.exe attempting a logon to NSLAB-SRV01 with srvadmin's credentials"
+   ],
+   "answer": 3,
+   "explanation": "4648 is written when a process logs on by explicitly naming another account's credentials. 4624, 4672 and 5140 were the server's side of the same minute.",
+   "lesson": "lateral-movement-with-remote-services"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.8 the copied cookie was refused at 17:56:19 and accepted again at 17:59:11. What had changed?",
+   "options": [
+    "jlee had signed in again and the cookie matched her new session",
+    "The session maximum had been raised again: the session was never deleted",
+    "The attacker had refreshed the cookie before it ran out",
+    "The identity provider had been restarted, which reset its limits"
+   ],
+   "answer": 1,
+   "explanation": "Running past the maximum is checked each time the cookie is presented, against the setting as it is then. Raising the setting made the same stored session valid again. Only revocation deleted it.",
+   "lesson": "session-replay-past-mfa"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.8, after the session was revoked, the attacker's access token got 401 from the identity provider and ACCEPT from the offline check. Why?",
+   "options": [
+    "The offline check ran on a machine with the wrong time",
+    "The attacker had re-signed the token with a key of their own",
+    "Revocation deletes the session, not tokens already issued",
+    "Keycloak delays every revocation by five minutes"
+   ],
+   "answer": 2,
+   "explanation": "A service that validates tokens locally checks the signature and exp and never asks the issuer about the session. The token had 293 seconds left, which is why access tokens are kept short.",
+   "lesson": "session-replay-past-mfa"
+  }
+ ]
+}

@@ -10,9 +10,9 @@ uses:
 concepts:
   - Requesting service tickets as an attacker and the trail on the domain controller
   - Detecting Kerberoasting and removing what it targets
-minutes: 110
+minutes: 85
 status: draft
-verified: 2026-11-26
+verified: 2026-11-27
 ---
 
 # Kerberoasting end to end
@@ -37,6 +37,8 @@ This lesson builds on these:
 To run the lab yourself you need the lab domain from Mission 11 Part 2 (the domain controller and the Windows 11 VM joined to it, with an ordinary user such as `jlee`), Invoke-AtomicRedTeam installed in the Windows 11 VM as Lesson 15.5 shows, and a snapshot of both VMs taken while they are powered off. If you can't run the domain, Try it Parts 1 and 2 use the run's events as supplied data in WSL.
 
 One warning from this run. A Windows Server evaluation must be activated over the internet within its first 10 days, Microsoft's download page says, to avoid automatic shutdown, and the course's domain controller sits on a host-only network with no internet. Eleven days after it was built, it shut itself down after exactly one hour of running. Plan each session on it to fit inside an hour.
+
+If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (Lesson C.7, Before you start) has the command and what it costs.
 
 ## What you'll be able to do
 
@@ -439,7 +441,7 @@ If it differs: if every ticket is RC4, your domain controller may be missing the
 
 ## Sources and further reading
 
-Sources and facts checked as of November 26, 2026. The lab run was on November 26, 2026 on the course's lab domain (DC01: Windows Server 2025 Standard Evaluation, build 26100.32230; the workstation: the course's Win11-Eval VM joined to the domain); every output above is copied from its screenshots.
+Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 on the course's lab domain (DC01: Windows Server 2025 Standard Evaluation, build 26100.32230; the workstation: the course's Win11-Eval VM joined to the domain); every output above is copied from its screenshots.
 
 - MITRE ATT&CK, [Steal or Forge Kerberos Tickets: Kerberoasting, T1558.003](https://attack.mitre.org/techniques/T1558/003/) (Enterprise ATT&CK v20.0 data, version 1.3 of the technique): requesting TGS tickets for any SPN with a valid TGT, RC4 tickets and offline brute force, and the mitigations (Password Policies, Encrypt Sensitive Information, Privileged Account Management).
 - Red Canary, [Atomic Red Team T1558.003](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1558.003/T1558.003.yaml) (checked November 26, 2026): test 3 "Extract all accounts in use as SPN using setspn" and test 5 "Request All Tickets via PowerShell", their commands and the default domain `%USERDNSDOMAIN%`.

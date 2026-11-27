@@ -10,9 +10,9 @@ uses:
 concepts:
   - Deleting shadow copies and recovery settings in a lab and the trail it leaves
   - Detecting recovery deletion and taking away the rights it needs
-minutes: 110
+minutes: 70
 status: draft
-verified: 2026-11-26
+verified: 2026-11-27
 ---
 
 # Ransomware precursors: inhibiting recovery
@@ -33,6 +33,8 @@ This lesson builds on these:
 - Atomic Red Team and the rules for safe runs (isolated, snapshotted VM; read every test; revert afterwards), from [Testing detections with adversary emulation](lesson:adversary-emulation).
 
 The tests in this lesson delete the VM's shadow copies and change its boot configuration. Run them only in a lab VM you've snapshotted, never on your own PC, and revert the snapshot afterwards. If you have no Windows VM, Try it Parts 1 and 2 use the run's events as supplied data in WSL.
+
+If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (Lesson C.7, Before you start) has the command and what it costs.
 
 ## What you'll be able to do
 
@@ -59,7 +61,7 @@ Both tests need administrator rights, and that's the point of the pair: the firs
 
 ### Worked example: the attack as an administrator
 
-The run was on November 26, 2026 in the Win11-Eval lab VM (Windows 11 Enterprise evaluation, domain NSLAB, Sysmon installed, network cable disconnected, snapshot taken first; times are the VM's clock). The administrator window was opened with Run as administrator and the domain administrator's password at the UAC prompt; jlee's PowerShell window from the persistence lesson stayed open as the ordinary user. Invoke-AtomicRedTeam was installed for jlee, so the administrator window loaded it from jlee's module folder:
+The run was on November 26, 2026 in the Win11-Eval lab VM (Windows 11, domain NSLAB, Sysmon installed, network cable disconnected, snapshot taken first; times are the VM's clock). The administrator window was opened with Run as administrator and the domain administrator's password at the UAC prompt; jlee's PowerShell window from the persistence lesson stayed open as the ordinary user. Invoke-AtomicRedTeam was installed for jlee, so the administrator window loaded it from jlee's module folder:
 
 **Windows PowerShell**
 
@@ -236,7 +238,7 @@ Time                  User                Integrity CommandLine
 
 ### What the rule can't see
 
-A rule on command lines sees only what's on the command line. ATT&CK's T1490 page gives `diskshadow delete shadows all` as one way to delete shadow copies, and the atomic for it (test 13 in the current file) runs `"delete shadows all" | diskshadow.exe`: the instruction goes to `diskshadow.exe` on its input, so the `diskshadow.exe` process's own command line carries nothing to match. The PowerShell that sent it shows the text, but RULE3 has no `diskshadow` pattern at all. And least privilege only works while the attacker doesn't have an administrator account; in Lesson 12.5's ransomware pattern the attacker spends days gaining privileges, aiming for domain admin and the backup servers, before this step. So the control here buys time and the detection buys warning, and neither replaces backups kept off the machine, which is ATT&CK's Data Backup mitigation and the subject of [Backups, RTO and RPO](lesson:backups).
+A rule on command lines sees only what's on the command line. ATT&CK's T1490 page gives `diskshadow delete shadows all` as one way to delete shadow copies, and the atomic for it (test 13 in the current file) runs `"delete shadows all" | diskshadow.exe`: the instruction goes to `diskshadow.exe` on its input, so the `diskshadow.exe` process's own command line should carry nothing to match. That is read from the test's command: this lab did not run test 13. The PowerShell that sent it shows the text, but RULE3 has no `diskshadow` pattern at all. And least privilege only works while the attacker doesn't have an administrator account; in Lesson 12.5's ransomware pattern the attacker spends days gaining privileges, aiming for domain admin and the backup servers, before this step. So the control here buys time and the detection buys warning, and neither replaces backups kept off the machine, which is ATT&CK's Data Backup mitigation and the subject of [Backups, RTO and RPO](lesson:backups).
 
 ### Check your understanding
 
@@ -370,12 +372,12 @@ If it differs: if the administrator window can't find `Invoke-AtomicTest`, the m
 **Try it answers.**
 
 1. Part 1: seven lines print: the administrator's four (the `vssadmin` wrapper and three commands) and jlee's three attempts. The file leaves out the other `cmd.exe` wrapper lines a real host would add. Adding `and .integrity == "High"` inside the `select` prints only the four administrator lines. Page someone for those: they ran elevated and, as the worked example showed, deleted the shadow copy. jlee's Medium lines still deserve a ticket the same day, because someone in jlee's session is trying to destroy recovery.
-2. Part 2: test 5 printed `MATCH` and test 13 `miss`. A pattern such as `diskshadow` (or `delete\s+shadows\s+all`) added to RULE3 with `|` catches the PowerShell line. The `diskshadow.exe` process itself would show only the program name with no arguments, because its instruction arrived on its input, so a rule on that process can only say "diskshadow ran", not what it did. Seeing the parent's command line, or using application control to stop `diskshadow.exe` where it isn't needed (ATT&CK's Execution Prevention mitigation), covers it better.
+2. Part 2: test 5 printed `MATCH` and test 13 `miss`. A pattern such as `diskshadow` (or `delete\s+shadows\s+all`) added to RULE3 with `|` catches the PowerShell line. The `diskshadow.exe` process itself would show only the program name with no arguments (expected from the way the test passes its instruction; the lab did not run it), because its instruction arrived on its input, so a rule on that process can only say "diskshadow ran", not what it did. Seeing the parent's command line, or using application control to stop `diskshadow.exe` where it isn't needed (ATT&CK's Execution Prevention mitigation), covers it better.
 3. Part 3: the shape should match the worked examples; IDs and times will be your own.
 
 ## Sources and further reading
 
-Sources and facts checked as of November 26, 2026. The lab run was on November 26, 2026 in the course's Win11-Eval VM (Windows 11 Enterprise evaluation, Windows PowerShell 5.1, domain NSLAB, Sysmon from Lesson 7.5's setup); every output above is copied from its screenshots.
+Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 in the course's Win11-Eval VM (Windows 11; its registry read DisplayVersion 26H2, build 26300.9711; Windows PowerShell 5.1, domain NSLAB, Sysmon from Lesson 7.5's setup); every output above is copied from its screenshots.
 
 - MITRE ATT&CK, [Inhibit System Recovery, T1490](https://attack.mitre.org/techniques/T1490/) (Enterprise ATT&CK v20.0 data, version 1.6 of the technique): the native tools (`vssadmin`, WMI, `wbadmin`, `bcdedit`, `REAgentC`, `diskshadow`) and the mitigations Execution Prevention, Operating System Configuration, User Account Management and Data Backup.
 - Red Canary, [Atomic Red Team T1490](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1490/T1490.yaml) (fetched November 22, 2026, SHA-256 6c9e94ae...cd7d): test 1 and its prerequisite note, test 4 and its cleanup, test 5 (WMI with PowerShell) and test 13 (Diskshadow).

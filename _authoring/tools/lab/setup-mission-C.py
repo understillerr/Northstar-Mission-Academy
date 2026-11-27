@@ -31,7 +31,7 @@ PAIRS = {
             'detection': ['beacon.py', 'detect.ps1', 'detect.jq', 'detect.py'], 'extra': []},
     'C.7': {'title': 'Lateral movement with remote services', 'techniques': ['T1021.002', 'T1021.006'],
             'events': ['4624', '4648', '5140'], 'detection': ['lateral.py', 'detect.ps1', 'detect.jq', 'detect.py'], 'extra': []},
-    'C.8': {'title': 'Session replay past MFA', 'techniques': ['T1557', 'T1539'],
+    'C.8': {'title': 'Session replay past MFA', 'techniques': ['T1557', 'T1539', 'T1550.004'],
             'events': ['LOGIN', 'CODE_TO_TOKEN', 'REFRESH_TOKEN_ERROR'], 'detection': ['replay.py', 'detect.ps1', 'detect.jq', 'detect.py'], 'extra': []},
 }
 COLUMNS = ['time', 'event_id', 'user', 'integrity', 'detail', 'source', 'run']

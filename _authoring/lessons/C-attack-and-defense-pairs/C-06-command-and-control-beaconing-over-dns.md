@@ -11,9 +11,9 @@ uses:
 concepts:
   - Beaconing over DNS as an attacker and what the resolver passes on
   - Detecting a steady beacon and refusing its domain at the resolver
-minutes: 110
+minutes: 80
 status: draft
-verified: 2026-11-26
+verified: 2026-11-27
 ---
 
 # Command and control beaconing over DNS
@@ -37,6 +37,8 @@ This lesson builds on these:
 - Atomic Red Team and the rules for running tests safely, from [Testing detections with adversary emulation](lesson:adversary-emulation) (Lesson 15.5).
 
 To run the lab yourself you need the lab domain from Mission 11 (the domain controller and the Windows 11 VM joined to it, with an ordinary user), Sysmon in the Windows VM with the configuration from Lesson 14.1, Invoke-AtomicRedTeam installed as Lesson 15.5 shows, a Linux VM on the same host-only network to play the attacker's name server, Zeek in WSL from Lesson 6.6, and powered-off snapshots of all three. The domain controller is an unactivated evaluation that shuts itself down after an hour of running (Lesson C.4 explains why), so start it last and fit its part into the hour. If you have no VMs, Try it Parts 1 and 2 use the run's records as supplied data in WSL.
+
+If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (Lesson C.7, Before you start) has the command and what it costs.
 
 ## What you'll be able to do
 
@@ -86,7 +88,7 @@ On the Kali VM, the attacker only listens, with `sudo tcpdump -n -l -i any udp p
 Invoke-AtomicTest T1071.004 -TestNumbers 2 -InputArgs @{domain='northstar-c2.test'; subdomain='atomicredteam'; runtime=6; c2_interval=30; c2_jitter=20} -TimeoutSeconds 480
 ```
 
-The first attempt left out `-TimeoutSeconds` and stopped after about two minutes, at 18:21:40 for a 6-minute run started at 18:19:39: Invoke-AtomicTest ends a test that runs longer than its own timeout. Set it above the test's runtime. Each query printed the same error:
+The first attempt left out `-TimeoutSeconds` and stopped after about two minutes, at 18:21:40 for a 6-minute run started at 18:19:39: Invoke-AtomicTest ends a test that runs longer than its `-TimeoutSeconds` value, which is 120 seconds unless you set it. Set it above the test's runtime. Each query printed the same error:
 
 ```text
 Resolve-DnsName : atomicredteam.486214.northstar-c2.test : DNS server failure
@@ -237,6 +239,10 @@ Resolve-DnsName : atomicredteam.307903.northstar-c2.test : DNS operation refused
 On this server, `DENY` answers `REFUSED`. Kali's listener heard nothing after the policy: its last beacon line stayed at 21:30:50, and the only later lines were its own unrelated lookups through its NAT adapter. The channel is cut where every query passes, and nothing on the laptop had to change.
 
 The laptop didn't stop asking, though. Sysmon Event 22 over the next 5 minutes held 7 queries for the domain, all from `powershell.exe`, all with status 9005, which Microsoft's list names `DNS_ERROR_RCODE_REFUSED`. Zeek logged them as 7 `REFUSED` answers from `192.168.56.10` to `192.168.56.109`, with `rejected` set to `true`. The beacon detector above was run after the policy and still flagged the client, because a refused query is still a new name at a steady pace. That is the point of blocking at the resolver instead of quietly dropping: the infected machine keeps knocking, and the knocking names it.
+
+The picture shows the path each query took and what each end of it could see, before and after the policy.
+
+![The path of the DNS beacon in the lab run of November 26, 2026, and what each end could see. On the left the infected workstation, 192.168.56.109, where powershell.exe run by jlee asks for a new random name under northstar-c2.test about every 34 seconds. It sends every query to its resolver, the domain controller DC01 at 192.168.56.10, which is the only server the egress policy lets it reach. Before the control, DC01's conditional forwarder passes each query on to the attacker's name server, a Kali VM at 192.168.56.20, which sees twelve TXT queries and only ever sees the resolver's address, never the workstation's. The defender has two records the attacker does not: Sysmon Event ID 22 on the workstation, with the name, the process and status 9002, and Zeek's dns.log from the wire between workstation and resolver, with the client address and the timing. After the query resolution policy on DC01, the resolver answers REFUSED and forwards nothing, so the attacker hears nothing, while the workstation keeps asking: seven more queries with status 9005, still visible in Event ID 22 and in dns.log](assets/c-06-beacon-path.svg)
 
 What the detector misses is just as clear from its own code. A beacon that reuses one name every time is a single name and is never scored (a time-sync client asking for the same server every five minutes looks exactly like that, and is harmless). A beacon that checks in hourly needs 8 hours to reach 8 names. Jitter wide enough to push most gaps beyond 25% of the median drops the steady share under 0.6. And the resolver policy only works on names someone has already listed as bad; a new domain passes until it is. The detection and the policy need each other.
 
@@ -389,10 +395,11 @@ If it differs: if the listener hears nothing before the policy, check `Get-DnsSe
 
 ## Sources and further reading
 
-Sources and facts checked as of November 26, 2026. The lab run was on November 26, 2026 on the course's lab domain (DC01: Windows Server 2025 Standard Evaluation; the Windows 11 VM joined to it, Sysmon v15.22 with the published configuration) and a Kali Linux VM as the stand-in name server; every output above is copied from its screenshots or from Zeek 8.0.11 run on its capture.
+Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 on the course's lab domain (DC01: Windows Server 2025 Standard Evaluation; the Windows 11 VM joined to it, Sysmon v15.22 with the published configuration) and a Kali Linux VM as the stand-in name server; every output above is copied from its screenshots or from Zeek 8.0.11 run on its capture.
 
 - MITRE ATT&CK, [Application Layer Protocol: DNS, T1071.004](https://attack.mitre.org/techniques/T1071/004/) (Enterprise ATT&CK v20.1 data, version 1.4 of the technique): the description and the mitigations (Filter Network Traffic, Network Intrusion Prevention).
 - Red Canary, [Atomic Red Team T1071.004](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1071.004/T1071.004.yaml) and its script [T1071-dns-beacon.ps1](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1071.004/src/T1071-dns-beacon.ps1) (checked November 26, 2026): test 2 "DNS Regular Beaconing", its input arguments, and the loop with `Resolve-DnsName -QuickTimeout` and jitter.
+- Red Canary, [Invoke-AtomicTest.ps1](https://github.com/redcanaryco/invoke-atomicredteam/blob/master/Public/Invoke-AtomicTest.ps1) (read November 27, 2026): `$TimeoutSeconds = 120` is the parameter's default.
 - Microsoft Learn, [Add-DnsServerQueryResolutionPolicy](https://learn.microsoft.com/en-us/powershell/module/dnsserver/add-dnsserverqueryresolutionpolicy): actions, `-FQDN` criteria, server-level policies, and the two descriptions of `DENY`.
 - Microsoft Learn, [Add-DnsServerConditionalForwarderZone](https://learn.microsoft.com/en-us/powershell/module/dnsserver/add-dnsserverconditionalforwarderzone).
 - Microsoft Learn, [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) (v15.22): Event ID 22, DNSEvent.

@@ -39,7 +39,7 @@ QUESTION_TYPES = ('choice', 'fill')
 TRYIT_TYPES = ('choice', 'fill', 'format', 'self')
 GRADED_TYPES = ('choice', 'fill')
 # Modules whose quiz content is complete (S5). Each S5 session appends its modules; never remove one.
-REQUIRED_MODULES = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', 'A', 'B']
+REQUIRED_MODULES = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', 'A', 'B', 'C']
 KEYS = {
     'choice': {'type', 'prompt', 'options', 'answer', 'explanation'},
     'fill': {'type', 'prompt', 'accepted', 'explanation'},

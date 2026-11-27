@@ -1,6 +1,6 @@
 # Lesson C.5: Data staging and exfiltration
 
-Elective C: Attack and defense pairs · about 110 minutes · status: draft · facts checked 2026-11-26
+Elective C: Attack and defense pairs · about 80 minutes · status: draft · facts checked 2026-11-27
 
 ## Why this matters
 
@@ -21,6 +21,8 @@ This lesson builds on these:
 - Atomic Red Team and the rules for running tests safely in a snapshotted, isolated VM, from [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5) (Lesson 15.5).
 
 To run the lab yourself you need the Windows 11 lab VM with an ordinary account and an administrator account, Sysmon installed with the configuration from Lesson 14.1, Invoke-AtomicRedTeam installed as Lesson 15.5 shows, and a second VM on the same host-only network to receive the data (the run used Kali Linux; any Linux VM with Python 3 works). Take powered-off snapshots of both first. For the network view you need Zeek, which Lesson 6.6 installed in WSL. If you have no VMs, Try it Parts 1 and 2 use the run's records as supplied data in WSL.
+
+If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](C-07_lateral-movement-with-remote-services.md) (Lesson C.7) (Lesson C.7, Before you start) has the command and what it costs.
 
 ## What you'll be able to do
 
@@ -223,7 +225,7 @@ Private    True                 Block       True %systemroot%\system32\LogFiles\
 Public     True                 Block       True %systemroot%\system32\LogFiles\Firewall\pfirewall.log
 ```
 
-Before the change, all three profiles showed `DefaultOutboundAction` `NotConfigured`, which on a computer behaves as allow. On a real network this policy comes from Group Policy with a carefully built allow list; in the lab the snapshot puts it back.
+Before the change, all three profiles showed `DefaultOutboundAction` `NotConfigured`, and outbound traffic was allowed: the first transfer got out, and Microsoft's page says the default setting when managing a computer is Allow. On a real network this policy comes from Group Policy with a carefully built allow list; in the lab the snapshot puts it back.
 
 ### Worked example: the transfer again, and what else it blocked
 
@@ -270,6 +272,10 @@ The same log held one more drop, 30 seconds before the test:
 ```
 
 `192.168.56.106` port 1514 is the Wazuh server from Lesson 14.3, and port 1514 is the one its agents send events on. The egress policy cut the VM's log feed to the SIEM the moment it was applied, and nothing on the screen said so. A default-deny outbound policy that is missing an allow rule for your own monitoring blinds the SOC it was meant to help. Build the allow list from what the machine really sends (the firewall log in allow mode, or a few days of `conn.log`), and test that the SIEM still receives events after the change.
+
+The picture sums up where each stage left a record, before and after the policy.
+
+![Where each stage of the staging and exfiltration run was recorded, from the lab run of November 26, 2026. Four places, left to right: the Windows VM where jlee ran the tests, its host firewall, the wire between the machines as captured by VirtualBox and read with Zeek, and the receiver on a Kali VM. Staging: Sysmon Event ID 1 recorded powershell.exe running Compress-Archive, and there was no Event ID 11 for the zip because .zip is not on the configuration's FileCreate include list. First send, with outbound traffic allowed: Sysmon Event ID 3 recorded 16 connections from powershell.exe to 192.168.56.20 port 8080; the firewall logged nothing; Zeek's http.log held 16 POST requests and conn.log 25,187 bytes out against 1,520 back; the receiver saved 16 parts and rebuilt a file with the same SHA-256. Second send, after the default-deny outbound policy: every request failed with Unable to connect; the firewall's drop log held 16 DROP lines marked SEND with the test's process ID, and one more for the Wazuh agent's connection to port 1514; the wire showed nothing for port 8080; the receiver got nothing](assets/c-05-where-recorded.svg)
 
 The cleanup ran the staging test's cleanup command and restored both VMs to their snapshots.
 
@@ -410,11 +416,11 @@ If it differs: if the receiver gets nothing at all, check that the Windows VM ca
 
 ## Sources and further reading
 
-Sources and facts checked as of November 26, 2026. The lab run was on November 26, 2026 on the course's Windows 11 lab VM (joined to the lab domain, Sysmon v15.22 with the published configuration) and a Kali Linux VM as the receiver; every output above is copied from its screenshots or from Zeek 8.0.11 run on its capture.
+Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 on the course's Windows 11 lab VM (joined to the lab domain, Sysmon v15.22 with the published configuration) and a Kali Linux VM as the receiver; every output above is copied from its screenshots or from Zeek 8.0.11 run on its capture.
 
 - MITRE ATT&CK, [Data Staged, T1074](https://attack.mitre.org/techniques/T1074/), [Local Data Staging, T1074.001](https://attack.mitre.org/techniques/T1074/001/), [Exfiltration Over Alternative Protocol, T1048](https://attack.mitre.org/techniques/T1048/) and [Data Transfer Size Limits, T1030](https://attack.mitre.org/techniques/T1030/) (Enterprise ATT&CK v20.1 data, technique versions 1.5, 1.2, 1.6 and 1.2): descriptions and the T1048 mitigations (network segmentation, filtering network traffic, data loss prevention).
 - Red Canary, [Atomic Red Team T1074.001](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1074.001/T1074.001.yaml) and [T1030](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1030/T1030.yaml) (checked November 26, 2026): T1074.001 test 3 and T1030 test 2, their commands and input arguments.
-- Microsoft Learn, [Set-NetFirewallProfile](https://learn.microsoft.com/en-us/powershell/module/netsecurity/set-netfirewallprofile): `-DefaultOutboundAction` (Block blocks outbound traffic that doesn't match an outbound rule), `-LogBlocked` and the default log path.
+- Microsoft Learn, [Set-NetFirewallProfile](https://learn.microsoft.com/en-us/powershell/module/netsecurity/set-netfirewallprofile): `-DefaultOutboundAction` (Block blocks outbound traffic that doesn't match an outbound rule; the default when managing a computer is Allow), `-LogBlocked` and the default log path.
 - Microsoft Learn, [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) (v15.22): Event ID 3, network connection, and Event ID 11, FileCreate.
 - SwiftOnSecurity, [sysmon-config](https://github.com/SwiftOnSecurity/sysmon-config) (`sysmonconfig-export.xml`, read November 26, 2026, 123,257 bytes): the `FileCreate` include list (no `.zip`) and `powershell.exe` in the `NetworkConnect` include list.
 - Zeek Project, [Book of Zeek](https://docs.zeek.org/en/current/) (version 9.0.1 documentation; the lab ran Zeek 8.0.11): `conn.log` and `http.log` fields.

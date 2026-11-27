@@ -21,7 +21,7 @@
      "jlee's workstation only supports RC4",
      "It had the 0x24 per-account RC4 exception",
      "test 5 always asks for RC4 tickets",
-     "Its password was set the same day"
+     "It had no encryption-type setting"
     ],
     "answer": 1,
     "explanation": "On a 2026 domain controller accounts default to AES; msDS-SupportedEncryptionTypes 0x24 keeps RC4 tickets with AES session keys."

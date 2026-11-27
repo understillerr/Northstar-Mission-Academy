@@ -327,6 +327,7 @@ class QuizRules(unittest.TestCase):
         self.assertIn('28', Q.REQUIRED_MODULES)
         self.assertIn('A', Q.REQUIRED_MODULES)
         self.assertIn('B', Q.REQUIRED_MODULES)
+        self.assertIn('C', Q.REQUIRED_MODULES)
         sources = {}
         for rel in FILES:
             fm, body, _ = load(rel)
@@ -375,6 +376,7 @@ class CommandComments(unittest.TestCase):
     def test_commented_modules_list(self):
         """Append-only list of real module numbers; S5C sessions add one assertIn per module so none can be dropped."""
         self.assertIsInstance(L.COMMENTED_MODULES, list)
+        self.assertIn('C', L.COMMENTED_MODULES)
         self.assertIn('B', L.COMMENTED_MODULES)
         self.assertIn('A', L.COMMENTED_MODULES)
         self.assertIn('28', L.COMMENTED_MODULES)

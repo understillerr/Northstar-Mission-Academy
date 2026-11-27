@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="430" viewBox="0 0 980 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The path of the DNS beacon in the lab run of November 26, 2026, and what each end could see. On the left the infected workstation, 192.168.56.109, where powershell.exe run by jlee asks for a new random name under northstar-c2.test about every 34 seconds. It sends every query to its resolver, the domain controller DC01 at 192.168.56.10, which is the only server the egress policy lets it reach. Before the control, DC01's conditional forwarder passes each query on to the attacker's name server, a Kali VM at 192.168.56.20, which sees twelve TXT queries and only ever sees the resolver's address, never the workstation's. The defender has two records the attacker does not: Sysmon Event ID 22 on the workstation, with the name, the process and status 9002, and Zeek's dns.log from the wire between workstation and resolver, with the client address and the timing. After the query resolution policy on DC01, the resolver answers REFUSED and forwards nothing, so the attacker hears nothing, while the workstation keeps asking: seven more queries with status 9005, still visible in Event ID 22 and in dns.log</title>
+<defs><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5925dc"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker><marker id="a-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b54708"/></marker></defs>
+<rect x="0" y="0" width="980" height="430" fill="#ffffff"/>
+<text x="490.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">The beacon's path, and what each end can see</text>
+<rect x="20" y="110" width="230" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="135.0" y="139.05" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Workstation 192.168.56.109</text>
+<text x="135.0" y="156.05" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">powershell.exe as jlee</text>
+<text x="135.0" y="173.05" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">a new name about every 34 s</text>
+<text x="135.0" y="190.05" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">under northstar-c2.test</text>
+<rect x="375" y="110" width="230" height="100" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="490.0" y="139.05" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Resolver: DC01</text>
+<text x="490.0" y="156.05" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">192.168.56.10</text>
+<text x="490.0" y="173.05" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">conditional forwarder</text>
+<text x="490.0" y="190.05" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">for northstar-c2.test</text>
+<rect x="730" y="110" width="230" height="100" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="845.0" y="139.05" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Attacker's name server</text>
+<text x="845.0" y="156.05" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Kali, 192.168.56.20</text>
+<text x="845.0" y="173.05" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">sees 12 TXT queries, all</text>
+<text x="845.0" y="190.05" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">from 192.168.56.10</text>
+<line x1="250" y1="160" x2="373" y2="160" stroke="#344054" stroke-width="2" marker-end="url(#a-grey)"/>
+<line x1="605" y1="160" x2="728" y2="160" stroke="#344054" stroke-width="2" marker-end="url(#a-grey)"/>
+<text x="312" y="150" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">every query</text>
+<text x="667" y="150" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">forwarded</text>
+<rect x="20" y="240" width="230" height="70" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="135.0" y="263.2" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Sysmon Event ID 22</text>
+<text x="135.0" y="279.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">name, process, status</text>
+<text x="135.0" y="295.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(9002, later 9005)</text>
+<rect x="260" y="240" width="105" height="70" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="312.5" y="263.2" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">Zeek dns.log</text>
+<text x="312.5" y="279.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">client address</text>
+<text x="312.5" y="295.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">and timing</text>
+<line x1="135" y1="240" x2="135" y2="212" stroke="#067647" stroke-width="2" marker-end="url(#a-green)"/>
+<line x1="312" y1="240" x2="312" y2="165" stroke="#067647" stroke-width="2" marker-end="url(#a-green)"/>
+<text x="845" y="240" font-size="12" text-anchor="middle" font-weight="normal" fill="#b42318">never sees the workstation's</text>
+<text x="845" y="257" font-size="12" text-anchor="middle" font-weight="normal" fill="#b42318">address: only the resolver's</text>
+<rect x="20" y="340" width="940" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="490.0" y="363.2" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">After the query resolution policy on DC01 (DENY for *.northstar-c2.test)</text>
+<text x="490.0" y="379.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">DC01 answers REFUSED and forwards nothing: the attacker hears nothing after 21:30:50 on its own clock.</text>
+<text x="490.0" y="395.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">The workstation keeps asking: 7 more queries, status 9005, still in Event ID 22 and dns.log. The detector still flags it.</text>
+<text x="490" y="80" font-size="12" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2939">The egress policy from Lesson C.5 lets the workstation reach only DC01. The beacon needs nothing else.</text>
+</svg>

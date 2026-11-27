@@ -1,6 +1,6 @@
 # Lesson C.7: Lateral movement with remote services
 
-Elective C: Attack and defense pairs · about 120 minutes · status: draft · facts checked 2026-11-26
+Elective C: Attack and defense pairs · about 90 minutes · status: draft · facts checked 2026-11-27
 
 ## Why this matters
 
@@ -208,8 +208,9 @@ Administrators should manage servers from a small number of known machines. Call
 $adminHosts = @('192.168.56.10')
 # Last hour of logons: keep network logons (type 3) with an elevated token, by people, from an IPv4 address
 $e = Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624; StartTime=(Get-Date).AddMinutes(-60)} | ForEach-Object { $d=@{}; ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name]=$_.'#text' }; [pscustomobject]@{T=$_.TimeCreated; User=$d.TargetUserName; Type=$d.LogonType; Ip=$d.IpAddress; Elev=$d.ElevatedToken} } | Where-Object { $_.Type -eq '3' -and $_.Elev -eq '%%1842' -and $_.User -notlike '*$' -and $_.Ip -match '^\d+\.\d+\.\d+\.\d+$' }
-# Alert on every account and source pair that is not an admin host; list the rest as expected
+# Alert on every account and source pair that is not an admin host
 $e | Where-Object Ip -notin $adminHosts | Group-Object User,Ip | ForEach-Object { 'ALERT admin network logon from a non-admin host: {0} count={1}' -f $_.Name, $_.Count }
+# List the pairs that did come from an admin host, as expected
 $e | Where-Object Ip -in $adminHosts | Group-Object User,Ip | ForEach-Object { 'ok   admin network logon from an admin host: {0} count={1}' -f $_.Name, $_.Count }
 ```
 
@@ -332,6 +333,10 @@ NSLAB-SRV01
 It works, as it must: this is the path real administrators use. Those are the six logons the detection marked `ok`. The control did not make the credential safe. It moved the question from "which of 500 workstations can use it" to "who can reach the one admin host", which is a smaller and better-guarded place to defend, and it is why admin hosts get the strictest rules in the building.
 
 And the blocked workstation is still visible. In the five minutes after both controls, the server logged seven more network logons for srvadmin from `192.168.56.109` and a 5140 for `\\*\IPC$`: SMB still authenticates the account before it finds there is no `C$` to give. The detection kept alerting on an attack that no longer worked. One more detail from the same query: the 5140 events for `Reports` in the run named srvadmin, not jlee. Once the workstation had a connection to the server as srvadmin, its reads of the ordinary share travelled under that identity too.
+
+The picture puts the three machines, the two doors and the three changes on one page.
+
+![The three machines of the lateral movement lab run of November 26, 2026, the two doors into the server, and what each control changed. On the left the workstation, 192.168.56.109, where jlee's PowerShell holds the stolen srvadmin credential. In the middle the file server NSLAB-SRV01, 192.168.56.30, with two doors. Door 1 is SMB on port 445, which serves the Reports share to every user and, for administrators, the hidden shares C$ and ADMIN$. Door 2 is WinRM on port 5985, which has two firewall rules: one for the Domain and Private profiles and one for the Public profile that allows the local subnet. On the right the admin host, the domain controller DC01 at 192.168.56.10. Before the controls, both doors let srvadmin in from the workstation. The first control scoped only the Domain and Private WinRM rule to the admin host and changed nothing, because the server's network was on the Public profile. Scoping both WinRM rules made the workstation's WinRM time out, with DROP lines in the firewall log. Setting AutoShareServer to 0 removed C$ and ADMIN$ and left Reports working. The same credential still works from the admin host. The server's log kept showing type 3 logons with an elevated token from the workstation's address after both controls](assets/c-07-two-doors.svg)
 
 The cleanup restored all three VMs to their snapshots, which undid the firewall scopes, the audit setting and the registry value.
 
@@ -537,7 +542,7 @@ If it differs: if the scoped WinRM rule changes nothing, you have found this les
 
 ## Sources and further reading
 
-Sources and facts checked as of November 26, 2026. The lab run was on November 26, 2026 on the course's lab domain (DC01: Windows Server 2025 Standard Evaluation; the Windows 11 VM joined to it; NSLAB-SRV01: Windows Server 2025 Standard Evaluation, version 24H2, build 26100, built that day; Sysmon v15.22 with the published configuration on both); every output above is copied from its screenshots, and the Try it outputs were run on the course's device.
+Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 on the course's lab domain (DC01: Windows Server 2025 Standard Evaluation; the Windows 11 VM joined to it; NSLAB-SRV01: Windows Server 2025 Standard Evaluation, version 24H2, build 26100, built that day; Sysmon v15.22 with the published configuration on both); every output above is copied from its screenshots, and the Try it outputs were run on the course's device.
 
 - MITRE ATT&CK, [Remote Services, T1021](https://attack.mitre.org/techniques/T1021/), [SMB/Windows Admin Shares, T1021.002](https://attack.mitre.org/techniques/T1021/002/) and [Windows Remote Management, T1021.006](https://attack.mitre.org/techniques/T1021/006/) (Enterprise ATT&CK v20.1 data; technique versions 1.6, 1.3 and 1.2): descriptions and mitigations (Filter Network Traffic, Limit Access to Resource Over Network, Network Segmentation).
 - Red Canary, [Atomic Red Team T1021.002](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1021.002/T1021.002.yaml) and [T1021.006](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1021.006/T1021.006.yaml) (checked November 26, 2026): test 1 "Map admin share" and its `net use` command; test 2's `Invoke-Command` line.

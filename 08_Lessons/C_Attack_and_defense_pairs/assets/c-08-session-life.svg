@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="470" viewBox="0 0 980 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>One session's life in the identity provider, from the lab run of November 27, 2026, times in UTC. Top lane, jlee's browser at 192.168.56.109: at 17:41:17 she signs in with her password and a phone code and the session starts; at 17:59:11 her page reload is accepted with no new sign-in; at 18:07:38 her token refresh fails; at 18:08:16 she signs in again and gets a new session. Bottom lane, the attacker at 192.168.56.20 with a copy of the identity cookie: replays work at 17:50:38, 17:51:30 and 17:55:02; a replay at 17:56:19 is refused; the same first cookie works again at 18:01:46; a replay at 18:01:51 is refused. Between the lanes, the session's state: valid from 17:41:17; at 17:51:44 the realm's session maximum is cut from 36,000 to 900 seconds, so the session is past its limit from 17:56:17 and is refused but not deleted; at 17:58:23 the maximum is put back to 36,000 and the same session is valid again; at 18:01:49 an administrator deletes the session and it is gone. One access token issued at 18:01:46 still passes an offline signature and expiry check until 18:06:46, 293 seconds after the deletion was checked</title>
+<defs><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5925dc"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker><marker id="a-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b54708"/></marker></defs>
+<rect x="0" y="0" width="980" height="470" fill="#ffffff"/>
+<text x="490.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">One session's life in the identity provider (UTC, November 27, 2026)</text>
+<text x="20" y="105" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">jlee's browser</text>
+<text x="20" y="122" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">192.168.56.109</text>
+<text x="20" y="330" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">attacker with</text>
+<text x="20" y="347" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">the copied cookie</text>
+<text x="20" y="364" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">192.168.56.20</text>
+<text x="20" y="215" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">session at the IdP</text>
+<rect x="184.80225988700565" y="190" width="406.77966101694915" height="40" fill="#ecfdf3" stroke="#067647" stroke-width="1"/>
+<text x="388.19209039548025" y="215" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">valid</text>
+<rect x="591.5819209039548" y="190" width="56.94915254237287" height="40" fill="#fffaeb" stroke="#b54708" stroke-width="1"/>
+<rect x="648.5310734463277" y="190" width="93.10734463276833" height="40" fill="#ecfdf3" stroke="#067647" stroke-width="1"/>
+<text x="695.0847457627119" y="215" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">valid again</text>
+<rect x="741.638418079096" y="190" width="208.36158192090397" height="40" fill="#f2f4f7" stroke="#344054" stroke-width="1"/>
+<text x="845.819209039548" y="215" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2939">deleted</text>
+<text x="620.0564971751412" y="253" font-size="11" text-anchor="middle" font-weight="normal" fill="#b54708">past its maximum:</text>
+<text x="620.0564971751412" y="267" font-size="11" text-anchor="middle" font-weight="normal" fill="#b54708">refused, not deleted</text>
+<line x1="468.19209039548025" y1="150" x2="468.19209039548025" y2="190" stroke="#5925dc" stroke-width="2"/>
+<text x="468.19209039548025" y="146" font-size="11" text-anchor="middle" font-weight="normal" fill="#5925dc">maximum cut to 900 s</text>
+<line x1="648.5310734463277" y1="150" x2="648.5310734463277" y2="190" stroke="#5925dc" stroke-width="2"/>
+<text x="643.5310734463277" y="164" font-size="11" text-anchor="end" font-weight="normal" fill="#5925dc">maximum back to 36,000 s</text>
+<line x1="741.638418079096" y1="150" x2="741.638418079096" y2="190" stroke="#5925dc" stroke-width="2"/>
+<text x="746.638418079096" y="164" font-size="11" text-anchor="start" font-weight="normal" fill="#5925dc">session deleted</text>
+<circle cx="184.80225988700565" cy="135" r="6" fill="#067647"/>
+<text x="184.80225988700565" y="118" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2939">17:41:17</text>
+<text x="184.80225988700565" y="104" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">signs in: password + code</text>
+<line x1="184.80225988700565" y1="141" x2="184.80225988700565" y2="190" stroke="#344054" stroke-width="1" stroke-dasharray="6 4"/>
+<circle cx="670.2259887005649" cy="135" r="6" fill="#067647"/>
+<text x="670.2259887005649" y="118" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2939">17:59:11</text>
+<text x="670.2259887005649" y="104" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">reload accepted</text>
+<line x1="670.2259887005649" y1="141" x2="670.2259887005649" y2="190" stroke="#344054" stroke-width="1" stroke-dasharray="6 4"/>
+<line x1="893.3785310734463" y1="129" x2="905.3785310734463" y2="141" stroke="#344054" stroke-width="3"/>
+<line x1="893.3785310734463" y1="141" x2="905.3785310734463" y2="129" stroke="#344054" stroke-width="3"/>
+<text x="891.3785310734463" y="96" font-size="11" text-anchor="end" font-weight="normal" fill="#1d2939">18:07:38 refresh fails</text>
+<line x1="899.3785310734463" y1="100" x2="899.3785310734463" y2="128" stroke="#344054" stroke-width="1"/>
+<line x1="899.3785310734463" y1="141" x2="899.3785310734463" y2="190" stroke="#344054" stroke-width="1" stroke-dasharray="6 4"/>
+<circle cx="916.5536723163842" cy="135" r="6" fill="#067647"/>
+<text x="924.5536723163842" y="118" font-size="11" text-anchor="end" font-weight="normal" fill="#1d2939">18:08:16 signs in again</text>
+<line x1="916.5536723163842" y1="141" x2="916.5536723163842" y2="190" stroke="#344054" stroke-width="1" stroke-dasharray="6 4"/>
+<line x1="438.361581920904" y1="230" x2="438.361581920904" y2="298" stroke="#344054" stroke-width="1" stroke-dasharray="6 4"/>
+<circle cx="438.361581920904" cy="306" r="6" fill="#b42318"/>
+<text x="438.361581920904" y="328" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2939">17:50:38</text>
+<line x1="461.864406779661" y1="230" x2="461.864406779661" y2="298" stroke="#344054" stroke-width="1" stroke-dasharray="6 4"/>
+<circle cx="461.864406779661" cy="306" r="6" fill="#b42318"/>
+<text x="461.864406779661" y="344" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2939">17:51:30</text>
+<line x1="557.6836158192091" y1="230" x2="557.6836158192091" y2="298" stroke="#344054" stroke-width="1" stroke-dasharray="6 4"/>
+<circle cx="557.6836158192091" cy="306" r="6" fill="#b42318"/>
+<text x="557.6836158192091" y="328" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2939">17:55:02</text>
+<line x1="592.4858757062148" y1="230" x2="592.4858757062148" y2="298" stroke="#344054" stroke-width="1" stroke-dasharray="6 4"/>
+<line x1="586.4858757062148" y1="300" x2="598.4858757062148" y2="312" stroke="#344054" stroke-width="3"/>
+<line x1="586.4858757062148" y1="312" x2="598.4858757062148" y2="300" stroke="#344054" stroke-width="3"/>
+<text x="592.4858757062148" y="344" font-size="10" text-anchor="middle" font-weight="normal" fill="#1d2939">17:56:19</text>
+<line x1="740.2824858757062" y1="230" x2="732.2824858757062" y2="298" stroke="#344054" stroke-width="1" stroke-dasharray="6 4"/>
+<circle cx="732.2824858757062" cy="306" r="6" fill="#b42318"/>
+<line x1="742.542372881356" y1="230" x2="750.542372881356" y2="298" stroke="#344054" stroke-width="1" stroke-dasharray="6 4"/>
+<line x1="744.542372881356" y1="300" x2="756.542372881356" y2="312" stroke="#344054" stroke-width="3"/>
+<line x1="744.542372881356" y1="312" x2="756.542372881356" y2="300" stroke="#344054" stroke-width="3"/>
+<text x="488.9830508474576" y="372" font-size="11" text-anchor="middle" font-weight="normal" fill="#b42318">replays work</text>
+<text x="592.4858757062148" y="358" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">refused</text>
+<text x="722.2824858757062" y="310" font-size="11" text-anchor="end" font-weight="normal" fill="#b42318">18:01:46 works again</text>
+<text x="762.542372881356" y="310" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2939">18:01:51 refused</text>
+<line x1="740.2824858757062" y1="410" x2="875.8757062146892" y2="410" stroke="#b42318" stroke-width="4"/>
+<text x="950" y="432" font-size="11" text-anchor="end" font-weight="normal" fill="#b42318">access token issued at 18:01:46 still passes an offline check until 18:06:46</text>
+<text x="20" y="458" font-size="12" text-anchor="start" font-weight="normal" font-style="italic" fill="#1d2939">Green dots: jlee let in. Red dots: the attacker let in. Crosses: refused. The copied cookie was never refused for being a copy.</text>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="470" viewBox="0 0 980 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Where each stage of the staging and exfiltration run was recorded, from the lab run of November 26, 2026. Four places, left to right: the Windows VM where jlee ran the tests, its host firewall, the wire between the machines as captured by VirtualBox and read with Zeek, and the receiver on a Kali VM. Staging: Sysmon Event ID 1 recorded powershell.exe running Compress-Archive, and there was no Event ID 11 for the zip because .zip is not on the configuration's FileCreate include list. First send, with outbound traffic allowed: Sysmon Event ID 3 recorded 16 connections from powershell.exe to 192.168.56.20 port 8080; the firewall logged nothing; Zeek's http.log held 16 POST requests and conn.log 25,187 bytes out against 1,520 back; the receiver saved 16 parts and rebuilt a file with the same SHA-256. Second send, after the default-deny outbound policy: every request failed with Unable to connect; the firewall's drop log held 16 DROP lines marked SEND with the test's process ID, and one more for the Wazuh agent's connection to port 1514; the wire showed nothing for port 8080; the receiver got nothing</title>
+<defs><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5925dc"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker><marker id="a-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b54708"/></marker></defs>
+<rect x="0" y="0" width="980" height="470" fill="#ffffff"/>
+<text x="490.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Where each stage was recorded, and where it was not</text>
+<rect x="170" y="50" width="180" height="54" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="260.0" y="73.05" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Windows VM (jlee)</text>
+<text x="260.0" y="90.05" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Sysmon</text>
+<rect x="385" y="50" width="180" height="54" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="475.0" y="73.05" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Host firewall</text>
+<text x="475.0" y="90.05" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">pfirewall.log</text>
+<rect x="590" y="50" width="180" height="54" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="680.0" y="73.05" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">The wire</text>
+<text x="680.0" y="90.05" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">capture read by Zeek</text>
+<rect x="790" y="50" width="180" height="54" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="880.0" y="73.05" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Receiver (Kali)</text>
+<text x="880.0" y="90.05" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">saved chunks</text>
+<text x="20" y="155" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">Staging</text>
+<text x="20" y="175" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">Compress-Archive</text>
+<rect x="170" y="125" width="180" height="76" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="260.0" y="151.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">ID 1: powershell.exe,</text>
+<text x="260.0" y="167.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Compress-Archive</text>
+<text x="260.0" y="183.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">ID 11 for the zip: none</text>
+<text x="20" y="245" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">Send 1</text>
+<text x="20" y="265" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">egress allowed</text>
+<rect x="170" y="215" width="180" height="76" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="260.0" y="241.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">ID 3: 16 connections</text>
+<text x="260.0" y="257.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">powershell.exe to</text>
+<text x="260.0" y="273.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">192.168.56.20:8080</text>
+<rect x="385" y="215" width="180" height="76" rx="6" fill="#f2f4f7" stroke="#344054" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="475.0" y="241.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">nothing logged</text>
+<text x="475.0" y="257.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(drop logging was off,</text>
+<text x="475.0" y="273.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">nothing was dropped)</text>
+<rect x="590" y="215" width="180" height="76" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="680.0" y="241.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">http.log: 16 POSTs</text>
+<text x="680.0" y="257.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">conn.log: 25,187 out,</text>
+<text x="680.0" y="273.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">1,520 back</text>
+<rect x="790" y="215" width="180" height="76" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="880.0" y="241.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">16 parts, 20,980 bytes</text>
+<text x="880.0" y="257.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">rebuilt zip has the</text>
+<text x="880.0" y="273.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">same SHA-256</text>
+<text x="20" y="365" font-size="15" text-anchor="start" font-weight="bold" fill="#1d2939">Send 2</text>
+<text x="20" y="385" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">default-deny outbound</text>
+<rect x="170" y="335" width="180" height="76" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="260.0" y="361.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">"Unable to connect"</text>
+<text x="260.0" y="377.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">16 times; the zip is</text>
+<text x="260.0" y="393.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">still on disk</text>
+<rect x="385" y="335" width="180" height="76" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="475.0" y="361.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">16 DROP ... 8080 SEND</text>
+<text x="475.0" y="377.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">plus 1 DROP to the</text>
+<text x="475.0" y="393.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Wazuh server, port 1514</text>
+<rect x="590" y="335" width="180" height="76" rx="6" fill="#f2f4f7" stroke="#344054" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="680.0" y="369.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">no packets to</text>
+<text x="680.0" y="385.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">port 8080 at all</text>
+<rect x="790" y="335" width="180" height="76" rx="6" fill="#f2f4f7" stroke="#344054" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="880.0" y="369.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">nothing</text>
+<text x="880.0" y="385.2" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">arrived</text>
+<text x="20" y="445" font-size="12" text-anchor="start" font-weight="normal" font-style="italic" fill="#1d2939">Dashed grey boxes are the places that had nothing to show. The control moved the evidence from the wire to the firewall log.</text>
+</svg>
