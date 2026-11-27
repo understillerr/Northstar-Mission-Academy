@@ -36,3 +36,4 @@ FOR OWNER:
 - (MC-D) the refused C$ attempt was made as NSLAB\Administrator from the workstation's elevated window, not as srvadmin, to save you a password; the lesson says so
 - (MC-D) the clock explanation is read from time zones, the time-change events and VirtualBox's rtcuseutc setting; no clock was changed to test it
 VERIFY LATER: none
+OWNER: yes 2026-11-27

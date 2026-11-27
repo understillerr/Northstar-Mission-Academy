@@ -39,3 +39,4 @@ FOR OWNER:
 - (MC-D) please read the three new paragraphs under the apply block in the app (How fast it applies; A change needs the domain controller; What else it blocked): they change the lesson's message from 'the control works' to 'the control works and breaks other things'
 - (MC-D) the claim 'the policy's first exception may cover both copies' is written as untested, on purpose
 VERIFY LATER: none
+OWNER: yes 2026-11-27

@@ -45,3 +45,4 @@ FOR OWNER:
 - (MC-B) the lesson now has a 'second run' paragraph: an expired session is deleted by the server 3 to 6 minutes past its limit, or at once when the stale cookie is presented again under the short setting; say if that reads clearly beside the first run's story
 - (MC-B) DONE: Owner, November 27, 2026 (answer 1d): the lab SSH key files p5s4e_lab and p5s4e_lab.pub were deleted from the PC in chat B; Ubuntu-24.04 stays at p5s4e-idp-built, whose authorized_keys still holds the public half of the deleted key (it opens nothing now; the next lab chat removes the line and retakes the snapshot)
 VERIFY LATER: none
+OWNER: yes 2026-11-27

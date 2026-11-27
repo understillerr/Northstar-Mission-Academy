@@ -12,7 +12,7 @@ concepts:
   - Dumping LSASS memory as an attacker and what refuses it
   - Detecting access to LSASS and the SAM hive gap
 minutes: 95
-status: draft
+status: reviewed
 verified: 2026-11-27
 ---
 

@@ -12,7 +12,7 @@ concepts:
   - Moving to a server with a stolen credential and the trail on both machines
   - Detecting admin logons from the wrong host and narrowing where they work
 minutes: 90
-status: draft
+status: reviewed
 verified: 2026-11-27
 ---
 

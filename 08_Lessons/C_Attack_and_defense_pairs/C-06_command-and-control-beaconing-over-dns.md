@@ -1,6 +1,6 @@
 # Lesson C.6: Command and control beaconing over DNS
 
-Elective C: Attack and defense pairs · about 80 minutes · status: draft · facts checked 2026-11-27
+Elective C: Attack and defense pairs · about 80 minutes · status: reviewed · facts checked 2026-11-27
 
 ## Why this matters
 

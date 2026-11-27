@@ -11,7 +11,7 @@ concepts:
   - Deleting shadow copies and recovery settings in a lab and the trail it leaves
   - Detecting recovery deletion and taking away the rights it needs
 minutes: 70
-status: draft
+status: reviewed
 verified: 2026-11-27
 ---
 

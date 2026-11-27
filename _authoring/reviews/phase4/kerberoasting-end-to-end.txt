@@ -38,3 +38,4 @@ FOR OWNER:
 - (MC-D) the lesson now contradicts Microsoft's 4769 page on one point (a failure event for code 0x7) for this build only, and says it is this lab's result; if you would rather keep Microsoft's wording and add the lab result as a caution, say so
 - (MC-D) one request of the two was captured (the first capture attempt recorded a batch that failed to type); both were read in the Security log
 VERIFY LATER: none
+OWNER: yes 2026-11-27
