@@ -4,23 +4,251 @@
 
 Northstar's SOC lead wants evidence, not opinions. For one ATT&CK technique, she wants to see the attack work in a lab, the log lines it left, a detection that fires on those lines, a control that makes the same attack fail, and proof that the detection still sees the attempt once the control is on. She also wants to know what the control doesn't cover.
 
-You pick one pair from this elective: scheduled-task persistence (T1053.005, Lesson C.1), recovery deletion (T1490, Lesson C.2), credential dumping from LSASS (T1003.001, Lesson C.3), Kerberoasting (T1558.003, Lesson C.4, which needs the lab domain from Mission 11), data staging and exfiltration (T1074.001 and T1030, Lesson C.5, which needs a second lab VM as the receiver) or command and control beaconing over DNS (T1071.004, Lesson C.6, which needs the lab domain and a second lab VM). You run it end to end in your own isolated lab, the way the lessons did, and hand in a short purple-team report with the evidence behind every claim. Then you test one procedure for the same technique that the lesson didn't run, and report honestly whether your control and your detection hold against it.
+You pick one pair from this elective: scheduled-task persistence (T1053.005, Lesson C.1), recovery deletion (T1490, Lesson C.2), credential dumping from LSASS (T1003.001, Lesson C.3), Kerberoasting (T1558.003, Lesson C.4, which needs the lab domain from Mission 11), data staging and exfiltration (T1074.001 and T1030, Lesson C.5, which needs a second lab VM as the receiver) command and control beaconing over DNS (T1071.004, Lesson C.6, which needs the lab domain and a second lab VM) or lateral movement with remote services (T1021.002 and T1021.006, Lesson C.7, which needs the lab domain and a second Windows machine joined to it). You run it end to end in your own isolated lab, the way the lessons did, and hand in a short purple-team report with the evidence behind every claim. Then you test one procedure for the same technique that the lesson didn't run, and report honestly whether your control and your detection hold against it.
 
-This Mission is a draft: it has no checker script. Check your work gives the questions a reviewer asks, and the lessons' recorded outputs to compare with.
+A checker script, `missionC.py`, tells you whether your hand-in is complete and consistent: every file present, every expected event in your evidence or its absence explained, every part of the report there, no password left in a file. It reads your files as data and runs none of them. It cannot tell whether what you wrote is true. Check your work gives the questions a reviewer asks for that, and the lessons' recorded outputs to compare with.
 
 ## Before you start
 
-Complete the lesson for the pair you choose: [Persistence with scheduled tasks](lesson:persistence-with-scheduled-tasks), [Ransomware precursors: inhibiting recovery](lesson:ransomware-precursors-inhibiting-recovery), [Credential dumping from LSASS](lesson:credential-dumping-from-lsass), [Kerberoasting end to end](lesson:kerberoasting-end-to-end), [Data staging and exfiltration](lesson:data-staging-and-exfiltration) or [Command and control beaconing over DNS](lesson:command-and-control-beaconing-over-dns). The safe-run rules (isolated VM, snapshot first, read every test, revert afterwards) come from [Testing detections with adversary emulation](lesson:adversary-emulation), and Sysmon and `auditpol` from [Windows logging and Sysmon](lesson:windows-logging).
+Complete the lesson for the pair you choose: [Persistence with scheduled tasks](lesson:persistence-with-scheduled-tasks), [Ransomware precursors: inhibiting recovery](lesson:ransomware-precursors-inhibiting-recovery), [Credential dumping from LSASS](lesson:credential-dumping-from-lsass), [Kerberoasting end to end](lesson:kerberoasting-end-to-end), [Data staging and exfiltration](lesson:data-staging-and-exfiltration), [Command and control beaconing over DNS](lesson:command-and-control-beaconing-over-dns) or [Lateral movement with remote services](lesson:lateral-movement-with-remote-services). The safe-run rules (isolated VM, snapshot first, read every test, revert afterwards) come from [Testing detections with adversary emulation](lesson:adversary-emulation), and Sysmon and `auditpol` from [Windows logging and Sysmon](lesson:windows-logging).
 
-You need a Windows 11 lab VM with Sysmon, an ordinary user account and an administrator account, and Invoke-AtomicRedTeam installed as Lesson 15.5 shows. Take a snapshot after the install and disconnect the VM's network before you run anything. For C.5 and C.6 you also need a Linux VM on the same host-only network, and Zeek in WSL from Lesson 6.6 for the network view. For C.4 and C.6 you also need the Mission 11 domain controller, with both VMs snapshotted while powered off; an unactivated Windows Server evaluation shuts itself down after an hour once its first 10 days have passed, so plan the domain controller's part to fit in an hour. Plan about three hours. If you can't run a Windows VM, see the last section.
+You need a Windows 11 lab VM with Sysmon, an ordinary user account and an administrator account, and Invoke-AtomicRedTeam installed as Lesson 15.5 shows. Take a snapshot after the install and disconnect the VM's network before you run anything. For C.5 and C.6 you also need a Linux VM on the same host-only network, and Zeek in WSL from Lesson 6.6 for the network view. For C.4, C.6 and C.7 you also need the Mission 11 domain controller, with every VM snapshotted while powered off, and for C.7 a second Windows machine joined to the domain with an account that administers only that machine; an unactivated Windows Server evaluation shuts itself down after an hour once its first 10 days have passed, so plan the domain controller's part to fit in an hour. Plan about three hours. If you can't run a Windows VM, see the last section.
+
+Save the checker below as `missionC.py` in a folder of its own in your Linux home, such as `~/missionC`, and read it before you run it. `python3 missionC.py pairs` lists what each pair's hand-in must hold.
+
+**Linux**
+
+```python
+#!/usr/bin/env python3
+"""Mission C checker: is a purple-team hand-in complete and consistent? Standard library only; no network.
+It reads the files in a hand-in folder as data and runs none of them. It checks that the pieces the Mission
+asks for are present and agree with each other. It cannot check that what you wrote is true: only you, your
+evidence and a reviewer can do that, with the rubric in Check your work.
+  missionC.py pairs              list the pairs and what each one's hand-in must hold
+  missionC.py check PAIR FOLDER  check the hand-in in FOLDER for PAIR (C.1 to C.7)
+"""
+import argparse
+import csv
+import io
+import re
+import sys
+from pathlib import Path
+
+# One row per pair. To add a pair, add one row: techniques (ATT&CK IDs the report must name), events (event IDs
+# the lesson's run recorded: each must be in evidence.csv or its absence explained in the report), detection
+# (file names accepted for the detection), extra (other files the hand-in needs, as glob patterns).
+PAIRS = {
+    'C.1': {'title': 'Persistence with scheduled tasks', 'techniques': ['T1053.005'], 'events': ['1', '11', '4698', '8004'],
+            'detection': ['detect.ps1', 'detect.jq', 'detect.py'], 'extra': ['*.xml']},
+    'C.2': {'title': 'Ransomware precursors: inhibiting recovery', 'techniques': ['T1490'], 'events': ['1'],
+            'detection': ['detect.ps1', 'detect.jq', 'detect.py'], 'extra': []},
+    'C.3': {'title': 'Credential dumping from LSASS', 'techniques': ['T1003.001'], 'events': ['10'],
+            'detection': ['detect.ps1', 'detect.jq', 'detect.py'], 'extra': []},
+    'C.4': {'title': 'Kerberoasting end to end', 'techniques': ['T1558.003'], 'events': ['4769'],
+            'detection': ['detect.ps1', 'detect.jq', 'detect.py'], 'extra': []},
+    'C.5': {'title': 'Data staging and exfiltration', 'techniques': ['T1074.001', 'T1030'], 'events': ['1', '3'],
+            'detection': ['outbound.py', 'detect.ps1', 'detect.jq', 'detect.py'], 'extra': []},
+    'C.6': {'title': 'Command and control beaconing over DNS', 'techniques': ['T1071.004'], 'events': ['22'],
+            'detection': ['beacon.py', 'detect.ps1', 'detect.jq', 'detect.py'], 'extra': []},
+    'C.7': {'title': 'Lateral movement with remote services', 'techniques': ['T1021.002', 'T1021.006'],
+            'events': ['4624', '4648', '5140'], 'detection': ['lateral.py', 'detect.ps1', 'detect.jq', 'detect.py'], 'extra': []},
+}
+COLUMNS = ['time', 'event_id', 'user', 'integrity', 'detail', 'source', 'run']
+RUNS = {'attack', 'blocked', 'task6', 'quiet', 'recorded'}
+LIMITS = {'report.md': 60000, 'evidence.csv': 200000}
+DETECTION_LIMIT = 20000
+# What the report must cover (Mission tasks 2 to 7), each as words any one of which will do
+TOPICS = [('the attack and its effect', ['attack']),
+          ('the trail', ['trail', 'event']),
+          ('the detection', ['detection', 'detect']),
+          ('the control', ['control']),
+          ('task 6, a procedure the lesson did not run', ['task 6', 'second procedure', 'another procedure']),
+          ('what the control does not cover', ["doesn't cover", 'does not cover', 'not cover', 'limit', 'gap']),
+          ('the cleanup and revert', ['revert', 'restored', 'snapshot'])]
+ABSENT = ['missing', 'absent', 'not logged', 'no event', 'not recorded', 'none', 'was off', 'no auditing']
+PLACEHOLDER = re.compile(r'^[<\[(*{]|redacted|password|example|\*\*\*', re.I)
+SECRET = [re.compile(r'net\s+use\s+\S+\s+(\S+)\s+/u(?:ser)?:', re.I),
+          re.compile(r'(?:password|passwd|pwd)\s*[=:]\s*["\']?([^\s"\',;]+)', re.I)]
+
+
+class Problem(Exception):
+    pass
+
+
+def read(folder, name, limit):
+    """Read one hand-in file as text: a regular file directly in the folder, within its size limit, UTF-8."""
+    p = folder / name
+    if p.is_symlink():
+        raise Problem('%s is a link; hand in the file itself' % name)
+    if not p.is_file():
+        raise Problem('%s is missing' % name)
+    if p.stat().st_size > limit:
+        raise Problem('%s is over %d bytes' % (name, limit))
+    try:
+        return p.read_bytes().decode('utf-8')
+    except UnicodeDecodeError:
+        raise Problem('%s is not UTF-8 text' % name)
+
+
+def check(pair, folder):
+    spec, out, bad = PAIRS[pair], [], []
+
+    def ok(msg):
+        out.append('ok    ' + msg)
+
+    def fail(msg):
+        out.append('FAIL  ' + msg)
+        bad.append(msg)
+
+    texts = {}
+    # 1. The two files every hand-in has
+    for name in ('report.md', 'evidence.csv'):
+        try:
+            texts[name] = read(folder, name, LIMITS[name])
+            ok('%s is present (%d bytes)' % (name, len(texts[name].encode('utf-8'))))
+        except Problem as e:
+            fail(str(e))
+    # 2. The detection, as a file that is read, never run
+    found = [n for n in spec['detection'] if (folder / n).exists()]
+    if not found:
+        fail('no detection file; expected one of: ' + ', '.join(spec['detection']))
+    for name in found:
+        try:
+            texts[name] = read(folder, name, DETECTION_LIMIT)
+            if texts[name].strip():
+                ok('detection %s is present (read, not run)' % name)
+            else:
+                fail('detection %s is empty' % name)
+        except Problem as e:
+            fail(str(e))
+    report = texts.get('report.md', '')
+    low = report.lower()
+    # 3. evidence.csv: the columns, the runs, and whether this is a recorded-evidence hand-in
+    rows, recorded = [], False
+    if 'evidence.csv' in texts:
+        reader = csv.reader(io.StringIO(texts['evidence.csv']))
+        table = [r for r in reader if any(c.strip() for c in r)]
+        header = [c.strip().lower() for c in table[0]] if table else []
+        if header != COLUMNS:
+            fail('evidence.csv must start with the header line: ' + ','.join(COLUMNS))
+        else:
+            for n, r in enumerate(table[1:], 2):
+                if len(r) != len(COLUMNS):
+                    fail('evidence.csv line %d has %d columns, not %d' % (n, len(r), len(COLUMNS)))
+                    continue
+                row = dict(zip(COLUMNS, [c.strip() for c in r]))
+                if row['run'] not in RUNS:
+                    fail('evidence.csv line %d: run is %r; use one of %s' % (n, row['run'], ', '.join(sorted(RUNS))))
+                if not row['time'] or not row['event_id'] or not row['source']:
+                    fail('evidence.csv line %d: time, event_id and source may not be empty' % n)
+                rows.append(row)
+            runs = {r['run'] for r in rows}
+            recorded = 'recorded' in runs
+            if not rows:
+                fail('evidence.csv has no rows')
+            elif recorded and runs != {'recorded'}:
+                fail('evidence.csv mixes recorded rows with your own; a hand-in is one or the other')
+            elif recorded:
+                ok('evidence.csv: %d rows, all marked recorded' % len(rows))
+                if 'recorded run' not in low:
+                    fail('report.md must say plainly that it is written from a "recorded run", not your own')
+            else:
+                ok('evidence.csv: %d rows from runs: %s' % (len(rows), ', '.join(sorted(runs))))
+                for need, why in (('attack', 'task 2'), ('blocked', 'task 5'), ('task6', 'task 6')):
+                    if need not in runs:
+                        fail('no evidence row with run "%s" (%s)' % (need, why))
+    # 4. report.md: length, technique, the seven things it must cover
+    if report:
+        words = len(report.split())
+        if 250 <= words <= 1500:
+            ok('report.md is %d words' % words)
+        else:
+            fail('report.md is %d words; one to two pages is about 250 to 1500' % words)
+        for t in spec['techniques']:
+            if t.lower() not in low:
+                fail('report.md never names %s' % t)
+        missing = [label for label, words_ in TOPICS if not any(w in low for w in words_)]
+        if missing:
+            fail('report.md does not cover: ' + '; '.join(missing))
+        else:
+            ok('report.md names %s and covers all seven parts' % ' and '.join(spec['techniques']))
+        # 5. Every expected event is in the evidence, or the report says why it is not
+        have = {r['event_id'] for r in rows}
+        for ev in spec['events']:
+            if ev in have:
+                ok('event %s is in evidence.csv' % ev)
+                continue
+            explained = any(re.search(r'\b%s\b' % re.escape(ev), line) and any(a in line for a in ABSENT)
+                            for line in low.splitlines())
+            if explained:
+                ok('event %s is not in evidence.csv and the report explains its absence' % ev)
+            else:
+                fail('event %s is neither in evidence.csv nor explained as missing in report.md (task 3)' % ev)
+        # 6. Claims point at evidence: the report names at least one saved output per run
+        if not recorded:
+            for stem in ('attack', 'blocked', 'task6'):
+                files = sorted(p.name for p in folder.glob(stem + '*') if p.is_file())
+                if not files:
+                    fail('no saved output or screenshot whose name starts with "%s"' % stem)
+                elif not any(f.lower() in low for f in files):
+                    fail('report.md never refers to %s' % ' or '.join(files))
+                else:
+                    ok('report.md refers to a saved "%s" output' % stem)
+    # 7. Pair-specific files
+    if not recorded:
+        for pattern in spec['extra']:
+            if not any(p.is_file() for p in folder.glob(pattern)):
+                fail('this pair also needs a file matching %s' % pattern)
+            else:
+                ok('a file matching %s is present' % pattern)
+    # 8. Nothing that looks like a real password
+    for name, text in texts.items():
+        for rx in SECRET:
+            for m in rx.finditer(text):
+                if not PLACEHOLDER.search(m.group(1)):
+                    fail('%s may hold a password near "%s": replace it with <password>' % (name, m.group(0)[:30].split('\n')[0]))
+    return out, bad
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    sub.add_parser('pairs')
+    c = sub.add_parser('check')
+    c.add_argument('pair')
+    c.add_argument('folder')
+    a = ap.parse_args()
+    if a.cmd == 'pairs':
+        for k, s in PAIRS.items():
+            print('%s %s: report names %s; events %s; detection %s%s' % (
+                k, s['title'], ' and '.join(s['techniques']), ', '.join(s['events']), ' or '.join(s['detection']),
+                '; also ' + ', '.join(s['extra']) if s['extra'] else ''))
+        return
+    if a.pair not in PAIRS:
+        sys.exit('unknown pair %r: use one of %s' % (a.pair, ', '.join(PAIRS)))
+    folder = Path(a.folder)
+    if not folder.is_dir():
+        sys.exit('%s is not a folder' % a.folder)
+    out, bad = check(a.pair, folder)
+    print('Mission C check, pair %s (%s)' % (a.pair, PAIRS[a.pair]['title']))
+    print('\n'.join(out))
+    if bad:
+        print('NOT YET: %d thing(s) to fix. Nothing of yours was run.' % len(bad))
+        sys.exit(1)
+    print('PASS: the hand-in is complete and consistent. This does not say it is true: now score the rubric.')
+
+
+if __name__ == '__main__':
+    main()
+```
 
 ## Your tasks
 
 1. Choose your pair and read its atomic tests again: the commands, whether they need administrator rights, the prerequisites and the cleanup. Write down, before running anything, what you expect each test to do as your ordinary user and as an administrator.
-2. Take a snapshot. Run the attack the way the lesson did and confirm its effect yourself (`schtasks /query` or `Get-ScheduledTask` for C.1; `vssadmin list shadows` and `bcdedit /enum` for C.2; `Test-Path` on the dump file for C.3, deleting it at once if it exists; `klist` for C.4; the rebuilt file's hash on the receiver for C.5; the listener's output on the receiver for C.6). Don't trust the framework's exit code.
+2. Take a snapshot. Run the attack the way the lesson did and confirm its effect yourself (`schtasks /query` or `Get-ScheduledTask` for C.1; `vssadmin list shadows` and `bcdedit /enum` for C.2; `Test-Path` on the dump file for C.3, deleting it at once if it exists; `klist` for C.4; the rebuilt file's hash on the receiver for C.5; the listener's output on the receiver for C.6; `whoami` and `hostname` printed from the other machine and the file you copied there for C.7). Don't trust the framework's exit code.
 3. Find the trail. Record every relevant event in a table: time, event ID, user, integrity level, command line or task name, and which program wrote it. If an event you expected is missing, find out why (an audit policy, a log that's off, a Sysmon configuration that doesn't collect it) and say so.
 4. Write the detection and show it firing on your run. Keep its allowlist or filter as narrow as you can, and run it once more over a period with no attack to see what it says when nothing happened.
-5. Apply the control. Test it before enforcing it where you can (`Test-AppLockerPolicy` for C.1; `whoami /groups` for the account in C.2; for C.3 read `RunAsPPL` and WinInit event 12 first, because the control may already be on; for C.4 the inventory of user accounts with SPNs; for C.5 a list of what the VM legitimately sends, so the allow list keeps it; for C.6 a check that no legitimate client uses the domain you block), then run the same attack again and record the failure and the evidence the control left.
+5. Apply the control. Test it before enforcing it where you can (`Test-AppLockerPolicy` for C.1; `whoami /groups` for the account in C.2; for C.3 read `RunAsPPL` and WinInit event 12 first, because the control may already be on; for C.4 the inventory of user accounts with SPNs; for C.5 a list of what the VM legitimately sends, so the allow list keeps it; for C.6 a check that no legitimate client uses the domain you block; for C.7 the list of hosts that really administer the server, the network profile in force and every firewall rule for the port), then run the same attack again and record the failure and the evidence the control left.
 6. Run one procedure for the same technique that the lesson didn't: another atomic test in the same file, or another built-in way to do the same thing, read first and run only in the VM. Record whether the control stopped it and whether the detection saw it.
 7. Clean up with the tests' cleanup commands, then revert the VM to the snapshot you took in task 2, and note that you did.
 
@@ -29,20 +257,30 @@ You need a Windows 11 lab VM with Sysmon, an ordinary user account and an admini
 Put these in `06_My_Work/C_Attack_and_defense_pairs`:
 
 - `report.md`, one to two pages: the technique and procedures you ran, what the attack did, the trail, the detection, the control, task 6's result, what the control doesn't cover, and the revert.
-- `evidence.csv`: the table from task 3, with one row per event and a column saying which run it came from.
-- Your detection as a file (`detect.ps1`, or `outbound.py` or `beacon.py` for C.5 and C.6), and for C.1 the AppLocker policy file you applied.
-- Screenshots or saved console output for the attack, the blocked attack and task 6, named so the report can refer to them.
+- `evidence.csv`: the table from task 3, one row per event. Its first line is exactly `time,event_id,user,integrity,detail,source,run`. `detail` is the command line, task name or share; `source` is the log that wrote the event; `run` is `attack`, `blocked`, `task6` or `quiet`. Put quotes around a field that holds a comma.
+- Your detection as a file (`detect.ps1`, `detect.jq` or `detect.py`, or `outbound.py`, `beacon.py` or `lateral.py` for C.5, C.6 and C.7), and for C.1 the AppLocker policy file you applied, as an `.xml` file.
+- Screenshots or saved console output for the attack, the blocked attack and task 6, with names that start `attack`, `blocked` and `task6` (for example `attack-1.png`), and the report naming at least one of each.
 
-Every value must come from your own VM. Where you couldn't observe something, the report says so instead of filling it in.
+Every value must come from your own VM. Where you couldn't observe something, the report says so instead of filling it in. Replace any password that appears in a command line with `<password>` before you save it: Lesson C.7 shows how one ends up in a log.
 
 **Portfolio record.** When this Mission is finished, copy `report.md`, `evidence.csv` and your detection to a folder named `module-C` in your portfolio repository (Lesson 28.3), with a `README.md` saying what it is, how to reproduce it in a lab VM, and what it doesn't show. Publish the report and the detection, not the atomic test files or anything that could work as attack tooling, and check that no real name, password or key appears anywhere.
 
 ## Check your work
 
-1. Compare your run with the lesson's recorded outputs. The shape should match: for C.1, the task created as an ordinary user, Sysmon Event ID 1 and 11, a 4698 only after the audit policy is on, then "This program is blocked by group policy" and 8004 events after the policy; for C.2, the shadow copy gone and recovery off as administrator, then permission errors as the ordinary user, with RULE3 matching both; for C.3, refusals from AMSI, Defender and LSA protection, no Event ID 10 for a refused attempt, and the SAM hives saved with LSA protection on; for C.4, one RC4 ticket among AES ones, one alert for the sweep, a failed request after the control, and no alert for a single AES request; for C.5, a rebuilt file with the staged file's hash, no Event ID 11 for the zip, one `outbound.py` line, then one firewall drop per chunk after the policy; for C.6, every query reaching the receiver from the domain controller's address, Event ID 22 with status 9002 and then 9005 after the policy, and one `BEACON` line. Times, IDs and counts will differ.
-2. Read your report as the SOC lead would. Every claim about what happened points to a row in `evidence.csv` or a screenshot; every "blocked" has the blocked output beside it; task 6 says plainly whether the control held.
-3. Run your detection over a quiet period and write down how many alerts it raised. If it alerts on routine administration, narrow it and say how.
-4. Self-assessment rubric. Score each line 0, 1 or 2, then ask someone who hasn't seen your run to read the report and tell you what they'd question first:
+1. Run the checker on your hand-in folder, with your pair's number, from the folder that holds `missionC.py`. From WSL, your Windows `06_My_Work` folder is under `/mnt/c/`; put its path in quotes if it holds spaces:
+
+    **Linux**
+
+    ```bash
+    # Check the hand-in for pair C.7 in the folder named hand-in (use your own pair and path)
+    python3 missionC.py check C.7 hand-in
+    ```
+
+    It prints one line per check and ends with `PASS` or `NOT YET` and the number of things to fix. A `FAIL` line says what is missing, never what the answer should be. For an event your run did not produce, either find it or say in `report.md` why it is missing, on a line that names the event ID. `PASS` means complete and consistent, not correct: the next steps are still yours.
+2. Compare your run with the lesson's recorded outputs. The shape should match: for C.1, the task created as an ordinary user, Sysmon Event ID 1 and 11, a 4698 only after the audit policy is on, then "This program is blocked by group policy" and 8004 events after the policy; for C.2, the shadow copy gone and recovery off as administrator, then permission errors as the ordinary user, with RULE3 matching both; for C.3, refusals from AMSI, Defender and LSA protection, no Event ID 10 for a refused attempt, and the SAM hives saved with LSA protection on; for C.4, one RC4 ticket among AES ones, one alert for the sweep, a failed request after the control, and no alert for a single AES request; for C.5, a rebuilt file with the staged file's hash, no Event ID 11 for the zip, one `outbound.py` line, then one firewall drop per chunk after the policy; for C.6, every query reaching the receiver from the domain controller's address, Event ID 22 with status 9002 and then 9005 after the policy, and one `BEACON` line; for C.7, refusals as the ordinary user, elevated type 3 logons from the workstation's address, no 5140 until auditing is on and the connection is new, a timeout with `DROP` lines after the firewall scope, error 67 after the administrative shares are removed, and success from the admin host. Times, IDs and counts will differ.
+3. Read your report as the SOC lead would. Every claim about what happened points to a row in `evidence.csv` or a screenshot; every "blocked" has the blocked output beside it; task 6 says plainly whether the control held.
+4. Run your detection over a quiet period and write down how many alerts it raised. If it alerts on routine administration, narrow it and say how.
+5. Self-assessment rubric. Score each line 0, 1 or 2, then ask someone who hasn't seen your run to read the report and tell you what they'd question first:
    - The attack's effect was confirmed directly, not from the framework's summary.
    - Every expected event is present, or its absence is explained.
    - The detection names who, what and when, and its allowlist is justified.
@@ -52,4 +290,4 @@ Every value must come from your own VM. Where you couldn't observe something, th
 
 ## If your computer can't run a VM
 
-Work from the recorded evidence instead. Use the lessons' worked-example outputs and the Try it data files (`~/mClab/tasks`, `~/mClab/recovery`, `~/mClab/lsass`, `~/mClab/roast`, `~/mClab/exfil` or `~/mClab/beacon`) as your evidence, and write `report.md` and `evidence.csv` from them, marking every row "recorded run, November 26, 2026" rather than your own. For task 4, write the detection as the lesson's `jq` filter (or, for C.3 Part 1, C.5 and C.6, its Python script) and show its output on the data files. For task 6, use Try it Part 2 of the lesson you chose, which tests procedures the lab didn't run, and say what you would need to confirm in a VM. A reviewer should be able to tell at a glance that nothing in the report was observed by you.
+Work from the recorded evidence instead. Use the lessons' worked-example outputs and the Try it data files (`~/mClab/tasks`, `~/mClab/recovery`, `~/mClab/lsass`, `~/mClab/roast`, `~/mClab/exfil`, `~/mClab/beacon` or `~/mClab/lateral`) as your evidence, and write `report.md` and `evidence.csv` from them, with `recorded` in every row's `run` column and the words "recorded run, November 26, 2026" in the report. The checker then stops asking for screenshots and for C.1's policy file. For task 4, write the detection as the lesson's `jq` filter (or, for C.3 Part 1, C.5, C.6 and C.7, its Python script) and show its output on the data files. For task 6, use Try it Part 2 of the lesson you chose, which tests procedures the lab didn't run, and say what you would need to confirm in a VM. A reviewer should be able to tell at a glance that nothing in the report was observed by you.

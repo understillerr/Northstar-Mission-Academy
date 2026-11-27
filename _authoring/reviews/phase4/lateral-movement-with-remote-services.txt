@@ -1,0 +1,32 @@
+REVIEW RECORD lateral-movement-with-remote-services (Lesson C.7, Lateral movement with remote services)
+DATE: 2026-11-26
+CHECK 1: PASS facts sourced in this chat: ATT&CK v20.1 STIX (enterprise-attack.json 539a843a7b53ed97..., collection 20.1) T1021 v1.6, T1021.002 v1.3, T1021.006 v1.2 and their mitigations (M1037, M1035, M1030, M1026); Atomic Red Team master T1021.002.yaml (sha256 85b7052fc180f8dc..., the same hash as the VM's copy) and T1021.006.yaml (160ca944d7a05f82...); Microsoft Learn (WebFetch summaries): events 4624 (logon type 3, Source Network Address, Elevated Token), 4648, 4672, 5140 (the page gives both "every time" and "once per session"), Enable-PSRemoting (remoting on by default on Windows Server; public rule limited to the local subnet), "How to remove administrative shares in Windows" (AutoShareServer, restart the Server service, not IPC$ or manual shares, "generally ... don't modify"), BCDEdit /set (hypervisorlaunchtype Off|Auto, restart, BitLocker and Secure Boot note). Lessons 12.6 (lateral movement paragraph), 7.5 (4624 and logon types) and 1.7 (NEM) read for the recap.
+CHECK 2: PASS lab run November 26, 2026: NSLAB-SRV01 built (Windows Server 2025 Standard Evaluation 24H2 build 26100, joined, srvadmin local admin, Sysmon v15.22, Reports share) 22:16 to 22:54 Phoenix; pair run 23:03 to 23:27 Phoenix inside DC01's hour. As jlee: C$ "Access is denied", WinRM AccessDenied; with srvadmin's credential T1021.002 test 1 Exit code 0, file copied, Invoke-Command returned nslab\srvadmin and NSLAB-SRV01. Server: six 4624 type 3 Kerberos %%1842 from 192.168.56.109, six 4672, wsmprovhost.exe children, 5140 count 0 (File Share No Auditing), still 0 after auditing on (mapping still connected), 1 after reconnect (\\*\C$). Workstation: 4648 jlee as srvadmin to NSLAB-SRV01, Sysmon Event 3 to 5985 x12 and 445 x1, net use command line with the password. Control 1 (scope WINRM-HTTP-In-TCP) did nothing: profile Public, WINRM-HTTP-In-TCP-PUBLIC LocalSubnet; both scoped: WinRMOperationTimeout, 5 DROP lines. Control 2 AutoShareServer 0: System error 67, Exit code 2; Reports still readable. From DC01 the credential still worked. Detection: ALERT srvadmin .109 count=23, ALERT Administrator .109 count=1, ok srvadmin .10 count=6. Evidence: phase5-s4d-backup/run (RUN-NOTES.txt, shots s00 to s32, w00 to w29, d00 to d23, cmds, pcap/c7-srv01.pcap b9ee00e24394694a...).
+CHECK 3: PASS Try it Parts 1 and 2 run on the device VM (python3; lateral.py, fw.py); outputs pasted into the lesson. Part 1's eight sample rows are made up and marked sample.
+CHECK 4: OPEN not yet read in the app or printed; pictures none; minutes 120 is an estimate.
+CHECK 5: OPEN Mission C has a checker since P5-S4D (tools/lab/setup-mission-C.py, embedded in mission.md, 29 tests in tools/lab/test-mission-C.py; it checks completeness and consistency of the hand-in, not truth); C.7 added to the pair choices; the Mission has not been walked end to end as a learner for this pair, and it stays a draft until AiTM (S4E) lands.
+CHECK 6: OPEN not yet checked against REVIEW-CHECKLIST rows; lesson is new in Phase 5.
+FIXES:
+- new lesson and quiz written this chat; before the copy: sixth common mistake removed (the rule allows three to five); "as Lesson 6.1 showed" for drop logging corrected to Lesson C.5; trimmed outputs marked as trimmed; the detection's first and last times left out of the lesson because SRV01's clock changed mid-session.
+SOURCES:
+- https://attack.mitre.org/techniques/T1021/ , /002/ , /006/ (v20.1 STIX, local extract phase5-s4d-backup/src/attack-T1021-extract.txt)
+- https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1021.002/T1021.002.yaml and T1021.006/T1021.006.yaml (curl, cloud workspace)
+- https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624 , event-4648 , event-4672 , event-5140 (WebFetch)
+- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/enable-psremoting (WebFetch)
+- https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/remove-administrative-shares (WebFetch)
+- https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set (WebFetch)
+- run: phase5-s4d-backup/run/shots, cmds, RUN-NOTES.txt
+FOR OWNER:
+- read the lesson in the app (its first control fails; that was not planned: the Public-profile gap was found live in the run; say if the story reads clearly)
+- the lab now has a third VM, NSLAB-SRV01, and a domain account srvadmin (its password is yours; it is in no file); all three VMs sit at snapshot p5s4d-srv-ready
+- the optional hypervisor note in "Before you start" (bcdedit ... auto) is new course text for a step the course never taught; say whether C.3 to C.6 should carry the same note
+VERIFY LATER:
+- why SRV01's network read Public in hour 2 (it was started before DC01; DomainAuthenticated in hour 1): the lesson states both facts but the cause was not tested by restarting it with the DC up
+- SRV01's clock: Phoenix time at install, one hour behind at 21:43 (per its own log), 23:11 for run 1, then 22:1x; never explained; the lesson only says the VMs' clocks differed
+- %%1842 as the stored form of Elevated Token "Yes": seen on every elevated logon in the run and in Microsoft's sample XML, but the page does not define the code
+- "once per session" for 5140 rests on one lab observation and one of the page's two sentences
+- wsmprovhost.exe is described only by what the run showed (parent svchost.exe, -Embedding, parent of the remote commands); no Microsoft page was opened for it
+- no failed-5140 or other event was read for the refused C$ connection after AutoShareServer 0; DCOM (T1021.003) and RDP (T1021.001) were not tried
+- the 4648 total was not counted (rows scrolled); the lesson quotes two rows
+- Microsoft pages were read through WebFetch summaries, not the raw pages
+- evidence is screenshots, not console transcripts; Assistant typed every VM command

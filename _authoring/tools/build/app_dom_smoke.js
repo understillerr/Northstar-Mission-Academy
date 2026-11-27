@@ -37,7 +37,7 @@ vc.on('error', e => errs.push('console.error: ' + e));
   if (docLink) { docLink.click(); await new Promise(r => setTimeout(r, 30)); }
   R.push(['in-lesson doc link routes inside the app', !!docLink && /^#(lesson|module|mission|doc)\//.test(w.location.hash)]);
   await go('#home');
-  R.push(['roadmap counts the read lesson', /1 \/ 197/.test(txt())]);
+  R.push(['roadmap counts the read lesson', /1 \/ 198/.test(txt())]);
   await go('#glossary');
   const box = d.querySelector('[data-filter="glossary"]'); box.value = 'phishing'; box.dispatchEvent(new w.Event('input', { bubbles: true }));
   const vis = [...d.querySelectorAll('.gterm')].filter(x => !x.hidden).length;

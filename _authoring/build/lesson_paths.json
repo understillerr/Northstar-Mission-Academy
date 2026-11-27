@@ -401,6 +401,10 @@
     "current": "08_Lessons/24_Containers_and_Kubernetes/24-04_kubernetes-security.html",
     "previous": []
   },
+  "lateral-movement-with-remote-services": {
+    "current": "08_Lessons/C_Attack_and_defense_pairs/C-07_lateral-movement-with-remote-services.html",
+    "previous": []
+  },
   "law-and-ethics": {
     "current": "08_Lessons/01_Security_orientation/01-04_law-and-ethics.html",
     "previous": []

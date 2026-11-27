@@ -394,4 +394,4 @@ Previous: [Data staging and exfiltration](C-05_data-staging-and-exfiltration.md)
 
 [Elective C overview](00_Module_overview.md)
 
-Next: [Mission C](99_Mission.md)
+Next: [Lateral movement with remote services](C-07_lateral-movement-with-remote-services.md) (Lesson C.7)

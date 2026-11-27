@@ -3159,6 +3159,24 @@
      ],
      "number": "C.6",
      "file_id": "C-06"
+    },
+    {
+     "slug": "lateral-movement-with-remote-services",
+     "title": "Lateral movement with remote services",
+     "cards": [],
+     "new": [
+      "Moving to a server with a stolen credential and the trail on both machines",
+      "Detecting admin logons from the wrong host and narrowing where they work"
+     ],
+     "uses": [
+      "attack-progression",
+      "ad-attacks",
+      "windows-logging",
+      "firewalls",
+      "adversary-emulation"
+     ],
+     "number": "C.7",
+     "file_id": "C-07"
     }
    ]
   }

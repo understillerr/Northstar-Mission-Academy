@@ -1,0 +1,143 @@
+{
+ "lesson": "lateral-movement-with-remote-services",
+ "sections": {
+  "Moving to a server with a stolen credential and the trail on both machines": [
+   {
+    "type": "choice",
+    "prompt": "What let jlee's session map C$ and run commands on the server?",
+    "options": [
+     "A Defender exclusion",
+     "srvadmin's password",
+     "A new exploit for SMB",
+     "jlee's own group rights"
+    ],
+    "answer": 1,
+    "explanation": "The same commands were refused as jlee and worked once they presented the administrator's credential."
+   },
+   {
+    "type": "choice",
+    "prompt": "On the server, which process started whoami.exe during the WinRM session?",
+    "options": [
+     "wsmprovhost.exe",
+     "powershell.exe",
+     "services.exe",
+     "explorer.exe"
+    ],
+    "answer": 0,
+    "explanation": "Sysmon showed whoami.exe and HOSTNAME.EXE as children of wsmprovhost.exe, running as NSLAB\\srvadmin."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which Security event ID on the workstation records a logon attempted with explicit credentials?",
+    "accepted": [
+     "4648",
+     "event 4648"
+    ],
+    "explanation": "Event 4648 named jlee's powershell.exe, the account srvadmin and the target server NSLAB-SRV01."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why was there no event 5140 on the second run, after auditing was on?",
+    "options": [
+     "The log had filled up",
+     "Sysmon filtered it out",
+     "C$ was still connected",
+     "5140 needs a restart"
+    ],
+    "answer": 2,
+    "explanation": "The mapping from the first run was still open, and the event was written once per session; it appeared after a new connection."
+   }
+  ],
+  "Detecting admin logons from the wrong host and narrowing where they work": [
+   {
+    "type": "choice",
+    "prompt": "Which logons does the lesson's detection alert on?",
+    "options": [
+     "Any type 3 logon at all",
+     "Failed logons by admins",
+     "Console logons at night",
+     "Elevated type 3, non-admin host"
+    ],
+    "answer": 3,
+    "explanation": "Event 4624, type 3, elevated token, not a computer account, from an address outside the admin-host list."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why did scoping WINRM-HTTP-In-TCP change nothing at first?",
+    "options": [
+     "The network was on Public",
+     "The rule was disabled",
+     "WinRM ignores firewalls",
+     "The address was mistyped"
+    ],
+    "answer": 0,
+    "explanation": "On the Public profile a second rule, WINRM-HTTP-In-TCP-PUBLIC, allowed the local subnet."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which registry value, set to 0, stops a server creating C$ and ADMIN$?",
+    "accepted": [
+     "AutoShareServer",
+     "the AutoShareServer value"
+    ],
+    "explanation": "Microsoft's article gives AutoShareServer under LanmanServer\\Parameters, followed by a restart of the Server service."
+   },
+   {
+    "type": "choice",
+    "prompt": "After both controls, what did the same credential do from the admin host?",
+    "options": [
+     "It timed out on port 5985",
+     "It ran commands as srvadmin",
+     "It was refused by Kerberos",
+     "It raised an ALERT line"
+    ],
+    "answer": 1,
+    "explanation": "The control narrows where the credential works; from the allowed host it still works and the detection prints ok."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Find the administrator who signed in from the wrong place": [
+   {
+    "type": "fill",
+    "prompt": "How many ALERT lines does lateral.py print for the Part 1 file?",
+    "accepted": [
+     "2",
+     "two"
+    ],
+    "explanation": "One for srvadmin and one for Administrator, both from 192.168.56.109."
+   },
+   {
+    "type": "self",
+    "prompt": "Which five records were skipped, and by which test?",
+    "expected": "Two jlee logons (not elevated), NSLAB-WS07$ (computer account), the type 2 logon, and the 4672 record (not a 4624).",
+    "explanation": "Every filter in the detector removes a kind of logon that is normal on a server."
+   }
+  ],
+  "Part 2: Why the first control did nothing": [
+   {
+    "type": "fill",
+    "prompt": "In state 2, which profile still lets 192.168.56.109 reach WinRM?",
+    "accepted": [
+     "Public",
+     "the Public profile"
+    ],
+    "explanation": "WINRM-HTTP-In-TCP-PUBLIC still allows the local subnet there."
+   },
+   {
+    "type": "self",
+    "prompt": "Would state 2 have looked like it worked on the Domain profile, and what does that teach?",
+    "expected": "Yes; the gap would have waited for the next start on Public. Test a control under every condition its rules depend on.",
+    "explanation": "A control tested once is tested under one set of conditions."
+   }
+  ],
+  "Part 3: Run the pair yourself": [
+   {
+    "type": "self",
+    "prompt": "Did you see refusals as the ordinary user, elevated type 3 logons from the workstation, a timeout with DROP lines, error 67, and success from the admin host?",
+    "expected": "Yes, with your own names, times and addresses.",
+    "explanation": "The shape matters, not the numbers."
+   }
+  ]
+ }
+}

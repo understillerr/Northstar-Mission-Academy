@@ -373,6 +373,9 @@ MISSIONS = [
    L('Data staging and exfiltration', [], ['Staging data and sending it out as an attacker and the trail it leaves', 'Detecting exfiltration and blocking it with egress rules'], ['09.06', '04.14', '05.05', '12.12', '11.08']),
    L('Command and control beaconing over DNS', [], ['Beaconing over DNS as an attacker and what the resolver passes on', 'Detecting a steady beacon and refusing its domain at the resolver'], ['09.06', '21.03', '04.07', '04.19', '11.08']),
   ]),
+  ('Moving through the network', [
+   L('Lateral movement with remote services', [], ['Moving to a server with a stolen credential and the trail on both machines', 'Detecting admin logons from the wrong host and narrowing where they work'], ['09.06', '08.15', '05.05', '04.14', '11.08']),
+  ]),
  ]),
 ]
 

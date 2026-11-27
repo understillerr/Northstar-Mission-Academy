@@ -10,6 +10,7 @@ Part: Electives · Level: Intermediate
 4. [Lesson C.4: Kerberoasting end to end](C-04_kerberoasting-end-to-end.md)
 5. [Lesson C.5: Data staging and exfiltration](C-05_data-staging-and-exfiltration.md)
 6. [Lesson C.6: Command and control beaconing over DNS](C-06_command-and-control-beaconing-over-dns.md)
+7. [Lesson C.7: Lateral movement with remote services](C-07_lateral-movement-with-remote-services.md)
 
 ## Mission C
 
