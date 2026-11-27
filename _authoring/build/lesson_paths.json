@@ -655,6 +655,10 @@
     "current": "08_Lessons/05_Core_network_services/05-07_service-identification.html",
     "previous": []
   },
+  "session-replay-past-mfa": {
+    "current": "08_Lessons/C_Attack_and_defense_pairs/C-08_session-replay-past-mfa.html",
+    "previous": []
+  },
   "session-theft": {
     "current": "08_Lessons/12_Threats_attacks_and_threat_modeling/12-03_session-theft.html",
     "previous": []

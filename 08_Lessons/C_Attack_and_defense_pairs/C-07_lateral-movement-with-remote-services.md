@@ -559,4 +559,4 @@ Previous: [Command and control beaconing over DNS](C-06_command-and-control-beac
 
 [Elective C overview](00_Module_overview.md)
 
-Next: [Mission C](99_Mission.md)
+Next: [Session replay past MFA](C-08_session-replay-past-mfa.md) (Lesson C.8)

@@ -376,6 +376,9 @@ MISSIONS = [
   ('Moving through the network', [
    L('Lateral movement with remote services', [], ['Moving to a server with a stolen credential and the trail on both machines', 'Detecting admin logons from the wrong host and narrowing where they work'], ['09.06', '08.15', '05.05', '04.14', '11.08']),
   ]),
+  ('Identity and sessions', [
+   L('Session replay past MFA', [], ['Replaying a copied session cookie and the trail in the identity provider', 'Detecting a session used from two addresses and ending it'], ['09.03', '08.03', '08.06', '08.02', '11.04']),
+  ]),
  ]),
 ]
 

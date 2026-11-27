@@ -1,0 +1,143 @@
+{
+ "lesson": "session-replay-past-mfa",
+ "sections": {
+  "Replaying a copied session cookie and the trail in the identity provider": [
+   {
+    "type": "choice",
+    "prompt": "What did the attacker's machine send to get a login code from the identity provider?",
+    "options": [
+     "jlee's password and a code",
+     "A forged ID token",
+     "The copied identity cookie",
+     "A guessed session ID"
+    ],
+    "answer": 2,
+    "explanation": "The request carried only the copied KEYCLOAK_IDENTITY cookie. No password and no TOTP code was sent."
+   },
+   {
+    "type": "choice",
+    "prompt": "After the replay, what did jlee's session list show?",
+    "options": [
+     "Only jlee's own address",
+     "Both addresses, in order",
+     "Only the attacker's address",
+     "No sessions at all"
+    ],
+    "answer": 0,
+    "explanation": "Both the administrator's view and jlee's own list showed one session from 192.168.56.109 with Edge. Only the saved events showed 192.168.56.20."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which event type did the identity provider save when it issued a login code for the replayed cookie?",
+    "accepted": [
+     "LOGIN",
+     "a LOGIN event"
+    ],
+    "explanation": "The replay produced LOGIN and then CODE_TO_TOKEN events with jlee's session ID and the attacker's address."
+   },
+   {
+    "type": "choice",
+    "prompt": "What was missing from the decoded identity cookie?",
+    "options": [
+     "The user's ID",
+     "The session's ID",
+     "An expiry time",
+     "Any address or device"
+    ],
+    "answer": 3,
+    "explanation": "It held sub, sid, iat and exp, and nothing that names an address, a browser or a device."
+   }
+  ],
+  "Detecting a session used from two addresses and ending it": [
+   {
+    "type": "choice",
+    "prompt": "Why did version 1 of the detector raise a false alert?",
+    "options": [
+     "The clocks disagreed",
+     "Ordinary sign-ins lacked the field",
+     "The session ID had changed",
+     "Events were not being saved"
+    ],
+    "answer": 1,
+    "explanation": "It needed credential_type on the sign-in, and two ordinary password-and-code sign-ins did not carry it."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why did the refused cookie work again at 17:59:11?",
+    "options": [
+     "A new cookie was copied",
+     "The server was restarted",
+     "jlee signed in again",
+     "The maximum was raised again"
+    ],
+    "answer": 3,
+    "explanation": "The session had not been deleted. When the maximum went back to 36,000 seconds, the stored session passed the age test again."
+   },
+   {
+    "type": "fill",
+    "prompt": "For how many seconds after the revocation did the offline check say the attacker's access token was still good?",
+    "accepted": [
+     "293",
+     "293 seconds"
+    ],
+    "explanation": "The token was issued 5 seconds before the revocation with a 300-second lifetime; revocation does not reach tokens already issued."
+   },
+   {
+    "type": "choice",
+    "prompt": "At the lookalike name, what let jlee in after the security key was refused?",
+    "options": [
+     "The phone code fallback",
+     "A second security key",
+     "The copied cookie",
+     "An admin override"
+    ],
+    "answer": 0,
+    "explanation": "\"Try Another Way\" offered the authenticator app, and the code worked on the lookalike name."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Find the session that was in two places": [
+   {
+    "type": "fill",
+    "prompt": "How many ALERT lines does replay.py print for the Part 1 file?",
+    "accepted": [
+     "2",
+     "two"
+    ],
+    "explanation": "One for session GG9LtAMe from 192.168.56.20 and one for the made-up session s-7c21 from 172.16.40.9."
+   },
+   {
+    "type": "self",
+    "prompt": "What is different about the two alerts, and what would you check before revoking s-7c21?",
+    "expected": "The first alternates between two machines on one network within minutes; the second is one address change with no return, as a laptop changing networks would be. Check whether its owner moved networks at 19:41.",
+    "explanation": "An address change is a tripwire, not a verdict."
+   }
+  ],
+  "Part 2: Expired is not deleted": [
+   {
+    "type": "fill",
+    "prompt": "With PURGE_ON_EXPIRY set to True, how many of the model's cookie lines say REFUSED?",
+    "accepted": [
+     "4",
+     "four"
+    ],
+    "explanation": "17:56:19, 17:59:11, 18:01:46 and 18:01:51. With False, only the first and the last are refused."
+   },
+   {
+    "type": "self",
+    "prompt": "How would you find out whether your identity provider deletes a session when it expires?",
+    "expected": "Shorten the maximum, let a test session run past it, raise the maximum again and present the old cookie.",
+    "explanation": "That is the test the lab ran by accident."
+   }
+  ],
+  "Part 3: Run the pair yourself": [
+   {
+    "type": "self",
+    "prompt": "Did you see a code issued for the cookie, one session ID from two addresses in the events, a refusal past the maximum, acceptance after raising it, and a refusal after revocation while the offline check still accepted?",
+    "expected": "Yes, with your own names, times, IDs and addresses.",
+    "explanation": "The shape matters, not the numbers."
+   }
+  ]
+ }
+}

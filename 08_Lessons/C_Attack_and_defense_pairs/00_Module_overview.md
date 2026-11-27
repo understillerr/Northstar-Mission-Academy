@@ -11,6 +11,7 @@ Part: Electives · Level: Intermediate
 5. [Lesson C.5: Data staging and exfiltration](C-05_data-staging-and-exfiltration.md)
 6. [Lesson C.6: Command and control beaconing over DNS](C-06_command-and-control-beaconing-over-dns.md)
 7. [Lesson C.7: Lateral movement with remote services](C-07_lateral-movement-with-remote-services.md)
+8. [Lesson C.8: Session replay past MFA](C-08_session-replay-past-mfa.md)
 
 ## Mission C
 

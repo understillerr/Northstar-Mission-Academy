@@ -3177,6 +3177,24 @@
      ],
      "number": "C.7",
      "file_id": "C-07"
+    },
+    {
+     "slug": "session-replay-past-mfa",
+     "title": "Session replay past MFA",
+     "cards": [],
+     "new": [
+      "Replaying a copied session cookie and the trail in the identity provider",
+      "Detecting a session used from two addresses and ending it"
+     ],
+     "uses": [
+      "session-theft",
+      "sessions",
+      "tokens",
+      "authentication",
+      "event-search"
+     ],
+     "number": "C.8",
+     "file_id": "C-08"
     }
    ]
   }
