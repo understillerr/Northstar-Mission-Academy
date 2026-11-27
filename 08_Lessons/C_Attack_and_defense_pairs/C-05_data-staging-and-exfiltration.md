@@ -99,7 +99,7 @@ Sixteen posts, fifteen of 1,368 bytes and one of 460, all within one second, fro
 
 ### Worked example: the trail on the endpoint and the wire
 
-The first attempt at this check ran as jlee and returned nothing at all, not even a count; `-ErrorAction SilentlyContinue` had hidden whatever stopped it. The same command as an administrator, over the 15 minutes around the run:
+The first attempt at this check ran as jlee and returned nothing at all, not even a count; `-ErrorAction SilentlyContinue` had hidden whatever stopped it. Run again without that option in a later session, the command failed for jlee with `Attempted to perform an unauthorized operation.`: an ordinary user may not read the Sysmon log. The same command as an administrator, over the 15 minutes around the run:
 
 **Windows PowerShell**
 

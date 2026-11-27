@@ -390,7 +390,7 @@ Do: in a snapshotted Windows 11 lab VM with Sysmon and Invoke-AtomicRedTeam inst
 
 Expected: the same shape as the lesson: success, then "blocked by group policy" with 8004 events, then `Updater` created anyway and both tasks in the detection's output. Your times, SIDs and counts will differ.
 
-If it differs: if `Invoke-AtomicTest` isn't found, the execution policy line from Lesson 15.5 wasn't run in this window. If the block doesn't happen, check that `AppIDSvc` is Running and that `Test-AppLockerPolicy` says `DeniedByDefault` for your user.
+If it differs: if `Invoke-AtomicTest` isn't found, the execution policy line from Lesson 15.5 wasn't run in this window. If the block doesn't happen, check that `AppIDSvc` is Running and that `Test-AppLockerPolicy` says `DeniedByDefault` for your user. `Test-AppLockerPolicy -User` with a domain account needs the domain controller running: with it off, the cmdlet failed with `The specified domain either does not exist or could not be contacted`. In that later session, with the domain controller off, the policy was set and was never enforced, through two restarts and with the service set to start automatically; the lab has not found out why, so run this pair with the domain controller on.
 
 ## Summary
 

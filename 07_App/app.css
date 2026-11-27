@@ -167,6 +167,7 @@ table.progress td:last-child { width: 30%; }
   .topbar, .mainnav, .chips, .pager, footer, .status { display: none; }
   .card { box-shadow: none; break-inside: avoid-page; }
   .card.answers details { display: block; }
+  pre { white-space: pre-wrap; overflow: visible; } /* print: long commands wrap between words instead of being cut at the box edge (N1 holds: no word is cut) */
 }
 
 /* S3: lesson notes, Mission attempts, hand-in table */

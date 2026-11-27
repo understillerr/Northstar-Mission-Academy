@@ -188,12 +188,12 @@
    "prompt": "In Lesson C.8 the copied cookie was refused at 17:56:19 and accepted again at 17:59:11. What had changed?",
    "options": [
     "jlee had signed in again and the cookie matched her new session",
-    "The session maximum had been raised again: the session was never deleted",
+    "The session maximum had been raised again: the session had not been deleted yet",
     "The attacker had refreshed the cookie before it ran out",
     "The identity provider had been restarted, which reset its limits"
    ],
    "answer": 1,
-   "explanation": "Running past the maximum is checked each time the cookie is presented, against the setting as it is then. Raising the setting made the same stored session valid again. Only revocation deleted it.",
+   "explanation": "Running past the maximum is checked each time the cookie is presented, against the setting as it is then. Raising the setting made the same stored session valid again. In that run only the revocation ended it; left alone, the server's cleanup removes an expired session a few minutes past its limit.",
    "lesson": "session-replay-past-mfa"
   },
   {

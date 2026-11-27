@@ -1,6 +1,6 @@
 # Lesson C.8: Session replay past MFA
 
-Elective C: Attack and defense pairs · about 100 minutes · status: draft · facts checked 2026-11-27
+Elective C: Attack and defense pairs · about 105 minutes · status: draft · facts checked 2026-11-27
 
 ## Why this matters
 
@@ -61,9 +61,9 @@ Does the IdP have a setting that adds such a tie? For the browser session, the l
 
 The run was on November 27, 2026. Times below are UTC, as the IdP and the Linux machines print them. The identity provider answered at `https://idp.lab.test:8443` (address `192.168.56.107`) with a lab certificate. The realm was named `northstar` and held one user, `jlee`, who had to set up an authenticator app at first sign-in.
 
-At 17:41:17, in Edge on the Windows VM (address `192.168.56.109`), jlee signed in to the realm's Account Console with her password and a six-digit code from the phone app. Then the cookie was copied. In Edge that took a few clicks: F12, the Application panel, Cookies, the IdP's site, and the value of `KEYCLOAK_IDENTITY`. Keycloak's source gives this cookie the HttpOnly flag, which keeps script running in a page from reading it. That closes one way to steal a cookie and none of the ways in this lesson: ATT&CK's description of T1539 lists cookies on disk, in the browser's memory and in network traffic, and a person at the keyboard has the developer tools. It was pasted into a file and sent to the Kali VM (address `192.168.56.20`), where it was saved as `cookie.txt`.
+At 17:41:17, in Edge on the Windows VM (address `192.168.56.109`), jlee signed in to the realm's Account Console with her password and a six-digit code from the phone app. Then the cookie was copied. In Edge that took a few clicks: F12, the Application panel, Cookies, the IdP's site, and the value of `KEYCLOAK_IDENTITY`. Keycloak sends this cookie with the HttpOnly flag (in a second run the same day its response header ended `Secure;HttpOnly;SameSite=None`), which keeps script running in a page from reading it. That closes one way to steal a cookie and none of the ways in this lesson: ATT&CK's description of T1539 lists cookies on disk, in the browser's memory and in network traffic, and a person at the keyboard has the developer tools. It was pasted into a file and sent to the Kali VM (address `192.168.56.20`), where it was saved as `cookie.txt`. The identity provider's certificate file, `idp.crt`, was copied to the same folder, because the commands below tell curl to trust it.
 
-On Kali, the attacker asks the IdP for what any application asks for when it sends a user to sign in: a one-time login code. First with no cookie, to see what a stranger gets. The request carries a PKCE challenge, a one-time secret the client makes up so that only it can redeem the code it is given. Keycloak's source sets the Account Console client's PKCE method to S256 when it creates a realm, which is why this request has one.
+On Kali, the attacker asks the IdP for what any application asks for when it sends a user to sign in: a one-time login code. First with no cookie, to see what a stranger gets. The request carries a PKCE challenge, a one-time secret the client makes up so that only it can redeem the code it is given. Keycloak's source sets the Account Console client's PKCE method to S256 when it creates a realm, which is why this request has one. In the second run, the same request with the cookie and no challenge got a redirect carrying `error=invalid_request` and the description `Missing parameter: code_challenge_method`, and no code.
 
 **Linux**
 
@@ -132,6 +132,13 @@ At 17:50:38, nine minutes after jlee signed in, a machine that had never seen he
 
 Where would a defender look first? Probably at the user's sessions. The Account Console's own API lists them, and the attacker's token could read that list too:
 
+**Linux**
+
+```bash
+# Ask the Account Console's API for jlee's sessions, with the attacker's access token
+$C -H "Authorization: Bearer $(cat access.txt)" -H "Accept: application/json" "$B/account/sessions/devices"
+```
+
 ```text
 [{"os":"Windows","osVersion":"10","device":"Other","lastAccess":1795801838,"current":true,
   "sessions":[{"id":"GG9LtAMeZ94Q2qnNHcMPkNXY","ipAddress":"192.168.56.109","started":1795801277,"lastAccess":1795801838,
@@ -140,7 +147,7 @@ Where would a defender look first? Probably at the user's sessions. The Account 
 
 (trimmed inside `clients`) One device, Windows, Edge, address `192.168.56.109`, and it is marked as the current one. That list was requested from Kali, with curl. The administrator's view of jlee's sessions said the same thing after the replay: one session, address `192.168.56.109`, started 17:41:17, last access 17:50:38. A session record holds the address it started from. The only trace of the attacker in it is that the last-access time moved.
 
-The trail is in the IdP's events instead, and only because they had been switched on. Keycloak's guide says that by default it does not store events, and that an administrator has to turn on "Save events" in the realm's settings. The lab had done that when the realm was built. On the IdP, the saved events were read through the admin command-line tool:
+The trail is in the IdP's events instead, and only because they had been switched on. Keycloak's guide says that by default it does not store events, and that an administrator has to turn on "Save events" in the realm's settings. The lab had done that when the realm was built. On the IdP, the saved events were read through the admin command-line tool. It was run from the Keycloak folder, after signing the tool in once as the administrator with `bin/kcadm.sh config credentials --server http://127.0.0.1:8080 --realm master --user labadmin`, which asks for the password at a prompt:
 
 **Linux**
 
@@ -161,7 +168,7 @@ bin/kcadm.sh get events -r northstar --offset 0 --limit 200 | jq -r 'sort_by(.ti
 
 (The run's command also printed each event's details; they are left out here.) The first five lines are jlee: one mistyped password, the authenticator app being set up, then the sign-in and her browser redeeming its code. The last two are the replay. The IdP wrote a `LOGIN` event for it, with the same session ID and a different address. An event called `LOGIN` did not mean anybody logged in. It means the IdP issued a login code, and it does that for a cookie as readily as for a password.
 
-Two things about these events shaped the rest of the lab. The saved events carry an address but no browser name, so "same session, different browser" cannot be asked of this log, only "same session, different address". And of the 102 event types the realm saved by default, `REFRESH_TOKEN` was not one, so an attacker who only refreshed tokens would have left no saved event at all until the lab added that type.
+Two things about these events shaped the rest of the lab. The saved events carry an address but no browser name, so "same session, different browser" cannot be asked of this log, only "same session, different address". And of the 102 event types the realm saved by default, `REFRESH_TOKEN` was not one, so an attacker who only refreshed tokens would have left no saved event at all until the lab added that type. The second run tried exactly that after the type was on: one replay, then three refreshes from Kali twenty seconds apart with no cookie sent. Each returned new tokens, and each was saved as a `REFRESH_TOKEN` event with Kali's address.
 
 ### Check your understanding
 
@@ -273,9 +280,9 @@ NO CODE: replay refused
 <title>Sign in to northstar
 ```
 
-(This is the run's own script speaking: it printed the status, the empty redirect, its verdict and the page title.) The same cookie now got the sign-in page a stranger gets. The cookie's own `exp` still said ten hours, which shows that the claim inside the cookie was not what decided: the IdP checked its own record of the session against its own setting. The tokens Kali already held were refused as well. An access token issued at 17:51:30, with eleven seconds left by its own `exp`, got `401` from the account API, and its refresh token got `invalid_grant` with the description "Session not active".
+(This is the run's own script speaking: it printed the status, the empty redirect, its verdict and the page title. If you repeat the lesson's blocks at this point instead, the second one prints `status 200` and an empty line, and the third prints `status 400` and a Python `KeyError`, because there is no code to redeem. It also empties `access.txt` before it fails, so copy any token you want to test afterward to another file first.) The same cookie now got the sign-in page a stranger gets. The cookie's own `exp` still said ten hours, which shows that the claim inside the cookie was not what decided: the IdP checked its own record of the session against its own setting. The tokens Kali already held were refused as well. An access token issued at 17:51:30, with eleven seconds left by its own `exp`, got `401` from the account API, and its refresh token got `invalid_grant` with the description "Session not active".
 
-One more look at the trail, because it changed. The refused replay left no saved event. The refused token calls did not either, at that point; they appeared only in the server's log file, as warnings:
+One more look at the trail, because it changed. The refused replay left no saved event. Nor did it leave a line in the server log at the default level: in the second run, with the logger `org.keycloak.services.managers` switched to debug, the refused cookie wrote one line, `DEBUG [org.keycloak.services.managers.AuthenticationManager] No user session`. The refused token calls did not either, at that point; they appeared only in the server's log file, as warnings:
 
 ```text
 17:56:20,093 WARN  [org.keycloak.events] type="USER_INFO_REQUEST_ERROR", clientId="account-console", sessionId="GG9LtAMeZ94Q2qnNHcMPkNXY", ipAddress="192.168.56.20", ...
@@ -293,11 +300,13 @@ So far the control held. To test revocation separately, the maximum was put back
 
 The same session ID, started at 17:41:17, refused at 17:56:19, was accepted again. And at 18:01:46 the first cookie, the one copied before any of this, worked from Kali again: status 302, tokens, jlee's account. The session had never been deleted. Running past the maximum is a test the IdP makes each time the cookie is presented, against the setting as it is at that moment. When the setting was raised, the old session passed the test again. The administrator's tool had still listed one session for jlee at 17:58, between the refusal and the return.
 
-What does that mean outside a lab? A shorter lifetime limits how long a stolen cookie works. It does not end anything. If you shorten the maximum during an incident and later relax it, sessions you believed were dead may not be. Ending a session is a different act.
+How long does that window stay open? A second run the same day timed it. The first part repeated: the cookie was refused one second past a 900-second limit and accepted again 43 seconds later, once the maximum had been raised. Then two things ended a session without anyone revoking it. When the maximum was lowered again and the stale cookie was presented once more, the server's debug log said `Logging out: jlee` with the session ID, and raising the maximum afterward did not bring the session back. And a third session, which nothing touched after it expired, was removed by the server's own cleanup 4 minutes 14 seconds past its limit. Keycloak's source explains the number: the cleanup runs every 180 seconds and removes a session once it is 180 seconds past its limit, so between three and six minutes. Why the first refusal left the session in place and a later one removed it, the run did not establish. One more thing it showed: while the maximum was low, the administrator's session list was empty for a session that was still stored, so that list is not a test of deletion.
+
+What does that mean outside a lab? A shorter lifetime limits how long a stolen cookie works. It does not end the session at that moment: for the next few minutes the record is still there, and relaxing the setting revives it. If you shorten the maximum during an incident and relax it soon after, sessions you believed were dead may not be. Ending a session is a different act.
 
 ### The control that ends it: revocation
 
-Session revocation (Lesson 10.3) deletes the server-side record. Keycloak's admin tool does it for one session by ID.
+Session revocation (Lesson 10.3) deletes the server-side record. Keycloak's admin tool does it for one session by ID. The two IDs in the block are this run's: the session ID is the `sid` in the cookie and in the events, and the user ID is the cookie's `sub`. With an ID that does not exist, the tool answers `Resource not found`.
 
 **Linux**
 
@@ -322,7 +331,7 @@ The cost fell on jlee, as it should: at 18:07:38 her own browser's token refresh
 
 ### Worked example: what still works
 
-Was the attacker's access token dead after the revocation? At the IdP's own endpoints, yes. But Lesson 10.6 described how most services check a token: verify the signature with the issuer's public key, check `exp`, and never call the issuer at all. This lesson calls that **local token validation**: deciding whether to trust a token from the token alone, without asking its issuer whether the session behind it still exists. The second procedure did what such a service does, on Kali, three seconds after the revocation.
+Was the attacker's access token dead after the revocation? At the IdP's own endpoints, yes. But Lesson 10.6 described how most services check a token: verify the signature with the issuer's public key, check `exp`, and never call the issuer at all. This lesson calls that **local token validation**: deciding whether to trust a token from the token alone, without asking its issuer whether the session behind it still exists. The second procedure did what such a service does, on Kali, three seconds after the revocation. The script reads the token from a file named `access-` plus a tag: the run had copied the token it was given just before the revocation with `cp access.txt access-run6.txt`.
 
 **Linux**
 
@@ -548,9 +557,9 @@ Purpose: reproduce the replay, the trail, both controls, the offline check and t
 
 Do: take powered-off snapshots of all three VMs. On the Linux VM, install OpenJDK 21, download Keycloak from its releases page and check the file against the published checksum, make a self-signed certificate for a lab name, and start Keycloak in development mode with that certificate. In the run, development mode listened on localhost only until it was started with `--http-host=0.0.0.0`. Create an admin with `kc.sh bootstrap-admin user`, then a realm, a user who must configure an authenticator app, and switch on saved events. Trust the certificate and add the lab name to the hosts file on the Windows VM. Sign in from the Windows VM's browser with a password and a phone code, copy the identity cookie's value with the developer tools, and move it to the attacker VM. There, request a login code with and without the cookie, redeem it, and read the account. Read the saved events and both session lists. Write the detector and run it. Shorten the session maximum, replay before and after the limit, raise it again and replay once more. Revoke the session, replay, and run the offline check on a token issued just before. Last, set the relying party ID, register a virtual security key, and sign in at the real name and at a second hosts-file name. Type passwords at prompts, never on a command line, and delete the copied cookie and tokens when you finish. Restore the snapshots.
 
-Expected: a sign-in page without the cookie and a redirect with a code with it; the user's account read from the attacker VM; events for one session ID from two addresses; a session list that shows one address; a refusal past the maximum and acceptance again after raising it; a refusal after revocation while the offline check still accepts; the key working at the real name and a security error at the other.
+Expected: a sign-in page without the cookie and a redirect with a code with it; the user's account read from the attacker VM; events for one session ID from two addresses; a session list that shows one address; a refusal past the maximum and acceptance again if you raise it within a minute or two; a refusal after revocation while the offline check still accepts; the key working at the real name and a security error at the other.
 
-If it differs: if the attacker VM cannot connect at all, the identity provider is probably listening on localhost only. If the replay gets the sign-in page straight away, the session may already have ended: check the user's sessions on the IdP and copy the cookie again. If the security key step asks for a USB key, the virtual authenticator is not active on that tab.
+If it differs: if the attacker VM cannot connect at all, the identity provider is probably listening on localhost only. If the replay gets the sign-in page straight away, the session may already have ended: check the user's sessions on the IdP and copy the cookie again. If the session does not come back after you raise the maximum, the server has already removed it: in the run that took one more presentation of the cookie under the short setting, or between three and six minutes with nothing presented. If the security key step asks for a USB key, the virtual authenticator is not active on that tab. The attacker VM needs the identity provider's certificate file as well as the cookie, and the admin tool has to be signed in before the `kcadm.sh` commands work.
 
 ## Summary
 
@@ -558,7 +567,7 @@ If it differs: if the attacker VM cannot connect at all, the identity provider i
 - The cookie was a JWT holding the user ID, the session ID and an expiry ten hours out. Nothing in it named an address, a browser or a device, and the IdP had no setting to add that.
 - Both session lists showed only the user's own address and browser. The saved events showed the same session ID from two addresses, and they exist only if saving is switched on.
 - The detector's first version relied on a detail that ordinary sign-ins turned out not to carry and raised a false alert. The second uses the address of a session's first event.
-- A 15-minute session maximum refused the cookie once the time ran out, and cut the lifetime of new tokens to match. When the maximum was raised again, the same session and the same cookie worked again.
+- A 15-minute session maximum refused the cookie once the time ran out, and cut the lifetime of new tokens to match. When the maximum was raised again two minutes later, the same session and the same cookie worked again. Left alone, an expired session was removed by the server's cleanup about four minutes past its limit.
 - Revoking the session ended it at the IdP within two seconds, for the attacker and for the user, who had to sign in again.
 - A token issued just before the revocation still passed a signature-and-expiry check for the rest of its five minutes.
 - A security key bound to the IdP's name was refused by the browser at a lookalike name. The phone code was accepted there.
@@ -576,7 +585,7 @@ If it differs: if the attacker VM cannot connect at all, the identity provider i
 2. **In the saved events, as `LOGIN` and `CODE_TO_TOKEN` with jlee's session ID and the address `192.168.56.20`. Not in the session list, in the administrator's view or in jlee's own.** The session record kept the address it started from.
 3. **From the realm's SSO Session Max, 36,000 seconds by default. The cookie holds no address, no browser and no device.** It names the user and the session and nothing about where it may be used.
 4. **It assumed the sign-in that proves who the user is always carries `credential_type`. Listing the `LOGIN` events showed two ordinary password-and-code sign-ins without it.** The detail appeared after a required action or with a security key, and the first sign-in had it only because the authenticator app was being set up.
-5. **The realm's session maximum was raised from 900 back to 36,000 seconds, so the same stored session passed the age test again.** A lifetime limit is a test made when the cookie is presented. It does not delete the session, so it limits a stolen cookie and ends nothing.
+5. **The realm's session maximum was raised from 900 back to 36,000 seconds, so the same stored session passed the age test again.** A lifetime limit is a test made when the cookie is presented. It does not delete the session at that moment (the server's cleanup did that some minutes later), so it limits a stolen cookie and is no substitute for revoking it.
 6. **Both are right about what they check. The IdP checks its session store, where the session is gone; the offline check sees a valid signature and an unexpired token. The difference lasts until the token's `exp`, at most the access token lifetime: 300 seconds here.** A service that validates locally is exposed for that long after a revocation.
 
 **Try it answers.**
@@ -587,12 +596,12 @@ If it differs: if the attacker VM cannot connect at all, the identity provider i
 
 ## Sources and further reading
 
-Sources and facts checked as of November 27, 2026. The lab run was on November 27, 2026 on the course's lab network (identity provider: Keycloak 26.8.2 on OpenJDK 21.0.13.1 in Ubuntu 24.04.5; user: Edge 158 on the Windows 11 VM; attacker: curl 8.20.0 on the Kali VM); the Linux outputs above are copied from the run's saved text, the browser steps from its screenshots and the IdP's events, and the Try it outputs were run on the course's device.
+Sources and facts checked as of November 27, 2026. The lab run was on November 27, 2026 on the course's lab network (identity provider: Keycloak 26.8.2 on OpenJDK 21.0.13.1 in Ubuntu 24.04.5; user: Edge 158 on the Windows 11 VM; attacker: curl 8.20.0 on the Kali VM); the Linux outputs above are copied from the run's saved text, the browser steps from its screenshots and the IdP's events, and the Try it outputs were run on the course's device. A second run later the same day, on the same three machines, repeated the lesson's command blocks as printed and added the timings and log lines the text calls the second run's.
 
 - MITRE ATT&CK, [Adversary-in-the-Middle, T1557](https://attack.mitre.org/techniques/T1557/) (version 2.5), [Steal Web Session Cookie, T1539](https://attack.mitre.org/techniques/T1539/) (version 1.5) and [Web Session Cookie, T1550.004](https://attack.mitre.org/techniques/T1550/004/) (version 2.0), ATT&CK v20.1, read from MITRE's published STIX data: descriptions; T1539's mitigations (Software Configuration: shorter cookie validity; Multi-factor Authentication: tokens bound to the login domain; Audit).
 - Keycloak, [Server Administration Guide](https://www.keycloak.org/docs/latest/server_admin/index.html) (version 26.8.2, read from the project's source at tag 26.8.2): auditing user events and the "Save events" setting; session and token timeouts (SSO Session Max); administering and revoking sessions, and the note that outstanding access tokens are not revoked; conditions in conditional flows; DPoP; WebAuthn and passkeys.
 - Keycloak, [server guides in the project's source](https://github.com/keycloak/keycloak/tree/26.8.2/docs/guides/server) (same tag): supported OpenJDK versions; development mode; enabling TLS with a certificate file; bootstrapping an admin account.
-- Keycloak, [source code at tag 26.8.2](https://github.com/keycloak/keycloak/tree/26.8.2) (commit e514445f9dcd, read November 27, 2026): `CookieType.java` and `CookieScope.java` (the identity cookie is HttpOnly with SameSite=None), `RealmManager.java` (PKCE S256 on the Account Console client), `EventType.java` (102 of 132 event types saved by default; `REFRESH_TOKEN` and `REFRESH_TOKEN_ERROR` are not), `AuthenticationManager.java` (a session's validity is computed from its start time and the realm's current settings each time it is checked), and the classes that write `credential_type`.
+- Keycloak, [source code at tag 26.8.2](https://github.com/keycloak/keycloak/tree/26.8.2) (commit e514445f9dcd, read November 27, 2026): `CookieType.java` and `CookieScope.java` (the identity cookie is HttpOnly with SameSite=None), `RealmManager.java` (PKCE S256 on the Account Console client), `EventType.java` (102 of 132 event types saved by default; `REFRESH_TOKEN` and `REFRESH_TOKEN_ERROR` are not), `AuthenticationManager.java` (a session's validity is computed from its start time and the realm's current settings each time it is checked), `InfinispanUserSessionProviderFactory.java` and `UserSessionExpirationLogic.java` (the cleanup of expired sessions: every 180 seconds, 180 seconds past the limit), and the classes that write `credential_type`.
 - Keycloak, [release 26.8.2](https://github.com/keycloak/keycloak/releases/tag/26.8.2): the distribution archive and its published checksum.
 
 ---

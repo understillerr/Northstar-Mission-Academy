@@ -134,7 +134,7 @@ gaps n=11 mean=33.9s min=28.1s max=37.6s sd=3.1s cv=0.09
 
 Twelve queries, the same twelve Kali heard, each tied to `powershell.exe` with status 9002, which Microsoft's list of system error codes names `DNS_ERROR_RCODE_SERVER_FAILURE`. The mean gap is 33.9 seconds rather than 30 because each loop also waits for the failed lookup before it sleeps. The standard deviation divided by the mean, the coefficient of variation, is 0.09: the gaps barely vary even with 20% jitter. People don't browse like that.
 
-Zeek in WSL read VirtualBox's capture of the Windows VM's adapter. Its `dns.log` held 2,381 lines for the whole session; 54 named the beacon's domain, from `192.168.56.109` to `192.168.56.10`: 16 answered `SERVFAIL`, 7 answered `REFUSED` (after the control below), and 31 with no response code, extra copies of the same questions that went unanswered. The first:
+Zeek in WSL read VirtualBox's capture of the Windows VM's adapter. Its `dns.log` held 2,381 lines for the whole session; 54 named the beacon's domain, from `192.168.56.109` to `192.168.56.10`: 16 answered `SERVFAIL`, 7 answered `REFUSED` (after the control below), and 31 with no response code. Those 31 are not separate questions: the capture shows the Windows client sending each question again one and three seconds after the first, with the same source port and the same transaction ID, while the domain controller waited three to four seconds on a forwarder that never replied. One `SERVFAIL` then answered all the copies, and Zeek wrote the code on the first row only. The refused questions were answered at once and never repeated. The first:
 
 ```text
 {"id.orig_h":"192.168.56.109","id.resp_h":"192.168.56.10","query":"atomicredteam.400548.northstar-c2.test","qtype_name":"TXT","rcode_name":"SERVFAIL","RD":true,"rejected":true}
@@ -195,7 +195,7 @@ irregular 192.168.56.109 microsoft.com names=10 median_gap=59.2s steady=0.11
 irregular 192.168.56.109 lab.test names=9 median_gap=24.1s steady=0.00
 ```
 
-Out of 2,381 lines, one beacon: 23 names (both attempts and the blocked one below), a median gap of 33.6 seconds, and 77% of gaps within a quarter of it. The gaps that miss are the restart, the pause while the policy below went in, and one manual query two seconds after another. Windows' own lookups under `microsoft.com` asked for 10 names too, but at an irregular pace. Pairs with fewer than 8 names, which was every other domain in the session, aren't scored at all. `setdefault` keeps only the first time a name was seen, so the unanswered copies of a query don't count twice. Using the last two labels as the parent works for `.test` and `.com`; a real version would use a list of public suffixes, so that names under, say, `.co.uk` group correctly.
+Out of 2,381 lines, one beacon: 23 names (both attempts and the blocked one below), a median gap of 33.6 seconds, and 77% of gaps within a quarter of it. The gaps that miss are the restart, the pause while the policy below went in, and one manual query two seconds after another. Windows' own lookups under `microsoft.com` asked for 10 names too, but at an irregular pace. Pairs with fewer than 8 names, which was every other domain in the session, aren't scored at all. `setdefault` keeps only the first time a name was seen, so the repeated copies of a query don't count twice. Using the last two labels as the parent works for `.test` and `.com`; a real version would use a list of public suffixes, so that names under, say, `.co.uk` group correctly.
 
 ### The control: refusing the domain at the resolver
 

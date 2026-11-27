@@ -78,7 +78,7 @@ TimeCreated : 11/26/2026 12:41:12 PM
 Message     : LSASS.exe was started as a protected process with level: 4.
 ```
 
-Microsoft's page names that exact WinInit event 12 message as the check that LSA protection is on. The value 2 means it was turned on without a UEFI variable, so it can be switched off with a registry change and a restart; the value 1 would also lock it into the firmware. Nobody on the course set this value on Win11-Eval. Microsoft turns LSA protection on automatically only for a new installation of Windows 11 22H2 or later that is enterprise joined and capable of HVCI, and the course didn't establish which of those conditions applied here, so the honest conclusion is the same as Lesson 7.7's: read the value on every machine rather than assume it.
+Microsoft's page names that exact WinInit event 12 message as the check that LSA protection is on. The value 2 means it was turned on without a UEFI variable, so it can be switched off with a registry change and a restart; the value 1 would also lock it into the firmware. Nobody on the course set this value on Win11-Eval. Microsoft turns LSA protection on automatically only for a new installation of Windows 11 22H2 or later that is enterprise joined and capable of HVCI, and a later read of this VM showed what can be read: the Lsa key also holds `IsPplAutoEnabled` set to 1, the VM was installed on November 9, 2026 and is joined to the lab domain, and virtualization-based security was not running. That says Windows switched the protection on by itself; it doesn't separate the three conditions, so the honest conclusion is the same as Lesson 7.7's: read the value on every machine rather than assume it.
 
 Two more facts about the starting state matter. Microsoft Defender's real-time protection, behavior monitoring and tamper protection were all on (`Get-MpComputerStatus` showed `True` for each). And **Credential Guard**, the other Microsoft protection for these secrets, wasn't running: the Device Guard status showed virtualization-based security off. Credential Guard needs virtualization-based security, and Microsoft lists it for the Enterprise and Education editions, so this lesson doesn't test it.
 
@@ -284,7 +284,7 @@ Set-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\Lsa -Name RunAsPPLBoot -
 Restart-Computer -Force
 ```
 
-After the restart `RunAsPPL` read 0, and the newest WinInit event 12 was still the one from 12:41:12 PM: this boot wrote no "started as a protected process" event. Microsoft's page documents `RunAsPPL`; it doesn't mention `RunAsPPLBoot`, and the lab didn't test which of the two Windows read. The same `cmd.exe` attempt as administrator:
+After the restart `RunAsPPL` read 0, and the newest WinInit event 12 was still the one from 12:41:12 PM: this boot wrote no "started as a protected process" event. Microsoft's page documents `RunAsPPL`; it doesn't mention `RunAsPPLBoot`. A later session tested the two apart on this VM (build 26300.9711): with `RunAsPPL` 0 and `RunAsPPLBoot` 2 the boot wrote no event 12, and with `RunAsPPL` 2 and `RunAsPPLBoot` 0 it wrote one, at level 4. On this build `RunAsPPL` was the value that decided. The same `cmd.exe` attempt as administrator:
 
 ```text
 C:\Users\Administrator@ad.lab.test>echo rundll32 exit %errorlevel% & dir %TEMP%\lsass-comsvcs.dmp
@@ -357,7 +357,7 @@ system   13389824
 security    32768
 ```
 
-Three files, no prompt, no refusal: the control that stopped the LSASS dump was never in this path. The trail is in Sysmon Event ID 1. This uses Lesson C.1's `Get-Sysmon1` function (typed again in this window) with a pattern for `reg save` of any of the three hives:
+Three files, no prompt, no refusal: the control that stopped the LSASS dump was never in this path. Defender was, once it was switched back on. In a later session with real-time protection on, one `reg save HKLM\SAM` to a file in the administrator window was stopped: `reg.exe` printed an invalid-argument error, no file was written, and Defender recorded the command line under the name `Trojan:Win32/Commando.B!ml`. That is one observation of a detection Microsoft can change, so don't plan around it. The trail is in Sysmon Event ID 1. This uses Lesson C.1's `Get-Sysmon1` function (typed again in this window) with a pattern for `reg save` of any of the three hives:
 
 **Windows PowerShell**
 
