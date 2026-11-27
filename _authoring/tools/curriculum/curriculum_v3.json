@@ -3123,6 +3123,42 @@
      ],
      "number": "C.4",
      "file_id": "C-04"
+    },
+    {
+     "slug": "data-staging-and-exfiltration",
+     "title": "Data staging and exfiltration",
+     "cards": [],
+     "new": [
+      "Staging data and sending it out as an attacker and the trail it leaves",
+      "Detecting exfiltration and blocking it with egress rules"
+     ],
+     "uses": [
+      "attack-progression",
+      "firewalls",
+      "windows-logging",
+      "network-forensics",
+      "adversary-emulation"
+     ],
+     "number": "C.5",
+     "file_id": "C-05"
+    },
+    {
+     "slug": "command-and-control-beaconing-over-dns",
+     "title": "Command and control beaconing over DNS",
+     "cards": [],
+     "new": [
+      "Beaconing over DNS as an attacker and what the resolver passes on",
+      "Detecting a steady beacon and refusing its domain at the resolver"
+     ],
+     "uses": [
+      "attack-progression",
+      "malware-behaviors",
+      "dns",
+      "ids-ips",
+      "adversary-emulation"
+     ],
+     "number": "C.6",
+     "file_id": "C-06"
     }
    ]
   }

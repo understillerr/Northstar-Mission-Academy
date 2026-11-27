@@ -17,7 +17,9 @@ SOURCES:
 - https://www.microsoft.com/en-us/evalcenter/download-windows-server-2025 (WebSearch snippet)
 - run: phase5-s4b-backup/run/shots k00 to k19, cmds, RUN-NOTES.txt
 FOR OWNER:
-- read the lesson in the app; and decide whether to activate NSLAB-DC01 (needs a temporary internet connection for the lab domain controller) or keep working inside its one-hour runs; Mission 11 learners will hit the same shutdown after 10 days, and Mission 11 (published) doesn't warn them
+- read the lesson in the app
+- DONE (P5-S4C, Owner's answer November 26): keep one-hour DC01 runs, no activation; record a Mission 11 warning.
+- approve the drafted Mission 11 warning in reviews/phase5-s4c-backup/drafts/DRAFT-14.1-14.3-lsass-rule.txt item 4 (Mission 11 is published and not changed; confirm the 10-day wording from a fetched Microsoft page first)
 VERIFY LATER:
 - msDS-SupportedEncryptionTypes 56 after Set-ADUser -KerberosEncryptionType AES128,AES256 on an account that had 36: the lesson's reading (cmdlet kept the 0x20 bit) is inferred from the arithmetic, not from a source
 - a failure 4769 (0x7) for a removed SPN was not observed: DC01 audits Success only; failure auditing was not turned on

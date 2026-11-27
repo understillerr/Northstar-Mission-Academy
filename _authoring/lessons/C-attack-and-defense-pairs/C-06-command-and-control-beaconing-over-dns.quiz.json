@@ -1,0 +1,143 @@
+{
+ "lesson": "command-and-control-beaconing-over-dns",
+ "sections": {
+  "Beaconing over DNS as an attacker and what the resolver passes on": [
+   {
+    "type": "choice",
+    "prompt": "Why didn't the default-deny egress policy stop the DNS beacon?",
+    "options": [
+     "The beacon used port 443",
+     "Defender allowed PowerShell",
+     "It only talked to the allowed resolver",
+     "The policy only covers TCP"
+    ],
+    "answer": 2,
+    "explanation": "The laptop asked the domain controller, which the policy allows; the domain controller forwarded the question."
+   },
+   {
+    "type": "choice",
+    "prompt": "Every query Kali received came from which address?",
+    "options": [
+     "192.168.56.109, the laptop",
+     "192.168.56.10, the DC",
+     "192.168.56.20, Kali itself",
+     "10.0.2.15, the NAT side"
+    ],
+    "answer": 1,
+    "explanation": "The resolver forwards for the client; the attacker never sees the laptop's address."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which Sysmon event ID records a process's DNS query, successful or not?",
+    "accepted": [
+     "22",
+     "event 22"
+    ],
+    "explanation": "Event ID 22, DNSEvent; it names the process image and a status code."
+   },
+   {
+    "type": "choice",
+    "prompt": "What made the mean gap 33.9 s for a 30 s interval?",
+    "options": [
+     "Kali delayed every answer",
+     "Each loop also waited for the failed lookup",
+     "Jitter only ever adds time",
+     "Sysmon logs a few seconds late"
+    ],
+    "answer": 1,
+    "explanation": "The lookup's wait comes before the sleep; jitter averages out near zero."
+   }
+  ],
+  "Detecting a steady beacon and refusing its domain at the resolver": [
+   {
+    "type": "choice",
+    "prompt": "Why does beacon.py use the share of gaps near the median?",
+    "options": [
+     "One odd gap barely moves it",
+     "It is faster to compute",
+     "Zeek has no timestamps",
+     "The CV needs 100 gaps"
+    ],
+    "answer": 0,
+    "explanation": "A restart inflates the standard deviation and CV; the median and the share near it stay put."
+   },
+   {
+    "type": "choice",
+    "prompt": "On Windows Server 2025, what did the DENY policy answer?",
+    "options": [
+     "SERVFAIL",
+     "NXDOMAIN",
+     "NOERROR with no data",
+     "REFUSED"
+    ],
+    "answer": 3,
+    "explanation": "Resolve-DnsName showed RCODE_REFUSED, settling the reference page's contradiction for this server."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which Windows error code name matches Event 22 status 9005?",
+    "accepted": [
+     "DNS_ERROR_RCODE_REFUSED",
+     "RCODE_REFUSED"
+    ],
+    "explanation": "Microsoft's system error codes list 9005 as DNS_ERROR_RCODE_REFUSED, DNS operation refused."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which beacon would beacon.py miss?",
+    "options": [
+     "Many new names every 30 s",
+     "New names every 34 s, refused",
+     "One name repeated every 5 min",
+     "Twelve names at a steady pace"
+    ],
+    "answer": 2,
+    "explanation": "A single repeated name is one name and is never scored."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Score a beacon among ordinary lookups": [
+   {
+    "type": "fill",
+    "prompt": "What steady value does beacon.py print for northstar-c2.test on the Part 1 file?",
+    "accepted": [
+     "1.00",
+     "1"
+    ],
+    "explanation": "Every gap of the 6-minute run is within 25% of the median."
+   },
+   {
+    "type": "self",
+    "prompt": "Why is time.example.org missing from the output?",
+    "expected": "It is one name asked twice, fewer than MIN_NAMES distinct names, so it is never scored.",
+    "explanation": "A same-name beacon slips past this detector."
+   }
+  ],
+  "Part 2: What the attacker sees and what you see": [
+   {
+    "type": "fill",
+    "prompt": "Which address appears on the attacker's side?",
+    "accepted": [
+     "192.168.56.10",
+     "the domain controller"
+    ],
+    "explanation": "Only the resolver's address reaches the attacker."
+   },
+   {
+    "type": "self",
+    "prompt": "Which address is the laptop, and what would you need if you only had the attacker's side?",
+    "expected": "192.168.56.109; the resolver's records or Event 22 on the endpoints.",
+    "explanation": "The client is only visible inside your network."
+   }
+  ],
+  "Part 3: Run the pair yourself": [
+   {
+    "type": "self",
+    "prompt": "Did your listener hear every query from the DC, Event 22 show 9002 then 9005, and beacon.py print one BEACON line?",
+    "expected": "Yes, with your own names, times and addresses.",
+    "explanation": "The shape matters, not the numbers."
+   }
+  ]
+ }
+}

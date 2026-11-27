@@ -443,4 +443,4 @@ Previous: [Credential dumping from LSASS](C-03_credential-dumping-from-lsass.md)
 
 [Elective C overview](00_Module_overview.md)
 
-Next: [Mission C](99_Mission.md)
+Next: [Data staging and exfiltration](C-05_data-staging-and-exfiltration.md) (Lesson C.5)

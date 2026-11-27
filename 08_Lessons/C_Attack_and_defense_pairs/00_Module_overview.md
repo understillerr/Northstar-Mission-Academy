@@ -8,6 +8,8 @@ Part: Electives · Level: Intermediate
 2. [Lesson C.2: Ransomware precursors: inhibiting recovery](C-02_ransomware-precursors-inhibiting-recovery.md)
 3. [Lesson C.3: Credential dumping from LSASS](C-03_credential-dumping-from-lsass.md)
 4. [Lesson C.4: Kerberoasting end to end](C-04_kerberoasting-end-to-end.md)
+5. [Lesson C.5: Data staging and exfiltration](C-05_data-staging-and-exfiltration.md)
+6. [Lesson C.6: Command and control beaconing over DNS](C-06_command-and-control-beaconing-over-dns.md)
 
 ## Mission C
 

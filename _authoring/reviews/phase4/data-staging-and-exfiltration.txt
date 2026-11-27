@@ -1,0 +1,27 @@
+REVIEW RECORD data-staging-and-exfiltration (Lesson C.5, Data staging and exfiltration)
+DATE: 2026-11-26
+CHECK 1: PASS facts sourced in this chat: ATT&CK v20.1 STIX (enterprise-attack.json, mitre-attack/attack-stix-data master, fetched November 26): T1074 v1.5, T1074.001 v1.2, T1048 v1.6 (mitigations M1030, M1037, M1057, M1031), T1030 v1.2; Atomic Red Team master T1074.001.yaml (sha256 20aab58e87e1f563...) and T1030.yaml (75ef330254525f93...) fetched with curl in the cloud workspace; Microsoft Learn Set-NetFirewallProfile and Sysmon pages (WebFetch summaries); SwiftOnSecurity sysmonconfig-export.xml (055febc600e6d744..., same hash as 14.1's capture): FileCreate include list without .zip, NetworkConnect include lists powershell.exe; Zeek docs 9.0.1 (WebFetch). The Wazuh server address and ports 1514/1515 from Lesson 14.3's own text.
+CHECK 2: PASS lab run November 26, 2026 about 18:49 to 19:15 Phoenix: Win11-Eval (2 vCPUs, VirtualBox mode, jlee and an NSLAB\Administrator window), Kali 192.168.56.20 as receiver (recv.py sha256 9d9a6a590879d473...), VirtualBox nictrace of Win11-Eval NIC 2 (c5-exfil.pcap, sha256 2fda8a0b3eac8783...). Staging 15,703-byte zip (7629A2F8...EBCF); 16 POSTs; rebuilt zip same SHA-256; Sysmon Event 1 x3 Compress-Archive, Event 3 x16, Event 11 for a zip 0; egress Block plus DC allow; 16 drops in pfirewall.log (pid 8788) and one to 192.168.56.106:1514 (pid 3836). Zeek 8.0.11 in Owner's WSL: http.log 16 POSTs, request bodies 20,980 bytes; conn.log 16 SF http connections, 25,187 out, 1,520 back; outbound.py one line of 133 connections. Evidence: phase5-s4c-backup/run (RUN-NOTES.txt, shots w01 to w28, k01 to k09, zeek/c5-exfil).
+CHECK 3: PASS Try it Parts 1 and 2 run on the device VM (jq, awk, python3); outputs pasted into the lesson; outbound.py in the worked example run on the run's conn.log.
+CHECK 4: OPEN not yet read in the app or printed; pictures none; minutes 110 is an estimate.
+CHECK 5: OPEN Mission C is a draft with no checker script (Owner: checker in S4D, the last step 4 chat); C.5 added to its pair choices.
+CHECK 6: OPEN not yet checked against REVIEW-CHECKLIST rows; lesson is new in Phase 5.
+FIXES:
+- new lesson and quiz written this chat; before the copy: an Event 13 count mistyped as 13 corrected to 36 (w21); a sentence claiming Lesson 7.5 showed users can't read the Sysmon log removed (not shown; the run only showed an empty result as jlee); a "Lesson 14.5" baseline pointer corrected to 15.2; the Wazuh agent claim narrowed to what 14.3 says about port 1514.
+SOURCES:
+- https://attack.mitre.org/techniques/T1074/ , /T1074/001/ , /T1048/ , /T1030/ (v20.1 STIX, local extract)
+- https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1074.001/T1074.001.yaml and /T1030/T1030.yaml (curl, cloud workspace)
+- https://learn.microsoft.com/en-us/powershell/module/netsecurity/set-netfirewallprofile (WebFetch)
+- https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon (WebFetch)
+- https://github.com/SwiftOnSecurity/sysmon-config (curl of sysmonconfig-export.xml, cloud workspace)
+- https://docs.zeek.org/en/current/ (WebFetch; DNS and connection field pages)
+- run: phase5-s4c-backup/run/shots, cmds, RUN-NOTES.txt, pcap/c5-exfil.pcap, zeek/c5-exfil
+FOR OWNER:
+- read the lesson in the app (the pair shape with a control that also breaks something: the Wazuh feed)
+VERIFY LATER:
+- the "Stream was not readable" failure when zipping atomics\T1003.001 is attributed in RUN-NOTES to a file Defender holds; not proven (the lesson only reports the error and the missing zip)
+- Zeek's response_body_len was 4 for each "ok" reply while PowerShell's RawContentLength was 2; not explained (the lesson doesn't use the reply size)
+- the capture's ts values (about 977 s) are read as seconds since the VM started; inferred from the VM start time, not from VirtualBox documentation
+- that jlee cannot read the Sysmon Operational log was not shown directly (-ErrorAction SilentlyContinue hid the reason); the lesson says only that the command returned nothing as jlee
+- "NotConfigured behaves as allow" for DefaultOutboundAction is from the run (the first transfer worked) and the Learn page's default, not from a page that says it in those words
+- evidence is screenshots plus Zeek logs, not console transcripts; Assistant typed every VM command

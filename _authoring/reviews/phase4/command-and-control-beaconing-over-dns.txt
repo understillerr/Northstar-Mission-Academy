@@ -1,0 +1,28 @@
+REVIEW RECORD command-and-control-beaconing-over-dns (Lesson C.6, Command and control beaconing over DNS)
+DATE: 2026-11-26
+CHECK 1: PASS facts sourced in this chat: ATT&CK v20.1 STIX T1071 v2.4 and T1071.004 v1.4 (description; mitigations M1037, M1031); Atomic Red Team master T1071.004.yaml (sha256 66968447ea394a2e...) and src/T1071-dns-beacon.ps1 (86243cff6116b4af..., the same hash as the VM's copy); Microsoft Learn (WebFetch summaries): Add-DnsServerQueryResolutionPolicy (the page gives both "Respond with SERV_FAIL" and "returns REFUSED" for DENY), Add-DnsServerConditionalForwarderZone, Sysmon (Event 22), System Error Codes 9000-11999 (9002 DNS_ERROR_RCODE_SERVER_FAILURE, 9005 DNS_ERROR_RCODE_REFUSED); RFC 6761 section 6.2 (.test reserved for private networks, not registrable); Zeek DNS::Info field descriptions (9.0.1). Lessons 6.6 (beaconing paragraph) and 26.3 (beacon and jitter) read for the recap.
+CHECK 2: PASS lab run November 26, 2026 about 19:15 to 19:41 Phoenix: NSLAB-DC01 (started 19:15:53, conditional forwarder northstar-c2.test to Kali, DENY policy at 19:34:22, both removed, Stop-Computer at about 19:39, inside its hour), Win11-Eval as jlee with C.5's egress policy still on, Kali tcpdump as the listener, nictrace c6-beacon.pcap (sha256 f46bb0bc74e77181...). Run 1 stopped after about 2 minutes (Invoke-AtomicTest timeout; Kali heard 4); run 2 with -TimeoutSeconds 480: Kali heard 12, all from 192.168.56.10; Event 22: 12 queries, status 9002, powershell.exe, gaps mean 33.9 s, sd 3.1, cv 0.09; after DENY: RCODE_REFUSED, Kali heard none, Event 22 7 queries status 9005. Zeek 8.0.11: dns.log 2,381 lines, 54 for the domain (16 SERVFAIL, 7 REFUSED, 31 with no rcode); beacon.py one BEACON line (23 names, median 33.6 s, steady 0.77). Evidence: phase5-s4c-backup/run (shots w29 to w39, k10 to k16, d01 to d07, zeek/c6-beacon).
+CHECK 3: PASS Try it Parts 1 and 2 run on the device VM (python3, jq, awk); outputs pasted into the lesson.
+CHECK 4: OPEN not yet read in the app or printed; pictures none; minutes 110 is an estimate.
+CHECK 5: OPEN Mission C is a draft with no checker script (checker in S4D); C.6 added to its pair choices.
+CHECK 6: OPEN not yet checked against REVIEW-CHECKLIST rows; lesson is new in Phase 5.
+FIXES:
+- new lesson and quiz written this chat; before the copy: claims about why DNS gets out rewritten to ATT&CK's own description; ".test never exists on the internet" replaced by RFC 6761's wording; "Lesson 6.6's egress rules" corrected (egress is 6.1 and C.5); 9002 sourced to Microsoft's error-code list; "most parent domains see a handful of names a day" replaced by the run's own count; slug changed to command-and-control-beaconing-over-dns to match the map title.
+SOURCES:
+- https://attack.mitre.org/techniques/T1071/004/ (v20.1 STIX, local extract)
+- https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1071.004/T1071.004.yaml and src/T1071-dns-beacon.ps1 (curl, cloud workspace)
+- https://learn.microsoft.com/en-us/powershell/module/dnsserver/add-dnsserverqueryresolutionpolicy (WebFetch)
+- https://learn.microsoft.com/en-us/powershell/module/dnsserver/add-dnsserverconditionalforwarderzone (WebFetch)
+- https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon (WebFetch)
+- https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--9000-11999- (WebFetch)
+- https://www.rfc-editor.org/rfc/rfc6761.html (WebFetch)
+- https://docs.zeek.org/en/current/scripts/base/protocols/dns/main.zeek.html (WebFetch)
+- run: phase5-s4c-backup/run/shots, cmds, RUN-NOTES.txt, pcap/c6-beacon.pcap, zeek/c6-beacon
+FOR OWNER:
+- read the lesson in the app (the stand-in name server never answers; a real one would, which is why every lab query is SERVFAIL before the policy)
+VERIFY LATER:
+- Invoke-AtomicTest's default -TimeoutSeconds (believed 120) not read from the module's help; the lesson only says it ends a test that runs longer than its own timeout
+- the 31 dns.log rows with no response code are described as unanswered copies of the same questions; why the client sent them (retries, a second interface) was not checked
+- the claim that a real attacker's name server would answer is a general statement, not observed in this run
+- the DC01 shutdown installed pending updates ("Updates are underway"); its snapshot was restored, so nothing persisted, but the cause was not checked
+- evidence is screenshots plus Zeek logs, not console transcripts; Assistant typed every VM command

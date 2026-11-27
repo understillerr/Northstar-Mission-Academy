@@ -151,6 +151,10 @@
     "current": "08_Lessons/23_Cloud_security/23-04_cloud-storage.html",
     "previous": []
   },
+  "command-and-control-beaconing-over-dns": {
+    "current": "08_Lessons/C_Attack_and_defense_pairs/C-06_command-and-control-beaconing-over-dns.html",
+    "previous": []
+  },
   "container-hardening": {
     "current": "08_Lessons/24_Containers_and_Kubernetes/24-02_container-hardening.html",
     "previous": []
@@ -201,6 +205,10 @@
   },
   "data-representation": {
     "current": "08_Lessons/02_How_computers_work/02-01_data-representation.html",
+    "previous": []
+  },
+  "data-staging-and-exfiltration": {
+    "current": "08_Lessons/C_Attack_and_defense_pairs/C-05_data-staging-and-exfiltration.html",
     "previous": []
   },
   "database-and-dlp": {

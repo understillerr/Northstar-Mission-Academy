@@ -369,6 +369,10 @@ MISSIONS = [
    L('Credential dumping from LSASS', [], ['Dumping LSASS memory as an attacker and what refuses it', 'Detecting access to LSASS and the SAM hive gap'], ['05.05', '05.06', '05.07', '11.03', '11.08']),
    L('Kerberoasting end to end', [], ['Requesting service tickets as an attacker and the trail on the domain controller', 'Detecting Kerberoasting and removing what it targets'], ['08.11', '08.12', '08.15', '11.08']),
   ]),
+  ('Exfiltration and command and control', [
+   L('Data staging and exfiltration', [], ['Staging data and sending it out as an attacker and the trail it leaves', 'Detecting exfiltration and blocking it with egress rules'], ['09.06', '04.14', '05.05', '12.12', '11.08']),
+   L('Command and control beaconing over DNS', [], ['Beaconing over DNS as an attacker and what the resolver passes on', 'Detecting a steady beacon and refusing its domain at the resolver'], ['09.06', '21.03', '04.07', '04.19', '11.08']),
+  ]),
  ]),
 ]
 

@@ -1,0 +1,143 @@
+{
+ "lesson": "data-staging-and-exfiltration",
+ "sections": {
+  "Staging data and sending it out as an attacker and the trail it leaves": [
+   {
+    "type": "choice",
+    "prompt": "The staging test printed Exit code: 0 but no zip existed. What does that show?",
+    "options": [
+     "The test's wrapper finished, not the technique",
+     "Defender quarantined the finished zip",
+     "Compress-Archive needs administrator rights",
+     "The zip was written to another folder"
+    ],
+    "answer": 0,
+    "explanation": "Compress-Archive failed inside the test; check the artifact, not the exit code."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why did Sysmon write no Event 11 for stage.zip?",
+    "options": [
+     "jlee cannot create Sysmon events",
+     "Event 11 only covers system folders",
+     "The config's FileCreate list has no .zip",
+     "Zip files are written by the kernel"
+    ],
+    "answer": 2,
+    "explanation": "The published configuration's FileCreate section is an include list without .zip; Event 1 caught the process instead."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which Sysmon event ID recorded the 16 connections from powershell.exe to the receiver?",
+    "accepted": [
+     "3",
+     "event 3"
+    ],
+    "explanation": "Event ID 3, network connection; the published configuration's NetworkConnect include list names powershell.exe."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why did 15,703 bytes arrive as 20,980?",
+    "options": [
+     "HTTP headers were counted twice",
+     "Each chunk was Base64 text",
+     "The receiver added padding",
+     "The zip was compressed again"
+    ],
+    "answer": 1,
+    "explanation": "Base64 writes 4 characters for every 3 bytes, about a third more."
+   }
+  ],
+  "Detecting exfiltration and blocking it with egress rules": [
+   {
+    "type": "choice",
+    "prompt": "What does outbound.py add up to defeat chunking?",
+    "options": [
+     "Bytes per destination and port",
+     "The size of the largest request",
+     "Requests per user agent",
+     "DNS lookups per host"
+    ],
+    "answer": 0,
+    "explanation": "Chunking keeps each request small but sends the same total to one place; the rule also compares bytes out with bytes back."
+   },
+   {
+    "type": "choice",
+    "prompt": "After the egress policy, where was the evidence of the second transfer?",
+    "options": [
+     "Zeek's conn.log on the wire",
+     "The receiver's saved chunks",
+     "Sysmon Event 11 for the zip",
+     "The firewall drop log on the host"
+    ],
+    "answer": 3,
+    "explanation": "The host refused each connection before a packet left; pfirewall.log recorded 16 drops."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which Set-NetFirewallProfile value of -DefaultOutboundAction blocks traffic that matches no outbound rule?",
+    "accepted": [
+     "Block",
+     "-DefaultOutboundAction Block"
+    ],
+    "explanation": "Block; Allow is the default when managing a computer."
+   },
+   {
+    "type": "choice",
+    "prompt": "What else did the lab's default-deny outbound policy block?",
+    "options": [
+     "The domain controller's Kerberos",
+     "The Wazuh agent's link to its server",
+     "Windows Update over the NAT adapter",
+     "The staging of the zip in Temp"
+    ],
+    "answer": 1,
+    "explanation": "A drop to 192.168.56.106 port 1514: the SIEM feed was cut silently."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Uploads per destination, with the user agent": [
+   {
+    "type": "fill",
+    "prompt": "How many POSTs does the jq filter count for 192.168.56.109?",
+    "accepted": [
+     "4",
+     "four"
+    ],
+    "explanation": "Four rows from the run, 4,564 bytes; the full run had 16."
+   },
+   {
+    "type": "self",
+    "prompt": "Which line would a bytes-only rule flag first, and what makes the lab run's line more suspicious?",
+    "expected": "files.example.net (48,211 bytes); the run's line has several equal posts to a bare IP and port and a WindowsPowerShell user agent.",
+    "explanation": "Volume alone flags the legitimate browser upload first."
+   }
+  ],
+  "Part 2: Read the firewall's drop log": [
+   {
+    "type": "fill",
+    "prompt": "How many drops does awk count for 192.168.56.20:8080?",
+    "accepted": [
+     "3",
+     "three"
+    ],
+    "explanation": "Three of the run's 16 drops are in the file."
+   },
+   {
+    "type": "self",
+    "prompt": "For each line, is the drop the policy working or breaking something, and what would you allow?",
+    "expected": "8080 pid 8788: working. 1514 pid 3836: breaking the SIEM feed, allow the Wazuh server on 1514 and 1515. 443 and 137: made up; find process 5120 first; NetBIOS can stay blocked.",
+    "explanation": "Build the allow list from real traffic, then check the SIEM."
+   }
+  ],
+  "Part 3: Run the pair yourself": [
+   {
+    "type": "self",
+    "prompt": "Did your run show a matching hash, no Event 11 for the zip, one outbound.py line, and one drop per chunk after the policy?",
+    "expected": "Yes, with your own sizes, ports and process IDs.",
+    "explanation": "The shape matters, not the numbers."
+   }
+  ]
+ }
+}
