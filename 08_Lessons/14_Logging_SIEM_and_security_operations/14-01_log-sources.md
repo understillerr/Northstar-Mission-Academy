@@ -1,6 +1,6 @@
 # Lesson 14.1: What to log and why
 
-Module 14: Logging, SIEM and security operations · about 195 minutes · status: published · facts checked 2026-11-05
+Module 14: Logging, SIEM and security operations · about 195 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -350,6 +350,38 @@ Event ID 1 records read: 65
 ```
 
 Read it from the bottom up: that is the order things happened. `explorer.exe` was already running, so it has no Event ID 1; it started a `cmd.exe`, which started PowerShell, which started the `cmd.exe` and PowerShell from the chain command, which started `ping.exe`. On the test VM the commands were launched by the course's capture script from `C:\nsvm`, which is why two extra levels sit between Explorer and the chain; in your own window the chain will hang under your PowerShell window instead. The point is the same: one event names its parent, and the tree names every ancestor that was recorded.
+
+One gap to close before you rely on this file. Its process-access section is an include list with no rules, and the file's own comment says what that means:
+
+```text
+<ProcessAccess onmatch="include">
+<!--NOTE: Using "include" with no rules means nothing in this section will be logged-->
+</ProcessAccess>
+```
+
+So Sysmon records no Event ID 10 at all on this VM. Microsoft's Sysmon page warns that Event ID 10 can generate a lot of logging and should only be enabled with filters, and there is one target worth the cost: `lsass.exe`, the process that holds sign-in credentials (Lessons 14.3 and C.3 depend on it). Add one include rule to a copy of the file and load the copy, in the same Administrator window:
+
+**Windows PowerShell**
+
+```powershell
+# Read the current Sysmon configuration file as one string
+$x = Get-Content C:\NorthstarLab\sysmonconfig-export.xml -Raw
+# Put one include rule inside the empty ProcessAccess section: target image ends with \lsass.exe
+$new = $x -replace '<ProcessAccess onmatch="include">', '<ProcessAccess onmatch="include"><TargetImage condition="end with">\lsass.exe</TargetImage>'
+# Save the copy next to the original
+$new | Out-File C:\NorthstarLab\sysmon-lsass.xml -Encoding utf8
+# Load the copy as the installed Sysmon's configuration (-c), with the copy of Sysmon64.exe the install above put in C:\Windows; -accepteula accepts the license for this account
+C:\Windows\Sysmon64.exe -accepteula -c C:\NorthstarLab\sysmon-lsass.xml
+```
+
+```text
+Loading configuration file with schema version 4.50
+Sysmon schema version: 4.91
+Configuration file validated.
+Configuration updated.
+```
+
+(trimmed of the banner) From now on, every handle opened to LSASS is an Event ID 10. Expect a steady trickle from Windows' own programs, such as Defender and `svchost.exe`; Lesson C.3 shows what an attacker's access looks like next to them.
 
 ### Worked example: rebuilding a process tree from recorded attack telemetry
 
@@ -1026,7 +1058,7 @@ Set-Service -Name EventLog -StartUpType Disabled
 **Part 13: Your own telemetry, with a published configuration**
 
 - **Purpose:** Collect process telemetry on a machine you control, rebuild a chain from it, and leave the sensor running for the lessons that follow.
-- **Do:** On your Windows lab VM (or your own Windows PC if that is where you did Module 7), in an Administrator PowerShell window, follow "Worked example: a published Sysmon configuration on the test VM": download the configuration, record its hash, install, run the chain command, count the events by ID, save `walkup.ps1` and run it. Then export your Event ID 1 records, one JSON object per line, in the same shape as the recordings:
+- **Do:** On your Windows lab VM (or your own Windows PC if that is where you did Module 7), in an Administrator PowerShell window, follow "Worked example: a published Sysmon configuration on the test VM": download the configuration, record its hash, install, run the chain command, count the events by ID, save `walkup.ps1` and run it, then load the one LSASS rule the worked example ends with (after the count, so it does not change your table; Lesson 14.3 Part 8 and Lesson C.3 need it). Then export your Event ID 1 records, one JSON object per line, in the same shape as the recordings:
 
 **Windows PowerShell**
 
@@ -1153,6 +1185,7 @@ Sources and facts checked as of November 5, 2026.
 - Regulation (EU) 2016/679 (GDPR), [Recital 26](https://gdpr-info.eu/recitals/no-26/): personal data that have undergone pseudonymisation "should be considered to be information on an identifiable natural person."
 - Splunk, [Estimate your storage requirements](https://help.splunk.com/en/splunk-enterprise/get-started/deployment-capacity-manual/10.2/hardware-capacity-planning/estimate-your-storage-requirements): rawdata about 15% and index (TSIDX) files about 35% of pre-indexed data, "approximately 50% of pre-indexed data volume" combined.
 - Microsoft Learn, [Get-WinEvent](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent): `-ListLog`, `-Oldest` and `-MaxEvents`. The Windows output above is a real capture from a Windows 11 PC.
+- Microsoft Learn, [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) (checked November 27, 2026): Event ID 10 "generally should only be" enabled "with filters that remove expected accesses"; `-c` updates the configuration of an installed Sysmon. The LSASS rule and its output are the course's run on the test VM, November 26, 2026.
 - SwiftOnSecurity, [sysmon-config](https://github.com/SwiftOnSecurity/sysmon-config) (last commit to its master branch October 16, 2021, read with git on November 19, 2026): `sysmonconfig-export.xml`, header "Source version: 74 | Date: 2021-07-08", 123,257 bytes, SHA-256 055FEBC600E6D7448CDF3812307275912927A62B1F94D0D933B64B294BC87162 as downloaded on November 14, 2026. Installed and tested on the course's Windows 11 Pro 26H2 test VM with Sysmon 15.22 on that date; the VM was then returned to its clean snapshot.
 - Open Threat Research Forge, [Security Datasets](https://github.com/OTRF/Security-Datasets) (MIT license; last commit to its master branch September 20, 2023, read with git on November 19, 2026; all three files downloaded November 14, 2026): dataset `SDWIN-220708104215`, "Stopping Event Log Service via Modification of Start Up Type", by Jose Rodriguez, created July 8, 2022; its metadata maps the dataset to T1562.002 and describes the three recordings (cmd with `reg`, a registry command in the remote session, and PowerShell `Set-Service`).
 - MITRE ATT&CK v20.1 (checked November 14, 2026): [T1685.001, Disable or Modify Windows Event Log](https://attack.mitre.org/techniques/T1685/001) (created April 14, 2026, last modified May 12, 2026; the old address for T1562.002 redirects to it), [T1204.002, User Execution: Malicious File](https://attack.mitre.org/techniques/T1204/002/) and [T1059.003, Windows Command Shell](https://attack.mitre.org/techniques/T1059/003/).

@@ -240,6 +240,8 @@ How to read the script: `make()` calls `edge(a, t, b, must)` once per edge, and 
 
 Use a password you have never used anywhere else, only for this lab. Never put it in a file or a script: the blocks below ask for it when they need it.
 
+One warning before you build. A Windows Server evaluation must be activated over the internet within its first 10 days, [Microsoft's download page](https://www.microsoft.com/en-us/evalcenter/download-windows-server-2025) says, to avoid automatic shutdown, and this domain controller sits on a host-only network with no internet. In the course's lab it shut itself down after one hour of running, eleven days after it was built. Either finish the parts that need it inside your first 10 days, connect it to the internet to activate it, or plan every later session on it to fit inside an hour.
+
 ## Your tasks
 
 Record each command and its output in your notes as you go, with the time and your time zone.

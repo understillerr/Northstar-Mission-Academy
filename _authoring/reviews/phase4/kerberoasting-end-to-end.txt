@@ -31,7 +31,7 @@ SOURCES:
 FOR OWNER:
 - read the lesson in the app
 - DONE (P5-S4C, Owner's answer November 26): keep one-hour DC01 runs, no activation; record a Mission 11 warning.
-- approve the drafted Mission 11 warning in reviews/phase5-s4c-backup/drafts/DRAFT-14.1-14.3-lsass-rule.txt item 4 (Mission 11 is published and not changed; confirm the 10-day wording from a fetched Microsoft page first)
+- DONE (P5-DRAFTS, November 27, 2026): the drafted Mission 11 warning (DRAFT-14.1-14.3-lsass-rule.txt item 4) applied to Mission 11 Before you start; the 10-day sentence re-confirmed on Microsoft's download page in that chat; "connect it to the internet once" became "connect it to the internet" (the page does not say one connection is enough; Owner's answer 1b); re-reviewed in ad-attacks.txt (PHASE4-LOG STEP P5-DRAFTS). Module 11 sign-off and release are separate yeses
 - (MC-close) as printed, a long one-line command is cut at the right edge of its box (the app's print style has no wrapping for code: 07_App/app.css @media print); it reads whole in the app, where the box scrolls. One CSS line would fix it for every module; it needs your yes because it changes an app file
 - (MC-close) Owner, November 27, 2026 (answer 1a): the Mission 11 warning draft stays unapplied; same chat of its own. The 10-day sentence it quotes was confirmed on Microsoft's download page on November 27 (see FIXES)
 - (MC-B) DONE: Owner, November 27, 2026 (answer 1b): the print fix is applied: 07_App/app.css @media print has 'pre { white-space: pre-wrap; overflow: visible; }'; a long command wraps between words on paper; one unbroken string longer than the line can still pass the edge (the N1 no-word-cutting test forbids overflow-wrap: anywhere)

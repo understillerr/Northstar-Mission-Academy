@@ -7,7 +7,7 @@ concepts:
   - SIEM, EDR, NDR and XDR
   - Running a SIEM in the lab
 minutes: 330
-status: published
+status: reviewed
 verified: 2026-11-14
 ---
 
@@ -771,7 +771,7 @@ jq -c --arg t "$T0" 'select(.timestamp >= $t and .agent.name == "nslab-wsl" and 
   </rule>
 ```
 
-  Rule 100202 sends every Event 10 to level 0. Rule 100203 is a child of that silenced rule and brings one case back: a handle opened to `lsass.exe`, the process that holds Windows sign-in secrets, which is the Event 10 an analyst most wants to see. Test both before the restart. In WSL2, cut out one Event 10 as you did for Event 13 (`.EventID == 10`, saved as `line10.json`), paste it into `wazuh-logtest` on the VM and read phase 3. Restart the manager, wait for the agent to show Active, and replay the same recording:
+  Rule 100202 sends every Event 10 to level 0. Rule 100203 is a child of that silenced rule and brings one case back: a handle opened to `lsass.exe`, the process that holds Windows sign-in secrets, which is the Event 10 an analyst most wants to see. On your own Windows VM this rule can only fire if Sysmon records Event ID 10 for LSASS at all: the published configuration from Lesson 14.1 records none until you add the one include rule shown there. Test both before the restart. In WSL2, cut out one Event 10 as you did for Event 13 (`.EventID == 10`, saved as `line10.json`), paste it into `wazuh-logtest` on the VM and read phase 3. Restart the manager, wait for the agent to show Active, and replay the same recording:
 
 **Linux**
 
