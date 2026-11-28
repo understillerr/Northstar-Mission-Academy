@@ -251,7 +251,7 @@
   "08_Lessons/19_Threat_intelligence_and_hunting/19-04_hunt-to-detection.html": "e1ebde3e4876ef9028cd861491b34fc8e3fdef41e156f5f72bfbc3a72c534146",
   "08_Lessons/19_Threat_intelligence_and_hunting/99_Mission.html": "46497300370b2aa9935ebdffd3bfed5706249c75ae1fbb9aa139b889e35d8b4d",
   "08_Lessons/20_Secure_development_and_supply_chain/20-01_secure-sdlc.html": "563ee8a60853151fed83d13688184aae659194c79a7513c88133527383e9ffc9",
-  "08_Lessons/20_Secure_development_and_supply_chain/20-02_memory-safety.html": "a114c3838708785be2e36657ba28a5c8eac64e6d20a1d40dd7a6e69b5ae41aba",
+  "08_Lessons/20_Secure_development_and_supply_chain/20-02_memory-safety.html": "64dea185d041471e43c3dd8ba58c4631807f525d6a3c0ba7549645d3546103a8",
   "08_Lessons/20_Secure_development_and_supply_chain/20-03_sast-dast-sca.html": "6e818eb7198b1617b55141ab8e91487b4fee5b8e9db4c381a32b63dd2cd117cc",
   "08_Lessons/20_Secure_development_and_supply_chain/20-04_sbom.html": "9a8845b4dacae91956360e2f54a9a3d2be138ea46136af09ce4b10fcdfded0a6",
   "08_Lessons/20_Secure_development_and_supply_chain/20-05_secrets-in-code.html": "ee234f6f62a7a4c2dc77f064571ff6d697cd79aac795e4cda08ff622c9d418ad",
@@ -263,7 +263,7 @@
   "08_Lessons/21_Web_and_API_security/21-03_broken-access-control.html": "5e6e18ae25bc609b56df2f9ad40e2b34775d593c53efa46cc51e472dc41cc981",
   "08_Lessons/21_Web_and_API_security/21-04_xss.html": "0e4322b0047a1bba7f229f33a492c7b7e45bb03f74ba3106fcd91a60309f6e8b",
   "08_Lessons/21_Web_and_API_security/21-05_csrf-and-ssrf.html": "cfb489c5df0aa760d3783009ad643ccf064a177abaeee38e18e7b52eab9e64db",
-  "08_Lessons/21_Web_and_API_security/21-06_file-handling-flaws.html": "028631e061fdd2b3050e4db945f07d0bcfeb4702533e79244f0b13a4509bed4e",
+  "08_Lessons/21_Web_and_API_security/21-06_file-handling-flaws.html": "6ef88324e47d2d6b2331ca5941b2bc5b4f35d9868862a7b4b075233f347fd54a",
   "08_Lessons/21_Web_and_API_security/21-07_business-logic.html": "7994c25134008093c80bea5e93b72080c6c1c4b4820f9e64bdb008435616f33c",
   "08_Lessons/21_Web_and_API_security/21-08_api-design.html": "b446f76efc6715ef8370a0f38e16f3840d82640558df5166dd79fb3e5f9d0c50",
   "08_Lessons/21_Web_and_API_security/21-09_web-hardening.html": "83407d0149eb56b13d5838aea59f8dc2bea56946a2ef7a274d415706a3cb0fcf",
@@ -274,7 +274,7 @@
   "08_Lessons/22_Authorized_security_testing/22-04_exploitation.html": "f3d3f08aca9b07a255435f91fb22ee4fe79db3c4b03b155cd975e88845df3bb6",
   "08_Lessons/22_Authorized_security_testing/22-05_pentest-reporting.html": "8fc6e8bd03aee6dc207b0c75a92dd8bfcdf57e5f2c3e65fb918cc85557e85612",
   "08_Lessons/22_Authorized_security_testing/99_Mission.html": "b68e46ece72fe9b59beeef3137ed71011f8c7d7f2490dd6c4c48647938a7998a",
-  "08_Lessons/23_Cloud_security/23-01_shared-responsibility.html": "344f0b0fb908c07ece8e0d4980f3857ab2f4b3efc81879e6c082f0fb6ab7e3fb",
+  "08_Lessons/23_Cloud_security/23-01_shared-responsibility.html": "ad347d63c98cb203631e6eb7fbfaaf6c5eddb47694bb7e89d67b35a0c2951578",
   "08_Lessons/23_Cloud_security/23-02_cloud-networking.html": "2e08f94ce105d2c6addcd0f746acaaba5cb465e03632b1bac1f78dd812d81902",
   "08_Lessons/23_Cloud_security/23-03_cloud-iam.html": "ebd14b1291bc4b86da1c62fd0bf44fb2654a2a6670fc7f9f65da5336f5d7d8c6",
   "08_Lessons/23_Cloud_security/23-04_cloud-storage.html": "0296b2ccb670232b4af91a5ad81e21d985ab5947c446cae2457925e62af4050d",
@@ -340,5 +340,5 @@
   "08_Lessons/C_Attack_and_defense_pairs/C-06_command-and-control-beaconing-over-dns.html": "3530c78560c9a5aae500c554bfd0a95ecffcc0f61d38fc3fe94319c97795b234",
   "08_Lessons/C_Attack_and_defense_pairs/C-07_lateral-movement-with-remote-services.html": "fa2d7148942f6ba88f1a0db134dd83665136298019a1396fdb34c837fbe39cb2",
   "08_Lessons/C_Attack_and_defense_pairs/C-08_session-replay-past-mfa.html": "2c7f203a51872a3699d6b80beb314fd9953ccee6f3e5e308e53492facda5ea9b",
-  "08_Lessons/18_Vulnerability_management/18-06_vulnerability-wave-casebook.html": "1e143ffdc904ca4337e380e23a41b1b03d23d8b43a23cf1b303ed3ebfdb7140b"
+  "08_Lessons/18_Vulnerability_management/18-06_vulnerability-wave-casebook.html": "adb44d977eea525553fe8f6f787ff67746c84147d6d6ce00aebca305a8c461a1"
 }
