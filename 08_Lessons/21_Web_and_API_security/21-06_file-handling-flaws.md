@@ -1,6 +1,6 @@
 # Lesson 21.6: Uploads, traversal and deserialization
 
-Module 21: Web and API security · about 90 minutes · status: published · facts checked 2026-11-06
+Module 21: Web and API security · about 90 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -392,6 +392,8 @@ Version 1 answered `settings loaded: None`, which looks like a harmless failure.
 
 The fix is to never deserialize untrusted data with a format that can build arbitrary objects. Use a data-only format and validate the result. The `pickle` documentation suggests signing data with `hmac` if you must check that data you produced hasn't been changed, and restricting which classes the unpickler may load; both need care, and neither makes untrusted pickles safe.
 
+> **Case from 2025: unsafe deserialization in a framework.** On December 3, 2025 the React team fixed CVE-2025-55182 in the packages that implement React Server Components (versions 19.0.1, 19.1.2 and 19.2.1). The CVE record, from Meta, says the vulnerable code unsafely deserialized payloads from HTTP requests to Server Function endpoints, with no sign-in needed, and scores it CVSS 10.0. A researcher had reported it through Meta's bug bounty four days earlier. CISA added it to the Known Exploited Vulnerabilities catalog two days after publication and marks it as known to be used in ransomware campaigns. Apps whose React code never runs on a server weren't affected. The rule from this section holds at framework scale: an application that never calls `pickle` or Java deserialization itself can inherit the flaw from a framework that decodes requests for it, so the fix is a dependency update, and finding every affected build is the inventory work from Module 20.
+
 ### Check your understanding
 
 1. Version 2 accepted `../escaped2.txt` as an upload. Why is that safe, and what would have made it unsafe?
@@ -652,6 +654,9 @@ Sources and facts checked as of November 19, 2026.
 - Python documentation, [pathlib](https://docs.python.org/3/library/pathlib.html): `Path.resolve` (makes the path absolute and resolves symbolic links and `..`) and `PurePath.is_relative_to` (new in 3.9).
 - MDN Web Docs, [X-Content-Type-Options header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options): `nosniff` makes the browser use the declared `Content-Type` and not treat a non-HTML response as HTML.
 - MDN Web Docs, [Content-Disposition header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Disposition): `inline` versus `attachment`, which tells the browser to download the response.
+- React team, [Critical Security Vulnerability in React Server Components](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components) (December 3, 2025): affected and fixed versions, the report on November 29, 2025, and that apps without server-side React code are not affected.
+- CVE Program, [CVE-2025-55182](https://cveawg.mitre.org/api/cve/CVE-2025-55182) record (Meta as CNA, read November 27, 2026): unsafe deserialization of payloads to Server Function endpoints, CVSS 3.1 10.0.
+- CISA, [Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) (JSON feed version 2026.11.27): CVE-2025-55182 added December 5, 2025, known ransomware use.
 
 ---
 

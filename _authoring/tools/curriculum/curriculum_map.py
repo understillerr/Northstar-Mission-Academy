@@ -216,6 +216,7 @@ MISSIONS = [
    L('CVE, CWE and CVSS', ['13.01.01:CVE, CWE and CVSS', '13.01.01:Versions, backports and false positives', '13.01.01:Known exploitation and uncertainty'], ['CISA KEV and EPSS']),
    L('Prioritizing and patching', ['13.01.02:Prioritization and attack paths', '13.01.02:Patching and staged deployment', '13.01.02:Compensating controls'], [], ['05.07']),
    L('Exceptions, retesting and closure', ['13.01.02:Exceptions and deadlines', '13.01.02:Retesting and closure', '13.02.02:Retesting and closure', '13.01.02:End of life and drift']),
+   L('The 2026 vulnerability wave, a casebook', [], ['What changed in 2026', 'Triage when almost nothing is exploited', 'Four cases from the wave'], ['13.03', '13.04']),
   ]),
  ]),
  ('14', 'Threat intelligence and hunting', [

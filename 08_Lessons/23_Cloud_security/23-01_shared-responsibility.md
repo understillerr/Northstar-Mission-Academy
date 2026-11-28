@@ -1,6 +1,6 @@
 # Lesson 23.1: The shared responsibility model
 
-Module 23: Cloud security · about 75 minutes · status: published · facts checked 2026-11-07
+Module 23: Cloud security · about 75 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -58,6 +58,8 @@ The model also does not move legal or business accountability. Northstar is stil
 The picture shows the layer split that models.json encodes for each service model, before any owner is named.
 
 ![The layer split in models.json, adapted from Microsoft's shared responsibility matrix, for four service models. On-premises: the customer owns all nine layers. IaaS: the provider owns physical and host; the customer owns guest-os, runtime, application, network-controls, identities, configuration and data. PaaS: the provider owns physical, host, guest-os and runtime; application and network-controls are shared; identities, configuration and data stay with the customer. SaaS: the provider also owns network-controls; application is shared; identities, configuration and data stay with the customer. Every customer or shared layer needs a named owner, or responsibility.py reports it as a gap](assets/23-01-split.svg)
+
+> **Case from 2025: the provider's stopgap is not your patch.** When the React team fixed CVE-2025-55182 on December 3, 2025, an unauthenticated remote code execution flaw in React Server Components scored CVSS 10.0, it said it had worked with a number of hosting providers on temporary mitigations, and told developers not to rely on them and to update immediately. That is the shared layer in practice. The hosting platform can filter requests in front of your application, but the vulnerable package sits in your application's dependencies, a layer you own. CISA added the CVE to its Known Exploited Vulnerabilities catalog two days after publication, and its entry asks owners of internet-facing instances to check them for signs of compromise after mitigating. Who does that check is a row in your responsibility matrix too.
 
 ### Worked example: find the unowned layers
 
@@ -506,6 +508,8 @@ Sources checked as of November 19, 2026. The plan, owners, hierarchy and placeme
 - AWS, [Availability Zones (AWS Fault Isolation Boundaries whitepaper)](https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html): the definition of an availability zone and why zones are separated.
 - AWS Regions and Availability Zones guide, [AZ IDs](https://docs.aws.amazon.com/global-infrastructure/latest/regions/az-ids.html): which regions still map zone names per account (for accounts created before November 2025) and why zone IDs are consistent.
 - AWS RAM User Guide, [Availability Zone IDs for your AWS resources](https://docs.aws.amazon.com/ram/latest/userguide/working-with-az-ids.html): why zone IDs matter when one account shares a resource with another.
+- React team, [Critical Security Vulnerability in React Server Components](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components) (December 3, 2025): the fix, and the warning that hosting providers' temporary mitigations are not a substitute for updating.
+- CISA, [Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) (JSON feed version 2026.11.27): CVE-2025-55182 added December 5, 2025, with the note to check internet-facing instances for compromise after mitigating.
 
 ---
 

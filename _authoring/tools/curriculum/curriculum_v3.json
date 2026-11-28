@@ -1901,6 +1901,22 @@
      "uses": [],
      "number": "18.5",
      "file_id": "18-05"
+    },
+    {
+     "slug": "vulnerability-wave-casebook",
+     "title": "The 2026 vulnerability wave, a casebook",
+     "cards": [],
+     "new": [
+      "What changed in 2026",
+      "Triage when almost nothing is exploited",
+      "Four cases from the wave"
+     ],
+     "uses": [
+      "cve-and-cvss",
+      "patching"
+     ],
+     "number": "18.6",
+     "file_id": "18-06"
     }
    ]
   },
