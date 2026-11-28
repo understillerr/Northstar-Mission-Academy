@@ -21,7 +21,8 @@ SOURCES:
 - P5-DRAFTS 2026-11-27: https://www.microsoft.com/en-us/evalcenter/download-windows-server-2025 (WebFetch, which quoted the two sentences; a summary, not the raw page)
 - P5-DRAFTS 2026-11-27: the one-hour shutdown: PHASE4-LOG STEP P5-S4B 2 and kerberoasting-end-to-end.txt CHECK 2
 FOR OWNER: optional: Mission 11 Part 2 (tasks 8 to 14) builds a real Windows Server 2025 domain in VirtualBox; it needs his own VM, ISO and password, so it wasn't run here
-P5-DRAFTS 2026-11-27: this lesson changed after its first sign-off (Owner's yes 2026-11-20; FIXES above); Owner's yes for the changed text in the P5-DRAFTS chat (16:49 Phoenix); status reviewed until a release ships it; the release 1 copy still has the old text.
+P5-DRAFTS 2026-11-27: this lesson changed after its first sign-off (Owner's yes 2026-11-20; FIXES above); Owner's yes for the changed text in the P5-DRAFTS chat (16:49 Phoenix); status reviewed until a release ships it; shipped in the P5-RELEASE chat's release 1 refresh of November 27, 2026, so the release now has the new text.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
+RELEASED in release 1 refresh (Modules 1 to 28, A, B and C, 199 lessons) to Desktop\Northstar-release-1 on November 27, 2026; status published after Owner's OK in the P5-RELEASE chat.
 OWNER: yes 2026-11-27

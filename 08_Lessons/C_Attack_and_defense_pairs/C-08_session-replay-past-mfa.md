@@ -1,6 +1,6 @@
 # Lesson C.8: Session replay past MFA
 
-Elective C: Attack and defense pairs · about 105 minutes · status: reviewed · facts checked 2026-11-27
+Elective C: Attack and defense pairs · about 105 minutes · status: published · facts checked 2026-11-27
 
 ## Why this matters
 

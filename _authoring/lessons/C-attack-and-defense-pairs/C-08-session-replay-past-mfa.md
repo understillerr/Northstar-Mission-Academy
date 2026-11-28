@@ -12,7 +12,7 @@ concepts:
   - Replaying a copied session cookie and the trail in the identity provider
   - Detecting a session used from two addresses and ending it
 minutes: 105
-status: reviewed
+status: published
 verified: 2026-11-27
 ---
 

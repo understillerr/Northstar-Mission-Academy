@@ -39,4 +39,5 @@ FOR OWNER:
 - (MC-D) please read the three new paragraphs under the apply block in the app (How fast it applies; A change needs the domain controller; What else it blocked): they change the lesson's message from 'the control works' to 'the control works and breaks other things'
 - (MC-D) the claim 'the policy's first exception may cover both copies' is written as untested, on purpose
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A, B and C, 199 lessons) to Desktop\Northstar-release-1 on November 27, 2026; status published after Owner's OK in the P5-RELEASE chat.
 OWNER: yes 2026-11-27

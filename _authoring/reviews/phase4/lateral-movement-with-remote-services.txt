@@ -36,4 +36,5 @@ FOR OWNER:
 - (MC-D) the refused C$ attempt was made as NSLAB\Administrator from the workstation's elevated window, not as srvadmin, to save you a password; the lesson says so
 - (MC-D) the clock explanation is read from time zones, the time-change events and VirtualBox's rtcuseutc setting; no clock was changed to test it
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 1 to 28, A, B and C, 199 lessons) to Desktop\Northstar-release-1 on November 27, 2026; status published after Owner's OK in the P5-RELEASE chat.
 OWNER: yes 2026-11-27

@@ -10,7 +10,7 @@ concepts:
   - Creating a scheduled task as an attacker and the trail it leaves
   - Detecting new scheduled tasks and blocking schtasks.exe
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-11-27
 ---
 

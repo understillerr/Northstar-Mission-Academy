@@ -12,7 +12,7 @@ concepts:
   - Staging data and sending it out as an attacker and the trail it leaves
   - Detecting exfiltration and blocking it with egress rules
 minutes: 80
-status: reviewed
+status: published
 verified: 2026-11-27
 ---
 

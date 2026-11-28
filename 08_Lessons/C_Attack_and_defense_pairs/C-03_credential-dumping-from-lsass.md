@@ -1,6 +1,6 @@
 # Lesson C.3: Credential dumping from LSASS
 
-Elective C: Attack and defense pairs · about 95 minutes · status: reviewed · facts checked 2026-11-27
+Elective C: Attack and defense pairs · about 95 minutes · status: published · facts checked 2026-11-27
 
 ## Why this matters
 

@@ -12,7 +12,7 @@ concepts:
   - Beaconing over DNS as an attacker and what the resolver passes on
   - Detecting a steady beacon and refusing its domain at the resolver
 minutes: 80
-status: reviewed
+status: published
 verified: 2026-11-27
 ---
 
