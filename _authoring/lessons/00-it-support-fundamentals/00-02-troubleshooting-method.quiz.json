@@ -1,0 +1,172 @@
+{
+  "lesson": "troubleshooting-method",
+  "sections": {
+    "The six steps of the troubleshooting method": [
+      {
+        "type": "choice",
+        "prompt": "You have tested a theory and it is confirmed. Which step comes next?",
+        "options": [
+          "Verify full system functionality",
+          "Document findings and lessons learned",
+          "Establish a plan of action and implement it",
+          "Identify the problem again"
+        ],
+        "answer": 2,
+        "explanation": "Step 4 follows a confirmed theory: decide the fix, check it is allowed, then make it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does \"question the obvious\" mean in step 2?",
+        "options": [
+          "Check simple causes like cables and inputs first",
+          "Ask the user whether they really need it fixed",
+          "Assume the user caused the problem",
+          "Skip the knowledge base search"
+        ],
+        "answer": 0,
+        "explanation": "Obvious causes are fast to test and often right, so they go first on the list of theories."
+      },
+      {
+        "type": "choice",
+        "prompt": "In kosei's monitor ticket, stepping through the monitor's inputs ruled out which theory?",
+        "options": [
+          "T2, a loose or misplaced cable",
+          "T1, the wrong input selected",
+          "T3, the dock unable to drive two monitors"
+        ],
+        "answer": 1,
+        "explanation": "\"No signal\" on every input means the input setting was not the cause; nothing else was changed."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is a step taken after a fix so the same problem doesn't happen again called?",
+        "accepted": [
+          "preventive measure",
+          "a preventive measure",
+          "preventive measures"
+        ],
+        "explanation": "Step 5 says to implement preventive measures, if applicable, after verifying the fix."
+      },
+      {
+        "type": "choice",
+        "prompt": "In CompTIA's 220-1200 series, what is the status of the troubleshooting methodology?",
+        "options": [
+          "Objective 5.1 on the Core 1 exam",
+          "A Core 2 objective worth 21 percent",
+          "Removed from the document entirely",
+          "Part of the competency standard, not tested"
+        ],
+        "answer": 3,
+        "explanation": "The Core 1 document prints the steps but says they are not included in the exam; in 220-1101 they were objective 5.1."
+      }
+    ],
+    "Using the method at the help desk: limits, changes and escalation": [
+      {
+        "type": "choice",
+        "prompt": "Your theory isn't confirmed, the time box is used up and the next theory needs server access. What next?",
+        "options": [
+          "Escalate with notes on what you tested",
+          "Keep testing until something works",
+          "Close the ticket as cannot reproduce",
+          "Reimage the laptop to rule things out"
+        ],
+        "answer": 0,
+        "explanation": "The remaining theory needs access level 1 doesn't have and the time is up, so escalate so level 2 starts at the next theory."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which change can Northstar's level 1 usually make without approval?",
+        "options": [
+          "Changing a shared printer's settings",
+          "Reseating a cable on one user's dock",
+          "Editing a group policy for a team",
+          "Restarting a file server at lunch"
+        ],
+        "answer": 1,
+        "explanation": "It affects one user's device and is easily undone; changes to shared systems go through change control."
+      },
+      {
+        "type": "choice",
+        "prompt": "While troubleshooting you find a program the user never installed sending data out. What do you do?",
+        "options": [
+          "Uninstall it and test again",
+          "Restart to see if it comes back",
+          "Run three cleanup tools in a row",
+          "Stop, record it and hand it to security"
+        ],
+        "answer": 3,
+        "explanation": "A possible attack stops the method; testing or removing it can destroy the evidence the security team needs."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is a fixed amount of working time for a task, after which you stop and change course?",
+        "accepted": [
+          "time box",
+          "a time box",
+          "timebox"
+        ],
+        "explanation": "Northstar's made-up time box is 30 minutes of hands-on time for S2 and S3 tickets at level 1."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why test only one change at a time?",
+        "options": [
+          "Because tools can only run one at once",
+          "So the ticket stays open for longer",
+          "So a result points at that one change",
+          "Because change control requires it"
+        ],
+        "answer": 2,
+        "explanation": "If two things change and the problem goes away, you can't tell which one fixed it."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Label the steps": [
+      {
+        "type": "choice",
+        "prompt": "Note A (a test page from Notepad printed; the finance app still fails) belongs to which step?",
+        "options": [
+          "Step 1, identify",
+          "Step 3, test",
+          "Step 5, verify"
+        ],
+        "answer": 1,
+        "explanation": "It checks one theory (printing in general is broken) and rules it out."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the six notes in order with their step numbers.",
+        "expected": "C (1), E (2), A (3), F (4), D (5), B (6).",
+        "explanation": "Each note produces one thing from the steps table: an issue description, theories, a test result, a change, a verified fix, a resolution."
+      }
+    ],
+    "Part 2: Write theories and tests": [
+      {
+        "type": "self",
+        "prompt": "Do you have three theories, quick checks first, each with a test that changes at most one thing?",
+        "expected": "Yes: for example wrong network joined (compare network names), Wi-Fi off or airplane mode (check the setting), something changed such as a VPN (ask, then check it), each test changing one thing.",
+        "explanation": "A good test can come out differently depending on whether its theory is true."
+      }
+    ],
+    "Part 3: Continue, escalate or hand over": [
+      {
+        "type": "choice",
+        "prompt": "Situation 3: an unknown scheduled task downloads a file from the internet every hour. What do you do?",
+        "options": [
+          "New theory",
+          "Escalate to level 2",
+          "Hand to security"
+        ],
+        "answer": 2,
+        "explanation": "It is a possible security issue: stop, record it, don't delete it, and hand it to the security team at once."
+      },
+      {
+        "type": "self",
+        "prompt": "What did you decide for situations 1 and 2, and why?",
+        "expected": "1: new theory (S3, inside the 30-minute time box, a theory level 1 can test). 2: escalate (time box used up, the next test needs access level 1 doesn't have).",
+        "explanation": "Choose a new theory while you have one you can test and time left; otherwise escalate with notes."
+      }
+    ]
+  }
+}

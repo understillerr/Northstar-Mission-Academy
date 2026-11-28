@@ -4,7 +4,7 @@ CHECK 1: PASS outside facts are CompTIA's only, each read in this chat (list bel
 CHECK 2: PASS no runnable blocks (the lesson and its Try it need no lab; Module 0 comes before the lab is set up)
 CHECK 3: PASS six section checks, three Try it parts, eight section quiz items and four Try it items re-derived from the lesson text; choice answer positions 0:1 1:2 2:3 3:1 (seven choice items); no module test yet
 CHECK 4: PASS no em dash in the lesson, quiz or Mission 0; no command blocks (no S5C comments needed); lesson: links none; the two module pointers checked against the lessons (12.1 line 68: attackers call the help desk pretending to be an employee; 16.3 line 72 and line 253: isolate, don't power off, powering off destroys memory evidence); minutes 60 for 4,286 words by wc (tables and front matter included) plus a 30-minute Try it
-CHECK 5: OPEN Mission 0 is a draft written in this chat (tasks for Lesson 0.1 only, no seeded generator); module check at the end of Module 0
+CHECK 5: OPEN Mission 0 is a draft (tasks for Lessons 0.1 to 0.3 since chat S6-2, no seeded generator); module check at the end of Module 0
 CHECK 6: PASS no carried items (new module)
 FIXES:
 - new lesson 00-it-support-fundamentals/00-01-help-desk-tickets.md and .quiz.json (status draft), new Mission 0 draft mission.md

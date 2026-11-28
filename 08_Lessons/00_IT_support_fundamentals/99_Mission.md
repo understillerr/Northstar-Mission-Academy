@@ -8,11 +8,11 @@ It is your first full shift on Northstar Research's help desk. avega is on leave
 
 Nothing here needs a lab or a computer beyond the app. The skill is judgment and writing, and it is the work a level 1 technician does every day.
 
-This Mission is a draft. It covers what Lesson 0.1 teaches. Later lessons in Module 0 (the troubleshooting method, hardware, accounts, Windows tools and network problems) will add tasks to it.
+This Mission is a draft. It covers what Lessons 0.1 to 0.3 teach. Later lessons in Module 0 (accounts, Windows tools and network problems) will add tasks to it.
 
 ## Before you start
 
-This Mission applies [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1): Northstar's categories, severity table, escalation levels, the ticket fields from CompTIA's A+ objective 4.1, and the password reset rule.
+This Mission applies [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1): Northstar's categories, severity table, escalation levels, the ticket fields from CompTIA's A+ objective 4.1, and the password reset rule. Tasks 7 and 8 apply [A troubleshooting method](00-02_troubleshooting-method.md) (Lesson 0.2) (the six steps, the time box and when to escalate) and [Inside a PC: hardware and safe handling](00-03_pc-hardware-handling.md) (Lesson 0.3) (the symptoms table and the safety rules).
 
 Keep the lesson's three tables open beside you. Write your answers in a text file named `mission0.txt`. When you finish, put it in this Mission's hand-in folder, `06_My_Work\00_IT_support_fundamentals`.
 
@@ -39,6 +39,8 @@ The queue at 08:00:
 4. **Apply the reset rule.** For ticket 7, write exactly what you do and don't do, and why.
 5. **Write one full ticket.** Ticket 1 turns out to be this: wgarcia changed her password on Friday; her phone still has the old one saved in its mail app; the account locked at 07:39 after five failures from her phone; her laptop signs in fine. You told her how to update the password on the phone at 08:20, she did it at 08:25, and the lockouts stopped. Write ticket 1 in full, with every field from the lesson, two or more dated progress notes and a resolution.
 6. **Hand over.** It is 12:00. Ticket 4 is still open: level 2 found the Lab 2 access point offline after a power cut and is waiting for a replacement power adapter. Write the handover note the afternoon technician needs.
+7. **Work ticket 2 with the method.** Here is what you find, in the order you find it: the lobby screen is on and shows "No signal" on every input; the small media player behind it, which feeds the screen, has no lights at all; its power adapter is plugged into a power strip under the reception desk, and the strip's switch is off; reception says the cleaners were in last night. Write ticket 2's notes as the six steps: what you identified, at least two theories with the most obvious first, the test that confirmed one, the fix, what you checked to verify it, one preventive measure, and the resolution.
+8. **Work ticket 6, then stop.** ekowalski's laptop shows no lights when the power button is pressed. Plugged in, the adapter's own light stays off. With a spare adapter from the store room the laptop charges and starts at 08:40. Write (a) the level 1 checks you made, in order, with the lesson rule behind each, and what happens to the old adapter. Then, at 08:45, ekowalski mentions that the case near the touchpad has started to bulge. Write (b) what you tell ekowalski to do right now, what you do and don't do, the category, severity and escalation level, and how the 10:00 presentation still goes ahead.
 
 ## What to hand in
 
@@ -49,6 +51,8 @@ One file, `mission0.txt`, in `06_My_Work\00_IT_support_fundamentals`, with:
 - Tasks 3 and 4: a short paragraph for each ticket they cover.
 - Task 5: ticket 1 written out in full.
 - Task 6: the handover note.
+- Task 7: ticket 2's notes as the six steps.
+- Task 8: parts (a) and (b).
 
 ## Check your work
 
@@ -61,6 +65,9 @@ Compare your answers with these points. Your wording will differ; the decisions 
 - A reasonable order: 3 and 7 (Security, S1), then 8 (S1), then 6 (S2), then 1 (it turned out to have a workaround), 4 and 2 (S3), then 5 (S4). A tie between same-severity tickets goes to the one that arrived first unless one has a deadline or is a security issue.
 - Ticket 1 has user and device fields, Account and access, a severity with its reason, an issue description that says what happened, the exact message, when it started and what changed (the Friday password change), dated notes at 08:20 and 08:25, and a resolution naming the cause (old password saved on the phone) and the fix.
 - The handover note says what is open, what level 2 found, what it is waiting for, who to contact and what Lab 2 can do in the meantime (the wired PCs).
+- Task 7 follows the six steps in order. Identify: "No signal" on every input, player has no lights, since the cleaners' visit. Theories, obvious first: the player has no power (strip switched off, adapter unplugged), then a loose video cable, then a failed player. The test: the strip's switch is off, so the player's lights are the check; switch the strip on and change nothing else. Fix: strip on (a one-device change level 1 may make). Verify: the player boots, the screen shows the lobby content on the right input, and nothing else on that strip (for example a reception phone charger) lost power. Preventive measure: label or cover the strip's switch, or ask facilities to tell the cleaners. Resolution: cause (strip switched off overnight), fix and the lesson learned.
+- Task 8 (a): the outlet and cable checked, the adapter's light checked (off), a known-good adapter tried as a one-change test, and the laptop started. The sources are Dell's no-POST and safety guidance in Lesson 0.3: check the power connection and the adapter's light; an adapter whose light doesn't come on is disconnected and inspected, and a damaged one isn't used. The old adapter is labeled faulty and goes to level 2 for replacement or recycling, not back into the store room.
+- Task 8 (b): a swollen battery is a stop-now symptom. ekowalski stops using the laptop and unplugs it; nobody presses, punctures, pries or charges it. Hardware, S2 (one person fully blocked, a deadline at 10:00), level 2 at once. The presentation goes ahead on a loan laptop, as in task 1's sort; whether anything is copied off the damaged laptop is level 2's decision.
 
 ## If your computer can't run a VM
 

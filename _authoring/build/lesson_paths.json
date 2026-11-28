@@ -493,6 +493,10 @@
     "current": "08_Lessons/18_Vulnerability_management/18-04_patching.html",
     "previous": []
   },
+  "pc-hardware-handling": {
+    "current": "08_Lessons/00_IT_support_fundamentals/00-03_pc-hardware-handling.html",
+    "previous": []
+  },
   "pe-and-elf": {
     "current": "08_Lessons/26_Malware_analysis/26-02_pe-and-elf.html",
     "previous": []
@@ -747,6 +751,10 @@
   },
   "tokens": {
     "current": "08_Lessons/10_Identity_and_access/10-06_tokens.html",
+    "previous": []
+  },
+  "troubleshooting-method": {
+    "current": "08_Lessons/00_IT_support_fundamentals/00-02_troubleshooting-method.html",
     "previous": []
   },
   "trust-zones": {

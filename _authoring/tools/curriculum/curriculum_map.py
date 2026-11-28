@@ -388,6 +388,10 @@ MISSIONS = [
   ('The help desk', [
    L('The help desk and the support ticket', [], ['Help desk work: categories, severity and escalation levels', 'Writing a support ticket another technician can act on']),
   ]),
+  ('Troubleshooting and hardware', [
+   L('A troubleshooting method', [], ['The six steps of the troubleshooting method', 'Using the method at the help desk: limits, changes and escalation'], ['S0.01']),
+   L('Inside a PC: hardware and safe handling', [], ['The parts inside a PC and the symptoms that point to them', 'Safe handling: static, power, batteries and lifting'], ['S0.02']),
+  ]),
  ]),
 ]
 

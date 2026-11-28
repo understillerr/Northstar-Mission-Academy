@@ -1,6 +1,6 @@
 # Northstar Mission Academy: course map
 
-The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. 201 of 201 lessons are written so far.
+The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. 203 of 203 lessons are written so far.
 
 ## Foundations (Beginner)
 
@@ -53,4 +53,4 @@ The course is organized as Part, then Module, then Lesson. Each module ends with
 
 ## Start here (Beginner)
 
-- [Module 0: IT support fundamentals](00_IT_support_fundamentals/00_Module_overview.md) · 1 of 1 lessons written
+- [Module 0: IT support fundamentals](00_IT_support_fundamentals/00_Module_overview.md) · 3 of 3 lessons written

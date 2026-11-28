@@ -1,0 +1,171 @@
+{
+  "lesson": "pc-hardware-handling",
+  "sections": {
+    "The parts inside a PC and the symptoms that point to them": [
+      {
+        "type": "choice",
+        "prompt": "Which motherboard part holds compact SSDs directly on the board?",
+        "options": [
+          "A SATA port",
+          "An M.2 slot",
+          "A front panel header",
+          "The firmware chip"
+        ],
+        "answer": 1,
+        "explanation": "HP's parts table: M.2 slots hold compact SSDs on the board; SATA ports connect 2.5-inch and 3.5-inch drives with cables."
+      },
+      {
+        "type": "choice",
+        "prompt": "A user's new M.2 drive is no faster than their old SATA SSD. What is the likely reason?",
+        "options": [
+          "M.2 drives are always slower than SATA",
+          "The PSU's wattage is too low for M.2",
+          "The memory is in the wrong DIMM slot",
+          "It is a SATA M.2 drive, or the slot is SATA only"
+        ],
+        "answer": 3,
+        "explanation": "M.2 is a form factor; the drive and the slot can be SATA (about 600 MB/s at most) or NVMe."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is the check a computer runs on its main parts at power-on, before the operating system loads? (the short name is fine)",
+        "accepted": [
+          "POST",
+          "power-on self-test",
+          "power on self test"
+        ],
+        "explanation": "Dell describes POST as the quick check of the processor, memory, graphics and display at every start."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which memory module would you expect in a laptop?",
+        "options": [
+          "A SO-DIMM",
+          "A full-size DIMM",
+          "An M.2 card",
+          "A PCIe card"
+        ],
+        "answer": 0,
+        "explanation": "SO-DIMMs are the smaller modules built for laptops and small form factor desktops."
+      },
+      {
+        "type": "choice",
+        "prompt": "A desktop clicks and reports \"bootable device not found\". What does Northstar's level 1 do first?",
+        "options": [
+          "Run a disk repair tool several times",
+          "Reinstall the operating system",
+          "Ask about backups and escalate at once",
+          "Close it as a software issue"
+        ],
+        "answer": 2,
+        "explanation": "CompTIA groups these with drive problems; a failing drive may still hold unbacked-up data, so level 2 needs it quickly."
+      }
+    ],
+    "Safe handling: static, power, batteries and lifting": [
+      {
+        "type": "choice",
+        "prompt": "Which state is safe to start working inside a laptop?",
+        "options": [
+          "Asleep, with the lid closed",
+          "Restarted and at the login screen",
+          "Shut down, unplugged, battery disconnected",
+          "Shut down but still on its charger"
+        ],
+        "answer": 2,
+        "explanation": "Dell's steps: shut down fully, unplug, remove or disconnect the battery, then drain the power."
+      },
+      {
+        "type": "choice",
+        "prompt": "How should you hold a memory module you are installing?",
+        "options": [
+          "By its edges, never the gold contacts",
+          "By the gold contacts, for a firm grip",
+          "By the chips in the middle of the board",
+          "Any way, as long as it is quick"
+        ],
+        "answer": 0,
+        "explanation": "Dell: hold modules, cards and processors by their edges or brackets; never touch gold contacts or circuits."
+      },
+      {
+        "type": "fill",
+        "prompt": "What does ESD stand for?",
+        "accepted": [
+          "electrostatic discharge",
+          "electro-static discharge"
+        ],
+        "explanation": "Static on your body or an object jumping to a part; it can destroy memory, processors and motherboards."
+      },
+      {
+        "type": "choice",
+        "prompt": "A laptop's case is bulging over a swollen battery. What is right?",
+        "options": [
+          "Press the case flat and keep using it",
+          "Pry the battery out with a screwdriver",
+          "Charge it fully to settle the battery",
+          "Stop using it, unplug it and escalate"
+        ],
+        "answer": 3,
+        "explanation": "Dell: stop using it, disconnect AC power, don't remove a stuck battery, never press or puncture it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Above what weight does Dell say never to lift without help?",
+        "options": [
+          "10 kg (22 pounds)",
+          "23 kg (50 pounds)",
+          "40 kg (88 pounds)"
+        ],
+        "answer": 1,
+        "explanation": "Dell's lifting guidance: never lift more than 23 kg (50 pounds) without assistance."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Read the symptom": [
+      {
+        "type": "choice",
+        "prompt": "Ticket 3: a burning plastic smell, then the PC switched off. What does level 1 do?",
+        "options": [
+          "Restart it to see if it happens again",
+          "Open the case to look for the cause",
+          "Run hardware diagnostics from the desk",
+          "Have the user power off and unplug; level 2"
+        ],
+        "answer": 3,
+        "explanation": "A burning smell is a stop-now symptom under Northstar's rule: power off, unplug, don't use it, escalate."
+      },
+      {
+        "type": "self",
+        "prompt": "For tickets 1, 2 and 4, what group and level 1 action did you write?",
+        "expected": "1: motherboards, RAM, CPUs and power (date and time); correct it, then level 2. 2: drive issues; ask about backups, level 2 at once. 4: mobile devices (swollen battery); stop, unplug, never press or pry, level 2.",
+        "explanation": "The symptoms table gives CompTIA's group and Northstar's made-up level 1 rule for each."
+      }
+    ],
+    "Part 2: Find the safety mistakes": [
+      {
+        "type": "self",
+        "prompt": "List the mistakes in the new technician's notes, each with the safe alternative.",
+        "expected": "Sleep instead of shut down and unplugged; working on carpet without ESD protection; holding the gold edge; setting the module on carpet instead of an antistatic bag; pressing a swollen battery; carrying 30 kg alone (over Dell's 23 kg limit).",
+        "explanation": "Each mistake breaks one step of the procedure in the safe handling section."
+      }
+    ],
+    "Part 3: Name the part": [
+      {
+        "type": "fill",
+        "prompt": "A motherboard 6.7 by 6.7 inches with one expansion slot is which form factor?",
+        "accepted": [
+          "Mini-ITX",
+          "mini ITX",
+          "ITX"
+        ],
+        "explanation": "HP's table: Mini-ITX, 6.7 by 6.7 inches, one PCIe slot and usually 2 memory slots."
+      },
+      {
+        "type": "self",
+        "prompt": "Name parts 1, 2 and 4.",
+        "expected": "1: a SO-DIMM. 2: an M.2 drive, most likely SATA (B+M key, two notches). 4: the power-on self-test (POST).",
+        "explanation": "NVMe M.2 drives usually have one notch (M key); two notches usually means SATA."
+      }
+    ]
+  }
+}

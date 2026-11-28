@@ -108,7 +108,7 @@
   "08_Lessons/28_Professional_practice_and_portfolio/00_Module_overview.html": "1dd3aadf8e8575181c45be013250574d11e315b11ad512e6bb8bebcc38453333",
   "08_Lessons/A_AI_security/00_Module_overview.html": "788ea9d07e3e33edbc946f4c2bb866c5dd695619b4f5e6c53a6ce6b6fe9f7fe0",
   "08_Lessons/B_Specialist_environments/00_Module_overview.html": "55d1086bde74bf47d7b97c39d6916e0cb4d17284e992ff4a870a1d17d22f93ec",
-  "08_Lessons/00_Course_map.html": "c5e67066ba387609616c9f33972fc46dc3d3b53a5695bd8bbce422fbb445c4dd",
+  "08_Lessons/00_Course_map.html": "a4ee83fc778748c54043a620264738559bc25fc4d9b49ef1590c5e6e69ac9187",
   "08_Lessons/01_Security_orientation/01-02_careers.html": "37f9ee3be017ba5b7ace827ffba73ce31a39e1aba5226b1364e3b6a2eaf01701",
   "08_Lessons/01_Security_orientation/01-03_security-controls.html": "7b064bf243bab5f16d79a00791db1cd672f28f6a63dcddc7e13a3bd9402ed055",
   "08_Lessons/02_How_computers_work/02-01_data-representation.html": "aa24f84569d3df09e92473f9d52ac1e6f80d85255916403646172186d4254374",
@@ -341,7 +341,9 @@
   "08_Lessons/C_Attack_and_defense_pairs/C-07_lateral-movement-with-remote-services.html": "fa2d7148942f6ba88f1a0db134dd83665136298019a1396fdb34c837fbe39cb2",
   "08_Lessons/C_Attack_and_defense_pairs/C-08_session-replay-past-mfa.html": "2c7f203a51872a3699d6b80beb314fd9953ccee6f3e5e308e53492facda5ea9b",
   "08_Lessons/18_Vulnerability_management/18-06_vulnerability-wave-casebook.html": "adb44d977eea525553fe8f6f787ff67746c84147d6d6ce00aebca305a8c461a1",
-  "08_Lessons/00_IT_support_fundamentals/00-01_help-desk-tickets.html": "f0a4f81fd14bd3f05f67f774025c8cac5382affbf2d572ab98fd4a78e444b5ba",
-  "08_Lessons/00_IT_support_fundamentals/00_Module_overview.html": "935bd74bf8064ed349869b388edec3916f69236cae2b5690dafc140c71f16482",
-  "08_Lessons/00_IT_support_fundamentals/99_Mission.html": "1bafdb5cc8a2f876aef50ce1798eaca028bc418a59cc142c60aec564a9ae4dd9"
+  "08_Lessons/00_IT_support_fundamentals/00-01_help-desk-tickets.html": "51b7e99fa92649543b2a1d31d0998f8a83ba4d57aa12ee2a735932f4bad460bf",
+  "08_Lessons/00_IT_support_fundamentals/00_Module_overview.html": "64f964a2c3f94fa652473ec7550d5ec88a893c662425bd638d1a6987e67e9c7a",
+  "08_Lessons/00_IT_support_fundamentals/99_Mission.html": "6d6c10d53d501cb223ae1a9580ded66deebecb700b7b22128deeb4432b4648fd",
+  "08_Lessons/00_IT_support_fundamentals/00-02_troubleshooting-method.html": "356237f06dd5a39edf195e4d15c423c3fac42f1c78c9fc3e3f44175731fa2571",
+  "08_Lessons/00_IT_support_fundamentals/00-03_pc-hardware-handling.html": "96b4a8e1d1b482c03451ecf61f73f28ca49902979e3c1fec2648212d43ce5836"
 }

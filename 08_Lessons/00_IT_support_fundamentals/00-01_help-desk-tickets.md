@@ -271,4 +271,4 @@ Sources and facts checked as of November 27, 2026. Northstar's categories, sever
 
 [Module 0 overview](00_Module_overview.md)
 
-Next: [Mission 0](99_Mission.md)
+Next: [A troubleshooting method](00-02_troubleshooting-method.md) (Lesson 0.2)
