@@ -37,6 +37,10 @@
   {
    "title": "Electives",
    "level": "Intermediate"
+  },
+  {
+   "title": "Start here",
+   "level": "Beginner"
   }
  ],
  "splits": {
@@ -3211,6 +3215,32 @@
      ],
      "number": "C.8",
      "file_id": "C-08"
+    }
+   ]
+  },
+  {
+   "number": "0",
+   "label": "Module 0",
+   "slug": "it-support-fundamentals",
+   "title": "IT support fundamentals",
+   "part": "Start here",
+   "level": "Beginner",
+   "mission": {
+    "title": "Mission 0",
+    "assignment": "Work a help desk queue: sort it, fix what level 1 can and hand the rest on with notes the next technician can use."
+   },
+   "lessons": [
+    {
+     "slug": "help-desk-tickets",
+     "title": "The help desk and the support ticket",
+     "cards": [],
+     "new": [
+      "Help desk work: categories, severity and escalation levels",
+      "Writing a support ticket another technician can act on"
+     ],
+     "uses": [],
+     "number": "0.1",
+     "file_id": "00-01"
     }
    ]
   }

@@ -1,0 +1,138 @@
+{
+  "lesson": "help-desk-tickets",
+  "sections": {
+    "Help desk work: categories, severity and escalation levels": [
+      {
+        "type": "choice",
+        "prompt": "Under Northstar's rule, what severity does a user's report of a clicked link in a suspicious email get?",
+        "options": [
+          "S3, because the laptop still works",
+          "S4, until the user reports a problem",
+          "S1, as a possible security incident",
+          "S2, because one person is affected"
+        ],
+        "answer": 2,
+        "explanation": "Every possible security issue starts at S1; the security team can lower it once it knows more."
+      },
+      {
+        "type": "choice",
+        "prompt": "The floor 2 printer is broken but the floor 3 printer works. Which severity fits?",
+        "options": [
+          "S1 Critical",
+          "S3 Medium",
+          "S2 High",
+          "S4 Low"
+        ],
+        "answer": 1,
+        "explanation": "Printing on floor 3 is a workaround, which makes it S3 under Northstar's table."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should a level 1 technician do first with a ticket in the Security category?",
+        "options": [
+          "Run a malware scan and close it if clean",
+          "Escalate to level 2 after trying the usual fixes",
+          "Ask the user to restart and wait a day",
+          "Record what the user says, give the first steps and hand it to security"
+        ],
+        "answer": 3,
+        "explanation": "Cleaning up first can destroy evidence; the security team takes it straight away."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is the word for a way the user can keep working until the real fix is made?",
+        "accepted": [
+          "workaround",
+          "a workaround"
+        ],
+        "explanation": "A workaround is what separates S3 from S2 in Northstar's severity table."
+      }
+    ],
+    "Writing a support ticket another technician can act on": [
+      {
+        "type": "choice",
+        "prompt": "Which of these is a useful progress note?",
+        "options": [
+          "10:31 Forgot and rejoined the network. Same message.",
+          "Tried stuff, still broken, will check later.",
+          "Same as last time, see earlier notes.",
+          "User says it is broken again today."
+        ],
+        "answer": 0,
+        "explanation": "It is dated and says what was done and what happened, so the next reader knows what is ruled out."
+      },
+      {
+        "type": "choice",
+        "prompt": "A caller wants an urgent password reset and gives a number to call back. What does Northstar's rule say?",
+        "options": [
+          "Call back the number the caller gave",
+          "Call the number in the staff directory",
+          "Reset it now if the caller sounds sure",
+          "Email the new password to the manager"
+        ],
+        "answer": 1,
+        "explanation": "The directory number reaches the real person; a number from the caller may reach the attacker."
+      },
+      {
+        "type": "choice",
+        "prompt": "In avega's Wi-Fi ticket, what did asking the neighbor's laptop rule out?",
+        "options": [
+          "The user's account",
+          "The laptop's clock",
+          "The access point in Finance",
+          "The desk dock"
+        ],
+        "answer": 2,
+        "explanation": "Another laptop worked on the same network in the same area, so the access point was fine."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is a short, searchable write-up of a known problem and its fix called?",
+        "accepted": [
+          "knowledge base article",
+          "a knowledge base article",
+          "KB article"
+        ],
+        "explanation": "A+ objective 4.1 lists knowledge base articles among the documents a help desk keeps."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Sort the rest of the queue": [
+      {
+        "type": "choice",
+        "prompt": "bchen left a laptop holding company email on the train. Category and severity?",
+        "options": [
+          "Hardware, S3",
+          "Request, S4",
+          "Security, S1",
+          "Account and access, S2"
+        ],
+        "answer": 2,
+        "explanation": "A lost device with company data is a possible security issue: Security, S1, straight to the security team."
+      },
+      {
+        "type": "self",
+        "prompt": "Put all nine of avega's tickets in the order they should be worked.",
+        "expected": "dlopez's email and bchen's laptop (S1, Security), then the lab team's drive (08:02) and Finance's accounting system (08:14), then mkhan (S2), then the floor 2 printer and the badge printer (S3), then the PDF editor and jfarah's setup (S4).",
+        "explanation": "Severity first; between tickets of the same severity, security issues first, then arrival time."
+      }
+    ],
+    "Part 2: Rewrite a ticket": [
+      {
+        "type": "self",
+        "prompt": "Does your rewrite have user and device fields (or the questions to fill them), a category, severity and level, an issue description covering the five questions, and a dated note for the restart?",
+        "expected": "Yes: every field from the lesson is there or has the question that would fill it, and the restart is a dated progress note with its result.",
+        "explanation": "Compare it with the Wi-Fi example field by field; the issue description is the usual gap."
+      }
+    ],
+    "Part 3: Spot the social engineering": [
+      {
+        "type": "self",
+        "prompt": "What do you do with the CFO's assistant's call, and what category and severity does the ticket get?",
+        "expected": "No reset on the call and no password to the number given; call the directory number to confirm; ticket in Security, S1, to the security team.",
+        "explanation": "Urgency plus a request to skip the callback rule is the shape of a help desk social engineering attempt."
+      }
+    ]
+  }
+}

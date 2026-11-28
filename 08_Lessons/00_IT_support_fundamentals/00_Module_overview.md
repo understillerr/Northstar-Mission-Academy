@@ -1,0 +1,15 @@
+# Module 0: IT support fundamentals
+
+Part: Start here · Level: Beginner
+
+## Lessons
+
+1. [Lesson 0.1: The help desk and the support ticket](00-01_help-desk-tickets.md)
+
+## Mission 0
+
+Work a help desk queue: sort it, fix what level 1 can and hand the rest on with notes the next technician can use. The Mission comes after the last lesson and uses only what the lessons taught.
+
+[Open Mission 0](99_Mission.md)
+
+[Back to the course map](../00_Course_map.md)

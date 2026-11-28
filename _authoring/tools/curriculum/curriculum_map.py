@@ -381,6 +381,14 @@ MISSIONS = [
    L('Session replay past MFA', [], ['Replaying a copied session cookie and the trail in the identity provider', 'Detecting a session used from two addresses and ending it'], ['09.03', '08.03', '08.06', '08.02', '11.04']),
   ]),
  ]),
+ # Phase 5 step 6 (November 27, 2026, Owner): Module 0, IT support fundamentals, read first. Built here at the end of
+ # the map so a draft holds no release back; moved to the front of MISSIONS and restructure.PLAN at its sign-off.
+ # Lessons go in as they are written.
+ ('S0', 'IT support fundamentals', [
+  ('The help desk', [
+   L('The help desk and the support ticket', [], ['Help desk work: categories, severity and escalation levels', 'Writing a support ticket another technician can act on']),
+  ]),
+ ]),
 ]
 
 

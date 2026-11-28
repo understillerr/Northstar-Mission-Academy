@@ -45,11 +45,14 @@ PLAN = [
     ('Electives', 'AI security', 'E1', None, 'Stop a document from granting an assistant new permissions.'),
     ('Electives', 'Specialist environments', 'E2', None, 'Adapt an office security plan to a fictional industrial service.'),
     ('Electives', 'Attack and defense pairs', 'E3', None, 'Run a technique in the lab, catch it in the logs, block it, and prove the block holds.'),
+    # Phase 5 step 6 (Owner, November 27, 2026): Module 0, read first, fixed number 0 so nothing is renumbered. At the end
+    # while it is a draft (a release ships modules in this order); moved to the top of PLAN at its sign-off.
+    ('Start here', 'IT support fundamentals', 'S0', None, 'Work a help desk queue: sort it, fix what level 1 can and hand the rest on with notes the next technician can use.'),
 ]
 PART_LEVEL = {
     'Foundations': 'Beginner', 'Core security': 'Beginner to intermediate', 'Defensive operations': 'Intermediate',
     'Building and testing securely': 'Intermediate', 'Specialist depth and professional practice': 'Intermediate',
-    'Electives': 'Intermediate',
+    'Electives': 'Intermediate', 'Start here': 'Beginner',
 }
 
 
@@ -91,7 +94,10 @@ for part, mtitle, mid, topics, assignment in PLAN:
             used.add(lid)
             lessons.append({'slug': slug_of[lid], 'title': l['title'], 'cards': l['cards'], 'new': l['new'],
                             'uses': [slug_of[u] for u in l['uses']]})
-    if part == 'Electives':
+    if part == 'Start here':      # Phase 5 step 6: Module 0, outside both counters
+        number = '0'
+        label = 'Module 0'
+    elif part == 'Electives':
         electives += 1
         number = chr(ord('A') + electives - 1)
         label = 'Elective %s' % number

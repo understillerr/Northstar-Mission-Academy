@@ -32,7 +32,8 @@ SOC = {
  '27': 'Skips governance, risk and compliance. You give up risk registers, policies, frameworks and audits, which a SOC analyst meets mostly as the policies and metrics the SOC reports against.',
  'A': 'Skips the AI security elective. You give up prompt injection, AI data attacks and the lesson on using AI assistants in a SOC with safeguards.',
  'B': 'Skips the specialist environments elective. You give up OT and ICS, IoT, mobile and physical security, which matter only if your SOC monitors those environments.',
- 'C': 'Skips the attack and defense pairs elective. You give up running each technique in the lab yourself and proving a detection and a block against it; the track keeps the defender\'s view of these attacks in Modules 11, 12 and 15.'}
+ 'C': 'Skips the attack and defense pairs elective. You give up running each technique in the lab yourself and proving a detection and a block against it; the track keeps the defender\'s view of these attacks in Modules 11, 12 and 15.',
+ '0': 'Skips Module 0, IT support fundamentals, which is still being written. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support.'}
 SYS = {
  '12': 'Skips threats, attacks and threat modeling as a module. You give up the attack frameworks (Cyber Kill Chain, ATT&CK) and threat modeling; the track keeps the Active Directory attack lesson (11.7) so you see what attackers do to the systems you run.',
  '15': 'Skips detection engineering. You give up writing and testing detection rules (Sigma, YARA, KQL), which is SOC work rather than administration.',
@@ -47,7 +48,8 @@ SYS = {
  '27': 'Skips governance, risk and compliance. You give up risk registers, policies, frameworks and audits; you will meet them as the baselines and audit evidence you are asked to produce.',
  'A': 'Skips the AI security elective. You give up the risks of running AI tools and agents, which matter if you deploy or administer them.',
  'B': 'Skips the specialist environments elective. You give up OT and ICS, IoT, mobile and physical security; add it if you administer plant, lab or device fleets.',
- 'C': 'Skips the attack and defense pairs elective. You give up watching persistence, credential theft and recovery deletion work on a lab host and proving that a hardening change stops them; add it if you own the baselines.'}
+ 'C': 'Skips the attack and defense pairs elective. You give up watching persistence, credential theft and recovery deletion work on a lab host and proving that a hardening change stops them; add it if you own the baselines.',
+ '0': 'Skips Module 0, IT support fundamentals, which is still being written. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support.'}
 GRC = {
  '5': "Skips core network services as a module. You give up DNS, DHCP, HTTP, remote access and email protocols in detail, so technical findings about those services will need a colleague's reading.",
  '11': 'Skips enterprise directories. You give up Active Directory, Group Policy, Kerberos and Entra ID, which many access-control audits test; the track keeps the identity and access concepts of Module 10.',
@@ -55,7 +57,8 @@ GRC = {
  '21': "Skips web and API security. You give up the web flaws and testing tools, so you will rely on testers' reports to judge application findings.",
  '24': 'Skips containers and Kubernetes. You give up container and cluster controls, which some frameworks now address directly.',
  '26': 'Skips malware analysis. You give up sample handling and reverse engineering, which is specialist technical work outside GRC.',
- 'C': 'Skips the attack and defense pairs elective. You give up producing the evidence that a control blocks a real technique; you will meet it as the test results a purple team hands over.'}
+ 'C': 'Skips the attack and defense pairs elective. You give up producing the evidence that a control blocks a real technique; you will meet it as the test results a purple team hands over.',
+ '0': 'Skips Module 0, IT support fundamentals, which is still being written. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support.'}
 
 TRACKS = [
     {'id': 'soc', 'title': 'SOC analyst',

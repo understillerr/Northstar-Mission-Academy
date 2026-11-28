@@ -235,6 +235,10 @@
         {
           "module": "C",
           "note": "Skips the attack and defense pairs elective. You give up running each technique in the lab yourself and proving a detection and a block against it; the track keeps the defender's view of these attacks in Modules 11, 12 and 15."
+        },
+        {
+          "module": "0",
+          "note": "Skips Module 0, IT support fundamentals, which is still being written. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support."
         }
       ]
     },
@@ -463,6 +467,10 @@
         {
           "module": "C",
           "note": "Skips the attack and defense pairs elective. You give up watching persistence, credential theft and recovery deletion work on a lab host and proving that a hardening change stops them; add it if you own the baselines."
+        },
+        {
+          "module": "0",
+          "note": "Skips Module 0, IT support fundamentals, which is still being written. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support."
         }
       ]
     },
@@ -698,6 +706,10 @@
         {
           "module": "C",
           "note": "Skips the attack and defense pairs elective. You give up producing the evidence that a control blocks a real technique; you will meet it as the test results a purple team hands over."
+        },
+        {
+          "module": "0",
+          "note": "Skips Module 0, IT support fundamentals, which is still being written. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support."
         }
       ]
     }

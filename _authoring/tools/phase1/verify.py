@@ -84,7 +84,7 @@ cv3 = open('07_App/course-v3.js', encoding='utf-8', newline='').read()
 assert cv3.startswith('const COURSE_V3 = ') and cv3.endswith(';\r\n')
 hand_in = sorted(m['overview'].split('/')[1] for p in json.loads(cv3[len('const COURSE_V3 = '):-3])['parts'] for m in p['modules'])
 no_dir = [h for h in hand_in if not os.path.isdir('06_My_Work/' + h)]
-check('06_My_Work has one hand-in folder per module (%d)' % len(hand_in), len(hand_in) == 31 and len(set(hand_in)) == 31 and not no_dir, no_dir[:5])
+check('06_My_Work has one hand-in folder per module (%d)' % len(hand_in), len(hand_in) == 32 and len(set(hand_in)) == 32 and not no_dir, no_dir[:5])
 learner = [u for u in unlisted if u == '06_My_Work/progress.json' or (u.count('/') >= 2 and u.split('/')[0] == '06_My_Work' and u.split('/')[1] in hand_in)]
 check('only learner files are outside the manifest', len(unlisted) == len(learner), sorted(set(unlisted) - set(learner))[:5])
 
@@ -122,7 +122,7 @@ want = [m['overview'] for m in mods] + [l['doc'] for l in lessons] + [m['mission
 bad = [k for k in want if not k or k not in docs or md_text(k) is None or md_text(k) != docs[k]['text']]
 check('every module has overview, lessons and Mission, on disk and in the app (%d modules, %d lessons, %d Missions)'
       % (len(mods), len(lessons), sum(1 for m in mods if m['mission']['doc'])),
-      len(mods) == 31 and len(lessons) == 200 and len(want) == 262 and not bad, bad[:5])
+      len(mods) == 32 and len(lessons) == 201 and len(want) == 265 and not bad, bad[:5])
 bad = []
 for l in lessons:
     t = md_text(l['doc']) or ''

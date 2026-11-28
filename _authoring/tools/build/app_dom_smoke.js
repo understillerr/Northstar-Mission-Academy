@@ -15,7 +15,7 @@ vc.on('error', e => errs.push('console.error: ' + e));
   await new Promise(r => w.addEventListener('load', r));
   const txt = () => d.getElementById('content').textContent;
   const go = async h => { w.location.hash = h; await new Promise(r => setTimeout(r, 30)); };
-  R.push(['boot: roadmap shown', /Course roadmap/.test(txt()) && d.querySelectorAll('details.module').length === 31]);
+  R.push(['boot: roadmap shown', /Course roadmap/.test(txt()) && d.querySelectorAll('details.module').length === 32]);
   R.push(['nav current = home', d.querySelector('[data-nav="home"]').getAttribute('aria-current') === 'page']);
   await go('#lesson/cia-and-risk');
   R.push(['lesson renders cards', d.querySelectorAll('#content section.card').length >= 10 && d.title.startsWith('Lesson 1.1')]);
@@ -37,7 +37,7 @@ vc.on('error', e => errs.push('console.error: ' + e));
   if (docLink) { docLink.click(); await new Promise(r => setTimeout(r, 30)); }
   R.push(['in-lesson doc link routes inside the app', !!docLink && /^#(lesson|module|mission|doc)\//.test(w.location.hash)]);
   await go('#home');
-  R.push(['roadmap counts the read lesson', /1 \/ 200/.test(txt())]);
+  R.push(['roadmap counts the read lesson', /1 \/ 201/.test(txt())]);
   await go('#glossary');
   const box = d.querySelector('[data-filter="glossary"]'); box.value = 'phishing'; box.dispatchEvent(new w.Event('input', { bubbles: true }));
   const vis = [...d.querySelectorAll('.gterm')].filter(x => !x.hidden).length;
