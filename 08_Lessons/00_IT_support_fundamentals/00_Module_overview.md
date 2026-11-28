@@ -7,6 +7,9 @@ Part: Start here · Level: Beginner
 1. [Lesson 0.1: The help desk and the support ticket](00-01_help-desk-tickets.md)
 2. [Lesson 0.2: A troubleshooting method](00-02_troubleshooting-method.md)
 3. [Lesson 0.3: Inside a PC: hardware and safe handling](00-03_pc-hardware-handling.md)
+4. [Lesson 0.4: Accounts, passwords and access requests](00-04_account-support.md)
+5. [Lesson 0.5: Windows support tools](00-05_windows-support-tools.md)
+6. [Lesson 0.6: Network problems from the help desk chair](00-06_help-desk-network.md)
 
 ## Mission 0
 

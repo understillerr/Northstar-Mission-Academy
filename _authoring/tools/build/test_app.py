@@ -40,7 +40,7 @@ import lessonlib as L  # noqa: E402
 import build  # noqa: E402
 
 EXPECT_MODULES = 32  # Phase 5 S6 (November 27, 2026): Module 0 added; was 31. Phase 5 S4 (November 26, 2026): Elective C added; was 30
-EXPECT_LESSONS = 203  # Phase 5 S6-2: 0.2 and 0.3 added; was 201. Phase 5 S6: 0.1 added; was 200. Phase 5 S5: 18.6 added; was 199; Phase 5 S4E: C.8 added; was 198 (S4D: C.7 added; was 197 (S4C: C.5 and C.6; was 195 (S4B: C.3 and C.4; S4: C.1 and C.2; was 191))
+EXPECT_LESSONS = 206  # Phase 5 S6-3: 0.4 to 0.6 added; was 203. Phase 5 S6-2: 0.2 and 0.3 added; was 201. Phase 5 S6: 0.1 added; was 200. Phase 5 S5: 18.6 added; was 199; Phase 5 S4E: C.8 added; was 198 (S4D: C.7 added; was 197 (S4C: C.5 and C.6; was 195 (S4B: C.3 and C.4; S4: C.1 and C.2; was 191))
 
 
 def course_path():

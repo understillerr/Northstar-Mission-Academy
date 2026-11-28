@@ -4,7 +4,7 @@ CHECK 1: PASS outside facts are CompTIA's (Core 1 V15 and 220-1101 objectives, r
 CHECK 2: PASS no runnable blocks (no lab; Module 0 comes before the lab is set up)
 CHECK 3: PASS six section checks, three Try it parts, ten section quiz items and five Try it items re-derived from the lesson text; choice answer positions 0:2 1:3 2:3 3:2 (ten choice items, quiz and Try it together); no module test yet
 CHECK 4: PASS no em dash in the lesson or quiz; no command blocks (no S5C comments needed); lesson: links help-desk-tickets, evidence-reasoning, change-control resolve (build.py and the render check); every pointer checked against its lesson (1.5: reproducing, competing hypotheses, controlled tests, "Restarting a machine, reinstalling software or deleting a file can erase exactly what you'd need"; 13.6: change control's Key terms definition "planned, reviewed, approved, recorded and reversible"); minutes 60 for 4,818 words by wc (tables and front matter included) plus a 30-minute Try it
-CHECK 5: OPEN Mission 0 is a draft (tasks for Lessons 0.1 to 0.3, task 7 for this lesson; no seeded generator); module check at the end of Module 0
+CHECK 5: OPEN Mission 0 is a draft (tasks for Lessons 0.1 to 0.6, task 7 for this lesson; no seeded generator); module check at the end of Module 0
 CHECK 6: PASS no carried items (new module)
 FIXES:
 - new lesson 00-it-support-fundamentals/00-02-troubleshooting-method.md and .quiz.json (status draft); Mission 0 task 7 and its Check your work point

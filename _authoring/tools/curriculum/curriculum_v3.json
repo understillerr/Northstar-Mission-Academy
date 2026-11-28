@@ -3269,6 +3269,48 @@
      ],
      "number": "0.3",
      "file_id": "00-03"
+    },
+    {
+     "slug": "account-support",
+     "title": "Accounts, passwords and access requests",
+     "cards": [],
+     "new": [
+      "Lockouts and password resets: check the person, then the account",
+      "Access requests: approval, least privilege and end dates"
+     ],
+     "uses": [
+      "help-desk-tickets"
+     ],
+     "number": "0.4",
+     "file_id": "00-04"
+    },
+    {
+     "slug": "windows-support-tools",
+     "title": "Windows support tools",
+     "cards": [],
+     "new": [
+      "Seeing what a PC is doing: Task Manager, Event Viewer and system information",
+      "Repair and policy tools: DISM, sfc, chkdsk and gpupdate"
+     ],
+     "uses": [
+      "troubleshooting-method"
+     ],
+     "number": "0.5",
+     "file_id": "00-05"
+    },
+    {
+     "slug": "help-desk-network",
+     "title": "Network problems from the help desk chair",
+     "cards": [],
+     "new": [
+      "From symptom to layer: ipconfig, ping and the order of checks",
+      "Names, shares and ports: nslookup, net use and Test-NetConnection"
+     ],
+     "uses": [
+      "troubleshooting-method"
+     ],
+     "number": "0.6",
+     "file_id": "00-06"
     }
    ]
   }

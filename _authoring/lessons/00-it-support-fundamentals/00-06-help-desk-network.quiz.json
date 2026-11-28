@@ -1,0 +1,173 @@
+{
+  "lesson": "help-desk-network",
+  "sections": {
+    "From symptom to layer: ipconfig, ping and the order of checks": [
+      {
+        "type": "choice",
+        "prompt": "What is the first question for any network ticket?",
+        "options": [
+          "Which browser is the user using?",
+          "Is it only this person?",
+          "Has the PC been restarted?",
+          "Is the cable a CAT6 cable?"
+        ],
+        "answer": 1,
+        "explanation": "Scope first: many desks is an S1 for level 2, not a level 1 call."
+      },
+      {
+        "type": "choice",
+        "prompt": "ipconfig shows IPv4 169.254.31.7. What does it mean?",
+        "options": [
+          "A public internet address",
+          "A static address set by hand",
+          "No DHCP answer; APIPA address",
+          "The DNS server's address"
+        ],
+        "answer": 2,
+        "explanation": "169.254.0.0/16 is APIPA: the PC gave itself an address because no DHCP server answered."
+      },
+      {
+        "type": "choice",
+        "prompt": "Ping to the gateway works, ping outside fails. Where is the fault?",
+        "options": [
+          "Beyond the gateway",
+          "In the PC's cable",
+          "In the PC's DNS cache",
+          "In the user's account"
+        ],
+        "answer": 0,
+        "explanation": "The PC and local network work; the problem is upstream, level 2's or the provider's."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why isn't a failed ping proof a server is down?",
+        "options": [
+          "Ping only works on Wi-Fi",
+          "Ping needs admin rights",
+          "Ping only tests DNS names",
+          "Many devices don't answer ping"
+        ],
+        "answer": 3,
+        "explanation": "Many devices and firewalls don't answer ping; test the service's port instead."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which ipconfig line in the lab was blank because the lab network has no router? (two words)",
+        "accepted": [
+          "default gateway",
+          "gateway"
+        ],
+        "explanation": "Default Gateway was blank on Ethernet 2: the lab network has no route to the internet."
+      }
+    ],
+    "Names, shares and ports: nslookup, net use and Test-NetConnection": [
+      {
+        "type": "choice",
+        "prompt": "In the lab, why did NSLAB-DC01 fail to resolve?",
+        "options": [
+          "The DNS cache was full",
+          "The server's name was dc01",
+          "Port 445 was closed",
+          "The PC had no address"
+        ],
+        "answer": 1,
+        "explanation": "NSLAB-DC01 was only the virtual machine's label; the server's hostname was dc01."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does ipconfig /flushdns discard, per Microsoft?",
+        "options": [
+          "The PC's IP address",
+          "All mapped drives",
+          "Cached answers incl. failures",
+          "The DHCP lease"
+        ],
+        "answer": 2,
+        "explanation": "Microsoft: it flushes the resolver cache, including negative (failed) entries."
+      },
+      {
+        "type": "choice",
+        "prompt": "net use returns System error 1326. Which layer failed?",
+        "options": [
+          "The credentials",
+          "The cable",
+          "The name",
+          "The port"
+        ],
+        "answer": 0,
+        "explanation": "1326 is 'The user name or password is incorrect.': the server answered and refused the credentials."
+      },
+      {
+        "type": "choice",
+        "prompt": "Ping and DNS work, but TcpTestSucceeded is False on port 443. Who gets it?",
+        "options": [
+          "Level 1, flush DNS",
+          "The user, try later",
+          "Level 2, with the result",
+          "Security, as S1"
+        ],
+        "answer": 2,
+        "explanation": "The server's service or firewall refuses the port; that's level 2's, with the Test-NetConnection result."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which net command prints the text for an error number such as 67?",
+        "accepted": [
+          "net helpmsg",
+          "helpmsg"
+        ],
+        "explanation": "net helpmsg 67 printed 'The network name cannot be found.'"
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Read your own ipconfig": [
+      {
+        "type": "choice",
+        "prompt": "Your adapter shows 169.254.10.3. What is the first thing to check?",
+        "options": [
+          "The DNS cache",
+          "That you're connected",
+          "The printer",
+          "The account lockout"
+        ],
+        "answer": 1,
+        "explanation": "An APIPA address means no DHCP answer: check the link (cable or which Wi-Fi) first."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your connected adapter's address, mask, gateway, DHCP server and DNS servers.",
+        "expected": "Your values, e.g. the lab PC's 192.168.56.109, 255.255.255.0, no gateway, DHCP 192.168.56.100, DNS 192.168.56.10.",
+        "explanation": "These are the address-layer facts a ticket needs."
+      }
+    ],
+    "Part 2: Test in order": [
+      {
+        "type": "choice",
+        "prompt": "Which step does Test-NetConnection -Port 443 test?",
+        "options": [
+          "Link",
+          "Address",
+          "Name",
+          "The service's port"
+        ],
+        "answer": 3,
+        "explanation": "A port test checks that the service accepts connections on its port."
+      },
+      {
+        "type": "self",
+        "prompt": "Which steps did your three commands test, and did each pass?",
+        "expected": "ping: reach by address; Resolve-DnsName: name; Test-NetConnection -Port 443: the service's port; most home PCs pass all three.",
+        "explanation": "The first failing step is where the problem is."
+      }
+    ],
+    "Part 3: Diagnose three tickets from their evidence": [
+      {
+        "type": "self",
+        "prompt": "Give the failing layer, cause, owner and severity for each ticket.",
+        "expected": "1: address (no DHCP on staff Wi-Fi), four people, S1, level 2. 2: name (FS02 isn't the server's name, FILESRV02 is), fix the mapping, level 1. 3: the service's port (443 closed), six people and a deadline, S1, level 2.",
+        "explanation": "Evidence decides the layer; scope decides the severity and the owner."
+      }
+    ]
+  }
+}

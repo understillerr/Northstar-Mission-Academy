@@ -1,0 +1,25 @@
+REVIEW RECORD help-desk-network (Lesson 0.6, Network problems from the help desk chair)
+DATE: 2026-11-28
+CHECK 1: PASS outside facts are CompTIA's (Core 1 and Core 2 V15 objectives, read as PDFs in this chat), Microsoft Learn's (fetched with curl, read as text) and RFC 3927's (rfc-editor.org, fetched with curl), list below; the Wi-Fi worked example, NorthstarStaff/NorthstarGuest, FS02/FILESRV02 and Northstar's level 1/level 2 split are stated as made up; the name-resolution worked example is the S6-3 lab run's own unplanned fault
+CHECK 2: PASS every block ran in the lab (Win11-Eval STUDENT and NSLAB-DC01 dc01, November 28, 2026), outputs match (outputs shortened with "..." where marked); Try it Part 2's three commands need a real gateway and the internet, which the lab network doesn't have: listed under FOR OWNER
+CHECK 3: PASS six section checks, three Try it parts, ten section quiz items and five Try it items re-derived from the lesson text; choice answer positions 0:2 1:3 2:3 3:2 (ten choice items); no module test yet
+CHECK 4: PASS no em dash; a comment line above every command (10 blocks, each labeled); lesson: links troubleshooting-method and account-support resolve; pointers checked (4.6 layered troubleshooting table, 4.2 link-local, 5.1 DNS, 5.2 ICMP filtering, 5.5 SMB); minutes 75 for 4,571 words by wc plus a 35-minute Try it
+CHECK 5: OPEN Mission 0 is a draft (tasks for Lessons 0.1 to 0.6, task 11 for this lesson; no seeded generator); module check at the end of Module 0
+CHECK 6: PASS no carried items (new module)
+FIXES:
+- new lesson 00-it-support-fundamentals/00-06-help-desk-network.md and .quiz.json (status draft); Mission 0 task 11 and its Check your work point
+- block labels as in account-support.txt
+- cut to sources: net use's status values (only "OK" was seen), the reason nslookup prints "Server: UnKnown" (the lesson states only what the lab showed: the lines appear and the lab DNS has no 192.168.56 reverse zone), pathping's run time; the second name-resolution block now prints the exact command run (it had dropped the address ping)
+SOURCES:
+- Hardware and Network Troubleshooting 28 percent; 5.5 symptoms; 2.6 IP addressing incl. APIPA; 2.1 ports 445 SMB and 3389 RDP: CompTIA A+ 220-1201 V15 Exam Objectives Document Version 4.0, https://lecbyo.files.cmp.optimizely.com/download/34be017cb73211ef8985a6f347fbf652 (curl and pdftotext; SHA-256 9fb3471b397a863b1baa33912dffb6fa232b4631e2219f39188c5c109814648c, same as S6-2); Core 2 1.5 network commands and 1.7 mapped drives, file servers, DNS settings, gateway: 220-1202 document as in account-support.txt
+- ipconfig /all; values configured by DHCP, APIPA or manually; /flushdns discards negative cache entries: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig
+- ping sends ICMP echo Request messages, /n, default 4 and 32 bytes: .../windows-commands/ping; tracert ICMP, /d, /h default 30: .../tracert; pathping /q default 100 queries per router: .../pathping; nslookup error messages timed out and Nonexistent domain: .../nslookup; netstat -a, -n: .../netstat
+- net use connects to or disconnects from a shared resource, without parameters lists connections, /delete, /persistent: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/gg651155(v=ws.11)
+- Test-NetConnection displays diagnostic information for a connection, -Port, TcpTestSucceeded: https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection; Resolve-DnsName: https://learn.microsoft.com/en-us/powershell/module/dnsclient/resolve-dnsname
+- 169.254/16 link-local prefix: RFC 3927, https://www.rfc-editor.org/rfc/rfc3927.html
+- lab (commands run, RUN-NOTES.txt): ipconfig /all (n01), ping and tracert (s2-n02, s2-n05), the NSLAB-DC01 name failure and DNS timeouts (l01, n02, n08), dc01's hostname, zones and DNS state (d10, d11), the fixed lookup (n08b), Resolve-DnsName and nslookup (s2-n03), net use and netstat (s2-n11), Test-NetConnection 445 True and 3389 False (s2-n04), net helpmsg 67 (l02)
+FOR OWNER:
+- read Lesson 0.6 and Mission 0 task 11 in the app
+- Try it Part 1 on your own PC: ipconfig /all filter; expect your connected adapter with an address, mask, gateway and DNS servers
+- Try it Part 2 on your own PC: ping -n 2 <your gateway>; Resolve-DnsName learn.microsoft.com; Test-NetConnection learn.microsoft.com -Port 443; expect replies, address lines and TcpTestSucceeded True (not run in the lab: no internet there)
+VERIFY LATER: none

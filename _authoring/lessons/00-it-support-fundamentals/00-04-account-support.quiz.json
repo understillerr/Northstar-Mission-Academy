@@ -1,0 +1,174 @@
+{
+  "lesson": "account-support",
+  "sections": {
+    "Lockouts and password resets: check the person, then the account": [
+      {
+        "type": "choice",
+        "prompt": "A caller wants a reset texted to a number they give. What comes first?",
+        "options": [
+          "Text it, then note the number",
+          "Reset it and email the user",
+          "Call back on the directory number",
+          "Ask the caller for the old password"
+        ],
+        "answer": 2,
+        "explanation": "Northstar's rule: verify by calling back on the staff directory number, never the number the caller supplies."
+      },
+      {
+        "type": "choice",
+        "prompt": "An account shows Enabled False and LockedOut False. What is the right first step?",
+        "options": [
+          "Find out who disabled it and why",
+          "Unlock it with Unlock-ADAccount",
+          "Reset the password and enable it",
+          "Tell the user to wait 30 minutes"
+        ],
+        "answer": 0,
+        "explanation": "It isn't locked, it's disabled on purpose; someone decided that, so find out before turning it back on."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a lockout threshold of 0 mean?",
+        "options": [
+          "Accounts lock after one bad password",
+          "Accounts are never locked out",
+          "Lockouts last zero minutes",
+          "Only administrators get locked"
+        ],
+        "answer": 1,
+        "explanation": "Microsoft's page: 0 means accounts won't be locked; it is the default domain policy value."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which 4740 field shows where the bad passwords came from?",
+        "options": [
+          "Subject Account Name",
+          "Security ID",
+          "Logon ID",
+          "Caller Computer Name"
+        ],
+        "answer": 3,
+        "explanation": "Caller Computer Name is the computer from which the logon attempt was received."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is a one-time password the user must replace at first sign-in called?",
+        "accepted": [
+          "temporary password",
+          "a temporary password"
+        ],
+        "explanation": "A reset sets a temporary password with the must-change flag, so the help desk never knows the user's real password."
+      }
+    ],
+    "Access requests: approval, least privilege and end dates": [
+      {
+        "type": "choice",
+        "prompt": "Who decides whether Sam gets the Finance folder at Northstar?",
+        "options": [
+          "The help desk technician on shift",
+          "Sam, since Sam works in Finance",
+          "Sam's manager and the folder's owner",
+          "Whoever answers the ticket first"
+        ],
+        "answer": 2,
+        "explanation": "The help desk carries out access requests; the manager and the resource owner approve them in the ticket."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why grant access through a group like NS-Finance-Read?",
+        "options": [
+          "It grants the approved access and is easy to remove",
+          "It makes the folder faster to open",
+          "It skips the need for any approval",
+          "It gives the user full control"
+        ],
+        "answer": 0,
+        "explanation": "Group membership grants exactly the approved access, and removing it later removes the access."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the lab, an end date of 2027-03-31 took effect when?",
+        "options": [
+          "At the end of March 31",
+          "At noon on March 31",
+          "At the start of March 31",
+          "At the start of April 1"
+        ],
+        "answer": 2,
+        "explanation": "AccountExpirationDate read 3/31/2027 12:00:00 AM: the start of the day."
+      },
+      {
+        "type": "choice",
+        "prompt": "Sam was added to a group but still can't open the folder. What do you try first?",
+        "options": [
+          "Add Sam to more groups",
+          "Sign out and sign back in",
+          "Reset Sam's password",
+          "Reinstall the file server"
+        ],
+        "answer": 1,
+        "explanation": "Group membership enters the access token at sign-in, so a new group shows up after the next sign-in."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which A+ objective 2.7 item sets the day an account stops working? (three words)",
+        "accepted": [
+          "account expiration dates",
+          "account expiration date",
+          "apply account expiration dates"
+        ],
+        "explanation": "A+ 2.7 lists applying account expiration dates under account management."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Read your PC's lockout policy": [
+      {
+        "type": "choice",
+        "prompt": "On the lab PC, what did net accounts show for Lockout threshold?",
+        "options": [
+          "10",
+          "Never",
+          "5",
+          "0 minutes"
+        ],
+        "answer": 1,
+        "explanation": "The lab PC's local policy showed Lockout threshold Never."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your PC's lockout threshold, duration and maximum password age, and what they mean for a user who mistypes.",
+        "expected": "Three values from net accounts, e.g. Never, 10 and 42 on the lab PC; Never means local accounts don't lock.",
+        "explanation": "A number means that many bad passwords in the observation window lock the account for the duration."
+      }
+    ],
+    "Part 2: Turn error numbers into words": [
+      {
+        "type": "choice",
+        "prompt": "Which error number means the account is locked out?",
+        "options": [
+          "1326",
+          "67",
+          "2221",
+          "1909"
+        ],
+        "answer": 3,
+        "explanation": "net helpmsg 1909: The referenced account is currently locked out and may not be logged on to."
+      },
+      {
+        "type": "self",
+        "prompt": "Match 1326, 1909, 67 and 2221 to (a) locked account, (b) mistyped password, (c) missing share name, (d) account not on this PC.",
+        "expected": "(a) 1909, (b) 1326, (c) 67, (d) 2221.",
+        "explanation": "net helpmsg prints each number's message text."
+      }
+    ],
+    "Part 3: Work three account tickets": [
+      {
+        "type": "self",
+        "prompt": "What did you do first for Dan, tnguyen and the caller who wants MFA removed?",
+        "expected": "Dan: call back on the directory number, then unlock and fix the phone; tnguyen: ask manager and HR-Payroll owner to approve, with an end date; MFA caller: no change, verify by directory callback and hand to security as Security, S1.",
+        "explanation": "Each ticket starts with a check before any change."
+      }
+    ]
+  }
+}

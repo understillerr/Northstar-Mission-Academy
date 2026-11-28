@@ -1,0 +1,24 @@
+REVIEW RECORD windows-support-tools (Lesson 0.5, Windows support tools)
+DATE: 2026-11-28
+CHECK 1: PASS outside facts are CompTIA's (Core 2 V15 objectives, read as a PDF in this chat), Microsoft Learn's and Microsoft Support's (pages fetched as HTML with curl and read as text, not WebFetch summaries), list below; Task Manager's pages, Event Viewer's tree, Device Manager's standard-user message, winver and System Information facts are from the S6-3 lab run (screenshots); Northstar's level 1 repair rules and the tickets are stated as made up
+CHECK 2: PASS every block ran in the lab (Win11-Eval STUDENT, jlee's normal window and an nslab\administrator window, November 28, 2026), outputs match (two outputs shortened and marked so in the lesson); Try it blocks run on the author's PC listed under FOR OWNER
+CHECK 3: PASS six section checks, three Try it parts, ten section quiz items and five Try it items re-derived from the lesson text; choice answer positions 0:2 1:4 2:2 3:2 (ten choice items); no module test yet
+CHECK 4: PASS no em dash; a comment line above every command (9 blocks, each labeled); lesson: links troubleshooting-method and help-desk-network resolve; pointers checked (7.4 processes, 7.5 logging, 7.3 UAC, 11.2 Group Policy, 0.2 change rules and when the method stops, 0.3 symptoms table); minutes 75 for 4,482 words by wc plus a 35-minute Try it
+CHECK 5: OPEN Mission 0 is a draft (tasks for Lessons 0.1 to 0.6, task 10 for this lesson; no seeded generator); module check at the end of Module 0
+CHECK 6: PASS no carried items (new module)
+FIXES:
+- new lesson 00-it-support-fundamentals/00-05-windows-support-tools.md and .quiz.json (status draft); Mission 0 task 10 and its Check your work point
+- block labels as in account-support.txt (same first test_all run)
+- claims cut back to their sources: no "start menu" path to Task Manager, no "warning symbol" claim for Device Manager, the Defender memory figure described as the largest in the visible part of the list, the component store described as DISM's (sfc's article says it repairs from a cached copy); the 5719/1129 example says drive mappings CAN come from a sign-in script or Group Policy (A+ 2.2's list), not that they usually do
+SOURCES:
+- Operating Systems 28 percent; 1.4 tool list; 1.5 command list; 2.2 Run as administrator vs standard user and UAC; 3.1 Windows issues: CompTIA A+ 220-1202 V15 Document Version 4.0 (URL and SHA-256 as in account-support.txt)
+- systeminfo, hostname, whoami (/upn), msinfo32, sfc (/scannow repairs when possible; /verifyonly without repairs), chkdsk (/f needs the disk locked or a restart; /r; /scan online NTFS), gpupdate (/force reapplies all), gpresult (/r summary RSoP; /scope): learn.microsoft.com/en-us/windows-server/administration/windows-commands/<command>
+- run DISM first ("DISM provides the files required to repair your corrupted files."), DISM.exe /Online /Cleanup-image /Restorehealth with Windows Update as the default source, sfc /scannow replaces corrupted files with a cached copy, result messages, CBS.log details, don't close the window before 100 percent: https://support.microsoft.com/en-us/topic/use-the-system-file-checker-tool-to-repair-missing-or-corrupted-system-files-79aa86cb-ca52-166a-92a3-966e85d4094e
+- /CheckHealth reports healthy, repairable or non-repairable; /RestoreHealth repairs: https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/repair-a-windows-image
+- drivers mostly via Windows Update; Device Manager update, reinstall, roll back; rollback needs administrator permissions; avoid downloading drivers from sites other than the manufacturer's: https://support.microsoft.com/en-us/windows/update-drivers-through-device-manager-in-windows-ec62f46c-ff14-c91d-eead-d7126dc1f7b6
+- FilterHashtable Level key: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent?view=powershell-5.1; levels 1 Critical, 2 Error, 3 Warning, 4 Informational, 5 Verbose: https://learn.microsoft.com/en-us/windows/win32/wes/eventmanifestschema-leveltype-complextype
+- lab (commands run and screenshots, RUN-NOTES.txt): Task Manager's seven pages and their columns (g01, g01-tm1..6), Event Viewer tree (g02), Device Manager standard-user dialog and categories (g03), winver 26H2 build 26300.9711 (g05), System Information summary (g04b), System log outputs incl. NETLOGON 5719 and GroupPolicy 1129 (w02, w03), UAC asking for an admin name and password from Start-Process -Verb RunAs (a00), DISM, sfc and chkdsk outputs (a01 to a03), gpupdate /force as a standard user (s2-a05), gpresult /r /scope user (s2-b02)
+FOR OWNER:
+- read Lesson 0.5 and Mission 0 task 10 in the app
+- Try it Parts 1 to 3 on your own PC (normal window): expect your own names and versions, up to six System errors (or "No events were found..."), and Task Manager's pages as the lesson's table
+VERIFY LATER: none

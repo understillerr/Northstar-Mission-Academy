@@ -1,0 +1,173 @@
+{
+  "lesson": "windows-support-tools",
+  "sections": {
+    "Seeing what a PC is doing: Task Manager, Event Viewer and system information": [
+      {
+        "type": "choice",
+        "prompt": "Which Task Manager page shows what starts at sign-in and its impact?",
+        "options": [
+          "Details",
+          "App history",
+          "Startup apps",
+          "Performance"
+        ],
+        "answer": 2,
+        "explanation": "Startup apps lists each app with Publisher, Status and Startup impact."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does Level 2 mean in a Windows event filter?",
+        "options": [
+          "Error",
+          "Warning",
+          "Critical",
+          "Informational"
+        ],
+        "answer": 0,
+        "explanation": "Microsoft's levels: 1 Critical, 2 Error, 3 Warning, 4 Informational, 5 Verbose."
+      },
+      {
+        "type": "choice",
+        "prompt": "You find an unknown process using most of the network. What do you do?",
+        "options": [
+          "End it in Task Manager",
+          "Delete its file from disk",
+          "Restart the PC to clear it",
+          "Note name and PID, hand to security"
+        ],
+        "answer": 3,
+        "explanation": "Unknown processes may be an attack; ending or deleting them can destroy evidence."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the lab, which event said the PC couldn't reach a domain controller?",
+        "options": [
+          "Kernel-General 16",
+          "NETLOGON 5719",
+          "DistributedCOM 10016",
+          "BitLocker-Driver 24641"
+        ],
+        "answer": 1,
+        "explanation": "NETLOGON 5719: not able to set up a secure session with a domain controller in domain NSLAB."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which command opens About Windows with the version and full build number?",
+        "accepted": [
+          "winver",
+          "winver.exe"
+        ],
+        "explanation": "winver showed Version 26H2 (OS Build 26300.9711) on the lab PC."
+      }
+    ],
+    "Repair and policy tools: DISM, sfc, chkdsk and gpupdate": [
+      {
+        "type": "choice",
+        "prompt": "Which sfc switch checks protected files without repairing them?",
+        "options": [
+          "/scannow",
+          "/verifyonly",
+          "/scanfile",
+          "/offwindir"
+        ],
+        "answer": 1,
+        "explanation": "Microsoft: /verifyonly scans the integrity of all protected system files, without performing repairs."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does Microsoft say to run DISM before sfc?",
+        "options": [
+          "DISM provides the files sfc repairs with",
+          "DISM speeds up the sfc scan a lot",
+          "sfc fails unless DISM runs first",
+          "DISM turns off Windows Update"
+        ],
+        "answer": 0,
+        "explanation": "Microsoft's article: DISM provides the files required to repair your corrupted files."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which chkdsk switch scans an NTFS volume online without fixing it?",
+        "options": [
+          "/f",
+          "/r",
+          "/x",
+          "/scan"
+        ],
+        "answer": 3,
+        "explanation": "Microsoft's reference: /scan runs an online scan on the volume; /f and /r fix and need the disk locked."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which command shows which domain controller applied Group Policy?",
+        "options": [
+          "gpupdate /force",
+          "sfc /scannow",
+          "gpresult /r",
+          "chkdsk /scan"
+        ],
+        "answer": 2,
+        "explanation": "gpresult /r prints the summary, including 'Group Policy was applied from:'."
+      },
+      {
+        "type": "fill",
+        "prompt": "A standard user opens an elevated window. Which Windows feature asks for an admin's credentials? (acronym)",
+        "accepted": [
+          "UAC",
+          "User Account Control"
+        ],
+        "explanation": "User Account Control asked for an admin user name and password in the lab."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Fill the device fields": [
+      {
+        "type": "choice",
+        "prompt": "Which systeminfo line names the PC's maker on a real laptop?",
+        "options": [
+          "OS Name",
+          "System Manufacturer",
+          "Domain",
+          "OS Version"
+        ],
+        "answer": 1,
+        "explanation": "System Manufacturer names the maker; the lab VM showed innotek GmbH (VirtualBox)."
+      },
+      {
+        "type": "self",
+        "prompt": "Write a device field from your hostname, whoami, systeminfo and winver results.",
+        "expected": "PC name, model, Windows edition and version, build number, memory and signed-in account, e.g. STUDENT, VirtualBox VM, Windows 11 Pro 26H2, build 26300.9711, 4 GB, nslab\\jlee.",
+        "explanation": "These are the device facts Lesson 0.1's ticket asks for."
+      }
+    ],
+    "Part 2: Find the errors in your System log": [
+      {
+        "type": "self",
+        "prompt": "Write one progress-note line for a Critical or Error event from your System log.",
+        "expected": "Time, event ID, source and the message in your own words, e.g. 11:14:44 NETLOGON 5719: couldn't reach a domain controller for NSLAB.",
+        "explanation": "A note like this lets the next technician find the same event."
+      }
+    ],
+    "Part 3: Read Task Manager like a technician": [
+      {
+        "type": "choice",
+        "prompt": "A just-started PC shows Startup impact 'Not measured'. What does that mean?",
+        "options": [
+          "The app is broken",
+          "Impact isn't measured yet",
+          "The app is disabled",
+          "Task Manager has failed"
+        ],
+        "answer": 1,
+        "explanation": "The lesson notes impact may read Not measured for a while after a start; look again later."
+      },
+      {
+        "type": "self",
+        "prompt": "Which processes topped CPU and memory, and which startup apps had High impact?",
+        "expected": "Your top CPU and memory processes and your High-impact startup apps, with status; on the lab PC OneDrive was Enabled, High.",
+        "explanation": "Ending or disabling wasn't part of the task: observe and record."
+      }
+    ]
+  }
+}

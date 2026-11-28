@@ -4,7 +4,7 @@ CHECK 1: PASS outside facts from CompTIA's Core 1 and Core 2 V15 objectives (PDF
 CHECK 2: PASS no runnable blocks (no lab)
 CHECK 3: PASS six section checks, three Try it parts, ten section quiz items and five Try it items re-derived from the lesson text; choice answer positions 0:2 1:2 2:2 3:3 (nine choice items, quiz and Try it together); no module test yet
 CHECK 4: PASS no em dash in the lesson or quiz; no command blocks; lesson: links troubleshooting-method and hardware-basics resolve (build.py and the render check); pointers checked: 2.2 line 185 (deleted files are often not gone; a drive must be sanitized), 25.1 Key terms (media sanitization, clear, purge, destroy); minutes 60 for 4,920 words by wc (tables and front matter included) plus a 30-minute Try it
-CHECK 5: OPEN Mission 0 is a draft (tasks for Lessons 0.1 to 0.3, task 8 for this lesson; no seeded generator); module check at the end of Module 0
+CHECK 5: OPEN Mission 0 is a draft (tasks for Lessons 0.1 to 0.6, task 8 for this lesson; no seeded generator); module check at the end of Module 0
 CHECK 6: PASS no carried items (new module)
 FIXES:
 - new lesson 00-it-support-fundamentals/00-03-pc-hardware-handling.md and .quiz.json (status draft); Mission 0 task 8 and its Check your work point
