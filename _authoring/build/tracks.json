@@ -197,6 +197,10 @@
       ],
       "skipped": [
         {
+          "module": "0",
+          "note": "Skips Module 0, IT support fundamentals. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support."
+        },
+        {
           "module": "20",
           "note": "Skips secure development and the software supply chain. You give up SBOMs, secrets in pipelines and build integrity, which matter when an alert involves a CI/CD system or a poisoned dependency."
         },
@@ -235,10 +239,6 @@
         {
           "module": "C",
           "note": "Skips the attack and defense pairs elective. You give up running each technique in the lab yourself and proving a detection and a block against it; the track keeps the defender's view of these attacks in Modules 11, 12 and 15."
-        },
-        {
-          "module": "0",
-          "note": "Skips Module 0, IT support fundamentals, which is still being written. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support."
         }
       ]
     },
@@ -253,6 +253,12 @@
         }
       ],
       "lessons": [
+        "help-desk-tickets",
+        "troubleshooting-method",
+        "pc-hardware-handling",
+        "account-support",
+        "windows-support-tools",
+        "help-desk-network",
         "cia-and-risk",
         "careers",
         "security-controls",
@@ -325,6 +331,11 @@
         "runbooks"
       ],
       "missions": [
+        {
+          "module": "0",
+          "keep": true,
+          "note": "Needs Lessons 0.1, 0.2, 0.3, 0.4, 0.5, 0.6; all are in this track."
+        },
         {
           "module": "1",
           "keep": true,
@@ -467,10 +478,6 @@
         {
           "module": "C",
           "note": "Skips the attack and defense pairs elective. You give up watching persistence, credential theft and recovery deletion work on a lab host and proving that a hardening change stops them; add it if you own the baselines."
-        },
-        {
-          "module": "0",
-          "note": "Skips Module 0, IT support fundamentals, which is still being written. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support."
         }
       ]
     },
@@ -680,6 +687,10 @@
       ],
       "skipped": [
         {
+          "module": "0",
+          "note": "Skips Module 0, IT support fundamentals. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support."
+        },
+        {
           "module": "5",
           "note": "Skips core network services as a module. You give up DNS, DHCP, HTTP, remote access and email protocols in detail, so technical findings about those services will need a colleague's reading."
         },
@@ -706,10 +717,6 @@
         {
           "module": "C",
           "note": "Skips the attack and defense pairs elective. You give up producing the evidence that a control blocks a real technique; you will meet it as the test results a purple team hands over."
-        },
-        {
-          "module": "0",
-          "note": "Skips Module 0, IT support fundamentals, which is still being written. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support."
         }
       ]
     }

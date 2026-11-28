@@ -1,6 +1,6 @@
 # Lesson 0.2: A troubleshooting method
 
-Module 0: IT support fundamentals · about 60 minutes · status: draft · facts checked 2026-11-27
+Module 0: IT support fundamentals · about 60 minutes · status: reviewed · facts checked 2026-11-27
 
 ## Why this matters
 

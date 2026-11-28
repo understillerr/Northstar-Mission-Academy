@@ -8,7 +8,7 @@ concepts:
   - Threats, vulnerabilities and exploits
   - Risk and uncertainty
 minutes: 80
-status: published
+status: reviewed
 verified: 2026-10-29
 ---
 
@@ -26,7 +26,7 @@ This lesson gives you the vocabulary every other lesson in the course is built o
 
 ## Before you start
 
-This is the first lesson of the course, so it assumes nothing. You don't need any tools yet. Have a notebook (paper or digital) ready for the Try it exercise near the end.
+This is the first lesson of Module 1, and it assumes nothing. If you have never worked in IT support, start one step earlier with Module 0, IT support fundamentals: its first lesson is [The help desk and the support ticket](lesson:help-desk-tickets). You don't need any tools yet. Have a notebook (paper or digital) ready for the Try it exercise near the end.
 
 ## What you'll be able to do
 

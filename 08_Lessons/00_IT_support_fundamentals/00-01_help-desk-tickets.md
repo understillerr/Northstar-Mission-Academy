@@ -1,6 +1,6 @@
 # Lesson 0.1: The help desk and the support ticket
 
-Module 0: IT support fundamentals · about 60 minutes · status: draft · facts checked 2026-11-27
+Module 0: IT support fundamentals · about 60 minutes · status: reviewed · facts checked 2026-11-27
 
 ## Why this matters
 

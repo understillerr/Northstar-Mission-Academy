@@ -7,7 +7,7 @@ concepts:
   - Help desk work: categories, severity and escalation levels
   - Writing a support ticket another technician can act on
 minutes: 60
-status: draft
+status: reviewed
 verified: 2026-11-27
 ---
 

@@ -8,7 +8,7 @@ concepts:
   - The parts inside a PC and the symptoms that point to them
   - Safe handling: static, power, batteries and lifting
 minutes: 60
-status: draft
+status: reviewed
 verified: 2026-11-27
 ---
 

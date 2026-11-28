@@ -32,3 +32,4 @@ FOR OWNER:
 - Try it Part 1 on your own PC: ipconfig /all filter; expect your connected adapter with an address, mask, gateway and DNS servers
 - Try it Part 2 on your own PC: ping -n 2 <your gateway>; Resolve-DnsName learn.microsoft.com; Test-NetConnection learn.microsoft.com -Port 443; expect replies, address lines and TcpTestSucceeded True (not run in the lab: no internet there)
 VERIFY LATER: none
+OWNER: yes 2026-11-28

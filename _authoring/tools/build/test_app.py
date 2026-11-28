@@ -403,7 +403,7 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
 
     def test_17_role_tracks(self):
         """P5-1: every id in tracks.json is a real lesson, none twice, course order, a lesson's uses come earlier, all of
-        Module 1 first, 50 to 70 lessons, minutes in course-v3.js equal the sum of the lessons' minutes lines, the work
+        Module 1 first (after all of Module 0 when a track takes it), 50 to 70 lessons outside Module 0, minutes in course-v3.js equal the sum of the lessons' minutes lines, the work
         role ids are Lesson 1.2's, and tracks.json is exactly what tracks_select.py chooses."""
         cur, lessons, fm, bodies = self.phase5_fm()
         with open(build.TRACKS, encoding='utf-8') as f:
@@ -420,9 +420,17 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
             for i, s in enumerate(ls):
                 for u in fm[s].get('uses') or []:
                     self.assertIn(u, ls[:i], '%s: %s uses %s, which is not earlier' % (t['id'], s, u))
-            m1 = [l['slug'] for l in cur['modules'][0]['lessons']]
-            self.assertEqual(ls[:len(m1)], m1, '%s: must start with all of Module 1' % t['id'])
-            self.assertTrue(50 <= len(ls) <= 70, '%s: %d lessons' % (t['id'], len(ls)))
+            # S6-5 (November 28, 2026): Module 0 moved to the top of the map. All of Module 1 first, preceded by all
+            # of Module 0 when the track takes any of it; Module 0 sits outside the 50 to 70 cap (Owner).
+            m0 = [l['slug'] for m in cur['modules'] if m['number'] == '0' for l in m['lessons']]
+            m1 = [l['slug'] for m in cur['modules'] if m['number'] == '1' for l in m['lessons']]
+            self.assertTrue(m0 and m1)
+            first = (m0 if set(m0) & set(ls) else []) + m1
+            self.assertEqual(ls[:len(first)], first, '%s: must start with Module 0 whole or absent, then all of Module 1' % t['id'])
+            capped = [s for s in ls if s not in m0]
+            self.assertTrue(50 <= len(capped) <= 70, '%s: %d lessons outside Module 0' % (t['id'], len(capped)))
+            if t['id'] == 'sysadmin':      # Owner's S6-4 answer: the sysadmin track takes Module 0 whole
+                self.assertEqual(ls[:len(m0)], m0, 'sysadmin: Module 0 whole')
             self.assertFalse({'minutes', 'count'} & set(t), '%s: minutes must not be typed in tracks.json' % t['id'])
             b = built[t['id']]
             self.assertEqual(b['lessons'], ls)
@@ -634,7 +642,9 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         bad(lambda d: [q.__setitem__('lesson', 'aaa') for q in d['questions'] if q['lesson'] in ('git', 'injection', 'bash-scripting')],
             'no question from module 8')
         bad(lambda d: [q.__setitem__('lesson', 'aaa') for q in d['questions'][:10]], 'needs at least 2')
-        self.assertEqual(Q.checkpoint_blocks([m['number'] for m in mods], 4), [(0, 6), (7, 12), (13, 18), (19, 27)])
+        # S6-5: Module 0 is first in the map, so every block index moved by one and checkpoint 1 covers Modules 0 to 7
+        self.assertEqual(Q.checkpoint_blocks([m['number'] for m in mods], 4), [(0, 7), (8, 13), (14, 19), (20, 28)])
+        self.assertEqual([mods[0]['number'], mods[7]['number']], ['0', '7'])
         # build.py itself: a bad checkpoint 2, a missing checkpoint 3 and a stray file
         top = tempfile.mkdtemp(prefix='northstar-p5-cp-', dir=os.path.expanduser('~'))
         old = build.CHECKPOINTS

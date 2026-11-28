@@ -19,6 +19,22 @@ PARTS = [
 L = lambda title, cards=(), new=(), uses=(): {'title': title, 'cards': list(cards), 'new': list(new), 'uses': list(uses)}
 
 MISSIONS = [
+ # Phase 5 step 6 (November 27, 2026, Owner): Module 0, IT support fundamentals, read first. Built at the end of the
+ # map while draft; signed off and moved here, to the front of MISSIONS and restructure.PLAN, on November 28, 2026 (S6-5).
+ ('S0', 'IT support fundamentals', [
+  ('The help desk', [
+   L('The help desk and the support ticket', [], ['Help desk work: categories, severity and escalation levels', 'Writing a support ticket another technician can act on']),
+  ]),
+  ('Troubleshooting and hardware', [
+   L('A troubleshooting method', [], ['The six steps of the troubleshooting method', 'Using the method at the help desk: limits, changes and escalation'], ['S0.01']),
+   L('Inside a PC: hardware and safe handling', [], ['The parts inside a PC and the symptoms that point to them', 'Safe handling: static, power, batteries and lifting'], ['S0.02']),
+  ]),
+  ('Accounts, Windows and networks', [
+   L('Accounts, passwords and access requests', [], ['Lockouts and password resets: check the person, then the account', 'Access requests: approval, least privilege and end dates'], ['S0.01']),
+   L('Windows support tools', [], ['Seeing what a PC is doing: Task Manager, Event Viewer and system information', 'Repair and policy tools: DISM, sfc, chkdsk and gpupdate'], ['S0.02']),
+   L('Network problems from the help desk chair', [], ['From symptom to layer: ipconfig, ping and the order of checks', 'Names, shares and ports: nslookup, net use and Test-NetConnection'], ['S0.02']),
+  ]),
+ ]),
  ('01', 'Security orientation', [
   ('Welcome to security', [
    L('What security protects', ['04.01.01:CIA and security objectives', '04.01.01:Threats, vulnerabilities and exploits', '04.01.01:Risk and uncertainty']),
@@ -379,23 +395,6 @@ MISSIONS = [
   ]),
   ('Identity and sessions', [
    L('Session replay past MFA', [], ['Replaying a copied session cookie and the trail in the identity provider', 'Detecting a session used from two addresses and ending it'], ['09.03', '08.03', '08.06', '08.02', '11.04']),
-  ]),
- ]),
- # Phase 5 step 6 (November 27, 2026, Owner): Module 0, IT support fundamentals, read first. Built here at the end of
- # the map so a draft holds no release back; moved to the front of MISSIONS and restructure.PLAN at its sign-off.
- # Lessons go in as they are written.
- ('S0', 'IT support fundamentals', [
-  ('The help desk', [
-   L('The help desk and the support ticket', [], ['Help desk work: categories, severity and escalation levels', 'Writing a support ticket another technician can act on']),
-  ]),
-  ('Troubleshooting and hardware', [
-   L('A troubleshooting method', [], ['The six steps of the troubleshooting method', 'Using the method at the help desk: limits, changes and escalation'], ['S0.01']),
-   L('Inside a PC: hardware and safe handling', [], ['The parts inside a PC and the symptoms that point to them', 'Safe handling: static, power, batteries and lifting'], ['S0.02']),
-  ]),
-  ('Accounts, Windows and networks', [
-   L('Accounts, passwords and access requests', [], ['Lockouts and password resets: check the person, then the account', 'Access requests: approval, least privilege and end dates'], ['S0.01']),
-   L('Windows support tools', [], ['Seeing what a PC is doing: Task Manager, Event Viewer and system information', 'Repair and policy tools: DISM, sfc, chkdsk and gpupdate'], ['S0.02']),
-   L('Network problems from the help desk chair', [], ['From symptom to layer: ipconfig, ping and the order of checks', 'Names, shares and ports: nslookup, net use and Test-NetConnection'], ['S0.02']),
   ]),
  ]),
 ]

@@ -6,6 +6,8 @@ Usage:  python tracks_select.py           write tracks.json
 How a track is chosen (never from titles): a lesson joins a track when one of its front-matter concepts matches one
 of the track's concept patterns below. Then every lesson a chosen lesson uses (its front-matter "uses", followed
 back) joins too, all of Module 1 joins, and the list is put in course order, so prerequisites always come first.
+Module 0 joins a track only through its own concept patterns (S6-5: the sysadmin track); tracklib then requires
+the whole module, and Module 0 does not count toward the 50 to 70 lesson cap (Owner, November 28, 2026).
 The Missions kept are worked out from each mission.md's own "Before you start" section (tracklib.mission_needs).
 The skipped-module notes and the summaries are written by hand here; build.py checks that a note exists for exactly
 the modules a track leaves out, and that the work role ids are the ones Lesson 1.2 names.
@@ -33,7 +35,7 @@ SOC = {
  'A': 'Skips the AI security elective. You give up prompt injection, AI data attacks and the lesson on using AI assistants in a SOC with safeguards.',
  'B': 'Skips the specialist environments elective. You give up OT and ICS, IoT, mobile and physical security, which matter only if your SOC monitors those environments.',
  'C': 'Skips the attack and defense pairs elective. You give up running each technique in the lab yourself and proving a detection and a block against it; the track keeps the defender\'s view of these attacks in Modules 11, 12 and 15.',
- '0': 'Skips Module 0, IT support fundamentals, which is still being written. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support.'}
+ '0': 'Skips Module 0, IT support fundamentals. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support.'}
 SYS = {
  '12': 'Skips threats, attacks and threat modeling as a module. You give up the attack frameworks (Cyber Kill Chain, ATT&CK) and threat modeling; the track keeps the Active Directory attack lesson (11.7) so you see what attackers do to the systems you run.',
  '15': 'Skips detection engineering. You give up writing and testing detection rules (Sigma, YARA, KQL), which is SOC work rather than administration.',
@@ -48,8 +50,7 @@ SYS = {
  '27': 'Skips governance, risk and compliance. You give up risk registers, policies, frameworks and audits; you will meet them as the baselines and audit evidence you are asked to produce.',
  'A': 'Skips the AI security elective. You give up the risks of running AI tools and agents, which matter if you deploy or administer them.',
  'B': 'Skips the specialist environments elective. You give up OT and ICS, IoT, mobile and physical security; add it if you administer plant, lab or device fleets.',
- 'C': 'Skips the attack and defense pairs elective. You give up watching persistence, credential theft and recovery deletion work on a lab host and proving that a hardening change stops them; add it if you own the baselines.',
- '0': 'Skips Module 0, IT support fundamentals, which is still being written. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support.'}
+ 'C': 'Skips the attack and defense pairs elective. You give up watching persistence, credential theft and recovery deletion work on a lab host and proving that a hardening change stops them; add it if you own the baselines.'}
 GRC = {
  '5': "Skips core network services as a module. You give up DNS, DHCP, HTTP, remote access and email protocols in detail, so technical findings about those services will need a colleague's reading.",
  '11': 'Skips enterprise directories. You give up Active Directory, Group Policy, Kerberos and Entra ID, which many access-control audits test; the track keeps the identity and access concepts of Module 10.',
@@ -58,7 +59,7 @@ GRC = {
  '24': 'Skips containers and Kubernetes. You give up container and cluster controls, which some frameworks now address directly.',
  '26': 'Skips malware analysis. You give up sample handling and reverse engineering, which is specialist technical work outside GRC.',
  'C': 'Skips the attack and defense pairs elective. You give up producing the evidence that a control blocks a real technique; you will meet it as the test results a purple team hands over.',
- '0': 'Skips Module 0, IT support fundamentals, which is still being written. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support.'}
+ '0': 'Skips Module 0, IT support fundamentals. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support.'}
 
 TRACKS = [
     {'id': 'soc', 'title': 'SOC analyst',
@@ -88,6 +89,9 @@ TRACKS = [
     {'id': 'sysadmin', 'title': 'IT or systems administrator with security',
      'roles': [['IO-WRL-006', 'Systems Security Analysis']],
      'patterns': [
+         # S6-5 (Owner's S6-4 answer): Module 0 whole, one pattern per lesson, each matching that lesson's first concept
+         r'^Help desk work: categories', r'^The six steps of the troubleshooting method', r'^The parts inside a PC',
+         r'^Lockouts and password resets', r'^Seeing what a PC is doing', r'^From symptom to layer',
          r'Files, links and metadata', r'Boot, UEFI and Secure Boot',
          r'Navigating the filesystem', r'Users, groups and ordinary permissions', r'Packages and package managers',
          r'Services, timers and the journal', r'Linux logs and the journal', r'Updates and rollback',
@@ -155,7 +159,7 @@ def choose(spec, lessons, fm, modules):
                 if p.search(c):
                     hit.setdefault(p.pattern, []).append(l['slug'])
     unused = [p.pattern for p in pats if p.pattern not in hit]
-    chosen = {s for v in hit.values() for s in v} | {l['slug'] for l in modules[0]['lessons']}
+    chosen = {s for v in hit.values() for s in v} | {l['slug'] for m in modules if m['number'] == '1' for l in m['lessons']}
     todo = list(chosen)
     while todo:                      # follow "uses" back
         for u in fm[todo.pop()].get('uses') or []:

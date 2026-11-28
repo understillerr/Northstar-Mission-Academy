@@ -2,6 +2,10 @@
 
 The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. 206 of 206 lessons are written so far.
 
+## Start here (Beginner)
+
+- [Module 0: IT support fundamentals](00_IT_support_fundamentals/00_Module_overview.md) · 6 of 6 lessons written
+
 ## Foundations (Beginner)
 
 - [Module 1: Security orientation](01_Security_orientation/00_Module_overview.md) · 7 of 7 lessons written
@@ -50,7 +54,3 @@ The course is organized as Part, then Module, then Lesson. Each module ends with
 - [Elective A: AI security](A_AI_security/00_Module_overview.md) · 6 of 6 lessons written
 - [Elective B: Specialist environments](B_Specialist_environments/00_Module_overview.md) · 6 of 6 lessons written
 - [Elective C: Attack and defense pairs](C_Attack_and_defense_pairs/00_Module_overview.md) · 8 of 8 lessons written
-
-## Start here (Beginner)
-
-- [Module 0: IT support fundamentals](00_IT_support_fundamentals/00_Module_overview.md) · 6 of 6 lessons written

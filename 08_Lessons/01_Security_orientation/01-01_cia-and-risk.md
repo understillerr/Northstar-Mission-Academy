@@ -1,6 +1,6 @@
 # Lesson 1.1: What security protects
 
-Module 1: Security orientation · about 80 minutes · status: published · facts checked 2026-10-29
+Module 1: Security orientation · about 80 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -14,7 +14,7 @@ This lesson gives you the vocabulary every other lesson in the course is built o
 
 ## Before you start
 
-This is the first lesson of the course, so it assumes nothing. You don't need any tools yet. Have a notebook (paper or digital) ready for the Try it exercise near the end.
+This is the first lesson of Module 1, and it assumes nothing. If you have never worked in IT support, start one step earlier with Module 0, IT support fundamentals: its first lesson is [The help desk and the support ticket](../00_IT_support_fundamentals/00-01_help-desk-tickets.md) (Lesson 0.1). You don't need any tools yet. Have a notebook (paper or digital) ready for the Try it exercise near the end.
 
 ## What you'll be able to do
 

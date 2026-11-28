@@ -24,3 +24,4 @@ FOR OWNER:
 - read Lesson 0.5 and Mission 0 task 10 in the app
 - Try it Parts 1 to 3 on your own PC (normal window): expect your own names and versions, up to six System errors (or "No events were found..."), and Task Manager's pages as the lesson's table
 VERIFY LATER: none
+OWNER: yes 2026-11-28

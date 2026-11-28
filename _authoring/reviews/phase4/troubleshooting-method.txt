@@ -20,3 +20,4 @@ SOURCES:
 FOR OWNER:
 - read Lessons 0.2 and 0.3 and Mission 0 tasks 7 and 8 in the app (Module 0 sits after Elective C until its sign-off)
 VERIFY LATER: none
+OWNER: yes 2026-11-28

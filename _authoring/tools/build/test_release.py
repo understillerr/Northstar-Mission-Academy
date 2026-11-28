@@ -449,20 +449,22 @@ class ReleaseFixture(unittest.TestCase):
         self.real_untouched()
 
     def test_4_fixture_releases_module_1_whole(self):
-        """(b) Module 1's 7 lessons reviewed in the copy only: its lessons, Mission and module test ship, no other
+        """(b) The first module in the map reviewed in the copy only (Module 1's 7 lessons until S6-5; Module 0's 6 since
+        Module 0 moved to the top on November 28, 2026): its lessons, Mission and module test ship, no other
         lesson, no link to an unreleased lesson; (c) app_render_check's pure-function, progress and quiz tests run on
         the release; (d) report the em dashes in the 05_Reference_Library pages it copied."""
         mods_map = L.load_map()[0]['modules']
         m1 = mods_map[0]
         slugs1 = [l['slug'] for l in m1['lessons']]
-        self.assertEqual(len(slugs1), 7)
+        self.assertEqual((m1['number'], len(slugs1)), ('0', 6))
+        n = len(slugs1)
         got = set_statuses(self.root, set(slugs1))
         self.assertEqual(sorted(s for s, v in got.items() if v == 'reviewed'), sorted(slugs1))
-        self.assertEqual(collections.Counter(got.values()), {'draft': len(self.lessons) - 7, 'reviewed': 7})
+        self.assertEqual(collections.Counter(got.values()), {'draft': len(self.lessons) - n, 'reviewed': n})
         dest = os.path.join(self.top, 'release-module-1')
         r = self.run_release(dest)
         self.assertEqual(r.returncode, 0, r.stdout[-2000:] + r.stderr[-2000:])
-        self.assertIn('Released 7 of %d lessons' % len(self.lessons), r.stdout)
+        self.assertIn('Released %d of %d lessons' % (n, len(self.lessons)), r.stdout)
         self.real_untouched()
         os.chdir(dest)
         try:
@@ -484,7 +486,7 @@ class ReleaseFixture(unittest.TestCase):
         self.assertEqual([l['slug'] for l in ls if l['doc']], slugs1)
         self.assertTrue(all(l.get('unreleased') is True and l['doc'] is None for l in ls if l['slug'] not in slugs1))
         self.assertTrue(all('unreleased' not in l and l['status'] == 'reviewed' for l in ls if l['slug'] in slugs1))
-        self.assertEqual(sorted(cv3['quizzes']), sorted(slugs1), 'quizzes shipped must be Module 1\'s seven')
+        self.assertEqual(sorted(cv3['quizzes']), sorted(slugs1), 'quizzes shipped must be the first module\'s')
         for s in slugs1:
             self.assertEqual(cv3['quizzes'][s], work_cv3['quizzes'][s], 'quiz of %s changed in the release' % s)
         # module test: Module 1's ships, the same questions as the working build; no other module's
@@ -498,9 +500,9 @@ class ReleaseFixture(unittest.TestCase):
         self.assertTrue(mis1 and mis1 in docs and os.path.exists(mis1[:-5] + '.md'), 'Module 1 Mission missing')
         self.assertTrue(all(l['slug'] in slugs1 for l in ls if l['doc']))
         self.assertTrue(set(g[2] for g in cv3['glossary']) <= set(slugs1) and cv3['glossary'])
-        # 08_Lessons: course map, every overview and Mission, the 7 lessons; nothing else (files and docs)
+        # 08_Lessons: course map, every overview and Mission, the first module's lessons; nothing else (files and docs)
         lesson_docs = {l['doc'] for l in ls if l['doc']}
-        self.assertEqual(len(lesson_docs), 7)
+        self.assertEqual(len(lesson_docs), len(slugs1))
         want = {cv3['course_map']} | {m['overview'] for m in mods} | {m['mission']['doc'] for m in mods if m['mission']['doc']}
         want |= lesson_docs
         files = {os.path.relpath(os.path.join(r, f), dest).replace(os.sep, '/') for r, _, fs in os.walk(dest) for f in fs}
@@ -532,7 +534,7 @@ class ReleaseFixture(unittest.TestCase):
         last = read(next(l for l in ls if l['slug'] == slugs1[-1])['doc'][:-5] + '.md')
         self.assertIn('](99_Mission.md)', last, 'Lesson %s should lead to the Mission' % slugs1[-1])
         cmap = read(cv3['course_map'][:-5] + '.md')
-        self.assertIn('7 of %d lessons are released so far' % len(self.lessons), cmap)
+        self.assertIn('%d of %d lessons are released so far' % (len(slugs1), len(self.lessons)), cmap)
         for k in [k for k in files if k.startswith('08_Lessons/') or k == build.COURSE_JS_REL]:   # what the build writes
             self.assertNotIn(EM_DASH, read(k), k)
         # verify.py-style consistency inside DEST (sections 1, 4 and 5)
@@ -563,7 +565,7 @@ class ReleaseFixture(unittest.TestCase):
                           or f == '06_My_Work/README.md' or f.endswith('/00_HAND_IN_HERE.txt'))], [])
         for f in build.APP_FILES:
             self.assertEqual(sha_file(f), sha_file(os.path.join(L.COURSE, f)), f)
-        # every view renders from DEST (release mode), with the same expectations as test_2 scaled to 7 lessons
+        # every view renders from DEST (release mode), with the same expectations as test_2 scaled to the first module's lessons
         node = shutil.which('node')
         self.assertIsNotNone(node, 'node not found')
         js = read(os.path.join(HERE, 'app_render_check.js'))
@@ -577,8 +579,8 @@ class ReleaseFixture(unittest.TestCase):
         c = o['counts']
         self.assertEqual(c['rendered'], 2 * c['routes'], 'some routes did not render')
         n_docs = len([k for k in docs if re.match(r'(08_Lessons|02_Capstones|03_Challenges|04_Lab_Toolkit|05_Reference_Library)/', k)])
-        self.assertEqual(cv3['checkpoints'], [], 'P5-3: checkpoint 1 needs Modules 1 to 7, so a Module 1 release ships none')
-        self.assertEqual(c['routes'], 13 + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + len([m for m in mods if m['mission']['doc']]) + 7 + n_docs)
+        self.assertEqual(cv3['checkpoints'], [], 'P5-3: checkpoint 1 needs Modules 0 to 7, so a first-module release ships none')
+        self.assertEqual(c['routes'], 13 + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + len([m for m in mods if m['mission']['doc']]) + len(slugs1) + n_docs)
         check_tracks_released(self, dest, cv3)
         # (c) the same script without "release": pure functions, boot, progress, safe save and S4 quiz/module-test
         # tests run on the release (they need lessons 1 and 2 released, which Module 1 gives)
@@ -590,7 +592,7 @@ class ReleaseFixture(unittest.TestCase):
         for k in ('badLinks', 'badDocs', 'lessonProblems'):
             self.assertEqual(o[k], [], 'full run %s: %s' % (k, o[k][:10]))
         c = o['counts']
-        self.assertEqual((c['quizLessons'], c['moduleTests']), (7, 1), 'S4 tests did not run on the 7 quizzes and 1 test')
+        self.assertEqual((c['quizLessons'], c['moduleTests']), (len(slugs1), 1), 'S4 tests did not run on the first module\'s quizzes and 1 test')
         self.assertEqual(c['rendered'], 2 * c['routes'])
         self.assertGreater(c['searchPhishing'], 0)
         self.assertGreater(c['quizItems'], 0)
@@ -661,15 +663,15 @@ class ReleaseFixture(unittest.TestCase):
         self.real_untouched()
 
     def test_8_fixture_checkpoint_ships_with_its_modules(self):
-        """P5-3: with Modules 1 to 7 reviewed in the copy, the release ships checkpoint 1 (the same questions as its
+        """P5-3: with Modules 0 to 7 reviewed in the copy (Modules 1 to 7 until S6-5 moved Module 0 to the top), the release ships checkpoint 1 (the same questions as its
         file) and no other; its card is on Module 7's page only, the roadmap has one checkpoint row, its page renders
         with every question, and checkpoint 2's route is not found."""
         mods_map = L.load_map()[0]['modules']
-        slugs = {l['slug'] for m in mods_map[:7] for l in m['lessons']}
-        self.assertEqual(mods_map[6]['number'], '7')
+        slugs = {l['slug'] for m in mods_map[:8] for l in m['lessons']}
+        self.assertEqual([m['number'] for m in mods_map[:8]], ['0', '1', '2', '3', '4', '5', '6', '7'])
         got = set_statuses(self.root, slugs)
         self.assertEqual({s for s, v in got.items() if v == 'reviewed'}, slugs)
-        dest = os.path.join(self.top, 'release-modules-1-to-7')
+        dest = os.path.join(self.top, 'release-modules-0-to-7')
         r = self.run_release(dest)
         self.assertEqual(r.returncode, 0, r.stdout[-2000:] + r.stderr[-2000:])
         self.assertIn('Released %d of %d lessons' % (len(slugs), len(self.lessons)), r.stdout)
@@ -679,7 +681,7 @@ class ReleaseFixture(unittest.TestCase):
             src = json.load(f)
         self.assertEqual([c['number'] for c in cv3['checkpoints']], [1])
         self.assertEqual(cv3['checkpoints'][0]['questions'], src['questions'])
-        self.assertEqual(cv3['checkpoints'][0]['covers'], [m['number'] for m in mods_map[:7]])
+        self.assertEqual(cv3['checkpoints'][0]['covers'], [m['number'] for m in mods_map[:8]])
         probe = ("const fs=require('fs'),vm=require('vm'),path=require('path');const root=process.argv[1];"
                  "const ctx={console:console};vm.createContext(ctx);"
                  "for(const f of ['07_App/academy-data.js','07_App/course-v3.js','07_App/app.js'])"

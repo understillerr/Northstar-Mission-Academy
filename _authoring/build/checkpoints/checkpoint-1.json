@@ -50,14 +50,16 @@
       "lesson": "evidence-reasoning"
     },
     {
-      "type": "fill",
-      "prompt": "How many hexadecimal digits does it take to write one byte?",
-      "accepted": [
-        "2",
-        "two"
+      "type": "choice",
+      "prompt": "To fix one user's ticket, a level 1 technician finds that the floor's shared printer needs a driver setting changed. What should level 1 do?",
+      "options": [
+        "Change the setting now, since it can be undone later",
+        "Write a change request and escalate it, without making the change",
+        "Back up the user's files first, then change the setting"
       ],
-      "explanation": "One hex digit is four bits, and a byte is eight bits, so one byte is two hex digits (00 to FF).",
-      "lesson": "data-representation"
+      "answer": 1,
+      "explanation": "A printer everyone uses is shared, so the change goes through change control: level 1 writes the request and escalates, and doesn't make the change. Easy-to-undo changes on one user's own device are level 1's; a backup is for changes that could lose that user's data.",
+      "lesson": "troubleshooting-method"
     },
     {
       "type": "choice",

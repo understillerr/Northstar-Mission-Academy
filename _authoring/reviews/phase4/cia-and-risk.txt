@@ -14,6 +14,7 @@ FIXES:
 - 01-01-cia-and-risk.md: picture after "Ranked: C (20), A (16), B (4)": assets/01-01-risk-grid.svg (drawn in this chat, 5x5 grid, A, B, C plotted), alt text written, one lead-in sentence
 - 01-01-cia-and-risk.quiz.json: 10 choice items reordered (options moved, wording unchanged); GAO fill prompt reworded
 - module-test.json: the "Risk C scores 20" question reordered
+- S6-5 2026-11-28: 01-01-cia-and-risk.md Before you start: 'This is the first lesson of the course, so it assumes nothing.' -> 'This is the first lesson of Module 1, and it assumes nothing.' plus one sentence pointing learners new to IT support to Module 0 and its first lesson (lesson:help-desk-tickets); Module 0 moved to the top of the map in S6-5. Staged in reviews\phase5-s6-5-backup\staged first.
 SOURCES:
 - confidentiality, integrity, availability definitions (FIPS 200, 44 U.S.C. 3542): https://csrc.nist.gov/glossary/term/confidentiality , /integrity , /availability
 - 44 U.S.C. 3552(b)(3) defines information security with integrity, confidentiality, availability: https://www.law.cornell.edu/uscode/text/44/3552
@@ -29,8 +30,10 @@ SOURCES:
 - Houston to New York Harbor: https://www.colpipe.com/about-us/our-company
 - SP 800-30 Rev. 1 link resolves: https://doi.org/10.6028/NIST.SP.800-30r1 (302 to nvlpubs)
 - All WebFetch results are summaries of the page, not the page itself.
+- S6-5 2026-11-28: no new fact; the Module 0 order is curriculum_map.MISSIONS and restructure.PLAN after S6-5 (restructure.py output: Module 0 first), the link target is Lesson 0.1's slug (build.py resolves it; test_all render and lessons PASS)
 FOR OWNER:
 - DONE November 20, 2026: risk grid picture under "Ranked: C (20), A (16), B (4)" accepted (Owner's "yes for Module 1" in the P4B chat, November 20, 2026 20:48 Phoenix, given after Assistant listed the picture looks and Mission 1's 14 Check your work items; no item reported failing)
+S6-5 2026-11-28: this lesson changed after its sign-off (Owner's yes 2026-11-20; FIXES above); Owner's "Yes for Module 1" for the changed text in the S6-5 chat; CHECK 1 to 4 still hold (one sentence, no quiz change, link resolves, no em dash); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 (Modules 1 and 2, 13 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P5 chat.
 OWNER: yes 2026-11-20

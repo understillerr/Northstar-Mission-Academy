@@ -8,7 +8,7 @@ concepts:
   - "Lockouts and password resets: check the person, then the account"
   - "Access requests: approval, least privilege and end dates"
 minutes: 75
-status: draft
+status: reviewed
 verified: 2026-11-28
 ---
 
@@ -354,7 +354,7 @@ This takes about 40 minutes. Parts 1 and 2 run read-only commands in a normal (n
 
 Purpose: read a lockout policy and say what it means for a user who mistypes.
 
-Do: open Windows PowerShell normally and run:
+Do: open Windows PowerShell normally: open the Start menu, type Windows PowerShell, select Windows PowerShell, then select Open (not Run as administrator). Then run:
 
 **Windows PowerShell**
 
@@ -446,3 +446,4 @@ Sources and facts checked as of November 28, 2026. The lab outputs come from the
 - Microsoft Learn, [4740(S): A user account was locked out](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4740): generated every time a user account is locked out; the Caller Computer Name field.
 - Microsoft Learn, ActiveDirectory module: [Unlock-ADAccount](https://learn.microsoft.com/en-us/powershell/module/activedirectory/unlock-adaccount), [Search-ADAccount](https://learn.microsoft.com/en-us/powershell/module/activedirectory/search-adaccount) (-LockedOut), [Set-ADAccountPassword](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adaccountpassword) (-Reset needs -NewPassword, not -OldPassword), [Set-ADUser](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-aduser) (ChangePasswordAtLogon), [Get-ADDefaultDomainPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-addefaultdomainpasswordpolicy), [Add-ADGroupMember](https://learn.microsoft.com/en-us/powershell/module/activedirectory/add-adgroupmember), [Get-ADPrincipalGroupMembership](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adprincipalgroupmembership), [Set-ADAccountExpiration](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adaccountexpiration).
 - Microsoft Learn, [net user](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc771865(v=ws.11)) (/domain performs the operation on the domain controller) and [whoami](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/whoami) (/groups).
+- Microsoft Learn, [Starting Windows PowerShell](https://learn.microsoft.com/en-us/powershell/scripting/getting-started/starting-windows-powershell): open the Start menu, type Windows PowerShell, select Windows PowerShell, then Open; Run as administrator is the elevated choice (page dated March 27, 2025).

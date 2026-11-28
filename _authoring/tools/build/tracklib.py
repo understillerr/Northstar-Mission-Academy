@@ -79,17 +79,23 @@ def check(data, modules, fm, missions, role_text):
             seen.add(s)
         if problems:
             continue
-        if not TRACK_MIN <= len(lessons) <= TRACK_MAX:
-            problems.append('%s: %d lessons, must be %d to %d' % (w, len(lessons), TRACK_MIN, TRACK_MAX))
+        # S6-5 (November 28, 2026, Owner): Module 0 sits outside the 50 to 70 cap; the cap counts every other lesson.
+        capped = [s for s in lessons if module_of[s]['number'] != '0']
+        if not TRACK_MIN <= len(capped) <= TRACK_MAX:
+            problems.append('%s: %d lessons outside Module 0, must be %d to %d' % (w, len(capped), TRACK_MIN, TRACK_MAX))
         if [pos[s] for s in lessons] != sorted(pos[s] for s in lessons):
             problems.append('%s: lessons are not in course order' % w)
         for i, s in enumerate(lessons):
             for u in fm[s].get('uses') or []:
                 if u not in seen or lessons.index(u) > i:
                     problems.append('%s: %s uses %s, which is not earlier in the track' % (w, s, u))
-        first = [l['slug'] for l in modules[0]['lessons']]
-        if lessons[:len(first)] != first:
-            problems.append('%s: must start with all of %s' % (w, modules[0]['label']))
+        # S6-5: was "all of modules[0]" while Module 1 was first in the map. Now: all of Module 1, preceded by all of
+        # Module 0 when the track takes any Module 0 lesson (Module 0 is whole or absent).
+        m0 = [l['slug'] for m in modules if m['number'] == '0' for l in m['lessons']]
+        m1 = [l['slug'] for m in modules if m['number'] == '1' for l in m['lessons']]
+        first = (m0 if any(s in seen for s in m0) else []) + m1
+        if not m1 or lessons[:len(first)] != first:
+            problems.append('%s: must start with %sall of Module 1' % (w, 'all of Module 0, then ' if first != m1 else ''))
         for r in t.get('roles') or []:
             if not re.fullmatch(r'[A-Z]{2}-WRL-[0-9]{3}', r.get('id', '')) or r['id'] not in role_text \
                     or r.get('name', '\0') not in role_text:

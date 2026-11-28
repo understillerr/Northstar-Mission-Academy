@@ -172,7 +172,8 @@ ok('search finds phishing', sr2.total > 0 && sr2.docs.every(d => d.route));
 })();
 // ---- S3: progress shape, export/import, size cap, old-key dump, safe save to the course folder
 (function () {
-  const n0 = idx.modules[0].number, mSeeded = idx.modules.find(m => m.mission.seeded).number;
+  // S6-5: Module 0 (first since November 28, 2026) is seeded too, so the seeded Mission is the first seeded one that is not n0
+  const n0 = idx.modules[0].number, mSeeded = idx.modules.find(m => m.mission.seeded && m.number !== n0).number;
   let p = App.setRead(App.emptyProgress(), s0, true);
   p = App.setNotes(p, s1, 'my note on lesson 2');
   p = App.startAttempt(p, n0, null, '2026-11-15T21:00:00.000Z');
@@ -182,7 +183,7 @@ ok('search finds phishing', sr2.total > 0 && sr2.docs.every(d => d.route));
   p.modules[n0].test = { best: 90, last: 90, attempts: 1 };
   const text = App.exportProgress(p), back = App.importProgress(text, idx);
   const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x);
-  ok('S3 round trip export -> import -> equal', !back.error && canon(back.progress) === canon(p) && Object.keys(back.progress.lessons).length === 2 && Object.keys(back.progress.modules).length === 2);
+  ok('S3 round trip export -> import -> equal', n0 !== mSeeded && !back.error && canon(back.progress) === canon(p) && Object.keys(back.progress.lessons).length === 2 && Object.keys(back.progress.modules).length === 2);
   ok('S3 merge with itself changes nothing', canon(App.mergeProgress(p, p)) === canon(p));
   ok('S3 setters do not mutate', !App.isRead(App.emptyProgress(), s0) && App.attemptsOf(App.emptyProgress(), n0).length === 0);
   ok('S3 notes cleared when emptied', !App.setNotes(p, s1, '  ').lessons[s1]);

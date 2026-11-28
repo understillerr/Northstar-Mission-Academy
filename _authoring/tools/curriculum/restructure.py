@@ -14,6 +14,9 @@ import curriculum_map as v2  # noqa: E402
 
 # (part, module title, v2 mission id, v2 topic titles included (None = all), mission assignment)
 PLAN = [
+    # Phase 5 step 6 (Owner, November 27, 2026): Module 0, read first, fixed number 0 so nothing is renumbered. At the end
+    # while draft; signed off and moved to the top of PLAN on November 28, 2026 (S6-5). A release ships modules in this order.
+    ('Start here', 'IT support fundamentals', 'S0', None, 'Work a help desk queue: sort it, fix what level 1 can and hand the rest on with notes the next technician can use.'),
     ('Foundations', 'Security orientation', '01', None, 'Set up your safe lab and write your first evidence note.'),
     ('Foundations', 'How computers work', '02', None, 'Trace a program from a file on disk to a running process.'),
     ('Foundations', 'Linux fundamentals', '03', None, 'Find the overprivileged service on a Linux host without breaking it.'),
@@ -45,9 +48,6 @@ PLAN = [
     ('Electives', 'AI security', 'E1', None, 'Stop a document from granting an assistant new permissions.'),
     ('Electives', 'Specialist environments', 'E2', None, 'Adapt an office security plan to a fictional industrial service.'),
     ('Electives', 'Attack and defense pairs', 'E3', None, 'Run a technique in the lab, catch it in the logs, block it, and prove the block holds.'),
-    # Phase 5 step 6 (Owner, November 27, 2026): Module 0, read first, fixed number 0 so nothing is renumbered. At the end
-    # while it is a draft (a release ships modules in this order); moved to the top of PLAN at its sign-off.
-    ('Start here', 'IT support fundamentals', 'S0', None, 'Work a help desk queue: sort it, fix what level 1 can and hand the rest on with notes the next technician can use.'),
 ]
 PART_LEVEL = {
     'Foundations': 'Beginner', 'Core security': 'Beginner to intermediate', 'Defensive operations': 'Intermediate',
