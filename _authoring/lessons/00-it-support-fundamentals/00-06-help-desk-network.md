@@ -379,7 +379,7 @@ If it differs: compare with the Try it answers at the end of the lesson.
 
 ## Summary
 
-- Ask the scope question first: more than one desk is a level 2 S1, not a level 1 call.
+- Ask the scope question first: a network fault at more than one desk goes to level 2, and it is S1 when many people are blocked.
 - Check in order: link, address, reach by address, reach by name, the service's port, the application; the first step that fails is where the problem is.
 - ipconfig /all shows link state, address, mask, gateway, DHCP server and DNS servers; a 169.254 address is APIPA, meaning no DHCP answer.
 - ping and tracert test reach by address; a failed ping alone doesn't prove a server is down.

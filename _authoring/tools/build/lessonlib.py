@@ -178,7 +178,7 @@ def parse_date(v):
 # Modules whose lessons and Mission have a plain-English comment line above every command in every shell block.
 # Append-only, like quizlib.REQUIRED_MODULES: each S5C session appends the modules it finished; never remove one
 # (test_lessons.CommandComments asserts each entry). Checked by test_lessons.py and verify.py.
-COMMENTED_MODULES = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', 'A', 'B', 'C']
+COMMENTED_MODULES = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', 'A', 'B', 'C', '0']
 
 # Fence languages: the same set test_lessons.test_commands_are_labeled finds (bash, sh, shell, console, powershell,
 # ps1, pwsh). Unlike that test, fences indented inside list items are covered too.

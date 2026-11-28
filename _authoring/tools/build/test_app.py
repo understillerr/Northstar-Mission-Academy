@@ -795,8 +795,129 @@ class Mission6GeneratorTests(unittest.TestCase):
     def test_s7_6_build_marks_it_seeded(self):
         course = AppTests.course_json()
         seeded = sorted(m['number'] for p in course['parts'] for m in p['modules'] if m['mission']['seeded'])
-        want = sorted(['6'] + [str(n) for n in range(8, 29)] + ['A', 'B'])
+        want = sorted(['0', '6'] + [str(n) for n in range(8, 29)] + ['A', 'B'])
         self.assertEqual(seeded, want)
+
+
+# ------------------------------------------------------------ Phase 5 S6-4: Mission 0's seeded generator and checker
+M0_SOURCE = os.path.join(L.LESSONS_DIR, '00-it-support-fundamentals', 'mission.md')
+M0_LAB = os.path.join(HERE, '..', 'lab', 'setup-mission-0.py')   # the page's python block, byte for byte
+M0_BODY = re.compile(r'^```python\n(.*?\n)```$', re.S | re.M)
+M0_FILES = ['.truth.json', 'answers-template.txt', 'queue.txt']
+
+
+class Mission0GeneratorTests(unittest.TestCase):
+    """mission0.py as the Mission 0 page prints it: same seed, same files; seed 0 is the page's queue; the checker
+    passes answers taken from the key and fails wrong ones; seeds outside the app's 0 to 999999 are refused."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(M0_SOURCE, encoding='utf-8') as f:
+            cls.page = f.read()
+        m = M0_BODY.search(cls.page)
+        cls.body = m.group(1) if m else None
+        cls.tmp = tempfile.mkdtemp(prefix='s64-m0-', dir=os.path.expanduser('~'))
+        cls.gen = os.path.join(cls.tmp, 'mission0.py')
+        with open(cls.gen, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(cls.body or '')
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def run_gen(self, *args):
+        return subprocess.run([sys.executable, '-I', self.gen] + list(args), capture_output=True, text=True,
+                              timeout=60)
+
+    def make(self, seed):
+        Mission0GeneratorTests.n += 1
+        out = os.path.join(self.tmp, 'out%d' % self.n)
+        r = self.run_gen('make', '--seed', str(seed), '--out', out)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(sorted(os.listdir(out)), M0_FILES)
+        files = {}
+        for name in M0_FILES:
+            with open(os.path.join(out, name), 'rb') as f:
+                files[name] = f.read()
+        return out, files
+
+    @staticmethod
+    def key_answers(t, **over):
+        lines = []
+        for n in sorted(t['tickets'], key=int):
+            x = t['tickets'][n]
+            lines.append('%s: %s, %s, %s' % (n, x['category'][0], x['severity'][0], x['level'][0]))
+
+        def rank(n):
+            x = t['tickets'][n]
+            return (0 if x['category'] == ['Security'] else 1) if x['severity'][0] == 'S1' else int(x['severity'][0][1])
+        d = {'order': ' '.join(sorted(t['tickets'], key=lambda n: (rank(n), int(n)))), 'lockout': t['lockout'],
+             'approvers': 'manager, owner', 'grant': 'group', 'end date': t['end_date'], 'layer': t['layer']}
+        d.update(over)
+        return '\n'.join(lines + ['%s: %s' % kv for kv in d.items()]) + '\n'
+
+    def check(self, out, text):
+        p = os.path.join(out, 'answers.txt')
+        with open(p, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(text)
+        return self.run_gen('check', out, p)
+
+    def test_m0_1_page_ships_the_lab_file(self):
+        self.assertIsNotNone(self.body, 'mission.md has no python block')
+        with open(M0_LAB, encoding='utf-8', newline='') as f:
+            self.assertEqual(self.body, f.read(), 'mission.md python block differs from tools/lab/setup-mission-0.py')
+        self.assertIn('python3 mission0.py make --seed 0 --out state\n', self.page)
+        self.assertNotIn(L.EM_DASH, self.body)
+        course = AppTests.course_json()
+        m0 = next(m for p in course['parts'] for m in p['modules'] if m['number'] == '0')
+        raw = open(os.path.join(L.COURSE, build.DATA_REL), encoding='utf-8').read()
+        doc = json.loads(raw[len(build.PREFIX):raw.rindex(';')])['docs'][m0['mission']['doc']]['text']
+        shipped = M0_BODY.search(doc.replace('\r\n', '\n'))
+        self.assertIsNotNone(shipped, 'the app copy of Mission 0 lost the generator')
+        self.assertEqual(shipped.group(1), self.body)
+
+    def test_m0_2_same_seed_byte_identical(self):
+        seen = set()
+        for seed in (0, 1, 4821, 999999):
+            a, b = self.make(seed)[1], self.make(seed)[1]
+            self.assertEqual(a, b, 'seed %d' % seed)
+            seen.add(a['queue.txt'])
+        self.assertEqual(len(seen), 4, 'two seeds gave the same queue')
+
+    def test_m0_3_seed_0_is_the_page(self):
+        out, f = self.make(0)
+        q = f['queue.txt'].decode()
+        for row in re.findall(r'^\| (\d) \| (07:\d\d) \| ([^|]+) \| ([^|]+) \|$', self.page, re.M):
+            n, t, frm, text = (x.strip() for x in row)
+            self.assertRegex(q, r'(?m)^ %s  %s    %s +%s$' % (n, t, re.escape(frm), re.escape(text)))
+        for phrase in ('NS-LT-0412', 'June 30, 2027', '169.254.77.21', 'UpdaterSvc', 'Lab2-Staff'):
+            self.assertIn(phrase, q)
+            self.assertIn(phrase, self.page)
+
+    def test_m0_4_checker_grades_decisions(self):
+        for seed in (0, 7, 4821, 123456, 999999):
+            out, f = self.make(seed)
+            t = json.loads(f['.truth.json'])
+            r = self.check(out, self.key_answers(t))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn('ALL CHECKS PASSED', r.stdout)
+            other = {'security': 'unlock', 'unlock': 'security'}[t['lockout']]
+            wrong = [{'lockout': other}, {'grant': 'direct'}, {'approvers': 'manager'}, {'layer': 'service'},
+                     {'end date': t['end_date'][:-1] + ('9' if t['end_date'][-1] != '9' else '8')},
+                     {'order': ' '.join(sorted(t['tickets'], key=int, reverse=True))}]
+            for over in wrong:
+                r = self.check(out, self.key_answers(t, **over))
+                self.assertEqual(r.returncode, 1, (seed, over, r.stdout))
+                self.assertIn('SOME CHECKS FAILED', r.stdout)
+            r = self.check(out, self.key_answers(t).replace('S4,', 'S1,'))
+            self.assertEqual(r.returncode, 1, (seed, 'S4 -> S1'))
+
+    def test_m0_5_rejects_seeds_outside_the_app_range(self):
+        for bad in ('-1', '1000000', 'x'):
+            r = self.run_gen('make', '--out', os.path.join(self.tmp, 'bad'), '--seed', bad)
+            self.assertNotEqual(r.returncode, 0, bad)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, 'bad')))
 
 
 if __name__ == '__main__':

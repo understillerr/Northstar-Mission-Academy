@@ -1,0 +1,239 @@
+{
+ "module": "0",
+ "questions": [
+  {
+   "type": "choice",
+   "prompt": "A senior manager reports that their desktop wallpaper is missing. Which severity does Northstar's rule give it?",
+   "options": [
+    "S1, because of the reporter's role",
+    "S2, because one person is affected",
+    "S3, because it can wait a day",
+    "S4, because severity follows the effect"
+   ],
+   "answer": 3,
+   "explanation": "Severity describes the effect, not how senior or loud the person is.",
+   "lesson": "help-desk-tickets"
+  },
+  {
+   "type": "choice",
+   "prompt": "Which part of a ticket lets the next technician with the same problem find the fix fast?",
+   "options": [
+    "The resolution, with cause and fix",
+    "The category field on its own",
+    "The user's phone number",
+    "The severity and its reason"
+   ],
+   "answer": 0,
+   "explanation": "The resolution states the cause and the fix; repeated fixes become knowledge base articles.",
+   "lesson": "help-desk-tickets"
+  },
+  {
+   "type": "choice",
+   "prompt": "Which question belongs in a useful issue description?",
+   "options": [
+    "Which team does the user report to?",
+    "What changed since it last worked?",
+    "How loudly did the user complain?",
+    "Has the user called before this year?"
+   ],
+   "answer": 1,
+   "explanation": "The five questions: what they tried, what happened, the exact error, when it started and what changed.",
+   "lesson": "help-desk-tickets"
+  },
+  {
+   "type": "choice",
+   "prompt": "Which is step 1 of CompTIA's troubleshooting method?",
+   "options": [
+    "Test the theory",
+    "Document the findings",
+    "Identify the problem",
+    "Plan and implement the fix"
+   ],
+   "answer": 2,
+   "explanation": "Identify the problem comes first; the theory, the test and the fix follow.",
+   "lesson": "troubleshooting-method"
+  },
+  {
+   "type": "choice",
+   "prompt": "Level 1 has tested theories for a while with no result. What stops this going on too long?",
+   "options": [
+    "Restarting every device in the room",
+    "A time box, then escalation with notes",
+    "Asking the user to try again tomorrow",
+    "Reimaging the PC to start clean"
+   ],
+   "answer": 1,
+   "explanation": "A time box stops level 1 from testing alone for too long; the notes go with the escalation.",
+   "lesson": "troubleshooting-method"
+  },
+  {
+   "type": "choice",
+   "prompt": "Which step of the method includes adding preventive measures?",
+   "options": [
+    "Verify full functionality",
+    "Establish a theory of cause",
+    "Test the theory",
+    "Identify the problem"
+   ],
+   "answer": 0,
+   "explanation": "Step 5 is verify full functionality and, if applicable, implement preventive measures.",
+   "lesson": "troubleshooting-method"
+  },
+  {
+   "type": "choice",
+   "prompt": "Which kind of motherboard is a laptop most likely to have?",
+   "options": [
+    "A standard ATX board",
+    "A standard microATX board",
+    "A standard Mini-ITX board",
+    "A board custom to that model"
+   ],
+   "answer": 3,
+   "explanation": "Laptop boards are custom and often have soldered parts.",
+   "lesson": "pc-hardware-handling"
+  },
+  {
+   "type": "choice",
+   "prompt": "What does a laptop use in place of a desktop's internal power supply?",
+   "options": [
+    "A second battery pack",
+    "An external power adapter",
+    "A 12 V fan header",
+    "The firmware chip"
+   ],
+   "answer": 1,
+   "explanation": "The PSU turns wall AC into DC; a laptop uses an external adapter.",
+   "lesson": "pc-hardware-handling"
+  },
+  {
+   "type": "choice",
+   "prompt": "Which of these means level 1 stops at once instead of continuing its checks?",
+   "options": [
+    "A monitor on the wrong input",
+    "A mouse with a flat battery",
+    "A burning smell from the PC",
+    "A printer out of paper"
+   ],
+   "answer": 2,
+   "explanation": "A burning smell, a swollen battery or a failing drive with unbacked-up data stops the work.",
+   "lesson": "pc-hardware-handling"
+  },
+  {
+   "type": "choice",
+   "prompt": "A user knows their password but mistyped it until the account locked. What fits?",
+   "options": [
+    "Unlock, and find why it locked",
+    "Reset, and read the new one out",
+    "Reset, with no change flag set",
+    "Disable the account for a day"
+   ],
+   "answer": 0,
+   "explanation": "An unlock keeps the password; it is right when the person knows it and you know why it locked.",
+   "lesson": "account-support"
+  },
+  {
+   "type": "choice",
+   "prompt": "Why does Northstar never ask a user for their own password?",
+   "options": [
+    "It would reset the account's lockout counter",
+    "Domain controllers log every typed password",
+    "It isn't needed, and it teaches users to give it out",
+    "It cancels the account's expiration date"
+   ],
+   "answer": 2,
+   "explanation": "You don't need it to fix the account, and asking makes giving it out seem normal.",
+   "lesson": "account-support"
+  },
+  {
+   "type": "choice",
+   "prompt": "An access request carries only the requester's own approval. What happens?",
+   "options": [
+    "It is granted for one day only",
+    "It is granted as read-only",
+    "It is refused and closed",
+    "It goes back for a real approval"
+   ],
+   "answer": 3,
+   "explanation": "A self-approved request goes back for a real approval; a missing approval pauses the request.",
+   "lesson": "account-support"
+  },
+  {
+   "type": "choice",
+   "prompt": "Which tool shows hardware and driver problems, and lets a standard user look but not change?",
+   "options": [
+    "Task Manager",
+    "Device Manager",
+    "Event Viewer",
+    "System Information"
+   ],
+   "answer": 1,
+   "explanation": "Device Manager shows hardware and driver problems; an administrator makes changes.",
+   "lesson": "windows-support-tools"
+  },
+  {
+   "type": "choice",
+   "prompt": "Which pair checks Windows without repairing anything?",
+   "options": [
+    "DISM /CheckHealth and sfc /verifyonly",
+    "sfc /scannow and gpupdate /force",
+    "sfc /scannow and DISM /CheckHealth",
+    "gpupdate /force and gpresult /r"
+   ],
+   "answer": 0,
+   "explanation": "sfc /scannow repairs, and gpupdate /force reapplies Group Policy; the other two only check.",
+   "lesson": "windows-support-tools"
+  },
+  {
+   "type": "choice",
+   "prompt": "Filtering the System log to levels 1 and 2 shows which events?",
+   "options": [
+    "Warning and Information",
+    "Error and Warning",
+    "Information and Verbose",
+    "Critical and Error"
+   ],
+   "answer": 3,
+   "explanation": "Level 1 is Critical and level 2 is Error.",
+   "lesson": "windows-support-tools"
+  },
+  {
+   "type": "choice",
+   "prompt": "Address, gateway and DNS server look right and the gateway answers ping, but names won't resolve. Which step failed?",
+   "options": [
+    "Link",
+    "Address",
+    "Reach by name",
+    "Reach by address"
+   ],
+   "answer": 2,
+   "explanation": "The first step that fails is where the problem is: here, reach by name.",
+   "lesson": "help-desk-network"
+  },
+  {
+   "type": "choice",
+   "prompt": "What does Test-NetConnection -Port tell the help desk?",
+   "options": [
+    "Which DNS server the PC uses for its names",
+    "Whether the service accepts connections on that port",
+    "How many routers lie on the path to it",
+    "Whether the desk's cable has a link"
+   ],
+   "answer": 1,
+   "explanation": "It tests step 5, the service's port; a closed port the user needs goes to level 2.",
+   "lesson": "help-desk-network"
+  },
+  {
+   "type": "choice",
+   "prompt": "Ten people on one floor report the same network fault. Who works it?",
+   "options": [
+    "Level 2, the network team, at once",
+    "Level 1, one desk at a time",
+    "The security team, as S1",
+    "Each user, by restarting the PC"
+   ],
+   "answer": 0,
+   "explanation": "Northstar's network team gets any network ticket that affects more than one desk.",
+   "lesson": "help-desk-network"
+  }
+ ]
+}

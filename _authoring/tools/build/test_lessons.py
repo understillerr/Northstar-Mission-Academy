@@ -298,6 +298,7 @@ class QuizRules(unittest.TestCase):
         all valid; and missing_required reports each one taken away (and an unknown required module).
         S5 Module 2: '2' joins '1'; S5 Module 3: '3' joins them; S5 Module 4: '4'; S5 Module 5: '5'; S5 Module 6: '6'; S5 Module 7: '7'; S5 Module 8: '8'; S5 Module 9: '9'; S5 Module 10: '10'; S5 Module 11: '11'; S5 Module 12: '12'; S5 Module 13: '13'; S5 Module 14: '14'; S5 Module 15: '15'; S5 Module 16: '16'; S5 Module 17: '17'; S5 Module 18: '18'; S5 Module 19: '19'; S5 Module 20: '20'; S5 Module 21: '21'; S5 Module 22: '22'; S5 Module 23: '23'; S5 Module 24: '24'; S5 Module 25: '25'; S5 Module 26: '26'; S5 Module 27: '27'; S5 Module 28: '28'; S5 Module A: 'A'; S5 Module B: 'B'; all are asserted so none can be dropped from the list."""
         self.assertIn('1', Q.REQUIRED_MODULES)
+        self.assertIn('0', Q.REQUIRED_MODULES)
         self.assertIn('2', Q.REQUIRED_MODULES)
         self.assertIn('3', Q.REQUIRED_MODULES)
         self.assertIn('4', Q.REQUIRED_MODULES)
@@ -377,6 +378,7 @@ class CommandComments(unittest.TestCase):
         """Append-only list of real module numbers; S5C sessions add one assertIn per module so none can be dropped."""
         self.assertIsInstance(L.COMMENTED_MODULES, list)
         self.assertIn('C', L.COMMENTED_MODULES)
+        self.assertIn('0', L.COMMENTED_MODULES)
         self.assertIn('B', L.COMMENTED_MODULES)
         self.assertIn('A', L.COMMENTED_MODULES)
         self.assertIn('28', L.COMMENTED_MODULES)

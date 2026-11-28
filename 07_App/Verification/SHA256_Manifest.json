@@ -13,9 +13,9 @@
   "04_Lab_Toolkit/README.md": "e106df0698b29ffeb4aad1b210ea5db145a7669abe2e257e56172fdc8bc92f65",
   "05_Reference_Library/03_Curated_Sources.md": "e5cc6cdb6a9fec0f98693301ca65c7eae46e8a604d7c86b0135d39e04fc3b17a",
   "05_Reference_Library/06_Downloads_and_Templates.md": "bb4a5d3f7f23c0884072b7dcfe8b7c33f06334824736fcc69f337fd1bea93198",
-  "07_App/academy-data.js": "fcc362f46b2918303bebb45eed143f1e246a858f358885b77f42cc458df6e8f4",
+  "07_App/academy-data.js": "69f4018d7e3097b144c47291efc369c0cf7e85033dfb287e4a1415ba90427855",
   "07_App/assets/northstar.ico": "beb843fdf84a68e00f0cf6cb4d85c53d2ad976b0c5457ecdcf45a75673583a42",
-  "07_App/Verification/Content_Source_Hashes.json": "7d624e186834b77d51defb19d1c370b8d1743aa8c2ac369ee6ccdefac19967b3",
+  "07_App/Verification/Content_Source_Hashes.json": "9c57f317e48f12bf0569c1bc82ab41abddbfdfd5b694b1133c0c7b1a64817a48",
   "05_Reference_Library/Lab_Setup/00_Shared_Setup.md": "8d9fa4576a88b45ae2f1f2d0c043666bf782aa973be1bbe7b5eb74d64836e1d0",
   "05_Reference_Library/Lab_Setup/01_vmware.md": "fe6c975a7026c02ad83a8e9e73bab6fa310ac1d382090ede40b6aedfad6ad5d5",
   "05_Reference_Library/Lab_Setup/02_virtualbox.md": "291a2ef8f06f81c6393eed83ac85f9364c74febd35d627d64b586f3f2578f1f6",
@@ -355,7 +355,7 @@
   "08_Lessons/26_Malware_analysis/26-07_report-to-detection.md": "b7e62ca312cb1956ee5e23d3aac1484b34386ef62b3d9da5429a4c6b5a5d5913",
   "08_Lessons/27_Governance_risk_and_compliance/27-07_defense-compliance.md": "7e63a3f286d2dc47ff700747917bbf66b24958616d6e6aa8039151acbfadc4c3",
   "08_Lessons/B_Specialist_environments/B-06_fab-security.md": "45f45b61ccbf78d00c9a809129edccb3c2038a54374cfd4810cc25596d5a6769",
-  "07_App/course-v3.js": "98e2681aa9958d809538e0487381977a27c31c50b1ec51e69ae69f107802923a",
+  "07_App/course-v3.js": "c4e4800464c44f36f026aa8758ab654d7728aababe54ef929ef142d1e1f2bca7",
   "07_App/app.js": "df2b046bee682d151bc3eb9ff50e5b8c28d6e99f8cd3b5bca0f7483cce4cd11b",
   "07_App/app.css": "79c6bfbf89cbd08808553b3eec6ee1f5c1214ed17d4b727b77a884a475ca1dfe",
   "06_My_Work/01_Security_orientation/00_HAND_IN_HERE.txt": "ac1f76e3b83b087a1a122e89263cb72e747edc34d6a55c381176c0e0e6e13e85",
@@ -592,10 +592,10 @@
   "08_Lessons/18_Vulnerability_management/18-06_vulnerability-wave-casebook.md": "688f6a5572812f7366bb220e1e2f238f3cd62b0d9d94bf4ebebc9409d03da8a7",
   "08_Lessons/00_IT_support_fundamentals/00-01_help-desk-tickets.md": "a0ebda1fc7d12b16716065b866bb0fb7c30e1e7215d67171bb59dc960a27ed52",
   "08_Lessons/00_IT_support_fundamentals/00_Module_overview.md": "fbeba03b34f0fccf99c625887415752cdec36925a1a95477480a588367c8def6",
-  "08_Lessons/00_IT_support_fundamentals/99_Mission.md": "360b837476b2e7b9e33edadd8d523453bc76640d822acfcb04c9c56ed7eb7891",
+  "08_Lessons/00_IT_support_fundamentals/99_Mission.md": "3bf247d407228c6743214f7a13c6779b99ef2caa8169626dfb96133dae04b411",
   "08_Lessons/00_IT_support_fundamentals/00-02_troubleshooting-method.md": "d6bc35cfb637ef26c30cc75fbbf7d2459955098e084232cc642ab904ab7ec5ae",
   "08_Lessons/00_IT_support_fundamentals/00-03_pc-hardware-handling.md": "bfc70e8df8c3c61dcc3ac4e2a2e33698a3c609e0b38a1e56f6cddbf78516ea36",
   "08_Lessons/00_IT_support_fundamentals/00-04_account-support.md": "8cf30a93c3ff5a89b35fa92099298a6edaf3192e9dfded183a56679666820e79",
   "08_Lessons/00_IT_support_fundamentals/00-05_windows-support-tools.md": "3dda18792cb3968a2425269cab895c2a3654109b2ce7aebf825e8c7b1a1978af",
-  "08_Lessons/00_IT_support_fundamentals/00-06_help-desk-network.md": "54a3bc892f4e394989e0fadef4013b98650dc7d2b5787afcdb3fe5170310ab78"
+  "08_Lessons/00_IT_support_fundamentals/00-06_help-desk-network.md": "db2f8eae934b5c0afd33910397e0aeb189dcaeaf11c705693e6ac4101cd73c05"
 }
