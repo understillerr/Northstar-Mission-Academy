@@ -27,3 +27,6 @@ node_modules/
 
 # Large downloaded source data (55 MB, re-downloadable; over GitHub's 50 MB warning)
 _authoring/tools/lab/m19lab-wip/sources/l2/attack/enterprise-attack.json
+
+# Range facilitator key (Phase 5 step 7, B2): lives outside the course folder; never in git, at any depth
+**/Northstar-facilitator/

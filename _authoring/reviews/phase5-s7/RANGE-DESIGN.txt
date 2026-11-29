@@ -1,6 +1,6 @@
 NORTHSTAR UNSCRIPTED RANGE: DESIGN ON PAPER (PHASE5-PLAN step 7, chat S7-1, November 28, 2026, Opus 5.5, no agents)
-Status: pieces marked BUILT ran in build chat S7-2 (B1, November 28, 2026; captures in range\captures); every other piece is
-WAITING FOR BUILD. Nothing is shipped. No lesson, quiz, Mission, app or build change.
+Status: pieces marked BUILT ran in build chats S7-2 (B1) and S7-3 (B2), November 28 and 29, 2026 (captures in range\captures); every
+other piece is WAITING FOR BUILD. Nothing is shipped. No lesson, quiz, Mission, app or build change.
 Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
 one optional Windows and Active Directory scenario runs on the VirtualBox lab.
 
@@ -13,8 +13,9 @@ one optional Windows and Active Directory scenario runs on the VirtualBox lab.
 - What it is not: a capture-the-flag (no flags), a new course module (the range sits after the course, like the capstones), or a
   graded app feature (the app does not know the range exists).
 
-1. THE NETWORK (core, WSL) [BUILT B1, clean: no fault, no history; range\captures\b1-run-2026-11-28.txt. Not built yet: the config
-   repo's history (R3, B2) and the collector's minute traffic to logs (S1's decoy, B3)]
+1. THE NETWORK (core, WSL) [BUILT B1, clean; range\captures\b1-run-2026-11-28.txt. History BUILT B2 (range-history.py: the config
+   repo's ticketed history and three weeks of rtr's log lines; b2-run-2026-11-28.txt). Not built yet: the collector's minute traffic
+   to logs (S1's decoy, B3)]
 Base: Mission 6's five zones and addresses, unchanged (lessons\06-network-defenses\mission.md lines 11 to 17), plus Mission 5's DNS
 and DHCP (lessons\05-core-network-services\mission.md lines 11 to 16 and 103 to 152), plus one new host for central logs.
 
@@ -57,6 +58,8 @@ HOW A "HOST" IS MADE (decides what the scenarios can do):
   --network-namespace-path (each container runs in the netns Mission 6's plug layout cables), not --network-bridge; nspawn then
   adds no CAP_NET_ADMIN, so rtr alone gets --capability=CAP_NET_ADMIN (nft and ulogd2 failed without it: b1-dev1 capture).
   --private-users and --ephemeral are NOT used: hosts share the distro's UID range, and each host is an overlay mount.
+  B2: range-up gives every cable and bridge a fixed MAC derived from its name (02:4e:53:...), so live log lines and the synthetic
+  history carry the same MACs on every run.
 - FALLBACK (NOT NEEDED, nspawn works) if nspawn does not work in WSL2: every host a namespace; portal's service, accounts and logs live in the distro itself
   and are named "portal" by convention. Scenarios 1 and 4 then lose their "which host?" question and get weaker; say so in the
   learner page. Scenarios 2 and 3 are unaffected.
@@ -120,7 +123,8 @@ S2 THE PORTAL THAT LOOKED DIFFERENT (DNS, DHCP, HTTP, TLS, firewall) [WAITING FO
 - Must find: the record or lease option or certificate that changed, which workstations were affected (from DHCP and DNS logs on
   logs), the firewall change if any, a fix, and proof that a fresh lease and lookup now reach the real portal with a valid chain.
 
-S3 THE HOLE THE AUDITOR FOUND (firewall drift, segmentation) [WAITING FOR BUILD]
+S3 THE HOLE THE AUDITOR FOUND (firewall drift, segmentation) [BUILT B2: injector, judge and dry-run driver in the facilitator
+   folder; results range\captures\b2-run-2026-11-28.txt]
 - Ticket: "The auditor's laptop on the guest Wi-Fi reached something it shouldn't. They won't say what until we tell them."
 - Seeded fault: one rule inserted above Mission 6's default drop, with a comment that cites a change ticket. Variant by seed: guest to
   db 5432; guest to instr 80; inet to portal 22; staff ws (not adm) to instr 80.
@@ -131,6 +135,12 @@ S3 THE HOLE THE AUDITOR FOUND (firewall drift, segmentation) [WAITING FOR BUILD]
 - Must find: the exact rule, every flow it opened (not only the one the auditor used), whether it was used and from where, the fix,
   proof that the whole written policy holds again, and the change-control gap.
 - Cheapest to build: no per-host accounts needed, so it works on the fallback too. Build it first.
+- CORRECTED B2: the ticket text depends on the variant (a laptop on guest Wi-Fi cannot reach the internet or staff variants' holes);
+  the texts live in the injector, not here. The cited ticket number is one the change register (adm CHANGES.jsonl) does not hold.
+- FOUND B2: Mission 6's own test matrix (20 flows) does not try guest to db 5432, guest to instr 80 or inet to portal 22, so three of
+  the four variants pass it (the dry run: 0 FAIL of 20 for those three, 1 FAIL for ws to instr 80). The learner must test the whole
+  written policy. range-accept.sh reuses that matrix, so it flags the ws to instr variant: it must not be in a learner's hands
+  during a scenario (decide in B5).
 
 S4 THE LOGIN NOBODY MADE (SSH keys, exposed backup, identity) [WAITING FOR BUILD]
 - Ticket: "adm's owner says the portal shows a login for the admin account at 03:12 that wasn't them."
@@ -154,7 +164,7 @@ S5 OPTIONAL: THE TICKETS AT NIGHT (Windows and AD, VirtualBox) [WAITING FOR BUIL
   attribute name and values for encryption types, and whether DC01's audit policy logs them at all in the g10 snapshot. Nothing in
   this scenario may reach a learner page before those are checked against Microsoft Learn.
 
-4. THE FACILITATOR'S KEY: WHERE IT LIVES [WAITING FOR BUILD]
+4. THE FACILITATOR'S KEY: WHERE IT LIVES [BUILT B2: C:\Users\owner\Northstar-facilitator with README.txt, s3\ and runs\]
 - Checked in this chat: build.py --release copies only the keys of 07_App\Verification\SHA256_Manifest.json (build.py def release,
   line 578 on); the manifest has 601 keys, none under _authoring (top folders: 02_Capstones, 04_Lab_Toolkit, 05_Reference_Library,
   06_My_Work, 07_App, 08_Lessons and the four root files). The GitHub repo is PRIVATE today (gh repo view, November 28, 2026).
@@ -163,11 +173,16 @@ S5 OPTIONAL: THE TICKETS AT NIGHT (Windows and AD, VirtualBox) [WAITING FOR BUIL
 - DECISION IN THIS DESIGN: the key lives OUTSIDE the course folder and outside its git repo, in C:\Users\owner\Northstar-facilitator\
   (its own folder, backed up by Owner; optionally its own private repo). It holds: the fault injectors, the ticket texts, the seeds
   used, the judge, the must-find lists, and each run's fault manifest (what changed, with hashes).
-- What the course folder holds (learner side, all WAITING FOR BUILD): the clean range up and down scripts, range-snapshot, the
+- What the course folder holds (learner side; the range scripts and range-snapshot BUILT B1 and B2, the rest WAITING FOR BUILD): the clean range up and down scripts, range-snapshot, the
   hand-in template, one learner page explaining the range rules. None of these knows any fault.
 - Guards to add when building (add checks, never weaken): every key file starts with the marker line NORTHSTAR-FACILITATOR-KEY; a new
   test fails if that marker appears in any manifest file, any file under 08_Lessons or 07_App, or anywhere in the course folder; a
   .gitignore line for any folder named Northstar-facilitator as a second guard.
+  BUILT B2: tools\build\keyguard.py and test_release.py test_9 (no marker line in the course folder), test_10 (the .gitignore line
+  **/Northstar-facilitator/) and test_11 (finds a key planted in a fixture under ~). CORRECTED: the test matches the marker as a
+  whole line, because this design and the handoff prompts name it inside sentences; it skips git's store, the backup and scratch
+  folders .gitignore keeps out, files over 4 MB and the generated 07_App\*.js (keyguard.py names them). The key folder's files reach
+  it through a transfer folder on the Desktop, moved at once (device_commit_files writes only to connected folders).
 - Limit, said plainly: on a machine where the learner has root, nothing seeded can be hidden from a determined learner (they can diff
   the range against the clean scripts). For a solo learner the range is honest practice, not an exam. It is an assessment only with a
   facilitator who seeds the range and keeps the key, as with the pilot (IMPROVE-PLAN section B).
@@ -177,25 +192,27 @@ R1 [BUILT B1, range\captures\b1-run-2026-11-28.txt: 32 of 32 PASS] MORE THAN ONE
    them. Acceptance: Mission 6's written policy, tested as a matrix from every zone, all PASS on a clean range; every host reaches logs.
 R2 [BUILT B1, range\captures\r2-proof-2026-11-28.txt] AN OS TREE FOR CONTAINERS: debootstrap noble into the scratch path (C:\Users\owner\northstar-lab, never _authoring\tools\lab); prove
    one container boots with systemd as PID 1 in WSL2 first (untried). Verified image already kept there by S7-0 (bb415d824822c4b8).
-R3 HISTORY: a history writer that gives logs and the config repo months of plausible past (synthetic, labelled lab data) so the
+R3 [BUILT B2, range-history.py: what S3 needs; S1, S2 and S4's needs are B3's] HISTORY: a history writer that gives logs and the config repo months of plausible past (synthetic, labelled lab data) so the
    fault sits inside normal noise, not on an empty machine.
-R4 SEEDED FAULTS: injectors per scenario and variant, run by the facilitator after range-up, from the facilitator folder only; each
+R4 [BUILT B2 for S3: s3\inject.py in the facilitator folder; one seed repeated on a fresh range gave the same fault fingerprint]
+   SEEDED FAULTS: injectors per scenario and variant, run by the facilitator after range-up, from the facilitator folder only; each
    writes a fault manifest to the facilitator folder and nothing to the course folder. Same seed gives the same fault, bit for bit.
-R5 SNAPSHOT WITHOUT VERDICT: range-snapshot (learner side) collects listed state from every host (rulesets, zone, leases, unit files,
+R5 [BUILT B2: range-snapshot.sh, 92 files per snapshot, a few seconds] SNAPSHOT WITHOUT VERDICT: range-snapshot (learner side) collects listed state from every host (rulesets, zone, leases, unit files,
    modes and owners of listed paths, authorized_keys, recent logs) into one archive with a SHA256SUMS. It judges nothing.
-R6 JUDGE (facilitator side): reads the snapshot and the fault manifest; reports fault gone or not, decoy intact or not, anything else
+R6 [BUILT B2 for S3: s3\judge.py] JUDGE (facilitator side): reads the snapshot and the fault manifest; reports fault gone or not, decoy intact or not, anything else
    changed; prints the must-find list for that seed for marking by hand.
 R7 [BUILT B1: range-accept.sh runs as user learner with sudo; NOPASSWD only so the run needs no typing] A NORMAL USER: run the learner part as a user with sudo, not as root (S7-0 weakness 3), so permission errors happen as for a learner.
 R8 [BUILT B1 for the WSL core; the AD part waits for B4] TEARDOWN THAT PROVES NOTHING IS LEFT: inside the distro before removal, machinectl list and ip netns list empty; then
    wsl --unregister; then wsl -l -v equal to the list taken before range-up; the course folder's hash list unchanged; the scratch path
    holds only the kept image and captures. AD: VMs powered off, snapshot restored, snapshot list equal to before, nothing new on
    DC01 (judged from a before and after export of the objects the injector touched).
-R9 [BUILT B1: range-up 92 s from the saved tree, acceptance 35 s, range-down 3 s; RAM as in section 1] COST MEASURED: wall time and peak RAM of range-up, of one scenario, and of teardown, logged by the first build chat.
+R9 [BUILT B1: range-up 92 s from the saved tree, acceptance 35 s, range-down 3 s; RAM as in section 1. B2 (b2-run): range-up 72 to
+   121 s (apt time varies), history about 1 s, a snapshot about 3 s, one whole S3 cycle 196 to 245 s, RAM about 155 MB above idle] COST MEASURED: wall time and peak RAM of range-up, of one scenario, and of teardown, logged by the first build chat.
 
 6. BUILD ORDER (each a chat; WAITING FOR BUILD)
 B1 [BUILT, S7-2, November 28, 2026] R2 then R1: nspawn proof in WSL2, then the clean range up and down with the policy matrix all PASS and teardown proof (R8).
    If nspawn fails: take the fallback and say which scenarios got weaker before going on.
-B2 R5, R3, R4 and R6 for S3 only (cheapest), plus the key folder and its guards. One full dry run by script: inject, snapshot before
+B2 [BUILT, S7-3, November 28 and 29, 2026; range\captures\b2-run-2026-11-28.txt] R5, R3, R4 and R6 for S3 only (cheapest), plus the key folder and its guards. One full dry run by script: inject, snapshot before
    fix, scripted fix, snapshot after, judge says fault gone and decoy intact.
 B3 S1, S2 and S4 the same way, one at a time, each with a scripted dry run.
 B4 Optional S5 on VirtualBox (VERIFY AT BUILD items first, against Microsoft Learn).
@@ -212,6 +229,7 @@ B5 The learner page and hand-in template (a course change: needs review and Owne
 8. WEAKER THAN IT LOOKS
 - Paper only. No piece has run. nspawn inside WSL2 is untried and everything per-host depends on it.
   CORRECTED B1: the clean core range runs (section 1, R1, R2, R7, R8, R9); faults, history, snapshot, judge and key do not.
+  CORRECTED B2: for S3, history, the fault, the snapshot, the judge and the key run (b2-run capture); S1, S2, S4 and S5 do not.
 - Root on the learner's own machine means the key cannot be secret from that learner; only a facilitator setup makes it an assessment.
 - Synthetic history (R3) is the hardest part to make believable and the easiest to give away by pattern (same times, same shape).
 - S5's Windows specifics are from memory and listed under VERIFY AT BUILD.

@@ -22,6 +22,11 @@
           the signed-off modules are the first ones; an unwritten lesson in an earlier module holds the later ones.
   test_7  in the fixture copy only Module 2 is reviewed: exit 3, the message names Module 1, DEST not created, the copy
           unchanged.
+  November 28, 2026 (range build B2, RANGE-DESIGN.txt section 4; keyguard.py names what it reads):
+  test_9  no file in the course folder holds the facilitator-key marker as a line (keyguard.scan on the real folder).
+  test_10 .gitignore keeps any folder named Northstar-facilitator out of git.
+  test_11 the guard has teeth: on a fixture under ~ with a key file planted two folders deep (and a CRLF copy), scan
+          finds exactly the planted files and not a document that names the marker inside a sentence.
 Scratch folders go under the home folder (never the course folder or 06_My_Work) and are removed afterwards.
 """
 import collections
@@ -701,6 +706,36 @@ class ReleaseFixture(unittest.TestCase):
         self.assertEqual(o['cp1'].count('<fieldset class="qitem">'), 25)
         self.assertNotIn('not yet released', o['cp1'])
         self.assertEqual(o['cp2'], 'notfound')
+
+
+class KeyGuard(unittest.TestCase):
+    """Range build B2: the facilitator's key never sits in the course folder or its git repo."""
+
+    def test_9_no_facilitator_key_in_the_course_folder(self):
+        import keyguard
+        hits, big = keyguard.scan(L.COURSE)
+        print('keyguard: %d files over 4 MB skipped: %s' % (len(big), ', '.join(big)))
+        self.assertEqual(hits, [], 'facilitator key marker found in the course folder')
+
+    def test_10_gitignore_keeps_the_facilitator_folder_out(self):
+        lines = [x.strip() for x in read(os.path.join(L.COURSE, '.gitignore')).splitlines()]
+        self.assertIn('**/Northstar-facilitator/', lines)
+
+    def test_11_guard_finds_a_planted_key(self):
+        import keyguard
+        root = tempfile.mkdtemp(prefix='northstar-keyguard-', dir=os.path.expanduser('~'))
+        try:
+            os.makedirs(os.path.join(root, 'a', 'b'))
+            with open(os.path.join(root, 'a', 'b', 'inject.py'), 'w', encoding='utf-8', newline='\n') as f:
+                f.write(keyguard.MARKER + '\nprint("fault")\n')
+            with open(os.path.join(root, 'a', 'judge-crlf.txt'), 'w', encoding='utf-8', newline='\r\n') as f:
+                f.write('notes\n  ' + keyguard.MARKER + '  \nmore\n')
+            with open(os.path.join(root, 'design.txt'), 'w', encoding='utf-8') as f:
+                f.write('every key file starts with the marker line ' + keyguard.MARKER + '; a test fails on it\n')
+            hits, _big = keyguard.scan(root)
+            self.assertEqual(sorted(hits), [os.path.join('a', 'b', 'inject.py'), os.path.join('a', 'judge-crlf.txt')])
+        finally:
+            shutil.rmtree(root)
 
 
 if __name__ == '__main__':

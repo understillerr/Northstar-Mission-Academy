@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Northstar range, build B1: the CLEAN range up (RANGE-DESIGN.txt section 1). No fault, no history.
+# Build B2 added fixed MAC addresses only (see mac() below); history is range-history.py, run after this.
 # Run as root inside the throwaway WSL distro only (it refuses without the marker the runner writes):
 #   bash range-up.sh COURSE_FOLDER OUTDIR [TREE.tar.gz]
 # Hosts: rtr, adm, ns1, portal, db and logs are systemd-nspawn containers (own files, accounts,
@@ -62,10 +63,13 @@ sec "NETWORK (Mission 6's plug layout, plus ns1 and logs)"
 for h in $CONTAINERS $NSHOSTS; do ip netns add "$h"; ip -n "$h" link set lo up; done
 ip netns exec rtr sysctl -qw net.ipv4.ip_forward=1
 ip netns exec rtr sysctl -qw net.bridge.bridge-nf-call-iptables=0 net.bridge.bridge-nf-call-ip6tables=0 2>/dev/null || true
-for br in br30 br40; do ip -n rtr link add "$br" type bridge; ip -n rtr link set "$br" up; done
+# Fixed MAC addresses (build B2): derived from the interface's name, locally administered (02:...), the same on
+# every run, so the router's log lines (which carry MACs) and the synthetic history (range-history.py) agree.
+mac() { printf '02:4e:53:%s\n' "$(printf '%s' "$1" | sha256sum | cut -c1-6 | sed 's/../&:/g; s/:$//')"; }
+for br in br30 br40; do ip -n rtr link add "$br" address "$(mac "rtr-$br")" type bridge; ip -n rtr link set "$br" up; done
 ip -n rtr addr add 10.20.30.1/24 dev br30; ip -n rtr addr add 10.20.40.1/24 dev br40
 plug() {  # plug HOST IFACE-ON-ROUTER ADDRESS/PREFIX|dhcp GATEWAY [BRIDGE]
-  ip link add eth0 netns "$1" type veth peer name "$2" netns rtr
+  ip link add eth0 netns "$1" address "$(mac "$1")" type veth peer name "$2" netns rtr address "$(mac "rtr-$2")"
   if [ "$3" != dhcp ]; then ip -n "$1" addr add "$3" dev eth0; fi
   ip -n "$1" link set eth0 up
   if [ "$3" != dhcp ]; then ip -n "$1" route add default via "$4"; fi
@@ -82,6 +86,7 @@ plug instr  instr0   10.20.60.15/24   10.20.60.1
 plug inet   wan0     198.51.100.25/24 198.51.100.1
 ip -n rtr addr add 10.20.50.1/24 dev guest0; ip -n rtr addr add 10.20.60.1/24 dev instr0; ip -n rtr addr add 198.51.100.1/24 dev wan0
 ip -n rtr -br addr
+ip -n rtr -br link | awk '{print $1, $3}'
 
 sec "LAB CA AND PORTAL CERTIFICATE (openssl in the distro; key stays in $LAB/pki, root only)"
 P=$LAB/pki; mkdir -p "$P"; chmod 755 "$P"

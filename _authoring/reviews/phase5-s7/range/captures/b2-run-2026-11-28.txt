@@ -1,0 +1,34 @@
+Northstar range build B2: scripted dry run of S3 on a freshly imported distro, 2026-11-29T06:39:56Z (results only; the full log stays with the facilitator).
+learner-side scripts (sha256 first 16): range-up 97307931dd94968e, range-history 62964b0501509c92, range-snapshot 2fd5b9d498d5c439, range-accept c083ad9e21f42999, range-down 83f28d3e7bac2e95
+run 1: range-up exit 0 (110 s); history exit 0 (0 s); baseline snapshot (3 s); inject exit 0 (0 s); opened flow probed before the fix: CONNECTED; Mission 6 matrix before the fix: 0 FAIL of 20; key-side policy probe (14 flows the matrix leaves out) before: 1 FAIL, after the fix: 0 FAIL
+run 1: judge before the fix: PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; probe after: no answer (filtered); judge after: GONE / decoy INTACT / anything else changed NO (exit 0)
+run 1: ACCEPTANCE: 32 of 32 PASS, 0 FAIL (exit 0, 35 s); range-down exit 0 (3 s), TEARDOWN INSIDE: CLEAN; run total 234 s; lowest MemAvailable so far 15012 MB (idle 15167 MB)
+run 2: range-up exit 0 (79 s); history exit 0 (0 s); baseline snapshot (3 s); inject exit 0 (0 s); opened flow probed before the fix: CONNECTED; Mission 6 matrix before the fix: 0 FAIL of 20; key-side policy probe (14 flows the matrix leaves out) before: 1 FAIL, after the fix: 0 FAIL
+run 2: judge before the fix: PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; probe after: no answer (filtered); judge after: GONE / decoy INTACT / anything else changed NO (exit 0)
+run 2: ACCEPTANCE: 32 of 32 PASS, 0 FAIL (exit 0, 35 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 202 s; lowest MemAvailable so far 15012 MB (idle 15167 MB)
+run 3: range-up exit 0 (121 s); history exit 0 (1 s); baseline snapshot (2 s); inject exit 0 (0 s); opened flow probed before the fix: CONNECTED; Mission 6 matrix before the fix: 0 FAIL of 20; key-side policy probe (14 flows the matrix leaves out) before: 1 FAIL, after the fix: 0 FAIL
+run 3: judge before the fix: PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; probe after: no answer (filtered); judge after: GONE / decoy INTACT / anything else changed NO (exit 0)
+run 3: ACCEPTANCE: 32 of 32 PASS, 0 FAIL (exit 0, 35 s); range-down exit 0 (3 s), TEARDOWN INSIDE: CLEAN; run total 245 s; lowest MemAvailable so far 15012 MB (idle 15167 MB)
+run 4: range-up exit 0 (102 s); history exit 0 (0 s); baseline snapshot (3 s); inject exit 0 (0 s); opened flow probed before the fix: CONNECTED; Mission 6 matrix before the fix: 1 FAIL of 20; key-side policy probe (14 flows the matrix leaves out) before: 1 FAIL, after the fix: 0 FAIL
+run 4: judge before the fix: PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; probe after: no answer (filtered); judge after: GONE / decoy INTACT / anything else changed NO (exit 0)
+run 4: ACCEPTANCE: 32 of 32 PASS, 0 FAIL (exit 0, 35 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 223 s; lowest MemAvailable so far 15012 MB (idle 15167 MB)
+run 5: range-up exit 0 (72 s); history exit 0 (0 s); baseline snapshot (3 s); inject exit 0 (0 s); opened flow probed before the fix: CONNECTED; Mission 6 matrix before the fix: 0 FAIL of 20; key-side policy probe (14 flows the matrix leaves out) before: 1 FAIL, after the fix: 0 FAIL
+run 5: judge before the fix: PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; probe after: no answer (filtered); judge after: GONE / decoy INTACT / anything else changed NO (exit 0)
+run 5: ACCEPTANCE: 32 of 32 PASS, 0 FAIL (exit 0, 35 s); range-down exit 0 (3 s), TEARDOWN INSIDE: CLEAN; run total 196 s; lowest MemAvailable so far 15012 MB (idle 15167 MB)
+repeat of one seed on a fresh range: fault fingerprints EQUAL, history fingerprints DIFFER (fingerprints: sha256 of the manifest's fault section, which holds the ruleset's and every changed archive file's sha256)
+memory (WSL VM MemAvailable, every 2 s): idle 15167 MB, lowest 15012 MB, after the last range-down 15296 MB
+DRY RUN B2: NOT AS EXPECTED (see the full log)
+
+ADDED BY CHAT S7-3 AFTER THE RUN (November 28 to 29, 2026, Phoenix):
+- The two "DIFFER" and "NOT AS EXPECTED" lines above are the driver's error, not the range's: it compared the history fingerprint
+  ("repo HEAD <hash>, archives sha256 <hash>") word by word after splitting it on spaces. The full log shows runs 1 and 5 printed the
+  same history fingerprint, and so did development run dev3 on another fresh distro; the fault fingerprints are equal too (also equal
+  to dev3's). Every other condition the driver checks held in all five runs. Fixed in the driver (key side) for B3; not re-run.
+- R8 outside the distro: wsl --terminate and wsl --unregister exit 0, its disk folder gone; wsl -l -v byte-identical to the list taken
+  before the first import ("WSL LIST IDENTICAL"); no wsl.exe left running; no course file newer than a stamp taken before this run
+  (find, .git excluded: 0). Inside, every run's range-down printed TEARDOWN INSIDE: CLEAN (above); a last machinectl check after run 5
+  hung in wsl.exe and was not taken.
+- Before this run: three development attempts on fresh distros (dev1: the driver did not make range-up's output folder, so apt never
+  ran; dev2: range-snapshot did not make its output folder; dev3: one seed, the judge counted range-snapshot's own failed transient
+  run-uN.service units as changes, and Mission 6's matrix missed the hole). Each fix is in the scripts this run used.
+- Learner side here, key side in C:\Users\owner\Northstar-facilitator (outside this folder and its git repo).
