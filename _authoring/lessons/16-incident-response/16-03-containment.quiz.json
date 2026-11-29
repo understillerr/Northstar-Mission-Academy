@@ -49,6 +49,30 @@
         ],
         "answer": 3,
         "explanation": "Or a large export in progress: reset that account and revoke its sessions at once."
+      },
+      {
+        "type": "choice",
+        "prompt": "After a ransom is paid, the recipient turns out to be on OFAC's sanctions list, which the payer didn't know. What does OFAC's advisory say?",
+        "options": [
+          "No penalty is possible, since the payer acted in good faith",
+          "Only the insurer that reimbursed the payment can be penalized",
+          "Civil penalties can apply on strict liability, even without knowing",
+          "Sanctions apply only to cash payments, not to cryptocurrency"
+        ],
+        "answer": 2,
+        "explanation": "OFAC may impose civil penalties on a strict liability basis; prompt reporting and cooperation count as mitigating factors."
+      },
+      {
+        "type": "choice",
+        "prompt": "An analyst finds a ransom note with a chat link on a file server. What should they do with it?",
+        "options": [
+          "Preserve it, record the demand and pass it to the incident commander",
+          "Open the chat to learn the price before telling anyone",
+          "Delete it so users don't panic, then start restoring",
+          "Pay a small test amount to prove the decryptor works"
+        ],
+        "answer": 0,
+        "explanation": "Contact and payment are leadership's decision with counsel; the note and the demand are evidence for investigators."
       }
     ]
   },

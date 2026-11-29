@@ -49,6 +49,30 @@
         ],
         "answer": 3,
         "explanation": "A low false positive rate times a huge number of benign events is still a flood."
+      },
+      {
+        "type": "choice",
+        "prompt": "A canary account that nobody uses raises an alert whenever anything authenticates as it. What is the trade-off?",
+        "options": [
+          "Very high precision, but recall limited to attackers who touch it",
+          "High recall, because every attacker eventually tries it",
+          "Low precision, because decoys attract normal users",
+          "No trade-off: decoys replace detections on real systems"
+        ],
+        "answer": 0,
+        "explanation": "Nothing legitimate should touch a decoy, so false positives stay near zero; it misses attackers who never go near it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Every night the inventory tool lists all directory accounts over LDAP and touches the canary account. What is the right fix?",
+        "options": [
+          "Delete the canary account, since it only makes noise",
+          "Raise the alert threshold to three touches a night",
+          "Exclude all LDAP queries from the canary alert for good",
+          "A narrow, recorded exclusion for that one known tool"
+        ],
+        "answer": 3,
+        "explanation": "It is a benign true positive: exclude the known source narrowly and record why, so real queries still alert."
       }
     ]
   },

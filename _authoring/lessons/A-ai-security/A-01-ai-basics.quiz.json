@@ -49,6 +49,30 @@
         ],
         "answer": 0,
         "explanation": "Training happens once or on a schedule; inference happens every time a ticket arrives."
+      },
+      {
+        "type": "choice",
+        "prompt": "The router got 11 of 12 access, 7 of 8 network and 7 of 10 phishing held-out tickets right. What should a reviewer report?",
+        "options": [
+          "The overall 83.3%, since it already covers all queues",
+          "Only phishing's 70%, since it is the lowest score",
+          "Each queue's score with its count, and test the gap on more data",
+          "Nothing yet; queues with under 20 tickets cannot be scored"
+        ],
+        "answer": 2,
+        "explanation": "One overall score can hide a group served worse; ten tickets is small, so the gap is a lead to test."
+      },
+      {
+        "type": "choice",
+        "prompt": "explain.py showed \"help\" pushing T-036 toward phishing by 0.85. Why is that number the router's real reasoning?",
+        "options": [
+          "Help desk staff confirmed that help means phishing",
+          "It is the same log term router.py adds, so it is exact",
+          "A post-hoc tool tested many nearby inputs to find it",
+          "Filler words are always removed before training starts"
+        ],
+        "answer": 1,
+        "explanation": "The router is self-interpretable: the pushes are the terms it sums, and they total the log of 0.620 / 0.341."
       }
     ],
     "LLMs and uncertainty": [

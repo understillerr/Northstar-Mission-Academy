@@ -1,6 +1,6 @@
 # Lesson 15.3: Measuring a detection: precision and recall
 
-Module 15: Detection engineering · about 80 minutes · status: published · facts checked 2026-11-05
+Module 15: Detection engineering · about 90 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -23,6 +23,7 @@ This lesson builds on these:
 - Calculate precision, recall and the F1 score, and explain what each one tells you.
 - Show how raising or lowering a threshold trades recall for precision.
 - Explain why a rare attack makes even an accurate detection mostly false positives.
+- Explain how honeypots, honeynets, honeyfiles, honeytokens and canary accounts buy high precision at the cost of recall.
 
 ## Precision and recall
 
@@ -168,6 +169,20 @@ EOF
 ```
 
 Same detector, same 1% false positive rate. Where attacks are common, 91% of its alerts are real. Where they're rare, which is the normal case in security, only 8% are: about 11 false alerts for every true one. Nothing about the rule changed; only the base rate did. This is why a vendor's "99% accurate" claim tells you almost nothing until you know how rare the thing it detects is in your environment, and why the false positive rate has to be tiny for rare-event detections to be usable.
+
+### Deception: watch where nobody should be
+
+The base rate is why most detections fight false positives: they watch places full of legitimate activity. Deception turns that around. NIST SP 800-53 control SC-26, Decoys, describes components placed in a system specifically to be the target of attacks, so that the organization can detect, deflect and analyze them. Because nothing legitimate is supposed to touch a decoy, almost every touch is worth an alert.
+
+- A **honeypot** is, in the definition NIST's glossary takes from RFC 4949, a system or system resource designed to be attractive to intruders: for example, a file server that no business process uses.
+- A **honeynet** is a network of decoys: several hosts that look like a real environment. SC-26 lists honeypots and honeynets as decoys, and MITRE D3FEND calls the idea a decoy environment, hosts and networks for deceiving an attacker. NIST SP 800-160 Vol. 2 warns that a deception network takes ongoing effort to keep current.
+- A **honeyfile** is a decoy file, such as `passwords-2026.xlsx` on a file share, that nobody has a reason to open, so any read of it is worth an alert. D3FEND's name for it is a decoy file: a file created to deceive an adversary.
+- A **honeytoken** is a decoy piece of data rather than a whole system: a credential, an API key or a record that no real process uses, so any use of it means someone found it where they shouldn't have. SP 800-160 Vol. 2 lists false ("canary") credentials and tokens, such as honeytokens, among its ways to deceive an adversary.
+- A **canary account** is a decoy user account that no person or service signs in with. Microsoft Defender for Identity calls these honeytoken accounts: decoy accounts left unused but given an attractive name, such as SQL-Admin, so that any authentication from one raises an alert.
+
+In confusion-matrix terms, a decoy keeps the false positive cell close to zero, so its precision is very high. Its recall is low: it catches only the attackers who happen to touch it, and says nothing about the ones who don't. A decoy adds a high-confidence signal next to the detections on real systems; it never replaces them.
+
+Close to zero is not zero. Microsoft's alert list includes "Honeytoken was queried via LDAP", and Microsoft notes that LDAP is used for both legitimate and malicious purposes to query Active Directory, so an inventory or audit tool that reads every account can touch the canary account too. Treat that the way the confusion matrix section treated a benign true positive: label it, and add a narrow, recorded exclusion for the known tool, not a blanket one. An authorized penetration test that finds the decoy is a benign true positive as well. SC-26 adds two cautions. A decoy that attracts malicious code needs isolation, so that the code can't spread to real systems, and some uses of decoys may need advice from the organization's legal counsel before they are deployed.
 
 ### Check your understanding
 
@@ -345,6 +360,7 @@ If it differs: if `grep` still shows `15,2,1`, the pattern didn't match, usually
 - Precision is how often an alert is real; recall is how many real attacks are caught; F1 balances the two but hides which is weak.
 - A threshold trades recall for precision. Getting better at both needs a better signal, not a different threshold.
 - When attacks are rare (a low base rate), even an accurate detection produces mostly false positives. Convert rates into alerts per day.
+- Decoys (honeypots, honeynets, honeyfiles, honeytokens and canary accounts) watch where nothing legitimate should happen: very high precision, low recall, and a known tool or test still needs a recorded exclusion.
 
 ### Key terms
 
@@ -353,6 +369,11 @@ If it differs: if `grep` still shows `15,2,1`, the pattern didn't match, usually
 - **Recall:** The fraction of real attacks that a detection alerts on: TP / (TP + FN).
 - **F1 score:** A single measure combining precision and recall: 2 x precision x recall / (precision + recall).
 - **Base rate:** How common the thing being detected is among all the cases a detection examines.
+- **Honeypot:** A system or system resource designed to be attractive to intruders, so that any use of it can be detected and studied.
+- **Honeynet:** A network of decoy hosts that looks like a real environment.
+- **Honeyfile:** A decoy file that no legitimate user or process opens, so any read of it is an alert.
+- **Honeytoken:** A decoy piece of data, such as a credential, key or record, that no real process uses, so any use of it is an alert.
+- **Canary account:** A decoy user account that nobody signs in with, so any authentication or query against it is an alert.
 
 ## Check your answers
 
@@ -370,9 +391,14 @@ If it differs: if `grep` still shows `15,2,1`, the pattern didn't match, usually
 
 ## Sources and further reading
 
-Sources and facts checked as of November 5, 2026.
+Sources and facts checked as of November 5, 2026. The deception sources (SP 800-53 SC-26, SP 800-160 Vol. 2, the NIST glossary, MITRE D3FEND and Microsoft Defender for Identity) were added and checked on November 28, 2026.
 
 - ESET WeLiveSecurity, [Neiman Marcus attackers set off 60,000 alerts, but went unnoticed](https://www.welivesecurity.com/2014/02/23/neiman-marcus-attackers-set-off-60000-alerts-but-went-unnoticed) (February 23, 2014), reporting Bloomberg Businessweek's account of the internal investigation and the spokeswoman's "1% or less" statement. The original, Bloomberg Businessweek, [Neiman Marcus Hackers Set Off 60,000 Alerts While Bagging Credit Card Data](https://www.bloomberg.com/bw/articles/2014-02-21/neiman-marcus-hackers-set-off-60-000-alerts-while-bagging-credit-card-data) (February 21, 2014), is for subscribers.
+- NIST, [SP 800-53 Rev. 5 control catalog](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json) (the OSCAL catalog, read November 28, 2026): SC-26 Decoys, its statement (components designed to be the target of attacks for detecting, deflecting and analyzing them) and guidance (honeypots, honeynets or deception nets; isolation; consulting the general counsel).
+- NIST, [SP 800-160 Vol. 2 Rev. 1, Developing Cyber-Resilient Systems](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-160v2r1.pdf) (December 2021): the Deception technique, Disinformation (false "canary" credentials and tokens such as honeytokens; decoy accounts and credentials) and Misdirection (honeypots, honeynets or decoy files; a deception network needs ongoing effort to keep current).
+- NIST CSRC glossary, [honeypot](https://csrc.nist.gov/glossary/term/honeypot): the definition from CNSSI 4009-2022, taken from RFC 4949.
+- MITRE D3FEND, [Decoy File (D3-DF)](https://d3fend.mitre.org/technique/d3f:DecoyFile/), [Decoy User Credential (D3-DUC)](https://d3fend.mitre.org/technique/d3f:DecoyUserCredential/) and [Decoy Environment (D3-DE)](https://d3fend.mitre.org/technique/d3f:DecoyEnvironment/) (definitions read from the D3FEND API on November 28, 2026).
+- Microsoft Learn, [Entity tags in Microsoft Defender for Identity](https://learn.microsoft.com/en-us/defender-for-identity/entity-tags) (page dated July 2, 2026): honeytoken accounts as traps, and any sign-in from one triggers an alert; [Microsoft Defender for Identity classic alerts](https://learn.microsoft.com/en-us/defender-for-identity/alerts-mdi-classic) (page dated November 16, 2026): "Honeytoken authentication activity" (decoy accounts left unused with an attractive name, for example SQL-Admin) and "Honeytoken was queried via LDAP" (LDAP used for both legitimate and malicious purposes).
 - Google, [Machine Learning Crash Course: Classification: accuracy, recall, precision, and related metrics](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall): the definitions of accuracy, recall (true positive rate), false positive rate and precision, and why accuracy misleads on imbalanced data.
 
 ---

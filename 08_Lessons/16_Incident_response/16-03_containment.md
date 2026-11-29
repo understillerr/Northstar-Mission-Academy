@@ -1,6 +1,6 @@
 # Lesson 16.3: Containment decisions
 
-Module 16: Incident response · about 75 minutes · status: published · facts checked 2026-11-05
+Module 16: Incident response · about 85 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -33,6 +33,7 @@ sudo apt install jq
 - Explain why piecemeal containment can tip off an attacker and leave them a new foothold.
 - Weigh a containment action's speed, completeness and business cost, and say who should approve it.
 - Recognize when to contain immediately instead of waiting to coordinate.
+- Explain who decides whether to negotiate with or pay a ransomware operator, and the sanctions and reporting questions that decision raises.
 
 ## Containment tradeoffs
 
@@ -225,6 +226,24 @@ Order matters. Microsoft's emergency procedure is one documented example. For an
 Before you act, save what the action will change. An account's current sessions, registered devices and sign-in factors, and its recent sign-ins are evidence, and the session and device lists change the moment you revoke or disable. CISA's federal incident response playbook lists evidence preservation among the things a containment strategy must weigh, next to service availability, resources and duration. NIST SP 800-61 Rev. 3 asks that responders' actions be recorded with their integrity preserved (RS.AN-06). Write down each action, who did it and when, in UTC, so it can be told apart from the attacker's activity in the timeline.
 
 Then watch. Containment isn't finished when the last action runs. The CISA playbook tells responders to "monitor for signs of threat actor response to containment activities", and if new signs of compromise appear, to go back to analysis and rescope. Containment has worked only when no new signs appear. The playbook calls these first moves short-term mitigations: they hold the line while eradication (Lesson 16.5) removes the attacker for good.
+
+### Negotiation: when the attacker names a price
+
+In a ransomware case, containment runs alongside a question no technical lead answers: whether to talk to the attacker, and whether to pay. **Ransom negotiation** is contact with an extortionist, directly or through hired specialists, about what they demand and what they promise in return. Colonial Pipeline left a public record of that decision, because its CEO, Joseph Blount, described it to the U.S. Senate on June 8, 2021.
+
+- **Who decided.** Blount told the committee "I made the decision to pay", and said the company understood the decision to be solely its own, as a private company.
+- **When and how.** The company decided on the evening of May 7 to negotiate with DarkSide, the group behind the attack, and paid the next day. It hired experts on the legal side and on the negotiation side, had no direct contact with DarkSide itself, and, Blount said, checked repeatedly that DarkSide was not on the U.S. sanctions list.
+- **What it bought.** The committee's chairman put the payment at 75 bitcoins, about $4.4 million, and noted that the Department of Justice had just announced the recovery of 63.7 of them. The payment bought a decryption tool. Blount said it worked to some degree but was not perfect, and that a month after the attack the company was still bringing back seven finance systems.
+
+The U.S. government's agencies advise against paying, and say why. The FBI's ransomware page says it does not support paying a ransom: payment doesn't guarantee any data back, and it encourages attackers to target more victims. The #StopRansomware Guide (CISA, the FBI, NSA and MS-ISAC, May 2023) adds that paying doesn't ensure the data is decrypted, that the systems are no longer compromised, or that the data won't be leaked.
+
+The legal risk comes from sanctions. The Treasury's Office of Foreign Assets Control (OFAC) set out its position in an advisory of September 21, 2021. U.S. persons are generally prohibited from dealing with anyone on OFAC's sanctions list or in a comprehensively embargoed country, and OFAC can impose civil penalties on a **strict liability** basis: a company can be held liable even if it didn't know, and had no reason to know, that the recipient was sanctioned. The risk reaches those who pay on a victim's behalf too, and the advisory names financial institutions, cyber insurers and incident response firms. OFAC reviews license applications for ransom payments case by case, with a presumption of denial. What it counts in a company's favor: security measures taken before the attack, such as offline backups and an incident response plan; a complete report to law enforcement or CISA as soon as possible after discovery; and full, ongoing cooperation. The advisory says itself that it is explanatory only and does not have the force of law, and points to the legally binding provisions it cites. Sanctions lists and reporting rules change, so these are questions for the organization's legal counsel at the time, not for the responder.
+
+What that means for the incident team:
+
+- The decision to negotiate or pay belongs to leadership, with legal counsel, and Lesson 16.1's plan should say who holds it before an incident starts. Contact with the attacker is part of that decision, so nobody opens it on their own initiative.
+- Containment and recovery go on either way. A payment removes no foothold, and the Guide warns that the systems may still be compromised. Restoring from backups (Lesson 16.5) runs in parallel, not after a decision about paying.
+- Keep the evidence. The #StopRansomware Guide lists a copy of the ransom note among the information to share with CISA and law enforcement, and warns not to remove the ransomware's readme file, or decryption may not be possible. OFAC asks for the ransom demand and the payment instructions to be passed to law enforcement as soon as possible.
 
 ### Check your understanding
 
@@ -582,6 +601,7 @@ If it differs: a `KeyError` naming a step means the step was mistyped or doesn't
 - Isolate compromised hosts rather than powering them off, to keep evidence.
 - Visible actions can tip off a watching attacker. Coordinated containment removes every known foothold at once; piecemeal containment gives them a chance to dig in.
 - Contain immediately when serious harm is happening now, and leave high-impact actions to whoever the plan says can approve them.
+- Whether to negotiate with or pay a ransomware operator is leadership's decision with legal counsel: U.S. agencies advise against paying, OFAC sanctions apply on strict liability, and containment and recovery go on either way.
 
 ### Key terms
 
@@ -589,6 +609,8 @@ If it differs: a `KeyError` naming a step means the step was mistyped or doesn't
 - **Foothold:** Each separate way an attacker can still act in an environment, such as a known password, a live session, malware or persistence.
 - **Host isolation:** Cutting a device off from the network, except for the connection to security tools, so the attacker can't use it but responders can still investigate it.
 - **Tipping off:** Alerting an attacker, through a visible response action, that they've been detected, which can prompt them to change tactics before containment is complete.
+- **Ransom negotiation:** Contact with an extortionist, directly or through hired specialists, about what they demand and what they promise in return; the decision to negotiate or pay belongs to leadership.
+- **Strict liability:** Liability that does not depend on knowing: OFAC can penalize a sanctions violation even if the payer did not know, and had no reason to know, that the recipient was sanctioned.
 
 ## Check your answers
 
@@ -607,9 +629,12 @@ If it differs: a `KeyError` naming a step means the step was mistyped or doesn't
 
 ## Sources and further reading
 
-Sources and facts checked as of November 5, 2026; additions checked November 14, 2026.
+Sources and facts checked as of November 5, 2026; additions checked November 14, 2026. The negotiation sources (the Senate hearing record, OFAC's advisory, the FBI and the #StopRansomware Guide) were added and checked on November 28, 2026.
 
-- U.S. Senate Committee on Homeland Security and Governmental Affairs, [Examining the Colonial Pipeline Cyberattack](https://www.govinfo.gov/content/pkg/CHRG-117shrg46569/html/CHRG-117shrg46569.htm) (hearing of June 8, 2021): Blount's testimony that "if there was one percent chance that that OT system was compromised, it was worth shutting the pipeline system down" (OT, operational technology, means the systems that control physical equipment such as the pipeline), and that restoration took from Friday to the following Wednesday afternoon.
+- U.S. Senate Committee on Homeland Security and Governmental Affairs, [Examining the Colonial Pipeline Cyberattack](https://www.govinfo.gov/content/pkg/CHRG-117shrg46569/html/CHRG-117shrg46569.htm) (hearing of June 8, 2021): Blount's testimony that "if there was one percent chance that that OT system was compromised, it was worth shutting the pipeline system down" (OT, operational technology, means the systems that control physical equipment such as the pipeline), and that restoration took from Friday to the following Wednesday afternoon. Read again November 28, 2026: Blount's statement "I made the decision to pay"; that the decision was understood to be solely the company's; the decision to negotiate on the evening of May 7 and payment the following day; experts hired on the legal and negotiation sides, no direct contact with DarkSide, and repeated checks that DarkSide was not OFAC-listed; the decryption tool "not a perfect tool"; seven finance systems coming back that week; and Chairman Peters' opening statement (75 bitcoins, about $4.4 million; 63.7 bitcoins recovered by the Department of Justice).
+- U.S. Department of the Treasury, OFAC, [Updated Advisory on Potential Sanctions Risks for Facilitating Ransomware Payments](https://ofac.treasury.gov/media/912981/download) (September 21, 2021; supersedes the October 1, 2020 advisory): the U.S. government "strongly discourages all private companies and citizens from paying ransom or extortion demands"; prohibitions under IEEPA and TWEA; civil penalties based on strict liability; facilitators named (financial institutions, cyber insurance firms, digital forensics and incident response companies); license applications reviewed case by case with a presumption of denial; mitigating factors (cybersecurity measures such as offline backups and incident response plans, a complete report to law enforcement or CISA as soon as possible, full and ongoing cooperation including the ransom demand and payment instructions); footnote 1, explanatory only, without the force of law.
+- FBI, [Ransomware](https://www.fbi.gov/how-we-can-help-you/scams-and-safety/common-frauds-and-scams/ransomware) (read November 28, 2026 through a summarizing fetch tool, no page date shown): the FBI does not support paying a ransom; payment does not guarantee data back and encourages more attacks; report to IC3.
+- CISA, FBI, NSA and MS-ISAC, [#StopRansomware Guide](https://www.ic3.gov/CSA/2023/230523.pdf) (publication May 2023, the copy on ic3.gov): Part 2, the authoring organizations do not recommend paying ransom and the three things payment does not ensure; sanctions risk with a pointer to OFAC's September 2021 advisory; information to share, including a copy of the ransom note, and "DO NOT REMOVE" the readme file or decryption may not be possible.
 - Colonial Pipeline Company, [Testimony of Joseph Blount, President and Chief Executive Officer, Colonial Pipeline Company](https://www.colpipe.com/news/press-releases/hearing-before-the-united-states-senate-committee-on-homeland-security-governmental-affairs-testimony-of-joseph-blount-president-and-chief-executive-officer-colonial-pipeline-company) (written testimony to the Senate Committee on Homeland Security and Governmental Affairs, June 8, 2021): the attack was identified just before 5:00 a.m. EDT on Friday, May 7, when an employee found the ransom note on a system in the IT network; shutdown began at about 5:55 a.m. and all 5,500 miles were confirmed shut down by 6:10.
 - CISA, [Cybersecurity Incident & Vulnerability Response Playbooks](https://cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf): containment by isolating systems and blocking unauthorized access, and the warning that some adversaries monitor the response, so responders should avoid "tipping off" the adversary; checked November 14, 2026: in the containment checklist (Appendix B, step 7, "Contain Activity (Short-term Mitigations)"), step 7a is "Determine appropriate containment strategy", listing the requirement to preserve evidence, availability of services, resource constraints and duration of containment steps; step 7k is "Monitor for signs of threat actor response to containment activities"; step 7m is "If new signs of compromise are found, return to technical analysis (Step 4) to re-scope the incident"; the containment section calls for "short-term mitigations to isolate threat actor activity and prevent additional damage".
 - Microsoft Learn, [Revoke user access in an emergency in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access): access tokens last one hour by default and the user loses access when the token expires; Continuous Access Evaluation lets capable applications revoke access tokens in near real time; checked November 14, 2026 (page updated June 19, 2026): for a hybrid environment the on-premises steps come first (disable the user in Active Directory, then "Reset the user's password twice", "to mitigate the risk of pass-the-hash, especially if there are delays in on-premises password replication") and the Entra steps follow; the Entra steps disable the user, revoke the user's refresh tokens and disable the user's devices; and "Microsoft Entra ID can't directly revoke a session token issued by an application."

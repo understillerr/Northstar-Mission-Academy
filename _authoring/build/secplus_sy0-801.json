@@ -1182,16 +1182,26 @@
     {
      "number": "2.6.e",
      "title": "Bias",
-     "coverage": "none",
-     "sections": [],
-     "note": "Model bias is not taught."
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "ai-basics",
+       "section": "Training and inference"
+      }
+     ],
+     "note": "S6-7b (2026-11-28, Version 2.0 rechecked): Bias is taught in A.1: the three NIST categories (systemic, computational and statistical, human-cognitive; AI 100-1, SP 1270) and scoring each group separately on held-out data, with a per-queue run."
     },
     {
      "number": "2.6.f",
      "title": "Explainability",
-     "coverage": "none",
-     "sections": [],
-     "note": "Explainability is not taught."
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "ai-basics",
+       "section": "Training and inference"
+      }
+     ],
+     "note": "S6-7b (2026-11-28, Version 2.0 rechecked): Explainability is taught in A.1: NIST AI 100-1 explainability, interpretability and transparency; IR 8312 self-interpretable models, post-hoc explanations and explanation accuracy; explain.py shows each word's push in one routing."
     },
     {
      "number": "2.6.g",
@@ -1817,14 +1827,18 @@
     {
      "number": "4.1.e",
      "title": "Deception and disruption technology",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "ai-evaluation",
        "section": "Monitoring, cost and recovery"
+      },
+      {
+       "lesson": "precision-and-recall",
+       "section": "Precision and recall"
       }
      ],
-     "note": "Canary tokens are taught (for AI systems); honeypots, honeynets, honeyfiles and honeytokens are not."
+     "note": "S6-7b (2026-11-28, Version 2.0 rechecked): Honeypots, honeynets, honeyfiles, honeytokens and canary accounts are taught in 15.3 (SC-26, SP 800-160 Vol. 2, D3FEND, Microsoft Defender for Identity honeytoken accounts) as high-precision, low-recall detections; canary tokens for AI in A.5."
     },
     {
      "number": "4.1.f",
@@ -2036,9 +2050,14 @@
     {
      "number": "4.2.b",
      "title": "Planning/scoping",
-     "coverage": "none",
-     "sections": [],
-     "note": "Planning and scoping asset management is not taught."
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "asset-inventory",
+       "section": "Inventory and ownership"
+      }
+     ],
+     "note": "S6-7b (2026-11-28, Version 2.0 rechecked): Planning and scoping are taught in 18.1: SP 800-37 Rev. 2 tasks P-10 and P-11 (authorization boundary) and SP 800-53 CM-8 scope, granularity, fields, sources and review, with Northstar's written scope."
     },
     {
      "number": "4.2.c",
@@ -2675,9 +2694,14 @@
     {
      "number": "4.7.e",
      "title": "Negotiation",
-     "coverage": "none",
-     "sections": [],
-     "note": "Negotiation (for example with ransomware operators) is not taught."
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "containment",
+       "section": "Containment tradeoffs"
+      }
+     ],
+     "note": "S6-7b (2026-11-28, Version 2.0 rechecked): Ransom negotiation is taught in 16.3: who decides (Colonial Pipeline's Senate testimony), the FBI and #StopRansomware positions, OFAC's 2021 advisory (strict liability, facilitators, mitigating factors) and what responders keep doing."
     },
     {
      "number": "4.7.f",

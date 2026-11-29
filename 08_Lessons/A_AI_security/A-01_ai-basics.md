@@ -1,6 +1,6 @@
 # Lesson A.1: How AI systems work
 
-Elective A: AI security · about 80 minutes · status: published · facts checked 2026-11-07
+Elective A: AI security · about 90 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -14,7 +14,7 @@ The amount is small. The lesson is not. The decision does not say how the chatbo
 
 - Recall [Reasoning from evidence](../01_Security_orientation/01-05_evidence-reasoning.md) (Lesson 1.5). There, an inference is a conclusion drawn from observations. AI work uses the same word for something else: running a trained model on new input. This lesson gives that sense its own name to keep the two apart.
 - Recall from [Measuring a detection: precision and recall](../15_Detection_engineering/15-03_precision-and-recall.md) (Lesson 15.3) that a detection is measured on cases whose correct answer is known. The router here is measured the same way, with the simplest score, accuracy.
-- Work as an ordinary user with Python 3. Tested on November 13, 2026 on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3; the optional section used Ollama v0.40.9 and the model qwen3:4b (digest 359d7dd4bcda, Q4_K_M) on an NVIDIA GeForce RTX 2070 SUPER with 8 GB. The core labs need no network, no root and no installs. One optional section runs a real local model and needs an install and a 2.5 GB download.
+- Work as an ordinary user with Python 3. Tested on November 13, 2026 on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3; the optional section used Ollama v0.40.9 and the model qwen3:4b (digest 359d7dd4bcda, Q4_K_M) on an NVIDIA GeForce RTX 2070 SUPER with 8 GB. The bias and explainability block, added later, was run on Ubuntu 22.04 with Python 3.10.12 and printed the output shown. The core labs need no network, no root and no installs. One optional section runs a real local model and needs an install and a 2.5 GB download.
 
 The scenario: in April 2027 Northstar pilots NorthDesk (FAKE), an internal help-desk assistant, and pwalsh asks avega and jlee to review it before rollout. Every ticket, policy, person and assistant in this lesson is made up and labeled FAKE. The tribunal decision and the sources are real. The scripts are teaching models, not production tools.
 
@@ -22,6 +22,7 @@ The scenario: in April 2027 Northstar pilots NorthDesk (FAKE), an internal help-
 
 - Explain training and model inference, and train and test a small classifier on data kept separate for testing.
 - Read a model's probability as a score learned from its training data, and name what the model cannot know.
+- Score a model separately for each group of inputs, and show which inputs drove one of its decisions.
 - Explain tokens, context windows and temperature, and show how fluent generated text can state something false.
 - Check a generated answer against its source document before it reaches a user.
 
@@ -264,6 +265,104 @@ The last five lines are the important ones for a reviewer. The same recipe with 
 The picture puts the worked example's two phases side by side: training and testing once, on separate files, and inference on every new ticket.
 
 ![The ticket router from the worked example, in two phases. Training, once: make_tickets.py with seed 7 writes 120 FAKE tickets, 90 to the training file and 30 to the held-out file. router.py train reads only the 90 training tickets and counts words per queue: model.json holds 30 distinct words and their counts for access, network and phishing. Test: router.py test routes the 30 held-out tickets the model never saw: 25 of 30 correct, 83.3 percent; the 5 misrouted tickets mix words from two queues and won at p=0.50 to 0.62. Five other seeds scored 83.3 to 93.3 percent, so report the range and the test set size. Inference, every time a ticket arrives: router.py route turns new text into a queue and a p= value, for example vpn dropped again goes to network at p=0.725. The p= value is a word-match score against the training counts, not the chance that the routing is right](assets/a-01-router.svg)
+
+### Bias and explainability
+
+The router scored 83.3% overall. A reviewer's next question is: 83.3% for whom? One overall score can hide a group of inputs that the model handles much worse than the rest. In this lesson, **bias** means a systematic error, not a random one, that skews a model's results for some groups or kinds of input. NIST's AI Risk Management Framework (AI 100-1, January 2023) says that bias is broader than demographic balance and data representativeness. It names three categories, and says each can occur without prejudice or any intent to discriminate:
+
+- Computational and statistical bias can be in the data and in the algorithm. NIST SP 1270 (March 2022) traces it to systematic errors that result when the sample is not representative of the population. Suppose most of NorthDesk's training tickets came from the head office and few from the lab, whose staff describe problems in their own words: the router would learn the head office's wording and misroute lab tickets more often.
+- Systemic bias can be in datasets, in an organization's norms and processes, and in the wider society that uses the system. If the help desk had long filed one team's reports under access without reading them, the labels would carry that habit and the model would learn it.
+- Human-cognitive bias is about how people read a system's output to make a decision, such as treating p=0.9 as "90% sure", the misreading the previous section warned about.
+
+The check for the first two is the same: score the model separately for each group on held-out data, and report each group's count next to its score. The block below does that for the three queues, then opens up two single decisions.
+
+**Explainability** is NIST AI 100-1's term for a representation of the mechanisms underlying an AI system's operation: it answers how a decision was made. NIST keeps it apart from transparency, which answers what happened, and interpretability, which answers why, and what the output means to its user. NIST IR 8312 (September 2021) sorts explanations into two kinds. A **self-interpretable model** is its own explanation: a person can read the model and follow any input through it. A **post-hoc explanation** is produced afterwards, often by another tool, and describes or approximates a model, often by querying it with chosen inputs. The router is self-interpretable: model.json is nothing but word counts, so `explain.py why` can show exactly how much each word pushed one queue past another.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
+export LC_ALL=C TZ=UTC
+# Work in the basics lab folder ~/mAlab/basics, where router.py and the seed 7 files are
+cd ~/mAlab/basics
+# Write explain.py: per-queue accuracy on labeled tickets, and each word's push behind one routing
+cat > explain.py <<'EOF'
+"""Explain the ticket router (teaching tool, Python stdlib only). Uses router.py from the same folder.
+  explain.py slices MODEL.json TICKETS.csv   held-out accuracy for each true queue, with its count
+  explain.py why MODEL.json "text"           how much each word pushed the winning queue past the runner-up"""
+import csv, json, math, sys
+from router import probs, best
+
+def slices(model, src):
+    m = json.load(open(model))
+    seen, right = {}, {}
+    for r in csv.DictReader(open(src)):
+        p, _ = probs(m, r['text'])
+        c = r['label']
+        seen[c] = seen.get(c, 0) + 1
+        right[c] = right.get(c, 0) + (best(p) == c)
+    for c in sorted(seen):
+        print('  %-9s %2d of %2d routed right (%.1f%%)' % (c, right[c], seen[c], 100.0 * right[c] / seen[c]))
+
+def why(model, text):
+    m = json.load(open(model))
+    p, unknown = probs(m, text)
+    win, run = sorted(p, key=lambda c: (-p[c], c))[:2]
+    vocab = {w for c in m['words'] for w in m['words'][c]}
+    n = sum(m['classes'].values())
+    def logp(c, w):
+        return math.log((m['words'][c].get(w, 0) + 1) / (sum(m['words'][c].values()) + len(vocab)))
+    rows = [('(prior)', math.log(m['classes'][win] / n) - math.log(m['classes'][run] / n))]
+    rows += [(w, logp(win, w) - logp(run, w)) for w in text.split() if w in vocab]
+    print('"%s" -> %s p=%.3f, runner-up %s p=%.3f' % (text, win, p[win], run, p[run]))
+    for w, d in sorted(rows, key=lambda r: (-abs(r[1]), r[0])):
+        print('  %-10s %+.2f' % (w, d))
+    print('  total      %+.2f  (e to this power is %.3f / %.3f)' % (sum(d for _, d in rows), p[win], p[run]))
+    if unknown:
+        print('  never seen in training, ignored: %s' % ' '.join(unknown))
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'slices':
+        slices(sys.argv[2], sys.argv[3])
+    else:
+        why(sys.argv[2], sys.argv[3])
+EOF
+# Accuracy for each true queue on the 30 held-out tickets
+python3 explain.py slices model.json tickets-heldout-FAKE.csv
+# Why T-036, a phishing ticket, went to network
+python3 explain.py why model.json "invoice wifi help laptop"
+# Why a clean phishing ticket went to phishing
+python3 explain.py why model.json "suspicious invoice link"
+)
+```
+```text
+  access    11 of 12 routed right (91.7%)
+  network    7 of  8 routed right (87.5%)
+  phishing   7 of 10 routed right (70.0%)
+"invoice wifi help laptop" -> network p=0.620, runner-up phishing p=0.341
+  wifi       +1.88
+  invoice    -1.04
+  help       -0.85
+  laptop     +0.54
+  (prior)    +0.06
+  total      +0.60  (e to this power is 0.620 / 0.341)
+"suspicious invoice link" -> phishing p=0.952, runner-up network p=0.044
+  invoice    +1.04
+  link       +1.04
+  suspicious +1.04
+  (prior)    -0.06
+  total      +3.07  (e to this power is 0.952 / 0.044)
+```
+
+Read the slices first. The router got 11 of 12 access tickets right, 7 of 8 network tickets and 7 of 10 phishing tickets. The queue that matters most for security is the one it serves worst: a misrouted phishing report waits in the wrong queue while the link it reports stays live. Ten tickets is a small group, though, and one ticket moves its score by 10 points, so treat the gap as a lead to test on more data, not yet a finding. The overall score would never have shown it.
+
+Then read T-036, the phishing ticket sent to network. "wifi" pushed network ahead by 1.88, more than "invoice" pushed toward phishing (1.04). "help", a filler word that says nothing about the queue, pushed toward phishing by 0.85, because "help" happened to be one of phishing's most counted training words (10 times, as the training run printed). The model leans on noise, and only the explanation shows it. The pushes are the same log terms router.py adds up, so they are the model's real reasoning, not a story about it: their total, 0.60, is the log of 0.620 divided by 0.341, as the total line checks. IR 8312 calls this property explanation accuracy: an explanation correctly reflects the reason for the output. A post-hoc explanation of a model too large to read this way, such as an LLM, approximates that reason, so it needs checking in its turn.
+
+Why a reviewer cares: NIST AI 100-1 notes that explainable systems can be debugged and monitored more easily, and lend themselves to documentation, audit and governance. An explanation is also where an odd trigger word would show up, which matters for the poisoning attacks in Lesson A.3.
 
 ### Check your understanding
 
@@ -688,6 +787,7 @@ If it differs: if your note says the router "is 90 percent accurate" or that p=0
 - Machine learning builds behavior from training data; training sets the model's numbers, and model inference runs the model on new input.
 - Measure a model on held-out data it never saw, and report the range and the test set size, not one score.
 - A model's probability reflects its training counts, not truth, and the model can only answer with labels and patterns it learned.
+- Score each group of inputs separately, since one overall score can hide systematic bias. A self-interpretable model shows exactly which inputs drove a decision; a post-hoc explanation only approximates the reason.
 - An LLM generates text by predicting the next token again and again, within a limited context window.
 - Temperature changes how random the choice is; temperature 0 makes the most likely answer repeatable, right or wrong.
 - Hallucination is confident, unsupported output; nothing in generation checks facts.
@@ -700,6 +800,10 @@ If it differs: if your note says the router "is 90 percent accurate" or that p=0
 - **Training:** the process that adjusts a model's stored numbers to fit its training data.
 - **Model:** the result of training: stored numbers plus the fixed code that uses them to turn an input into an output.
 - **Model inference:** running a trained model on new input to get an output.
+- **Bias:** in AI, a systematic (not random) error that skews a model's results for some groups or kinds of input; NIST names systemic, computational and statistical, and human-cognitive bias.
+- **Explainability:** a representation of the mechanisms behind an AI system's operation, answering how a decision was made.
+- **Self-interpretable model:** a model a person can read directly, so the model is its own explanation.
+- **Post-hoc explanation:** an explanation produced afterwards, often by another tool, that describes or approximates how a model reached its output.
 - **Large language model (LLM):** a model trained on very large amounts of text to predict the next token, used to generate text one token at a time.
 - **Token:** the unit of text a language model reads and writes, such as a word, part of a word or a punctuation mark.
 - **Context window:** the maximum number of tokens a model can take into account when it chooses the next token.
@@ -724,10 +828,13 @@ If it differs: if your note says the router "is 90 percent accurate" or that p=0
 
 ## Sources and further reading
 
-Sources checked November 7, 8 and 13, 2026, and rechecked November 20, 2026 (Module A review; the tribunal decision, NIST AI 600-1, OWASP, Ollama and the Qwen model card). Northstar's people, tickets, policies and assistant are made-up teaching data.
+Sources checked November 7, 8 and 13, 2026, and rechecked November 20, 2026 (Module A review; the tribunal decision, NIST AI 600-1, OWASP, Ollama and the Qwen model card). The bias and explainability sources (NIST AI 100-1, SP 1270 and IR 8312) were added and checked on November 28, 2026. Northstar's people, tickets, policies and assistant are made-up teaching data.
 
 - Civil Resolution Tribunal of British Columbia, [Moffatt v. Air Canada, 2024 BCCRT 149](https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do) (decision issued February 14, 2024, on the tribunal's own decisions site): the chatbot's answer, the "Bereavement travel" page, Air Canada's argument, the tribunal's findings and the $812.02 order.
 - NIST, [AI 600-1, Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) (July 2024): confabulation and its definition, and that LLMs predict the next token or word.
+- NIST, [AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0)](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf) (January 2023): section 3.5, explainability as "a representation of the mechanisms underlying AI systems' operation", interpretability and transparency, and that explainable systems can be debugged and monitored more easily; section 3.7, the three categories of AI bias (systemic, computational and statistical, human-cognitive) and that each can occur without prejudice, partiality or discriminatory intent.
+- NIST, [SP 1270, Towards a Standard for Identifying and Managing Bias in Artificial Intelligence](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1270.pdf) (March 2022): statistical and computational biases stem from errors that result when the sample is not representative of the population, systematic as opposed to random error.
+- NIST, [IR 8312, Four Principles of Explainable Artificial Intelligence](https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8312.pdf) (September 2021): the four principles, among them explanation accuracy ("An explanation correctly reflects the reason for generating the output"); section 6, self-interpretable models and post-hoc explanations.
 - OWASP Gen AI Security Project, [LLM09:2025 Misinformation](https://genai.owasp.org/llmrisk/llm092025-misinformation/): hallucination as a major cause of misinformation, and the Air Canada example.
 - OWASP Gen AI Security Project, [LLM07:2026 Misinformation](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/final/LLM07_Misinformation.md) (the 2026 edition's canonical text in the project's repository, read November 20, 2026): the 2026 ID, and hallucination still listed among the causes.
 - Ollama, [Download Ollama on Linux](https://ollama.com/download/linux): the official install command.
