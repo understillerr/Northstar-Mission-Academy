@@ -20,4 +20,5 @@ SOURCES:
 FOR OWNER:
 - read Lesson 0.1 and Mission 0 in the app (Module 0 sits after Elective C until its sign-off)
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
 OWNER: yes 2026-11-28

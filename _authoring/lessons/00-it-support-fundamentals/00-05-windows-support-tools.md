@@ -8,7 +8,7 @@ concepts:
   - "Seeing what a PC is doing: Task Manager, Event Viewer and system information"
   - "Repair and policy tools: DISM, sfc, chkdsk and gpupdate"
 minutes: 75
-status: reviewed
+status: published
 verified: 2026-11-28
 ---
 

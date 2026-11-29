@@ -32,7 +32,8 @@ SOURCES:
 - S6-8 2026-11-28: the Azure Storage blog rollout entry is unchanged (WebFetch summary in the original review)
 FOR OWNER:
 none
-S6-8 2026-11-28: this lesson changed after its sign-off (Owner's yes 2026-11-20; FIXES above, Azure additions from Phase 5 step 6, chat S6-8); Owner's yes for Module 23 in the S6-8 chat (2026-11-28); status reviewed until a release ships it
+S6-8 2026-11-28: this lesson changed after its sign-off (Owner's yes 2026-11-20; FIXES above, Azure additions from Phase 5 step 6, chat S6-8); Owner's yes for Module 23 in the S6-8 chat (2026-11-28); status reviewed until a release ships it. Shipped in the S6-9 chat's release 1 refresh of November 28, 2026, so the release now has the new text.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
+RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
 OWNER: yes 2026-11-28

@@ -24,7 +24,8 @@ SOURCES:
 - S6-7b 2026-11-28: https://d3fend.mitre.org/api/technique/d3f:DecoyFile.json, d3f:DecoyUserCredential.json, d3f:DecoyEnvironment.json (curl): definitions
 - S6-7b 2026-11-28: https://learn.microsoft.com/en-us/defender-for-identity/entity-tags (curl, ms.date 2026-07-02) and .../alerts-mdi-classic (curl, ms.date 2026-11-16)
 FOR OWNER: none
-S6-7b 2026-11-28: this lesson changed after its sign-off (Owner's yes 2026-11-20; FIXES above, Security+ additions for objective 4.1.e from Phase 5 step 6, chat S6-7b); Owner's yes for Module 15 in the S6-7b chat (2026-11-28); status reviewed until a release ships it
+S6-7b 2026-11-28: this lesson changed after its sign-off (Owner's yes 2026-11-20; FIXES above, Security+ additions for objective 4.1.e from Phase 5 step 6, chat S6-7b); Owner's yes for Module 15 in the S6-7b chat (2026-11-28); status reviewed until a release ships it. Shipped in the S6-9 chat's release 1 refresh of November 28, 2026, so the release now has the new text.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
+RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
 OWNER: yes 2026-11-28

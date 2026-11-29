@@ -24,4 +24,5 @@ FOR OWNER:
 - read Lesson 0.5 and Mission 0 task 10 in the app
 - Try it Parts 1 to 3 on your own PC (normal window): expect your own names and versions, up to six System errors (or "No events were found..."), and Task Manager's pages as the lesson's table
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
 OWNER: yes 2026-11-28

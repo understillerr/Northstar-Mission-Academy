@@ -32,4 +32,5 @@ FOR OWNER:
 - Try it Part 1 on your own PC: ipconfig /all filter; expect your connected adapter with an address, mask, gateway and DNS servers
 - Try it Part 2 on your own PC: ping -n 2 <your gateway>; Resolve-DnsName learn.microsoft.com; Test-NetConnection learn.microsoft.com -Port 443; expect replies, address lines and TcpTestSucceeded True (not run in the lab: no internet there)
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
 OWNER: yes 2026-11-28

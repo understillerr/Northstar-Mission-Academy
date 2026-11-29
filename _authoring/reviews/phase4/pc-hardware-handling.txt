@@ -25,4 +25,5 @@ SOURCES:
 FOR OWNER:
 - see troubleshooting-method.txt (read Lessons 0.2 and 0.3 and Mission 0 tasks 7 and 8 in the app)
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
 OWNER: yes 2026-11-28

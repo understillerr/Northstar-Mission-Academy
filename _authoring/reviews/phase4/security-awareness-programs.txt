@@ -18,6 +18,7 @@ SOURCES:
 FOR OWNER:
 - optional: run the five blocks in WSL2 Ubuntu 24.04 (Python 3.12.3); expect the same output as printed (standard library only)
 S6-6 2026-11-28: written and reviewed in the S6-6 chat; kept in reviews\phase5-s6-6-backup\staged until Owner's yes, because test_signoff_order does not allow a draft lesson inside signed-off Module 27; checked on a fixture under ~ with Modules 12 to C set to draft.
-S6-6 2026-11-28 after Owner's yes (final source pass, wording only): social mining now uses SP 800-53 AT-2(3)'s description; the help desk test line cites SP 800-115's example and ATT&CK's Scattered Spider help-desk impersonation instead of calling it 'the exact technique'. Owner told in the chat report.
+S6-6 2026-11-28 after Owner's yes (final source pass, wording only): social mining now uses SP 800-53 AT-2(3)'s description; the help desk test line cites SP 800-115's example and ATT&CK's Scattered Spider help-desk impersonation instead of calling it 'the exact technique'. Owner told in the chat report. Shipped in the S6-9 chat's release 1 refresh of November 28, 2026, so the release now has the new text.
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
 OWNER: yes 2026-11-28

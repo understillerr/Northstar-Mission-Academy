@@ -25,6 +25,7 @@ FOR OWNER:
 - read Lesson 0.4 and Mission 0 task 9 in the app (Module 0 sits after Elective C until its sign-off)
 - Try it Part 1 on your own PC (normal window): net accounts; expect your PC's values ending "The command completed successfully." (the lab PC showed Lockout threshold Never)
 - Try it Part 2 on your own PC: net helpmsg 1326; net helpmsg 1909; net helpmsg 67; net helpmsg 2221; expect the four messages the lesson prints (identical on the lab PC)
-S6-5 2026-11-28: the Try it Part 1 sentence and Sources line (FIXES above) were added after Owner's "yes for Module 0" in the S6-5 chat; Owner's "Yes, keep it" for the changed text in the same chat; status reviewed.
+S6-5 2026-11-28: the Try it Part 1 sentence and Sources line (FIXES above) were added after Owner's "yes for Module 0" in the S6-5 chat; Owner's "Yes, keep it" for the changed text in the same chat; status reviewed. Shipped in the S6-9 chat's release 1 refresh of November 28, 2026, so the release now has the new text.
 VERIFY LATER: none
+RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
 OWNER: yes 2026-11-28

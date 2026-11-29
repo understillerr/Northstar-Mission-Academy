@@ -1,6 +1,6 @@
 # Lesson 27.8: Security awareness programs
 
-Module 27: Governance, risk and compliance · about 85 minutes · status: reviewed · facts checked 2026-11-28
+Module 27: Governance, risk and compliance · about 85 minutes · status: published · facts checked 2026-11-28
 
 ## Why this matters
 

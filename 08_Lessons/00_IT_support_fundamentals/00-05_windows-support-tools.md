@@ -1,6 +1,6 @@
 # Lesson 0.5: Windows support tools
 
-Module 0: IT support fundamentals · about 75 minutes · status: reviewed · facts checked 2026-11-28
+Module 0: IT support fundamentals · about 75 minutes · status: published · facts checked 2026-11-28
 
 ## Why this matters
 

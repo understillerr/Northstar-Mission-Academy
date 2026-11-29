@@ -33,7 +33,8 @@ SOURCES:
 - S6-5 2026-11-28: no new fact; the Module 0 order is curriculum_map.MISSIONS and restructure.PLAN after S6-5 (restructure.py output: Module 0 first), the link target is Lesson 0.1's slug (build.py resolves it; test_all render and lessons PASS)
 FOR OWNER:
 - DONE November 20, 2026: risk grid picture under "Ranked: C (20), A (16), B (4)" accepted (Owner's "yes for Module 1" in the P4B chat, November 20, 2026 20:48 Phoenix, given after Assistant listed the picture looks and Mission 1's 14 Check your work items; no item reported failing)
-S6-5 2026-11-28: this lesson changed after its sign-off (Owner's yes 2026-11-20; FIXES above); Owner's "Yes for Module 1" for the changed text in the S6-5 chat; CHECK 1 to 4 still hold (one sentence, no quiz change, link resolves, no em dash); status reviewed until a release ships it.
+S6-5 2026-11-28: this lesson changed after its sign-off (Owner's yes 2026-11-20; FIXES above); Owner's "Yes for Module 1" for the changed text in the S6-5 chat; CHECK 1 to 4 still hold (one sentence, no quiz change, link resolves, no em dash); status reviewed until a release ships it. Shipped in the S6-9 chat's release 1 refresh of November 28, 2026, so the release now has the new text.
 VERIFY LATER: none
 RELEASED in release 1 (Modules 1 and 2, 13 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P5 chat.
+RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
 OWNER: yes 2026-11-20

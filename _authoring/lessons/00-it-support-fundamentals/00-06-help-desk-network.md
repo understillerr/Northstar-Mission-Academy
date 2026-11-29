@@ -8,7 +8,7 @@ concepts:
   - "From symptom to layer: ipconfig, ping and the order of checks"
   - "Names, shares and ports: nslookup, net use and Test-NetConnection"
 minutes: 75
-status: reviewed
+status: published
 verified: 2026-11-28
 ---
 

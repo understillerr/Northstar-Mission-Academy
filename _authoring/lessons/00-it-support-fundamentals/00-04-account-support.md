@@ -8,7 +8,7 @@ concepts:
   - "Lockouts and password resets: check the person, then the account"
   - "Access requests: approval, least privilege and end dates"
 minutes: 75
-status: reviewed
+status: published
 verified: 2026-11-28
 ---
 

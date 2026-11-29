@@ -1,6 +1,6 @@
 # Lesson 0.4: Accounts, passwords and access requests
 
-Module 0: IT support fundamentals · about 75 minutes · status: reviewed · facts checked 2026-11-28
+Module 0: IT support fundamentals · about 75 minutes · status: published · facts checked 2026-11-28
 
 ## Why this matters
 

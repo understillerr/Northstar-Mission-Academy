@@ -1,6 +1,6 @@
 # Lesson 13.5: Backups, RTO and RPO
 
-Module 13: Security architecture and resilience · about 135 minutes · status: reviewed · facts checked 2026-11-05
+Module 13: Security architecture and resilience · about 135 minutes · status: published · facts checked 2026-11-05
 
 ## Why this matters
 

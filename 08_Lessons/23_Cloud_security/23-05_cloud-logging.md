@@ -357,7 +357,7 @@ The picture reads the sample's 15:03:40 record field by field.
 
 ### Worked example: read the Activity Log sample
 
-`activity-sample.jsonl` holds three Azure records in the storage schema for the same afternoon. `al_read.py` prints the same kind of line, but it does not sort: it prints records in file order, which in this sample is already time order. Sort a real export by `time` before you build a timeline from it.
+`activity-sample.jsonl` holds two Azure records in the storage schema for the same afternoon. `al_read.py` prints the same kind of line, but it does not sort: it prints records in file order, which in this sample is already time order. Sort a real export by `time` before you build a timeline from it.
 
 **Linux**
 
@@ -368,11 +368,10 @@ The picture reads the sample's 15:03:40 record field by field.
 set -eu
 # Work in the lab folder
 cd ~/m23lab/logging
-# Write activity-sample.jsonl: three made-up Azure Activity Log records, one JSON object per line
+# Write activity-sample.jsonl: two made-up Azure Activity Log records, one JSON object per line
 cat > activity-sample.jsonl <<'EOF'
 {"time": "2026-12-08T15:05:02Z", "resourceId": "/SUBSCRIPTIONS/00000000-FAKE-0000-0000-000000000001/RESOURCEGROUPS/RESEARCH/PROVIDERS/MICROSOFT.NETWORK/NETWORKSECURITYGROUPS/NSG-DB", "operationName": "MICROSOFT.NETWORK/NETWORKSECURITYGROUPS/SECURITYRULES/WRITE", "category": "Administrative", "resultType": "Success", "resultSignature": "Succeeded.Created", "callerIpAddress": "198.51.100.10", "correlationId": "EXAMPLE-c1", "identity": {"claims": {"upn": "jdoe@northstar.example"}, "authorization": {"action": "Microsoft.Network/networkSecurityGroups/securityRules/write"}}}
 {"time": "2026-12-08T15:22:40Z", "resourceId": "/SUBSCRIPTIONS/00000000-FAKE-0000-0000-000000000001/RESOURCEGROUPS/RESEARCH/PROVIDERS/MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/EXAMPLE-RA1", "operationName": "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE", "category": "Administrative", "resultType": "Success", "resultSignature": "Succeeded.Created", "callerIpAddress": "192.0.2.44", "correlationId": "EXAMPLE-c2", "identity": {"claims": {"appid": "vendor-svc-EXAMPLE"}, "authorization": {"action": "Microsoft.Authorization/roleAssignments/write"}}}
-{"time": "2026-12-08T15:24:11Z", "resourceId": "/SUBSCRIPTIONS/00000000-FAKE-0000-0000-000000000001/RESOURCEGROUPS/RESEARCH/PROVIDERS/MICROSOFT.STORAGE/STORAGEACCOUNTS/NSRESEARCH", "operationName": "MICROSOFT.STORAGE/STORAGEACCOUNTS/DELETE", "category": "Administrative", "resultType": "Failure", "resultSignature": "Failed.Forbidden", "callerIpAddress": "192.0.2.44", "correlationId": "EXAMPLE-c3", "identity": {"claims": {"appid": "vendor-svc-EXAMPLE"}, "authorization": {"action": "Microsoft.Storage/storageAccounts/delete"}}}
 EOF
 # Write al_read.py: prints the key fields of each Activity Log record
 cat > al_read.py <<'EOF'
@@ -385,17 +384,18 @@ for line in open(sys.argv[1]):
     print('%s %-24s %-14s %-58s %s' % (r['time'][11:19], who, r['callerIpAddress'], r['operationName'].lower(),
           r['resultSignature']))
 EOF
-# Read the three records
+# Read the two records
 python3 al_read.py activity-sample.jsonl
 )
 ```
 ```text
 15:05:02 jdoe@northstar.example   198.51.100.10  microsoft.network/networksecuritygroups/securityrules/write Succeeded.Created
 15:22:40 app:vendor-svc-EXAMPLE   192.0.2.44     microsoft.authorization/roleassignments/write              Succeeded.Created
-15:24:11 app:vendor-svc-EXAMPLE   192.0.2.44     microsoft.storage/storageaccounts/delete                   Failed.Forbidden
 ```
 
-jdoe wrote an NSG rule at 15:05. Then the vendor's service principal (the identity an application signs in with in Microsoft Entra ID), identified by an application ID rather than a user name, created a role assignment in the research resource group at 15:22, which succeeded, and tried to delete the research storage account at 15:24, which was forbidden. That is the inherited Owner role from Lesson 23.3 being used, and the deny assignment stopping the delete. The audit log turns a policy finding into an incident question for pwalsh: what role assignment did the vendor create, and why?
+jdoe wrote an NSG rule at 15:05. Then the vendor's service principal (the identity an application signs in with in Microsoft Entra ID), identified by an application ID rather than a user name, created a role assignment in the research resource group at 15:22, which succeeded. That is the inherited Owner role from Lesson 23.3 being used. The audit log turns a policy finding into an incident question for pwalsh: what role assignment did the vendor create, and why?
+
+Notice what this log cannot show. In Lesson 23.3's model, a deny assignment stops `vendor-svc` from deleting the research storage account. If the vendor had tried, the Activity Log would hold nothing for that attempt. Azure Resource Manager checks deny assignments while it decides whether to allow a request, and Microsoft says the Activity Log is not an authentication or authorization audit log: a request that Azure Resource Manager rejects at that stage, before the operation starts, creates no entry, so it is not in the log, does not trigger Activity Log alerts and does not reach a diagnostic setting. CloudTrail differs here: the vendor's refused `DeletePublicAccessBlock` above is in the trail, with `errorCode` `AccessDenied`. On Azure, an Activity Log that shows no refused attempts is not evidence that nobody tried.
 
 ### Worked example: what the emulator can show
 
@@ -834,14 +834,15 @@ If it differs: `Command 'sigma' not found` (Ubuntu's message in an interactive t
 
 ## Sources and further reading
 
-Sources checked as of November 19, 2026. All records, snapshots, rules, resources and identities are made-up teaching data.
+Sources checked as of November 19, 2026. The Microsoft Learn Activity Log and Azure RBAC sources were checked again on November 28, 2026. All records, snapshots, rules, resources and identities are made-up teaching data.
 
 - CISA and FBI, [Enhanced Monitoring to Detect APT Activity Targeting Outlook Online (AA23-193A)](https://www.cisa.gov/sites/default/files/2023-07/aa23-193a_joint_csa_enhanced_monitoring_to_detect_apt_activity_targeting_outlook_online.pdf) (July 12, 2023): detection through MailItemsAccessed audit events and a baseline, no other known log that would have detected it, and Purview Audit (Premium) needing G5 or E5 licensing. The FBI publishes the same advisory as [a PDF on ic3.gov](https://ic3.gov/CSA/2023/230712.pdf).
 - AWS CloudTrail User Guide, [Working with CloudTrail event history](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html): 90 days of management events, per region, free, on by default.
 - AWS CloudTrail User Guide, [CloudTrail record contents](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html) and [userIdentity element](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-user-identity.html): field meanings and identity types.
 - AWS Config Developer Guide, [What is AWS Config?](https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html): configuration history, rules and the setup it needs.
-- Microsoft Learn, [Azure Monitor activity log](https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log): 90-day retention, control-plane operations and diagnostic settings.
-- Microsoft Learn, [Azure activity log event schema](https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log-schema): the Administrative fields and the storage-schema field mapping.
+- Microsoft Learn, [Activity Log in Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log) (updated November 3, 2026): 90-day retention, control-plane operations, diagnostic settings, and no entry for a request Azure Resource Manager rejects during authentication or authorization before the operation starts.
+- Microsoft Learn, [Azure activity log event schema](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log-schema) (updated November 3, 2026): the Administrative fields, the storage-schema field mapping, and that requests rejected during authentication or authorization before the operation starts aren't recorded.
+- Microsoft Learn, [What is Azure role-based access control (Azure RBAC)?](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview): how Azure Resource Manager decides access, retrieving the deny assignments that apply and blocking access if one does.
 - Microsoft Learn, [Cloud security posture management (CSPM)](https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-cloud-security-posture-management) (updated September 30, 2026): continuous assessment, foundational and Defender CSPM, secure score.
 - AWS What's New, [AWS Security Hub is now generally available with near real-time risk analytics](https://aws.amazon.com/about-aws/whats-new/2025/12/security-hub-near-real-time-risk-analytics/) (December 2, 2025): the AWS Security Hub CSPM name and the newer Security Hub.
 - moto, [CloudTrail](https://moto.readthedocs.io/en/latest/docs/services/cloudtrail.html): implemented operations, with `lookup_events` not implemented.
