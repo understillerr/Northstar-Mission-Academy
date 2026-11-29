@@ -5,7 +5,10 @@
 #   its DHCP lease; every line must PASS. 2 Policy line 5 by ping. 3 Services the range adds (DNS, DHCP,
 #   HTTP, HTTPS with the lab CA, SSH with adm's key, Mission 3's checker on portal). 4 Syslog: every
 #   managed host reaches logs (10.20.40.30); guest, instr and inet must not (policy lines 4 and 6); the
-#   router's new and drop log lines, DHCP, DNS and the portal's access log arrive there.
+#   router's new and drop log lines, DHCP, DNS and the portal's access log arrive there. 5 What build B3 added
+#   (still no fault): logs listens on TCP 514 and has the collector's heartbeat; www.lab.test (only) gets the
+#   canonical Link header; /srv/www-next exists on portal and is not served; portal's itadmin keys equal the
+#   config repo's copy, the automation key only from adm; adm's drift check runs and finds no drift.
 # Prints PASS or FAIL per check and a summary; exit 0 only if every check passes.
 set -u
 LAB=/var/lib/northstar/lab; N=0; F=0
@@ -66,5 +69,21 @@ c=$(in_c logs grep -c 'udhcpd' /var/log/remote/10.20.40.1.log); chk $([ "$c" -ge
 c=$(in_c logs grep -c 'dnsd' /var/log/remote/10.20.30.65.log); chk $([ "$c" -ge 1 ] && echo 0 || echo 1) "ns1's DNS query log reaches logs ($c lines)"
 c=$(in_c logs grep -c 'GET / HTTP' /var/log/remote/10.20.40.10.log); chk $([ "$c" -ge 1 ] && echo 0 || echo 1) "portal's web access log reaches logs ($c lines)"
 c=$(in_c logs grep -c 'northstar-report' /var/log/remote/10.20.40.10.log); chk $([ "$c" -ge 1 ] && echo 0 || echo 1) "portal's report job log reaches logs ($c lines)"
+
+sec "5 WHAT BUILD B3 ADDS (S1, S2 and S4 need it; none of it is a fault)"
+a=$(in_c logs ss -ltnH 'sport = :514' | awk '{print $4}'); echo "logs TCP listeners on 514: $a"; chk $([ "$a" = 10.20.40.30:514 ] && echo 0 || echo 1) "logs listens on TCP 514"
+c=$(in_c logs grep -c 'northstar-collector.*heartbeat' /var/log/remote/10.20.40.10.log); in_c logs grep -m 1 'heartbeat' /var/log/remote/10.20.40.10.log
+chk $([ "$c" -ge 1 ] && echo 0 || echo 1) "the collector's heartbeat reaches logs over TCP ($c lines)"
+a=$(sudo ip netns exec ws curl -s -m 5 -D - -o /dev/null http://www.lab.test/ | tr -d '\r' | grep -i '^Link:'); echo "www header: $a"
+chk $([ "$a" = 'Link: <https://portal.lab.test/>; rel="canonical"' ] && echo 0 || echo 1) "www.lab.test gets the canonical Link header (S2's decoy)"
+a=$(sudo ip netns exec ws curl -s -m 5 -D - -o /dev/null http://portal.lab.test/ | tr -d '\r' | grep -ic '^Link:'); chk $([ "$a" = 0 ] && echo 0 || echo 1) "portal.lab.test gets no Link header"
+a=$(in_c portal sh -c 'test -f /srv/www-next/index.html && grep -c "sign in" /srv/www-next/index.html'); b=$(sudo ip netns exec ws curl -s -m 5 --cacert "$LAB/pki/ca.crt" https://portal.lab.test/ | grep -ci 'sign in')
+chk $([ "${a:-0}" -ge 1 ] && [ "$b" = 0 ] && echo 0 || echo 1) "/srv/www-next exists on portal and is not what portal serves"
+a=$(sudo sha256sum /var/lib/northstar/hosts/portal/root/home/itadmin/.ssh/authorized_keys /var/lib/northstar/hosts/adm/root/srv/northstar-config/portal/authorized_keys.itadmin | cut -c1-64 | uniq | wc -l)
+k=$(sudo grep -c '^from="10.20.30.5",restrict ssh-ed25519 ' /var/lib/northstar/hosts/portal/root/home/itadmin/.ssh/authorized_keys)
+chk $([ "$a" = 1 ] && [ "$k" = 1 ] && echo 0 || echo 1) "portal's itadmin keys equal the config repo's copy; the automation key is restricted to adm"
+in_c adm systemctl is-enabled config-drift.timer; sudo systemctl -M adm start config-drift.service; r=$?; sleep 2
+a=$(in_c logs grep -h ' adm config-drift: ' /var/log/remote/10.20.30.5.log | tail -1); echo "drift check: exit $r; $a"
+chk $([ $r = 0 ] && echo "$a" | grep -q 'unit files match the config repo' && echo 0 || echo 1) "adm's nightly drift check runs by hand and finds no drift"
 
 sec "SUMMARY"; echo "ACCEPTANCE: $((N-F)) of $N PASS, $F FAIL"; [ "$F" = 0 ]

@@ -11,6 +11,10 @@
 #   ns1: the lab zone          adm: the config repo's log, status, file list and CHANGES.jsonl
 #   logs: the last 5000 lines of every file in /var/log/remote and the archive files of the last 14 days
 #   ws guest instr inet (namespaces): addresses, routes, listening sockets
+# Added in build B3 (nothing above dropped): portal's /opt/northstar files and /etc/sudoers.d files with their
+#   text, every file under /srv with its SHA-256, the report log's last 50 lines; logs' archive per sending host
+#   (the last 14 days of each); seen from ws: its resolver file, DNS answers for portal and www, the HTTP headers
+#   and page hash of both names, and the certificate portal serves on 443 (subject, issuer, fingerprint, chain).
 set -u
 OUT=${1:-$HOME}; STAMP=$(date -u +%Y%m%dT%H%M%SZ); NAME=range-snapshot-$STAMP
 mkdir -p "$OUT" || { echo "STOP: cannot make $OUT"; exit 1; }
@@ -19,7 +23,8 @@ CONTAINERS="rtr adm ns1 portal db logs"; NSHOSTS="ws guest instr inet"
 PATHS='/etc/nftables.conf /etc/sudoers /etc/sudoers.d /etc/sudoers.d/* /etc/systemd/system/*.service /etc/systemd/system/*.timer
 /etc/systemd/system/*.d /etc/systemd/system/*.d/* /usr/local/bin /usr/local/bin/* /usr/local/sbin /usr/local/sbin/*
 /usr/local/lib/northstar /usr/local/lib/northstar/* /opt /opt/* /opt/*/* /srv /srv/* /srv/www/* /root/.ssh /root/.ssh/*
-/home/* /home/*/.ssh /home/*/.ssh/* /var/lib/northstar-report /var/lib/northstar-report/* /etc/ssl/northstar /etc/ssl/northstar/*'
+/home/* /home/*/.ssh /home/*/.ssh/* /var/lib/northstar-report /var/lib/northstar-report/* /etc/ssl/northstar /etc/ssl/northstar/*
+/srv/*/* /srv/*/*/* /etc/systemd/system/*.wants /etc/systemd/system/*.wants/* /usr/local/bin/*'
 P1=$(printf '%s' "$PATHS" | tr '\n' ' ')   # the globs stay text here; they expand inside each container
 in_c() { sudo systemd-run -M "$1" --collect --wait -q -P "${@:2}"; }   # --collect: leave no failed transient unit behind
 [ "$(id -u)" != 0 ] || { echo "STOP: run as the learner, not root (the script uses sudo where it must)"; exit 1; }
@@ -53,6 +58,19 @@ sudo cat "$H/adm/root$R/CHANGES.jsonl" > "$S/adm/config-repo/CHANGES.jsonl" 2>/d
 mkdir -p "$S/logs/remote/archive"
 for f in $(sudo find "$H/logs/root/var/log/remote" -maxdepth 1 -type f -name '*.log' | sort); do sudo tail -n 5000 "$f" > "$S/logs/remote/$(basename "$f")"; done
 for f in $(sudo find "$H/logs/root/var/log/remote/archive" -type f -name '*.log' -mtime -15 2>/dev/null | sort | tail -n 14); do sudo cat "$f" > "$S/logs/remote/archive/$(basename "$f")"; done
+# build B3: the last 14 days of EACH sending host (the line above took 14 files in all, which was one host before B3)
+for hp in $(sudo find "$H/logs/root/var/log/remote/archive" -type f -name '*-????????.log' 2>/dev/null | sed 's/.*\///; s/-[0-9]\{8\}\.log$//' | sort -u); do
+  for f in $(sudo find "$H/logs/root/var/log/remote/archive" -type f -name "$hp-????????.log" | sort | tail -n 14); do sudo cat "$f" > "$S/logs/remote/archive/$(basename "$f")"; done; done
+D=$S/portal
+in_c portal bash -c 'shopt -s nullglob; for f in /opt/northstar/* /etc/sudoers.d/*; do [ -f "$f" ] && { echo "== $f"; cat "$f"; }; done' > "$D/files-text.txt"
+in_c portal bash -c 'find /srv -type f -print0 | sort -z | xargs -0 -r sha256sum' > "$D/srv-sha256.txt"
+in_c portal bash -c 'tail -n 50 /var/lib/northstar-report/report.log 2>/dev/null' > "$D/report-log-tail.txt"
+D=$S/ns-ws; mkdir -p "$D"
+sudo cat /etc/netns/ws/resolv.conf > "$D/resolv.conf" 2>/dev/null
+for q in portal.lab.test www.lab.test; do echo "$q: $(sudo ip netns exec ws dig +short +time=2 +tries=1 $q | tr '\n' ' ')"; done > "$D/dns-answers.txt"
+for u in http://portal.lab.test/ http://www.lab.test/; do echo "== $u"; sudo ip netns exec ws curl -s -m 5 -D - -o "$W/page" "$u" | tr -d '\r' | grep -iv '^date:'; echo "page sha256 $(sha256sum < "$W/page" 2>/dev/null | cut -c1-64)"; done > "$D/http-seen.txt"
+sudo ip netns exec ws timeout 8 openssl s_client -connect 10.20.40.10:443 -servername portal.lab.test -CAfile "$LAB/pki/ca.crt" < /dev/null 2>/dev/null > "$W/tls.txt"
+{ openssl x509 -in "$W/tls.txt" -noout -subject -issuer -fingerprint -sha256 2>&1; grep -m1 'Verify return code' "$W/tls.txt"; } > "$D/tls-seen.txt"
 for h in $NSHOSTS; do
   D=$S/ns-$h; mkdir -p "$D"
   sudo ip -n "$h" -br addr > "$D/addr.txt"; sudo ip -n "$h" route > "$D/route.txt"

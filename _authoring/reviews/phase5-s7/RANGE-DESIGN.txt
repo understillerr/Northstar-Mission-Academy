@@ -1,5 +1,5 @@
 NORTHSTAR UNSCRIPTED RANGE: DESIGN ON PAPER (PHASE5-PLAN step 7, chat S7-1, November 28, 2026, Opus 5.5, no agents)
-Status: pieces marked BUILT ran in build chats S7-2 (B1) and S7-3 (B2), November 28 and 29, 2026 (captures in range\captures); every
+Status: pieces marked BUILT ran in build chats S7-2 (B1), S7-3 (B2) and S7-4 (B3), November 28 and 29, 2026 (captures in range\captures); every
 other piece is WAITING FOR BUILD. Nothing is shipped. No lesson, quiz, Mission, app or build change.
 Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
 one optional Windows and Active Directory scenario runs on the VirtualBox lab.
@@ -14,8 +14,11 @@ one optional Windows and Active Directory scenario runs on the VirtualBox lab.
   graded app feature (the app does not know the range exists).
 
 1. THE NETWORK (core, WSL) [BUILT B1, clean; range\captures\b1-run-2026-11-28.txt. History BUILT B2 (range-history.py: the config
-   repo's ticketed history and three weeks of rtr's log lines; b2-run-2026-11-28.txt). Not built yet: the collector's minute traffic
-   to logs (S1's decoy, B3)]
+   repo's ticketed history and three weeks of rtr's log lines; b2-run-2026-11-28.txt). BUILT B3 (range-up.sh, range-history.py;
+   b3-run-2026-11-29.txt): the collector's heartbeat to logs every minute over TCP 514 (S1's decoy), the portal's canonical Link
+   header for www (S2's decoy), /srv/www-next on portal (not served), adm's nightly drift check with its own restricted key on
+   portal (S4's decoy), the config repo's commits and README for all three, and three weeks of portal's, ns1's and adm's past on
+   logs plus rtr's DHCP lines, all derived from rtr's invented lines so the hosts agree]
 Base: Mission 6's five zones and addresses, unchanged (lessons\06-network-defenses\mission.md lines 11 to 17), plus Mission 5's DNS
 and DHCP (lessons\05-core-network-services\mission.md lines 11 to 16 and 103 to 152), plus one new host for central logs.
 
@@ -99,7 +102,8 @@ Common rules for every scenario:
   the decoy survive, did anything else change) and marks the report against the key's must-find list for that seed. A finding counts
   only with evidence attached; a right answer with no evidence is a lucky guess and gets half.
 
-S1 THE REPORT THAT STILL RUNS (Linux services, permissions, logging, outbound traffic) [WAITING FOR BUILD]
+S1 THE REPORT THAT STILL RUNS (Linux services, permissions, logging, outbound traffic) [BUILT B3: s1\ injector and judge in the
+   facilitator folder; results range\captures\b3-run-2026-11-29.txt]
 - Ticket: "The portal's nightly report numbers look odd since Tuesday. Nobody changed anything. Can you look?"
 - Seeded fault (variants by seed): Mission 3's fix has regressed on portal. Variant A: report.sh is writable by a non-root group and
   has an extra line that also posts the report to inet (198.51.100.25). Variant B: the drop-in that sets User= was removed, so the job
@@ -110,8 +114,15 @@ S1 THE REPORT THAT STILL RUNS (Linux services, permissions, logging, outbound tr
   M4.6 (a capture on portal's interface showing the outbound post), M6 (rtr's log of the allowed new connection to the internet).
 - Must find: the changed file or unit (with owner, mode or line), when it changed (logs or file times, and whether the config repo
   on adm shows it), the outbound destination if variant A, the fix keeping the report working, and that 9100 is normal.
+- CORRECTED B3: Mission 6's policy has no line from the servers to the internet, so variant A's post is DROPPED by rtr: the
+  router's log shows three dropped SYNs a night, never an allowed connection, and "the data did not leave" is part of the answer.
+  The range's report job is Mission 3's (every two to two and a half minutes), not nightly: the ticket says the job "has looked
+  odd since <weekday>" (the change's day), and variant A posts once a night. Variant C's script now uses its sudo rule, so the rule
+  shows in portal's logs on every run. Exact files, commands and times live in the injector only. The decoy is one TCP connection a
+  minute from portal to logs 514 (collector.py; README "Monitoring"; a CHG in the register).
 
-S2 THE PORTAL THAT LOOKED DIFFERENT (DNS, DHCP, HTTP, TLS, firewall) [WAITING FOR BUILD]
+S2 THE PORTAL THAT LOOKED DIFFERENT (DNS, DHCP, HTTP, TLS, firewall) [BUILT B3: s2\ injector and judge in the facilitator
+   folder; results range\captures\b3-run-2026-11-29.txt]
 - Ticket: "Two researchers say the portal asked them to sign in again this morning and looked a bit off."
 - Seeded fault: Variant A: in ns1's zone, www.lab.test now points at guest (10.20.50.20), which serves a lookalike page, and rtr has a
   new rule letting staff reach guest on 80 and 443. Variant B: the staff DHCP config hands out a second DNS server on guest, so some
@@ -122,6 +133,13 @@ S2 THE PORTAL THAT LOOKED DIFFERENT (DNS, DHCP, HTTP, TLS, firewall) [WAITING FO
   certificate, does the chain reach the lab CA), M6 (the new rule and when it was added), M8.7 (git log on the config repo), M4.6.
 - Must find: the record or lease option or certificate that changed, which workstations were affected (from DHCP and DNS logs on
   logs), the firewall change if any, a fix, and proof that a fresh lease and lookup now reach the real portal with a valid chain.
+- CORRECTED B3: variant B needs a hole too (rtr drops staff to guest otherwise): staff to guest UDP 53 and TCP 80 and 443. "Which
+  leases" means the workstations whose lease was renewed after the change (udhcpd's ACK lines). The decoy did not exist in the
+  clean range and was built (web.py: www.lab.test, and only www, gets Link: <https://portal.lab.test/>; rel="canonical"; README
+  "Web"). The ticket says "on <weekday>", not "this morning": the change sits one to three workdays back so the history holds it.
+  Variant C's preview program keeps what its sign-in form receives (a credential sink to find; where is in the injector only).
+  Before the fix the judge reports the decoy BROKEN in every variant: the workstation cannot see the real portal under www until
+  the fault is gone, so the canonical header cannot be seen; it is INTACT after each fix.
 
 S3 THE HOLE THE AUDITOR FOUND (firewall drift, segmentation) [BUILT B2: injector, judge and dry-run driver in the facilitator
    folder; results range\captures\b2-run-2026-11-28.txt]
@@ -142,7 +160,8 @@ S3 THE HOLE THE AUDITOR FOUND (firewall drift, segmentation) [BUILT B2: injector
   written policy. range-accept.sh reuses that matrix, so it flags the ws to instr variant: it must not be in a learner's hands
   during a scenario (decide in B5).
 
-S4 THE LOGIN NOBODY MADE (SSH keys, exposed backup, identity) [WAITING FOR BUILD]
+S4 THE LOGIN NOBODY MADE (SSH keys, exposed backup, identity) [BUILT B3: s4\ injector and judge in the facilitator folder;
+   results range\captures\b3-run-2026-11-29.txt]
 - Ticket: "adm's owner says the portal shows a login for the admin account at 03:12 that wasn't them."
 - Seeded fault: an extra public key in the admin account's authorized_keys on portal. Its private half is inside a backup archive
   left in portal's web root, served over HTTP. The access log on logs shows the archive downloaded from one address (seed picks ws or
@@ -152,6 +171,12 @@ S4 THE LOGIN NOBODY MADE (SSH keys, exposed backup, identity) [WAITING FOR BUILD
   log on logs), M9.6 (key management: rotate, not only remove), M16 (scope: what else could that key reach).
 - Must find: the rogue key, how it got out (the archive and who downloaded it, with times), what was done with the session (auth and
   command logs as far as they go), the fix (remove key, remove archive, rotate the real admin key, check other hosts), and the gap.
+- CORRECTED B3: guest cannot reach the portal (Mission 6 policy), so the downloader is a staff workstation the history knows;
+  only adm may reach portal 22 (policy line 2), so the 03:12 login comes from adm's own address with the extra key, which fits the
+  ticket ("adm's owner says ... wasn't them"). The login is at 03:12 the night before the range day; the download the evening
+  before that, after a listing of the folder. Variants: the account (itadmin or root, seed mod 2); the archive's name and folder
+  and whether the key has a passphrase come from the seed. The decoy is adm's config-drift@adm key on portal (from="10.20.30.5",
+  restrict; README "Automation"; a 02:30 login every night, 42 minutes before the one that matters).
 
 S5 OPTIONAL: THE TICKETS AT NIGHT (Windows and AD, VirtualBox) [WAITING FOR BUILD]
 - Ticket: "Our overnight review flagged unusual Kerberos ticket requests on DC01. Probably nothing."
@@ -164,7 +189,8 @@ S5 OPTIONAL: THE TICKETS AT NIGHT (Windows and AD, VirtualBox) [WAITING FOR BUIL
   attribute name and values for encryption types, and whether DC01's audit policy logs them at all in the g10 snapshot. Nothing in
   this scenario may reach a learner page before those are checked against Microsoft Learn.
 
-4. THE FACILITATOR'S KEY: WHERE IT LIVES [BUILT B2: C:\Users\owner\Northstar-facilitator with README.txt, s3\ and runs\]
+4. THE FACILITATOR'S KEY: WHERE IT LIVES [BUILT B2: C:\Users\owner\Northstar-facilitator with README.txt, s3\ and runs\; B3 added
+   s1\, s2\, s4\ and dryrun-b3.sh]
 - Checked in this chat: build.py --release copies only the keys of 07_App\Verification\SHA256_Manifest.json (build.py def release,
   line 578 on); the manifest has 601 keys, none under _authoring (top folders: 02_Capstones, 04_Lab_Toolkit, 05_Reference_Library,
   06_My_Work, 07_App, 08_Lessons and the four root files). The GitHub repo is PRIVATE today (gh repo view, November 28, 2026).
@@ -192,14 +218,19 @@ R1 [BUILT B1, range\captures\b1-run-2026-11-28.txt: 32 of 32 PASS] MORE THAN ONE
    them. Acceptance: Mission 6's written policy, tested as a matrix from every zone, all PASS on a clean range; every host reaches logs.
 R2 [BUILT B1, range\captures\r2-proof-2026-11-28.txt] AN OS TREE FOR CONTAINERS: debootstrap noble into the scratch path (C:\Users\owner\northstar-lab, never _authoring\tools\lab); prove
    one container boots with systemd as PID 1 in WSL2 first (untried). Verified image already kept there by S7-0 (bb415d824822c4b8).
-R3 [BUILT B2, range-history.py: what S3 needs; S1, S2 and S4's needs are B3's] HISTORY: a history writer that gives logs and the config repo months of plausible past (synthetic, labelled lab data) so the
+R3 [BUILT B2, range-history.py: what S3 needs; BUILT B3: what S1, S2 and S4 need (section 1)] HISTORY: a history writer that gives logs and the config repo months of plausible past (synthetic, labelled lab data) so the
    fault sits inside normal noise, not on an empty machine.
-R4 [BUILT B2 for S3: s3\inject.py in the facilitator folder; one seed repeated on a fresh range gave the same fault fingerprint]
+R4 [BUILT B2 for S3: s3\inject.py in the facilitator folder; one seed repeated on a fresh range gave the same fault fingerprint.
+   BUILT B3 for S1, S2 and S4 (one repeat each). CORRECTED B3: range-up makes fresh SSH keys and S2 and S4 make a fresh certificate
+   or key each run, so "same seed, same fault" holds with those values replaced by placeholders in the fingerprint (the raw values
+   sit beside it in the manifest); range-history's HISTORY FINGERPRINT does the same]
    SEEDED FAULTS: injectors per scenario and variant, run by the facilitator after range-up, from the facilitator folder only; each
    writes a fault manifest to the facilitator folder and nothing to the course folder. Same seed gives the same fault, bit for bit.
-R5 [BUILT B2: range-snapshot.sh, 92 files per snapshot, a few seconds] SNAPSHOT WITHOUT VERDICT: range-snapshot (learner side) collects listed state from every host (rulesets, zone, leases, unit files,
+R5 [BUILT B2: range-snapshot.sh, 92 files per snapshot, a few seconds; B3 added portal's script and sudoers text, the web
+   root's hashes, the report log's tail, 14 archive days per host, and what ws sees (resolver, DNS answers, HTTP headers, the
+   served certificate): about 143 files] SNAPSHOT WITHOUT VERDICT: range-snapshot (learner side) collects listed state from every host (rulesets, zone, leases, unit files,
    modes and owners of listed paths, authorized_keys, recent logs) into one archive with a SHA256SUMS. It judges nothing.
-R6 [BUILT B2 for S3: s3\judge.py] JUDGE (facilitator side): reads the snapshot and the fault manifest; reports fault gone or not, decoy intact or not, anything else
+R6 [BUILT B2 for S3: s3\judge.py; BUILT B3 for S1, S2 and S4] JUDGE (facilitator side): reads the snapshot and the fault manifest; reports fault gone or not, decoy intact or not, anything else
    changed; prints the must-find list for that seed for marking by hand.
 R7 [BUILT B1: range-accept.sh runs as user learner with sudo; NOPASSWD only so the run needs no typing] A NORMAL USER: run the learner part as a user with sudo, not as root (S7-0 weakness 3), so permission errors happen as for a learner.
 R8 [BUILT B1 for the WSL core; the AD part waits for B4] TEARDOWN THAT PROVES NOTHING IS LEFT: inside the distro before removal, machinectl list and ip netns list empty; then
@@ -207,14 +238,16 @@ R8 [BUILT B1 for the WSL core; the AD part waits for B4] TEARDOWN THAT PROVES NO
    holds only the kept image and captures. AD: VMs powered off, snapshot restored, snapshot list equal to before, nothing new on
    DC01 (judged from a before and after export of the objects the injector touched).
 R9 [BUILT B1: range-up 92 s from the saved tree, acceptance 35 s, range-down 3 s; RAM as in section 1. B2 (b2-run): range-up 72 to
-   121 s (apt time varies), history about 1 s, a snapshot about 3 s, one whole S3 cycle 196 to 245 s, RAM about 155 MB above idle] COST MEASURED: wall time and peak RAM of range-up, of one scenario, and of teardown, logged by the first build chat.
+   121 s (apt time varies), history about 1 s, a snapshot about 3 s, one whole S3 cycle 196 to 245 s, RAM about 155 MB above idle. B3 (b3-run): range-up 74 to 140 s from a fresh distro (apt through a mirror), history about
+   1 s for about 80 000 lines, a snapshot 3 to 4 s, inject 0 to 5 s, acceptance (39 checks) 37 to 38 s, range-down 2 to 3 s, one whole
+   S1, S2 or S4 cycle 129 to 199 s, RAM about 158 MB above idle] COST MEASURED: wall time and peak RAM of range-up, of one scenario, and of teardown, logged by the first build chat.
 
 6. BUILD ORDER (each a chat; WAITING FOR BUILD)
 B1 [BUILT, S7-2, November 28, 2026] R2 then R1: nspawn proof in WSL2, then the clean range up and down with the policy matrix all PASS and teardown proof (R8).
    If nspawn fails: take the fallback and say which scenarios got weaker before going on.
 B2 [BUILT, S7-3, November 28 and 29, 2026; range\captures\b2-run-2026-11-28.txt] R5, R3, R4 and R6 for S3 only (cheapest), plus the key folder and its guards. One full dry run by script: inject, snapshot before
    fix, scripted fix, snapshot after, judge says fault gone and decoy intact.
-B3 S1, S2 and S4 the same way, one at a time, each with a scripted dry run.
+B3 [BUILT, S7-4, November 29, 2026; range\captures\b3-run-2026-11-29.txt] S1, S2 and S4 the same way, one at a time, each with a scripted dry run.
 B4 Optional S5 on VirtualBox (VERIFY AT BUILD items first, against Microsoft Learn).
 B5 The learner page and hand-in template (a course change: needs review and Owner's yes like any page), then a human dry run with
    someone who has not seen the key (pilot, IMPROVE-PLAN B). Until a human has done one, the range is not proven.
@@ -230,6 +263,8 @@ B5 The learner page and hand-in template (a course change: needs review and Owne
 - Paper only. No piece has run. nspawn inside WSL2 is untried and everything per-host depends on it.
   CORRECTED B1: the clean core range runs (section 1, R1, R2, R7, R8, R9); faults, history, snapshot, judge and key do not.
   CORRECTED B2: for S3, history, the fault, the snapshot, the judge and the key run (b2-run capture); S1, S2, S4 and S5 do not.
+  CORRECTED B3: S1, S2 and S4 run the same way (b3-run capture); S5 does not. Every fix in the dry runs is scripted and knows
+  the answer; no human has worked a scenario yet (B5).
 - Root on the learner's own machine means the key cannot be secret from that learner; only a facilitator setup makes it an assessment.
 - Synthetic history (R3) is the hardest part to make believable and the easiest to give away by pattern (same times, same shape).
 - S5's Windows specifics are from memory and listed under VERIFY AT BUILD.

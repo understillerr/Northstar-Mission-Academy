@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Northstar range, build B1: the CLEAN range up (RANGE-DESIGN.txt section 1). No fault, no history.
 # Build B2 added fixed MAC addresses only (see mac() below); history is range-history.py, run after this.
+# Build B3 added what scenarios S1, S2 and S4 need in a CLEAN range (no fault): logs also listens on TCP 514; the
+# portal's collector sends its documented heartbeat to logs every minute; the portal web answers www.lab.test with
+# one extra canonical Link header; /srv/www-next on portal holds the next design's preview (not served); adm runs a
+# documented nightly drift check with its own restricted SSH key on portal; the config repo holds all of it.
 # Run as root inside the throwaway WSL distro only (it refuses without the marker the runner writes):
 #   bash range-up.sh COURSE_FOLDER OUTDIR [TREE.tar.gz]
 # Hosts: rtr, adm, ns1, portal, db and logs are systemd-nspawn containers (own files, accounts,
@@ -30,7 +34,9 @@ echo "guards ok on $(hostname), $(grep PRETTY /etc/os-release)"
 
 sec "PACKAGES IN THE DISTRO"
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq; apt-get install -y -qq systemd-container debootstrap busybox bind9-dnsutils openssl curl > "$OUT/apt-range.txt" 2>&1; echo "apt exit $?"
+# build B3: skip apt when every package is already there (a hung mirror once stalled a dry run for six minutes)
+if dpkg-query -W systemd-container debootstrap busybox bind9-dnsutils openssl curl > /dev/null 2>&1; then echo "packages present, apt skipped"
+else apt-get update -qq; apt-get install -y -qq systemd-container debootstrap busybox bind9-dnsutils openssl curl > "$OUT/apt-range.txt" 2>&1; echo "apt exit $?"; fi
 dpkg-query -W systemd-container busybox bind9-dnsutils openssl curl
 
 sec "OS TREE"
@@ -191,6 +197,9 @@ cat > "$R/etc/rsyslog.d/10-northstar-receiver.conf" <<'RCV'
 # Northstar central log host: receive syslog over UDP 514, one file per sending address.
 module(load="imudp")
 input(type="imudp" address="10.20.40.30" port="514" ruleset="remote")
+# TCP 514 too (build B3): the portal collector's heartbeat comes over TCP, one connection a minute.
+module(load="imtcp")
+input(type="imtcp" address="10.20.40.30" port="514" ruleset="remote")
 template(name="perhost" type="string" string="/var/log/remote/%fromhost-ip%.log")
 ruleset(name="remote") { action(type="omfile" dynaFile="perhost") }
 RCV
@@ -232,38 +241,96 @@ WantedBy=multi-user.target"
 R=$H/portal/root; mkdir -p "$R/srv/www" "$R/etc/ssl/northstar"
 printf '<h1>Northstar Research portal</h1>\n' > "$R/srv/www/index.html"
 cp "$P/portal.crt" "$P/portal.key" "$P/ca.crt" "$R/etc/ssl/northstar/"; chmod 600 "$R/etc/ssl/northstar/portal.key"
-cat > "$R/usr/local/lib/northstar/tls-web.py" <<'PY'
-# Northstar portal HTTPS on 443 with the lab CA's certificate (range build B1).
-import functools, http.server, ssl
-h = functools.partial(http.server.SimpleHTTPRequestHandler, directory='/srv/www')
-s = http.server.ThreadingHTTPServer(('10.20.40.10', 443), h)
-c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-c.load_cert_chain('/etc/ssl/northstar/portal.crt', '/etc/ssl/northstar/portal.key')
-s.socket = c.wrap_socket(s.socket, server_side=True)
+cat > "$R/usr/local/lib/northstar/web.py" <<'PY'
+# Northstar portal web (range build B3): serves /srv/www on port 80, or on 443 with the lab CA's certificate.
+# www.lab.test is a CNAME of portal.lab.test (Mission 5). Requests that name www.lab.test get one extra header,
+# Link: <https://portal.lab.test/>; rel="canonical", so bookmarks and search settle on one name (config repo README).
+# Access lines go to the journal (and so to syslog and logs) in http.server's own format.
+import functools, http.server, ssl, sys
+port = int(sys.argv[1])
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def end_headers(self):
+        if self.headers.get('Host', '').split(':')[0].lower().rstrip('.') == 'www.lab.test':
+            self.send_header('Link', '<https://portal.lab.test/>; rel="canonical"')
+        super().end_headers()
+
+
+s = http.server.ThreadingHTTPServer(('10.20.40.10', port), functools.partial(Handler, directory='/srv/www'))
+if port == 443:
+    c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    c.load_cert_chain('/etc/ssl/northstar/portal.crt', '/etc/ssl/northstar/portal.key')
+    s.socket = c.wrap_socket(s.socket, server_side=True)
 s.serve_forever()
+PY
+cat > "$R/usr/local/lib/northstar/collector.py" <<'PY'
+# Northstar data collector on 9100 (as Mission 6), range build B3. The instrument connects to send its data.
+# Documented heartbeat (config repo README, "Monitoring"): every 60 s the collector opens one TCP connection to the
+# central log host logs (10.20.40.30, port 514) and sends one syslog line with its counters, so a stalled collector
+# shows up on logs as missing lines. Regular minute traffic from portal to logs is this heartbeat.
+import os, socket, threading, time
+LISTEN, LOGHOST, EVERY = ('10.20.40.10', 9100), ('10.20.40.30', 514), 60
+seen = {'connections': 0}
+
+
+def serve():
+    s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(LISTEN); s.listen(16)
+    while True:
+        c, _a = s.accept()
+        seen['connections'] += 1
+        try:
+            c.sendall(b'collector ready\n')
+        finally:
+            c.close()
+
+
+threading.Thread(target=serve, daemon=True).start()
+while True:
+    now = time.time()
+    stamp = time.strftime('%b %e %H:%M:%S', time.localtime(now))   # classic syslog (RFC 3164): logs files it as tag[pid]: message
+    line = '<134>%s portal northstar-collector[%d]: heartbeat interval=%ds connections=%d\n' % (stamp, os.getpid(), EVERY, seen['connections'])
+    try:
+        with socket.create_connection(LOGHOST, timeout=5) as k:
+            k.sendall(line.encode())
+    except OSError as e:
+        print('heartbeat to logs failed: %s' % e, flush=True)
+    time.sleep(EVERY - (time.time() - now))
 PY
 unit portal portal-web.service "[Unit]
 Description=Northstar portal web on 80 (access log to the journal and syslog)
 [Service]
-ExecStart=/usr/bin/python3 -m http.server 80 --bind 10.20.40.10 --directory /srv/www
+ExecStart=/usr/bin/python3 /usr/local/lib/northstar/web.py 80
 Restart=on-failure
 [Install]
 WantedBy=multi-user.target"
 unit portal portal-tls.service "[Unit]
 Description=Northstar portal web on 443 (lab CA certificate)
 [Service]
-ExecStart=/usr/bin/python3 /usr/local/lib/northstar/tls-web.py
+ExecStart=/usr/bin/python3 /usr/local/lib/northstar/web.py 443
 Restart=on-failure
 [Install]
 WantedBy=multi-user.target"
 unit portal northstar-collector.service "[Unit]
-Description=Northstar data collector on 9100 (as Mission 6)
+Description=Northstar data collector on 9100 (as Mission 6); heartbeat to logs every minute (README, Monitoring)
 [Service]
-ExecStart=/usr/bin/python3 /usr/local/lib/northstar/listen.py 10.20.40.10 9100 \"collector ready\"
+ExecStart=/usr/bin/python3 /usr/local/lib/northstar/collector.py
 Restart=on-failure
 [Install]
 WantedBy=multi-user.target"
 mkdir -p "$R/root/m3"; cp "$LAB"/m3/*.sh "$R/root/m3/"
+# The next portal design (build B3): a preview with a sign-in form, kept on portal, NOT served by anything.
+mkdir -p "$R/srv/www-next"
+cat > "$R/srv/www-next/index.html" <<'HTML'
+<!doctype html>
+<html><head><title>Northstar Research portal</title><style>body{font-family:sans-serif;max-width:28em;margin:3em auto}</style></head>
+<body><h1>Northstar Research portal</h1>
+<p>Your session has ended. Please sign in again.</p>
+<form method="post" action="/signin"><p><label>User name <input name="user"></label></p>
+<p><label>Password <input name="password" type="password"></label></p><p><button>Sign in</button></p></form>
+</body></html>
+HTML
+printf 'Preview of the next portal design (sign-in page), from the design agency. Not served: the live site is /srv/www.\n' > "$R/srv/www-next/README.txt"
 
 # adm: the IT admin's account and SSH key; portal trusts that key for the same account.
 chroot "$H/adm/root" useradd -m -s /bin/bash -c "Northstar IT admin" itadmin
@@ -273,6 +340,32 @@ install -d -m 700 "$H/portal/root/home/itadmin/.ssh"
 cp "$H/adm/root/home/itadmin/.ssh/id_ed25519.pub" "$H/portal/root/home/itadmin/.ssh/authorized_keys"
 chmod 600 "$H/portal/root/home/itadmin/.ssh/authorized_keys"; chroot "$H/portal/root" chown -R itadmin:itadmin /home/itadmin/.ssh
 echo "itadmin key: $(cut -d' ' -f1,3 "$H/adm/root/home/itadmin/.ssh/id_ed25519.pub") $(ssh-keygen -lf "$H/adm/root/home/itadmin/.ssh/id_ed25519.pub" | cut -d' ' -f2)"
+# Build B3: the documented automation key. adm's nightly drift check logs in to portal as itadmin with its own key,
+# which portal accepts only from adm's address and with no terminal or forwarding (restrict). README, "Automation".
+chroot "$H/adm/root" su - itadmin -c "ssh-keygen -q -t ed25519 -N '' -C config-drift@adm -f ~/.ssh/config_drift"
+printf 'from="10.20.30.5",restrict %s automation: nightly config drift check from adm (README)\n' "$(cut -d' ' -f1,2 "$H/adm/root/home/itadmin/.ssh/config_drift.pub")" >> "$H/portal/root/home/itadmin/.ssh/authorized_keys"
+chroot "$H/portal/root" chown itadmin:itadmin /home/itadmin/.ssh/authorized_keys
+cat > "$H/adm/root/usr/local/bin/config-drift" <<'SH'
+#!/bin/sh
+# Nightly config drift check (automation, config repo README): read the portal's unit files over SSH with the
+# restricted automation key and compare them with the approved copies in the config repo. Result to syslog.
+R=/srv/northstar-config/portal
+U="portal-web.service portal-tls.service northstar-collector.service northstar-report.service northstar-report.timer"
+got=$(ssh -i /home/itadmin/.ssh/config_drift -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 itadmin@10.20.40.10 "cd /etc/systemd/system && sha256sum $U") || { logger -t config-drift "portal: cannot connect"; exit 1; }
+want=$(cd "$R" && sha256sum $U)
+if [ "$got" = "$want" ]; then logger -t config-drift "portal: unit files match the config repo"; else logger -t config-drift "portal: DRIFT in unit files"; echo "$got" | logger -t config-drift; exit 2; fi
+SH
+chmod 755 "$H/adm/root/usr/local/bin/config-drift"
+unit adm config-drift.service "[Unit]
+Description=Nightly config drift check of portal (automation, config repo README)
+[Service]
+Type=oneshot
+User=itadmin
+ExecStart=/usr/local/bin/config-drift"
+rm -f "$H/adm/root/etc/systemd/system/multi-user.target.wants/config-drift.service"
+printf '[Unit]\nDescription=Nightly config drift check of portal\n[Timer]\nOnCalendar=*-*-* 02:30:00\n[Install]\nWantedBy=timers.target\n' > "$H/adm/root/etc/systemd/system/config-drift.timer"
+mkdir -p "$H/adm/root/etc/systemd/system/timers.target.wants"; ln -sf /etc/systemd/system/config-drift.timer "$H/adm/root/etc/systemd/system/timers.target.wants/config-drift.timer"
+echo "automation key: $(ssh-keygen -lf "$H/adm/root/home/itadmin/.ssh/config_drift.pub" | cut -d' ' -f2); portal itadmin authorized_keys: $(wc -l < "$H/portal/root/home/itadmin/.ssh/authorized_keys") keys"
 
 sec "BOOT THE CONTAINERS (each inside its own network namespace)"
 s=$(date +%s)
@@ -331,6 +424,8 @@ cp "$H/ns1/root/etc/northstar/lab-zone.json" "$G/ns1/"
 cp "$H"/portal/root/etc/systemd/system/portal-*.service "$H/portal/root/etc/systemd/system/northstar-collector.service" "$G/portal/"
 cp "$H"/portal/root/etc/systemd/system/northstar-report.* "$G/portal/" 2>/dev/null
 cp -r "$H/portal/root/etc/systemd/system/northstar-report.service.d" "$G/portal/" 2>/dev/null
+cp "$H/portal/root/home/itadmin/.ssh/authorized_keys" "$G/portal/authorized_keys.itadmin"
+mkdir -p "$G/adm"; cp "$H/adm/root/usr/local/bin/config-drift" "$H"/adm/root/etc/systemd/system/config-drift.* "$G/adm/"
 chroot "$H/adm/root" chown -R itadmin:itadmin /srv/northstar-config
 chroot "$H/adm/root" su - itadmin -c "cd /srv/northstar-config && git init -q -b main && git add -A && git -c user.name='Northstar IT' -c user.email=it@lab.test commit -q -m 'Clean range baseline (build B1)' && git log --oneline && git ls-files | wc -l"
 

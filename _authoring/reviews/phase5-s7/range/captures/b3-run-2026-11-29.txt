@@ -1,0 +1,96 @@
+FINAL RUN
+Northstar range build B3: scripted dry run of S1, S2 and S4 (and one S3 run as a regression check) on a freshly imported distro, 2026-11-29T08:46:33Z (results only; the full log stays with the facilitator).
+learner-side scripts (sha256 first 16): range-up 2deaab19c2b93c07, range-history 7ca4cf6566236b16, range-snapshot d9d2d45c21e8766f, range-accept 2d4818fe9f81e227, range-down 83f28d3e7bac2e95
+run 1 (S1): range-up exit 0 (140 s); history exit 0 (1 s); baseline snapshot (4 s); inject exit 0 (0 s); live probe before the fix: FAULT LIVE
+run 1 (S1): judge before the fix: fault PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 1 (S1): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 38 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 195 s; lowest MemAvailable so far 15036 MB (idle 15154 MB)
+run 2 (S1): range-up exit 0 (80 s); history exit 0 (1 s); baseline snapshot (3 s); inject exit 0 (0 s); live probe before the fix: FAULT LIVE
+run 2 (S1): judge before the fix: fault PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 2 (S1): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 37 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 134 s; lowest MemAvailable so far 15036 MB (idle 15154 MB)
+run 3 (S1): range-up exit 0 (89 s); history exit 0 (1 s); baseline snapshot (3 s); inject exit 0 (1 s); live probe before the fix: FAULT LIVE
+run 3 (S1): judge before the fix: fault PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 3 (S1): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 37 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 143 s; lowest MemAvailable so far 15036 MB (idle 15154 MB)
+run 4 (S2): range-up exit 0 (85 s); history exit 0 (0 s); baseline snapshot (4 s); inject exit 0 (2 s); live probe before the fix: FAULT LIVE
+run 4 (S2): judge before the fix: fault PRESENT / decoy BROKEN / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 4 (S2): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 38 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 141 s; lowest MemAvailable so far 15036 MB (idle 15154 MB)
+run 5 (S2): range-up exit 0 (101 s); history exit 0 (1 s); baseline snapshot (3 s); inject exit 0 (5 s); live probe before the fix: FAULT LIVE
+run 5 (S2): judge before the fix: fault PRESENT / decoy BROKEN / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 5 (S2): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 38 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 162 s; lowest MemAvailable so far 15036 MB (idle 15154 MB)
+run 6 (S2): range-up exit 0 (74 s); history exit 0 (0 s); baseline snapshot (4 s); inject exit 0 (3 s); live probe before the fix: FAULT LIVE
+run 6 (S2): judge before the fix: fault PRESENT / decoy BROKEN / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 6 (S2): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 37 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 133 s; lowest MemAvailable so far 15036 MB (idle 15154 MB)
+run 7 (S4): range-up exit 0 (118 s); history exit 0 (1 s); baseline snapshot (3 s); inject exit 0 (0 s); live probe before the fix: FAULT LIVE
+run 7 (S4): judge before the fix: fault PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 7 (S4): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 38 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 173 s; lowest MemAvailable so far 15036 MB (idle 15154 MB)
+run 8 (S4): range-up exit 0 (89 s); history exit 0 (0 s); baseline snapshot (4 s); inject exit 0 (0 s); live probe before the fix: FAULT LIVE
+run 8 (S4): judge before the fix: fault PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 8 (S4): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 38 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 144 s; lowest MemAvailable so far 15036 MB (idle 15154 MB)
+run 9 (S3): range-up exit 0 (120 s); history exit 0 (0 s); baseline snapshot (4 s); inject exit 0 (0 s); live probe before the fix: FAULT LIVE
+run 9 (S3): judge before the fix: fault PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 9 (S3): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 37 s); range-down exit 0 (3 s), TEARDOWN INSIDE: CLEAN; run total 177 s; lowest MemAvailable so far 15036 MB (idle 15154 MB)
+run 10 (S1): range-up exit 0 (89 s); history exit 0 (1 s); baseline snapshot (3 s); inject exit 0 (1 s); live probe before the fix: FAULT LIVE
+run 10 (S1): judge before the fix: fault PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 10 (S1): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 37 s); range-down exit 0 (3 s), TEARDOWN INSIDE: CLEAN; run total 144 s; lowest MemAvailable so far 15036 MB (idle 15154 MB)
+run 11 (S2): range-up exit 0 (113 s); history exit 0 (1 s); baseline snapshot (3 s); inject exit 0 (5 s); live probe before the fix: FAULT LIVE
+run 11 (S2): judge before the fix: fault PRESENT / decoy BROKEN / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 11 (S2): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 38 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 174 s; lowest MemAvailable so far 15036 MB (idle 15154 MB)
+run 12 (S4): range-up exit 0 (74 s); history exit 0 (1 s); baseline snapshot (3 s); inject exit 0 (1 s); live probe before the fix: FAULT LIVE
+run 12 (S4): judge before the fix: fault PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 12 (S4): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 37 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 129 s; lowest MemAvailable so far 15036 MB (idle 15154 MB)
+repeat on a fresh range (s4): fault fingerprints EQUAL, history fingerprints DIFFER (fresh key and certificate material replaced by placeholders, as the manifests and range-history say)
+repeat on a fresh range (s2): fault fingerprints DIFFER, history fingerprints DIFFER (fresh key and certificate material replaced by placeholders, as the manifests and range-history say)
+repeat on a fresh range (s1): fault fingerprints DIFFER, history fingerprints DIFFER (fresh key and certificate material replaced by placeholders, as the manifests and range-history say)
+memory (WSL VM MemAvailable, every 2 s): idle 15154 MB, lowest 15036 MB, after the last range-down 15272 MB
+DRY RUN B3: NOT AS EXPECTED (see the full log)
+
+REPEAT RUN (after the fingerprint fix described below)
+Northstar range build B3: scripted dry run of S1, S2 and S4 (and one S3 run as a regression check) on a freshly imported distro, 2026-11-29T09:19:53Z (results only; the full log stays with the facilitator).
+learner-side scripts (sha256 first 16): range-up 2deaab19c2b93c07, range-history fdebb68800cb2f7f, range-snapshot d9d2d45c21e8766f, range-accept 2d4818fe9f81e227, range-down 83f28d3e7bac2e95
+run 1 (S1): range-up exit 0 (115 s); history exit 0 (1 s); baseline snapshot (3 s); inject exit 0 (1 s); live probe before the fix: FAULT LIVE
+run 1 (S1): judge before the fix: fault PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 1 (S1): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 38 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 170 s; lowest MemAvailable so far 15003 MB (idle 15161 MB)
+run 2 (S1): range-up exit 0 (125 s); history exit 0 (1 s); baseline snapshot (3 s); inject exit 0 (1 s); live probe before the fix: FAULT LIVE
+run 2 (S1): judge before the fix: fault PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 2 (S1): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 37 s); range-down exit 0 (3 s), TEARDOWN INSIDE: CLEAN; run total 180 s; lowest MemAvailable so far 15003 MB (idle 15161 MB)
+run 3 (S2): range-up exit 0 (100 s); history exit 0 (1 s); baseline snapshot (3 s); inject exit 0 (5 s); live probe before the fix: FAULT LIVE
+run 3 (S2): judge before the fix: fault PRESENT / decoy BROKEN / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 3 (S2): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 37 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 161 s; lowest MemAvailable so far 15003 MB (idle 15161 MB)
+run 4 (S2): range-up exit 0 (105 s); history exit 0 (1 s); baseline snapshot (3 s); inject exit 0 (5 s); live probe before the fix: FAULT LIVE
+run 4 (S2): judge before the fix: fault PRESENT / decoy BROKEN / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 4 (S2): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 38 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 166 s; lowest MemAvailable so far 15003 MB (idle 15161 MB)
+run 5 (S4): range-up exit 0 (98 s); history exit 0 (1 s); baseline snapshot (4 s); inject exit 0 (0 s); live probe before the fix: FAULT LIVE
+run 5 (S4): judge before the fix: fault PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 5 (S4): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 38 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 154 s; lowest MemAvailable so far 15003 MB (idle 15161 MB)
+run 6 (S4): range-up exit 0 (93 s); history exit 0 (0 s); baseline snapshot (4 s); inject exit 0 (0 s); live probe before the fix: FAULT LIVE
+run 6 (S4): judge before the fix: fault PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+run 6 (S4): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 37 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 148 s; lowest MemAvailable so far 15003 MB (idle 15161 MB)
+repeat on a fresh range (s4): fault fingerprints EQUAL, history fingerprints EQUAL (fresh key and certificate material replaced by placeholders, as the manifests and range-history say)
+repeat on a fresh range (s2): fault fingerprints EQUAL, history fingerprints EQUAL (fresh key and certificate material replaced by placeholders, as the manifests and range-history say)
+repeat on a fresh range (s1): fault fingerprints EQUAL, history fingerprints EQUAL (fresh key and certificate material replaced by placeholders, as the manifests and range-history say)
+memory (WSL VM MemAvailable, every 2 s): idle 15161 MB, lowest 15003 MB, after the last range-down 15275 MB
+DRY RUN B3: ALL RUNS AS EXPECTED
+
+ADDED BY CHAT S7-4 AFTER THE RUNS (November 29, 2026, Phoenix):
+- Two runs on freshly imported distros, results above as the driver wrote them: FINAL (01:46 to 02:18 Phoenix) one run per variant
+  (S1 three, S2 three, S4 two), one S3 run as a regression check of B3's learner side, and one repeat each of S1, S2 and S4; REPEAT
+  (02:19 to 02:36) the same three seeds twice each, after the fix below.
+- FINAL said "NOT AS EXPECTED" for one reason only: its same-seed check. Every other condition held in all twelve runs (fault live
+  before the fix and gone after, judge PRESENT then clean, decoy intact after the fix, nothing else changed, 39 of 39 acceptance,
+  teardown clean). The fingerprints still carried range-up's fresh SSH key material in two places: git's "index" lines (blob hashes) in
+  the config repo patch that range-history hashes, and the raw hashes of portal's archive files in the S1 and S2 fault sections. The
+  archive parts of the history fingerprints were already equal (also across the two runs). Fixed (range-history drops git's index lines;
+  the S1 and S2 injectors hash archives with that material replaced, as S4's did), then REPEAT: every repeat EQUAL, ALL RUNS AS EXPECTED.
+  S4's fault fingerprint was equal in all three of its runs over both distros.
+- "decoy BROKEN" before the fix in S2 is the fault hiding the decoy, not the injector touching it: in every S2 variant the workstation
+  no longer reaches the real portal under www until the fix, so the canonical header cannot be seen; after each fix it is INTACT.
+- The network: Canonical's archive and security servers stopped answering HTTP from this PC during the build (TCP connected, no reply;
+  checked from Windows and from WSL). The launcher outside the course folder pointed each throwaway distro's apt at mirror.arizona.edu
+  over IPv4 (same Ubuntu archive). range-up now skips apt when its packages are present (not the case on a fresh distro).
+- R8 outside the distro: after each run the launcher's wsl --terminate and --unregister left no disk folder and wsl -l -v byte-identical
+  to the list taken before the import ("WSL LIST IDENTICAL"); no wsl.exe left running; no course file newer than a stamp taken before
+  each run except range-history.py, changed by this chat between the two runs (find with git's store, backups and _to_delete pruned).
+- Before these runs: five development attempts (dev0 formats, dev1 the grown clean range, dev2 to dev4 the injectors and judges).
+  dev2's third run broke because this chat edited range-up.sh while bash was reading it; dev3 found the S4 probe looked in adm's /tmp,
+  which nspawn mounts as the container's own tmpfs; one launch was started on top of a running one and stopped by the driver's own
+  guards. Each fix is in the scripts these runs used.
+- Learner side here, key side in C:\Users\owner\Northstar-facilitator (outside this folder and its git repo).
