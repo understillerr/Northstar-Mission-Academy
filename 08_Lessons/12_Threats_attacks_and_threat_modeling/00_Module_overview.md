@@ -13,6 +13,7 @@ Part: Core security · Level: Beginner to intermediate
 7. [Lesson 12.7: Attack frameworks: kill chain and ATT&CK](12-07_attack-frameworks.md)
 8. [Lesson 12.8: Threat modeling](12-08_threat-modeling.md)
 9. [Lesson 12.9: Designing controls that work](12-09_control-design.md)
+10. [Lesson 12.10: Threat actors and vectors](12-10_threat-actors-and-vectors.md)
 
 ## Mission 12
 

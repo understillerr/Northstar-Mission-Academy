@@ -1439,6 +1439,19 @@
      ],
      "number": "12.9",
      "file_id": "12-09"
+    },
+    {
+     "slug": "threat-actors-and-vectors",
+     "title": "Threat actors and vectors",
+     "cards": [],
+     "new": [
+      "Threat actors, motivations and attributes",
+      "Threat vectors and sources",
+      "Spyware, keyloggers, logic bombs and fileless malware"
+     ],
+     "uses": [],
+     "number": "12.10",
+     "file_id": "12-10"
     }
    ]
   },
@@ -2888,6 +2901,18 @@
      ],
      "number": "27.7",
      "file_id": "27-07"
+    },
+    {
+     "slug": "security-awareness-programs",
+     "title": "Security awareness programs",
+     "cards": [],
+     "new": [
+      "Training types, topics and delivery",
+      "Behavioral testing and effectiveness reporting"
+     ],
+     "uses": [],
+     "number": "27.8",
+     "file_id": "27-08"
     }
    ]
   },

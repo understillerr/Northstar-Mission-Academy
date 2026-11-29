@@ -1,0 +1,180 @@
+{
+ "lesson": "threat-actors-and-vectors",
+ "sections": {
+  "Threat actors, motivations and attributes": [
+   {
+    "type": "choice",
+    "prompt": "A group leaks a city council's emails to protest a new law and publicizes it. Which actor type and motivation fit best?",
+    "options": [
+     "Hacktivist, ideological or political",
+     "Organized crime, financial gain",
+     "State-sponsored, espionage",
+     "Unskilled attacker, notoriety"
+    ],
+    "answer": 0,
+    "explanation": "They act for a cause and publicize it; nothing suggests money or a government sponsor."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why might a highly sophisticated state group use a free, widely available tool?",
+    "options": [
+     "Custom tools are illegal for states",
+     "It still works and makes attribution harder",
+     "Free tools always evade antivirus",
+     "ATT&CK only tracks free tools"
+    ],
+    "answer": 1,
+    "explanation": "The Cyber Centre notes both reasons; a custom tool is a fingerprint."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which of these is NOT one of CompTIA's three attributes of actors?",
+    "options": [
+     "Internal or external",
+     "Resources or funding",
+     "Level of sophistication",
+     "Country of origin"
+    ],
+    "answer": 3,
+    "explanation": "The three are internal or external, resources or funding, and sophistication or capability."
+   }
+  ],
+  "Threat vectors and sources": [
+   {
+    "type": "choice",
+    "prompt": "What does 'persistent' add in 'advanced persistent threat'?",
+    "options": [
+     "It uses only one vector, repeatedly",
+     "It keeps access over a long period and adapts",
+     "It never uses malware at all",
+     "It always encrypts data for ransom"
+    ],
+    "answer": 1,
+    "explanation": "NIST SP 800-39: it pursues its objectives repeatedly over an extended period, adapting to defenders."
+   },
+   {
+    "type": "choice",
+    "prompt": "A clerk gets a Teams message from a colleague's real, phished account asking her to open an invoice. Which ATT&CK technique matches?",
+    "options": [
+     "T1566.001 Spearphishing Attachment",
+     "T1189 Drive-by Compromise",
+     "T1534 Internal Spearphishing",
+     "T1200 Hardware Additions"
+    ],
+    "answer": 2,
+    "explanation": "A message-based vector through a collaboration tool, from an account already inside."
+   },
+   {
+    "type": "choice",
+    "prompt": "The proxy report shows staff using an unapproved file-sharing site. What does the NCSC's view of shadow IT suggest doing first?",
+    "options": [
+     "Discipline the users named in the report",
+     "Ask what they needed and offer a sanctioned route",
+     "Ignore it, since it is rarely malicious",
+     "Block every site not on the approved list"
+    ],
+    "answer": 1,
+    "explanation": "Shadow IT is usually people who can't do the job with sanctioned tools."
+   }
+  ],
+  "Spyware, keyloggers, logic bombs and fileless malware": [
+   {
+    "type": "choice",
+    "prompt": "Which of these names describes WHEN malware acts?",
+    "options": [
+     "Spyware",
+     "Keylogger",
+     "Logic bomb",
+     "Fileless malware"
+    ],
+    "answer": 2,
+    "explanation": "A logic bomb fires when specified conditions are met; spyware and keyloggers describe what it does, fileless where it lives."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does file-scanning antivirus struggle with fileless malware?",
+    "options": [
+     "Fileless malware is always encrypted",
+     "It only runs on Linux servers",
+     "Its files are too large to scan quickly",
+     "Its code sits in memory, registry or WMI"
+    ],
+    "answer": 3,
+    "explanation": "Look at behavior instead: script scanning (AMSI), behavior monitoring and memory scanning."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Classify three more groups": [
+   {
+    "type": "choice",
+    "prompt": "Which group's first sentence gives it two motivations?",
+    "options": [
+     "G0096 APT41",
+     "G0046 FIN7",
+     "G0034 Sandworm Team"
+    ],
+    "answer": 0,
+    "explanation": "State-sponsored espionage that also conducts financially motivated operations."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which group is described as destructive? Give its name.",
+    "accepted": [
+     "Sandworm Team",
+     "Sandworm",
+     "G0034"
+    ],
+    "explanation": "Attributed to Russia's GRU; its motive is political and military, through disruption."
+   }
+  ],
+  "Part 2: Approve a service and rerun the review": [
+   {
+    "type": "fill",
+    "prompt": "How many megabytes went to drop.cloudbox.test after the new line?",
+    "accepted": [
+     "625.5",
+     "625.5 MB"
+    ],
+    "explanation": "From two users, rortiz and tgray."
+   },
+   {
+    "type": "self",
+    "prompt": "What should the IT team ask before deciding whether to block drop.cloudbox.test?",
+    "expected": "What the two people are sharing and with whom, whether it is sensitive, and why the approved file service doesn't do the job; then offer a sanctioned way to share.",
+    "explanation": "Shadow IT is usually a need the sanctioned tools don't meet."
+   }
+  ],
+  "Part 3: Review a second script": [
+   {
+    "type": "fill",
+    "prompt": "Which line of month_end.py is the logic bomb? Give the line number.",
+    "accepted": [
+     "17",
+     "line 17"
+    ],
+    "explanation": "drop_table('ledger') runs whenever the script runs under any account other than svc-finance."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why is the check on line 15 benign?",
+    "options": [
+     "It only runs on weekends",
+     "It archives the year on December 31",
+     "It never calls any function",
+     "It depends on a named user"
+    ],
+    "answer": 1,
+    "explanation": "A normal reason to check the date, and archive copies rather than destroys."
+   }
+  ],
+  "Part 4: Name the vector": [
+   {
+    "type": "self",
+    "prompt": "Name the vector category and example for (a) the typing USB cable, (b) the altered site the engineers visit, (c) the paste-into-Run pop-up and (d) the session joined with stolen keys.",
+    "expected": "(a) External media-based, malicious USB (T1200). (b) Human-based, watering hole (T1189). (c) Image-based, fake CAPTCHA (T1204.004, ClickFix). (d) Network-based, session keys.",
+    "explanation": "The category is the path the attack takes, not what happens afterwards."
+   }
+  ]
+ }
+}

@@ -147,7 +147,7 @@
         {
           "module": "12",
           "keep": false,
-          "note": "Needs Lessons 12.8, 12.9, 12.2, 12.3, 12.4, 12.5, 1.6, 12.1, 12.6, 12.7; this track leaves out 12.8, 12.9, 12.4, so the Mission is not part of it."
+          "note": "Needs Lessons 12.8, 12.9, 12.2, 12.3, 12.4, 12.5, 1.6, 12.1, 12.6, 12.7, 12.10; this track leaves out 12.8, 12.9, 12.4, 12.10, so the Mission is not part of it."
         },
         {
           "module": "13",
@@ -612,7 +612,7 @@
         {
           "module": "12",
           "keep": false,
-          "note": "Needs Lessons 12.8, 12.9, 12.2, 12.3, 12.4, 12.5, 1.6, 12.1, 12.6, 12.7; this track leaves out 12.2, 12.3, 12.6, so the Mission is not part of it."
+          "note": "Needs Lessons 12.8, 12.9, 12.2, 12.3, 12.4, 12.5, 1.6, 12.1, 12.6, 12.7, 12.10; this track leaves out 12.2, 12.3, 12.6, 12.10, so the Mission is not part of it."
         },
         {
           "module": "13",

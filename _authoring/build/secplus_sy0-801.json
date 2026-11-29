@@ -367,28 +367,42 @@
     {
      "number": "2.2.a",
      "title": "Threat actors",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "insider-threats",
        "section": "Insiders and third-party access"
+      },
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat actors, motivations and attributes"
       }
      ],
-     "note": "Insiders, accidental insiders and competitors are taught; organized crime, nation-state, hacktivist, terrorist and unskilled attackers are not described as actor types."
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Crime syndicate, terrorist, unskilled attacker, hacktivist and state-sponsored actors are taught in 12.10; insiders, accidental insiders and competitors in 12.4."
     },
     {
      "number": "2.2.b",
      "title": "Motivations",
-     "coverage": "none",
-     "sections": [],
-     "note": "No section teaches attacker motivations (financial, espionage, ideology and the rest)."
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat actors, motivations and attributes"
+      }
+     ],
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): All twelve motivations are named and explained in 12.10."
     },
     {
      "number": "2.2.c",
      "title": "Attributes of actors",
-     "coverage": "none",
-     "sections": [],
-     "note": "No section teaches actor attributes (internal or external, resources, sophistication)."
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat actors, motivations and attributes"
+      }
+     ],
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Internal or external, resources or funding and sophistication are taught in 12.10."
     }
    ]
   },
@@ -399,14 +413,19 @@
     {
      "number": "2.3.a",
      "title": "Advanced persistent threat (APT)",
-     "coverage": "none",
-     "sections": [],
-     "note": "Named once in 23.5; advanced persistent threats are not taught."
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat vectors and sources"
+      }
+     ],
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Taught in 12.10 (NIST SP 800-39 definition); 23.5 names it."
     },
     {
      "number": "2.3.b",
      "title": "Message-based",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "phishing",
@@ -415,38 +434,50 @@
       {
        "lesson": "phishing-analysis",
        "section": "Reading email headers, URLs and attachments safely"
+      },
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat vectors and sources"
       }
      ],
-     "note": "Email and SMS are taught; RCS, instant messaging and collaboration tools as vectors are not."
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): RCS, instant messaging and collaboration tools are added in 12.10."
     },
     {
      "number": "2.3.c",
      "title": "Image-based",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "phishing",
        "section": "Phishing and social engineering"
+      },
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat vectors and sources"
       }
      ],
-     "note": "QR codes are taught; embedded content and CAPTCHA abuse are not."
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Embedded content (SVG) and fake CAPTCHA lures are added in 12.10."
     },
     {
      "number": "2.3.d",
      "title": "Attachment-based",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "phishing-analysis",
        "section": "Reading email headers, URLs and attachments safely"
+      },
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat vectors and sources"
       }
      ],
-     "note": "Macros and PDFs are taught; RTF documents are not."
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): RTF documents are added in 12.10."
     },
     {
      "number": "2.3.e",
      "title": "Browser-based",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "xss",
@@ -459,26 +490,34 @@
       {
        "lesson": "authentication",
        "section": "Passwords, MFA and passkeys"
+      },
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat vectors and sources"
       }
      ],
-     "note": "JavaScript, cookies, session tokens and password managers are taught; malicious browser extensions are not."
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Browser extensions are added in 12.10."
     },
     {
      "number": "2.3.f",
      "title": "Network-based",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "session-theft",
        "section": "Adversary-in-the-middle and local-network abuse"
+      },
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat vectors and sources"
       }
      ],
-     "note": "Local-network abuse is taught; infrastructure devices, virtualized devices and session keys as vectors are not."
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Infrastructure devices, virtualized devices and session keys are added in 12.10."
     },
     {
      "number": "2.3.g",
      "title": "Remote access",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "ssh-and-rdp",
@@ -487,14 +526,18 @@
       {
        "lesson": "vpns",
        "section": "VPNs and split tunneling"
+      },
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat vectors and sources"
       }
      ],
-     "note": "Remote desktop and VPNs are taught; VNC is not."
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): VNC is added in 12.10."
     },
     {
      "number": "2.3.h",
      "title": "Endpoint-based",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "threat-hunting",
@@ -503,14 +546,18 @@
       {
        "lesson": "endpoint-management",
        "section": "MDM and device compliance"
+      },
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat vectors and sources"
       }
      ],
-     "note": "Living off the land and mobile devices are taught; trusted devices as a vector are not."
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Trusted devices are added in 12.10."
     },
     {
      "number": "2.3.i",
      "title": "Supply chain-based",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "attack-frameworks",
@@ -523,26 +570,34 @@
       {
        "lesson": "vendor-risk",
        "section": "Vendors and contracts"
+      },
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat vectors and sources"
       }
      ],
-     "note": "Software supply chain, SaaS and MSPs are taught; logistics providers are not."
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Logistics providers are added in 12.10."
     },
     {
      "number": "2.3.j",
      "title": "External media-based",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "group-policy",
        "section": "GPO scope and effective policy"
+      },
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat vectors and sources"
       }
      ],
-     "note": "Removable media appears as a policy setting; malicious USB devices as an attack vector are not taught."
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Malicious USB devices are taught as a vector in 12.10."
     },
     {
      "number": "2.3.k",
      "title": "Human-based",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "phishing",
@@ -551,9 +606,13 @@
       {
        "lesson": "physical-security",
        "section": "Physical access and environment"
+      },
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat vectors and sources"
       }
      ],
-     "note": "Impersonation and visitors are taught; watering-hole attacks are not."
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Watering holes and biometrics are added in 12.10."
     },
     {
      "number": "2.3.l",
@@ -595,14 +654,18 @@
     {
      "number": "2.3.o",
      "title": "Signal-based",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "wireless-security",
        "section": "Wireless networks and radio context"
+      },
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat vectors and sources"
       }
      ],
-     "note": "Radio and Wi-Fi are taught; Bluetooth and NFC are only mentioned in B.3."
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Bluetooth and NFC are added in 12.10."
     }
    ]
   },
@@ -809,9 +872,14 @@
     {
      "number": "2.4.n",
      "title": "Shadow IT",
-     "coverage": "none",
-     "sections": [],
-     "note": "Shadow IT is not taught."
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat vectors and sources"
+      }
+     ],
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Shadow IT is taught in 12.10 (NCSC definition and a proxy-log lab)."
     },
     {
      "number": "2.4.o",
@@ -916,7 +984,7 @@
     {
      "number": "2.5.a",
      "title": "Malware attacks",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "malware-types",
@@ -925,9 +993,13 @@
       {
        "lesson": "endpoint-protection",
        "section": "Microsoft Defender Antivirus"
+      },
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Spyware, keyloggers, logic bombs and fileless malware"
       }
      ],
-     "note": "Ransomware, trojans, worms, viruses, rootkits and adware are taught; spyware, keyloggers, logic bombs and fileless malware are not."
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Spyware, keyloggers, logic bombs and fileless malware are added in 12.10."
     },
     {
      "number": "2.5.b",
@@ -3002,14 +3074,18 @@
     {
      "number": "5.4.a",
      "title": "Compliance training",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "policies",
        "section": "Policies, standards and procedures"
+      },
+      {
+       "lesson": "security-awareness-programs",
+       "section": "Training types, topics and delivery"
       }
      ],
-     "note": "Awareness training appears as a control; AML and anti-bribery training are not taught."
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Data handling, AML/CTF and anti-bribery training are taught in 27.8."
     },
     {
      "number": "5.4.b",
@@ -3187,9 +3263,14 @@
     {
      "number": "5.5.g",
      "title": "Behavioral testing",
-     "coverage": "none",
-     "sections": [],
-     "note": "Behavioral testing is not taught."
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "security-awareness-programs",
+       "section": "Behavioral testing and effectiveness reporting"
+      }
+     ],
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Behavioral testing is taught in 27.8, with functional testing for contrast."
     }
    ]
   },
@@ -3200,38 +3281,51 @@
     {
      "number": "5.6.a",
      "title": "Types of training",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "policies",
        "section": "Control design and operation"
+      },
+      {
+       "lesson": "security-awareness-programs",
+       "section": "Training types, topics and delivery"
       }
      ],
-     "note": "Awareness training appears as a control; training types are not taught."
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Onboarding, ongoing, targeted and corrective training are taught in 27.8."
     },
     {
      "number": "5.6.b",
      "title": "Delivery mechanisms",
-     "coverage": "none",
-     "sections": [],
-     "note": "Training delivery is not taught."
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "security-awareness-programs",
+       "section": "Training types, topics and delivery"
+      }
+     ],
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): LMS, self-service portals, one-to-one and one-to-many delivery are taught in 27.8."
     },
     {
      "number": "5.6.c",
      "title": "Reporting and monitoring of effectiveness",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "audits",
        "section": "Metrics and reporting"
+      },
+      {
+       "lesson": "security-awareness-programs",
+       "section": "Behavioral testing and effectiveness reporting"
       }
      ],
-     "note": "Security metrics are taught; awareness effectiveness and behavior risk scoring are not."
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Metrics, managerial reports and personnel behavior risk scoring are taught in 27.8."
     },
     {
      "number": "5.6.d",
      "title": "Common training topics",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "phishing",
@@ -3244,9 +3338,13 @@
       {
        "lesson": "authentication",
        "section": "Passwords, MFA and passkeys"
+      },
+      {
+       "lesson": "security-awareness-programs",
+       "section": "Training types, topics and delivery"
       }
      ],
-     "note": "Social engineering, BEC, remote work, BYOD and passwords are covered as subjects; removable media, situational awareness and operational security are not, and none is taught as training content."
+     "note": "S6-6 (2026-11-28, Version 2.0 rechecked): Every listed topic is taught as training content in 27.8, including removable media and cables, situational awareness and operational security."
     }
    ]
   }

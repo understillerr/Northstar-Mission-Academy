@@ -687,4 +687,4 @@ Previous: [Threat modeling](12-08_threat-modeling.md) (Lesson 12.8)
 
 [Module 12 overview](00_Module_overview.md)
 
-Next: [Mission 12](99_Mission.md)
+Next: [Threat actors and vectors](12-10_threat-actors-and-vectors.md) (Lesson 12.10)

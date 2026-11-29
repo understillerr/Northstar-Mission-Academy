@@ -1,0 +1,136 @@
+{
+ "lesson": "security-awareness-programs",
+ "sections": {
+  "Training types, topics and delivery": [
+   {
+    "type": "choice",
+    "prompt": "A payments clerk joins on Monday. Which pair of training types does she need first?",
+    "options": [
+     "Ongoing and corrective",
+     "Onboarding and targeted",
+     "Corrective and compliance",
+     "Ongoing and onboarding"
+    ],
+    "answer": 1,
+    "explanation": "Onboarding before access (the LMS course) and targeted BEC training (a one-to-many workshop)."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which delivery mechanism suits corrective training after repeated simulation clicks?",
+    "options": [
+     "An auditorium presentation",
+     "A poster campaign",
+     "One-to-one coaching, offered privately",
+     "A company-wide email"
+    ],
+    "answer": 2,
+    "explanation": "Private support, never a public call-out (SP 800-50 Rev. 1)."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does an auditor of AML compliance training ask for the roster before the training records?",
+    "options": [
+     "Records only prove training for people listed",
+     "Rosters are easier to read than records",
+     "The roster shows each person's score",
+     "AML law requires rosters, not records"
+    ],
+    "answer": 0,
+    "explanation": "The roster establishes who the rule applies to; anyone without a record is a gap."
+   }
+  ],
+  "Behavioral testing and effectiveness reporting": [
+   {
+    "type": "choice",
+    "prompt": "Calling the help desk while pretending to be a locked-out user is which kind of test?",
+    "options": [
+     "Functional testing",
+     "Behavioral testing",
+     "Vulnerability scanning",
+     "Penetration of the firewall"
+    ],
+    "answer": 1,
+    "explanation": "It tests what people do, here whether the help desk verifies callers."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does the managerial report hide a department of four people?",
+    "options": [
+     "Small groups have no phishing risk",
+     "The LMS can't count fewer than five",
+     "Rates for four people point at individuals",
+     "Managers of small teams get no report"
+    ],
+    "answer": 2,
+    "explanation": "The department is folded into the organization-wide figure instead."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does the behavior risk score subtract points for reporting, even after a click?",
+    "options": [
+     "Reporting is the behavior the program wants",
+     "Reported clicks do not count as clicks",
+     "It keeps every score above zero",
+     "Reporting proves the person was trained"
+    ],
+    "answer": 0,
+    "explanation": "A reported click can be contained; counting only clicks teaches people to hide them."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Run the plan on a new date": [
+   {
+    "type": "fill",
+    "prompt": "How many onboarding assignments does the plan show as of 2027-04-15?",
+    "accepted": [
+     "0",
+     "zero"
+    ],
+    "explanation": "FAKE-U02 and FAKE-U08 are past 30 days, but still have no course: a gap in the rules."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does the drop in onboarding assignments actually show?",
+    "options": [
+     "Both new hires finished their training",
+     "The two new hires fell through a rule gap",
+     "The LMS deleted their records",
+     "Onboarding is no longer required"
+    ],
+    "answer": 1,
+    "explanation": "No other rule matches someone with no course on record."
+   }
+  ],
+  "Part 2: Lower the minimum group size": [
+   {
+    "type": "fill",
+    "prompt": "What is Facilities' click rate in 2027Q1 with a minimum group of 2?",
+    "accepted": [
+     "50%",
+     "50"
+    ],
+    "explanation": "One of two people; the figure identifies a colleague."
+   }
+  ],
+  "Part 3: Remove the role weight": [
+   {
+    "type": "fill",
+    "prompt": "Which user drops off the risk list when the role weight is 0?",
+    "accepted": [
+     "FAKE-U01",
+     "U01"
+    ],
+    "explanation": "Her behavior alone scores 2; the payments role weight put her at 4."
+   }
+  ],
+  "Part 4: Plan a help desk test": [
+   {
+    "type": "self",
+    "prompt": "List what must be in place before the help desk test, and how results will be reported.",
+    "expected": "Written authorization naming the test; a defined scope (numbers, accounts, dates); a stop contact; a test user so no real account is reset; legal review of the script; results reported in aggregate with tactics that worked and failed, used to improve the procedure, nobody named or punished.",
+    "explanation": "SP 800-115 and SP 800-50 Rev. 1: authorized, scoped, used to improve, never to single anyone out."
+   }
+  ]
+ }
+}

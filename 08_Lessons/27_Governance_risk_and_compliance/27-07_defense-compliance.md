@@ -395,4 +395,4 @@ Previous: [Audits and metrics](27-06_audits.md) (Lesson 27.6)
 
 [Module 27 overview](00_Module_overview.md)
 
-Next: [Mission 27](99_Mission.md)
+Next: [Security awareness programs](27-08_security-awareness-programs.md) (Lesson 27.8)

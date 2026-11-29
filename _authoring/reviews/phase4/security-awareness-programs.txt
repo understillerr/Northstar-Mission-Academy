@@ -1,0 +1,23 @@
+REVIEW RECORD security-awareness-programs (Lesson 27.8, Security awareness programs)
+DATE: 2026-11-28
+CHECK 1: PASS every outside fact opened in the S6-6 chat on November 28, 2026 (see SOURCES): CompTIA SY0-801 objectives Version 2.0 (5.4, 5.5, 5.6); NIST SP 800-50 Rev. 1 PDF (September 2024: the 24-hour sample policy, role-based training, awareness activities through the year, practical exercises with legal review and no punishment or calling out, training techniques, LMSs and the sensitivity of learning data, quantitative metrics incl. performance data by department, identifying people who pose greater human risk with positive non-punitive incentives); SP 800-53 Rev. 5.2.0 OSCAL (AT-2 statement and enhancements (1), (3), (6), AT-3, AT-4); NIST SP 800-115 section 5.3 and the help desk example; eCFR 45 CFR 164.308(a)(5) and 31 CFR 1020.210 (versioner API, 2026-11-01); DOJ Evaluation of Corporate Compliance Programs, September 2024, section C. Facts about Northstar are FAKE and labeled. No fact from memory.
+CHECK 2: PASS all 5 bash blocks run as printed, in order, from a fresh ~/m27lab/awareness on the device VM (Ubuntu 22.04.5, Python 3.10.12) with reviews\phase5-s6-6-backup\staged\runblocks.py: every block exit 0, outputs pasted from that run; the same five blocks gave byte-identical output in the cloud workspace's Python. Roster click counts equal the generated simulations' clicks per person (checked by script); new hires appear in no simulation before their start date.
+CHECK 3: PASS answers re-derived from the lesson and the run: check answers 1 to 6; Try it 1 (0 onboarding; the rule gap; ongoing 8 with FAKE-U10), 2 (Facilities 50%), 3 (FAKE-U01 drops, 4 -> 2), 4 (self-check list). Positions: quiz choice answers 0:2 1:3 2:2 (7 choice); module test new items answers 1 and 3 (Module 27 test now 0:5 1:5 2:4 3:5). Wrong options read against the lesson: none partly true.
+CHECK 4: PASS a comment line above every command (fixture test_all); no em dash; links policies, audits, phishing, threat-actors-and-vectors, law-and-ethics (all earlier); every Sources URL opened in this chat (curl; the two doi.org links resolve to the same NIST PDFs read); minutes 85 plausible (about 2,900 teaching words, Try it about 30 minutes).
+CHECK 5: PASS module check, see defense-compliance.txt (Mission 27 unchanged; it needs Lessons 27.1 to 27.6 only)
+CHECK 6: PASS no carried item names this lesson; Module 27's carried items stay closed (REVIEW-CHECKLIST row 27)
+FIXES:
+- S6-6 2026-11-28: new lesson 27-08-security-awareness-programs.md and its quiz; Module 27 module-test.json two new questions (lesson security-awareness-programs); curriculum_map.py new group "People and awareness" after "Frameworks and compliance"; secplus_sy0-801.json items 5.4.a, 5.5.g and 5.6.a to d now full with this lesson's sections (apply_s66.py, with 12.10)
+SOURCES:
+- S6-6 2026-11-28: CompTIA SY0-801 objectives PDF Version 2.0 (as in threat-actors-and-vectors.txt), objectives 5.4 to 5.6 read with pdftotext
+- S6-6 2026-11-28: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-50r1.pdf (curl, 2,178,096 bytes; sections 2.2, 2.4.1, 2.5.1, 2.7 read with pdftotext)
+- S6-6 2026-11-28: https://github.com/usnistgov/oscal-content NIST_SP-800-53_rev5_catalog.json (AT family)
+- S6-6 2026-11-28: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf (curl; sections 4 help desk example and 5.3)
+- S6-6 2026-11-28: https://www.ecfr.gov/api/versioner/v1/full/2026-11-01/title-45.xml?part=164&section=164.308 and title-31 section 1020.210 (curl with compression)
+- S6-6 2026-11-28: https://www.justice.gov/criminal/criminal-fraud/page/file/937501/dl (curl, PDF "Updated September 2024", section C read with pdftotext; FCPA Corporate Enforcement Policy named in the same document)
+FOR OWNER:
+- optional: run the five blocks in WSL2 Ubuntu 24.04 (Python 3.12.3); expect the same output as printed (standard library only)
+S6-6 2026-11-28: written and reviewed in the S6-6 chat; kept in reviews\phase5-s6-6-backup\staged until Owner's yes, because test_signoff_order does not allow a draft lesson inside signed-off Module 27; checked on a fixture under ~ with Modules 12 to C set to draft.
+S6-6 2026-11-28 after Owner's yes (final source pass, wording only): social mining now uses SP 800-53 AT-2(3)'s description; the help desk test line cites SP 800-115's example and ATT&CK's Scattered Spider help-desk impersonation instead of calling it 'the exact technique'. Owner told in the chat report.
+VERIFY LATER: none
+OWNER: yes 2026-11-28

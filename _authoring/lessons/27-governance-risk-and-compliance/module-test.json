@@ -221,6 +221,32 @@
       "answer": 1,
       "explanation": "Saying \"9 findings\" is silent on 204 rules that got no answer.",
       "lesson": "defense-compliance"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which delivery mechanism keeps completion records and needs its learning data protected?",
+      "options": [
+        "A self-service poster",
+        "A learning management system",
+        "A one-to-one chat",
+        "An auditorium talk"
+      ],
+      "answer": 1,
+      "explanation": "SP 800-50 Rev. 1: LMSs deliver content, register learners and keep completion records; learning data can be sensitive.",
+      "lesson": "security-awareness-programs"
+    },
+    {
+      "type": "choice",
+      "prompt": "A tester tries to follow staff through a badge door. What kind of testing is it?",
+      "options": [
+        "Functional testing",
+        "Compliance monitoring",
+        "Vulnerability scanning",
+        "Behavioral testing"
+      ],
+      "answer": 3,
+      "explanation": "It checks what people actually do, not whether a control works.",
+      "lesson": "security-awareness-programs"
     }
   ]
 }

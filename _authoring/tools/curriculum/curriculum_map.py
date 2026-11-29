@@ -174,6 +174,9 @@ MISSIONS = [
    L('Threat modeling', ['04.01.01:Trust boundaries and data flows', '04.01.01:STRIDE and abuse cases', '04.01.01:Attack trees and paths']),
    L('Designing controls that work', ['04.01.02:Secure defaults and fail-safe behavior', '04.01.02:Effectiveness and residual risk'], [], ['01.03']),
   ]),
+  ('Actors and vectors', [
+   L('Threat actors and vectors', [], ['Threat actors, motivations and attributes', 'Threat vectors and sources', 'Spyware, keyloggers, logic bombs and fileless malware']),
+  ]),
  ]),
  ('10', 'Security architecture and resilience', [
   ('Design', [
@@ -340,6 +343,9 @@ MISSIONS = [
    L('Privacy and regulations', ['17.01.02:Privacy and data responsibilities'], ['GDPR, HIPAA, PCI DSS and SOX: what each requires of security teams']),
    L('Audits and metrics', ['17.01.02:Audit evidence and sampling', '17.01.02:Metrics and reporting']),
    L('Defense contracts: CUI, CMMC and STIGs', [], ['CUI, DFARS 252.204-7012, NIST SP 800-171 and CMMC for defense contractors', 'Applying a STIG with SCAP and by hand, then writing a POA&M entry and an SSP statement'], ['22.02', '22.04']),
+  ]),
+  ('People and awareness', [
+   L('Security awareness programs', [], ['Training types, topics and delivery', 'Behavioral testing and effectiveness reporting']),
   ]),
  ]),
  ('23', 'Professional practice and portfolio', [

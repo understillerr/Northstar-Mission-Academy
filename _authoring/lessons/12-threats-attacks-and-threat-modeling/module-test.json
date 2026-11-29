@@ -344,6 +344,42 @@
       ],
       "explanation": "4 x 5; residual with controls of 50% and 80% is 2.0.",
       "lesson": "control-design"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which actors usually earn the label advanced persistent threat?",
+      "options": [
+        "Unskilled attackers and thrill-seekers",
+        "Nation-states or very proficient criminal groups",
+        "Any insider with administrator rights",
+        "Hacktivists running defacement tools"
+      ],
+      "answer": 1,
+      "explanation": "The Canadian Cyber Centre: the top tier of sophistication and skill.",
+      "lesson": "threat-actors-and-vectors"
+    },
+    {
+      "type": "choice",
+      "prompt": "A script deletes the payroll archive if one named employee leaves the staff list. What is it?",
+      "options": [
+        "Spyware",
+        "A keylogger",
+        "Fileless malware",
+        "A logic bomb"
+      ],
+      "answer": 3,
+      "explanation": "Code inserted to run a malicious function when specified conditions are met.",
+      "lesson": "threat-actors-and-vectors"
+    },
+    {
+      "type": "fill",
+      "prompt": "What do the NCSC and others call assets used for business that IT doesn't know about?",
+      "accepted": [
+        "shadow IT",
+        "grey IT"
+      ],
+      "explanation": "Unknown, unmanaged assets such as personal cloud storage or unapproved AI tools.",
+      "lesson": "threat-actors-and-vectors"
     }
   ]
 }

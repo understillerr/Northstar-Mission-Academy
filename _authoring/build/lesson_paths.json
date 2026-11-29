@@ -651,6 +651,10 @@
     "current": "08_Lessons/13_Security_architecture_and_resilience/13-01_security-architecture.html",
     "previous": []
   },
+  "security-awareness-programs": {
+    "current": "08_Lessons/27_Governance_risk_and_compliance/27-08_security-awareness-programs.html",
+    "previous": []
+  },
   "security-controls": {
     "current": "08_Lessons/01_Security_orientation/01-03_security-controls.html",
     "previous": []
@@ -739,6 +743,10 @@
   },
   "third-party-integrations": {
     "current": "08_Lessons/13_Security_architecture_and_resilience/13-03_third-party-integrations.html",
+    "previous": []
+  },
+  "threat-actors-and-vectors": {
+    "current": "08_Lessons/12_Threats_attacks_and_threat_modeling/12-10_threat-actors-and-vectors.html",
     "previous": []
   },
   "threat-hunting": {

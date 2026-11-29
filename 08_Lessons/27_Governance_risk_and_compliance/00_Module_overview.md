@@ -11,6 +11,7 @@ Part: Specialist depth and professional practice · Level: Intermediate
 5. [Lesson 27.5: Privacy and regulations](27-05_regulations.md)
 6. [Lesson 27.6: Audits and metrics](27-06_audits.md)
 7. [Lesson 27.7: Defense contracts: CUI, CMMC and STIGs](27-07_defense-compliance.md)
+8. [Lesson 27.8: Security awareness programs](27-08_security-awareness-programs.md)
 
 ## Mission 27
 
