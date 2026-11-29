@@ -1,0 +1,82 @@
+
+##### FILE: r2-proof.txt
+
+=== 05:35:42Z ENVIRONMENT
+Sun Nov 29 05:35:42 UTC 2026
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+6.18.58.1-microsoft-standard-WSL2
+systemd 255 (255.4-1ubuntu8.17)
+is-system-running: running
+root
+MemTotal: 15949 MB  MemAvailable: 15192 MB  
+/dev/sdd       1007G  1.3G  955G   1% /
+
+=== 05:35:42Z APT: systemd-container and debootstrap in the distro
+apt exit 0, 16 s
+debootstrap	1.0.134ubuntu2
+systemd-container	255.4-1ubuntu8.19
+
+=== 05:35:58Z DEBOOTSTRAP noble (minbase, main and universe) into /var/lib/northstar/noble-base
+debootstrap exit 0, 187 s
+I: Configuring ca-certificates...
+I: Base system installed successfully.
+464M
+/var/lib/northstar/noble-base/usr/lib/systemd/systemd
+busybox	1:1.36.1-6ubuntu3
+git	1:2.43.0-1ubuntu7
+nftables	1.0.9-1build1
+openssh-server	1:9.6p1-3ubuntu13
+python3	3.12.3-0ubuntu1
+rsyslog	8.2312.0-3ubuntu9
+systemd	255.4-1ubuntu8
+ulogd2	2.0.8-2build1
+
+=== 05:39:05Z BRIDGE brtest 10.99.0.1/24 in the distro
+brtest           UNKNOWN        10.99.0.1/24 fe80::c441:1dff:fea0:b9a2/64 
+
+=== 05:39:05Z OVERLAYS: two hosts on one read-only base
+mount p1 exit 0
+mount p2 exit 0
+/var/lib/northstar/hosts/p1/root                   ns-p1
+/var/lib/northstar/hosts/p2/root                   ns-p2
+
+=== 05:39:05Z PROOF 1: --network-bridge=brtest
+p1 state: running after 1 s
+systemd
+host0@if4        UP             10.99.0.2/24 fe80::1808:3cff:fe9f:a769/64 
+p1
+4: vb-p1@eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 master brtest state forwarding priority 32 cost 2 
+2 packets transmitted, 2 received, 0% packet loss, time 1026ms
+rtt min/avg/max/mdev = 0.030/0.031/0.033/0.001 ms
+
+=== 05:39:07Z PROOF 2: --network-namespace-path (a named netns cabled to the same bridge)
+p2 state: degraded after 1 s
+● ulogd2.service loaded failed failed Netfilter Userspace Logging Daemon
+systemd
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if5         UP             10.99.0.3/24 fe80::5c81:b3ff:fee2:2789/64 
+p2
+2 packets transmitted, 2 received, 0% packet loss, time 1004ms
+rtt min/avg/max/mdev = 0.037/0.037/0.038/0.000 ms
+rtt min/avg/max/mdev = 0.028/0.029/0.031/0.001 ms
+own accounts: p2 adds user only-in-p2
+in p2: 1  in p1: 0  in base: 0  in distro: 0
+MACHINE CLASS     SERVICE        OS     VERSION ADDRESSES
+p1      container systemd-nspawn ubuntu 24.04   10.99.0.2…
+p2      container systemd-nspawn ubuntu 24.04   10.99.0.3…
+
+2 machines listed.
+MemTotal: 15949 MB  MemAvailable: 15213 MB  
+
+=== 05:39:10Z SAVE THE TREE (so later runs skip debootstrap)
+tar exit 0, 9 s
+-rwxrwxrwx 1 root root 225452641 Nov 28 22:39 /mnt/c/Users/owner/northstar-lab/s7-2/r2/noble-base.tar.gz
+f9ffe0c15be4c9ba46234de5709473b99cee575364f72edea773bff40eb50fc7  /mnt/c/Users/owner/northstar-lab/s7-2/r2/noble-base.tar.gz
+
+=== 05:39:20Z TEARDOWN
+machinectl:
+netns:
+overlays:
+0
+
+=== 05:39:21Z END

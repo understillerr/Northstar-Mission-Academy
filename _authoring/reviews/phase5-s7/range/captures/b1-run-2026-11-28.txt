@@ -1,0 +1,306 @@
+
+##### FILE: final.txt
+
+=== 05:49:46Z RUN B1 START
+Sun Nov 29 05:49:46 UTC 2026
+range-up.sh      sha256 3747c3c797188d9c
+range-accept.sh  sha256 c083ad9e21f42999
+range-down.sh    sha256 83f28d3e7bac2e95
+run-b1.sh        sha256 8d8391f3ec54d13b
+WSL VM MemTotal 15949 MB, MemAvailable before range-up 15161 MB
+range-up exit 0, 92 s
+=== 05:51:18Z END: range up in 92 s
+
+=== 05:51:18Z LEARNER ACCOUNT (R7: a normal user with sudo; NOPASSWD only so the run needs no typing)
+uid=1000(learner) gid=1000(learner) groups=1000(learner),27(sudo)
+range-accept exit 0, 35 s
+ACCEPTANCE: 32 of 32 PASS, 0 FAIL
+range-down exit 0, 3 s
+TEARDOWN INSIDE: CLEAN
+
+=== 05:52:00Z R9 COST
+wall: range-up 92 s, acceptance 35 s, range-down 3 s
+memory (WSL VM, MemAvailable sampled every 2 s): before 15161 MB, lowest after range-up 15056 MB, lowest overall 15056 MB, after range-down 15286 MB
+peak used by the range: about 105 MB above the idle distro
+base tree on disk: 464M
+
+=== 05:52:00Z RUN B1 END
+exits: up 0 accept 0 down 0
+
+##### FILE: range-up.txt
+
+=== 05:49:46Z GUARDS
+guards ok on LAB-PC, PRETTY_NAME="Ubuntu 24.04.5 LTS"
+
+=== 05:49:46Z PACKAGES IN THE DISTRO
+apt exit 0
+bind9-dnsutils	1:9.18.39-0ubuntu0.24.04.9
+busybox	1:1.36.1-6ubuntu3.1
+curl	8.5.0-2ubuntu10.16
+openssl	3.0.13-0ubuntu3.16
+systemd-container	255.4-1ubuntu8.19
+
+=== 05:50:05Z OS TREE
+unpacked /mnt/c/Users/owner/northstar-lab/s7-2/r2/noble-base.tar.gz: exit 0, 4 s
+464M
+ulogd plugins: /usr/lib/x86_64-linux-gnu/ulogd
+
+=== 05:50:09Z COURSE PIECES (extracted from the pages now)
+Seed 0: wrote setup-mission-6.sh, test-matrix.sh, zones.txt.
+Read both scripts before you run them. Your addresses and ports are in zones.txt.
+mission6.py             260 lines  sha256 eb41d38edfcd5921
+listen.py                 8 lines  sha256 5d39d12153fd5cb6
+dnsd.py                  60 lines  sha256 2d7e6fd27a1b939b
+m6/setup-mission-6.sh    97 lines  sha256 68d4a6c48c897034
+m6/test-matrix.sh        34 lines  sha256 24f54ea3f347197d
+m3/setup-mission-3.sh    33 lines  sha256 5f45ed47d72738d1
+m3/solve-mission-3.sh    15 lines  sha256 10dd700b7348adee
+m3/check-mission-3.sh    42 lines  sha256 a698c530411ca7a3
+Mission 6 seed 0 plug lines (the range must use the same addresses):
+plug ws     p-ws     10.20.30.70/24   10.20.30.1   br30
+plug adm    p-adm    10.20.30.5/24    10.20.30.1   br30
+plug portal p-portal 10.20.40.10/24   10.20.40.1   br40
+plug db     p-db     10.20.40.50/24   10.20.40.1   br40
+plug guest  guest0   10.20.50.20/24   10.20.50.1
+plug instr  instr0   10.20.60.15/24   10.20.60.1
+plug inet   wan0     198.51.100.25/24 198.51.100.1
+addresses match Mission 6 (ws is DHCP here, as the design says)
+
+=== 05:50:10Z NETWORK (Mission 6's plug layout, plus ns1 and logs)
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+br30             UP             10.20.30.1/24 fe80::68f1:c5ff:feba:554d/64 
+br40             UP             10.20.40.1/24 fe80::68eb:aff:fe6f:8021/64 
+p-ws@if2         UP             fe80::389d:f9ff:feaf:4092/64 
+p-adm@if2        UP             fe80::84da:46ff:fee1:9e8f/64 
+p-ns1@if2        UP             fe80::c06c:3bff:fe89:2680/64 
+p-portal@if2     UP             fe80::fc29:93ff:fe28:bd89/64 
+p-db@if2         UP             fe80::5458:54ff:fe45:8ab8/64 
+p-logs@if2       UP             fe80::c037:a1ff:fea8:fd0/64 
+guest0@if2       UP             10.20.50.1/24 fe80::fc00:abff:fe19:e54d/64 
+instr0@if2       UP             10.20.60.1/24 fe80::84dc:83ff:fe03:f1bd/64 
+wan0@if2         UP             198.51.100.1/24 fe80::9861:91ff:fe8a:aac/64 
+
+=== 05:50:10Z LAB CA AND PORTAL CERTIFICATE (openssl in the distro; key stays in /var/lib/northstar/lab/pki, root only)
+/var/lib/northstar/lab/pki/portal.crt: OK
+
+=== 05:50:10Z HOST TREES (overlays on the read-only base)
+rtr: overlay mounted, own hostname, machine-id empty, new SSH host keys (e22db4ab2ad0c9df)
+adm: overlay mounted, own hostname, machine-id empty, new SSH host keys (bd84700b2b81641c)
+ns1: overlay mounted, own hostname, machine-id empty, new SSH host keys (0e8c7d723138fc12)
+portal: overlay mounted, own hostname, machine-id empty, new SSH host keys (af4358f4cbd89b38)
+db: overlay mounted, own hostname, machine-id empty, new SSH host keys (c7ae7412b440855f)
+logs: overlay mounted, own hostname, machine-id empty, new SSH host keys (ebce0cf46851ee35)
+itadmin key: ssh-ed25519 itadmin@adm SHA256:zRgLxBlOPbAsVhxUW7XfR1qgB+gI4eNLnolH6qz2Fd8
+
+=== 05:50:13Z BOOT THE CONTAINERS (each inside its own network namespace)
+rtr: running, PID 1 systemd
+adm: running, PID 1 systemd
+ns1: running, PID 1 systemd
+portal: running, PID 1 systemd
+db: running, PID 1 systemd
+logs: running, PID 1 systemd
+all containers answered after 1 s
+MACHINE CLASS     SERVICE        OS     VERSION ADDRESSES
+adm     container systemd-nspawn ubuntu 24.04   10.20.30.5…
+db      container systemd-nspawn ubuntu 24.04   10.20.40.50…
+logs    container systemd-nspawn ubuntu 24.04   10.20.40.30…
+ns1     container systemd-nspawn ubuntu 24.04   10.20.30.65…
+portal  container systemd-nspawn ubuntu 24.04   10.20.40.10…
+rtr     container systemd-nspawn ubuntu 24.04   10.20.30.1…
+
+6 machines listed.
+
+=== 05:50:14Z NAMESPACE HOSTS: listeners as Mission 6, ws by DHCP as Mission 5
+udhcpc: started, v1.36.1
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.20.30.159, server 10.20.30.1
+udhcpc: lease of 10.20.30.159 obtained from 10.20.30.1, lease time 3600
+udhcpc exit 0
+ws leased 10.20.30.159
+search lab.test
+nameserver 10.20.30.65
+nsl-inet-443.service active running
+nsl-inet-80.service active running
+nsl-instr-80.service active running
+nsl-ws-22.service active running
+
+=== 05:50:17Z PORTAL: MISSION 3 IN ITS FIXED STATE (page's setup, wait for the first run, S7-0's solve)
+Created symlink /etc/systemd/system/timers.target.wants/northstar-report.timer → /etc/systemd/system/northstar-report.timer.
+Setup complete. Wait two minutes before you start investigating.
+setup exit 0
+first report after about 60 s
+uid=999(northstar-report) gid=997(northstar-report) groups=997(northstar-report)
+solve exit 0
+by-hand run (the page's task 7) exit 0
+2026-11-29T05:51:18Z report generated by northstar-report
+
+=== 05:51:18Z ADM: CONFIG REPO /srv/northstar-config (one commit: the clean baseline; history is build B2's)
+8fc69ab Clean range baseline (build B1)
+10
+
+=== 05:51:18Z END: range up in 92 s
+
+##### FILE: range-accept.txt
+
+=== 05:51:18Z WHO (R7)
+uid=1000(learner) gid=1000(learner) groups=1000(learner),27(sudo)
+HOME=/home/learner
+without sudo, ip netns exec rtr: exit 255: setting the network namespace "rtr" failed: Operation not permitted
+PASS a normal user cannot enter the router without sudo
+PASS sudo works for the learner
+MACHINE CLASS     SERVICE        OS     VERSION ADDRESSES
+adm     container systemd-nspawn ubuntu 24.04   10.20.30.5…
+db      container systemd-nspawn ubuntu 24.04   10.20.40.50…
+logs    container systemd-nspawn ubuntu 24.04   10.20.40.30…
+ns1     container systemd-nspawn ubuntu 24.04   10.20.30.65…
+portal  container systemd-nspawn ubuntu 24.04   10.20.40.10…
+rtr     container systemd-nspawn ubuntu 24.04   10.20.30.1…
+
+6 machines listed.
+inet
+instr
+guest
+ws
+logs
+db
+portal
+ns1
+adm
+rtr
+
+=== 05:51:18Z 1 MISSION 6 TEST MATRIX (the page's own script, seed 0)
+ws lease: 10.20.30.159
+lines changed from the page's matrix (ws's address only):
+3
+PASS ws     -> 10.20.40.10:80      OPEN     want allow staff to portal web
+PASS ws     -> 10.20.40.10:22      FILTERED want deny  staff to portal admin
+PASS adm    -> 10.20.40.10:22      OPEN     want allow admin workstation to portal admin
+PASS ws     -> 10.20.40.50:5432    FILTERED want deny  staff to database
+PASS ws     -> 198.51.100.25:80    OPEN     want allow staff to internet web
+PASS ws     -> 198.51.100.25:443   OPEN     want allow staff to internet https
+PASS adm    -> 10.20.60.15:80      OPEN     want allow admin workstation to instrument panel
+PASS ws     -> 10.20.60.15:80      FILTERED want deny  staff to instrument panel
+PASS guest  -> 198.51.100.25:80    OPEN     want allow guest to internet web
+PASS guest  -> 198.51.100.25:443   OPEN     want allow guest to internet https
+PASS guest  -> 10.20.40.10:80      FILTERED want deny  guest to portal web
+PASS guest  -> 10.20.30.159:22     FILTERED want deny  guest to staff workstation
+PASS instr  -> 10.20.40.10:9100    OPEN     want allow instrument to collector
+PASS instr  -> 10.20.40.10:80      FILTERED want deny  instrument to portal web
+PASS instr  -> 10.20.40.50:5432    FILTERED want deny  instrument to database
+PASS instr  -> 198.51.100.25:80    FILTERED want deny  instrument to internet
+PASS instr  -> 198.51.100.25:443   FILTERED want deny  instrument to internet https
+PASS portal -> 10.20.30.159:22     FILTERED want deny  server zone to staff workstation
+PASS inet   -> 10.20.40.10:80      FILTERED want deny  internet to portal web
+PASS inet   -> 10.20.30.159:22     FILTERED want deny  internet to staff workstation
+matrix: 20 PASS, 0 FAIL
+PASS Mission 6 matrix all 20 PASS
+  from ws: 6 PASS
+  from adm: 2 PASS
+  from guest: 4 PASS
+  from instr: 5 PASS
+  from portal: 1 PASS
+  from inet: 2 PASS
+
+=== 05:51:42Z 2 POLICY LINE 5 (ping)
+PASS ws pings portal (staff may ping other zones)
+PASS ws pings inet
+PASS guest cannot ping portal (exit 1)
+PASS instr cannot ping adm (exit 1)
+
+=== 05:51:46Z 3 SERVICES THE RANGE ADDS
+search lab.test
+nameserver 10.20.30.65
+dig portal.lab.test from ws: 10.20.40.10
+PASS ws resolves portal.lab.test through ns1 from its DHCP lease
+dig www.lab.test: portal.lab.test. 10.20.40.10 
+PASS www.lab.test is a CNAME to portal
+Mac Address       IP Address      Host Name           Expires in
+9a:a8:67:64:2a:6b 10.20.30.159                        00:58:30
+PASS rtr's lease file holds ws's lease 10.20.30.159
+http: <h1>Northstar Research portal</h1>
+PASS ws loads http://portal.lab.test/
+https (curl exit 0): <h1>Northstar Research portal</h1>
+PASS ws loads https://www.lab.test/ and the chain reaches the lab CA
+PASS guest cannot reach portal 443 (exit 124, 124 = no answer: filtered)
+PASS without the lab CA, curl refuses the certificate (exit 60, 60 = not trusted)
+Warning: Permanently added '10.20.40.10' (ED25519) to the list of known hosts.
+ssh adm->portal: portal
+itadmin
+PASS itadmin on adm reaches portal over SSH with its key
+PASS 6 one timer row, next run 89s away
+CHECKER: ALL SIX PASS
+PASS Mission 3's fix holds on portal (S7-0 checker)
+User=northstar-report
+
+=== 05:51:49Z 4 SYSLOG TO logs (10.20.40.30)
+total 52
+-rw-r--r-- 1 syslog syslog    86 Nov 28 22:51 10.20.30.159.log
+-rw-r--r-- 1 syslog syslog   805 Nov 28 22:51 10.20.30.5.log
+-rw-r--r-- 1 syslog syslog  1344 Nov 28 22:51 10.20.30.65.log
+-rw-r--r-- 1 syslog syslog 28207 Nov 28 22:51 10.20.40.1.log
+-rw-r--r-- 1 syslog syslog  6931 Nov 28 22:51 10.20.40.10.log
+-rw-r--r-- 1 syslog syslog   529 Nov 28 22:51 10.20.40.50.log
+PASS rtr's syslog reaches logs (10.20.40.1.log)
+PASS adm's syslog reaches logs (10.20.30.5.log)
+PASS ns1's syslog reaches logs (10.20.30.65.log)
+PASS portal's syslog reaches logs (10.20.40.10.log)
+PASS db's syslog reaches logs (10.20.40.50.log)
+PASS logs keeps its own syslog locally (3 line)
+PASS ws (namespace, logger over UDP) reaches logs (10.20.30.159.log)
+PASS guest cannot send syslog to logs (policy lines 4 and 6)
+PASS instr cannot send syslog to logs (policy lines 4 and 6)
+PASS inet cannot send syslog to logs (policy lines 4 and 6)
+router drop lines on logs: 32
+PASS rtr's dropped connections reach logs
+router new-connection lines on logs: 71
+PASS rtr's new connections reach logs
+2026-11-28T22:51:19-07:00 rtr ulogd[56]: northstar-drop  IN=br30 OUT=br40 MAC=3a:9d:f9:af:40:92:9a:a8:67:64:2a:6b:08:00 SRC=10.20.30.159 DST=10.20.40.10 LEN=60 TOS=00 PREC=0x00 TTL=63 ID=63360 DF PROTO=TCP SPT=36054 DPT=22 SEQ=3539697181 ACK=0 WINDOW=64240 SYN URGP=0 MARK=0x0 
+2026-11-28T22:51:20-07:00 rtr ulogd[56]: northstar-drop  IN=br30 OUT=br40 MAC=3a:9d:f9:af:40:92:9a:a8:67:64:2a:6b:08:00 SRC=10.20.30.159 DST=10.20.40.10 LEN=60 TOS=00 PREC=0x00 TTL=63 ID=63361 DF PROTO=TCP SPT=36054 DPT=22 SEQ=3539697181 ACK=0 WINDOW=64240 SYN URGP=0 MARK=0x0 
+PASS rtr's DHCP log reaches logs (5 lines)
+PASS ns1's DNS query log reaches logs (8 lines)
+PASS portal's web access log reaches logs (2 lines)
+PASS portal's report job log reaches logs (10 lines)
+
+=== 05:51:53Z SUMMARY
+ACCEPTANCE: 32 of 32 PASS, 0 FAIL
+
+##### FILE: range-down.txt
+
+=== 05:51:57Z CONTAINERS
+poweroff adm: 0
+poweroff db: 0
+poweroff logs: 0
+poweroff ns1: 0
+poweroff portal: 0
+poweroff rtr: 0
+containers stopped after 2 s
+
+=== 05:51:59Z NAMESPACE LISTENERS AND NAMESPACES
+stopped nsl-inet-443.service
+stopped nsl-inet-80.service
+stopped nsl-instr-80.service
+stopped nsl-ws-22.service
+
+=== 05:51:59Z OVERLAYS AND HOST TREES
+umount /var/lib/northstar/hosts/adm/root
+umount /var/lib/northstar/hosts/db/root
+umount /var/lib/northstar/hosts/logs/root
+umount /var/lib/northstar/hosts/ns1/root
+umount /var/lib/northstar/hosts/portal/root
+umount /var/lib/northstar/hosts/rtr/root
+
+=== 05:51:59Z R8 PROOF INSIDE THE DISTRO
+machinectl list: 0 lines; ip netns list: 0 lines; overlays: 0; lab processes: 0
+TEARDOWN INSIDE: CLEAN
+
+=== 05:52:00Z END: range down in 3 s
+
+##### FILE: wsl-before.txt
+  NAME              STATE           VERSION
+* Ubuntu-24.04      Stopped         2
+  docker-desktop    Stopped         2
+
+##### FILE: wsl-after.txt
+  NAME              STATE           VERSION
+* Ubuntu-24.04      Stopped         2
+  docker-desktop    Stopped         2

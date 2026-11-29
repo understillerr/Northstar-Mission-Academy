@@ -1,5 +1,6 @@
 NORTHSTAR UNSCRIPTED RANGE: DESIGN ON PAPER (PHASE5-PLAN step 7, chat S7-1, November 28, 2026, Opus 5.5, no agents)
-Status of every piece below: WAITING FOR BUILD. Nothing here is built, run or shipped. No lesson, quiz, Mission, app or build change.
+Status: pieces marked BUILT ran in build chat S7-2 (B1, November 28, 2026; captures in range\captures); every other piece is
+WAITING FOR BUILD. Nothing is shipped. No lesson, quiz, Mission, app or build change.
 Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
 one optional Windows and Active Directory scenario runs on the VirtualBox lab.
 
@@ -12,7 +13,8 @@ one optional Windows and Active Directory scenario runs on the VirtualBox lab.
 - What it is not: a capture-the-flag (no flags), a new course module (the range sits after the course, like the capstones), or a
   graded app feature (the app does not know the range exists).
 
-1. THE NETWORK (core, WSL) [WAITING FOR BUILD]
+1. THE NETWORK (core, WSL) [BUILT B1, clean: no fault, no history; range\captures\b1-run-2026-11-28.txt. Not built yet: the config
+   repo's history (R3, B2) and the collector's minute traffic to logs (S1's decoy, B3)]
 Base: Mission 6's five zones and addresses, unchanged (lessons\06-network-defenses\mission.md lines 11 to 17), plus Mission 5's DNS
 and DHCP (lessons\05-core-network-services\mission.md lines 11 to 16 and 103 to 152), plus one new host for central logs.
 
@@ -30,6 +32,9 @@ Lab instruments  10.20.60.0/24     instr0        instr    10.20.60.15     web co
 Internet         198.51.100.0/24   wan0          inet     198.51.100.25   a website; also the outside party       M6
 Router           all five          -             rtr      .1 on each      routing, DHCP for staff, nftables        M4.5, M5.2, M6.1
                                                                           policy (Mission 6's written policy)
+- BUILT B1: two rules Mission 6's policy does not have, each commented "range:" in rtr's ruleset: staff to portal TCP 443 (the
+  portal serves HTTPS; Mission 6 names TCP 80 only) and staff to logs UDP 514. Guest, instr and inet cannot send syslog to logs
+  (policy lines 4 and 6; the acceptance tests it), so "every host" means the hosts Northstar manages: the six containers and ws.
 - Addresses 10.20.40.30 (logs) and the DHCP pool are new choices; every other address is copied from Missions 4 to 6. All are
   private 10.20.x.x or the documentation range 198.51.100.0/24, as Mission 6 already requires.
 - Every host forwards its syslog and auth log to logs (10.20.40.30); rtr logs dropped and accepted-new connections there. This is
@@ -47,11 +52,20 @@ HOW A "HOST" IS MADE (decides what the scenarios can do):
   --private-users for separate UID ranges). Source: manpages.ubuntu.com noble systemd-nspawn(1), read through WebFetch (a summary of
   the page, not the page itself). UNTRIED ON WSL2: the first build chat must prove one container boots with systemd as PID 1 inside
   the WSL distro before anything else is built on it.
-- FALLBACK if nspawn does not work in WSL2: every host a namespace; portal's service, accounts and logs live in the distro itself
+  PROVED B1 (range\captures\r2-proof-2026-11-28.txt): systemd PID 1 in two containers on overlays of one tree, one with --network-bridge and one with
+  --network-namespace-path; both ping across a bridge; an account added in one exists in no other. The range uses
+  --network-namespace-path (each container runs in the netns Mission 6's plug layout cables), not --network-bridge; nspawn then
+  adds no CAP_NET_ADMIN, so rtr alone gets --capability=CAP_NET_ADMIN (nft and ulogd2 failed without it: b1-dev1 capture).
+  --private-users and --ephemeral are NOT used: hosts share the distro's UID range, and each host is an overlay mount.
+- FALLBACK (NOT NEEDED, nspawn works) if nspawn does not work in WSL2: every host a namespace; portal's service, accounts and logs live in the distro itself
   and are named "portal" by convention. Scenarios 1 and 4 then lose their "which host?" question and get weaker; say so in the
   learner page. Scenarios 2 and 3 are unaffected.
 - Cost estimate (not measured): one Ubuntu base tree about 300 to 500 MB on disk, shared read-only by six containers with
   --ephemeral or overlays; RAM about 1 to 2 GB for the distro. To be measured in the first build chat.
+  MEASURED B1: the tree is 464 MB (debootstrap minbase, main and universe, 187 s; saved as noble-base.tar.gz 225 MB under
+  C:\Users\owner\northstar-lab\s7-2\r2, unpacked in 4 s); six overlays. RAM: the WSL VM's MemAvailable fell about 105 MB
+  below the idle distro with the whole range up (about 790 MB of the VM in use before range-up), far under the 1 to 2 GB guessed.
+  MemAvailable counts reclaimable cache as free, so this is a floor, not a ceiling.
 
 2. THE OPTIONAL WINDOWS AND AD SCENARIO (VirtualBox) [WAITING FOR BUILD]
 - Uses the lab that already exists, read on November 28, 2026 by VBoxManage 7.2.10: NSLAB-DC01 (Windows Server 2025, DC01 of
@@ -159,9 +173,9 @@ S5 OPTIONAL: THE TICKETS AT NIGHT (Windows and AD, VirtualBox) [WAITING FOR BUIL
   facilitator who seeds the range and keeps the key, as with the pilot (IMPROVE-PLAN section B).
 
 5. WHAT THE RUNNER MUST GROW (from S7-0's one-distro, one-Mission runner in reviews\lab-runner) [WAITING FOR BUILD]
-R1 MORE THAN ONE HOST: range-up builds the zones (bridges on rtr), the namespace hosts and the nspawn containers; range-down removes
+R1 [BUILT B1, range\captures\b1-run-2026-11-28.txt: 32 of 32 PASS] MORE THAN ONE HOST: range-up builds the zones (bridges on rtr), the namespace hosts and the nspawn containers; range-down removes
    them. Acceptance: Mission 6's written policy, tested as a matrix from every zone, all PASS on a clean range; every host reaches logs.
-R2 AN OS TREE FOR CONTAINERS: debootstrap noble into the scratch path (C:\Users\owner\northstar-lab, never _authoring\tools\lab); prove
+R2 [BUILT B1, range\captures\r2-proof-2026-11-28.txt] AN OS TREE FOR CONTAINERS: debootstrap noble into the scratch path (C:\Users\owner\northstar-lab, never _authoring\tools\lab); prove
    one container boots with systemd as PID 1 in WSL2 first (untried). Verified image already kept there by S7-0 (bb415d824822c4b8).
 R3 HISTORY: a history writer that gives logs and the config repo months of plausible past (synthetic, labelled lab data) so the
    fault sits inside normal noise, not on an empty machine.
@@ -171,15 +185,15 @@ R5 SNAPSHOT WITHOUT VERDICT: range-snapshot (learner side) collects listed state
    modes and owners of listed paths, authorized_keys, recent logs) into one archive with a SHA256SUMS. It judges nothing.
 R6 JUDGE (facilitator side): reads the snapshot and the fault manifest; reports fault gone or not, decoy intact or not, anything else
    changed; prints the must-find list for that seed for marking by hand.
-R7 A NORMAL USER: run the learner part as a user with sudo, not as root (S7-0 weakness 3), so permission errors happen as for a learner.
-R8 TEARDOWN THAT PROVES NOTHING IS LEFT: inside the distro before removal, machinectl list and ip netns list empty; then
+R7 [BUILT B1: range-accept.sh runs as user learner with sudo; NOPASSWD only so the run needs no typing] A NORMAL USER: run the learner part as a user with sudo, not as root (S7-0 weakness 3), so permission errors happen as for a learner.
+R8 [BUILT B1 for the WSL core; the AD part waits for B4] TEARDOWN THAT PROVES NOTHING IS LEFT: inside the distro before removal, machinectl list and ip netns list empty; then
    wsl --unregister; then wsl -l -v equal to the list taken before range-up; the course folder's hash list unchanged; the scratch path
    holds only the kept image and captures. AD: VMs powered off, snapshot restored, snapshot list equal to before, nothing new on
    DC01 (judged from a before and after export of the objects the injector touched).
-R9 COST MEASURED: wall time and peak RAM of range-up, of one scenario, and of teardown, logged by the first build chat.
+R9 [BUILT B1: range-up 92 s from the saved tree, acceptance 35 s, range-down 3 s; RAM as in section 1] COST MEASURED: wall time and peak RAM of range-up, of one scenario, and of teardown, logged by the first build chat.
 
 6. BUILD ORDER (each a chat; WAITING FOR BUILD)
-B1 R2 then R1: nspawn proof in WSL2, then the clean range up and down with the policy matrix all PASS and teardown proof (R8).
+B1 [BUILT, S7-2, November 28, 2026] R2 then R1: nspawn proof in WSL2, then the clean range up and down with the policy matrix all PASS and teardown proof (R8).
    If nspawn fails: take the fallback and say which scenarios got weaker before going on.
 B2 R5, R3, R4 and R6 for S3 only (cheapest), plus the key folder and its guards. One full dry run by script: inject, snapshot before
    fix, scripted fix, snapshot after, judge says fault gone and decoy intact.
@@ -197,6 +211,7 @@ B5 The learner page and hand-in template (a course change: needs review and Owne
 
 8. WEAKER THAN IT LOOKS
 - Paper only. No piece has run. nspawn inside WSL2 is untried and everything per-host depends on it.
+  CORRECTED B1: the clean core range runs (section 1, R1, R2, R7, R8, R9); faults, history, snapshot, judge and key do not.
 - Root on the learner's own machine means the key cannot be secret from that learner; only a facilitator setup makes it an assessment.
 - Synthetic history (R3) is the hardest part to make believable and the easiest to give away by pattern (same times, same shape).
 - S5's Windows specifics are from memory and listed under VERIFY AT BUILD.
