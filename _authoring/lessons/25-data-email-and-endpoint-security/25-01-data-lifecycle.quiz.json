@@ -49,6 +49,30 @@
         ],
         "answer": 2,
         "explanation": "decide.py lets only the recorded owner change a label; finance is pwalsh's."
+      },
+      {
+        "type": "choice",
+        "prompt": "The IT desk runs the share, its permissions and its backups, following dana's classification. Which role is that?",
+        "options": [
+          "Data steward",
+          "Data controller",
+          "Data custodian",
+          "Data subprocessor"
+        ],
+        "answer": 2,
+        "explanation": "A custodian captures, stores and disposes of data in line with the owner's requirements."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does a machine-readable label on a file matter more to a DLP tool than a printed footer?",
+        "options": [
+          "Footers are not allowed on Restricted files",
+          "Labels are always encrypted",
+          "Footers are only for paper media",
+          "Systems can enforce rules from a bound label"
+        ],
+        "answer": 3,
+        "explanation": "AC-16 binds attributes to the data so systems can enforce access and flow rules; marking is for people."
       }
     ],
     "Minimization and retention": [
@@ -99,6 +123,30 @@
         ],
         "answer": 3,
         "explanation": "Security's part is to make the schedule run: find the records, compute the dates, delete on time."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which method keeps totals and averages correct while breaking the link between a value and its record?",
+        "options": [
+          "Masking",
+          "Data swapping",
+          "Tokenization",
+          "Unkeyed hashing"
+        ],
+        "answer": 1,
+        "explanation": "SP 800-188: swapping keeps sums and averages but removes certainty that a value belongs to a record."
+      },
+      {
+        "type": "choice",
+        "prompt": "In a tokenization system, which part becomes the most attractive target for attackers?",
+        "options": [
+          "The data vault that maps tokens back",
+          "The systems that hold only tokens",
+          "The token's fixed prefix",
+          "The analysts reading the reports"
+        ],
+        "answer": 0,
+        "explanation": "The vault holds both tokens and real values, so the PCI guidelines say it may need extra controls."
       }
     ],
     "Deletion and sanitization": [

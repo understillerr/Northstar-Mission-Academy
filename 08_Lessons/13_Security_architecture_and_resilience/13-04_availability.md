@@ -1,6 +1,6 @@
 # Lesson 13.4: Availability and graceful degradation
 
-Module 13: Security architecture and resilience · about 100 minutes · status: published · facts checked 2026-11-05
+Module 13: Security architecture and resilience · about 110 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -19,7 +19,7 @@ This lesson builds on these:
 - Denial of service and DDoS, from [From foothold to impact](../12_Threats_attacks_and_threat_modeling/12-06_attack-progression.md) (Lesson 12.6); rate limits, `Retry-After` and timeouts, from [Talking to APIs](../08_Scripting_automation_and_version_control/08-04_apis.md) (Lesson 8.4).
 - Fail-open and fail-closed, from [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6), and fail-safe defaults, from [Designing controls that work](../12_Threats_attacks_and_threat_modeling/12-09_control-design.md) (Lesson 12.9).
 - Requirement B4 (the portal is back within 4 business hours) and ADR 0001's "single point of failure" consequence, from [Architecture from requirements](13-01_security-architecture.md) (Lesson 13.1).
-- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. Nothing in this lesson needs root once `jq` is installed. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, jq 1.7.1) in November 2026.
+- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. Nothing in this lesson needs root once `jq` is installed. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, jq 1.7.1) in November 2026; the MTBF block, added later, was run on Ubuntu 22.04 with GNU Awk 5.1.0, and mawk 1.3.4 printed the same two lines.
 - `jq`, from [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3). `jq --version` tells you whether it's there (Ubuntu 24.04's jq 1.7.1 package prints `jq-1.7`; that's expected). If it's missing, install it. The next command changes the system (it installs software with `sudo`); run it only in WSL2 or the lab guest:
 
 ```
@@ -28,9 +28,9 @@ sudo apt install jq
 
 ## What you'll be able to do
 
-- Convert an availability percentage into expected downtime, and set a service level objective for a system.
+- Convert an availability percentage into expected downtime, relate it to MTBF and MTTR, and set a service level objective for a system.
 - Calculate the availability of components in series and in parallel, and explain why redundancy only helps across separate failure domains.
-- Find single points of failure, including shared dependencies such as power, DNS and identity.
+- Find single points of failure, including shared dependencies such as power, DNS and identity, and choose between clustering, autoscaling, redundant power and platform diversity to remove one.
 - Show what happens to a server under overload with and without load shedding.
 - Explain how a circuit breaker and graceful degradation keep part of a service working when a dependency fails, without failing open on security.
 
@@ -68,6 +68,31 @@ The arithmetic is the same for any period: the unavailable fraction (1 minus the
 The jump from 99.9 to 99.99 percent is the jump from "a working day of outages a year" to "under an hour." Each nine costs much more than the last, so the target should come from the business, not from pride.
 
 A **service level objective (SLO)** is a measurable target for how well a service should perform over a stated period, such as "99.9 percent of portal requests succeed within 2 seconds, measured monthly." It's an internal engineering target, set from requirements like B4. It differs from a promise to a customer (a service level agreement, which carries penalties), and it's only meaningful if someone measures it. Google's SRE book calls the measurement a service level indicator (SLI), here the fraction of requests that succeed within 2 seconds; the SLO is the target for that SLI. The shortfall the SLO allows is the error budget, which the book recommends tracking daily or weekly. Counted in time, a 99.9 percent SLO over 30 days (43,200 minutes) leaves 0.001 x 43,200 = 43.2 minutes of budget, far less than the yearly table suggests at a glance.
+
+### MTBF and MTTR
+
+A percentage says how much downtime is allowed. Two older reliability measures say where it comes from. **Mean time between failures (MTBF)** is the average working time between one failure of a repairable component and the next. **Mean time to repair (MTTR)** is the average time from a failure until the component works again. NASA's reliability notes from the Kennedy Space Center give the relationship for a repairable item that has run long enough to settle: availability = MTBF / (MTBF + MTTR). They call it *inherent* availability, because it counts only failures and the repair work itself; waiting for parts, administrative delays and planned maintenance aren't in it. Operational availability, what a real environment gets, counts those too. The same notes treat MTBF as a lower bound and MTTR as an upper bound when designing, so the estimate errs on the safe side.
+
+The formula gives two ways to the same target: fail less often, or come back sooner. This loop compares two made-up components with the same MTBF, one repaired in 8 hours and one swapped for a spare in 1 hour:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m13lab/availability
+# For a component with an MTBF of 2,000 hours, repaired in 8 hours or swapped for a spare in 1 hour ...
+for mttr in 8 1; do
+  # ... work out MTBF / (MTBF + MTTR) and the hours down in a year of 8,760 hours that it implies (-v passes the values in)
+  awk -v mtbf=2000 -v mttr=$mttr 'BEGIN { a = mtbf/(mtbf+mttr); printf "MTBF %d h, MTTR %d h: availability %.4f%%, about %.1f hours down a year\n", mtbf, mttr, a*100, (1-a)*8760 }'
+done
+```
+
+```text
+MTBF 2000 h, MTTR 8 h: availability 99.6016%, about 34.9 hours down a year
+MTBF 2000 h, MTTR 1 h: availability 99.9500%, about 4.4 hours down a year
+```
+
+Cutting the repair time from 8 hours to 1 bought exactly what an eight times more reliable part would have (an MTBF of 16,000 hours with the 8-hour repair gives the same 99.95 percent). That's why spares on the shelf, parts that can be swapped while the system runs and rehearsed runbooks count as availability controls. Two cautions. MTBF is an average across many failures, not a promise that a part lasts that long. And the letters MTTR mean different things in different places: here it's mean time to repair, while a SOC report (Lesson 14.4) usually means mean time to respond or resolve, so check which one a document means. The recovery targets for a whole service after a disaster, RTO and RPO, come in Lesson 13.5.
 
 ### Single points of failure and redundancy
 
@@ -163,6 +188,23 @@ Here's what the code does. `json.load` reads the design file into a dictionary. 
 - **Racks:** putting each proxy and app pair in its own rack with its own power makes the front end a single, nearly perfect stage. Downtime falls to about 5.3 hours, and almost all of what's left is the single database (0.9995) and, to a lesser degree, identity.
 
 The model's lesson is where to spend next: not a third proxy, but the database. And its biggest simplification is independence. If both racks get the same bad software update, they fail together, which is why staged rollouts (Lesson 13.6) are an availability control too. The parallel rule also assumes two things a real design must earn. First, that failover is instant and perfect: the health checks and the switch-over are components that can fail too, and in the AWS event Network Load Balancer health checks failed even though the targets were healthy, pulling working capacity out of service. Second, that either copy can carry the full load alone: if two app servers each run at 70 percent at peak, losing one overloads the other. Size a redundant pair N+1, meaning enough capacity for the peak with any one copy gone.
+
+### Redundancy in practice: clusters, scaling, power and platforms
+
+The model treats a replica as a box that's either up or down. Real designs build replicas in a few standard ways, and each one carries its own assumption.
+
+- **Clustering.** A **failover cluster** is a group of independent computers, called nodes, that work together to keep an application available: if a node fails, the others take over its workload, which is called failover. Microsoft's Windows Server documentation describes the cluster checking its members' health through heartbeat signals, and two layouts. In *active-active*, every node carries part of the load; in *active-passive*, standby nodes do nothing until an active node fails. Active-active uses all the hardware you paid for, but it's only redundancy if the survivors can carry the whole load (the N+1 rule above).
+- **Autoscaling.** **Autoscaling** is a cloud service adding or removing identical servers automatically as demand or health changes. In AWS's EC2 Auto Scaling, a group of instances has a minimum, a maximum and a desired size; the service never lets the group fall below the minimum, and it replaces instances that fail their health checks. So one mechanism gives you capacity for the busy hours and replacements for failed servers. It can't help a stage that doesn't scale out, such as design 3's single database, and the minimum still has to carry the load while new instances start.
+- **Power.** Design 1 counted power as a single stage. Inside a server, **redundant power supplies** are two (or more) power supply units, each able to run the machine alone. Oracle's service manual for one of its x86 servers says its pair lets the system lose a power supply or an AC feed with no loss of availability, and a failed unit can be swapped while the server keeps running. That only holds if the two supplies are plugged into separate feeds: two supplies on one power strip share a failure domain. NIST's SP 800-53 adds redundant power cabling paths that are physically separated (control PE-9(1)), an uninterruptible power supply (UPS) whose short battery time bridges the gap until a standby generator starts or the system shuts down cleanly (PE-11), and a self-contained long-term supply such as generators (PE-11(2)). A **surge protector**, in NIST's glossary, is a device that protects electrical equipment from voltage spikes or dips; it guards against damage rather than adding a second source. Lesson B.4 reads made-up UPS and generator telemetry from a power cut.
+- **Multicloud.** Running a service on more than one cloud provider takes the single provider out of the failure-domain list. It adds work, though: a second identity setup, second monitoring, a second skill set and the data paths between the two.
+
+That last point is one case of a bigger idea. **Platform diversity** is deliberately using different technologies for the same job, so one flaw can't take down every copy. NIST's SP 800-160 Volume 2 lists diversity as a cyber resiliency technique: use heterogeneity to minimize common mode failures, particularly attacks that exploit a vulnerability the copies share. Its examples include running both Windows and Linux, and a cloud strategy built on more than one cloud infrastructure. SP 800-53's control SC-29 (Heterogeneity) asks for a diverse set of technologies for chosen components, and its enhancement SC-29(1) uses virtualization to run a variety of operating systems and applications. The Security+ objectives name three kinds:
+
+- **Vendor platform:** the same job done by products from different vendors, such as Windows and Linux servers behind one service, so one vendor's flaw or bad update hits only part of it.
+- **Hardware:** different hardware for the copies, so one firmware bug or one faulty batch of parts can't reach all of them.
+- **Virtualization:** different hypervisors or virtual machine images for the copies, which makes varied operating systems and applications easier to deploy and change.
+
+Diversity is the honest fix for the model's independence assumption: two racks running the same software release share a failure domain, and two different platforms don't share that one. It has two catches, both in NIST's text. SP 800-160 warns that, because products rely on common libraries and infrastructure, diversity can be more apparent than real, so you have to check what the copies share underneath, the way Lesson B.4 maps carrier diversity one level below the contract. And SC-29's guidance warns that diversity adds complexity and management overhead, which can itself lead to mistakes and unauthorized configurations. Spend it where a shared flaw would stop the whole service.
 
 ### Check your understanding
 
@@ -577,10 +619,11 @@ If it differs: if `option-b` shows no improvement, check that `jq '.stages[3].st
 
 ## Summary
 
-- Availability is a percentage of time a service works; each extra nine cuts allowed downtime tenfold and costs more, so set an SLO from business requirements and measure it.
+- Availability is a percentage of time a service works; each extra nine cuts allowed downtime tenfold and costs more, so set an SLO from business requirements and measure it. Inherent availability is MTBF / (MTBF + MTTR), so a faster repair counts as much as fewer failures.
 - A single point of failure stops the whole service when it fails; shared dependencies such as power, DNS, identity and key management are common hidden SPOFs.
 - Redundancy builds fault tolerance; components in series multiply availabilities, and parallel replicas multiply unavailabilities.
 - Redundancy works only across separate failure domains; the 2025 AWS DynamoDB event showed a regional failure domain taking down services that depended on one endpoint.
+- Failover clusters, autoscaling groups, redundant power supplies on separate feeds and multicloud designs build replicas; platform diversity (vendor, hardware, virtualization) keeps one shared flaw from reaching every copy, but it can be more apparent than real and adds complexity.
 - Past capacity, a server either makes everyone wait or sheds load; shedding early, with 503 and `Retry-After`, keeps accepted requests fast.
 - A circuit breaker fails fast when a dependency is down and retries it after a cooldown, stopping one failure from spreading.
 - Graceful degradation keeps the most important functions working; degrade features, never security controls.
@@ -592,6 +635,13 @@ If it differs: if `option-b` shows no improvement, check that `jq '.stages[3].st
 - **Redundancy:** Having more than one component able to do the same job, so the service continues when one fails.
 - **Fault tolerance:** The ability of a system to keep working, possibly at reduced capacity, when some components fail.
 - **Failure domain:** A set of components that a single fault can take down together.
+- **Mean time between failures (MTBF):** The average working time between one failure of a repairable component and the next.
+- **Mean time to repair (MTTR):** The average time from a component's failure until it works again.
+- **Failover cluster:** A group of independent computers (nodes) that keep an application available by taking over the workload of a node that fails.
+- **Autoscaling:** A service adding or removing identical servers automatically as demand or health changes, within a set minimum and maximum.
+- **Redundant power supplies:** Two or more power supply units in one machine, each able to run it alone.
+- **Surge protector:** A device that protects electrical equipment from voltage spikes or dips.
+- **Platform diversity:** Using different technologies (vendors, hardware or virtualization) for the same job so one shared flaw cannot take down every copy.
 - **Load shedding:** Deliberately rejecting some requests when at capacity, quickly and cheaply, so accepted requests still complete in good time.
 - **Circuit breaker:** A component that stops calling a failing dependency after repeated failures, fails fast, and later tries again.
 - **Graceful degradation:** Designing a service to keep its most important functions working, at reduced quality, when parts fail or it is overloaded.
@@ -617,12 +667,19 @@ If it differs: if `option-b` shows no improvement, check that `jq '.stages[3].st
 
 ## Sources and further reading
 
-Sources and facts checked as of November 5, 2026; the AWS summary was checked again on November 8, 2026.
+Sources and facts checked as of November 5, 2026; the AWS summary was checked again on November 8, 2026. The MTBF and MTTR, clustering, autoscaling, power and platform diversity sources were added and checked on November 28, 2026.
 
 - Amazon Web Services, [Summary of the Amazon DynamoDB Service Disruption in the Northern Virginia (US-EAST-1) Region](https://aws.amazon.com/message/101925/) (October 2025): start at 11:48 PM PDT on October 19, end at 2:20 PM PDT on October 20, DynamoDB impact until 2:40 AM; "a latent race condition in the DynamoDB DNS management system"; EC2 launches, NLB health checks failing "even though the underlying NLB node and backend targets were healthy", STS and AWS Management Console sign-in for IAM users among affected services; DNS Planner and Enactor automation disabled worldwide.
 - Google, [Site Reliability Engineering, Chapter 4: Service Level Objectives](https://sre.google/sre-book/service-level-objectives/): SLIs, SLOs and SLAs, and the error budget tracked daily or weekly.
 - Google, [Site Reliability Engineering, Chapter 22: Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/): cascading failure, overload, retries with jittered exponential backoff and retry budgets, small queues, load shedding and graceful degradation.
 - Martin Fowler, [CircuitBreaker](https://martinfowler.com/bliki/CircuitBreaker.html) (March 6, 2014): the closed, open and half-open states, the reset timeout before a trial call, tripping on a failure rate, and logging state changes for monitoring.
+- NASA Kennedy Space Center reliability notes (Tim Adams), [Formulas: Inherent Availability and Reliability with Constant Failure and Repair Rates](https://extapps.ksc.nasa.gov/Reliability/Documents/170508_FORMULAS_Inherent_Availability_and_Reliability_with_Constant_Failure_and_Repair_Rates.pdf) (document 170508): inherent availability MTBF / (MTBF + MTTR), MTBF a lower-bound and MTTR an upper-bound design parameter; and [Availability: What is it?](https://extapps.ksc.nasa.gov/Reliability/Documents/160727.1_Availability_What_is_it.pdf) (document 160727.1): inherent availability leaves out preventive maintenance, logistics delay and administrative delay, which operational availability includes.
+- Microsoft Learn, [Failover Clustering in Windows Server and Azure Local](https://learn.microsoft.com/en-us/windows-server/failover-clustering/failover-clustering-overview) (page dated June 25, 2025): nodes, failover, heartbeat signals, active-active and active-passive.
+- Amazon Web Services, [What is Amazon EC2 Auto Scaling?](https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html): Auto Scaling groups with a minimum, maximum and desired size, and replacement of instances that fail health checks.
+- Oracle, [Oracle Server X9-2 Service Manual: Servicing Power Supplies (CRU)](https://docs.oracle.com/en/servers/x86/x9-2/service-manual/servicing-power-supplies-cru.html): hot-pluggable "1+1" power supplies that let the system lose a PSU or an AC feed with no loss of availability; replacing one without shutting down while the other works.
+- NIST, [SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) (OSCAL catalog from github.com/usnistgov/oscal-content): PE-9(1) redundant power cabling, PE-11 emergency power (UPS) and PE-11(2) self-contained alternate power such as generators, SC-29 Heterogeneity and SC-29(1) virtualization techniques; and the NIST glossary entries for [surge protector](https://csrc.nist.gov/glossary/term/Surge_Protector) and [uninterruptible power supply](https://csrc.nist.gov/glossary/term/uninterruptible_power_supply) (from NISTIR 7621 Rev. 1).
+- NIST, [SP 800-160 Vol. 2 Rev. 1, Developing Cyber-Resilient Systems](https://csrc.nist.gov/pubs/sp/800/160/v2/r1/final) (December 2021): the Diversity technique, its architectural, design and supply chain approaches, the Windows and Linux and multiple-cloud examples, and the warning that diversity can be more apparent than real.
+- CompTIA, [Security+ SY0-801 V8 exam objectives](https://www.comptia.org/en-us/certifications/security/v8/) (Exam Objectives Document Version 2.0): objective 3.4 names platform diversity as vendor platform, hardware and virtualization.
 
 ---
 

@@ -1068,14 +1068,18 @@
       {
        "lesson": "privileged-access",
        "section": "PAM, JIT and conditional access"
+      },
+      {
+       "lesson": "session-replay-past-mfa",
+       "section": "Detecting a session used from two addresses and ending it"
       }
      ],
-     "note": "Hashes, IPs, domains, processes, file artifacts, timestamps and impossible travel are taught; log manipulation, excessive resource use, plaintext strings and concurrent sessions as indicators are not."
+     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Concurrent sessions (one session used from two addresses) are taught as an indicator in C.8; hashes, IPs, domains, processes, file artifacts, timestamps and impossible travel as before; log manipulation, excessive resource consumption and plaintext strings as indicators are not."
     },
     {
      "number": "2.5.f",
      "title": "Application attacks",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "injection",
@@ -1096,9 +1100,13 @@
       {
        "lesson": "exploitation",
        "section": "Linux and Windows privilege escalation techniques"
+      },
+      {
+       "lesson": "session-replay-past-mfa",
+       "section": "Replaying a copied session cookie and the trail in the identity provider"
       }
      ],
-     "note": "Injection, buffer overflow, traversal, forgery and privilege escalation are taught; replay attacks are not."
+     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Replay is taught in C.8 (a copied session cookie replayed past MFA); injection, buffer overflow, traversal, forgery and privilege escalation as before."
     },
     {
      "number": "2.5.g",
@@ -1440,14 +1448,18 @@
     {
      "number": "3.3.a",
      "title": "Data types",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "data-formats",
        "section": "Structured formats"
+      },
+      {
+       "lesson": "data-lifecycle",
+       "section": "Discovery, ownership and classification"
       }
      ],
-     "note": "Structured data is taught as file formats; structured versus unstructured data as a protection question is not."
+     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Structured and unstructured data, and why scans miss more in unstructured data, are taught in 25.1."
     },
     {
      "number": "3.3.b",
@@ -1482,7 +1494,7 @@
     {
      "number": "3.3.d",
      "title": "Methods used to secure data",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "data-encryption",
@@ -1497,12 +1509,12 @@
        "section": "Minimization and retention"
       }
      ],
-     "note": "Encryption, hashing and minimization are taught; tokenization, masking, data transposition and deidentification are not taught as methods."
+     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Masking, filtering, tokenization, data swapping (data transpose), obfuscation and de-identification are added in 25.1 with a lab; encryption in 9.7, hashing and HMAC in 9.1, pseudonymization in 14.1."
     },
     {
      "number": "3.3.e",
      "title": "Data protection roles",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "data-lifecycle",
@@ -1511,14 +1523,18 @@
       {
        "lesson": "regulations",
        "section": "Privacy and data responsibilities"
+      },
+      {
+       "lesson": "vendor-risk",
+       "section": "Vendors and contracts"
       }
      ],
-     "note": "Owners, controllers and processors are taught; custodians, stewards, operators and subprocessors are not."
+     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Custodians, stewards and operators are added in 25.1 (operator has no source definition; the lesson says so); owners in 13.1 and 25.1, controllers and processors in 27.5, subprocessors in 27.3."
     },
     {
      "number": "3.3.f",
      "title": "Data handling",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "data-lifecycle",
@@ -1529,7 +1545,7 @@
        "section": "Remote work and personal devices"
       }
      ],
-     "note": "Endpoint data handling is taught; marking and labeling, geofencing and data location are not."
+     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Marking and labeling (MP-3, AC-16), data location and placement (SA-9(5)) and geofencing (SP 800-124) are added in 25.1; endpoints in 25.5."
     },
     {
      "number": "3.3.g",
@@ -1575,26 +1591,35 @@
     {
      "number": "3.4.a",
      "title": "Site considerations",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "physical-security",
        "section": "Physical access and environment"
+      },
+      {
+       "lesson": "backups",
+       "section": "Dependency order and continuity"
       }
      ],
-     "note": "Environmental controls are taught; hot, warm and cold sites are not."
+     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Hot, warm and cold sites (with mirrored and mobile sites and CP-7) are taught in 13.5; environmental controls in B.4."
     },
     {
      "number": "3.4.b",
      "title": "Platform diversity",
-     "coverage": "none",
-     "sections": [],
-     "note": "Platform diversity is not taught."
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "availability",
+       "section": "Availability and fault tolerance"
+      }
+     ],
+     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Platform diversity (vendor platform, hardware, virtualization) is taught in 13.4 from SP 800-160 Vol. 2 and SC-29."
     },
     {
      "number": "3.4.c",
      "title": "Redundancy strategies and solutions",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "availability",
@@ -1609,19 +1634,19 @@
        "section": "Physical access and environment"
       }
      ],
-     "note": "Load balancing, high availability and UPS are taught; clustering, autoscaling, multicloud, redundant power supplies, generators and surge protection are not."
+     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Clustering, autoscaling, multicloud, redundant power supplies, generators (PE-11(2)) and surge protectors are added in 13.4; load balancing in 6.2; UPS and generators in B.4."
     },
     {
      "number": "3.4.d",
      "title": "Storage",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "backups",
        "section": "Snapshots and backups"
       }
      ],
-     "note": "Snapshots are taught; storage resilience (RAID, replication) is not."
+     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): RAID levels and replication, and why neither is a backup, are taught in 13.5 with an XOR parity lab."
     },
     {
      "number": "3.4.e",
@@ -1645,7 +1670,7 @@
     {
      "number": "3.4.f",
      "title": "Testing",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "post-incident",
@@ -1654,9 +1679,13 @@
       {
        "lesson": "availability",
        "section": "Availability and fault tolerance"
+      },
+      {
+       "lesson": "backups",
+       "section": "Dependency order and continuity"
       }
      ],
-     "note": "Tabletop simulation and failover are taught; parallel processing tests are not."
+     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Failover, simulation and parallel processing tests (with full-interruption tests and CP-4) are taught in 13.5; tabletops in 16.6."
     },
     {
      "number": "3.4.g",
@@ -1694,14 +1723,18 @@
     {
      "number": "3.4.j",
      "title": "Recovery metrics",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "backups",
        "section": "RTO and RPO"
+      },
+      {
+       "lesson": "availability",
+       "section": "Availability and fault tolerance"
       }
      ],
-     "note": "RTO and RPO are taught; MTTR appears only as a SOC metric (14.4) and MTBF is not taught."
+     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): MTBF and MTTR (mean time to repair) and inherent availability are taught in 13.4; RTO and RPO in 13.5."
     }
    ]
   },

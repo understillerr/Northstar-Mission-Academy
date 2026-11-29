@@ -8,8 +8,8 @@ concepts:
   - RTO and RPO
   - Snapshots and backups
   - Dependency order and continuity
-minutes: 125
-status: published
+minutes: 135
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -36,7 +36,7 @@ This lesson builds on these:
 
 You'll also need:
 
-- A terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest from [Building a safe practice lab](lesson:practice-lab). Run the blocks in order in one terminal, as your ordinary user; every block that needs a folder starts with `cd ~/m13lab/backups`. The outputs shown here were captured in WSL2 Ubuntu 24.04 (GnuPG 2.4.4, tar, jq 1.7.1) in November 2026.
+- A terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest from [Building a safe practice lab](lesson:practice-lab). Run the blocks in order in one terminal, as your ordinary user; every block that needs a folder starts with `cd ~/m13lab/backups`. The outputs shown here were captured in WSL2 Ubuntu 24.04 (GnuPG 2.4.4, tar, jq 1.7.1) in November 2026; the RAID block, added later, was run on Ubuntu 22.04 with Python 3.10.12.
 - `jq`, from [Working with data: CSV, JSON, regex and SQL](lesson:data-formats). A fresh WSL2 Ubuntu may not have it; check with `jq --version` and, if it's missing, install it. This command changes the system, so run it only in WSL2 or the lab guest; it's the only command in this lesson that needs `sudo`:
 
 ```
@@ -47,9 +47,9 @@ sudo apt install jq
 
 - Design a protected backup: the 3-2-1 rule, an offline or immutable copy, separate credentials, encryption and an integrity check.
 - Define RPO and RTO, and calculate the data loss and recovery time actually achieved from a backup catalog and a timed restore test.
-- Explain the difference between full and incremental backups and snapshots, and restore a full plus incremental backup correctly.
+- Explain how full and incremental backups, snapshots, RAID and replication differ, and restore a full plus incremental backup correctly.
 - Work out a safe restore order from a dependency list with `tsort`, and recognize a circular dependency that needs a bootstrap plan.
-- Explain how disaster recovery and business continuity fit together.
+- Explain how disaster recovery and business continuity fit together, choose a cold, warm or hot recovery site from an RTO, and tell tabletop, failover, parallel and full-interruption tests apart.
 
 ## Protected backups
 
@@ -291,6 +291,57 @@ An **incremental backup** copies only what changed since the previous backup of 
 
 A snapshot, as you saw in [Building a safe practice lab](lesson:practice-lab), is a point-in-time copy kept by the storage system or hypervisor itself, usually by recording only the blocks that change afterwards. Snapshots are excellent for fast rollback after a bad update. But they share the original's storage, its administrators and usually its failure domain: if the disk array fails, or an attacker gets the hypervisor or storage console, the snapshots go with the data. Windows volume shadow copies, deleted by ransomware in Lesson 12.5, are snapshots. Treat snapshots as a convenience layer on top of real backups, never instead of them. A snapshot can be the *source* of a backup (copying from a frozen point in time gives a consistent copy), and that's one of its best uses.
 
+### RAID and replication
+
+Two more storage features get counted as backups, and neither is one.
+
+**RAID** (redundant array of independent disks) combines several disks so the data survives the failure of a disk. The Linux kernel's `md` driver documentation describes the common levels. RAID 0 stripes data across the disks (a striped array) and has zero redundancy. RAID 1 is a mirror: every disk holds the same data, and every change is written to all of them. RAID 5 stripes data across the disks and adds a parity block to each stripe, spread over all the disks; the parity is the exclusive-or (XOR) of the stripe's data blocks, so the array keeps working if any one disk fails and can recalculate its data from the rest. RAID 6 adds a second parity and survives the loss of any two disks. RAID 10 combines mirroring and striping.
+
+**Replication** is writing the same data to at least two separate locations, as NIST's storage guide SP 800-209 puts it, usually from production to a disaster recovery site. *Synchronous* replication copies each change in real time; *asynchronous* replication copies after a delay, continuously or on a schedule, and the RTO and RPO goals set how long that delay may be.
+
+Both protect against losing hardware. Neither protects against a mistake or an attacker, because both copy the bad change faithfully: a deleted file is deleted on every mirror, and a volume that ransomware encrypts is encrypted on the replica moments later. SP 800-209 marks the difference: unlike replication, continuous data protection journals the changes and can play the data back to earlier points in time. This toy stripe shows both halves, a disk rebuilt from parity and then a bad write that the parity faithfully protects:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m13lab/backups
+# Write raid.py: a toy RAID 5 stripe of three data blocks and one XOR parity block
+cat > raid.py <<'EOF'
+#!/usr/bin/env python3
+"""A toy RAID 5 stripe: three 8-byte data blocks on three disks, plus one XOR parity block."""
+
+def xor(*blocks):
+    out = bytearray(len(blocks[0]))
+    for block in blocks:
+        for i, byte in enumerate(block):
+            out[i] ^= byte
+    return bytes(out)
+
+disks = [b'SAMPLES1', b'REPORTS2', b'MEMBERS3']
+parity = xor(*disks)
+print('parity          ', parity.hex())
+# Disk 1 fails: rebuild its block from the other two and the parity
+rebuilt = xor(disks[0], disks[2], parity)
+print('rebuilt disk 1  ', rebuilt, rebuilt == disks[1])
+# Ransomware writes over disk 0's block through the file system; the array updates the parity to match
+disks[0] = b'XXXXXXXX'
+parity = xor(*disks)
+# Disk 0 now fails: the rebuild faithfully returns what was last written
+print('rebuilt disk 0  ', xor(disks[1], disks[2], parity))
+EOF
+# Run it
+python3 raid.py
+```
+
+```text
+parity           4c41505d5b435330
+rebuilt disk 1   b'REPORTS2' True
+rebuilt disk 0   b'XXXXXXXX'
+```
+
+`xor` combines blocks byte by byte with `^=`, Python's exclusive-or. XOR has the property RAID relies on: XOR the parity with every surviving block and what's left is the missing block. That's how disk 1 came back. But the array has no idea which writes are wanted; when ransomware wrote `XXXXXXXX`, the parity was updated to match, and the rebuild returned the encrypted data perfectly. RAID and replication keep a service running through a dead disk or a lost site. Recovering from a bad change takes a backup from before it.
+
 ### Worked example: full and incremental backups with GNU tar
 
 GNU `tar` can make incremental backups with `--listed-incremental`: it keeps a snapshot file (`portal.snar` here; it's tar's record of what it has seen, not a storage snapshot) and backs up only what changed since that record. Make a level 0 (full) backup, change the data (one file edited, one added, one deleted), then make a level 1 backup:
@@ -381,6 +432,20 @@ Two practical rules:
 ### Disaster recovery and business continuity
 
 **Disaster recovery** is the set of plans and technical procedures for restoring IT systems and data after a major disruption: the backups, restore order, rebuild steps and tested runbooks. **Business continuity** is broader: keeping the organization's essential functions running during and after the disruption, including manual workarounds while IT is down. For Northstar, disaster recovery is restoring the portal; business continuity is how field researchers keep collecting and labeling samples on paper or a standalone laptop for the hours it takes. Lesson 16.5 covers trusted restoration after an intrusion, where you must also be sure the restored systems are clean.
+
+### Recovery sites and how to test them
+
+If the primary site is gone, the restore order needs somewhere to run. NIST's SP 800-34 describes three common kinds of alternate site, set apart by how ready they are:
+
+- A **cold site** has the basic infrastructure and environmental controls, such as electricity and cooling, but no equipment or telecommunications in place. It's the cheapest and the slowest: everything has to be acquired, installed, tested and loaded with backups, which can take days to weeks.
+- A **warm site** has the cold site's infrastructure plus enough computer and telecommunications equipment to run the system, but the equipment isn't loaded with the software or data. Recovery there takes several hours to several days. A geographically separate test environment is one example.
+- A **hot site** has fully working equipment, the current production software and storage for the data, which is kept nearly current, so it can take over quickly. SP 800-34's example is two identical systems in production at separate locations, each built to carry the full workload with data continuously synchronized. It's the most expensive option.
+
+SP 800-34 also describes mirrored sites, fully redundant with automated real-time mirroring, and mobile sites, transportable shells fitted with the equipment a system needs. NIST's SP 800-53 adds two conditions in control CP-7: the alternate site is geographically distinct from the primary (and failing over to a cloud provider can count as one), and it has security controls equivalent to the primary's. A recovery site with weaker controls is where an attacker would choose to meet you.
+
+The RTO picks the site. Northstar's B4 says back within 4 business hours: a cold site can't meet that, and a warm site that needs hours to load data is at best borderline. That points to a hot site, or a cloud region kept ready to receive the restore order above, and the hot site's synchronized data is replication, so the offline copies from earlier in this lesson are still needed behind it.
+
+A plan nobody has tried is a guess. SP 800-53's CP-4 lists the ways to test one: checklists, walk-throughs and tabletop exercises, simulations (parallel or full interrupt), and comprehensive exercises. A tabletop is discussion only, as you'll run in Lesson 16.6. A failover test switches a service to its standby on purpose, to prove that the health checks and switch-over from [Availability and graceful degradation](lesson:availability) really work. A **parallel test** (the Security+ objectives call it parallel processing) goes further: staff bring the critical systems up at the alternate site and run real processing there, to prove the systems can be recovered and the procedures work, while production stays where it is. A **full-interruption test** actually moves the work: it imitates a real emergency as closely as possible, with the recovery site processing the real data and transactions, so it needs careful planning to avoid hurting the business. For high-impact systems, SP 800-34 asks for a full-scale functional exercise that includes failing the system over to the alternate location.
 
 ### Worked example: Northstar's restore order
 
@@ -670,9 +735,10 @@ Write a four-line decision note in your notes file: the two changes you'd fund, 
 - Against ransomware, keep at least one offline or immutable copy, with backup administration separate from the domain, encryption, and a checksum checked before every restore.
 - RPO is how much data, in time, the business can lose; RTO is how long recovery may take. Both are business targets; achieved values depend on which copies survive and how fast real restores are.
 - A restore test proves a backup can be restored, completely and correctly, and measures how long it takes; only full-size tests give RTO evidence.
-- Full backups copy everything; incrementals copy changes since the last backup and must be restored in order on top of the full; snapshots are fast rollback, not backups.
+- Full backups copy everything; incrementals copy changes since the last backup and must be restored in order on top of the full; snapshots are fast rollback, not backups, and RAID and replication copy every change, the bad ones included.
 - A restore order puts foundations first (power, network, storage, DNS, directory, keys); `tsort` finds an order or reports a loop that needs a bootstrap plan.
 - Disaster recovery restores IT; business continuity keeps essential work going meanwhile.
+- Cold, warm and hot sites trade cost against recovery time, so the RTO picks the site, and it needs the primary's controls; tabletop, failover, parallel and full-interruption tests prove the plan.
 
 ### Key terms
 
@@ -688,6 +754,13 @@ Write a four-line decision note in your notes file: the two changes you'd fund, 
 - **Restore order:** The documented sequence for recovering systems so that each system's dependencies are already working when it starts.
 - **Disaster recovery:** The plans and procedures for restoring IT systems and data after a major disruption.
 - **Business continuity:** Keeping an organization's essential functions running during and after a disruption, including manual workarounds.
+- **RAID:** A redundant array of independent disks: combining several disks so the data survives the failure of one (or, at some levels, two), by mirroring or by parity.
+- **Replication:** Writing the same data to at least two separate locations, synchronously (in real time) or asynchronously (after a delay).
+- **Cold site:** An alternate site with space, power and cooling but no equipment or telecommunications in place; cheapest and slowest to recover to.
+- **Warm site:** An alternate site with equipment and telecommunications installed but not loaded with the software or data; recovery takes hours to days.
+- **Hot site:** An alternate site with working equipment, current software and nearly current data, able to take over quickly; the most expensive kind.
+- **Parallel test:** A recovery test in which the critical systems are brought up and run real processing at the alternate site while production stays where it is.
+- **Full-interruption test:** A recovery test that moves the real work to the recovery site, imitating a real emergency as closely as possible.
 
 ## Check your answers
 
@@ -716,14 +789,19 @@ Write a four-line decision note in your notes file: the two changes you'd fund, 
 
 ## Sources and further reading
 
-Sources and facts checked as of November 5, 2026; the NotPetya entries were checked again on November 19, 2026.
+Sources and facts checked as of November 5, 2026; the NotPetya entries were checked again on November 19, 2026. The RAID, replication, recovery site and test-type sources were added and checked on November 28, 2026.
 
 - Andy Greenberg, [The Untold Story of NotPetya, the Most Devastating Cyberattack in History](https://www.wired.com/story/notpetya-cyberattack-ukraine-russia-code-crashed-the-world/) (*Wired*, August 2018). The page is blocked to the review tools; the details used here (about 150 domain controllers that synced with one another, and one in Ghana that survived because a blackout had taken it offline) were checked through Scott Bekker's summary quoting the article, [Inside a Domain Controller Nightmare](https://redmondmag.com/blogs/scott-bekker/2018/08/domain-controller-nightmare.aspx) (Redmond, August 27, 2018).
 - CSO Online, [Rebuilding after NotPetya: How Maersk moved forward](https://www.csoonline.com/article/3444620/rebuilding-after-notpetya-how-maersk-moved-forward.html) (October 9, 2019): Maersk's CTO Adam Banks at the 2019 Gartner Risk Summit in London: a power cut in Lagos, Nigeria, left the local office offline, so a full, unencrypted copy of Active Directory survived, and a local IT support worker carried the hard drive on a company jet.
 - A.P. Moller-Maersk, [Cyber attack update](https://investor.maersk.com/da/node/19831) (company announcement, June 28, 2017): Maersk was hit by the global cyber attack named Petya on 27 June 2017.
-- NIST, [SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems](https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final) (May 2010, updated November 11, 2010), and the NIST glossary entries for [recovery point objective](https://csrc.nist.gov/glossary/term/recovery_point_objective) ("The point in time to which data must be recovered after an outage") [recovery time objective](https://csrc.nist.gov/glossary/term/recovery_time_objective) ("The overall length of time an information system's components can be in the recovery phase before negatively impacting the organization's mission or mission/business processes") and [maximum tolerable downtime](https://csrc.nist.gov/glossary/term/maximum_tolerable_downtime).
+- NIST, [SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems](https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final) (May 2010, updated November 11, 2010), and the NIST glossary entries for [recovery point objective](https://csrc.nist.gov/glossary/term/recovery_point_objective) ("The point in time to which data must be recovered after an outage") [recovery time objective](https://csrc.nist.gov/glossary/term/recovery_time_objective) ("The overall length of time an information system's components can be in the recovery phase before negatively impacting the organization's mission or mission/business processes") and [maximum tolerable downtime](https://csrc.nist.gov/glossary/term/maximum_tolerable_downtime). Added November 28, 2026: sections 3.4.3 and 5.1.5 on cold, warm, hot, mirrored and mobile sites (equipment, readiness, cost and recovery times), section 3.4.1 naming RAID among recovery technologies, and section 3.5 on tabletop, functional and full-scale functional exercises (failover to the alternate location for high-impact systems).
 - CISA and partners, [#StopRansomware Guide](https://www.ic3.gov/CSA/2023/231019.pdf) (version 3.0, October 2023; IC3 copy): "Maintain offline, encrypted backups." CISA's own [#StopRansomware Guide page](https://www.cisa.gov/stopransomware/ransomware-guide) adds: "regularly test the availability and integrity of backups in a disaster recovery scenario."
 - Microsoft Learn, [Active Directory Forest Recovery - Perform the initial recovery](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-perform-initial-recovery): "For each domain that you recover, restore one writeable DC from backup," beginning in the forest root domain, and "In the forest root domain, configure the restored DC with its own IP address as its preferred DNS server."
 - IETF, [RFC 9580: OpenPGP](https://www.rfc-editor.org/rfc/rfc9580) (July 2024): the "Symmetrically Encrypted and Integrity Protected Data" packet that gives `gpg` output its integrity check.
 - GNU, [GNU tar manual: Using tar to Perform Incremental Dumps](https://www.gnu.org/software/tar/manual/html_node/Incremental-Dumps.html): `--listed-incremental`, snapshot files and restoring with `/dev/null`. The page blocked automated fetching from the authoring session; the behavior shown in the lesson comes from real runs of GNU tar 1.35, the version in Ubuntu 24.04.
 - GNU coreutils, [tsort invocation](https://www.gnu.org/software/coreutils/manual/html_node/tsort-invocation.html): a total ordering from pairs, with the first cycle written to standard error.
+- Linux kernel, [md(4) manual page](https://man7.org/linux/man-pages/man4/md.4.html): RAID 0 (striped, zero redundancy), RAID 1 (mirrored set, changes written to all devices), RAID 4 and 5 (parity as the XOR of the stripe's data blocks; RAID 5 spreads it over all devices; survives one failed device), RAID 6 (survives any two) and RAID 10.
+- NIST, [SP 800-209, Security Guidelines for Storage Infrastructure](https://csrc.nist.gov/pubs/sp/800/209/final) (October 2020): replication as writing the same data to at least two separate locations, synchronous and asynchronous replication tied to RTO and RPO, and continuous data protection allowing playback to earlier points in time, unlike replication.
+- NIST, [SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) (OSCAL catalog from github.com/usnistgov/oscal-content): CP-4 test methods, including "simulations (parallel or full interrupt)", and CP-7 alternate processing sites (geographically distinct, cloud failover allowed, equivalent controls).
+- University of Michigan Safe Computing, [Maintain Your Disaster Recovery Plan](https://safecomputing.umich.edu/protect-the-u/protect-your-unit/disaster-recovery-management/maintain) (read as a WebFetch summary; it points to the FFIEC IT Examination Handbook, whose own site refused the review tools): functional drill or parallel tests mobilize staff to recover critical systems at the alternate processing site; full-interruption tests process data and transactions at the recovery site and need comprehensive planning.
+- CompTIA, [Security+ SY0-801 V8 exam objectives](https://www.comptia.org/en-us/certifications/security/v8/) (Exam Objectives Document Version 2.0): objective 3.4 names hot, warm and cold sites, storage, and failover, simulation and parallel processing tests.

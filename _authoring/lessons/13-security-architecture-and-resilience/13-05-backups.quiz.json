@@ -125,6 +125,18 @@
         ],
         "answer": 0,
         "explanation": "Safe as long as the full backup is kept and restored first."
+      },
+      {
+        "type": "choice",
+        "prompt": "Ransomware encrypts a file share that sits on RAID 6 and is replicated synchronously to a DR site. What do RAID and replication give you here?",
+        "options": [
+          "A clean copy on the replica",
+          "The last unencrypted data, rebuilt from parity",
+          "Nothing: both faithfully copy the encrypted data",
+          "A clean copy, because RAID 6 survives two failures"
+        ],
+        "answer": 2,
+        "explanation": "RAID and replication protect against losing hardware; recovering from a bad change takes a backup from before it."
       }
     ],
     "Dependency order and continuity": [
@@ -163,6 +175,30 @@
         ],
         "answer": 0,
         "explanation": "The others are disaster recovery actions."
+      },
+      {
+        "type": "choice",
+        "prompt": "Northstar's RTO is 4 business hours. Which kind of recovery site can't meet it?",
+        "options": [
+          "A hot site with synchronized data",
+          "A mirrored site with real-time copies",
+          "A cloud region kept ready for restores",
+          "A cold site with power and cooling only"
+        ],
+        "answer": 3,
+        "explanation": "A cold site has no equipment in place; SP 800-34 says recovery there can take days to weeks."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which test brings the critical systems up at the alternate site and runs real processing there while production stays where it is?",
+        "options": [
+          "A tabletop exercise",
+          "A parallel test",
+          "A full-interruption test",
+          "A checklist review"
+        ],
+        "answer": 1,
+        "explanation": "A full-interruption test moves the real work; a tabletop is discussion only."
       }
     ]
   },

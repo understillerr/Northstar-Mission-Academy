@@ -7,8 +7,8 @@ concepts:
   - Discovery, ownership and classification
   - Minimization and retention
   - Deletion and sanitization
-minutes: 90
-status: published
+minutes: 105
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -26,7 +26,7 @@ Northstar has the same problem on a smaller scale. Since January 4, 2027, dana h
 
 - Recall the Data owner from [Architecture from requirements](lesson:security-architecture), Legal hold and Pseudonymization from [What to log and why](lesson:log-sources), and Unallocated space and TRIM from [Filesystem artifacts and timelines](lesson:filesystem-artifacts).
 - LUKS, its volume key and key slots come from [Encryption at rest and in transit](lesson:data-encryption); chain of custody from [Handling evidence you can defend](lesson:evidence-handling).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user (no block needs root), with Python 3 and openpyxl, python-docx and pypdf, plus exiftool, e2fsprogs (`mkfs.ext4`, `debugfs`), The Sleuth Kit (`fls`, `icat`, from [Filesystem artifacts and timelines](lesson:filesystem-artifacts)) and `cryptsetup`, installed once with the command below. Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1) on November 13, 2026, with Python 3.12.3, python3-openpyxl 3.1.2, python3-docx 1.1.0, python3-pypdf 4.0.2, libimage-exiftool-perl 12.76, e2fsprogs 1.47.0, cryptsetup-bin 2.7.0 and sleuthkit 4.12.1: every captured output below was confirmed there on that date. The lesson uses Ubuntu's packaged versions; newer releases installed with pip were not tested, and other distributions were not tested. On the test system every package was already installed. Without one of them, the block that needs it stops with an error naming the missing module or command; you can still follow the lesson by reading the captured outputs.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user (no block needs root), with Python 3 and openpyxl, python-docx and pypdf, plus exiftool, e2fsprogs (`mkfs.ext4`, `debugfs`), The Sleuth Kit (`fls`, `icat`, from [Filesystem artifacts and timelines](lesson:filesystem-artifacts)) and `cryptsetup`, installed once with the command below. Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1) on November 13, 2026, with Python 3.12.3, python3-openpyxl 3.1.2, python3-docx 1.1.0, python3-pypdf 4.0.2, libimage-exiftool-perl 12.76, e2fsprogs 1.47.0, cryptsetup-bin 2.7.0 and sleuthkit 4.12.1: every captured output below was confirmed there on that date, except the mask, tokenize and swap block, added on November 28, 2026 and run on Ubuntu 22.04 with Python 3.10.12. The lesson uses Ubuntu's packaged versions; newer releases installed with pip were not tested, and other distributions were not tested. On the test system every package was already installed. Without one of them, the block that needs it stops with an error naming the missing module or command; you can still follow the lesson by reading the captured outputs.
 
 This install changes your system, needs internet and asks for your sudo password: run it once, in WSL2 or the lab guest only, in a terminal and not as part of a block.
 
@@ -41,6 +41,7 @@ Every name, ID, card number, drive and certificate in this lesson is made up and
 - Build an inventory of a file share by scanning for stated patterns, and explain what such a scan misses.
 - Explain why the data owner, not the scanner, decides a classification.
 - Apply retention rules and a legal hold to an inventory, and strip an export down before it is shared.
+- Name the roles around a data set, tell marking from labeling, and choose between masking, tokenization, swapping and other de-identification methods for a field.
 - Show why deleting a file does not remove its data, and choose a sanitization method for a drive that is leaving.
 
 ## Discovery, ownership and classification
@@ -275,6 +276,21 @@ labels: Restricted=4, Confidential=1, Internal=0, None=2
 
 dana raised two labels for reasons no pattern could see: group B in the summary has three people, and small counts can point to individuals; the photo shows a face. jdoe tried to lower the refund letter's label and was refused, because finance is pwalsh's. The two exports stay unlabeled until someone owns them, which is the first finding of this review: the system that produces the most sensitive files on the share has no data owner. One shortcut to know about: `decide.py` takes the `by` field on trust, so anyone who can edit `decisions.json` could type dana's name. A real system records the decision under the owner's signed-in identity, so the record itself shows who made it.
 
+### Roles, data types, labels and location
+
+The scan read two kinds of data. The survey CSV is **structured data**: fixed fields in rows and columns, so a tool can find the email column and count it. The Word document, the PDF letter and the photo are closer to **unstructured data**, which NIST describes as formats that often lack explicit structure relating the data to individuals, such as text, pictures, audio and video. Structured data is easier to find, minimize and mask field by field; unstructured data is where scans miss the most, which is why the photo needed dana's eyes.
+
+dana is the data owner, but other roles touch the same data, and the Security+ objectives name them. The UK government's data ownership model describes the first two:
+
+- A **data custodian** captures, stores and disposes of data in line with the data owner's requirements. At Northstar that's the IT desk: it runs the share, its permissions and backups, and the drives in this lesson's last section. The custodian doesn't decide the classification; it carries out the owner's.
+- A **data steward** is an expert on what a data set holds and manages it day to day, keeping its definitions and quality in line with the owner's decisions. NIST's glossary, quoting the U.S. national security systems glossary (CNSSI 4009), adds that stewards enforce policies and regularly assess classification criteria.
+- A **data operator** appears in the Security+ list without a definition, and the governance models opened for this lesson don't use the title. Read it as the people and systems that work with the data day to day under the custodian's controls: jlee running an analysis, or portal-export writing files.
+- The data controller and data processor come from privacy law: the controller decides why and how personal data is processed, and the processor processes it on the controller's behalf. A subprocessor is an outside organization a vendor engages to process its customer's data as part of the service. Lessons 27.5 and 27.3 teach these three.
+
+A label in `inventory-final.json` helps only if it travels with the file. **Marking** is the human-readable part: NIST's SP 800-53 defines security marking as human-readable security attributes, and its control MP-3 asks for media to be marked with distribution limits and handling caveats, like a "Confidential" footer on a page or a sticker on a drive. **Labeling** is the machine-readable part: control AC-16 asks for security attributes to be bound to information in storage, in process and in transmission and kept with it, so that systems can enforce access and flow rules from them. A DLP tool (Lesson 25.2) or an access check can act on a label without having to interpret the document's text.
+
+Where data sits is a control too. **Data location** is the geography of the systems that store and process it, and data placement is the choice of which systems, zones and regions hold it. SP 800-53's SA-9(5) lets an organization restrict where an outside provider processes and stores its data, because the laws where data lives can get in the way of incident response and forensics. **Geofencing** applies the same idea to devices: NIST's mobile device guide SP 800-124 describes a geofencing policy that grants a device in one geographic region different permissions from the same device in another, for example allowing an app that opens Restricted data only on site.
+
 ### Check your understanding
 
 1. The scan labeled `studies/s1-summary.xlsx` Internal and dana changed it to Confidential. What could the scanner not see, and why is the owner the right person to decide?
@@ -417,6 +433,74 @@ PSN-b34b5d0ad0e9,3,5
 ```
 
 Email, date of birth and site are gone, and no `FAKE-P-` ID or `@` remains (the last line counts them: 0). jlee can still follow each participant across rows. If they later need more columns, that is a new request to dana, not a quiet copy of the original.
+
+### Masking, tokenization and de-identification
+
+`minimize.py` used two methods: **filtering**, dropping the fields (or records) a recipient doesn't need before the data leaves, and pseudonymization with a keyed hash from [What to log and why](lesson:log-sources). Two more you already know are encryption, from [Encryption at rest and in transit](lesson:data-encryption), and hashing. NIST's SP 800-188, its guide to de-identifying government datasets, warns that hashing without a key generally gives no protection, because an attacker can hash every possible value and compare. The rest of the toolkit:
+
+- **Masking** replaces a value with a repeating character, such as XXXXXX or 999999 (SP 800-188). NIST's IR 8053 adds what that costs: the value loses its analytic usefulness. Masking suits screens, test copies and printouts where nobody needs the real value.
+- **Tokenization** replaces a value with a surrogate called a token. The PCI Security Standards Council's tokenization guidelines describe it for card numbers: the mapping lives in a data vault, de-tokenization is the reverse lookup, and a token's security rests on it being infeasible to work out the card number from the token alone. Systems that hold only tokens may fall outside PCI DSS scope, which can cut a merchant's compliance effort. The vault, which holds both, becomes the most attractive target, and the guidelines say it may need controls beyond PCI DSS.
+- **Data swapping**, which the Security+ objectives call data transpose, exchanges values of an attribute between similar records. SP 800-188 says it keeps totals and averages correct while removing any certainty that a value belongs to a given record, and warns that it can break relationships in the data and introduce bias, so it has to be done with care.
+- **Obfuscation** is the umbrella word for distorting data to hide information, by cryptographic or other means; NIST's IR 8053, quoting SP 800-122, says such data is also called masked or obfuscated.
+- **De-identification** is the general term for any process that removes the association between identifying data and the person it describes. Pseudonymization, masking, swapping and the other methods here are de-identification techniques. SP 800-188 recommends avoiding the word "anonymization", because no technical mechanism ensures de-identified data can't be re-identified.
+
+### Worked example: mask, tokenize and swap
+
+`protect.py` applies three of these to the FAKE survey. It replaces each participant ID with a token and records the mapping in `vault.json`, masks the part of each email before the `@`, and moves every date of birth to the next row. `zip(rows, dobs[1:] + dobs[:1])` pairs each row with the next row's date, wrapping the last back to the first. The `diff` line then compares the two date columns after sorting them.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
+export LC_ALL=C TZ=UTC
+# Work in the lab folder
+cd ~/m25lab/data
+# Write protect.py: tokenizes the participant ID (the mapping goes to a vault file), masks each email and swaps dates of birth between rows
+cat > protect.py <<'EOF'
+"""Protect the FAKE survey three ways: replace each participant ID with a token whose mapping is kept only in
+the vault file, mask the part of each email before the @, and swap (transpose) dates of birth between rows."""
+import csv, json, sys
+src, dst, vault_file = sys.argv[1], sys.argv[2], sys.argv[3]
+rows = list(csv.DictReader(open(src)))
+vault = {}
+for n, r in enumerate(rows, 1):
+    token = 'TKN-%04d' % n                        # a surrogate with no link to the ID except the vault
+    vault[token] = r['participant_id']
+    r['participant_id'] = token
+    user, domain = r['email'].split('@')
+    r['email'] = 'X' * len(user) + '@' + domain   # masking: a repeating character
+dobs = [r['dob'] for r in rows]
+for r, dob in zip(rows, dobs[1:] + dobs[:1]):     # each row takes the next row's date of birth
+    r['dob'] = dob
+with open(dst, 'w', newline='') as f:
+    w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+json.dump(vault, open(vault_file, 'w'), indent=1)
+print(open(dst).read(), end='')
+EOF
+# Protect the survey; in real use the vault would live on a separate, locked-down system
+python3 protect.py share/studies/s1-survey-2026-10.csv s1-protected.csv vault.json
+# Sort the date-of-birth column (field 3) of both files and compare: same values, different rows
+diff <(cut -d, -f3 share/studies/s1-survey-2026-10.csv | sort) <(cut -d, -f3 s1-protected.csv | sort) && echo 'same dates of birth, now on different rows'
+# Look one token up in the vault: only a system holding the vault can do this
+python3 -c "import json; print('TKN-0002 ->', json.load(open('vault.json'))['TKN-0002'])"
+)
+```
+
+```text
+participant_id,email,dob,site,q1,q2
+TKN-0001,XXXXX@example.net,1991-07-30,north,4,2
+TKN-0002,XXXXX@example.net,1979-12-02,north,5,3
+TKN-0003,XXXXX@example.net,2000-05-19,north,2,2
+TKN-0004,XXXXX@example.net,1984-02-11,north,3,5
+same dates of birth, now on different rows
+TKN-0002 -> FAKE-P-0002
+```
+
+Every email now reads the same, so the column is useless for analysis, as IR 8053 warns. The dates of birth are all still there, so an average age comes out the same, but none sits on its own row any more. The tokens carry no information at all; `TKN-0002` means FAKE-P-0002 only to whoever holds `vault.json`. Two cautions about this toy. Swapping four rows by a fixed rule is easy to undo; a real tool picks partners among similar records in a way an outsider can't predict. And the q1 and q2 answers are still linked to the right token, which is the point: the analysis works, and the identity sits in one vault you can protect, rather than in every copy.
 
 ### Check your understanding
 
@@ -829,8 +913,8 @@ If it differs: if your method is crypto erase again, reread Cryptographic erase:
 
 - A data inventory records what data exists, where, who owns it, its classification and its retention. Discovery fills it from file contents, not from memory.
 - Pattern scans with validation, such as the Luhn check, cut false positives but miss names, context and anything without a pattern.
-- The scan proposes a classification; the data owner decides and records why. Unowned data blocks every later step.
-- Minimize what you collect, keep and share. Pseudonymized data is still about people.
+- The scan proposes a classification; the data owner decides and records why, custodians and stewards carry it out, and markings (for people) and labels (for systems) keep it with the data. Unowned data blocks every later step.
+- Minimize what you collect, keep and share, and protect what's left by filtering, masking, tokenization, swapping or pseudonymization; location limits and geofencing control where it's used. De-identified data is still about people.
 - A retention schedule says how long each record type is kept; a legal hold overrides it.
 - Deleting a file leaves its data in unallocated space. Clear, Purge and Destroy are the NIST methods, chosen by confidentiality and by where the media goes next.
 - Cryptographic erase removes keys, not ciphertext. It is valid only if nothing sensitive was stored on the media in plaintext since it was last sanitized.
@@ -841,6 +925,17 @@ If it differs: if your method is crypto erase again, reread Cryptographic erase:
 - **Data inventory:** a maintained record of the data an organization holds: what it is, where it lives, who owns it, how it is classified and how long it is kept.
 - **Data classification:** assigning each set of data a label from a fixed scheme that states how much harm disclosure would cause and which handling rules apply.
 - **Data minimization:** collecting, keeping and sharing only the data elements a stated purpose needs.
+- **Structured data:** data in fixed fields, such as rows and columns, that a tool can find and process field by field.
+- **Unstructured data:** data formats that often lack explicit structure relating the data to individuals, such as text, pictures, audio and video.
+- **Data custodian:** the role that captures, stores and disposes of data in line with the data owner's requirements.
+- **Data steward:** the role that knows what a data set holds and manages it day to day, keeping definitions and quality in line with the owner's decisions.
+- **Marking:** human-readable security attributes on data or media, such as a classification footer or a label on a drive.
+- **Labeling:** binding machine-readable security attributes to data so systems can enforce rules from them.
+- **Geofencing:** a policy that gives a device different permissions depending on the geographic region it is in.
+- **Masking:** replacing a value with a repeating character, which removes its analytic usefulness.
+- **Tokenization:** replacing a value with a surrogate token whose mapping back is kept only in a protected vault.
+- **Data swapping:** exchanging an attribute's values between similar records, keeping totals and averages but breaking the link to each record.
+- **De-identification:** any process that removes the association between identifying data and the person it describes.
 - **Retention schedule:** a list of record types stating how long each is kept, from what starting point, and what happens at the end.
 - **Media sanitization:** a process that makes access to the target data on media infeasible for a given level of effort.
 - **Clear:** the sanitization method that uses logical techniques, such as overwriting through standard commands, against simple non-invasive recovery.
@@ -868,7 +963,7 @@ If it differs: if your method is crypto erase again, reread Cryptographic erase:
 
 ## Sources and further reading
 
-Sources checked as of November 19, 2026 (Module 25 review; first checked November 13, 2026). The share, people, schedule, holds, drives and certificates are made-up teaching data, and the scripts are teaching models.
+Sources checked as of November 19, 2026 (Module 25 review; first checked November 13, 2026); the data roles, labeling, location and masking, tokenization and de-identification sources were added and checked on November 28, 2026. The share, people, schedule, holds, drives and certificates are made-up teaching data, and the scripts are teaching models.
 
 - U.S. Securities and Exchange Commission, [Morgan Stanley Smith Barney to Pay $35 Million for Extensive Failures to Safeguard Personal Information of Millions of Customers](https://www.sec.gov/news/press-release/2022-168) (September 20, 2022): the moving company, resold devices, unencrypted data on recovered devices, the 42 missing servers, encryption capability not activated, the penalty and the settlement terms.
 - NIST, [SP 800-88 Rev. 2, Guidelines for Media Sanitization](https://csrc.nist.gov/pubs/sp/800/88/r2/final) (September 2025, supersedes Rev. 1 of December 2014): the definitions of sanitization, Clear, Purge and Destroy, decisions by confidentiality and reuse, multiple overwrite passes, flash media, cryptographic erase conditions (including long-lived data), verification, validation, certificate fields, the change log listing the removed media-specific tables, and the pointer to IEEE 2883 for techniques.
@@ -881,3 +976,10 @@ Sources checked as of November 19, 2026 (Module 25 review; first checked Novembe
 - Kevin D. Fairbanks, [An Analysis of Ext4 for Digital Forensics](https://dfrws.org/sites/default/files/session-files/2012_USA_pres-an_analysis_of_ext4_for_digital_forensics.pdf) (DFRWS 2012 USA presentation; the paper is in Digital Investigation 9, 2012): deletion zeroes extents held inside the inode, while extent-tree index nodes are not zeroed.
 - Microsoft Learn, [Learn about sensitive information types](https://learn.microsoft.com/en-us/purview/sit-sensitive-information-type-learn-about) and [Optical Character Recognition (OCR) in Microsoft Purview](https://learn.microsoft.com/en-us/purview/ocr-learn-about): patterns with checksum validation, supporting keywords within a proximity, confidence levels, matching against your own records, and optional scanning of text in images.
 - Microsoft Learn, [Start retention when an event occurs](https://learn.microsoft.com/en-us/purview/event-driven-retention) and [Disposition of content](https://learn.microsoft.com/en-us/purview/disposition): retention periods started by an event, and reviewer approval before permanent deletion.
+- UK Government, [Data ownership model](https://www.gov.uk/government/publications/data-ownership-in-government/data-ownership-model) (GOV.UK page dated April 16, 2026): data stewards as experts responsible for an asset's day-to-day management, and data custodians as "responsible for capturing, storing and disposing of data in line with the data owner's requirements".
+- NIST glossary, [data steward](https://csrc.nist.gov/glossary/term/data_steward) (from CNSSI 4009-2022: stewards enforce policies and regularly assess classification criteria), [unstructured data](https://csrc.nist.gov/glossary/term/unstructured_data) (from SP 800-226), [security marking](https://csrc.nist.gov/glossary/term/security_marking) and [de-identification](https://csrc.nist.gov/glossary/term/de_identification).
+- NIST, [SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) (OSCAL catalog from github.com/usnistgov/oscal-content): MP-3 media marking, AC-16 security and privacy attributes bound to information, and SA-9(5) restricting the location of processing and storage.
+- NIST, [SP 800-124 Rev. 2, Guidelines for Managing the Security of Mobile Devices in the Enterprise](https://csrc.nist.gov/pubs/sp/800/124/r2/final) (May 2023): a geofencing policy granting a device different permissions in different geographic regions.
+- NIST, [SP 800-188, De-Identifying Government Datasets](https://csrc.nist.gov/pubs/sp/800/188/final) (September 2023): masking with a repeating character, keyed and unkeyed hashing, attribute or record swapping and its risks, and the advice to avoid the word anonymization; and [NIST IR 8053, De-Identification of Personal Information](https://csrc.nist.gov/pubs/ir/8053/final) (October 2015): masking loses analytic utility, and obscured data is also called masked or obfuscated (quoting SP 800-122).
+- PCI Security Standards Council, [Information Supplement: PCI DSS Tokenization Guidelines](https://www.pcisecuritystandards.org/documents/Tokenization_Guidelines_Info_Supplement.pdf) (August 2011): tokens as surrogates for the card number, de-tokenization, the card data vault as the most attractive target, and scope reduction.
+- CompTIA, [Security+ SY0-801 V8 exam objectives](https://www.comptia.org/en-us/certifications/security/v8/) (Exam Objectives Document Version 2.0): objective 3.3 lists the data types, methods to secure data (including data transpose), data protection roles (including data operator, which it does not define) and data handling items.
