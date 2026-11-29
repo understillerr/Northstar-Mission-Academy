@@ -1,0 +1,203 @@
+NORTHSTAR UNSCRIPTED RANGE: DESIGN ON PAPER (PHASE5-PLAN step 7, chat S7-1, November 28, 2026, Opus 5.5, no agents)
+Status of every piece below: WAITING FOR BUILD. Nothing here is built, run or shipped. No lesson, quiz, Mission, app or build change.
+Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
+one optional Windows and Active Directory scenario runs on the VirtualBox lab.
+
+0. WHAT THE RANGE IS
+- One Northstar network, the same names and addresses the learner already used in Missions 3 to 6, assembled by a script into one
+  throwaway WSL distro. A facilitator seeds one fault into it and hands the learner a ticket of one or two sentences. There is no
+  checker the learner can run and no hint which module the problem belongs to. The learner investigates, fixes, proves the fix and
+  hands in a report plus a state bundle. The facilitator judges both against a key that never sits in the course folder.
+- Learner-facing promise: "Everything here is something an earlier Mission taught you. Nothing tells you which one."
+- What it is not: a capture-the-flag (no flags), a new course module (the range sits after the course, like the capstones), or a
+  graded app feature (the app does not know the range exists).
+
+1. THE NETWORK (core, WSL) [WAITING FOR BUILD]
+Base: Mission 6's five zones and addresses, unchanged (lessons\06-network-defenses\mission.md lines 11 to 17), plus Mission 5's DNS
+and DHCP (lessons\05-core-network-services\mission.md lines 11 to 16 and 103 to 152), plus one new host for central logs.
+
+Zone             Network           Router side   Host     Address         Services                                Built by (module skills)
+Staff            10.20.30.0/24     br30          ws       DHCP .100-.199  researcher workstation (curl, dig)      M4, M5 (DHCP lease)
+                                                 adm      10.20.30.5      IT admin workstation, SSH client keys,  M5.4, M8.7 (git),
+                                                                          the config repo /srv/northstar-config   M10.7
+                                                 ns1      10.20.30.65     DNS for lab.test (Mission 5's dnsd.py)  M5.1
+Servers          10.20.40.0/24     br40          portal   10.20.40.10     web 80 and 443 (lab CA cert), SSH 22,   M3, M4, M5.3,
+                                                                          collector 9100, northstar-report timer   M5.4, M6, M9.4/9.5
+                                                 db       10.20.40.50     database listener 5432 (stub, as M6)    M6
+                                                 logs     10.20.40.30     central syslog receiver, NEW host       M3.5, M14.1/14.2
+Guest Wi-Fi      10.20.50.0/24     guest0        guest    10.20.50.20     a visitor laptop                        M6
+Lab instruments  10.20.60.0/24     instr0        instr    10.20.60.15     web control panel 80                    M6
+Internet         198.51.100.0/24   wan0          inet     198.51.100.25   a website; also the outside party       M6
+Router           all five          -             rtr      .1 on each      routing, DHCP for staff, nftables        M4.5, M5.2, M6.1
+                                                                          policy (Mission 6's written policy)
+- Addresses 10.20.40.30 (logs) and the DHCP pool are new choices; every other address is copied from Missions 4 to 6. All are
+  private 10.20.x.x or the documentation range 198.51.100.0/24, as Mission 6 already requires.
+- Every host forwards its syslog and auth log to logs (10.20.40.30); rtr logs dropped and accepted-new connections there. This is
+  what turns "I fixed it" into "I can show when it started": the learner reads history on logs, not only current state.
+- adm holds /srv/northstar-config, a git repo of the router ruleset, the DNS zone, the DHCP config and portal's unit files, with a
+  plausible history (several admins, several months). Faults that change config also appear (or pointedly do not appear) there.
+
+HOW A "HOST" IS MADE (decides what the scenarios can do):
+- Network namespaces (the course's pattern: 04_Lab_Toolkit\Module17\network\helpers\nslab.sh, Missions 4 to 6) isolate only the
+  network. Every namespace shares the distro's one filesystem, one systemd, one /etc/passwd and one journal. Fine for ws, guest,
+  instr and inet, which only need an address and a process.
+- portal, db, logs, ns1, adm and rtr need their own accounts, files, services and logs, or the scenarios collapse into "look at
+  the one machine". Plan: each is a systemd-nspawn container (package systemd-container on Ubuntu 24.04; --directory for its own OS
+  tree made with debootstrap; --network-bridge or --network-zone to join a zone; --ephemeral for a run that leaves nothing;
+  --private-users for separate UID ranges). Source: manpages.ubuntu.com noble systemd-nspawn(1), read through WebFetch (a summary of
+  the page, not the page itself). UNTRIED ON WSL2: the first build chat must prove one container boots with systemd as PID 1 inside
+  the WSL distro before anything else is built on it.
+- FALLBACK if nspawn does not work in WSL2: every host a namespace; portal's service, accounts and logs live in the distro itself
+  and are named "portal" by convention. Scenarios 1 and 4 then lose their "which host?" question and get weaker; say so in the
+  learner page. Scenarios 2 and 3 are unaffected.
+- Cost estimate (not measured): one Ubuntu base tree about 300 to 500 MB on disk, shared read-only by six containers with
+  --ephemeral or overlays; RAM about 1 to 2 GB for the distro. To be measured in the first build chat.
+
+2. THE OPTIONAL WINDOWS AND AD SCENARIO (VirtualBox) [WAITING FOR BUILD]
+- Uses the lab that already exists, read on November 28, 2026 by VBoxManage 7.2.10: NSLAB-DC01 (Windows Server 2025, DC01 of
+  ad.lab.test, 192.168.56.10 static, host-only, 4 GB; snapshot "g10-domain-ready-2026-11-15"; OU Lab holds jlee, kpatel, svc-web with
+  SPN HTTP/web01, AES only; Guest Additions 7.2.10), NSLAB-SRV01 (snapshot "p5s4d-srv-ready": joined, srvadmin, Sysmon, Reports
+  share), Win11-Eval (snapshots "clean-install" and "wazuh-agent-sysmon-106"; Guest Additions 7.2.10; its NIC is NAT today, the
+  snapshot description of DC01 says STUDENT is joined). Host-only adapter 192.168.56.1/24, VirtualBox DHCP disabled.
+- It is NOT wired to the WSL core. It shares the story (Northstar, the same staff names), not the cable. WSL2 to host-only routing
+  is untried and would add a failure point for no learning gain.
+- Needs about 12 GB RAM for DC01, SRV01 and Win11 (4 GB each, read from VBoxManage); the PC has 31.9 GB, 18.2 GB free when read.
+  A learner without VirtualBox and about 16 GB of RAM skips it; the core range stands alone.
+- Driving it: VBoxManage snapshot restore, startvm --type headless, guestcontrol run and copyto (the commands exist in 7.2.10's
+  help; never used in this course yet), poweroff, snapshot restore again. Win11-Eval's NIC must be on the host-only network for the
+  scenario: either a scenario snapshot taken once with that change, or modifyvm before start and back after (untried).
+
+3. SCENARIOS
+Common rules for every scenario:
+- The facilitator picks one scenario and a seed. The seed picks the variant (which account, which file, which address, which time)
+  so two learners in a cohort get different answers and a write-up cannot be copied.
+- The learner gets only the ticket text, the range, and the hand-in template. Never the scenario name.
+- Each scenario carries one decoy: something that looks wrong but is normal and business-critical (the trap pattern Missions 11 and
+  14 already use). "Fixing" the decoy breaks something and costs marks.
+- HAND-IN (same for all): (1) what is wrong, in two sentences a manager can read; (2) timeline in UTC with each line tied to a log
+  line or command output; (3) root cause, and how it got there if the evidence shows it; (4) the fix, as commands; (5) proof the fix
+  holds and nothing the business needs broke; (6) what you checked and ruled out (the decoy should appear here); (7) what you did
+  not check. Plus the state bundle from range-snapshot (section 5).
+- FACILITATOR CHECK (no learner checker): the facilitator runs the key-side judge on the state bundle (did the fault go away, did
+  the decoy survive, did anything else change) and marks the report against the key's must-find list for that seed. A finding counts
+  only with evidence attached; a right answer with no evidence is a lucky guess and gets half.
+
+S1 THE REPORT THAT STILL RUNS (Linux services, permissions, logging, outbound traffic) [WAITING FOR BUILD]
+- Ticket: "The portal's nightly report numbers look odd since Tuesday. Nobody changed anything. Can you look?"
+- Seeded fault (variants by seed): Mission 3's fix has regressed on portal. Variant A: report.sh is writable by a non-root group and
+  has an extra line that also posts the report to inet (198.51.100.25). Variant B: the drop-in that sets User= was removed, so the job
+  runs as root again, and a new timer runs a second script. Variant C: a sudoers drop-in lets the report account run one command as
+  root, and that command takes a path argument.
+- Decoy: the collector on 9100 talks to logs every minute; it looks like beaconing but is the documented collector.
+- Skills it needs without naming them: M3 (systemctl cat, timers, ownership, find -perm), M10.7 (sudo), M14 (reading logs on logs),
+  M4.6 (a capture on portal's interface showing the outbound post), M6 (rtr's log of the allowed new connection to the internet).
+- Must find: the changed file or unit (with owner, mode or line), when it changed (logs or file times, and whether the config repo
+  on adm shows it), the outbound destination if variant A, the fix keeping the report working, and that 9100 is normal.
+
+S2 THE PORTAL THAT LOOKED DIFFERENT (DNS, DHCP, HTTP, TLS, firewall) [WAITING FOR BUILD]
+- Ticket: "Two researchers say the portal asked them to sign in again this morning and looked a bit off."
+- Seeded fault: Variant A: in ns1's zone, www.lab.test now points at guest (10.20.50.20), which serves a lookalike page, and rtr has a
+  new rule letting staff reach guest on 80 and 443. Variant B: the staff DHCP config hands out a second DNS server on guest, so some
+  leases resolve through it (which ones depends on the seed). Variant C: portal's certificate was replaced with one not signed by the
+  lab CA, and the lookalike sits on the real address after a stop of the real server.
+- Decoy: portal.lab.test and www.lab.test legitimately differ in one header (the CNAME from Mission 5 is real).
+- Skills: M5.1 and M5.2 (dig, the lease, which resolver answered), M5.3 (Host header, response), M9.4 and M9.5 (who signed the
+  certificate, does the chain reach the lab CA), M6 (the new rule and when it was added), M8.7 (git log on the config repo), M4.6.
+- Must find: the record or lease option or certificate that changed, which workstations were affected (from DHCP and DNS logs on
+  logs), the firewall change if any, a fix, and proof that a fresh lease and lookup now reach the real portal with a valid chain.
+
+S3 THE HOLE THE AUDITOR FOUND (firewall drift, segmentation) [WAITING FOR BUILD]
+- Ticket: "The auditor's laptop on the guest Wi-Fi reached something it shouldn't. They won't say what until we tell them."
+- Seeded fault: one rule inserted above Mission 6's default drop, with a comment that cites a change ticket. Variant by seed: guest to
+  db 5432; guest to instr 80; inet to portal 22; staff ws (not adm) to instr 80.
+- Decoy: a rule that looks too wide but matches the written policy (adm to portal 22 and instr 80, Mission 6 policy item 2).
+- Skills: M6 (read the ruleset, test against the written policy as Mission 6's test matrix did, but no matrix is given), M4 (where
+  traffic enters rtr), M14 (rtr's accepted-new log lines from guest), M8.7 (the config repo has the rule or does not), M27 (the
+  cited ticket does not exist: a change-control finding, not only a technical one).
+- Must find: the exact rule, every flow it opened (not only the one the auditor used), whether it was used and from where, the fix,
+  proof that the whole written policy holds again, and the change-control gap.
+- Cheapest to build: no per-host accounts needed, so it works on the fallback too. Build it first.
+
+S4 THE LOGIN NOBODY MADE (SSH keys, exposed backup, identity) [WAITING FOR BUILD]
+- Ticket: "adm's owner says the portal shows a login for the admin account at 03:12 that wasn't them."
+- Seeded fault: an extra public key in the admin account's authorized_keys on portal. Its private half is inside a backup archive
+  left in portal's web root, served over HTTP. The access log on logs shows the archive downloaded from one address (seed picks ws or
+  guest) before 03:12. Variants by seed: which account; archive name and folder; whether the key has a passphrase.
+- Decoy: a second authorized key that belongs to the documented automation (the config repo says so).
+- Skills: M5.4 (SSH key auth, authorized_keys), M10 (accounts, privileged access), M3.2 (permissions), M5.3 and M14 (access log and auth
+  log on logs), M9.6 (key management: rotate, not only remove), M16 (scope: what else could that key reach).
+- Must find: the rogue key, how it got out (the archive and who downloaded it, with times), what was done with the session (auth and
+  command logs as far as they go), the fix (remove key, remove archive, rotate the real admin key, check other hosts), and the gap.
+
+S5 OPTIONAL: THE TICKETS AT NIGHT (Windows and AD, VirtualBox) [WAITING FOR BUILD]
+- Ticket: "Our overnight review flagged unusual Kerberos ticket requests on DC01. Probably nothing."
+- Seeded fault (from snapshot "g10-domain-ready-2026-11-15" by guestcontrol): svc-web's allowed encryption types widened from AES
+  only, and kpatel given a right over svc-web through a group. Variant by seed: which user holds the right; which group.
+- Decoy: the help desk's documented reset right on Lab users (the Mission 11 business-critical edge pattern).
+- Skills: M7 (event logs), M11.3 and M11.4 (Kerberos, service accounts), M11.7 (AD attack paths), M10.4, M14.
+- Must find: the attribute change and when, the delegated right and who holds it, which tickets were requested and by whom, the fix.
+- VERIFY AT BUILD (from memory, not checked in this chat): the Security log event IDs for ticket requests and directory changes, the
+  attribute name and values for encryption types, and whether DC01's audit policy logs them at all in the g10 snapshot. Nothing in
+  this scenario may reach a learner page before those are checked against Microsoft Learn.
+
+4. THE FACILITATOR'S KEY: WHERE IT LIVES [WAITING FOR BUILD]
+- Checked in this chat: build.py --release copies only the keys of 07_App\Verification\SHA256_Manifest.json (build.py def release,
+  line 578 on); the manifest has 601 keys, none under _authoring (top folders: 02_Capstones, 04_Lab_Toolkit, 05_Reference_Library,
+  06_My_Work, 07_App, 08_Lessons and the four root files). The GitHub repo is PRIVATE today (gh repo view, November 28, 2026).
+- So _authoring is already never shipped by a release, and the app only reads 07_App data built from lessons. But _authoring is in
+  git, and a portfolio repo may go public one day; a key there would then be public.
+- DECISION IN THIS DESIGN: the key lives OUTSIDE the course folder and outside its git repo, in C:\Users\owner\Northstar-facilitator\
+  (its own folder, backed up by Owner; optionally its own private repo). It holds: the fault injectors, the ticket texts, the seeds
+  used, the judge, the must-find lists, and each run's fault manifest (what changed, with hashes).
+- What the course folder holds (learner side, all WAITING FOR BUILD): the clean range up and down scripts, range-snapshot, the
+  hand-in template, one learner page explaining the range rules. None of these knows any fault.
+- Guards to add when building (add checks, never weaken): every key file starts with the marker line NORTHSTAR-FACILITATOR-KEY; a new
+  test fails if that marker appears in any manifest file, any file under 08_Lessons or 07_App, or anywhere in the course folder; a
+  .gitignore line for any folder named Northstar-facilitator as a second guard.
+- Limit, said plainly: on a machine where the learner has root, nothing seeded can be hidden from a determined learner (they can diff
+  the range against the clean scripts). For a solo learner the range is honest practice, not an exam. It is an assessment only with a
+  facilitator who seeds the range and keeps the key, as with the pilot (IMPROVE-PLAN section B).
+
+5. WHAT THE RUNNER MUST GROW (from S7-0's one-distro, one-Mission runner in reviews\lab-runner) [WAITING FOR BUILD]
+R1 MORE THAN ONE HOST: range-up builds the zones (bridges on rtr), the namespace hosts and the nspawn containers; range-down removes
+   them. Acceptance: Mission 6's written policy, tested as a matrix from every zone, all PASS on a clean range; every host reaches logs.
+R2 AN OS TREE FOR CONTAINERS: debootstrap noble into the scratch path (C:\Users\owner\northstar-lab, never _authoring\tools\lab); prove
+   one container boots with systemd as PID 1 in WSL2 first (untried). Verified image already kept there by S7-0 (bb415d824822c4b8).
+R3 HISTORY: a history writer that gives logs and the config repo months of plausible past (synthetic, labelled lab data) so the
+   fault sits inside normal noise, not on an empty machine.
+R4 SEEDED FAULTS: injectors per scenario and variant, run by the facilitator after range-up, from the facilitator folder only; each
+   writes a fault manifest to the facilitator folder and nothing to the course folder. Same seed gives the same fault, bit for bit.
+R5 SNAPSHOT WITHOUT VERDICT: range-snapshot (learner side) collects listed state from every host (rulesets, zone, leases, unit files,
+   modes and owners of listed paths, authorized_keys, recent logs) into one archive with a SHA256SUMS. It judges nothing.
+R6 JUDGE (facilitator side): reads the snapshot and the fault manifest; reports fault gone or not, decoy intact or not, anything else
+   changed; prints the must-find list for that seed for marking by hand.
+R7 A NORMAL USER: run the learner part as a user with sudo, not as root (S7-0 weakness 3), so permission errors happen as for a learner.
+R8 TEARDOWN THAT PROVES NOTHING IS LEFT: inside the distro before removal, machinectl list and ip netns list empty; then
+   wsl --unregister; then wsl -l -v equal to the list taken before range-up; the course folder's hash list unchanged; the scratch path
+   holds only the kept image and captures. AD: VMs powered off, snapshot restored, snapshot list equal to before, nothing new on
+   DC01 (judged from a before and after export of the objects the injector touched).
+R9 COST MEASURED: wall time and peak RAM of range-up, of one scenario, and of teardown, logged by the first build chat.
+
+6. BUILD ORDER (each a chat; WAITING FOR BUILD)
+B1 R2 then R1: nspawn proof in WSL2, then the clean range up and down with the policy matrix all PASS and teardown proof (R8).
+   If nspawn fails: take the fallback and say which scenarios got weaker before going on.
+B2 R5, R3, R4 and R6 for S3 only (cheapest), plus the key folder and its guards. One full dry run by script: inject, snapshot before
+   fix, scripted fix, snapshot after, judge says fault gone and decoy intact.
+B3 S1, S2 and S4 the same way, one at a time, each with a scripted dry run.
+B4 Optional S5 on VirtualBox (VERIFY AT BUILD items first, against Microsoft Learn).
+B5 The learner page and hand-in template (a course change: needs review and Owner's yes like any page), then a human dry run with
+   someone who has not seen the key (pilot, IMPROVE-PLAN B). Until a human has done one, the range is not proven.
+
+7. OWNER'S CALL STILL OPEN (ask in the chat that reaches it, B5 at the latest)
+- Assembled or built-along: today each Mission builds its piece and tears it down. This design assembles the range from a script that
+  reuses the same names and addresses, so no lesson changes. The PHASE5-PLAN wording "the learner builds in the early modules" would
+  need Missions 3 to 6 to gain "keep this for the range" steps, which reopens four signed-off modules for review. This design assumes
+  assembled.
+- Where the learner page sits (after Module 28 like a capstone, or in 02_Capstones).
+
+8. WEAKER THAN IT LOOKS
+- Paper only. No piece has run. nspawn inside WSL2 is untried and everything per-host depends on it.
+- Root on the learner's own machine means the key cannot be secret from that learner; only a facilitator setup makes it an assessment.
+- Synthetic history (R3) is the hardest part to make believable and the easiest to give away by pattern (same times, same shape).
+- S5's Windows specifics are from memory and listed under VERIFY AT BUILD.
+- Cost figures in section 1 are estimates; the RAM figures in section 2 are read from VBoxManage.
