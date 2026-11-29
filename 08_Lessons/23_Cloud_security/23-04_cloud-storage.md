@@ -1,6 +1,6 @@
 # Lesson 23.4: Cloud storage and databases
 
-Module 23: Cloud security · about 90 minutes · status: published · facts checked 2026-11-07
+Module 23: Cloud security · about 100 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -13,7 +13,7 @@ Storage is where cloud data actually lives, and its access settings are the last
 - Recall encryption at rest and in transit from [Encryption at rest and in transit](../09_Cryptography_and_PKI/09-07_data-encryption.md) (Lesson 9.7) and key handling from [Managing keys and secrets](../09_Cryptography_and_PKI/09-06_key-management.md) (Lesson 9.6).
 - Complete [Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3): a bucket policy is a resource-based policy, read with the same rules. Its Before you start installs `~/m23lab/venv`, which this lesson uses too.
 - Recall backups, RTO and RPO from [Backups, RTO and RPO](../13_Security_architecture_and_resilience/13-05_backups.md) (Lesson 13.5).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and the venv from Lesson 23.3's Before you start (moto 5.2.5 and boto3 1.43.126). Every captured output below was confirmed byte for byte on Ubuntu 24.04.5 LTS under WSL2 on November 13, 2026, with Python 3.12.3, curl 8.5.0, moto 5.2.5 and boto3 1.43.126 (both pinned; boto3 releases almost daily, so 1.43.126 is not the newest). The lesson was first run on Kali Rolling with Python 3.13.12.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and the venv from Lesson 23.3's Before you start (moto 5.2.5 and boto3 1.43.126). Every captured output below was confirmed byte for byte on Ubuntu 24.04.5 LTS under WSL2 on November 13, 2026, with Python 3.12.3, curl 8.5.0, moto 5.2.5 and boto3 1.43.126 (both pinned; boto3 releases almost daily, so 1.43.126 is not the newest). The lesson was first run on Kali Rolling with Python 3.13.12. The Azure review block was added on November 28, 2026 and run as printed on Ubuntu 22.04.5 LTS with Python 3.10.12; it needs only the system `python3`.
 
 All data is fake and labeled. The teaching object store listens only on `127.0.0.1:23400`, starts in its block and stops when the block ends. The S3 calls run against moto's in-process emulator, so no request reaches AWS. The database settings are a JSON description, not a real database.
 
@@ -22,6 +22,7 @@ All data is fake and labeled. The teaching object store listens only on `127.0.0
 - Explain how object storage is exposed: public policies, ACLs and shared links.
 - Show how a signed, expiring link grants access and why tampering and expiry break it.
 - Check a bucket's public status and Block Public Access with real S3 API calls, and state where the emulator differs from AWS.
+- Review an Azure storage account's anonymous access and SAS links, and say how each link would be revoked.
 - Review a managed database's exposure, encryption, backups, deletion protection and snapshot sharing.
 
 ## Storage and databases
@@ -36,7 +37,7 @@ dana's research data is moving to cloud storage, and the research database to a 
 
 In S3, three settings decide who can read a bucket. A **bucket policy** is a resource-based policy attached to the bucket, using the IAM grammar from Lesson 23.3; a statement with `"Principal": "*"` and no limiting `Condition` grants that action to anyone, signed in or not. AWS counts a `"*"` statement as not public when a condition pins it to fixed values, such as one named VPC, and a grant to one fixed account is not public either. Access control lists (ACLs) are an older per-bucket and per-object grant system. Since April 2023, new buckets get the Object Ownership setting called bucket owner enforced, which is what "ACLs disabled" means: the bucket owner owns every object, ACLs no longer affect access, requests to set them fail, and only policies decide who can read. Block Public Access is a set of four overrides at the account, bucket or access point level, and since November 2025 it can also be enforced for every account in an AWS organization from one policy. AWS documents them: `BlockPublicAcls` and `IgnorePublicAcls` stop public ACLs being set or honored, `BlockPublicPolicy` rejects bucket policies that would grant public access, and `RestrictPublicBuckets` limits buckets that already have a public policy to AWS services and the owner's account. When levels disagree, the most restrictive combination applies. Since April 2023, all four are on for new buckets.
 
-Azure Blob Storage has its own versions: an account setting (`AllowBlobPublicAccess`) that must allow anonymous access before any container can, a per-container anonymous access level, and shared access signatures (SAS), Azure's signed, expiring links. Microsoft made disallowed anonymous access the default for new storage accounts in a rollout that reached API-created accounts from November 2023. The ideas transfer even where the names do not.
+Azure Blob Storage has its own versions of these controls, with different names and one important difference in how a shared link is cut off early. "Azure Blob Storage: anonymous access and SAS", after the S3 examples below, works through them.
 
 Encryption is the other default to know. Since January 5, 2023, S3 has encrypted every new object at rest with SSE-S3 (server-side encryption with keys that S3 manages), at no extra cost. That is encryption at rest as Lesson 9.7 taught it: it protects the stored bytes, but S3 decrypts for anyone it lets read, so a public bucket still hands out plaintext. SSE-KMS instead uses a key in AWS KMS, the key management service from Lesson 9.6, and that key's key policy is a second access control: to download the object, a reader needs permission on the bucket and `kms:Decrypt` on the key.
 
@@ -231,6 +232,132 @@ X-Amz-Algorithm AWS4-HMAC-SHA256 | X-Amz-Expires 900
 
 Read the output with the emulator's limits in mind. A new bucket has no Block Public Access configuration in moto 5.2.5, while AWS has turned all four settings on for new buckets since April 2023. After the `Principal "*"` policy, `get_bucket_policy_status` reports `IsPublic: True`, the same check a reviewer runs against a real bucket. With `BlockPublicPolicy` on, moto still accepted the public policy; AWS documents that real S3 rejects it. On real S3 the run would have stopped earlier: a new bucket already has `BlockPublicPolicy` on, so the first `put_bucket_policy` with the public policy would have been refused too. So the emulator is useful for practicing the API calls and reading their answers, and wrong as a source of truth about S3's enforcement. The presigned URL parameters are real SigV4: algorithm `AWS4-HMAC-SHA256`, the signer's credential scope, a date, `X-Amz-Expires` of 900 seconds and the signature. The URL was never fetched. In the code, `with mock_aws():` sends every boto3 call inside it to moto, and a refused call raises `ClientError`; the `except` branch prints S3's error code from `e.response['Error']['Code']`, which is how the first line shows `NoSuchPublicAccessBlockConfiguration`.
 
+### Azure Blob Storage: anonymous access and SAS
+
+The partner site in this plan runs on Azure, so jlee also reviews a storage account there. The two S3 questions carry over: who can read without signing in, and which signed links exist.
+
+Anonymous read access takes two settings, and both must allow it. The storage account's `AllowBlobPublicAccess` property has to permit anonymous access, and then a container's anonymous access level has to be raised from its default. Microsoft documents three levels: Private (`off` in the Azure CLI), the default for every new container, where every request must be authorized; Blob, where anyone can read a blob in the container but can't list the container; and Container, where anyone can also list its blobs. There is no level for a single blob. Disallowing anonymous access on the account overrides every container: none can be made public, and anonymous requests fail. Microsoft made disallowed anonymous access the default for new storage accounts in a rollout that reached API-created accounts from November 2023. An account may not have the property set at all, and Microsoft's own sample script for finding accounts to fix reports those where it is true or not set, so a missing value is a finding, not a pass.
+
+Data access has a second route. Every storage account has two 512-bit access keys, and whoever holds one can authorize requests to the account's data with Shared Key. Lesson 23.3 showed that Owner and Contributor include `listkeys/action`, which reads those keys. The `AllowSharedKeyAccess` property can turn Shared Key off. Microsoft documents that it isn't set by default and that the account permits Shared Key when the value is null or true.
+
+A **shared access signature (SAS)** is Azure's signed link: a token of query parameters added to a storage URL. The parameters say what the holder may do (`sp`, with letters such as `r` read, `w` write, `d` delete, `l` list and `c` create), when (`st` and `se`, the start and expiry in UTC), optionally from which addresses (`sip`) and over which protocol (`spr=https`, or `https,http`). The last one, `sig`, is the signature: an HMAC-SHA256 over those values, made with a key. Azure Storage checks the parameters and the signature and refuses the request with 403 if the signature isn't valid, so, as with the teaching store above, a holder can't change a value. Microsoft documents three types:
+
+- An account SAS is signed with an account key. It can cover several services (`ss`) and resource types (`srt`: service, container and object), including service-level operations.
+- A service SAS is signed with an account key and covers one resource in one service (`sr`, for example `b` for a blob or `c` for a container).
+- A **user delegation SAS** is signed with a user delegation key that a Microsoft Entra security principal requests, and carries that principal's object ID (`skoid`). Microsoft recommends it wherever a SAS is used. It is valid for at most 7 days, and it stops working when the user delegation key that signed it expires.
+
+Microsoft also documents what makes a SAS hard to manage. Azure Storage doesn't track SAS tokens: any number can be made on the client side, and making one can't be audited. Anyone with an account key, or a role that allows it, can make one without the account owner knowing. So a review lists the links it can find and, for each one, how it would be cut off before it expires. That answer depends on the type:
+
+- An ad hoc account SAS or service SAS carries its limits in the URL. Microsoft documents that regenerating the account key that signed it is the only way to revoke it immediately, and that rotating a key revokes every account and service SAS signed with that key. Every application that uses the key, or those links, breaks at the same moment.
+- A service SAS can instead name a **stored access policy** (`si`): a policy kept on the container that holds the SAS's start, expiry and permissions. Deleting the policy, renaming it or setting its expiry in the past revokes every SAS that uses it, with no key change. A container holds at most five. Re-creating a deleted policy under the same name makes its old links valid again until their own expiry, so a revoked policy's name isn't reused. Account SAS and user delegation SAS can't use stored access policies.
+- A user delegation SAS is revoked by revoking the account's user delegation keys, which Microsoft calls the quickest way, or by removing the signing principal's role assignments. Azure Storage caches both, so there may be a delay before the SAS stops working.
+
+Two account settings limit the damage. A SAS expiration policy sets an upper limit on how long a new SAS should be valid. Its default action, Log, still allows an out-of-policy SAS and only records its use in the storage logs if logging is set up; Block refuses it, and Microsoft strongly recommends Block. And with `AllowSharedKeyAccess` set to false, every account SAS and service SAS is refused, while a user delegation SAS keeps working for Blob Storage.
+
+### Worked example: review an Azure storage account and its links
+
+`azure-storage.json` describes the partner site's storage account `nsresearchexample`, its three containers and four links found in scripts and email. All of it is made up, and every signature is `FAKE`. Property names follow Microsoft's where its pages show them, simplified, and container levels use the Azure CLI's values. `sas_review.py` reads each link's query string, checks the account and the links against Northstar's made-up baseline (no SAS valid for more than 7 days, HTTPS only, no account SAS, no delete permission) and prints how each link would be revoked. It contacts nothing and verifies no signature. This block doesn't need the venv.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Make the lab folder ~/m23lab/storage if it is not there yet, then work in it
+mkdir -p ~/m23lab/storage && cd ~/m23lab/storage
+# Write azure-storage.json: an example Azure storage account's settings, three containers and four SAS links (made-up account, FAKE signatures)
+cat > azure-storage.json <<'EOF'
+{"_note": "EXAMPLE Azure storage account settings and SAS links. Made-up account; every sig is FAKE.",
+ "name": "nsresearchexample",
+ "allowBlobPublicAccess": true,
+ "allowSharedKeyAccess": null,
+ "sasPolicy": {"sasExpirationPeriod": "7.00:00:00", "sasExpirationAction": "Log"},
+ "containers": [
+  {"name": "research", "publicAccess": "off", "storedAccessPolicies": []},
+  {"name": "cohort-share", "publicAccess": "container", "storedAccessPolicies": []},
+  {"name": "vendor-drop", "publicAccess": "off",
+   "storedAccessPolicies": [{"id": "vendor-drop-2026", "permission": "wl", "expiry": "2026-12-15T00:00:00Z"}]}],
+ "links": {
+  "partner-cohort": "https://nsresearchexample.blob.core.windows.net/research/cohort.csv?sp=r&st=2026-11-30T00:00:00Z&se=2026-12-07T00:00:00Z&skoid=00000000-FAKE-0000-0000-000000000001&sktid=00000000-FAKE-0000-0000-000000000002&spr=https&sv=2022-11-02&sr=b&sig=FAKE",
+  "upload-tool": "https://nsresearchexample.blob.core.windows.net/?sv=2022-11-02&ss=b&srt=sco&sp=rwdlc&st=2026-01-01T00:00:00Z&se=2027-12-31T00:00:00Z&spr=https,http&sig=FAKE",
+  "vendor-drop": "https://nsresearchexample.blob.core.windows.net/vendor-drop?sv=2022-11-02&sr=c&si=vendor-drop-2026&spr=https&sig=FAKE",
+  "report-link": "https://nsresearchexample.blob.core.windows.net/research/report.pdf?sv=2022-11-02&sr=b&sp=r&st=2026-11-28T00:00:00Z&se=2026-12-28T00:00:00Z&spr=https&sig=FAKE"}}
+EOF
+# Write sas_review.py: checks the account settings and each link against Northstar's made-up baseline and says how each link would be revoked
+cat > sas_review.py <<'EOF'
+"""Review an Azure storage account description and its SAS links against Northstar's made-up baseline.
+Offline: it reads a JSON file and parses the links' query strings. It contacts nothing and checks no signature."""
+import json, sys
+from datetime import datetime, timezone
+from urllib.parse import urlparse, parse_qs
+acct = json.load(open(sys.argv[1]))
+today = datetime.fromisoformat(sys.argv[2]).replace(tzinfo=timezone.utc)
+MAX_DAYS = 7                      # Northstar's made-up limit for any SAS
+def when(s): return datetime.fromisoformat(s.replace('Z', '+00:00'))
+def show(level, what, why=''): print(('%-4s %-24s %s' % (level, what, why)).rstrip())
+pub = acct['allowBlobPublicAccess']
+show('PASS' if pub is False else 'FAIL', 'allowBlobPublicAccess', '' if pub is False else '%s: containers can be opened to anyone' % json.dumps(pub))
+for c in acct['containers']:
+    level = c['publicAccess']
+    if level == 'off': show('PASS', 'container ' + c['name'])
+    elif pub is False: show('INFO', 'container ' + c['name'], level + ', but the account setting overrides it')
+    else: show('FAIL', 'container ' + c['name'], {'blob': 'blob: anyone can read a blob whose name they know',
+                                                   'container': 'container: anyone can read and list its blobs'}[level])
+sk = acct['allowSharedKeyAccess']
+show('PASS' if sk is False else 'FAIL', 'allowSharedKeyAccess', '' if sk is False else '%s: account keys and key-signed SAS work' % json.dumps(sk))
+pol = acct.get('sasPolicy')
+if not pol: show('FAIL', 'sasPolicy', 'none: no upper limit on SAS validity')
+elif pol['sasExpirationAction'] == 'Block': show('PASS', 'sasPolicy', pol['sasExpirationPeriod'] + ', Block')
+else: show('WARN', 'sasPolicy', pol['sasExpirationPeriod'] + ', Log: an out-of-policy SAS still works')
+stored = {p['id']: p for c in acct['containers'] for p in c['storedAccessPolicies']}
+for name, url in acct['links'].items():
+    q = {k: v[0] for k, v in parse_qs(urlparse(url).query).items()}
+    if 'skoid' in q: kind, revoke = 'user delegation SAS', 'revoke the user delegation keys'
+    elif 'ss' in q: kind, revoke = 'account SAS', 'only by rotating the account key that signed it'
+    elif 'si' in q: kind, revoke = 'service SAS, policy ' + q['si'], 'delete or rename stored access policy ' + q['si']
+    else: kind, revoke = 'service SAS, ad hoc', 'only by rotating the account key that signed it'
+    p = stored.get(q.get('si'), {})
+    perms, expiry = q.get('sp', p.get('permission', '')), when(q.get('se', p.get('expiry', '')))
+    problems = []
+    if q.get('spr') != 'https': problems.append('HTTP allowed')
+    if 'st' in q and (expiry - when(q['st'])).days > MAX_DAYS: problems.append('valid %d days' % (expiry - when(q['st'])).days)
+    if kind == 'account SAS': problems.append('account-wide')
+    if 'd' in perms: problems.append('can delete')
+    state = 'expired' if expiry < today else 'live until ' + expiry.strftime('%Y-%m-%d')
+    level = 'FAIL' if problems else 'WARN' if revoke.startswith('only') else 'PASS'
+    print('%-4s link %s: %s, sp=%s, %s' % (level, name, kind, perms, state))
+    if problems: print('       problems: ' + ', '.join(problems))
+    print('       revoke: ' + revoke)
+EOF
+# Review the account and its links as they stand on 2026-12-01
+python3 sas_review.py azure-storage.json 2026-12-01
+)
+```
+```text
+FAIL allowBlobPublicAccess    true: containers can be opened to anyone
+PASS container research
+FAIL container cohort-share   container: anyone can read and list its blobs
+PASS container vendor-drop
+FAIL allowSharedKeyAccess     null: account keys and key-signed SAS work
+WARN sasPolicy                7.00:00:00, Log: an out-of-policy SAS still works
+PASS link partner-cohort: user delegation SAS, sp=r, live until 2026-12-07
+       revoke: revoke the user delegation keys
+FAIL link upload-tool: account SAS, sp=rwdlc, live until 2027-12-31
+       problems: HTTP allowed, valid 729 days, account-wide, can delete
+       revoke: only by rotating the account key that signed it
+PASS link vendor-drop: service SAS, policy vendor-drop-2026, sp=wl, live until 2026-12-15
+       revoke: delete or rename stored access policy vendor-drop-2026
+FAIL link report-link: service SAS, ad hoc, sp=r, live until 2026-12-28
+       problems: valid 30 days
+       revoke: only by rotating the account key that signed it
+```
+
+Read it top down. The account allows anonymous access and `cohort-share` is set to Container, so anyone can list and read what is in it: the same kind of exposure as the Accenture buckets, in Azure's terms. `allowSharedKeyAccess` is null, which Microsoft treats as allowed, so the account keys work and so does every link signed with them. The expiration policy exists, but it only logs.
+
+Of the links, `partner-cohort` is what the plan should look like: a user delegation SAS, read-only, HTTPS only, for seven days. `upload-tool` is the worst: an account SAS for the whole Blob service with write, delete and list, usable over HTTP and valid for almost two years, and the only way to cut it off early is to rotate the key that signed it. `report-link` is read-only, but it is valid for 30 days with the same revocation problem. `vendor-drop` passes because its limits live in the stored access policy `vendor-drop-2026`, which can be deleted the day the vendor's work ends. jlee's findings follow from that: disallow anonymous access and Shared Key on the account, set the expiration action to Block, and plan one key rotation that ends `upload-tool` and `report-link`, after the applications that use the key have moved to Microsoft Entra ID. The script trusts the description it is given. Against a real account, the same settings would be read with the Azure CLI or the portal, and a link nobody wrote down is still out there.
+
 ### Managed databases
 
 A managed database moves patching and hardware to the provider, as Lesson 23.1 showed for PaaS. The settings that decide exposure stay with the customer. Northstar's baseline checks five, all documented for Amazon RDS:
@@ -307,7 +434,7 @@ The picture collects the results of the object-store and database worked example
 
 **Calling a bucket private because the console says so once.** Check the bucket policy, ACLs and Block Public Access at every level, and recheck after changes.
 
-**Treating a presigned URL as safe to forward.** It is a bearer credential with the signer's power until it expires; keep expiry short and the signer narrow.
+**Treating a presigned URL or SAS as safe to forward.** It is a bearer credential with the signer's power until it expires; keep expiry short and the signer narrow. In Azure, know how each SAS would be revoked: an ad hoc account or service SAS only by rotating the key that signed it.
 
 **Trusting an emulator's enforcement.** moto is for practicing calls; real enforcement comes from the provider's documentation and tests.
 
@@ -469,6 +596,7 @@ If it differs: `No such file or directory` for `research-db-2.json` means Part 2
 - In S3, bucket policies, ACLs and Block Public Access decide who can read; a `Principal "*"` statement with no limiting condition grants everyone.
 - Block Public Access and disabled ACLs have been the default for new S3 buckets since April 2023, but defaults can be turned off.
 - Presigned URLs are bearer credentials scoped to one request, carrying the signer's power until they expire or the signer's credentials stop working.
+- In Azure, anonymous access needs both the account setting and a container level; an account or service SAS is signed with an account key and, without a stored access policy, is revoked early only by rotating that key, while a user delegation SAS is revoked by revoking user delegation keys.
 - Managed databases still need customer checks: public access, encryption at creation, backup retention, deletion protection and snapshot sharing.
 - An emulator helps you practice the API; it is not evidence of how the provider enforces settings.
 
@@ -477,6 +605,9 @@ If it differs: `No such file or directory` for `research-db-2.json` means Part 2
 - **Object storage:** storage that keeps data as whole objects with keys and metadata in buckets, reached through a web API.
 - **Bucket policy:** a resource-based policy attached to a storage bucket that says which principals may perform which actions on it.
 - **Presigned URL:** a link signed with someone's credentials and an expiry time that lets whoever holds it make one specific request until it expires or the signer's credentials stop working.
+- **Shared access signature (SAS):** an Azure Storage token of signed query parameters, added to a resource's URL, that gives whoever holds it the permissions and time window it names.
+- **Stored access policy:** a named policy on an Azure container that holds a service SAS's start, expiry and permissions, so every SAS using it can be revoked by changing or deleting the policy.
+- **User delegation SAS:** a SAS signed with a key obtained with Microsoft Entra credentials instead of an account key, valid for at most 7 days and revoked by revoking the user delegation keys.
 
 ## Check your answers
 
@@ -493,14 +624,23 @@ If it differs: `No such file or directory` for `research-db-2.json` means Part 2
 
 ## Sources and further reading
 
-Sources checked as of November 19, 2026. Buckets, objects, settings, keys and account IDs are made-up teaching data.
+Sources checked as of November 19, 2026. The Azure Blob Storage sources (Microsoft Learn) were added and checked on November 28, 2026. Buckets, objects, settings, keys and account IDs are made-up teaching data.
 
 - UpGuard, [Accenture cloud leak report](https://www.upguard.com/breaches/cloud-leak-accenture): the four public buckets found September 17, 2017, what they held and when they were secured.
 - AWS What's New, [Advanced Notice: Amazon S3 will automatically enable S3 Block Public Access and disable access control lists for all new buckets starting in April 2023](https://aws.amazon.com/about-aws/whats-new/2022/12/amazon-s3-automatically-enable-block-public-access-disable-access-control-lists-buckets-april-2023) (December 13, 2022): the announcement of the new defaults.
 - Amazon S3 User Guide, [Controlling ownership of objects and disabling ACLs for your bucket](https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html): bucket owner enforced, the default for new buckets, and ACLs no longer affecting access.
 - AWS What's New, [Amazon S3 now applies two security best practices to all new buckets by default](https://aws.amazon.com/about-aws/whats-new/2023/04/amazon-s3-security-best-practices-buckets-default) (April 28, 2023): Block Public Access on and ACLs off for new buckets.
 - AWS What's New, [Amazon S3 Block Public Access now supports organization-level enforcement](https://aws.amazon.com/about-aws/whats-new/2025/11/amazon-s3-block-public-access-organization-level-enforcement) (November 26, 2025): enforcing the settings across an AWS organization.
-- Microsoft Learn, [Remediate anonymous read access to blob data (Azure Resource Manager deployments)](https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent): the account setting overriding container settings.
+- Microsoft Learn, [Remediate anonymous read access to blob data (Azure Resource Manager deployments)](https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent) (updated July 15, 2026): the account setting overriding container settings, and the sample script that reports accounts where `AllowBlobPublicAccess` is true or null.
+- Microsoft Learn, [Configure anonymous read access for containers and blobs](https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-configure) (updated August 20, 2026): the two settings and the three container levels.
+- Microsoft Learn, [Grant limited access to data with shared access signatures (SAS)](https://learn.microsoft.com/en-us/azure/storage/common/storage-sas-overview) (updated February 27, 2026): the three types, ad hoc SAS and stored access policies, Microsoft's recommendation of the user delegation SAS, SAS tokens neither tracked nor auditable, and 403 for an invalid signature.
+- Microsoft Learn, [Create an account SAS](https://learn.microsoft.com/en-us/rest/api/storageservices/create-account-sas) (updated November 22, 2024): `ss`, `srt`, `sp`, `st`, `se`, `sip`, `spr` and the HMAC-SHA256 signature.
+- Microsoft Learn, [Create a service SAS](https://learn.microsoft.com/en-us/rest/api/storageservices/create-service-sas) (updated October 30, 2026): `sr` and `si`, and key regeneration as the only immediate revocation of an ad hoc SAS.
+- Microsoft Learn, [Create a user delegation SAS](https://learn.microsoft.com/en-us/rest/api/storageservices/create-user-delegation-sas) (updated October 30, 2026): `skoid`, and revoking through the user delegation keys or role assignments, both cached.
+- Microsoft Learn, [Define a stored access policy](https://learn.microsoft.com/en-us/rest/api/storageservices/define-stored-access-policy) (updated January 31, 2023): five per container, and revoking by deleting, renaming or back-dating a policy.
+- Microsoft Learn, [Configure an expiration policy for shared access signatures (SAS)](https://learn.microsoft.com/en-us/azure/storage/common/sas-expiration-policy) (updated July 30, 2025): the Log and Block actions and the 7-day limit on a user delegation SAS.
+- Microsoft Learn, [Manage account access keys](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-keys-manage) (updated August 11, 2026): two 512-bit keys, and rotating a key revoking the SAS signed with it.
+- Microsoft Learn, [Prevent authorization with Shared Key](https://learn.microsoft.com/en-us/azure/storage/common/shared-key-authorization-prevent) (updated August 11, 2026): `AllowSharedKeyAccess` unset by default, null or true permitting Shared Key, and what false does to each SAS type.
 - Microsoft Azure Storage Blog, [Azure Storage updating some default security settings on new accounts - rollout complete](https://techcommunity.microsoft.com/t5/azure-storage-blog/azure-storage-updating-some-default-security-settings-on-new/ba-p/3819554): anonymous access disabled by default for new accounts, rolled out from late 2023.
 - Amazon S3 User Guide, [Blocking public access to your Amazon S3 storage](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html): the four settings, the levels and the most restrictive combination.
 - Amazon S3 User Guide, [Default encryption FAQ](https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-encryption-faq.html): SSE-S3 on all new object uploads since January 5, 2023.

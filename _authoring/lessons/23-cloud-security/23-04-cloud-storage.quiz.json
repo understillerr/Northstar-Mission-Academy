@@ -49,6 +49,30 @@
         ],
         "answer": 0,
         "explanation": "Snapshots encrypted with the default key cannot be shared."
+      },
+      {
+        "type": "choice",
+        "prompt": "A service SAS names stored access policy vendor-drop-2026. How can it be revoked early without touching the account keys?",
+        "options": [
+          "Wait: a SAS can only end at its expiry",
+          "Revoke the user delegation keys",
+          "Delete or rename the stored access policy",
+          "Turn on anonymous access for the container"
+        ],
+        "answer": 2,
+        "explanation": "Deleting, renaming or back-dating the policy revokes every SAS that uses it; an ad hoc account or service SAS needs a key rotation instead."
+      },
+      {
+        "type": "choice",
+        "prompt": "allowSharedKeyAccess is null on a storage account. What does Microsoft document that means?",
+        "options": [
+          "Shared Key is refused, as with false",
+          "Shared Key is allowed, as with true",
+          "Only user delegation SAS are refused",
+          "The account has no access keys yet"
+        ],
+        "answer": 1,
+        "explanation": "The property isn't set by default, and the account permits Shared Key when it is null or true, so the keys and key-signed SAS work."
       }
     ]
   },

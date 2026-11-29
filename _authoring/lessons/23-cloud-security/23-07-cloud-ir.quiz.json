@@ -37,6 +37,30 @@
         ],
         "answer": 1,
         "explanation": "AWS documents that inactive keys stop working, so a runbook tested only in the emulator needs a real-provider test."
+      },
+      {
+        "type": "choice",
+        "prompt": "A service principal's client secret leaked. What does Microsoft's playbook make the typical containment step?",
+        "options": [
+          "Delete the application registration at once",
+          "Wait for the secret's end date to pass",
+          "Disable sign-in to the application",
+          "Rotate every secret in the tenant"
+        ],
+        "answer": 2,
+        "explanation": "Setting accountEnabled to false stops tokens being issued and leaves time to weigh deletion or key rolling; deleting the app also deletes its service principal."
+      },
+      {
+        "type": "choice",
+        "prompt": "The records show listKeys on nsresearchexample by the leaked app. Why isn't disabling the app enough?",
+        "options": [
+          "listKeys turned on anonymous access",
+          "Disabling an app takes seven days",
+          "The account keys work whatever happens to the app",
+          "The Activity Log will delete the record"
+        ],
+        "answer": 2,
+        "explanation": "Whoever holds an account key can use Shared Key, so the keys are regenerated, which also revokes the account and service SAS signed with them."
       }
     ],
     "Cloud and identity evidence": [

@@ -1,6 +1,6 @@
 # Lesson 23.7: Cloud incident response and cleanup
 
-Module 23: Cloud security · about 100 minutes · status: published · facts checked 2026-11-07
+Module 23: Cloud security · about 110 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -13,13 +13,14 @@ One long-lived key, found in the wrong place, was enough. Cloud incidents often 
 - Recall preparation, roles and the response life cycle from [Preparing for incidents](../16_Incident_response/16-01_ir-preparation.md) (Lesson 16.1), and containment trade-offs from [Containment decisions](../16_Incident_response/16-03_containment.md) (Lesson 16.3).
 - Recall evidence preservation and chain of custody from [Handling evidence you can defend](../17_Digital_forensics/17-01_evidence-handling.md) (Lesson 17.1).
 - Complete [Cloud logging and posture](23-05_cloud-logging.md) (Lesson 23.5); this lesson reads CloudTrail-format records the same way.
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and the venv from Lesson 23.3's Before you start (moto 5.2.5 and boto3 1.43.126). The outputs were confirmed on November 13, 2026 in WSL2 Ubuntu 24.04.5 LTS with Python 3.12.3, moto 5.2.5 and boto3 1.43.126 (boto3 is pinned, not the newest: it releases almost daily). The lesson was first tested on Kali Rolling with Python 3.13.12.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and the venv from Lesson 23.3's Before you start (moto 5.2.5 and boto3 1.43.126). The outputs were confirmed on November 13, 2026 in WSL2 Ubuntu 24.04.5 LTS with Python 3.12.3, moto 5.2.5 and boto3 1.43.126 (boto3 is pinned, not the newest: it releases almost daily). The lesson was first tested on Kali Rolling with Python 3.13.12. The Azure triage block was added on November 28, 2026 and run as printed on Ubuntu 22.04.5 LTS with Python 3.10.12; it needs only the system `python3`.
 
 The scenario runs December 10 to 11, 2026 (UTC) and is made up. 203.0.113.77 is the lab's attacker address from earlier modules; nothing here claims a link to the portal incident of November 3 to 4. Key IDs in the sample records are fake and deliberately the wrong length; moto's generated keys are never printed. No provider is contacted.
 
 ## What you'll be able to do
 
 - Put cloud containment steps in a safe order and explain why a leaked key is deactivated, not deleted.
+- Contain a leaked Azure service principal secret from its sign-in and Activity Log records, and say what a managed identity changes.
 - Build an evidence summary for one access key: when, from where, in which regions, and what it changed.
 - Spot cost and quota signals of abuse, and know the limits of a threshold rule.
 - Verify teardown against an all-region inventory, keeping evidence on purpose.
@@ -196,6 +197,118 @@ keys still on record for ci-uploader: 1 | status: Inactive
 ```
 
 The key is still on record and its status is `Inactive`, which is what a reviewer checks. But moto 5.2.5 still accepted the inactive key for an S3 call. AWS documents that applications using a deactivated key stop working, so this is an emulator gap, not AWS behavior, and a good example of why an incident runbook is tested against the real provider. moto's documentation calls its access control "very basic", and moto 5.2.5's access-control code finds a key by its ID without checking its status. The emulator still lets you practice the API calls and their order.
+
+### The same leak in Azure
+
+Northstar's partner sync job reaches Azure as a **service principal**: the identity an application signs in with in Microsoft Entra ID, the kind Lesson 23.5's Activity Log showed by its application ID. Like an IAM user, it can hold credentials of its own, client secrets and certificates, which Microsoft's playbook for compromised applications lists as `passwordCredentials` and `keyCredentials`, each with a `keyId`. The playbook's investigation starts with the service principal sign-in log (addresses you wouldn't expect, odd times, failures, frequency) and asks whether any application credentials were hard coded and published somewhere public, such as GitHub. Suppose the sync job's secret was. The response follows the same logic as the AWS key, with Microsoft's own steps:
+
+- Disable, don't delete. The playbook says you may not want to roll the credentials or delete the application at once. The typical containment is to disable sign-in to the application, which gives the team time to weigh deletion or key rolling against the business impact. Disabling sets the service principal's `accountEnabled` property to false, and Microsoft documents that this prevents tokens being issued for the application. Deleting is the wrong first move for the same reason as deleting an AWS key: deleting the application object also deletes its service principal in its home tenant, and restoring the application doesn't restore that service principal. If administrator credentials may be compromised too, Microsoft says to coordinate the disable with an eviction event so every route in is cut at once, the coordinated containment of Lesson 16.3.
+- Disabling stops new tokens. An access token the attacker already holds is the question Lesson 16.3 raised for user accounts, so plan for it to keep working until it expires, and watch the service principal sign-in log for new sign-ins.
+- Record, then roll. The playbook's recovery lists every credential on the application and its service principals, records each `keyId`, adds a new certificate credential and immediately removes all the old secrets and keys. Recording first keeps the IDs you will search for, as the AWS key ID was.
+- Follow what the identity could reach. Disabling the app doesn't take back what the attacker already has. If the records show `listKeys` on a storage account, the attacker may hold that account's keys, which keep working with Shared Key whatever happens to the app, so they are regenerated; that also revokes every account and service SAS signed with them (Lesson 23.4). The playbook also has you rotate Key Vault secrets the service principal could read, starting with any it read directly with `GetSecret`. A new role assignment, or a new credential on any application, is persistence, and each one is investigated.
+
+A **managed identity** changes the picture. It is a special kind of service principal that Azure creates for a resource's identity. Microsoft documents that you don't manage its credentials and can't even reach them, and that a system-assigned identity can be used to request tokens only by its own resource (Lesson 10.8 introduced the idea). There is no secret to leak. Microsoft warns instead that anyone who can run code on the resource has every permission the resource's identities hold, so the thing to contain is the compromised resource, with Module 16's methods, as well as the identity's permissions. Microsoft also documents a delay: managed identity tokens are cached for around 24 hours and can't be forced to refresh, so a change to a managed identity's group or role membership can take several hours to take effect. Where changes must apply quickly, Microsoft recommends assigning permissions directly to a user-assigned managed identity.
+
+The Azure records also live for different lengths of time. The Activity Log keeps events for 90 days. Its entries typically come from create, update and delete operations and from actions being started, such as `listKeys`; it typically doesn't capture reads, and Microsoft notes that it isn't an authentication or authorization audit log: a request refused before an operation starts leaves no entry. The Microsoft Entra sign-in logs (with separate logs for service principal and managed identity sign-ins) and the audit logs, where credential changes on applications appear, are kept 7 days on Microsoft Entra ID Free and 30 days on P1 and P2. A storage account's resource logs, where data access would show, aren't collected until someone creates a diagnostic setting. So the sign-in logs are the first export, not the last.
+
+### Worked example: let the Azure evidence decide the plan
+
+`az-signins.jsonl` and `az-activity.jsonl` hold made-up records for December 10 to 11: three service principal sign-ins for the partner sync app `partner-sync-EXAMPLE`, with the fields simplified, and two Activity Log records in the style of Lesson 23.5's sample. `az_triage.py` lists the app's sign-ins from an unexpected address and the actions that create follow-up work, then checks a plan file against Northstar's made-up rules, which are based on Microsoft's playbook. `plan-az-draft.txt` is jdoe's first instinct again; `plan-az-v2.txt` is the revised plan.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Make the lab folder ~/m23lab/ir if it is not there yet, then work in it
+mkdir -p ~/m23lab/ir && cd ~/m23lab/ir
+# Write az-signins.jsonl: made-up service principal sign-ins for the partner sync app (fields simplified), one JSON object per line
+cat > az-signins.jsonl <<'EOF'
+{"time": "2026-12-10T08:00:12Z", "appId": "partner-sync-EXAMPLE", "ipAddress": "198.51.100.40", "resource": "Azure Resource Manager", "result": "success"}
+{"time": "2026-12-10T22:40:51Z", "appId": "partner-sync-EXAMPLE", "ipAddress": "203.0.113.77", "resource": "Azure Resource Manager", "result": "success"}
+{"time": "2026-12-11T08:00:09Z", "appId": "partner-sync-EXAMPLE", "ipAddress": "198.51.100.40", "resource": "Azure Resource Manager", "result": "success"}
+EOF
+# Write az-activity.jsonl: two made-up Activity Log records in the style of Lesson 23.5's sample
+cat > az-activity.jsonl <<'EOF'
+{"time": "2026-12-10T22:41:30Z", "operationName": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION", "resourceId": "/SUBSCRIPTIONS/00000000-FAKE-0000-0000-000000000001/RESOURCEGROUPS/RESEARCH/PROVIDERS/MICROSOFT.STORAGE/STORAGEACCOUNTS/NSRESEARCHEXAMPLE", "resultType": "Success", "callerIpAddress": "203.0.113.77", "identity": {"claims": {"appid": "partner-sync-EXAMPLE"}}}
+{"time": "2026-12-10T22:44:02Z", "operationName": "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE", "resourceId": "/SUBSCRIPTIONS/00000000-FAKE-0000-0000-000000000001/RESOURCEGROUPS/RESEARCH/PROVIDERS/MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/EXAMPLE-RA1", "resultType": "Success", "callerIpAddress": "203.0.113.77", "identity": {"claims": {"appid": "partner-sync-EXAMPLE"}}}
+EOF
+# Write az_triage.py: lists the app's unexpected sign-ins and actions, works out the follow-ups they require, and checks a plan against Northstar's made-up rules
+cat > az_triage.py <<'EOF'
+"""Triage a leaked Azure service principal secret from made-up sign-in and Activity Log records, then check a
+containment plan against Northstar's teaching rules (based on Microsoft's compromised-application playbook)."""
+import json, sys
+signins, activity, planfile, app, usual_ip = sys.argv[1:6]
+rows = [json.loads(l) for l in open(signins) if l.strip() and json.loads(l)['appId'] == app]
+acts = [json.loads(l) for l in open(activity) if l.strip()]
+acts = [a for a in acts if a['identity']['claims']['appid'] == app and a['resultType'] == 'Success']
+print('%s: %d sign-ins, from %s' % (app, len(rows), ', '.join(sorted({r['ipAddress'] for r in rows}))))
+needs = []
+for r in rows:
+    if r['ipAddress'] != usual_ip: print('  ! %s sign-in from %s, not the sync job\'s address' % (r['time'], r['ipAddress']))
+for a in acts:
+    op, parts = a['operationName'].lower(), a['resourceId'].lower().split('/')
+    if op.endswith('storageaccounts/listkeys/action'):
+        need = 'regenerate-keys ' + parts[-1]
+    elif op.endswith('roleassignments/write'):
+        need = 'review-role-assignments ' + parts[parts.index('resourcegroups') + 1]
+    else:
+        continue
+    needs.append(need)
+    print('  ! %s %s -> needs: %s' % (a['time'], op.split('/', 1)[1], need))
+steps = [l.split('#')[0].strip() for l in open(planfile) if l.split('#')[0].strip()]
+pos = {s: i for i, s in enumerate(steps)}
+first = {s.split()[0]: i for i, s in reversed(list(enumerate(steps)))}
+problems = []
+if 'delete-app' in first: problems.append('delete-app during containment: deleting the app deletes its service principal, and restoring the app does not restore it')
+if 'disable-sp' not in first: problems.append('missing disable-sp: stops new tokens being issued to the app')
+if 'export-signin-logs' not in first: problems.append('missing export-signin-logs: sign-in logs are kept 7 or 30 days')
+if 'export-activity-log' not in first: problems.append('missing export-activity-log: the Activity Log is kept 90 days')
+if 'remove-credentials' in first and first.get('list-credentials', 99) > first['remove-credentials']:
+    problems.append('list-credentials must come before remove-credentials: record every keyId first')
+for n in needs:
+    if n not in pos: problems.append('missing %s: the records show the attacker did this' % n)
+print('plan %s: %s' % (planfile, 'OK' if not problems else '%d problem(s)' % len(problems)))
+for p in problems: print('  - ' + p)
+EOF
+# Write jdoe's first Azure draft: delete the app registration, then export the Activity Log
+cat > plan-az-draft.txt <<'EOF'
+delete-app partner-sync-EXAMPLE      # jdoe's first draft, December 11
+export-activity-log 2026-12-01..2026-12-11
+EOF
+# Write the revised plan: export both logs, disable the service principal, record its credentials, act on the evidence, then remove the old credentials
+cat > plan-az-v2.txt <<'EOF'
+export-signin-logs 2026-12-01..2026-12-11
+export-activity-log 2026-12-01..2026-12-11
+disable-sp partner-sync-EXAMPLE
+list-credentials partner-sync-EXAMPLE
+regenerate-keys nsresearchexample
+review-role-assignments research
+remove-credentials partner-sync-EXAMPLE
+EOF
+# Triage the records and check the first draft (198.51.100.40 is the sync job's usual address)
+python3 az_triage.py az-signins.jsonl az-activity.jsonl plan-az-draft.txt partner-sync-EXAMPLE 198.51.100.40
+# Check the revised plan against the same records
+python3 az_triage.py az-signins.jsonl az-activity.jsonl plan-az-v2.txt partner-sync-EXAMPLE 198.51.100.40 | tail -1
+)
+```
+```text
+partner-sync-EXAMPLE: 3 sign-ins, from 198.51.100.40, 203.0.113.77
+  ! 2026-12-10T22:40:51Z sign-in from 203.0.113.77, not the sync job's address
+  ! 2026-12-10T22:41:30Z storageaccounts/listkeys/action -> needs: regenerate-keys nsresearchexample
+  ! 2026-12-10T22:44:02Z roleassignments/write -> needs: review-role-assignments research
+plan plan-az-draft.txt: 5 problem(s)
+  - delete-app during containment: deleting the app deletes its service principal, and restoring the app does not restore it
+  - missing disable-sp: stops new tokens being issued to the app
+  - missing export-signin-logs: sign-in logs are kept 7 or 30 days
+  - missing regenerate-keys nsresearchexample: the records show the attacker did this
+  - missing review-role-assignments research: the records show the attacker did this
+plan plan-az-v2.txt: OK
+```
+
+The sync job's usual address is 198.51.100.40. At 22:40 the app signed in from 203.0.113.77, the lab's attacker address, and within four minutes it listed the research storage account's keys and created a role assignment in the research resource group. jdoe's draft deletes the app, which loses the service principal and doesn't touch the two things the attacker already has: the storage account keys and whatever the role assignment grants. The revised plan exports both logs, disables the service principal, records its credentials before removing them, regenerates the storage keys and reviews the role assignments. The tool only checks what it was told to look for. It knows two operations, it can't see a token the attacker already holds, and it can't tell whether `EXAMPLE-RA1` gave access to the app itself or to another identity the attacker controls; pwalsh's team reads the assignment.
 
 ### Check your understanding
 
@@ -447,7 +560,7 @@ If you did the earlier extensions, use your Free plan account for two final chec
 
 ## Common mistakes
 
-**Deleting the leaked key first.** Deactivate it, keep the ID, and delete only after the investigation. Then deny the sessions issued from it: deactivation alone does not end them.
+**Deleting the leaked key first.** Deactivate it, keep the ID, and delete only after the investigation. Then deny the sessions issued from it: deactivation alone does not end them. In Azure, disable the service principal rather than deleting the application.
 
 **Checking only your usual regions.** Attackers launch where nobody looks; search every region.
 
@@ -650,6 +763,7 @@ If it differs: a REMOVE line means an ID in `gone` was mistyped. `No such file o
 
 - Cloud containment is API work: deactivate the key, keep its ID, revoke sessions issued from it, export logs, snapshot before destroying, check every region.
 - A long-term access key works for anyone who holds it; replace keys with roles where possible.
+- In Azure, disable a leaked service principal instead of deleting it, record its credentials before removing them, regenerate storage keys it listed, and export the sign-in logs first: they are kept 7 or 30 days.
 - The audit log is the primary evidence; summarize one key's window, sources, regions, clients and identity actions.
 - Look for persistence such as new users and keys, and report unlogged data access as unlogged.
 - Cost anomalies and quotas are late but useful signals; quotas cap what a stolen key can launch.
@@ -658,6 +772,8 @@ If it differs: a REMOVE line means an ID in `gone` was mistyped. `No such file o
 ### Key terms
 
 - **Access key:** a long-term credential pair that signs API requests for an IAM user, usable by anyone who holds it until it is deactivated.
+- **Service principal:** the identity an application or service signs in with in Microsoft Entra ID, which can hold its own secrets and certificates and receive role assignments.
+- **Managed identity:** a special kind of service principal that Azure creates for a resource's identity, whose credentials Azure manages and keeps out of your reach, so there is no secret to leak.
 - **Cost anomaly:** cloud spending that departs sharply from a resource's normal pattern, used as a signal of misuse or misconfiguration.
 - **Service quota:** a provider-set maximum on resources or operations per account or region, many of them adjustable on request.
 - **Teardown:** the deliberate removal of cloud resources no longer needed, verified against an inventory so nothing is left running, billing or exposed.
@@ -683,7 +799,7 @@ If it differs: a REMOVE line means an ID in `gone` was mistyped. `No such file o
 
 ## Sources and further reading
 
-Sources checked as of November 19, 2026. The incident, records, plans, billing and inventory are made-up teaching data.
+Sources checked as of November 19, 2026. The Azure sources (Microsoft Learn) were added and checked on November 28, 2026. The incident, records, plans, billing and inventory are made-up teaching data.
 
 - U.S. Federal Trade Commission, [Uber Agrees to Expanded Settlement with FTC Related to Privacy, Security Claims](https://www.ftc.gov/news-events/press-releases/2018/04/uber-agrees-expanded-settlement-ftc-related-privacy-security) (April 2018) and [Analysis of Proposed Consent Order](https://www.ftc.gov/es/system/files/documents/cases/1523054_uber_technologies_revised_analysis.pdf): the 2016 access-key breach, shared admin key, missing MFA and unencrypted data.
 - AWS IAM User Guide, [Manage access keys for IAM users](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html) and [Update access keys](https://docs.aws.amazon.com/IAM/latest/UserGuide/id-credentials-access-keys-update.html): two keys per user, secret shown once, deactivate before delete, reactivation.
@@ -697,6 +813,16 @@ Sources checked as of November 19, 2026. The incident, records, plans, billing a
 - Service Quotas User Guide, [What is Service Quotas?](https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html): quotas per account and region, adjustable values.
 - Amazon EC2, [Amazon EC2 instance type quotas](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-instance-quotas.html): On-Demand instance quotas counted in vCPUs, per Region.
 - Tagging AWS Resources, [Finding resources to tag](https://docs.aws.amazon.com/tag-editor/latest/userguide/find-resources-to-tag.html): Tag Editor searches across regions and resource types.
+- Microsoft Learn, [Compromised and malicious applications investigation](https://learn.microsoft.com/en-us/security/zero-trust/security-operations-playbook-compromised-malicious-app) (updated November 4, 2026): service principal sign-ins as the first check, leaked credentials published publicly, disabling sign-in as containment, coordinating with an eviction event, recording each keyId, adding a certificate and removing the old credentials, rotating Key Vault secrets starting with GetSecret, and credential changes in the audit logs.
+- Microsoft Learn, [Disable user sign-in for application](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/disable-user-sign-in-portal) (updated October 15, 2026): `accountEnabled` false prevents tokens being issued for the application.
+- Microsoft Learn, [Apps & service principals in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity-platform/app-objects-and-service-principals) (updated October 1, 2024): deleting the application deletes its home-tenant service principal, and restoring it doesn't restore the service principal.
+- Microsoft Learn, [Managed identities for Azure resources](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview) (updated August 19, 2025): credentials not accessible to anyone, and only the resource can use its identity.
+- Microsoft Learn, [Best practice recommendations for managed system identities](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations) (updated March 14, 2025): code running on a resource has its identities' permissions, tokens cached for around 24 hours, and direct assignments to user-assigned identities.
+- Microsoft Learn, [Activity Log in Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log) (updated November 3, 2026): 90 days, changes and actions but typically not reads, and no entry for a request refused before the operation starts.
+- Microsoft Learn, [Sign-in logs in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins) (updated November 7, 2025): the four sign-in log types, including service principal and managed identity sign-ins.
+- Microsoft Learn, [Microsoft Entra data retention](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention) (updated January 6, 2026): audit and sign-in logs kept 7 days on Free and 30 days on P1 and P2.
+- Microsoft Learn, [Monitor Azure Blob Storage](https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage) (updated July 15, 2026): resource logs not collected until a diagnostic setting is created.
+- Microsoft Learn, [Manage account access keys](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-keys-manage) (updated August 11, 2026): regenerating a key revokes the SAS signed with it.
 
 ---
 
