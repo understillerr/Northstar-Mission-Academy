@@ -1,0 +1,26 @@
+REVIEW RECORD 07_Unscripted_Range (02_Capstones\07_Unscripted_Range.md, The Northstar range: one ticket, no checker)
+Kept here, not in reviews\phase4: that folder holds one record per lesson id only (REVIEW-CHECKLIST), and this is a hand-written
+page like the capstones. Same six checks, same result words. Written by chat S7-7 (PHASE4-LOG "STEP P5-S7-7 2").
+DATE: 2026-11-30
+CHECK 1: PASS every fact comes from a file read or a command run in chat S7-7 (SOURCES below); no outside-world fact (versions, vendor behaviour) is stated
+CHECK 2: PASS the one shell block (two commands) ran as user learner on a clean range in a throwaway distro: both exit 0 (northstar-lab\s7-7\t1-console.txt)
+CHECK 3: PASS the page has no quiz, check or Try it answer; the hand-in parts match RANGE-DESIGN section 3 HAND-IN, seven parts in its order
+CHECK 4: PASS each command has its own comment line; no em dash (grep, and verify.py's capstone check); no non-ASCII character; links: none (the page links nothing); minutes not stated (no learner has worked a ticket, and the page says so)
+CHECK 5: PASS not a module: no Mission. The range itself is not proven (no human has worked a scenario); the plan is in the key folder's README
+CHECK 6: PASS carried items closed: S7-6 weakness (3) the baseline's password resets (the page says the range made them); RANGE-DESIGN section 8 "the learner page must say so" (it does); S7-4 weakness (8) range-accept kept from learners (Owner: facilitator-only; the page's rule 7)
+FIXES: new page (no earlier version). Written, checked, then two sentences tightened before the first commit: the app line (the app does list this page) and the archive's SHA-256 (a .sha256 file, from range-snapshot.sh's last lines).
+SOURCES:
+- Range not graded, no checker, one problem, facilitator key outside the course, evidence rule (half without evidence), decoy rule, different versions per learner, UTC timeline, the seven hand-in parts: RANGE-DESIGN.txt sections 0, 3 (common rules, HAND-IN, FACILITATOR CHECK) and 4.
+- App lists any 02_Capstones page under Portfolio, Capstones: build.py HAND_ROOTS and its loop (lines 60 to 62, 476 to 494); 07_App\app.js line 985 to 987 (read); build.py output "hand-written page re-embedded from its Markdown: 02_Capstones/07_Unscripted_Range.md".
+- Range scripts under _authoring\reviews\phase5-s7\range, not in a release: SHA256-after-s7-6.txt paths; RANGE-DESIGN section 4 (release copies manifest keys only, none under _authoring).
+- Throwaway WSL2 distro, normal account with sudo, facilitator takes it down: range-up.sh header lines 1 to 20 and its guards; run-b1.sh; range-down.sh; launch.ps1 (northstar-lab\s7-4).
+- Host table (addresses, roles): range-up.sh plug lines 84 to 92 and udhcpd.conf (start 10.20.30.100, end 10.20.30.199); _authoring\lessons\06-network-defenses\mission.md lines 11 to 17; RANGE-DESIGN section 1.
+- Containers vs namespaces, the two access commands: range-up.sh header; range-accept.sh line 35 (sudo ip netns exec ws); range-snapshot.sh in_c (sudo systemd-run -M); run in this chat (CHECK 2).
+- History about ten weeks of commits and a change register, about three weeks of logs, synthetic, first line says so, same daily shape: range-history.py docstring lines 1 to 22 and line 382; RANGE-DESIGN section 1 (three weeks).
+- Windows domain problem: DC01, ad.lab.test, 192.168.56.10, host-only, not wired to WSL: RANGE-DESIGN section 2. About 4 GB while DC01 runs: RANGE-DESIGN R9 (B4). Baseline content (auditing, groups and an account documented in description and info, password resets for jlee, kpatel and the new account, a few minutes of ticket traffic): range-ad-baseline.ps1 header lines 1 to 13. Not configured by Modules 7 and 11: RANGE-DESIGN section 8 (CORRECTED B4). Log holds November 15 events then a gap; traffic from DC01 itself (::1): PHASE4-LOG "STEP P5-S7-6 FINISH" weaknesses (1) and (2), "STEP P5-S7-6 2".
+- range-snapshot.sh: run as the learner not root, optional OUTDIR, default home, archive name, SHA256SUMS inside, .sha256 beside, what it collects, judges nothing: range-snapshot.sh header lines 1 to 20 and last lines.
+- range-ad-snapshot.ps1: built-in Administrator, refuses without a High token and why, what it prints, before and after copies named with SHA-256: range-ad-snapshot.ps1 header lines 1 to 8.
+- Root on the learner's own machine, practice not exam: RANGE-DESIGN section 4 (Limit). No learner has worked a ticket: RANGE-DESIGN section 8; PHASE4-LOG S7-6 weakness (4).
+- About 160 MB above an idle distro: RANGE-DESIGN R9 (B2 about 155 MB, B3 about 158 MB).
+FOR OWNER: read the page in the app (Portfolio, Capstones, "The Northstar range: one ticket, no checker") before any yes.
+VERIFY LATER: none

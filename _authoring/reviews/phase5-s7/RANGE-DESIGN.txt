@@ -1,6 +1,8 @@
 NORTHSTAR UNSCRIPTED RANGE: DESIGN ON PAPER (PHASE5-PLAN step 7, chat S7-1, November 28, 2026, Opus 5.5, no agents)
 Status: pieces marked BUILT ran in build chats S7-2 (B1), S7-3 (B2), S7-4 (B3) and S7-6 (B4), November 28 to 30, 2026 (captures in range\captures);
-every other piece is WAITING FOR BUILD. Nothing is shipped. No lesson, quiz, Mission, app or build change.
+B5 (S7-7, November 30, 2026): the learner page with the hand-in template written (02_Capstones\07_Unscripted_Range.md), not reviewed
+or shipped; the human dry run planned, NOT RUN. Every other piece is WAITING FOR BUILD. Nothing is shipped. No lesson, quiz, Mission,
+app or build change; B5 added one hand-written page.
 Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
 one optional Windows and Active Directory scenario runs on the VirtualBox lab.
 
@@ -11,7 +13,8 @@ one optional Windows and Active Directory scenario runs on the VirtualBox lab.
   hands in a report plus a state bundle. The facilitator judges both against a key that never sits in the course folder.
 - Learner-facing promise: "Everything here is something an earlier Mission taught you. Nothing tells you which one."
 - What it is not: a capture-the-flag (no flags), a new course module (the range sits after the course, like the capstones), or a
-  graded app feature (the app does not know the range exists).
+  graded app feature (the app does not know the range exists; CORRECTED B5: the app lists the learner
+  page under Portfolio, Capstones, as it does every page in 02_Capstones, and knows nothing else).
 
 1. THE NETWORK (core, WSL) [BUILT B1, clean; range\captures\b1-run-2026-11-28.txt. History BUILT B2 (range-history.py: the config
    repo's ticketed history and three weeks of rtr's log lines; b2-run-2026-11-28.txt). BUILT B3 (range-up.sh, range-history.py;
@@ -176,7 +179,9 @@ S3 THE HOLE THE AUDITOR FOUND (firewall drift, segmentation) [BUILT B2: injector
 - FOUND B2: Mission 6's own test matrix (20 flows) does not try guest to db 5432, guest to instr 80 or inet to portal 22, so three of
   the four variants pass it (the dry run: 0 FAIL of 20 for those three, 1 FAIL for ws to instr 80). The learner must test the whole
   written policy. range-accept.sh reuses that matrix, so it flags the ws to instr variant: it must not be in a learner's hands
-  during a scenario (decide in B5).
+  during a scenario (decide in B5). DECIDED B5 (Owner, S7-7): facilitator-only. The scripted runs copied it into the learner's
+  home, and it writes denied.txt, test-matrix.sh and matrix.txt there: a human run removes all four before handover (key folder
+  README, HUMAN DRY RUN PLAN step 5f).
 
 S4 THE LOGIN NOBODY MADE (SSH keys, exposed backup, identity) [BUILT B3: s4\ injector and judge in the facilitator folder;
    results range\captures\b3-run-2026-11-29.txt]
@@ -243,6 +248,11 @@ S5 OPTIONAL: THE TICKETS AT NIGHT (Windows and AD, VirtualBox) [BUILT B4: s5\ in
   used, the judge, the must-find lists, and each run's fault manifest (what changed, with hashes).
 - What the course folder holds (learner side; the range scripts and range-snapshot BUILT B1 and B2, the rest WAITING FOR BUILD): the clean range up and down scripts, range-snapshot, the
   hand-in template, one learner page explaining the range rules. None of these knows any fault.
+  BUILT B5 (S7-7): the learner page 02_Capstones\07_Unscripted_Range.md, with the hand-in template inside it as a block to copy
+  (build.py never touches 06_My_Work, where the other templates sit, so a new template file there would not ship); its review
+  record is reviews\phase5-s7\07_Unscripted_Range-REVIEW.txt (no OWNER line). CORRECTED B5: the range scripts sit under
+  _authoring\reviews\phase5-s7\range, which a release never ships; the page says a release learner gets the range from the
+  facilitator.
 - Guards to add when building (add checks, never weaken): every key file starts with the marker line NORTHSTAR-FACILITATOR-KEY; a new
   test fails if that marker appears in any manifest file, any file under 08_Lessons or 07_App, or anywhere in the course folder; a
   .gitignore line for any folder named Northstar-facilitator as a second guard.
@@ -254,6 +264,10 @@ S5 OPTIONAL: THE TICKETS AT NIGHT (Windows and AD, VirtualBox) [BUILT B4: s5\ in
 - Limit, said plainly: on a machine where the learner has root, nothing seeded can be hidden from a determined learner (they can diff
   the range against the clean scripts). For a solo learner the range is honest practice, not an exam. It is an assessment only with a
   facilitator who seeds the range and keeps the key, as with the pilot (IMPROVE-PLAN section B).
+  FOUND B5 (S7-7, one clean-range test): inside the WSL distro the PC's drives are mounted (/mnt/c and /mnt/d), so on the
+  facilitator's own PC a learner with sudo can read the key folder and this design (it names every variant and decoy). umount
+  /mnt/c failed with "target is busy" (exit 32); turning WSL interop off worked. A human run on the author's PC rests on the tester's
+  promise to stay inside the range (key folder README, THE HOLE TO KNOW FIRST).
 
 5. WHAT THE RUNNER MUST GROW (from S7-0's one-distro, one-Mission runner in reviews\lab-runner) [WAITING FOR BUILD]
 R1 [BUILT B1, range\captures\b1-run-2026-11-28.txt: 32 of 32 PASS] MORE THAN ONE HOST: range-up builds the zones (bridges on rtr), the namespace hosts and the nspawn containers; range-down removes
@@ -295,10 +309,12 @@ B3 [BUILT, S7-4, November 29, 2026; range\captures\b3-run-2026-11-29.txt] S1, S2
 B4 [BUILT, S7-6, November 30, 2026; range\captures\b4-run-2026-11-30.txt] Optional S5 on VirtualBox (VERIFY AT BUILD items first, against Microsoft Learn).
    [S7-5: VERIFY AT BUILD done; STOPPED before injecting, g10 does not audit directory changes (section 3 S5). Next, S7-6: the
    audit baseline in range\ first, then S5 as designed.]
-B5 The learner page and hand-in template (a course change: needs review and Owner's yes like any page), then a human dry run with
+B5 [PART BUILT, S7-7, November 30, 2026: the page and template written, not reviewed or shipped; the human dry run (S3) planned in
+   the key folder's README, NOT RUN] The learner page and hand-in template (a course change: needs review and Owner's yes like any page), then a human dry run with
    someone who has not seen the key (pilot, IMPROVE-PLAN B). Until a human has done one, the range is not proven.
 
-7. OWNER'S CALL STILL OPEN (ask in the chat that reaches it, B5 at the latest)
+7. OWNER'S CALLS: SETTLED November 30, 2026 (chat S7-7, PHASE4-LOG "STEP P5-S7-7 1"): assembled; the learner page in
+   02_Capstones; range-accept.sh facilitator-only. The questions as they stood:
 - Assembled or built-along: today each Mission builds its piece and tears it down. This design assembles the range from a script that
   reuses the same names and addresses, so no lesson changes. The PHASE5-PLAN wording "the learner builds in the early modules" would
   need Missions 3 to 6 to gain "keep this for the range" steps, which reopens four signed-off modules for review. This design assumes
@@ -318,4 +334,6 @@ B5 The learner page and hand-in template (a course change: needs review and Owne
   CORRECTED B4: S5 runs the same way on DC01 with the audit baseline (b4-run capture). Its ticket traffic all comes from DC01 itself
   (Client Address ::1), not from workstations, and the baseline's history is minutes, not weeks: DC01's Security log cannot be
   backdated. The baseline is a lab setting the range adds, not something Modules 7 or 11 configured; the learner page must say so.
+  CORRECTED B5: the learner page says so, and says the range reset the passwords and made the traffic. Still no human has worked
+  any scenario; the plan for the first (S3) is in the key folder's README. A human S5 run has under an hour of DC01 (evaluation).
 - Cost figures in section 1 are estimates; the RAM figures in section 2 are read from VBoxManage.
