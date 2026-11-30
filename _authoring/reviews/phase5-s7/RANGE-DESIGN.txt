@@ -10,6 +10,9 @@ launcher, one per scenario, all as expected (range\captures\b6-run-2026-11-30.tx
 S7-11 (November 30, 2026): B7 BUILT: seeds.json (24 core seeds) and the 12 core debriefs in the key source; every seed dry-run by
 script, 24 of 24 as expected after one S4 injector fix (range\captures\b7-run-2026-11-30.txt); range-start's default seed list is
 seeds.json; one launcher run showed a debrief at hand-in. No human run.
+S7-12 (November 30, 2026): B8 BUILT: build.py --release ships range\ with range\pack.nsk (encoded, not encrypted) and refuses with
+exit 4 without the key source; the launcher reads the pack; tests 12 to 17 and 15b; one launcher run from a fixture release as
+expected (range\captures\b8-run-2026-11-30.txt). No release made. No human run.
 Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
 one optional Windows and Active Directory scenario runs on the VirtualBox lab.
 
@@ -518,6 +521,19 @@ This section replaces the facilitator in section 0, section 3's FACILITATOR CHEC
   times are given as ranges, the seed's exact time is in the must-find list. range-start.ps1's default -SeedFile is seeds.json
   (seeds-b6.json kept as history). range-handin showed the debrief on one launcher run (S4, line for line equal to the file).
 - B8: the pack: build.py --release's pack step and refusal, tests 12 to 16, a fixture release.
+  BUILT S7-12, November 30, 2026 (PHASE4-LOG "STEP P5-S7-12 0" to "FINISH"). As built, where it differs from 9.2: the pack holds
+  seeds.json, s1 to s5 inject and judge (not s3's dryrun-b2.sh or s5's evidence.ps1 and fix.ps1), every debriefs\*.txt, and
+  under course/ the two Mission 3 lab-runner scripts range-up runs (solve-mission-3.sh is Mission 3's answer; Owner's answer, one
+  card: they ride in the pack with the marker line put in front, the launcher strips it); the three lesson pages range-up reads
+  ship plain as range\course\<folder>\<name>.md.txt (their text ships in every release; .txt keeps them out of the release's
+  Markdown link checks); range\README.txt comes from range\README-release.txt. Members are raw deflate then XOR (PowerShell 5.1's
+  DeflateStream reads raw deflate), stored in a zip with fixed dates. build.py reads $PackKey from range-start.ps1 and refuses if
+  range-handin.ps1 differs. Key source: --key-source PATH, else $NORTHSTAR_KEY_SOURCE, else ~/Northstar-facilitator; exit 4
+  (KEY_SOURCE_MISSING) when it is missing or a key file lacks its marker line; a release from a copy without the range scripts
+  ships no range\ and needs no key source. The launcher: pack.nsk beside it wins; else -KeySource, which no longer has a default
+  (Owner's runs from the course folder pass it); neither, it refuses. test_2's real-folder release now gets a made-up key source.
+  test_15 looks for the injectors' TICKET* texts, the judges' items strings and the debrief lines, cut at format placeholders
+  (25 or 40 characters and up); test_15b runs that scan with the real key source when it is reachable (skipped in CI).
 - B9: S5 through the launcher, its 8 seed dry runs and debriefs.
 - B10: the learner page rewrite and Owner's read. Then the human run (9.6).
 

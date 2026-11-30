@@ -30,3 +30,5 @@ _authoring/tools/lab/m19lab-wip/sources/l2/attack/enterprise-attack.json
 
 # Range facilitator key (Phase 5 step 7, B2): lives outside the course folder; never in git, at any depth
 **/Northstar-facilitator/
+# Range pack (Phase 5 step 7, B8): build.py --release writes range\pack.nsk into a release only; never in git, at any depth
+*.nsk

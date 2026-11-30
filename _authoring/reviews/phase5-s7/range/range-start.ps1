@@ -6,7 +6,8 @@
 #   powershell -ExecutionPolicy Bypass -File range-start.ps1 2> range-start-err.txt
 # B6 limits (later builds): the injectors, judges and the seed list are read from the key source folder (-KeySource); the
 # sealed pack is B8; S5 and -Windows are B9. B7 (S7-11): the default seed list is seeds.json (24 core seeds, each variant twice);
-# the temporary seeds-b6.json stays in the key source as history.
+# the temporary seeds-b6.json stays in the key source as history. B8 (S7-12): a release ships the answers as pack.nsk beside
+# this script and the launcher decodes them from it; -KeySource only when no pack is here (Owner's runs from the course folder).
 # What it does, in order (9.1): refuse if a range distro exists or a run is open; pick; import a throwaway distro; write
 # /etc/wsl.conf (no drives, no Windows programs, default user learner, systemd), stop the distro and start it again, check
 # inside; start a hidden keep-alive session (S7-10 step 1: with no wsl.exe session open, WSL stopped the distro and its
@@ -15,7 +16,7 @@
 # run files out, check every file's SHA-256 on both sides, delete them inside and check they are gone; the ticket.
 param(
   [switch]$Windows,
-  [string]$KeySource = 'C:\Users\owner\Northstar-facilitator',
+  [string]$KeySource = '',
   [string]$SeedFile = '',
   [string]$StateDir = "$env:LOCALAPPDATA\Northstar-range",
   [string]$DistroImage = 'C:\Users\owner\northstar-lab\ubuntu-24.04.5-wsl-amd64.wsl',
@@ -32,8 +33,7 @@ $Distro = 'northstar-lab'
 $Marker = 'NORTHSTAR-FACILITATOR-KEY'
 $Scen = @('s1', 's2', 's3', 's4')
 $Here = $PSScriptRoot
-$Course = (Resolve-Path (Join-Path $Here '..\..\..\..')).Path
-if (-not $SeedFile) { $SeedFile = Join-Path $KeySource 'seeds.json' }
+if (-not $SeedFile -and $KeySource -and -not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'pack.nsk') -PathType Leaf)) { $SeedFile = Join-Path $KeySource 'seeds.json' }
 $TestOnlyScenarios = @($TestOnlyScenarios | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })   # -File passes "s1,s2" as one string
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
 
@@ -43,6 +43,40 @@ function Read-Key($path) {   # a key file without its marker line; refuses a fil
   $t = [IO.File]::ReadAllText($path)
   $nl = $t.IndexOf("`n")
   if ($nl -lt 0 -or $t.Substring(0, $nl).Trim() -ne $Marker) { throw "not a key file (no marker line): $path" }
+  return $t.Substring($nl + 1)
+}
+# B8 (S7-12): the answers come from pack.nsk beside this script when it is there (a release), else from -KeySource, which
+# must then be passed (the author's own runs from the course folder). The pack is a zip; each member is raw-deflate compressed
+# and XORed with $PackKey. ENCODING, NOT ENCRYPTION: this key is in plain sight, so anyone can decode the pack; it only
+# keeps the answers out of grep, previews and search. build.py --release reads $PackKey from this line (and refuses if
+# range-start.ps1 and range-handin.ps1 differ).
+$PackKey = 'northstar-range-pack-v1-encoding-not-secret'
+$Pack = Join-Path $Here 'pack.nsk'
+$UsePack = Test-Path -LiteralPath $Pack -PathType Leaf
+if (-not $UsePack -and -not $KeySource) { throw "no pack.nsk beside this script and no -KeySource given: run it from a release, or pass -KeySource <key folder>" }
+$Course = if ($UsePack) { Split-Path $Here -Parent } else { (Resolve-Path (Join-Path $Here '..\..\..\..')).Path }
+function Read-Pack([string]$name) {   # one member, decoded: XOR with $PackKey, then raw deflate
+  Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+  $z = [IO.Compression.ZipFile]::OpenRead($Pack)
+  try {
+    $e = $z.GetEntry($name); if (-not $e) { throw "not in pack.nsk: $name" }
+    $s = $e.Open(); $ms = New-Object IO.MemoryStream; $s.CopyTo($ms); $s.Close()
+    $b = $ms.ToArray(); $k = [Text.Encoding]::ASCII.GetBytes($PackKey)
+    for ($i = 0; $i -lt $b.Length; $i++) { $b[$i] = $b[$i] -bxor $k[$i % $k.Length] }
+    $d = New-Object IO.Compression.DeflateStream((New-Object IO.MemoryStream(, $b)), [IO.Compression.CompressionMode]::Decompress)
+    $o = New-Object IO.MemoryStream; $d.CopyTo($o); $d.Close()
+    return [Text.Encoding]::UTF8.GetString($o.ToArray())
+  } finally { $z.Dispose() }
+}
+function Test-KeyMember([string]$rel) {
+  if ($UsePack) { Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $z = [IO.Compression.ZipFile]::OpenRead($Pack); try { return ($null -ne $z.GetEntry($rel)) } finally { $z.Dispose() } }
+  return (Test-Path (Join-Path $KeySource ($rel -replace '/', '\')))
+}
+function Read-KeyMember([string]$rel) {   # a key file (pack member or key source file) without its marker line
+  if (-not $UsePack) { return (Read-Key (Join-Path $KeySource ($rel -replace '/', '\'))) }
+  $t = Read-Pack $rel; $nl = $t.IndexOf("`n")
+  if ($nl -lt 0 -or $t.Substring(0, $nl).Trim() -ne $Marker) { throw "not a key file (no marker line): pack.nsk:$rel" }
   return $t.Substring($nl + 1)
 }
 function Get-Uniform([int]$n) {   # uniform 0..n-1 from the system's cryptographic generator, no modulo bias
@@ -71,7 +105,7 @@ function Get-Pick($seeds, $hist, $only) {   # 9.3: never the last run's scenario
 
 # ---- seeds, history, pick
 if ($Windows) { throw 'range-start -Windows (S5) is build B9; this launcher runs S1 to S4 only' }
-$seeds = (Read-Key $SeedFile) | ConvertFrom-Json
+$seeds = $(if ($SeedFile) { Read-Key $SeedFile } else { Read-KeyMember 'seeds.json' }) | ConvertFrom-Json
 New-Item -ItemType Directory -Force -Path (Join-Path $StateDir 'runs') | Out-Null
 $HistFile = Join-Path $StateDir 'history.json'
 $OpenFile = Join-Path $StateDir 'open-run.json'
@@ -83,7 +117,8 @@ if ($PickOnly) {   # test seam: picks and records only, builds nothing (S7-10 st
 if (Test-Path $OpenFile) { throw "a run is open ($OpenFile): hand it in with range-handin.ps1 first" }
 $names = @(wsl.exe -l -q | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($names -contains $Distro) { throw "a WSL distro named $Distro already exists: remove it first (range-handin.ps1, or wsl --unregister $Distro)" }
-foreach ($f in @($DistroImage) + @($Scen | ForEach-Object { Join-Path $KeySource "$_\inject.py" })) { if (-not (Test-Path $f)) { throw "missing $f" } }
+if (-not (Test-Path $DistroImage)) { throw "missing $DistroImage" }
+foreach ($s in $Scen) { if (-not (Test-KeyMember "$s/inject.py")) { throw "missing $s/inject.py in $(if ($UsePack) { $Pack } else { $KeySource })" } }
 $hist = @(Read-History $HistFile)
 $pick = Get-Pick $seeds $hist $TestOnlyScenarios
 $stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ')
@@ -193,8 +228,8 @@ chown learner:learner /home/learner/ticket.txt; chmod 644 /home/learner/ticket.t
 
 # ---- the run
 try {
-  Log "range-start (B6) on $env:COMPUTERNAME; course $Course; key source $KeySource; seed list $SeedFile"
-  foreach ($f in 'range-start.ps1', 'range-handin.ps1', 'range-up.sh', 'range-down.sh', 'range-history.py', 'range-snapshot.sh') {
+  Log "range-start (B6, B8) on $env:COMPUTERNAME; course $Course; answers from $(if ($UsePack) { "pack $Pack" } else { "key source $KeySource" }); seed list $(if ($SeedFile) { $SeedFile } else { 'pack.nsk:seeds.json' })"
+  foreach ($f in 'range-start.ps1', 'range-handin.ps1', 'range-up.sh', 'range-down.sh', 'range-history.py', 'range-snapshot.sh', 'pack.nsk') {
     $p = Join-Path $Here $f; if (Test-Path $p) { Log ("learner-side {0} sha256 {1}" -f $f, (Get-FileHash $p -Algorithm SHA256).Hash.Substring(0, 16).ToLower()) } }
   Log "picked (recorded in history.json once the ticket is out; not printed here)"
   Say "Northstar range: building your range (about 3 to 5 minutes). Do not close this window."
@@ -226,7 +261,11 @@ try {
   foreach ($d in 'range', 'course\_authoring\lessons\03-linux-fundamentals', 'course\_authoring\lessons\05-core-network-services', 'course\_authoring\lessons\06-network-defenses', 'course\_authoring\reviews\lab-runner') { New-Item -ItemType Directory -Force -Path (Join-Path $stage $d) | Out-Null }
   foreach ($f in 'range-up.sh', 'range-down.sh', 'range-history.py', 'range-snapshot.sh') { Copy-Item (Join-Path $Here $f) (Join-Path $stage 'range') }
   foreach ($f in '_authoring\lessons\03-linux-fundamentals\mission.md', '_authoring\lessons\05-core-network-services\05-01-dns.md', '_authoring\lessons\06-network-defenses\mission.md', '_authoring\reviews\lab-runner\solve-mission-3.sh', '_authoring\reviews\lab-runner\check-mission-3.sh') {
-    $src = Join-Path $Course $f; if (-not (Test-Path $src)) { Fail "missing course file $f" }; Copy-Item $src (Join-Path $stage "course\$f") }
+    $to = Join-Path $stage "course\$f"
+    if (-not $UsePack) { $src = Join-Path $Course $f; if (-not (Test-Path $src)) { Fail "missing course file $f" }; Copy-Item $src $to }
+    elseif ($f -like '_authoring\lessons\*') {   # B8: the three pages ship plain in range\course\ as .txt
+      $src = Join-Path $Here ('course\' + $f.Substring(19) + '.txt'); if (-not (Test-Path $src)) { Fail "missing range file $src" }; Copy-Item $src $to }
+    else { [IO.File]::WriteAllText($to, (Read-KeyMember ('course/' + ($f -replace '\\', '/'))), $Utf8) } }   # B8: Mission 3's lab scripts ride in the pack
   $tarIn = Join-Path $Tmp 'in.tar'
   & tar.exe -cf $tarIn -C $stage range course; if ($LASTEXITCODE -ne 0) { Fail 'tar.exe could not pack the range scripts' }
   $rc = Wsl-Exec 'tar -xf - -C /root/.ns' $tarIn (Join-Path $Tmp 'untar.txt'); Log "scripts in: exit $rc"
@@ -258,7 +297,7 @@ try {
   if ($rc -ne 0 -or -not (Select-String -Path (Join-Path $Run 'baseline.txt') -Pattern '^BASELINE OK' -Quiet)) { Fail 'baseline snapshot failed (baseline.txt)' }
   # (6, 7) the injector through stdin as root; its run files inside the distro under /root/range-run only
   $inj = Join-Path $Tmp 'inject.py'
-  [IO.File]::WriteAllText($inj, ((Read-Key (Join-Path $KeySource "$($pick.scenario)\inject.py")) -replace "`r`n", "`n"), $Utf8)
+  [IO.File]::WriteAllText($inj, ((Read-KeyMember "$($pick.scenario)/inject.py") -replace "`r`n", "`n"), $Utf8)
   $injOut = Join-Path $Run 'inject.txt'
   $rc = Wsl-Exec "python3 - --seed $($pick.seed) --baseline /root/.ns/base/baseline.tar.gz --runs /root/range-run" $inj $injOut
   Remove-Item $inj -Force

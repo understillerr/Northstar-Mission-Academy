@@ -1,0 +1,36 @@
+Northstar range build B8 (chat S7-12, November 30, 2026): the sealed pack. Results only: no seed, variant, ticket, rule, key, pack
+content or must-find; the full logs stay in the key folder (runs\b8). No human worked any scenario: the range is not proven.
+Times are UTC (Z) unless marked Phoenix.
+
+WHAT WAS BUILT
+- build.py --release DEST [--key-source PATH]: when the course folder holds the range scripts, the release also gets range\ (the 8
+  learner-side scripts, README.txt, the three lesson pages range-up reads as .txt under range\course\) and range\pack.nsk. The pack
+  is a zip; each member is raw-deflate compressed and XORed with a fixed key held in range-start.ps1 and range-handin.ps1. That is
+  ENCODING, NOT ENCRYPTION: anyone who reads the launcher can decode it. Members: seeds.json, s1 to s5 inject and judge, the 12
+  debriefs (byte for byte) and the two Mission 3 lab-runner scripts range-up runs (marker line in front). The release manifest
+  lists every range file. Without the key source the release refuses, exit 4, nothing written.
+- range-start.ps1 and range-handin.ps1 read the pack when it sits beside them, else -KeySource, which must then be passed; with
+  neither they refuse before doing anything.
+
+FIXTURE RELEASE (C:\Users\owner\northstar-lab\s7-12\release, scratch, not shipped)
+- build.py --release from the course folder with the key source: "range\: 12 files plus pack.nsk (25 members, 62234 bytes; encoded,
+  not encrypted)"; "Released 208 of 208 lessons (208 published) ... 273 pages, 141 files copied". 616 files (Release 1 has 602);
+  range\ about 300 KB (pack 62 KB). Release 1 (Desktop\Northstar-release-1) unchanged, manifest 3cb96367b001.
+- Decoded on Windows with the Read-Pack function taken from the release's own range-start.ps1 (PowerShell 5.1): 25 members, 25 equal
+  to their sources by SHA-256, 0 differ.
+
+LAUNCHER RUN FROM THE FIXTURE RELEASE (scratch driver northstar-lab\s7-12\driver.ps1, S7-11's driver with paths to the release and
+runs\b8; no -KeySource anywhere), 21:42Z to 21:45Z
+- range-start.ps1 and range-handin.ps1 copied alone to a folder with no pack, run with no -KeySource: both exit 1 and refuse ("no
+  pack.nsk beside this script and no -KeySource"); no state folder made.
+- range-start: answers from the pack (its log names pack.nsk and "seed list pack.nsk:seeds.json"; pack hash logged), exit 0 in 157 s,
+  ticket printed (scenario S3, random history seed). Driver: probe before FAULT LIVE; judge before fault PRESENT / decoy INTACT /
+  anything else changed NO; scripted fix exit 0; probe after CLEAN LIVE.
+- range-handin: exit 0 in 11 s; lock line first and before the judge; judge after the fix: fault GONE / decoy INTACT / anything else
+  changed NO; the debrief shown (11 lines) equals the key source's debrief file line for line; teardown inside CLEAN, keep-alive
+  stopped, distro unregistered, disk folder gone, WSL list IDENTICAL to the one before range-start.
+- AS EXPECTED; total 178 s.
+
+TESTS (test_release.py, test_all step 6): test_12 to test_17 and test_15b added (fixture under ~, made-up key source); test_2 now
+gives its release a made-up key source; test_9, test_10, test_11 and keyguard.py unchanged. test_15b with the real key source
+reachable: 159 answer fragments, none in a course page.

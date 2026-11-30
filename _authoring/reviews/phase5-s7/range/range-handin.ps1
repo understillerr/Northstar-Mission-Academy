@@ -6,10 +6,12 @@
 # shows (the lock); the judge on the bundle and the run files; then the judge's three lines, the must-find list, the debrief
 # (none until B7), the self-mark sheet and last the scenario; then the teardown (R8): range-down inside, keep-alive stopped,
 # wsl --unregister, the WSL list compared with the one taken before range-start. The run folder stays.
+# B8 (S7-12): the judge and the debrief come from pack.nsk beside this script when it is there (a release), else from -KeySource,
+# which must then be passed (Owner's runs from the course folder).
 # -Marks: one value for every must-find item (1, 0.5 or 0) or a comma list, instead of asking (scripted runs).
 param(
   [string]$Report = '',
-  [string]$KeySource = 'C:\Users\owner\Northstar-facilitator',
+  [string]$KeySource = '',
   [string]$StateDir = "$env:LOCALAPPDATA\Northstar-range",
   [string]$Marks = '',
   [switch]$KeepRange
@@ -19,13 +21,46 @@ $env:WSL_UTF8 = '1'
 $Distro = 'northstar-lab'
 $Marker = 'NORTHSTAR-FACILITATOR-KEY'
 $Here = $PSScriptRoot
-$Course = (Resolve-Path (Join-Path $Here '..\..\..\..')).Path
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
 function Say($m) { Write-Output $m }
 function Utc() { (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') }
 function Read-Key($path) {
   $t = [IO.File]::ReadAllText($path); $nl = $t.IndexOf("`n")
   if ($nl -lt 0 -or $t.Substring(0, $nl).Trim() -ne $Marker) { throw "not a key file (no marker line): $path" }
+  return $t.Substring($nl + 1)
+}
+# B8 (S7-12): the answers come from pack.nsk beside this script when it is there (a release), else from -KeySource, which
+# must then be passed (the author's own runs from the course folder). The pack is a zip; each member is raw-deflate compressed
+# and XORed with $PackKey. ENCODING, NOT ENCRYPTION: this key is in plain sight, so anyone can decode the pack; it only
+# keeps the answers out of grep, previews and search. build.py --release reads $PackKey from this line (and refuses if
+# range-start.ps1 and range-handin.ps1 differ).
+$PackKey = 'northstar-range-pack-v1-encoding-not-secret'
+$Pack = Join-Path $Here 'pack.nsk'
+$UsePack = Test-Path -LiteralPath $Pack -PathType Leaf
+if (-not $UsePack -and -not $KeySource) { throw "no pack.nsk beside this script and no -KeySource given: run it from a release, or pass -KeySource <key folder>" }
+$Course = if ($UsePack) { Split-Path $Here -Parent } else { (Resolve-Path (Join-Path $Here '..\..\..\..')).Path }
+function Read-Pack([string]$name) {   # one member, decoded: XOR with $PackKey, then raw deflate
+  Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+  $z = [IO.Compression.ZipFile]::OpenRead($Pack)
+  try {
+    $e = $z.GetEntry($name); if (-not $e) { throw "not in pack.nsk: $name" }
+    $s = $e.Open(); $ms = New-Object IO.MemoryStream; $s.CopyTo($ms); $s.Close()
+    $b = $ms.ToArray(); $k = [Text.Encoding]::ASCII.GetBytes($PackKey)
+    for ($i = 0; $i -lt $b.Length; $i++) { $b[$i] = $b[$i] -bxor $k[$i % $k.Length] }
+    $d = New-Object IO.Compression.DeflateStream((New-Object IO.MemoryStream(, $b)), [IO.Compression.CompressionMode]::Decompress)
+    $o = New-Object IO.MemoryStream; $d.CopyTo($o); $d.Close()
+    return [Text.Encoding]::UTF8.GetString($o.ToArray())
+  } finally { $z.Dispose() }
+}
+function Test-KeyMember([string]$rel) {
+  if ($UsePack) { Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $z = [IO.Compression.ZipFile]::OpenRead($Pack); try { return ($null -ne $z.GetEntry($rel)) } finally { $z.Dispose() } }
+  return (Test-Path (Join-Path $KeySource ($rel -replace '/', '\')))
+}
+function Read-KeyMember([string]$rel) {   # a key file (pack member or key source file) without its marker line
+  if (-not $UsePack) { return (Read-Key (Join-Path $KeySource ($rel -replace '/', '\'))) }
+  $t = Read-Pack $rel; $nl = $t.IndexOf("`n")
+  if ($nl -lt 0 -or $t.Substring(0, $nl).Trim() -ne $Marker) { throw "not a key file (no marker line): pack.nsk:$rel" }
   return $t.Substring($nl + 1)
 }
 $OpenFile = Join-Path $StateDir 'open-run.json'
@@ -128,7 +163,7 @@ $jt = Join-Path $Tmp 'judge-in.tgz'
 $null = Wsl-Script 'rm -rf /root/.ns/judge; mkdir -p /root/.ns/judge; chmod 700 /root/.ns/judge' ''
 $rc = Wsl-Exec 'tar -xzf - -C /root/.ns/judge' $jt (Join-Path $Tmp 'jin.txt'); if ($rc -ne 0) { throw 'could not put the run files in for the judge' }
 $jpy = Join-Path $Tmp 'judge.py'
-[IO.File]::WriteAllText($jpy, ((Read-Key (Join-Path $KeySource "$scen\judge.py")) -replace "`r`n", "`n"), $Utf8)
+[IO.File]::WriteAllText($jpy, ((Read-KeyMember "$scen/judge.py") -replace "`r`n", "`n"), $Utf8)
 $jrc = Wsl-Exec "python3 - /tmp/ns-handin/$aname /root/.ns/judge/key/$($keyRuns[0].Name)" $jpy $JudgeFile
 Remove-Item $jpy -Force
 $null = Wsl-Script 'rm -rf /root/.ns/judge /tmp/ns-handin-snap.sh; [ ! -e /root/.ns/judge ] && echo "JUDGE FILES GONE"' '' (Join-Path $Tmp 'jgone.txt')
@@ -154,9 +189,10 @@ $items | ForEach-Object { Say $_ }
 Say ''
 $man = (Read-Key (Join-Path $keyRuns[0].FullName 'manifest.json')) | ConvertFrom-Json
 $variant = if ($null -ne $man.fault.variant) { [int]$man.fault.variant } else { 0 }
-$deb = Join-Path $KeySource ("debriefs\{0}-v{1}.txt" -f $scen, $variant)
+$deb = "debriefs/{0}-v{1}.txt" -f $scen, $variant
+$hasDeb = Test-KeyMember $deb
 Say 'DEBRIEF'
-if (Test-Path $deb) { (Read-Key $deb) -split "`n" | ForEach-Object { Say "  $_" } } else { Say '  (no debrief written yet for this ticket: debriefs are build B7)' }
+if ($hasDeb) { (Read-KeyMember $deb) -split "`n" | ForEach-Object { Say "  $_" } } else { Say '  (no debrief written yet for this ticket: debriefs are build B7)' }
 Say ''
 Say 'SELF-MARK: for each item, 1 = found it with evidence in your report, 0.5 = found it without evidence, 0 = missed'
 $given = @(); if ($Marks) { $given = @($Marks -split ',' | ForEach-Object { $_.Trim() }) }
@@ -179,7 +215,7 @@ Add-Content -Encoding utf8 -Path $HandinFile -Value @(
   "JUDGE (exit $jrc): $fault", "JUDGE: $decoy", "JUDGE: $other",
   "SELF-MARK: $($sheet -join '; '); decoy deduction $pen; part 4 $(if ($faultGone) {'credited'} else {'0 (fault present)'}); SCORE $final of $($items.Count)",
   ("SCENARIO {0} variant {1}; shown to the learner at {2}" -f $scen.ToUpper(), $variant, (Utc)))
-Log "verdict, must-find ($($items.Count) items), debrief $(if (Test-Path $deb) {'shown'} else {'none yet'}), self-mark and scenario shown"
+Log "verdict, must-find ($($items.Count) items), debrief $(if ($hasDeb) {'shown'} else {'none yet'}), self-mark and scenario shown"
 
 # (6) teardown (R8)
 if ($KeepRange) { Say 'Range kept (-KeepRange). The run stays open; tear it down yourself: wsl --unregister northstar-lab, then delete open-run.json.'; Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue; exit 0 }

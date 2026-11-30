@@ -27,6 +27,27 @@
   test_10 .gitignore keeps any folder named Northstar-facilitator out of git.
   test_11 the guard has teeth: on a fixture under ~ with a key file planted two folders deep (and a CRLF copy), scan
           finds exactly the planted files and not a document that names the marker inside a sentence.
+  November 30, 2026 (range build B8, RANGE-DESIGN.txt 9.2; added, none of the above weakened; test_9 to test_11 unchanged).
+  The real course folder now holds the range scripts, so test_2's release gets a made-up key source (make_fake_key) and
+  ships range/ too; its checks are unchanged and cover the range files (manifest, nothing unlisted). On one fixture copy
+  with the range scripts, a made-up key source and Module 0 reviewed, one release:
+  test_12 the release holds a pack only at range/pack.nsk; range/ ships exactly the 8 scripts, README.txt, the 3 pages
+          and the pack (not range-accept.sh, captures, run-b1.sh, r2-proof.sh); keyguard.scan over the release finds no
+          marker line (the pack excluded by that exact path only); Mission 3's lab scripts are not in it outside the pack;
+          the manifest lists every range file with its SHA-256.
+  test_13 the pack decodes with the launcher's algorithm (written again here: $PackKey from range-start.ps1, XOR, raw
+          deflate), both launcher scripts hold the same key, every member starts with the marker line; an empty pack and
+          a member without the marker fail the rule.
+  test_14 the decoded members equal the key source's files (build.KEY_FILES, debriefs/*.txt) and the packed Mission 3
+          scripts by SHA-256, nothing more; a stale pack (key file changed, debrief added) fails.
+  test_15 no ticket text, must-find line or debrief line from the decoded pack appears in 02_Capstones,
+          05_Reference_Library, 08_Lessons or 07_App (app.js, app.css, academy-data.js docs, course-v3.js) of the release
+          or the course folder; a must-find line pasted into a page is found.
+  test_15b the same scan on the course folder with the REAL key source's answers, when it is reachable ($NORTHSTAR_KEY_SOURCE
+          or ~/Northstar-facilitator); skipped otherwise (CI, a shell without it).
+  test_16 .gitignore holds *.nsk.
+  test_17 refusal: with the key source missing, or one key file without its marker line, build.py --release exits
+          build.KEY_SOURCE_MISSING (4, not 3), says why, writes nothing and leaves the copy unchanged.
 Scratch folders go under the home folder (never the course folder or 06_My_Work) and are removed afterwards.
 """
 import collections
@@ -138,8 +159,9 @@ class Release(unittest.TestCase):
         try:
             L.read_lesson = patched
             out = io.StringIO()
+            fake_key = make_fake_key(os.path.join(top, 'key'))   # B8: the course folder holds the range scripts now
             with contextlib.redirect_stdout(out):
-                rc = build.release(dest)
+                rc = build.release(dest, key_source=fake_key)
             L.read_lesson = orig
             log = out.getvalue()
             self.assertEqual(rc, 0, log[-2000:])
@@ -736,6 +758,253 @@ class KeyGuard(unittest.TestCase):
             self.assertEqual(sorted(hits), [os.path.join('a', 'b', 'inject.py'), os.path.join('a', 'judge-crlf.txt')])
         finally:
             shutil.rmtree(root)
+
+
+# Phase 5 step 7, range build B8 (RANGE-DESIGN.txt 9.2; chat S7-12, November 30, 2026). The fixture key source holds made-up
+# files with the marker line (never the real answers); every test writes under ~ only and removes what it wrote.
+FAKE_TICKET = "Fixture ticket %s: the zebra printer in room 7 has said hello since %%s. Can you look?"
+FAKE_ITEM = "Fixture must-find %s: the quokka log on host fixture-%s shows the change at %%s local."
+FAKE_DEBRIEF = "Fixture debrief: the wombat service on fixture-portal was changed; the proof is in the fixture log."
+PACK_LAUNCHER_KEY = re.compile(r"^\$PackKey = '([^']+)'", re.M)
+ANSWER_PH = re.compile(r'%[-#0 +]*\d*(?:\.\d+)?[sdifrxX]|\{[^{}]*\}')
+ANSWER_ROOTS = ('02_Capstones', '05_Reference_Library', '08_Lessons')
+
+
+def make_fake_key(root):
+    """A key source shaped like the real one (build.KEY_FILES plus one debrief), every file starting with the marker."""
+    import keyguard
+    m = keyguard.MARKER + '\n'
+    files = {'seeds.json': m + '{"s1": [1, 2], "s2": [3], "s3": [4], "s4": [5]}\n',
+             'debriefs/s1-v0.txt': m + FAKE_DEBRIEF + '\n', 's5/inject.ps1': m + '# fixture S5 injector\n'}
+    for s in ('s1', 's2', 's3', 's4', 's5'):
+        if s != 's5':
+            files[s + '/inject.py'] = m + 'TICKET = %r\n' % (FAKE_TICKET % s)
+        files[s + '/judge.py'] = m + 'def main(f):\n    items = [%r %% f]\n    return items\n' % (FAKE_ITEM % (s, s))
+    for rel, text in files.items():
+        path = os.path.join(root, *rel.split('/'))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(text)
+    return root
+
+
+def launcher_decode(pack, script):
+    """The launcher's algorithm, written again here (not build.py's): $PackKey from the script, each member XORed with it
+    byte by byte, then raw deflate (System.IO.Compression.DeflateStream)."""
+    key = PACK_LAUNCHER_KEY.search(read(script)).group(1).encode('ascii')
+    import zipfile
+    import zlib
+    out = {}
+    with zipfile.ZipFile(pack) as z:
+        for name in z.namelist():
+            raw = z.read(name)
+            out[name] = zlib.decompress(bytes(b ^ key[i % len(key)] for i, b in enumerate(raw)), -15)
+    return out
+
+
+def pack_problems(decoded):
+    """test_13's rule: a pack with no member, or a member that does not start with the marker line, fails."""
+    import keyguard
+    if not decoded:
+        return ['empty pack']
+    return ['no marker line first: ' + n for n, d in sorted(decoded.items())
+            if d.split(b'\n', 1)[0].rstrip(b'\r').strip() != keyguard.MARKER.encode('ascii')]
+
+
+def pack_vs_sources(decoded, keysrc, course_root):
+    """test_14's rule, read from the files directly: every key file (build.KEY_FILES, debriefs/*.txt) and every packed course
+    file (marker line + the file) is a member with the same SHA-256, and the pack holds nothing else."""
+    import keyguard
+    want = {}
+    names = list(build.KEY_FILES) + sorted('debriefs/' + n for n in os.listdir(os.path.join(keysrc, 'debriefs'))
+                                           if n.endswith('.txt'))
+    for n in names:
+        with open(os.path.join(keysrc, *n.split('/')), 'rb') as f:
+            want[n] = f.read()
+    for rel in build.RANGE_PACKED:
+        with open(os.path.join(course_root, *rel.split('/')), 'rb') as f:
+            want['course/' + rel] = keyguard.MARKER.encode('ascii') + b'\n' + f.read()
+    h = lambda b: hashlib.sha256(b).hexdigest()
+    out = ['missing from the pack: ' + n for n in sorted(set(want) - set(decoded))]
+    out += ['not in the sources: ' + n for n in sorted(set(decoded) - set(want))]
+    out += ['differs: ' + n for n in sorted(set(want) & set(decoded)) if h(want[n]) != h(decoded[n])]
+    return out
+
+
+def answer_fragments(members):
+    """What test_15 looks for: the ticket texts (injectors' TICKET* assignments), the must-find lines (judges' items
+    assignments) and the debrief lines, cut at their format placeholders; pieces of 25 characters or more (40 for debriefs)."""
+    import ast
+    out = set()
+
+    def pieces(s, n):
+        for x in ANSWER_PH.split(s):
+            x = ' '.join(x.split())
+            if len(x) >= n:
+                out.add(x)
+    for name, data in members.items():
+        text = data.decode('utf-8').split('\n', 1)[-1]
+        if name.endswith(('/inject.py', '/judge.py')):
+            for node in ast.walk(ast.parse(text)):
+                if isinstance(node, ast.Assign) and any(
+                        isinstance(t, ast.Name) and (t.id.startswith('TICKET') if name.endswith('inject.py') else t.id == 'items')
+                        for t in node.targets):
+                    for c in ast.walk(node.value):
+                        if isinstance(c, ast.Constant) and isinstance(c.value, str):
+                            pieces(c.value, 25)
+        elif name.startswith('debriefs/'):
+            for line in text.split('\n'):
+                pieces(line, 40)
+    return out
+
+
+def page_texts(base):
+    """rel -> whitespace-normalised text of every page under ANSWER_ROOTS and of 07_App (app.js, app.css, the docs'
+    text in academy-data.js, course-v3.js), in a course folder or a release."""
+    out = {}
+    for r in ANSWER_ROOTS:
+        for d, _ds, fs in os.walk(os.path.join(base, r)):
+            for f in fs:
+                with open(os.path.join(d, f), encoding='utf-8', errors='replace') as fh:
+                    out[os.path.relpath(os.path.join(d, f), base)] = ' '.join(fh.read().split())
+    for n in ('07_App/app.js', '07_App/app.css'):
+        out[n] = ' '.join(read(os.path.join(base, n)).split())
+    docs = load_js(os.path.join(base, build.DATA_REL), build.PREFIX)['docs']
+    for k, v in docs.items():
+        out['07_App/academy-data.js:' + k] = ' '.join((v.get('text') or '').split())
+    cv3 = load_js(os.path.join(base, build.COURSE_JS_REL), build.COURSE_JS_PREFIX)
+    out[build.COURSE_JS_REL] = ' '.join(json.dumps(cv3, ensure_ascii=False).split())
+    return out
+
+
+def answer_hits(fragments, texts):
+    return sorted((rel, frag[:50]) for rel, t in texts.items() for frag in fragments if frag in t)
+
+
+class RangePack(unittest.TestCase):
+    """B8: the release ships range\\ with its answers in range\\pack.nsk (encoded, not encrypted). One fixture course
+    copy with the range scripts and a made-up key source, one release of the copy's Module 0, all under ~."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.top = tempfile.mkdtemp(prefix='northstar-b8-pack-', dir=os.path.expanduser('~'))
+        cls.root = make_fixture(cls.top)
+        for n in build.RANGE_SHIP + (build.RANGE_README,):
+            os.makedirs(os.path.join(cls.root, build.RANGE_SRC), exist_ok=True)
+            shutil.copyfile(os.path.join(L.COURSE, build.RANGE_SRC, n), os.path.join(cls.root, build.RANGE_SRC, n))
+        for rel in build.RANGE_PACKED:
+            os.makedirs(os.path.dirname(os.path.join(cls.root, rel)), exist_ok=True)
+            shutil.copyfile(os.path.join(L.COURSE, rel), os.path.join(cls.root, rel))
+        cls.key = make_fake_key(os.path.join(cls.top, 'key'))
+        slugs0 = [l['slug'] for l in L.load_map()[0]['modules'][0]['lessons']]
+        set_statuses(cls.root, set(slugs0))
+        cls.dest = os.path.join(cls.top, 'release')
+        cls.rel_run = cls.release(cls.dest, cls.key)
+        cls.pack = os.path.join(cls.dest, *build.PACK_REL.split('/'))
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.top, ignore_errors=True)
+
+    @classmethod
+    def release(cls, dest, key):
+        return subprocess.run([sys.executable, '-B', os.path.join(cls.root, '_authoring', 'tools', 'build', 'build.py'),
+                               '--release', dest, '--key-source', key], capture_output=True, text=True, timeout=170,
+                              cwd=cls.top)
+
+    def setUp(self):
+        self.assertEqual(self.rel_run.returncode, 0, self.rel_run.stdout[-2000:] + self.rel_run.stderr[-2000:])
+        self.assertIn("range\\: ", self.rel_run.stdout)
+
+    def test_12_release_holds_the_pack_only_at_range_pack(self):
+        import keyguard
+        files = {os.path.relpath(os.path.join(r, f), self.dest).replace(os.sep, '/') for r, _, fs in os.walk(self.dest) for f in fs}
+        self.assertEqual(sorted(f for f in files if f.endswith('.nsk')), [build.PACK_REL])
+        want = ({build.RANGE_DEST + '/' + n for n in build.RANGE_SHIP} | {build.RANGE_DEST + '/README.txt', build.PACK_REL}
+                | {build.RANGE_PAGES_DEST + '/' + r + '.txt' for r in build.RANGE_PAGES})
+        self.assertEqual({f for f in files if f.startswith(build.RANGE_DEST + '/')}, want,
+                         'range\\ ships exactly the 8 scripts, the README, the 3 pages and the pack (no range-accept.sh, captures)')
+        hits, _big = keyguard.scan(self.dest)
+        self.assertEqual([h for h in hits if h != os.path.join(build.RANGE_DEST, 'pack.nsk')], [], 'marker line in the release')
+        plain = {sha_file(os.path.join(L.COURSE, rel)) for rel in build.RANGE_PACKED}
+        self.assertEqual([f for f in files if sha_file(os.path.join(self.dest, f)) in plain], [],
+                         "Mission 3's lab scripts ship only inside the pack")
+        man = json.loads(read(os.path.join(self.dest, build.MANIFEST_REL)))
+        self.assertEqual({k for k in man if k.startswith(build.RANGE_DEST + '/')}, want, 'the manifest lists every range file')
+        self.assertEqual([k for k in want if man[k] != sha_file(os.path.join(self.dest, k))], [])
+        self.assertEqual(sorted(files - set(man) - {build.MANIFEST_REL}), [], 'files in DEST outside its manifest')
+
+    def test_13_pack_decodes_with_the_launchers_algorithm(self):
+        script = os.path.join(self.dest, build.RANGE_DEST, 'range-start.ps1')
+        decoded = launcher_decode(self.pack, script)
+        self.assertEqual(pack_problems(decoded), [])
+        self.assertEqual(PACK_LAUNCHER_KEY.findall(read(os.path.join(self.dest, build.RANGE_DEST, 'range-handin.ps1'))),
+                         PACK_LAUNCHER_KEY.findall(read(script)), 'both launcher scripts hold the same key')
+        with open(self.pack, 'rb') as f:
+            self.assertNotIn(b'Fixture', f.read(), 'the pack is plain text')
+        import zipfile
+        empty = os.path.join(self.top, 'empty.nsk')
+        with zipfile.ZipFile(empty, 'w'):
+            pass
+        self.assertEqual(pack_problems(launcher_decode(empty, script)), ['empty pack'])
+        self.assertEqual(pack_problems({'x.txt': b'no marker\n'}), ['no marker line first: x.txt'])
+
+    def test_14_pack_equals_the_key_source(self):
+        decoded = launcher_decode(self.pack, os.path.join(self.dest, build.RANGE_DEST, 'range-start.ps1'))
+        self.assertEqual(pack_vs_sources(decoded, self.key, self.root), [])
+        stale = os.path.join(self.top, 'key-stale')
+        shutil.copytree(self.key, stale)
+        with open(os.path.join(stale, 's1', 'judge.py'), 'a', encoding='utf-8') as f:
+            f.write('# changed after the pack was built\n')
+        os.makedirs(os.path.join(stale, 'debriefs'), exist_ok=True)
+        with open(os.path.join(stale, 'debriefs', 's2-v0.txt'), 'w', encoding='utf-8') as f:
+            f.write('new debrief\n')
+        self.assertEqual(pack_vs_sources(decoded, stale, self.root),
+                         ['missing from the pack: debriefs/s2-v0.txt', 'differs: s1/judge.py'], 'a stale pack fails')
+
+    def test_15_no_answer_in_any_page(self):
+        decoded = launcher_decode(self.pack, os.path.join(self.dest, build.RANGE_DEST, 'range-start.ps1'))
+        frags = answer_fragments(decoded)
+        self.assertGreaterEqual(len(frags), 10, sorted(frags))
+        texts = page_texts(self.dest)
+        self.assertEqual(answer_hits(frags, texts), [], 'an answer from the pack is in a release page')
+        self.assertEqual(answer_hits(frags, page_texts(L.COURSE)), [], 'an answer from the pack is in a course page')
+        k = '02_Capstones/02_Network_Investigation.md'
+        texts[k] += ' ' + (FAKE_ITEM % ('s3', 's3')).split('%')[0]
+        self.assertEqual([h[0] for h in answer_hits(frags, texts)], [k], 'a pasted must-find line is found')
+
+    def test_15b_real_answers_in_no_course_page(self):
+        ks = os.environ.get(build.KEY_SOURCE_ENV) or build.KEY_SOURCE_DEFAULT
+        if not os.path.isdir(ks):
+            self.skipTest('the real key source is not reachable here (CI or a shell without it); test_15 ran on the fixture')
+        members, problems = build.key_source_members(ks)
+        self.assertEqual(problems, [])
+        frags = answer_fragments(members)
+        self.assertGreaterEqual(len(frags), 50)
+        self.assertEqual(answer_hits(frags, page_texts(L.COURSE)), [], 'a real answer is in a course page')
+        print('test_15b: %d answer fragments from the real key source, none in a course page' % len(frags))
+
+    def test_16_gitignore_keeps_packs_out(self):
+        lines = [x.strip() for x in read(os.path.join(L.COURSE, '.gitignore')).splitlines()]
+        self.assertIn('*.nsk', lines)
+
+    def test_17_refuses_without_the_key_source(self):
+        before = tree_hashes(self.root)
+        for name, key in (('missing', os.path.join(self.top, 'no-such-key')), ('unmarked', None)):
+            if key is None:
+                key = os.path.join(self.top, 'key-unmarked')
+                shutil.copytree(self.key, key)
+                with open(os.path.join(key, 's2', 'inject.py'), 'w', encoding='utf-8') as f:
+                    f.write('TICKET = "no marker line"\n')
+            dest = os.path.join(self.top, 'refused-' + name)
+            r = self.release(dest, key)
+            self.assertEqual(r.returncode, build.KEY_SOURCE_MISSING, r.stdout[-1500:] + r.stderr[-1500:])
+            self.assertNotEqual(build.KEY_SOURCE_MISSING, build.RELEASE_REFUSED)
+            self.assertIn('RELEASE REFUSED, nothing written: the release would ship range', r.stdout)
+            self.assertFalse(os.path.exists(dest), 'refused release still wrote DEST')
+            self.assertIn('key source folder not found' if name == 'missing' else 'key file without the marker line first: s2/inject.py',
+                          r.stdout)
+        self.assertEqual(tree_hashes(self.root), before, 'a refused release changed the fixture copy')
 
 
 if __name__ == '__main__':

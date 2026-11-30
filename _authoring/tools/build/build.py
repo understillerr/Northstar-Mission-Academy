@@ -5,6 +5,11 @@ Usage:   python build.py                 build and write
          python build.py --release DEST  write a separate learner package to DEST (outside the course folder) with only
                                          the lessons whose status is reviewed or published (S6). Exit 3, nothing
                                          written, while no lesson is reviewed or published.
+         python build.py --release DEST [--key-source PATH]
+                                         B8 (Phase 5 step 7): when the course folder holds the range scripts, the
+                                         release also ships range/ with its answers in range/pack.nsk, read from the key
+                                         source (PATH, else $NORTHSTAR_KEY_SOURCE, else ~/Northstar-facilitator).
+                                         Exit 4, nothing written, while that key source is missing or incomplete.
 
 Markdown in _authoring/lessons is the only source. One run:
   1. writes learner copies to 08_Lessons/<module>/ (CRLF), with lesson: links resolved,
@@ -42,6 +47,8 @@ import os
 import posixpath
 import re
 import sys
+import zipfile
+import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'render'))
@@ -575,8 +582,172 @@ class Build:
         return report
 
 
-def release(dest):
-    """S6: build.py --release DEST. Returns the exit code."""
+# ------------------------------------------------------------ range pack (Phase 5 step 7, build B8)
+# RANGE-DESIGN.txt 9.2 (B8 built by chat S7-12, November 30, 2026). When the course folder holds the range scripts
+# (RANGE_SRC), build.py --release ships them as range\ in DEST with the answers in range\pack.nsk. The pack is a zip
+# (members stored, fixed dates, sorted) whose members are each raw-deflate compressed and then XORed with a fixed key that
+# range-start.ps1 and range-handin.ps1 hold ($PackKey). That is ENCODING, NOT ENCRYPTION: it stops grep, a file preview
+# and the app's search from showing a line; the launcher holds the key, so any learner can decode it. The pack is written
+# into DEST only, never into the course folder. Members: the key source's files (KEY_FILES and debriefs\*.txt, each
+# starting with the marker line, packed byte for byte) and, under course/, the two Mission 3 lab-runner scripts range-up
+# runs (Owner's answer in S7-12: they are Mission 3's answer, so they ride in the pack with the marker line put in front;
+# range-start strips it). The three lesson pages range-up reads ship plain in range\course\ as .txt (their text ships
+# in every release anyway). With RANGE_SRC present and the key source missing or incomplete, the release refuses with
+# KEY_SOURCE_MISSING and writes nothing; a normal build.py run never reads the key source.
+RANGE_SRC = '_authoring/reviews/phase5-s7/range'
+RANGE_DEST = 'range'
+RANGE_SHIP = ('range-start.ps1', 'range-handin.ps1', 'range-up.sh', 'range-down.sh', 'range-history.py', 'range-snapshot.sh',
+              'range-ad-baseline.ps1', 'range-ad-snapshot.ps1')
+RANGE_README = 'README-release.txt'          # in RANGE_SRC; ships as range/README.txt
+RANGE_PAGES = ('03-linux-fundamentals/mission.md', '05-core-network-services/05-01-dns.md', '06-network-defenses/mission.md')
+RANGE_PAGES_DEST = RANGE_DEST + '/course'    # range/course/<lesson folder>/<name>.txt (range-start stages them back)
+RANGE_PACKED = ('_authoring/reviews/lab-runner/solve-mission-3.sh', '_authoring/reviews/lab-runner/check-mission-3.sh')
+PACK_REL = RANGE_DEST + '/pack.nsk'
+PACK_COURSE = 'course/'                      # pack member prefix for RANGE_PACKED
+KEY_FILES = ('seeds.json', 's1/inject.py', 's1/judge.py', 's2/inject.py', 's2/judge.py', 's3/inject.py', 's3/judge.py',
+             's4/inject.py', 's4/judge.py', 's5/inject.ps1', 's5/judge.py')
+KEY_DEBRIEFS = 'debriefs'                    # every debriefs/*.txt goes in too (B9 adds S5's)
+KEY_SOURCE_ENV = 'NORTHSTAR_KEY_SOURCE'
+KEY_SOURCE_DEFAULT = os.path.join(os.path.expanduser('~'), 'Northstar-facilitator')
+KEY_SOURCE_MISSING = 4                       # B8: exit code of a release that would ship range\ without its key source
+PACK_MARKER = ('NORTHSTAR-' + 'FACILITATOR-KEY').encode('ascii')   # two halves, so this file never carries the marker line
+PACK_KEY_LINE = re.compile(r"^\$PackKey = '([!-~]{16,64})'[ \t]*$", re.M)
+PACK_DATE = (1980, 1, 1, 0, 0, 0)
+
+
+def range_ships(root=None):
+    return os.path.isdir(os.path.join(root or ROOT, RANGE_SRC))
+
+
+def pack_key(script):
+    """The fixed key from a launcher script's $PackKey line (one line, printable ASCII). Raises ValueError."""
+    with open(script, encoding='utf-8') as f:
+        found = PACK_KEY_LINE.findall(f.read())
+    if len(found) != 1:
+        raise ValueError('expected one $PackKey line in %s, found %d' % (script, len(found)))
+    return found[0].encode('ascii')
+
+
+def _xor(data, key):
+    n = len(key)
+    return bytes(b ^ key[i % n] for i, b in enumerate(data))
+
+
+def encode_member(plain, key):
+    c = zlib.compressobj(9, zlib.DEFLATED, -15)
+    return _xor(c.compress(plain) + c.flush(), key)
+
+
+def decode_member(data, key):
+    return zlib.decompress(_xor(data, key), -15)
+
+
+def starts_with_marker(data):
+    return data.split(b'\n', 1)[0].rstrip(b'\r').strip() == PACK_MARKER
+
+
+def key_source_members(keysrc):
+    """(members, problems): pack member name -> bytes of every key file, as they are on disk."""
+    members, problems = {}, []
+    if not keysrc or not os.path.isdir(keysrc):
+        return {}, ['key source folder not found: %s' % keysrc]
+    deb = os.path.join(keysrc, KEY_DEBRIEFS)
+    names = list(KEY_FILES)
+    if os.path.isdir(deb):
+        names += sorted(KEY_DEBRIEFS + '/' + n for n in os.listdir(deb) if n.endswith('.txt'))
+    if not any(n.startswith(KEY_DEBRIEFS + '/') for n in names):
+        problems.append('no debriefs\\*.txt in the key source')
+    for n in names:
+        path = os.path.join(keysrc, *n.split('/'))
+        if not os.path.isfile(path):
+            problems.append('missing key file ' + n)
+            continue
+        with open(path, 'rb') as f:
+            data = f.read()
+        if not starts_with_marker(data):
+            problems.append('key file without the marker line first: ' + n)
+            continue
+        members[n] = data
+    return members, problems
+
+
+def course_pack_members(root=None):
+    """Pack members for RANGE_PACKED: the marker line, then the course file byte for byte."""
+    out = {}
+    for rel in RANGE_PACKED:
+        with open(os.path.join(root or ROOT, rel), 'rb') as f:
+            out[PACK_COURSE + rel] = PACK_MARKER + b'\n' + f.read()
+    return out
+
+
+def write_pack(path, members, key):
+    with zipfile.ZipFile(path, 'w', zipfile.ZIP_STORED) as z:
+        for name in sorted(members):
+            info = zipfile.ZipInfo(name, PACK_DATE)
+            info.compress_type = zipfile.ZIP_STORED
+            info.external_attr = 0o644 << 16
+            z.writestr(info, encode_member(members[name], key))
+
+
+def read_pack(path, key):
+    with zipfile.ZipFile(path) as z:
+        return {name: decode_member(z.read(name), key) for name in z.namelist()}
+
+
+def range_preflight(key_source):
+    """Before anything is written: (members, key, problems, refuse). refuse is True when the key source is the problem."""
+    src = p(RANGE_SRC)
+    missing = [n for n in RANGE_SHIP + (RANGE_README,) if not os.path.isfile(os.path.join(src, n))]
+    missing += ['_authoring/lessons/' + r for r in RANGE_PAGES if not os.path.isfile(os.path.join(L.LESSONS_DIR, *r.split('/')))]
+    missing += [r for r in RANGE_PACKED if not os.path.isfile(p(r))]
+    if missing:
+        return None, None, ['range files missing in the course folder: ' + ', '.join(missing)], False
+    try:
+        key = pack_key(os.path.join(src, 'range-start.ps1'))
+        if pack_key(os.path.join(src, 'range-handin.ps1')) != key:
+            return None, None, ['range-start.ps1 and range-handin.ps1 hold different $PackKey lines'], False
+    except ValueError as e:
+        return None, None, [str(e)], False
+    members, problems = key_source_members(key_source)
+    if problems:
+        return None, None, problems, True
+    members.update(course_pack_members())
+    return members, key, [], False
+
+
+def write_range(dest, members, key):
+    """Copy range\\ into dest, write the pack, read it back, and add every range file to dest's manifest."""
+    src = p(RANGE_SRC)
+    out = os.path.join(dest, RANGE_DEST)
+    os.makedirs(out)
+    files = {}
+    for n in RANGE_SHIP:
+        files[RANGE_DEST + '/' + n] = read_bytes(RANGE_SRC + '/' + n)
+    files[RANGE_DEST + '/README.txt'] = read_bytes(RANGE_SRC + '/' + RANGE_README)
+    for r in RANGE_PAGES:
+        with open(os.path.join(L.LESSONS_DIR, *r.split('/')), 'rb') as f:
+            files[RANGE_PAGES_DEST + '/' + r + '.txt'] = f.read()
+    for rel, data in files.items():
+        os.makedirs(os.path.dirname(os.path.join(dest, rel)), exist_ok=True)
+        with open(os.path.join(dest, rel), 'wb') as f:
+            f.write(data)
+    write_pack(os.path.join(dest, PACK_REL), members, key)
+    if read_pack(os.path.join(dest, PACK_REL), key) != members:
+        raise RuntimeError('the pack does not read back to its members')
+    man_path = os.path.join(dest, MANIFEST_REL)
+    with open(man_path, 'rb') as f:
+        manifest = json.loads(f.read())
+    for rel in sorted(files) + [PACK_REL]:
+        with open(os.path.join(dest, rel), 'rb') as f:
+            manifest[rel] = sha(f.read())
+    with open(man_path, 'wb') as f:
+        f.write(dump_crlf_json(manifest))
+    return len(files), os.path.getsize(os.path.join(dest, PACK_REL))
+
+
+def release(dest, key_source=None):
+    """S6: build.py --release DEST. Returns the exit code. B8: key_source (else $NORTHSTAR_KEY_SOURCE, else
+    KEY_SOURCE_DEFAULT) is read only when the course folder holds the range scripts."""
     b = Build(release=True)
     if b.problems:
         print('BUILD FAILED, nothing written:')
@@ -594,6 +765,20 @@ def release(dest):
               % (len(b.lessons), counts))
         print('Mark at least one lesson "status: reviewed" in its front matter first. The working folder is unchanged.')
         return RELEASE_REFUSED
+    pack = None
+    if range_ships():   # B8: the range ships with its pack or the release refuses; checked before anything is written
+        ks = key_source or os.environ.get(KEY_SOURCE_ENV) or KEY_SOURCE_DEFAULT
+        members, key, problems, refuse = range_preflight(ks)
+        if problems:
+            print(('RELEASE REFUSED' if refuse else 'RELEASE FAILED') + ', nothing written: the release would ship range\\ '
+                  'but its pack cannot be built:')
+            print('\n'.join('  ' + x for x in problems))
+            if refuse:
+                print('Pass the key source with --key-source PATH (or set %s). Releases without it ship no range.'
+                      % KEY_SOURCE_ENV)
+                return KEY_SOURCE_MISSING
+            return 1
+        pack = (members, key, ks)
     root = os.path.normcase(os.path.realpath(ROOT))
     dest = os.path.realpath(dest)
     if os.path.normcase(dest) == root or os.path.normcase(dest).startswith(root + os.sep):
@@ -629,6 +814,10 @@ def release(dest):
         with open(os.path.join(dest, rel), 'wb') as f:
             f.write(data)
     r = b.apply(True, dest=dest, relinked=relinked)
+    if pack:
+        nfiles, nbytes = write_range(dest, pack[0], pack[1])
+        print('  range\\: %d files plus pack.nsk (%d members, %d bytes; encoded, not encrypted) from key source %s'
+              % (nfiles, len(pack[0]), nbytes, pack[2]))
     print('Released %d of %d lessons (%s) into %s: %d pages, %d files copied, %d copied pages relinked.'
           % (r['lessons'], len(b.lessons), counts, dest, r['pages'], len(copy), len(relinked)))
     if b.held:
@@ -641,10 +830,17 @@ def release(dest):
 def main():
     if '--release' in sys.argv:
         i = sys.argv.index('--release')
+        ks = None
+        if '--key-source' in sys.argv:
+            j = sys.argv.index('--key-source')
+            if j + 1 >= len(sys.argv) or sys.argv[j + 1].startswith('--'):
+                print('Usage: python build.py --release DEST [--key-source PATH]')
+                sys.exit(1)
+            ks = sys.argv[j + 1]
         if i + 1 >= len(sys.argv) or sys.argv[i + 1].startswith('--') or '--check' in sys.argv:
-            print('Usage: python build.py --release DEST')
+            print('Usage: python build.py --release DEST [--key-source PATH]')
             sys.exit(1)
-        sys.exit(release(sys.argv[i + 1]))
+        sys.exit(release(sys.argv[i + 1], ks))
     write = '--check' not in sys.argv
     b = Build()
     b.generate()

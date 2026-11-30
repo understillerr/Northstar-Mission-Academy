@@ -1,0 +1,23 @@
+NORTHSTAR SELF-SERVE RANGE (range\ in a release; Phase 5 step 7, build B8, November 30, 2026)
+
+STATUS: NOT PROVEN. No learner has worked a ticket on this range yet. The learner page (02_Capstones\07_Unscripted_Range.md)
+is being rewritten for this launcher (build B10); until then this README is the only guide.
+
+WHAT IS HERE
+- range-start.ps1    builds a throwaway WSL distro (northstar-lab), picks a ticket at random and hands it to you.
+- range-handin.ps1   locks your report (SHA-256 and time), then shows the verdict, the must-find list, a debrief and the
+                     self-mark sheet, and removes the distro.
+- range-up.sh, range-down.sh, range-history.py, range-snapshot.sh   run inside the distro; the launcher feeds them in.
+- range-ad-baseline.ps1, range-ad-snapshot.ps1   for the Windows domain ticket (not offered by the launcher yet).
+- course\            three course pages range-up reads (their text is also in the lessons).
+- pack.nsk           the answers: every scenario's fault injector and judge, the seed list, the debriefs, and two Mission 3
+                     lab scripts. It is ENCODED, NOT ENCRYPTED: the launcher holds the key, so anyone who reads
+                     range-start.ps1 can decode it. It only keeps the answers out of grep, file previews and the app's
+                     search. Self-serve is practice on the honor system, not an exam: do not open the pack.
+
+HOW TO RUN (Windows 11 with WSL2; about 3 to 5 minutes to build, network to an Ubuntu mirror)
+  powershell -ExecutionPolicy Bypass -File range-start.ps1 -DistroImage <Ubuntu 24.04 .wsl image> 2> range-start-err.txt
+  ... work the ticket inside the range as user learner, fill in the hand-in report ...
+  powershell -ExecutionPolicy Bypass -File range-handin.ps1 -Report <your filled report> 2> range-handin-err.txt
+Keep the PC on and never run "wsl --shutdown" while a run is open: the range lives in the running distro.
+Your runs (ticket, report lock, verdict, marks) stay in %LOCALAPPDATA%\Northstar-range\runs, outside the course.
