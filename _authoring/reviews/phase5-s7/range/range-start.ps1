@@ -5,7 +5,8 @@
 # Start it like this (S7-7: a script started with -File alone dies silently where the policy is Restricted):
 #   powershell -ExecutionPolicy Bypass -File range-start.ps1 2> range-start-err.txt
 # B6 limits (later builds): the injectors, judges and the seed list are read from the key source folder (-KeySource); the
-# sealed pack is B8; the real seeds.json is B7 (B6 reads the temporary seeds-b6.json); S5 and -Windows are B9.
+# sealed pack is B8; S5 and -Windows are B9. B7 (S7-11): the default seed list is seeds.json (24 core seeds, each variant twice);
+# the temporary seeds-b6.json stays in the key source as history.
 # What it does, in order (9.1): refuse if a range distro exists or a run is open; pick; import a throwaway distro; write
 # /etc/wsl.conf (no drives, no Windows programs, default user learner, systemd), stop the distro and start it again, check
 # inside; start a hidden keep-alive session (S7-10 step 1: with no wsl.exe session open, WSL stopped the distro and its
@@ -32,7 +33,7 @@ $Marker = 'NORTHSTAR-FACILITATOR-KEY'
 $Scen = @('s1', 's2', 's3', 's4')
 $Here = $PSScriptRoot
 $Course = (Resolve-Path (Join-Path $Here '..\..\..\..')).Path
-if (-not $SeedFile) { $SeedFile = Join-Path $KeySource 'seeds-b6.json' }
+if (-not $SeedFile) { $SeedFile = Join-Path $KeySource 'seeds.json' }
 $TestOnlyScenarios = @($TestOnlyScenarios | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })   # -File passes "s1,s2" as one string
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
 

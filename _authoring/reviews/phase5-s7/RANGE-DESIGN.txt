@@ -7,6 +7,9 @@ fixed seed list, a sealed answer pack in releases only, self-mark and debrief); 
 app or build change; B5 added one hand-written page.
 S7-10 (November 30, 2026): B6 BUILT: range\range-start.ps1 and range\range-handin.ps1 for S1 to S4; four scripted runs through the
 launcher, one per scenario, all as expected (range\captures\b6-run-2026-11-30.txt); the idle VERIFY of 9.4 settled. No human run.
+S7-11 (November 30, 2026): B7 BUILT: seeds.json (24 core seeds) and the 12 core debriefs in the key source; every seed dry-run by
+script, 24 of 24 as expected after one S4 injector fix (range\captures\b7-run-2026-11-30.txt); range-start's default seed list is
+seeds.json; one launcher run showed a debrief at hand-in. No human run.
 Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
 one optional Windows and Active Directory scenario runs on the VirtualBox lab.
 
@@ -503,6 +506,17 @@ This section replaces the facilitator in section 0, section 3's FACILITATOR CHEC
   when the fault is present; -Windows refuses (B9); -PickOnly and -TestOnlyScenarios are test seams. Run folders default to
   %LOCALAPPDATA%\Northstar-range (-StateDir); S7-10's runs used the key folder's runs\b6\state.
 - B7: seeds.json, the 24 core seed dry runs, the 12 core debriefs.
+  BUILT S7-11, November 30, 2026 (PHASE4-LOG "STEP P5-S7-11 0" to "FINISH"). seeds.json in the key source (marker line first):
+  each core variant twice, the first seed of each variant one that passed in B2 or B3, the second chosen so the seed-driven details
+  differ (checked in the dry runs' manifests). Dry runs: dryrun-b3.sh in three batches through a scratch launcher (12 + 12 + 4 runs).
+  FOUND and fixed (Owner's answer, one card: fix the injector): S4's injector stopped when the evening it uses had no staff
+  workstation in the history, which on a weekend day happens about half the time, so a Monday or Tuesday hand-over could give no
+  ticket; it now moves to the latest earlier day that has one, with no new random draw (seeds that passed keep their fingerprint).
+  FOUND, not fixed: in S2's first two variants the live probe's HTTPS request from a workstation to the visitor laptop did not connect
+  (curl exit 7) in every run; the fault still shows and the fix still clears it; the debriefs do not claim the page answers on 443.
+  Debriefs: debriefs\sN-vK.txt, 10 to 13 lines each (long lines), each checked against its injector and a B7 dry run's judge output;
+  times are given as ranges, the seed's exact time is in the must-find list. range-start.ps1's default -SeedFile is seeds.json
+  (seeds-b6.json kept as history). range-handin showed the debrief on one launcher run (S4, line for line equal to the file).
 - B8: the pack: build.py --release's pack step and refusal, tests 12 to 16, a fixture release.
 - B9: S5 through the launcher, its 8 seed dry runs and debriefs.
 - B10: the learner page rewrite and Owner's read. Then the human run (9.6).
