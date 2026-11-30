@@ -1,0 +1,48 @@
+NORTHSTAR RANGE, BUILD B4 (chat S7-6), November 29 to 30, 2026, America/Phoenix times. RESULTS ONLY: runs are named, not seeds;
+no fault detail beyond RANGE-DESIGN.txt; full logs, manifests, AD snapshots and judge outputs are in the facilitator's key folder.
+Host: VirtualBox 7.2.10r174163; NSLAB-DC01 (Windows Server 2025 Standard Evaluation 24H2, build 26100.32230, 4 GB), restored to
+"g10-domain-ready-2026-11-15" before every run, driven by VBoxManage guestcontrol as the built-in Administrator (High token).
+Win11-Eval and NSLAB-SRV01 were not started.
+
+1. EXPLORATION (two throwaway boots, 23:57 and 00:06; not counted as dry runs)
+- Boot 1: range-ad-baseline.ps1 failed at its SACL step (PowerShell could not choose between two ActiveDirectoryAuditRule
+  constructors); fixed with typed ::new calls. Its ticket test ran anyway: the netonly ticket traffic works (4768 and 4769 under the
+  user's own name, Client Address ::1).
+- Boot 2, after the fixed baseline: "GPO audit.csv files in SYSVOL: 0"; Directory Service Changes Success after gpupdate /force.
+  A throwaway user in OU Lab: two writes to msDS-SupportedEncryptionTypes gave 5136 Value Deleted / Value Added pairs; a description
+  write gave no 5136 (no SACL entry for it); a right granted and removed gave two 5136 pairs for nTSecurityDescriptor; a membership
+  added and removed gave 4728, 4729 and 5136 for member; 4720, 4738 and 4726 as expected; 4662 events appeared with the new SACL.
+- svc-web's value against the ticket a Windows client gets for HTTP/web01 (4769 Ticket Encryption Type): 24 gave 0x12; 28 gave
+  0x12; 4, 7 and 36 gave 0x17.
+- DC01's Guest Additions set no /VirtualBox/GuestAdd/RunLevel property; readiness is polled with a real AD call (74 to 87 s).
+
+2. DEV RUN (00:11 to 00:19, one run, stopped by Assistant): every step as planned; the driver flagged it NOT AS EXPECTED because it
+   expected only the right holder's svc-web tickets to be RC4. After the change every ticket for svc-web is RC4 whoever asks (the
+   other user's too); tickets for other services stay AES. The check was corrected (holder asks first; no RC4 for other services).
+
+3. FINAL DRY RUN (00:19:31 to 00:53:44): five runs, one per variant and one repeat.
+Each run: restore and boot; range-ad-snapshot (clean); range-ad-baseline; range-ad-snapshot (the baseline handed over); inject;
+evidence from the Security log; snapshot; judge; scripted fix with a proof ticket; evidence; snapshot; judge; power off.
+                      run 1   run 2   run 3   run 4   run 5 (repeat of run 2)
+boot to AD ready (s)    81      81      81      86      87
+baseline (s), exit 0   136     133     135     130     128
+inject (s), exit 0     151     151     151     151     151
+whole run (s)          425     408     409     410     400
+In all five runs:
+- evidence before the fix: one 5136 pair for the attribute change with the right holder as Subject; one 5136 pair for
+  nTSecurityDescriptor on svc-web; one 4728; two RC4 (0x17) 4769 for svc-web by the right holder, the first RC4 ticket his; one
+  RC4 4769 for svc-web by the other user; no RC4 4769 for any other service.
+- judge before the fix: FAULT PRESENT, DECOY INTACT (exit 1).
+- scripted fix exit 0; evidence after: 5136 pairs for the attribute and the permission, one 5136 for the membership and a 4729,
+  and the proof 4769 for svc-web is AES (0x12).
+- judge after the fix: FAULT GONE, DECOY INTACT, AUDIT INTACT, ANYTHING ELSE CHANGED NO (exit 0).
+- Same seed, same fault: run 5's fault fingerprint EQUAL to run 2's; run 1's EQUAL to the dev run's (same seed).
+R8: after the last run the driver restored the snapshot it started on, snapshot list EQUAL; then Assistant restored DC01 to
+"p5s6-3-before-lab" (its state at the chat's start): all three VMs' snapshot lists equal to the ones recorded at the start, all
+powered off, Win11-Eval's NIC still NAT. Nothing was written to DC01 outside the throwaway boots, all discarded by restore.
+DRY RUN B4: ALL RUNS AS EXPECTED.
+
+4. WEAKER THAN IT LOOKS
+- Every ticket comes from DC01 itself (Client Address ::1), not a workstation; the baseline's history is minutes, not weeks.
+- The fix is scripted and knows the answer; no human has worked S5.
+- The baseline resets jlee's and kpatel's passwords (their reset events sit in the log before the handover).
