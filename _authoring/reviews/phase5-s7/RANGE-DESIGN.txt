@@ -74,6 +74,11 @@ HOW A "HOST" IS MADE (decides what the scenarios can do):
   MemAvailable counts reclaimable cache as free, so this is a floor, not a ceiling.
 
 2. THE OPTIONAL WINDOWS AND AD SCENARIO (VirtualBox) [WAITING FOR BUILD]
+- FOUND S7-5: guestcontrol as labadmin gets a UAC-filtered Medium token (reads AD, cannot run auditpol, read the Security log or
+  SACLs, or change AD); the built-in Administrator (RID 500, FilterAdministratorToken unset) gets a High token. Sign-in comes from
+  password files Owner wrote under northstar-lab\s7-5, never read by Assistant. powershell.exe over guestcontrol needs -InputFormat None
+  or it waits for stdin past guestcontrol's own timeout. DC01 is an expired evaluation (slmgr: grace time expired): runs stay under an
+  hour.
 - Uses the lab that already exists, read on November 28, 2026 by VBoxManage 7.2.10: NSLAB-DC01 (Windows Server 2025, DC01 of
   ad.lab.test, 192.168.56.10 static, host-only, 4 GB; snapshot "g10-domain-ready-2026-11-15"; OU Lab holds jlee, kpatel, svc-web with
   SPN HTTP/web01, AES only; Guest Additions 7.2.10), NSLAB-SRV01 (snapshot "p5s4d-srv-ready": joined, srvadmin, Sysmon, Reports
@@ -188,6 +193,20 @@ S5 OPTIONAL: THE TICKETS AT NIGHT (Windows and AD, VirtualBox) [WAITING FOR BUIL
 - VERIFY AT BUILD (from memory, not checked in this chat): the Security log event IDs for ticket requests and directory changes, the
   attribute name and values for encryption types, and whether DC01's audit policy logs them at all in the g10 snapshot. Nothing in
   this scenario may reach a learner page before those are checked against Microsoft Learn.
+- CHECKED S7-5 (November 29, 2026; Microsoft Learn through WebFetch, which returns a summary of each page, and DC01 restored to g10
+  and read as NSLAB\Administrator): 4768 (a TGT was requested; subcategory Kerberos Authentication Service) and 4769 (a service ticket
+  was requested; Kerberos Service Ticket Operations; its Ticket Encryption Type reads 0x17 for RC4-HMAC, 0x11 or 0x12 for AES) are
+  generated only on domain controllers. 5136 (Directory Service Changes) needs a SACL Write entry on the object and comes as a Value
+  Deleted and Value Added pair. 4728, 4732 and 4756 (Security Group Management) record a member added to a global, local or universal
+  group. 4738 (User Account Management) has no encryption-types field and shows a DACL change with every attribute '-'. The attribute
+  is msDS-SupportedEncryptionTypes (schemaIDGUID 20119867-1d04-4ab7-9371-cfc3d5df0afd), a bitmask (MS-KILE 2.2.7): 0x4 RC4-HMAC, 0x8
+  AES128, 0x10 AES256; svc-web holds 24 (0x18, AES only) in g10. DC01 in g10 (auditpol /get): Kerberos Authentication Service,
+  Kerberos Service Ticket Operations, Security Group Management, User Account Management and Directory Service Access audit Success;
+  Directory Service Changes is No Auditing; svc-web inherits two SACL entries only (Everyone, WriteProperty on gPLink and gPOptions);
+  OU Lab holds jlee, kpatel and svc-web and no group, so the decoy right does not exist yet. So the widening and the delegated right
+  would leave no 5136: STOPPED before injecting. Owner's answer: the range's own setup adds auditing to the clean domain first
+  (Directory Service Changes on, SACL entries on OU Lab for what S5 touches) as Northstar's documented baseline, then S5 as designed
+  (chat S7-6).
 
 4. THE FACILITATOR'S KEY: WHERE IT LIVES [BUILT B2: C:\Users\owner\Northstar-facilitator with README.txt, s3\ and runs\; B3 added
    s1\, s2\, s4\ and dryrun-b3.sh]
@@ -249,6 +268,8 @@ B2 [BUILT, S7-3, November 28 and 29, 2026; range\captures\b2-run-2026-11-28.txt]
    fix, scripted fix, snapshot after, judge says fault gone and decoy intact.
 B3 [BUILT, S7-4, November 29, 2026; range\captures\b3-run-2026-11-29.txt] S1, S2 and S4 the same way, one at a time, each with a scripted dry run.
 B4 Optional S5 on VirtualBox (VERIFY AT BUILD items first, against Microsoft Learn).
+   [S7-5: VERIFY AT BUILD done; STOPPED before injecting, g10 does not audit directory changes (section 3 S5). Next, S7-6: the
+   audit baseline in range\ first, then S5 as designed.]
 B5 The learner page and hand-in template (a course change: needs review and Owner's yes like any page), then a human dry run with
    someone who has not seen the key (pilot, IMPROVE-PLAN B). Until a human has done one, the range is not proven.
 
@@ -268,4 +289,5 @@ B5 The learner page and hand-in template (a course change: needs review and Owne
 - Root on the learner's own machine means the key cannot be secret from that learner; only a facilitator setup makes it an assessment.
 - Synthetic history (R3) is the hardest part to make believable and the easiest to give away by pattern (same times, same shape).
 - S5's Windows specifics are from memory and listed under VERIFY AT BUILD.
+  CORRECTED S7-5: checked against Microsoft Learn and DC01 (section 3 S5); the gap is the lab's audit baseline, not the facts.
 - Cost figures in section 1 are estimates; the RAM figures in section 2 are read from VBoxManage.
