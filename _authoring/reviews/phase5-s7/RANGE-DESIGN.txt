@@ -1,7 +1,9 @@
 NORTHSTAR UNSCRIPTED RANGE: DESIGN ON PAPER (PHASE5-PLAN step 7, chat S7-1, November 28, 2026, Opus 5.5, no agents)
 Status: pieces marked BUILT ran in build chats S7-2 (B1), S7-3 (B2), S7-4 (B3) and S7-6 (B4), November 28 to 30, 2026 (captures in range\captures);
 B5 (S7-7, November 30, 2026): the learner page with the hand-in template written (02_Capstones\07_Unscripted_Range.md), not reviewed
-or shipped; the human dry run planned, NOT RUN. Every other piece is WAITING FOR BUILD. Nothing is shipped. No lesson, quiz, Mission,
+or shipped; the human dry run planned, NOT RUN. Every other piece is WAITING FOR BUILD.
+S7-9 (November 30, 2026): Owner's NO FACILITATOR call redesigned on paper as a self-serve range, section 9 (launcher, random pick from a
+fixed seed list, a sealed answer pack in releases only, self-mark and debrief); nothing of section 9 has run. Nothing is shipped. No lesson, quiz, Mission,
 app or build change; B5 added one hand-written page.
 Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
 one optional Windows and Active Directory scenario runs on the VirtualBox lab.
@@ -311,7 +313,7 @@ B4 [BUILT, S7-6, November 30, 2026; range\captures\b4-run-2026-11-30.txt] Option
    audit baseline in range\ first, then S5 as designed.]
 B5 [PART BUILT, S7-7, November 30, 2026: the page and template written, not reviewed or shipped; the human dry run (S3) planned in
    the key folder's README, NOT RUN. S7-8: Owner read the page, verdict changes (the answer line; the design notes sit in the course
-   folder), fixed; signed off then withdrawn (see section 7 NO FACILITATOR); still no human run recorded] The learner page and hand-in template (a course change: needs review and Owner's yes like any page), then a human dry run with
+   folder), fixed; signed off then withdrawn (see section 7 NO FACILITATOR); still no human run recorded; S7-9: the page waits for its self-serve rewrite, section 9.8 B10] The learner page and hand-in template (a course change: needs review and Owner's yes like any page), then a human dry run with
    someone who has not seen the key (pilot, IMPROVE-PLAN B). Until a human has done one, the range is not proven.
 
 7. OWNER'S CALLS: SETTLED November 30, 2026 (chat S7-7, PHASE4-LOG "STEP P5-S7-7 1"): assembled; the learner page in
@@ -324,7 +326,8 @@ B5 [PART BUILT, S7-7, November 30, 2026: the page and template written, not revi
 
 - NO FACILITATOR (Owner, chat S7-8, November 30, 2026, PHASE4-LOG "STEP P5-S7-8 3"): "i cannot be a facilitator for myself or
   other people. i needs to be a set problem, possibly random chosen based on a set of random numbers to choose between." This
-  reopens sections 0, 3 (hand-in and marking), 4 (the key outside the course) and the learner page. REDESIGN PENDING (S7-9).
+  reopens sections 0, 3 (hand-in and marking), 4 (the key outside the course) and the learner page. REDESIGNED ON PAPER (S7-9,
+  Owner's four answers): section 9. Not built.
 
 8. WEAKER THAN IT LOOKS
 - Paper only. No piece has run. nspawn inside WSL2 is untried and everything per-host depends on it.
@@ -342,3 +345,157 @@ B5 [PART BUILT, S7-7, November 30, 2026: the page and template written, not revi
   CORRECTED B5: the learner page says so, and says the range reset the passwords and made the traffic. Still no human has worked
   any scenario; the plan for the first (S3) is in the key folder's README. A human S5 run has under an hour of DC01 (evaluation).
 - Cost figures in section 1 are estimates; the RAM figures in section 2 are read from VBoxManage.
+
+9. SELF-SERVE RANGE, NO FACILITATOR (chat S7-9, November 30, 2026, Opus 5.5, no agents; DESIGN ON PAPER, NOTHING HERE HAS RUN;
+   PHASE4-LOG "STEP P5-S7-9 1" and "STEP P5-S7-9 2")
+Owner's call (S7-8, his words): "i cannot be a facilitator for myself or other people. i needs to be a set problem, possibly random
+chosen based on a set of random numbers to choose between."
+Owner's answers (S7-9, one card, four questions, each the recommended option): (1) the answers go into a sealed pack built into a
+release only; (2) the fixed seed list holds each variant twice; (3) after hand-in the learner also gets a short debrief; (4) this
+file stays in the course folder and says so.
+This section replaces the facilitator in section 0, section 3's FACILITATOR CHECK, section 4's DECISION and the learner page. Sections
+1 and 2, the range scripts and the built injectors and judges stay as built. Every piece below is WAITING FOR BUILD.
+
+9.1 THE FLOW: ONE COMMAND IN, ONE COMMAND OUT
+- range-start.ps1 (new, learner side, PowerShell; started with -ExecutionPolicy Bypass and stderr to a file, the S7-7 lesson):
+  (1) refuse if a range distro already exists or a run is open; (2) import a throwaway distro from the saved base tree, or build the
+  tree with debootstrap on first use (187 s and network to archive.ubuntu.com, B1); (3) write /etc/wsl.conf (9.4), terminate the
+  distro and start it again before anything else runs, so the settings hold for the whole run; (4) feed the range scripts in through
+  wsl.exe's stdin (nothing read through /mnt/c inside), run range-up, and range-history with a fresh random seed (its seed changes the
+  noise, not the answer); (5) take the baseline snapshot as root and move it out to the run folder on Windows (9.2), so no baseline
+  sits in the learner's home (S7-7 FOUND); (6) pick a scenario and seed (9.3); (7) feed the injector through stdin as root; it writes
+  its manifest and run files inside the distro under /root/range-run; the launcher copies them out to the run folder, deletes them
+  inside and checks they are gone; (8) make the learner account (sudo), write the ticket to ticket.txt in the learner's home, print
+  it, print the hand-over time in UTC, and open a terminal as learner. range-accept.sh and its three files never enter the learner's
+  home (S3 DECIDED B5).
+- After step 7 nothing inside the distro knows the answer except the fault itself.
+- range-handin.ps1 (new): (1) ask for the path of the filled hand-in report; refuse if it is missing or still the blank template;
+  (2) run range-snapshot.sh as learner; (3) write the report's SHA-256, the snapshot's SHA-256 and the UTC time to the run's
+  handin.txt BEFORE anything about the answer shows (the lock: an honest learner can later show the report came first; it proves
+  nothing against a learner who decoded the pack first); (4) run the scenario's judge on the snapshot and the run folder; (5) show
+  the judge's verdict, the must-find list, the debrief and the self-mark sheet (9.5); (6) offer range-down: range-down.sh, wsl
+  --unregister, the WSL list compared with the one taken before range-start (R8). The run folder stays for the learner's portfolio.
+- S5, the Windows domain problem: only with range-start -Windows (9.3). The launcher drives DC01 the way dryrun-b4.ps1 already does:
+  restore g10-domain-ready-2026-11-15, start, wait for AD, range-ad-baseline.ps1, range-ad-snapshot.ps1 (kept in the run folder as
+  the judge's baseline), s5 inject.ps1 with the picked seed; hand-in runs range-ad-snapshot.ps1 again and s5's judge. Sign-in as the
+  built-in Administrator comes from a password file the learner writes and no script prints (as dryrun-b4.ps1). DC01 is an expired
+  evaluation: the ticket must fit inside its hour, so the launcher shows the minutes left, counted from DC01's start.
+
+9.2 WHERE THINGS LIVE (Owner's answer 1: sealed pack, release only)
+- The plain key stays in C:\Users\owner\Northstar-facilitator (now "the key source"), outside the course folder and its repo. Every
+  file there keeps the marker line. the author's own runs read it there.
+- The pack: a new step in build.py --release reads the key source (s1 to s5 injectors and judges, the ticket texts inside the
+  injectors, seeds.json from 9.3, the debriefs from 9.5) and writes one file into the release tree only: range\pack.nsk. Format, to
+  build: a zip whose members are each compressed and XORed with a fixed key held in range-start.ps1, so grep, a file preview or the
+  app's search cannot show a line of it. Encoding, not encryption: the launcher holds the key, so any learner can decode it. The
+  pack is never written into the course folder.
+- What a release then ships (to build): range\ with range-start.ps1, range-handin.ps1, range-up.sh, range-down.sh, range-history.py,
+  range-snapshot.sh, range-ad-baseline.ps1, range-ad-snapshot.ps1, pack.nsk and a short README. Not range-accept.sh (S3 DECIDED B5),
+  not captures, run-b1.sh or r2-proof.sh, and not the 225 MB base tree (first use builds it). The release manifest gains these keys,
+  so build.py's existing manifest checks cover them.
+- Run folders: %LOCALAPPDATA%\Northstar-range\runs\<UTC time>\ on the learner's PC (manifest, baselines, ticket, handin.txt, judge
+  output, and S4's rogue_key, never left in the distro), with history.json beside them for the pick rules. Outside the course folder
+  and the release, so copying a release or rebuilding one never carries a learner's runs.
+- GUARDS (added, none weakened): test_release.py test_9 (no marker line in the course folder), test_10 (the .gitignore line
+  **/Northstar-facilitator/) and test_11 (a planted key is found) stay exactly as they are, and keyguard.py is unchanged; the course
+  folder still never holds the pack or a key file. New tests on a fixture release:
+  test_12: the release holds a pack only at range\pack.nsk, and keyguard.scan over the release tree finds no marker line (the pack
+    excluded by that exact path only);
+  test_13: the pack decodes with the launcher's algorithm and every member starts with the marker line (an empty pack fails);
+  test_14: the pack's members equal the key source's files for s1 to s5, seeds.json and the debriefs, by SHA-256 of the plain text
+    (a stale pack fails);
+  test_15: no ticket text or must-find line from the decoded pack appears in any file under 02_Capstones, 05_Reference_Library,
+    08_Lessons or 07_App of the release or the course folder (an answer pasted into a page fails);
+  test_16: .gitignore holds *.nsk, so a pack can never be committed.
+  build.py --release refuses with a new exit code (not 3) when the key source is missing and the release would ship range\, instead of
+  shipping a range without a pack; a test covers the refusal. A normal build.py run stays as it is.
+- For anyone who copies the course: a copy of the course folder or the repo gets the range scripts and this design, not the pack, so
+  no self-serve range until someone with the key source builds a release. A copy of a release gets the whole self-serve range, its
+  answers included and decodable.
+- Cost: build.py --release gains a pack step and a refusal; test_release.py gains five tests and a refusal test; releases depend on
+  Owner's key folder being present and backed up; the release grows by the scripts and the pack (tens of KB, to be measured).
+
+9.3 THE PICK (Owner's answer 2: each variant twice)
+- seeds.json in the key source (marker line first), one list per scenario. Core: S1 3 variants, S2 3, S3 4, S4 2 (seed mod N, key
+  README), each twice: 24 seeds; the second seed of a variant changes the seed-driven details (times, names; for S4 the archive's
+  name and folder and the passphrase). S5: 8 variants (who holds the right and through which group, seed mod 4; the new value, seed
+  div 4 mod 2), each once: 8 seeds. The build chat chooses the seeds; this file names none.
+- Every listed seed is dry-run once by script before it enters the pack (dryrun-b3.sh and dryrun-b4.ps1 already take seed lists):
+  fault present before the scripted fix, fault gone and decoy intact after, nothing else changed. A seed that fails is replaced and
+  the log says why. Measured cycle times: core 129 to 245 s (B2, B3), so 24 seeds take about 1 to 1.5 hours; S5 400 to 425 s (B4), so
+  8 seeds take about an hour across several DC01 restores.
+- Random: System.Security.Cryptography.RandomNumberGenerator in range-start.ps1, uniform. Rules: (1) eligible scenarios are S1 to S4,
+  plus S5 only when the learner passed -Windows AND VBoxManage lists NSLAB-DC01 with the snapshot g10-domain-ready-2026-11-15 AND the
+  password file exists; (2) never the scenario of the last run (history.json); (3) within the scenario, a seed not used yet; once
+  all are used the list starts over, never with the last seed. The launcher prints "Ticket ready" and the ticket, never the scenario,
+  variant or seed; history.json holds them, readable by the learner (honor system).
+
+9.4 PEEKING (Microsoft Learn, learn.microsoft.com/en-us/windows/wsl/wsl-config, read
+   through WebFetch on November 30, 2026: a summary of the page, not the page itself)
+- The launcher writes /etc/wsl.conf in the range distro: [automount] enabled=false and mountFsTab=false; [interop] enabled=false and
+  appendWindowsPath=false; [user] default=learner; [boot] systemd=true (nspawn needs systemd, B1). Learn: automount false "means
+  drives won't be mounted automatically, but you could still mount them manually or via fstab"; interop enabled decides whether WSL
+  "will support launching Windows processes"; settings show only after the distro stops completely and restarts, about 8 seconds
+  after every shell closes, and wsl --terminate <distro> stops one distro at once. So range-start writes the file, terminates, starts
+  the distro, then checks inside that nothing is mounted under /mnt and that cmd.exe does not run, before range-up.
+- What this stops: accidental reads (ls /mnt/c, a find from /, tab completion into the key folder or this file) and Windows tools
+  run from inside the range. What it does not stop: the learner has sudo (fixes need root), and S7-7 showed root can mount C: again
+  (mount -t drvfs C: /mnt/c, exit 0) and turn interop back on (echo 1 into WSLInterop). From Windows, the pack, the run folder,
+  history.json and the distro's files under \\wsl.localhost are plain files to the learner's own account.
+- Said plainly, for the page: with root in the distro and the learner's own Windows account, a determined learner can read the
+  answer. Self-serve is practice, not an exam. The report lock (9.1) only lets an honest learner show they wrote first.
+- Idle stop: Learn names .wslconfig [general] instanceIdleTimeout, default 15000 ms ("the number of milliseconds that a distro is
+  idle, before it is shut down"), and vmIdleTimeout, default 60000 ms (Windows 11); it does not define idle. If the distro stops mid
+  ticket, the containers and namespaces are gone and the run is lost. VERIFY AT BUILD: whether running nspawn containers keep the
+  distro from counting as idle. If not, range-start keeps one wsl.exe session open for the run and the page says not to close it.
+- Rejected: un-mounting /mnt/c in a running distro ("target is busy", S7-7); a learner without sudo.
+
+9.5 AFTER HAND-IN (Owner's answer 3: add a short debrief)
+- Shown in this order: the judge's three lines (fault gone or not; decoy intact or not; anything else changed); the must-find list
+  for that seed; the debrief; the self-mark sheet; last, the scenario name and variant.
+- Debriefs in the key source, debriefs\sN-vK.txt with the marker line first: 12 core plus 8 S5, about 10 to 15 lines each: what was
+  done and when, where each piece of evidence sat (host, file or log, command), why the decoy is normal and where it is documented,
+  the fix and its proof. The build chat checks each against its injector and one dry run's judge output; nothing goes in that the
+  injector or a capture does not show. Cost: about 20 texts, about two hours of one build chat.
+- SELF-MARK, replacing section 3's FACILITATOR CHECK: for each must-find item the learner marks found with evidence attached (1),
+  found without evidence (0.5: the old "a lucky guess gets half"), or missed (0). The judge's lines are not self-marked: a fault still
+  present scores part 4 at 0, and a broken decoy takes one item off ("breaking something the business needs costs marks"). The score,
+  items out of the total, goes into handin.txt beside the hashes. It is the learner's own mark; the app shows nothing.
+- The hand-in template keeps its seven parts. Its header gains "Report locked at hand-in, SHA-256:" (printed by range-handin.ps1),
+  and "Range handed to me at (UTC)" is filled from range-start's printout.
+
+9.6 THE HUMAN DRY RUN, NOW
+- A tester runs it alone: range-start, the ticket, range-handin, the self-mark, then writes down the time taken, where they got stuck,
+  and anything in the judge, must-find list or debrief that was wrong. No facilitator. Once the launcher is built, this replaces the
+  key README's HUMAN DRY RUN PLAN (S3 with Owner as facilitator); that plan's setup steps become range-start's.
+- Who: still someone who has not seen this file, the key folder, the PHASE4-LOG range blocks or range\captures (IMPROVE-PLAN section
+  B: a classmate), working from a release. Owner can run it, but he has read this design and the variant names, so his run tests the
+  launcher, not the range.
+- The range stays NOT PROVEN until a human has worked one ticket and the result is recorded.
+
+9.7 WHAT CHANGES ELSEWHERE (to build; each course change needs review and Owner's yes)
+- The learner page 02_Capstones\07_Unscripted_Range.md is rewritten for self-serve: "Who runs what" becomes the two commands; rules 6
+  and 7 reworded for the launcher; the self-mark; Limits says the answers ship with the release and can be read; S5's minutes left.
+  Its review record restarts; no OWNER line until Owner reads the new page.
+- Section 0's facilitator, section 3's FACILITATOR CHECK and section 4's DECISION are superseded by 9.1, 9.5 and 9.2; their text stays
+  as history.
+- Injectors: --runs becomes /root/range-run inside the distro, copied out by the launcher (9.1 step 7); the judges are unchanged.
+
+9.8 BUILD ORDER (each a chat)
+- B6: range-start.ps1 and range-handin.ps1 for S1 to S4 (wsl.conf and the idle VERIFY, run folders, history.json, the pick rules);
+  one scripted run per scenario through the launcher.
+- B7: seeds.json, the 24 core seed dry runs, the 12 core debriefs.
+- B8: the pack: build.py --release's pack step and refusal, tests 12 to 16, a fixture release.
+- B9: S5 through the launcher, its 8 seed dry runs and debriefs.
+- B10: the learner page rewrite and Owner's read. Then the human run (9.6).
+
+9.9 WEAKER THAN IT LOOKS
+- Nothing in this section has run: the launcher, the pack, the pick and the debriefs are paper.
+- Self-serve ships the answers. The encoding stops grep and accidents, nothing more; the launcher's own code decodes the pack.
+- The report lock proves order only for an honest learner.
+- 24 core seeds are 12 variants twice, and each scenario has one decoy: a learner who plays often meets a variant again.
+- Self-marking is softer than a marker: "with evidence" is the learner's own call.
+- How WSL's idle stop treats running containers is not known (VERIFY AT BUILD); a lost run is possible until it is checked.
+- S5 needs VirtualBox, about 4 GB, DC01's hour and a password file on the learner's PC.
+- Releases now depend on Owner's key folder; losing it loses the pack.
+- This file stays in the course folder and repo and names every variant (Owner's answer 4): the full folder spoils the range.
