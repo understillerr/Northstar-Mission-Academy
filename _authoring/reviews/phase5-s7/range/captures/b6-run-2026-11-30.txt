@@ -1,0 +1,62 @@
+Northstar range build B6 (chat S7-10, November 30, 2026, Opus 5.5, no agents): the self-serve launcher for S1 to S4.
+Results only: no seed, variant, ticket text, rule, key or must-find. Full logs and run folders stay in the key folder (runs\b6).
+
+LEARNER-SIDE SCRIPTS (sha256)
+9a0319f8fdd4486180971e2cca4de2f29729feac301d147849304b37be3d25c9 range-start.ps1 (317 lines, new)
+0eaf2d8f6b1ba9d949cafdc98523ab52477a8cc9137ec16f1d2bdcdd3a588c9f range-handin.ps1 (204 lines, new)
+2deaab19c2b93c077d45312da4cd35194c39e3d086af27e14630054bbe10258a range-up.sh (unchanged)
+83f28d3e7bac2e95d09462cf3048022424b0d72a88738405b2b24aa98ac706c6 range-down.sh (unchanged)
+fdebb68800cb2f7fdd6208c3c7003273abee1f528f52309cbd29cb435cce3fe0 range-history.py (unchanged)
+d9d2d45c21e8766f2c4a3c68d75c5d428eb08dba0c4ad746ad03c64847e37108 range-snapshot.sh (unchanged)
+
+STEP 1: WSL IDLE STOP WITH THE CLEAN RANGE UP (throwaway distro northstar-idle; WSL 3.0.5.0, kernel 6.18.58.1-1, Windows 10.0.26300.9974;
+no .wslconfig on this PC)
+- range-up from the saved tree in 114 s, 6 containers running; the range-up session closed at 09:31:55Z.
+- No wsl.exe session open: Running at +10 s, Stopped at +30 s, still Stopped at +60, +120, +180 and +300 s.
+- The next session started the distro on a new boot (new boot_id; uptime from 02:36:56 Phoenix): no containers, no ws namespace.
+  The range was lost.
+- One hidden wsl.exe session held open (wsl -d <distro> -u root -e sleep infinity), range-up again (118 s): Running at +30, +90,
+  +180 and +300 s; then the same boot_id, 6 containers, systemd "running", portal HTTP 200 from ws.
+- That session stopped: Stopped within 45 s. range-down: TEARDOWN INSIDE: CLEAN; unregister; disk folder gone; WSL LIST IDENTICAL.
+- Decision: range-start holds one hidden keep-alive session for the whole run; range-handin stops it at teardown.
+
+INTEROP (throwaway distro, drives left mounted so cmd.exe was reachable)
+- Default wsl.conf: WSLInterop enabled, cmd.exe /c ver exit 0, WSL_INTEROP set.
+- [interop] enabled=false, after terminate and restart: the WSLInterop binfmt entry still reads "enabled"; cmd.exe exit 1 after a
+  vsock accept timeout; WSL_INTEROP unset. One session warned "Failed to start the systemd user session for 'root'" (not fatal).
+- echo 0 into the entry: "disabled"; cmd.exe "Exec format error" (exit 126).
+- So range-start writes the wsl.conf setting AND turns the entry off after the restart, and checks both (entry disabled,
+  WSL_INTEROP unset, no drive mounted under /mnt) right after the restart and again with the range up.
+
+PICK RULES (range-start -PickOnly, 600 picks on a fake list of 3 seeds per scenario, crypto RNG)
+- same scenario twice in a row: 0; cycles with a repeated seed: 0; a list restarting with its last seed: 0. PICK RULES HOLD.
+- picks per scenario 156, 136, 147, 161 (150 expected each); within each scenario every seed picked 45 to 54 times.
+
+FOUR SCRIPTED RUNS THROUGH THE LAUNCHER (no human; a driver applied B3's scripted fix as the learner with sudo, then range-handin)
+- Refusals (run 1): a second range-start while a run is open refused ("a run is open"); range-handin with the blank template refused
+  ("adds nothing to the blank template"), no lock written.
+- run 1 (S2): range-start 126 s; before the fix: live probe FAULT LIVE, judge fault PRESENT / decoy BROKEN (as in every B3 S2 run) /
+  anything else changed NO; fix exit 0; after: CLEAN LIVE. range-handin 8 s: lock line first and before the judge (log order and
+  file times); judge fault GONE / decoy INTACT / anything else changed NO; TEARDOWN INSIDE: CLEAN, keep-alive stopped, distro
+  unregistered, no disk folder left, WSL LIST IDENTICAL. AS EXPECTED, 144 s.
+- run 2 (S3): range-start 147 s; before: FAULT LIVE, PRESENT / INTACT / NO; fix exit 0; after CLEAN LIVE. range-handin 8 s: lock
+  first; GONE / INTACT / NO; teardown clean, WSL LIST IDENTICAL. AS EXPECTED, 166 s.
+- run 3 (S4): range-start 150 s; before: FAULT LIVE, PRESENT / INTACT / NO; fix exit 0; after CLEAN LIVE. range-handin 8 s: lock
+  first; GONE / INTACT / NO; teardown clean, WSL LIST IDENTICAL. AS EXPECTED, 166 s.
+- run 4 (S1): range-start 128 s; before: FAULT LIVE, PRESENT / INTACT / NO; fix exit 0; after CLEAN LIVE. range-handin 9 s: lock
+  first; GONE / INTACT / NO; teardown clean, WSL LIST IDENTICAL. AS EXPECTED, 144 s.
+- Order over the four runs: S2, S3, S4, S1 (no scenario twice in a row). The driver restricted each run to the scenarios not yet run
+  (-TestOnlyScenarios) so the four covered S1 to S4; the plain pick's rules are shown by the 600-pick test above.
+- In every run: the OS tree went in through stdin with equal SHA-256 inside and on Windows; the run files came out with every file's
+  SHA-256 equal; after deletion no run file, baseline or rogue_key was left in the distro outside the range hosts; no drive mounted
+  and Windows programs still off with the range up.
+
+ATTEMPTS THAT STOPPED (each launcher stop tore itself down: distro unregistered, WSL LIST IDENTICAL)
+- 1: the interop check failed (the binfmt finding above). 2: apt never ran (range-up's OUTDIR did not exist), containers did not
+  answer; stopped by hand, torn down by hand, WSL list equal. 3: the ticket step's heredoc terminator shared a line. 4: the driver's own
+  step fed through stdin was eaten by systemd-run -P, so no fix ran and the hand-in judge said fault PRESENT: the launcher reported
+  it, the driver said NOT AS EXPECTED. Fixed: prep makes OUTDIR; range-start stops on "apt exit" not 0 or "no answer"; steps go in as
+  files and run with an empty stdin (launcher and driver).
+
+COST: range-start 126 to 150 s, range-handin 8 to 9 s, a whole scripted cycle 144 to 166 s. No human has worked any scenario: the
+range is not proven.

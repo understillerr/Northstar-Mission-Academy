@@ -5,6 +5,8 @@ or shipped; the human dry run planned, NOT RUN. Every other piece is WAITING FOR
 S7-9 (November 30, 2026): Owner's NO FACILITATOR call redesigned on paper as a self-serve range, section 9 (launcher, random pick from a
 fixed seed list, a sealed answer pack in releases only, self-mark and debrief); nothing of section 9 has run. Nothing is shipped. No lesson, quiz, Mission,
 app or build change; B5 added one hand-written page.
+S7-10 (November 30, 2026): B6 BUILT: range\range-start.ps1 and range\range-handin.ps1 for S1 to S4; four scripted runs through the
+launcher, one per scenario, all as expected (range\captures\b6-run-2026-11-30.txt); the idle VERIFY of 9.4 settled. No human run.
 Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
 one optional Windows and Active Directory scenario runs on the VirtualBox lab.
 
@@ -448,6 +450,13 @@ This section replaces the facilitator in section 0, section 3's FACILITATOR CHEC
   idle, before it is shut down"), and vmIdleTimeout, default 60000 ms (Windows 11); it does not define idle. If the distro stops mid
   ticket, the containers and namespaces are gone and the run is lost. VERIFY AT BUILD: whether running nspawn containers keep the
   distro from counting as idle. If not, range-start keeps one wsl.exe session open for the run and the page says not to close it.
+  SETTLED S7-10 (commands run on the author's PC, range\captures\b6-run-2026-11-30.txt): they do not. With the clean range up and no
+  session open, WSL stopped the distro 10 to 30 s after the last session closed; it came back on a new boot with no containers.
+  One hidden session held open (wsl -e sleep infinity) kept it up 300 s, same boot, portal answering. range-start holds that
+  keep-alive for the run and range-handin stops it; the page (B10) must say: keep the PC on, never run wsl --shutdown.
+- FOUND S7-10: [interop] enabled=false leaves the WSLInterop binfmt entry reading "enabled" after the restart, but sessions get no
+  WSL_INTEROP and cmd.exe fails. range-start also writes 0 to the entry and checks: entry disabled, WSL_INTEROP unset, no drive
+  mounted under /mnt, right after the restart and again with the range up.
 - Rejected: un-mounting /mnt/c in a running distro ("target is busy", S7-7); a learner without sudo.
 
 9.5 AFTER HAND-IN (Owner's answer 3: add a short debrief)
@@ -484,6 +493,15 @@ This section replaces the facilitator in section 0, section 3's FACILITATOR CHEC
 9.8 BUILD ORDER (each a chat)
 - B6: range-start.ps1 and range-handin.ps1 for S1 to S4 (wsl.conf and the idle VERIFY, run folders, history.json, the pick rules);
   one scripted run per scenario through the launcher.
+  BUILT S7-10, November 30, 2026 (PHASE4-LOG "STEP P5-S7-10 0" to "FINISH"). As built, where it differs from 9.1 to 9.5: B6 reads
+  the injectors, judges and a TEMPORARY seed list (seeds-b6.json, one seed per scenario) from the key source (-KeySource), not a
+  pack; the learner account (sudo, NOPASSWD) is made before the restart so [user] default=learner holds; range-up's four course
+  files go in with the scripts as one tar through stdin (range-up.sh reads _authoring\lessons and _authoring\reviews\lab-runner,
+  which a release does not ship: B8 must ship them or change range-up); every step goes in as a file and runs with an empty stdin;
+  the hand-in snapshot uses a fresh copy of range-snapshot.sh; the judge's run files go in for the judge only and are deleted after;
+  the debrief line says none until B7; the score is the sum of the self-marks minus one for a broken decoy, with part 4 shown as 0
+  when the fault is present; -Windows refuses (B9); -PickOnly and -TestOnlyScenarios are test seams. Run folders default to
+  %LOCALAPPDATA%\Northstar-range (-StateDir); S7-10's runs used the key folder's runs\b6\state.
 - B7: seeds.json, the 24 core seed dry runs, the 12 core debriefs.
 - B8: the pack: build.py --release's pack step and refusal, tests 12 to 16, a fixture release.
 - B9: S5 through the launcher, its 8 seed dry runs and debriefs.
