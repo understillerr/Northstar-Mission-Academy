@@ -8,7 +8,7 @@ You get three things: a ticket of one or two sentences, a running copy of Norths
 
 ## Who runs what
 
-The range needs a facilitator: someone who sets it up, puts one problem into it, hands you the ticket, and marks what you hand in. The facilitator keeps the answer outside the course folder.
+The range needs a facilitator: someone who sets it up, puts one problem into it, hands you the ticket, and marks what you hand in. The facilitator keeps the injectors, the tickets and the marking key outside the course folder.
 
 - The range scripts are in the full course folder under `_authoring\reviews\phase5-s7\range`. A release folder does not contain them, so a learner working from a release gets the range from the facilitator.
 - The core range runs in one throwaway WSL2 Ubuntu distro made only for it. The facilitator builds the network, adds its history and the problem, makes you a normal account with sudo, and hands it over. Work as that account, not as root, and use sudo where you need it.
@@ -71,6 +71,7 @@ The state bundle shows the range as you left it. It judges nothing: it cannot te
 ## Limits, said plainly
 
 - On your own machine you have root, so nothing put into the range can be hidden from you: you could compare it with the clean scripts. Done alone, the range is honest practice, not an exam. It is an assessment only when a facilitator sets the problem and keeps the answer.
+- The full course folder also holds the range's design notes, and they name the problems. A learner who has the full folder can find the answers there. For an assessed run, the learner gets only the range from the facilitator, not the full course folder.
 - How long one ticket takes a learner has not been measured: no learner has worked one yet.
 - In the build runs the core range used about 160 MB of memory above an idle WSL distro.
 
