@@ -25,6 +25,12 @@ while the fault is present (range-snapshot.sh keeps portal's web.py); range-star
 README-release.txt points to the page. Dry runs and one launcher run from Release 2 as expected (range\captures\s715-run-2026-12-01.txt).
 RELEASE 2 made (Owner's yes): Desktop\Northstar-release-2, manifest 2e009a6f5693, with range\ and the pack. The first human run is
 planned in _authoring\handoff\RANGE-TESTER-PLAN.txt (9.6) and NOT RUN: the range is not proven.
+S7-16 (December 1, 2026): no tester's return yet, so the human run is still NOT RUN and the range NOT PROVEN. With Owner's "all of
+them" the chat took its five offered items: the S2 judge no longer reads a removed or added Link header as the fault not gone (key
+s2\judge.py); the B3 probe's S2 check now needs the sign-in form served over HTTPS, and S7-11's HTTPS FOUND is settled (a start-up
+race, the lookalike does answer on 443; run G, range\captures\s716-run-2026-12-01.txt); range-start, README-release.txt and the
+page say about 5 to 11 minutes for a first build; test_all.py --part 1 and --part 2 for the device shell's 180 s cap (all checks
+kept); Module B's NIST SP 800-82r4 fact re-checked. Release 2 is older than these changes (no new release without Owner's yes).
 Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
 one optional Windows and Active Directory scenario runs on the VirtualBox lab.
 
@@ -502,6 +508,7 @@ This section replaces the facilitator in section 0, section 3's FACILITATOR CHEC
 - PLANNED S7-15, December 1, 2026: _authoring\handoff\RANGE-TESTER-PLAN.txt (who, what they get: a zip of Release 2, never the
   course or key folder; what their PC needs; the one-page tester sheet; the run folder and sheet come back to the key folder,
   runs\human-1). It replaces the key README's HUMAN DRY RUN PLAN (a REPLACED line there). NOT RUN.
+- S7-16, December 1, 2026: no runs\human-1 in the key folder and no sheet: still NOT RUN; the range is NOT PROVEN.
 
 9.7 WHAT CHANGES ELSEWHERE (to build; each course change needs review and Owner's yes)
 - The learner page 02_Capstones\07_Unscripted_Range.md is rewritten for self-serve: "Who runs what" becomes the two commands; rules 6
@@ -532,6 +539,10 @@ This section replaces the facilitator in section 0, section 3's FACILITATOR CHEC
   ticket; it now moves to the latest earlier day that has one, with no new random draw (seeds that passed keep their fingerprint).
   FOUND, not fixed: in S2's first two variants the live probe's HTTPS request from a workstation to the visitor laptop did not connect
   (curl exit 7) in every run; the fault still shows and the fix still clears it; the debriefs do not claim the page answers on 443.
+  SETTLED S7-16, December 1, 2026 (PHASE4-LOG "STEP P5-S7-16 4"): a start-up race, not a missing listener. The probe ran right after
+  the injector returned; with retries (2 s apart) the lookalike's sign-in form came over HTTPS on try 3 and try 2, guest's 443 unit
+  active. dryrun-b3.sh's S2 probe now needs the form served over HTTPS for FAULT LIVE (a failed connection alone no longer counts).
+  The debriefs still make no 443 claim (unchanged).
   Debriefs: debriefs\sN-vK.txt, 10 to 13 lines each (long lines), each checked against its injector and a B7 dry run's judge output;
   times are given as ranges, the seed's exact time is in the must-find list. range-start.ps1's default -SeedFile is seeds.json
   (seeds-b6.json kept as history). range-handin showed the debrief on one launcher run (S4, line for line equal to the file).
@@ -580,6 +591,9 @@ This section replaces the facilitator in section 0, section 3's FACILITATOR CHEC
   BROKEN with the fault left in and every other core scenario INTACT, so only that judge changed; (2) range-start prints about 3 to
   5 minutes only when the saved base system is there, else about 11 minutes; (3) README-release.txt names the page as the guide
   and the 11-minute first build. Release 2 carries all three.
+  S7-16, December 1, 2026 (Owner's "all of them"): about 5 to 11 minutes (329 s and 649 s, both from the mirror) in range-start,
+  README-release.txt and the page (a review-record line, CHANGED AFTER SIGN-OFF); S7-15's note (3) on the judge settled: a learner who
+  fixes the fault and removes or adds the Link header now reads FAULT GONE, DECOY BROKEN (it read FAULT PRESENT). Not in Release 2.
 
 9.9 WEAKER THAN IT LOOKS
 - Nothing in this section has run: the launcher, the pack, the pick and the debriefs are paper.

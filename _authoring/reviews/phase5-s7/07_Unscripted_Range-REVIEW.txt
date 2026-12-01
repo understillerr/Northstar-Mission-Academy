@@ -31,6 +31,7 @@ SOURCES:
 - Host table, containers vs namespaces, the two access commands, history: carried from the old record's sources; the commands ran in run A.
 - About 160 MB above an idle distro: RANGE-DESIGN R9 (B2, B3), carried.
 FOR OWNER: read the page (here in chat, or in the app under Portfolio, Capstones) before any yes. Done in chat S7-14.
+CHANGED AFTER SIGN-OFF (chat S7-16, December 1, 2026, Owner's "all of them" to S7-16's offered items): the build-time clause now says "in the two test runs that took about 5 and 11 minutes in all" (was "in the test run that took about 11 minutes"); source: 329 s (S7-15 run F) and 649 s (S7-14 run A), both from the mirror. range-start.ps1 and README-release.txt say about 5 to 11.
 VERIFY LATER: none
 WITHDRAWN (chat S7-8, November 30, 2026): Owner signed off the facilitator page, then decided the range must run with no facilitator; the sign-off was withdrawn.
 NO LONGER WITHDRAWN (chat S7-14, December 1, 2026): Owner read the rewritten page in chat S7-14 and signed it off (one card, "Read now: sign off").

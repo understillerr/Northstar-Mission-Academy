@@ -11,6 +11,12 @@
                 lesson draft, a whole-module release (Module 1: lessons, Mission, module test) with app_render_check's
                 pure-function tests run on it, and a report line (not a failure) of em dashes in copied reference pages
 Exit code 0 only when all six pass.
+
+Split run (S7-16, December 1, 2026), for a shell that stops a command after 180 s (the device link):
+  python test_all.py --part 1   map, lessons, render, package
+  python test_all.py --part 2   app, release
+The two parts run the same checks as the plain command, nothing dropped or changed; a part prints "PARTIAL" and names the
+other part, and only both parts passing (or the plain command, which CI runs) means all six pass.
 """
 import os
 import re
@@ -22,6 +28,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import lessonlib as L  # noqa: E402
 
+PARTS = {'1': ('map', 'lessons', 'render', 'package'), '2': ('app', 'release')}
+ALL = PARTS['1'] + PARTS['2']
+part = None
+if len(sys.argv) > 1:
+    if len(sys.argv) != 3 or sys.argv[1] != '--part' or sys.argv[2] not in PARTS:
+        print('usage: python test_all.py [--part 1|2]')
+        sys.exit(2)
+    part = sys.argv[2]
+selected = PARTS[part] if part else ALL
+
 results = []
 
 
@@ -31,45 +47,55 @@ def step(name, ok):
 
 
 # 1. map
-r = subprocess.run([sys.executable, os.path.join(L.TOOLS, 'curriculum', 'check_v3.py')])
-g = subprocess.run([sys.executable, os.path.join(L.TOOLS, 'curriculum', 'restructure.py'), '--check'])
-step('map', r.returncode == 0 and g.returncode == 0)
+if 'map' in selected:
+    r = subprocess.run([sys.executable, os.path.join(L.TOOLS, 'curriculum', 'check_v3.py')])
+    g = subprocess.run([sys.executable, os.path.join(L.TOOLS, 'curriculum', 'restructure.py'), '--check'])
+    step('map', r.returncode == 0 and g.returncode == 0)
 
 # 2. lessons
-suite = unittest.defaultTestLoader.loadTestsFromName('test_lessons')
-step('lessons', unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful())
+if 'lessons' in selected:
+    suite = unittest.defaultTestLoader.loadTestsFromName('test_lessons')
+    step('lessons', unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful())
 
 # 3. render
-import build  # noqa: E402
-b = build.Build()
-b.generate()
-problems = list(b.problems)
-keys = {rel[:-3] + '.html' for rel in b.outputs}
-import json  # noqa: E402
-raw = open(os.path.join(L.COURSE, build.DATA_REL), encoding='utf-8').read()
-existing = json.loads(raw[len(build.PREFIX):raw.rindex(';')])
-known = set(existing['docs']) | set(existing['documentAliases']) | keys
-for rel, text in b.outputs.items():
-    if '](lesson:' in text:
-        problems.append('%s: unresolved lesson: link' % rel)
-    html = build.mdrender.render(text, rel)
-    for d in re.findall(r'data-doc="([^"]+)"', html):
-        if d not in known:
-            problems.append('%s: link to missing doc %s' % (rel, d))
-print('\n'.join(problems) if problems else 'rendered %d pages, all links resolve' % len(b.outputs))
-step('render', not problems)
+if 'render' in selected:
+    import build  # noqa: E402
+    b = build.Build()
+    b.generate()
+    problems = list(b.problems)
+    keys = {rel[:-3] + '.html' for rel in b.outputs}
+    import json  # noqa: E402
+    raw = open(os.path.join(L.COURSE, build.DATA_REL), encoding='utf-8').read()
+    existing = json.loads(raw[len(build.PREFIX):raw.rindex(';')])
+    known = set(existing['docs']) | set(existing['documentAliases']) | keys
+    for rel, text in b.outputs.items():
+        if '](lesson:' in text:
+            problems.append('%s: unresolved lesson: link' % rel)
+        html = build.mdrender.render(text, rel)
+        for d in re.findall(r'data-doc="([^"]+)"', html):
+            if d not in known:
+                problems.append('%s: link to missing doc %s' % (rel, d))
+    print('\n'.join(problems) if problems else 'rendered %d pages, all links resolve' % len(b.outputs))
+    step('render', not problems)
 
 # 4. package
-r = subprocess.run([sys.executable, os.path.join(L.TOOLS, 'phase1', 'verify.py'), L.COURSE])
-step('package', r.returncode == 0)
+if 'package' in selected:
+    r = subprocess.run([sys.executable, os.path.join(L.TOOLS, 'phase1', 'verify.py'), L.COURSE])
+    step('package', r.returncode == 0)
 
 # 5. app
-suite = unittest.defaultTestLoader.loadTestsFromName('test_app')
-step('app', unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful())
+if 'app' in selected:
+    suite = unittest.defaultTestLoader.loadTestsFromName('test_app')
+    step('app', unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful())
 
 # 6. release
-suite = unittest.defaultTestLoader.loadTestsFromName('test_release')
-step('release', unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful())
+if 'release' in selected:
+    suite = unittest.defaultTestLoader.loadTestsFromName('test_release')
+    step('release', unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful())
 
+if part:
+    other = '2' if part == '1' else '1'
+    print('PARTIAL: part %s ran %s of the six steps (%s); run python test_all.py --part %s for the rest'
+          % (part, len(selected), ', '.join(selected), other))
 print('SUMMARY: ' + ', '.join('%s %s' % (n, 'ok' if ok else 'FAILED') for n, ok in results))
-sys.exit(0 if all(ok for _n, ok in results) else 1)
+sys.exit(0 if [n for n, _ok in results] == list(selected) and all(ok for _n, ok in results) else 1)

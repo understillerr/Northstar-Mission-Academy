@@ -359,8 +359,9 @@ try {
     $p = Join-Path $Here $f; if (Test-Path $p) { Log ("learner-side {0} sha256 {1}" -f $f, (Get-FileHash $p -Algorithm SHA256).Hash.Substring(0, 16).ToLower()) } }
   Log "picked (recorded in history.json once the ticket is out; not printed here)"
   # S7-15: the 3 to 5 minutes hold only with a saved base system (-Tree); without one range-up builds it from the Ubuntu mirror
+  # S7-16: 5 to 11 from two builds from the mirror on one PC (329 s S7-15 run F, 649 s S7-14 run A)
   # first (649 s in S7-14's run A on a learner-like setup, one measurement).
-  $mins = if ($Tree -and (Test-Path $Tree)) { 'about 3 to 5 minutes' } else { 'about 11 minutes: there is no saved base system, so it is built from the Ubuntu mirror first' }
+  $mins = if ($Tree -and (Test-Path $Tree)) { 'about 3 to 5 minutes' } else { 'about 5 to 11 minutes: there is no saved base system, so it is built from the Ubuntu mirror first' }
   Say "Northstar range: building your range ($mins). Do not close this window."
 
   # (2) import

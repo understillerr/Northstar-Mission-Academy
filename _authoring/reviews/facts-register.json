@@ -858,11 +858,11 @@
    "kind": "draft",
    "text": "Initial Public Draft",
    "newest": false,
-   "checked": "2026-11-20",
-   "checked_by": "review record ot-ics.txt",
-   "recheck_after": "2026-12-01",
-   "note": "Row 22: NIST SP 800-82 Rev. 4 status after November 30, 2026 (https://csrc.nist.gov/pubs/sp/800/82/r4/ipd). Module B cannot be signed off before this.",
-   "pinned": true
+   "checked": "2026-12-01",
+   "checked_by": "facts_due.py --mark",
+   "recheck_after": "2027-01-30",
+   "note": "Row 22: NIST SP 800-82 Rev. 4. Checked 2026-12-01 (S7-16): https://csrc.nist.gov/pubs/sp/800/82/r4/ipd still the Initial Public Draft of September 21, 2026, comments closed November 30, 2026, no second draft or final listed (WebFetch summary of the page and a web search, December 1, 2026). The lesson sentence stays true. Next look: a second draft or the final.",
+   "pinned": false
   }
  }
 }

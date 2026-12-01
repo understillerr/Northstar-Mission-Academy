@@ -1,0 +1,43 @@
+Northstar range, chat S7-16 (December 1, 2026): two S2 key-side changes checked (results only: no seed, ticket text, must-find or
+debrief; the full log stays in northstar-lab\s7-16\G-console.txt with the facilitator).
+
+CHANGES (key folder, backups in backup-s7-16): s2\judge.py c13895d8009c -> 6104a94a44a5 (Link header lines left out of the FAULT
+check of ws's http-seen.txt; the decoy is judged under DECOY only); dryrun-b3.sh 87081dad869c -> 6437a816e1cf (S2 probe: FAULT LIVE
+needs the sign-in form served over HTTPS, up to 3 tries 2 s apart; CLEAN LIVE needs no form and the lab CA chain; else NEITHER;
+four diag lines). README.txt 650130ee738a -> 4322f41a58bf.
+
+OFFLINE (synthetic snapshots from run E's three S2 baselines, one per variant; scratch ~/s716/j; FAULT/DECOY/exit):
+  case                          old judge                new judge
+  clean                         GONE/INTACT/0            GONE/INTACT/0            (all three variants)
+  ws sees no www Link header    PRESENT/INTACT/1         GONE/BROKEN/1            (all three)
+  ws sees a Link on portal      PRESENT/INTACT/1         GONE/BROKEN/1            (all three)
+  web.py header removed + ws    PRESENT/BROKEN/1         GONE/BROKEN/1            (all three)
+  fault live                    PRESENT/INTACT/1         PRESENT/INTACT/1         (all three)
+  fault live + header removed   PRESENT/BROKEN/1         PRESENT/BROKEN/1         (all three)
+Weaker: synthetic snapshots change only the files named; the live half of a learner's partial fix was not run.
+
+LIVE: run G, launcher northstar-lab\s7-16\launch-s716.ps1 (e93f89193199), dryrun-b3.sh as above, 18:42:52Z to 18:53:49Z,
+"s2 x3 (one per variant) and s1 x1 (regression)". Diag (from the full log, no seed): in the two variants that send staff to the
+visitor laptop, the lookalike's sign-in form came over HTTPS on try 3 and try 2 (TLS 1.3 connect to guest 443; the 443 unit
+active, first request 6 s after it started); in the third variant on try 1. S7-11's curl exit 7 was a start-up race right after
+the injector returned, not a missing listener. After each fix: no form, the lab CA chain verifies (exit 0), guest 443 times out.
+
+SAFE SUMMARY (verbatim, safe-G.txt):
+  Northstar range build B3: scripted dry run of S1, S2 and S4 (and one S3 run as a regression check) on a freshly imported distro, 2026-12-01T18:43:13Z (results only; the full log stays with the facilitator).
+  learner-side scripts (sha256 first 16): range-up 2deaab19c2b93c07, range-history fdebb68800cb2f7f, range-snapshot 469b8755ee7f4d88, range-accept 2d4818fe9f81e227, range-down 83f28d3e7bac2e95
+  run 1 (S2): range-up exit 0 (100 s); history exit 0 (1 s); baseline snapshot (4 s); inject exit 0 (2 s); live probe before the fix: FAULT LIVE
+  run 1 (S2): judge before the fix: fault PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+  run 1 (S2): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 35 s); range-down exit 0 (3 s), TEARDOWN INSIDE: CLEAN; run total 170 s; lowest MemAvailable so far 14989 MB (idle 15221 MB)
+  run 2 (S2): range-up exit 0 (111 s); history exit 0 (1 s); baseline snapshot (4 s); inject exit 0 (5 s); live probe before the fix: FAULT LIVE
+  run 2 (S2): judge before the fix: fault PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+  run 2 (S2): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 36 s); range-down exit 0 (3 s), TEARDOWN INSIDE: CLEAN; run total 184 s; lowest MemAvailable so far 14989 MB (idle 15221 MB)
+  run 3 (S2): range-up exit 0 (79 s); history exit 0 (1 s); baseline snapshot (4 s); inject exit 0 (3 s); live probe before the fix: FAULT LIVE
+  run 3 (S2): judge before the fix: fault PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+  run 3 (S2): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 36 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 153 s; lowest MemAvailable so far 14989 MB (idle 15221 MB)
+  run 4 (S1): range-up exit 0 (74 s); history exit 0 (1 s); baseline snapshot (4 s); inject exit 0 (0 s); live probe before the fix: FAULT LIVE
+  run 4 (S1): judge before the fix: fault PRESENT / decoy INTACT / anything else changed NO (exit 1); scripted fix exit 0; live probe after: CLEAN LIVE; judge after: fault GONE / decoy INTACT / anything else changed NO (exit 0)
+  run 4 (S1): ACCEPTANCE: 39 of 39 PASS, 0 FAIL (exit 0, 36 s); range-down exit 0 (2 s), TEARDOWN INSIDE: CLEAN; run total 128 s; lowest MemAvailable so far 14989 MB (idle 15221 MB)
+  memory (WSL VM MemAvailable, every 2 s): idle 15221 MB, lowest 14989 MB, after the last range-down 15274 MB
+  DRY RUN B3: ALL RUNS AS EXPECTED
+
+Launcher end: disk folder exists False; WSL LIST IDENTICAL; stderr 0 bytes.

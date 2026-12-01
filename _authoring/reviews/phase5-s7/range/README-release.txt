@@ -23,7 +23,7 @@ WHAT IS HERE
                      search. Self-serve is practice on the honor system, not an exam: do not open the pack.
 
 HOW TO RUN (Windows 11 with WSL2, the Ubuntu 24.04 WSL image ubuntu-24.04.5-wsl-amd64.wsl from releases.ubuntu.com/noble/,
-and network to archive.ubuntu.com; the first build takes about 11 minutes, because it builds the base system from the mirror)
+and network to archive.ubuntu.com; the first build takes about 5 to 11 minutes, because it builds the base system from the mirror)
   powershell -ExecutionPolicy Bypass -File range-start.ps1 -DistroImage <Ubuntu 24.04 .wsl image> 2> range-start-err.txt
   ... work the ticket inside the range as user learner, fill in the hand-in report ...
   powershell -ExecutionPolicy Bypass -File range-handin.ps1 -Report <your filled report> 2> range-handin-err.txt
