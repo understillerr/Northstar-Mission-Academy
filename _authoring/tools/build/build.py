@@ -597,7 +597,8 @@ class Build:
 RANGE_SRC = '_authoring/reviews/phase5-s7/range'
 RANGE_DEST = 'range'
 RANGE_SHIP = ('range-start.ps1', 'range-handin.ps1', 'range-up.sh', 'range-down.sh', 'range-history.py', 'range-snapshot.sh',
-              'range-ad-baseline.ps1', 'range-ad-snapshot.ps1')
+              'range-ad-baseline.ps1', 'range-ad-snapshot.ps1',
+              'range-evidence.ps1')               # S7-18: the advisory report checker (no answers in it; patterns in the pack)
 RANGE_README = 'README-release.txt'          # in RANGE_SRC; ships as range/README.txt
 RANGE_PAGES = ('03-linux-fundamentals/mission.md', '05-core-network-services/05-01-dns.md', '06-network-defenses/mission.md')
 RANGE_PAGES_DEST = RANGE_DEST + '/course'    # range/course/<lesson folder>/<name>.txt (range-start stages them back)
@@ -605,7 +606,9 @@ RANGE_PACKED = ('_authoring/reviews/lab-runner/solve-mission-3.sh', '_authoring/
 PACK_REL = RANGE_DEST + '/pack.nsk'
 PACK_COURSE = 'course/'                      # pack member prefix for RANGE_PACKED
 KEY_FILES = ('seeds.json', 's1/inject.py', 's1/judge.py', 's2/inject.py', 's2/judge.py', 's3/inject.py', 's3/judge.py',
-             's4/inject.py', 's4/judge.py', 's5/inject.ps1', 's5/judge.py')
+             's4/inject.py', 's4/judge.py', 's5/inject.ps1', 's5/judge.py',
+             # S7-18: the advisory report checker's evidence patterns, one per scenario; a release refuses without them
+             'evidence/s1.txt', 'evidence/s2.txt', 'evidence/s3.txt', 'evidence/s4.txt', 'evidence/s5.txt')
 KEY_DEBRIEFS = 'debriefs'                    # every debriefs/*.txt goes in too (B9 adds S5's)
 KEY_SOURCE_ENV = 'NORTHSTAR_KEY_SOURCE'
 KEY_SOURCE_DEFAULT = os.path.join(os.path.expanduser('~'), 'Northstar-facilitator')

@@ -12,6 +12,8 @@
 # Windows (Python), DC01 started again first if its hour ran out (Owner's answer), and at the end DC01 back on the snapshot it
 # was on before range-start. The lock, the order of what is shown and the self-mark are the same as for S1 to S4.
 # -Marks: one value for every must-find item (1, 0.5 or 0) or a comma list, instead of asking (scripted runs).
+# S7-18: after the self-mark, an ADVISORY report checker (range-evidence.ps1) prints per item whether the locked report shows
+# evidence for it, beside the learner's mark; it never changes the score. -Abandon never runs it.
 # -Abandon (S7-17, Owner's choice after human run 1): end the open run WITHOUT a report and WITHOUT showing anything about the
 # answer: no lock, no judge, no must-find, no debrief, no scenario name. It tears the range down as a hand-in does (for S5: DC01
 # powered off and back on its snapshot) and writes handin.txt as ABANDONED, so the run cannot be handed in later. It reads no
@@ -335,11 +337,11 @@ if ($hasDeb) { (Read-KeyMember $deb) -split "`n" | ForEach-Object { Say "  $_" }
 Say ''
 Say 'SELF-MARK: for each item, 1 = found it with evidence in your report, 0.5 = found it without evidence, 0 = missed'
 $given = @(); if ($Marks) { $given = @($Marks -split ',' | ForEach-Object { $_.Trim() }) }
-$score = 0.0; $sheet = @()
+$score = 0.0; $sheet = @(); $markVals = @()
 for ($k = 0; $k -lt $items.Count; $k++) {
   $v = if ($given.Count -eq 1) { $given[0] } elseif ($given.Count -gt $k) { $given[$k] } else { Read-Host ("Item {0}: 1, 0.5 or 0" -f ($k + 1)) }
   while (@('1', '0.5', '0') -notcontains $v) { $v = Read-Host ("Item {0}: answer 1, 0.5 or 0" -f ($k + 1)) }
-  $score += [double]::Parse($v, [Globalization.CultureInfo]::InvariantCulture); $sheet += "item $($k + 1): $v"
+  $score += [double]::Parse($v, [Globalization.CultureInfo]::InvariantCulture); $sheet += "item $($k + 1): $v"; $markVals += $v
 }
 $faultGone = $fault -match '^FAULT: GONE'; $decoyOk = $decoy -match '^DECOY: INTACT'
 $pen = if ($decoyOk) { 0 } else { 1 }
@@ -349,11 +351,27 @@ Say ("  decoy {0}: {1}" -f $(if ($decoyOk) { 'intact' } else { 'BROKEN' }), $(if
 Say ("  part 4 (the fix): {0}" -f $(if ($faultGone) { 'the judge says the fault is gone' } else { 'scores 0: the judge says the fault is still present' }))
 Say ("  SCORE: {0} of {1}" -f $final, $items.Count)
 Say ''
+# S7-18: the ADVISORY report checker (range-evidence.ps1, patterns from evidence/<scenario>.txt in the pack or key source),
+# after the self-mark and before the scenario name. It reads the locked copy of the report and never changes the score;
+# any problem (no pattern file, as in Release 2's pack; a count that does not match; an error) prints "skipped".
+$ev = @{ Show = @('REPORT CHECKER: skipped (range-evidence.ps1 not found beside this script)'); Handin = @('CHECKER: skipped (range-evidence.ps1 not found)'); Status = 'skipped' }
+try {
+  $evScript = Join-Path $Here 'range-evidence.ps1'
+  if (Test-Path -LiteralPath $evScript) {
+    . $evScript
+    $evRel = "evidence/$scen.txt"
+    $evSpec = if (Test-KeyMember $evRel) { Read-KeyMember $evRel } else { '' }
+    $ev = Invoke-EvidenceCheck -SpecText $evSpec -Variant $variant -Manifest $man -ReportPath (Join-Path $Run 'report-as-handed-in.txt') -ItemCount $items.Count -Marks $markVals
+  }
+} catch { $ev = @{ Show = @("REPORT CHECKER: skipped (checker error: $($_.Exception.GetType().Name))"); Handin = @('CHECKER: skipped (checker error)'); Status = 'skipped' } }
+$ev.Show | ForEach-Object { Say $_ }
+Log "report checker $($ev.Status)"
+Say ''
 Say ("SCENARIO: {0}, variant {1}" -f $scen.ToUpper(), $variant)
 Add-Content -Encoding utf8 -Path $HandinFile -Value (@("JUDGE (exit $jrc): $fault", "JUDGE: $decoy", "JUDGE: $other") + @($extra | ForEach-Object { "JUDGE: $_" }))
-Add-Content -Encoding utf8 -Path $HandinFile -Value @(
-  "SELF-MARK: $($sheet -join '; '); decoy deduction $pen; part 4 $(if ($faultGone) {'credited'} else {'0 (fault present)'}); SCORE $final of $($items.Count)",
-  ("SCENARIO {0} variant {1}; shown to the learner at {2}" -f $scen.ToUpper(), $variant, (Utc)))
+Add-Content -Encoding utf8 -Path $HandinFile -Value "SELF-MARK: $($sheet -join '; '); decoy deduction $pen; part 4 $(if ($faultGone) {'credited'} else {'0 (fault present)'}); SCORE $final of $($items.Count)"
+Add-Content -Encoding utf8 -Path $HandinFile -Value @($ev.Handin)
+Add-Content -Encoding utf8 -Path $HandinFile -Value ("SCENARIO {0} variant {1}; shown to the learner at {2}" -f $scen.ToUpper(), $variant, (Utc))
 Log "verdict, must-find ($($items.Count) items), debrief $(if ($hasDeb) {'shown'} else {'none yet'}), self-mark and scenario shown"
 
 # (6) teardown (R8)

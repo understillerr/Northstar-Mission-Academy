@@ -38,6 +38,10 @@ from the page without an administrator shell. Not proven: working a ticket, hand
 fairness, time per ticket, a cold build, another PC. Owner's choices after it: range-handin.ps1 -Abandon (built, one scripted run);
 the page's stop line, "Where to start" section and reworded Limits line; a Copy button on every code block in the app; the
 advisory report checker waits for its own chat. Release 2 is older than these changes. The range is NOT PROVEN (9.6).
+S7-18 (December 1, 2026): the ADVISORY REPORT CHECKER BUILT (9.5; Owner's yes on the design): per must-find item it prints whether the
+locked report shows evidence (keyword patterns from the key folder's evidence\sN.txt, packed only in pack.nsk; matcher
+range\range-evidence.ps1), beside the learner's mark, never changing the score. Scripted only: 32 dry-run seeds of S1 to S5 (every
+variant) and one launcher hand-in, as expected. No human has seen it. Release 2 is older. The range is NOT PROVEN (9.6).
 Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
 one optional Windows and Active Directory scenario runs on the VirtualBox lab.
 
@@ -501,6 +505,16 @@ This section replaces the facilitator in section 0, section 3's FACILITATOR CHEC
   found without evidence (0.5: the old "a lucky guess gets half"), or missed (0). The judge's lines are not self-marked: a fault still
   present scores part 4 at 0, and a broken decoy takes one item off ("breaking something the business needs costs marks"). The score,
   items out of the total, goes into handin.txt beside the hashes. It is the learner's own mark; the app shows nothing.
+- ADVISORY REPORT CHECKER (S7-18, December 1, 2026, Owner's yes): after the self-mark and score, before the scenario name, range-handin
+  prints for each must-find item "evidence found: <up to 3 matching report lines>" or "no evidence found", beside the learner's mark,
+  with "(differs from your mark)" where they disagree, under a header that says it is keyword matching, can be fooled by pasted words,
+  can miss honest wording and never changes the score; the same lines go into handin.txt. Patterns: the key folder's evidence\sN.txt
+  (marker first; [vN]/[all] sections; "N: p1 | p2"; case-insensitive substring or "re:" regex, per report line; {manifest.field}
+  filled from the run, {x|hhmm} and {x|date} for times). They ride in pack.nsk only (build.KEY_FILES: a release refuses without them);
+  the matcher range\range-evidence.ps1 holds no answer and ships plain. It reads the locked copy (report-as-handed-in.txt). With no
+  pattern file (Release 2's pack), an item count that does not match the judge's list, or any error it prints "skipped" and the
+  hand-in goes on. -Abandon never runs it. S5 the same, from S5's plain manifest. Tests: test_release test_18 and test_15b's
+  fragments (whole pattern lines; a single pattern only when it is a regex or holds a space).
 - The hand-in template keeps its seven parts. Its header gains "Report locked at hand-in, SHA-256:" (printed by range-handin.ps1),
   and "Range handed to me at (UTC)" is filled from range-start's printout.
 
@@ -523,6 +537,7 @@ This section replaces the facilitator in section 0, section 3's FACILITATOR CHEC
   against a human, self-mark, must-find and debrief fairness, time per ticket and a cold build. The page now says scripted runs only
   plus this one run (Owner's yes). What would still prove it: the author's own run once he has finished Missions 3 to 6, recorded as an
   author run; the advisory report checker (its own chat) cross-checks the self-mark.
+- S7-18, December 1, 2026: the advisory report checker is built (9.5), scripted runs only; still NOT PROVEN: no human has handed in.
 
 9.7 WHAT CHANGES ELSEWHERE (to build; each course change needs review and Owner's yes)
 - The learner page 02_Capstones\07_Unscripted_Range.md is rewritten for self-serve: "Who runs what" becomes the two commands; rules 6

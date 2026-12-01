@@ -48,6 +48,10 @@
   test_16 .gitignore holds *.nsk.
   test_17 refusal: with the key source missing, or one key file without its marker line, build.py --release exits
           build.KEY_SOURCE_MISSING (4, not 3), says why, writes nothing and leaves the copy unchanged.
+  test_18 (S7-18) the pack carries evidence/s1.txt to s5.txt (the advisory report checker's patterns), each with the
+          marker line and parsing as range-evidence.ps1 reads it (items 1 to N per variant; a gap or a stray line fails);
+          their pattern lines are answer fragments for test_15 and 15b; a pasted pattern in a page is found; the real
+          key source's pattern files parse too, when it is reachable.
 Scratch folders go under the home folder (never the course folder or 06_My_Work) and are removed afterwards.
 """
 import collections
@@ -765,6 +769,7 @@ class KeyGuard(unittest.TestCase):
 FAKE_TICKET = "Fixture ticket %s: the zebra printer in room 7 has said hello since %%s. Can you look?"
 FAKE_ITEM = "Fixture must-find %s: the quokka log on host fixture-%s shows the change at %%s local."
 FAKE_DEBRIEF = "Fixture debrief: the wombat service on fixture-portal was changed; the proof is in the fixture log."
+FAKE_PATTERN = "re:fixture-%s.*quokka (log|journal) changed at"   # S7-18: a made-up evidence pattern
 PACK_LAUNCHER_KEY = re.compile(r"^\$PackKey = '([^']+)'", re.M)
 ANSWER_PH = re.compile(r'%[-#0 +]*\d*(?:\.\d+)?[sdifrxX]|\{[^{}]*\}')
 ANSWER_ROOTS = ('02_Capstones', '05_Reference_Library', '08_Lessons')
@@ -776,6 +781,8 @@ def make_fake_key(root):
     m = keyguard.MARKER + '\n'
     files = {'seeds.json': m + '{"s1": [1, 2], "s2": [3], "s3": [4], "s4": [5]}\n',
              'debriefs/s1-v0.txt': m + FAKE_DEBRIEF + '\n', 's5/inject.ps1': m + '# fixture S5 injector\n'}
+    for s in ('s1', 's2', 's3', 's4', 's5'):   # S7-18: the evidence patterns (build.KEY_FILES lists them)
+        files['evidence/%s.txt' % s] = m + '[all]\n1: %s\n' % (FAKE_PATTERN % s)
     for s in ('s1', 's2', 's3', 's4', 's5'):
         if s != 's5':
             files[s + '/inject.py'] = m + 'TICKET = %r\n' % (FAKE_TICKET % s)
@@ -855,6 +862,16 @@ def answer_fragments(members):
         elif name.startswith('debriefs/'):
             for line in text.split('\n'):
                 pieces(line, 40)
+        elif name.startswith('evidence/'):
+            # S7-18: every whole pattern line, and each single pattern in it that is a regex or holds a space, of 25
+            # characters or more. A single plain word is a technical name the lessons teach (an AD attribute), not an answer.
+            for line in text.split('\n'):
+                hit = re.match(r'^\s*\d+:\s*(.+)$', line)
+                if hit:
+                    pieces(hit.group(1), 25)
+                    for pat in re.split(r'\s\|\s', hit.group(1)):
+                        if pat.startswith('re:') or ' ' in pat.strip():
+                            pieces(pat, 25)
     return out
 
 
@@ -874,6 +891,33 @@ def page_texts(base):
         out['07_App/academy-data.js:' + k] = ' '.join((v.get('text') or '').split())
     cv3 = load_js(os.path.join(base, build.COURSE_JS_REL), build.COURSE_JS_PREFIX)
     out[build.COURSE_JS_REL] = ' '.join(json.dumps(cv3, ensure_ascii=False).split())
+    return out
+
+
+def evidence_spec_problems(text):
+    """S7-18: an evidence pattern file must parse the way range-evidence.ps1 reads it: after the marker, only blank lines,
+    # comments, [all] or [vN] headers and "N: pattern | pattern" lines; for every variant (and for [all] alone when there is
+    no [vN]) the items are numbered 1 to N with no gap and none twice."""
+    out, sections, cur = [], {}, None
+    for i, line in enumerate(text.split('\n')[1:], 2):
+        l = line.strip()
+        if not l or l.startswith('#'):
+            continue
+        h = re.match(r'^\[(all|v\d+)\]$', l)
+        if h:
+            cur = h.group(1)
+            sections.setdefault(cur, [])
+            continue
+        m = re.match(r'^(\d+):\s*(\S.*)$', l)
+        if not m or cur is None:
+            out.append('line %d is not a section or an item line' % i)
+            continue
+        sections[cur].append(int(m.group(1)))
+    variants = [k for k in sections if k != 'all'] or ['all']
+    for v in variants:
+        nums = sections.get('all', []) + (sections[v] if v != 'all' else [])
+        if sorted(nums) != list(range(1, len(nums) + 1)):
+            out.append('%s: items %s, not 1 to %d once each' % (v, sorted(nums), len(nums)))
     return out
 
 
@@ -923,7 +967,8 @@ class RangePack(unittest.TestCase):
         want = ({build.RANGE_DEST + '/' + n for n in build.RANGE_SHIP} | {build.RANGE_DEST + '/README.txt', build.PACK_REL}
                 | {build.RANGE_PAGES_DEST + '/' + r + '.txt' for r in build.RANGE_PAGES})
         self.assertEqual({f for f in files if f.startswith(build.RANGE_DEST + '/')}, want,
-                         'range\\ ships exactly the 8 scripts, the README, the 3 pages and the pack (no range-accept.sh, captures)')
+                         'range\\ ships exactly the %d scripts, the README, the 3 pages and the pack (no range-accept.sh, captures)'
+                         % len(build.RANGE_SHIP))
         hits, _big = keyguard.scan(self.dest)
         self.assertEqual([h for h in hits if h != os.path.join(build.RANGE_DEST, 'pack.nsk')], [], 'marker line in the release')
         plain = {sha_file(os.path.join(L.COURSE, rel)) for rel in build.RANGE_PACKED}
@@ -983,6 +1028,31 @@ class RangePack(unittest.TestCase):
         self.assertGreaterEqual(len(frags), 50)
         self.assertEqual(answer_hits(frags, page_texts(L.COURSE)), [], 'a real answer is in a course page')
         print('test_15b: %d answer fragments from the real key source, none in a course page' % len(frags))
+
+    def test_18_pack_carries_the_evidence_patterns(self):
+        """S7-18: the advisory report checker's patterns ride in the pack (one per scenario, marker first), are answer
+        fragments for test_15 and 15b, parse as range-evidence.ps1 reads them, and a pasted pattern in a page is found."""
+        decoded = launcher_decode(self.pack, os.path.join(self.dest, build.RANGE_DEST, 'range-start.ps1'))
+        names = ['evidence/s%d.txt' % n for n in range(1, 6)]
+        self.assertEqual([n for n in names if n not in decoded], [], 'an evidence pattern file is missing from the pack')
+        self.assertEqual(pack_problems({n: decoded[n] for n in names}), [])
+        for n in names:
+            self.assertEqual(evidence_spec_problems(decoded[n].decode('utf-8')), [], n)
+        self.assertEqual(evidence_spec_problems('M\n[v0]\n1: a\n3: b\nnot a line\n'),
+                         ['line 5 is not a section or an item line', 'v0: items [1, 3], not 1 to 2 once each'])
+        frags = answer_fragments(decoded)
+        self.assertIn(FAKE_PATTERN % 's2', frags)
+        texts = page_texts(self.dest)
+        self.assertEqual(answer_hits(frags, texts), [], 'a pattern from the pack is in a release page')
+        k = '02_Capstones/02_Network_Investigation.md'
+        texts[k] += ' ' + FAKE_PATTERN % 's4'
+        self.assertEqual([h[0] for h in answer_hits(frags, texts)], [k], 'a pasted pattern is found')
+        ks = os.environ.get(build.KEY_SOURCE_ENV) or build.KEY_SOURCE_DEFAULT
+        if os.path.isdir(ks):
+            members, problems = build.key_source_members(ks)
+            self.assertEqual(problems, [])
+            for n in names:
+                self.assertEqual(evidence_spec_problems(members[n].decode('utf-8')), [], 'real key source ' + n)
 
     def test_16_gitignore_keeps_packs_out(self):
         lines = [x.strip() for x in read(os.path.join(L.COURSE, '.gitignore')).splitlines()]
