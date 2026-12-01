@@ -2,6 +2,8 @@
 
 Prerequisites: the whole course. The range comes after Module 28, like the capstones, and it assumes every Mission.
 
+Not there yet? Stop here and come back after Module 28. The core tickets lean on Missions 3 to 6 (Linux services, DNS, the firewall, central logs); without them a ticket gives you nothing to start from.
+
 Everything here is something an earlier Mission taught you. Nothing tells you which one.
 
 You run the range yourself, with no facilitator. One command builds a running copy of Northstar's network, puts one problem into it, picks your ticket at random and hands it to you: one or two sentences and nothing else. There is no checker you can run while you work, no hint, and no score in the app; the app shows this page and nothing else about the range. You investigate, fix, prove the fix and write a report from the hand-in template at the end of this page. A second command locks your report, takes the range's state, and only then shows you how you did and asks you to mark yourself.
@@ -26,6 +28,13 @@ powershell -ExecutionPolicy Bypass -File range-handin.ps1 -Report C:\path\to\you
 - `range-start.ps1` says it takes about 3 to 5 minutes; that is with a saved copy of the base system. Your PC has none, so it builds one from the mirror first: in the two test runs that took about 5 and 11 minutes in all. It builds a throwaway WSL distro named `northstar-lab`, prints the ticket and the time it handed the range to you in UTC (write that into your report's header), and opens a terminal in the range as user `learner`. The ticket is also in `ticket.txt` in that account's home folder. Work as `learner`, not as root, and use sudo where you need it.
 - Keep the PC on and do not run `wsl --shutdown` while a run is open: the range lives in the running distro, and the launcher holds it up with a hidden session until you hand in.
 - `range-handin.ps1` refuses a report that is missing or still the blank template. After a core ticket it removes the distro and checks that WSL's list of distros is back to what it was before `range-start`.
+- To stop a run without handing in (the ticket is beyond you for now, or you started by mistake), give up the run instead. It takes the range down as hand-in does (for the Windows ticket, DC01 goes back to its snapshot), shows nothing about the answer and marks the run abandoned, so it can never be handed in. Your next run still gets a different problem, as after any run.
+
+```
+# Give up the open run: tear the range down, show nothing about the answer
+powershell -ExecutionPolicy Bypass -File range-handin.ps1 -Abandon 2> range-handin-err.txt
+```
+
 - Each run keeps a folder under `%LOCALAPPDATA%\Northstar-range\runs`, outside the course: the ticket, the hand-over time, a copy of your report as handed in, the lock, the state bundle, the verdict and your marks. That folder stays after hand-in, for your portfolio.
 
 ## Rules
@@ -39,6 +48,16 @@ powershell -ExecutionPolicy Bypass -File range-handin.ps1 -Report C:\path\to\you
 7. You do not get the range's own acceptance test while you work a ticket. Proving that nothing broke is part of your job (hand-in part 5).
 8. Write the whole report before you hand in. Hand-in records your report's SHA-256 and the UTC time, and keeps a copy, before it shows anything about the answer. That lock lets you show later that your report came first.
 9. Honor system. The answers ship with the release and nothing on your PC can hide them from you: do not open `pack.nsk`, `history.json` or a run folder's `key` folder, and do not read the range's design notes in the full course folder.
+
+## Where to start
+
+The ticket tells you what someone noticed, not what is wrong. Start the same way every time. This is a general first look that fits any ticket, not a hint about yours.
+
+1. Read the ticket as claims. Write down each host or service it names, each time it gives ("since last week") and each claim ("it used to work"). Every one is something to check, not something to believe.
+2. Get onto the host it names. The table under The network says whether it is a container or a namespace, and that section shows the command for each.
+3. Take a first look and write down what you see: what runs there (services, timers, cron), what it has logged since the time the ticket gives (its journal, and the central logs on `logs`), what changed since then (files, and the config repo's history on `adm`), and what it listens on and talks to.
+4. Compare odd against normal. When something looks wrong, find what it should be (the config repo, the change register, another host) before you decide it is the fault: rule 2.
+5. Before you change anything, note the evidence and the UTC time (`date -u`). The report needs both.
 
 ## After hand-in: the self-mark
 
@@ -109,7 +128,7 @@ The state bundle shows the range as you left it. It judges nothing: it cannot te
 
 - The answers ship with the release. `pack.nsk` is encoded, not encrypted: the key is in plain sight in `range-start.ps1`, so anyone can decode it. It keeps the answers out of search, file previews and the app, nothing more. Your run folder and `history.json` also name the problem you got. Inside the range you have root, and root can mount the Windows drives again. Self-serve is honest practice, not an exam. The lock proves only that an honest learner wrote first.
 - The full course folder also holds the range's design notes, and they name every problem.
-- Not proven yet: no human has worked one ticket on this range, so how long a ticket takes, and whether the tickets, must-find lists and debriefs read fairly, has not been measured.
+- Not proven yet: the launcher, the hand-in and every problem are tested by scripted runs only. The one human run so far (the course's author, December 1, 2026, before finishing the prerequisites) stopped at the start of the ticket, so how long a ticket takes, and whether the tickets, must-find lists and debriefs read fairly, has not been measured.
 - The Windows ticket needs VirtualBox, DC01 with its snapshot, Python for Windows, your password file and about 4 GB of memory.
 - Each problem comes in a few versions. Play often and you will meet one again.
 - In the build runs the core range used about 160 MB of memory above an idle WSL distro.

@@ -1415,12 +1415,47 @@
         mk.setAttribute('tabindex', '0'); mk.setAttribute('role', 'button'); mk.setAttribute('aria-expanded', 'false'); mk.setAttribute('aria-describedby', 'kt-pop');
       });
     }
+    // S7-17 (Owner, after human run 1): a Copy button on every code block, so a template or a command needs no hand selection.
+    // The button sits in a wrapper beside the pre, never inside it, so its own label is never part of what is copied.
+    function copyFallback(text) {
+      const ta = doc.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; doc.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = !!(doc.execCommand && doc.execCommand('copy')); } catch (e) { ok = false; }
+      ta.remove(); return ok;
+    }
+    function copyText(text, done) {
+      const nav = win.navigator;
+      if (nav && nav.clipboard && nav.clipboard.writeText) { nav.clipboard.writeText(text).then(function () { done(true); }, function () { done(copyFallback(text)); }); return; }
+      done(copyFallback(text));
+    }
+    function readyCopy() {
+      if (!content.querySelectorAll) return;
+      content.querySelectorAll('pre').forEach(function (pre) {
+        if (pre.parentNode && pre.parentNode.classList && pre.parentNode.classList.contains('copy-wrap')) return;
+        const wrap = doc.createElement('div'); wrap.className = 'copy-wrap';
+        pre.parentNode.insertBefore(wrap, pre); wrap.appendChild(pre);
+        const b = doc.createElement('button'); b.type = 'button'; b.className = 'copy-btn'; b.textContent = 'Copy';
+        b.setAttribute('aria-label', 'Copy this block to the clipboard');
+        b.addEventListener('click', function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          const text = String(pre.textContent).replace(/\r/g, '').replace(/\n$/, '');
+          copyText(text, function (ok) {
+            b.textContent = ok ? 'Copied' : 'Select and press Ctrl+C';
+            say(ok ? 'Copied to the clipboard.' : 'This browser blocked copying: select the text and press Ctrl+C.');
+            setTimeout(function () { b.textContent = 'Copy'; }, 2000);
+          });
+        });
+        wrap.appendChild(b);
+      });
+    }
     function render(keepScroll) {
       const hash = win.location.hash || '#home';
       const out = renderRoute(ctx(), hash);
       hidePop();
       content.innerHTML = out.html;
       readyMarks();
+      readyCopy();
       doc.title = titleFor(idx, out.route) + ' · Northstar Mission Academy';
       const navKey = { module: 'home', lesson: 'home', mission: 'home' }[out.route.view] || out.route.view;
       doc.querySelectorAll('[data-nav]').forEach(function (a) { a.setAttribute('aria-current', a.getAttribute('data-nav') === navKey ? 'page' : 'false'); });

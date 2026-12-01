@@ -31,6 +31,13 @@ s2\judge.py); the B3 probe's S2 check now needs the sign-in form served over HTT
 race, the lookalike does answer on 443; run G, range\captures\s716-run-2026-12-01.txt); range-start, README-release.txt and the
 page say about 5 to 11 minutes for a first build; test_all.py --part 1 and --part 2 for the device shell's 180 s cap (all checks
 kept); Module B's NIST SP 800-82r4 fact re-checked. Release 2 is older than these changes (no new release without Owner's yes).
+S7-17 (December 1, 2026): HUMAN RUN 1 RECORDED, an author run, not blind: Owner (no outside tester will ever run it, his word in
+chat) started the core range from a copy of Release 2 on his own PC, got a ticket in about 2 minutes (warm path: a saved base
+system), and stopped at the start of the ticket, not past the prerequisites; nothing handed in. Proven by it: a human starts the range
+from the page without an administrator shell. Not proven: working a ticket, hand-in, judge, self-mark, must-find and debrief
+fairness, time per ticket, a cold build, another PC. Owner's choices after it: range-handin.ps1 -Abandon (built, one scripted run);
+the page's stop line, "Where to start" section and reworded Limits line; a Copy button on every code block in the app; the
+advisory report checker waits for its own chat. Release 2 is older than these changes. The range is NOT PROVEN (9.6).
 Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
 one optional Windows and Active Directory scenario runs on the VirtualBox lab.
 
@@ -509,6 +516,13 @@ This section replaces the facilitator in section 0, section 3's FACILITATOR CHEC
   course or key folder; what their PC needs; the one-page tester sheet; the run folder and sheet come back to the key folder,
   runs\human-1). It replaces the key README's HUMAN DRY RUN PLAN (a REPLACED line there). NOT RUN.
 - S7-16, December 1, 2026: no runs\human-1 in the key folder and no sheet: still NOT RUN; the range is NOT PROVEN.
+- S7-17, December 1, 2026: Owner says no outside tester will ever run the range; he is the only one. HUMAN RUN 1 is his own author
+  run (not blind: he has read this file), PHASE4-LOG "STEP P5-S7-17 1": started from a copy of Release 2, ticket in about 2
+  minutes on the warm path, stopped at the start of the ticket (not past the prerequisites), torn down with no answer shown, nothing
+  handed in. So the tester plan's blind run will not happen; the range stays NOT PROVEN for working a ticket, hand-in, the judge
+  against a human, self-mark, must-find and debrief fairness, time per ticket and a cold build. The page now says scripted runs only
+  plus this one run (Owner's yes). What would still prove it: the author's own run once he has finished Missions 3 to 6, recorded as an
+  author run; the advisory report checker (its own chat) cross-checks the self-mark.
 
 9.7 WHAT CHANGES ELSEWHERE (to build; each course change needs review and Owner's yes)
 - The learner page 02_Capstones\07_Unscripted_Range.md is rewritten for self-serve: "Who runs what" becomes the two commands; rules 6

@@ -13,9 +13,9 @@
   "04_Lab_Toolkit/README.md": "e106df0698b29ffeb4aad1b210ea5db145a7669abe2e257e56172fdc8bc92f65",
   "05_Reference_Library/03_Curated_Sources.md": "e5cc6cdb6a9fec0f98693301ca65c7eae46e8a604d7c86b0135d39e04fc3b17a",
   "05_Reference_Library/06_Downloads_and_Templates.md": "bb4a5d3f7f23c0884072b7dcfe8b7c33f06334824736fcc69f337fd1bea93198",
-  "07_App/academy-data.js": "ef2dfa77a3b23e230f0734eb36822bf0179f38ab7c91909d84e021036f91449f",
+  "07_App/academy-data.js": "2401f9a377623e0fb697c7e50087881b468f6d138d1929335a02b4c075c99869",
   "07_App/assets/northstar.ico": "beb843fdf84a68e00f0cf6cb4d85c53d2ad976b0c5457ecdcf45a75673583a42",
-  "07_App/Verification/Content_Source_Hashes.json": "f805a3a4c5023fbf7ead00ac052f97e91f220c0f58ea42b6ac22936994378653",
+  "07_App/Verification/Content_Source_Hashes.json": "13b26db7c8688cb7e06a08a8dc99beb9d65a448fadfbb844afa88cd798802696",
   "05_Reference_Library/Lab_Setup/00_Shared_Setup.md": "8d9fa4576a88b45ae2f1f2d0c043666bf782aa973be1bbe7b5eb74d64836e1d0",
   "05_Reference_Library/Lab_Setup/01_vmware.md": "fe6c975a7026c02ad83a8e9e73bab6fa310ac1d382090ede40b6aedfad6ad5d5",
   "05_Reference_Library/Lab_Setup/02_virtualbox.md": "291a2ef8f06f81c6393eed83ac85f9364c74febd35d627d64b586f3f2578f1f6",
@@ -356,8 +356,8 @@
   "08_Lessons/27_Governance_risk_and_compliance/27-07_defense-compliance.md": "af8e247010c9a71ad99098602c280f177ca46e8eb8ec99d9e9b62a9224c51cc5",
   "08_Lessons/B_Specialist_environments/B-06_fab-security.md": "45f45b61ccbf78d00c9a809129edccb3c2038a54374cfd4810cc25596d5a6769",
   "07_App/course-v3.js": "205e1f880478ea4f94abe8c63282c318eddf097176cd2125a2c23160b570f019",
-  "07_App/app.js": "df2b046bee682d151bc3eb9ff50e5b8c28d6e99f8cd3b5bca0f7483cce4cd11b",
-  "07_App/app.css": "79c6bfbf89cbd08808553b3eec6ee1f5c1214ed17d4b727b77a884a475ca1dfe",
+  "07_App/app.js": "d538d985339e061a28bdbf27a90411a99ac251276c1737b4b0d9f50240b20091",
+  "07_App/app.css": "a7ef4219fd1fcde7ee10302042a1c1927de0b1c52244e853fde848df586350f1",
   "06_My_Work/01_Security_orientation/00_HAND_IN_HERE.txt": "ac1f76e3b83b087a1a122e89263cb72e747edc34d6a55c381176c0e0e6e13e85",
   "06_My_Work/02_How_computers_work/00_HAND_IN_HERE.txt": "552c8cfd1ce451f75483e56f9b69be20be62f58053e0b75a0c684d989c65bb8c",
   "06_My_Work/03_Linux_fundamentals/00_HAND_IN_HERE.txt": "be2a105095b430cbfde59cab9106a23f89635382b3232723852a4441614cd83c",
@@ -600,5 +600,5 @@
   "08_Lessons/00_IT_support_fundamentals/00-06_help-desk-network.md": "745920e999a20fbab846e1f85a7b51ad34a1caa1dde5dcc862df771b346d223f",
   "08_Lessons/12_Threats_attacks_and_threat_modeling/12-10_threat-actors-and-vectors.md": "ad99f1fe757716f41f40b46ece7a35fa86a80305f23dae54809f06cf895ae67f",
   "08_Lessons/27_Governance_risk_and_compliance/27-08_security-awareness-programs.md": "d3d8280c84db733553c6845ef54f89afb40493f309d9fec79355defa96bd2bb5",
-  "02_Capstones/07_Unscripted_Range.md": "4631dffc9c623de46c0f15d65c4a827beae5c082471b0154a6bf9344374070e5"
+  "02_Capstones/07_Unscripted_Range.md": "7f978269db95752982de011faf4863cdd262491d9670ddc49c7853e23ce04110"
 }

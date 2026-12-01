@@ -61,6 +61,17 @@ vc.on('error', e => errs.push('console.error: ' + e));
   R.push(['lesson notes saved as you type', JSON.parse(w.localStorage.getItem('northstar-progress-v4')).lessons['cia-and-risk'].notes === 'note typed in jsdom']);
   await go('#portfolio'); R.push(['portfolio', /Capstones/.test(txt()) && d.querySelectorAll('#content .doclist li').length === 8]);   // S7-7: 8 pages in 02_Capstones (07_Unscripted_Range.md added)
   await go('#nonsense/x'); R.push(['not found page', /Page not found/.test(txt())]);
+  // S7-17: the Copy button on code blocks, on the range page (it has a template and commands)
+  await go('#portfolio');
+  const rangeLink = [...d.querySelectorAll('#content .doclist a')].find(a => /Northstar range/.test(a.textContent));
+  if (rangeLink) { rangeLink.click(); await new Promise(r => setTimeout(r, 30)); }
+  const pres = [...d.querySelectorAll('#content pre')];
+  R.push(['S7-17 every code block has its own Copy button beside it', pres.length >= 4 && pres.every(p => p.parentNode.classList.contains('copy-wrap') && p.parentNode.querySelector(':scope > button.copy-btn')) && !d.querySelector('#content pre button')]);
+  let copied = null;
+  Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: t => { copied = t; return Promise.resolve(); } } });
+  const lastPre = pres[pres.length - 1];
+  if (lastPre) { lastPre.parentNode.querySelector('button.copy-btn').click(); await new Promise(r => setTimeout(r, 30)); }
+  R.push(['S7-17 Copy puts exactly the block text on the clipboard, not the button label', !!lastPre && copied === lastPre.textContent.replace(/\n$/, '') && !/^Copy|Copied/.test(copied) && /Copied to the clipboard/.test(d.getElementById('status').textContent)]);
   // S4: section checks, Try it boxes and the module test through the real page
   const NA = w.NorthstarApp, CI = NA.buildIndex(w.eval('COURSE_V3'), w.eval('ACADEMY'));
   const formOf = id => [...d.querySelectorAll('form[data-quiz]')].find(f => f.getAttribute('data-quiz') === id);

@@ -1,6 +1,6 @@
 NORTHSTAR SELF-SERVE RANGE (range\ in a release; Phase 5 step 7, build B8, November 30, 2026; updated December 1, 2026)
 
-STATUS: NOT PROVEN. No learner has worked a ticket on this range yet.
+STATUS: NOT PROVEN. Tested by scripted runs only; the one human run (the author, December 1, 2026) stopped at the start of the ticket.
 
 THE GUIDE: the learner page 02_Capstones\07_Unscripted_Range.md (in the app: Portfolio, Capstones). It has the rules, what
 you need, the self-mark, the optional Windows ticket, the limits and the hand-in template. Read it before range-start.
@@ -27,5 +27,7 @@ and network to archive.ubuntu.com; the first build takes about 5 to 11 minutes, 
   powershell -ExecutionPolicy Bypass -File range-start.ps1 -DistroImage <Ubuntu 24.04 .wsl image> 2> range-start-err.txt
   ... work the ticket inside the range as user learner, fill in the hand-in report ...
   powershell -ExecutionPolicy Bypass -File range-handin.ps1 -Report <your filled report> 2> range-handin-err.txt
+To give up an open run without handing in (nothing about the answer is shown; the run can never be handed in):
+  powershell -ExecutionPolicy Bypass -File range-handin.ps1 -Abandon 2> range-handin-err.txt
 Keep the PC on and never run "wsl --shutdown" while a run is open: the range lives in the running distro.
 Your runs (ticket, report lock, verdict, marks) stay in %LOCALAPPDATA%\Northstar-range\runs, outside the course.

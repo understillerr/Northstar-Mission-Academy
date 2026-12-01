@@ -12,12 +12,18 @@
 # Windows (Python), DC01 started again first if its hour ran out (Owner's answer), and at the end DC01 back on the snapshot it
 # was on before range-start. The lock, the order of what is shown and the self-mark are the same as for S1 to S4.
 # -Marks: one value for every must-find item (1, 0.5 or 0) or a comma list, instead of asking (scripted runs).
+# -Abandon (S7-17, Owner's choice after human run 1): end the open run WITHOUT a report and WITHOUT showing anything about the
+# answer: no lock, no judge, no must-find, no debrief, no scenario name. It tears the range down as a hand-in does (for S5: DC01
+# powered off and back on its snapshot) and writes handin.txt as ABANDONED, so the run cannot be handed in later. It reads no
+# pack member, no key file and not history.json. history.json still lists the run (range-start wrote it), so the next run's
+# pick still avoids this scenario, as after any run.
 param(
   [string]$Report = '',
   [string]$KeySource = '',
   [string]$StateDir = "$env:LOCALAPPDATA\Northstar-range",
   [string]$Marks = '',
   [switch]$KeepRange,
+  [switch]$Abandon,
   [string]$VBoxManage = 'C:\Program Files\Oracle\VirtualBox\VBoxManage.exe',
   [string]$Python = 'python'
 )
@@ -42,7 +48,7 @@ function Read-Key($path) {
 $PackKey = 'northstar-range-pack-v1-encoding-not-secret'
 $Pack = Join-Path $Here 'pack.nsk'
 $UsePack = Test-Path -LiteralPath $Pack -PathType Leaf
-if (-not $UsePack -and -not $KeySource) { throw "no pack.nsk beside this script and no -KeySource given: run it from a release, or pass -KeySource <key folder>" }
+if (-not $UsePack -and -not $KeySource -and -not $Abandon) { throw "no pack.nsk beside this script and no -KeySource given: run it from a release, or pass -KeySource <key folder>" }
 $Course = if ($UsePack) { Split-Path $Here -Parent } else { (Resolve-Path (Join-Path $Here '..\..\..\..')).Path }
 function Read-Pack([string]$name) {   # one member, decoded: XOR with $PackKey, then raw deflate
   Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
@@ -72,7 +78,7 @@ $OpenFile = Join-Path $StateDir 'open-run.json'
 if (-not (Test-Path $OpenFile)) { throw "no open run ($OpenFile): start one with range-start.ps1" }
 $open = Get-Content $OpenFile -Raw | ConvertFrom-Json
 $Run = $open.run
-if (-not $open.handed_utc) { throw "the open run never handed out a ticket ($Run)" }
+if (-not $open.handed_utc -and -not $Abandon) { throw "the open run never handed out a ticket ($Run)" }
 $HandinFile = Join-Path $Run 'handin.txt'
 if (Test-Path $HandinFile) { throw "this run is already handed in ($HandinFile)" }
 $LogFile = Join-Path $Run 'range-handin.txt'
@@ -99,6 +105,48 @@ function Wsl-Script([string]$Text, [string]$ArgLine = '', [string]$Out = '') {
   if ($rc -ne 0) { return $rc }
   return (Wsl-Exec "bash /tmp/ns-step-$id.sh $ArgLine" '' $Out)
 
+}
+
+# (0) -Abandon (S7-17): end the run with nothing about the answer shown; the teardown is the same as section (6) below.
+if ($Abandon) {
+  $ErrorActionPreference = 'Continue'
+  $t0 = Get-Date
+  Log 'ABANDON requested: no report, nothing about the answer shown'
+  [IO.File]::WriteAllText($HandinFile, ("ABANDONED at {0}: no report locked; no judge, must-find, debrief or scenario shown`n" -f (Utc)), $Utf8)
+  if ([string]$open.kind -eq 's5') {
+    $Vm = [string]$open.vm
+    if (-not $Vm -or -not $open.return_snapshot -or -not (Test-Path -LiteralPath $VBoxManage -PathType Leaf)) { Say "STOP: open-run.json names no VM or snapshot, or VBoxManage is missing: put $Vm back yourself, then delete $OpenFile"; exit 2 }
+    $run1 = @(& $VBoxManage list runningvms 2>&1 | ForEach-Object { "$_" })
+    if (@($run1 | Where-Object { $_ -match ('^"' + [regex]::Escape($Vm) + '" ') }).Count -gt 0) { & $VBoxManage controlvm $Vm poweroff 2>&1 | Out-Null; Start-Sleep -Seconds 5 }
+    & $VBoxManage snapshot $Vm restore ([string]$open.return_snapshot) 2>&1 | Out-Null; $rex = $LASTEXITCODE
+    $run2 = @(& $VBoxManage list runningvms 2>&1 | ForEach-Object { "$_" })
+    $still = @($run2 | Where-Object { $_ -match ('^"' + [regex]::Escape($Vm) + '" ') }).Count -gt 0
+    $td = "TEARDOWN: $Vm powered off; restored to $($open.return_snapshot) (exit $rex); $Vm running $(if ($still) {'YES'} else {'no'})"
+    Add-Content -Encoding utf8 -Path $HandinFile -Value $td; Log $td; Say $td
+    Remove-Item $OpenFile -Force; Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
+    Say ("Run abandoned in {0} s. Nothing about the answer was shown. Your run folder: {1}" -f [int]((Get-Date) - $t0).TotalSeconds, $Run)
+    if ($rex -ne 0 -or $still) { exit 2 }
+    exit 0
+  }
+  $rc = 0; $insideTxt = 'TEARDOWN INSIDE: NO DISTRO'
+  $have = @(wsl.exe -l -q 2>$null | ForEach-Object { ($_ -replace "`0", '').Trim() }) -contains $Distro
+  if ($have) {
+    $rc = Wsl-Script ([IO.File]::ReadAllText((Join-Path $Here 'range-down.sh'))) '' (Join-Path $Run 'range-down.txt')
+    $inside = (Select-String -Path (Join-Path $Run 'range-down.txt') -Pattern 'TEARDOWN INSIDE: [A-Z ]+' -ErrorAction SilentlyContinue | Select-Object -First 1)
+    $insideTxt = if ($inside) { $inside.Matches[0].Value } else { 'TEARDOWN INSIDE: NO LINE' }
+  }
+  Log "range-down exit $rc; $insideTxt"
+  if ($open.keepalive_pid) { Stop-Process -Id ([int]$open.keepalive_pid) -Force -ErrorAction SilentlyContinue }
+  if ($have) { wsl.exe --terminate $Distro 2>&1 | Out-Null; $o = wsl.exe --unregister $Distro 2>&1; Log "unregister exit $LASTEXITCODE" }
+  (wsl.exe -l -v) | Out-File -Encoding utf8 (Join-Path $Run 'wsl-after.txt')
+  $same = (Test-Path (Join-Path $Run 'wsl-before.txt')) -and ((Get-Content (Join-Path $Run 'wsl-before.txt') -Raw) -eq (Get-Content (Join-Path $Run 'wsl-after.txt') -Raw))
+  $disk = Test-Path (Join-Path $StateDir 'disk')
+  $td = "TEARDOWN: $insideTxt; keep-alive stopped; distro unregistered; disk folder left $disk; WSL LIST $(if ($same) {'IDENTICAL'} else {'DIFFERS'}) to the one before range-start"
+  Add-Content -Encoding utf8 -Path $HandinFile -Value $td; Log $td; Say $td
+  Remove-Item $OpenFile -Force; Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
+  Say ("Run abandoned in {0} s. Nothing about the answer was shown. Your run folder: {1}" -f [int]((Get-Date) - $t0).TotalSeconds, $Run)
+  if (($have -and $insideTxt -ne 'TEARDOWN INSIDE: CLEAN') -or -not $same -or $disk) { exit 2 }
+  exit 0
 }
 
 # (1) the report: present, and more than the blank template
