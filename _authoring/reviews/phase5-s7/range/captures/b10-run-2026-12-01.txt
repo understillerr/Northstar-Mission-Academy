@@ -1,0 +1,24 @@
+NORTHSTAR RANGE, BUILD B10 (chat S7-14, December 1, 2026): the learner page's commands run once from a fixture release
+(northstar-lab\s7-14\release, built by build.py --release with the pack). Results only: no scenario, seed, ticket text, must-find or
+debrief line. Drivers northstar-lab\s7-14\driverA.ps1 and driverB.ps1; full logs in the key folder's runs\b10. Times UTC.
+NOTE: run A's line about -File without -ExecutionPolicy Bypass is INVALID (the driver's own Bypass reaches its child through
+PSExecutionPolicyPreference). Redone from cmd with that variable cleared (about 09:38Z, Desktop Commander): effective policy Restricted,
+exit 1, empty stdout, stderr names the execution policy, no history written.
+NOTE: run A ends NOT AS EXPECTED only because of that invalid line; its decoy BROKEN is a judge finding (PHASE4-LOG STEP P5-S7-14 2).
+
+2026-12-01T09:26:40Z run A: start; release page md5 4f4a537c664e18cee082b40775809e6a
+2026-12-01T09:26:41Z run A: -File without -ExecutionPolicy Bypass: exit 0, stdout 12 bytes, stderr names the execution policy False, history written True
+2026-12-01T09:37:30Z run A: range-start exit 0 in 649 s (no saved OS tree: built from the mirror True); 'Ticket ready' True; hand-over UTC line True; answers from the pack True; stderr 0 bytes
+2026-12-01T09:37:30Z run A: second range-start while the run is open: exit 1, says 'a run is open' True
+2026-12-01T09:37:37Z run A: in the range as learner: 'sudo ip netns exec ws ip address' exit 0 (a 10.20.30 address True); 'sudo systemd-run -M portal ...' exit 0 (prints portal True); ticket.txt True; user learner; drvfs mounts 0; entries under /mnt 4; CMD-FAILED; range-snapshot.sh: SNAP-EXIT=0 1
+2026-12-01T09:37:38Z run A: hand-in with no report file: exit 1; with the blank template (30 lines): exit 1, says it adds nothing True; lock written False
+2026-12-01T09:37:49Z run A: range-handin exit 0 in 11 s; lock line first True; printed report hash equals the report's True; copy kept as handed in True; the three header values printed True/True/True
+2026-12-01T09:37:49Z run A: shown in order lock, JUDGE, MUST-FIND, DEBRIEF, SELF-MARK, SCENARIO True; judge fault PRESENT, decoy BROKEN; part 4 line says 'scores 0' True; SCORE: 5 of 6; score in handin.txt True
+2026-12-01T09:37:49Z run A: TEARDOWN: TEARDOWN INSIDE: CLEAN; keep-alive stopped; distro unregistered; disk folder left False; WSL LIST IDENTICAL to the one before range-start; northstar-lab still listed False; open-run.json left False
+2026-12-01T09:37:49Z run A: NOT AS EXPECTED; total 670 s
+2026-12-01T09:39:20Z run B: range-start -Windows without -PwFile: exit 1, says why True, run folder made False
+2026-12-01T09:39:21Z run B: -PickOnly -Windows -PwFile, 40 picks: exit 0; 40 picks; the Windows ticket picked 8 times; same scenario twice in a row 0 times
+2026-12-01T09:45:41Z run B: range-start -Windows -PwFile exit 0 in 380 s; says about 6 minutes True; 'Ticket ready' True; sign-in line NSLAB\Administrator True; minutes left printed 53; start-again line True; password file path in output or log False; AD snapshot at hand-over in the run folder True; DC01 running True
+2026-12-01T09:46:02Z run B: range-handin exit 0 in 21 s; lock line first True; printed report hash equals the report's True; state bundle line names ad-handin.txt True; judge fault PRESENT, decoy INTACT; part 4 'scores 0' True; SCORE: 5 of 5
+2026-12-01T09:46:02Z run B: TEARDOWN: NSLAB-DC01 powered off; restored to p5s6-3-before-lab (exit 0); snapshot list EQUAL to the one before range-start; NSLAB-DC01 running no; DC01 at the end on p5s6-3-before-lab, snapshot list EQUAL to the driver's start, running False
+2026-12-01T09:46:02Z run B: AS EXPECTED; total 404 s

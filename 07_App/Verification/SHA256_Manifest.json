@@ -13,9 +13,9 @@
   "04_Lab_Toolkit/README.md": "e106df0698b29ffeb4aad1b210ea5db145a7669abe2e257e56172fdc8bc92f65",
   "05_Reference_Library/03_Curated_Sources.md": "e5cc6cdb6a9fec0f98693301ca65c7eae46e8a604d7c86b0135d39e04fc3b17a",
   "05_Reference_Library/06_Downloads_and_Templates.md": "bb4a5d3f7f23c0884072b7dcfe8b7c33f06334824736fcc69f337fd1bea93198",
-  "07_App/academy-data.js": "a661a5c7f01f34c8a56e7a0ee8c756ea7edaab3d216d192103875f7fc9756a61",
+  "07_App/academy-data.js": "d2bf0c29c02fb1dbc3b28fa99a24b2e2c32d5f0e70f994e88ca55627af5c500f",
   "07_App/assets/northstar.ico": "beb843fdf84a68e00f0cf6cb4d85c53d2ad976b0c5457ecdcf45a75673583a42",
-  "07_App/Verification/Content_Source_Hashes.json": "772d07772e0c06d506fae938f407d1f1cf878522a38ffe4d1d3271ad3e81dc27",
+  "07_App/Verification/Content_Source_Hashes.json": "491f806d15af82b652dba16a82e99882f98a96d98a1255bcaf00b6a755b54c0c",
   "05_Reference_Library/Lab_Setup/00_Shared_Setup.md": "8d9fa4576a88b45ae2f1f2d0c043666bf782aa973be1bbe7b5eb74d64836e1d0",
   "05_Reference_Library/Lab_Setup/01_vmware.md": "fe6c975a7026c02ad83a8e9e73bab6fa310ac1d382090ede40b6aedfad6ad5d5",
   "05_Reference_Library/Lab_Setup/02_virtualbox.md": "291a2ef8f06f81c6393eed83ac85f9364c74febd35d627d64b586f3f2578f1f6",
@@ -600,5 +600,5 @@
   "08_Lessons/00_IT_support_fundamentals/00-06_help-desk-network.md": "745920e999a20fbab846e1f85a7b51ad34a1caa1dde5dcc862df771b346d223f",
   "08_Lessons/12_Threats_attacks_and_threat_modeling/12-10_threat-actors-and-vectors.md": "ad99f1fe757716f41f40b46ece7a35fa86a80305f23dae54809f06cf895ae67f",
   "08_Lessons/27_Governance_risk_and_compliance/27-08_security-awareness-programs.md": "d3d8280c84db733553c6845ef54f89afb40493f309d9fec79355defa96bd2bb5",
-  "02_Capstones/07_Unscripted_Range.md": "30b2e3829d2b525ae034741b9ab5c9394bef2fd86dbfce0276f5e1d2e3df1f1e"
+  "02_Capstones/07_Unscripted_Range.md": "b436035793856d77be2a8421882ad96e38a61b28a4b550a537826b8a9bdce70a"
 }

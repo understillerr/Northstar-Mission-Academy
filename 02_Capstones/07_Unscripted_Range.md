@@ -4,25 +4,50 @@ Prerequisites: the whole course. The range comes after Module 28, like the capst
 
 Everything here is something an earlier Mission taught you. Nothing tells you which one.
 
-You get three things: a ticket of one or two sentences, a running copy of Northstar's network with a problem in it, and the hand-in template at the end of this page. There is no checker you can run, no hint, and no score in the app; the app shows this page and nothing else about the range. You investigate, fix, prove the fix, and hand in a report and a state bundle. A facilitator marks both against an answer you never see.
+You run the range yourself, with no facilitator. One command builds a running copy of Northstar's network, puts one problem into it, picks your ticket at random and hands it to you: one or two sentences and nothing else. There is no checker you can run while you work, no hint, and no score in the app; the app shows this page and nothing else about the range. You investigate, fix, prove the fix and write a report from the hand-in template at the end of this page. A second command locks your report, takes the range's state, and only then shows you how you did and asks you to mark yourself.
 
-## Who runs what
+## The two commands
 
-The range needs a facilitator: someone who sets it up, puts one problem into it, hands you the ticket, and marks what you hand in. The facilitator keeps the injectors, the tickets and the marking key outside the course folder.
+The range ships in a release, in the `range` folder beside `02_Capstones`. That folder holds the two launcher scripts, the scripts the range runs inside, and `pack.nsk`, the answers. The full course folder has the scripts under `_authoring\reviews\phase5-s7\range` but not the answers: run the range from a release.
 
-- The range scripts are in the full course folder under `_authoring\reviews\phase5-s7\range`. A release folder does not contain them, so a learner working from a release gets the range from the facilitator.
-- The core range runs in one throwaway WSL2 Ubuntu distro made only for it. The facilitator builds the network, adds its history and the problem, makes you a normal account with sudo, and hands it over. Work as that account, not as root, and use sudo where you need it.
-- When you have handed in, the facilitator takes the range down and removes the distro.
+You need Windows with WSL2 (the range was built and tested on Windows 11), network to the Ubuntu mirror (`archive.ubuntu.com`) while the range builds, and the Ubuntu 24.04 WSL image `ubuntu-24.04.5-wsl-amd64.wsl` from `releases.ubuntu.com/noble/`. Open PowerShell in the release's `range` folder.
+
+```
+# Start a run: build the range, pick a ticket at random, print it and open a terminal in the range
+powershell -ExecutionPolicy Bypass -File range-start.ps1 -DistroImage C:\path\to\ubuntu-24.04.5-wsl-amd64.wsl 2> range-start-err.txt
+```
+
+```
+# Hand in: lock your report, take the range's state, then show the verdict, the must-find list, the debrief and the self-mark sheet
+powershell -ExecutionPolicy Bypass -File range-handin.ps1 -Report C:\path\to\your-report.md 2> range-handin-err.txt
+```
+
+- Type both lines as shown. Where PowerShell's execution policy blocks scripts (Restricted, as on the PC the range was built on, where no policy is set), a script started with `-File` alone does not run at all. `-ExecutionPolicy Bypass` lets this one command run without changing your policy, and `2>` puts any error into a file you can read when a command stops.
+- `range-start.ps1` says it takes about 3 to 5 minutes; that is with a saved copy of the base system. Your PC has none, so it builds one from the mirror first: in the test run that took about 11 minutes in all. It builds a throwaway WSL distro named `northstar-lab`, prints the ticket and the time it handed the range to you in UTC (write that into your report's header), and opens a terminal in the range as user `learner`. The ticket is also in `ticket.txt` in that account's home folder. Work as `learner`, not as root, and use sudo where you need it.
+- Keep the PC on and do not run `wsl --shutdown` while a run is open: the range lives in the running distro, and the launcher holds it up with a hidden session until you hand in.
+- `range-handin.ps1` refuses a report that is missing or still the blank template. After a core ticket it removes the distro and checks that WSL's list of distros is back to what it was before `range-start`.
+- Each run keeps a folder under `%LOCALAPPDATA%\Northstar-range\runs`, outside the course: the ticket, the hand-over time, a copy of your report as handed in, the lock, the state bundle, the verdict and your marks. That folder stays after hand-in, for your portfolio.
 
 ## Rules
 
-1. Work only on the range's hosts.
+1. Work only on the range's hosts (for the Windows ticket, on DC01).
 2. Some things in the range look wrong and are normal, documented and needed by the business. Find out before you change anything. Breaking something the business needs costs marks.
 3. A finding counts only with its evidence attached: the log line, the command and its output, the file. A right answer with no evidence is a lucky guess and gets half.
-4. Two learners can get different versions of the same ticket. Your write-up is your own.
+4. Two runs can get different versions of the same problem, and the launcher never gives you the scenario of your last run twice in a row. Your write-up is your own.
 5. Every time in your report is UTC.
-6. Do not take the range down, rebuild it or roll it back. Your state bundle has to show the range as you left it.
+6. One run at a time. `range-start` refuses while a run is open or a distro named `northstar-lab` exists: hand the open run in first. Do not take the range down, rebuild it or roll it back while you work; hand-in takes the state as you left it.
 7. You do not get the range's own acceptance test while you work a ticket. Proving that nothing broke is part of your job (hand-in part 5).
+8. Write the whole report before you hand in. Hand-in records your report's SHA-256 and the UTC time, and keeps a copy, before it shows anything about the answer. That lock lets you show later that your report came first.
+9. Honor system. The answers ship with the release and nothing on your PC can hide them from you: do not open `pack.nsk`, `history.json` or a run folder's `key` folder, and do not read the range's design notes in the full course folder.
+
+## After hand-in: the self-mark
+
+`range-handin.ps1` shows, in this order: the judge's three lines (the fault gone or still present, the decoy intact or broken, anything else changed), the must-find list for your ticket, a short debrief, the self-mark sheet, and last the name of the scenario and its version.
+
+- Mark each must-find item against your own report: 1 if you found it and your report shows the evidence, 0.5 if you found it without evidence, 0 if you missed it. The script asks item by item.
+- The judge's lines are not yours to mark. A broken decoy takes one item off your score. With the fault still present, the judge cannot always check the decoy and may call it broken too.
+- With the fault still present, the sheet says part 4 (the fix) scores 0. Your score counts the must-find items only, so a fix that did not hold shows beside the score, not in it.
+- The score, the marks and the judge's lines go into the run's `handin.txt` beside the lock. It is your own mark: the app shows nothing.
 
 ## The network
 
@@ -52,32 +77,46 @@ sudo systemd-run -M portal --wait -q -P hostname
 
 The network has a past. The config repo on `adm` holds about ten weeks of commits and a change register, and `logs` holds about three weeks of earlier log lines. That history is written by a script and is invented lab data: each archive file's first line says so, and it is thinner than a real network's (the same daily shape every weekday).
 
-## The optional Windows domain problem
+Inside the range the Windows drives are not mounted and Windows programs do not run. That stops accidents, not you: see Limits.
 
-One problem runs on the course's Active Directory lab instead of the WSL network. You need VirtualBox and the lab's domain controller DC01 (domain `ad.lab.test`, 192.168.56.10 on the host-only network), and about 4 GB of memory while DC01 runs. It is not connected to the WSL network: it shares the story, not the cable. Without that lab, skip it; the core range stands alone.
+## The optional Windows ticket
 
-- Before handing over, the facilitator restores DC01 to its clean snapshot and runs the range's audit baseline. That baseline is a lab setting the range adds; Modules 7 and 11 did not configure it. It turns on Directory Service Changes auditing, adds audit entries on OU Lab, adds some groups and an account (each documented in its description and info fields), resets the passwords of jlee, kpatel and the new account, and makes a few minutes of normal Kerberos ticket traffic. Those events are in the Security log before you start, and they are the range's own.
+One problem runs on the course's Active Directory lab instead of the WSL network. It is not connected to the WSL network: it shares the story, not the cable. Without that lab, skip it; the core range stands alone.
+
+- It needs VirtualBox with the lab's domain controller `NSLAB-DC01` (domain `ad.lab.test`, 192.168.56.10 on the host-only network) and its snapshot `g10-domain-ready-2026-11-15`, Python for Windows (the hand-in judges this ticket on Windows), about 4 GB of memory while DC01 runs, and a password file: a text file you write yourself holding the password of DC01's built-in Administrator on one line. The scripts hand that file to VirtualBox and never print it.
+- Start the run with two more options. The Windows ticket then joins the random pick beside the core problems. If anything it needs is missing, `range-start` refuses and says which.
+
+```
+# Start a run that may pick the Windows ticket (keep -DistroImage: the pick may still be a core problem)
+powershell -ExecutionPolicy Bypass -File range-start.ps1 -Windows -PwFile C:\path\to\dc01-admin.pw -DistroImage C:\path\to\ubuntu-24.04.5-wsl-amd64.wsl 2> range-start-err.txt
+```
+
+- If the pick is the Windows ticket, preparing takes about 6 minutes: DC01 goes back to that snapshot, starts in its own window, gets the range's audit baseline, then the problem. Sign in there as `NSLAB\Administrator`. The ticket names DC01, so for this one you know which problem you got.
+- DC01 is an expired evaluation: it shuts itself down about an hour after it starts. The launcher prints the minutes left. If DC01 shuts down before you are done, start it again in VirtualBox (Start, not a snapshot restore): your work is kept and the hour starts again. Hand-in starts it again itself if it is off.
+- At the end of hand-in DC01 is powered off and put back on the snapshot it was on before `range-start`, so your changes there are gone; the AD snapshot in your run folder keeps the record.
+- The audit baseline is a lab setting the range adds; Modules 7 and 11 did not configure it. It turns on Directory Service Changes auditing, adds audit entries on OU Lab, adds some groups and an account (each documented in its description and info fields), resets the passwords of jlee, kpatel and the new account, and makes a few minutes of normal Kerberos ticket traffic. Those events are in the Security log before you start, and they are the range's own.
 - The domain's normal history is minutes, not weeks. DC01's log cannot be backdated: it still holds the lab's November 15 events, then a gap.
 - The normal ticket traffic is made on DC01 itself, so its events show the client address `::1`. There is no workstation in this story.
-- The facilitator gives you a way to sign in to DC01 that can read the Security log and change AD, and keeps that sign-in afterwards.
 
 ## The state bundle
 
-The state bundle shows the range as you left it. It judges nothing: it cannot tell you whether you fixed anything.
+The state bundle shows the range as you left it. It judges nothing: it cannot tell you whether you fixed anything. Hand-in takes it for you and records its SHA-256 in the lock.
 
-- `range-snapshot.sh`: the facilitator puts it in your home folder. Run it as your own account, not as root, with `bash range-snapshot.sh`, after your proof and as your last step. It writes `range-snapshot-<UTC time>.tar.gz` to your home folder (or to a folder you name after the script), with a `SHA256SUMS` file inside and the archive's own SHA-256 in a `.sha256` file beside it. It collects listed state from every host: rulesets, the DNS zone, DHCP leases, unit files, owners and modes of listed paths, every `authorized_keys` file, listening sockets, the config repo's log, and recent logs.
-- For the Windows domain problem, also `range-ad-snapshot.ps1`: it runs on DC01 as the built-in Administrator and prints the audit policy and every object in OU Lab with its owner, permissions and audit entries. It refuses without an elevated session, so that an unreadable audit list can't pass for "no auditing". The facilitator takes a copy at handover and another when you hand in; your hand-in names both and their SHA-256.
+- Core range: `range-snapshot.sh`, run as `learner`. It collects listed state from every host: rulesets, the DNS zone, DHCP leases, unit files, owners and modes of listed paths, every `authorized_keys` file, listening sockets, the config repo's log, and recent logs. A copy sits in your home folder in the range; running it yourself (`bash range-snapshot.sh`) is optional and changes nothing.
+- Windows ticket: `range-ad-snapshot.ps1`, run on DC01 as the built-in Administrator. It prints the audit policy and every object in OU Lab with its owner, permissions and audit entries, and refuses without an elevated session, so that an unreadable audit list can't pass for "no auditing". `range-start` takes one at hand-over and hand-in takes another; both stay in your run folder.
 
 ## Limits, said plainly
 
-- On your own machine you have root, so nothing put into the range can be hidden from you: you could compare it with the clean scripts. Done alone, the range is honest practice, not an exam. It is an assessment only when a facilitator sets the problem and keeps the answer.
-- The full course folder also holds the range's design notes, and they name the problems. A learner who has the full folder can find the answers there. For an assessed run, the learner gets only the range from the facilitator, not the full course folder.
-- How long one ticket takes a learner has not been measured: no learner has worked one yet.
+- The answers ship with the release. `pack.nsk` is encoded, not encrypted: the key is in plain sight in `range-start.ps1`, so anyone can decode it. It keeps the answers out of search, file previews and the app, nothing more. Your run folder and `history.json` also name the problem you got. Inside the range you have root, and root can mount the Windows drives again. Self-serve is honest practice, not an exam. The lock proves only that an honest learner wrote first.
+- The full course folder also holds the range's design notes, and they name every problem.
+- Not proven yet: no human has worked one ticket on this range, so how long a ticket takes, and whether the tickets, must-find lists and debriefs read fairly, has not been measured.
+- The Windows ticket needs VirtualBox, DC01 with its snapshot, Python for Windows, your password file and about 4 GB of memory.
+- Each problem comes in a few versions. Play often and you will meet one again.
 - In the build runs the core range used about 160 MB of memory above an idle WSL distro.
 
 ## Hand-in template
 
-Copy this block into a file of your own (for example a folder you make in `06_My_Work`) and fill it in. Keep this page's copy blank.
+Copy this block into a file of your own (for example a folder you make in `06_My_Work`) and fill it in. Keep this page's copy blank. Hand in the report with the last three header lines empty: `range-handin.ps1` prints those three values after it has locked the report. Note them beside the report, not in it, because changing the file afterwards changes its SHA-256 (the run folder keeps the copy you handed in).
 
 ```
 # Northstar range hand-in
@@ -86,8 +125,8 @@ Name:
 Ticket, word for word:
 Range handed to me at (UTC):
 Handed in at (UTC):
-State bundle: range-snapshot-<time>.tar.gz, SHA-256:
-Windows domain problem only: AD snapshot at handover, SHA-256:      at hand-in, SHA-256:
+State bundle (printed at hand-in), SHA-256:
+Report locked at hand-in, SHA-256:
 
 ## 1. What is wrong
 Two sentences a manager can read.

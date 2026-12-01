@@ -17,6 +17,9 @@ S7-13 (November 30 to December 1, 2026): B9 BUILT: S5 through the launcher (rang
 8 S5 seeds and 8 S5 debriefs in the key source, every seed dry-run by script, 8 of 8 as expected; one launcher run of S5 from a
 fixture release as expected, DC01's lost hour stood in for by a shutdown and restart (range\captures\b9-run-2026-12-01.txt). No
 release made. No human run.
+S7-14 (December 1, 2026): B10 BUILT: the learner page 02_Capstones\07_Unscripted_Range.md rewritten for self-serve, its review
+record restarted; every command on it run once from a fixture release (range\captures\b10-run-2026-12-01.txt); Owner read it and
+signed it off in chat (OWNER line), so it is no longer WITHDRAWN. No release made. No human run: the range is not proven.
 Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
 one optional Windows and Active Directory scenario runs on the VirtualBox lab.
 
@@ -552,6 +555,17 @@ This section replaces the facilitator in section 0, section 3's FACILITATOR CHEC
   mod 8 (who and which group by seed mod 4, the value by seed div 4 mod 2); seeds.json "s5" is 0 to 7, each once; debriefs
   s5-v0 to s5-v7, checked by script against each seed's B9 dry run. No score rule for a changed audit setting (9.5 names none).
 - B10: the learner page rewrite and Owner's read. Then the human run (9.6).
+  BUILT S7-14, December 1, 2026 (PHASE4-LOG "STEP P5-S7-14 0" to "FINISH"). The page now gives the two commands from the release's
+  range folder (-ExecutionPolicy Bypass, stderr to a file, -DistroImage for the Ubuntu .wsl image), the launcher rules (one run at a
+  time, the report lock, the honor system), the self-mark as range-handin.ps1 computes it, the optional Windows ticket and Limits;
+  the template header gains "Report locked at hand-in, SHA-256:" and "State bundle (printed at hand-in), SHA-256:" (the old AD
+  handover line is gone: range-start prints no AD hash), and the last three header values are left blank at hand-in because
+  range-handin prints them after the lock. As built, where it differs from 9.5: the SCORE counts must-find items only; a fault still
+  present shows "part 4 scores 0" beside it, not in it. FOUND, not fixed (judges and launcher are outside B10): (1) with the fault
+  left in place, one core ticket's judge also called its decoy BROKEN (its decoy check reads through what the fault changes); the
+  page warns in general terms. (2) range-start prints "about 3 to 5 minutes", true only with a saved OS tree; a learner's PC has
+  none and the run built from the mirror took 649 s; the page says about 11 minutes. (3) range\README-release.txt still says the
+  page is being rewritten (B10) and that the README is the only guide. Owner read the page in chat S7-14 and signed it off.
 
 9.9 WEAKER THAN IT LOOKS
 - Nothing in this section has run: the launcher, the pack, the pick and the debriefs are paper.
