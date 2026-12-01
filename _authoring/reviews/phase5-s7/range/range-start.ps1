@@ -358,7 +358,10 @@ try {
   foreach ($f in 'range-start.ps1', 'range-handin.ps1', 'range-up.sh', 'range-down.sh', 'range-history.py', 'range-snapshot.sh', 'pack.nsk') {
     $p = Join-Path $Here $f; if (Test-Path $p) { Log ("learner-side {0} sha256 {1}" -f $f, (Get-FileHash $p -Algorithm SHA256).Hash.Substring(0, 16).ToLower()) } }
   Log "picked (recorded in history.json once the ticket is out; not printed here)"
-  Say "Northstar range: building your range (about 3 to 5 minutes). Do not close this window."
+  # S7-15: the 3 to 5 minutes hold only with a saved base system (-Tree); without one range-up builds it from the Ubuntu mirror
+  # first (649 s in S7-14's run A on a learner-like setup, one measurement).
+  $mins = if ($Tree -and (Test-Path $Tree)) { 'about 3 to 5 minutes' } else { 'about 11 minutes: there is no saved base system, so it is built from the Ubuntu mirror first' }
+  Say "Northstar range: building your range ($mins). Do not close this window."
 
   # (2) import
   $t0 = Get-Date

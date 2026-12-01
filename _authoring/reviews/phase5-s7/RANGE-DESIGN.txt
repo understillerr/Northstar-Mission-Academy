@@ -20,6 +20,11 @@ release made. No human run.
 S7-14 (December 1, 2026): B10 BUILT: the learner page 02_Capstones\07_Unscripted_Range.md rewritten for self-serve, its review
 record restarted; every command on it run once from a fixture release (range\captures\b10-run-2026-12-01.txt); Owner read it and
 signed it off in chat (OWNER line), so it is no longer WITHDRAWN. No release made. No human run: the range is not proven.
+S7-15 (December 1, 2026): S7-14's three FOUND items fixed (Owner's answers): one core scenario's judge now reads its decoy from config
+while the fault is present (range-snapshot.sh keeps portal's web.py); range-start's build line depends on a saved base system;
+README-release.txt points to the page. Dry runs and one launcher run from Release 2 as expected (range\captures\s715-run-2026-12-01.txt).
+RELEASE 2 made (Owner's yes): Desktop\Northstar-release-2, manifest 2e009a6f5693, with range\ and the pack. The first human run is
+planned in _authoring\handoff\RANGE-TESTER-PLAN.txt (9.6) and NOT RUN: the range is not proven.
 Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
 one optional Windows and Active Directory scenario runs on the VirtualBox lab.
 
@@ -494,6 +499,9 @@ This section replaces the facilitator in section 0, section 3's FACILITATOR CHEC
   B: a classmate), working from a release. Owner can run it, but he has read this design and the variant names, so his run tests the
   launcher, not the range.
 - The range stays NOT PROVEN until a human has worked one ticket and the result is recorded.
+- PLANNED S7-15, December 1, 2026: _authoring\handoff\RANGE-TESTER-PLAN.txt (who, what they get: a zip of Release 2, never the
+  course or key folder; what their PC needs; the one-page tester sheet; the run folder and sheet come back to the key folder,
+  runs\human-1). It replaces the key README's HUMAN DRY RUN PLAN (a REPLACED line there). NOT RUN.
 
 9.7 WHAT CHANGES ELSEWHERE (to build; each course change needs review and Owner's yes)
 - The learner page 02_Capstones\07_Unscripted_Range.md is rewritten for self-serve: "Who runs what" becomes the two commands; rules 6
@@ -566,6 +574,12 @@ This section replaces the facilitator in section 0, section 3's FACILITATOR CHEC
   page warns in general terms. (2) range-start prints "about 3 to 5 minutes", true only with a saved OS tree; a learner's PC has
   none and the run built from the mirror took 649 s; the page says about 11 minutes. (3) range\README-release.txt still says the
   page is being rewritten (B10) and that the README is the only guide. Owner read the page in chat S7-14 and signed it off.
+  FIXED S7-15, December 1, 2026 (Owner's answers, one card; PHASE4-LOG "STEP P5-S7-15 1"): (1) the judge's decoy check reads
+  config while the fault is present (portal's web.py header lines, from range-snapshot.sh's new portal/web-py.txt, and ns1's zone;
+  the CNAME not judged in the variant where that record is the fault); the B3 log showed all three of that scenario's variants
+  BROKEN with the fault left in and every other core scenario INTACT, so only that judge changed; (2) range-start prints about 3 to
+  5 minutes only when the saved base system is there, else about 11 minutes; (3) README-release.txt names the page as the guide
+  and the 11-minute first build. Release 2 carries all three.
 
 9.9 WEAKER THAN IT LOOKS
 - Nothing in this section has run: the launcher, the pack, the pick and the debriefs are paper.

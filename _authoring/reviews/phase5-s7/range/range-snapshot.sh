@@ -15,6 +15,8 @@
 #   text, every file under /srv with its SHA-256, the report log's last 50 lines; logs' archive per sending host
 #   (the last 14 days of each); seen from ws: its resolver file, DNS answers for portal and www, the HTTP headers
 #   and page hash of both names, and the certificate portal serves on 443 (subject, issuer, fingerprint, chain).
+# Added December 1, 2026 (chat S7-15, nothing above dropped): portal's web server program /usr/local/lib/northstar/web.py
+#   with its text, so the web setup can be read even when what ws sees has changed.
 set -u
 OUT=${1:-$HOME}; STAMP=$(date -u +%Y%m%dT%H%M%SZ); NAME=range-snapshot-$STAMP
 mkdir -p "$OUT" || { echo "STOP: cannot make $OUT"; exit 1; }
@@ -65,6 +67,7 @@ D=$S/portal
 in_c portal bash -c 'shopt -s nullglob; for f in /opt/northstar/* /etc/sudoers.d/*; do [ -f "$f" ] && { echo "== $f"; cat "$f"; }; done' > "$D/files-text.txt"
 in_c portal bash -c 'find /srv -type f -print0 | sort -z | xargs -0 -r sha256sum' > "$D/srv-sha256.txt"
 in_c portal bash -c 'tail -n 50 /var/lib/northstar-report/report.log 2>/dev/null' > "$D/report-log-tail.txt"
+in_c portal cat /usr/local/lib/northstar/web.py > "$D/web-py.txt" 2>/dev/null   # S7-15: the web server's own program
 D=$S/ns-ws; mkdir -p "$D"
 sudo cat /etc/netns/ws/resolv.conf > "$D/resolv.conf" 2>/dev/null
 for q in portal.lab.test www.lab.test; do echo "$q: $(sudo ip netns exec ws dig +short +time=2 +tries=1 $q | tr '\n' ' ')"; done > "$D/dns-answers.txt"

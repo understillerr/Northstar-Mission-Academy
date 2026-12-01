@@ -1,7 +1,10 @@
-NORTHSTAR SELF-SERVE RANGE (range\ in a release; Phase 5 step 7, build B8, November 30, 2026)
+NORTHSTAR SELF-SERVE RANGE (range\ in a release; Phase 5 step 7, build B8, November 30, 2026; updated December 1, 2026)
 
-STATUS: NOT PROVEN. No learner has worked a ticket on this range yet. The learner page (02_Capstones\07_Unscripted_Range.md)
-is being rewritten for this launcher (build B10); until then this README is the only guide.
+STATUS: NOT PROVEN. No learner has worked a ticket on this range yet.
+
+THE GUIDE: the learner page 02_Capstones\07_Unscripted_Range.md (in the app: Portfolio, Capstones). It has the rules, what
+you need, the self-mark, the optional Windows ticket, the limits and the hand-in template. Read it before range-start.
+This README is a short summary of the folder.
 
 WHAT IS HERE
 - range-start.ps1    builds a throwaway WSL distro (northstar-lab), picks a ticket at random and hands it to you.
@@ -19,7 +22,8 @@ WHAT IS HERE
                      range-start.ps1 can decode it. It only keeps the answers out of grep, file previews and the app's
                      search. Self-serve is practice on the honor system, not an exam: do not open the pack.
 
-HOW TO RUN (Windows 11 with WSL2; about 3 to 5 minutes to build, network to an Ubuntu mirror)
+HOW TO RUN (Windows 11 with WSL2, the Ubuntu 24.04 WSL image ubuntu-24.04.5-wsl-amd64.wsl from releases.ubuntu.com/noble/,
+and network to archive.ubuntu.com; the first build takes about 11 minutes, because it builds the base system from the mirror)
   powershell -ExecutionPolicy Bypass -File range-start.ps1 -DistroImage <Ubuntu 24.04 .wsl image> 2> range-start-err.txt
   ... work the ticket inside the range as user learner, fill in the hand-in report ...
   powershell -ExecutionPolicy Bypass -File range-handin.ps1 -Report <your filled report> 2> range-handin-err.txt

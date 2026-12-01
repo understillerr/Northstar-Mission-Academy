@@ -1,0 +1,30 @@
+NORTHSTAR RANGE, CHAT S7-15 (December 1, 2026): RUNS FOR THREE FIXES (PHASE4-LOG "STEP P5-S7-15 1"). Results only: no scenario, seed,
+ticket text, must-find or debrief line. Full logs stay in the key folder (runs\, runs\s715) and northstar-lab\s7-15. Times UTC.
+
+FIX 1 (a judge read its decoy through what the fault changes; one core scenario, all three of its variants, B3 log of November 29)
+- Snapshot script range-snapshot.sh 469b8755ee7f (adds one file, portal's web server program); that scenario's judge in the key folder.
+- Dry run D (launch-s715.ps1, fresh distro, the B3 dry-run script, saved base system): 10:23:44Z to 10:26:38Z, one seed of the fixed
+  scenario: judge with the fault left in: fault PRESENT, decoy INTACT, nothing else changed; scripted fix; judge: fault GONE, decoy
+  INTACT, nothing else changed; acceptance 39 of 39 PASS; range-down CLEAN; WSL list IDENTICAL.
+- Dry run E: 10:27:07Z to 10:35:54Z, the other two variants of the fixed scenario and one run of another core scenario (regression):
+  each: before the fix fault PRESENT / decoy INTACT / nothing else changed; after the fix fault GONE / decoy INTACT / nothing else
+  changed; acceptance 39 of 39 PASS each; range-down CLEAN; same seed same fault; WSL list IDENTICAL.
+- Before the fix (B3 log, November 29): the same three variants read decoy BROKEN with the fault left in; every run of the other three
+  core scenarios read INTACT with the fault left in (B2 and B3 logs), so they were not changed.
+- Negative test (synthetic snapshots made from two real baselines of this chat, scratch only): with the fault left in, a removed
+  canonical-header line or a replaced CNAME record reads decoy BROKEN; with no change, INTACT; with the fault gone and the header line
+  removed, BROKEN. The judge on S7-14's run A hand-in (a snapshot from before this change) gives the same lines as before.
+- Release 2 (Desktop\Northstar-release-2, manifest 2e009a6f5693): its pack's copy of the fixed judge equals the key folder's byte for byte.
+
+FIXES 2 AND 3 AND THE WHOLE PATH: run F (driverF.ps1, md5 d2d4b3c262a1), from a copy of Release 2 (northstar-lab\s7-15\rel2-copy)
+2026-12-01T10:38:57Z run F: range\README.txt points to the page True, says 'being rewritten' False, says 'only guide' False, says
+  '3 to 5' False, NOT PROVEN True
+2026-12-01T10:44:27Z run F: range-start (page command plus seams -StateDir in the key folder, -NoTerminal, -Tree <missing>,
+  -TestOnlyScenarios <the fixed scenario>) exit 0 in 329 s; build line says about 11 minutes (no saved base system) True;
+  'Ticket ready' True; answers from the pack True; stderr 0 bytes
+2026-12-01T10:44:35Z run F: range-handin (-Marks 1, the fault left in place) exit 0 in 9 s; judge fault PRESENT, decoy INTACT;
+  'decoy intact: no deduction' True; part 4 'scores 0' True; SCORE: 6 of 6
+2026-12-01T10:44:35Z run F: TEARDOWN INSIDE: CLEAN; keep-alive stopped; distro unregistered; disk folder left False; WSL LIST
+  IDENTICAL; northstar-lab still listed False; open-run.json left False
+2026-12-01T10:44:35Z run F: AS EXPECTED; total 338 s
+NOTE: this build from the mirror took 329 s; S7-14's run A took 649 s. Two measurements on one PC and network.
