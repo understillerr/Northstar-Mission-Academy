@@ -8,7 +8,11 @@ WHAT IS HERE
 - range-handin.ps1   locks your report (SHA-256 and time), then shows the verdict, the must-find list, a debrief and the
                      self-mark sheet, and removes the distro.
 - range-up.sh, range-down.sh, range-history.py, range-snapshot.sh   run inside the distro; the launcher feeds them in.
-- range-ad-baseline.ps1, range-ad-snapshot.ps1   for the Windows domain ticket (not offered by the launcher yet).
+- range-ad-baseline.ps1, range-ad-snapshot.ps1   for the optional Windows domain ticket: range-start feeds them into the
+                     VirtualBox VM NSLAB-DC01. Offered only with -Windows -PwFile <file holding DC01's Administrator
+                     password>, when VirtualBox has NSLAB-DC01 with its snapshot g10-domain-ready-2026-11-15 and Python
+                     for Windows runs. DC01 shuts itself down about an hour after it starts: start it again (no
+                     snapshot restore) and your work is kept; range-handin starts it again if it is off.
 - course\            three course pages range-up reads (their text is also in the lessons).
 - pack.nsk           the answers: every scenario's fault injector and judge, the seed list, the debriefs, and two Mission 3
                      lab scripts. It is ENCODED, NOT ENCRYPTED: the launcher holds the key, so anyone who reads

@@ -8,6 +8,8 @@
 # sealed pack is B8; S5 and -Windows are B9. B7 (S7-11): the default seed list is seeds.json (24 core seeds, each variant twice);
 # the temporary seeds-b6.json stays in the key source as history. B8 (S7-12): a release ships the answers as pack.nsk beside
 # this script and the launcher decodes them from it; -KeySource only when no pack is here (Owner's runs from the course folder).
+# B9 (S7-13): S5, the Windows domain ticket on NSLAB-DC01, joins the pick with -Windows -PwFile <password file> when DC01, its
+# g10 snapshot, the password file and Python for Windows are all there (block "B9" below); S5 needs no WSL distro.
 # What it does, in order (9.1): refuse if a range distro exists or a run is open; pick; import a throwaway distro; write
 # /etc/wsl.conf (no drives, no Windows programs, default user learner, systemd), stop the distro and start it again, check
 # inside; start a hidden keep-alive session (S7-10 step 1: with no wsl.exe session open, WSL stopped the distro and its
@@ -25,7 +27,10 @@ param(
   [string[]]$TestOnlyScenarios = @(),
   [switch]$PickOnly,
   [int]$PickCount = 1,
-  [switch]$NoTerminal
+  [switch]$NoTerminal,
+  [string]$PwFile = '',
+  [string]$VBoxManage = 'C:\Program Files\Oracle\VirtualBox\VBoxManage.exe',
+  [string]$Python = 'python'
 )
 $ErrorActionPreference = 'Stop'
 $env:WSL_UTF8 = '1'
@@ -103,8 +108,127 @@ function Get-Pick($seeds, $hist, $only) {   # 9.3: never the last run's scenario
   return @{ scenario = $s; seed = $cand[(Get-Uniform $cand.Count)] }
 }
 
+# ---- B9 (S7-13): S5, the Windows domain ticket (RANGE-DESIGN.txt 9.1 and 9.3). Offered only with -Windows, and only when
+# VirtualBox lists NSLAB-DC01 with the snapshot g10-domain-ready-2026-11-15, the password file given with -PwFile exists and
+# Python for Windows runs (S5's judge runs on Windows; range-handin needs it). The launcher drives DC01 the way the key's
+# dryrun-b4.ps1 does: restore, start, wait for AD, range-ad-baseline, range-ad-snapshot (kept in the run folder as the judge's
+# baseline), then the injector with the picked seed. Sign-in is the built-in Administrator from the learner's password file:
+# VBoxManage reads it, this script never opens, prints or logs it (the path is kept in open-run.json for range-handin only).
+# It still knows no fault: it moves the key's injector into DC01 and the injector's manifest out to the run folder.
+# DC01 is an expired evaluation that shuts itself down about an hour after it starts (PHASE4-LOG S4B, S4D; key README): the
+# ticket shows the minutes left, counted from DC01's start. Owner's answer (S7-13, one card): when the hour runs out the
+# learner starts DC01 again (Start, no snapshot restore) and the work is kept; range-handin starts it again itself if it is off.
+$Vm = 'NSLAB-DC01'; $CleanSnap = 'g10-domain-ready-2026-11-15'
+function Vb-Run {   # VBoxManage with the given arguments; output as strings; sets $script:VbExit
+  $ErrorActionPreference = 'Continue'
+  $o = @(& $VBoxManage @args 2>&1 | ForEach-Object { "$_" }); $script:VbExit = $LASTEXITCODE; return $o
+}
+function Vm-SnapList { (Vb-Run snapshot $Vm list --machinereadable) -join "`n" }
+function Vm-Current { foreach ($l in (Vb-Run snapshot $Vm list --machinereadable)) { if ($l -match '^CurrentSnapshotName="(.*)"$') { return $Matches[1] } }; return '' }
+function Vm-Running { foreach ($l in (Vb-Run list runningvms)) { if ($l -match ('^"' + [regex]::Escape($Vm) + '" ')) { return $true } }; return $false }
+function Guest([string]$ScriptText, [string]$Out, [int]$TimeoutMs = 170000) {
+  # PowerShell inside DC01 as NSLAB\Administrator (a full token; S7-5), as dryrun-b4.ps1's G; output to $Out, returns the exit code
+  $ErrorActionPreference = 'Continue'
+  $b64 = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($ScriptText))
+  $res = & $VBoxManage guestcontrol $Vm run --username Administrator --domain NSLAB --passwordfile $PwFile `
+    --exe 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe' --wait-stdout --wait-stderr --timeout $TimeoutMs `
+    -- powershell.exe -NoProfile -NonInteractive -InputFormat None -ExecutionPolicy Bypass -EncodedCommand $b64 2>&1
+  $c = $LASTEXITCODE
+  [IO.File]::WriteAllText($Out, ((@($res | ForEach-Object { "$_" }) + "GC_EXIT=$c") -join "`r`n") + "`r`n", $Utf8)
+  return $c
+}
+function Wait-AD([string]$Dir, [datetime]$Since, [int]$FirstWait = 50) {   # DC01 sets no RunLevel property (S7-6): poll a real AD call
+  Start-Sleep -Seconds $FirstWait; $w = Join-Path $Dir 'ad-wait.txt'
+  do { Start-Sleep -Seconds 10; $null = Guest 'Import-Module ActiveDirectory; (Get-ADDomain).DNSRoot' $w 60000
+       $up = Select-String -Path $w -Pattern '^ad\.lab\.test' -Quiet } until ($up -or ((Get-Date) - $Since).TotalSeconds -gt 900)
+  Remove-Item $w -Force -ErrorAction SilentlyContinue
+  return [bool]$up
+}
+function Invoke-S5 {   # one S5 run from restore to ticket; exits the script
+  $snap0 = Vm-SnapList; $cur0 = Vm-Current
+  $s5Fail = {
+    param($m)
+    Log "STOP: $m"; Say "STOP: $m (no ticket; details in $LogFile)"
+    if (Vm-Running) { $null = Vb-Run controlvm $Vm poweroff; Start-Sleep -Seconds 5 }
+    if ($cur0) { $null = Vb-Run snapshot $Vm restore $cur0 }
+    $same = ((Vm-SnapList) -eq $snap0)
+    Log "teardown after a stop: $Vm powered off, restored to $cur0, snapshot list $(if ($same) {'EQUAL to the start'} else {'DIFFERENT'})"
+    Remove-Item $OpenFile -Force -ErrorAction SilentlyContinue
+    Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
+    exit 1
+  }
+  try {
+    if (Vm-Running) { Log "STOP: $Vm is already running"; Say "STOP: $Vm is already running: shut it down first (no ticket)"; Remove-Item $OpenFile -Force; exit 1 }
+    if (-not $cur0) { Log "STOP: $Vm has no current snapshot"; Say "STOP: $Vm has no current snapshot to return to (no ticket)"; Remove-Item $OpenFile -Force; exit 1 }
+    [IO.File]::WriteAllText((Join-Path $Run 'dc01-snapshots-before.txt'), $snap0, $Utf8)
+    [IO.File]::WriteAllText($OpenFile, (ConvertTo-Json @{ run = $Run; started_utc = (Utc); kind = 's5'; vm = $Vm; return_snapshot = $cur0; pwfile = $PwFile }), $Utf8)
+    Log "range-start (B9, S5) on $env:COMPUTERNAME; answers from $(if ($UsePack) { "pack $Pack" } else { "key source $KeySource" }); seed list $(if ($SeedFile) { $SeedFile } else { 'pack.nsk:seeds.json' }); $Vm on $cur0"
+    foreach ($f in 'range-start.ps1', 'range-handin.ps1', 'range-ad-baseline.ps1', 'range-ad-snapshot.ps1', 'pack.nsk') {
+      $p = Join-Path $Here $f; if (Test-Path $p) { Log ("learner-side {0} sha256 {1}" -f $f, (Get-FileHash $p -Algorithm SHA256).Hash.Substring(0, 16).ToLower()) } }
+    Log "picked (recorded in history.json once the ticket is out; not printed here)"
+    Say "Northstar range: preparing your ticket on $Vm (about 6 minutes). Do not close this window."
+    $null = Vb-Run snapshot $Vm restore $CleanSnap
+    if ($script:VbExit -ne 0) { & $s5Fail "could not restore $Vm to $CleanSnap" }
+    $t0 = Get-Date
+    $null = Vb-Run startvm $Vm --type $(if ($NoTerminal) { 'headless' } else { 'gui' })
+    if ($script:VbExit -ne 0) { & $s5Fail "could not start $Vm" }
+    $dcStart = Utc
+    Log "$Vm restored to $CleanSnap and started at $dcStart"
+    $up = Wait-AD $Tmp $t0
+    Log ("boot to AD ready: {0} s ({1})" -f [int]((Get-Date) - $t0).TotalSeconds, $up)
+    if (-not $up) { & $s5Fail 'AD did not answer within 15 minutes (check the password file and that DC01 boots)' }
+    $t1 = Get-Date
+    $cb = Guest ([IO.File]::ReadAllText((Join-Path $Here 'range-ad-baseline.ps1'))) (Join-Path $Run 'ad-baseline-out.txt') 400000
+    $c1 = Guest ([IO.File]::ReadAllText((Join-Path $Here 'range-ad-snapshot.ps1'))) (Join-Path $Run 'ad-baseline.txt')
+    $snapOk = Select-String -Path (Join-Path $Run 'ad-baseline.txt') -Pattern '^NSJSON-END' -Quiet
+    Log ("range-ad-baseline exit {0} ({1} s); baseline range-ad-snapshot exit {2}, {3}" -f $cb, [int]((Get-Date) - $t1).TotalSeconds, $c1, $(if ($snapOk) { 'kept as ad-baseline.txt' } else { 'NO SNAPSHOT' }))
+    if ($cb -ne 0 -or $c1 -ne 0 -or -not $snapOk) { & $s5Fail 'the AD baseline failed (ad-baseline-out.txt, ad-baseline.txt)' }
+    $KeyDir = Join-Path $Run "key\s5-$stamp"; New-Item -ItemType Directory -Force -Path $KeyDir | Out-Null
+    $t1 = Get-Date
+    $ci = Guest ("`$Seed = $($pick.seed)`r`n" + (Read-KeyMember 's5/inject.ps1')) (Join-Path $KeyDir 'inject-out.txt') 300000
+    $txt = [IO.File]::ReadAllText((Join-Path $KeyDir 'inject-out.txt'))
+    if ($txt -match '(?s)NSJSON-BEGIN\s*(\{.*\})\s*NSJSON-END') { [IO.File]::WriteAllText((Join-Path $KeyDir 'manifest.json'), $Matches[1], $Utf8) } else { $ci = 99 }
+    Log ("injector exit {0} ({1} s); manifest {2}" -f $ci, [int]((Get-Date) - $t1).TotalSeconds, $(if ($ci -ne 99) { 'written to the run folder' } else { 'MISSING' }))
+    if ($ci -ne 0) { & $s5Fail 'the injector failed (no ticket handed out)' }
+    $m = [IO.File]::ReadAllText((Join-Path $KeyDir 'manifest.json')) | ConvertFrom-Json
+    $ticket = [string]$m.fault.ticket_text
+    if (-not $ticket) { & $s5Fail 'the manifest holds no ticket text' }
+    [IO.File]::WriteAllText((Join-Path $Run 'ticket.txt'), $ticket.TrimEnd() + "`n", $Utf8)
+    $hand = Utc
+    $left = [int][math]::Floor(60 - ((Get-Date) - $t0).TotalMinutes)
+    $hist += [pscustomobject]@{ utc = $hand; scenario = $pick.scenario; seed = $pick.seed; run = $stamp }
+    Save-History $HistFile $hist
+    [IO.File]::WriteAllText($OpenFile, (ConvertTo-Json @{ run = $Run; started_utc = $hand; handed_utc = $hand; kind = 's5'; vm = $Vm; return_snapshot = $cur0; pwfile = $PwFile; dc01_started_utc = $dcStart }), $Utf8)
+    [IO.File]::WriteAllText((Join-Path $Run 'handed.txt'), "Range handed to the learner at (UTC): $hand`nDC01 started at (UTC): $dcStart`n", $Utf8)
+    Log ("ticket handed out at {0}; build took {1} s; about {2} minutes left in DC01's hour" -f $hand, [int]((Get-Date) - $t0).TotalSeconds, $left)
+    Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
+    Say ''
+    Say 'Ticket ready.'
+    Say '----------------------------------------------------------------------'
+    Say $ticket.TrimEnd()
+    Say '----------------------------------------------------------------------'
+    Say "Range handed to you at (UTC): $hand   (write this into your report's header)"
+    Say "Work on $Vm (its VirtualBox window): sign in as NSLAB\Administrator with the lab password you keep in your password file."
+    Say "DC01 is an expired evaluation: it shuts itself down about an hour after it starts. It started at $dcStart (UTC); about $left minutes are left."
+    Say 'If it shuts down before you are done, start NSLAB-DC01 again in VirtualBox (Start, not a snapshot restore): your work is kept and the hour starts again.'
+    Say 'When you are done: powershell -ExecutionPolicy Bypass -File range-handin.ps1 -Report <your filled report>'
+    exit 0
+  } catch { & $s5Fail $_.Exception.Message }
+}
+if ($Windows) {   # 9.3 rule (1): S5 is eligible only when all of this holds; with -Windows and any of it missing, refuse and say what
+  $why = @()
+  if (-not (Test-Path -LiteralPath $VBoxManage -PathType Leaf)) { $why += "VBoxManage not found at $VBoxManage" }
+  else { $sl = @(Vb-Run snapshot $Vm list --machinereadable)
+    if ($script:VbExit -ne 0 -or -not ($sl -match ('^SnapshotName(-[0-9-]+)?="' + [regex]::Escape($CleanSnap) + '"$'))) { $why += "VirtualBox lists no $Vm with the snapshot $CleanSnap" } }
+  if (-not $PwFile) { $why += "no -PwFile given (the path of the file you wrote with the lab password of DC01's built-in Administrator)" }
+  elseif (-not (Test-Path -LiteralPath $PwFile -PathType Leaf)) { $why += 'the password file given with -PwFile does not exist' }
+  $ErrorActionPreference = 'Continue'; $pv = (& $Python -c "print('ns-ok')" 2>&1 | Out-String).Trim(); $ErrorActionPreference = 'Stop'
+  if ($pv -ne 'ns-ok') { $why += "Python for Windows did not run ($Python): S5's judge runs on Windows" }
+  if ($why.Count) { throw ('range-start -Windows: the Windows domain ticket cannot be offered: ' + ($why -join '; ')) }
+  $Scen += 's5'
+}
+
 # ---- seeds, history, pick
-if ($Windows) { throw 'range-start -Windows (S5) is build B9; this launcher runs S1 to S4 only' }
 $seeds = $(if ($SeedFile) { Read-Key $SeedFile } else { Read-KeyMember 'seeds.json' }) | ConvertFrom-Json
 New-Item -ItemType Directory -Force -Path (Join-Path $StateDir 'runs') | Out-Null
 $HistFile = Join-Path $StateDir 'history.json'
@@ -117,10 +241,11 @@ if ($PickOnly) {   # test seam: picks and records only, builds nothing (S7-10 st
 if (Test-Path $OpenFile) { throw "a run is open ($OpenFile): hand it in with range-handin.ps1 first" }
 $names = @(wsl.exe -l -q | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($names -contains $Distro) { throw "a WSL distro named $Distro already exists: remove it first (range-handin.ps1, or wsl --unregister $Distro)" }
-if (-not (Test-Path $DistroImage)) { throw "missing $DistroImage" }
-foreach ($s in $Scen) { if (-not (Test-KeyMember "$s/inject.py")) { throw "missing $s/inject.py in $(if ($UsePack) { $Pack } else { $KeySource })" } }
+foreach ($s in $Scen) { $ij = if ($s -eq 's5') { 's5/inject.ps1' } else { "$s/inject.py" }
+  if (-not (Test-KeyMember $ij)) { throw "missing $ij in $(if ($UsePack) { $Pack } else { $KeySource })" } }
 $hist = @(Read-History $HistFile)
 $pick = Get-Pick $seeds $hist $TestOnlyScenarios
+if ($pick.scenario -ne 's5' -and -not (Test-Path $DistroImage)) { throw "missing $DistroImage" }   # S5 needs no distro image
 $stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ')
 $Run = Join-Path $StateDir "runs\$stamp"
 New-Item -ItemType Directory -Force -Path $Run | Out-Null
@@ -132,6 +257,7 @@ $KeepAlive = $null
 [IO.File]::WriteAllText($OpenFile, (ConvertTo-Json @{ run = $Run; started_utc = (Utc); keepalive_pid = 0 }), $Utf8)
 $LogFile = Join-Path $Run 'range-start.txt'
 function Log($m) { $line = "$(Utc) $m"; Add-Content -Encoding utf8 -Path $LogFile -Value $line }
+if ($pick.scenario -eq 's5') { Invoke-S5 }   # B9: DC01, not WSL; Invoke-S5 ends the script
 
 function Wsl-Exec([string]$ArgLine, [string]$In = '', [string]$Out = '', [string]$User = 'root') {
   # wsl.exe -e (no shell) with plain arguments; stdin and stdout as files (binary safe); returns the exit code

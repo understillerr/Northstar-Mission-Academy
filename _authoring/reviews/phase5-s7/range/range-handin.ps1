@@ -8,13 +8,18 @@
 # wsl --unregister, the WSL list compared with the one taken before range-start. The run folder stays.
 # B8 (S7-12): the judge and the debrief come from pack.nsk beside this script when it is there (a release), else from -KeySource,
 # which must then be passed (Owner's runs from the course folder).
+# B9 (S7-13): an S5 run (NSLAB-DC01) hands in from DC01: range-ad-snapshot.ps1 instead of range-snapshot.sh, s5's judge on
+# Windows (Python), DC01 started again first if its hour ran out (Owner's answer), and at the end DC01 back on the snapshot it
+# was on before range-start. The lock, the order of what is shown and the self-mark are the same as for S1 to S4.
 # -Marks: one value for every must-find item (1, 0.5 or 0) or a comma list, instead of asking (scripted runs).
 param(
   [string]$Report = '',
   [string]$KeySource = '',
   [string]$StateDir = "$env:LOCALAPPDATA\Northstar-range",
   [string]$Marks = '',
-  [switch]$KeepRange
+  [switch]$KeepRange,
+  [string]$VBoxManage = 'C:\Program Files\Oracle\VirtualBox\VBoxManage.exe',
+  [string]$Python = 'python'
 )
 $ErrorActionPreference = 'Stop'
 $env:WSL_UTF8 = '1'
@@ -126,6 +131,58 @@ $scen = [string]$me[0].scenario
 $keyRuns = @(Get-ChildItem (Join-Path $Run 'key') -Directory)
 if ($keyRuns.Count -ne 1) { throw "expected one run folder under $Run\key, found $($keyRuns.Count)" }
 
+# B9 (S7-13): an S5 run (the Windows domain ticket) hands in from DC01, not from a WSL distro. The same functions as range-start's
+# S5 block: VBoxManage, PowerShell inside DC01 as the built-in Administrator from the learner's password file (path from
+# open-run.json; never opened, printed or logged here). Owner's answer (S7-13): if DC01's hour ran out it is started again
+# here (Start, no snapshot restore: the learner's work is on its disk), then the AD snapshot is taken.
+$IsS5 = ($scen -eq 's5')
+if ($IsS5) {
+  $Vm = [string]$open.vm; $PwFile = [string]$open.pwfile
+  if (-not $Vm -or -not $open.return_snapshot) { throw "open-run.json names no VM or return snapshot for this S5 run" }
+  if (-not $PwFile -or -not (Test-Path -LiteralPath $PwFile -PathType Leaf)) { throw 'the password file range-start was given is gone: write it again at the same path, then hand in' }
+  if (-not (Test-Path -LiteralPath $VBoxManage -PathType Leaf)) { throw "VBoxManage not found at $VBoxManage" }
+}
+function Vb-Run { $ErrorActionPreference = 'Continue'; $o = @(& $VBoxManage @args 2>&1 | ForEach-Object { "$_" }); $script:VbExit = $LASTEXITCODE; return $o }
+function Vm-SnapList { (Vb-Run snapshot $Vm list --machinereadable) -join "`n" }
+function Vm-Running { foreach ($l in (Vb-Run list runningvms)) { if ($l -match ('^"' + [regex]::Escape($Vm) + '" ')) { return $true } }; return $false }
+function Guest([string]$ScriptText, [string]$Out, [int]$TimeoutMs = 170000) {
+  $ErrorActionPreference = 'Continue'
+  $b64 = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($ScriptText))
+  $res = & $VBoxManage guestcontrol $Vm run --username Administrator --domain NSLAB --passwordfile $PwFile `
+    --exe 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe' --wait-stdout --wait-stderr --timeout $TimeoutMs `
+    -- powershell.exe -NoProfile -NonInteractive -InputFormat None -ExecutionPolicy Bypass -EncodedCommand $b64 2>&1
+  $c = $LASTEXITCODE
+  [IO.File]::WriteAllText($Out, ((@($res | ForEach-Object { "$_" }) + "GC_EXIT=$c") -join "`r`n") + "`r`n", $Utf8)
+  return $c
+}
+function Wait-AD([string]$Dir, [datetime]$Since, [int]$FirstWait = 50) {
+  Start-Sleep -Seconds $FirstWait; $w = Join-Path $Dir 'ad-wait.txt'
+  do { Start-Sleep -Seconds 10; $null = Guest 'Import-Module ActiveDirectory; (Get-ADDomain).DNSRoot' $w 60000
+       $up = Select-String -Path $w -Pattern '^ad\.lab\.test' -Quiet } until ($up -or ((Get-Date) - $Since).TotalSeconds -gt 900)
+  Remove-Item $w -Force -ErrorAction SilentlyContinue
+  return [bool]$up
+}
+
+if ($IsS5) {
+  # (2) S5: DC01 running (started again if its hour ran out), AD answering, then range-ad-snapshot.ps1: the state the judge reads
+  $t0 = Get-Date
+  $restarted = $false
+  if (-not (Vm-Running)) {
+    Log "$Vm was off at hand-in (its hour ran out or it was shut down): starting it again, no snapshot restore"
+    Say "$Vm is off (its hour ran out): starting it again to read your work (about 2 minutes)."
+    $null = Vb-Run startvm $Vm --type headless
+    if ($script:VbExit -ne 0) { throw "could not start $Vm again" }
+    $restarted = $true
+  }
+  $up = Wait-AD $Tmp $t0 $(if ($restarted) { 50 } else { 0 })
+  Log ("AD answering: {0} after {1} s (restarted {2})" -f $up, [int]((Get-Date) - $t0).TotalSeconds, $restarted)
+  if (-not $up) { throw "AD on $Vm did not answer within 15 minutes" }
+  $aname = 'ad-handin.txt'; $bundle = Join-Path $Run $aname
+  $rc = Guest ([IO.File]::ReadAllText((Join-Path $Here 'range-ad-snapshot.ps1'))) $bundle
+  if ($rc -ne 0 -or -not (Select-String -Path $bundle -Pattern '^NSJSON-END' -Quiet)) { throw "range-ad-snapshot on $Vm failed ($aname)" }
+  $ahash = (Get-FileHash $bundle -Algorithm SHA256).Hash.ToLower()
+  Log "AD snapshot $aname taken on $Vm$(if ($restarted) {' after a restart'})"
+} else {
 # (2) the state bundle, taken as learner with a fresh copy of range-snapshot.sh
 $t0 = Get-Date
 $rc = Wsl-Exec 'dd of=/tmp/ns-handin-snap.sh status=none' (Join-Path $Here 'range-snapshot.sh') (Join-Path $Tmp 'dd.txt')
@@ -144,6 +201,7 @@ $rc = Wsl-Exec "cat /tmp/ns-handin/$aname" '' $bundle
 $whash = (Get-FileHash $bundle -Algorithm SHA256).Hash.ToLower()
 if ($rc -ne 0 -or $whash -ne $ahash) { throw "the state bundle did not arrive intact ($whash vs $ahash)" }
 Log "state bundle $aname copied out, SHA-256 equal on both sides"
+}
 
 # (3) THE LOCK: written before anything about the answer is shown or even computed
 $JudgeFile = Join-Path $Run 'judge.txt'
@@ -158,6 +216,32 @@ Say "State bundle: $aname, SHA-256: $ahash"
 Say "Handed in at (UTC): $lockAt"
 
 # (4) the judge, on the bundle and the run files (copied in for the judge only, deleted after)
+$extra = @()
+if ($IsS5) {
+  # (4) S5: s5's judge on Windows (Python), baseline snapshot from range-start against the hand-in snapshot and the run's manifest.
+  # Its output format differs from the core judges': this block reads it into the same three lines and must-find list.
+  $jpy = Join-Path $Tmp 'judge-run.py'
+  [IO.File]::WriteAllText($jpy, ((Read-KeyMember 's5/judge.py') -replace "`r`n", "`n"), $Utf8)
+  $env:PYTHONUTF8 = '1'; $env:PYTHONIOENCODING = 'utf-8'
+  $jp = Start-Process -FilePath $Python -ArgumentList ('"{0}" "{1}" "{2}" "{3}"' -f $jpy, (Join-Path $Run 'ad-baseline.txt'), $bundle, $keyRuns[0].FullName) `
+    -NoNewWindow -PassThru -RedirectStandardOutput $JudgeFile -RedirectStandardError (Join-Path $Tmp 'judge-err.txt')
+  $null = $jp.Handle; $jp.WaitForExit(); $jrc = $jp.ExitCode
+  Remove-Item $jpy -Force
+  Log "judge exit $jrc; judge.txt written $((Get-Item $JudgeFile).LastWriteTimeUtc.ToString('yyyy-MM-ddTHH:mm:ss.fffZ')); judge-run.py deleted $(-not (Test-Path $jpy))"
+  if ((Test-Path (Join-Path $Tmp 'judge-err.txt')) -and (Get-Item (Join-Path $Tmp 'judge-err.txt')).Length -gt 0) { Get-Content (Join-Path $Tmp 'judge-err.txt') | ForEach-Object { Log "  judge stderr: $_" } }
+  $j = Get-Content $JudgeFile
+  $fault = $null; $decoy = $null; $other = $null; $items = @()
+  foreach ($l in $j) {
+    if ($l -match '^\s+FAULT (GONE|PRESENT)\s*$') { $fault = "FAULT: $($Matches[1])" }
+    elseif ($l -match '^\s+DECOY \((.*)\): (INTACT|BROKEN)\s*$') { $decoy = "DECOY: $($Matches[2]) ($($Matches[1]))" }
+    elseif ($l -match '^\s+AUDIT \((.*)\): (INTACT|CHANGED)\s*$') { $extra += "AUDIT: $($Matches[2]) ($($Matches[1]))" }
+    elseif ($l -match '^\s+ROTATION \(for marking\): (.*)$') { $extra += "ROTATION (for marking): $($Matches[1].Trim())" }
+    elseif ($l -match '^\s+(ANYTHING ELSE CHANGED: .*)$') { $other = $Matches[1].Trim() }
+    elseif ($l -match '^\s+- (.*)$') { $items += ('  {0}. {1}' -f ($items.Count + 1), $Matches[1].Trim()) }
+  }
+  if (-not ($fault -and $decoy -and $other)) { throw "the judge did not print its three lines (judge.txt, exit $jrc)" }
+  if ($items.Count -eq 0) { throw 'the judge printed no must-find list' }
+} else {
 $jt = Join-Path $Tmp 'judge-in.tgz'
 & tar.exe -czf $jt -C $Run key; if ($LASTEXITCODE -ne 0) { throw 'tar.exe could not pack the run files for the judge' }
 $null = Wsl-Script 'rm -rf /root/.ns/judge; mkdir -p /root/.ns/judge; chmod 700 /root/.ns/judge' ''
@@ -178,17 +262,24 @@ $items = @(); $cur = @()
 foreach ($l in $j) { if ($l -match '^  \d+\. ') { $cur += $l } elseif ($cur.Count) { $items = $cur; $cur = @() } }
 if ($cur.Count) { $items = $cur }
 if ($items.Count -eq 0) { throw 'the judge printed no must-find list' }
+}
 
 # (5) shown in this order (9.5): the judge's three lines, the must-find list, the debrief, the self-mark sheet, last the scenario
 Say ''
 Say 'JUDGE'
 Say "  $fault"; Say "  $decoy"; Say "  $other"
+$extra | ForEach-Object { Say "  $_" }   # S5: the audit line and the rotation note
 Say ''
 Say 'MUST-FIND LIST (what a full report shows, with evidence)'
 $items | ForEach-Object { Say $_ }
 Say ''
+if ($IsS5) {   # S5's manifest is the injector's plain JSON (no marker line); S5 has 8 variants (9.3): who and which group (seed mod 4)
+  # and the new value (seed div 4 mod 2), so the debrief is s5-v<seed mod 8>
+  $man = [IO.File]::ReadAllText((Join-Path $keyRuns[0].FullName 'manifest.json')) | ConvertFrom-Json; $variant = ([int]$man.seed) % 8
+} else {
 $man = (Read-Key (Join-Path $keyRuns[0].FullName 'manifest.json')) | ConvertFrom-Json
 $variant = if ($null -ne $man.fault.variant) { [int]$man.fault.variant } else { 0 }
+}
 $deb = "debriefs/{0}-v{1}.txt" -f $scen, $variant
 $hasDeb = Test-KeyMember $deb
 Say 'DEBRIEF'
@@ -211,13 +302,29 @@ Say ("  part 4 (the fix): {0}" -f $(if ($faultGone) { 'the judge says the fault 
 Say ("  SCORE: {0} of {1}" -f $final, $items.Count)
 Say ''
 Say ("SCENARIO: {0}, variant {1}" -f $scen.ToUpper(), $variant)
+Add-Content -Encoding utf8 -Path $HandinFile -Value (@("JUDGE (exit $jrc): $fault", "JUDGE: $decoy", "JUDGE: $other") + @($extra | ForEach-Object { "JUDGE: $_" }))
 Add-Content -Encoding utf8 -Path $HandinFile -Value @(
-  "JUDGE (exit $jrc): $fault", "JUDGE: $decoy", "JUDGE: $other",
   "SELF-MARK: $($sheet -join '; '); decoy deduction $pen; part 4 $(if ($faultGone) {'credited'} else {'0 (fault present)'}); SCORE $final of $($items.Count)",
   ("SCENARIO {0} variant {1}; shown to the learner at {2}" -f $scen.ToUpper(), $variant, (Utc)))
 Log "verdict, must-find ($($items.Count) items), debrief $(if ($hasDeb) {'shown'} else {'none yet'}), self-mark and scenario shown"
 
 # (6) teardown (R8)
+if ($IsS5) {   # (6) S5 teardown (R8): DC01 powered off and back on the snapshot it was on before range-start; the list compared
+  if ($KeepRange) { Say "Range kept (-KeepRange). The run stays open; $Vm keeps running. Put it back yourself: power it off and restore $($open.return_snapshot), then delete open-run.json."; Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue; exit 0 }
+  if (Vm-Running) { $null = Vb-Run controlvm $Vm poweroff; Start-Sleep -Seconds 5 }
+  $null = Vb-Run snapshot $Vm restore ([string]$open.return_snapshot); $rex = $script:VbExit
+  $before = Join-Path $Run 'dc01-snapshots-before.txt'
+  $same = (Test-Path $before) -and ((Vm-SnapList) -eq [IO.File]::ReadAllText($before))
+  $still = Vm-Running
+  $td = "TEARDOWN: $Vm powered off; restored to $($open.return_snapshot) (exit $rex); snapshot list $(if ($same) {'EQUAL'} else {'DIFFERS'}) to the one before range-start; $Vm running $(if ($still) {'YES'} else {'no'})"
+  Add-Content -Encoding utf8 -Path $HandinFile -Value $td
+  Log $td; Say ''; Say $td
+  Remove-Item $OpenFile -Force
+  Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
+  Say ("Hand-in done in {0} s. Your run folder (report, AD snapshots, judge, marks): {1}" -f [int]((Get-Date) - $t0).TotalSeconds, $Run)
+  if ($rex -ne 0 -or -not $same -or $still) { exit 2 }
+  exit 0
+}
 if ($KeepRange) { Say 'Range kept (-KeepRange). The run stays open; tear it down yourself: wsl --unregister northstar-lab, then delete open-run.json.'; Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue; exit 0 }
 $rc = Wsl-Script ([IO.File]::ReadAllText((Join-Path $Here 'range-down.sh'))) '' (Join-Path $Run 'range-down.txt')
 $inside = (Select-String -Path (Join-Path $Run 'range-down.txt') -Pattern 'TEARDOWN INSIDE: [A-Z ]+' | Select-Object -First 1)

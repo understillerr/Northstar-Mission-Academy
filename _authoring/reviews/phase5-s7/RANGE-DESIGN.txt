@@ -13,6 +13,10 @@ seeds.json; one launcher run showed a debrief at hand-in. No human run.
 S7-12 (November 30, 2026): B8 BUILT: build.py --release ships range\ with range\pack.nsk (encoded, not encrypted) and refuses with
 exit 4 without the key source; the launcher reads the pack; tests 12 to 17 and 15b; one launcher run from a fixture release as
 expected (range\captures\b8-run-2026-11-30.txt). No release made. No human run.
+S7-13 (November 30 to December 1, 2026): B9 BUILT: S5 through the launcher (range-start -Windows -PwFile, range-handin from DC01);
+8 S5 seeds and 8 S5 debriefs in the key source, every seed dry-run by script, 8 of 8 as expected; one launcher run of S5 from a
+fixture release as expected, DC01's lost hour stood in for by a shutdown and restart (range\captures\b9-run-2026-12-01.txt). No
+release made. No human run.
 Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
 one optional Windows and Active Directory scenario runs on the VirtualBox lab.
 
@@ -535,6 +539,18 @@ This section replaces the facilitator in section 0, section 3's FACILITATOR CHEC
   test_15 looks for the injectors' TICKET* texts, the judges' items strings and the debrief lines, cut at format placeholders
   (25 or 40 characters and up); test_15b runs that scan with the real key source when it is reachable (skipped in CI).
 - B9: S5 through the launcher, its 8 seed dry runs and debriefs.
+  BUILT S7-13, November 30 to December 1, 2026 (PHASE4-LOG "STEP P5-S7-13 0" to "FINISH"). As built, where it differs from 9.1
+  and 9.3: -Windows makes S5 eligible only when VBoxManage is found, NSLAB-DC01 has g10-domain-ready-2026-11-15, the file given
+  with -PwFile exists AND Python for Windows runs (S5's judge runs on Windows; not in 9.3); with -Windows and any of these missing
+  range-start refuses and says which, instead of quietly offering S1 to S4. S5 needs no WSL distro; DC01 starts with a window
+  (headless with -NoTerminal); the AD baseline snapshot stays in the run folder (ad-baseline.txt), the injector's output and plain
+  manifest.json under key\s5-<stamp>\. The password file's path is kept in open-run.json for range-handin; no script opens it.
+  The ticket names DC01 (the learner must know where to work), so an S5 ticket shows its scenario. Owner's answer (one card): when
+  DC01's hour runs out the learner starts it again with no snapshot restore and keeps the work; range-handin starts it again itself
+  if it is off. range-handin reads S5's judge output into the same three lines, adds AUDIT and the ROTATION note, numbers the
+  must-find list, and at the end powers DC01 off and restores the snapshot it was on before range-start. S5 variants: K = seed
+  mod 8 (who and which group by seed mod 4, the value by seed div 4 mod 2); seeds.json "s5" is 0 to 7, each once; debriefs
+  s5-v0 to s5-v7, checked by script against each seed's B9 dry run. No score rule for a changed audit setting (9.5 names none).
 - B10: the learner page rewrite and Owner's read. Then the human run (9.6).
 
 9.9 WEAKER THAN IT LOOKS

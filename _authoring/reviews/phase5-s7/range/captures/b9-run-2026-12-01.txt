@@ -1,0 +1,46 @@
+Northstar range build B9 (chat S7-13, November 30 to December 1, 2026): S5, the Windows domain ticket, through the launcher.
+Results only: no seed, variant, ticket, user, group, rule, key, pack content or must-find; the full logs stay in the key folder
+(runs\dryrun-b4-20261201T064039Z*, runs\b9). No human worked any scenario: the range is not proven. Times are UTC (Z).
+
+WHAT WAS BUILT
+- range-start.ps1 -Windows -PwFile <file>: the Windows domain ticket joins the random pick only when VirtualBox lists NSLAB-DC01
+  with the snapshot g10-domain-ready-2026-11-15, the password file exists and Python for Windows runs; with -Windows and any of
+  these missing it refuses and says which. A Windows ticket restores DC01, starts it, waits for AD, runs range-ad-baseline.ps1 and
+  range-ad-snapshot.ps1 (kept in the run folder), then the injector from the pack; it prints the ticket and the minutes left in
+  DC01's hour. The password file goes to VBoxManage by path only; the launcher never opens, prints or logs it.
+- range-handin.ps1: for a Windows ticket it starts DC01 again if it is off (no snapshot restore: the work is on its disk), takes the
+  AD snapshot, writes the lock, runs the judge on Windows, shows the same three judge lines plus the audit line and a rotation
+  note, the must-find list, the debrief and the self-mark, then powers DC01 off and restores the snapshot it was on before.
+- The key folder gained the Windows ticket's 8 seeds (one per variant) and 8 debriefs; the pack carries them (33 members).
+
+SEED DRY RUNS (the key's dryrun-b4.ps1, 8 seeds, 06:40Z to 07:36Z)
+- 8 of 8 AS EXPECTED: boot to AD 80 to 90 s; baseline 129 to 146 s; injector 151 s; per seed 409 to 436 s. Each: the attribute
+  change by the right holder, the permission change, the group add and the RC4 service tickets in the log, the holder's first;
+  judge before PRESENT with the decoy INTACT; scripted fix; judge after GONE, decoy and audit INTACT, nothing else changed; an AES
+  ticket after the fix. The four seeds B4 ran gave the same fault fingerprints again. DC01 back on its start snapshot, snapshot
+  list EQUAL, no VM running.
+- Each of the 8 debriefs checked by script against its seed's run: 15 of 15 checks each (names, value, events, order, decoy).
+
+FIXTURE RELEASE (C:\Users\owner\northstar-lab\s7-13\release, scratch, not shipped)
+- build.py --release with the key source, 41 s: "range\: 12 files plus pack.nsk (33 members, 73285 bytes; encoded, not
+  encrypted)"; "Released 208 of 208 lessons". Release 1 unchanged.
+- test_release.py with the real key source: 18 tests OK (1 skipped as before); test_14 passes; test_15b 197 answer fragments, none
+  in a course page.
+
+LAUNCHER RUN FROM THE FIXTURE RELEASE (scratch driver northstar-lab\s7-13\driver3.ps1, no -KeySource anywhere), 07:49Z to 07:58Z
+- range-start -Windows with no -PwFile: exit 1, says why, no run folder.
+- range-start -Windows -PwFile (Windows ticket only, test seam): answers from the pack, pack hash logged, exit 0 in 369 s, ticket
+  printed, "about 53 minutes" left printed; the password file's path in neither the log nor the output.
+- Driver: AD snapshot and judge before a fix: PRESENT, decoy INTACT; scripted fix exit 0; then DC01 shut down with the ACPI button,
+  standing in for the end of its hour (off after 10 s).
+- range-handin: exit 0 in 90 s; started DC01 again itself; lock first and before the judge; judge after the fix and the restart:
+  fault GONE / decoy INTACT / audit INTACT / anything else changed NO; 5 must-find items; the debrief (18 lines) equal to the key
+  file line for line; DC01 powered off, restored to its start snapshot, snapshot list EQUAL, not running: AS EXPECTED, 507 s.
+- An earlier run of the same driver (run 1) had a driver bug (a function named like a PowerShell alias), so no fix was applied; the
+  launcher still ran clean and its hand-in, after the same ACPI shutdown and restart, judged the fault PRESENT: the injected change
+  survived the shutdown too. Logged as NOT AS EXPECTED for the driver, not the launcher.
+
+WEAKER THAN IT LOOKS
+- One launcher run of the Windows ticket, one variant, scripted; no human. The "hour ran out" path was stood in for by an ACPI
+  shutdown seconds after the fix, not the evaluation's own shutdown after an hour.
+- The judge needs Python for Windows on the learner's PC; S5 also needs VirtualBox, DC01, its snapshot and the password file.
