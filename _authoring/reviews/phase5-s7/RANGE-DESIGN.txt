@@ -46,6 +46,9 @@ S7-19 (December 1, 2026): with Owner's yes, the range page names the checker (on
 CHANGED AFTER SIGN-OFF in its review record) and RELEASE 3 is built (Desktop\Northstar-release-3, manifest 15b2ea53c3c3, pack 38
 members with the evidence patterns); verify.py passed; one launcher hand-in from a copy of it printed the checker from the pack.
 Release 1 and 2 untouched. The range is NOT PROVEN (9.6): no human has handed in.
+S7-20 (December 1, 2026): start state only, by Owner's choice "(e) nothing". No range change, no release, no run. The app
+refused folder access to the key folder and northstar-lab this chat. With Owner's yes, Release 1 and Release 2 were deleted
+from the Desktop: Release 3 is the only release. The range is NOT PROVEN (9.6).
 Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
 one optional Windows and Active Directory scenario runs on the VirtualBox lab.
 
@@ -545,6 +548,7 @@ This section replaces the facilitator in section 0, section 3's FACILITATOR CHEC
 - S7-19, December 1, 2026: Release 3 (Desktop\Northstar-release-3) carries the checker, its patterns in the pack, and the page line
   naming it; one scripted hand-in from a copy of it as expected. Still NOT PROVEN: no human has handed in. the author's own run, when
   he has finished Missions 3 to 6, should start from Release 3.
+- S7-20, December 1, 2026: nothing run (Owner's "(e) nothing"). Still NOT PROVEN.
 
 9.7 WHAT CHANGES ELSEWHERE (to build; each course change needs review and Owner's yes)
 - The learner page 02_Capstones\07_Unscripted_Range.md is rewritten for self-serve: "Who runs what" becomes the two commands; rules 6
