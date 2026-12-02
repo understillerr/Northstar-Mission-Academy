@@ -1,0 +1,274 @@
+{
+ "lesson": "wireshark-depth",
+ "sections": {
+  "Shaping the view: time, names, decoding and profiles": [
+   {
+    "type": "choice",
+    "prompt": "You filter for failed logins and want the gap from each one to the next. Which tshark time format fits?",
+    "options": [
+     "-t ad, the date and clock time of each packet",
+     "-t dd, time since the previous displayed packet",
+     "-t d, time since the previous captured packet",
+     "-t e, seconds since January 1, 1970"
+    ],
+    "answer": 1,
+    "explanation": "dd measures from the previous packet that passed the filter; d would measure from whatever unrelated packet came just before."
+   },
+   {
+    "type": "choice",
+    "prompt": "tshark shows plain HTTP on TCP port 53 only as TCP segments. What makes it show the HTTP request?",
+    "options": [
+     "Turning on port name resolution with -N t",
+     "Adding the -x option to print the bytes",
+     "Decode As: -d tcp.port==53,http",
+     "Showing the time as UTC with -t ud"
+    ],
+    "answer": 2,
+    "explanation": "Port 53 is registered to DNS, so tshark picks the DNS dissector; Decode As overrides that choice."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why do investigators usually keep name resolution off while working a capture?",
+    "options": [
+     "Lookups can fail, add packets and give names that change",
+     "Names are always stored in the pcap file anyway",
+     "Resolution makes tshark refuse display filters",
+     "It hides the hardware addresses from the view"
+    ],
+    "answer": 0,
+    "explanation": "The Wireshark User's Guide lists these drawbacks; the address is the evidence, the name is a lookup."
+   },
+   {
+    "type": "choice",
+    "prompt": "In Wireshark, two coloring rules match a DNS packet: 'udp' listed first, then 'dns'. Which color does it get?",
+    "options": [
+     "The dns rule's color, because it is more specific",
+     "A mix of both colors, one per column",
+     "No color, because the rules conflict",
+     "The udp rule's color, because the first match wins"
+    ],
+    "answer": 3,
+    "explanation": "Rules are checked in order and the first match wins, so specific rules belong above general ones."
+   }
+  ],
+  "Statistics and expert information": [
+   {
+    "type": "choice",
+    "prompt": "Protocol hierarchy shows ip frames:1037 and tcp frames:1037. How many frames are IP or TCP?",
+    "options": [
+     "2,074, the two counts added",
+     "1,037, the same frames counted at two levels",
+     "1,041, because every frame is TCP",
+     "518, half of each count"
+    ],
+    "answer": 1,
+    "explanation": "Each frame counts under every protocol it contains, so the levels nest."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which tshark statistic tells you which TCP connection carried the most bytes?",
+    "options": [
+     "-z conv,tcp",
+     "-z io,phs",
+     "-z expert",
+     "-z follow,tcp,ascii,0"
+    ],
+    "answer": 0,
+    "explanation": "The conversation table has one row per connection with frames and bytes each way."
+   },
+   {
+    "type": "choice",
+    "prompt": "Expert information shows two 'Connection reset (RST)' warnings right after a page was delivered. What does that prove?",
+    "options": [
+     "The user never received the page",
+     "The server was attacked during the request",
+     "Nothing yet: a Warn is a hint to check the packets around it",
+     "The capture tool dropped packets at that moment"
+    ],
+    "answer": 2,
+    "explanation": "Expert information is a starting point, not a verdict; in the lab the page had already arrived."
+   },
+   {
+    "type": "choice",
+    "prompt": "After you run tshark with -o tcp.analyze_sequence_numbers:FALSE, the retransmission entries disappear. Why?",
+    "options": [
+     "The option removes those packets from the file",
+     "Retransmissions are only visible in pcapng files",
+     "The option turns off the resets in the packets",
+     "They are Wireshark's interpretation, made by TCP analysis"
+    ],
+    "answer": 3,
+    "explanation": "The packets are unchanged; the preference controls the TCP analysis that adds those flags."
+   }
+  ],
+  "Decrypting, cutting and combining captures": [
+   {
+    "type": "choice",
+    "prompt": "Without any keys, what can you still read from a TLS 1.3 connection in a capture?",
+    "options": [
+     "The server name the client asked for, in the Client Hello",
+     "The HTTP Host header and the URL path",
+     "The page content after the handshake",
+     "Nothing at all, not even the ports"
+    ],
+    "answer": 0,
+    "explanation": "SNI is sent in plain text in the Client Hello; everything after the early handshake is encrypted."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which way of decrypting TLS works with TLS 1.3 and (EC)DHE key exchange?",
+    "options": [
+     "The server's RSA private key file",
+     "A key log file written by the client",
+     "Decode As with the tls dissector",
+     "Removing duplicates with editcap -d"
+    ],
+    "answer": 1,
+    "explanation": "The Wireshark wiki says RSA key decryption fails for (EC)DHE and TLS 1.3, and recommends key log files."
+   },
+   {
+    "type": "choice",
+    "prompt": "You need only the port 53 connection from a large capture. Which command does that?",
+    "options": [
+     "editcap -r big.pcap out.pcapng 53",
+     "mergecap -a -w out.pcapng big.pcap",
+     "tshark -r big.pcap -Y 'tcp.port==53' -w out.pcapng",
+     "capinfos -c big.pcap > out.pcapng"
+    ],
+    "answer": 2,
+    "explanation": "editcap works by packet number and time, not protocol; tshark -Y with -w exports what matches a filter."
+   },
+   {
+    "type": "choice",
+    "prompt": "editcap -d removed one more packet than the number of copies you merged in. What explains the extra one?",
+    "options": [
+     "editcap -d always removes one packet too many",
+     "A real duplicate in the original, such as two identical resets",
+     "mergecap added a header packet to the file",
+     "The file was pcap, not pcapng"
+    ],
+    "answer": 1,
+    "explanation": "-d removes any packet identical to one of the previous four, whatever the reason it appeared twice."
+   },
+   {
+    "type": "choice",
+    "prompt": "A ring buffer of three one-second files ran for six seconds. What is on disk afterward?",
+    "options": [
+     "The last three files, with the most recent traffic",
+     "The first three files, with the oldest traffic",
+     "All six files, because rings never delete",
+     "One merged file of all six seconds"
+    ],
+    "answer": 0,
+    "explanation": "When the ring is full, the oldest file is replaced, so only the most recent traffic stays."
+   }
+  ]
+ },
+ "tryit": {
+  "Part A: your capture": [
+   {
+    "type": "choice",
+    "prompt": "1. Why is the gap before the TLS Client Hello much longer than the 50 ms between the first two requests?",
+    "options": [
+     "TLS always waits one second before starting",
+     "The Client Hello was resent after a loss",
+     "The HTTPS request started only after the 1 MiB download finished",
+     "tshark measured it from the first packet of the file"
+    ],
+    "answer": 2,
+    "explanation": "curl ran the commands one after another, so the gap is the download's time, including resends."
+   },
+   {
+    "type": "self",
+    "prompt": "2. Write your two counts (retransmissions and gaps) and the conversation they belong to.",
+    "expected": "Two small numbers from your run, both in the large port 80 conversation (about 1,000 frames and 1 MB toward the workstation).",
+    "explanation": "The download is the only conversation long enough for a 2% loss to hit often."
+   },
+   {
+    "type": "fill",
+    "prompt": "3. Which two bytes (in hex) hold the destination port of the port 53 request?",
+    "accepted": [
+     "00 35",
+     "0035",
+     "0x0035"
+    ],
+    "explanation": "TCP starts at byte 34; bytes 36 and 37 are the destination port, 0x0035, which is 53."
+   },
+   {
+    "type": "choice",
+    "prompt": "3. What did the client actually send on port 53?",
+    "options": [
+     "A DNS query for 10.20.40.10",
+     "An HTTP request: GET / HTTP/1.1",
+     "A TLS Client Hello",
+     "An empty TCP keep-alive"
+    ],
+    "answer": 1,
+    "explanation": "The text column shows GET / HTTP/1.1 and Host: 10.20.40.10:53: web traffic on the DNS port."
+   },
+   {
+    "type": "fill",
+    "prompt": "4. Which Host did the client ask for inside the TLS stream?",
+    "accepted": [
+     "portal.northstar.test",
+     "portal.northstar.test/"
+    ],
+    "explanation": "The key log decrypted the request: Host: portal.northstar.test, path /."
+   },
+   {
+    "type": "choice",
+    "prompt": "4. Why does the last command in part 4 print 0?",
+    "options": [
+     "The file https.pcapng is empty",
+     "The stream number is wrong",
+     "HTTP over TLS has no request line",
+     "Without the key log nothing inside TLS can be decoded"
+    ],
+    "answer": 3,
+    "explanation": "The packets are the same; only the key changes what tshark can read."
+   },
+   {
+    "type": "self",
+    "prompt": "5. Explain the download 'stall' to the research team in a few sentences.",
+    "expected": "Packets were dropped between the portal and the workstation; the workstation kept acknowledging the last byte it had (duplicate ACKs); the portal resent the missing segment; the download then jumped ahead. Each resend costs a short wait.",
+    "explanation": "Name the loss, the duplicate ACKs and the resend; the fix is in the network, not curl or the server."
+   },
+   {
+    "type": "choice",
+    "prompt": "6. Which command keeps only packets 200 to 400 of depth.pcap?",
+    "options": [
+     "editcap -r depth.pcap out.pcapng 200-400",
+     "editcap depth.pcap out.pcapng 200-400",
+     "mergecap -w out.pcapng 200-400 depth.pcap",
+     "capinfos -c 200-400 depth.pcap"
+    ],
+    "answer": 0,
+    "explanation": "Without -r, editcap drops the named packets; -r keeps only them."
+   }
+  ],
+  "Part B: the ring": [
+   {
+    "type": "choice",
+    "prompt": "7. Compared with dumpcap's 'Packets captured' count, how many packets are in ring-all.pcapng?",
+    "options": [
+     "Exactly the same number",
+     "More, because mergecap adds copies",
+     "Fewer, because the ring deleted its oldest files",
+     "None, because ring files cannot be merged"
+    ],
+    "answer": 2,
+    "explanation": "The ring kept three of five one-second files: 38 of 64 packets on the run shown."
+   },
+   {
+    "type": "fill",
+    "prompt": "8. About how many hours does a 2 TB ring hold at an average of 200 Mbit/s? (whole number)",
+    "accepted": [
+     "22",
+     "about 22",
+     "22 hours"
+    ],
+    "explanation": "200 Mbit/s is 25 MB/s, about 90,000 MB an hour; 2,000,000 MB divided by 90,000 is about 22 hours."
+   }
+  ]
+ }
+}

@@ -180,6 +180,32 @@
    "answer": 3,
    "explanation": "Link, address, route and basic reachability are already proven.",
    "lesson": "packet-capture"
+  },
+  {
+   "type": "choice",
+   "prompt": "A sensor labels TCP port 53 traffic as DNS, but the bytes are a web request. Which tshark option shows the HTTP?",
+   "options": [
+    "-N t, to resolve the port names",
+    "-x, to print the bytes in hex",
+    "-t ud, to show the time in UTC",
+    "-d tcp.port==53,http (Decode As)"
+   ],
+   "answer": 3,
+   "explanation": "Port 53 is registered to DNS, so the DNS dissector is used; Decode As overrides it. The mismatch is itself a finding.",
+   "lesson": "wireshark-depth"
+  },
+  {
+   "type": "choice",
+   "prompt": "Expert information flags nine retransmissions in one download. What do you do next?",
+   "options": [
+    "Report that the server is broken",
+    "Turn TCP analysis off so the warnings go away",
+    "Read the packets around each entry and note where you captured",
+    "Remove the retransmissions with editcap -d"
+   ],
+   "answer": 2,
+   "explanation": "Expert information is a starting point, not a verdict; the packets and the capture point say what happened.",
+   "lesson": "wireshark-depth"
   }
  ]
 }

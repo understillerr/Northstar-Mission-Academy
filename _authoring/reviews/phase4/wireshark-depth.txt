@@ -1,0 +1,46 @@
+REVIEW RECORD wireshark-depth (Lesson 4.7, Wireshark and tshark in depth)
+DATE: 2026-12-02
+CHECK 1: PASS every outside fact sourced in this chat (list below); tool behavior from commands run in WSL2 Ubuntu 24.04; three draft sentences fixed before staging (tshark's default name resolution, the order of capinfos rows, an unsourced dumpcap claim)
+CHECK 2: PASS 28 bash blocks run as printed, in order, by runblocks.py from a fresh HOME in Owner's WSL2 Ubuntu 24.04 (tshark 4.2.2, tcpdump 4.99.4, OpenSSL 3.0.13): 28 of 28 exit 0, every output has the page's shape once per-run values (times, frame numbers, counts, ports, hardware addresses) are set aside, which the page says change; two sentences that held only on the first run were reworded after the second run; nothing needs sudo, so no FOR OWNER block
+CHECK 3: PASS answers re-derived from the lesson text and the run outputs (9 section checks, Try it Parts 1 to 8, 13 section choice items, 6 Try it choice, 3 fill, 2 self); quiz section choices 0:4 1:4 2:3 3:2, all choices 0:5 1:5 2:5 3:3; module test (this lesson) 3, 2; whole Module 4 test 0:3 1:3 2:3 3:3 (12 choice)
+CHECK 4: PASS a comment above every command (test_lessons passed in the fixture, Module 4 is in COMMENTED_MODULES); comments checked against the man pages and the runs; no em or en dash in the lesson, quiz or module-test additions; every lesson: link resolves (render check in the fixture) and every URL in Sources was opened in this chat; minutes 130 plausible (5,541 teaching words by lessonlib.word_count, many command and output blocks, plus a 40-minute Try it)
+CHECK 5: PASS module check unchanged: 4.7 adds no Mission task and changes neither mission.md nor setup-mission-4.sh; Mission 4's full run (November 17, 2026) is in packet-capture.txt CHECK 5. 4.7 is now the module's last lesson, so the next Module 4 change that touches the Mission reruns it and records it here
+CHECK 6: PASS no carried items for Module 4 in REVIEW-CHECKLIST.txt; nothing newer for Module 4 in PHASE4-LOG.txt (P6-S1 lists P6-01 and P6-02 as work items, not open items)
+FIXES:
+- new lesson 04-07-wireshark-depth.md and quiz 04-07-wireshark-depth.quiz.json (staged in reviews\phase6-s2-backup\staged until Owner's yes; Module 4 is signed off, so a draft lesson there fails test_signoff_order)
+- module-test.json: two questions for wireshark-depth (answers 3 and 2)
+- curriculum_map.py: entry after 4.6; every mission-04 uses code from '04.07' moved up one (25 codes); slugs.json wireshark-and-tshark-in-depth -> wireshark-depth
+- counts 208 -> 209 lessons in test_app.py, app_dom_smoke.js, verify.py (and 272 -> 273 docs), 00_READ_ME_FIRST.txt, 00_START_HERE.html
+- before staging: outcomes cut from 6 to 5, summary from 10 to 8, common mistakes from 6 to 5, "Worked example" headings in sections 2 and 3, Key terms bolded where taught (first fixture test_all)
+SOURCES:
+- tshark -z conv, endpoints, io,phs, io,stat (interval 0 = whole file), expert, follow (TLS); -q for statistics only; -d Decode As; -o not saved; -b duration, filesize, files (ring); -a duration; -x; -V; -2: https://www.wireshark.org/docs/man-pages/tshark.html (WebFetch summary)
+- tshark -t values; -n disables all; -N letters d, m, n, N (no effect without n), t, v; default dmN from preferences; -C profile: tshark --help and man tshark, tshark 4.2.2, WSL2 Ubuntu 24.04
+- editcap selection, -r, ranges, -A, -B, -c, -i, -d (previous four, = -D 5), -t, -F pcapng default: https://www.wireshark.org/docs/man-pages/editcap.html (WebFetch summary); editcap printed "duplicate window of 5 packets" in the run
+- mergecap time order by default, -a concatenate, pcapng default: https://www.wireshark.org/docs/man-pages/mergecap.html (WebFetch summary)
+- capinfos fields -c, -d, -u, -a, -e, -T, -M, -H: https://www.wireshark.org/docs/man-pages/capinfos.html (WebFetch summary); local time zone seen in the runs (TZ=UTC changed the hour)
+- dumpcap writes pcapng by default: man dumpcap, wireshark-common 4.2.2, WSL2
+- tshark depends on wireshark-common; dpkg -S puts editcap, mergecap, capinfos and dumpcap in wireshark-common: apt-cache depends tshark, dpkg -S, WSL2; openssl Priority important, installed: apt-cache show openssl, dpkg -s openssl
+- time display formats in the View menu; time references not kept when the file closes: https://www.wireshark.org/docs/wsug_html_chunked/ChWorkTimeFormatsSection.html (WebFetch summary); ChWorkTimeReferenceSection.html and ChWorkTimeReference.html failed twice (client error)
+- Set/Unset Time Reference Ctrl+T, Time Shift Ctrl+Shift+T, Configuration Profiles Ctrl+Shift+A: https://www.wireshark.org/docs/wsug_html_chunked/ChUseEditMenuSection.html (WebFetch summary)
+- name resolution kinds and drawbacks (can fail, may not be there later, DNS adds packets, cached names stale): https://www.wireshark.org/docs/wsug_html_chunked/ChAdvNameResolutionSection.html (WebFetch summary)
+- Decode As via Analyze menu and context menu, lost on quit or profile change unless saved; heuristic dissectors: https://www.wireshark.org/docs/wsug_html_chunked/ChCustProtocolDissectionSection.html (WebFetch summary)
+- what a configuration profile keeps; status bar switch; Edit menu path: https://www.wireshark.org/docs/wsug_html_chunked/ChCustConfigProfilesSection.html (WebFetch summary)
+- coloring rules use display filters, first match wins, specific before general, Bad TCP default rule: https://www.wireshark.org/docs/wsug_html_chunked/ChCustColorizationSection.html (WebFetch summary)
+- protocol hierarchy columns and counts over 100 percent: https://www.wireshark.org/docs/wsug_html_chunked/ChStatHierarchy.html (WebFetch summary)
+- conversation definition, rates in bits: https://www.wireshark.org/docs/wsug_html_chunked/ChStatConversations.html; endpoint definition by layer: https://www.wireshark.org/docs/wsug_html_chunked/ChStatEndpoints.html (WebFetch summaries)
+- I/O graph Y axis units: https://www.wireshark.org/docs/wsug_html_chunked/ChStatIOGraphs.html (WebFetch summary)
+- expert severities Chat, Note, Warn, Error with examples; "starting point ... not the stopping point": https://www.wireshark.org/docs/wsug_html_chunked/ChAdvExpert.html (WebFetch summary)
+- rules for retransmission, fast retransmission, duplicate ACK (unchanged window), previous segment not captured, and the Analyze TCP sequence numbers preference: https://www.wireshark.org/docs/wsug_html_chunked/ChAdvTCPAnalysis.html (WebFetch summary); tcp.analyze_sequence_numbers TRUE by default: tshark -G defaultprefs
+- following TLS streams needs keys; following applies a display filter: https://www.wireshark.org/docs/wsug_html_chunked/ChAdvFollowStreamSection.html (WebFetch summary)
+- Export Specified Packets and Export Objects: https://www.wireshark.org/docs/wsug_html_chunked/ChIOExportSection.html (WebFetch summary)
+- multiple files, ring buffer limits disk use: https://www.wireshark.org/docs/wsug_html_chunked/ChCapCaptureFiles.html (WebFetch summary)
+- key log files from Firefox, Chrome and curl via SSLKEYLOGFILE; tls.keylog_file; RSA key fails with (EC)DHE and TLS 1.3: https://wiki.wireshark.org/TLS (WebFetch summary)
+- cumulative acknowledgment (3.4), resets (3.5.2), retransmission (3.8): https://www.rfc-editor.org/rfc/rfc9293.html (WebFetch summary)
+- duplicate acknowledgment (2) and fast retransmit after three duplicate ACKs (3.2): https://www.rfc-editor.org/rfc/rfc5681.html (WebFetch summary)
+- netem delay and loss random: https://man7.org/linux/man-pages/man8/tc-netem.8.html (WebFetch summary)
+- guide chapters 6 to 8 (Working With Captured Packets, Advanced Topics, Statistics): https://www.wireshark.org/docs/wsug_html_chunked/ (WebFetch summary)
+- every output in the lesson: the run of December 2, 2026 about 00:39 to 00:41 Phoenix in WSL2 (HOME=/home/learner/p6s2home); second full run by runblocks.py about 00:54 (HOME=/home/learner/p6s2run)
+FOR OWNER:
+- none required. Optional: open depth.pcap in the Windows Wireshark app and try the menu items the lesson names (View time formats, Ctrl+T, Statistics windows, Analyze, Decode As, Edit, Configuration Profiles); the course didn't run the Windows app, and those menu names come from the User's Guide
+VERIFY LATER: none
+OWNER: yes 2026-12-02

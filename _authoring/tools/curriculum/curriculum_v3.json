@@ -544,6 +544,21 @@
      ],
      "number": "4.6",
      "file_id": "04-06"
+    },
+    {
+     "slug": "wireshark-depth",
+     "title": "Wireshark and tshark in depth",
+     "cards": [],
+     "new": [
+      "Shaping the view: time, names, decoding and profiles",
+      "Statistics and expert information",
+      "Decrypting, cutting and combining captures"
+     ],
+     "uses": [
+      "packet-capture"
+     ],
+     "number": "4.7",
+     "file_id": "04-07"
     }
    ]
   },

@@ -829,6 +829,10 @@
     "current": "08_Lessons/06_Network_defenses/06-04_wireless-security.html",
     "previous": []
   },
+  "wireshark-depth": {
+    "current": "08_Lessons/04_How_data_moves/04-07_wireshark-depth.html",
+    "previous": []
+  },
   "xss": {
     "current": "08_Lessons/21_Web_and_API_security/21-04_xss.html",
     "previous": []

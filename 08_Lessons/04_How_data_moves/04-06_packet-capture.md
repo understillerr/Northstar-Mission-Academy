@@ -973,4 +973,4 @@ Previous: [Routing and translation](04-05_routing-and-nat.md) (Lesson 4.5)
 
 [Module 4 overview](00_Module_overview.md)
 
-Next: [Mission 4](99_Mission.md)
+Next: [Wireshark and tshark in depth](04-07_wireshark-depth.md) (Lesson 4.7)

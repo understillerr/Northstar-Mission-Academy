@@ -10,6 +10,7 @@ Part: Foundations · Level: Beginner
 4. [Lesson 4.4: TCP, UDP and ports](04-04_tcp-udp.md)
 5. [Lesson 4.5: Routing and translation](04-05_routing-and-nat.md)
 6. [Lesson 4.6: Capturing and reading packets](04-06_packet-capture.md)
+7. [Lesson 4.7: Wireshark and tshark in depth](04-07_wireshark-depth.md)
 
 ## Mission 4
 
