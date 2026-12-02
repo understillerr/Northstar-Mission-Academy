@@ -122,7 +122,7 @@ want = [m['overview'] for m in mods] + [l['doc'] for l in lessons] + [m['mission
 bad = [k for k in want if not k or k not in docs or md_text(k) is None or md_text(k) != docs[k]['text']]
 check('every module has overview, lessons and Mission, on disk and in the app (%d modules, %d lessons, %d Missions)'
       % (len(mods), len(lessons), sum(1 for m in mods if m['mission']['doc'])),
-      len(mods) == 32 and len(lessons) == 209 and len(want) == 273 and not bad, bad[:5])
+      len(mods) == 32 and len(lessons) == 210 and len(want) == 274 and not bad, bad[:5])
 bad = []
 for l in lessons:
     t = md_text(l['doc']) or ''

@@ -1,0 +1,76 @@
+{
+ "lesson": "packet-troubleshooting",
+ "sections": {
+  "IP headers in captured packets": [
+   {"type": "choice", "prompt": "The same IPv4 packet is captured before and after one router. Which fields changed?",
+    "options": ["Identification and fragment offset", "TTL and header checksum", "Source address and protocol", "Total length and version"],
+    "answer": 1, "explanation": "The router lowers the TTL by one, and RFC 791 says the checksum is recomputed wherever the header changes."},
+   {"type": "choice", "prompt": "An IPv4 fragment has MF set and offset 0. What is it?",
+    "options": ["The first piece, with more to follow", "The last piece of the datagram", "A whole datagram that was never cut", "A duplicate sent by the router"],
+    "answer": 0, "explanation": "Offset 0 is the start of the original datagram, and More Fragments set means later pieces follow."},
+   {"type": "choice", "prompt": "A router's next link has a smaller MTU than an IPv6 packet. What does the router do?",
+    "options": ["Cuts the packet into fragments", "Lowers the hop limit and forwards it", "Clears the flow label and resends", "Drops it and sends Packet Too Big"],
+    "answer": 3, "explanation": "RFC 8200: only source nodes fragment. The router tells the source, which then adds a Fragment header (Next Header 44)."},
+   {"type": "choice", "prompt": "A fragment's offset field reads 157. How many bytes into the original data does it start?",
+    "options": ["157 bytes", "628 bytes", "1,256 bytes", "2,512 bytes"],
+    "answer": 2, "explanation": "Fragment offset counts 8-byte units: 157 times 8 is 1,256."}
+  ],
+  "Service protocols on the wire: DHCP, DNS and SMTP": [
+   {"type": "choice", "prompt": "Which field ties a DHCP Discover, Offer, Request and ACK into one exchange?",
+    "options": ["The server identifier option", "The transaction ID (xid)", "The client's IP address", "The lease time option"],
+    "answer": 1, "explanation": "The client picks the xid and the server copies it into every reply (RFC 2131)."},
+   {"type": "choice", "prompt": "A capture shows an AXFR query answered with RCODE 5. What happened?",
+    "options": ["The zone transfer was refused", "The name does not exist", "The server had an internal failure", "The whole zone was sent"],
+    "answer": 0, "explanation": "RCODE 5 is REFUSED; 3 is NXDOMAIN and 0 is no error, which for AXFR means the zone was sent."},
+   {"type": "choice", "prompt": "Where does a DHCPv6 client send its Solicit?",
+    "options": ["255.255.255.255, UDP port 67", "The router's global address, port 68", "ff02::1, UDP port 546", "ff02::1:2, UDP port 547"],
+    "answer": 3, "explanation": "RFC 8415: clients send from port 546 to servers and relays on port 547 at ff02::1:2."},
+   {"type": "choice", "prompt": "An SMTP capture shows RCPT TO answered with 451. What should the sending server do?",
+    "options": ["Bounce the message at once", "Delete the message quietly", "Retry later, since 4xx is temporary", "Send the DATA anyway"],
+    "answer": 2, "explanation": "RFC 5321: 4yz is a transient failure, so the client may try again; 5yz is permanent."}
+  ],
+  "Slow and failing connections": [
+   {"type": "choice", "prompt": "A file server keeps sending TCP Zero Window segments during an upload. What does it mean?",
+    "options": ["The network is dropping packets", "The server application isn't reading fast enough", "The client's window scale is wrong", "The connection was reset"],
+    "answer": 1, "explanation": "A zero window is the receiver saying its buffer is full; the receiving application is behind."},
+   {"type": "choice", "prompt": "Why can't tshark show the true window of a connection whose handshake wasn't captured?",
+    "options": ["The window field is encrypted after the handshake", "Windows are only sent in SYN segments", "The scale shift count travels only in the SYNs", "tshark ignores windows without a key log"],
+    "answer": 2, "explanation": "RFC 7323: Window Scale is sent only in SYN segments, so tshark shows scale factor -1 (unknown)."},
+   {"type": "choice", "prompt": "At the client, the handshake takes 40 ms and the response comes 340 ms after the request. At the server, the response leaves 300 ms after the request arrives. Where is most of the time?",
+    "options": ["In the server", "On the wire", "In the client", "In DNS lookups"],
+    "answer": 0, "explanation": "The server's own capture shows 300 ms between request in and response out; the wire adds 40."},
+   {"type": "choice", "prompt": "A connection attempt shows one SYN and an RST from the server 1 ms later. What is it?",
+    "options": ["A firewall dropping packets", "A closed port on a reachable host", "A host that doesn't exist", "A name that didn't resolve"],
+    "answer": 1, "explanation": "An immediate reset is the host's TCP saying nothing listens there; silence would be a drop."},
+   {"type": "choice", "prompt": "What makes a baseline useful for comparing a bad day?",
+    "options": ["It is taken once, at any hour", "It covers every protocol at once", "It is taken from the same point at a similar hour", "It counts only retransmissions"],
+    "answer": 2, "explanation": "Measurements are only comparable when taken the same way, from the same capture point, at a similar time."}
+  ]
+ },
+ "tryit": {
+  "Part A: read the captures you have": [
+   {"type": "fill", "prompt": "Part 1: what hop limit did the workstation's IPv6 packets have at the server?",
+    "accepted": ["63", "hop limit 63"], "explanation": "They left with 64 and the router lowered it by one."},
+   {"type": "fill", "prompt": "Part 2: how many seconds was the laptop's DHCP lease?",
+    "accepted": ["3600", "3,600"], "explanation": "The ACK's lease time option, set by option lease 3600 in udhcpd.conf."},
+   {"type": "fill", "prompt": "Part 3: how many different IPv4 addresses did the zone transfer reveal?",
+    "accepted": ["4", "four"], "explanation": "10.20.40.10, .20, .55 and .60."},
+   {"type": "choice", "prompt": "Part 4: which part of the mail can say anything the sender likes, whatever the envelope says?",
+    "options": ["The MAIL FROM command", "The RCPT TO command", "The 250 reply codes", "The From and To header fields"],
+    "answer": 3, "explanation": "The header is part of the message content; the envelope is what the servers act on."}
+  ],
+  "Part B: a new slow request": [
+   {"type": "self", "prompt": "Part 5: split the request's time into wire, client and server.",
+    "expected": "About 0.04 seconds of wire (SYN to SYN-ACK at the workstation), about 0.25 of client (handshake to request), about 0.30 of server (request in to response out at the server).",
+    "explanation": "Each part comes from a different gap; the server's capture is what separates server time from wire time."},
+   {"type": "choice", "prompt": "Part 6: the baseline numbers match, yet this client waited longer. Why?",
+    "options": ["The baseline file was overwritten", "The retransmission count hid the delay", "The wire got slower during the test", "http.time doesn't count the client's pause"],
+    "answer": 3, "explanation": "http.time runs from request to response, so a delay before the request is invisible to it."}
+  ],
+  "Part C: read without a lab": [
+   {"type": "self", "prompt": "Part 7: name the likely cause for captures (a) to (d).",
+    "expected": "(a) closed port on a reachable host; (b) silent drop: firewall, routing or a host that's down; (c) the name doesn't exist; (d) the client didn't accept the Offer and started over.",
+    "explanation": "Refused, silent and unknown look different on the wire; a Discover after an Offer means the exchange restarted."}
+  ]
+ }
+}

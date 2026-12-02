@@ -91,6 +91,8 @@ MISSIONS = [
    L('File sharing and directory protocols', ['01.02.02:SMB and LDAP']),
    L('Email protocols', ['01.02.02:SMTP and IMAP']),
    L('Monitoring and service identification', ['01.02.01:SNMP monitoring', '01.02.01:Default ports and identification']),
+   # Phase 6 step 6-1 (P6-02, December 2, 2026): moved from 4.8 to 5.8 by Owner (P6-S3), after 5.7, no renumber.
+   L('Reading protocols and troubleshooting with packets', [], ['IP headers in captured packets', 'Service protocols on the wire: DHCP, DNS and SMTP', 'Slow and failing connections'], ['04.04', '04.07', '04.08', '04.09', '04.13']),
   ]),
   ('Network defenses', [
    L('Firewalls', ['01.01.03:Stateful and stateless filtering'], ['Host firewalls in practice: nftables/ufw and Windows Defender Firewall'], ['04.04']),
@@ -149,7 +151,7 @@ MISSIONS = [
    L('Authorization models', ['05.02.01:RBAC and ABAC', '05.02.01:Least privilege and emergency access'], [], ['01.03']),
    L('Single sign-on and federation', ['05.02.02:SSO and federation', '05.02.02:SAML, OAuth and OIDC']),
    L('Tokens and JWTs', ['05.02.02:Token validation', '14.01.01:JWT and token claims'], [], ['07.03']),
-   L('Privileged and conditional access', ['05.02.02:PAM, JIT and conditional access'], [], ['04.19']),
+   L('Privileged and conditional access', ['05.02.02:PAM, JIT and conditional access'], [], ['04.20']),
    L('Identity lifecycle and workload identities', ['05.02.02:Lifecycle and external grants', '05.02.02:Workload identities and secrets', '07.01.01:Human and workload identity', '05.01.02:Access reviews and recovery'], [], ['07.06']),
   ]),
   ('Enterprise directories', [
@@ -183,7 +185,7 @@ MISSIONS = [
  ('10', 'Security architecture and resilience', [
   ('Design', [
    L('Architecture from requirements', ['08.01.01:Business requirements', '08.01.01:Architecture decisions and ownership']),
-   L('Trust zones and management paths', ['08.01.01:Trust zones and management paths', '08.01.01:Identity, endpoint and remote-access architecture'], [], ['04.19']),
+   L('Trust zones and management paths', ['08.01.01:Trust zones and management paths', '08.01.01:Identity, endpoint and remote-access architecture'], [], ['04.20']),
    L('Third-party integrations', ['08.01.01:Third-party integrations', '08.01.01:Logging and key architecture']),
   ]),
   ('Resilience', [
@@ -196,7 +198,7 @@ MISSIONS = [
   ('Collecting the evidence', [
    L('What to log and why', ['06.01.01:Event-source coverage', '06.01.01:Retention, integrity and privacy'], [], ['05.05', '03.05']),
    L('The collection pipeline', ['06.01.01:Collection and normalization', '06.01.01:Time, delay and duplication', '06.01.01:Health monitoring'], [], ['04.09']),
-   L('SIEM, EDR, NDR and XDR', ['06.01.01:SIEM, EDR, NDR and XDR'], ['Hands-on: Wazuh or Security Onion in the lab'], ['11.01', '11.02', '04.20']),
+   L('SIEM, EDR, NDR and XDR', ['06.01.01:SIEM, EDR, NDR and XDR'], ['Hands-on: Wazuh or Security Onion in the lab'], ['11.01', '11.02', '04.21']),
   ]),
   ('Detection engineering', [
    L('Searching and correlating events', ['06.01.02:Queries and correlation', '06.01.02:Windows and thresholds'], ['Query languages in practice: KQL on a free Azure Data Explorer cluster and SPL on Splunk Free']),
@@ -206,7 +208,7 @@ MISSIONS = [
    L('Testing detections with adversary emulation', [], ['Atomic Red Team in an isolated lab', 'Mapping detection coverage to ATT&CK'], ['09.07']),
   ]),
   ('Security operations', [
-   L('Alert triage and the SOC workflow', ['06.01.02:Triage and lifecycle'], ['SOC tiers, queues, playbooks and shift handoff'], ['04.20', '11.03']),
+   L('Alert triage and the SOC workflow', ['06.01.02:Triage and lifecycle'], ['SOC tiers, queues, playbooks and shift handoff'], ['04.21', '11.03']),
    L('Analyzing a phishing report', [], ['Reading email headers, URLs and attachments safely'], ['04.13', '09.01']),
    L('Automation and SOAR', [], ['SOAR playbooks and when automation is safe'], ['11.09', '11.10']),
   ]),
@@ -290,7 +292,7 @@ MISSIONS = [
  ('18', 'Cloud security', [
   ('Cloud foundations', [
    L('The shared responsibility model', ['07.01.01:Service models and responsibility', '07.01.01:Hierarchy and failure domains']),
-   L('Cloud networking and planes', ['07.01.01:Virtual networking', '07.01.01:Control and data planes'], [], ['04.19']),
+   L('Cloud networking and planes', ['07.01.01:Virtual networking', '07.01.01:Control and data planes'], [], ['04.20']),
    L('Cloud IAM policies', [], ['Reading and evaluating AWS IAM and Azure RBAC policies offline, without a cloud account'], ['08.04']),
    L('Cloud storage and databases', ['07.01.01:Storage and databases']),
   ]),
@@ -382,7 +384,7 @@ MISSIONS = [
   ('Physical and hardware', [
    L('Physical security and telecom dependencies', ['20.01.02:Physical access and environment', '20.01.02:Telecommunications dependencies']),
    L('Hardware attacks and tamper evidence', ['20.01.02:Hardware and side channels', '20.01.02:Supply chain and tamper evidence']),
-   L('Fab and OT security: tools, vendors and Modbus detection', [], ['Securing a fab: Purdue levels, SEMI E187 and E188, vendor access, recipes and ATT&CK for ICS', 'Detecting Modbus write function codes with Suricata rules by source, function and value'], ['E2.01', '04.20', '09.07', '04.11']),
+   L('Fab and OT security: tools, vendors and Modbus detection', [], ['Securing a fab: Purdue levels, SEMI E187 and E188, vendor access, recipes and ATT&CK for ICS', 'Detecting Modbus write function codes with Suricata rules by source, function and value'], ['E2.01', '04.21', '09.07', '04.11']),
   ]),
  ]),
  ('E3', 'Elective: Attack and defense pairs', [
@@ -395,11 +397,11 @@ MISSIONS = [
    L('Kerberoasting end to end', [], ['Requesting service tickets as an attacker and the trail on the domain controller', 'Detecting Kerberoasting and removing what it targets'], ['08.11', '08.12', '08.15', '11.08']),
   ]),
   ('Exfiltration and command and control', [
-   L('Data staging and exfiltration', [], ['Staging data and sending it out as an attacker and the trail it leaves', 'Detecting exfiltration and blocking it with egress rules'], ['09.06', '04.15', '05.05', '12.12', '11.08']),
-   L('Command and control beaconing over DNS', [], ['Beaconing over DNS as an attacker and what the resolver passes on', 'Detecting a steady beacon and refusing its domain at the resolver'], ['09.06', '21.03', '04.08', '04.20', '11.08']),
+   L('Data staging and exfiltration', [], ['Staging data and sending it out as an attacker and the trail it leaves', 'Detecting exfiltration and blocking it with egress rules'], ['09.06', '04.16', '05.05', '12.12', '11.08']),
+   L('Command and control beaconing over DNS', [], ['Beaconing over DNS as an attacker and what the resolver passes on', 'Detecting a steady beacon and refusing its domain at the resolver'], ['09.06', '21.03', '04.08', '04.21', '11.08']),
   ]),
   ('Moving through the network', [
-   L('Lateral movement with remote services', [], ['Moving to a server with a stolen credential and the trail on both machines', 'Detecting admin logons from the wrong host and narrowing where they work'], ['09.06', '08.15', '05.05', '04.15', '11.08']),
+   L('Lateral movement with remote services', [], ['Moving to a server with a stolen credential and the trail on both machines', 'Detecting admin logons from the wrong host and narrowing where they work'], ['09.06', '08.15', '05.05', '04.16', '11.08']),
   ]),
   ('Identity and sessions', [
    L('Session replay past MFA', [], ['Replaying a copied session cookie and the trail in the identity provider', 'Detecting a session used from two addresses and ending it'], ['09.03', '08.03', '08.06', '08.02', '11.04']),

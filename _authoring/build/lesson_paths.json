@@ -497,6 +497,10 @@
     "current": "08_Lessons/04_How_data_moves/04-06_packet-capture.html",
     "previous": []
   },
+  "packet-troubleshooting": {
+    "current": "08_Lessons/05_Core_network_services/05-08_packet-troubleshooting.html",
+    "previous": []
+  },
   "patching": {
     "current": "08_Lessons/18_Vulnerability_management/18-04_patching.html",
     "previous": []

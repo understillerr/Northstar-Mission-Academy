@@ -11,6 +11,7 @@ Part: Foundations · Level: Beginner
 5. [Lesson 5.5: File sharing and directory protocols](05-05_smb-and-ldap.md)
 6. [Lesson 5.6: Email protocols](05-06_email-protocols.md)
 7. [Lesson 5.7: Monitoring and service identification](05-07_service-identification.md)
+8. [Lesson 5.8: Reading protocols and troubleshooting with packets](05-08_packet-troubleshooting.md)
 
 ## Mission 5
 

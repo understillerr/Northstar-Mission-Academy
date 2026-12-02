@@ -629,4 +629,4 @@ Previous: [Email protocols](05-06_email-protocols.md) (Lesson 5.6)
 
 [Module 5 overview](00_Module_overview.md)
 
-Next: [Mission 5](99_Mission.md)
+Next: [Reading protocols and troubleshooting with packets](05-08_packet-troubleshooting.md) (Lesson 5.8)

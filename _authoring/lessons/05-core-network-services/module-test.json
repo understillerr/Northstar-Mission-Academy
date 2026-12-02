@@ -1,208 +1,234 @@
 {
-  "module": "5",
-  "questions": [
-    {
-      "type": "choice",
-      "prompt": "Which component of a DNS lookup walks from the root to the authoritative server and caches the answer?",
-      "options": [
-        "The stub resolver",
-        "The authoritative server",
-        "The recursive resolver",
-        "The hosts file"
-      ],
-      "answer": 2,
-      "explanation": "The stub only hands over the question; the authority answers only for its own zone.",
-      "lesson": "dns"
-    },
-    {
-      "type": "choice",
-      "prompt": "What does DNSSEC NOT provide?",
-      "options": [
-        "Confidentiality: queries and answers stay readable on the network",
-        "Integrity: resolvers can tell whether an answer was changed",
-        "Origin checking: answers are signed by the zone",
-        "Trust: resolvers can verify signed answers"
-      ],
-      "answer": 0,
-      "explanation": "RFC 4033 says so directly. Hiding lookups needs DoT or DoH.",
-      "lesson": "dns"
-    },
-    {
-      "type": "fill",
-      "prompt": "A client got a 3,600-second DHCP lease. After how many seconds does it first try to renew, with RFC 2131 defaults?",
-      "accepted": [
-        "1800",
-        "1800 seconds",
-        "30 minutes"
-      ],
-      "explanation": "T1 defaults to half the lease time.",
-      "lesson": "dhcp-icmp-ntp"
-    },
-    {
-      "type": "choice",
-      "prompt": "A ping reports Destination Host Unreachable from your gateway's address. What does that tell you?",
-      "options": [
-        "The server received the ping and refused to answer",
-        "Your machine never sent the packet",
-        "The packet reached the gateway, which couldn't deliver it",
-        "The server is up but blocks ICMP"
-      ],
-      "answer": 2,
-      "explanation": "The source of an ICMP error shows where along the path delivery failed.",
-      "lesson": "dhcp-icmp-ntp"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why can a ten-minute clock shift on a domain-joined workstation break logins?",
-      "options": [
-        "Kerberos rejects timestamps outside the allowed skew (300 s by default in MIT Kerberos)",
-        "NTS refuses to sync any clock that is more than five minutes off",
-        "DHCP leases expire when the clock jumps forward",
-        "The domain controller deletes accounts with wrong clocks"
-      ],
-      "answer": 0,
-      "explanation": "The workstation's requests look stale or from the future.",
-      "lesson": "dhcp-icmp-ntp"
-    },
-    {
-      "type": "choice",
-      "prompt": "Both access-log lines say POST /login. How do you tell the successful login from the failed one?",
-      "options": [
-        "By the user name logged after the path",
-        "By the size of the request line",
-        "By the client's port number",
-        "By the status code: 302 for success, 401 for failure"
-      ],
-      "answer": 3,
-      "explanation": "The request lines look identical, so the response matters.",
-      "lesson": "http"
-    },
-    {
-      "type": "choice",
-      "prompt": "A firewall allows only TCP 80 and 443 out. What web traffic does that rule not describe?",
-      "options": [
-        "HTTP/2 over TLS on TCP 443",
-        "HTTP/3 over QUIC on UDP",
-        "Plain HTTP/1.1 on TCP 80",
-        "HTTPS with SNI on TCP 443"
-      ],
-      "answer": 1,
-      "explanation": "Browsers fall back to TCP when QUIC is blocked, so the gap is in visibility and policy.",
-      "lesson": "http"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why can't you skip proving key login before setting PasswordAuthentication no?",
-      "options": [
-        "If keys fail and passwords are off, you are locked out remotely",
-        "sshd ignores PasswordAuthentication until a key login is seen",
-        "Key login starts working only after a reboot",
-        "Setting passwords off first deletes authorized_keys"
-      ],
-      "answer": 0,
-      "explanation": "Prove key login first and keep a session open, so a mistake costs nothing.",
-      "lesson": "ssh-and-rdp"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why does NLA only partially protect against BlueKeep?",
-      "options": [
-        "NLA protects only Windows 11, not older systems",
-        "An attacker with valid credentials can still pass NLA and exploit the flaw",
-        "NLA encrypts traffic but doesn't check passwords",
-        "NLA is turned off whenever port 3389 is forwarded"
-      ],
-      "answer": 1,
-      "explanation": "Patching is the real fix.",
-      "lesson": "ssh-and-rdp"
-    },
-    {
-      "type": "fill",
-      "prompt": "Write the DN for a group named admins (cn) in organizational unit Groups under dc=lab,dc=test.",
-      "accepted": [
-        "cn=admins,ou=Groups,dc=lab,dc=test",
-        "cn=admins, ou=Groups, dc=lab, dc=test"
-      ],
-      "explanation": "The entry's own name first, then its OU, then the domain components.",
-      "lesson": "smb-and-ldap"
-    },
-    {
-      "type": "choice",
-      "prompt": "What does neither SMB signing nor SMB encryption protect?",
-      "options": [
-        "Message integrity on the network",
-        "Message contents in transit",
-        "The share's data while copied",
-        "Files at rest on the server's disk"
-      ],
-      "answer": 3,
-      "explanation": "Signing gives integrity, encryption adds confidentiality in transit; files at rest need disk encryption.",
-      "lesson": "smb-and-ldap"
-    },
-    {
-      "type": "choice",
-      "prompt": "An app does a simple bind on the internal network. What's the fix?",
-      "options": [
-        "LDAPS on port 636, or StartTLS before the bind",
-        "StartTLS after the bind succeeds",
-        "A longer password on port 389",
-        "An anonymous bind instead"
-      ],
-      "answer": 0,
-      "explanation": "A simple bind sends the password unencrypted; RFC 4513 says it isn't suitable without confidentiality protection.",
-      "lesson": "smb-and-ldap"
-    },
-    {
-      "type": "choice",
-      "prompt": "Which sender does a recipient's mail program display?",
-      "options": [
-        "The envelope sender",
-        "The top Received line",
-        "The header From",
-        "The RCPT TO address"
-      ],
-      "answer": 2,
-      "explanation": "The envelope sender is used for routing and bounces and isn't normally shown.",
-      "lesson": "email-protocols"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why is the top Received header the most trustworthy?",
-      "options": [
-        "Your own server wrote it, recording the address that actually connected",
-        "It was written first, when the message was sent",
-        "It is signed by the sender's DKIM key",
-        "Mail clients reject messages with a forged top line"
-      ],
-      "answer": 0,
-      "explanation": "Lower lines were written by servers you don't run.",
-      "lesson": "email-protocols"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why does nc get a banner from an SSH port but nothing from a TLS port?",
-      "options": [
-        "TLS servers block nc by its user agent",
-        "SSH runs on UDP, so nc reads it differently",
-        "SSH sends its banner at once; TLS waits for the client's first message",
-        "TLS ports are always firewalled from nc"
-      ],
-      "answer": 2,
-      "explanation": "A client that sends nothing to a TLS server gets nothing back.",
-      "lesson": "service-identification"
-    },
-    {
-      "type": "choice",
-      "prompt": "The Server header says nginx but ss -tlnp shows python3. Which do you trust more?",
-      "options": [
-        "ss, because the host's kernel knows which process owns the socket",
-        "The Server header, because the application names itself",
-        "Neither, because both are chosen by the application",
-        "The Server header, because ss can't see Python"
-      ],
-      "answer": 0,
-      "explanation": "The header can be set to anything; record the mismatch as well.",
-      "lesson": "service-identification"
-    }
-  ]
+ "module": "5",
+ "questions": [
+  {
+   "type": "choice",
+   "prompt": "Which component of a DNS lookup walks from the root to the authoritative server and caches the answer?",
+   "options": [
+    "The stub resolver",
+    "The authoritative server",
+    "The recursive resolver",
+    "The hosts file"
+   ],
+   "answer": 2,
+   "explanation": "The stub only hands over the question; the authority answers only for its own zone.",
+   "lesson": "dns"
+  },
+  {
+   "type": "choice",
+   "prompt": "What does DNSSEC NOT provide?",
+   "options": [
+    "Confidentiality: queries and answers stay readable on the network",
+    "Integrity: resolvers can tell whether an answer was changed",
+    "Origin checking: answers are signed by the zone",
+    "Trust: resolvers can verify signed answers"
+   ],
+   "answer": 0,
+   "explanation": "RFC 4033 says so directly. Hiding lookups needs DoT or DoH.",
+   "lesson": "dns"
+  },
+  {
+   "type": "fill",
+   "prompt": "A client got a 3,600-second DHCP lease. After how many seconds does it first try to renew, with RFC 2131 defaults?",
+   "accepted": [
+    "1800",
+    "1800 seconds",
+    "30 minutes"
+   ],
+   "explanation": "T1 defaults to half the lease time.",
+   "lesson": "dhcp-icmp-ntp"
+  },
+  {
+   "type": "choice",
+   "prompt": "A ping reports Destination Host Unreachable from your gateway's address. What does that tell you?",
+   "options": [
+    "The server received the ping and refused to answer",
+    "Your machine never sent the packet",
+    "The packet reached the gateway, which couldn't deliver it",
+    "The server is up but blocks ICMP"
+   ],
+   "answer": 2,
+   "explanation": "The source of an ICMP error shows where along the path delivery failed.",
+   "lesson": "dhcp-icmp-ntp"
+  },
+  {
+   "type": "choice",
+   "prompt": "Why can a ten-minute clock shift on a domain-joined workstation break logins?",
+   "options": [
+    "Kerberos rejects timestamps outside the allowed skew (300 s by default in MIT Kerberos)",
+    "NTS refuses to sync any clock that is more than five minutes off",
+    "DHCP leases expire when the clock jumps forward",
+    "The domain controller deletes accounts with wrong clocks"
+   ],
+   "answer": 0,
+   "explanation": "The workstation's requests look stale or from the future.",
+   "lesson": "dhcp-icmp-ntp"
+  },
+  {
+   "type": "choice",
+   "prompt": "Both access-log lines say POST /login. How do you tell the successful login from the failed one?",
+   "options": [
+    "By the user name logged after the path",
+    "By the size of the request line",
+    "By the client's port number",
+    "By the status code: 302 for success, 401 for failure"
+   ],
+   "answer": 3,
+   "explanation": "The request lines look identical, so the response matters.",
+   "lesson": "http"
+  },
+  {
+   "type": "choice",
+   "prompt": "A firewall allows only TCP 80 and 443 out. What web traffic does that rule not describe?",
+   "options": [
+    "HTTP/2 over TLS on TCP 443",
+    "HTTP/3 over QUIC on UDP",
+    "Plain HTTP/1.1 on TCP 80",
+    "HTTPS with SNI on TCP 443"
+   ],
+   "answer": 1,
+   "explanation": "Browsers fall back to TCP when QUIC is blocked, so the gap is in visibility and policy.",
+   "lesson": "http"
+  },
+  {
+   "type": "choice",
+   "prompt": "Why can't you skip proving key login before setting PasswordAuthentication no?",
+   "options": [
+    "If keys fail and passwords are off, you are locked out remotely",
+    "sshd ignores PasswordAuthentication until a key login is seen",
+    "Key login starts working only after a reboot",
+    "Setting passwords off first deletes authorized_keys"
+   ],
+   "answer": 0,
+   "explanation": "Prove key login first and keep a session open, so a mistake costs nothing.",
+   "lesson": "ssh-and-rdp"
+  },
+  {
+   "type": "choice",
+   "prompt": "Why does NLA only partially protect against BlueKeep?",
+   "options": [
+    "NLA protects only Windows 11, not older systems",
+    "An attacker with valid credentials can still pass NLA and exploit the flaw",
+    "NLA encrypts traffic but doesn't check passwords",
+    "NLA is turned off whenever port 3389 is forwarded"
+   ],
+   "answer": 1,
+   "explanation": "Patching is the real fix.",
+   "lesson": "ssh-and-rdp"
+  },
+  {
+   "type": "fill",
+   "prompt": "Write the DN for a group named admins (cn) in organizational unit Groups under dc=lab,dc=test.",
+   "accepted": [
+    "cn=admins,ou=Groups,dc=lab,dc=test",
+    "cn=admins, ou=Groups, dc=lab, dc=test"
+   ],
+   "explanation": "The entry's own name first, then its OU, then the domain components.",
+   "lesson": "smb-and-ldap"
+  },
+  {
+   "type": "choice",
+   "prompt": "What does neither SMB signing nor SMB encryption protect?",
+   "options": [
+    "Message integrity on the network",
+    "Message contents in transit",
+    "The share's data while copied",
+    "Files at rest on the server's disk"
+   ],
+   "answer": 3,
+   "explanation": "Signing gives integrity, encryption adds confidentiality in transit; files at rest need disk encryption.",
+   "lesson": "smb-and-ldap"
+  },
+  {
+   "type": "choice",
+   "prompt": "An app does a simple bind on the internal network. What's the fix?",
+   "options": [
+    "LDAPS on port 636, or StartTLS before the bind",
+    "StartTLS after the bind succeeds",
+    "A longer password on port 389",
+    "An anonymous bind instead"
+   ],
+   "answer": 0,
+   "explanation": "A simple bind sends the password unencrypted; RFC 4513 says it isn't suitable without confidentiality protection.",
+   "lesson": "smb-and-ldap"
+  },
+  {
+   "type": "choice",
+   "prompt": "Which sender does a recipient's mail program display?",
+   "options": [
+    "The envelope sender",
+    "The top Received line",
+    "The header From",
+    "The RCPT TO address"
+   ],
+   "answer": 2,
+   "explanation": "The envelope sender is used for routing and bounces and isn't normally shown.",
+   "lesson": "email-protocols"
+  },
+  {
+   "type": "choice",
+   "prompt": "Why is the top Received header the most trustworthy?",
+   "options": [
+    "Your own server wrote it, recording the address that actually connected",
+    "It was written first, when the message was sent",
+    "It is signed by the sender's DKIM key",
+    "Mail clients reject messages with a forged top line"
+   ],
+   "answer": 0,
+   "explanation": "Lower lines were written by servers you don't run.",
+   "lesson": "email-protocols"
+  },
+  {
+   "type": "choice",
+   "prompt": "Why does nc get a banner from an SSH port but nothing from a TLS port?",
+   "options": [
+    "TLS servers block nc by its user agent",
+    "SSH runs on UDP, so nc reads it differently",
+    "SSH sends its banner at once; TLS waits for the client's first message",
+    "TLS ports are always firewalled from nc"
+   ],
+   "answer": 2,
+   "explanation": "A client that sends nothing to a TLS server gets nothing back.",
+   "lesson": "service-identification"
+  },
+  {
+   "type": "choice",
+   "prompt": "The Server header says nginx but ss -tlnp shows python3. Which do you trust more?",
+   "options": [
+    "ss, because the host's kernel knows which process owns the socket",
+    "The Server header, because the application names itself",
+    "Neither, because both are chosen by the application",
+    "The Server header, because ss can't see Python"
+   ],
+   "answer": 0,
+   "explanation": "The header can be set to anything; record the mismatch as well.",
+   "lesson": "service-identification"
+  },
+  {
+   "type": "choice",
+   "prompt": "An outside scanner asks your DNS server for type 252 (AXFR) and gets RCODE 0 with hundreds of answers. What should change?",
+   "options": [
+    "Nothing; zone data is public anyway",
+    "Allow zone transfers only to your secondary servers",
+    "Move DNS from UDP to TCP port 53",
+    "Lower the TTL on every record"
+   ],
+   "answer": 1,
+   "explanation": "A zone transfer hands over every host name; RFC 5936 says AXFR should be restricted to listed clients, not open to all.",
+   "lesson": "packet-troubleshooting"
+  },
+  {
+   "type": "choice",
+   "prompt": "A client-side capture shows a 40 ms handshake and a 2-second wait for the response. What do you need to say where the 2 seconds went?",
+   "options": [
+    "Expert information from the same capture",
+    "A longer capture at the client",
+    "A capture with name resolution turned on",
+    "A capture taken at the server at the same time"
+   ],
+   "answer": 3,
+   "explanation": "Only the server's capture shows how long the server held the request; the client's capture mixes wire and server time.",
+   "lesson": "packet-troubleshooting"
+  }
+ ]
 }
