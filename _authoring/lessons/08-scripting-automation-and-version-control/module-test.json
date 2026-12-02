@@ -327,6 +327,58 @@
       "answer": 1,
       "explanation": "Whoever can write the baseline can make the next check clean; keep it out of the watched system's reach.",
       "lesson": "python-depth"
+    },
+    {
+      "type": "choice",
+      "prompt": "A script that only saves PNG charts should choose which backend before importing pyplot?",
+      "options": [
+        "Agg",
+        "TkAgg",
+        "QtAgg",
+        "macosx"
+      ],
+      "answer": 0,
+      "explanation": "Agg writes files without a display; matplotlib.use('Agg') makes the choice explicit.",
+      "lesson": "data-charts"
+    },
+    {
+      "type": "choice",
+      "prompt": "A bar chart's y axis starts at 380 for values 412 and 388. What is wrong?",
+      "options": [
+        "It exaggerates the drop",
+        "It hides the larger value",
+        "It needs a log scale",
+        "Nothing, bars can start anywhere"
+      ],
+      "answer": 0,
+      "explanation": "Bars are compared by length, so a truncated axis turns a 6% drop into a 75% one.",
+      "lesson": "data-charts"
+    },
+    {
+      "type": "choice",
+      "prompt": "A Django view loads Note.objects.get(pk=pk) behind @login_required. What is missing?",
+      "options": [
+        "An owner filter in the query",
+        "A CSRF token in the URL",
+        "A migration for the view",
+        "A second login check"
+      ],
+      "answer": 0,
+      "explanation": "login_required only checks that someone is signed in; the query must also name owner=request.user.",
+      "lesson": "django-app"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which Django command applies pending migrations to the database?",
+      "options": [
+        "manage.py migrate",
+        "manage.py makemigrations",
+        "manage.py sqlmigrate",
+        "manage.py startapp"
+      ],
+      "answer": 0,
+      "explanation": "makemigrations writes the migration; migrate applies it.",
+      "lesson": "django-app"
     }
   ]
 }

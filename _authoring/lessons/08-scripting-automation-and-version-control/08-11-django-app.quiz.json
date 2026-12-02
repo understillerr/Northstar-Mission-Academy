@@ -1,0 +1,216 @@
+{
+ "lesson": "django-app",
+ "sections": {
+  "Projects, apps, models and migrations": [
+   {
+    "type": "choice",
+    "prompt": "Which command created the notes package inside the project?",
+    "options": [
+     "django-admin startproject",
+     "manage.py startapp notes",
+     "manage.py migrate",
+     "manage.py makemigrations"
+    ],
+    "answer": 1,
+    "explanation": "startapp creates an app; startproject creates the project's settings and URL table."
+   },
+   {
+    "type": "choice",
+    "prompt": "You changed models.py. What turns that into a database change?",
+    "options": [
+     "makemigrations, then migrate",
+     "migrate, then runserver",
+     "Restarting the server",
+     "sqlmigrate on its own"
+    ],
+    "answer": 0,
+    "explanation": "makemigrations writes the migration file; migrate applies it."
+   },
+   {
+    "type": "fill",
+    "prompt": "What column did the owner ForeignKey become in the notes_note table?",
+    "accepted": [
+     "owner_id",
+     "owner_id integer"
+    ],
+    "explanation": "It holds the id of a row in auth_user."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does Django store in a user's password field?",
+    "options": [
+     "The algorithm, salt and hash",
+     "The password, encrypted",
+     "The password in plain text",
+     "Only the salt and the length"
+    ],
+    "answer": 0,
+    "explanation": "Django stores only a hash, here pbkdf2_sha256 with its iterations and salt."
+   }
+  ],
+  "Views, templates and accounts": [
+   {
+    "type": "choice",
+    "prompt": "An anonymous visitor asks for /notes/. What does @login_required do?",
+    "options": [
+     "Redirects to the login page",
+     "Returns 403 Forbidden",
+     "Shows an empty note list",
+     "Returns 404 Not Found"
+    ],
+    "answer": 0,
+    "explanation": "It redirects to LOGIN_URL with ?next=/notes/ instead of running the view."
+   },
+   {
+    "type": "choice",
+    "prompt": "A POST to /notes/new/ arrives without a CSRF token. What happens?",
+    "options": [
+     "The view runs normally",
+     "403, before the view runs",
+     "404, the page is hidden",
+     "302 to the login page"
+    ],
+    "answer": 1,
+    "explanation": "CsrfViewMiddleware refuses unsafe requests without a valid token."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does sign-out need a POST form, not a link?",
+    "options": [
+     "Logout changes server state",
+     "Links can't carry cookies",
+     "GET requests are slower",
+     "Templates can't show links"
+    ],
+    "answer": 0,
+    "explanation": "State changes must not happen on GET, which CSRF checks don't cover."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which template filter turns off escaping for one value?",
+    "accepted": [
+     "safe",
+     "|safe"
+    ],
+    "explanation": "Use it only for HTML you produced yourself."
+   }
+  ],
+  "Per-user data, tested": [
+   {
+    "type": "choice",
+    "prompt": "Which query lets mpatel load only her own note 3?",
+    "options": [
+     "get_object_or_404(Note, pk=3, owner=request.user)",
+     "Note.objects.get(pk=3)",
+     "get_object_or_404(Note, pk=3)",
+     "Note.objects.filter(pk=3).first()"
+    ],
+    "answer": 0,
+    "explanation": "The owner is part of the lookup, so another user's note is never found."
+   },
+   {
+    "type": "choice",
+    "prompt": "mpatel posts a new note with owner=1 added. Who owns it?",
+    "options": [
+     "mpatel, from the session",
+     "dana, user 1",
+     "Nobody: the post fails",
+     "The first user created"
+    ],
+    "answer": 0,
+    "explanation": "The view sets owner=request.user and never reads an owner field."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does one test use Client(enforce_csrf_checks=True)?",
+    "options": [
+     "The test client skips CSRF",
+     "It makes tests run faster",
+     "It turns off the login check",
+     "It creates the test database"
+    ],
+    "answer": 0,
+    "explanation": "By default the test client disables CSRF checks, so only this client proves the 403."
+   },
+   {
+    "type": "fill",
+    "prompt": "What status does mpatel get for dana's note 1?",
+    "accepted": [
+     "404",
+     "404 Not Found"
+    ],
+    "explanation": "The same answer as a note that doesn't exist, so nothing is revealed."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Remove the ownership check": [
+   {
+    "type": "fill",
+    "prompt": "How many matrix cells failed with the owner filter removed?",
+    "accepted": [
+     "10",
+     "ten"
+    ],
+    "explanation": "Each of 3 users could read the notes they don't own: 15 cells minus 5 owners."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which other test also failed?",
+    "options": [
+     "None of them",
+     "test_list_shows_only_own_notes",
+     "test_owner_comes_from_the_session",
+     "test_anonymous_is_sent_to_login"
+    ],
+    "answer": 0,
+    "explanation": "The list still filters by owner; only the detail view lost its check."
+   }
+  ],
+  "Part 2: Sign-out by link": [
+   {
+    "type": "fill",
+    "prompt": "What status did the GET to /accounts/logout/ return?",
+    "accepted": [
+     "405",
+     "405 Method Not Allowed"
+    ],
+    "explanation": "The logout view signs out only on POST."
+   },
+   {
+    "type": "choice",
+    "prompt": "Was tgray still signed in afterwards?",
+    "options": [
+     "Yes, the list returned 200",
+     "No, the list redirected",
+     "No, the list returned 403",
+     "Only for one more request"
+    ],
+    "answer": 0,
+    "explanation": "A GET can't sign anyone out."
+   }
+  ],
+  "Part 3: A note that tries to run": [
+   {
+    "type": "choice",
+    "prompt": "How did the page show the stored <script> tag?",
+    "options": [
+     "As escaped text",
+     "As a running script",
+     "It was removed entirely",
+     "As bold text"
+    ],
+    "answer": 0,
+    "explanation": "Every inserted value is HTML-escaped by default."
+   }
+  ],
+  "Part 4: Plan the next view": [
+   {
+    "type": "self",
+    "prompt": "Answer (a), (b) and (c).",
+    "expected": "(a) POST only with the CSRF token, then redirect. (b) owner=request.user in the lookup. (c) Delete rows for every user against every note: owner succeeds, others get 404 and the note survives; anonymous is redirected; GET deletes nothing.",
+    "explanation": "Every new path to a record needs the same ownership check and its own test rows."
+   }
+  ]
+ }
+}

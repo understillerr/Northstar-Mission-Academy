@@ -1,0 +1,211 @@
+{
+ "lesson": "data-charts",
+ "sections": {
+  "Charts from log data": [
+   {
+    "type": "choice",
+    "prompt": "Which matplotlib backend writes PNG files without any display?",
+    "options": [
+     "TkAgg",
+     "QtAgg",
+     "Agg",
+     "macosx"
+    ],
+    "answer": 2,
+    "explanation": "Agg is the non-interactive raster renderer; it only writes files."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does hours.py plot range(24) instead of sorted(counts)?",
+    "options": [
+     "Hours with no events still get a point",
+     "It sorts the hours as numbers",
+     "A Counter can't hold integer keys",
+     "It makes the line look smoother"
+    ],
+    "answer": 0,
+    "explanation": "Hours with zero events never become Counter keys, so sorted(counts) skips them and invents a slope."
+   },
+   {
+    "type": "choice",
+    "prompt": "In fig, ax = plt.subplots(), what is ax?",
+    "options": [
+     "The whole saved image",
+     "One plot area in the figure",
+     "Only the horizontal axis",
+     "The backend in use"
+    ],
+    "answer": 1,
+    "explanation": "An Axes is one plot inside the Figure, with its own axes, labels and title."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which pyplot function releases a figure's memory after it is saved?",
+    "accepted": [
+     "plt.close",
+     "close",
+     "pyplot.close"
+    ],
+    "explanation": "pyplot keeps a reference to every figure until plt.close(fig) is called."
+   }
+  ],
+  "From CSV, JSON and an API to a chart": [
+   {
+    "type": "choice",
+    "prompt": "Histogram bins start at 0 and are 250 ms wide. Where is a 250 ms request counted?",
+    "options": [
+     "In the 0 to 250 bin",
+     "In the 250 to 500 bin",
+     "In both of those bins",
+     "In neither of them"
+    ],
+    "answer": 1,
+    "explanation": "Every bin includes its left edge and excludes its right edge, except the last."
+   },
+   {
+    "type": "choice",
+    "prompt": "In a stacked bar chart, which segment is easiest to compare across bars?",
+    "options": [
+     "The bottom segment",
+     "The top segment",
+     "The middle segment",
+     "All of them equally"
+    ],
+    "answer": 0,
+    "explanation": "Only the bottom segment starts from the same baseline on every bar."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which ax.bar parameter sets where each bar starts, so bars can be stacked?",
+    "accepted": [
+     "bottom",
+     "bottom="
+    ],
+    "explanation": "bottom gives each bar's base; the next severity is drawn on top of the previous ones."
+   },
+   {
+    "type": "choice",
+    "prompt": "What did alerts_by_day.py return when it couldn't fetch the alerts?",
+    "options": [
+     "Exit status 0",
+     "Exit status 1",
+     "Exit status 2",
+     "Exit status 404"
+    ],
+    "answer": 2,
+    "explanation": "2 means the tool couldn't do its job, so a scheduler can tell no chart from a chart."
+   }
+  ],
+  "Charts that tell the truth": [
+   {
+    "type": "choice",
+    "prompt": "Bars of 412 and 388 on an axis from 380: how much shorter does the second look?",
+    "options": [
+     "About 6%",
+     "About 25%",
+     "About 75%",
+     "About 94%"
+    ],
+    "answer": 2,
+    "explanation": "They are drawn 32 and 8 units tall, so a 5.8% drop looks like 75%."
+   },
+   {
+    "type": "choice",
+    "prompt": "What must a chart with a logarithmic y axis always do?",
+    "options": [
+     "Label the axis as a log scale",
+     "Start the axis at zero",
+     "Use a line instead of bars",
+     "Leave the title off"
+    ],
+    "answer": 0,
+    "explanation": "Equal-looking gaps are ratios on a log scale; without a label readers misjudge the sizes."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which PNG text field did matplotlib write by default?",
+    "accepted": [
+     "Software",
+     "Software field"
+    ],
+    "explanation": "It names the program and version: Matplotlib version3.11.2."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does failed_by_source.py write a CSV next to its PNG?",
+    "options": [
+     "So readers get exact numbers",
+     "So the PNG file is smaller",
+     "Because Agg needs a CSV",
+     "To fix the y axis at zero"
+    ],
+    "answer": 0,
+    "explanation": "The numbers behind the chart can be checked and reused without reading bar heights."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Who were they trying to be?": [
+   {
+    "type": "fill",
+    "prompt": "Which user name had the most failed logins?",
+    "accepted": [
+     "root",
+     "root (214)"
+    ],
+    "explanation": "root, with 214; most of the others named accounts that don't exist."
+   },
+   {
+    "type": "fill",
+    "prompt": "How many failures named an account that doesn't exist?",
+    "accepted": [
+     "578",
+     "578 failures"
+    ],
+    "explanation": "grep counted 578 'invalid user' lines out of 888 failures."
+   }
+  ],
+  "Part 2: Bins that hide things": [
+   {
+    "type": "choice",
+    "prompt": "With 1,500 ms bins, how many bins held any requests?",
+    "options": [
+     "One",
+     "Two",
+     "Three",
+     "Twelve"
+    ],
+    "answer": 1,
+    "explanation": "960 in the first and 40 in the second; the gap between the groups is gone."
+   }
+  ],
+  "Part 3: The stale chart": [
+   {
+    "type": "choice",
+    "prompt": "What happened with no API listening?",
+    "options": [
+     "Exit 2, old chart left in place",
+     "An empty chart was drawn",
+     "Exit 0 with no output",
+     "The chart file was deleted"
+    ],
+    "answer": 0,
+    "explanation": "The client failed correctly but the old PNG stayed, looking current."
+   },
+   {
+    "type": "self",
+    "prompt": "Answer (b) and (c).",
+    "expected": "(b) Last week's counts shown as current. (c) Remove the chart before fetching, or write to a temporary name and rename it into place only after success.",
+    "explanation": "A failed run should leave no chart, not an old one."
+   }
+  ],
+  "Part 4: Read the night": [
+   {
+    "type": "self",
+    "prompt": "Write the three sentences and name one thing to check next.",
+    "expected": "01:00 to 03:59 UTC, 203.0.113.45, 612 failures guessing common names and root; 192.0.2.77 at 14:00; check for Accepted lines from those addresses.",
+    "explanation": "Charts show when and who; only the log shows whether a guess worked."
+   }
+  ]
+ }
+}

@@ -1015,6 +1015,42 @@
      ],
      "number": "8.9",
      "file_id": "08-09"
+    },
+    {
+     "slug": "data-charts",
+     "title": "Charting security data with matplotlib",
+     "cards": [],
+     "new": [
+      "Charts from log data",
+      "From CSV, JSON and an API to a chart",
+      "Charts that tell the truth"
+     ],
+     "uses": [
+      "data-formats",
+      "apis",
+      "reliable-tools",
+      "python-depth"
+     ],
+     "number": "8.10",
+     "file_id": "08-10"
+    },
+    {
+     "slug": "django-app",
+     "title": "Building a web app with Django: accounts and per-user data",
+     "cards": [],
+     "new": [
+      "Projects, apps, models and migrations",
+      "Views, templates and accounts",
+      "Per-user data, tested"
+     ],
+     "uses": [
+      "http",
+      "data-formats",
+      "reliable-tools",
+      "python-depth"
+     ],
+     "number": "8.11",
+     "file_id": "08-11"
     }
    ]
   },

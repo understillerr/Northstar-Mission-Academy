@@ -1169,4 +1169,4 @@ Previous: [Documentation and reproducibility](08-08_documentation.md) (Lesson 8.
 
 [Module 8 overview](00_Module_overview.md)
 
-Next: [Mission 8](99_Mission.md)
+Next: [Charting security data with matplotlib](08-10_data-charts.md) (Lesson 8.10)

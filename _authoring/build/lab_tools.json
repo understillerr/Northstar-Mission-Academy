@@ -322,6 +322,20 @@
    "source": "pypi"
   },
   {
+   "via": "pip",
+   "name": "matplotlib",
+   "first": "data-charts",
+   "module": "8",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "django",
+   "first": "django-app",
+   "module": "8",
+   "source": "pypi"
+  },
+  {
    "via": "apt",
    "name": "python3",
    "first": "mission-8",

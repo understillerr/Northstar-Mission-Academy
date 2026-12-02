@@ -199,6 +199,10 @@
     "current": "08_Lessons/18_Vulnerability_management/18-03_cve-and-cvss.html",
     "previous": []
   },
+  "data-charts": {
+    "current": "08_Lessons/08_Scripting_automation_and_version_control/08-10_data-charts.html",
+    "previous": []
+  },
   "data-encryption": {
     "current": "08_Lessons/09_Cryptography_and_PKI/09-07_data-encryption.html",
     "previous": []
@@ -229,6 +233,10 @@
   },
   "dhcp-icmp-ntp": {
     "current": "08_Lessons/05_Core_network_services/05-02_dhcp-icmp-ntp.html",
+    "previous": []
+  },
+  "django-app": {
+    "current": "08_Lessons/08_Scripting_automation_and_version_control/08-11_django-app.html",
     "previous": []
   },
   "dns": {
