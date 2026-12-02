@@ -8,8 +8,8 @@ This README is a short summary of the folder.
 
 WHAT IS HERE
 - range-start.ps1    builds a throwaway WSL distro (northstar-lab), picks a ticket at random and hands it to you.
-- range-handin.ps1   locks your report (SHA-256 and time), then shows the verdict, the must-find list, a debrief and the
-                     self-mark sheet, and removes the distro.
+- range-handin.ps1   locks your report (SHA-256 and time), then shows the verdict, the must-find list, a debrief, the
+                     self-mark sheet and an advisory report checker, and removes the distro.
 - range-up.sh, range-down.sh, range-history.py, range-snapshot.sh   run inside the distro; the launcher feeds them in.
 - range-ad-baseline.ps1, range-ad-snapshot.ps1   for the optional Windows domain ticket: range-start feeds them into the
                      VirtualBox VM NSLAB-DC01. Offered only with -Windows -PwFile <file holding DC01's Administrator

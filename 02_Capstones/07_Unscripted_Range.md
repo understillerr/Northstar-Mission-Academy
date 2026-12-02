@@ -61,9 +61,10 @@ The ticket tells you what someone noticed, not what is wrong. Start the same way
 
 ## After hand-in: the self-mark
 
-`range-handin.ps1` shows, in this order: the judge's three lines (the fault gone or still present, the decoy intact or broken, anything else changed), the must-find list for your ticket, a short debrief, the self-mark sheet, and last the name of the scenario and its version.
+`range-handin.ps1` shows, in this order: the judge's three lines (the fault gone or still present, the decoy intact or broken, anything else changed), the must-find list for your ticket, a short debrief, the self-mark sheet, the report checker, and last the name of the scenario and its version.
 
 - Mark each must-find item against your own report: 1 if you found it and your report shows the evidence, 0.5 if you found it without evidence, 0 if you missed it. The script asks item by item.
+- After your marks, the report checker looks in your locked report for evidence of each must-find item and prints, item by item, "evidence found" with up to three matching lines, or "no evidence found", and says when that differs from your mark. It is keyword matching: pasted words fool it and honest wording can slip past it. It never changes your score and never overrules your mark; a "differs" line is a reason to reread that part of your report. Its lines go into `handin.txt` too.
 - The judge's lines are not yours to mark. A broken decoy takes one item off your score. With the fault still present, the judge cannot always check the decoy and may call it broken too.
 - With the fault still present, the sheet says part 4 (the fix) scores 0. Your score counts the must-find items only, so a fix that did not hold shows beside the score, not in it.
 - The score, the marks and the judge's lines go into the run's `handin.txt` beside the lock. It is your own mark: the app shows nothing.

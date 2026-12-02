@@ -42,6 +42,10 @@ S7-18 (December 1, 2026): the ADVISORY REPORT CHECKER BUILT (9.5; Owner's yes on
 locked report shows evidence (keyword patterns from the key folder's evidence\sN.txt, packed only in pack.nsk; matcher
 range\range-evidence.ps1), beside the learner's mark, never changing the score. Scripted only: 32 dry-run seeds of S1 to S5 (every
 variant) and one launcher hand-in, as expected. No human has seen it. Release 2 is older. The range is NOT PROVEN (9.6).
+S7-19 (December 1, 2026): with Owner's yes, the range page names the checker (one order clause and one bullet in "After hand-in";
+CHANGED AFTER SIGN-OFF in its review record) and RELEASE 3 is built (Desktop\Northstar-release-3, manifest 15b2ea53c3c3, pack 38
+members with the evidence patterns); verify.py passed; one launcher hand-in from a copy of it printed the checker from the pack.
+Release 1 and 2 untouched. The range is NOT PROVEN (9.6): no human has handed in.
 Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
 one optional Windows and Active Directory scenario runs on the VirtualBox lab.
 
@@ -538,6 +542,9 @@ This section replaces the facilitator in section 0, section 3's FACILITATOR CHEC
   plus this one run (Owner's yes). What would still prove it: the author's own run once he has finished Missions 3 to 6, recorded as an
   author run; the advisory report checker (its own chat) cross-checks the self-mark.
 - S7-18, December 1, 2026: the advisory report checker is built (9.5), scripted runs only; still NOT PROVEN: no human has handed in.
+- S7-19, December 1, 2026: Release 3 (Desktop\Northstar-release-3) carries the checker, its patterns in the pack, and the page line
+  naming it; one scripted hand-in from a copy of it as expected. Still NOT PROVEN: no human has handed in. the author's own run, when
+  he has finished Missions 3 to 6, should start from Release 3.
 
 9.7 WHAT CHANGES ELSEWHERE (to build; each course change needs review and Owner's yes)
 - The learner page 02_Capstones\07_Unscripted_Range.md is rewritten for self-serve: "Who runs what" becomes the two commands; rules 6
