@@ -687,6 +687,39 @@
    "recheck_after": "2027-05-18",
    "note": ""
   },
+  "12-threats-attacks-and-threat-modeling/12-10-threat-actors-and-vectors.md|exam|SY0-801": {
+   "file": "12-threats-attacks-and-threat-modeling/12-10-threat-actors-and-vectors.md",
+   "module": "12",
+   "kind": "exam",
+   "text": "SY0-801",
+   "newest": false,
+   "checked": "2026-11-28",
+   "checked_by": "review record threat-actors-and-vectors.txt",
+   "recheck_after": "2027-02-26",
+   "note": ""
+  },
+  "13-security-architecture-and-resilience/13-04-availability.md|exam|SY0-801": {
+   "file": "13-security-architecture-and-resilience/13-04-availability.md",
+   "module": "13",
+   "kind": "exam",
+   "text": "SY0-801",
+   "newest": false,
+   "checked": "2026-11-19",
+   "checked_by": "review record availability.txt",
+   "recheck_after": "2027-02-17",
+   "note": ""
+  },
+  "13-security-architecture-and-resilience/13-05-backups.md|exam|SY0-801": {
+   "file": "13-security-architecture-and-resilience/13-05-backups.md",
+   "module": "13",
+   "kind": "exam",
+   "text": "SY0-801",
+   "newest": false,
+   "checked": "2026-11-19",
+   "checked_by": "review record backups.txt",
+   "recheck_after": "2027-02-17",
+   "note": ""
+  },
   "18-vulnerability-management/18-05-remediation-closure.md|eol|04 END OF LIFE since 2023-05-31; extended support to 2028-04": {
    "file": "18-vulnerability-management/18-05-remediation-closure.md",
    "module": "18",
@@ -808,6 +841,17 @@
    "recheck_after": "2027-05-18",
    "note": ""
   },
+  "25-data-email-and-endpoint-security/25-01-data-lifecycle.md|exam|SY0-801": {
+   "file": "25-data-email-and-endpoint-security/25-01-data-lifecycle.md",
+   "module": "25",
+   "kind": "exam",
+   "text": "SY0-801",
+   "newest": false,
+   "checked": "2026-11-19",
+   "checked_by": "review record data-lifecycle.txt",
+   "recheck_after": "2027-02-17",
+   "note": ""
+  },
   "27-governance-risk-and-compliance/27-03-vendor-risk.md|as-of|as of November 2026": {
    "file": "27-governance-risk-and-compliance/27-03-vendor-risk.md",
    "module": "27",
@@ -828,6 +872,28 @@
    "checked": "2026-11-19",
    "checked_by": "review record regulations.txt",
    "recheck_after": "2027-05-18",
+   "note": ""
+  },
+  "27-governance-risk-and-compliance/27-08-security-awareness-programs.md|as-of|as of March 2027": {
+   "file": "27-governance-risk-and-compliance/27-08-security-awareness-programs.md",
+   "module": "27",
+   "kind": "as-of",
+   "text": "as of March 2027",
+   "newest": false,
+   "checked": "2026-11-28",
+   "checked_by": "review record security-awareness-programs.txt",
+   "recheck_after": "2027-05-27",
+   "note": ""
+  },
+  "27-governance-risk-and-compliance/27-08-security-awareness-programs.md|exam|SY0-801": {
+   "file": "27-governance-risk-and-compliance/27-08-security-awareness-programs.md",
+   "module": "27",
+   "kind": "exam",
+   "text": "SY0-801",
+   "newest": false,
+   "checked": "2026-11-28",
+   "checked_by": "review record security-awareness-programs.txt",
+   "recheck_after": "2027-02-26",
    "note": ""
   },
   "28-professional-practice-and-portfolio/28-03-portfolio.md|as-of|As of November 2026": {
@@ -863,6 +929,17 @@
    "recheck_after": "2027-01-30",
    "note": "Row 22: NIST SP 800-82 Rev. 4. Checked 2026-12-01 (S7-16): https://csrc.nist.gov/pubs/sp/800/82/r4/ipd still the Initial Public Draft of September 21, 2026, comments closed November 30, 2026, no second draft or final listed (WebFetch summary of the page and a web search, December 1, 2026). The lesson sentence stays true. Next look: a second draft or the final.",
    "pinned": false
+  },
+  "C-attack-and-defense-pairs/C-04-kerberoasting-end-to-end.md|kb|KB5073381": {
+   "file": "C-attack-and-defense-pairs/C-04-kerberoasting-end-to-end.md",
+   "module": "C",
+   "kind": "kb",
+   "text": "KB5073381",
+   "newest": false,
+   "checked": "2026-11-27",
+   "checked_by": "review record kerberoasting-end-to-end.txt",
+   "recheck_after": "2027-11-27",
+   "note": ""
   }
  }
 }

@@ -51,6 +51,10 @@ refused folder access to the key folder and northstar-lab this chat. With Owner'
 from the Desktop: Release 3 is the only release. The range is NOT PROVEN (9.6).
 S7-21 (December 1, 2026): start state only, by Owner's choice "(e) nothing". The app refused folder access to the key
 folder and northstar-lab again, so neither was checked. No range change, no release, no run. The range is NOT PROVEN (9.6).
+CLOSED (December 1, 2026, about 20:40 Phoenix, Owner in chat: "im not doing my own run. lets finish this up"): the range is
+finished as built and shipped in Release 3. No human hand-in will happen, so it stays NOT PROVEN by a human, as the page's Limits
+line already says; that is a stated limit, not open work. The optional items (hash range-evidence.ps1, a scripted S5 hand-in, the
+-Abandon S5 branch, the S2 injector wait, the S2 debriefs' 443 claim) are dropped. No further range chats.
 Owner's answer (one card, PHASE4-LOG "STEP P5-S7-1 1"): "(c) WSL core + optional AD": the Linux core runs in one throwaway WSL distro;
 one optional Windows and Active Directory scenario runs on the VirtualBox lab.
 
@@ -552,6 +556,8 @@ This section replaces the facilitator in section 0, section 3's FACILITATOR CHEC
   he has finished Missions 3 to 6, should start from Release 3.
 - S7-20, December 1, 2026: nothing run (Owner's "(e) nothing"). Still NOT PROVEN.
 - S7-21, December 1, 2026: nothing run (Owner's "(e) nothing"). Still NOT PROVEN.
+- CLOSED December 1, 2026: Owner will not do his own run and closed the range. No human run will happen; NOT PROVEN by a human
+  is a permanent stated limit (the page says it). Nothing further planned.
 
 9.7 WHAT CHANGES ELSEWHERE (to build; each course change needs review and Owner's yes)
 - The learner page 02_Capstones\07_Unscripted_Range.md is rewritten for self-serve: "Who runs what" becomes the two commands; rules 6
