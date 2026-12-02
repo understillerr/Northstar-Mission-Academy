@@ -94,7 +94,7 @@
   "08_Lessons/14_Logging_SIEM_and_security_operations/00_Module_overview.html": "8c8e86cbac00f938e60ff3f8238cc050a5f92fe45a6fca297a6bcab021d6e68a",
   "08_Lessons/15_Detection_engineering/00_Module_overview.html": "d88d90ad47b3f30ea7ef16fd462c2f58f3daf97d5800889249c5e320bedabf9d",
   "08_Lessons/16_Incident_response/00_Module_overview.html": "169b4055734cdac320ea1db16c79ea00b4ffa4f8e557a34e01122227b0c5d373",
-  "08_Lessons/17_Digital_forensics/00_Module_overview.html": "1fc9d5e1368f12936a96bf65dd7073ba888a5f9a681e1ef8ff64d7e6b40eb2de",
+  "08_Lessons/17_Digital_forensics/00_Module_overview.html": "74d690310ea7c1a7668bf3fb9f39f0977d686f8fb70778e0e67c87bec29253fb",
   "08_Lessons/18_Vulnerability_management/00_Module_overview.html": "a335ad62938f1ea20432aa254f4b62f475102e7c30b0dd95cd685a8173160ec0",
   "08_Lessons/19_Threat_intelligence_and_hunting/00_Module_overview.html": "76bc4711b379e70919e74bf8575fcd64cf6b7ae35d109459e23a75b873627e8f",
   "08_Lessons/20_Secure_development_and_supply_chain/00_Module_overview.html": "a3f22b790aca4934964d5a21a5f3ce99efc627d89c9466654dd1261dc15f29b0",
@@ -108,7 +108,7 @@
   "08_Lessons/28_Professional_practice_and_portfolio/00_Module_overview.html": "1dd3aadf8e8575181c45be013250574d11e315b11ad512e6bb8bebcc38453333",
   "08_Lessons/A_AI_security/00_Module_overview.html": "788ea9d07e3e33edbc946f4c2bb866c5dd695619b4f5e6c53a6ce6b6fe9f7fe0",
   "08_Lessons/B_Specialist_environments/00_Module_overview.html": "55d1086bde74bf47d7b97c39d6916e0cb4d17284e992ff4a870a1d17d22f93ec",
-  "08_Lessons/00_Course_map.html": "58f57966d403a845b44217ba382844e24a74bfd03394f8f60cb9d4426e716536",
+  "08_Lessons/00_Course_map.html": "3b6e2adbcc723b390abea9a8d35e216a89d636af9fe35770e9b037f6bd023496",
   "08_Lessons/01_Security_orientation/01-02_careers.html": "37f9ee3be017ba5b7ace827ffba73ce31a39e1aba5226b1364e3b6a2eaf01701",
   "08_Lessons/01_Security_orientation/01-03_security-controls.html": "7b064bf243bab5f16d79a00791db1cd672f28f6a63dcddc7e13a3bd9402ed055",
   "08_Lessons/02_How_computers_work/02-01_data-representation.html": "aa24f84569d3df09e92473f9d52ac1e6f80d85255916403646172186d4254374",
@@ -237,7 +237,7 @@
   "08_Lessons/17_Digital_forensics/17-04_windows-artifacts.html": "a42a5045849fb6ab2a5a34ead20e2651d29bfa449b2072c7ff34aa07da7503a2",
   "08_Lessons/17_Digital_forensics/17-05_memory-forensics.html": "c2fbb125d9d0a6bdb888b05b910bd313d7714ce20a554eee3c59fdb2acad4bfa",
   "08_Lessons/17_Digital_forensics/17-06_network-forensics.html": "780257fa3e6875cd4626c3a99b9ed599e286d757f26c447b088aa71cc2222473",
-  "08_Lessons/17_Digital_forensics/17-07_evidence-correlation.html": "e880ee7bf96f4949b2274a4fec2957dd0040fc9be22c3690a183fe2be219ba94",
+  "08_Lessons/17_Digital_forensics/17-07_evidence-correlation.html": "1020383674730c0837399443fb9c002d552431d3eb9b00da63f125efc1312b5b",
   "08_Lessons/17_Digital_forensics/99_Mission.html": "6c1866ab993b4598bdc6b53a522a0931d33e5c3588c6831f8a39002717e56d5a",
   "08_Lessons/18_Vulnerability_management/18-01_asset-inventory.html": "a276f44669a584eff090c45c9ac0fd1e579eae8f3790e1b1d5e399aeb1867dfd",
   "08_Lessons/18_Vulnerability_management/18-02_vulnerability-scanning.html": "3edf1b468771d59dfde7480748a1e09ca55cf166bfe66d85188e7801218b23e0",
@@ -353,5 +353,6 @@
   "08_Lessons/27_Governance_risk_and_compliance/27-08_security-awareness-programs.html": "e4b2e01671f93b3e5a0362cfdf69f02f24ea47e62b08dffd3c2b5f335058c9d8",
   "02_Capstones/07_Unscripted_Range.html": "0297cd0036e1c5490353fba3e633ef693e7a3c0c5d99c5fa783fbef4dfdf9dc2",
   "08_Lessons/04_How_data_moves/04-07_wireshark-depth.html": "3a257c2a3fadf7bc4fcce8403e15e22cb6150be109d22b396959feda57371e4c",
-  "08_Lessons/05_Core_network_services/05-08_packet-troubleshooting.html": "eb5a76e52304b246d2a21606a6b2e55f6cbb82d9ee4c88dc5408c28f1f6e9f74"
+  "08_Lessons/05_Core_network_services/05-08_packet-troubleshooting.html": "eb5a76e52304b246d2a21606a6b2e55f6cbb82d9ee4c88dc5408c28f1f6e9f74",
+  "08_Lessons/17_Digital_forensics/17-08_capture-security.html": "f7a12c09091dd5432720a39783d33ca0532ca9bc9f88cde0b6d6739852abc68e"
 }

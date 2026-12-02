@@ -656,4 +656,4 @@ Previous: [Network forensics](17-06_network-forensics.md) (Lesson 17.6)
 
 [Module 17 overview](00_Module_overview.md)
 
-Next: [Mission 17](99_Mission.md)
+Next: [Security in captures](17-08_capture-security.md) (Lesson 17.8)

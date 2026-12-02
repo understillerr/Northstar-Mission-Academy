@@ -1,0 +1,24 @@
+REVIEW RECORD capture-security (Lesson 17.8, Security in captures)
+DATE: 2026-12-02
+CHECK 1: PASS facts sourced: nmap Port Scanning Techniques (-sS half-open: SYN/ACK open, RST closed, no answer or ICMP filtered; -sN/-sF/-sX: Xmas sets FIN, PSH, URG; RST closed, no answer open|filtered; RFC 793 rule; Windows, many Cisco devices, BSDI, OS/400 reset every probe); local man nmap (-Pn, -n, --max-retries, -g/--source-port); RFC 9293 section 3.1 control bits and SEGMENT ARRIVES (CLOSED: a segment without RST gets a reset; LISTEN, other data or control: drop the segment and return); p0f v3 page (3.09b, passive, small database) and Ubuntu's /usr/share/doc/p0f/README.gz (sig = ver:ittl:olen:mss:wsize,scale:olayout:quirks:pclass; observed_ttl+distance; some userspace tools generate random TTLs); /etc/p0f/p0f.fp dated Apr 15 2016 (ls -l; it holds a "Linux 3.11 and newer" label, the lesson only says the file predates the kernels); Zeek 8.0.11 base/protocols/conn/main.zeek (conn_state table: S0, SF, REJ, RSTO "originator aborted", RSTR, SH "originator sent a SYN followed by a FIN", OTH "no SYN seen"; history letter table, uppercase originator, lowercase responder); Zeek docs conn.log, http.log (resp_fuids), files.log (uid and fuid links; files written to disk only when configured); http.log #fields line from the run (no cookie column); RFC 7011 (Flow, Flow Record, Exporter, Collector, Template; version one above NetFlow v9; port 4739); man softflowd (-r pcap, NetFlow 1, 5, 9, 10); nfcapd -h; man nfdump (-b bidirectional); tcpreplay man page (AppNeta) and local man tcpreplay (-x multiplier); zeek --help (-i, -r, -C); ngrep GitHub page and man ngrep (-I, -W byline); NetworkMiner page (Netresec: files, images, credentials, X.509 certificates, host inventory, OS fingerprinting, JA3/JA4, no TLS decryption, Windows, Linux via Mono, free and professional editions, 3.2 of 2026-10-07); Lesson 12.3 (Secure, HttpOnly, HTTPS everywhere, sender-constrained tokens); Lesson 6.6 (beacon example every five minutes); C.6 (detector on gaps near the median). The Ubuntu nfdump package's nfcapd service on UDP 2055: ss -ulnp and /etc/default/nfdump after install in Owner's WSL.
+CHECK 2: PASS every bash block (18) run by runblocks.py from a fresh HOME (/home/learner/p6s4run) in Owner's WSL2 Ubuntu 24.04.5 through Desktop Commander, all exit 0, no stderr; fill.py pasted every output from that one run (work-run1.txt). Earlier development runs under /home/learner/p6s4home gave the same shapes (scan states, REJ 3, RSTR 3, RSTO 1, SH 1, ARP duplicate warnings, TTL 64 to 63 with the same IP ID, five distinct carved contents, flows, replayed count equal). Prose quotes no per-run number except the fixed ones (ports, MACs, 1024, 64240, 45 bytes each way set by heartbeat.py 15).
+CHECK 3: PASS answers re-derived from the run: check questions 1 to 6; Try it 1 (REJ 3), 2 (02:00:00:00:30:01), 3 (flow record holds no cookie), 4 (eight check-ins, mean 3.57 s, CV 0.25 against the worked example's 0.13), 5 (reasoning). Quiz: 8 section choices 0:2 1:2 2:2 3:2 (answers 0,2,3,1 and 1,2,3,0); Try it 2 fill, 1 choice, 2 self. Module test +2 (answers 1, 2).
+CHECK 4: PASS comments above every command; no em dash; links are the pages opened in this chat; minutes 120 (teaching 3,393 words, 18 blocks, Try it about 30 minutes); numbered Try it parts and check questions keep their numbers. No picture: the packet listings and logs carry it.
+CHECK 5: PASS module check, see evidence-correlation.txt (the Module 17 Mission is unchanged; this lesson adds no Mission step).
+CHECK 6: PASS P6-03 rows in phase6_gap_matrix.json covered: SYN and Xmas scans (EH, PPA 12), OS fingerprinting with p0f (PPA 12), ARP poisoning and session hijacking in captures (PPA 12), malware/RAT/C2 traffic patterns as generated beacon and heartbeat traffic (PPA 12; no exploit kit or ransomware traffic: the course doesn't generate malware), tools Tcpreplay, NetworkMiner (explained, Owner's choice), ngrep (PPA appendix A; CloudShark, CapTipper, Npcap, hping not used), NetFlow (YH 13).
+FIXES:
+none
+SOURCES:
+- https://nmap.org/book/man-port-scanning-techniques.html (WebFetch)
+- https://www.rfc-editor.org/rfc/rfc9293.html (WebFetch, three parts)
+- https://lcamtuf.coredump.cx/p0f3/ (WebFetch); /usr/share/doc/p0f/README.gz and p0f usage text (WSL)
+- https://docs.zeek.org/en/master/logs/conn.html, logs/http.html, logs/files.html (WebFetch; conn page summary lacked the tables); /opt/zeek/share/zeek/base/protocols/conn/main.zeek (WSL, Zeek 8.0.11)
+- https://www.rfc-editor.org/rfc/rfc7011.html (WebFetch, two parts)
+- https://tcpreplay.appneta.com/reference/man/tcpreplay/ (WebFetch); man tcpreplay (WSL)
+- https://www.netresec.com/?page=NetworkMiner (WebFetch)
+- https://github.com/jpr5/ngrep (WebFetch); man ngrep, ngrep -h (WSL)
+- man softflowd, softflowd -h, nfcapd -h, man nfdump, nfdump -h, man nmap, zeek --help (WSL)
+FOR OWNER:
+none
+VERIFY LATER: none
+OWNER: yes 2026-12-02

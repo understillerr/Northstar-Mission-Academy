@@ -1,0 +1,155 @@
+{
+ "lesson": "capture-security",
+ "sections": {
+  "Scans, spoofing and stolen sessions in a capture": [
+   {
+    "type": "choice",
+    "prompt": "In a SYN scan, a port answers SYN and ACK and the scanner sends a reset. What did the scanner learn?",
+    "options": [
+     "The port is open",
+     "The port is closed",
+     "The port is filtered",
+     "The host is down"
+    ],
+    "answer": 0,
+    "explanation": "SYN and ACK means something listens; the scanner's reset stops the handshake before a connection exists."
+   },
+   {
+    "type": "choice",
+    "prompt": "An Xmas scan probe to a Linux server's port gets no answer at all. What does nmap report?",
+    "options": [
+     "closed",
+     "open",
+     "open|filtered",
+     "unfiltered"
+    ],
+    "answer": 2,
+    "explanation": "RFC 9293 has a listening port drop such a segment, but a firewall dropping it looks the same, so silence means open or filtered."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which capture evidence proves a machine was forwarding a victim's traffic during ARP poisoning?",
+    "options": [
+     "A duplicate address warning alone",
+     "The victim's ARP request for the gateway",
+     "A reset from the server to the victim",
+     "The same packet again from its MAC, TTL one lower"
+    ],
+    "answer": 3,
+    "explanation": "Same IP ID, sent on from the attacker's MAC with the TTL lowered: only a host routing the packet does that."
+   },
+   {
+    "type": "choice",
+    "prompt": "p0f labels this lesson's 6.x Linux machines as Linux 2.2.x-3.x. Why?",
+    "options": [
+     "WSL2 hides the kernel version from SYNs",
+     "Its signature database is old and small",
+     "The TTL was changed by the router",
+     "The capture lost the TCP options"
+    ],
+    "answer": 1,
+    "explanation": "Ubuntu's p0f signature file is dated 2016, older than these kernels; trust the signature, not the version label."
+   }
+  ],
+  "Zeek logs, beacons, flows and replay": [
+   {
+    "type": "choice",
+    "prompt": "A conn.log line has conn_state REJ and history Sr. What happened?",
+    "options": [
+     "The originator closed a finished connection",
+     "A SYN was answered with a reset",
+     "The capture began in mid-connection",
+     "The responder sent data and then closed"
+    ],
+    "answer": 1,
+    "explanation": "S is the originator's SYN and lowercase r the responder's reset: Zeek's 'connection attempt rejected'."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which of these does a NetFlow or IPFIX record keep?",
+    "options": [
+     "The session cookie a request carried",
+     "The HTTP User-Agent string",
+     "Packet and byte counts and TCP flags",
+     "The ARP replies on the LAN"
+    ],
+    "answer": 2,
+    "explanation": "Flow records summarize IP packets that share a key: counts, flags and times, with no payload; ARP isn't IP."
+   },
+   {
+    "type": "choice",
+    "prompt": "Many short connections to one outside address, with gaps that vary very little. What does the pattern suggest?",
+    "options": [
+     "A user browsing a busy site",
+     "A slow file download",
+     "A port scan of the outside address",
+     "Software beaconing on a timer"
+    ],
+    "answer": 3,
+    "explanation": "A low coefficient of variation in the gaps is a timer's rhythm; people don't click that evenly."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does tcpreplay change in the packets it sends?",
+    "options": [
+     "Nothing: addresses and payloads leave unchanged",
+     "It rewrites addresses to the lab's own",
+     "It removes payloads and keeps the headers",
+     "It sends only the TCP handshakes"
+    ],
+    "answer": 0,
+    "explanation": "tcpreplay resends the capture as it is, which is why it belongs on a lab interface only."
+   }
+  ]
+ },
+ "tryit": {
+  "Part A: read the records you have": [
+   {
+    "type": "fill",
+    "prompt": "Part 1: how many REJ connections did the scanning address have in conn.log?",
+    "accepted": [
+     "3",
+     "three"
+    ],
+    "explanation": "The SYN scan's three closed ports: 22, 80 and 443."
+   },
+   {
+    "type": "fill",
+    "prompt": "Part 2: which MAC address answered the workstation's final ARP request for 10.20.30.1?",
+    "accepted": [
+     "02:00:00:00:30:01",
+     "02-00-00-00-30-01"
+    ],
+    "explanation": "The real router answered once the poisoned entry was cleared."
+   },
+   {
+    "type": "choice",
+    "prompt": "Part 3: what in the stolen session's flow record shows the session was stolen?",
+    "options": [
+     "The flags it carries",
+     "Its byte count",
+     "Its source port",
+     "Nothing in the record"
+    ],
+    "answer": 3,
+    "explanation": "It's an ordinary connection record; the cookie and User-Agent that reveal the theft aren't kept in flows."
+   }
+  ],
+  "Part B: a slower beacon": [
+   {
+    "type": "self",
+    "prompt": "Part 4: compare the new beacon's mean gap and coefficient of variation with the worked example's.",
+    "expected": "Eight check-ins, a mean gap within a second of 3 seconds, and a larger coefficient of variation than the worked example's.",
+    "explanation": "More jitter spreads the gaps; with only seven gaps, one odd gap moves the CV a lot."
+   }
+  ],
+  "Part C: read without a lab": [
+   {
+    "type": "self",
+    "prompt": "Part 5: name what each conn.log line (a) to (d) most likely is.",
+    "expected": "(a) a SYN scan with no answers, or dropped by a firewall; (b) one address sweeping many servers for one port; (c) a normal web request; (d) a connection already open when the capture began.",
+    "explanation": "Read the history letters: uppercase from the originator, lowercase from the responder; OTH means no SYN was seen."
+   }
+  ]
+ }
+}

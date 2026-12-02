@@ -449,6 +449,41 @@
   },
   {
    "via": "apt",
+   "name": "p0f",
+   "first": "capture-security",
+   "module": "17",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "ngrep",
+   "first": "capture-security",
+   "module": "17",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "tcpreplay",
+   "first": "capture-security",
+   "module": "17",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "softflowd",
+   "first": "capture-security",
+   "module": "17",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "nfdump",
+   "first": "capture-security",
+   "module": "17",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
    "name": "gvm",
    "first": "vulnerability-scanning",
    "module": "18",
@@ -464,8 +499,8 @@
   {
    "via": "apt",
    "name": "nmap",
-   "first": "vulnerability-scanning",
-   "module": "18",
+   "first": "capture-security",
+   "module": "17",
    "source": "ubuntu"
   },
   {
@@ -1140,9 +1175,9 @@
    "setup": "https://nmap.org/download.html",
    "limits": "Free local software; follow the official license.",
    "doc": "05_Reference_Library/Lab_Setup/20_nmap.html",
-   "first": "vulnerability-scanning",
+   "first": "capture-security",
    "match": "nmap",
-   "use": "Lessons install the nmap package in WSL2 from Module 18. Nmap on Windows is optional."
+   "use": "Lessons install the nmap package in WSL2 from Module 17. Nmap on Windows is optional."
   },
   {
    "id": "zap",

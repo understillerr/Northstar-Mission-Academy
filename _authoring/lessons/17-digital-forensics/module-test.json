@@ -1,278 +1,304 @@
 {
-  "module": "17",
-  "questions": [
-    {
-      "type": "choice",
-      "prompt": "E2's hash matches but nobody logged who held it from 13:45 to 15:10. What's the risk?",
-      "options": [
-        "A challenger can suggest someone else had access",
-        "The hash must be recomputed with MD5 and SHA-1",
-        "The file must be collected again from the source",
-        "E2 must be excluded from the case entirely"
-      ],
-      "answer": 0,
-      "explanation": "Close it with the handoff record, made at the time or marked as added later.",
-      "lesson": "evidence-handling"
-    },
-    {
-      "type": "choice",
-      "prompt": "Which source should be preserved first: DHCP leases kept one day or proxy logs kept seven?",
-      "options": [
-        "The proxy logs",
-        "Whichever is larger",
-        "The DHCP leases",
-        "Both at the same time"
-      ],
-      "answer": 2,
-      "explanation": "Preserve the shortest-lived source first.",
-      "lesson": "evidence-handling"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why record SHA-256 rather than MD5 alone?",
-      "options": [
-        "MD5 can't hash files over 2 GB",
-        "MD5 digests differ by operating system",
-        "MD5 ignores file metadata",
-        "MD5 has practical collision attacks"
-      ],
-      "answer": 3,
-      "explanation": "Someone could prepare two different files with the same MD5.",
-      "lesson": "evidence-handling"
-    },
-    {
-      "type": "choice",
-      "prompt": "ws21 is running and will be reimaged. What's the right order?",
-      "options": [
-        "Shut down first, then image the disk and recover memory from it",
-        "Image the disk live, then capture memory after the reboot",
-        "Capture memory, then shut down and acquire the disk offline",
-        "Reimage first, then capture memory from the clean system"
-      ],
-      "answer": 2,
-      "explanation": "Shutdown would destroy ws21's memory.",
-      "lesson": "acquisition"
-    },
-    {
-      "type": "choice",
-      "prompt": "files02 is already off. What should jlee record about its memory?",
-      "options": [
-        "That none exists, with no conclusion drawn from the absence",
-        "That it held no malware, since nothing was captured",
-        "That memory can be recovered by booting it once",
-        "That the memory was captured before shutdown"
-      ],
-      "answer": 0,
-      "explanation": "Booting it would change its disk and still not recover the memory.",
-      "lesson": "acquisition"
-    },
-    {
-      "type": "choice",
-      "prompt": "How do you check an E01's integrity against a raw image?",
-      "options": [
-        "Compare the E01 container's SHA-256 with the raw image's SHA-256",
-        "Rename the E01 to .img and compare their file sizes",
-        "Check that both files start with the EVF signature",
-        "Verify the E01 with a compatible tool, then compare the decoded data's hash"
-      ],
-      "answer": 3,
-      "explanation": "An E01 wraps the evidence in container structure and may compress it.",
-      "lesson": "acquisition"
-    },
-    {
-      "type": "choice",
-      "prompt": "readme.txt and cleanup.sh share the same nanosecond extra field on their mtimes. What does that suggest?",
-      "options": [
-        "Both files were written by the same backup job",
-        "cleanup.sh's mtime was copied from readme.txt, as touch -r does",
-        "The disk's clock stopped while both were written",
-        "Both files were deleted at the same moment"
-      ],
-      "answer": 1,
-      "explanation": "Two independent writes almost never share a nanosecond value.",
-      "lesson": "filesystem-artifacts"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why can't jlee follow inode 18 to the deleted archive's data?",
-      "options": [
-        "ext4 wiped the inode's block map when it finished the delete",
-        "Inode 18 was never allocated to the archive",
-        "Deleted inodes are moved to the journal",
-        "The inode's deletion time encrypts its blocks"
-      ],
-      "answer": 0,
-      "explanation": "A journal search tool such as extundelete might still find the map.",
-      "lesson": "filesystem-artifacts"
-    },
-    {
-      "type": "choice",
-      "prompt": "Would carving have worked the same way if files02 had been on an SSD?",
-      "options": [
-        "Yes: SSDs never reuse freed blocks",
-        "Yes, if the image was taken within a week",
-        "Probably not: trimmed blocks often read as zeros",
-        "No: SSDs can't be imaged with dd"
-      ],
-      "answer": 2,
-      "explanation": "The honest default for deleted data on a modern SSD is that it's gone.",
-      "lesson": "filesystem-artifacts"
-    },
-    {
-      "type": "choice",
-      "prompt": "What does a Shimcache entry for updater.exe show on Windows 10 and later?",
-      "options": [
-        "That updater.exe ran at the time stored in the entry",
-        "That updater.exe was installed as a service",
-        "That updater.exe opened a network connection",
-        "That the file was present while the cache was kept"
-      ],
-      "answer": 3,
-      "explanation": "It doesn't show execution and has no execution time.",
-      "lesson": "windows-artifacts"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why is event 4698's time more trustworthy than the task file's registration date?",
-      "options": [
-        "Windows wrote 4698; the registration date is a field the creator supplied",
-        "The task file stores its dates in local time, not UTC",
-        "Event 4698 is always copied to a domain controller",
-        "The task file's date is rounded to the nearest day"
-      ],
-      "answer": 0,
-      "explanation": "Without 4698 the process events and the file's own times still contradict 2024.",
-      "lesson": "windows-artifacts"
-    },
-    {
-      "type": "choice",
-      "prompt": "netstat shows PID 4412 in SYN_SENT to 203.0.113.77:443. What does SYN_SENT mean?",
-      "options": [
-        "A connection was made and data was sent",
-        "A connection was closed by the remote host",
-        "A connection was attempted and not answered",
-        "A port was opened for incoming connections"
-      ],
-      "answer": 2,
-      "explanation": "Don't write that updater.exe was connected to the attacker's server.",
-      "lesson": "windows-artifacts"
-    },
-    {
-      "type": "choice",
-      "prompt": "A strings hit for 203.0.113.77 alone tells you what?",
-      "options": [
-        "The text was somewhere in physical memory at capture",
-        "Which process sent a request to 203.0.113.77",
-        "That a request reached 203.0.113.77 and was answered",
-        "When the request was built, to the second"
-      ],
-      "answer": 0,
-      "explanation": "Run netscan, pslist or pstree, psscan and cmdline to test it.",
-      "lesson": "memory-forensics"
-    },
-    {
-      "type": "choice",
-      "prompt": "psscan finds a record pslist doesn't, with an exit time. What does that point to?",
-      "options": [
-        "A running process deliberately unlinked from the list",
-        "A process created after the capture ended",
-        "A process that finished and whose record wasn't reused",
-        "A kernel thread that pslist never shows"
-      ],
-      "answer": 2,
-      "explanation": "No exit time plus corroboration would point to hiding.",
-      "lesson": "memory-forensics"
-    },
-    {
-      "type": "choice",
-      "prompt": "What does Volatility 3 need to analyze a Linux memory image?",
-      "options": [
-        "A Windows build number from the windows.info plugin",
-        "A copy of the disk image from the same host",
-        "Nothing extra: Linux images work like Windows ones",
-        "A symbol table built from that exact kernel's debugging information"
-      ],
-      "answer": 3,
-      "explanation": "Keep the debug info and build symbol tables with dwarf2json before the next incident.",
-      "lesson": "memory-forensics"
-    },
-    {
-      "type": "choice",
-      "prompt": "What does a PCAP preserve that a connection log doesn't?",
-      "options": [
-        "The process and account that opened each connection",
-        "The identity of every file transferred in the session",
-        "The sender's clock error at the time of capture",
-        "Individual packet observations, including headers and captured payload"
-      ],
-      "answer": 3,
-      "explanation": "A connection log condenses activity into fields.",
-      "lesson": "network-forensics"
-    },
-    {
-      "type": "choice",
-      "prompt": "A query finds no files02 traffic in a capture. What follows?",
-      "options": [
-        "No transfer happened from files02 during that window",
-        "Nothing yet: check the capture's visibility and scope first",
-        "files02 was offline for the whole capture interval",
-        "The attacker deleted files02's traffic from the capture"
-      ],
-      "answer": 1,
-      "explanation": "Capture interval, sensor path, both directions, loss, filter, clocks and address mapping.",
-      "lesson": "network-forensics"
-    },
-    {
-      "type": "choice",
-      "prompt": "What doesn't a single SYN_SENT snapshot show?",
-      "options": [
-        "Completion, data transfer or beaconing",
-        "Which remote port was being contacted",
-        "The local address and port in use",
-        "The time the snapshot was taken"
-      ],
-      "answer": 0,
-      "explanation": "Match time and full connection details against network records, and verify the process separately.",
-      "lesson": "network-forensics"
-    },
-    {
-      "type": "choice",
-      "prompt": "What must stay in the record when you correct a timestamp for a measured clock error?",
-      "options": [
-        "Only the corrected time, so readers aren't confused",
-        "The original timestamp, timezone, correction amount and its basis",
-        "Only the correction amount, since the rest can be recomputed",
-        "The corrected time and the analyst's name"
-      ],
-      "answer": 1,
-      "explanation": "Converting a time zone and correcting a clock error are different operations.",
-      "lesson": "evidence-correlation"
-    },
-    {
-      "type": "choice",
-      "prompt": "A rerun produces a byte-identical timeline. What does that show?",
-      "options": [
-        "The archive was transferred as the timeline suggests",
-        "The clock corrections in the timeline are accurate",
-        "No evidence is missing from the supplied records",
-        "The same input and assumptions give the same output"
-      ],
-      "answer": 3,
-      "explanation": "Reproduction tests the computation, not the missing evidence.",
-      "lesson": "evidence-correlation"
-    },
-    {
-      "type": "choice",
-      "prompt": "Two adjacent rows from different sources fall within their clocks' combined uncertainty. What do you say?",
-      "options": [
-        "Their order is unresolved",
-        "They happened simultaneously",
-        "The earlier-stamped one came first",
-        "They're unrelated events"
-      ],
-      "answer": 0,
-      "explanation": "Unresolved isn't simultaneous or unrelated, and a resolved order still isn't a cause.",
-      "lesson": "evidence-correlation"
-    }
-  ]
+ "module": "17",
+ "questions": [
+  {
+   "type": "choice",
+   "prompt": "E2's hash matches but nobody logged who held it from 13:45 to 15:10. What's the risk?",
+   "options": [
+    "A challenger can suggest someone else had access",
+    "The hash must be recomputed with MD5 and SHA-1",
+    "The file must be collected again from the source",
+    "E2 must be excluded from the case entirely"
+   ],
+   "answer": 0,
+   "explanation": "Close it with the handoff record, made at the time or marked as added later.",
+   "lesson": "evidence-handling"
+  },
+  {
+   "type": "choice",
+   "prompt": "Which source should be preserved first: DHCP leases kept one day or proxy logs kept seven?",
+   "options": [
+    "The proxy logs",
+    "Whichever is larger",
+    "The DHCP leases",
+    "Both at the same time"
+   ],
+   "answer": 2,
+   "explanation": "Preserve the shortest-lived source first.",
+   "lesson": "evidence-handling"
+  },
+  {
+   "type": "choice",
+   "prompt": "Why record SHA-256 rather than MD5 alone?",
+   "options": [
+    "MD5 can't hash files over 2 GB",
+    "MD5 digests differ by operating system",
+    "MD5 ignores file metadata",
+    "MD5 has practical collision attacks"
+   ],
+   "answer": 3,
+   "explanation": "Someone could prepare two different files with the same MD5.",
+   "lesson": "evidence-handling"
+  },
+  {
+   "type": "choice",
+   "prompt": "ws21 is running and will be reimaged. What's the right order?",
+   "options": [
+    "Shut down first, then image the disk and recover memory from it",
+    "Image the disk live, then capture memory after the reboot",
+    "Capture memory, then shut down and acquire the disk offline",
+    "Reimage first, then capture memory from the clean system"
+   ],
+   "answer": 2,
+   "explanation": "Shutdown would destroy ws21's memory.",
+   "lesson": "acquisition"
+  },
+  {
+   "type": "choice",
+   "prompt": "files02 is already off. What should jlee record about its memory?",
+   "options": [
+    "That none exists, with no conclusion drawn from the absence",
+    "That it held no malware, since nothing was captured",
+    "That memory can be recovered by booting it once",
+    "That the memory was captured before shutdown"
+   ],
+   "answer": 0,
+   "explanation": "Booting it would change its disk and still not recover the memory.",
+   "lesson": "acquisition"
+  },
+  {
+   "type": "choice",
+   "prompt": "How do you check an E01's integrity against a raw image?",
+   "options": [
+    "Compare the E01 container's SHA-256 with the raw image's SHA-256",
+    "Rename the E01 to .img and compare their file sizes",
+    "Check that both files start with the EVF signature",
+    "Verify the E01 with a compatible tool, then compare the decoded data's hash"
+   ],
+   "answer": 3,
+   "explanation": "An E01 wraps the evidence in container structure and may compress it.",
+   "lesson": "acquisition"
+  },
+  {
+   "type": "choice",
+   "prompt": "readme.txt and cleanup.sh share the same nanosecond extra field on their mtimes. What does that suggest?",
+   "options": [
+    "Both files were written by the same backup job",
+    "cleanup.sh's mtime was copied from readme.txt, as touch -r does",
+    "The disk's clock stopped while both were written",
+    "Both files were deleted at the same moment"
+   ],
+   "answer": 1,
+   "explanation": "Two independent writes almost never share a nanosecond value.",
+   "lesson": "filesystem-artifacts"
+  },
+  {
+   "type": "choice",
+   "prompt": "Why can't jlee follow inode 18 to the deleted archive's data?",
+   "options": [
+    "ext4 wiped the inode's block map when it finished the delete",
+    "Inode 18 was never allocated to the archive",
+    "Deleted inodes are moved to the journal",
+    "The inode's deletion time encrypts its blocks"
+   ],
+   "answer": 0,
+   "explanation": "A journal search tool such as extundelete might still find the map.",
+   "lesson": "filesystem-artifacts"
+  },
+  {
+   "type": "choice",
+   "prompt": "Would carving have worked the same way if files02 had been on an SSD?",
+   "options": [
+    "Yes: SSDs never reuse freed blocks",
+    "Yes, if the image was taken within a week",
+    "Probably not: trimmed blocks often read as zeros",
+    "No: SSDs can't be imaged with dd"
+   ],
+   "answer": 2,
+   "explanation": "The honest default for deleted data on a modern SSD is that it's gone.",
+   "lesson": "filesystem-artifacts"
+  },
+  {
+   "type": "choice",
+   "prompt": "What does a Shimcache entry for updater.exe show on Windows 10 and later?",
+   "options": [
+    "That updater.exe ran at the time stored in the entry",
+    "That updater.exe was installed as a service",
+    "That updater.exe opened a network connection",
+    "That the file was present while the cache was kept"
+   ],
+   "answer": 3,
+   "explanation": "It doesn't show execution and has no execution time.",
+   "lesson": "windows-artifacts"
+  },
+  {
+   "type": "choice",
+   "prompt": "Why is event 4698's time more trustworthy than the task file's registration date?",
+   "options": [
+    "Windows wrote 4698; the registration date is a field the creator supplied",
+    "The task file stores its dates in local time, not UTC",
+    "Event 4698 is always copied to a domain controller",
+    "The task file's date is rounded to the nearest day"
+   ],
+   "answer": 0,
+   "explanation": "Without 4698 the process events and the file's own times still contradict 2024.",
+   "lesson": "windows-artifacts"
+  },
+  {
+   "type": "choice",
+   "prompt": "netstat shows PID 4412 in SYN_SENT to 203.0.113.77:443. What does SYN_SENT mean?",
+   "options": [
+    "A connection was made and data was sent",
+    "A connection was closed by the remote host",
+    "A connection was attempted and not answered",
+    "A port was opened for incoming connections"
+   ],
+   "answer": 2,
+   "explanation": "Don't write that updater.exe was connected to the attacker's server.",
+   "lesson": "windows-artifacts"
+  },
+  {
+   "type": "choice",
+   "prompt": "A strings hit for 203.0.113.77 alone tells you what?",
+   "options": [
+    "The text was somewhere in physical memory at capture",
+    "Which process sent a request to 203.0.113.77",
+    "That a request reached 203.0.113.77 and was answered",
+    "When the request was built, to the second"
+   ],
+   "answer": 0,
+   "explanation": "Run netscan, pslist or pstree, psscan and cmdline to test it.",
+   "lesson": "memory-forensics"
+  },
+  {
+   "type": "choice",
+   "prompt": "psscan finds a record pslist doesn't, with an exit time. What does that point to?",
+   "options": [
+    "A running process deliberately unlinked from the list",
+    "A process created after the capture ended",
+    "A process that finished and whose record wasn't reused",
+    "A kernel thread that pslist never shows"
+   ],
+   "answer": 2,
+   "explanation": "No exit time plus corroboration would point to hiding.",
+   "lesson": "memory-forensics"
+  },
+  {
+   "type": "choice",
+   "prompt": "What does Volatility 3 need to analyze a Linux memory image?",
+   "options": [
+    "A Windows build number from the windows.info plugin",
+    "A copy of the disk image from the same host",
+    "Nothing extra: Linux images work like Windows ones",
+    "A symbol table built from that exact kernel's debugging information"
+   ],
+   "answer": 3,
+   "explanation": "Keep the debug info and build symbol tables with dwarf2json before the next incident.",
+   "lesson": "memory-forensics"
+  },
+  {
+   "type": "choice",
+   "prompt": "What does a PCAP preserve that a connection log doesn't?",
+   "options": [
+    "The process and account that opened each connection",
+    "The identity of every file transferred in the session",
+    "The sender's clock error at the time of capture",
+    "Individual packet observations, including headers and captured payload"
+   ],
+   "answer": 3,
+   "explanation": "A connection log condenses activity into fields.",
+   "lesson": "network-forensics"
+  },
+  {
+   "type": "choice",
+   "prompt": "A query finds no files02 traffic in a capture. What follows?",
+   "options": [
+    "No transfer happened from files02 during that window",
+    "Nothing yet: check the capture's visibility and scope first",
+    "files02 was offline for the whole capture interval",
+    "The attacker deleted files02's traffic from the capture"
+   ],
+   "answer": 1,
+   "explanation": "Capture interval, sensor path, both directions, loss, filter, clocks and address mapping.",
+   "lesson": "network-forensics"
+  },
+  {
+   "type": "choice",
+   "prompt": "What doesn't a single SYN_SENT snapshot show?",
+   "options": [
+    "Completion, data transfer or beaconing",
+    "Which remote port was being contacted",
+    "The local address and port in use",
+    "The time the snapshot was taken"
+   ],
+   "answer": 0,
+   "explanation": "Match time and full connection details against network records, and verify the process separately.",
+   "lesson": "network-forensics"
+  },
+  {
+   "type": "choice",
+   "prompt": "What must stay in the record when you correct a timestamp for a measured clock error?",
+   "options": [
+    "Only the corrected time, so readers aren't confused",
+    "The original timestamp, timezone, correction amount and its basis",
+    "Only the correction amount, since the rest can be recomputed",
+    "The corrected time and the analyst's name"
+   ],
+   "answer": 1,
+   "explanation": "Converting a time zone and correcting a clock error are different operations.",
+   "lesson": "evidence-correlation"
+  },
+  {
+   "type": "choice",
+   "prompt": "A rerun produces a byte-identical timeline. What does that show?",
+   "options": [
+    "The archive was transferred as the timeline suggests",
+    "The clock corrections in the timeline are accurate",
+    "No evidence is missing from the supplied records",
+    "The same input and assumptions give the same output"
+   ],
+   "answer": 3,
+   "explanation": "Reproduction tests the computation, not the missing evidence.",
+   "lesson": "evidence-correlation"
+  },
+  {
+   "type": "choice",
+   "prompt": "Two adjacent rows from different sources fall within their clocks' combined uncertainty. What do you say?",
+   "options": [
+    "Their order is unresolved",
+    "They happened simultaneously",
+    "The earlier-stamped one came first",
+    "They're unrelated events"
+   ],
+   "answer": 0,
+   "explanation": "Unresolved isn't simultaneous or unrelated, and a resolved order still isn't a cause.",
+   "lesson": "evidence-correlation"
+  },
+  {
+   "type": "choice",
+   "prompt": "Three weeks after an incident only conn.log and flow records remain. Which can you still prove?",
+   "options": [
+    "The value of a stolen session cookie",
+    "That one host probed hundreds of ports",
+    "The URI each request asked for",
+    "Which file a user downloaded by name"
+   ],
+   "answer": 1,
+   "explanation": "Each probe is a conn.log line and a flow record; cookies, URIs and file names live in payloads or application logs.",
+   "lesson": "capture-security"
+  },
+  {
+   "type": "choice",
+   "prompt": "A capture shows rchen's session cookie sent from her workstation by Firefox, then from another LAN address by curl. What is it?",
+   "options": [
+    "A browser retrying a failed request",
+    "A load balancer changing addresses",
+    "Session hijacking with a replayed cookie",
+    "A proxy adding its own cookie"
+   ],
+   "answer": 2,
+   "explanation": "One session token presented by a different address and a different client is a replayed, stolen session.",
+   "lesson": "capture-security"
+  }
+ ]
 }

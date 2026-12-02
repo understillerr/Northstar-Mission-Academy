@@ -1964,6 +1964,24 @@
      "uses": [],
      "number": "17.7",
      "file_id": "17-07"
+    },
+    {
+     "slug": "capture-security",
+     "title": "Security in captures",
+     "cards": [],
+     "new": [
+      "Scans, spoofing and stolen sessions in a capture",
+      "Zeek logs, beacons, flows and replay"
+     ],
+     "uses": [
+      "switching",
+      "wireshark-depth",
+      "ids-ips",
+      "session-theft",
+      "network-forensics"
+     ],
+     "number": "17.8",
+     "file_id": "17-08"
     }
    ]
   },

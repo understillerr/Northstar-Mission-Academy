@@ -230,6 +230,9 @@ MISSIONS = [
    L('Memory forensics', [], ['Analyzing a memory image with Volatility 3'], ['12.08']),
    L('Network forensics', [], ['Reconstructing activity from PCAP and Zeek logs'], ['04.06']),
    L('Correlating evidence', ['12.02.02:Correlation and reproducibility']),
+   # Phase 6 step 6-1 (P6-03, December 2, 2026): planned as sections in 17.6; Owner chose a new lesson (P6-S4).
+   # Last in the mission (17.8), so nothing is renumbered and no uses code moves.
+   L('Security in captures', [], ['Scans, spoofing and stolen sessions in a capture', 'Zeek logs, beacons, flows and replay'], ['04.03', '04.07', '04.21', '09.03', '12.12']),
   ]),
  ]),
  ('13', 'Vulnerability management', [

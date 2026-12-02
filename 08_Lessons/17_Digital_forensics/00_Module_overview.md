@@ -11,6 +11,7 @@ Part: Defensive operations · Level: Intermediate
 5. [Lesson 17.5: Memory forensics](17-05_memory-forensics.md)
 6. [Lesson 17.6: Network forensics](17-06_network-forensics.md)
 7. [Lesson 17.7: Correlating evidence](17-07_evidence-correlation.md)
+8. [Lesson 17.8: Security in captures](17-08_capture-security.md)
 
 ## Mission 17
 
