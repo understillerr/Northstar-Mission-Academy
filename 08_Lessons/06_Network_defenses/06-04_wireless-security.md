@@ -1,6 +1,6 @@
 # Lesson 6.4: Wireless security
 
-Module 6: Network defenses · about 90 minutes · status: published · facts checked 2026-10-30
+Module 6: Network defenses · about 110 minutes · status: reviewed · facts checked 2026-12-02
 
 ## Why this matters
 
@@ -18,15 +18,16 @@ This lesson builds on earlier ones:
 - Defense in depth and least privilege, from [Controls and how defenders think](../01_Security_orientation/01-03_security-controls.md) (Lesson 1.3).
 - VLANs keep networks apart on the same switches, from [Local networks and switching](../04_How_data_moves/04-03_switching.md) (Lesson 4.3).
 - A rogue DHCP server hands out false settings, from [DHCP, ICMP and NTP](../05_Core_network_services/05-02_dhcp-icmp-ntp.md) (Lesson 5.2). A rogue access point is the same idea one layer down.
-- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. You don't need Wi-Fi hardware. The Linux blocks use only Python's standard library, need no `sudo`, and write only inside the lesson folder, so you don't need a snapshot. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026.
+- Reading captures with `tshark`, display filters and `-T fields`, from [Capturing and reading packets](../04_How_data_moves/04-06_packet-capture.md) (Lesson 4.6) and [Wireshark and tshark in depth](../04_How_data_moves/04-07_wireshark-depth.md) (Lesson 4.7).
+- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. You don't need Wi-Fi hardware. The Linux blocks use Python's standard library and, in the last section, `tshark` and a 3.6 KB sample capture downloaded from the Wireshark wiki. They need no `sudo` and write only inside the lesson folder, so you don't need a snapshot. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026, and the last section's in December 2026.
 
 ## What you'll be able to do
 
 - Explain how a device finds and joins a Wi-Fi network, and why the radio signal sets the network's real boundary.
 - Describe the three roles in 802.1X and why a client must validate the authentication server's certificate.
 - Compare WPA2-Personal, WPA2-Enterprise, WPA3 and Wi-Fi Enhanced Open, and choose a mode for a given network.
-- Match common Wi-Fi attacks (evil twin, deauthentication, offline guessing, KRACK, WPS PIN guessing) to their defenses.
-- Calculate roughly how long an offline guessing attack takes against a given passphrase.
+- Match common Wi-Fi attacks (evil twin, deauthentication, offline guessing, KRACK, WPS PIN guessing) to their defenses, and estimate how long offline guessing takes against a given passphrase.
+- Read a Wi-Fi capture: radiotap, frame types, BSSID and channel filters, and the four-way handshake, including why a wrong passphrase fails at message 2.
 
 ## Wireless networks and radio context
 
@@ -310,6 +311,256 @@ You'll go deeper into why fast hash functions fall to guessing, and how good pas
 8. KRACK was a flaw in WPA2 itself. Why didn't changing the Wi-Fi passphrase help, and what did?
 9. Using the guess rate from the worked example, roughly how long would one core take to try every 8-digit numeric passphrase (10^8 of them)?
 
+## Wi-Fi in a capture
+
+### The problem
+
+When a client can't join, or the WIDPS flags an unknown radio, the evidence is a capture of the air. This section reads one: a phone joining a WPA2-Personal network.
+
+### Getting a capture of the air
+
+A normal capture on a laptop's Wi-Fi interface records only the laptop's own traffic. To record other devices' frames, the adapter has to be in **monitor mode**: it listens to everything on one channel and stops sending. Cisco Meraki's capture guide calls monitor mode the most important mode for wireless captures and advises locking the capture to the channel of the AP you're studying.
+
+You don't need an adapter here. The Wireshark project's wiki publishes a small capture of a WPA2-Personal link-up, with its network name (`ikeriri-5g`) and passphrase (`wireshark`) given so anyone can decrypt it. The block downloads it, checks its SHA-256 against the copy this lesson was written from, and lists every frame with `tshark` from [Capturing and reading packets](../04_How_data_moves/04-06_packet-capture.md) (Lesson 4.6):
+
+**Linux**
+
+```bash
+# Go to this lesson's lab folder (-p: no error if it exists)
+mkdir -p ~/m6lab/wireless-security && cd ~/m6lab/wireless-security
+# Download the Wireshark wiki's sample of a WPA2-Personal link-up (3,606 bytes)
+curl -sSL -o linkup.pcap https://wiki.wireshark.org/uploads/0ad8934c433f71607d8dc9c3b7a14718/wpa2linkuppassphraseiswireshark.pcap
+# Check it is byte for byte the file this lesson was written from
+echo '69d6964b3bc5c14ca7ecbac3fdfd09f291ee3217ec15a9dfc082de5cae329bc8  linkup.pcap' | sha256sum -c
+# List every frame, one line each
+tshark -r linkup.pcap
+```
+
+Real output:
+
+```text
+linkup.pcap: OK
+    1   0.000000 Cisco_70:18:d0 → Broadcast    802.11 298 Beacon frame, SN=3039, FN=0, Flags=........, BI=102, SSID="ikeriri-5g"
+    2  37.245000 Sony_50:73:db → Broadcast    802.11 130 Probe Request, SN=379, FN=0, Flags=........, SSID=Wildcard (Broadcast)
+    3  37.247000 Cisco_70:18:d0 → Sony_50:73:db 802.11 292 Probe Response, SN=1748, FN=0, Flags=....R..., BI=102, SSID="ikeriri-5g"
+    4  50.744000 Sony_50:73:db → Cisco_70:18:d0 802.11 54 Authentication, SN=482, FN=0, Flags=........
+    5  50.744000 Cisco_70:18:d0 → Sony_50:73:db 802.11 54 Authentication, SN=3802, FN=0, Flags=........
+    6  50.744000 Sony_50:73:db → Cisco_70:18:d0 802.11 243 Association Request, SN=483, FN=0, Flags=........, SSID="ikeriri-5g"
+    7  50.746000 Cisco_70:18:d0 → Sony_50:73:db 802.11 173 Association Response, SN=3803, FN=0, Flags=........
+    8  50.746000 Cisco_70:18:d0 → Sony_50:73:db EAPOL 179 Key (Message 1 of 4)
+    9  50.789000 Sony_50:73:db → Cisco_70:18:d0 EAPOL 179 Key (Message 2 of 4)
+   10  50.798000 Cisco_70:18:d0 → Sony_50:73:db EAPOL 213 Key (Message 3 of 4)
+   11  50.798000 Sony_50:73:db → Cisco_70:18:d0 EAPOL 157 Key (Message 4 of 4)
+   12  50.799000 Cisco_9c:6a:e4 → Sony_50:73:db 802.11 132 QoS Data, SN=0, FN=0, Flags=.p....F.
+   13  50.990000 Sony_50:73:db → Broadcast    802.11 408 QoS Data, SN=0, FN=0, Flags=.p.....T
+   14  50.990000 Modacom_94:ea:bc → Sony_50:73:db 802.11 662 QoS Data, SN=1, FN=0, Flags=.p....F.
+   15  51.126000 Sony_50:73:db → Broadcast    802.11 102 QoS Data, SN=1, FN=0, Flags=.p.....T
+   16  92.162000 Sony_50:73:db → Cisco_70:18:d0 802.11 50 Disassociate, SN=966, FN=0, Flags=........
+```
+
+Sixteen frames tell the whole story: a beacon (frame 1), a probe request and response (2 and 3), two Authentication frames and the association (4 to 7), the four-way handshake (8 to 11), four encrypted data frames (12 to 15), and the phone leaving (16). The Authentication frames use Open System, which checks nothing; the real proof is the handshake.
+
+### Radiotap and the three frame types
+
+Each frame starts with a **radiotap header**. Radiotap.org describes it as a de facto standard for passing 802.11 frame information from a driver to programs such as libpcap: the capturing driver adds it, so it describes how this receiver heard the frame. Wireshark shows its fields as "802.11 radio information" (`wlan_radio`).
+
+Next comes the 802.11 header, whose first field, frame control, holds the type and subtype. Meraki's guide names three types: **management** (type 0: beacons, probes, authentication, association, disassociation, deauthentication), **control** (type 1: acknowledgments and requests to send) and **data** (type 2: the frames that carry traffic).
+
+**Linux**
+
+```bash
+# Go to the lab folder
+cd ~/m6lab/wireless-security
+# For each frame: radiotap length, channel, frequency (MHz), signal (dBm), then 802.11 type, subtype and Protected flag
+tshark -r linkup.pcap -T fields -E header=y -e frame.number -e radiotap.length -e wlan_radio.channel -e wlan_radio.frequency -e wlan_radio.signal_dbm -e wlan.fc.type -e wlan.fc.subtype -e wlan.fc.protected
+```
+
+Real output:
+
+```text
+frame.number	radiotap.length	wlan_radio.channel	wlan_radio.frequency	wlan_radio.signal_dbm	wlan.fc.type	wlan.fc.subtype	wlan.fc.protected
+1	24	36	5180	-44	0	8	False
+2	24	36	5180	-50	0	4	False
+3	24	36	5180	-44	0	5	False
+4	24	36	5180	-64	0	11	False
+5	24	36	5180	-44	0	11	False
+6	24	36	5180	-64	0	0	False
+7	24	36	5180	-44	0	1	False
+8	24	36	5180	-44	2	8	False
+9	24	36	5180	-52	2	8	False
+10	24	36	5180	-44	2	8	False
+11	24	36	5180	-52	2	8	False
+12	36	36	5180	-42	2	8	True
+13	24	36	5180	-64	2	8	True
+14	36	36	5180	-40	2	8	True
+15	24	36	5180	-56	2	8	True
+16	24	36	5180	-50	0	10	False
+```
+
+Line by line:
+
+- Every frame was heard on channel 36, 5,180 MHz, in the 5 GHz band.
+- Signal is in dBm; closer to zero is stronger. The AP's frames arrived at -40 to -44 dBm and the phone's at -50 to -64, so the capturing radio was probably nearer the AP.
+- Frames 12 and 14 have a 36-byte radiotap header instead of 24: the driver recorded extra fields for them. Radiotap's header carries its own length, so tools read it instead of assuming it.
+- There are no control frames, not even acknowledgments: the capture's maker left them out, or the card didn't pass them up. What's missing from a sample isn't necessarily missing from the air.
+- The handshake travels in data frames, and only 12 to 15 are Protected. The handshake goes out in the clear, before any keys exist, so anyone in range can record it.
+
+### Filtering by network and channel
+
+A Wi-Fi frame can carry up to four addresses, and Wireshark names them by role: `wlan.ta` the transmitter, `wlan.ra` the receiver, `wlan.sa` and `wlan.da` the source and destination, and `wlan.bssid` the AP radio the frame belongs to. Filter on the BSSID to isolate one AP radio, and on `wlan_radio.channel` for one channel:
+
+**Linux**
+
+```bash
+# Go to the lab folder
+cd ~/m6lab/wireless-security
+# Management frames (type 0) that belong to this AP's network (its BSSID)
+tshark -r linkup.pcap -Y 'wlan.bssid == 50:0f:80:70:18:d0 && wlan.fc.type == 0'
+# Count the frames heard on channel 36
+tshark -r linkup.pcap -Y 'wlan_radio.channel == 36' | wc -l
+```
+
+Real output:
+
+```text
+    1   0.000000 Cisco_70:18:d0 → Broadcast    802.11 298 Beacon frame, SN=3039, FN=0, Flags=........, BI=102, SSID="ikeriri-5g"
+    3  37.247000 Cisco_70:18:d0 → Sony_50:73:db 802.11 292 Probe Response, SN=1748, FN=0, Flags=....R..., BI=102, SSID="ikeriri-5g"
+    4  50.744000 Sony_50:73:db → Cisco_70:18:d0 802.11 54 Authentication, SN=482, FN=0, Flags=........
+    5  50.744000 Cisco_70:18:d0 → Sony_50:73:db 802.11 54 Authentication, SN=3802, FN=0, Flags=........
+    6  50.744000 Sony_50:73:db → Cisco_70:18:d0 802.11 243 Association Request, SN=483, FN=0, Flags=........, SSID="ikeriri-5g"
+    7  50.746000 Cisco_70:18:d0 → Sony_50:73:db 802.11 173 Association Response, SN=3803, FN=0, Flags=........
+   16  92.162000 Sony_50:73:db → Cisco_70:18:d0 802.11 50 Disassociate, SN=966, FN=0, Flags=........
+16
+```
+
+Frame 2 is missing from the first list: a probe request asking every network to answer carries the broadcast address as its BSSID, so it belongs to no AP. All 16 frames were on channel 36. Meraki's guide lists more, such as `wlan.fc.type_subtype == 0x08` for beacons and `0x0C` for deauthentication. For regular wireless work, keep a Wi-Fi profile with channel, signal and BSSID columns, as in [Wireshark and tshark in depth](../04_How_data_moves/04-07_wireshark-depth.md) (Lesson 4.7).
+
+### Worked example: reading the four-way handshake
+
+The handshake travels as **EAPOL** (EAP over LAN) Key messages:
+
+**Linux**
+
+```bash
+# Go to the lab folder
+cd ~/m6lab/wireless-security
+# The handshake: message number, replay counter, the Key ACK, Key MIC and Install bits, and the MIC itself
+tshark -r linkup.pcap -Y eapol -T fields -E header=y -e frame.number -e wlan_rsna_eapol.keydes.msgnr -e eapol.keydes.replay_counter -e wlan_rsna_eapol.keydes.key_info.key_ack -e wlan_rsna_eapol.keydes.key_info.key_mic -e wlan_rsna_eapol.keydes.key_info.install -e wlan_rsna_eapol.keydes.mic
+```
+
+Real output:
+
+```text
+frame.number	wlan_rsna_eapol.keydes.msgnr	eapol.keydes.replay_counter	wlan_rsna_eapol.keydes.key_info.key_ack	wlan_rsna_eapol.keydes.key_info.key_mic	wlan_rsna_eapol.keydes.key_info.install	wlan_rsna_eapol.keydes.mic
+8	1	1	True	False	False	00000000000000000000000000000000
+9	2	1	False	True	False	2f8e7921e572afd75a7c898e625ffb43
+10	3	2	True	True	True	e481fe9d4a2e0a53dd1119fb36104330
+11	4	2	False	True	False	14ac2c3067058ee2c6fc3f5a7d5a5839
+```
+
+Read it in order:
+
+- **Message 1** (AP to phone) has Key ACK set and an all-zero **message integrity code (MIC)**. It carries the AP's random number, the ANonce (a nonce is a number used once), and proves nothing yet.
+- **Message 2** (phone to AP) carries the phone's random number, the SNonce, and the first real MIC. The phone has derived the pairwise transient key (PTK) from the PMK, both nonces and both MAC addresses, as the hostapd source code spells out, and signed the message with the PTK's first part, the key confirmation key (KCK). Only a device holding the same PMK, and so the same passphrase, can produce this MIC.
+- **Message 3** (AP to phone) has Install set: the AP checked message 2's MIC, signed its own, and tells the phone to install the keys. The replay counter moves from 1 to 2, and message 4 repeats it.
+- **Message 4** confirms. From frame 12 on, data frames are Protected.
+
+With the published passphrase, Wireshark can derive the same keys and decrypt the rest, as any listener who knows a WPA2-Personal passphrase could. Wireshark's User's Guide writes the `wpa-pwd` key as passphrase:SSID, and says decryption fails unless all four handshake messages for the session are in the capture:
+
+**Linux**
+
+```bash
+# Go to the lab folder
+cd ~/m6lab/wireless-security
+# Decrypt with the passphrase and SSID the publisher gave (wpa-pwd takes passphrase:SSID) and show the protected frames
+tshark -r linkup.pcap -o wlan.enable_decryption:TRUE -o 'uat:80211_keys:"wpa-pwd","wireshark:ikeriri-5g"' -Y 'wlan.fc.protected == 1'
+```
+
+Real output:
+
+```text
+   12  50.799000 192.168.100.3 → 224.0.0.1    IGMPv2 132 Membership Query, general
+   13  50.990000      0.0.0.0 → 255.255.255.255 DHCP 408 DHCP Request  - Transaction ID 0x5e51762c
+   14  50.990000 192.168.100.254 → 192.168.100.121 DHCP 662 DHCP ACK      - Transaction ID 0x5e51762c
+   15  51.126000 Sony_50:73:db → Broadcast    ARP 102 ARP Announcement for 192.168.100.121
+```
+
+Inside is ordinary Module 5 traffic: the phone's DHCP request, the DHCP ACK giving it 192.168.100.121, and an ARP announcement for that address.
+
+### When the passphrase is wrong
+
+A client with the wrong passphrase gets as far as message 2. Its MIC comes from the wrong PMK, so the AP's check fails. hostapd, the access point side of that source code, logs "invalid MIC in msg 2/4 of 4-Way Handshake", ignores the message and sends message 1 again; by default it sends message 1 at most four times, then disconnects the client with reason code 15, "4-way handshake timeout". Meraki's guide describes the same pattern: the exchange repeats, then stops. So a failed join shows pairs of messages 1 and 2, no message 3, then a deauthentication: filter on `eapol || wlan.fc.type_subtype == 0x0C`.
+
+This block writes `miccheck.py`, which does the AP's check on the sample: it rebuilds message 2's MIC from an SSID and passphrase and compares it with the captured one.
+
+**Linux**
+
+```bash
+# Go to the lab folder
+cd ~/m6lab/wireless-security
+# Write miccheck.py (up to PY): recompute message 2's MIC from an SSID and passphrase, as the AP does
+cat > miccheck.py <<'PY'
+import hashlib, hmac, struct, sys
+
+ssid, passphrase = sys.argv[1].encode(), sys.argv[2].encode()
+data = open('linkup.pcap', 'rb').read()
+frames, pos = [], 24                       # skip the 24-byte pcap file header
+while pos < len(data):
+    size = struct.unpack('<I', data[pos + 8:pos + 12])[0]
+    pkt = data[pos + 16:pos + 16 + size]
+    pos += 16 + size
+    at = pkt.find(b'\xaa\xaa\x03\x00\x00\x00\x88\x8e')   # LLC header naming EAPOL
+    if at > 0:
+        hdr = pkt[struct.unpack('<H', pkt[2:4])[0]:]     # skip radiotap
+        eapol = pkt[at + 8:]
+        eapol = eapol[:4 + struct.unpack('>H', eapol[2:4])[0]]
+        frames.append((hdr[4:10], hdr[10:16], eapol))   # receiver, transmitter, EAPOL
+spa, aa, msg1 = frames[0]                  # message 1 goes from the AP (aa) to the client (spa)
+msg2 = frames[1][2]
+anonce, snonce, mic = msg1[17:49], msg2[17:49], msg2[81:97]
+
+pmk = hashlib.pbkdf2_hmac('sha1', passphrase, ssid, 4096, 32)
+seed = min(aa, spa) + max(aa, spa) + min(anonce, snonce) + max(anonce, snonce)
+kck = hmac.new(pmk, b'Pairwise key expansion\x00' + seed + b'\x00', 'sha1').digest()[:16]
+zeroed = msg2[:81] + bytes(16) + msg2[97:]
+calc = hmac.new(kck, zeroed, 'sha1').digest()[:16]
+
+print('MIC in message 2: ', mic.hex())
+print('MIC from guess:   ', calc.hex())
+print('Match:            ', 'yes' if calc == mic else 'no')
+PY
+# The passphrase the publisher gave
+python3 miccheck.py ikeriri-5g 'wireshark'
+# A wrong passphrase, like a client still set to an old one
+python3 miccheck.py ikeriri-5g 'wireshark1'
+```
+
+Real output:
+
+```text
+MIC in message 2:  2f8e7921e572afd75a7c898e625ffb43
+MIC from guess:    2f8e7921e572afd75a7c898e625ffb43
+Match:             yes
+MIC in message 2:  2f8e7921e572afd75a7c898e625ffb43
+MIC from guess:    b8d7eaccd8b62a570cc39b9594716b2f
+Match:             no
+```
+
+What the script does:
+
+- The loop walks the capture file and keeps each frame containing the LLC header that marks EAPOL (`88 8e`), with its receiver and transmitter addresses from the 802.11 header after radiotap.
+- The nonce and MIC sit at fixed places in an EAPOL-Key message (bytes 17 to 48, and 81 to 96).
+- `pbkdf2_hmac` is the PMK recipe from `pmk.py`. One HMAC-SHA1 over the label `Pairwise key expansion`, the two addresses and the two nonces (smaller first) gives the start of the PTK; its first 16 bytes are the KCK.
+- The MIC is HMAC-SHA1 over message 2 with its MIC field zeroed, cut to 16 bytes: hostapd's method for key descriptor version 2, which these messages declare.
+
+The published passphrase reproduces the MIC; one wrong character gives a completely different one, and the AP drops message 2 without saying why. That same comparison is what an offline guesser repeats for every guess against a recorded handshake. Run it only on captures you made or have permission to analyze, as [Law, ethics and permission](../01_Security_orientation/01-04_law-and-ethics.md) (Lesson 1.4) explained.
+
+### Check your understanding
+
+10. You filter on an AP's BSSID and a probe request from the client disappears. Why?
+11. A client that can't join shows message 1, message 2, message 1, message 2, then a deauthentication with reason code 15. What most likely went wrong, and which side noticed?
+12. The data frames after the handshake are Protected, but the four EAPOL messages aren't. Why can't the handshake be encrypted, and what does that mean for an attacker in range?
+
 ## Common mistakes
 
 **Treating the building as the boundary.** Teams design Wi-Fi as if only people inside can reach it. The signal reaches the parking lot and beyond, so design every SSID as if attackers are listening and transmitting from outside.
@@ -324,7 +575,7 @@ You'll go deeper into why fast hash functions fall to guessing, and how good pas
 
 ## Try it
 
-This exercise takes about 35 minutes. Parts 1 and 2 are a paper design review using only this lesson. Part 3 puts a number on a passphrase in your terminal. Parts 4 and 5 are optional.
+This exercise takes about 35 minutes. Parts 1 and 2 are a paper design review using only this lesson. Part 3 puts a number on a passphrase in your terminal. Parts 4 to 6 are optional.
 
 Northstar's previous contractor left this wireless configuration:
 
@@ -430,6 +681,39 @@ netsh wlan show networks mode=bssid
 
 **If it differs:** if the command reports no wireless interface, or the wireless service isn't running, the laptop has no Wi-Fi adapter turned on: skip this part.
 
+**Part 6: Follow the client (optional).**
+
+**Purpose:** practice isolating one device in a Wi-Fi capture.
+
+**Do:** with `linkup.pcap` from "Wi-Fi in a capture" in the lab folder, list every frame the phone transmitted, then read the reason code in its last frame:
+
+**Linux**
+
+```bash
+# Go to the lab folder
+cd ~/m6lab/wireless-security
+# Every frame the client (40:40:a7:50:73:db) transmitted
+tshark -r linkup.pcap -Y 'wlan.ta == 40:40:a7:50:73:db'
+# The reason code in the client's last frame
+tshark -r linkup.pcap -Y 'wlan.fc.type_subtype == 0x000a' -V | grep 'Reason code'
+```
+
+```text
+    2  37.245000 Sony_50:73:db → Broadcast    802.11 130 Probe Request, SN=379, FN=0, Flags=........, SSID=Wildcard (Broadcast)
+    4  50.744000 Sony_50:73:db → Cisco_70:18:d0 802.11 54 Authentication, SN=482, FN=0, Flags=........
+    6  50.744000 Sony_50:73:db → Cisco_70:18:d0 802.11 243 Association Request, SN=483, FN=0, Flags=........, SSID="ikeriri-5g"
+    9  50.789000 Sony_50:73:db → Cisco_70:18:d0 EAPOL 179 Key (Message 2 of 4)
+   11  50.798000 Sony_50:73:db → Cisco_70:18:d0 EAPOL 157 Key (Message 4 of 4)
+   13  50.990000 Sony_50:73:db → Broadcast    802.11 408 QoS Data, SN=0, FN=0, Flags=.p.....T
+   15  51.126000 Sony_50:73:db → Broadcast    802.11 102 QoS Data, SN=1, FN=0, Flags=.p.....T
+   16  92.162000 Sony_50:73:db → Cisco_70:18:d0 802.11 50 Disassociate, SN=966, FN=0, Flags=........
+        Reason code: Unspecified reason (0x0001)
+```
+
+**Expected:** eight frames, the phone's half of the join and its departure, ending with the Disassociate, and the reason code line under them.
+
+**If it differs:** `No such file` or `The file "linkup.pcap" doesn't exist` means the capture isn't in the lab folder: run the first block in "Getting a capture of the air". If the first command prints nothing, check the address: `wlan.ta` needs the phone's full address, `40:40:a7:50:73:db`.
+
 ## Summary
 
 - Wi-Fi's real boundary is the radio's reach, so attackers can listen and transmit from outside the building.
@@ -437,9 +721,9 @@ netsh wlan show networks mode=bssid
 - 802.1X gives each person their own login: the supplicant, the authenticator (the AP) and the authentication server, talking EAP over RADIUS.
 - With PEAP or EAP-TLS, the client must validate the server's certificate, or an evil twin can collect credentials.
 - WPA2-Personal's key comes from the passphrase and SSID alone, so a captured handshake, or a PMKID taken from the AP alone, allows offline guessing. Only a long random passphrase, or WPA3's SAE, defends against it.
-- PMF stops forged deauthentication, patching fixed KRACK, and disabling WPS removes the PIN weakness.
-- WPA3 is now mandatory for certified devices, and 6 GHz allows only WPA3 or Wi-Fi Enhanced Open.
+- PMF stops forged deauthentication, patching fixed KRACK, and disabling WPS removes the PIN weakness. WPA3 is now mandatory for certified devices, and 6 GHz allows only WPA3 or Wi-Fi Enhanced Open.
 - Match the mode to the network: Enterprise for staff, a long random PSK for devices that need one, Enhanced Open or SAE for guests, each on its own VLAN.
+- In a capture, radiotap shows how each frame was heard (channel, signal), frame control says management, control or data, and the four EAPOL-Key messages show a join. A wrong passphrase stops at message 2, because its MIC doesn't match.
 
 ### Key terms
 
@@ -476,6 +760,10 @@ netsh wlan show networks mode=bssid
 - **Deauthentication frame:** A management frame telling a client it has been disconnected.
 - **KRACK:** Key Reinstallation Attacks, 2017 flaws in WPA2's handshakes that let an attacker in range decrypt or inject traffic.
 - **Wi-Fi Protected Setup (WPS):** A feature that lets devices join using a PIN; its PIN method can be guessed in at most 11,000 tries.
+- **Monitor mode:** A Wi-Fi adapter mode that records every frame on one channel, not just the adapter's own traffic.
+- **Radiotap header:** A header the capturing driver adds to each 802.11 frame, recording how it was received, such as channel and signal strength.
+- **EAPOL:** EAP over LAN, the frame format that carries 802.1X messages and the Wi-Fi four-way handshake.
+- **Message integrity code (MIC):** A keyed check value in a handshake message that only a device holding the right key can produce.
 
 ## Check your answers
 
@@ -488,6 +776,9 @@ netsh wlan show networks mode=bssid
 7. **Because the guessing never touches the network.** The attacker tests guesses against the recorded handshake on their own computer, so the AP never sees a failed attempt and has nothing to lock out.
 8. **KRACK didn't reveal the passphrase; it tricked devices into reusing keys during the handshake.** A new passphrase would be attacked the same way. The fix was patching, above all the clients the main attack targeted, plus access points that act as clients or support fast roaming.
 9. **About 3 days at the 382 guesses per second shown in the worked example.** 10^8 guesses / 382 guesses per second is about 262,000 seconds, about 73 hours. An 8-digit number is far weaker than it looks. If your own run gave a different rate, divide 10^8 by it.
+10. **Because it belongs to no AP.** A probe request asking every network to answer carries the broadcast address, `ff:ff:ff:ff:ff:ff`, as its BSSID, so a filter on one AP's BSSID drops it. Filter on the client's address with `wlan.addr` to keep it.
+11. **The client most likely has the wrong passphrase, and the AP noticed.** Message 2's MIC didn't check out, so the AP ignored it and sent message 1 again until it gave up and disconnected the client with reason 15, the four-way handshake timeout. The client never got message 3.
+12. **Because the handshake is how the keys are made: there's nothing to encrypt it with yet.** Anyone in range can record it, and with the nonces, the addresses and message 2's MIC they can test passphrase guesses offline, the check `miccheck.py` ran once per passphrase. That's why a WPA2-Personal passphrase must be long and random.
 
 **Try it answers.**
 
@@ -508,10 +799,11 @@ netsh wlan show networks mode=bssid
 3. At 382 guesses per second, every 8-character string from 95 characters is about 6.6 x 10^15 guesses, roughly 550,000 years on one core, which sounds safe. It isn't the real exposure. `Lab2024!` isn't random: it's a capitalized word, a year and a symbol, exactly the pattern that common-password lists and guessing rules try first, and attackers use GPUs, not one core. Treat it like `northstar1`: already broken. The fix is the 20-plus character random passphrase from Part 2.
 4. Runs 1 and 2 print the same PMK and run 3 a different one, because the PMK depends only on the passphrase and the SSID. Your times will differ by machine, but each stays at a few milliseconds per guess.
 5. You'll typically see a mix of WPA2 and WPA3 networks, often some in transition mode, and perhaps some open or Enhanced Open ones. Your notes should record only what your laptop displayed.
+6. The phone transmitted 8 of the 16 frames: the probe request, one Authentication frame, the association request, handshake messages 2 and 4, two protected data frames and the Disassociate. The reason code in its last frame is 1, "Unspecified reason": the phone left without giving a specific cause.
 
 ## Sources and further reading
 
-Sources and facts checked as of October 30, 2026; the WPA3, Enhanced Open and 6 GHz facts were rechecked November 9, 2026; the PEAP, Credential Guard, PMKID, Dragonblood and KRACK facts were checked November 12, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
+Sources and facts checked as of October 30, 2026; the WPA3, Enhanced Open and 6 GHz facts were rechecked November 9, 2026; the PEAP, Credential Guard, PMKID, Dragonblood and KRACK facts were checked November 12, 2026; the Wi-Fi capture section was checked December 2, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
 
 
 - NIST, [SP 800-153: Guidelines for Securing Wireless Local Area Networks (WLANs)](https://csrc.nist.gov/pubs/sp/800/153/final) (February 2012): attacker range, rogue access points, WIDPS, dual-connected devices.
@@ -531,6 +823,12 @@ Sources and facts checked as of October 30, 2026; the WPA3, Enhanced Open and 6 
 - hashcat forum, [New attack on WPA/WPA2 using PMKID](https://hashcat.net/forum/thread-7717.html) (August 4, 2018): no client or full four-way handshake needed, accessed November 12, 2026.
 - hashcat, [Example hashes](https://hashcat.net/wiki/doku.php?id=example_hashes): mode 22000, WPA-PBKDF2-PMKID+EAPOL, and [hashcat](https://hashcat.net/hashcat/): GPU support, accessed November 12, 2026.
 - Mathy Vanhoef and Eyal Ronen, [Dragonblood](https://wpa3.mathyvanhoef.com/) (2019): side channels in SAE and the downgrade attack on transition mode, accessed November 12, 2026.
+- Wireshark wiki, [Sample Captures](https://wiki.wireshark.org/SampleCaptures): `wpa2linkuppassphraseiswireshark.pcap`, a typical WPA2-PSK link-up, with the SSID `ikeriri-5g` and passphrase `wireshark` given for decryption, accessed December 2, 2026.
+- Wireshark, [User's Guide: IEEE 802.11 WLAN Decryption Keys](https://www.wireshark.org/docs/wsug_html_chunked/Ch80211Keys.html): the `wpa-pwd` passphrase:SSID format and the need for all four handshake messages, accessed December 2, 2026.
+- Wireshark, Display Filter Reference for [wlan](https://www.wireshark.org/docs/dfref/w/wlan.html), [wlan_radio](https://www.wireshark.org/docs/dfref/w/wlan_radio.html), [wlan_rsna_eapol](https://www.wireshark.org/docs/dfref/w/wlan_rsna_eapol.html) and [eapol](https://www.wireshark.org/docs/dfref/e/eapol.html), accessed December 2, 2026; every field this lesson uses was also checked with `tshark -G fields` in tshark 4.2.2.
+- Radiotap, [radiotap.org](https://www.radiotap.org/) and [Defined fields](https://www.radiotap.org/fields/defined): what radiotap is, the header's length field and the field list, accessed December 2, 2026.
+- Cisco Meraki, [Analyzing Wireless Packet Captures](https://documentation.meraki.com/Wireless/Troubleshooting_and_Support/Troubleshooting/Analyzing_Wireless_Packet_Captures): monitor mode, locking to a channel, the three frame types, 802.11 display filters and how a failed four-way handshake repeats, accessed December 2, 2026.
+- hostapd source: [wpa_common.c](https://w1.fi/cgit/hostap/tree/src/common/wpa_common.c) (the PTK derivation and the HMAC-SHA1 MIC), [wpa_auth.c](https://w1.fi/cgit/hostap/tree/src/ap/wpa_auth.c) (an invalid MIC in message 2, the retry limit and the disconnect), [ap_config.c](https://w1.fi/cgit/hostap/tree/src/ap/ap_config.c) (the default of 4) and [ieee802_11_defs.h](https://w1.fi/cgit/hostap/tree/src/common/ieee802_11_defs.h) (reason code 15), accessed December 2, 2026.
 - Further reading: IETF, [RFC 7664: Dragonfly Key Exchange](https://www.rfc-editor.org/rfc/rfc7664.html), the password-authenticated key exchange family SAE belongs to.
 
 ---

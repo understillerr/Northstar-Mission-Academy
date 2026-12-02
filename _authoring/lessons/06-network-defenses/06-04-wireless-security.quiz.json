@@ -150,6 +150,56 @@
         "answer": 1,
         "explanation": "10^8 / 382 is about 262,000 seconds, about 73 hours."
       }
+    ],
+    "Wi-Fi in a capture": [
+      {
+        "type": "choice",
+        "prompt": "What does a radiotap header describe?",
+        "options": [
+          "How the capturing radio received the frame",
+          "The sender's transmit settings and passphrase",
+          "The AP's list of associated clients",
+          "The keys that encrypt the data frames"
+        ],
+        "answer": 0,
+        "explanation": "The capturing driver adds it: channel, frequency, signal and similar."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does a probe request to every network vanish under a filter on one AP's BSSID?",
+        "options": [
+          "It's encrypted, so tshark can't read it",
+          "Probe requests carry no addresses at all",
+          "Its BSSID is the broadcast address",
+          "tshark hides probe requests by default"
+        ],
+        "answer": 2,
+        "explanation": "It belongs to no AP; filter on the client's address with wlan.addr to keep it."
+      },
+      {
+        "type": "choice",
+        "prompt": "A client with the wrong passphrase gets as far as which handshake message?",
+        "options": [
+          "Message 1",
+          "Message 2",
+          "Message 3",
+          "Message 4"
+        ],
+        "answer": 1,
+        "explanation": "Its MIC fails the AP's check, so message 3 never comes."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can anyone in range record the four-way handshake?",
+        "options": [
+          "APs repeat it in every beacon",
+          "It uses WEP instead of WPA2",
+          "It's sent on every channel at once",
+          "It's sent before any keys exist"
+        ],
+        "answer": 3,
+        "explanation": "So it travels unprotected, and a recording supports offline guessing."
+      }
     ]
   },
   "tryit": {
@@ -336,6 +386,32 @@
         "prompt": "Note which security modes the networks your laptop can see are using.",
         "expected": "Typically a mix of WPA2 and WPA3, often some in transition mode, perhaps some open or Enhanced Open networks.",
         "explanation": "Record only what your laptop displayed. Don't try to join or test networks that aren't yours."
+      }
+    ],
+    "Part 6: Follow the client": [
+      {
+        "type": "choice",
+        "prompt": "How many of the 16 frames did the phone transmit?",
+        "options": [
+          "4",
+          "8",
+          "12",
+          "16"
+        ],
+        "answer": 1,
+        "explanation": "Its half of the join, two data frames and the Disassociate."
+      },
+      {
+        "type": "choice",
+        "prompt": "What reason code is in the phone's last frame?",
+        "options": [
+          "1, Unspecified reason",
+          "15, 4-way handshake timeout",
+          "3, Deauthenticated, leaving",
+          "8, Disassociated, station left"
+        ],
+        "answer": 0,
+        "explanation": "The phone left without giving a specific cause."
       }
     ]
   }

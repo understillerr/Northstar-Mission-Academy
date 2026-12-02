@@ -205,6 +205,19 @@
       "answer": 3,
       "explanation": "It's found only if another source, such as a server log, shows the attack.",
       "lesson": "ids-ips"
+    },
+    {
+      "type": "choice",
+      "prompt": "In a capture of a failed WPA2-Personal join, which pattern points to a wrong passphrase?",
+      "options": [
+        "All four messages, then Protected data frames",
+        "Only beacons, with no probe responses at all",
+        "Messages 1 and 2 repeat, no message 3, then a deauthentication",
+        "Message 3 repeats with the Install bit cleared"
+      ],
+      "answer": 2,
+      "explanation": "The AP rejects message 2's MIC, resends message 1, then disconnects the client.",
+      "lesson": "wireless-security"
     }
   ]
 }
