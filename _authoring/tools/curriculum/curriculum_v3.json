@@ -997,6 +997,24 @@
      ],
      "number": "8.8",
      "file_id": "08-08"
+    },
+    {
+     "slug": "python-depth",
+     "title": "Python in depth: building a tested tool",
+     "cards": [],
+     "new": [
+      "Functions, classes and errors in depth",
+      "Packages, virtual environments and pytest",
+      "Building a file integrity checker"
+     ],
+     "uses": [
+      "programming-basics",
+      "data-formats",
+      "reliable-tools",
+      "documentation"
+     ],
+     "number": "8.9",
+     "file_id": "08-09"
     }
    ]
   },

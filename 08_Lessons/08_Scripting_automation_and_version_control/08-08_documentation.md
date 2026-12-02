@@ -796,4 +796,4 @@ Previous: [Git fundamentals](08-07_git.md) (Lesson 8.7)
 
 [Module 8 overview](00_Module_overview.md)
 
-Next: [Mission 8](99_Mission.md)
+Next: [Python in depth: building a tested tool](08-09_python-depth.md) (Lesson 8.9)

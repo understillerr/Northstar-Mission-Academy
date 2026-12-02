@@ -1,6 +1,6 @@
 # Northstar Mission Academy: course map
 
-The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. 211 of 211 lessons are written so far.
+The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. 212 of 212 lessons are written so far.
 
 ## Start here (Beginner)
 
@@ -15,7 +15,7 @@ The course is organized as Part, then Module, then Lesson. Each module ends with
 - [Module 5: Core network services](05_Core_network_services/00_Module_overview.md) · 8 of 8 lessons written
 - [Module 6: Network defenses](06_Network_defenses/00_Module_overview.md) · 6 of 6 lessons written
 - [Module 7: Windows](07_Windows/00_Module_overview.md) · 7 of 7 lessons written
-- [Module 8: Scripting, automation and version control](08_Scripting_automation_and_version_control/00_Module_overview.md) · 8 of 8 lessons written
+- [Module 8: Scripting, automation and version control](08_Scripting_automation_and_version_control/00_Module_overview.md) · 9 of 9 lessons written
 - [Module 9: Cryptography and PKI](09_Cryptography_and_PKI/00_Module_overview.md) · 7 of 7 lessons written
 
 ## Core security (Beginner to intermediate)

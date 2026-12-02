@@ -128,6 +128,9 @@ MISSIONS = [
   ('Version control', [
    L('Git fundamentals', ['09.01.01:Repositories and commits', '09.01.01:Branches, diffs and merges', '09.01.01:Pull requests and review']),
    L('Documentation and reproducibility', ['09.01.01:README and reproducibility'], [], ['01.04']),
+   # Phase 6 step 6-2 (P6-05, December 2, 2026): planned as 8.2 with a renumber; Owner chose 8.9 (P6-S6), last in the
+   # mission, so nothing is renumbered and no uses code moves.
+   L('Python in depth: building a tested tool', [], ['Functions, classes and errors in depth', 'Packages, virtual environments and pytest', 'Building a file integrity checker'], ['06.01', '06.03', '06.06', '06.08']),
   ]),
  ]),
  ('07', 'Cryptography and PKI', [

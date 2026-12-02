@@ -315,6 +315,13 @@
    "source": "ubuntu"
   },
   {
+   "via": "pip",
+   "name": "pytest",
+   "first": "python-depth",
+   "module": "8",
+   "source": "pypi"
+  },
+  {
    "via": "apt",
    "name": "python3",
    "first": "mission-8",

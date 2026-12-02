@@ -12,6 +12,7 @@ Part: Foundations · Level: Beginner
 6. [Lesson 8.6: Writing reliable tools](08-06_reliable-tools.md)
 7. [Lesson 8.7: Git fundamentals](08-07_git.md)
 8. [Lesson 8.8: Documentation and reproducibility](08-08_documentation.md)
+9. [Lesson 8.9: Python in depth: building a tested tool](08-09_python-depth.md)
 
 ## Mission 8
 

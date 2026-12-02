@@ -85,7 +85,7 @@
   "08_Lessons/05_Core_network_services/00_Module_overview.html": "8fd35799df9a745e134b11cb63b2f49d498332b6f7ccfa7c333c42e2a802be89",
   "08_Lessons/06_Network_defenses/00_Module_overview.html": "57c8b8e0bbe88c10e28727b4115182d5346863dcb8bba5bc577ef5640ffe3391",
   "08_Lessons/07_Windows/00_Module_overview.html": "b8e0f90086bf3c36a9a45ce972ee361b3c4888162d85db0a5f3d5be5d6fbb7c7",
-  "08_Lessons/08_Scripting_automation_and_version_control/00_Module_overview.html": "0ae6a02909da8e538f726df805de84429a9e0d7f5d3a5e0b407f544cf7383793",
+  "08_Lessons/08_Scripting_automation_and_version_control/00_Module_overview.html": "f6ee28d4a174643789ba5388a09496ac60731b0474f80455452b6a5c630ef3dc",
   "08_Lessons/09_Cryptography_and_PKI/00_Module_overview.html": "d6cd9af07e4824c5c224e4d098b554304a7f8ecb62f9c29cae9f3e7ff0c7952d",
   "08_Lessons/10_Identity_and_access/00_Module_overview.html": "c5c6628ebf217dc9338b5a7c89905ae81949a81db11b8d65872d62c3c20bbd77",
   "08_Lessons/11_Enterprise_directories/00_Module_overview.html": "073a43f9bcb633433c6a87f3c7deb14d6ead20295a99d7328dea8501d9772366",
@@ -108,7 +108,7 @@
   "08_Lessons/28_Professional_practice_and_portfolio/00_Module_overview.html": "1dd3aadf8e8575181c45be013250574d11e315b11ad512e6bb8bebcc38453333",
   "08_Lessons/A_AI_security/00_Module_overview.html": "788ea9d07e3e33edbc946f4c2bb866c5dd695619b4f5e6c53a6ce6b6fe9f7fe0",
   "08_Lessons/B_Specialist_environments/00_Module_overview.html": "55d1086bde74bf47d7b97c39d6916e0cb4d17284e992ff4a870a1d17d22f93ec",
-  "08_Lessons/00_Course_map.html": "3b6e2adbcc723b390abea9a8d35e216a89d636af9fe35770e9b037f6bd023496",
+  "08_Lessons/00_Course_map.html": "f39222d59642e88edebde786320f07ad24bf5209a89589cddbb8c696bd5c4d6e",
   "08_Lessons/01_Security_orientation/01-02_careers.html": "37f9ee3be017ba5b7ace827ffba73ce31a39e1aba5226b1364e3b6a2eaf01701",
   "08_Lessons/01_Security_orientation/01-03_security-controls.html": "7b064bf243bab5f16d79a00791db1cd672f28f6a63dcddc7e13a3bd9402ed055",
   "08_Lessons/02_How_computers_work/02-01_data-representation.html": "aa24f84569d3df09e92473f9d52ac1e6f80d85255916403646172186d4254374",
@@ -167,7 +167,7 @@
   "08_Lessons/08_Scripting_automation_and_version_control/08-05_injection.html": "d87505f5672b5f7a37cc624cedf99f331446e5aa060cb4bc181aaf8ba1698bf8",
   "08_Lessons/08_Scripting_automation_and_version_control/08-06_reliable-tools.html": "0fc1d620ae9b54c20e202e3c3c06ed2bf180644d36b94934c0ee5342aa394598",
   "08_Lessons/08_Scripting_automation_and_version_control/08-07_git.html": "732f7cf397de2afd1b309cbd54e463299e7fa718cfe5d4d9fc5a450b8ba64598",
-  "08_Lessons/08_Scripting_automation_and_version_control/08-08_documentation.html": "7457c3f432a43e7e9f594cc9409a3628a16f31e9fd29bcc1b9f3c2d52fe980a8",
+  "08_Lessons/08_Scripting_automation_and_version_control/08-08_documentation.html": "39f83a015f3fe49d6a00cbe7b349e9c7d0e0700a9a70ffbe0a9e31b66c933940",
   "08_Lessons/08_Scripting_automation_and_version_control/99_Mission.html": "940d6162c94f42038f217caf86b4c09304452b52ecdd8c19b0b675ca6c0a95af",
   "08_Lessons/09_Cryptography_and_PKI/09-01_hashing.html": "c9e7e152b876c1e02ccf719d175668764ece8b7a0be7102d7caa7061aea9977e",
   "08_Lessons/09_Cryptography_and_PKI/09-02_encryption.html": "7fe2ec3007d2a0f23f92686275afc231ba7360a7e9041264ac75a4a18807bd37",
@@ -354,5 +354,6 @@
   "02_Capstones/07_Unscripted_Range.html": "0297cd0036e1c5490353fba3e633ef693e7a3c0c5d99c5fa783fbef4dfdf9dc2",
   "08_Lessons/04_How_data_moves/04-07_wireshark-depth.html": "3a257c2a3fadf7bc4fcce8403e15e22cb6150be109d22b396959feda57371e4c",
   "08_Lessons/05_Core_network_services/05-08_packet-troubleshooting.html": "eb5a76e52304b246d2a21606a6b2e55f6cbb82d9ee4c88dc5408c28f1f6e9f74",
-  "08_Lessons/17_Digital_forensics/17-08_capture-security.html": "f7a12c09091dd5432720a39783d33ca0532ca9bc9f88cde0b6d6739852abc68e"
+  "08_Lessons/17_Digital_forensics/17-08_capture-security.html": "f7a12c09091dd5432720a39783d33ca0532ca9bc9f88cde0b6d6739852abc68e",
+  "08_Lessons/08_Scripting_automation_and_version_control/08-09_python-depth.html": "420b4f7d12a353dd004ea069192ccca1a8272d5ddda474e95c913f67eba7c5d3"
 }

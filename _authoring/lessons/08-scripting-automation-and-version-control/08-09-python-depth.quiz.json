@@ -1,0 +1,204 @@
+{
+ "lesson": "python-depth",
+ "sections": {
+  "Functions, classes and errors in depth": [
+   {
+    "type": "choice",
+    "prompt": "def flag(source, alerts=[]) is called twice without alerts. What does the second call return?",
+    "options": [
+     "Both calls' alerts",
+     "Only the second alert",
+     "An empty list",
+     "A TypeError"
+    ],
+    "answer": 0,
+    "explanation": "The default list is created once, when def runs, so both calls append to the same list."
+   },
+   {
+    "type": "choice",
+    "prompt": "For def isolate(host, *, dry_run=True), which call fails?",
+    "options": [
+     "isolate(\"ws-07\")",
+     "isolate(\"ws-07\", dry_run=False)",
+     "isolate(host=\"ws-07\")",
+     "isolate(\"ws-07\", False)"
+    ],
+    "answer": 3,
+    "explanation": "dry_run comes after a bare *, so it is keyword-only; passing it by position raises TypeError."
+   },
+   {
+    "type": "choice",
+    "prompt": "When does the else block of a try statement run?",
+    "options": [
+     "Only when an except block ran",
+     "Only when the try block raised nothing",
+     "Always, after the finally block",
+     "Only when an exception wasn't handled"
+    ],
+    "answer": 1,
+    "explanation": "else runs only if the try block raised nothing, and its own errors aren't caught by the except clauses above it."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which exception does input() raise when there is nothing left to read?",
+    "accepted": [
+     "EOFError",
+     "EOF error"
+    ],
+    "explanation": "confirm() catches EOFError and treats the end of input as no."
+   }
+  ],
+  "Packages, virtual environments and pytest": [
+   {
+    "type": "choice",
+    "prompt": "What makes a folder an ordinary Python package?",
+    "options": [
+     "A __main__.py file",
+     "A tests folder",
+     "An __init__.py file",
+     "A requirements file"
+    ],
+    "answer": 2,
+    "explanation": "__init__.py marks the folder as a package; __main__.py only makes python3 -m run it."
+   },
+   {
+    "type": "choice",
+    "prompt": "pytest exits with status 5. What happened?",
+    "options": [
+     "Some tests failed",
+     "No tests were collected",
+     "The run was interrupted",
+     "Every test passed"
+    ],
+    "answer": 1,
+    "explanation": "5 means no tests were collected, which means nothing was tested."
+   },
+   {
+    "type": "choice",
+    "prompt": "How does a pytest test get the tmp_path fixture?",
+    "options": [
+     "It imports tmp_path from pytest",
+     "It calls tmp_path() in its body",
+     "It names tmp_path as a parameter",
+     "It inherits it from a TestCase"
+    ],
+    "answer": 2,
+    "explanation": "A test requests a fixture by naming it as a parameter; pytest creates it and passes it in."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why save pip freeze output in requirements-dev.txt?",
+    "options": [
+     "It makes pytest run faster",
+     "It hides packages from pip",
+     "It upgrades every package",
+     "It records exact versions to rebuild"
+    ],
+    "answer": 3,
+    "explanation": "pip freeze lists every installed package as name==version, so another environment can be built from the file."
+   }
+  ],
+  "Building a file integrity checker": [
+   {
+    "type": "choice",
+    "prompt": "fimcheck check exits with status 2. What does that mean?",
+    "options": [
+     "The folder matches the baseline",
+     "Changes were found",
+     "It couldn't do its job",
+     "A file was added"
+    ],
+    "answer": 2,
+    "explanation": "2 is the error status: an unreadable file, a missing or damaged baseline, or a bad argument."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which change does fimcheck check miss?",
+    "options": [
+     "A file's contents edited",
+     "A new file in a new folder",
+     "A file deleted",
+     "A file made writable by all"
+    ],
+    "answer": 3,
+    "explanation": "Only content is hashed, so a permission change leaves every fingerprint the same."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does scan skip symbolic links?",
+    "options": [
+     "Links can't be hashed",
+     "Following one could leave the folder or loop",
+     "Links are always malicious",
+     "Path.walk can't list them"
+    ],
+    "answer": 1,
+    "explanation": "A link can point outside the watched folder or back up the tree; the checker logs a warning and skips it."
+   },
+   {
+    "type": "choice",
+    "prompt": "Where should an integrity baseline be kept?",
+    "options": [
+     "Where the watched system can't change it",
+     "Next to the files it describes",
+     "In the watched folder itself",
+     "In the user's home folder"
+    ],
+    "answer": 0,
+    "explanation": "Anyone who can rewrite the baseline can make the next check clean, so keep it out of the watched system's reach."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Break the comparison on purpose": [
+   {
+    "type": "fill",
+    "prompt": "How many tests failed with the broken compare()?",
+    "accepted": [
+     "3",
+     "three"
+    ],
+    "explanation": "The Changed case, the quiet-folder test and test_check_exit_codes."
+   },
+   {
+    "type": "fill",
+    "prompt": "What exit status did pytest return?",
+    "accepted": [
+     "1",
+     "one"
+    ],
+    "explanation": "1 means tests were collected and run but some failed."
+   }
+  ],
+  "Part 2: A change the checker can't see": [
+   {
+    "type": "choice",
+    "prompt": "What did check report after chmod 666 on about.html?",
+    "options": [
+     "No changes, exit status 0",
+     "about.html changed",
+     "about.html unreadable",
+     "An error, exit status 2"
+    ],
+    "answer": 0,
+    "explanation": "The bytes didn't change, so the hash didn't either."
+   }
+  ],
+  "Part 3: Test the symlink rule": [
+   {
+    "type": "self",
+    "prompt": "Run the new test, then run it again with the assertion inverted.",
+    "expected": "1 passed, 11 deselected and exit status 0; inverted, 1 failed and exit status 1.",
+    "explanation": "Seeing the test fail when the rule is reversed shows it really tests the rule."
+   }
+  ],
+  "Part 4: Fool the checker, then stop it": [
+   {
+    "type": "self",
+    "prompt": "Answer questions (a), (b) and (c).",
+    "expected": "(a) The baseline was writable by the account that changed site/. (b) Another machine, read-only media, or signed with a key kept elsewhere. (c) Shell history, auth and audit logs, or a job log of fimcheck's output.",
+    "explanation": "A baseline the attacker can rewrite proves nothing; keep it out of reach and log every update."
+   }
+  ]
+ }
+}

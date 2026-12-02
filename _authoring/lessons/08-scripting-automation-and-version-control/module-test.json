@@ -301,6 +301,32 @@
       "answer": 0,
       "explanation": "The result supports only zero failures in that one file.",
       "lesson": "documentation"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why is def report(rows, seen=[]) risky in a tool that runs many reports?",
+      "options": [
+        "It makes rows keyword-only",
+        "Lists can't be default values",
+        "One list is shared by every call",
+        "It raises TypeError on each call"
+      ],
+      "answer": 2,
+      "explanation": "The default is evaluated once, so data from one report leaks into the next. Default to None.",
+      "lesson": "python-depth"
+    },
+    {
+      "type": "choice",
+      "prompt": "A FIM baseline is stored in the folder it watches. What can an attacker who can change that folder do?",
+      "options": [
+        "Nothing, because the hashes differ",
+        "Rewrite the baseline to match",
+        "Only add files, never change them",
+        "Only change permissions on files"
+      ],
+      "answer": 1,
+      "explanation": "Whoever can write the baseline can make the next check clean; keep it out of the watched system's reach.",
+      "lesson": "python-depth"
     }
   ]
 }
