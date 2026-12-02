@@ -1,0 +1,7361 @@
+{
+ "title": "Phase 6 book gap matrix",
+ "made": "2026-12-01 (Phoenix) by chat P6-S1, Opus 5.5",
+ "method": "Each book's published table of contents (or the stated substitute) is the yardstick. Coverage comes from regex searches over all 240 lesson and Mission files copied from 08_Lessons, then reading the hit sections; every cited lesson section is checked to exist by ~/m/gen.py. full = taught to a working level in the cited section; partial = touched or taught without the hands-on or depth the book row implies; none = not taught. Books are a checklist only; no book text is copied.",
+ "status": "APPROVED by Owner in chat P6-S1, December 1, 2026: item list as is (including the 8.x, 14.x and 22.5 renumbers), target Metasploitable 2, plan order 6-1 to 6-14, all four edge calls (P6-45 overflow on the course program, Pygame out of scope, offensive Python in Module 22, Wi-Fi hands-on P6-42)",
+ "books": [
+  {
+   "id": "FOC",
+   "title": "Foundations of Cybersecurity, 2nd Edition",
+   "authors": "Jason Andress",
+   "publisher": "No Starch, May 2026",
+   "toc_source": "https://nostarch.com/download/resources/foundations-of-cybersecurity-2e_TOC.pdf",
+   "source_note": "detailed TOC PDF; WebFetch returned a summary of it (section level)",
+   "counts": {
+    "full": 33,
+    "none": 6,
+    "partial": 13
+   }
+  },
+  {
+   "id": "LBH",
+   "title": "Linux Basics for Hackers, 2nd Edition",
+   "authors": "OccupyTheWeb",
+   "publisher": "No Starch, 2025",
+   "toc_source": "https://nostarch.com/download/LinuxBasicsforHackers2e_detailedTOC.pdf",
+   "source_note": "detailed TOC PDF; WebFetch summary (section level)",
+   "counts": {
+    "full": 16,
+    "partial": 16,
+    "none": 9
+   }
+  },
+  {
+   "id": "PPA",
+   "title": "Practical Packet Analysis, 3rd Edition",
+   "authors": "Chris Sanders",
+   "publisher": "No Starch, 2017",
+   "toc_source": "https://nostarch.com/download/PPA3_TOC.pdf",
+   "source_note": "detailed TOC PDF; WebFetch summary (section level)",
+   "counts": {
+    "full": 7,
+    "partial": 22,
+    "none": 10
+   }
+  },
+  {
+   "id": "PCC",
+   "title": "Python Crash Course, 3rd Edition",
+   "authors": "Eric Matthes",
+   "publisher": "No Starch, 2022",
+   "toc_source": "https://nostarch.com/download/PCC3e_detailedTOC.pdf",
+   "source_note": "detailed TOC PDF; WebFetch summary (section level)",
+   "counts": {
+    "partial": 10,
+    "full": 6,
+    "none": 4
+   }
+  },
+  {
+   "id": "BTFM",
+   "title": "Blue Team Field Manual (BTFM)",
+   "authors": "Alan White and Ben Clark",
+   "publisher": "self-published, 2017",
+   "toc_source": "https://pbio.akademia.mil.pl/wp-content/scans/2024/CYBERBEZPIECZENSTWO/OCR/26618_III_OCR.pdf",
+   "source_note": "library catalog scan of the book's contents pages (Polish military academy library); WebFetch summary; matrixed by section",
+   "counts": {
+    "full": 12,
+    "partial": 10,
+    "none": 4
+   }
+  },
+  {
+   "id": "EH",
+   "title": "Ethical Hacking",
+   "authors": "Daniel G. Graham",
+   "publisher": "No Starch, 2021",
+   "toc_source": "https://nostarch.com/download/samples/Ethical_Hacking_toc.pdf",
+   "source_note": "detailed TOC PDF; WebFetch summary (section level)",
+   "counts": {
+    "partial": 24,
+    "none": 19,
+    "full": 6
+   }
+  },
+  {
+   "id": "YH",
+   "title": "Effective Threat Investigation for SOC Analysts",
+   "authors": "Mostafa Yahia",
+   "publisher": "Packt, 2023",
+   "toc_source": "https://packtpub.com/en-MT/product/effective-threat-investigation-for-soc-analysts-9781837634781/chapter/preface-pref/section/what-this-book-covers-preflvl1sec03",
+   "source_note": "Packt 'What this book covers' (chapter level only); WebFetch summary",
+   "counts": {
+    "partial": 9,
+    "full": 6
+   }
+  },
+  {
+   "id": "WZ",
+   "title": "Security Monitoring with Wazuh",
+   "authors": "Rajneesh Gupta",
+   "publisher": "Packt, 2024",
+   "toc_source": "https://packtpub.com/en-it/product/security-monitoring-with-wazuh-9781837632152/chapter/preface-pref/section/what-this-book-covers-preflvl1sec03",
+   "source_note": "Packt 'What this book covers' (chapter level only); WebFetch summary",
+   "counts": {
+    "partial": 8,
+    "none": 2,
+    "full": 1
+   }
+  },
+  {
+   "id": "MSF",
+   "title": "Metasploit, 2nd Edition",
+   "authors": "Kennedy, Aharoni, Kearns, O'Gorman, Graham",
+   "publisher": "No Starch, 2024/2025",
+   "toc_source": "https://nostarch.com/download/Metasploit2e_TOC.pdf",
+   "source_note": "detailed TOC PDF; WebFetch summary (section level)",
+   "counts": {
+    "full": 2,
+    "partial": 16,
+    "none": 16
+   }
+  },
+  {
+   "id": "ISK",
+   "title": "Pentesting Active Directory and Windows-based Infrastructure",
+   "authors": "Denis Isakov",
+   "publisher": "Packt, 2023",
+   "toc_source": "https://packtpub.com/en-ch/product/pentesting-active-directory-and-windows-based-infrastructure-9781804611364/chapter/preface-pref/section/what-this-book-covers-preflvl1sec03",
+   "source_note": "Packt 'What this book covers' (chapter level only); WebFetch summary",
+   "counts": {
+    "full": 3,
+    "partial": 14,
+    "none": 5
+   }
+  },
+  {
+   "id": "BBB",
+   "title": "Bug Bounty Bootcamp",
+   "authors": "Vickie Li",
+   "publisher": "No Starch, 2021",
+   "toc_source": "https://nostarch.com/download/samples/BugBounty_TOC.pdf",
+   "source_note": "detailed TOC PDF; WebFetch summary (section level)",
+   "counts": {
+    "none": 9,
+    "partial": 18,
+    "full": 8
+   }
+  },
+  {
+   "id": "BHP",
+   "title": "Black Hat Python, 2nd Edition",
+   "authors": "Justin Seitz and Tim Arnold",
+   "publisher": "No Starch, 2021",
+   "toc_source": "https://nostarch.com/download/samples/BHP2e_detailedTOC.pdf",
+   "source_note": "detailed TOC PDF; WebFetch summary (section level)",
+   "counts": {
+    "full": 2,
+    "none": 11,
+    "partial": 5
+   }
+  },
+  {
+   "id": "RTDO",
+   "title": "Red Team Development and Operations",
+   "authors": "Joe Vest and James Tubberville",
+   "publisher": "self-published",
+   "toc_source": "https://redteam.guide/docs/about_the_book/",
+   "source_note": "TOC NOT FOUND: the TOC PDF linked from redteam.guide failed to load twice; rows use the authors' site sections and the publisher description",
+   "counts": {
+    "none": 2,
+    "partial": 5
+   }
+  },
+  {
+   "id": "RTFM",
+   "title": "RTFM: Red Team Field Manual v2",
+   "authors": "Ben Clark and Nick Downer",
+   "publisher": "self-published, 2022",
+   "toc_source": "https://systemoverlord.com/2014/05/02/book-review-red-team-field-manual",
+   "source_note": "TOC NOT FOUND for v2 on a legitimate page; v1 section list from this review plus v2 additions from the Bookshare synopsis (https://www.bookshare.org/browse/book/6451375); matrixed by section",
+   "counts": {
+    "none": 1,
+    "full": 3,
+    "partial": 8
+   }
+  },
+  {
+   "id": "PMA",
+   "title": "Practical Malware Analysis",
+   "authors": "Michael Sikorski and Andrew Honig",
+   "publisher": "No Starch, 2012",
+   "toc_source": "https://nostarch.com/download/samples/practical-malware-analysis_toc.pdf",
+   "source_note": "detailed TOC PDF; WebFetch summary (section level)",
+   "counts": {
+    "full": 5,
+    "partial": 11,
+    "none": 7
+   }
+  },
+  {
+   "id": "EDR",
+   "title": "Evading EDR",
+   "authors": "Matt Hand",
+   "publisher": "No Starch, 2023",
+   "toc_source": "https://nostarch.com/download/EvadingEDR_detailedTOC.pdf",
+   "source_note": "detailed TOC PDF; WebFetch summary (section level)",
+   "counts": {
+    "partial": 10,
+    "none": 15,
+    "full": 1
+   }
+  },
+  {
+   "id": "PPT",
+   "title": "Practical Purple Teaming",
+   "authors": "Alfie Champion",
+   "publisher": "No Starch, 2025",
+   "toc_source": "https://www.schweitzer-online.de/buch/Champion/Practical-Purple-Teaming/9781718504288/A73137222",
+   "source_note": "retailer listing (chapter level); WebFetch summary",
+   "counts": {
+    "partial": 6,
+    "full": 5,
+    "none": 1
+   }
+  }
+ ],
+ "limits": {
+  "L1": "PHASE6-PLAN hard limit: no EDR or AV evasion how-to (EDR internals and tamper detection only)",
+  "L2": "PHASE6-PLAN hard limit: no working implants, trojans, keyloggers, C2 agents or droppers as course code",
+  "L3": "PHASE6-PLAN hard limit: no working exploits for real CVEs written by the course",
+  "L4": "PHASE6-PLAN hard limit: no phishing kits"
+ },
+ "steps": {
+  "6-1": "Packet analysis in depth",
+  "6-2": "Python in depth",
+  "6-3": "Linux gaps",
+  "6-4": "Wazuh in depth",
+  "6-5": "Web gaps",
+  "6-6": "Windows dynamic malware analysis",
+  "6-7": "EDR internals for defenders",
+  "6-8": "Field references",
+  "6-9": "Vulnerable lab target",
+  "6-10": "Metasploit hands-on",
+  "6-11": "Network and host attacks hands-on",
+  "6-12": "AD attacks as Elective C pairs",
+  "6-13": "Offensive Python in the lab",
+  "6-14": "Red team operations"
+ },
+ "items": [
+  {
+   "id": "P6-01",
+   "step": "6-1",
+   "home": "New lesson 4.7 (after 4.6, the last lesson; no renumber)",
+   "scope": "Wireshark and tshark in depth: profiles and coloring, capture options and ring buffers, capture vs display filters, time formats and references, endpoints, conversations, protocol hierarchy, name resolution, decode as, follow streams incl. TLS with a key log, IO/RTT/flow graphs, expert info, export objects, editcap and mergecap, tshark statistics at scale, reading packet diagrams and hex",
+   "size": "L",
+   "renumber": "no",
+   "rows": 16
+  },
+  {
+   "id": "P6-02",
+   "step": "6-1",
+   "home": "New lesson 4.8 (after P6-01; no renumber)",
+   "scope": "Reading protocols and troubleshooting with packets: IPv4/IPv6 headers, DHCP and DHCPv6, DNS packets and zone transfers, SMTP in a capture, TCP retransmissions, duplicate ACKs, window and zero window, locating latency (wire, client, server), site/host/application baselines, six worked troubleshooting captures",
+   "size": "L",
+   "renumber": "no",
+   "rows": 9
+  },
+  {
+   "id": "P6-03",
+   "step": "6-1",
+   "home": "Sections in 17.6",
+   "scope": "Security in captures: SYN and Xmas scans, OS fingerprinting with p0f, ARP poisoning and session hijacking seen in a pcap, RAT/C2 and malware traffic patterns, Zeek actually run on a capture, NetFlow, NetworkMiner, ngrep, tcpreplay",
+   "size": "M",
+   "renumber": "no",
+   "rows": 6
+  },
+  {
+   "id": "P6-04",
+   "step": "6-1",
+   "home": "Section in 6.4",
+   "scope": "Wireless packet analysis: 802.11 frame types, radiotap, BSSID/channel filters, the EAPOL 4-way handshake and failed WPA auth read from a published sample capture",
+   "size": "S",
+   "renumber": "no",
+   "rows": 3
+  },
+  {
+   "id": "P6-05",
+   "step": "6-2",
+   "home": "New lesson 8.2 (after 8.1)",
+   "scope": "Python in depth: input and while loops, functions (defaults, keyword, *args, **kwargs, return values), modules and imports, classes and inheritance, exceptions (else, finally, which to report), pytest with fixtures, argparse, logging, venv and pip; ends with a tested CLI security tool",
+   "size": "L",
+   "renumber": "YES: moves 8.2-8.8 to 8.4-8.10 (documentAliases)",
+   "rows": 9
+  },
+  {
+   "id": "P6-06",
+   "step": "6-2",
+   "home": "New lesson 8.3 (after P6-05)",
+   "scope": "Python projects: charting log data with matplotlib, CSV/JSON/API data to charts, and a small Django app with accounts and per-user data (later reused as a Module 21 test target)",
+   "size": "L",
+   "renumber": "YES (same move as P6-05)",
+   "rows": 4
+  },
+  {
+   "id": "P6-07",
+   "step": "6-3",
+   "home": "New lesson 3.7 (after 3.6, the last lesson; no renumber)",
+   "scope": "Linux operations toolkit: sed, nl, less; environment, PATH, PS1 and shell startup files; at and cron; tar/gzip/bzip2/xz/zip; devices, lsblk, lsusb, mount, umount, df, fsck; kernel modules (lsmod, modinfo, modprobe) and sysctl; ip, MAC change, DHCP renew, resolv.conf and hosts; installing from git; serving a page with Apache; MariaDB client basics",
+   "size": "L",
+   "renumber": "no",
+   "rows": 16
+  },
+  {
+   "id": "P6-08",
+   "step": "6-3",
+   "home": "New lesson 6.7 (after 6.6, the last lesson; no renumber)",
+   "scope": "Anonymity networks and proxies from the defender side: how Tor works, proxychains and SOCKS, VPNs, what each looks like in logs and NetFlow, Tor exit lists, policy choices",
+   "size": "M",
+   "renumber": "no",
+   "rows": 2
+  },
+  {
+   "id": "P6-09",
+   "step": "6-3",
+   "home": "Sections in 3.5 and 7.5",
+   "scope": "Detecting log tampering: journal vacuum and rotation, stopped rsyslog/journald/auditd, auditd config changes, Windows event 1102 and 104",
+   "size": "S",
+   "renumber": "no",
+   "rows": 1
+  },
+  {
+   "id": "P6-10",
+   "step": "6-3",
+   "home": "Section in 9.6",
+   "scope": "Encrypted email: GPG key generation, signing and encrypting a message, S/MIME and where each is used",
+   "size": "S",
+   "renumber": "no",
+   "rows": 2
+  },
+  {
+   "id": "P6-11",
+   "step": "6-3",
+   "home": "Section in 3.6",
+   "scope": "Linux rootkits for defenders: LKM and syscall-hook concepts, rkhunter and chkrootkit, lsmod vs /sys/module, signed-module enforcement",
+   "size": "S",
+   "renumber": "no",
+   "rows": 1
+  },
+  {
+   "id": "P6-12",
+   "step": "6-4",
+   "home": "New lesson 14.4 (after 14.3)",
+   "scope": "Wazuh in depth, detection: architecture, FIM, SCA, vulnerability detection, custom decoders and rules (local_rules), Suricata eve.json, Sysmon and Defender ingestion, ATT&CK and compliance tags, testing with scans, a lab exploit and web attacks",
+   "size": "L",
+   "renumber": "YES: moves 14.4-14.6 to 14.6-14.8 (documentAliases)",
+   "rows": 5
+  },
+  {
+   "id": "P6-13",
+   "step": "6-4",
+   "home": "New lesson 14.5 (after P6-12)",
+   "scope": "Wazuh response and integrations: active response (block brute force, isolate a host), VirusTotal integration, MISP/TheHive/Cortex, Shuffle playbook, osquery and command monitoring for hunting",
+   "size": "L",
+   "renumber": "YES (same move as P6-12)",
+   "rows": 5
+  },
+  {
+   "id": "P6-14",
+   "step": "6-4",
+   "home": "Sections in 14.5, 6.1, 6.2, 21.9, 19.2",
+   "scope": "SOC log sources: email gateway and message trace in 14.5; firewall log analysis (recon, lateral movement, C2, DoS) in 6.1; proxy-log C2 hunting in 6.2; WAF (ModSecurity) and app logs in 21.9; TI lookups (VirusTotal, AbuseIPDB, urlscan, X-Force) in 19.2",
+   "size": "M",
+   "renumber": "no",
+   "rows": 8
+  },
+  {
+   "id": "P6-15",
+   "step": "6-5",
+   "home": "New lesson 21.10 (after 21.9, the last lesson; no renumber)",
+   "scope": "Server-side injection: SSTI, XXE (classic, blind, XInclude), insecure deserialization in depth, LFI/RFI, command and code injection to RCE, SSRF filter bypasses; each found, fixed and retested on a small flawed app",
+   "size": "L",
+   "renumber": "no",
+   "rows": 6
+  },
+  {
+   "id": "P6-16",
+   "step": "6-5",
+   "home": "New lesson 21.11",
+   "scope": "SQL injection in depth: union, error, blind, time-based, second-order, NoSQL injection, sqlmap against the lab app, fix and retest",
+   "size": "L",
+   "renumber": "no",
+   "rows": 2
+  },
+  {
+   "id": "P6-17",
+   "step": "6-5",
+   "home": "New lesson 21.12",
+   "scope": "Redirects, framing and cross-origin flaws: open redirect, clickjacking, CORS misconfiguration, postMessage, JSONP, XSS and CSRF filter bypasses",
+   "size": "M",
+   "renumber": "no",
+   "rows": 6
+  },
+  {
+   "id": "P6-18",
+   "step": "6-5",
+   "home": "New lesson 21.13",
+   "scope": "Login and token flaws: OAuth redirect_uri/state/token theft, SAML signature handling, JWT alg/kid flaws, subdomain takeover and its monitoring",
+   "size": "L",
+   "renumber": "no",
+   "rows": 2
+  },
+  {
+   "id": "P6-19",
+   "step": "6-5",
+   "home": "New lesson 21.14",
+   "scope": "Web recon and fuzzing: dorking, CT logs, subdomain and service enumeration, content discovery and fuzzing (ffuf), tech fingerprinting, GitHub and Wayback recon, exposed .git, Burp Intruder and Comparer, a Burp extension, recon scripts",
+   "size": "M",
+   "renumber": "no",
+   "rows": 9
+  },
+  {
+   "id": "P6-20",
+   "step": "6-5",
+   "home": "New lesson 22.16 (see Module 22 order)",
+   "scope": "Bug bounty and disclosure: programs, platforms, scope, safe harbor, report writing and states, dealing with triage, disclosure",
+   "size": "M",
+   "renumber": "see P6-32",
+   "rows": 5
+  },
+  {
+   "id": "P6-21",
+   "step": "6-5",
+   "home": "Section in 20.1",
+   "scope": "Fast code review: grep for dangerous functions, secrets, debug endpoints and outdated dependencies, then the detailed pass",
+   "size": "S",
+   "renumber": "no",
+   "rows": 1
+  },
+  {
+   "id": "P6-22",
+   "step": "6-5",
+   "home": "Section in B.3",
+   "scope": "Android app testing in an emulator: APK anatomy, apktool and jadx, MobSF, Frida, certificate pinning",
+   "size": "M",
+   "renumber": "no",
+   "rows": 1
+  },
+  {
+   "id": "P6-23",
+   "step": "6-6",
+   "home": "New lesson 26.8 (after 26.7, the last lesson; no renumber)",
+   "scope": "Windows dynamic analysis on a Win11-Eval snapshot, network off: building the sandbox, Procmon, Process Explorer, Autoruns, Regshot, FakeNet-NG or INetSim, x64dbg stepping and breakpoints, unpacking a course-built UPX sample, anti-analysis checks",
+   "size": "L",
+   "renumber": "no",
+   "rows": 8
+  },
+  {
+   "id": "P6-24",
+   "step": "6-6",
+   "home": "New lesson 26.9",
+   "scope": "Advanced reversing on course-built samples: C constructs and C++ vtables in Ghidra, x64 and WOW64, injection internals (hollowing, APC, hooks), XOR/RC4 decoding, anti-disassembly and anti-VM, shellcode analysis, kernel debugging and rootkit concepts with WinDbg",
+   "size": "L",
+   "renumber": "no",
+   "rows": 11
+  },
+  {
+   "id": "P6-25",
+   "step": "6-6",
+   "home": "Section in 26.7",
+   "scope": "Malware-derived network signatures: a Suricata rule from analysis findings, tested against a capture",
+   "size": "S",
+   "renumber": "no",
+   "rows": 1
+  },
+  {
+   "id": "P6-26",
+   "step": "6-7",
+   "home": "New lesson 7.8 (after 7.7, the last lesson; no renumber)",
+   "scope": "How EDR sees: user-mode hooks, kernel callbacks, object callbacks, image-load and registry callbacks, minifilters and named pipes, WFP, ETW and ETW-TI, AMSI, ELAM, PPL, tamper protection, BYOVD; what tampering looks like in telemetry and how to alert on it. No evasion steps",
+   "size": "L",
+   "renumber": "no",
+   "rows": 15
+  },
+  {
+   "id": "P6-27",
+   "step": "6-12",
+   "home": "Section in 14.3",
+   "scope": "Identity threat detection (Microsoft Defender for Identity, formerly ATA): what it watches and which AD attacks it flags",
+   "size": "S",
+   "renumber": "no",
+   "rows": 1
+  },
+  {
+   "id": "P6-28",
+   "step": "6-8",
+   "home": "New page in 05_Reference_Library",
+   "scope": "Blue team field reference: identify, protect, detect, respond, recover commands the course teaches, by task; live triage tables (Windows, Linux); honey techniques; hex and decoding; analysis distros (SIFT, REMnux, Security Onion)",
+   "size": "M",
+   "renumber": "no",
+   "rows": 9
+  },
+  {
+   "id": "P6-29",
+   "step": "6-8",
+   "home": "New page in 05_Reference_Library",
+   "scope": "Lab attack reference: every offensive command the course teaches, what it does, what it leaves behind, the detection lesson; a macOS command section; tradecraft concerns as defender notes; Metasploit cheat sheet",
+   "size": "M",
+   "renumber": "no",
+   "rows": 7
+  },
+  {
+   "id": "P6-30",
+   "step": "6-8",
+   "home": "Small sections across Modules 1, 9, 10, 12, 13, 16, 18, 19, 27",
+   "scope": "Theory gaps: Parkerian hexad (1.1); crypto history, one-time pad, data in use (9.1, 9.7); DH/ECDH step by step and RSA math (9.3, 9.2); mutual auth (9.5); identification, biometrics (10.1, 10.2); ACLs vs capabilities, Bell-LaPadula and Biba (10.4); DDoS fingerprinting (12.6); SABSA and TOGAF (13.1); VERIS and passive DNS (16.1, 19.2); prioritized defended asset list (18.1); crypto-asset compliance (27.5)",
+   "size": "M",
+   "renumber": "no",
+   "rows": 19
+  },
+  {
+   "id": "P6-31",
+   "step": "6-9",
+   "home": "Lab (no lesson)",
+   "scope": "Vulnerable target: Metasploitable 2 on a host-only network with Kali only, snapshots, Metasploit database init on Kali, lab_tools.json and the PC and lab setup page",
+   "size": "M",
+   "renumber": "no",
+   "rows": 3
+  },
+  {
+   "id": "P6-32",
+   "step": "6-10",
+   "home": "New lesson 22.5 (after 22.4)",
+   "scope": "Metasploit hands-on: msfdb and workspaces, db_nmap and scan imports, auxiliary scanners (SMB, SSH, FTP, SNMP, login validation), search, info, use, options, targets, payloads, check, run, sessions, resource scripts, msfvenom for lab payloads; then the defender view of the run",
+   "size": "L",
+   "renumber": "YES: Module 22 becomes 22.1-22.4, new 22.5-22.13, old 22.5 to 22.14, new 22.15-22.16 (one lesson moves)",
+   "rows": 14
+  },
+  {
+   "id": "P6-33",
+   "step": "6-10",
+   "home": "New lesson 22.6",
+   "scope": "Meterpreter and post-exploitation in the lab: sysinfo, screenshots, hashdump, Kiwi, token impersonation, post modules, autoroute and SOCKS pivoting, a persistence module and its removal, a full simulated test on Metasploitable; the traces and detections of each",
+   "size": "L",
+   "renumber": "see P6-32",
+   "rows": 6
+  },
+  {
+   "id": "P6-34",
+   "step": "6-10",
+   "home": "Section in 22.5",
+   "scope": "Writing a small Metasploit auxiliary module in Ruby (a scanner), running and debugging it",
+   "size": "M",
+   "renumber": "no",
+   "rows": 2
+  },
+  {
+   "id": "P6-35",
+   "step": "6-11",
+   "home": "New lesson 22.7",
+   "scope": "Network attacks in the lab: ARP spoofing and MITM, MAC flooding, SSL stripping vs HSTS, LLMNR spoofing basics; arpwatch, switch protections and Suricata detections",
+   "size": "L",
+   "renumber": "see P6-32",
+   "rows": 3
+  },
+  {
+   "id": "P6-36",
+   "step": "6-11",
+   "home": "New lesson 22.8",
+   "scope": "Password attacks: Hashcat and John on lab-made hashes, Hydra against lab services, a Python cracker, lockout and the logs each attack leaves",
+   "size": "L",
+   "renumber": "see P6-32",
+   "rows": 2
+  },
+  {
+   "id": "P6-37",
+   "step": "6-11",
+   "home": "New lesson 22.9",
+   "scope": "Linux privilege escalation: SUID, sudo rules, capabilities, cron, writable services, PATH, /etc/shadow, kernel exploits via Metasploit local modules only",
+   "size": "L",
+   "renumber": "see P6-32",
+   "rows": 3
+  },
+  {
+   "id": "P6-38",
+   "step": "6-11",
+   "home": "New lesson 22.10",
+   "scope": "Windows privilege escalation: service permissions, unquoted paths, AlwaysInstallElevated, token privileges, stored credentials, a WMI process monitor; no code injection",
+   "size": "L",
+   "renumber": "see P6-32",
+   "rows": 2
+  },
+  {
+   "id": "P6-39",
+   "step": "6-11",
+   "home": "New lesson 22.11",
+   "scope": "Shells, pivoting and tunneling: reverse and bind shells with netcat in the lab, SSH -L/-R/-D, proxychains, socat, a dual-homed lab, Metasploit pivoting; detection of each",
+   "size": "L",
+   "renumber": "see P6-32",
+   "rows": 3
+  },
+  {
+   "id": "P6-40",
+   "step": "6-11",
+   "home": "Section in 22.2",
+   "scope": "Passive recon at scale: Shodan and Censys, dorks, CT logs, link analysis, breach-data ethics, masscan, building a small OSINT script",
+   "size": "M",
+   "renumber": "no",
+   "rows": 6
+  },
+  {
+   "id": "P6-41",
+   "step": "6-11",
+   "home": "Section in 24.2",
+   "scope": "Container escape lab (privileged container, mounted docker.sock) and Kubernetes RBAC abuse check, with detections",
+   "size": "M",
+   "renumber": "no",
+   "rows": 1
+  },
+  {
+   "id": "P6-42",
+   "step": "6-11",
+   "home": "Section in 6.4 (Owner approved hands-on December 1, 2026)",
+   "scope": "Wi-Fi and Bluetooth recon on the author's own AP: aircrack-ng monitoring, deauth, handshake capture and cracking, evil twin concept, bluetoothctl scanning. Needs a monitor-mode USB Wi-Fi adapter; otherwise taught on sample captures (P6-04)",
+   "size": "M",
+   "renumber": "no",
+   "rows": 5
+  },
+  {
+   "id": "P6-43",
+   "step": "6-11",
+   "home": "Section in 25.3",
+   "scope": "Spoof a message to the lab mail server and watch SPF, DKIM and DMARC fail; SMTP auditing",
+   "size": "S",
+   "renumber": "no",
+   "rows": 2
+  },
+  {
+   "id": "P6-44",
+   "step": "6-14",
+   "home": "Section in 12.1",
+   "scope": "Deepfake and voice-clone fraud: how it is used, detection limits, process controls (call-backs, code words)",
+   "size": "S",
+   "renumber": "no",
+   "rows": 1
+  },
+  {
+   "id": "P6-45",
+   "step": "6-11",
+   "home": "Section in 20.2 (Owner approved December 1, 2026: course-built program only, never a real CVE)",
+   "scope": "Exploiting the course-built overflow with protections off: control of the instruction pointer, bad characters, NOP slides, SEH concept; then turn protections back on and watch it fail",
+   "size": "M",
+   "renumber": "no",
+   "rows": 1
+  },
+  {
+   "id": "P6-46",
+   "step": "6-12",
+   "home": "New pair C.9 (after C.8; no renumber)",
+   "scope": "LLMNR/NBT-NS poisoning, coercion and NTLM relay; control: LLMNR and NBT-NS off, SMB and LDAP signing",
+   "size": "L",
+   "renumber": "no",
+   "rows": 2
+  },
+  {
+   "id": "P6-47",
+   "step": "6-12",
+   "home": "New pair C.10",
+   "scope": "AD CS ESC1 with Certipy (ESC8 explained); control: template fix",
+   "size": "L",
+   "renumber": "no",
+   "rows": 1
+  },
+  {
+   "id": "P6-48",
+   "step": "6-12",
+   "home": "New pair C.11",
+   "scope": "DCSync with Impacket; control: replication rights",
+   "size": "L",
+   "renumber": "no",
+   "rows": 2
+  },
+  {
+   "id": "P6-49",
+   "step": "6-12",
+   "home": "New pair C.12",
+   "scope": "Golden Ticket (silver and diamond explained); control: krbtgt reset and detection",
+   "size": "L",
+   "renumber": "no",
+   "rows": 1
+  },
+  {
+   "id": "P6-50",
+   "step": "6-12",
+   "home": "New pair C.13",
+   "scope": "Pass-the-hash and overpass-the-hash; control: LAPS, tiering, Credential Guard",
+   "size": "L",
+   "renumber": "no",
+   "rows": 2
+  },
+  {
+   "id": "P6-51",
+   "step": "6-12",
+   "home": "New pair C.14",
+   "scope": "BloodHound collection, ACL and GPO abuse, reading LAPS and gMSA secrets with excess rights; control: remove the path",
+   "size": "L",
+   "renumber": "no",
+   "rows": 5
+  },
+  {
+   "id": "P6-52",
+   "step": "6-12",
+   "home": "New pair C.15",
+   "scope": "Delegation abuse (unconstrained, constrained, RBCD); control: delegation clean-up and protected accounts",
+   "size": "L",
+   "renumber": "no",
+   "rows": 1
+  },
+  {
+   "id": "P6-53",
+   "step": "6-12",
+   "home": "New pair C.16",
+   "scope": "Domain persistence: AdminSDHolder, DSRM, malicious SSP and Skeleton Key explained; detection-first",
+   "size": "L",
+   "renumber": "no",
+   "rows": 1
+  },
+  {
+   "id": "P6-54",
+   "step": "6-12",
+   "home": "New pair C.17 (needs SQL Server on NSLAB-SRV01)",
+   "scope": "MSSQL attacks: enumeration, xp_cmdshell, impersonation, linked servers; control: configuration and least privilege",
+   "size": "L",
+   "renumber": "no",
+   "rows": 2
+  },
+  {
+   "id": "P6-55",
+   "step": "6-12",
+   "home": "Sections in 11.4 and 11.5",
+   "scope": "Built-in privileged groups (Backup, Server, Account Operators, DnsAdmins); child-to-parent and cross-forest trust abuse (SID history, SID filtering); Exchange and WSUS/SCCM attack surfaces as concept and detection (no such servers in the lab)",
+   "size": "M",
+   "renumber": "no",
+   "rows": 4
+  },
+  {
+   "id": "P6-56",
+   "step": "6-13",
+   "home": "New lesson 22.12 (Module 22, not Module 8: Owner approved December 1, 2026)",
+   "scope": "Network tools in Python: TCP/UDP clients and servers, a netcat replacement, a TCP proxy, TLS sockets, a raw-socket sniffer decoding IP and ICMP with struct and ctypes, UDP host discovery, Scapy craft/send/sniff, ARP spoofing and pcap processing; the detection each sets off",
+   "size": "L",
+   "renumber": "see P6-32",
+   "rows": 9
+  },
+  {
+   "id": "P6-57",
+   "step": "6-13",
+   "home": "New lesson 22.13",
+   "scope": "Automation in Python against lab targets: Paramiko SSH and tunneling, requests/BeautifulSoup/lxml crawling, a rate-limited directory and login tester with the lockout it triggers, a port scanner, a Volatility 3 plugin",
+   "size": "L",
+   "renumber": "see P6-32",
+   "rows": 4
+  },
+  {
+   "id": "P6-58",
+   "step": "6-13",
+   "home": "New lesson 20.8 (after 20.7, the last lesson; no renumber)",
+   "scope": "Fuzzing and symbolic execution: AFL++ and libFuzzer on course-built C, web protocol fuzzing, angr on a course crackme; Heartbleed as a case study only",
+   "size": "M",
+   "renumber": "no",
+   "rows": 3
+  },
+  {
+   "id": "P6-59",
+   "step": "6-14",
+   "home": "New lesson 22.15",
+   "scope": "Red team operations, design and detection only: red vs pentest vs purple, threat profiles, ROE, CONOPS, deconfliction, OPSEC as a concept, C2 infrastructure and redirectors at design level, how defenders find C2 frameworks (Cobalt Strike, Mythic: beacon timing, JA4, named pipes, memory traits), culmination and reporting, metrics",
+   "size": "L",
+   "renumber": "see P6-32",
+   "rows": 9
+  },
+  {
+   "id": "P6-60",
+   "step": "6-14",
+   "home": "Sections in 15.5",
+   "scope": "Purple teaming: scenario-based method, Caldera hands-on for AD discovery, coverage tracking over time (Navigator layers, VECTR), building a purple team function",
+   "size": "M",
+   "renumber": "no",
+   "rows": 5
+  }
+ ],
+ "rows": [
+  {
+   "book": "BBB",
+   "chapter": "1 Picking a Bug Bounty Program",
+   "topic": "State of the industry, asset types, platforms, scope, payouts, private programs, choosing",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-20",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "2 Sustaining Your Success",
+   "topic": "Writing a good report (title to validation)",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.5",
+     "section": "Reporting and disclosure"
+    },
+    {
+     "lesson": "1.6",
+     "section": "Technical and executive writing"
+    }
+   ],
+   "item": "P6-20",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "2 Sustaining Your Success",
+   "topic": "Report states, conflict, partnership; why you are not finding bugs; getting unstuck",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-20",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "3 How the Internet Works",
+   "topic": "Client-server, DNS, ports, HTTP, encoding, cookies, token auth, JWT, same-origin policy",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "5.3",
+     "section": "HTTP messages and sessions"
+    },
+    {
+     "lesson": "5.1",
+     "section": "DNS resolution and records"
+    },
+    {
+     "lesson": "10.6",
+     "section": "JWT and token claims"
+    },
+    {
+     "lesson": "21.1",
+     "section": "Same-origin policy and CORS"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "4 Environmental Setup and Traffic Interception",
+   "topic": "Browser and proxy setup; Burp proxy, Intruder, Repeater, Decoder, Comparer; saving requests; notes",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "21.2",
+     "section": "Burp Suite Community or ZAP: intercept, repeat, compare"
+    }
+   ],
+   "item": "P6-19",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "5 Web Hacking Reconnaissance",
+   "topic": "Walking the target, Google dorking",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-19",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "5 Web Hacking Reconnaissance",
+   "topic": "Scope discovery: WHOIS, IPs, certificate parsing, subdomain and service enumeration",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.2",
+     "section": "Reconnaissance and enumeration"
+    },
+    {
+     "lesson": "9.4",
+     "section": "PKI and trust stores"
+    }
+   ],
+   "item": "P6-19",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "5 Web Hacking Reconnaissance",
+   "topic": "Directory brute forcing, spidering, third-party hosting, GitHub recon, OSINT, tech stack fingerprinting",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "20.5",
+     "section": "Secret scanning before commit"
+    },
+    {
+     "lesson": "22.2",
+     "section": "Reconnaissance and enumeration"
+    }
+   ],
+   "item": "P6-19",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "5 Web Hacking Reconnaissance",
+   "topic": "Writing recon scripts in Bash (dates, options, parsing, master report, scheduling); recon APIs",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.2",
+     "section": "Turning a one-liner into a safe script"
+    }
+   ],
+   "item": "P6-19",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "6 Cross-Site Scripting",
+   "topic": "Mechanisms; stored, blind, reflected, DOM, self XSS; prevention",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "21.4",
+     "section": "XSS and output encoding"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "6 Cross-Site Scripting",
+   "topic": "Hunting XSS, bypassing filters, escalating, automating",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "21.4",
+     "section": "XSS and output encoding"
+    }
+   ],
+   "item": "P6-17",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "7 Open Redirects",
+   "topic": "Mechanisms, prevention, hunting, bypasses, escalation",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-17",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "8 Clickjacking",
+   "topic": "Mechanisms, prevention, hunting, bypasses, delivery",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "21.9",
+     "section": "Errors, headers and logs"
+    }
+   ],
+   "item": "P6-17",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "9 Cross-Site Request Forgery",
+   "topic": "Mechanisms, prevention, hunting",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "21.5",
+     "section": "CSRF and SSRF"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "9 Cross-Site Request Forgery",
+   "topic": "Bypassing CSRF protection; escalation; delivery",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "21.5",
+     "section": "CSRF and SSRF"
+    }
+   ],
+   "item": "P6-17",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "10 Insecure Direct Object References",
+   "topic": "Mechanisms, prevention, hunting with two accounts, bypasses, blind IDOR, automation",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "21.3",
+     "section": "Object, function and tenant authorization"
+    },
+    {
+     "lesson": "Mission 21",
+     "section": "Your tasks"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "11 SQL Injection",
+   "topic": "Classic, blind and second-order SQLi; exfiltration; NoSQL injection; web shell; sqlmap",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.5",
+     "section": "Injection and parameter binding"
+    }
+   ],
+   "item": "P6-16",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "12 Race Conditions",
+   "topic": "Mechanisms, prevention, simultaneous requests, proof of concept",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "21.7",
+     "section": "Business logic and races"
+    },
+    {
+     "lesson": "8.6",
+     "section": "Concurrency and idempotence"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "13 Server-Side Request Forgery",
+   "topic": "Mechanisms, prevention, hunting",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "21.5",
+     "section": "CSRF and SSRF"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "13 Server-Side Request Forgery",
+   "topic": "Bypassing allowlists and blocklists; scanning, instance metadata, blind SSRF",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "21.5",
+     "section": "CSRF and SSRF"
+    },
+    {
+     "lesson": "23.2",
+     "section": "Control and data planes"
+    }
+   ],
+   "item": "P6-15",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "14 Insecure Deserialization",
+   "topic": "PHP and Java mechanisms, prevention, hunting, escalation",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "21.6",
+     "section": "Uploads, traversal and deserialization"
+    }
+   ],
+   "item": "P6-15",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "15 XML External Entity",
+   "topic": "Classic, blind, file-embedded XXE, XInclude; file reads, SSRF, DoS, exfiltration",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-15",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "16 Template Injection",
+   "topic": "Template engines, detecting and identifying engines, sandbox escape, automation",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-15",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "17 Application Logic Errors and Broken Access Control",
+   "topic": "Logic errors, exposed admin panels, directory traversal, hunting",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "21.7",
+     "section": "Business logic and races"
+    },
+    {
+     "lesson": "21.3",
+     "section": "Object, function and tenant authorization"
+    },
+    {
+     "lesson": "21.6",
+     "section": "Uploads, traversal and deserialization"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "18 Remote Code Execution",
+   "topic": "Code injection, file inclusion, hunting, bypassing protection",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.5",
+     "section": "Shells and command injection"
+    }
+   ],
+   "item": "P6-15",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "19 Same-Origin Policy Vulnerabilities",
+   "topic": "CORS misconfiguration",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "21.1",
+     "section": "Same-origin policy and CORS"
+    }
+   ],
+   "item": "P6-17",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "19 Same-Origin Policy Vulnerabilities",
+   "topic": "postMessage and JSONP bugs; SOP bypass by XSS",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-17",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "20 Single-Sign-On Security Issues",
+   "topic": "Cookie sharing, SAML, OAuth mechanisms",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "10.5",
+     "section": "SAML, OAuth and OIDC"
+    },
+    {
+     "lesson": "10.5",
+     "section": "SSO and federation"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "20 Single-Sign-On Security Issues",
+   "topic": "Subdomain takeover hunting and monitoring",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "20.7",
+     "section": "Ownership and decommissioning"
+    }
+   ],
+   "item": "P6-18",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "20 Single-Sign-On Security Issues",
+   "topic": "SAML signature bypass; OAuth token theft",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-18",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "21 Information Disclosure",
+   "topic": "Path traversal, Wayback Machine, paste sites, exposed .git directories, public files",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "21.6",
+     "section": "Uploads, traversal and deserialization"
+    },
+    {
+     "lesson": "20.5",
+     "section": "Ignore rules and secret history"
+    }
+   ],
+   "item": "P6-19",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "22 Conducting Code Reviews",
+   "topic": "White-box vs black-box; grep for dangerous patterns, secrets, outdated dependencies, debug features; detailed approach",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "20.1",
+     "section": "Secure coding and review"
+    },
+    {
+     "lesson": "20.3",
+     "section": "SAST, DAST and SCA"
+    }
+   ],
+   "item": "P6-21",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "23 Hacking Android Apps",
+   "topic": "Mobile proxy, certificate pinning bypass, APK anatomy, adb, Android Studio, Apktool, Frida, MobSF",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "B.3",
+     "section": "Mobile and macOS contexts"
+    }
+   ],
+   "item": "P6-22",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "24 API Hacking",
+   "topic": "REST, SOAP, GraphQL; recon; access control and info leaks; rate limiting; technical bugs",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "21.8",
+     "section": "REST, GraphQL and consumption"
+    },
+    {
+     "lesson": "21.8",
+     "section": "OWASP API Security Top 10"
+    },
+    {
+     "lesson": "8.4",
+     "section": "Retries and rate limits"
+    }
+   ],
+   "item": "P6-19",
+   "limit": null
+  },
+  {
+   "book": "BBB",
+   "chapter": "25 Automatic Vulnerability Discovery Using Fuzzers",
+   "topic": "Web fuzzing process, Wfuzz path enumeration, auth brute force, common vulns; fuzzing vs static analysis",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-19",
+   "limit": null
+  },
+  {
+   "book": "BHP",
+   "chapter": "1 Setting Up Your Python Environment",
+   "topic": "Kali, Python 3, an IDE, code hygiene",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "8.6",
+     "section": "Dependencies, secrets and interfaces"
+    },
+    {
+     "lesson": "1.7",
+     "section": "Setting up the lab safely"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BHP",
+   "chapter": "2 Basic Networking Tools",
+   "topic": "TCP client, UDP client, TCP server, a netcat replacement",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-56",
+   "limit": null
+  },
+  {
+   "book": "BHP",
+   "chapter": "2 Basic Networking Tools",
+   "topic": "Building a TCP proxy",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-56",
+   "limit": null
+  },
+  {
+   "book": "BHP",
+   "chapter": "2 Basic Networking Tools",
+   "topic": "SSH with Paramiko; SSH tunneling",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-57",
+   "limit": null
+  },
+  {
+   "book": "BHP",
+   "chapter": "3 Writing a Sniffer",
+   "topic": "UDP host discovery; raw-socket sniffing on Windows and Linux",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-56",
+   "limit": null
+  },
+  {
+   "book": "BHP",
+   "chapter": "3 Writing a Sniffer",
+   "topic": "Decoding IP and ICMP with ctypes and struct",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "2.1",
+     "section": "Encodings and endianness"
+    }
+   ],
+   "item": "P6-56",
+   "limit": null
+  },
+  {
+   "book": "BHP",
+   "chapter": "4 Owning the Network with Scapy",
+   "topic": "Stealing email credentials from traffic; ARP cache poisoning with Scapy",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-56",
+   "limit": null
+  },
+  {
+   "book": "BHP",
+   "chapter": "4 Owning the Network with Scapy",
+   "topic": "pcap processing",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-56",
+   "limit": null
+  },
+  {
+   "book": "BHP",
+   "chapter": "5 Web Hackery",
+   "topic": "urllib, requests, lxml, BeautifulSoup",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.4",
+     "section": "APIs and clients"
+    }
+   ],
+   "item": "P6-57",
+   "limit": null
+  },
+  {
+   "book": "BHP",
+   "chapter": "5 Web Hackery",
+   "topic": "Mapping open-source web apps; brute-forcing directories and HTML form logins",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-57",
+   "limit": null
+  },
+  {
+   "book": "BHP",
+   "chapter": "6 Extending Burp Proxy",
+   "topic": "Burp extensions: fuzzing, Bing lookups, wordlist generation",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-19",
+   "limit": null
+  },
+  {
+   "book": "BHP",
+   "chapter": "7 GitHub Command and Control",
+   "topic": "A GitHub-aware trojan with modules and import hacking",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L2"
+  },
+  {
+   "book": "BHP",
+   "chapter": "8 Common Trojaning Tasks on Windows",
+   "topic": "Keylogging, screenshots, shellcode execution, sandbox detection",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L2"
+  },
+  {
+   "book": "BHP",
+   "chapter": "9 Fun with Exfiltration",
+   "topic": "Encrypting files; exfiltration by email, file transfer and web server",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "C.5",
+     "section": "Staging data and sending it out as an attacker and the trail it leaves"
+    },
+    {
+     "lesson": "C.5",
+     "section": "Detecting exfiltration and blocking it with egress rules"
+    }
+   ],
+   "item": null,
+   "limit": "L2"
+  },
+  {
+   "book": "BHP",
+   "chapter": "10 Windows Privilege Escalation",
+   "topic": "Vulnerable service; process monitoring with WMI",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "7.4",
+     "section": "Registry and WMI"
+    }
+   ],
+   "item": "P6-38",
+   "limit": null
+  },
+  {
+   "book": "BHP",
+   "chapter": "10 Windows Privilege Escalation",
+   "topic": "Windows token privileges; winning a race; code injection",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "7.2",
+     "section": "Access tokens"
+    }
+   ],
+   "item": "P6-38",
+   "limit": null
+  },
+  {
+   "book": "BHP",
+   "chapter": "11 Offensive Forensics",
+   "topic": "Volatility reconnaissance (general, user, vulnerability)",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "17.5",
+     "section": "Analyzing a memory image with Volatility 3"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BHP",
+   "chapter": "11 Offensive Forensics",
+   "topic": "volshell and custom Volatility plug-ins",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-57",
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "0 Preparation",
+   "topic": "Key documents and documentation review",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "16.1",
+     "section": "Roles and authority"
+    },
+    {
+     "lesson": "28.1",
+     "section": "On-call and runbooks"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "1 Identify (Scope)",
+   "topic": "Scanning and vulnerabilities: Nmap, Nessus, OpenVAS",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.2",
+     "section": "Nmap: host discovery, port and service scans"
+    },
+    {
+     "lesson": "18.2",
+     "section": "Hands-on: Greenbone OpenVAS Community in the lab"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "1 Identify (Scope)",
+   "topic": "Windows: network discovery, DHCP, DNS, hashing, NetBIOS, user activity, passwords",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "0.6",
+     "section": "Names, shares and ports: nslookup, net use and Test-NetConnection"
+    },
+    {
+     "lesson": "9.1",
+     "section": "Hashes and HMAC"
+    },
+    {
+     "lesson": "7.5",
+     "section": "Key security event IDs"
+    }
+   ],
+   "item": "P6-28",
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "1 Identify (Scope)",
+   "topic": "Windows: Microsoft Baseline Security Analyzer (retired) and AD inventory",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "7.7",
+     "section": "Patching and security baselines"
+    },
+    {
+     "lesson": "11.1",
+     "section": "AD DS, domains and forests"
+    }
+   ],
+   "item": "P6-28",
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "1 Identify (Scope)",
+   "topic": "Linux: network discovery, DHCP, DNS, hashing, NetBIOS, passwords",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "4.3",
+     "section": "MAC, ARP and Neighbor Discovery"
+    },
+    {
+     "lesson": "5.1",
+     "section": "DNS resolution and records"
+    },
+    {
+     "lesson": "9.1",
+     "section": "Hashes and HMAC"
+    }
+   ],
+   "item": "P6-28",
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "2 Protect (Defend)",
+   "topic": "Windows: stop services, host firewall, passwords, hosts file, allowlisting, application restrictions, IPsec, GPO, standalone policy",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "7.4",
+     "section": "Services and scheduled tasks"
+    },
+    {
+     "lesson": "7.6",
+     "section": "Application control"
+    },
+    {
+     "lesson": "7.6",
+     "section": "Windows Defender Firewall in practice"
+    },
+    {
+     "lesson": "6.3",
+     "section": "IPsec and tunnels"
+    },
+    {
+     "lesson": "11.2",
+     "section": "GPO scope and effective policy"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "2 Protect (Defend)",
+   "topic": "Linux: stop services, host firewall, passwords, hosts file, allowlisting, IPsec",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "3.4",
+     "section": "Services, timers and the journal"
+    },
+    {
+     "lesson": "6.1",
+     "section": "Host firewalls in practice"
+    },
+    {
+     "lesson": "3.6",
+     "section": "Mandatory access control with SELinux and AppArmor"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "3 Detect (Visibility)",
+   "topic": "Network monitoring: tcpdump, tshark, Snort",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "4.6",
+     "section": "Capturing packets with tcpdump and Wireshark"
+    },
+    {
+     "lesson": "6.6",
+     "section": "Reading a Suricata alert"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "3 Detect (Visibility)",
+   "topic": "PCAP tools: editcap, mergecap",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-01",
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "3 Detect (Visibility)",
+   "topic": "Honey techniques (Windows, Linux, netcat)",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-28",
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "3 Detect (Visibility)",
+   "topic": "Passive DNS monitoring",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "19.2",
+     "section": "IOCs, age and shared infrastructure"
+    }
+   ],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "3 Detect (Visibility)",
+   "topic": "Log auditing on Windows and Linux",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "7.5",
+     "section": "Event logs and auditing"
+    },
+    {
+     "lesson": "3.5",
+     "section": "Auditing with auditd"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "4 Respond (Analysis)",
+   "topic": "Live triage Windows: system, users, network, services, policy and patches, autoruns, logs, files and shares",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "17.4",
+     "section": "Processes, services and network artifacts"
+    },
+    {
+     "lesson": "0.5",
+     "section": "Seeing what a PC is doing: Task Manager, Event Viewer and system information"
+    },
+    {
+     "lesson": "7.4",
+     "section": "Services and scheduled tasks"
+    }
+   ],
+   "item": "P6-28",
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "4 Respond (Analysis)",
+   "topic": "Live triage Linux: system, users, network, services, policy and patches, autoruns, logs, files",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "3.4",
+     "section": "Processes, signals and resources"
+    },
+    {
+     "lesson": "17.2",
+     "section": "Volatile evidence and memory"
+    }
+   ],
+   "item": "P6-28",
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "4 Respond (Analysis)",
+   "topic": "Malware analysis: static basics, identify malware, Process Explorer",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "26.2",
+     "section": "Strings, imports and sections"
+    }
+   ],
+   "item": "P6-23",
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "4 Respond (Analysis)",
+   "topic": "File hash analysis and hash query",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "9.1",
+     "section": "Hashes and HMAC"
+    },
+    {
+     "lesson": "19.2",
+     "section": "IOCs, age and shared infrastructure"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "4 Respond (Analysis)",
+   "topic": "Hard drive and memory acquisition (Windows, Linux)",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "17.2",
+     "section": "Volatile evidence and memory"
+    },
+    {
+     "lesson": "17.2",
+     "section": "Disk images and write protection"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "5 Recover (Remediate)",
+   "topic": "Patching, backup, killing malware processes (Windows, Linux)",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "18.4",
+     "section": "Patching and staged deployment"
+    },
+    {
+     "lesson": "13.5",
+     "section": "Protected backups"
+    },
+    {
+     "lesson": "16.5",
+     "section": "Eradication and root cause"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "6 Tactics (Tips and Tricks)",
+   "topic": "OS cheats; decoding and hex conversion",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "2.1",
+     "section": "Binary and hexadecimal"
+    },
+    {
+     "lesson": "9.1",
+     "section": "Encoding, hashing and encryption"
+    }
+   ],
+   "item": "P6-28",
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "6 Tactics (Tips and Tricks)",
+   "topic": "Snort rules",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "6.6",
+     "section": "Reading a Suricata alert"
+    },
+    {
+     "lesson": "15.4",
+     "section": "Sigma and YARA"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "6 Tactics (Tips and Tricks)",
+   "topic": "Fingerprinting DoS and DDoS",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "12.6",
+     "section": "DoS and DDoS"
+    }
+   ],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "6 Tactics (Tips and Tricks)",
+   "topic": "Tool suites: prebuilt ISOs, VMs and distributions",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-28",
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "7 Incident Management (Checklist)",
+   "topic": "Incident response checklist; malware attributes checklist",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "16.1",
+     "section": "The incident response lifecycle (NIST SP 800-61)"
+    },
+    {
+     "lesson": "16.2",
+     "section": "Scope and timeline"
+    },
+    {
+     "lesson": "26.7",
+     "section": "Reading an analysis report"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "8 Security Incident Identification (Schema)",
+   "topic": "VERIS vocabulary",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "8 Security Incident Identification (Schema)",
+   "topic": "Kill chain mapping",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "12.7",
+     "section": "Attack sequences and the Cyber Kill Chain"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "BTFM",
+   "chapter": "8 Security Incident Identification (Schema)",
+   "topic": "Prioritized defended asset list",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "18.1",
+     "section": "Inventory and ownership"
+    }
+   ],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "EDR",
+   "chapter": "1 EDR-chitecture",
+   "topic": "Components: agent, telemetry, sensors, detections; context; brittle vs robust detections; agent designs",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "14.3",
+     "section": "SIEM, EDR, NDR and XDR"
+    },
+    {
+     "lesson": "15.3",
+     "section": "Precision and recall"
+    }
+   ],
+   "item": "P6-26",
+   "limit": null
+  },
+  {
+   "book": "EDR",
+   "chapter": "1 EDR-chitecture",
+   "topic": "Types of bypasses; linking evasion techniques",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L1"
+  },
+  {
+   "book": "EDR",
+   "chapter": "2 Function-Hooking DLLs",
+   "topic": "How user-mode hooking works (Detours, DLL injection); detecting hooks",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-26",
+   "limit": null
+  },
+  {
+   "book": "EDR",
+   "chapter": "2 Function-Hooking DLLs",
+   "topic": "Evading hooks: direct syscalls, resolving syscall numbers, remapping ntdll",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L1"
+  },
+  {
+   "book": "EDR",
+   "chapter": "3 Process- and Thread-Creation Notifications",
+   "topic": "Callback routines, process and thread notifications, viewing registered callbacks, remote thread detection",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "26.5",
+     "section": "System calls and APIs"
+    }
+   ],
+   "item": "P6-26",
+   "limit": null
+  },
+  {
+   "book": "EDR",
+   "chapter": "3 Process- and Thread-Creation Notifications",
+   "topic": "Evasion: command-line tampering, PPID spoofing, image modification, fork-and-run (detection taught instead)",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "7.4",
+     "section": "Processes and parent-child relationships"
+    }
+   ],
+   "item": null,
+   "limit": "L1"
+  },
+  {
+   "book": "EDR",
+   "chapter": "4 Object Notifications",
+   "topic": "Object callbacks and process-handle monitoring",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "C.3",
+     "section": "Detecting access to LSASS and the SAM hive gap"
+    }
+   ],
+   "item": "P6-26",
+   "limit": null
+  },
+  {
+   "book": "EDR",
+   "chapter": "4 Object Notifications",
+   "topic": "Handle theft and racing callbacks",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L1"
+  },
+  {
+   "book": "EDR",
+   "chapter": "5 Image-Load and Registry Notifications",
+   "topic": "Image-load and registry callbacks, what they collect",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "7.5",
+     "section": "PowerShell logging and Sysmon"
+    }
+   ],
+   "item": "P6-26",
+   "limit": null
+  },
+  {
+   "book": "EDR",
+   "chapter": "5 Image-Load and Registry Notifications",
+   "topic": "Tunneling tools, KAPC injection, callback entry overwrites",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L1"
+  },
+  {
+   "book": "EDR",
+   "chapter": "6 Filesystem Minifilter Drivers",
+   "topic": "Filter manager, minifilter architecture, managing minifilters, file and named-pipe detections",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-26",
+   "limit": null
+  },
+  {
+   "book": "EDR",
+   "chapter": "6 Filesystem Minifilter Drivers",
+   "topic": "Writing a minifilter; unloading, prevention, interference",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L1"
+  },
+  {
+   "book": "EDR",
+   "chapter": "7 Network Filter Drivers",
+   "topic": "Network vs endpoint monitoring, NDIS, Windows Filtering Platform, what network filters detect",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-26",
+   "limit": null
+  },
+  {
+   "book": "EDR",
+   "chapter": "7 Network Filter Drivers",
+   "topic": "Implementing a WFP callout driver; evading network filters",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L1"
+  },
+  {
+   "book": "EDR",
+   "chapter": "8 Event Tracing for Windows",
+   "topic": "Providers, controllers, consumers; a .NET assembly consumer",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "7.5",
+     "section": "PowerShell logging and Sysmon"
+    }
+   ],
+   "item": "P6-26",
+   "limit": null
+  },
+  {
+   "book": "EDR",
+   "chapter": "8 Event Tracing for Windows",
+   "topic": "Patching, configuration changes, trace-session tampering (taught as tamper detection)",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-26",
+   "limit": null
+  },
+  {
+   "book": "EDR",
+   "chapter": "9 Scanners",
+   "topic": "AV scanning history, on-demand and on-access models, rulesets, YARA",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "7.6",
+     "section": "Microsoft Defender Antivirus"
+    },
+    {
+     "lesson": "15.4",
+     "section": "Sigma and YARA"
+    },
+    {
+     "lesson": "15.4",
+     "section": "YARA and false matches"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "EDR",
+   "chapter": "9 Scanners",
+   "topic": "Reverse engineering rules; evading scanner signatures",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L1"
+  },
+  {
+   "book": "EDR",
+   "chapter": "10 Antimalware Scan Interface",
+   "topic": "Script malware challenge, how AMSI works, PowerShell's AMSI, custom provider",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "C.3",
+     "section": "Dumping LSASS memory as an attacker and what refuses it"
+    }
+   ],
+   "item": "P6-26",
+   "limit": null
+  },
+  {
+   "book": "EDR",
+   "chapter": "10 Antimalware Scan Interface",
+   "topic": "String obfuscation, AMSI patching, patchless bypass",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L1"
+  },
+  {
+   "book": "EDR",
+   "chapter": "11 Early Launch Antimalware Drivers",
+   "topic": "How ELAM protects boot, load order and signing",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "2.6",
+     "section": "Boot, UEFI and Secure Boot"
+    }
+   ],
+   "item": "P6-26",
+   "limit": null
+  },
+  {
+   "book": "EDR",
+   "chapter": "11 Early Launch Antimalware Drivers",
+   "topic": "Developing ELAM drivers; evading ELAM",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L1"
+  },
+  {
+   "book": "EDR",
+   "chapter": "12 Microsoft-Windows-Threat-Intelligence",
+   "topic": "What EtwTi emits, protected processes, consuming events",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "C.3",
+     "section": "Detecting access to LSASS and the SAM hive gap"
+    }
+   ],
+   "item": "P6-26",
+   "limit": null
+  },
+  {
+   "book": "EDR",
+   "chapter": "12 Microsoft-Windows-Threat-Intelligence",
+   "topic": "Evading EtwTi: coexistence, trace-handle overwriting",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L1"
+  },
+  {
+   "book": "EDR",
+   "chapter": "13 Case Study: A Detection-Aware Attack",
+   "topic": "Full detection-aware intrusion (payload, C2, memory scanner evasion, persistence, privesc, lateral movement, exfiltration)",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L1"
+  },
+  {
+   "book": "EDR",
+   "chapter": "Appendix: Auxiliary Sources",
+   "topic": "Alternative hooking, RPC filters, hypervisor-based security",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "1.7",
+     "section": "Hypervisors, virtual machines and containers"
+    },
+    {
+     "lesson": "2.6",
+     "section": "TPM, measured boot and recovery"
+    }
+   ],
+   "item": "P6-26",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "1 Setting Up",
+   "topic": "Virtual lab with pfSense, internal network, Metasploitable, Kali, Ubuntu desktop",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "1.7",
+     "section": "Hypervisors, virtual machines and containers"
+    },
+    {
+     "lesson": "1.7",
+     "section": "Guest networks and isolation"
+    }
+   ],
+   "item": "P6-31",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "1 Setting Up",
+   "topic": "First hack: a backdoor in Metasploitable",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-32",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "2 Capturing Traffic with ARP Spoofing",
+   "topic": "Packets, MAC and IP addresses, ARP tables",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "4.3",
+     "section": "MAC, ARP and Neighbor Discovery"
+    },
+    {
+     "lesson": "4.1",
+     "section": "Encapsulation and decapsulation"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "2 Capturing Traffic with ARP Spoofing",
+   "topic": "Performing and detecting an ARP spoofing attack; MAC flooding",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "12.3",
+     "section": "Adversary-in-the-middle and local-network abuse"
+    },
+    {
+     "lesson": "4.3",
+     "section": "Switching and VLANs"
+    }
+   ],
+   "item": "P6-35",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "2 Capturing Traffic with ARP Spoofing",
+   "topic": "Exercise: an ARP spoofer in Python",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-56",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "3 Analyzing Captured Traffic",
+   "topic": "Protocol stack, Wireshark, firewall captures, port 80",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "4.6",
+     "section": "Capturing packets with tcpdump and Wireshark"
+    },
+    {
+     "lesson": "4.6",
+     "section": "Following a TCP stream and reading a handshake"
+    },
+    {
+     "lesson": "6.1",
+     "section": "Host firewalls in practice"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "4 Crafting TCP Shells and Botnets",
+   "topic": "Sockets, handshakes, scanning, exploiting a vulnerable service",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "4.4",
+     "section": "TCP state and delivery"
+    },
+    {
+     "lesson": "22.2",
+     "section": "Nmap: host discovery, port and service scans"
+    }
+   ],
+   "item": "P6-32",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "4 Crafting TCP Shells and Botnets",
+   "topic": "Reverse shell client and listener (lab use, with detection)",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-39",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "4 Crafting TCP Shells and Botnets",
+   "topic": "Loading a shell onto a server; botnets and a multiclient bot server",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L2"
+  },
+  {
+   "book": "EH",
+   "chapter": "4 Crafting TCP Shells and Botnets",
+   "topic": "Exercises: SYN scans, detecting Xmas scans",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.2",
+     "section": "Nmap: host discovery, port and service scans"
+    }
+   ],
+   "item": "P6-03",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "5 Cryptography and Ransomware",
+   "topic": "One-time pad, PRNGs, block cipher modes, file encryption, email encryption",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "9.2",
+     "section": "Authenticated encryption and nonces"
+    },
+    {
+     "lesson": "9.3",
+     "section": "Randomness and passwords"
+    }
+   ],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "5 Cryptography and Ransomware",
+   "topic": "Public-key crypto, RSA math, OAEP",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "9.2",
+     "section": "Symmetric and asymmetric systems"
+    }
+   ],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "5 Cryptography and Ransomware",
+   "topic": "Writing ransomware and a ransomware server",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L2"
+  },
+  {
+   "book": "EH",
+   "chapter": "6 TLS and Diffie-Hellman",
+   "topic": "TLS, MACs, CAs and signatures",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "9.5",
+     "section": "TLS handshakes and forward secrecy"
+    },
+    {
+     "lesson": "9.4",
+     "section": "Certificates and authorities"
+    },
+    {
+     "lesson": "9.1",
+     "section": "Hashes and HMAC"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "6 TLS and Diffie-Hellman",
+   "topic": "Diffie-Hellman and ECDH step by step; attacks on DH",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "9.3",
+     "section": "Signatures and key exchange"
+    }
+   ],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "6 TLS and Diffie-Hellman",
+   "topic": "Writing TLS client and server sockets",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-56",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "6 TLS and Diffie-Hellman",
+   "topic": "SSL stripping and HSTS bypass",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "12.3",
+     "section": "Adversary-in-the-middle and local-network abuse"
+    }
+   ],
+   "item": "P6-35",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "7 Phishing and Deepfakes",
+   "topic": "Faking email: MX lookup, SMTP, an email spoofer, SMTPS",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "5.6",
+     "section": "Sending mail: SMTP"
+    },
+    {
+     "lesson": "25.3",
+     "section": "SPF, DKIM and DMARC"
+    }
+   ],
+   "item": "P6-43",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "7 Phishing and Deepfakes",
+   "topic": "Faking websites; phishing at scale",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "12.1",
+     "section": "Phishing and social engineering"
+    }
+   ],
+   "item": null,
+   "limit": "L4"
+  },
+  {
+   "book": "EH",
+   "chapter": "7 Phishing and Deepfakes",
+   "topic": "Deepfake video and voice cloning",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-44",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "7 Phishing and Deepfakes",
+   "topic": "SMTP auditing",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "25.3",
+     "section": "SPF, DKIM and DMARC"
+    }
+   ],
+   "item": "P6-43",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "8 Scanning Targets",
+   "topic": "Link analysis and Maltego",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-40",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "8 Scanning Targets",
+   "topic": "Leaked credential databases, SIM jacking",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "12.2",
+     "section": "Guessing, spraying and credential stuffing"
+    },
+    {
+     "lesson": "12.2",
+     "section": "MFA fatigue and recovery abuse"
+    }
+   ],
+   "item": "P6-40",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "8 Scanning Targets",
+   "topic": "Google dorking; Masscan; Shodan",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-40",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "8 Scanning Targets",
+   "topic": "IPv6 and NAT limits on scanning",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "4.2",
+     "section": "IPv4 and IPv6 address scope"
+    },
+    {
+     "lesson": "4.5",
+     "section": "NAT and PAT"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "8 Scanning Targets",
+   "topic": "Vulnerability databases and scanners; nmap scans; Discover; your own OSINT tool",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "18.3",
+     "section": "CVE, CWE and CVSS"
+    },
+    {
+     "lesson": "18.2",
+     "section": "Hands-on: Greenbone OpenVAS Community in the lab"
+    },
+    {
+     "lesson": "22.2",
+     "section": "Nmap: host discovery, port and service scans"
+    }
+   ],
+   "item": "P6-40",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "9 Fuzzing for Zero-Day Vulnerabilities",
+   "topic": "Heartbleed case study (exploit writing for a real CVE)",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L3"
+  },
+  {
+   "book": "EH",
+   "chapter": "9 Fuzzing for Zero-Day Vulnerabilities",
+   "topic": "Fuzzing, writing a fuzzer, AFL; fuzzing web protocols and an open-source project",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-58",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "9 Fuzzing for Zero-Day Vulnerabilities",
+   "topic": "Symbolic and dynamic symbolic execution with angr; CTF exercises",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-58",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "10 Building Trojans",
+   "topic": "Drovorub re-creation, implants, hiding in legitimate files, Windows and Android trojans",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L2"
+  },
+  {
+   "book": "EH",
+   "chapter": "10 Building Trojans",
+   "topic": "Evading antivirus with encoders (Base64, Shikata Ga Nai), obfuscating implants",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L1"
+  },
+  {
+   "book": "EH",
+   "chapter": "10 Building Trojans",
+   "topic": "Writing a Metasploit module",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-34",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "11 Building and Installing Linux Rootkits",
+   "topic": "Kernel modules, system calls and syscall hooking, hiding files, keylogger, self-hiding module",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "2.4",
+     "section": "User mode, kernel mode and system calls"
+    },
+    {
+     "lesson": "12.5",
+     "section": "Malware types"
+    }
+   ],
+   "item": null,
+   "limit": "L2"
+  },
+  {
+   "book": "EH",
+   "chapter": "11 Building and Installing Linux Rootkits",
+   "topic": "Rootkit detection on Linux (defender side of the chapter)",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-11",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "12 Stealing and Cracking Passwords",
+   "topic": "SQL injection, writing an injection tool, sqlmap, NoSQL injection",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.5",
+     "section": "Injection and parameter binding"
+    }
+   ],
+   "item": "P6-16",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "12 Stealing and Cracking Passwords",
+   "topic": "Hashing, MD5 anatomy, salts, cracking hashes",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "9.3",
+     "section": "Password cracking: why fast hashes fall to offline attacks"
+    },
+    {
+     "lesson": "9.3",
+     "section": "Randomness and passwords"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "12 Stealing and Cracking Passwords",
+   "topic": "John the Ripper, Hashcat, Hydra; brute-forcing web logins with Burp",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "9.3",
+     "section": "Password cracking: why fast hashes fall to offline attacks"
+    },
+    {
+     "lesson": "12.2",
+     "section": "Guessing, spraying and credential stuffing"
+    }
+   ],
+   "item": "P6-36",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "13 Serious Cross-Site Scripting Exploitation",
+   "topic": "Stored and reflected XSS; finding XSS with ZAP",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "21.4",
+     "section": "XSS and output encoding"
+    },
+    {
+     "lesson": "21.2",
+     "section": "Burp Suite Community or ZAP: intercept, repeat, compare"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "13 Serious Cross-Site Scripting Exploitation",
+   "topic": "BeEF hooks, browser-to-machine, old Chrome exploit, rootkits via websites",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L3"
+  },
+  {
+   "book": "EH",
+   "chapter": "13 Serious Cross-Site Scripting Exploitation",
+   "topic": "Exercise: hunting bugs in a bug bounty program",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-20",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "14 Pivoting and Privilege Escalation",
+   "topic": "Dual-homed pivoting, Metasploit pivoting, an attacker proxy",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-39",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "14 Pivoting and Privilege Escalation",
+   "topic": "Linux password storage and hash extraction",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "3.2",
+     "section": "Users, groups and ordinary permissions"
+    }
+   ],
+   "item": "P6-37",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "14 Pivoting and Privilege Escalation",
+   "topic": "Dirty COW kernel privilege escalation",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.4",
+     "section": "Linux and Windows privilege escalation techniques"
+    }
+   ],
+   "item": "P6-37",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "15 Moving Through the Corporate Windows Network",
+   "topic": "Mimikatz hash extraction, pass the hash",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "C.3",
+     "section": "Dumping LSASS memory as an attacker and what refuses it"
+    },
+    {
+     "lesson": "11.7",
+     "section": "Kerberoasting, AS-REP roasting, pass-the-hash and DCSync"
+    }
+   ],
+   "item": "P6-50",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "15 Moving Through the Corporate Windows Network",
+   "topic": "Exploring the network; attacking DNS, AD and LDAP; an LDAP query client",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "5.5",
+     "section": "LDAP directories"
+    },
+    {
+     "lesson": "11.1",
+     "section": "AD DS, domains and forests"
+    }
+   ],
+   "item": "P6-51",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "15 Moving Through the Corporate Windows Network",
+   "topic": "SharpHound and BloodHound enumeration",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "11.7",
+     "section": "Attack paths with BloodHound and how to break them"
+    }
+   ],
+   "item": "P6-51",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "15 Moving Through the Corporate Windows Network",
+   "topic": "Kerberos attacks, pass the ticket, Golden Ticket, DCSync, Kerberoasting",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "11.7",
+     "section": "Kerberoasting, AS-REP roasting, pass-the-hash and DCSync"
+    },
+    {
+     "lesson": "C.4",
+     "section": "Requesting service tickets as an attacker and the trail on the domain controller"
+    }
+   ],
+   "item": "P6-48",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "16 Next Steps",
+   "topic": "Hardened attack environment: Tor and Tails, a VPS, SSH, hardening and auditing it",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "5.4",
+     "section": "SSH and authentication"
+    },
+    {
+     "lesson": "3.6",
+     "section": "Updates and rollback"
+    }
+   ],
+   "item": "P6-08",
+   "limit": null
+  },
+  {
+   "book": "EH",
+   "chapter": "16 Next Steps",
+   "topic": "Other topics: SDR, cellular, air gaps, reverse engineering, physical tools, forensics, ICS, quantum",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "B.4",
+     "section": "Telecommunications dependencies"
+    },
+    {
+     "lesson": "B.1",
+     "section": "OT and ICS"
+    },
+    {
+     "lesson": "26.6",
+     "section": "Debuggers and decompilers"
+    },
+    {
+     "lesson": "9.7",
+     "section": "At rest, in transit and agility"
+    }
+   ],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "1 What Is Cybersecurity?",
+   "topic": "CIA triad, when are you secure",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "1.1",
+     "section": "Confidentiality, integrity and availability"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "1 What Is Cybersecurity?",
+   "topic": "Parkerian hexad",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "1 What Is Cybersecurity?",
+   "topic": "Attack classification; threats, vulnerabilities, risk",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "1.1",
+     "section": "Confidentiality, integrity and availability"
+    },
+    {
+     "lesson": "12.10",
+     "section": "Threat actors, motivations and attributes"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "1 What Is Cybersecurity?",
+   "topic": "Defense in depth",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "1.3",
+     "section": "Defense in depth and separation of duties"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "1 What Is Cybersecurity?",
+   "topic": "Project: password entropy",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "9.3",
+     "section": "Randomness and passwords"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "2 The Threat Landscape",
+   "topic": "State, criminal, hacktivist, insider and autonomous actors; skill levels",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "12.10",
+     "section": "Threat actors, motivations and attributes"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "2 The Threat Landscape",
+   "topic": "Attribution",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "12.10",
+     "section": "Threat actors, motivations and attributes"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "3 Identification and Authentication",
+   "topic": "Identification, verification, falsification",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "10.1",
+     "section": "Authentication, authorization and accounting"
+    },
+    {
+     "lesson": "10.8",
+     "section": "Lifecycle and external grants"
+    }
+   ],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "3 Identification and Authentication",
+   "topic": "Factors, MFA, passwords, hardware tokens",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "10.2",
+     "section": "Passwords, MFA and passkeys"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "3 Identification and Authentication",
+   "topic": "Mutual authentication",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "9.5",
+     "section": "TLS handshakes and forward secrecy"
+    }
+   ],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "3 Identification and Authentication",
+   "topic": "Biometrics",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "10.2",
+     "section": "Passwords, MFA and passkeys"
+    }
+   ],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "3 Identification and Authentication",
+   "topic": "Project: hashing passwords",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "9.3",
+     "section": "Password cracking: why fast hashes fall to offline attacks"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "4 Authorization and Access Controls",
+   "topic": "ACLs and capabilities",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "7.3",
+     "section": "NTFS and inheritance"
+    },
+    {
+     "lesson": "3.2",
+     "section": "Changing permissions safely"
+    }
+   ],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "4 Authorization and Access Controls",
+   "topic": "DAC, MAC, rule, role and attribute based models",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "10.4",
+     "section": "RBAC and ABAC"
+    },
+    {
+     "lesson": "3.6",
+     "section": "Mandatory access control with SELinux and AppArmor"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "4 Authorization and Access Controls",
+   "topic": "Multilevel models (Bell-LaPadula, Biba)",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "4 Authorization and Access Controls",
+   "topic": "Physical access controls",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "B.4",
+     "section": "Physical access and environment"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "4 Authorization and Access Controls",
+   "topic": "Project: confused deputies",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "A.4",
+     "section": "Tool authority and agency"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "5 Auditing and Accountability",
+   "topic": "Nonrepudiation, deterrence, admissibility of records",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "1.3",
+     "section": "Control categories and types"
+    },
+    {
+     "lesson": "17.1",
+     "section": "Provenance and custody"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "5 Auditing and Accountability",
+   "topic": "Logging, monitoring, assessments; project: audit logs",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "14.1",
+     "section": "Event-source coverage"
+    },
+    {
+     "lesson": "3.5",
+     "section": "Auditing with auditd"
+    },
+    {
+     "lesson": "27.6",
+     "section": "Audit evidence and sampling"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "6 Cryptography",
+   "topic": "History: Caesar cipher, machines, Kerckhoffs",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "6 Cryptography",
+   "topic": "Keyword ciphers and one-time pads",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "6 Cryptography",
+   "topic": "Symmetric, asymmetric, hashes, signatures, certificates",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "9.1",
+     "section": "Encoding, hashing and encryption"
+    },
+    {
+     "lesson": "9.2",
+     "section": "Symmetric and asymmetric systems"
+    },
+    {
+     "lesson": "9.3",
+     "section": "Signatures and key exchange"
+    },
+    {
+     "lesson": "9.4",
+     "section": "Certificates and authorities"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "6 Cryptography",
+   "topic": "Data at rest, in motion, in use",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "9.7",
+     "section": "At rest, in transit and agility"
+    }
+   ],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "6 Cryptography",
+   "topic": "Project: encrypting with PGP",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "9.6",
+     "section": "Keys and secret stores"
+    }
+   ],
+   "item": "P6-10",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "7 Security Architecture",
+   "topic": "Principles: least privilege, separation of duties, secure defaults, zero trust, layered design",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "1.3",
+     "section": "Least privilege and least functionality"
+    },
+    {
+     "lesson": "12.9",
+     "section": "Secure defaults and fail-safe behavior"
+    },
+    {
+     "lesson": "6.5",
+     "section": "Zero trust and explicit decisions"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "7 Security Architecture",
+   "topic": "Trust boundaries and zones",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "13.2",
+     "section": "Trust zones and management paths"
+    },
+    {
+     "lesson": "12.8",
+     "section": "Trust boundaries and data flows"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "7 Security Architecture",
+   "topic": "Risk-driven architecture, threat modeling",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "13.1",
+     "section": "Business requirements"
+    },
+    {
+     "lesson": "12.8",
+     "section": "STRIDE and abuse cases"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "7 Security Architecture",
+   "topic": "Enterprise architecture frameworks (SABSA, TOGAF)",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "8 Network Security",
+   "topic": "Firewalls, NIDS, VPNs, wireless, secure protocols",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "6.1",
+     "section": "Stateful and stateless filtering"
+    },
+    {
+     "lesson": "6.6",
+     "section": "IDS and IPS"
+    },
+    {
+     "lesson": "6.3",
+     "section": "VPNs and split tunneling"
+    },
+    {
+     "lesson": "6.4",
+     "section": "WPA2, WPA3 and common Wi-Fi attacks"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "8 Network Security",
+   "topic": "Scanners, sniffers, firewall tools",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.2",
+     "section": "Nmap: host discovery, port and service scans"
+    },
+    {
+     "lesson": "4.6",
+     "section": "Capturing packets with tcpdump and Wireshark"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "8 Network Security",
+   "topic": "Honeypots; project: honeytokens",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "15.3",
+     "section": "Precision and recall"
+    }
+   ],
+   "item": "P6-28",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "9 Operating System Security",
+   "topic": "Hardening steps, updates, logging",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "3.6",
+     "section": "Updates and rollback"
+    },
+    {
+     "lesson": "7.7",
+     "section": "Patching and security baselines"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "9 Operating System Security",
+   "topic": "Anti-malware, executable space protection, host firewalls, HIDS",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "7.6",
+     "section": "Microsoft Defender Antivirus"
+    },
+    {
+     "lesson": "2.3",
+     "section": "Virtual memory"
+    },
+    {
+     "lesson": "14.3",
+     "section": "Running a SIEM in the lab"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "9 Operating System Security",
+   "topic": "Tools: scanners, vulnerability tools, exploit frameworks; project: Zenmap",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.2",
+     "section": "Nmap: host discovery, port and service scans"
+    },
+    {
+     "lesson": "18.2",
+     "section": "Hands-on: Greenbone OpenVAS Community in the lab"
+    }
+   ],
+   "item": "P6-32",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "10 Mobile, Embedded, IoT Security",
+   "topic": "Mobile, embedded and IoT protections and issues; app permissions",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "B.3",
+     "section": "Mobile and macOS contexts"
+    },
+    {
+     "lesson": "B.2",
+     "section": "IoT and embedded systems"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "11 Application Security",
+   "topic": "Buffer overflows, race conditions, input validation",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "20.2",
+     "section": "Buffer overflow walkthrough in a lab"
+    },
+    {
+     "lesson": "21.7",
+     "section": "Business logic and races"
+    },
+    {
+     "lesson": "8.5",
+     "section": "Injection and parameter binding"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "11 Application Security",
+   "topic": "Authentication, authorization, crypto attacks; web client and server side",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "21.3",
+     "section": "Object, function and tenant authorization"
+    },
+    {
+     "lesson": "21.4",
+     "section": "XSS and output encoding"
+    },
+    {
+     "lesson": "21.5",
+     "section": "CSRF and SSRF"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "11 Application Security",
+   "topic": "Database security, protocol issues, arbitrary code execution, privilege escalation",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "25.2",
+     "section": "Database roles and auditing"
+    },
+    {
+     "lesson": "12.6",
+     "section": "Privilege escalation and persistence"
+    }
+   ],
+   "item": "P6-15",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "11 Application Security",
+   "topic": "Tools: sniffers, web analysis tools, fuzzers",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "21.2",
+     "section": "Burp Suite Community or ZAP: intercept, repeat, compare"
+    },
+    {
+     "lesson": "20.3",
+     "section": "SAST, DAST and SCA"
+    }
+   ],
+   "item": "P6-58",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "11 Application Security",
+   "topic": "Project: linking CWEs with CVEs",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "18.3",
+     "section": "CVE, CWE and CVSS"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "12 AI Security",
+   "topic": "AI foundations, input manipulation, poisoning, leakage, safer design, ethics, AI in SecOps",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "A.1",
+     "section": "Training and inference"
+    },
+    {
+     "lesson": "A.2",
+     "section": "Direct and indirect prompt injection"
+    },
+    {
+     "lesson": "A.3",
+     "section": "Data poisoning and supply chains"
+    },
+    {
+     "lesson": "A.6",
+     "section": "AI assistants in the SOC"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "13 SecOps, the SOC and Incident Response",
+   "topic": "Monitoring, SIEM, alert design, detection engineering, tuning",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "14.3",
+     "section": "SIEM, EDR, NDR and XDR"
+    },
+    {
+     "lesson": "14.4",
+     "section": "Triage and lifecycle"
+    },
+    {
+     "lesson": "15.3",
+     "section": "Precision and recall"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "13 SecOps, the SOC and Incident Response",
+   "topic": "Detecting identity misuse; IAM life cycle",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "10.8",
+     "section": "Lifecycle and external grants"
+    },
+    {
+     "lesson": "15.1",
+     "section": "Windows and thresholds"
+    }
+   ],
+   "item": "P6-14",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "13 SecOps, the SOC and Incident Response",
+   "topic": "Incident life cycle; project: vulnerability severity",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "16.1",
+     "section": "The incident response lifecycle (NIST SP 800-61)"
+    },
+    {
+     "lesson": "18.3",
+     "section": "CVE, CWE and CVSS"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "14 Governance, Risk and Compliance",
+   "topic": "Governance, RACI, frameworks, risk life cycle",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "27.1",
+     "section": "Risk registers and ownership"
+    },
+    {
+     "lesson": "27.4",
+     "section": "NIST frameworks and catalogs"
+    },
+    {
+     "lesson": "28.1",
+     "section": "Tickets and collaboration"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "14 Governance, Risk and Compliance",
+   "topic": "US, industry and international compliance",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "27.5",
+     "section": "Privacy and data responsibilities"
+    },
+    {
+     "lesson": "27.7",
+     "section": "CUI, DFARS and CMMC"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "14 Governance, Risk and Compliance",
+   "topic": "Modern challenges: cloud, AI, cryptocurrency; project: crypto compliance plan",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "23.1",
+     "section": "Service models and responsibility"
+    },
+    {
+     "lesson": "A.6",
+     "section": "Dual-use safeguards and verified access"
+    }
+   ],
+   "item": "P6-30",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "15 Vulnerability Assessments and Penetration Testing",
+   "topic": "Mapping, scanning, pentest process and types, bug bounty, realism, detecting your own attacks",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "18.2",
+     "section": "Credentialed and uncredentialed scans"
+    },
+    {
+     "lesson": "22.1",
+     "section": "Rules of engagement"
+    },
+    {
+     "lesson": "15.5",
+     "section": "Atomic Red Team in an isolated lab"
+    }
+   ],
+   "item": "P6-20",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "16 Social Engineering",
+   "topic": "HUMINT, OSINT, pretexting, phishing, tailgating, prevention",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "12.1",
+     "section": "Phishing and social engineering"
+    },
+    {
+     "lesson": "19.2",
+     "section": "OSINT and sharing"
+    },
+    {
+     "lesson": "B.4",
+     "section": "Physical access and environment"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "16 Social Engineering",
+   "topic": "Project: designing your own Shodan",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-40",
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "17 Security Awareness",
+   "topic": "Awareness program design, delivery, metrics, testing users",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "27.8",
+     "section": "Training types, topics and delivery"
+    },
+    {
+     "lesson": "27.8",
+     "section": "Behavioral testing and effectiveness reporting"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "FOC",
+   "chapter": "18 So You Want to Be a Security Professional",
+   "topic": "Paths, certifications, roles, soft skills",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "1.2",
+     "section": "Security job families"
+    },
+    {
+     "lesson": "1.2",
+     "section": "Entry routes and certifications"
+    },
+    {
+     "lesson": "28.5",
+     "section": "Resumes, home labs and GitHub as evidence"
+    },
+    {
+     "lesson": "1.6",
+     "section": "Technical and executive writing"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "1 Getting the Lab Ready and Attacking Exchange Server",
+   "topic": "AD kill chain and lab deployment",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "11.7",
+     "section": "Attack paths with BloodHound and how to break them"
+    },
+    {
+     "lesson": "Mission 11",
+     "section": "Your tasks"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "1 Getting the Lab Ready and Attacking Exchange Server",
+   "topic": "Exchange Server attack surface (ProxyLogon, ProxyShell, OWA spraying)",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "12.2",
+     "section": "Guessing, spraying and credential stuffing"
+    }
+   ],
+   "item": "P6-55",
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "2 Defense Evasion",
+   "topic": "Evading AMSI and AppLocker; bypassing PowerShell logging, Sysmon and ETW",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L1"
+  },
+  {
+   "book": "ISK",
+   "chapter": "2 Defense Evasion",
+   "topic": "Detecting those evasions (defender side)",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "7.5",
+     "section": "PowerShell logging and Sysmon"
+    },
+    {
+     "lesson": "7.6",
+     "section": "Application control"
+    }
+   ],
+   "item": "P6-26",
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "3 Domain Reconnaissance and Discovery",
+   "topic": "Recon, blending in, BloodHound internals",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "11.7",
+     "section": "Attack paths with BloodHound and how to break them"
+    }
+   ],
+   "item": "P6-51",
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "3 Domain Reconnaissance and Discovery",
+   "topic": "Microsoft ATA / Defender for Identity",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-27",
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "4 Credential Access in Domain",
+   "topic": "Hash capture and authentication coercion (Responder, PetitPotam)",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "12.3",
+     "section": "Adversary-in-the-middle and local-network abuse"
+    }
+   ],
+   "item": "P6-46",
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "4 Credential Access in Domain",
+   "topic": "Kerberoasting and AS-REP roasting",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "11.7",
+     "section": "Kerberoasting, AS-REP roasting, pass-the-hash and DCSync"
+    },
+    {
+     "lesson": "C.4",
+     "section": "Requesting service tickets as an attacker and the trail on the domain controller"
+    },
+    {
+     "lesson": "C.4",
+     "section": "Detecting Kerberoasting and removing what it targets"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "4 Credential Access in Domain",
+   "topic": "Clear-text passwords from misconfigured LAPS; gMSA hash collection",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "11.4",
+     "section": "Service accounts and delegation"
+    }
+   ],
+   "item": "P6-51",
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "4 Credential Access in Domain",
+   "topic": "DCSync",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "11.7",
+     "section": "Kerberoasting, AS-REP roasting, pass-the-hash and DCSync"
+    }
+   ],
+   "item": "P6-48",
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "5 Lateral Movement in Domain and Across Forests",
+   "topic": "Delegation abuse (unconstrained, constrained, RBCD)",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "11.4",
+     "section": "Service accounts and delegation"
+    }
+   ],
+   "item": "P6-52",
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "5 Lateral Movement in Domain and Across Forests",
+   "topic": "Passing credential material (PtH, overpass, PtT)",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "11.7",
+     "section": "Kerberoasting, AS-REP roasting, pass-the-hash and DCSync"
+    },
+    {
+     "lesson": "C.7",
+     "section": "Moving to a server with a stolen credential and the trail on both machines"
+    }
+   ],
+   "item": "P6-50",
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "5 Lateral Movement in Domain and Across Forests",
+   "topic": "Relaying captured hashes (NTLM relay)",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "11.3",
+     "section": "NTLM and legacy dependence"
+    }
+   ],
+   "item": "P6-46",
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "5 Lateral Movement in Domain and Across Forests",
+   "topic": "Moving into other forests",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "11.5",
+     "section": "Directory trusts and replication"
+    }
+   ],
+   "item": "P6-55",
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "6 Domain Privilege Escalation",
+   "topic": "ACL abuse, GPO abuse",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "11.7",
+     "section": "Attack paths with BloodHound and how to break them"
+    },
+    {
+     "lesson": "11.2",
+     "section": "GPO scope and effective policy"
+    }
+   ],
+   "item": "P6-51",
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "6 Domain Privilege Escalation",
+   "topic": "Special built-in groups; child to parent domain",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "11.4",
+     "section": "Administrative separation"
+    },
+    {
+     "lesson": "11.5",
+     "section": "Directory trusts and replication"
+    }
+   ],
+   "item": "P6-55",
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "7 Persistence on Domain Level",
+   "topic": "Forged tickets (golden, silver, diamond)",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "11.7",
+     "section": "Kerberoasting, AS-REP roasting, pass-the-hash and DCSync"
+    }
+   ],
+   "item": "P6-49",
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "7 Persistence on Domain Level",
+   "topic": "Manipulated ACLs and objects (AdminSDHolder); DC persistence: Skeleton Key, malicious SSP, registry backdoor, DSRM",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-53",
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "8 Abusing Active Directory Certificate Services",
+   "topic": "PKI fundamentals and AD CS",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "11.5",
+     "section": "AD CS and certificates"
+    },
+    {
+     "lesson": "9.4",
+     "section": "Certificates and authorities"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "8 Abusing Active Directory Certificate Services",
+   "topic": "Certificate theft, domain escalation (ESC paths), account and domain persistence",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "11.5",
+     "section": "AD CS and certificates"
+    }
+   ],
+   "item": "P6-47",
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "9 Compromising Microsoft SQL Server",
+   "topic": "Enumeration, privilege escalation, lateral movement, persistence",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-54",
+   "limit": null
+  },
+  {
+   "book": "ISK",
+   "chapter": "10 Taking over WSUS and SCCM",
+   "topic": "IT management software as an attack path",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-55",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "Introduction",
+   "topic": "Kali in a VM and through WSL; why Linux",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "1.7",
+     "section": "Hypervisors, virtual machines and containers"
+    },
+    {
+     "lesson": "1.7",
+     "section": "Setting up the lab safely"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "1 Getting Started with the Basics",
+   "topic": "Filesystem tour, pwd, whoami, man, navigation",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "3.1",
+     "section": "Navigating the filesystem"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "1 Getting Started with the Basics",
+   "topic": "Finding things: locate, whereis, which, find, grep",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "3.1",
+     "section": "Reading and searching files"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "1 Getting Started with the Basics",
+   "topic": "Creating, copying, renaming, removing files and directories",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "3.1",
+     "section": "Navigating the filesystem"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "2 Text Manipulation",
+   "topic": "head, tail, nl, grep, sed find-and-replace, more and less",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "3.1",
+     "section": "Reading and searching files"
+    },
+    {
+     "lesson": "3.1",
+     "section": "Pipes, quoting and exit status"
+    }
+   ],
+   "item": "P6-07",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "3 Analyzing and Managing Networks",
+   "topic": "ifconfig/ip, netstat/ss",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "0.6",
+     "section": "From symptom to layer: ipconfig, ping and the order of checks"
+    },
+    {
+     "lesson": "4.5",
+     "section": "Routing and asymmetric paths"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "3 Analyzing and Managing Networks",
+   "topic": "iwconfig and wireless devices",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-07",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "3 Analyzing and Managing Networks",
+   "topic": "Changing IP, mask, broadcast; spoofing a MAC; DHCP renewal",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "4.3",
+     "section": "MAC, ARP and Neighbor Discovery"
+    },
+    {
+     "lesson": "5.2",
+     "section": "DHCP leases"
+    }
+   ],
+   "item": "P6-07",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "3 Analyzing and Managing Networks",
+   "topic": "DNS with dig, changing DNS servers, /etc/hosts",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "5.1",
+     "section": "DNS resolution and records"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "4 Adding and Removing Software",
+   "topic": "apt search, install, remove, update, upgrade; sources.list",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "3.3",
+     "section": "Packages and package managers"
+    },
+    {
+     "lesson": "3.3",
+     "section": "Repository trust"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "4 Adding and Removing Software",
+   "topic": "GUI installer; installing software with git",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.7",
+     "section": "Repositories and commits"
+    }
+   ],
+   "item": "P6-07",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "5 Controlling File and Directory Permissions",
+   "topic": "Users, ownership, chmod (octal and UGO), umask",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "3.2",
+     "section": "Users, groups and ordinary permissions"
+    },
+    {
+     "lesson": "3.2",
+     "section": "Changing permissions safely"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "5 Controlling File and Directory Permissions",
+   "topic": "SUID, SGID, sticky bit and privilege escalation",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "3.2",
+     "section": "Special permissions"
+    },
+    {
+     "lesson": "12.6",
+     "section": "Privilege escalation and persistence"
+    }
+   ],
+   "item": "P6-37",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "6 Process Management",
+   "topic": "ps, top, nice, kill, background and foreground jobs",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "3.4",
+     "section": "Processes, signals and resources"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "6 Process Management",
+   "topic": "Scheduling processes (at)",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-07",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "7 Managing User Environment Variables",
+   "topic": "Viewing and changing variables, PATH, PS1, user-defined variables, making changes permanent",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "2.4",
+     "section": "PATH, environment and dependencies"
+    }
+   ],
+   "item": "P6-07",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "8 Bash Scripting",
+   "topic": "Scripts, permissions, variables, input; a port-scan script; built-ins",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "8.2",
+     "section": "Variables, loops and conditionals in Bash"
+    },
+    {
+     "lesson": "8.2",
+     "section": "Turning a one-liner into a safe script"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "9 Compressing and Archiving",
+   "topic": "tar, gzip, bzip2, compress",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "20.6",
+     "section": "Reproducible builds and releases"
+    },
+    {
+     "lesson": "C.5",
+     "section": "Staging data and sending it out as an attacker and the trail it leaves"
+    }
+   ],
+   "item": "P6-07",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "9 Compressing and Archiving",
+   "topic": "Bit-by-bit copies with dd",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "17.2",
+     "section": "Disk images and write protection"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "10 Filesystem and Storage Device Management",
+   "topic": "/dev, partitions, block and character devices",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "2.5",
+     "section": "Partitions, filesystems and mounts"
+    }
+   ],
+   "item": "P6-07",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "10 Filesystem and Storage Device Management",
+   "topic": "lsblk, lsusb, mount, umount, df, fsck",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "2.5",
+     "section": "Partitions, filesystems and mounts"
+    }
+   ],
+   "item": "P6-07",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "11 The Logging System",
+   "topic": "journalctl, priorities, facilities, queries",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "3.5",
+     "section": "Linux logs and the journal"
+    },
+    {
+     "lesson": "3.4",
+     "section": "Services, timers and the journal"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "11 The Logging System",
+   "topic": "Covering tracks with journalctl; disabling logging (taught as detection)",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-09",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "12 Using and Abusing Services",
+   "topic": "Starting, stopping, restarting services",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "3.4",
+     "section": "Services, timers and the journal"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "12 Using and Abusing Services",
+   "topic": "Apache web server: serve a page",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "21.9",
+     "section": "Errors, headers and logs"
+    }
+   ],
+   "item": "P6-07",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "12 Using and Abusing Services",
+   "topic": "OpenSSH and a Raspberry Pi spy-camera build",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "5.4",
+     "section": "SSH and authentication"
+    }
+   ],
+   "item": null,
+   "limit": "L2"
+  },
+  {
+   "book": "LBH",
+   "chapter": "12 Using and Abusing Services",
+   "topic": "MySQL/MariaDB: start, query, passwords, remote database access",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "25.2",
+     "section": "Database roles and auditing"
+    },
+    {
+     "lesson": "8.3",
+     "section": "Regex and SQL"
+    }
+   ],
+   "item": "P6-07",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "13 Becoming Secure and Anonymous",
+   "topic": "How the internet gives you away; Tor; proxies and proxychains",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-08",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "13 Becoming Secure and Anonymous",
+   "topic": "Virtual private networks",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "6.3",
+     "section": "VPNs and split tunneling"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "13 Becoming Secure and Anonymous",
+   "topic": "Encrypted email",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-10",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "14 Understanding and Inspecting Wireless Networks",
+   "topic": "Wi-Fi basics and wireless commands",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "6.4",
+     "section": "Wireless networks and radio context"
+    }
+   ],
+   "item": "P6-42",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "14 Understanding and Inspecting Wireless Networks",
+   "topic": "Wi-Fi recon with aircrack-ng",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-42",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "14 Understanding and Inspecting Wireless Networks",
+   "topic": "Bluetooth: how it works, scanning and recon",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-42",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "15 Managing the Linux Kernel and LKMs",
+   "topic": "Kernel version, sysctl tuning",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "2.4",
+     "section": "User mode, kernel mode and system calls"
+    },
+    {
+     "lesson": "4.5",
+     "section": "Routing and asymmetric paths"
+    }
+   ],
+   "item": "P6-07",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "15 Managing the Linux Kernel and LKMs",
+   "topic": "Kernel modules: lsmod, modinfo, modprobe, insmod, rmmod",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-07",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "16 Automating Tasks with Job Scheduling",
+   "topic": "crontab, cron shortcuts, scheduled backups",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "3.4",
+     "section": "Services, timers and the journal"
+    },
+    {
+     "lesson": "19.3",
+     "section": "Hypothesis-driven hunting"
+    }
+   ],
+   "item": "P6-07",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "16 Automating Tasks with Job Scheduling",
+   "topic": "rc scripts, runlevels, startup services",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "3.4",
+     "section": "Services, timers and the journal"
+    }
+   ],
+   "item": "P6-07",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "17 Python Scripting Basics for Hackers",
+   "topic": "Variables, comments, functions, lists, modules, OOP, dictionaries, control flow, loops, exceptions",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "8.1",
+     "section": "Types and control flow"
+    },
+    {
+     "lesson": "8.1",
+     "section": "Collections and algorithms"
+    },
+    {
+     "lesson": "8.1",
+     "section": "Modules, classes and files"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "17 Python Scripting Basics for Hackers",
+   "topic": "TCP client and TCP listener in Python",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-56",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "17 Python Scripting Basics for Hackers",
+   "topic": "Exceptions and a password cracker",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "9.3",
+     "section": "Password cracking: why fast hashes fall to offline attacks"
+    }
+   ],
+   "item": "P6-36",
+   "limit": null
+  },
+  {
+   "book": "LBH",
+   "chapter": "18 Artificial Intelligence for Hackers",
+   "topic": "AI players, AI in security, AI social engineering, AI-written scripts",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "A.1",
+     "section": "Training and inference"
+    },
+    {
+     "lesson": "A.6",
+     "section": "AI assistants in the SOC"
+    },
+    {
+     "lesson": "A.5",
+     "section": "Generated code and automation"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "Introduction",
+   "topic": "Why pentest, why Metasploit, ethics",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.1",
+     "section": "Written authorization"
+    },
+    {
+     "lesson": "1.4",
+     "section": "Authorization in writing"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "1 The Absolute Basics of Penetration Testing",
+   "topic": "PTES phases; overt and covert tests; vulnerability scanners",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.1",
+     "section": "Rules of engagement"
+    },
+    {
+     "lesson": "22.3",
+     "section": "Manual and automated methods"
+    },
+    {
+     "lesson": "18.2",
+     "section": "Credentialed and uncredentialed scans"
+    }
+   ],
+   "item": "P6-32",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "1 The Absolute Basics of Penetration Testing",
+   "topic": "Installing Kali, Metasploit and Metasploitable",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-31",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "2 Metasploit Fundamentals",
+   "topic": "Terminology: exploit, payload, shellcode, module, listener",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.4",
+     "section": "How an exploit works"
+    },
+    {
+     "lesson": "22.4",
+     "section": "Metasploit in an isolated lab"
+    }
+   ],
+   "item": "P6-32",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "2 Metasploit Fundamentals",
+   "topic": "MSFconsole and resource scripts",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-32",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "2 Metasploit Fundamentals",
+   "topic": "Armitage and Cobalt Strike",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "12.5",
+     "section": "Malware types"
+    }
+   ],
+   "item": "P6-59",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "2 Metasploit Fundamentals",
+   "topic": "MSFvenom and NASM shell; Metasploit Pro",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-32",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "3 Intelligence Gathering",
+   "topic": "Passive: whois, Netcraft, DNS analysis",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.2",
+     "section": "Reconnaissance and enumeration"
+    },
+    {
+     "lesson": "5.1",
+     "section": "DNS resolution and records"
+    }
+   ],
+   "item": "P6-40",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "3 Intelligence Gathering",
+   "topic": "Active: Nmap and Metasploit port scanning",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.2",
+     "section": "Nmap: host discovery, port and service scans"
+    }
+   ],
+   "item": "P6-32",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "3 Intelligence Gathering",
+   "topic": "Targeted scanning: SMB, MSSQL, S3, SSH, FTP, SNMP; writing a custom scanner",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "5.7",
+     "section": "SNMP monitoring"
+    },
+    {
+     "lesson": "5.7",
+     "section": "Default ports and identification"
+    }
+   ],
+   "item": "P6-32",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "4 Vulnerability Analysis",
+   "topic": "Nexpose and Nessus scans, policies, reports, importing into Metasploit",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "18.2",
+     "section": "Hands-on: Greenbone OpenVAS Community in the lab"
+    },
+    {
+     "lesson": "18.2",
+     "section": "Discovery and scanner interpretation"
+    }
+   ],
+   "item": "P6-32",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "4 Vulnerability Analysis",
+   "topic": "Specialty scanners: validating SMB logins, scanners for recent exploits",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-32",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "5 The Joy of Exploitation",
+   "topic": "searchsploit, info, show payloads and targets, set/setg, save, exploit",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-32",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "5 The Joy of Exploitation",
+   "topic": "Exploiting a Windows and an Ubuntu machine",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-32",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "6 Meterpreter",
+   "topic": "Compromising a VM: scanning, MySQL brute force, UDF upload",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-33",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "6 Meterpreter",
+   "topic": "Basic commands: screenshots, platform information, keystroke capture",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-33",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "6 Meterpreter",
+   "topic": "Hash extraction, pass the hash, Mimikatz and Kiwi",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "C.3",
+     "section": "Dumping LSASS memory as an attacker and what refuses it"
+    }
+   ],
+   "item": "P6-33",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "6 Meterpreter",
+   "topic": "Privilege escalation; token impersonation; DCSync and Golden Ticket",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.4",
+     "section": "Linux and Windows privilege escalation techniques"
+    },
+    {
+     "lesson": "11.7",
+     "section": "Kerberoasting, AS-REP roasting, pass-the-hash and DCSync"
+    }
+   ],
+   "item": "P6-33",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "6 Meterpreter",
+   "topic": "RDP enabling, traffic viewing, scraping, persistence, Railgun, pivoting",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-33",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "7 Avoiding Detection",
+   "topic": "MSFvenom binaries, encoding, packing, custom templates, stealthy launch, evasion modules, custom payloads",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L1"
+  },
+  {
+   "book": "MSF",
+   "chapter": "8 Social Engineering",
+   "topic": "SET, spear-phishing, mail server, Gophish, credential harvesting, tabnabbing, 2FA bypass, infectious media",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "12.1",
+     "section": "Phishing and social engineering"
+    },
+    {
+     "lesson": "C.8",
+     "section": "Replaying a copied session cookie and the trail in the identity provider"
+    }
+   ],
+   "item": null,
+   "limit": "L4"
+  },
+  {
+   "book": "MSF",
+   "chapter": "9 Client-Side Attacks",
+   "topic": "Browser exploits, AutoPwn2, file-format exploits, weaponized Word documents",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "14.5",
+     "section": "Reading email headers, URLs and attachments safely"
+    }
+   ],
+   "item": null,
+   "limit": "L4"
+  },
+  {
+   "book": "MSF",
+   "chapter": "10 Wireless Attacks",
+   "topic": "Adapters, monitoring, deauth and DoS, handshake capture and cracking, evil twin, Wi-Fi Pineapple",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "6.4",
+     "section": "WPA2, WPA3 and common Wi-Fi attacks"
+    }
+   ],
+   "item": "P6-42",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "11 Auxiliary Modules",
+   "topic": "Exploring and searching auxiliary modules",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-32",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "11 Auxiliary Modules",
+   "topic": "Creating, running and debugging an auxiliary module",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-34",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "12 Porting Exploits to the Framework",
+   "topic": "Assembly basics: EIP, ESP, JMP, NOP slides; disabling protections",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "26.4",
+     "section": "Registers and assembly"
+    },
+    {
+     "lesson": "20.2",
+     "section": "Memory corruption and mitigations"
+    }
+   ],
+   "item": "P6-45",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "12 Porting Exploits to the Framework",
+   "topic": "Porting buffer overflow and SEH exploits for real CVEs",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L3"
+  },
+  {
+   "book": "MSF",
+   "chapter": "13 Building Your Own Modules",
+   "topic": "MS SQL command execution module, editing and creating modules, PowerShell upload",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-54",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "14 Creating Your Own Exploits",
+   "topic": "Fuzzing, SEH control, jumps, bad characters, RCE against a downloaded vulnerable app",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "L3"
+  },
+  {
+   "book": "MSF",
+   "chapter": "15 A Simulated Penetration Test",
+   "topic": "Preengagement to post exploitation: Tomcat, obscure services, covering tracks",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "Mission 22",
+     "section": "Your tasks"
+    },
+    {
+     "lesson": "22.5",
+     "section": "Reporting and disclosure"
+    }
+   ],
+   "item": "P6-33",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "16 Pentesting the Cloud",
+   "topic": "Cloud basics: IAM, serverless, storage, Docker",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "23.3",
+     "section": "Reading and evaluating AWS IAM and Azure RBAC policies offline, without a cloud account"
+    },
+    {
+     "lesson": "23.6",
+     "section": "Serverless and events"
+    },
+    {
+     "lesson": "23.4",
+     "section": "Storage and databases"
+    },
+    {
+     "lesson": "24.1",
+     "section": "Namespaces and control groups"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "16 Pentesting the Cloud",
+   "topic": "Cloud test environments; container takeovers; escaping Docker; Kubernetes",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "24.2",
+     "section": "Non-root, capabilities and privileges"
+    },
+    {
+     "lesson": "24.3",
+     "section": "API access and authorization"
+    }
+   ],
+   "item": "P6-41",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "Appendix A Configuring Your Lab",
+   "topic": "x86, ARM, Kali meta packages",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "1.7",
+     "section": "Setting up the lab safely"
+    }
+   ],
+   "item": "P6-31",
+   "limit": null
+  },
+  {
+   "book": "MSF",
+   "chapter": "Appendix B Cheat Sheet",
+   "topic": "MSFconsole, Meterpreter, MSFvenom, post exploitation",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-29",
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "1 Getting Started",
+   "topic": "Install Python, VS Code, run programs from an editor and a terminal",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.1",
+     "section": "Types and control flow"
+    },
+    {
+     "lesson": "8.6",
+     "section": "Dependencies, secrets and interfaces"
+    }
+   ],
+   "item": "P6-05",
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "2 Variables and Simple Data Types",
+   "topic": "Variables, strings, methods, f-strings, whitespace, numbers, constants, comments, Zen of Python",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "8.1",
+     "section": "Types and control flow"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "3 Introducing Lists",
+   "topic": "Access, modify, add, remove, sort, length, index errors",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "8.1",
+     "section": "Collections and algorithms"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "4 Working with Lists",
+   "topic": "Loops, indentation errors, range, comprehensions, slices, copying, tuples, PEP 8",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.1",
+     "section": "Collections and algorithms"
+    },
+    {
+     "lesson": "8.1",
+     "section": "Types and control flow"
+    }
+   ],
+   "item": "P6-05",
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "5 if Statements",
+   "topic": "Conditional tests, if-elif-else, lists in conditions, style",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "8.1",
+     "section": "Types and control flow"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "6 Dictionaries",
+   "topic": "Access, add, modify, remove, get(), looping, nesting",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "8.1",
+     "section": "Collections and algorithms"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "7 User Input and while Loops",
+   "topic": "input(), int(), modulo, while, flags, break, continue, infinite loops, lists and dicts in loops",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.1",
+     "section": "Types and control flow"
+    }
+   ],
+   "item": "P6-05",
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "8 Functions",
+   "topic": "Defining, arguments and parameters, positional and keyword, defaults, return values, passing lists, *args and **kwargs",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.1",
+     "section": "Modules, classes and files"
+    }
+   ],
+   "item": "P6-05",
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "8 Functions",
+   "topic": "Storing functions in modules, import forms, aliases, styling",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.1",
+     "section": "Modules, classes and files"
+    }
+   ],
+   "item": "P6-05",
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "9 Classes",
+   "topic": "Creating classes, __init__, attributes, methods",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.1",
+     "section": "Modules, classes and files"
+    }
+   ],
+   "item": "P6-05",
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "9 Classes",
+   "topic": "Inheritance, overriding, instances as attributes, importing classes, standard library",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-05",
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "10 Files and Exceptions",
+   "topic": "Reading and writing files, paths, large files",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "8.1",
+     "section": "Modules, classes and files"
+    },
+    {
+     "lesson": "8.3",
+     "section": "Structured formats"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "10 Files and Exceptions",
+   "topic": "Exceptions: try-except-else, FileNotFoundError, failing silently, which errors to report",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.3",
+     "section": "Errors and deterministic output"
+    },
+    {
+     "lesson": "8.6",
+     "section": "Testing and debugging"
+    }
+   ],
+   "item": "P6-05",
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "10 Files and Exceptions",
+   "topic": "Storing data with json; refactoring",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "8.3",
+     "section": "Structured formats"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "11 Testing Your Code",
+   "topic": "pip and pytest; testing functions and classes; assertions; fixtures",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.6",
+     "section": "Testing and debugging"
+    }
+   ],
+   "item": "P6-05",
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "12-14 Alien Invasion (Pygame project)",
+   "topic": "Game loop, sprites, events, scoring",
+   "coverage": "none",
+   "taught_in": [],
+   "item": null,
+   "limit": "OUT OF SCOPE (Owner approved December 1, 2026; not a PHASE6-PLAN hard limit): game programming is outside the course's security scope; its Python skills are taught in P6-05"
+  },
+  {
+   "book": "PCC",
+   "chapter": "15 Generating Data",
+   "topic": "Matplotlib line and scatter plots, random walks, Plotly dice",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-06",
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "16 Downloading Data",
+   "topic": "CSV parsing, error checking, charts, GeoJSON world maps",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.3",
+     "section": "Structured formats"
+    }
+   ],
+   "item": "P6-06",
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "17 Working with APIs",
+   "topic": "API calls with requests, summarizing and visualizing results",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.4",
+     "section": "APIs and clients"
+    },
+    {
+     "lesson": "8.4",
+     "section": "Retries and rate limits"
+    }
+   ],
+   "item": "P6-06",
+   "limit": null
+  },
+  {
+   "book": "PCC",
+   "chapter": "18-20 Learning Log (Django project)",
+   "topic": "Django project, apps, pages, user data entry, accounts, ownership, styling, deployment",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-06",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "0 Malware Analysis Primer",
+   "topic": "Goals, techniques, types, general rules",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "26.1",
+     "section": "Static and dynamic analysis"
+    },
+    {
+     "lesson": "12.5",
+     "section": "Malware types"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "1 Basic Static Techniques",
+   "topic": "AV scanning, hashing, strings, packing, PE format, imports, sections",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "26.2",
+     "section": "PE and ELF structures"
+    },
+    {
+     "lesson": "26.2",
+     "section": "Strings, imports and sections"
+    },
+    {
+     "lesson": "9.1",
+     "section": "Hashes and HMAC"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "2 Malware Analysis in Virtual Machines",
+   "topic": "VM structure, building and using an analysis machine, VM risks, record/replay",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "26.1",
+     "section": "Isolation and handling"
+    },
+    {
+     "lesson": "1.7",
+     "section": "Hypervisors, virtual machines and containers"
+    }
+   ],
+   "item": "P6-23",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "3 Basic Dynamic Analysis",
+   "topic": "Sandboxes and running malware",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "26.1",
+     "section": "Static and dynamic analysis"
+    }
+   ],
+   "item": "P6-23",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "3 Basic Dynamic Analysis",
+   "topic": "Process Monitor, Process Explorer, Regshot, faked networks, INetSim, Wireshark",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-23",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "4 A Crash Course in x86 Disassembly",
+   "topic": "Abstraction levels, x86 architecture, instructions, stack, conditionals, branching, rep, main and offsets",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "26.4",
+     "section": "Registers and assembly"
+    },
+    {
+     "lesson": "26.4",
+     "section": "Calling conventions and memory"
+    },
+    {
+     "lesson": "2.2",
+     "section": "The CPU, registers and instruction sets"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "5 IDA Pro",
+   "topic": "Loading, interface, cross-references, functions, graphs, enhancing disassembly, plug-ins (taught with Ghidra)",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "26.6",
+     "section": "Debuggers and decompilers"
+    }
+   ],
+   "item": "P6-24",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "6 Recognizing C Code Constructs in Assembly",
+   "topic": "Variables, arithmetic, if, loops, calling conventions, switch, arrays, structs, linked lists",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "26.4",
+     "section": "Calling conventions and memory"
+    }
+   ],
+   "item": "P6-24",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "7 Analyzing Malicious Windows Programs",
+   "topic": "Windows API, registry, networking APIs, user vs kernel mode, Native API",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "26.5",
+     "section": "System calls and APIs"
+    },
+    {
+     "lesson": "26.3",
+     "section": "Persistence, injection and command channels"
+    },
+    {
+     "lesson": "2.4",
+     "section": "User mode, kernel mode and system calls"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "8 Debugging",
+   "topic": "Source vs assembly debuggers, kernel vs user, breakpoints, exceptions, modifying execution",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "26.6",
+     "section": "Debuggers and decompilers"
+    }
+   ],
+   "item": "P6-23",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "9 OllyDbg",
+   "topic": "Debugger interface, memory map, threads, stepping, breakpoints, tracing, patching, shellcode, scripting (taught with x64dbg)",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-23",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "10 Kernel Debugging with WinDbg",
+   "topic": "Drivers, kernel debugging setup, symbols, rootkits, loading drivers",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-24",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "11 Malware Behavior",
+   "topic": "Downloaders, launchers, backdoors, credential stealers, persistence, privilege escalation, user-mode rootkits",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "26.3",
+     "section": "Persistence, injection and command channels"
+    },
+    {
+     "lesson": "12.5",
+     "section": "Malware types"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "12 Covert Malware Launching",
+   "topic": "Launchers, process injection, replacement, hook injection, Detours, APC injection",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "26.3",
+     "section": "Persistence, injection and command channels"
+    }
+   ],
+   "item": "P6-24",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "13 Data Encoding",
+   "topic": "Simple ciphers, common crypto, custom encoding, decoding",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "9.1",
+     "section": "Encoding, hashing and encryption"
+    },
+    {
+     "lesson": "26.7",
+     "section": "Reading an analysis report"
+    }
+   ],
+   "item": "P6-24",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "14 Malware-Focused Network Signatures",
+   "topic": "Network countermeasures, safe online investigation, content signatures, attacker perspective",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "6.6",
+     "section": "Reading a Suricata alert"
+    },
+    {
+     "lesson": "26.7",
+     "section": "Rules from a report"
+    }
+   ],
+   "item": "P6-25",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "15 Anti-Disassembly",
+   "topic": "Defeating disassembly algorithms, flow obscuring, stack-frame thwarting",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-24",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "16 Anti-Debugging",
+   "topic": "Debugger detection and interference",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "26.6",
+     "section": "Packing and anti-analysis"
+    }
+   ],
+   "item": "P6-24",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "17 Anti-Virtual Machine Techniques",
+   "topic": "VM artifacts, vulnerable instructions, settings, escape",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-24",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "18 Packers and Unpacking",
+   "topic": "Packer anatomy, identifying, automated and manual unpacking, common packers, packed DLLs",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "26.6",
+     "section": "Packing and anti-analysis"
+    }
+   ],
+   "item": "P6-23",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "19 Shellcode Analysis",
+   "topic": "Loading shellcode, PIC, symbol resolution, encodings, NOP sleds, finding shellcode",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-24",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "20 C++ Analysis",
+   "topic": "OOP, virtual functions, object lifetime",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-24",
+   "limit": null
+  },
+  {
+   "book": "PMA",
+   "chapter": "21 64-Bit Malware",
+   "topic": "x64 differences, WOW64, 64-bit hints",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "26.2",
+     "section": "PE and ELF structures"
+    },
+    {
+     "lesson": "26.4",
+     "section": "Calling conventions and memory"
+    }
+   ],
+   "item": "P6-24",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "1 Packet Analysis and Network Basics",
+   "topic": "Sniffers, how they work, OSI model, network hardware",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "4.1",
+     "section": "Why networks use layers"
+    },
+    {
+     "lesson": "4.6",
+     "section": "Capturing packets with tcpdump and Wireshark"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "1 Packet Analysis and Network Basics",
+   "topic": "Broadcast, multicast, unicast traffic",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "4.2",
+     "section": "IPv4 and IPv6 address scope"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "2 Tapping into the Wire",
+   "topic": "Promiscuous mode; hubs, port mirroring, hubbing out, taps; routed sniffing; placement",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "4.6",
+     "section": "Capturing packets with tcpdump and Wireshark"
+    },
+    {
+     "lesson": "4.3",
+     "section": "Switching and VLANs"
+    }
+   ],
+   "item": "P6-01",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "2 Tapping into the Wire",
+   "topic": "ARP cache poisoning to sniff",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "4.3",
+     "section": "MAC, ARP and Neighbor Discovery"
+    },
+    {
+     "lesson": "12.3",
+     "section": "Adversary-in-the-middle and local-network abuse"
+    }
+   ],
+   "item": "P6-35",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "3 Introduction to Wireshark",
+   "topic": "Install, main window, preferences, coloring, configuration files and profiles",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "4.6",
+     "section": "Capturing packets with tcpdump and Wireshark"
+    }
+   ],
+   "item": "P6-01",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "4 Working with Captured Packets",
+   "topic": "Saving, exporting, merging captures; finding, marking, printing packets",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "4.6",
+     "section": "Capturing packets with tcpdump and Wireshark"
+    }
+   ],
+   "item": "P6-01",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "4 Working with Captured Packets",
+   "topic": "Time display formats, references, time shifting",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-01",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "4 Working with Captured Packets",
+   "topic": "Capture options (input, output, ring buffers)",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "4.6",
+     "section": "Capturing packets with tcpdump and Wireshark"
+    }
+   ],
+   "item": "P6-01",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "4 Working with Captured Packets",
+   "topic": "Capture filters and display filters; saved and toolbar filters",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "4.6",
+     "section": "Capturing packets with tcpdump and Wireshark"
+    }
+   ],
+   "item": "P6-01",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "5 Advanced Wireshark Features",
+   "topic": "Endpoints, conversations, top talkers",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-01",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "5 Advanced Wireshark Features",
+   "topic": "Protocol hierarchy statistics",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-01",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "5 Advanced Wireshark Features",
+   "topic": "Name resolution and its drawbacks",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-01",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "5 Advanced Wireshark Features",
+   "topic": "Protocol dissection, decode as, dissector source",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-01",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "5 Advanced Wireshark Features",
+   "topic": "Following streams, including SSL/TLS streams",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "4.6",
+     "section": "Following a TCP stream and reading a handshake"
+    }
+   ],
+   "item": "P6-01",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "5 Advanced Wireshark Features",
+   "topic": "Packet lengths; IO, round-trip time and flow graphs",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-01",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "5 Advanced Wireshark Features",
+   "topic": "Expert information",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-01",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "6 Packet Analysis on the Command Line",
+   "topic": "tcpdump capture, save, filter, output",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "4.6",
+     "section": "Capturing packets with tcpdump and Wireshark"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "6 Packet Analysis on the Command Line",
+   "topic": "TShark: name resolution, time formats, summary statistics; TShark vs tcpdump",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "4.6",
+     "section": "Capturing packets with tcpdump and Wireshark"
+    },
+    {
+     "lesson": "B.1",
+     "section": "OT and ICS"
+    }
+   ],
+   "item": "P6-01",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "7 Network Layer Protocols",
+   "topic": "ARP request, response, gratuitous ARP",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "4.3",
+     "section": "MAC, ARP and Neighbor Discovery"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "7 Network Layer Protocols",
+   "topic": "IPv4 and IPv6 headers",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "4.1",
+     "section": "Encapsulation and decapsulation"
+    },
+    {
+     "lesson": "4.2",
+     "section": "IPv4 and IPv6 address scope"
+    }
+   ],
+   "item": "P6-02",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "7 Network Layer Protocols",
+   "topic": "ICMP types, echo, traceroute, ICMPv6",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "5.2",
+     "section": "ICMP and ICMPv6"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "8 Transport Layer Protocols",
+   "topic": "TCP structure, ports, handshake, teardown, resets; UDP",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "4.4",
+     "section": "TCP state and delivery"
+    },
+    {
+     "lesson": "4.4",
+     "section": "UDP, ports and sockets"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "9 Common Upper-Layer Protocols",
+   "topic": "DHCP and DHCPv6 packets and options",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "5.2",
+     "section": "DHCP leases"
+    }
+   ],
+   "item": "P6-02",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "9 Common Upper-Layer Protocols",
+   "topic": "DNS packets, question types, recursion, zone transfers",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "5.1",
+     "section": "DNS resolution and records"
+    },
+    {
+     "lesson": "5.1",
+     "section": "DNS security basics"
+    }
+   ],
+   "item": "P6-02",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "9 Common Upper-Layer Protocols",
+   "topic": "HTTP browsing and posting in a capture",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "5.3",
+     "section": "HTTP messages and sessions"
+    },
+    {
+     "lesson": "4.6",
+     "section": "Following a TCP stream and reading a handshake"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "9 Common Upper-Layer Protocols",
+   "topic": "SMTP: sending, tracking, attachments",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "5.6",
+     "section": "Sending mail: SMTP"
+    }
+   ],
+   "item": "P6-02",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "10 Basic Real-World Scenarios",
+   "topic": "Missing content, unresponsive service, no internet, printer, branch office, data corruption",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "0.6",
+     "section": "From symptom to layer: ipconfig, ping and the order of checks"
+    },
+    {
+     "lesson": "Mission 4",
+     "section": "Your tasks"
+    }
+   ],
+   "item": "P6-02",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "11 Fighting a Slow Network",
+   "topic": "TCP retransmissions, duplicate ACKs, fast retransmit",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-02",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "11 Fighting a Slow Network",
+   "topic": "Flow control: window size, zero window, sliding window",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-02",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "11 Fighting a Slow Network",
+   "topic": "Locating latency: wire, client, server; latency framework",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "4.5",
+     "section": "MTU and performance"
+    }
+   ],
+   "item": "P6-02",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "11 Fighting a Slow Network",
+   "topic": "Network baselining: site, host, application",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "15.2",
+     "section": "Baselines and anomalies"
+    }
+   ],
+   "item": "P6-02",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "12 Packet Analysis for Security",
+   "topic": "SYN scan and OS fingerprinting in captures",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.2",
+     "section": "Nmap: host discovery, port and service scans"
+    }
+   ],
+   "item": "P6-03",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "12 Packet Analysis for Security",
+   "topic": "ARP cache poisoning and session hijacking in captures",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "12.3",
+     "section": "Session and token theft"
+    },
+    {
+     "lesson": "12.3",
+     "section": "Adversary-in-the-middle and local-network abuse"
+    }
+   ],
+   "item": "P6-03",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "12 Packet Analysis for Security",
+   "topic": "Malware, remote-access trojan, exploit kit and ransomware traffic",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "17.6",
+     "section": "Reconstructing activity from PCAP and Zeek logs"
+    },
+    {
+     "lesson": "C.6",
+     "section": "Detecting a steady beacon and refusing its domain at the resolver"
+    }
+   ],
+   "item": "P6-03",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "13 Wireless Packet Analysis",
+   "topic": "Channels, interference, card modes, sniffing on Windows and Linux",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "6.4",
+     "section": "Wireless networks and radio context"
+    }
+   ],
+   "item": "P6-04",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "13 Wireless Packet Analysis",
+   "topic": "802.11 structure, wireless columns and filters, profiles",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-04",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "13 Wireless Packet Analysis",
+   "topic": "WEP and WPA authentication in captures",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "6.4",
+     "section": "WPA2, WPA3 and common Wi-Fi attacks"
+    }
+   ],
+   "item": "P6-04",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "Appendix A Further Reading",
+   "topic": "Tools: CloudShark, Scapy, Tcpreplay, NetworkMiner, CapTipper, ngrep, Npcap, hping",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "17.6",
+     "section": "Reconstructing activity from PCAP and Zeek logs"
+    }
+   ],
+   "item": "P6-03",
+   "limit": null
+  },
+  {
+   "book": "PPA",
+   "chapter": "Appendix B Navigating Packets",
+   "topic": "Packet representation, packet diagrams, mystery packet",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "2.1",
+     "section": "Binary and hexadecimal"
+    },
+    {
+     "lesson": "4.1",
+     "section": "Encapsulation and decapsulation"
+    }
+   ],
+   "item": "P6-01",
+   "limit": null
+  },
+  {
+   "book": "PPT",
+   "chapter": "1 The Basics of Purple Teaming",
+   "topic": "Purple vs red teaming and penetration testing",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "15.5",
+     "section": "Atomic Red Team in an isolated lab"
+    }
+   ],
+   "item": "P6-60",
+   "limit": null
+  },
+  {
+   "book": "PPT",
+   "chapter": "2 Offensive and Defensive Frameworks",
+   "topic": "ATT&CK, Cyber Kill Chain, Pyramid of Pain and related frameworks",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "12.7",
+     "section": "TTPs, campaigns and ATT&CK"
+    },
+    {
+     "lesson": "12.7",
+     "section": "Attack sequences and the Cyber Kill Chain"
+    },
+    {
+     "lesson": "19.2",
+     "section": "The Pyramid of Pain"
+    },
+    {
+     "lesson": "15.5",
+     "section": "Mapping detection coverage to ATT&CK"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PPT",
+   "chapter": "3 The Atomic Methodology",
+   "topic": "Atomic purple teaming: scope, benchmarking, tooling evaluation",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "15.5",
+     "section": "Atomic Red Team in an isolated lab"
+    },
+    {
+     "lesson": "15.5",
+     "section": "Mapping detection coverage to ATT&CK"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PPT",
+   "chapter": "4 The Scenario-Based Methodology",
+   "topic": "Scenario-based exercises and emulation plans",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "Mission C",
+     "section": "Your tasks"
+    },
+    {
+     "lesson": "15.5",
+     "section": "Mapping detection coverage to ATT&CK"
+    }
+   ],
+   "item": "P6-60",
+   "limit": null
+  },
+  {
+   "book": "PPT",
+   "chapter": "5 Environment Setup",
+   "topic": "Attack emulation and detection lab",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "1.7",
+     "section": "Setting up the lab safely"
+    },
+    {
+     "lesson": "14.3",
+     "section": "Running a SIEM in the lab"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PPT",
+   "chapter": "6 Collecting Telemetry",
+   "topic": "Telemetry collection on open-source platforms",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "14.1",
+     "section": "Event-source coverage"
+    },
+    {
+     "lesson": "7.5",
+     "section": "PowerShell logging and Sysmon"
+    },
+    {
+     "lesson": "14.2",
+     "section": "Collection and normalization"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PPT",
+   "chapter": "7 Network Scanning and Event Tracing",
+   "topic": "Network scan telemetry; ETW",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "6.6",
+     "section": "Reading a Suricata alert"
+    },
+    {
+     "lesson": "7.5",
+     "section": "PowerShell logging and Sysmon"
+    }
+   ],
+   "item": "P6-26",
+   "limit": null
+  },
+  {
+   "book": "PPT",
+   "chapter": "8 Living-off-the-Land with Atomic Red Team",
+   "topic": "LOLBins through the Atomic Red Team library",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "15.5",
+     "section": "Atomic Red Team in an isolated lab"
+    },
+    {
+     "lesson": "C.3",
+     "section": "Dumping LSASS memory as an attacker and what refuses it"
+    },
+    {
+     "lesson": "C.2",
+     "section": "Deleting shadow copies and recovery settings in a lab and the trail it leaves"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "PPT",
+   "chapter": "9 Active Directory Recon with Caldera",
+   "topic": "Caldera framework for AD discovery",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "11.7",
+     "section": "Attack paths with BloodHound and how to break them"
+    }
+   ],
+   "item": "P6-60",
+   "limit": null
+  },
+  {
+   "book": "PPT",
+   "chapter": "10 Domain Compromise with Mythic",
+   "topic": "Mythic C2 framework in a lab",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-59",
+   "limit": null
+  },
+  {
+   "book": "PPT",
+   "chapter": "11 Reporting and Tracking",
+   "topic": "Reporting results, tracking coverage over time",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "15.5",
+     "section": "Mapping detection coverage to ATT&CK"
+    },
+    {
+     "lesson": "22.5",
+     "section": "Reporting and disclosure"
+    }
+   ],
+   "item": "P6-60",
+   "limit": null
+  },
+  {
+   "book": "PPT",
+   "chapter": "12 Implementing Purple Teaming",
+   "topic": "Building a cross-functional purple team function",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "16.6",
+     "section": "Post-incident review and exercises"
+    }
+   ],
+   "item": "P6-60",
+   "limit": null
+  },
+  {
+   "book": "RTDO",
+   "chapter": "TABLE OF CONTENTS NOT FOUND",
+   "topic": "The book's TOC PDF on redteam.guide failed to load twice (client error); rows below are the topic areas on the authors' site (Concepts, Planning, Templates, Threat Profiles, Exercises) and the publisher description, not chapters",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-59",
+   "limit": null
+  },
+  {
+   "book": "RTDO",
+   "chapter": "Concepts",
+   "topic": "What a red team is; red team vs penetration test vs purple team",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.1",
+     "section": "Rules of engagement"
+    },
+    {
+     "lesson": "15.5",
+     "section": "Atomic Red Team in an isolated lab"
+    }
+   ],
+   "item": "P6-59",
+   "limit": null
+  },
+  {
+   "book": "RTDO",
+   "chapter": "Planning",
+   "topic": "Engagement planning: objectives, scope, rules of engagement, threat profiles, CONOPS, deconfliction, trusted agents",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.1",
+     "section": "Rules of engagement"
+    },
+    {
+     "lesson": "22.1",
+     "section": "Written authorization"
+    }
+   ],
+   "item": "P6-59",
+   "limit": null
+  },
+  {
+   "book": "RTDO",
+   "chapter": "Planning",
+   "topic": "Threat profiles and threat-informed scenarios",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "19.1",
+     "section": "Intelligence requirements"
+    },
+    {
+     "lesson": "12.7",
+     "section": "TTPs, campaigns and ATT&CK"
+    }
+   ],
+   "item": "P6-59",
+   "limit": null
+  },
+  {
+   "book": "RTDO",
+   "chapter": "Execution",
+   "topic": "Operations: OPSEC, tradecraft, C2 infrastructure, operator logs",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-59",
+   "limit": null
+  },
+  {
+   "book": "RTDO",
+   "chapter": "Culmination and Reporting",
+   "topic": "Data rollup, rollback, attack narratives and diagrams, findings, remediation plan",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.5",
+     "section": "Reporting and disclosure"
+    },
+    {
+     "lesson": "22.5",
+     "section": "Safe proof of impact"
+    }
+   ],
+   "item": "P6-59",
+   "limit": null
+  },
+  {
+   "book": "RTDO",
+   "chapter": "Exercises",
+   "topic": "Red team exercises, tabletop and metrics",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "16.6",
+     "section": "Running a tabletop exercise"
+    }
+   ],
+   "item": "P6-59",
+   "limit": null
+  },
+  {
+   "book": "RTFM",
+   "chapter": "TABLE OF CONTENTS NOT FOUND (v2)",
+   "topic": "No legitimate page shows the v2 contents; rows use the v1 section list (systemoverlord.com review) plus the v2 additions named in the Bookshare synopsis (Mac OS section, tradecraft considerations)",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-29",
+   "limit": null
+  },
+  {
+   "book": "RTFM",
+   "chapter": "*NIX",
+   "topic": "Linux and Unix command reference",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "3.1",
+     "section": "Navigating the filesystem"
+    },
+    {
+     "lesson": "3.4",
+     "section": "Processes, signals and resources"
+    },
+    {
+     "lesson": "3.2",
+     "section": "Users, groups and ordinary permissions"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "RTFM",
+   "chapter": "Windows",
+   "topic": "Windows command and PowerShell reference",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "7.1",
+     "section": "Cmdlets, objects and the pipeline"
+    },
+    {
+     "lesson": "0.5",
+     "section": "Seeing what a PC is doing: Task Manager, Event Viewer and system information"
+    },
+    {
+     "lesson": "7.4",
+     "section": "Services and scheduled tasks"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "RTFM",
+   "chapter": "Mac OS (new in v2)",
+   "topic": "Mac OS details, enumeration, users and groups",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "B.3",
+     "section": "Mobile and macOS contexts"
+    }
+   ],
+   "item": "P6-29",
+   "limit": null
+  },
+  {
+   "book": "RTFM",
+   "chapter": "Networking",
+   "topic": "Network commands, tunnels and port forwards",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "0.6",
+     "section": "From symptom to layer: ipconfig, ping and the order of checks"
+    },
+    {
+     "lesson": "5.4",
+     "section": "SSH and RDP"
+    }
+   ],
+   "item": "P6-39",
+   "limit": null
+  },
+  {
+   "book": "RTFM",
+   "chapter": "Tips and Tricks",
+   "topic": "Operator tips",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "3.1",
+     "section": "Pipes, quoting and exit status"
+    }
+   ],
+   "item": "P6-29",
+   "limit": null
+  },
+  {
+   "book": "RTFM",
+   "chapter": "Tool Syntax",
+   "topic": "Nmap, Metasploit, Hydra, John and similar tool syntax",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.2",
+     "section": "Nmap: host discovery, port and service scans"
+    }
+   ],
+   "item": "P6-29",
+   "limit": null
+  },
+  {
+   "book": "RTFM",
+   "chapter": "Web",
+   "topic": "Web testing commands",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "21.2",
+     "section": "Burp Suite Community or ZAP: intercept, repeat, compare"
+    },
+    {
+     "lesson": "5.3",
+     "section": "HTTP messages and sessions"
+    }
+   ],
+   "item": "P6-29",
+   "limit": null
+  },
+  {
+   "book": "RTFM",
+   "chapter": "Databases",
+   "topic": "Database client commands",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.3",
+     "section": "Regex and SQL"
+    },
+    {
+     "lesson": "25.2",
+     "section": "Database roles and auditing"
+    }
+   ],
+   "item": "P6-07",
+   "limit": null
+  },
+  {
+   "book": "RTFM",
+   "chapter": "Programming",
+   "topic": "Python, Bash and PowerShell snippets",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "8.1",
+     "section": "Types and control flow"
+    },
+    {
+     "lesson": "8.2",
+     "section": "Variables, loops and conditionals in Bash"
+    },
+    {
+     "lesson": "7.1",
+     "section": "Cmdlets, objects and the pipeline"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "RTFM",
+   "chapter": "Wireless",
+   "topic": "Wireless commands",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "6.4",
+     "section": "WPA2, WPA3 and common Wi-Fi attacks"
+    }
+   ],
+   "item": "P6-42",
+   "limit": null
+  },
+  {
+   "book": "RTFM",
+   "chapter": "Tradecraft Concerns (new in v2)",
+   "topic": "Artifacts, persistence, remote execution, infrastructure, token manipulation, end-of-day operations (taught as what defenders see)",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "C.1",
+     "section": "Detecting new scheduled tasks and blocking schtasks.exe"
+    },
+    {
+     "lesson": "C.7",
+     "section": "Detecting admin logons from the wrong host and narrowing where they work"
+    },
+    {
+     "lesson": "7.2",
+     "section": "Access tokens"
+    }
+   ],
+   "item": "P6-29",
+   "limit": null
+  },
+  {
+   "book": "WZ",
+   "chapter": "1 Intrusion Detection System Using Wazuh",
+   "topic": "IDS basics, Suricata features, Wazuh install with Suricata",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "6.6",
+     "section": "IDS and IPS"
+    },
+    {
+     "lesson": "14.3",
+     "section": "Running a SIEM in the lab"
+    }
+   ],
+   "item": "P6-12",
+   "limit": null
+  },
+  {
+   "book": "WZ",
+   "chapter": "1 Intrusion Detection System Using Wazuh",
+   "topic": "Detecting scans, Metasploit exploits, DVWA web attacks; testing with tmNIDS",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-12",
+   "limit": null
+  },
+  {
+   "book": "WZ",
+   "chapter": "2 Malware Detection Using Wazuh",
+   "topic": "FIM for malware detection",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "14.3",
+     "section": "Try it"
+    }
+   ],
+   "item": "P6-12",
+   "limit": null
+  },
+  {
+   "book": "WZ",
+   "chapter": "2 Malware Detection Using Wazuh",
+   "topic": "VirusTotal integration; Windows Defender and Sysmon integration",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "14.3",
+     "section": "Running a SIEM in the lab"
+    }
+   ],
+   "item": "P6-13",
+   "limit": null
+  },
+  {
+   "book": "WZ",
+   "chapter": "3 Threat Intelligence and Analysis",
+   "topic": "MISP, TheHive and Cortex with Wazuh",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "19.2",
+     "section": "STIX and TAXII"
+    },
+    {
+     "lesson": "19.1",
+     "section": "Reliability and confidence"
+    }
+   ],
+   "item": "P6-13",
+   "limit": null
+  },
+  {
+   "book": "WZ",
+   "chapter": "4 Security Automation Using Shuffle",
+   "topic": "SOAR workflows and playbooks with Wazuh and Shuffle",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "14.6",
+     "section": "SOAR playbooks and when automation is safe"
+    }
+   ],
+   "item": "P6-13",
+   "limit": null
+  },
+  {
+   "book": "WZ",
+   "chapter": "5 Incident Response with Wazuh",
+   "topic": "Active response: blocking brute force, isolating Windows hosts",
+   "coverage": "none",
+   "taught_in": [],
+   "item": "P6-13",
+   "limit": null
+  },
+  {
+   "book": "WZ",
+   "chapter": "6 Threat Hunting with Wazuh",
+   "topic": "Log analysis, attack mapping, osquery, command monitoring",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "19.3",
+     "section": "Hypothesis-driven hunting"
+    },
+    {
+     "lesson": "14.3",
+     "section": "Running a SIEM in the lab"
+    }
+   ],
+   "item": "P6-13",
+   "limit": null
+  },
+  {
+   "book": "WZ",
+   "chapter": "7 Vulnerability and Configuration Assessment",
+   "topic": "Vulnerability detection, SCA, PCI DSS, NIST 800-53, HIPAA mapping",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "18.2",
+     "section": "Credentialed and uncredentialed scans"
+    },
+    {
+     "lesson": "27.5",
+     "section": "Privacy and data responsibilities"
+    }
+   ],
+   "item": "P6-12",
+   "limit": null
+  },
+  {
+   "book": "WZ",
+   "chapter": "8 Appendix: Custom Rules",
+   "topic": "Custom PowerShell, auditd, Kaspersky and Sysmon rules mapped to ATT&CK",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "14.3",
+     "section": "Running a SIEM in the lab"
+    }
+   ],
+   "item": "P6-12",
+   "limit": null
+  },
+  {
+   "book": "WZ",
+   "chapter": "9 Glossary",
+   "topic": "Wazuh and monitoring terms",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "14.3",
+     "section": "SIEM, EDR, NDR and XDR"
+    },
+    {
+     "lesson": "14.3",
+     "section": "Running a SIEM in the lab"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "YH",
+   "chapter": "1 Investigating Email Threats",
+   "topic": "Email attack types and secure email gateway logs",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "12.1",
+     "section": "Phishing and social engineering"
+    },
+    {
+     "lesson": "14.5",
+     "section": "Reading email headers, URLs and attachments safely"
+    }
+   ],
+   "item": "P6-14",
+   "limit": null
+  },
+  {
+   "book": "YH",
+   "chapter": "2 Email Flow and Header Analysis",
+   "topic": "Mail routing, header inspection, SPF, DKIM, DMARC",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "14.5",
+     "section": "Reading email headers, URLs and attachments safely"
+    },
+    {
+     "lesson": "25.3",
+     "section": "SPF, DKIM and DMARC"
+    },
+    {
+     "lesson": "5.6",
+     "section": "Sending mail: SMTP"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "YH",
+   "chapter": "3 Introduction to Windows Event Logs",
+   "topic": "Log types and review tools",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "7.5",
+     "section": "Event logs and auditing"
+    },
+    {
+     "lesson": "7.5",
+     "section": "Key security event IDs"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "YH",
+   "chapter": "4 Tracking Accounts Login and Management",
+   "topic": "Logon activity, account and group changes",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "7.5",
+     "section": "Key security event IDs"
+    },
+    {
+     "lesson": "C.7",
+     "section": "Detecting admin logons from the wrong host and narrowing where they work"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "YH",
+   "chapter": "5 Investigating Suspicious Process Execution",
+   "topic": "Windows process fundamentals and malicious launches in event logs",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "7.4",
+     "section": "Processes and parent-child relationships"
+    },
+    {
+     "lesson": "7.5",
+     "section": "PowerShell logging and Sysmon"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "YH",
+   "chapter": "6 Investigating PowerShell Event Logs",
+   "topic": "PowerShell misuse and logging events",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "7.5",
+     "section": "PowerShell logging and Sysmon"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "YH",
+   "chapter": "7 Persistence and Lateral Movement in Event Logs",
+   "topic": "Persistence and lateral movement detection",
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "C.1",
+     "section": "Detecting new scheduled tasks and blocking schtasks.exe"
+    },
+    {
+     "lesson": "C.7",
+     "section": "Detecting admin logons from the wrong host and narrowing where they work"
+    },
+    {
+     "lesson": "17.4",
+     "section": "Processes, services and network artifacts"
+    }
+   ],
+   "item": null,
+   "limit": null
+  },
+  {
+   "book": "YH",
+   "chapter": "8 Network Firewall Logs Analysis",
+   "topic": "Firewall log structure and use",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "6.1",
+     "section": "Host firewalls in practice"
+    },
+    {
+     "lesson": "C.5",
+     "section": "Detecting exfiltration and blocking it with egress rules"
+    }
+   ],
+   "item": "P6-14",
+   "limit": null
+  },
+  {
+   "book": "YH",
+   "chapter": "9 Investigating Threats with Firewall Logs",
+   "topic": "Recon, lateral movement, C2 and DoS in firewall logs",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "C.5",
+     "section": "Detecting exfiltration and blocking it with egress rules"
+    },
+    {
+     "lesson": "12.6",
+     "section": "DoS and DDoS"
+    }
+   ],
+   "item": "P6-14",
+   "limit": null
+  },
+  {
+   "book": "YH",
+   "chapter": "10 Web Proxy Logs Analysis",
+   "topic": "Proxy log fields and security value",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "6.2",
+     "section": "Forward proxies"
+    }
+   ],
+   "item": "P6-14",
+   "limit": null
+  },
+  {
+   "book": "YH",
+   "chapter": "11 C2 Communications in Proxy Logs",
+   "topic": "C2 traffic traits and how proxy logs expose them",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "C.6",
+     "section": "Detecting a steady beacon and refusing its domain at the resolver"
+    },
+    {
+     "lesson": "26.3",
+     "section": "Persistence, injection and command channels"
+    }
+   ],
+   "item": "P6-14",
+   "limit": null
+  },
+  {
+   "book": "YH",
+   "chapter": "12 Investigating External Threats",
+   "topic": "Web attacks and remote-service access in WAF and application logs",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "21.9",
+     "section": "Errors, headers and logs"
+    },
+    {
+     "lesson": "12.2",
+     "section": "Guessing, spraying and credential stuffing"
+    }
+   ],
+   "item": "P6-14",
+   "limit": null
+  },
+  {
+   "book": "YH",
+   "chapter": "13 Network Flows and Security Solution Alerts",
+   "topic": "NetFlow; IDS/IPS, antivirus, sandbox and EDR alerts",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "17.6",
+     "section": "Reconstructing activity from PCAP and Zeek logs"
+    },
+    {
+     "lesson": "6.6",
+     "section": "Reading a Suricata alert"
+    },
+    {
+     "lesson": "14.3",
+     "section": "SIEM, EDR, NDR and XDR"
+    }
+   ],
+   "item": "P6-03",
+   "limit": null
+  },
+  {
+   "book": "YH",
+   "chapter": "14 Threat Intelligence in a SOC Analyst's Day",
+   "topic": "VirusTotal, X-Force, AbuseIPDB, Google",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "19.2",
+     "section": "IOCs, age and shared infrastructure"
+    },
+    {
+     "lesson": "19.1",
+     "section": "Reliability and confidence"
+    }
+   ],
+   "item": "P6-14",
+   "limit": null
+  },
+  {
+   "book": "YH",
+   "chapter": "15 Malware Sandboxing",
+   "topic": "Building an on-premises sandbox for static and dynamic analysis",
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "26.1",
+     "section": "Isolation and handling"
+    },
+    {
+     "lesson": "26.1",
+     "section": "Static and dynamic analysis"
+    }
+   ],
+   "item": "P6-23",
+   "limit": null
+  }
+ ],
+ "metasploitable": {
+  "recommendation": "Metasploitable 2",
+  "sources": [
+   "https://docs.rapid7.com/metasploit/metasploitable-2/",
+   "https://docs.rapid7.com/metasploit/metasploitable-2-exploitability-guide/",
+   "https://docs.rapid7.com/metasploit/setting-up-a-vulnerable-target/",
+   "https://github.com/rapid7/Metasploitable3",
+   "https://raw.githubusercontent.com/rapid7/metasploitable3/master/Vagrantfile"
+  ],
+  "metasploitable2": {
+   "runs": "Intentionally vulnerable Ubuntu Linux VM: backdoored vsftpd and UnrealIRCd, a root shell listener on 1524, distccd, Samba, r-services, a writable NFS root export, weak passwords (system accounts, PostgreSQL, MySQL, VNC), and web apps in /var/www (Mutillidae, DVWA, phpMyAdmin, TWiki, WebDAV, phpinfo) (Rapid7 exploitability guide)",
+   "built": "Prebuilt VM image to download; runs in VMware, VirtualBox and others; login msfadmin:msfadmin (Rapid7 Metasploitable 2 page)",
+   "disk_ram": "Rapid7's pages state no disk or RAM figures. NOT CHECKED: size and RAM to be read off the image in step 6-9",
+   "network": "Rapid7: interfaces are bound to NAT and Host-only adapters by default and the image should never be exposed to a hostile network. For the plan's rule, set the adapter to host-only only before first boot."
+  },
+  "metasploitable3": {
+   "runs": "Two boxes: ub1404 (Ubuntu 14.04) and win2k8 (Windows Server 2008 R2) (README, Vagrantfile)",
+   "built": "Vagrant quick start pulls prebuilt boxes rapid7/metasploitable3-ub1404 and -win2k8, or build your own with Packer; needs Packer, Vagrant, the vagrant-reload plugin, a hypervisor and an internet connection; login vagrant:vagrant (README, Rapid7 docs)",
+   "disk_ram": "README system requirements: 65 GB free disk, 4.5 GB RAM, VT-x/AMD-V recommended. Vagrantfile: ub1404 2048 MB; win2k8 4096 MB and 2 CPUs on libvirt",
+   "network": "Vagrantfile: ub1404 private_network 172.28.128.3, win2k8 private_network by DHCP. FROM MEMORY, NOT CHECKED: Vagrant's VirtualBox provider also keeps a NAT adapter 1 for its own SSH/WinRM, which breaks the plan's host-only rule unless removed after provisioning."
+  },
+  "decision": "Owner chose Metasploitable 2 (December 1, 2026)",
+  "why": "Metasploitable 2 is one prebuilt Linux image with no build tools on the author's PC (Metasploitable 3 needs Packer, Vagrant and a plugin installed on the host and internet during the build), it can be host-only from first boot, and the course already has current Windows targets (Win11-Eval, NSLAB-DC01, NSLAB-SRV01) for Windows work. Its age (2012 Ubuntu) is the weak point: it is a practice target, not a picture of modern systems, and lessons must say so.",
+  "downloaded": "nothing"
+ },
+ "totals": {
+  "rows": 442,
+  "none": 121,
+  "partial": 205,
+  "full": 116,
+  "limit_rows": 31,
+  "items": 60
+ }
+}
