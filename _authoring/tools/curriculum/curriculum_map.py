@@ -70,6 +70,10 @@ MISSIONS = [
    L('Processes and services', ['02.03.02:Processes, signals and resources', '02.03.02:systemd, journals and timers'], [], ['02.03']),
    L('Linux logging and auditing', ['02.03.02:Auditing and firewalls'], ['Reading auth.log and journalctl to answer "who logged in, and when?"']),
    L('Hardening Linux', ['02.03.02:SELinux, AppArmor and capabilities', '02.03.02:Updates, disk encryption and rollback']),
+   # Phase 6 step 6-3 (P6-07, December 2, 2026): planned as one 3.7; Owner split it into 3.7 and 3.8 (P6-S8), last in
+   # the mission, so nothing is renumbered and no uses code moves.
+   L('Shell environment, scheduling and archives', [], ['Text tools and the shell environment', 'Scheduling jobs with cron and at', 'Archives, compression and installing from git'], ['02.04', '03.01', '03.04']),
+   L('Storage, kernel, network and services', [], ['Devices, storage and the kernel', 'Network settings from the shell', 'Serving a page with Apache and querying MariaDB'], ['02.05', '03.01', '03.04', '03.06']),
   ]),
  ]),
  ('04', 'Networking', [

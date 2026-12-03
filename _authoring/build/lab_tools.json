@@ -176,6 +176,48 @@
   },
   {
    "via": "apt",
+   "name": "at",
+   "first": "linux-ops",
+   "module": "3",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "bzip2",
+   "first": "linux-ops",
+   "module": "3",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "usbutils",
+   "first": "linux-system",
+   "module": "3",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "apache2",
+   "first": "linux-system",
+   "module": "3",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "mariadb-server",
+   "first": "linux-system",
+   "module": "3",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "mariadb-client",
+   "first": "linux-system",
+   "module": "3",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
    "name": "tcpdump",
    "first": "network-layers",
    "module": "4",

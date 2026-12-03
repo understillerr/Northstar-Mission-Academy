@@ -184,6 +184,53 @@
    ],
    "explanation": "The manual calls it overloaded; it needs a clear justification or removal.",
    "lesson": "linux-hardening"
+  },
+  {
+   "type": "choice",
+   "prompt": "A cron job can't find a tool your .profile adds to PATH. Why?",
+   "options": [
+    "cron runs as root",
+    "cron ignores PATH",
+    "The tool needs at instead",
+    "cron doesn't run your startup files"
+   ],
+   "answer": 3,
+   "explanation": "On Ubuntu cron's PATH comes from /etc/environment.",
+   "lesson": "linux-ops"
+  },
+  {
+   "type": "fill",
+   "prompt": "What should you record to pin a tool installed from git?",
+   "accepted": [
+    "the commit hash",
+    "commit hash",
+    "the hash"
+   ],
+   "explanation": "A tag can be moved; a commit hash names exact content.",
+   "lesson": "linux-ops"
+  },
+  {
+   "type": "choice",
+   "prompt": "Which file does a host-name lookup check before DNS when nsswitch.conf says hosts: files dns?",
+   "options": [
+    "/etc/hosts",
+    "/etc/resolv.conf",
+    "/etc/nsswitch.conf",
+    "/etc/hostname"
+   ],
+   "answer": 0,
+   "explanation": "One added line there overrides DNS for every program.",
+   "lesson": "linux-system"
+  },
+  {
+   "type": "fill",
+   "prompt": "Which kernel setting, once set to 1, blocks module loading until reboot?",
+   "accepted": [
+    "kernel.modules_disabled",
+    "modules_disabled"
+   ],
+   "explanation": "It can't be set back to 0.",
+   "lesson": "linux-system"
   }
  ]
 }

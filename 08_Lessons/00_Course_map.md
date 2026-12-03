@@ -1,6 +1,6 @@
 # Northstar Mission Academy: course map
 
-The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. 214 of 214 lessons are written so far.
+The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. 216 of 216 lessons are written so far.
 
 ## Start here (Beginner)
 
@@ -10,7 +10,7 @@ The course is organized as Part, then Module, then Lesson. Each module ends with
 
 - [Module 1: Security orientation](01_Security_orientation/00_Module_overview.md) · 7 of 7 lessons written
 - [Module 2: How computers work](02_How_computers_work/00_Module_overview.md) · 6 of 6 lessons written
-- [Module 3: Linux fundamentals](03_Linux_fundamentals/00_Module_overview.md) · 6 of 6 lessons written
+- [Module 3: Linux fundamentals](03_Linux_fundamentals/00_Module_overview.md) · 8 of 8 lessons written
 - [Module 4: How data moves](04_How_data_moves/00_Module_overview.md) · 7 of 7 lessons written
 - [Module 5: Core network services](05_Core_network_services/00_Module_overview.md) · 8 of 8 lessons written
 - [Module 6: Network defenses](06_Network_defenses/00_Module_overview.md) · 6 of 6 lessons written

@@ -441,6 +441,10 @@
     "current": "08_Lessons/03_Linux_fundamentals/03-05_linux-logging.html",
     "previous": []
   },
+  "linux-ops": {
+    "current": "08_Lessons/03_Linux_fundamentals/03-07_linux-ops.html",
+    "previous": []
+  },
   "linux-packages": {
     "current": "08_Lessons/03_Linux_fundamentals/03-03_linux-packages.html",
     "previous": []
@@ -455,6 +459,10 @@
   },
   "linux-shell": {
     "current": "08_Lessons/03_Linux_fundamentals/03-01_linux-shell.html",
+    "previous": []
+  },
+  "linux-system": {
+    "current": "08_Lessons/03_Linux_fundamentals/03-08_linux-system.html",
     "previous": []
   },
   "log-pipeline": {

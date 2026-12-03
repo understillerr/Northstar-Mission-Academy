@@ -1,0 +1,242 @@
+{
+ "lesson": "linux-ops",
+ "sections": {
+  "Text tools and the shell environment": [
+   {
+    "type": "choice",
+    "prompt": "A colleague edited portal.conf with sed -i and broke the portal. What would have made the change easy to undo?",
+    "options": [
+     "Running sed -n first, which saves a copy",
+     "Running sed -i.bak, which keeps a .bak copy",
+     "Piping the edit through nl to number it",
+     "Running the same command with sudo"
+    ],
+    "answer": 1,
+    "explanation": "sed -i.bak keeps the original, so mv portal.conf.bak portal.conf undoes the change; plain sed -i keeps nothing."
+   },
+   {
+    "type": "choice",
+    "prompt": "You set TOKEN=abc in your shell, then start a script that reads TOKEN and finds nothing. Why?",
+    "options": [
+     "The shell deletes variables after each command",
+     "TOKEN was never exported, so the script didn't get a copy",
+     "Scripts only read variables from ~/.profile",
+     "Variable names must be lower case"
+    ],
+    "answer": 1,
+    "explanation": "Only exported variables are copied to programs the shell starts; export TOKEN fixes it."
+   },
+   {
+    "type": "choice",
+    "prompt": "A user has both ~/.bash_profile and ~/.profile. Which one does an SSH login shell read?",
+    "options": [
+     "Both files, in alphabetical order",
+     "Neither; SSH reads only ~/.bashrc",
+     "~/.profile only, the Ubuntu default",
+     "~/.bash_profile only, as it's found first"
+    ],
+    "answer": 3,
+    "explanation": "A login shell reads the first of ~/.bash_profile, ~/.bash_login and ~/.profile that exists."
+   },
+   {
+    "type": "fill",
+    "prompt": "By default, which lines does nl leave unnumbered?",
+    "accepted": [
+     "blank lines",
+     "empty lines",
+     "blank"
+    ],
+    "explanation": "Its default body style t numbers only non-empty lines; nl -b a numbers every line."
+   }
+  ],
+  "Scheduling jobs with cron and at": [
+   {
+    "type": "choice",
+    "prompt": "A tool in ~/.local/bin runs from your terminal but fails in cron with \"not found\". Why?",
+    "options": [
+     "cron runs every job as the root account",
+     "cron doesn't run your .profile, so PATH lacks it",
+     "cron can't run scripts from home folders",
+     "The crontab needs an @reboot line first"
+    ],
+    "answer": 1,
+    "explanation": "On Ubuntu cron's PATH comes from /etc/environment; use the full path or set PATH in the crontab."
+   },
+   {
+    "type": "choice",
+    "prompt": "A crontab line runs date +%Y%m%d > /tmp/stamp and the file comes out empty. What went wrong?",
+    "options": [
+     "The unescaped % became a newline",
+     "cron isn't allowed to write to /tmp",
+     "date needs sudo when cron runs it",
+     "The line needs a sixth field for a user"
+    ],
+    "answer": 0,
+    "explanation": "In a crontab an unescaped % ends the command; write \\% instead."
+   },
+   {
+    "type": "choice",
+    "prompt": "An attacker queued a one-off job with at. Where won't you find it?",
+    "options": [
+     "In the output of sudo at -c NUMBER",
+     "In the output of crontab -l",
+     "In the output of sudo atq",
+     "In /var/spool/cron/atjobs/"
+    ],
+    "answer": 1,
+    "explanation": "at jobs aren't crontab entries; root's atq lists every user's jobs and at -c prints a job's script."
+   },
+   {
+    "type": "fill",
+    "prompt": "In the worked example, what SHELL did the cron job run with?",
+    "accepted": [
+     "/bin/sh",
+     "sh",
+     "/usr/bin/sh"
+    ],
+    "explanation": "cron runs the line with sh, not Bash; on Ubuntu /bin is a link to /usr/bin."
+   }
+  ],
+  "Archives, compression and installing from git": [
+   {
+    "type": "choice",
+    "prompt": "Someone sends you evidence.tar.gz. What do you do before extracting it?",
+    "options": [
+     "Rename it to .zip so unzip can scan it",
+     "Extract it in your home folder to see what it contains",
+     "List it with tar -tvzf and check its checksum against one you got separately",
+     "Extract it as root so permissions are kept"
+    ],
+    "answer": 2,
+    "explanation": "List first, verify, then extract into an empty folder with -C."
+   },
+   {
+    "type": "choice",
+    "prompt": "A team says \"we pinned the tool to tag v2.3\". What's wrong with that?",
+    "options": [
+     "Tags can't be cloned with --branch",
+     "Tags expire after a release",
+     "Nothing: a tag never changes",
+     "A tag can be moved to another commit; the commit hash is the pin"
+    ],
+    "answer": 3,
+    "explanation": "In the worked example the same tag name pointed to a new commit after git tag -f."
+   },
+   {
+    "type": "choice",
+    "prompt": "You run xz on a 40 MB log and the original file disappears. What happened?",
+    "options": [
+     "xz deleted it because it was too large",
+     "xz moved the original into /tmp",
+     "xz replaced it with file.xz; -k keeps it",
+     "xz packed it inside a new tar file"
+    ],
+    "answer": 2,
+    "explanation": "xz and gzip replace a file with a compressed copy by default; xz -d brings it back."
+   },
+   {
+    "type": "fill",
+    "prompt": "In the worked example, which archive was smallest?",
+    "accepted": [
+     "logs.tar.xz",
+     "xz",
+     "the xz one"
+    ],
+    "explanation": "xz made 20,828 bytes, against 76,262 for bzip2 and about 153,800 for gzip and zip."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Read and change a file safely": [
+   {
+    "type": "fill",
+    "prompt": "On which line number of the original file is [log]?",
+    "accepted": [
+     "9",
+     "line 9"
+    ],
+    "explanation": "nl -b a counts the blank lines too, so [log] is line 9."
+   },
+   {
+    "type": "fill",
+    "prompt": "What exit status did diff give for the two different files?",
+    "accepted": [
+     "1",
+     "exit status 1"
+    ],
+    "explanation": "diff exits 1 when the files differ and 0 when they match."
+   }
+  ],
+  "Part 2: Your real environment and startup files": [
+   {
+    "type": "self",
+    "prompt": "Write which startup files a login shell over SSH would read on your account, in order.",
+    "expected": "/etc/profile (which runs /etc/profile.d/*.sh), then ~/.profile, which on Ubuntu runs ~/.bashrc; ~/.bash_profile instead if it exists.",
+    "explanation": "Only the first of ~/.bash_profile, ~/.bash_login and ~/.profile is read."
+   }
+  ],
+  "Part 3: Schedule, list and cancel": [
+   {
+    "type": "choice",
+    "prompt": "What did the second atq print after atrm?",
+    "options": [
+     "The job marked removed",
+     "Nothing",
+     "The same job again",
+     "An error"
+    ],
+    "answer": 1,
+    "explanation": "The queue was empty again."
+   },
+   {
+    "type": "self",
+    "prompt": "Name one file in /etc/cron.daily and say what it does.",
+    "expected": "For example logrotate, which rotates and compresses log files once a day.",
+    "explanation": "Any file read with less and described counts."
+   }
+  ],
+  "Part 4: Compress one file two ways": [
+   {
+    "type": "fill",
+    "prompt": "What saving did gzip -l report for portal-02.log?",
+    "accepted": [
+     "93.7%",
+     "93.7"
+    ],
+    "explanation": "51,097 bytes from 808,894; xz reached 8,440 bytes."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which compressor won on this file?",
+    "options": [
+     "They tied",
+     "bzip2",
+     "xz",
+     "gzip"
+    ],
+    "answer": 2,
+    "explanation": "xz's ratio was 0.010 of the original size."
+   }
+  ],
+  "Part 5: Check a pin by hand": [
+   {
+    "type": "choice",
+    "prompt": "Which two of the three hashes matched each other?",
+    "options": [
+     "src/logcount and the tag now",
+     "src/logcount and src/again",
+     "All three",
+     "src/again and the tag now"
+    ],
+    "answer": 3,
+    "explanation": "The tag moved to ab29bed; only src/logcount still holds the reviewed e01c75b."
+   },
+   {
+    "type": "self",
+    "prompt": "Write your change-record line.",
+    "expected": "logcount v1.0 tag moved from e01c75b to ab29bed (one line added); not approved until reviewed; installs stay pinned to e01c75b.",
+    "explanation": "Name the old and new hash and the decision."
+   }
+  ]
+ }
+}

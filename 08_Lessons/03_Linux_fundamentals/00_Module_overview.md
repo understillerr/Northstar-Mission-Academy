@@ -10,6 +10,8 @@ Part: Foundations · Level: Beginner
 4. [Lesson 3.4: Processes and services](03-04_linux-services.md)
 5. [Lesson 3.5: Linux logging and auditing](03-05_linux-logging.md)
 6. [Lesson 3.6: Hardening Linux](03-06_linux-hardening.md)
+7. [Lesson 3.7: Shell environment, scheduling and archives](03-07_linux-ops.md)
+8. [Lesson 3.8: Storage, kernel, network and services](03-08_linux-system.md)
 
 ## Mission 3
 

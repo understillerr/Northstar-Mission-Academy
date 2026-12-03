@@ -1,0 +1,228 @@
+{
+ "lesson": "linux-system",
+ "sections": {
+  "Devices, storage and the kernel": [
+   {
+    "type": "choice",
+    "prompt": "ls -l shows brw-rw---- 1 root disk 8, 16 /dev/sdb. What do 8 and 16 mean?",
+    "options": [
+     "The major and minor device numbers",
+     "The owner and group IDs",
+     "The size in kilobytes and blocks",
+     "The partition and sector numbers"
+    ],
+    "answer": 0,
+    "explanation": "The b marks a block device; 8 picks the driver and 16 the device."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why should you never run e2fsck -y on a mounted root filesystem?",
+    "options": [
+     "It deletes lost+found on mounted disks",
+     "The manual says it isn't safe when mounted",
+     "It needs a network connection to run",
+     "It only works on disk image files"
+    ],
+    "answer": 1,
+    "explanation": "Unmount first, or check an image or from a rescue system."
+   },
+   {
+    "type": "choice",
+    "prompt": "A script runs sysctl -w as an ordinary user and checks for exit status 0. Why isn't that enough?",
+    "options": [
+     "sysctl has no exit status",
+     "Exit 0 means the key doesn't exist",
+     "sysctl -w printed the value and an error but still exited 0",
+     "sysctl -w always takes effect after reboot only"
+    ],
+    "answer": 2,
+    "explanation": "In the lesson's run the value stayed 0; read it back with sysctl or /proc/sys."
+   },
+   {
+    "type": "fill",
+    "prompt": "What does modprobe's -n option do?",
+    "accepted": [
+     "dry run",
+     "a dry run",
+     "everything except the actual load"
+    ],
+    "explanation": "With -v it shows the insmod command it would run, without loading anything."
+   }
+  ],
+  "Network settings from the shell": [
+   {
+    "type": "choice",
+    "prompt": "eth0's MAC differs from the asset register. Which is NOT a likely explanation?",
+    "options": [
+     "The network card or VM was replaced",
+     "Someone set it with ip link set eth0 address",
+     "The VM was rebuilt with a new MAC",
+     "DNS returned a different address"
+    ],
+    "answer": 3,
+    "explanation": "MAC addresses are set on the interface; DNS has nothing to do with them."
+   },
+   {
+    "type": "choice",
+    "prompt": "getent hosts portal.northstar.lab gives 203.0.113.66 but DNS gives the real address. Where do you look first?",
+    "options": [
+     "/etc/resolv.conf, the DNS server list",
+     "/etc/hosts, checked before DNS",
+     "The Apache access log for the portal",
+     "/etc/sysctl.d/, the kernel settings"
+    ],
+    "answer": 1,
+    "explanation": "hosts: files dns means the static file answers before any DNS server is asked."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why practise interface changes in unshare -r -n rather than on eth0?",
+    "options": [
+     "Namespaces don't use the kernel at all",
+     "unshare makes interface changes faster",
+     "Its own interfaces, so you can't get cut off",
+     "eth0 can never be changed while running"
+    ],
+    "answer": 2,
+    "explanation": "Only the module the dummy interface needed was loaded machine-wide."
+   },
+   {
+    "type": "fill",
+    "prompt": "How many name servers does resolv.conf's manual say are used, at most?",
+    "accepted": [
+     "3",
+     "three"
+    ],
+    "explanation": "Up to three, asked in the order listed."
+   }
+  ],
+  "Serving a page with Apache and querying MariaDB": [
+   {
+    "type": "choice",
+    "prompt": "Apache's config says Listen 8721 instead of Listen 127.0.0.1:8721. What changes?",
+    "options": [
+     "It only accepts HTTPS on that port",
+     "Nothing changes; 127.0.0.1 is the default",
+     "Apache refuses to start without an address",
+     "It listens on every interface"
+    ],
+    "answer": 3,
+    "explanation": "ss -ltn would show *:8721 or 0.0.0.0:8721 instead of 127.0.0.1:8721."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why keep the report account's password in an option file with mode 600?",
+    "options": [
+     "Command lines are visible to other users",
+     "Option files encrypt the password",
+     "MariaDB rejects passwords typed with -p",
+     "Mode 600 makes the server respond faster"
+    ],
+    "answer": 0,
+    "explanation": "MariaDB's documentation calls a command-line password insecure."
+   },
+   {
+    "type": "choice",
+    "prompt": "report got ERROR 1142 on INSERT. What does that mean?",
+    "options": [
+     "The SELECT-only grant worked as intended",
+     "The table is corrupt",
+     "The server is down",
+     "The password was wrong"
+    ],
+    "answer": 0,
+    "explanation": "Least privilege doing its job."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which authentication plugin let root sign in without a password over the socket?",
+    "accepted": [
+     "unix_socket",
+     "unix socket"
+    ],
+    "explanation": "It matches the operating-system account name to the MariaDB account name."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Read your own storage picture": [
+   {
+    "type": "self",
+    "prompt": "Which mounts carried noexec, and what's missing?",
+    "expected": "Kernel filesystems such as /proc and /sys, /dev/pts, /run/lock and /run/user; /tmp and /dev/shm had no noexec.",
+    "explanation": "Lesson 2.5 recommends noexec where anyone can write."
+   }
+  ],
+  "Part 2: Kernel state in four numbers": [
+   {
+    "type": "fill",
+    "prompt": "What value did kernel.tainted show in the lesson's run?",
+    "accepted": [
+     "0",
+     "zero"
+    ],
+    "explanation": "0 means the kernel hasn't flagged itself as untrusted."
+   },
+   {
+    "type": "self",
+    "prompt": "Judge each of the four values for a server that isn't a router.",
+    "expected": "tainted 0 good; modules_disabled 0 normal; ip_forward 0 right; randomize_va_space 2 full randomization.",
+    "explanation": "One line per value."
+   }
+  ],
+  "Part 3: One line in a hosts file": [
+   {
+    "type": "fill",
+    "prompt": "What exit status did getent give when the name didn't resolve?",
+    "accepted": [
+     "2",
+     "exit status 2"
+    ],
+    "explanation": "getent exits 2 when it finds nothing."
+   },
+   {
+    "type": "choice",
+    "prompt": "Where did the name resolve to 203.0.113.66?",
+    "options": [
+     "Only in DNS, for every machine",
+     "Only inside the namespace",
+     "Everywhere on the machine",
+     "Nowhere; getent failed every time"
+    ],
+    "answer": 1,
+    "explanation": "The bind mount over /etc/hosts was private to the mount namespace."
+   }
+  ],
+  "Part 4: Read the services' traces": [
+   {
+    "type": "fill",
+    "prompt": "Which source had the failed logins?",
+    "accepted": [
+     "203.0.113.45",
+     "203.0.113.45 (2)"
+    ],
+    "explanation": "Two failures against admin."
+   },
+   {
+    "type": "choice",
+    "prompt": "How many 404 lines were in the access log?",
+    "options": [
+     "3",
+     "0",
+     "1",
+     "2"
+    ],
+    "answer": 2,
+    "explanation": "The one request for /missing."
+   }
+  ],
+  "Part 5: The root-only steps": [
+   {
+    "type": "self",
+    "prompt": "Record each result from the lab guest.",
+    "expected": "A loop device on /mnt/evidence with ro, nosuid, nodev, noexec; the note printed; dummy listed after loading and count 0 after removing; forwarding 0.",
+    "explanation": "No output is claimed for this part; check against Expected."
+   }
+  ]
+ }
+}

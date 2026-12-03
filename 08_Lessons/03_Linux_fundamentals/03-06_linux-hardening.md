@@ -603,4 +603,4 @@ Previous: [Linux logging and auditing](03-05_linux-logging.md) (Lesson 3.5)
 
 [Module 3 overview](00_Module_overview.md)
 
-Next: [Mission 3](99_Mission.md)
+Next: [Shell environment, scheduling and archives](03-07_linux-ops.md) (Lesson 3.7)
