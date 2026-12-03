@@ -49,6 +49,28 @@
     ],
     "answer": 3,
     "explanation": "-p err shows levels 0 to 3, so every line it counts is also counted by -p warning."
+   },
+   {
+    "type": "choice",
+    "prompt": "A server's journal starts three days later than you expected. What should you check before calling it tampering?",
+    "options": [
+     "Whether rsyslog is installed",
+     "Whether the clock uses UTC",
+     "Its size and file limits, and auth.log for a vacuum",
+     "Whether journald is running now"
+    ],
+    "answer": 2,
+    "explanation": "journald deletes old files itself when it reaches its size limits or its default of 100 files. A vacuum someone ran with sudo shows in auth.log."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which journalctl option deletes archived journal files until only a given number are left? (the option name)",
+    "accepted": [
+     "--vacuum-files",
+     "--vacuum-files=",
+     "journalctl --vacuum-files"
+    ],
+    "explanation": "--vacuum-time= and --vacuum-size= delete by age and by total size; --vacuum-files= by count. Practice on copies with --directory."
    }
   ],
   "Auditing with auditd": [
@@ -97,6 +119,30 @@
     ],
     "answer": 0,
     "explanation": "auid in SYSCALL is the person who logged in; exe is the program and name in PATH is the file."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which audit record type shows that someone deleted audit rules?",
+    "options": [
+     "SYSCALL",
+     "DAEMON_END",
+     "PATH",
+     "CONFIG_CHANGE"
+    ],
+    "answer": 3,
+    "explanation": "Rule changes and switching auditing on or off write CONFIG_CHANGE; its op field names the change and auid shows who logged in."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does ending the audit rules with -e 2 do?",
+    "options": [
+     "Turns auditing off until a reboot",
+     "Locks the audit configuration until a reboot",
+     "Rotates the audit log twice a day",
+     "Keeps two old audit log files"
+    ],
+    "answer": 1,
+    "explanation": "Any later attempt to change the configuration is audited and denied; only a reboot unlocks it, and the reboot shows in the boot list."
    }
   ]
  },

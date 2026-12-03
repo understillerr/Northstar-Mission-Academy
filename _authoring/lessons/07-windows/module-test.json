@@ -270,6 +270,19 @@
       "answer": 0,
       "explanation": "You manage the server remotely instead.",
       "lesson": "windows-baselines"
+    },
+    {
+      "type": "choice",
+      "prompt": "A System log event 104 says the Application log was cleared. Which field tells you who did it?",
+      "options": [
+        "Channel",
+        "BackupPath",
+        "SubjectUserName",
+        "TimeCreated"
+      ],
+      "answer": 2,
+      "explanation": "SubjectUserName and SubjectDomainName name the account; Channel names the log that was cleared.",
+      "lesson": "windows-logging"
     }
   ]
 }

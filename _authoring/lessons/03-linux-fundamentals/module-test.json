@@ -231,6 +231,19 @@
    ],
    "explanation": "It can't be set back to 0.",
    "lesson": "linux-system"
+  },
+  {
+   "type": "choice",
+   "prompt": "auditd stopped, but no DAEMON_END record was written. What most likely happened?",
+   "options": [
+    "It was stopped with systemctl",
+    "Auditing was locked with -e 2",
+    "It was killed outright, for example with kill -9",
+    "The audit log was rotated"
+   ],
+   "answer": 2,
+   "explanation": "A normal stop makes auditd write a shutdown event before it exits; a process killed outright gets no chance, so you see only a gap.",
+   "lesson": "linux-logging"
   }
  ]
 }

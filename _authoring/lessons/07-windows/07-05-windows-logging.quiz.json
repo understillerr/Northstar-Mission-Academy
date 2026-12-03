@@ -96,6 +96,27 @@
           "type 3"
         ],
         "explanation": "Type 2 is Interactive and type 5 is Service."
+      },
+      {
+        "type": "choice",
+        "prompt": "An intruder clears the Security log. Which event records it, and where?",
+        "options": [
+          "104, in the Application log",
+          "1102, in the freshly emptied Security log",
+          "4726, in the Security log",
+          "7045, in the System log"
+        ],
+        "answer": 1,
+        "explanation": "1102 is written into the Security log after it is cleared, with the account, domain and logon ID of whoever cleared it."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which event ID does the System log get when a log other than Security, such as Application, is cleared?",
+        "accepted": [
+          "104",
+          "event 104"
+        ],
+        "explanation": "104 from Microsoft-Windows-Eventlog names the cleared log in its Channel field and the account that cleared it."
       }
     ],
     "PowerShell logging and Sysmon": [

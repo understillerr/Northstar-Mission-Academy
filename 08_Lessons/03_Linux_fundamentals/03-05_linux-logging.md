@@ -1,6 +1,6 @@
 # Lesson 3.5: Linux logging and auditing
 
-Module 3: Linux fundamentals · about 85 minutes · status: published · facts checked 2026-10-29
+Module 3: Linux fundamentals · about 95 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -24,9 +24,9 @@ This lesson uses skills from earlier lessons:
 
 - Name the main Linux log locations and explain what the authentication log records.
 - Answer "who logged in, and when?" from an authentication log using `grep` and `awk`.
-- Query the systemd journal by service, time and priority with `journalctl`.
+- Query the systemd journal by service, time and priority with `journalctl`, and spot signs that it was cut short.
 - Explain what the Linux audit system records that ordinary logs don't, and write a simple watch rule.
-- Find audit events by search key with `ausearch`.
+- Find audit events by search key with `ausearch`, including the records left when someone changes or stops auditing.
 
 ## Linux logs and the journal
 
@@ -258,6 +258,82 @@ The account used for this lesson is in `adm`, so it read all 50. An account outs
 
 **How far back the journal goes.** Two settings decide this, and both are in the `journald.conf` manual. The first is where the journal is stored. On Ubuntu 24.04 the default is `auto`: if the folder `/var/log/journal` exists, entries are kept on disk there and survive a reboot. If it doesn't, they are kept only in memory, under `/run/log/journal`, and a reboot erases them. The second is size. By default the journal may fill up to 10% of the filesystem it's on, and never more than 4 GB. Once it's full, old entries are removed to make room. So before you tell anyone "the journal shows nothing for that night," check that the journal reaches back that far: plain `journalctl` starts with the oldest entry it still holds.
 
+### When the journal itself is the target
+
+The settings that trim the journal for housekeeping can also destroy evidence. According to the `journalctl` manual, `--rotate` closes the files being written and starts new ones, and **vacuuming** deletes archived files: `--vacuum-time=` removes files older than a time span, `--vacuum-size=` removes the oldest until the rest fit a size, and `--vacuum-files=` keeps only a number of files. Run as root together with `--rotate`, a vacuum can take everything written so far. An intruder can also run `systemctl stop rsyslog`, so the text logs under `/var/log` stop growing while they work.
+
+Practice on copies, never on a real journal. `--directory` makes `journalctl` read one folder instead of the system journal:
+
+**Linux**
+
+```bash
+# Go to your home folder
+cd ~
+# Make a scratch folder for copies of journal files, and go into it
+mkdir -p journal-copy && cd journal-copy
+# Copy the three oldest archived journal files you can read (ls -tr lists oldest first)
+cp $(ls -tr /var/log/journal/*/*@*.journal* | head -3) .
+# Count the copies
+ls | wc -l
+# Print the timestamp of the oldest entry in the copies (--directory: read only this folder)
+journalctl --directory=. -o short-iso --no-pager | head -1 | cut -d' ' -f1
+# Delete every archived file in this folder except the newest one (2>&1 shows its report)
+journalctl --directory=. --vacuum-files=1 2>&1
+# Count the files again
+ls | wc -l
+# Print the oldest timestamp again
+journalctl --directory=. -o short-iso --no-pager | head -1 | cut -d' ' -f1
+```
+
+Output:
+
+```text
+3
+2026-12-02T16:26:28-07:00
+Deleted archived journal ./user-1000@3dfd0512774746aeb25928cd7390f51d-00000000001017c5-000661aef8e64587.journal (3.5M).
+Deleted archived journal ./system@3dfd0512774746aeb25928cd7390f51d-00000000001017e7-000661aefa62d85f.journal (3.5M).
+Vacuuming done, freed 7.1M of archived journals from ..
+1
+2026-12-02T16:27:24-07:00
+```
+
+Your file names, times and sizes will differ. The vacuum deleted two of the three copies, and the oldest entry moved forward. On a real server that's the trace: the journal starts later than it should. But the journal also deletes old files by itself. The `journald.conf` manual sets a default limit of 100 journal files as well as the size limits above, and the WSL2 machine used for this lesson rotated so often that its journal began on the day of the run. A late start alone proves nothing; look for who ran a vacuum, which `sudo` records in `auth.log` like any other command.
+
+Stops leave traces too. When `systemd` stops a service it writes a `Stopped` line, and `systemd-journald` writes `Journal started` each time it starts. This block prints the oldest boots the journal still holds, then the latest shutdowns, `rsyslog` stops and journal starts, without the machine name:
+
+**Linux**
+
+```bash
+# Go to your home folder
+cd ~
+# Print the oldest boots the system journal still holds (a header and three boots)
+journalctl --list-boots --no-pager | head -4
+# Print the last 9 shutdowns, rsyslog stops and journal starts; cut drops field 2, the machine name
+journalctl -u rsyslog -u systemd-logind -u systemd-journald -o short-iso --no-pager | grep -E 'powering down|Stopped rsyslog|Journal started' | cut -d' ' -f1,3- | tail -9
+```
+
+Output:
+
+```text
+IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY
+ -4 d396bde630ed43b6888b27034da2e727 Wed 2026-12-02 16:26:28 MST Wed 2026-12-02 16:28:34 MST
+ -3 8bdceef982c64b858b3adf75ad30051d Wed 2026-12-02 16:37:06 MST Wed 2026-12-02 16:41:16 MST
+ -2 07ef1ad6e72345d585771c6580d165b7 Wed 2026-12-02 16:44:37 MST Wed 2026-12-02 19:08:07 MST
+2026-12-02T19:17:01-07:00 systemd-logind[194]: System is powering down.
+2026-12-02T19:17:01-07:00 systemd[1]: Stopped rsyslog.service - System Logging Service.
+2026-12-02T19:18:56-07:00 systemd-journald[59]: Journal started
+2026-12-02T19:19:16-07:00 systemd-logind[195]: System is powering down.
+2026-12-02T19:19:16-07:00 systemd[1]: Stopped rsyslog.service - System Logging Service.
+2026-12-02T19:19:36-07:00 systemd-journald[59]: Journal started
+2026-12-02T19:20:01-07:00 systemd-logind[201]: System is powering down.
+2026-12-02T19:20:01-07:00 systemd[1]: Stopped rsyslog.service - System Logging Service.
+2026-12-02T19:20:32-07:00 systemd-journald[59]: Journal started
+```
+
+Your times will differ. Here every `Stopped rsyslog` comes in the same second as `System is powering down`, and a `Journal started` follows: ordinary shutdowns. A stop with no shutdown around it, at a time nobody planned a change, is the one to explain.
+
+Two defenses don't depend on the server's own disk. Copy logs to another machine as they're written, so deleting the local copy doesn't delete the evidence; [What to log and why](../14_Logging_SIEM_and_security_operations/14-01_log-sources.md) (Lesson 14.1) covers this. And consider **Forward Secure Sealing**: after `journalctl --setup-keys`, journald seals its persistent files, and `journalctl --verify` with the verification key, kept off the server, shows whether they were altered. Sealing detects changes; it doesn't stop deletion.
+
 ### Check your understanding
 
 1. A colleague copies `awk '{print $1, $2, $3, $9, $11, $7}'` from the worked example and runs it on the `Accepted` lines of a current Ubuntu server's authentication log. The account names don't appear. Which file is that, what about it explains the result, and which fields hold the account, address and method there?
@@ -355,6 +431,34 @@ Then load them with `sudo augenrules --load`.
 **Step 5: Clean up.** Remove the test account with `sudo deluser testuser`. If you added the rules only for practice, delete them with `sudo auditctl -D -k identity` and remove the rules file.
 
 This rule doesn't stop anyone from adding an account. Auditing is a detective control: it creates the evidence an analyst needs to answer, later and with confidence, "who changed the account files, and when?"
+
+### When the audit system is the target
+
+An intruder with root can blind the audit system too: delete the rules with `auditctl -D`, switch auditing off with `auditctl -e 0`, stop `auditd`, or edit `auditd.conf` so old logs are removed sooner. Look for these records:
+
+- Changing rules or switching auditing on or off writes a `type=CONFIG_CHANGE` record, which Red Hat's table of record types describes as "Triggered when the Audit system configuration is modified." Its `op` field names the change, such as `remove_rule`, and its `auid` shows who logged in to make it.
+- According to its manual, `auditd` writes a shutdown event before it exits when stopped normally; that record's type is `DAEMON_END`. Killed outright with `kill -9`, it gets no chance, so look for a gap instead.
+- An edit to `auditd.conf` is recorded only if a rule watches the file.
+
+Two rules close those gaps. Watch the audit configuration itself, and end your rules with `-e 2`. The `auditctl` manual says that locks the configuration: any attempt to change it "will be audited and denied", and only a reboot unlocks it, which then shows in the boot list. In your lab VM (these need `sudo` and change the running rules, so they weren't run for this lesson):
+
+**Linux**
+
+```
+# Watch the audit configuration folder for writes and attribute changes
+sudo auditctl -w /etc/audit/ -p wa -k auditconfig
+# List today's audit configuration changes and audit daemon stops, with names instead of numbers
+sudo ausearch -m CONFIG_CHANGE,DAEMON_END -i -ts today
+# Remove the practice rule
+sudo auditctl -D -k auditconfig
+```
+
+Adding a rule is itself a configuration change, so the search should show your first command, just as the identity search above showed the `auditctl` commands that added those rules. To make both protections permanent, end a file in `/etc/audit/rules.d/` with:
+
+```text
+-w /etc/audit/ -p wa -k auditconfig
+-e 2
+```
 
 ### What logs can't tell you
 
@@ -561,6 +665,7 @@ type=SYSCALL msg=audit(11/12/2026 17:54:01.008:236) : arch=x86_64 syscall=openat
 - On Ubuntu, `/var/log/auth.log` records SSH logins, `sudo` use and PAM activity; it's the first stop for "who logged in, and when?"
 - `grep`, `awk`, `sort` and `uniq -c` turn thousands of lines into counts and lists you can reason about.
 - `journalctl` filters by service, time, priority and boot; reading the system journal requires privilege.
+- Vacuuming, rotation and stopped services can cut logs short: check where the journal starts, `Stopped` lines outside a shutdown, and `CONFIG_CHANGE` or `DAEMON_END` audit records.
 - The audit system records kernel-level events, such as file changes, that ordinary logs miss; rules use search keys, and `ausearch` finds them.
 - Logs show what accounts did, not who the person was; they carry time zone gaps, rotate away, and can be altered by anyone with root.
 
@@ -571,6 +676,8 @@ type=SYSCALL msg=audit(11/12/2026 17:54:01.008:236) : arch=x86_64 syscall=openat
 - **Systemd journal:** The structured, indexed log store collected by `systemd-journald`.
 - **journalctl:** The command-line tool for querying the systemd journal.
 - **Log rotation:** The routine renaming, compressing and eventual deletion of old log files.
+- **Vacuuming:** Deleting archived journal files by age, total size or number, with `journalctl --vacuum-time=`, `--vacuum-size=` or `--vacuum-files=`.
+- **Forward Secure Sealing:** A journald feature that seals persistent journal files so `journalctl --verify` with a verification key kept elsewhere can show whether they were altered.
 - **RFC 3339 timestamp:** A single-field date and time with its offset from UTC, such as `2026-10-28T02:33:52.418207-05:00`; current Ubuntu text logs start each line with one.
 - **Audit system:** The Linux kernel feature that records events matching rules you set.
 - **auditd:** The audit daemon, which writes audit events to the audit log.
@@ -633,6 +740,10 @@ Sources and facts checked as of October 29, 2026, except where a line gives a la
 - Ubuntu foundations-bugs list, [Bug 2084854: last and lastb missing in 24.10](https://lists.snapcraft.io/archives/foundations-bugs/2024-November/527384.html) (the old commands are gone from Ubuntu 24.10; wtmpdb and lastlog2 replace `last` and `lastlog`), accessed November 12, 2026.
 - Debian, [Release notes for Debian 12, issues to be aware of](https://www.debian.org/releases/bookworm/amd64/release-notes/ch-information.en.html), section 5.1.7 "Changes to system logging" (rsyslog no longer installed by default), accessed November 12, 2026.
 - OpenSSH source, [auth.c](https://github.com/openssh/openssh-portable/blob/master/auth.c) (the format of the Accepted and Failed log lines, with optional detail after `ssh2`), accessed November 12, 2026.
+- Ubuntu manuals for 24.04, [journalctl(1)](https://manpages.ubuntu.com/manpages/noble/en/man1/journalctl.1.html) (`--rotate`, the three `--vacuum` options, `--directory`, `--list-boots`, `--setup-keys`, `--verify`) and journald.conf(5) above (`SystemMaxFiles=` defaults to 100; `Seal=`), read from systemd 255 on the lab machine, accessed December 2, 2026.
+- Ubuntu manuals for 24.04, [auditd(8)](https://manpages.ubuntu.com/manpages/noble/en/man8/auditd.8.html) (on SIGTERM, a shutdown audit event before exiting) and auditctl(8) above (`-e 0` and `-e 2`: a locked configuration changes only after a reboot), audit 3.1.2, accessed December 2, 2026.
+- Red Hat, [Audit Record Types](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/6/html/security_guide/sec-audit_record_types) (CONFIG_CHANGE, DAEMON_END), accessed December 2, 2026.
+- Steve Grubb, linux-audit list, [Config_change events](https://listman.redhat.com/archives/linux-audit/2020-January/015925.html) (CONFIG_CHANGE records carry `op` and `auid`; tying them to a person), accessed December 2, 2026.
 - NIST, [SP 800-92, Guide to Computer Security Log Management](https://csrc.nist.gov/pubs/sp/800/92/final) (September 2006). A revision, SP 800-92 Rev. 1 (Cybersecurity Log Management Planning Guide), has been in draft since October 2023.
 
 ---

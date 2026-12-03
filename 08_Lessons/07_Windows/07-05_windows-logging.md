@@ -1,6 +1,6 @@
 # Lesson 7.5: Windows logging and Sysmon
 
-Module 7: Windows · about 120 minutes · status: published · facts checked 2026-10-30
+Module 7: Windows · about 130 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -26,7 +26,7 @@ You need a Windows 11 PC or a Windows 11 VM; Sysmon's download page lists Window
 
 - Name the main Windows event logs and query them with `Get-WinEvent`.
 - Read and change the audit policy with `auditpol`, backing it up first and restoring it afterward.
-- Interpret events 4624, 4625, 4688, 4720, 4732, 4726 and 7045, including logon types and failure codes.
+- Interpret events 4624, 4625, 4688, 4720, 4732, 4726, 7045, 1102 and 104, including logon types and failure codes.
 - Explain what PowerShell script block logging records, and why that is both useful and risky.
 - Install Sysmon safely, write and test an include-only configuration, and read its process-creation events.
 
@@ -171,7 +171,7 @@ The finding for the IT lead: account changes and logons are covered, process act
 
 ### The problem
 
-The Security log on the test machine held 33,895 records. You can't read them all, so you need to know which few event IDs answer the questions investigators ask most: who logged on, who failed to, who created or changed accounts, what ran, and what was installed. The six IDs below, plus two companions, cover a large share of everyday Windows investigations.
+The Security log on the test machine held 33,895 records. You can't read them all, so you need to know which few event IDs answer the questions investigators ask most: who logged on, who failed to, who created or changed accounts, what ran, and what was installed. The six IDs below, plus four companions, cover a large share of everyday Windows investigations.
 
 ### The events and what they mean
 
@@ -185,6 +185,8 @@ The Security log on the test machine held 33,895 records. You can't read them al
 | 4726 | Security | A user account was deleted |
 | 7045 | System | A service was installed |
 | 4104 | PowerShell/Operational | A PowerShell script block was recorded (next section) |
+| 1102 | Security | The Security log was cleared |
+| 104 | System | Another log was cleared |
 
 You find events by filtering on the log, the ID and a start time. The lab saved its start time in `$start = Get-Date` before generating events, then counted the failed logons:
 
@@ -361,6 +363,65 @@ Service Account:  LocalSystem
 ```
 
 Two details matter. The event names the service by its *display name*, "Northstar lab test service", not its short name `NSLabTestSvc`, so a search for the short name misses it (the lab's own first search did exactly that). And **Service Account: LocalSystem** means the service would run with the highest privileges on the machine. A new service that runs `cmd.exe` as LocalSystem is exactly what attackers install for persistence, so 7045 is one of the first events defenders alert on. The Security log has a matching event, 4697 "A service was installed in the system", but only when the Security System Extension audit subcategory is turned on.
+
+### Cleared logs: 1102 and 104
+
+Attackers clear event logs to hide what they did. MITRE ATT&CK lists this as technique T1685.005, Clear Windows Event Logs, and names `wevtutil cl` (clear-log), PowerShell and Event Viewer as ways to do it, all needing administrator rights. Clearing removes the records but announces itself. The Eventlog provider's own list of events, read on the course's test PC with `Get-WinEvent -ListProvider Microsoft-Windows-Eventlog`, defines three that matter:
+
+- **1102** in the Security log, "The audit log was cleared.", written into the freshly emptied Security log with a Subject: the security ID, account name, domain and logon ID of whoever cleared it.
+- **104** in the System log, "The %3 log file was cleared.", for any other log, where %3 is the log's name (its `Channel` field), with the account that cleared it.
+- **1100** in the Security log, "The event logging service has shut down."
+
+You can make a 104 without touching a real log. In a **Run as administrator** window of Windows PowerShell 5.1 (`New-EventLog`, `Write-EventLog` and `Remove-EventLog` aren't in PowerShell 7), this block makes a lab-only log, clears it, reads the 104 and deletes the lab log:
+
+**Windows PowerShell**
+
+```powershell
+# Create a lab-only log called NorthstarLab, with NorthstarTest as the source allowed to write to it
+New-EventLog -LogName NorthstarLab -Source NorthstarTest
+# Write one test event to it
+Write-EventLog -LogName NorthstarLab -Source NorthstarTest -EventId 1 -EntryType Information -Message "Northstar lab event before clearing"
+# Count the lab log's records
+(Get-WinEvent -ListLog NorthstarLab).RecordCount
+# Remember the time, so the search below starts here
+$t = Get-Date
+# Clear the lab log the way attackers clear real ones (cl = clear-log)
+wevtutil cl NorthstarLab
+# Count the lab log's records again
+(Get-WinEvent -ListLog NorthstarLab).RecordCount
+# Find the event the clearing left in the System log
+$e = Get-WinEvent -FilterHashtable @{LogName="System"; Id=104; StartTime=$t}
+# Print when it was written, by which provider, and its message
+$e | Format-List TimeCreated, Id, ProviderName, Message
+# Print the fields stored with it: who cleared which log
+([xml]$e.ToXml()).Event.UserData.LogFileCleared | Format-List
+# Delete the lab log and its source
+Remove-EventLog -LogName NorthstarLab
+```
+
+Output on the test PC (December 2, 2026; blank lines trimmed, names replaced):
+
+```text
+1
+0
+
+TimeCreated  : 12/2/2026 8:00:37 PM
+Id           : 104
+ProviderName : Microsoft-Windows-Eventlog
+Message      : The NorthstarLab log file was cleared.
+
+xmlns                 : http://manifests.microsoft.com/win/2004/08/windows/eventlog
+SubjectUserName       : learner
+SubjectDomainName     : NSLAB-PC
+Channel               : NorthstarLab
+BackupPath            :
+ClientProcessId       : 22640
+ClientProcessStartKey : 245727654668411190
+```
+
+The record count fell from 1 to 0, so the event itself is gone. The 104 says which log was cleared, by which account, and `ClientProcessId` is the process that asked, which you can match to a 4688 if process auditing is on. A second 104 followed a tenth of a second later with a different process ID, when `Remove-EventLog` deleted the log: deleting a log leaves the same event as clearing it.
+
+Two cautions. A clearing event isn't proof of an attack; administrators clear logs too. Microsoft's 1102 page says you typically shouldn't see the event and recommends finding out why it happened. And once the Security log is cleared, the 4624 that showed how the clearer logged on is gone with everything else, leaving only the 1102's logon ID, unless events were already forwarded to a collector, a defense MITRE also lists.
 
 ### Worked example: the mystery account's story
 
@@ -778,6 +839,7 @@ unrelated command
 - The audit policy decides what reaches the Security log. Process creation wasn't audited by default on this Windows 11 Pro machine; `auditpol /backup` before any change, `/restore` after.
 - 4624 and 4625 record logons with a logon type and, for failures, status codes; 4720, 4732 and 4726 tell an account's life story; 4688 records processes, with command lines only if enabled; 7045 records service installs.
 - The logon ID ties events from one session together, across both the Security log and Sysmon.
+- Clearing a log leaves 1102 (Security) or 104 (System), naming the account; only forwarded copies keep what was cleared.
 - Script block logging (4104) records whole PowerShell scripts, which catches attackers and also captures secrets.
 - Sysmon adds hashes, process GUIDs, original file names and parent command lines. Verify its signature, start with include rules, and test that it records what it should and skips what it shouldn't.
 
@@ -834,7 +896,9 @@ Sources and facts checked as of October 30, 2026, except where a line gives a la
 - Microsoft Learn, [4688(S): A new process has been created](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4688): command-line policy, token elevation types, mandatory labels, accessed October 30, 2026.
 - Microsoft Learn, [4720(S): A user account was created](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4720): UAC value and monitoring, accessed October 30, 2026.
 - Microsoft Learn, [ADMX_AuditSettings Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-auditsettings): "Include command line in process creation events", its registry key and the value ProcessCreationIncludeCmdLine_Enabled, and the warning that command lines can contain passwords, accessed November 12, 2026.
-- Microsoft Learn, [1102(S): The audit log was cleared](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-1102), accessed October 30, 2026.
+- Microsoft Learn, [1102(S): The audit log was cleared](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-1102): the Subject fields and the advice to investigate why it happened, accessed October 30 and December 2, 2026.
+- Microsoft-Windows-Eventlog provider manifest, read on the course's Windows 11 Pro test PC (build 26300) with `Get-WinEvent -ListProvider Microsoft-Windows-Eventlog`, December 2, 2026: events 104 (System, "The %3 log file was cleared.", fields SubjectUserName, SubjectDomainName, Channel, BackupPath, ClientProcessId), 1100 and 1102 (Security). No current Microsoft Learn page covers event 104.
+- MITRE ATT&CK, [Clear Windows Event Logs (T1685.005)](https://attack.mitre.org/techniques/T1685/005/) (`wevtutil cl`, PowerShell, Event Viewer; mitigations including remote log storage), accessed December 2, 2026.
 - Microsoft Learn, [4697(S): A service was installed in the system](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4697): generated by the Audit Security System Extension subcategory, accessed November 12, 2026.
 - Microsoft Learn, [auditpol backup](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/auditpol-backup), accessed October 30, 2026.
 - Microsoft Support, [PowerShell 5.1: Invoke-WebRequest: Preventing script execution from web content](https://support.microsoft.com/help/5074596): the confirmation prompt added with the December 9, 2025 updates, which cancels on Enter, and -UseBasicParsing, accessed November 12, 2026.
