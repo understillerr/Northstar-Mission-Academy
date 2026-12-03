@@ -244,6 +244,19 @@
    "answer": 2,
    "explanation": "A normal stop makes auditd write a shutdown event before it exits; a process killed outright gets no chance, so you see only a gap.",
    "lesson": "linux-logging"
+  },
+  {
+   "type": "choice",
+   "prompt": "Which check would reveal a module hidden from lsmod but still present under /sys/module?",
+   "options": [
+    "A cross-view check comparing the two lists",
+    "Running rkhunter --propupd",
+    "A package hold on the kernel",
+    "Putting AppArmor in complain mode"
+   ],
+   "answer": 0,
+   "explanation": "Comparing two views of the same thing turns hiding from one of them into a visible difference.",
+   "lesson": "linux-hardening"
   }
  ]
 }

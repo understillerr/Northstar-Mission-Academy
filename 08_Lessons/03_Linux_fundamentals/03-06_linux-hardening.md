@@ -1,6 +1,6 @@
 # Lesson 3.6: Hardening Linux
 
-Module 3: Linux fundamentals · about 85 minutes · status: published · facts checked 2026-10-29
+Module 3: Linux fundamentals · about 115 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -8,7 +8,7 @@ Northstar Research runs its public research portal on a Linux server. One mornin
 
 What happens next depends on choices made months earlier. On a default, loosely configured server, the attacker can read anything that account can read: configuration files with database passwords, other users' uploads, maybe more. On a hardened server, the web server process is confined by a policy that lets it read web content and nothing else, it holds only the specific privileges it needs, and the flaw it was exploited through may have been patched weeks ago.
 
-**Hardening** means reducing a system's attack surface and limiting the damage when something does go wrong: turning off what isn't needed, confining what remains, and keeping it patched. A system's attack surface is everything an attacker could try to reach or misuse: each running service, each program waiting for network connections, each installed program and account. Less running means less to attack. You'll take a read-only look at what's switched on in Try it; the three concept sections cover confining and patching. This lesson covers three of the most important Linux hardening tools. None of them prevents every attack. Each one makes an attacker's foothold smaller, and that's often the difference between a contained incident and a breach.
+**Hardening** means reducing a system's attack surface and limiting the damage when something does go wrong: turning off what isn't needed, confining what remains, and keeping it patched. A system's attack surface is everything an attacker could try to reach or misuse: each running service, each program waiting for network connections, each installed program and account. Less running means less to attack. You'll take a read-only look at what's switched on in Try it; the first three concept sections cover confining and patching, and the fourth asks whether the kernel itself can still be trusted after an attacker may have had root. None of these controls prevents every attack. Each one makes an attacker's foothold smaller, and that's often the difference between a contained incident and a breach.
 
 ## Before you start
 
@@ -17,18 +17,19 @@ This lesson builds on the earlier lessons in this module, though it doesn't depe
 - [Users, groups and permissions](03-02_linux-permissions.md) (Lesson 3.2): Linux decides access by owner, group and other permissions, and root bypasses most checks.
 - [Software and package trust](03-03_linux-packages.md) (Lesson 3.3): software arrives through signed package repositories managed by apt.
 - [Processes and services](03-04_linux-services.md) (Lesson 3.4): long-running programs run as services under specific accounts.
+- [The kernel boundary](../02_How_computers_work/02-04_kernel-and-syscalls.md) (Lesson 2.4): programs ask the kernel for everything through system calls, and only the kernel touches the hardware.
 
 It also uses named snapshots from [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7) as a rollback tool.
 
-Run the commands in your WSL2 Ubuntu terminal from Module 1 or in your lab guest; they only read information. The outputs were captured in WSL2 Ubuntu 24.04, where, as you'll see, AppArmor isn't running. The listing of `/var/log/unattended-upgrades/` was captured there on November 12, 2026, and the lab guest steps in Try it were run the same day on an Ubuntu 24.04 Desktop guest in VirtualBox.
+Run the commands in your WSL2 Ubuntu terminal from Module 1 or in your lab guest; they only read information. The outputs were captured in WSL2 Ubuntu 24.04, where, as you'll see, AppArmor isn't running. The listing of `/var/log/unattended-upgrades/` was captured there on November 12, 2026, and the lab guest steps in Try it were run the same day on an Ubuntu 24.04 Desktop guest in VirtualBox. The last concept adds two rootkit scanners: installing and running them needs `sudo`, and their outputs come from a run as root in WSL2 on December 2, 2026.
 
 ## What you'll be able to do
 
 - Explain the difference between discretionary and mandatory access control, and what SELinux and AppArmor add.
 - Check whether AppArmor or SELinux is active on a Linux host and which mode it's in.
 - Explain how Linux capabilities split root's power, and read a file's capabilities with `getcap`.
-- Describe how Ubuntu applies security updates automatically and how to check what's waiting to be installed.
-- Plan an update with a rollback path, using snapshots and package holds.
+- Describe how Ubuntu applies security updates automatically, check what's waiting, and plan an update with a rollback path using snapshots and package holds.
+- Explain how a kernel rootkit hides, compare two kernel views of the loaded modules, check whether a kernel enforces module signatures, and run rkhunter and chkrootkit knowing what they can't see.
 
 ## Mandatory access control with SELinux and AppArmor
 
@@ -254,6 +255,8 @@ A **rollback** is a planned way to return a system to its state before a change.
 - **Package holds:** `apt-mark hold <package>` marks a package so apt won't automatically install, upgrade or remove it, and `apt-mark unhold` releases it. A **package hold** buys time when a known update breaks something, but every held package is a fix you're not receiving, so a hold needs an owner and an end date.
 - **Staged updates:** update a test system first, then production. You'll see staged deployment in detail in the vulnerability management module.
 
+Rollback has one limit: it undoes a change you made, but it doesn't make a compromised system trustworthy again. A snapshot taken after an attacker reached root carries their changes with it. After a rootkit, the answer is a rebuild from a known-good image, as [Malware types](../12_Threats_attacks_and_threat_modeling/12-05_malware-types.md) (Lesson 12.5) explains.
+
 ### Worked example: what's waiting on this server?
 
 Check the automatic update settings first:
@@ -346,6 +349,239 @@ If you get a listing, the log of each run is in that folder and you can read it 
 7. On a default Ubuntu system, why might a kernel security fix be installed but not yet protecting the machine?
 8. Your team holds a package because its update breaks the portal. What two things should be recorded with that hold, and why?
 
+## Kernel modules and rootkits
+
+### The problem
+
+Months after the incident, Northstar's network monitor shows the portal server sending traffic at night to an address nobody recognizes. On the server, `ps` shows no strange process, `ls` finds no strange file and `ss` lists no strange connection. Either the monitor is wrong or the server is lying about itself. A rootkit is malware built to make it lie: it hides an attacker by changing what the operating system reports. The earlier concepts limit what an attacker can reach. This one asks a harder question: after someone may have had root, how far can you trust the machine to describe itself, and what stops the worst kind of rootkit from loading at all?
+
+### How a kernel rootkit hides
+
+In [The kernel boundary](../02_How_computers_work/02-04_kernel-and-syscalls.md) (Lesson 2.4) you saw that programs can't list processes, read folders or open connections on their own. They ask the kernel with system calls. `ps`, `ls` and `ss` are only as honest as the answers they get back.
+
+A rootkit can lie at two levels. A user-level rootkit replaces programs, such as a doctored `ps`, or forces its own library into other programs. Those changes sit in files on disk, so checks against known-good files can catch them. A kernel-level rootkit usually arrives as a kernel module, a piece of code loaded into the running kernel. Module code runs with the kernel's full privilege, which MITRE ATT&CK calls the highest operating system privilege (Ring 0). From there it can use **hooking**: intercepting a system call or another kernel function so the rootkit's code runs first and can edit the answer before any program sees it. Every tool on the machine then gets the same edited answer, so `ps` agreeing with `ls` proves nothing.
+
+ATT&CK lists the usual features of malicious kernel modules on Linux: hiding the module itself, hiding chosen files, processes and network activity, and tampering with logs (technique T1547.006). Its Rootkit technique, T1014, describes the general method as intercepting and modifying operating system calls.
+
+Loading a module is a root-level act. The `init_module(2)` manual says a caller without the `CAP_SYS_MODULE` capability gets a permission error, so treat that capability like `cap_sys_admin` in the review from the previous concept. You'll work with modules in depth in [Storage, kernel, network and services](03-08_linux-system.md) (Lesson 3.8), which teaches `lsmod`, `modinfo`, `modprobe` and the kernel's taint flags. For now you need one fact: `lsmod` lists the loaded modules, and it needs no root.
+
+### Asking the kernel twice
+
+You can't make a compromised kernel honest, but you can ask it the same question two ways. A **cross-view check** compares two separate views of the same thing. If one view has been edited and the other hasn't, they disagree. chkrootkit, one of the two scanners below, does this for processes: its README says its `chkproc` helper checks whether `/proc` entries are hidden from `ps` and from the system call that reads folders.
+
+For modules, two views need no root. `lsmod` reads the kernel's module list in `/proc/modules`. `/sys/module` holds a folder for each loaded module, and the kernel's sysfs documentation says each loaded module's `initstate` file shows its state: live, coming or going.
+
+### Worked example: two views of the loaded modules
+
+**Linux**
+
+```bash
+# Make the lesson folder and, if that worked, move into it
+mkdir -p ~/linux-hardening && cd ~/linux-hardening
+# How many modules lsmod lists (tail -n +2 skips its header line)
+lsmod | tail -n +2 | wc -l
+# How many entries /sys/module holds
+ls /sys/module | wc -l
+# Loaded modules each have an initstate file: save their names, one per line, sorted
+ls -d /sys/module/*/initstate | cut -d / -f 4 | sort > sysfs-loaded.txt
+# Save the names lsmod prints (the first field of each line), sorted
+lsmod | tail -n +2 | awk '{print $1}' | sort > lsmod-loaded.txt
+# Compare the two lists: diff prints nothing when they match, and && then runs the echo
+diff lsmod-loaded.txt sysfs-loaded.txt && echo "lsmod and /sys/module agree"
+```
+
+Real output:
+
+```text
+17
+121
+lsmod and /sys/module agree
+```
+
+`/sys/module` has many more entries than `lsmod` because parts built into the kernel get a folder there too when they have settings to show. The kernel's parameter documentation, for example, points to `/sys/module/printk/parameters/` for a setting of the built-in `printk`. Only loaded modules have an `initstate` file, so keeping those names gives a second list of loaded modules, and here the two lists matched.
+
+**Linux**
+
+```bash
+# Go to the lesson folder
+cd ~/linux-hardening
+# One loaded module: its state, then its own taint letters (an empty line means none)
+cat /sys/module/kvm/initstate /sys/module/kvm/taint
+# A built-in part: settings and a version, but no initstate file
+ls /sys/module/tcp_cubic
+```
+
+Real output:
+
+```text
+live
+
+parameters
+uevent
+version
+```
+
+`kvm` is live and carries no taint letters. `tcp_cubic`, the CUBIC TCP code, is compiled into this kernel: it has settings and a version but no state file.
+
+What the comparison tells you:
+
+1. **A difference is a strong lead.** A module missing from one view and present in the other has been hidden from one of them. Write down both lists and investigate from outside the machine.
+2. **A match is not a clean bill.** A rootkit that hides from both views leaves them agreeing. The check catches careless hiding, not careful hiding.
+3. **A new name is a lead, not proof.** In the run for this lesson the count went from 12 to 17 while the scanners below ran. The five new modules all had names ending in `_diag`, and the kernel log showed `ss` querying sockets in the same minute. Harmless activity loads modules too. Save a list from a known-good day and explain every new name against it.
+
+### Signed modules and lockdown
+
+Detecting a kernel rootkit is hard, so the better control stops it loading. The kernel's module-signing documentation describes **module signature enforcement**. A kernel built with `CONFIG_MODULE_SIG` checks each module's signature as it loads. It then works in one of two modes:
+
+- **Permissive.** Unsigned modules, and modules signed with a key the kernel doesn't hold, still load. The kernel marks itself tainted and marks the module with the letter `E`. The `init_module(2)` manual agrees: without enforcement, an unsigned module "simply taints the kernel".
+- **Restrictive.** Only modules with a valid signature from a key the kernel holds can load; every other load fails. A kernel gets this mode when it's built with `CONFIG_MODULE_SIG_FORCE`, or when it's booted with `module.sig_enforce=1` on its command line.
+
+Signing proves who built a module, not that the module is harmless: anything signed with a key the kernel trusts passes. That's why an attacker who can't sign has to find another way in, and why the keys matter.
+
+**Kernel lockdown** goes further. The `kernel_lockdown(7)` manual describes it as a feature that blocks direct and indirect access to the running kernel's memory image. While it's in effect, only validly signed modules may load, and tools such as `/dev/mem` and kprobes are restricted. On an EFI x86 or arm64 machine it switches on automatically when the system boots with Secure Boot, the firmware check from [Boot and hardware trust](../02_How_computers_work/02-06_boot-trust.md) (Lesson 2.6). A kernel only has it if it was built with `CONFIG_SECURITY_LOCKDOWN_LSM`.
+
+### Worked example: does this kernel enforce signatures?
+
+**Linux**
+
+```bash
+# Go to the lesson folder
+cd ~/linux-hardening
+# Is module signing or the lockdown module built into this kernel? (WSL's kernel shares its build settings at /proc/config.gz)
+zcat /proc/config.gz | grep -E 'CONFIG_MODULE_SIG( |=)|CONFIG_SECURITY_LOCKDOWN_LSM( |=)'
+# The module loader's own settings
+ls /sys/module/module/parameters
+```
+
+Real output:
+
+```text
+# CONFIG_MODULE_SIG is not set
+# CONFIG_SECURITY_LOCKDOWN_LSM is not set
+async_probe
+```
+
+WSL2's kernel, which Microsoft builds, has neither feature. A root user here could load an unsigned module and nothing would refuse it, so on WSL2 a rootkit check rests on detection alone. On the lab guest, where Ubuntu's own kernel runs, read the same two settings from that kernel's build file and its boot command line. These commands need no `sudo`. The outputs aren't shown, because they depend on how the guest was installed and booted:
+
+```
+# The signing options this kernel was built with (FORCE=y means restrictive)
+grep CONFIG_MODULE_SIG /boot/config-$(uname -r)
+# The boot command line: module.sig_enforce=1 here also means restrictive
+cat /proc/cmdline
+```
+
+Record what you find. `CONFIG_MODULE_SIG=y` without `CONFIG_MODULE_SIG_FORCE=y`, and no `module.sig_enforce=1`, means permissive: unsigned modules load and taint the kernel, and Lesson 3.8 shows you how to read the taint.
+
+### Scanning with rkhunter and chkrootkit
+
+Two scanners in Ubuntu's archive look for known rootkits from inside the machine. Both need root, because they read every file and process.
+
+- **rkhunter** (Rootkit Hunter) checks for files and strings of known rootkits, looks for hidden processes and ports, and runs a file properties check: it compares the hash, permissions, owner and other properties of the commands it watches with a stored record. You make that record with `rkhunter --propupd`. Its manual warns that `--propupd` assumes every file is genuine, so run it right after a clean install, never to make a warning go away.
+- **chkrootkit** runs a set of tests (`chkrootkit -l` lists them), including `chkproc` and `chkdirs` for kernel module trojans and `ifpromisc` for interfaces capturing traffic. Its manual adds two options for distrust: `-p` runs it with trusted copies of commands from a folder you choose, and `-r` scans a disk mounted on a different, clean machine.
+
+ATT&CK names both tools as common Linux rootkit detectors and warns that rootkits may evade them. They're leads, not verdicts.
+
+### Worked example: running both scanners
+
+These commands install two packages and need `sudo`, so run them on the lab guest or in WSL2 if your account can use `sudo`. `--no-install-recommends` leaves out the mail tools the packages recommend. The outputs below come from the run for this lesson in WSL2 Ubuntu 24.04 on December 2, 2026, as root, with rkhunter 1.4.6 and chkrootkit 0.58b. Scanner output changes with the machine, the installed software and the scanner's data files, so yours will differ.
+
+```
+# Install both scanners without their recommended extras
+sudo apt install --no-install-recommends rkhunter chkrootkit
+# Check rkhunter's configuration before trusting a scan from it
+sudo rkhunter -C
+```
+
+On Ubuntu 24.04 the configuration check fails, and rkhunter refuses to scan until it's fixed:
+
+```text
+Invalid WEB_CMD configuration option: Relative pathname: "/bin/false"
+```
+
+Ubuntu's `/etc/rkhunter.conf` sets `WEB_CMD="/bin/false"` with quotes, and rkhunter reads the quotes as part of the path. The manual says settings can go in a local file, `rkhunter.conf.local`, beside the main one. That fixes it without editing the packaged file. In the run for this lesson, root's shell also carried the Windows folders WSL adds to `PATH`, and rkhunter rejected those with `Invalid BINDIR` lines. If you see them, put `env PATH=/usr/sbin:/usr/bin:/sbin:/bin` after `sudo` on each rkhunter line.
+
+```
+# Override the quoted setting with an unquoted one in the local file
+echo 'WEB_CMD=/bin/false' | sudo tee /etc/rkhunter.conf.local
+# Check the configuration again: no output and exit status 0 mean it passed
+sudo rkhunter -C; echo "exit $?"
+# Record the properties of the commands rkhunter watches (do this only on a system you trust)
+sudo rkhunter --propupd
+# Run every check without pausing for Enter (--sk); the full results go to /var/log/rkhunter.log
+sudo rkhunter --check --sk
+# Print just the warnings from the log
+sudo grep Warning: /var/log/rkhunter.log
+```
+
+The end of the check and the warnings, from the run for this lesson:
+
+```text
+System checks summary
+=====================
+
+File properties checks...
+    Files checked: 133
+    Suspect files: 0
+
+Rootkit checks...
+    Rootkits checked : 476
+    Possible rootkits: 0
+
+Applications checks...
+    All checks skipped
+
+The system checks took: 1 minute and 22 seconds
+
+All results have been written to the log file: /var/log/rkhunter.log
+
+One or more warnings have been found while checking the system.
+Please check the log file (/var/log/rkhunter.log)
+
+[21:12:36] Warning: Hidden directory found: /etc/.java
+[21:12:36] Warning: Hidden file found: /etc/.resolv.conf.systemd-resolved.bak: ASCII text
+[21:12:37] Warning: Hidden file found: /etc/.updated: ASCII text
+[21:12:37] Warning: Hidden file found: /usr/share/man/man5/.containerignore.5.gz: symbolic link to containerignore.5.gz
+```
+
+No known rootkit and no changed command, but four warnings, and the check exited with status 1, as its manual says it does whenever a warning occurs. Triage each one before you decide anything:
+
+- `/etc/.updated` explains itself: its first line says systemd-update-done created it to hold a timestamp.
+- `dpkg -S`, from [Software and package trust](03-03_linux-packages.md) (Lesson 3.3), shows that the `golang-github-containers-common` package installed `.containerignore.5.gz`. `dpkg -V` on that package would then show whether the file still matches.
+- `dpkg -S` finds no owner for `/etc/.java` or the `.bak` file. No owner isn't proof of harm. Find out which program wrote them and when.
+
+Once a warning is explained, list that exact path with `ALLOWHIDDENFILE` or `ALLOWHIDDENDIR` in `rkhunter.conf.local` (the packaged configuration file even uses `/etc/.java` as its example), so the next run stays quiet about it and loud about anything new.
+
+```
+# Run every chkrootkit test, printing only the ones that find something (-q)
+sudo chkrootkit -q
+```
+
+From the run for this lesson, without the 35 lines of `RTNETLINK answers: Invalid argument` (an error message from a network query) printed among them in WSL2:
+
+```text
+WARNING: The following suspicious files and directories were found:
+/usr/lib/jvm/.java-1.21.0-openjdk-amd64.jinfo
+/usr/lib/python3/dist-packages/docx/templates/default-docx-template/_rels/.rels
+/usr/lib/python3/dist-packages/twisted/newsfragments/.gitignore
+/usr/lib/python3/dist-packages/twisted/web/newsfragments/.gitignore
+/usr/lib/python3/dist-packages/twisted/trial/newsfragments/.gitignore
+/usr/lib/python3/dist-packages/twisted/conch/newsfragments/.gitignore
+/usr/lib/python3/dist-packages/twisted/mail/newsfragments/.gitignore
+/usr/lib/python3/dist-packages/twisted/names/newsfragments/.gitignore
+/usr/lib/python3/dist-packages/twisted/words/newsfragments/.gitignore
+/usr/lib/debug/.build-id
+```
+
+Ten hidden files and folders, all inside the folders of installed software: `dpkg -S` names `openjdk-21-jre-headless` for the first and `libc6-dbg` for the last. Then check the exit status with `echo $?` straight after the scan. In this run chkrootkit printed a warning and still exited 0, so a script that only checks its exit status would never notice. Read the output. In the same run, its full (not quiet) output also labeled the `sniffer` test `WARNING` while reporting every interface as "not promisc and no packet sniffer sockets".
+
+Both scanners ran inside the system they were checking. A kernel rootkit that hooks file and process listing can hide from them too, which is why chkrootkit offers `-r`, and why a machine you seriously suspect is examined from outside or rebuilt.
+
+### Check your understanding
+
+9. On the portal server, `ps`, `ls` and `ss` all show nothing unusual, but the network monitor sees traffic to an unknown address. Why doesn't the agreement of those three tools clear the server?
+10. `lsmod` and the `initstate` folders in `/sys/module` list the same 17 modules. What does that show, and what doesn't it?
+11. rkhunter warns about a hidden file in `/etc`. What do you do before deciding anything, and why is running `rkhunter --propupd` straight away the wrong first move?
+
 ## Common mistakes
 
 **Disabling SELinux or AppArmor to make an error go away.** When a confined service fails, turning MAC off "fixes" it and removes a whole layer of protection. Red Hat strongly discourages disabling SELinux. Use permissive or complain mode briefly to see what's being blocked, fix the policy, and return to enforcing.
@@ -360,7 +596,7 @@ If you get a listing, the log of each run is in that folder and you can read it 
 
 ## Try it
 
-This exercise takes about 45 minutes. Use your WSL2 terminal or your Ubuntu lab guest. Parts 1 to 5 only read information and need no `sudo`. Two steps are marked lab guest only; each says what a WSL2-only learner does instead. Keep a notes file open and write down what you see as you go.
+This exercise takes about 60 minutes. Use your WSL2 terminal or your Ubuntu lab guest. Parts 1 to 5 only read information and need no `sudo`. Two steps are marked lab guest only; each says what a WSL2-only learner does instead. Part 7's scans need `sudo` and say what to do without it. Keep a notes file open and write down what you see as you go.
 
 **Part 1: Is MAC running here?**
 
@@ -513,11 +749,47 @@ Expected: the first `apt-mark showhold` prints `nano`, and the second prints not
 
 If it differs: if `nano` isn't installed on your guest, use any installed package name instead. If the package is still listed after the unhold, check the spelling and run the unhold again. Don't leave the hold in place.
 
-**Part 7: Write the evidence note.**
+**Part 7: Check the kernel's own word.**
+
+Purpose: compare two views of the loaded modules, save a list to compare against later, and read one scanner's findings.
+
+Do:
+
+**Linux**
+
+```bash
+# Make the lesson folder and, if that worked, move into it
+mkdir -p ~/linux-hardening && cd ~/linux-hardening
+# Save today's list of loaded modules from lsmod, sorted
+lsmod | tail -n +2 | awk '{print $1}' | sort > modules-today.txt
+# Save the loaded modules seen through /sys/module (those with an initstate file), sorted
+ls -d /sys/module/*/initstate | cut -d / -f 4 | sort > modules-sysfs.txt
+# Compare the two views
+diff modules-today.txt modules-sysfs.txt && echo "views agree"
+# Count today's modules
+wc -l < modules-today.txt
+# Show whether module signing or lockdown is built into this kernel (WSL2's kernel offers /proc/config.gz)
+zcat /proc/config.gz | grep -E 'CONFIG_MODULE_SIG( |=)|CONFIG_SECURITY_LOCKDOWN_LSM( |=)'
+```
+
+Expected: `views agree` and a count of a dozen or more. In WSL2, the two `is not set` lines. On the lab guest, `/proc/config.gz` may not exist: run the `grep` and `cat /proc/cmdline` commands from the worked example instead.
+
+If your account can use `sudo` (on the lab guest, after a snapshot), install the scanners and run chkrootkit as the worked example shows, then save its exit status:
+
+```
+# Run chkrootkit quietly, then print its exit status
+sudo chkrootkit -q; echo "exit $?"
+```
+
+Pick one path it reports and run `dpkg -S` on it. Record the owning package, or "no owner". If you can't use `sudo`, record "scanners not run: no sudo" and explain one of the warnings from the worked example instead.
+
+If it differs: a name in one file and not the other is a finding. Write down both lists and the time, and don't load or remove anything to "fix" it. A count that differs from yesterday's isn't a finding by itself: compare the names and explain each new one. Keep `modules-today.txt` as your known-good list.
+
+**Part 8: Write the evidence note.**
 
 Purpose: turn what you saw into something a colleague can act on.
 
-Do: write five lines, one each for MAC, enabled services and listening sockets, capabilities, and updates (including whether a reboot is pending), and a last line naming one thing you couldn't check and why.
+Do: write six lines, one each for MAC, enabled services and listening sockets, capabilities, updates (including whether a reboot is pending) and kernel modules, and a last line naming one thing you couldn't check and why.
 
 Expected: each line states what you observed and, separately, what you conclude from it, as you practised in [Reasoning from evidence](../01_Security_orientation/01-05_evidence-reasoning.md) (Lesson 1.5).
 
@@ -532,6 +804,7 @@ If it differs: if a line contains only a conclusion, such as "updates are fine",
 - `getcap` shows file capabilities; `cap_sys_admin` is nearly root and should be justified.
 - Ubuntu's unattended upgrades installs security fixes by default but not general updates, and doesn't reboot by default.
 - Every update needs a rollback path: snapshots, temporary package holds with an owner and end date, and staged deployment.
+- A kernel rootkit hooks the kernel's answers, so compare views (`lsmod` against `/sys/module`), prevent unsigned modules with signature enforcement and lockdown, and treat rkhunter and chkrootkit warnings as leads to triage, not verdicts.
 
 ### Key terms
 
@@ -550,6 +823,10 @@ If it differs: if a line contains only a conclusion, such as "updates are fine",
 - **Unattended upgrades:** Ubuntu's package for installing security updates automatically.
 - **Rollback:** A planned way to return a system to its state before a change.
 - **Package hold:** A mark that stops apt from automatically installing, upgrading or removing a package.
+- **Hooking:** Intercepting a system call or other function so that other code runs first and can change the result.
+- **Cross-view check:** Comparing two separate views of the same thing, such as two lists of loaded modules, so that hiding from one view shows up as a difference.
+- **Module signature enforcement:** A kernel mode in which only modules with a valid signature from a key the kernel holds can load.
+- **Kernel lockdown:** A kernel feature that blocks access to the running kernel's memory image and allows only validly signed modules to load.
 
 ## Check your answers
 
@@ -561,6 +838,9 @@ If it differs: if a line contains only a conclusion, such as "updates are fine",
 6. **Because `cap_sys_admin` is close to full root.** The manual calls it overloaded. A flaw in that script could give an attacker most of root's power, so the capability needs a clear justification or removal.
 7. **Because automatic reboots are off by default.** The new kernel is installed, but the machine keeps running the old one until it restarts.
 8. **An owner and an end date (or review date).** Every held package is a fix you're not getting. Without someone responsible and a deadline, the hold becomes a permanent unpatched vulnerability.
+9. **Because all three ask the same kernel.** A kernel rootkit that hooks the system calls behind them gives every tool the same edited answer. The network monitor sees the traffic from outside the server, so it's the better witness, and the server needs examining from outside or rebuilding.
+10. **It shows nothing was hidden from just one view.** A careless rootkit that unlinked itself from one list would show up as a difference. It doesn't show the server is clean: a rootkit can hide from both views, and the comparison runs on the machine under suspicion.
+11. **Explain it first.** Read the file, find its owner with `dpkg -S`, check the owning package with `dpkg -V`, and find out what wrote it and when. `--propupd` records the current state as genuine, so running it on a possibly compromised system would bless the attacker's changes. Once the warning is explained, allow that exact path in `rkhunter.conf.local`.
 
 **Try it answers.**
 
@@ -570,7 +850,8 @@ If it differs: if a line contains only a conclusion, such as "updates are fine",
 4. Your count depends on when the system was last updated. If you just installed all updates during Mission 1, the list may be empty, which is a valid result to record.
 5. Either answer to the reboot check is valid; what matters is that you recorded which one you got. If you could read the log, note the date and time of the last run and compare it with today: a last run several days old on a machine that's been switched on is worth a line in your note.
 6. A strong plan is specific. For example: "1. Checked: 3 security updates waiting, no holds, no reboot pending. 2. Snapshot `before-portal-update`, taken with the guest shut down, just before the update. 3. Install on the test copy of the portal first. 4. Load the upload page and check the web server's service status and journal. 5. If it breaks: restore the snapshot, then hold the one package that caused it; hold owned by me, review in 7 days." In the guest, `nano` appears in `apt-mark showhold` after the hold and is gone after the unhold.
-7. A strong note separates observation from interpretation and names a real gap, for example: "Couldn't run `sudo aa-status` in WSL2 because AppArmor isn't enabled there, so I have no profile counts." Disk encryption is a separate hardening control; a later lesson on encryption at rest and in transit covers it.
+7. In WSL2 the two lists matched in the run for this lesson (17 modules after the scans had run, 12 before them) and both kernel options printed `is not set`: nothing stops an unsigned module from loading, so record that WSL2 relies on detection alone. On the lab guest, record the signing options and whether `module.sig_enforce=1` is on the command line. For a reported path, a strong line reads "`/usr/lib/debug/.build-id`: owned by `libc6-dbg`, explained" or "`/etc/.java`: no owner, not yet explained, checking which program created it". chkrootkit exited 0 in the lesson's run even with warnings, so the exit status alone tells you nothing.
+8. A strong note separates observation from interpretation and names a real gap, for example: "Couldn't run `sudo aa-status` in WSL2 because AppArmor isn't enabled there, so I have no profile counts." Disk encryption is a separate hardening control; a later lesson on encryption at rest and in transit covers it.
 
 ## Sources and further reading
 
@@ -595,6 +876,11 @@ Sources and facts checked as of October 29, 2026. Versions, defaults, dates and 
 - Ubuntu, [About apt upgrade and phased updates](https://ubuntu.com/server/docs/explanation/software/about-apt-upgrade-and-phased-updates/) (phasing; security updates are never phased), accessed November 12, 2026.
 - unattended-upgrades source, [debian/postinst](https://raw.githubusercontent.com/mvo5/unattended-upgrades/master/debian/postinst) (log folder owned by root and group adm, mode 0750), accessed November 12, 2026.
 - Ubuntu manual, [apt-get(8)](https://manpages.ubuntu.com/manpages/noble/man8/apt-get.8.html) (the -s simulation option), [ss(8)](https://manpages.ubuntu.com/manpages/noble/man8/ss.8.html) (-t, -l, -n) and [systemctl(1)](https://manpages.ubuntu.com/manpages/noble/man1/systemctl.1.html) (list-unit-files).
+- Linux kernel documentation, [Kernel module signing facility](https://docs.kernel.org/admin-guide/module-signing.html) (CONFIG_MODULE_SIG, permissive and restrictive modes, the E taint, module.sig_enforce), [Tainted kernels](https://docs.kernel.org/admin-guide/tainted-kernels.html) (bits O and E) and [The kernel's command-line parameters](https://docs.kernel.org/admin-guide/kernel-parameters.html) (module.sig_enforce; built-in settings under /sys/module), accessed December 2, 2026.
+- Linux kernel, [Documentation/ABI/testing/sysfs-module](https://github.com/torvalds/linux/blob/master/Documentation/ABI/testing/sysfs-module) (initstate: live, coming, going; per-module taint), accessed December 2, 2026.
+- Linux manual, [kernel_lockdown(7)](https://man7.org/linux/man-pages/man7/kernel_lockdown.7.html) (what lockdown restricts, signed modules only, Secure Boot, CONFIG_SECURITY_LOCKDOWN_LSM) and [init_module(2)](https://man7.org/linux/man-pages/man2/init_module.2.html) (CAP_SYS_MODULE; an unsigned module only taints a kernel without CONFIG_MODULE_SIG_FORCE), read on Ubuntu 24.04 on December 2, 2026.
+- MITRE ATT&CK, [T1014 Rootkit](https://attack.mitre.org/techniques/T1014/) and [T1547.006 Kernel Modules and Extensions](https://attack.mitre.org/techniques/T1547/006/) (Ring 0, what malicious modules hide, rkhunter and chkrootkit as detectors that rootkits may evade), accessed December 2, 2026.
+- Ubuntu manuals, [rkhunter(8)](https://manpages.ubuntu.com/manpages/noble/man8/rkhunter.8.html) (--check, --propupd and its warning, -C, --sk, non-zero exit on any warning, rkhunter.conf.local) and [chkrootkit(8)](https://manpages.ubuntu.com/manpages/noble/man8/chkrootkit.8.html) (-q, -l, -p, -r), with the packages' README files (file properties check; chkproc and chkdirs), rkhunter 1.4.6-12 and chkrootkit 0.58b-1, read December 2, 2026.
 - Further reading: [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks), consensus hardening guides for Ubuntu, Red Hat Enterprise Linux and other systems.
 
 ---

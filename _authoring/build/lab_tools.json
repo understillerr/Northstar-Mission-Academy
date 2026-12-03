@@ -176,6 +176,20 @@
   },
   {
    "via": "apt",
+   "name": "rkhunter",
+   "first": "linux-hardening",
+   "module": "3",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "chkrootkit",
+   "first": "linux-hardening",
+   "module": "3",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
    "name": "at",
    "first": "linux-ops",
    "module": "3",

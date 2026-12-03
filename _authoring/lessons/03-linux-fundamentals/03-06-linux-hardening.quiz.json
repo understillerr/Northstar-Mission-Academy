@@ -120,6 +120,53 @@
     ],
     "explanation": "apt-get -s upgrade prints an Inst line for each package it would upgrade and does nothing."
    }
+  ],
+  "Kernel modules and rootkits": [
+   {
+    "type": "choice",
+    "prompt": "On a server with a kernel rootkit, why can ps, ls and ss all agree that nothing is wrong?",
+    "options": [
+     "They all get their answers from the same hooked kernel",
+     "They all read the same rkhunter log file",
+     "A rootkit always replaces all three programs on disk",
+     "They only show what your own account owns"
+    ],
+    "answer": 0,
+    "explanation": "Every program asks the kernel through system calls; a rootkit that hooks those calls edits every answer the same way. Look from outside the server."
+   },
+   {
+    "type": "choice",
+    "prompt": "lsmod and the initstate folders in /sys/module list the same modules. What does that show?",
+    "options": [
+     "Nothing was hidden from only one of the two views",
+     "The kernel has no rootkit loaded",
+     "Every loaded module is signed",
+     "The kernel is not tainted"
+    ],
+    "answer": 0,
+    "explanation": "A cross-view check catches hiding from one view. A rootkit that hides from both leaves them agreeing, so a match is not a clean bill."
+   },
+   {
+    "type": "choice",
+    "prompt": "A kernel is built with CONFIG_MODULE_SIG but not CONFIG_MODULE_SIG_FORCE, and booted without module.sig_enforce=1. What happens to an unsigned module?",
+    "options": [
+     "It loads, and the kernel is marked tainted (E)",
+     "It is refused with a permission error",
+     "It loads only after the next reboot",
+     "It loads and leaves no record at all"
+    ],
+    "answer": 0,
+    "explanation": "That is permissive mode: unsigned modules still load but taint the kernel and the module with E. Restrictive mode, or lockdown, refuses them."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which rkhunter option records the current file properties as genuine, so it should be run only on a system you trust?",
+    "accepted": [
+     "--propupd",
+     "rkhunter --propupd"
+    ],
+    "explanation": "Its manual warns that --propupd assumes every file is genuine. Run it after a clean install, never to make a warning go away."
+   }
   ]
  },
  "tryit": {
@@ -243,7 +290,21 @@
     "explanation": "After the unhold, showhold prints nothing. Don't leave the hold in place."
    }
   ],
-  "Part 7: Write the evidence note": [
+  "Part 7: Check the kernel's own word": [
+   {
+    "type": "self",
+    "prompt": "Record whether the two module lists agreed, today's module count, and the two kernel build options.",
+    "expected": "WSL2: views agree, a count of a dozen or more (12 before and 17 after the scans in the lesson's run), and CONFIG_MODULE_SIG and CONFIG_SECURITY_LOCKDOWN_LSM both not set, so nothing stops an unsigned module. Lab guest: the signing options and whether module.sig_enforce=1 is on the command line.",
+    "explanation": "A name in one list and not the other is a finding. A match doesn't prove the kernel is clean."
+   },
+   {
+    "type": "self",
+    "prompt": "Record one path chkrootkit reported, its owner from dpkg -S (or no owner), and chkrootkit's exit status (or why you didn't run it).",
+    "expected": "For example: /usr/lib/debug/.build-id, owned by libc6-dbg, explained. In the lesson's run chkrootkit exited 0 even though it printed a warning.",
+    "explanation": "chkrootkit's exit status doesn't reflect its warnings, so read the output and explain each path."
+   }
+  ],
+  "Part 8: Write the evidence note": [
    {
     "type": "self",
     "prompt": "Write the five-line note: MAC, services and sockets, capabilities, updates and reboot, and one thing you couldn't check.",
