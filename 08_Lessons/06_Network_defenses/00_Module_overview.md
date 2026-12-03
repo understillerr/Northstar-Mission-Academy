@@ -10,6 +10,7 @@ Part: Foundations · Level: Beginner
 4. [Lesson 6.4: Wireless security](06-04_wireless-security.md)
 5. [Lesson 6.5: Segmentation and zero trust](06-05_zero-trust.md)
 6. [Lesson 6.6: Intrusion detection and prevention](06-06_ids-ips.md)
+7. [Lesson 6.7: Anonymity networks for defenders](06-07_anonymity-networks.md)
 
 ## Mission 6
 

@@ -804,6 +804,24 @@
      "uses": [],
      "number": "6.6",
      "file_id": "06-06"
+    },
+    {
+     "slug": "anonymity-networks",
+     "title": "Anonymity networks for defenders",
+     "cards": [],
+     "new": [
+      "How Tor works",
+      "SOCKS proxies and proxychains",
+      "Finding anonymity traffic and choosing a policy"
+     ],
+     "uses": [
+      "wireshark-depth",
+      "proxies",
+      "vpns",
+      "ids-ips"
+     ],
+     "number": "6.7",
+     "file_id": "06-07"
     }
    ]
   },

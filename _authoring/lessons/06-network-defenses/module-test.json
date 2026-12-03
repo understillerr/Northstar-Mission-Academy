@@ -218,6 +218,30 @@
       "answer": 2,
       "explanation": "The AP rejects message 2's MIC, resends message 1, then disconnects the client.",
       "lesson": "wireless-security"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which relay's address does a website see when a Tor user visits it?",
+      "options": [
+        "The guard relay",
+        "The middle relay",
+        "The exit relay",
+        "The user's own address"
+      ],
+      "answer": 2,
+      "explanation": "The exit opens the ordinary connection to the destination.",
+      "lesson": "anonymity-networks"
+    },
+    {
+      "type": "fill",
+      "prompt": "What is SOCKS's usual TCP port?",
+      "accepted": [
+        "1080",
+        "tcp 1080",
+        "1080/tcp"
+      ],
+      "explanation": "/etc/services lists socks as 1080/tcp; Tor's client uses 9050 by default.",
+      "lesson": "anonymity-networks"
     }
   ]
 }

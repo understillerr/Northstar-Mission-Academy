@@ -1,0 +1,220 @@
+{
+ "lesson": "anonymity-networks",
+ "sections": {
+  "How Tor works": [
+   {
+    "type": "choice",
+    "prompt": "Which relay in a Tor circuit sees the user's real IP address?",
+    "options": [
+     "The guard relay",
+     "The middle relay",
+     "The exit relay",
+     "The destination server"
+    ],
+    "answer": 0,
+    "explanation": "The guard is the first hop; it never sees the destination."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does a Tor client keep using the same few guard relays?",
+    "options": [
+     "Guards are the fastest relays",
+     "The consensus lists only a few guards",
+     "It cuts the chances of picking an attacker's first hop",
+     "Exit policies forbid switching guards"
+    ],
+    "answer": 2,
+    "explanation": "An attacker watching the first hop and the destination can match timing; fewer guards means fewer chances."
+   },
+   {
+    "type": "fill",
+    "prompt": "How often do the directory authorities publish a new consensus?",
+    "accepted": [
+     "every hour",
+     "hourly",
+     "once an hour"
+    ],
+    "explanation": "The consensus is rebuilt every hour, so relay lists go stale fast."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does a connection to an onion service never use?",
+    "options": [
+     "A guard relay",
+     "An exit relay",
+     "A circuit",
+     "Encryption"
+    ],
+    "answer": 1,
+    "explanation": "Client and service meet at a rendezvous relay inside Tor; nothing leaves through an exit."
+   }
+  ],
+  "SOCKS proxies and proxychains": [
+   {
+    "type": "choice",
+    "prompt": "A SOCKS5 request has address type 03. What does that tell you?",
+    "options": [
+     "The request used IPv6",
+     "The proxy refused the request",
+     "The client asked for UDP",
+     "The proxy will look the name up"
+    ],
+    "answer": 3,
+    "explanation": "Type 03 carries a host name; types 01 and 04 carry addresses the client looked up itself."
+   },
+   {
+    "type": "choice",
+    "prompt": "Your web server logs a request from your SOCKS proxy's address. Where is the real client recorded?",
+    "options": [
+     "In the proxy's own log",
+     "In the web server's error log",
+     "In the TLS certificate",
+     "Nowhere; it's lost"
+    ],
+    "answer": 0,
+    "explanation": "The destination sees only the proxy; the proxy logged the client, destination and time."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which curl option sends the host name to the SOCKS5 proxy instead of looking it up locally?",
+    "accepted": [
+     "--socks5-hostname",
+     "socks5-hostname",
+     "the --socks5-hostname option"
+    ],
+    "explanation": "--socks5 resolves the name locally first, which can leak the lookup to your DNS server."
+   },
+   {
+    "type": "choice",
+    "prompt": "proxychains has proxy_dns on, but its SOCKS request for portal.lab.test carried an IPv4 address. Why?",
+    "options": [
+     "proxy_dns works only for SOCKS4",
+     "The name is in the client's /etc/hosts",
+     "curl ignored proxychains",
+     "The proxy rewrote the request"
+    ],
+    "answer": 1,
+    "explanation": "proxychains answers names in /etc/hosts locally, as its configuration file notes."
+   }
+  ],
+  "Finding anonymity traffic and choosing a policy": [
+   {
+    "type": "choice",
+    "prompt": "Which list finds a Tor client running inside your network?",
+    "options": [
+     "The bulk exit list",
+     "The full relay list",
+     "Your DNS server's logs",
+     "The TorDNSEL exit-addresses file"
+    ],
+    "answer": 1,
+    "explanation": "Clients connect to guards, and most guards are not exits."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why is an exit address in your sign-in log not, on its own, a suspect?",
+    "options": [
+     "Exit relays never carry attacks",
+     "Exit addresses change every minute",
+     "Many Tor users share each exit",
+     "Tor encrypts the sign-in"
+    ],
+    "answer": 2,
+    "explanation": "It says the connection came through Tor, not who sent it; investigate the account's behavior."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which UDP port does /etc/services list as ipsec-nat-t?",
+    "accepted": [
+     "4500",
+     "udp 4500",
+     "4500/udp"
+    ],
+    "explanation": "IPsec key exchange is UDP 500 and NAT traversal UDP 4500."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why is blocking public Tor relay addresses at the egress firewall weak on its own?",
+    "options": [
+     "Relays all use port 443",
+     "Firewalls can't block TCP",
+     "The consensus is secret",
+     "Bridges with pluggable transports get past it"
+    ],
+    "answer": 3,
+    "explanation": "Pair it with default-deny egress, software control and an acceptable-use policy."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Read the exit list's own record": [
+   {
+    "type": "fill",
+    "prompt": "How many exits had more than one tested address in the lesson's run?",
+    "accepted": [
+     "1",
+     "one"
+    ],
+    "explanation": "Most exits leave from one address; a few use more than one."
+   },
+   {
+    "type": "self",
+    "prompt": "How far apart were the oldest and newest tests, and what does that mean for a block list?",
+    "expected": "Two days (2026-12-01 to 2026-12-03 in the lesson run). Entries are past observations, so the list must be refreshed and a miss proves nothing.",
+    "explanation": "Your dates will differ."
+   }
+  ],
+  "Part 2: A refused SOCKS request": [
+   {
+    "type": "fill",
+    "prompt": "Which SOCKS5 reply code did the proxy send for port 8099?",
+    "accepted": [
+     "5",
+     "05",
+     "0x05"
+    ],
+    "explanation": "The proxy tried and the connection was refused."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does SOCKS5 reply code 5 mean?",
+    "options": [
+     "Connection refused",
+     "General server failure",
+     "Command not supported",
+     "Address type not supported"
+    ],
+    "answer": 0,
+    "explanation": "RFC 1928 lists 05 as connection refused."
+   }
+  ],
+  "Part 3: Label one more night": [
+   {
+    "type": "choice",
+    "prompt": "How does check.py label the new line from 10.20.30.77 on UDP 1194?",
+    "options": [
+     "possible VPN tunnel",
+     "OpenVPN",
+     "IPsec VPN",
+     "SOCKS proxy outside"
+    ],
+    "answer": 1,
+    "explanation": "/etc/services lists 1194 as openvpn; the port check comes before the long-UDP rule."
+   },
+   {
+    "type": "self",
+    "prompt": "Block, alert or allow for each of the three new lines?",
+    "expected": "Exit line: alert and rely on MFA. Tor client on 10.20.30.76: alert and ask the owner. OpenVPN: allow if sanctioned, otherwise alert under the personal-VPN rule.",
+    "explanation": "Justify each from the policy section."
+   }
+  ],
+  "Part 4: Write Northstar's rule": [
+   {
+    "type": "self",
+    "prompt": "Write the three-part policy: inbound from Tor, Tor clients inside, personal VPNs and proxies.",
+    "expected": "For each: the action, the evidence that triggers it, how the list is kept current, and who decides exceptions.",
+    "explanation": "Compare with the Try it answers."
+   }
+  ]
+ }
+}

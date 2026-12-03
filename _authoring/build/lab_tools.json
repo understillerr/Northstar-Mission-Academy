@@ -337,6 +337,20 @@
   },
   {
    "via": "apt",
+   "name": "proxychains4",
+   "first": "anonymity-networks",
+   "module": "6",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "tor",
+   "first": "anonymity-networks",
+   "module": "6",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
    "name": "shellcheck",
    "first": "bash-scripting",
    "module": "8",

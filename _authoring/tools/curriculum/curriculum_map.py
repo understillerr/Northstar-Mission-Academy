@@ -105,6 +105,9 @@ MISSIONS = [
    L('Wireless security', ['01.01.03:Wireless and 802.1X', '20.01.02:Wireless and radio context'], ['WPA2/WPA3 modes and common Wi-Fi attacks']),
    L('Segmentation and zero trust', ['01.01.03:Segmentation and microsegmentation', '04.01.02:Zero trust and explicit decisions']),
    L('Intrusion detection and prevention', ['06.01.01:IDS and IPS'], ['Reading a Suricata alert']),
+   # Phase 6 step 6-3 (P6-08, December 2, 2026, chat P6-S9): last in Module 6 and in the mission, so nothing is
+   # renumbered and no uses code moves.
+   L('Anonymity networks for defenders', [], ['How Tor works', 'SOCKS proxies and proxychains', 'Finding anonymity traffic and choosing a policy'], ['04.07', '04.17', '04.18', '04.21']),
   ]),
  ]),
  ('05', 'Windows', [

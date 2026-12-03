@@ -83,7 +83,7 @@
   "08_Lessons/03_Linux_fundamentals/00_Module_overview.html": "604a0ccfad22d2c3bfabbdd80bddbf6194efaddc98e8d0d2520cd98aaf6ccf6e",
   "08_Lessons/04_How_data_moves/00_Module_overview.html": "d199ca906b304de69799add97c2aafea4535de32c89923c84e7c15f2796f175e",
   "08_Lessons/05_Core_network_services/00_Module_overview.html": "8fd35799df9a745e134b11cb63b2f49d498332b6f7ccfa7c333c42e2a802be89",
-  "08_Lessons/06_Network_defenses/00_Module_overview.html": "57c8b8e0bbe88c10e28727b4115182d5346863dcb8bba5bc577ef5640ffe3391",
+  "08_Lessons/06_Network_defenses/00_Module_overview.html": "39cbfe79ba3fc9a58e339fc586b5685e47facfb0103f517314757c590ef65d2b",
   "08_Lessons/07_Windows/00_Module_overview.html": "b8e0f90086bf3c36a9a45ce972ee361b3c4888162d85db0a5f3d5be5d6fbb7c7",
   "08_Lessons/08_Scripting_automation_and_version_control/00_Module_overview.html": "19ed27b3f2690e2f938dcae5c1f7814cca2de1d90b62a99d6f82d13ce70e3f81",
   "08_Lessons/09_Cryptography_and_PKI/00_Module_overview.html": "d6cd9af07e4824c5c224e4d098b554304a7f8ecb62f9c29cae9f3e7ff0c7952d",
@@ -108,7 +108,7 @@
   "08_Lessons/28_Professional_practice_and_portfolio/00_Module_overview.html": "1dd3aadf8e8575181c45be013250574d11e315b11ad512e6bb8bebcc38453333",
   "08_Lessons/A_AI_security/00_Module_overview.html": "788ea9d07e3e33edbc946f4c2bb866c5dd695619b4f5e6c53a6ce6b6fe9f7fe0",
   "08_Lessons/B_Specialist_environments/00_Module_overview.html": "55d1086bde74bf47d7b97c39d6916e0cb4d17284e992ff4a870a1d17d22f93ec",
-  "08_Lessons/00_Course_map.html": "14b72f1163990eed391938aefd38f4e96f3cd98020c23035ecc680767521bca9",
+  "08_Lessons/00_Course_map.html": "d9acc47b790b356c9beaed226dd93c889a32989728210cd6a2cc1720f34c6dc9",
   "08_Lessons/01_Security_orientation/01-02_careers.html": "37f9ee3be017ba5b7ace827ffba73ce31a39e1aba5226b1364e3b6a2eaf01701",
   "08_Lessons/01_Security_orientation/01-03_security-controls.html": "7b064bf243bab5f16d79a00791db1cd672f28f6a63dcddc7e13a3bd9402ed055",
   "08_Lessons/02_How_computers_work/02-01_data-representation.html": "aa24f84569d3df09e92473f9d52ac1e6f80d85255916403646172186d4254374",
@@ -146,7 +146,7 @@
   "08_Lessons/06_Network_defenses/06-03_vpns.html": "f31b509de02f8d9cf9ad6bc086cd7f1e4117c1087bb066138a8a22d86904859d",
   "08_Lessons/06_Network_defenses/06-04_wireless-security.html": "5faa0f44a6a4a3e2cdd8df45c0c79775ca20227f1ee92787f8fc39c479435268",
   "08_Lessons/06_Network_defenses/06-05_zero-trust.html": "89db9423713e1453ceff520acfb2221f7334b286d6c460d1624d8719c0be3cb1",
-  "08_Lessons/06_Network_defenses/06-06_ids-ips.html": "dfcf99888b024eb99736927cae2bb37e78ccec996778ce77b52d7545d90d8625",
+  "08_Lessons/06_Network_defenses/06-06_ids-ips.html": "99a37bd039d070551e6b56cefcbf79fdbcaf6bcef0116bf558c68b1db1b3bdb8",
   "08_Lessons/06_Network_defenses/99_Mission.html": "2810bb34d91fc07c1f2b76a757cd4ccd58136d76f22499e04f7f8f75560082cd",
   "08_Lessons/07_Windows/07-01_powershell.html": "b5872f0155be398876211a24f3dcc2b17019d862bc5f17abd810b29a7f733d1f",
   "08_Lessons/07_Windows/07-02_windows-identity.html": "a82d0cfaee79a016430e473c67e63abd5b10c4a9372b49f45d4127700b330738",
@@ -359,5 +359,6 @@
   "08_Lessons/08_Scripting_automation_and_version_control/08-10_data-charts.html": "8fcb2efec978f53d0d2f4def5ddc3e5eba012ac3ef405a5edb12b5f49f7c913e",
   "08_Lessons/08_Scripting_automation_and_version_control/08-11_django-app.html": "91d7102487327409eaa604a7cd795ea63ba720baca73f7cbda31102882a61afc",
   "08_Lessons/03_Linux_fundamentals/03-07_linux-ops.html": "f91316ad96fe12ba0c3b1f10005281af1573ecffb40abd49d1e558bf465360bb",
-  "08_Lessons/03_Linux_fundamentals/03-08_linux-system.html": "219361364049e88e50bab3b0c9d466696ca4606669394d8ebeba3a3e139cd877"
+  "08_Lessons/03_Linux_fundamentals/03-08_linux-system.html": "219361364049e88e50bab3b0c9d466696ca4606669394d8ebeba3a3e139cd877",
+  "08_Lessons/06_Network_defenses/06-07_anonymity-networks.html": "4b68dea317921b18892db56369dc48007b58facafa467938924f69d922ce8fbc"
 }

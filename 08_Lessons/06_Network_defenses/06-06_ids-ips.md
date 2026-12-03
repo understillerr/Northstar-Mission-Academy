@@ -958,4 +958,4 @@ Previous: [Segmentation and zero trust](06-05_zero-trust.md) (Lesson 6.5)
 
 [Module 6 overview](00_Module_overview.md)
 
-Next: [Mission 6](99_Mission.md)
+Next: [Anonymity networks for defenders](06-07_anonymity-networks.md) (Lesson 6.7)
