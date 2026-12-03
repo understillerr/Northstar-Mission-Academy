@@ -150,6 +150,53 @@
         "answer": 0,
         "explanation": "That's why a vault must be hardened and tightly access-controlled."
       }
+    ],
+    "Signed and encrypted email": [
+      {
+        "type": "choice",
+        "prompt": "To send someone an encrypted OpenPGP message, which key do you need?",
+        "options": [
+          "Their public key",
+          "Your public key",
+          "Their private key",
+          "A passphrase you both know"
+        ],
+        "answer": 0,
+        "explanation": "Encryption wraps the message key with the recipient's public key; only their private key can unwrap it."
+      },
+      {
+        "type": "choice",
+        "prompt": "You change one character in a clear-signed message and run gpg --verify on it. What do you get?",
+        "options": [
+          "BAD signature and exit status 1",
+          "Good signature and exit status 0",
+          "No secret key and exit status 2",
+          "A warning but exit status 0"
+        ],
+        "answer": 0,
+        "explanation": "The signature no longer matches the text, so gpg reports BAD signature and exits 1."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which standard for signed and encrypted email trusts X.509 certificates issued by a certificate authority?",
+        "accepted": [
+          "S/MIME",
+          "SMIME"
+        ],
+        "explanation": "S/MIME (RFC 8551) uses X.509 certificates; OpenPGP uses keys people make and verify themselves."
+      },
+      {
+        "type": "choice",
+        "prompt": "An email is encrypted end to end with S/MIME. What can its mail servers still read?",
+        "options": [
+          "The sender, recipient and date header fields",
+          "The body of the message",
+          "The private key that decrypts it",
+          "The AES key that encrypted the body"
+        ],
+        "answer": 0,
+        "explanation": "Servers need From, To and Date to deliver the message, so those stay in the clear; the body and its key are encrypted."
+      }
     ]
   },
   "tryit": {
@@ -357,6 +404,32 @@
         "prompt": "Write your note for (a) one script's API token, (b) the TLS key, (c) fifty services' passwords, with a reason each.",
         "expected": "(a) an environment variable or a permissioned file; (b) a -rw------- file, or an HSM/KMS if available; (c) a secret manager with dynamic, short-lived credentials, giving any two of per-service access control, an audit log of every read, automated rotation, and leased dynamic secrets.",
         "explanation": "Each answer names one place and one reason tied to who can read it, how long it lives, or how it's rotated."
+      }
+    ],
+    "Part 6: Exchange public keys and see who can decrypt": [
+      {
+        "type": "choice",
+        "prompt": "Your keyring holds only jdoe's public key. What happens when you decrypt a message encrypted to jdoe?",
+        "options": [
+          "It fails with No secret key",
+          "It prints the message",
+          "It asks for jdoe's passphrase",
+          "It succeeds after a warning"
+        ],
+        "answer": 0,
+        "explanation": "The message key was wrapped for jdoe's private encryption subkey, which never left jdoe's keyring."
+      },
+      {
+        "type": "choice",
+        "prompt": "Before trusting jdoe-public.asc for real use, what should you check?",
+        "options": [
+          "Its fingerprint, with jdoe over another channel",
+          "That the file name ends in .asc",
+          "That gpg imported it without errors",
+          "That its user ID says jdoe@lab.test"
+        ],
+        "answer": 0,
+        "explanation": "Anyone can make a key with jdoe's name and address; only the fingerprint, confirmed with jdoe, ties it to jdoe."
       }
     ]
   }

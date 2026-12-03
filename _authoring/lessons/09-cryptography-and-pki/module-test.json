@@ -275,6 +275,19 @@
       "answer": 2,
       "explanation": "The data is still there but can never be decrypted.",
       "lesson": "data-encryption"
+    },
+    {
+      "type": "choice",
+      "prompt": "S/MIME and OpenPGP both sign and encrypt email. What is the main difference between them?",
+      "options": [
+        "How a public key comes to be trusted",
+        "Whether the message body is encrypted",
+        "Whether a signature can be verified",
+        "Whether header fields are hidden"
+      ],
+      "answer": 0,
+      "explanation": "S/MIME trusts X.509 certificates from a CA; OpenPGP trusts keys whose fingerprints you or people you trust have checked.",
+      "lesson": "key-management"
     }
   ]
 }

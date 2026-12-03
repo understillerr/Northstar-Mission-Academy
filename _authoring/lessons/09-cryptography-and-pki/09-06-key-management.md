@@ -7,8 +7,9 @@ concepts:
   - Key and secret lifecycle
   - Keys and secret stores
   - Secret managers and vaults
-minutes: 95
-status: published
+  - Signed and encrypted email
+minutes: 125
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -26,11 +27,12 @@ This lesson is about the life of a key or secret: making it, storing it, limitin
 
 This lesson builds on these:
 
-- A Linux terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest. Every block here runs as an ordinary user, with no root and no network. The outputs shown here were captured in WSL2 Ubuntu 24.04 (OpenSSL 3.0.13, GnuPG 2.4.4) in November 2026.
+- A Linux terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest. Every block here runs as an ordinary user, with no root and no network. The outputs shown here were captured in WSL2 Ubuntu 24.04 (OpenSSL 3.0.13, GnuPG 2.4.4) in November 2026, and the email concept's in December 2026.
 - A secret is any value that grants access (a password, API token or private key), from [Writing reliable tools](lesson:reliable-tools), and rotating a secret means revoking the exposed one and issuing a new one, from [Git fundamentals](lesson:git).
 - Private keys stay on their owner's machine and a passphrase encrypts a private key file, from [Remote access: SSH and RDP](lesson:ssh-and-rdp).
 - Secrets belong in environment variables or files, never in code or on the command line where the process list exposes them, from [Writing reliable tools](lesson:reliable-tools).
 - Linux file permissions, from [Users, groups and permissions](lesson:linux-permissions).
+- Hybrid encryption from [Symmetric and asymmetric encryption](lesson:encryption), digital signatures from [Signatures, key exchange and randomness](lesson:signatures), and certificates and certificate authorities from [Certificates and PKI](lesson:pki).
 
 ## What you'll be able to do
 
@@ -38,6 +40,7 @@ This lesson builds on these:
 - Store a private key on a single machine with correct permissions and an encrypting passphrase.
 - Explain the trade-offs of where a secret lives: environment variable, file, keyring, HSM or cloud KMS.
 - Explain what a secret manager adds over a file, including rotation, access control and audit.
+- Sign, verify, encrypt and decrypt a message with OpenPGP and S/MIME, and explain where each is used and what it leaves exposed.
 
 ## Key and secret lifecycle
 
@@ -251,6 +254,249 @@ Walk through a leak in each case. With `db.conf`, a copied file gives an attacke
 8. What is a dynamic secret, and why does it reduce the damage of a leak compared with a stored password?
 9. A vault centralizes every secret in the organization. Why is that both its main benefit and its main risk?
 
+## Signed and encrypted email
+
+### The problem
+
+Northstar's analyst emails the operations team a change to the backup schedule. The message passes through the analyst's mail server, perhaps a relay, and the team's server, and it's stored in mailboxes at both ends. TLS protects each hop between servers, and only when the servers manage to use it ([Encryption at rest and in transit](lesson:data-encryption)). At every stop the message sits readable, so an administrator, a backup or an intruder with mailbox access can read it, and nothing stops a forger from sending the same text under the analyst's name. Two questions need answers that don't depend on the servers: did this person really write it, unchanged, and can only the intended reader open it?
+
+### Protecting the message itself
+
+**End-to-end encryption** means the sender's program encrypts a message and only the recipient's program decrypts it, so every server in between carries only ciphertext. For email it combines two things you've already met. A signature is made with the sender's private key over the message, and anyone with the matching public key can check it. Encryption is hybrid encryption: a fresh symmetric key encrypts the message, and the recipient's public key encrypts that symmetric key. So signing needs your own private key, and encrypting to someone needs their public key, which you have to obtain, and trust, before you can write to them privately.
+
+Two standards package this for email. They work the same way underneath and differ mainly in how you come to trust a public key.
+
+- **OpenPGP** is the open standard for signing and encrypting messages and files with keys people make for themselves, now RFC 9580 (July 2024, replacing RFC 4880). GnuPG's `gpg` is the usual implementation on Linux. Nobody vouches for an OpenPGP key by default. You confirm a key by comparing its fingerprint (a hash of the key, as with SSH host keys in [Remote access: SSH and RDP](lesson:ssh-and-rdp)) with its owner over another channel, such as a phone call, or through signatures that people you already trust have put on it. GnuPG's manual calls that second approach the Web of Trust, and it's GnuPG's default trust model.
+- **S/MIME** (Secure/Multipurpose Internet Mail Extensions) is the standard for signed and encrypted email built on X.509 certificates, now version 4.0 in RFC 8551. A certificate authority vouches that a public key belongs to an email address, the same way a CA vouches for a web server's name in Lesson 9.4, so a mail program can trust a sender it has never met as long as it trusts the CA. RFC 8551 requires programs to support AES-GCM for encrypting the content, the authenticated encryption from Lesson 9.2.
+
+Where each is used follows from that difference. S/MIME suits an organization that already runs a PKI and can issue every employee a certificate: Microsoft documents S/MIME signing and encryption for Exchange Online and notes that it needs certificates and a way to publish them. OpenPGP suits people with no shared authority. Security teams publish an OpenPGP key so researchers can report vulnerabilities privately; the `security.txt` standard, RFC 9116, has an `Encryption:` field for that key's location, and its example points to an OpenPGP key. Linux distributions sign their package archives with OpenPGP keys, which you checked with `gpgv` in Lesson 3.3. Code hosts accept both: GitHub verifies commits and tags signed with GPG, SSH or S/MIME, the options Lesson 8.7 mentioned, and its S/MIME option uses an X.509 key issued by your organization.
+
+Know what neither one protects. Mail servers need the `From`, `To` and `Date` header fields to deliver a message, so those travel in the clear, and so does `Subject` unless the mail program wraps the whole message inside the protected part, which RFC 8551 allows as an option. Encryption hides what was said, not who wrote to whom or when. A good signature proves which key signed, not that the key's owner is who they claim to be: that's the trust step above. And this differs from DKIM, which you'll meet in [Email authentication: SPF, DKIM and DMARC](lesson:spf-dkim-dmarc): there the sending domain's mail server signs, proving the domain sent the message, not which person wrote it, and nothing is encrypted.
+
+### Worked example: an OpenPGP key, a signature and an encrypted message
+
+Start with a key pair. The block sets `GNUPGHOME`, the variable that tells `gpg` which folder holds its keyring, so this lab key never touches your own `~/.gnupg`. `--quick-generate-key` makes a key for one user ID (a name and email address) without asking questions. With `--batch`, loopback pinentry and `--passphrase ''` the private key gets no passphrase, which is acceptable only for a throwaway lab key. The three words after the user ID ask for the default algorithms, the default uses (a primary key plus a subkey) and no expiry date.
+
+**Linux**
+
+```bash
+# Make the mail lab folder and move into it
+mkdir -p ~/m09lab/keys/mail && cd ~/m09lab/keys/mail
+# Use a throwaway keyring folder for this lab instead of your own ~/.gnupg
+export GNUPGHOME=~/m09lab/keys/mail/gnupg
+# Start that folder fresh, open only to you (mode 700)
+rm -rf "$GNUPGHOME" && mkdir -m 700 "$GNUPGHOME"
+# Make a key pair for a lab address: no passphrase (lab only), default algorithms and uses, no expiry; messages go to keygen.log
+gpg --batch --pinentry-mode loopback --passphrase '' \
+  --quick-generate-key 'NS Lab Analyst <analyst@lab.test>' default default never 2> keygen.log
+# Show where gpg stored the key's revocation certificate (your home folder printed as ~)
+grep -o 'revocation certificate stored as.*' keygen.log | sed "s|$HOME|~|"
+# List the key with its fingerprint
+gpg --fingerprint analyst@lab.test
+```
+
+```text
+revocation certificate stored as '~/m09lab/keys/mail/gnupg/openpgp-revocs.d/748654ED6AF924F84C0C37ED525C3FD77AED99FA.rev'
+pub   ed25519 2026-12-03 [SC]
+      7486 54ED 6AF9 24F8 4C0C  37ED 525C 3FD7 7AED 99FA
+uid           [ultimate] NS Lab Analyst <analyst@lab.test>
+sub   cv25519 2026-12-03 [E]
+```
+
+Your fingerprint, dates and file name will differ: every run makes a brand-new key, so no two learners see the same numbers. On screen you'll also see three `gpg:` lines about checking the trust database before the listing; that's housekeeping after a new key, not an error. Read the listing by its shape. `pub ed25519 ... [SC]` is the primary key, an Ed25519 key for signing (S) and for certifying (C), which means signing keys, including its own subkeys. The 40 hexadecimal characters under it are its fingerprint, the value you'd read out over the phone. `uid` is the user ID, and `[ultimate]` is the trust GnuPG sets on a key you create. `sub cv25519 ... [E]` is a separate subkey, on Curve25519, used only for encryption. Those are GnuPG 2.4.4's defaults. GnuPG also made a revocation certificate: importing it later declares the key withdrawn, so store it offline, because anyone holding it can kill your key. A real key should also get an expiry date instead of `never`, the rotation idea from the first concept.
+
+Now sign a message. `--clearsign` keeps the text readable and adds a signature block after it, the form you'd paste into an email:
+
+**Linux**
+
+```bash
+# Work in the mail lab folder
+cd ~/m09lab/keys/mail
+# Use the lab keyring
+export GNUPGHOME=~/m09lab/keys/mail/gnupg
+# Write a short lab message
+printf 'Move the backup window to 02:00 on Friday.\n' > note.txt
+# Clear-sign it into signed-note.asc: the text stays readable, with a signature after it
+gpg --batch --yes --clearsign -o signed-note.asc note.txt
+# Show the signed message
+cat signed-note.asc
+```
+
+```text
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Move the backup window to 02:00 on Friday.
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQR0hlTtavkk+EwMN+1SXD/Xeu2Z+gUCaxDl1QAKCRBSXD/Xeu2Z
++nN4APwPFP+thmdhDg5rmrtkmKWllFBhtOfL4nBIjqLSbhb6DAD/cHzsBYqmi5/j
+xGokXmggvGDcQnZoQwqsKoyloWkyBQ0=
+=5/iC
+-----END PGP SIGNATURE-----
+```
+
+`Hash: SHA512` names the hash that was signed, and the lines between the signature markers are the signature itself, encoded as text. They differ on every run, because each run uses a different key and time. Anyone can read the message; the signature adds proof of who wrote it and that it hasn't changed. Check both claims, then change one character and check again:
+
+**Linux**
+
+```bash
+# Work in the mail lab folder
+cd ~/m09lab/keys/mail
+# Use the lab keyring
+export GNUPGHOME=~/m09lab/keys/mail/gnupg
+# Verify the signature (gpg reports on standard error; 2>&1 shows it here)
+gpg --batch --verify signed-note.asc 2>&1
+# Show the exit status
+echo "exit $?"
+# Make a tampered copy: 02:00 becomes 04:00
+sed 's/02:00/04:00/' signed-note.asc > tampered-note.asc
+# Verify the tampered copy
+gpg --batch --verify tampered-note.asc 2>&1
+# Show the exit status
+echo "exit $?"
+```
+
+```text
+gpg: Signature made Wed Dec  2 20:45:25 2026 MST
+gpg:                using EDDSA key 748654ED6AF924F84C0C37ED525C3FD77AED99FA
+gpg: Good signature from "NS Lab Analyst <analyst@lab.test>" [ultimate]
+exit 0
+gpg: Signature made Wed Dec  2 20:45:25 2026 MST
+gpg:                using EDDSA key 748654ED6AF924F84C0C37ED525C3FD77AED99FA
+gpg: BAD signature from "NS Lab Analyst <analyst@lab.test>" [ultimate]
+exit 1
+```
+
+The good signature names the key by fingerprint and the user ID it belongs to, and exits 0. Changing 02:00 to 04:00 gives `BAD signature` and exit status 1. The time is printed in your machine's time zone. Two cautions from `gpg`'s manual. First, a script shouldn't trust the exit status alone, because it doesn't say which key signed; `gpgv`, which checks against a keyring you choose, or `gpg --assert-signer` with the expected fingerprint is the safer test. Second, a clear signature covers only the signed text, and the manual suggests a detached signature (`--detach-sign`, a separate signature file) for anything other than a message to read.
+
+Encryption runs the other way: you need the recipient's public key. `--export` writes the public key you'd give a correspondent; never send the private key. To keep the lab to one person, this block encrypts to the lab address itself:
+
+**Linux**
+
+```bash
+# Work in the mail lab folder
+cd ~/m09lab/keys/mail
+# Use the lab keyring
+export GNUPGHOME=~/m09lab/keys/mail/gnupg
+# Export the public key as text (--armor): the file you would send a correspondent
+gpg --armor --export analyst@lab.test > analyst-public.asc
+# Show its first line
+head -1 analyst-public.asc
+# Encrypt the message to the lab address's public key, as text
+gpg --batch --yes --armor --encrypt --recipient analyst@lab.test -o note.txt.asc note.txt
+# Show the first line of the encrypted message
+head -1 note.txt.asc
+# Decrypt it with the matching private key (gpg's report, then the message)
+gpg --batch --decrypt note.txt.asc 2>&1
+# Stop gpg's background helper for this lab keyring
+gpgconf --kill gpg-agent
+```
+
+```text
+-----BEGIN PGP PUBLIC KEY BLOCK-----
+-----BEGIN PGP MESSAGE-----
+gpg: encrypted with cv25519 key, ID FB7B31F11F3F65DE, created 2026-12-03
+      "NS Lab Analyst <analyst@lab.test>"
+Move the backup window to 02:00 on Friday.
+```
+
+`--armor` makes text output that survives being pasted into an email body; without it `gpg` writes binary. The decrypt report names the Curve25519 subkey the message was encrypted to, by its key ID, which differs every run. Only the private half of that subkey could unwrap the message key. Encrypting and signing can be done in one step, with `--encrypt --sign`, and a real message usually should be both: encryption alone doesn't say who sent it.
+
+### Worked example: the same message as S/MIME
+
+S/MIME needs a certificate. A real one comes from your organization's CA or a public one; for the lab, make a throwaway self-signed certificate with `openssl req -x509`, the command from Lesson 9.4. Three `-addext` options make it an email certificate: `subjectAltName=email:` holds the address, the key usage allows signing and wrapping keys, and the extended key usage `emailProtection` limits it to email. `-noenc` leaves the private key unencrypted, which again is for the lab only.
+
+**Linux**
+
+```bash
+# Make the S/MIME lab folder and move into it
+mkdir -p ~/m09lab/keys/smime && cd ~/m09lab/keys/smime
+# Make a throwaway self-signed certificate and RSA key for the lab address, valid 30 days;
+# -noenc leaves the key unencrypted (lab only), the -addext lines make it an email certificate, 2>/dev/null hides progress dots
+openssl req -x509 -newkey rsa:2048 -noenc -keyout smime.key -out smime.crt -days 30 \
+  -subj '/CN=NS Lab Analyst' -addext 'subjectAltName=email:analyst@lab.test' \
+  -addext 'keyUsage=critical,digitalSignature,keyEncipherment' -addext 'extendedKeyUsage=emailProtection' 2>/dev/null
+# Show the certificate's subject, email address and purpose
+openssl x509 -in smime.crt -noout -subject -ext subjectAltName,extendedKeyUsage
+# Write the same lab message
+printf 'Move the backup window to 02:00 on Friday.\n' > note.txt
+# Sign it as an S/MIME message into signed.eml
+openssl cms -sign -in note.txt -signer smime.crt -inkey smime.key -out signed.eml
+# Show its first three lines: the headers a mail program reads
+head -3 signed.eml
+```
+
+```text
+subject=CN = NS Lab Analyst
+X509v3 Subject Alternative Name: 
+    email:analyst@lab.test
+X509v3 Extended Key Usage: 
+    E-mail Protection
+MIME-Version: 1.0
+Content-Type: multipart/signed; protocol="application/pkcs7-signature"; micalg="sha-256"; boundary="----7074B02E49692B5AAA60D0BD2E339BE8"
+```
+
+`openssl cms` handles the Cryptographic Message Syntax that S/MIME is built on. Its signed output is already an email body: `multipart/signed` with `protocol="application/pkcs7-signature"` is the form RFC 8551 defines for a readable message with the signature as a separate part, and `micalg="sha-256"` names the hash. The boundary, the random marker between the parts, differs every run. Now verify, tamper and verify again:
+
+**Linux**
+
+```bash
+# Work in the S/MIME lab folder
+cd ~/m09lab/keys/smime
+# Verify the signature, trusting only the lab certificate (-CAfile); the message prints first
+openssl cms -verify -in signed.eml -CAfile smime.crt 2>&1
+# Show the exit status
+echo "exit $?"
+# Make a tampered copy: 02:00 becomes 04:00
+sed 's/02:00/04:00/' signed.eml > tampered.eml
+# Verify the tampered copy, discarding the message (-out /dev/null) and keeping the first line of the report
+openssl cms -verify -in tampered.eml -CAfile smime.crt -out /dev/null 2>&1 | head -1
+# Show openssl's exit status (PIPESTATUS[0]), not head's
+echo "exit ${PIPESTATUS[0]}"
+```
+
+```text
+Move the backup window to 02:00 on Friday.
+CMS Verification successful
+exit 0
+CMS Verification failure
+exit 4
+```
+
+`-CAfile smime.crt` says which certificates to trust as roots. Here that's the self-signed certificate itself; a mail program trusts the CAs in its trust store instead, and that is the step that lets it trust a stranger. The tampered copy fails with exit status 4, which the `openssl-cms` manual defines as an error decrypting or verifying. Encrypting needs only the recipient's certificate, because it carries their public key:
+
+**Linux**
+
+```bash
+# Work in the S/MIME lab folder
+cd ~/m09lab/keys/smime
+# Encrypt the message to the certificate's public key with AES-256 in GCM mode
+openssl cms -encrypt -aes-256-gcm -in note.txt -out encrypted.eml smime.crt
+# Show the first three header lines
+head -3 encrypted.eml
+# Print the message's structure and keep its first content type line
+openssl cms -cmsout -print -in encrypted.eml | grep -m1 contentType
+# Decrypt it with the private key (-recip: the certificate it was encrypted to)
+openssl cms -decrypt -in encrypted.eml -recip smime.crt -inkey smime.key
+```
+
+```text
+MIME-Version: 1.0
+Content-Disposition: attachment; filename="smime.p7m"
+Content-Type: application/pkcs7-mime; name="smime.p7m"
+  contentType: id-smime-ct-authEnvelopedData (1.2.840.113549.1.9.16.1.23)
+Move the backup window to 02:00 on Friday.
+```
+
+The body is `application/pkcs7-mime`, an attachment named `smime.p7m` that only the private key can open. Its content type, authEnvelopedData, is the authenticated form that AES-GCM produces: changing one byte of the encrypted file makes `openssl cms -decrypt` report `Error decrypting CMS structure` and exit with status 4. In a test for this lesson it still printed the text before reporting the error, so a program must check the exit status before it uses what was decrypted. Compare the two worked examples: the steps match one for one, and the difference is where trust comes from, a fingerprint you checked yourself or a CA you already trust. The `openssl-cms` manual adds a warning that applies to both: no revocation check is done on the recipient's certificate when encrypting, so check that the certificate is still valid before you rely on it.
+
+### Check your understanding
+
+10. You want the operations team to know a schedule change really came from you, but the content isn't secret. Do you sign, encrypt or both, and whose key does each step use?
+11. Why can a mail program trust an S/MIME signature from a sender it has never met, but not, by default, an OpenPGP signature from one?
+12. A message travels S/MIME-encrypted end to end. Name two things a mail server operator can still see about it.
+
 ## Common mistakes
 
 **Committing a secret to a repository.** Code and its history travel widely, and a secret in either is exposed and stays in the history after deletion. Keep secrets out of code entirely, and if one is committed, rotate it, don't just delete it.
@@ -265,7 +511,7 @@ Walk through a leak in each case. With `db.conf`, a copied file gives an attacke
 
 ## Try it
 
-This takes about 35 minutes, in your WSL2 Ubuntu terminal or the lab guest, as your ordinary user. Use only lab values. Everything happens in a new folder, `~/m09lab/keys/tryit`, so the worked examples' files stay untouched; no part needs a file from earlier in the lesson, so you can do every part even if you skipped the worked examples. On macOS the `openssl` command is LibreSSL, whose options and messages differ: use WSL2 or the lab guest. On a newer distribution with OpenSSL 3.2 or later, error lines may be worded differently, so judge by the exit status.
+This takes about 45 minutes, in your WSL2 Ubuntu terminal or the lab guest, as your ordinary user. Use only lab values. Everything happens in a new folder, `~/m09lab/keys/tryit`, so the worked examples' files stay untouched; no part needs a file from earlier in the lesson, so you can do every part even if you skipped the worked examples. On macOS the `openssl` command is LibreSSL, whose options and messages differ: use WSL2 or the lab guest. On a newer distribution with OpenSSL 3.2 or later, error lines may be worded differently, so judge by the exit status.
 
 **Part 1: Permissions on a new key**
 
@@ -427,6 +673,54 @@ Expected: each answer names one place from "Where a secret can live" and one rea
 
 If it differs: if you picked the same place for all three, reread "The pattern across all of these" and the vault worked example: the secret's value, the number of machines and the need for audit change the answer.
 
+**Part 6: Exchange public keys and see who can decrypt**
+
+Purpose: see that encrypting to someone uses only their public key, and that only their private key opens the result.
+
+Do: run this block. It makes two throwaway keyrings in the Try-it folder, `me` and `jdoe`, gives jdoe a key pair, and passes only jdoe's public key to you. `GNUPGHOME=... gpg` sets the keyring for that one command. `--trust-model always` lets you encrypt to a key you haven't verified, which is acceptable only in a lab; in real use you'd compare the fingerprint with jdoe first.
+
+**Linux**
+
+```bash
+# Make the Try-it mail folder and move into it
+mkdir -p ~/m09lab/keys/tryit/mail && cd ~/m09lab/keys/tryit/mail
+# Start two empty keyring folders, one for you and one for jdoe, open only to their owner (mode 700)
+rm -rf me jdoe && mkdir -m 700 me jdoe
+# Make jdoe's key pair in jdoe's keyring (no passphrase, lab only; messages discarded)
+GNUPGHOME=$PWD/jdoe gpg --batch --pinentry-mode loopback --passphrase '' --quick-generate-key 'J Doe <jdoe@lab.test>' default default never 2>/dev/null
+# jdoe exports only the public key, as the file jdoe would send you
+GNUPGHOME=$PWD/jdoe gpg --armor --export jdoe@lab.test > jdoe-public.asc
+# Import jdoe's public key into your keyring and keep gpg's summary line
+GNUPGHOME=$PWD/me gpg --batch --import jdoe-public.asc 2>&1 | grep 'imported:'
+# Write a lab message
+printf 'Lab report is ready.\n' > report.txt
+# Encrypt it to jdoe from your keyring (--trust-model always: lab only)
+GNUPGHOME=$PWD/me gpg --batch --yes --armor --trust-model always --encrypt --recipient jdoe@lab.test -o to-jdoe.asc report.txt
+# Try to decrypt it with your keyring, keeping gpg's last line
+GNUPGHOME=$PWD/me gpg --batch --decrypt to-jdoe.asc 2>&1 | tail -1
+# Show gpg's exit status (PIPESTATUS[0]), not tail's
+echo "exit ${PIPESTATUS[0]}"
+# Decrypt it with jdoe's keyring, discarding gpg's report
+GNUPGHOME=$PWD/jdoe gpg --batch --decrypt to-jdoe.asc 2>/dev/null
+# Stop the background helpers for both lab keyrings
+GNUPGHOME=$PWD/me gpgconf --kill gpg-agent
+# The second keyring's helper
+GNUPGHOME=$PWD/jdoe gpgconf --kill gpg-agent
+```
+
+```text
+gpg:               imported: 1
+gpg: decryption failed: No secret key
+exit 2
+Lab report is ready.
+```
+
+Then write two sentences: why could you encrypt to jdoe but not decrypt the result, and what should you have checked before trusting `jdoe-public.asc`?
+
+Expected: one `imported: 1` line; then a `decryption failed: No secret key` line and a non-zero exit status from your keyring; then `Lab report is ready.` from jdoe's keyring.
+
+If it differs: if your keyring decrypts the message, check that both `GNUPGHOME=$PWD/me` prefixes are spelled exactly, so you didn't use jdoe's folder. If encryption stops with an `unusable public key` message, `--trust-model always` is missing. When you're done, `rm -rf ~/m09lab/keys/tryit/mail` removes both lab keyrings.
+
 ## Summary
 
 - Cryptography converts "protect the data" into "protect the key"; key management is where most real failures happen.
@@ -436,6 +730,7 @@ If it differs: if you picked the same place for all three, reread "The pattern a
 - A secret manager adds access control, audit, rotation, and dynamic short-lived secrets with leases across an organization.
 - A vault centralizes secrets, which is both its value and its risk: it must be hardened and tightly controlled.
 - Rotate on a schedule and on suspected exposure, and prefer short-lived credentials so a leak expires on its own.
+- OpenPGP and S/MIME sign and encrypt the email itself: signing uses your private key, encrypting the recipient's public key. OpenPGP trusts keys you verify yourself, S/MIME trusts certificates from a CA, and neither hides who wrote to whom.
 
 ### Key terms
 
@@ -444,6 +739,9 @@ If it differs: if you picked the same place for all three, reread "The pattern a
 - **Secret manager:** A service that stores secrets centrally and issues them under access control with an audit trail; also called a vault.
 - **Dynamic secret:** A credential generated on request with a built-in expiry, so no long-lived secret is stored and a leak is short-lived.
 - **Secret lease:** The time-to-live attached to an issued secret, after which it is revoked unless renewed.
+- **End-to-end encryption:** Encryption applied by the sender's program and removed only by the recipient's, so servers in between carry only ciphertext.
+- **OpenPGP:** The open standard (RFC 9580) for signing and encrypting messages and files with keys people make and verify themselves; GnuPG implements it.
+- **S/MIME:** The standard (RFC 8551) for signed and encrypted email using X.509 certificates issued by a certificate authority.
 
 ## Check your answers
 
@@ -456,6 +754,9 @@ If it differs: if you picked the same place for all three, reread "The pattern a
 7. **Any two of: access control per service or person, an audit log of every read, automated rotation, dynamic short-lived secrets, and lease-based expiry.** A flat secrets file offers none of these.
 8. **A credential generated on request with a built-in expiry.** Because it's valid only for minutes or hours and no permanent copy is stored, a leaked dynamic secret stops working almost immediately, unlike a stored password that's valid until someone notices and rotates it.
 9. **Centralizing gives one place to enforce access control, audit and rotation for every secret, but it also concentrates all of them in one target.** The convenience and the risk are the same fact, which is why a vault must be hardened and tightly access-controlled.
+10. **Sign only.** Signing uses your own private key, and the team checks it with your public key. Encryption would use each recipient's public key, and it adds nothing here because the content isn't secret.
+11. **Because S/MIME rests on certificate authorities.** The sender's certificate is signed by a CA the mail program already trusts, which vouches for the key-to-address binding. An OpenPGP key carries no such authority by default, so until you've checked its fingerprint with the owner, or someone you trust has signed it, a good signature only proves which key signed.
+12. **Any two of: the sender and recipient addresses, the date and time, the Subject line (unless the program protects headers), the message's size, and that it's S/MIME-encrypted.** Encryption hides the body, not the header fields the servers need to deliver it.
 
 **Try it answers.**
 
@@ -464,6 +765,7 @@ If it differs: if you picked the same place for all three, reread "The pattern a
 - Part 3: `ls` shows no plaintext file; the wrong passphrase fails with a non-zero exit status and prints no secrets; the two checksums are identical, which proves the decrypted output matches the original byte for byte. Only the `.gpg` file stayed at rest.
 - Part 4: a good note, for example: generation, `openssl genpkey` on this machine from the system's random source (risk: a weak generator); storage, a mode-600 file encrypted under a passphrase (risk: a loose mode, or a weak passphrase against only 2048 PBKDF2 rounds); distribution, none, it never left the folder (risk: copying it to other machines); use, `openssl pkey` loaded it (risk: the passphrase typed on the command line sits in shell history); rotation, generate a new key and replace the old one everywhere (risk: not knowing every copy); revocation and destruction, `rm` (risk: it removes the name, not necessarily the old blocks or any backup). `ls -A` printing nothing confirms the files are gone from the folder.
 - Part 5: reasonable answers: (a) an environment variable or a permissioned file for one script; (b) a `-rw-------` file, or an HSM/KMS if available, for the TLS key; (c) a secret manager with dynamic, short-lived credentials for fifty services, giving any two of access control per service, an audit log of every read, automated rotation, and dynamic secrets with leases.
+- Part 6: `imported: 1` shows jdoe's public key arrived. Your keyring fails with `No secret key` and a non-zero exit status (2 in the lab run), because the message key was wrapped for jdoe's private encryption subkey, which never left jdoe's folder; jdoe's keyring prints `Lab report is ready.`. Before trusting `jdoe-public.asc` you should compare its fingerprint with jdoe over another channel, because anyone could send a public key with jdoe's name on it.
 
 ## Sources and further reading
 
@@ -489,3 +791,10 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - OpenSSL source, [apps/lib/apps.c in the 3.0 branch](https://github.com/openssl/openssl/blob/openssl-3.0/apps/lib/apps.c): `bio_open_owner` creates private key files with mode 0600 and leaves an existing file's mode alone.
 - GNU coreutils manual, [shred invocation](https://www.gnu.org/software/coreutils/manual/html_node/shred-invocation.html): why overwriting a file may not erase it.
 - man7.org, [proc_pid_environ(5)](https://man7.org/linux/man-pages/man5/proc_pid_environ.5.html): who can read a process's environment.
+- RFC Editor, [RFC 9580: OpenPGP](https://www.rfc-editor.org/rfc/rfc9580): the OpenPGP standard (July 2024), which obsoletes RFC 4880.
+- RFC Editor, [RFC 8551: S/MIME Version 4.0 Message Specification](https://www.rfc-editor.org/rfc/rfc8551): S/MIME 4.0, required algorithms, `multipart/signed` and the optional header protection.
+- Ubuntu manpage for GnuPG 2.4.4, [gpg](https://manpages.ubuntu.com/manpages/noble/man1/gpg.1.html): `--quick-generate-key`, `--clearsign`, `--verify`, `--assert-signer`, `--encrypt`, `--export`, `--trust-model` and the revocation certificate.
+- OpenSSL documentation, [openssl-cms](https://docs.openssl.org/3.0/man1/openssl-cms/): signing, verifying, encrypting and decrypting S/MIME messages, and the exit codes.
+- Microsoft Learn, [S/MIME for message signing and encryption in Exchange Online](https://learn.microsoft.com/en-us/exchange/security-and-compliance/smime-exo/smime-exo).
+- RFC Editor, [RFC 9116: A File Format to Aid in Security Vulnerability Disclosure](https://www.rfc-editor.org/rfc/rfc9116): the `security.txt` `Encryption:` field.
+- GitHub Docs, [About commit signature verification](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification): GPG, SSH and S/MIME signatures on commits and tags.
