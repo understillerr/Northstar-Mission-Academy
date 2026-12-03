@@ -234,6 +234,30 @@
       "answer": 0,
       "explanation": "Test it dry with the bad intelligence file and keep that run in the playbook's tests.",
       "lesson": "soar"
+    },
+    {
+      "type": "choice",
+      "prompt": "In Wazuh, what does a frequency rule with <same_srcip /> count?",
+      "options": [
+        "Another rule's matches per source address",
+        "Alerts raised per agent in a day",
+        "Decoders tried on each log line",
+        "Rules loaded in each rule group"
+      ],
+      "answer": 0,
+      "explanation": "frequency, timeframe and if_matched_sid count another rule's matches; same_srcip makes the count per address.",
+      "lesson": "wazuh-depth"
+    },
+    {
+      "type": "fill",
+      "prompt": "Which Wazuh FIM option adds the changed lines of a text file to the alert?",
+      "accepted": [
+        "report_changes",
+        "report_changes=\"yes\"",
+        "report changes"
+      ],
+      "explanation": "The diff appears in the alert's syscheck.diff field.",
+      "lesson": "wazuh-depth"
     }
   ]
 }

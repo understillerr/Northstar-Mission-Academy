@@ -64,6 +64,7 @@
         "alert-triage",
         "phishing-analysis",
         "soar",
+        "wazuh-depth",
         "event-search",
         "baselines",
         "precision-and-recall",
@@ -76,7 +77,6 @@
         "eradication",
         "post-incident",
         "evidence-handling",
-        "windows-artifacts",
         "network-forensics",
         "cve-and-cvss",
         "threat-intelligence",
@@ -157,7 +157,7 @@
         {
           "module": "14",
           "keep": true,
-          "note": "Needs Lessons 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 8.3; all are in this track."
+          "note": "Needs Lessons 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 8.3, 14.7; all are in this track."
         },
         {
           "module": "15",
@@ -399,7 +399,7 @@
         {
           "module": "14",
           "keep": false,
-          "note": "Needs Lessons 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 8.3; this track leaves out 14.2, 14.3, 14.4, 14.5, 14.6, 8.3, so the Mission is not part of it."
+          "note": "Needs Lessons 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 8.3, 14.7; this track leaves out 14.2, 14.3, 14.4, 14.5, 14.6, 8.3, 14.7, so the Mission is not part of it."
         },
         {
           "module": "18",
@@ -622,7 +622,7 @@
         {
           "module": "14",
           "keep": false,
-          "note": "Needs Lessons 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 8.3; this track leaves out 14.2, 14.3, 14.4, 14.5, 14.6, so the Mission is not part of it."
+          "note": "Needs Lessons 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 8.3, 14.7; this track leaves out 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, so the Mission is not part of it."
         },
         {
           "module": "16",

@@ -1,0 +1,210 @@
+{
+  "lesson": "wazuh-depth",
+  "sections": {
+    "Decoders and rules you write": [
+      {
+        "type": "choice",
+        "prompt": "In which phase does Wazuh read a syslog line's program name?",
+        "options": [
+          "Pre-decoding",
+          "Decoding",
+          "Rule matching",
+          "Indexing"
+        ],
+        "answer": 0,
+        "explanation": "Pre-decoding reads the standard header before any decoder runs; parent decoders often select on program_name."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where do your own decoders belong so an upgrade doesn't replace them?",
+        "options": [
+          "/var/ossec/etc/decoders/",
+          "/var/ossec/ruleset/decoders/",
+          "/var/ossec/logs/",
+          "/etc/wazuh-indexer/"
+        ],
+        "answer": 0,
+        "explanation": "The ruleset folder is Wazuh's and is replaced on upgrade; etc/decoders is yours."
+      },
+      {
+        "type": "choice",
+        "prompt": "The sixth failure from one address raised rule 100303 instead of a sixth 100301. Why?",
+        "options": [
+          "Frequency rules delay alerts",
+          "100301 has an ignore timer",
+          "The child's alert replaces its parent's",
+          "Logtest drops repeated lines"
+        ],
+        "answer": 2,
+        "explanation": "When a child rule matches, its alert is the one raised, so you get the stronger alert instead of both."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which option makes a frequency rule count matches per source address? Give the tag name.",
+        "accepted": [
+          "same_srcip",
+          "<same_srcip />",
+          "same_source_ip"
+        ],
+        "explanation": "same_source_ip is the older name for the same option."
+      }
+    ],
+    "Watching hosts: files, configuration and vulnerabilities": [
+      {
+        "type": "choice",
+        "prompt": "Which FIM mode can name the user and process that changed a file?",
+        "options": [
+          "Scheduled scan",
+          "Real-time",
+          "Who-data",
+          "report_changes"
+        ],
+        "answer": 2,
+        "explanation": "Real-time reports within seconds but has no user; who-data uses the operating system's auditing to add one."
+      },
+      {
+        "type": "choice",
+        "prompt": "You add a who-data folder, restart the agent and change a file at once. No alert. Most likely cause?",
+        "options": [
+          "Who-data needs the internet",
+          "The engine starts after the first scan",
+          "report_changes is missing",
+          "The file was too small"
+        ],
+        "answer": 1,
+        "explanation": "The who-data engine started 2 minutes 16 seconds after the agent in the course's run; wait for its (6019) log line."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is the default scheduled FIM scan interval, in seconds?",
+        "accepted": [
+          "43200",
+          "43,200",
+          "43200 seconds"
+        ],
+        "explanation": "43,200 seconds is 12 hours."
+      },
+      {
+        "type": "choice",
+        "prompt": "A Windows VM scores 26% on the CIS policy. What does that score mean?",
+        "options": [
+          "The host is compromised",
+          "Most Level 1 settings aren't applied",
+          "The agent is misconfigured",
+          "Defender is switched off"
+        ],
+        "answer": 1,
+        "explanation": "A low score is a list of hardening decisions to make, not an incident."
+      }
+    ],
+    "Network, web and Windows sources": [
+      {
+        "type": "choice",
+        "prompt": "Rules for inbound web attacks never fire for a server on 10.20.4.15. HOME_NET is [192.168.0.0/16]. Why?",
+        "options": [
+          "The server isn't in HOME_NET",
+          "Suricata can't read HTTP",
+          "EXTERNAL_NET is too large",
+          "The rules need IPv6"
+        ],
+        "answer": 0,
+        "explanation": "Rules written for traffic into the home network only match addresses inside HOME_NET."
+      },
+      {
+        "type": "choice",
+        "prompt": "At what level does Wazuh's rule 86601 raise a Suricata alert?",
+        "options": [
+          "0",
+          "3",
+          "8",
+          "12"
+        ],
+        "answer": 1,
+        "explanation": "Every Suricata alert arrives at level 3, whatever its signature; grade them with child rules."
+      },
+      {
+        "type": "choice",
+        "prompt": "Rule 100310 has ignore=\"120\". What happens to matching events inside that window?",
+        "options": [
+          "They're dropped",
+          "They're queued for later",
+          "They fall back to the parent rule",
+          "They raise the level"
+        ],
+        "answer": 2,
+        "explanation": "In the course's run one level 8 alert fired and 655 events came in at level 3 under 86601."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which Windows Defender event ID records a detection (Wazuh rule 62123)?",
+        "accepted": [
+          "1116",
+          "event 1116",
+          "ID 1116"
+        ],
+        "explanation": "1117 records the action Defender took, rule 62124."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: A sprayed password": [
+      {
+        "type": "choice",
+        "prompt": "Six failures from 203.0.113.9 for six different users: which rule fired on the sixth?",
+        "options": [
+          "100301",
+          "100302",
+          "100303",
+          "100304"
+        ],
+        "answer": 2,
+        "explanation": "The frequency rule counts per address, so spraying across accounts still adds up."
+      },
+      {
+        "type": "self",
+        "prompt": "Is that the right result for spraying, and which line in the rule decides it?",
+        "expected": "Yes: <same_srcip /> counts failures per source address, not per account.",
+        "explanation": "A rule that counted per user would miss a spray."
+      }
+    ],
+    "Part 2: Three failed checks you'd want to pass": [
+      {
+        "type": "fill",
+        "prompt": "How many failed checks mention logging dropped packets?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "26121, 26128 and 26137: one each for the Domain, Private and Public profiles."
+      },
+      {
+        "type": "self",
+        "prompt": "What would passing them have added to the test table, and what would it cost?",
+        "expected": "The scan's dropped probes in Windows Firewall's log, once the agent collects it; the cost is log volume on hosts and in the SIEM.",
+        "explanation": "Your wording will differ."
+      }
+    ],
+    "Part 3: Behind a misleading signature": [
+      {
+        "type": "choice",
+        "prompt": "What status code did the Cisco RV320 probe get from the lab server?",
+        "options": [
+          "200",
+          "301",
+          "404",
+          "500"
+        ],
+        "answer": 2,
+        "explanation": "The path doesn't exist; it was an Nmap script's probe, not an exploit of a router."
+      }
+    ],
+    "Part 4: One more test for the table": [
+      {
+        "type": "self",
+        "prompt": "Write one test: action, source, expected rule ID with reason, and what you'd check if nothing fires.",
+        "expected": "A real action, a collected source, a rule ID found in the ruleset or lesson, and a first check of whether that log or path is collected at all.",
+        "explanation": "Compare with the test table in concept 3."
+      }
+    ]
+  }
+}

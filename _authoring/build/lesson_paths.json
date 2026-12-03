@@ -825,6 +825,10 @@
     "current": "08_Lessons/18_Vulnerability_management/18-06_vulnerability-wave-casebook.html",
     "previous": []
   },
+  "wazuh-depth": {
+    "current": "08_Lessons/14_Logging_SIEM_and_security_operations/14-07_wazuh-depth.html",
+    "previous": []
+  },
   "web-hardening": {
     "current": "08_Lessons/21_Web_and_API_security/21-09_web-hardening.html",
     "previous": []

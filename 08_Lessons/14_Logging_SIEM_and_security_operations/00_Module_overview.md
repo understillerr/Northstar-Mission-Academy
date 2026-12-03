@@ -10,6 +10,7 @@ Part: Defensive operations · Level: Intermediate
 4. [Lesson 14.4: Alert triage and the SOC workflow](14-04_alert-triage.md)
 5. [Lesson 14.5: Analyzing a phishing report](14-05_phishing-analysis.md)
 6. [Lesson 14.6: Automation and SOAR](14-06_soar.md)
+7. [Lesson 14.7: Wazuh in depth: detection](14-07_wazuh-depth.md)
 
 ## Mission 14
 

@@ -225,6 +225,9 @@ MISSIONS = [
    L('Alert triage and the SOC workflow', ['06.01.02:Triage and lifecycle'], ['SOC tiers, queues, playbooks and shift handoff'], ['04.21', '11.03']),
    L('Analyzing a phishing report', [], ['Reading email headers, URLs and attachments safely'], ['04.13', '09.01']),
    L('Automation and SOAR', [], ['SOAR playbooks and when automation is safe'], ['11.09', '11.10']),
+   # Phase 6 step 6-4 (P6-12, December 3, 2026, chat P6-S13): last in Module 14 (Owner's choice over the matrix's
+   # 14.4), so nothing is renumbered.
+   L('Wazuh in depth: detection', [], ['Decoders and rules you write', 'Watching hosts: files, configuration and vulnerabilities', 'Network, web and Windows sources'], ['11.03', '11.09', '04.21', '05.05']),
   ]),
  ]),
  ('12', 'Incident response and forensics', [

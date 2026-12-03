@@ -1788,6 +1788,24 @@
      ],
      "number": "14.6",
      "file_id": "14-06"
+    },
+    {
+     "slug": "wazuh-depth",
+     "title": "Wazuh in depth: detection",
+     "cards": [],
+     "new": [
+      "Decoders and rules you write",
+      "Watching hosts: files, configuration and vulnerabilities",
+      "Network, web and Windows sources"
+     ],
+     "uses": [
+      "siem-and-edr",
+      "alert-triage",
+      "ids-ips",
+      "windows-logging"
+     ],
+     "number": "14.7",
+     "file_id": "14-07"
     }
    ]
   },
