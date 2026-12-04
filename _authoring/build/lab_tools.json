@@ -780,6 +780,20 @@
   },
   {
    "via": "pip",
+   "name": "sqlmap",
+   "first": "sqlmap-and-nosql-injection",
+   "module": "21",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "mongomock",
+   "first": "sqlmap-and-nosql-injection",
+   "module": "21",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
    "name": "boto3",
    "first": "cloud-iam",
    "module": "23",

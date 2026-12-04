@@ -2574,6 +2574,40 @@
      ],
      "number": "21.11",
      "file_id": "21-11"
+    },
+    {
+     "slug": "sql-injection-in-depth",
+     "title": "SQL injection in depth",
+     "cards": [],
+     "new": [
+      "Reading data with UNION and errors",
+      "Blind injection by answers and by time",
+      "Second-order injection and what the defender sees"
+     ],
+     "uses": [
+      "injection",
+      "web-hardening",
+      "inclusion-and-code-injection"
+     ],
+     "number": "21.12",
+     "file_id": "21-12"
+    },
+    {
+     "slug": "sqlmap-and-nosql-injection",
+     "title": "sqlmap and NoSQL injection",
+     "cards": [],
+     "new": [
+      "Automated testing with sqlmap",
+      "Operator injection in a document database",
+      "Blind NoSQL extraction and what the firewall sees"
+     ],
+     "uses": [
+      "injection",
+      "web-hardening",
+      "sql-injection-in-depth"
+     ],
+     "number": "21.13",
+     "file_id": "21-13"
     }
    ]
   },

@@ -306,6 +306,9 @@ MISSIONS = [
   ('Server-side injection', [
    L('Template, XML and object injection', [], ['Server-side template injection', 'XML external entities and XInclude', 'Deserialization formats and signatures'], ['06.05', '16.05', '16.06', '16.09']),
    L('File inclusion, command and code injection', [], ['File inclusion in PHP', 'Command and code injection to code execution', 'SSRF filter bypasses'], ['06.05', '16.05', '16.06', '16.10']),
+   # Phase 6 step 6-5 (P6-16, December 3, 2026, chat P6-S17): split in two at Owner's choice, both last in Module 21.
+   L('SQL injection in depth', [], ['Reading data with UNION and errors', 'Blind injection by answers and by time', 'Second-order injection and what the defender sees'], ['06.05', '16.09', '16.11']),
+   L('sqlmap and NoSQL injection', [], ['Automated testing with sqlmap', 'Operator injection in a document database', 'Blind NoSQL extraction and what the firewall sees'], ['06.05', '16.09', '16.12']),
   ]),
  ]),
  ('17', 'Authorized security testing', [

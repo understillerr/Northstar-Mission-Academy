@@ -299,6 +299,58 @@
       "answer": 0,
       "explanation": "is_loopback was False for the IPv4-mapped form; unwrap it and require is_global.",
       "lesson": "inclusion-and-code-injection"
+    },
+    {
+      "type": "choice",
+      "prompt": "A route answers only true or false and shows no errors. How can an attacker still read a token through an SQL injection in it?",
+      "options": [
+        "One yes-or-no question per request",
+        "By adding a UNION to the query",
+        "By reading the error message",
+        "It cannot be read this way"
+      ],
+      "answer": 0,
+      "explanation": "Blind injection: each request adds a condition about the secret, and the answer is one bit.",
+      "lesson": "sql-injection-in-depth"
+    },
+    {
+      "type": "choice",
+      "prompt": "A value was saved with parameter binding. A later query pastes it into SQL text. What is this flaw called?",
+      "options": [
+        "Second-order SQL injection",
+        "Stored cross-site scripting",
+        "Insecure deserialization",
+        "Time-based blind injection"
+      ],
+      "answer": 0,
+      "explanation": "Stored data is still input: every query must bind its values, whatever their source.",
+      "lesson": "sql-injection-in-depth"
+    },
+    {
+      "type": "choice",
+      "prompt": "sqlmap reports no injectable parameters. Which situation makes that result weak evidence?",
+      "options": [
+        "The scan ran through a blocking WAF",
+        "The same options found the old flaw",
+        "The scan ran against a test copy",
+        "The output was saved to a file"
+      ],
+      "answer": 0,
+      "explanation": "Through the firewall every test was blocked, so the scan measured the firewall and not the application.",
+      "lesson": "sqlmap-and-nosql-injection"
+    },
+    {
+      "type": "choice",
+      "prompt": "A sign-in passes JSON fields straight into a MongoDB query. Which body signs in without knowing the code?",
+      "options": [
+        "{\"user\": \"admin\", \"code\": {\"$ne\": \"\"}}",
+        "{\"user\": \"admin\", \"code\": \"' OR 1=1\"}",
+        "{\"user\": \"admin\", \"code\": \"\"}",
+        "{\"user\": \"admin--\", \"code\": \"x\"}"
+      ],
+      "answer": 0,
+      "explanation": "An object with a query operator changes the logic of the query; the fix is to require strings.",
+      "lesson": "sqlmap-and-nosql-injection"
     }
   ]
 }

@@ -1,0 +1,210 @@
+{
+  "lesson": "sqlmap-and-nosql-injection",
+  "sections": {
+    "Automated testing with sqlmap": [
+      {
+        "type": "choice",
+        "prompt": "In `--technique=BEU`, what does the U stand for?",
+        "options": [
+          "UNION query",
+          "URL encoding",
+          "Unauthenticated",
+          "User-Agent"
+        ],
+        "answer": 0,
+        "explanation": "B is boolean-based blind, E error-based, U UNION query, S stacked queries, T time-based blind and Q inline queries."
+      },
+      {
+        "type": "choice",
+        "prompt": "sqlmap ends with \"all tested parameters do not appear to be injectable\". What is the careful reading?",
+        "options": [
+          "No test that ran found a flaw",
+          "The application is secure",
+          "The database is not SQL",
+          "The firewall is switched off"
+        ],
+        "answer": 0,
+        "explanation": "The default run said this about the track route, which a tuned run then found to be injectable."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which sqlmap option answers every question with the default?",
+        "accepted": [
+          "--batch",
+          "batch"
+        ],
+        "explanation": "It lets a run finish without anyone at the keyboard."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which sign of a default sqlmap run can an attacker remove with one option?",
+        "options": [
+          "Its User-Agent header",
+          "The number of requests",
+          "The SQL in its parameters",
+          "The errors it causes"
+        ],
+        "answer": 0,
+        "explanation": "--random-agent replaced it with a browser string; the payloads and the volume stayed."
+      }
+    ],
+    "Operator injection in a document database": [
+      {
+        "type": "choice",
+        "prompt": "What does the query `{\"user\": \"admin\", \"code\": {\"$ne\": \"\"}}` ask for?",
+        "options": [
+          "admin's account, if its code isn't empty",
+          "An account whose code is empty",
+          "Every account except admin",
+          "An account with the code $ne"
+        ],
+        "answer": 0,
+        "explanation": "The code is not empty, so the account matched without anyone knowing it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why was the sign-in injectable although it never builds query text?",
+        "options": [
+          "A value could arrive as an object",
+          "mongomock ignores passwords",
+          "JSON cannot hold strings safely",
+          "The query was sent as SQL"
+        ],
+        "answer": 0,
+        "explanation": "An object with a $ key in a query is an operator, not a value to match."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which CWE covers injection into data query logic in general, with SQL injection as a child?",
+        "accepted": [
+          "CWE-943",
+          "943"
+        ],
+        "explanation": "Improper Neutralization of Special Elements in Data Query Logic; NoSQL injection is one of its alternate terms."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the fix for operator injection in the sign-in?",
+        "options": [
+          "Require strings before querying",
+          "Remove quotes from the input",
+          "Hash the JSON body first",
+          "Rename the code field"
+        ],
+        "answer": 0,
+        "explanation": "OWASP's NoSQL Security Cheat Sheet: validate the expected scalar type before constructing the filter."
+      }
+    ],
+    "Blind NoSQL extraction and what the firewall sees": [
+      {
+        "type": "choice",
+        "prompt": "How did nosql_blind.py learn the access code?",
+        "options": [
+          "$regex questions, one character at a time",
+          "It read the code from an error",
+          "It ran JavaScript with $where",
+          "sqlmap dumped the collection"
+        ],
+        "answer": 0,
+        "explanation": "A pattern that starts with the known characters plus one candidate signs in only if the code starts that way."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which MongoDB operator evaluates a string of JavaScript for each document?",
+        "accepted": [
+          "$where",
+          "where"
+        ],
+        "explanation": "It needs server-side JavaScript, which --noscripting turns off."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the firewall pass the JSON `{\"$ne\": \"\"}` sign-in?",
+        "options": [
+          "Rule 942290 looks for [$ne] in brackets",
+          "JSON bodies are never inspected",
+          "The engine was in detection mode",
+          "The score threshold was raised"
+        ],
+        "answer": 0,
+        "explanation": "The rule is written for operators in square brackets; the same operator as a JSON object did not match it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Through the firewall, sqlmap called the found catalog not injectable. What did that scan measure?",
+        "options": [
+          "The firewall, not the catalog",
+          "The catalog, fully",
+          "The sign-in service's logic",
+          "The speed of the database"
+        ],
+        "answer": 0,
+        "explanation": "Every test request was blocked before it reached the code, so the flaws were still there."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: sqlmap and the second-order flaw": [
+      {
+        "type": "choice",
+        "prompt": "What does --second-url tell sqlmap?",
+        "options": [
+          "Where the result appears",
+          "Which proxy to use",
+          "A second parameter to test",
+          "Where to save its output"
+        ],
+        "answer": 0,
+        "explanation": "The profile route's own answer never changes; the effect shows only in the report."
+      },
+      {
+        "type": "self",
+        "prompt": "Without --second-url, what would sqlmap have concluded about the profile route?",
+        "expected": "That nothing was injectable: every payload gets the same saved answer, so no test sees a difference.",
+        "explanation": "A person has to understand the application before the tool can test this."
+      }
+    ],
+    "Part 2: A stricter firewall": [
+      {
+        "type": "choice",
+        "prompt": "What did paranoia level 2 cost in this run?",
+        "options": [
+          "A block on the name O'Brien",
+          "Slower sign-ins",
+          "A missed UNION attack",
+          "A crash in Apache"
+        ],
+        "answer": 0,
+        "explanation": "A real name with an apostrophe was blocked: a false positive, which also hid a real bug in the found catalog."
+      },
+      {
+        "type": "self",
+        "prompt": "What did level 2 change for the JSON operator attacks?",
+        "expected": "Nothing: all four JSON sign-in requests still passed. Only the type check in the code stops them.",
+        "explanation": "Your wording will differ."
+      }
+    ],
+    "Part 3: What the tool left behind": [
+      {
+        "type": "choice",
+        "prompt": "What did sqlmap leave in its output folder?",
+        "options": [
+          "The dumped tokens, as CSV",
+          "Only a summary line",
+          "An encrypted archive",
+          "Nothing at all"
+        ],
+        "answer": 0,
+        "explanation": "Test output holds real data after a real test and has to be protected and deleted as the engagement rules say."
+      }
+    ],
+    "Part 4: Compare hand and tool": [
+      {
+        "type": "self",
+        "prompt": "Does your table separate what sqlmap finds by default, what it finds when told more, and what it cannot find?",
+        "expected": "Defaults: the UNION and the boolean blind route. Only when told more: the time-only route (database, level, risk) and the second-order flaw (second URL). Not at all: both NoSQL flaws.",
+        "explanation": "Compare with the model table in the answers."
+      }
+    ]
+  }
+}

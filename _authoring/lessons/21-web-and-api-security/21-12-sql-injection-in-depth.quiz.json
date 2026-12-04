@@ -1,0 +1,215 @@
+{
+  "lesson": "sql-injection-in-depth",
+  "sections": {
+    "Reading data with UNION and errors": [
+      {
+        "type": "choice",
+        "prompt": "`ORDER BY 3` works and `ORDER BY 4` fails. What has the attacker learned?",
+        "options": [
+          "The query returns three columns",
+          "The table has three rows",
+          "Three tables exist",
+          "The database is SQLite 3"
+        ],
+        "answer": 0,
+        "explanation": "Sorting by a column number that does not exist fails, so the last number that works is the column count a UNION must match."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which SQLite table lists every table with its CREATE TABLE text?",
+        "accepted": [
+          "sqlite_schema",
+          "sqlite_master"
+        ],
+        "explanation": "The schema table describes the database; sqlite_master is its older name."
+      },
+      {
+        "type": "choice",
+        "prompt": "The catalog lists dataset names. Why could a UNION return API tokens?",
+        "options": [
+          "The database account can read users",
+          "Tokens are stored in datasets",
+          "The page caches every table",
+          "SQLite has no permissions check"
+        ],
+        "answer": 0,
+        "explanation": "An injected query runs with the database account's rights, whatever the page was written to show."
+      },
+      {
+        "type": "choice",
+        "prompt": "On the count route, how did the admin token reach the client?",
+        "options": [
+          "Inside a database error message",
+          "As an extra row of the answer",
+          "In a response header",
+          "Through the server log"
+        ],
+        "answer": 0,
+        "explanation": "json_extract quoted its bad path, the token, in an error the found catalog displayed."
+      }
+    ],
+    "Blind injection by answers and by time": [
+      {
+        "type": "choice",
+        "prompt": "What does the attacker need from a route to use boolean blind injection?",
+        "options": [
+          "An answer that differs for true and false",
+          "A visible database error",
+          "Rows printed in the page",
+          "A slow database server"
+        ],
+        "answer": 0,
+        "explanation": "One reliable difference is one bit per request."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does blind.py halve the range of character codes with each question?",
+        "options": [
+          "About seven questions find a character",
+          "SQLite limits requests to seven",
+          "Tokens are seven characters long",
+          "It hides the requests from logs"
+        ],
+        "answer": 0,
+        "explanation": "A binary search over the printable range needs about seven yes-or-no answers per character."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which SQL expression made the slow query run only when the condition was true?",
+        "accepted": [
+          "CASE",
+          "CASE WHEN",
+          "a CASE expression"
+        ],
+        "explanation": "CASE WHEN condition THEN slow ELSE 0 END ties the delay to the condition."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a time-based attack look like in the application log?",
+        "options": [
+          "A fast route that is sometimes slow",
+          "Many different client addresses",
+          "Requests with empty parameters",
+          "Status 403 on every request"
+        ],
+        "answer": 0,
+        "explanation": "The answers were identical; only the ms column and the long ref value gave it away."
+      }
+    ],
+    "Second-order injection and what the defender sees": [
+      {
+        "type": "choice",
+        "prompt": "In the second-order example, which request carried the SQL?",
+        "options": [
+          "The profile save, earlier",
+          "The report request itself",
+          "A request to the schema table",
+          "A request with a forged cookie"
+        ],
+        "answer": 0,
+        "explanation": "The team name was stored safely, then pasted into a query when the report read it back."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why was the report injectable although the save used parameter binding?",
+        "options": [
+          "The report pasted the stored value",
+          "Binding does not work with JSON",
+          "The save skipped validation",
+          "SQLite ignores placeholders"
+        ],
+        "answer": 0,
+        "explanation": "Stored data is not trusted data: every query has to bind its values, whatever their source."
+      },
+      {
+        "type": "fill",
+        "prompt": "Rule 942100 blocked five attacks. Which library does its detectSQLi operator use?",
+        "accepted": [
+          "libinjection",
+          "the libinjection library"
+        ],
+        "explanation": "Its message reads \"SQL Injection Attack Detected via libinjection\"."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which attack passed the firewall with stolen data in the answer?",
+        "options": [
+          "The report request, user=jlee",
+          "The UNION on the users table",
+          "The ORDER BY 4 probe",
+          "The timed slow query"
+        ],
+        "answer": 0,
+        "explanation": "The request held no SQL. The json_extract request passed too, with the token in its error message."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: The nets without the fix": [
+      {
+        "type": "choice",
+        "prompt": "Which attack did the net mode's safety nets not stop?",
+        "options": [
+          "The ' OR '1'='1 test",
+          "The UNION on users",
+          "The json_extract error",
+          "The slow query"
+        ],
+        "answer": 0,
+        "explanation": "It changes the logic of a query the catalog is allowed to run, so no permission or limit applies."
+      },
+      {
+        "type": "self",
+        "prompt": "Why keep the nets when the fix is parameter binding?",
+        "expected": "They limit what a missed injection can reach (no users table, no long-running query) and their log lines are clear alerts. They are a second layer, not the fix.",
+        "explanation": "Your wording will differ."
+      }
+    ],
+    "Part 2: A column name can't be bound": [
+      {
+        "type": "choice",
+        "prompt": "Why did ORDER BY ? with \"name\" bound leave the rows unsorted?",
+        "options": [
+          "It sorted by a constant string",
+          "SQLite rejected the parameter",
+          "The table had no name column",
+          "Binding reversed the order"
+        ],
+        "answer": 0,
+        "explanation": "A placeholder is a value. Every row is equal on a constant, so nothing moves."
+      },
+      {
+        "type": "fill",
+        "prompt": "What kind of list does the fixed catalog look the sort column up in?",
+        "accepted": [
+          "allowlist",
+          "an allowlist",
+          "allow list"
+        ],
+        "explanation": "A dictionary of allowed column names; the SQL gets the code's own word, never the client's."
+      }
+    ],
+    "Part 3: The stacked query that didn't run": [
+      {
+        "type": "choice",
+        "prompt": "What stopped the DROP TABLE?",
+        "options": [
+          "Python's execute() runs one statement",
+          "The found catalog validated input",
+          "SQLite cannot drop tables",
+          "The users table was locked"
+        ],
+        "answer": 0,
+        "explanation": "A property of one driver function, not a fix: executescript() or another driver could run it."
+      }
+    ],
+    "Part 4: Write the finding": [
+      {
+        "type": "self",
+        "prompt": "Does your note name the routes, give evidence, state the fix and cover stored data and exposed tokens?",
+        "expected": "It lists the five affected routes with one piece of evidence each, the impact (the whole database), the fix (bind every value, allowlist for sort, generic errors), a review of stored team names, new API tokens and a retest.",
+        "explanation": "Compare with the model note in the answers."
+      }
+    ]
+  }
+}

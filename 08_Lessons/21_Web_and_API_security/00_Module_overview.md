@@ -15,6 +15,8 @@ Part: Building and testing securely · Level: Intermediate
 9. [Lesson 21.9: Errors, headers and verification](21-09_web-hardening.md)
 10. [Lesson 21.10: Template, XML and object injection](21-10_template-and-xml-injection.md)
 11. [Lesson 21.11: File inclusion, command and code injection](21-11_inclusion-and-code-injection.md)
+12. [Lesson 21.12: SQL injection in depth](21-12_sql-injection-in-depth.md)
+13. [Lesson 21.13: sqlmap and NoSQL injection](21-13_sqlmap-and-nosql-injection.md)
 
 ## Mission 21
 

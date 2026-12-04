@@ -751,6 +751,14 @@
     "current": "08_Lessons/25_Data_email_and_endpoint_security/25-03_spf-dkim-dmarc.html",
     "previous": []
   },
+  "sql-injection-in-depth": {
+    "current": "08_Lessons/21_Web_and_API_security/21-12_sql-injection-in-depth.html",
+    "previous": []
+  },
+  "sqlmap-and-nosql-injection": {
+    "current": "08_Lessons/21_Web_and_API_security/21-13_sqlmap-and-nosql-injection.html",
+    "previous": []
+  },
   "ssh-and-rdp": {
     "current": "08_Lessons/05_Core_network_services/05-04_ssh-and-rdp.html",
     "previous": []
