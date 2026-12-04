@@ -2801,6 +2801,25 @@
      ],
      "number": "22.5",
      "file_id": "22-05"
+    },
+    {
+     "slug": "bug-bounty-and-disclosure",
+     "title": "Bug bounty and disclosure",
+     "cards": [],
+     "new": [
+      "Programs, platforms and scope",
+      "Safe harbor and program rules",
+      "Writing the report and its states",
+      "Triage, disputes and disclosure"
+     ],
+     "uses": [
+      "law-and-ethics",
+      "rules-of-engagement",
+      "pentest-reporting",
+      "recon-from-public-sources-and-exposed-files"
+     ],
+     "number": "22.6",
+     "file_id": "22-06"
     }
    ]
   },

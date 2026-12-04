@@ -1,0 +1,241 @@
+{
+  "lesson": "bug-bounty-and-disclosure",
+  "sections": {
+    "Programs, platforms and scope": [
+      {
+        "type": "choice",
+        "prompt": "What does a bug bounty program add to a vulnerability disclosure policy?",
+        "options": [
+          "Rewards for valid, in-scope findings",
+          "Permission to test any company host",
+          "A promise to fix within a week",
+          "A legal duty to report"
+        ],
+        "answer": 0,
+        "explanation": "Scope, rules, reporting route and safe harbor can be the same; the bounty pays."
+      },
+      {
+        "type": "fill",
+        "prompt": "Under which path does RFC 9116 say security.txt is served?",
+        "accepted": [
+          "/.well-known/security.txt",
+          "/.well-known/"
+        ],
+        "explanation": "A legacy top-level copy is allowed, but the /.well-known/ copy wins."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two fields does RFC 9116 require in security.txt?",
+        "options": [
+          "Contact and Expires",
+          "Policy and Canonical",
+          "Contact and Encryption",
+          "Expires and Hiring"
+        ],
+        "answer": 0,
+        "explanation": "Contact at least once and Expires exactly once; the rest are optional."
+      },
+      {
+        "type": "choice",
+        "prompt": "The scope lists `*.dev.ridgeline.example` only. Is `dev.ridgeline.example` in scope?",
+        "options": [
+          "No, the wildcard covers names under it",
+          "Yes, a wildcard covers its parent",
+          "Yes, any company name is in scope",
+          "Only for passive recon"
+        ],
+        "answer": 0,
+        "explanation": "Read the program's wording, and ask in writing when it is unclear."
+      },
+      {
+        "type": "choice",
+        "prompt": "A name belongs to the company but appears nowhere in the scope. What is it?",
+        "options": [
+          "Out of scope",
+          "In scope by default",
+          "In scope for low findings",
+          "In scope if public"
+        ],
+        "answer": 0,
+        "explanation": "Bugcrowd: if an asset isn't listed as in scope, treat it as out of scope."
+      }
+    ],
+    "Safe harbor and program rules": [
+      {
+        "type": "choice",
+        "prompt": "Whom can a program's safe harbor statement not bind?",
+        "options": [
+          "Third parties, such as a vendor",
+          "The program's own staff",
+          "The organization itself",
+          "Its own legal team"
+        ],
+        "answer": 0,
+        "explanation": "HackerOne's statement says third parties aren't bound and their systems can't be authorized."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which prosecutors does the DOJ's May 2022 CFAA policy direct?",
+        "options": [
+          "Federal prosecutors",
+          "State prosecutors",
+          "All prosecutors",
+          "Foreign prosecutors"
+        ],
+        "answer": 0,
+        "explanation": "Its announcement says nothing about state prosecutors or private lawsuits."
+      },
+      {
+        "type": "choice",
+        "prompt": "What should you do on finding personal data while testing, under CISA's template?",
+        "options": [
+          "Stop, report it at once, share nothing",
+          "Copy a sample as proof",
+          "Keep testing to size it",
+          "Delete it from the server"
+        ],
+        "answer": 0,
+        "explanation": "Exploits may only confirm a flaw, never take data or keep access."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the lab proof use two program test accounts?",
+        "options": [
+          "It proves the flaw on test data only",
+          "Real accounts are rate limited",
+          "The API needs two cookies",
+          "It doubles the reward"
+        ],
+        "answer": 0,
+        "explanation": "Reading B's order as A shows the missing owner check without touching a customer."
+      }
+    ],
+    "Writing the report and its states": [
+      {
+        "type": "choice",
+        "prompt": "Which title helps a triager most?",
+        "options": [
+          "Any user can read others' orders at /api/orders/{id}",
+          "IDOR found on the shop API somewhere",
+          "Critical security bug, please read now",
+          "Security issue in the API endpoint"
+        ],
+        "answer": 0,
+        "explanation": "Name the flaw, whose data and where, in the title."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which CWE is Authorization Bypass Through User-Controlled Key?",
+        "accepted": [
+          "CWE-639",
+          "639"
+        ],
+        "explanation": "MITRE lists IDOR and BOLA as alternate terms."
+      },
+      {
+        "type": "choice",
+        "prompt": "The steps left out the session cookie. What state did triage set?",
+        "options": [
+          "Needs More Info",
+          "Triaged",
+          "Duplicate",
+          "Not Applicable"
+        ],
+        "answer": 0,
+        "explanation": "The analyst followed the steps and got \"sign in first\"."
+      },
+      {
+        "type": "choice",
+        "prompt": "A HackerOne report sits in Needs More Info for over 30 days. What happens?",
+        "options": [
+          "It closes as Informative",
+          "It becomes Triaged",
+          "It is paid anyway",
+          "It goes public"
+        ],
+        "answer": 0,
+        "explanation": "Answer on the same report before then."
+      }
+    ],
+    "Triage, disputes and disclosure": [
+      {
+        "type": "choice",
+        "prompt": "What makes a second report a duplicate?",
+        "options": [
+          "Same weakness on the same endpoint",
+          "The same reporter",
+          "The same words in the title",
+          "The same day sent"
+        ],
+        "answer": 0,
+        "explanation": "Triage matches the flaw, not the wording or the ID in the URL."
+      },
+      {
+        "type": "choice",
+        "prompt": "A report stalls with no answer. What does HackerOne's guide say to do first?",
+        "options": [
+          "Comment on the report asking for an update",
+          "Email the program's staff",
+          "Publish a summary",
+          "Open a second report"
+        ],
+        "answer": 0,
+        "explanation": "Then request mediation after five business days without an answer."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many days after its first contact attempt does CERT/CC target publication?",
+        "accepted": [
+          "45",
+          "forty-five",
+          "45 days"
+        ],
+        "explanation": "Earlier if there is evidence of active exploitation."
+      },
+      {
+        "type": "choice",
+        "prompt": "The vendor is not a CNA. Who should request the CVE ID?",
+        "options": [
+          "The vendor, from MITRE's CNA-LR",
+          "The researcher, always",
+          "CERT/CC, always",
+          "Nobody, it waits for NVD"
+        ],
+        "answer": 0,
+        "explanation": "A researcher may ask directly only if the vendor won't or can't be reached."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Five scope calls": [
+      {
+        "type": "self",
+        "prompt": "If the beta login page on an in-scope name belonged to another company, what would you do before testing it?",
+        "expected": "Treat it as third-party infrastructure and ask the program in writing first.",
+        "explanation": "A program can't authorize testing of someone else's systems."
+      }
+    ],
+    "Part 2: A security.txt of your own": [
+      {
+        "type": "choice",
+        "prompt": "Which field lets a researcher encrypt a report to you?",
+        "options": [
+          "Encryption",
+          "Canonical",
+          "Policy",
+          "Hiring"
+        ],
+        "answer": 0,
+        "explanation": "Point it at an OpenPGP key, as Lesson 9.6 taught."
+      }
+    ],
+    "Part 3: A program that goes quiet": [
+      {
+        "type": "self",
+        "prompt": "List what you would do, in order, before a last-resort disclosure date, and what must still be true to publish.",
+        "expected": "Follow up at least every 30 days, request mediation, ask a coordinator; the policy must allow it and third-party data stays out.",
+        "explanation": "The date is a limit, not a plan to publish."
+      }
+    ]
+  }
+}

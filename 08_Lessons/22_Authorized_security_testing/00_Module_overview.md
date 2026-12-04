@@ -9,6 +9,7 @@ Part: Building and testing securely · Level: Intermediate
 3. [Lesson 22.3: Manual and automated testing](22-03_test-methods.md)
 4. [Lesson 22.4: Exploitation fundamentals](22-04_exploitation.md)
 5. [Lesson 22.5: Proving impact and reporting](22-05_pentest-reporting.md)
+6. [Lesson 22.6: Bug bounty and disclosure](22-06_bug-bounty-and-disclosure.md)
 
 ## Mission 22
 

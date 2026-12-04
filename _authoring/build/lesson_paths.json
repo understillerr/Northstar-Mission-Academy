@@ -119,6 +119,10 @@
     "current": "08_Lessons/21_Web_and_API_security/21-01_browser-security.html",
     "previous": []
   },
+  "bug-bounty-and-disclosure": {
+    "current": "08_Lessons/22_Authorized_security_testing/22-06_bug-bounty-and-disclosure.html",
+    "previous": []
+  },
   "build-integrity": {
     "current": "08_Lessons/20_Secure_development_and_supply_chain/20-06_build-integrity.html",
     "previous": []

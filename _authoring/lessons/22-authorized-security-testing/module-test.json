@@ -208,6 +208,32 @@
       "answer": 3,
       "explanation": "And independent reproduction.",
       "lesson": "pentest-reporting"
+    },
+    {
+      "type": "choice",
+      "prompt": "A program lists `shop.example` and excludes `status.example`. You find `cdn.example` on the same company. What is it?",
+      "options": [
+        "Out of scope: it is not listed",
+        "In scope: same company",
+        "In scope: not excluded",
+        "Out of scope only for DoS"
+      ],
+      "answer": 0,
+      "explanation": "Exclusions win, and anything not listed is not authorized.",
+      "lesson": "bug-bounty-and-disclosure"
+    },
+    {
+      "type": "choice",
+      "prompt": "A triager can't reproduce your report because the steps left out a header. What should you do?",
+      "options": [
+        "Add it on the same report",
+        "Open a new report",
+        "Contact staff by email",
+        "Wait for it to close"
+      ],
+      "answer": 0,
+      "explanation": "Replying on the report keeps one thread; a new report is a duplicate of your own.",
+      "lesson": "bug-bounty-and-disclosure"
     }
   ]
 }

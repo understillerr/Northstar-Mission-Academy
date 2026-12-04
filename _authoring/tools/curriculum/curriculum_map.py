@@ -337,6 +337,11 @@ MISSIONS = [
    L('Exploitation fundamentals', [], ['How an exploit works; Metasploit in an isolated lab', 'Linux and Windows privilege escalation techniques']),
    L('Proving impact and reporting', ['13.02.02:Safe proof of impact', '13.02.02:Reporting and disclosure'], [], ['01.05']),
   ]),
+  # Phase 6 step 6-5 (P6-20, December 4, 2026, chat P6-S21): last in Module 22, in a topic of its own after Testing
+  # methodology, so nothing is renumbered; the 6-10 and 6-11 lessons go in before 22.5 later (P6-32).
+  ('Bug bounty and disclosure', [
+   L('Bug bounty and disclosure', [], ['Programs, platforms and scope', 'Safe harbor and program rules', 'Writing the report and its states', 'Triage, disputes and disclosure'], ['01.04', '17.01', '17.05', '16.18']),
+  ]),
  ]),
  ('18', 'Cloud security', [
   ('Cloud foundations', [
