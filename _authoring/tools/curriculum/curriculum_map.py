@@ -301,6 +301,12 @@ MISSIONS = [
    L('API inventory and design', ['14.01.01:API inventory and versions', '14.01.02:REST, GraphQL and consumption'], ['OWASP API Security Top 10'], ['06.04']),
    L('Errors, headers and verification', ['14.01.02:Errors, headers and logs', '14.01.02:Verification breadth']),
   ]),
+  # Phase 6 step 6-5 (P6-15, December 3, 2026, chat P6-S16): split in two at Owner's choice, both last in Module 21,
+  # in a topic of their own after API security, so nothing is renumbered.
+  ('Server-side injection', [
+   L('Template, XML and object injection', [], ['Server-side template injection', 'XML external entities and XInclude', 'Deserialization formats and signatures'], ['06.05', '16.05', '16.06', '16.09']),
+   L('File inclusion, command and code injection', [], ['File inclusion in PHP', 'Command and code injection to code execution', 'SSRF filter bypasses'], ['06.05', '16.05', '16.06', '16.10']),
+  ]),
  ]),
  ('17', 'Authorized security testing', [
   ('Testing methodology', [

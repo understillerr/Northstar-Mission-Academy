@@ -373,6 +373,10 @@
     "current": "08_Lessons/16_Incident_response/16-02_incident-scoping.html",
     "previous": []
   },
+  "inclusion-and-code-injection": {
+    "current": "08_Lessons/21_Web_and_API_security/21-11_inclusion-and-code-injection.html",
+    "previous": []
+  },
   "injection": {
     "current": "08_Lessons/08_Scripting_automation_and_version_control/08-05_injection.html",
     "previous": []
@@ -768,6 +772,10 @@
     "previous": [
       "08_Lessons/01_Security_orientation/01-05_technical-writing.html"
     ]
+  },
+  "template-and-xml-injection": {
+    "current": "08_Lessons/21_Web_and_API_security/21-10_template-and-xml-injection.html",
+    "previous": []
   },
   "test-methods": {
     "current": "08_Lessons/22_Authorized_security_testing/22-03_test-methods.html",

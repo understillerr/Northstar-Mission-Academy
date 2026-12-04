@@ -1,0 +1,202 @@
+{
+  "lesson": "inclusion-and-code-injection",
+  "sections": {
+    "File inclusion in PHP": [
+      {
+        "type": "choice",
+        "prompt": "Why did including settings.ini return its text?",
+        "options": [
+          "include outputs text outside PHP tags",
+          "PHP converts .ini files to HTML",
+          "open_basedir allowed it",
+          "allow_url_include was on"
+        ],
+        "answer": 0,
+        "explanation": "include parses any file as PHP; a file with no tags is simply printed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which wrapper read exports.php's source without running it?",
+        "options": [
+          "php://filter",
+          "php://input",
+          "data://",
+          "file://"
+        ],
+        "answer": 0,
+        "explanation": "With convert.base64-encode the include gets Base64 with no <?php tag, so nothing runs."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which php.ini setting decides whether include may open URLs?",
+        "accepted": [
+          "allow_url_include",
+          "allow_url_include=0"
+        ],
+        "explanation": "It is off by default; the copy started with it on ran the remote file."
+      },
+      {
+        "type": "choice",
+        "prompt": "open_basedir was set to the site folder. Which attack still worked?",
+        "options": [
+          "Including the uploaded note",
+          "Reading ../config/settings.ini",
+          "Nothing; it stops all inclusion",
+          "Reading /etc/passwd"
+        ],
+        "answer": 0,
+        "explanation": "The note sits inside the allowed tree, so the safety net let it run."
+      }
+    ],
+    "Command and code injection to code execution": [
+      {
+        "type": "choice",
+        "prompt": "The ping helper answers only true or false. How did the course confirm injection?",
+        "options": [
+          "A delay and a request to the listener",
+          "The error message",
+          "The response body",
+          "The status code"
+        ],
+        "answer": 0,
+        "explanation": "sleep 3 made the answer three seconds late, and curl carried the user name to the listener."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which change stops a shell from reading the host?",
+        "options": [
+          "Passing ping its arguments as a list",
+          "Escaping semicolons",
+          "Adding a timeout",
+          "Logging the host"
+        ],
+        "answer": 0,
+        "explanation": "With a list there is no shell; the IP address check is a second layer."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which built-in did the formula call to load the os module?",
+        "accepted": [
+          "__import__",
+          "__import__()"
+        ],
+        "explanation": "eval() adds the built-ins when the globals dictionary lacks them."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does eval(expr, {'rows': 48211}) still allow imports?",
+        "options": [
+          "Python adds the built-ins to its globals",
+          "rows is a module",
+          "eval ignores its globals",
+          "os is always imported"
+        ],
+        "answer": 0,
+        "explanation": "Removing names from the globals removes nothing an expression can reach through the built-ins."
+      }
+    ],
+    "SSRF filter bypasses": [
+      {
+        "type": "choice",
+        "prompt": "Which spelling got past the loopback check?",
+        "options": [
+          "::ffff:127.0.0.1",
+          "0x7f000001",
+          "0177.0.0.1",
+          "::1"
+        ],
+        "answer": 0,
+        "explanation": "is_loopback said no for the IPv4-mapped form; 0.0.0.0 also got through."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which ipaddress property does the fixed check require?",
+        "options": [
+          "is_global",
+          "is_loopback",
+          "is_private",
+          "is_unspecified"
+        ],
+        "answer": 0,
+        "explanation": "Allowing only global addresses refuses every special-purpose range at once."
+      },
+      {
+        "type": "fill",
+        "prompt": "Linux connects which unspecified IPv4 address to the local host?",
+        "accepted": [
+          "0.0.0.0",
+          "0"
+        ],
+        "explanation": "Both the blocklist and the loopback check let it through."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the fixed fetch connect to the checked address, not the name?",
+        "options": [
+          "A second DNS answer could differ",
+          "Names are slower to fetch",
+          "HTTP needs an address",
+          "IPv6 requires it"
+        ],
+        "answer": 0,
+        "explanation": "That closes the DNS rebinding gap between the check and the connection."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: open_basedir without the allowlist": [
+      {
+        "type": "choice",
+        "prompt": "With open_basedir set, what did the uploaded note do?",
+        "options": [
+          "It still ran: it's inside the site",
+          "It was refused",
+          "It returned a 404",
+          "It printed its source"
+        ],
+        "answer": 0,
+        "explanation": "open_basedir stopped the settings file outside the tree, not code inside it."
+      },
+      {
+        "type": "self",
+        "prompt": "What does Part 1 tell you about open_basedir as the only fix?",
+        "expected": "It's a safety net: it stops files outside the tree and nothing inside it, so the page list is still needed.",
+        "explanation": "The manual says it cannot be relied on when security is needed."
+      }
+    ],
+    "Part 2: A payload with no semicolon": [
+      {
+        "type": "fill",
+        "prompt": "Which shell feature ran the sleep in Part 2?",
+        "accepted": [
+          "command substitution",
+          "$()",
+          "$(...)"
+        ],
+        "explanation": "No separator is needed, so removing ; changes nothing."
+      }
+    ],
+    "Part 3: What the ipaddress module says": [
+      {
+        "type": "choice",
+        "prompt": "Which property was True only for 8.8.8.8?",
+        "options": [
+          "is_global",
+          "is_private",
+          "is_loopback",
+          "ipv4_mapped"
+        ],
+        "answer": 0,
+        "explanation": "Every other address in the list is special-purpose."
+      }
+    ],
+    "Part 4: Choose the control": [
+      {
+        "type": "self",
+        "prompt": "Does each row of your table have a fix in the code, a safety net and the evidence a defender saw?",
+        "expected": "Six rows: page list (LFI, upload, RFI), no shell plus validation, a parser that allows arithmetic only, and resolve-unwrap-is_global-pin; safety nets such as open_basedir, allow_url_include off, low privilege and segmentation; evidence in the PHP log, the app logs, the listener and the WAF audit log.",
+        "explanation": "Compare with the model table in the answers."
+      }
+    ]
+  }
+}

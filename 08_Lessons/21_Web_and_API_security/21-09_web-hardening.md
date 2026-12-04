@@ -795,4 +795,4 @@ Previous: [API inventory and design](21-08_api-design.md) (Lesson 21.8)
 
 [Module 21 overview](00_Module_overview.md)
 
-Next: [Mission 21](99_Mission.md)
+Next: [Template, XML and object injection](21-10_template-and-xml-injection.md) (Lesson 21.10)

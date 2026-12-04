@@ -745,6 +745,41 @@
   },
   {
    "via": "pip",
+   "name": "jinja2",
+   "first": "template-and-xml-injection",
+   "module": "21",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "lxml",
+   "first": "template-and-xml-injection",
+   "module": "21",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "defusedxml",
+   "first": "template-and-xml-injection",
+   "module": "21",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "pyyaml",
+   "first": "template-and-xml-injection",
+   "module": "21",
+   "source": "pypi"
+  },
+  {
+   "via": "apt",
+   "name": "php-cli",
+   "first": "inclusion-and-code-injection",
+   "module": "21",
+   "source": "ubuntu"
+  },
+  {
+   "via": "pip",
    "name": "boto3",
    "first": "cloud-iam",
    "module": "23",

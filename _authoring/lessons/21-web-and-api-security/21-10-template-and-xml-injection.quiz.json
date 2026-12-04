@@ -1,0 +1,199 @@
+{
+  "lesson": "template-and-xml-injection",
+  "sections": {
+    "Server-side template injection": [
+      {
+        "type": "choice",
+        "prompt": "A banner field returns `Welcome 49` for `Welcome {{7*7}}`. What does that show?",
+        "options": [
+          "The server evaluates the text as a template",
+          "The browser ran a script",
+          "The field is encoded correctly",
+          "The database rounded the input"
+        ],
+        "answer": 0,
+        "explanation": "Plain text would come back unchanged; a template engine evaluated the expression on the server."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why didn't autoescaping stop the found banner's injection?",
+        "options": [
+          "It encodes inserted values; the text was template source",
+          "It was switched off in found mode",
+          "It applies only to JSON responses",
+          "Jinja doesn't support autoescaping"
+        ],
+        "answer": 0,
+        "explanation": "Autoescaping was on in both modes. The attack was the template itself, evaluated before anything was inserted."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which Jinja environment class blocks underscore attributes and raises SecurityError?",
+        "accepted": [
+          "SandboxedEnvironment",
+          "jinja2.sandbox.SandboxedEnvironment",
+          "sandboxed environment"
+        ],
+        "explanation": "It refused `lipsum.__globals__` at the first step."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does Jinja's documentation say about its sandbox?",
+        "options": [
+          "It alone is not perfect security",
+          "It makes any template safe",
+          "It replaces autoescaping",
+          "It needs a network connection"
+        ],
+        "answer": 0,
+        "explanation": "The application still needs CPU and memory limits, error handling and minimal data passed to the template."
+      }
+    ],
+    "XML external entities and XInclude": [
+      {
+        "type": "choice",
+        "prompt": "Which lxml option did the found mode set to make classic XXE work?",
+        "options": [
+          "resolve_entities=True",
+          "huge_tree=True",
+          "remove_comments=True",
+          "recover=True"
+        ],
+        "answer": 0,
+        "explanation": "lxml 6.2.1's default refused the external entity; the found code turned resolution back on."
+      },
+      {
+        "type": "choice",
+        "prompt": "The halfway mode turned entities off. What still read the token file?",
+        "options": [
+          "XInclude processing",
+          "A parameter entity",
+          "The Base64 filter",
+          "The listener on 21009"
+        ],
+        "answer": 0,
+        "explanation": "The code still called xinclude(), and XInclude needs no DTD or entity."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which defusedxml option refuses any document that has a DOCTYPE?",
+        "accepted": [
+          "forbid_dtd",
+          "forbid_dtd=True"
+        ],
+        "explanation": "It raised DTDForbidden for xxe.xml, as OWASP's first rule (disable DTDs) asks."
+      },
+      {
+        "type": "choice",
+        "prompt": "How did the token leave the blind validate route?",
+        "options": [
+          "Inside a parser warning",
+          "In an HTTP request to the listener",
+          "In the imported name",
+          "In the response headers"
+        ],
+        "answer": 0,
+        "explanation": "The error-based DTD built a file name from the token, and the route returned the parser's warnings. The out-of-band request never left this build."
+      }
+    ],
+    "Deserialization formats and signatures": [
+      {
+        "type": "choice",
+        "prompt": "Which PyYAML call builds only plain data?",
+        "options": [
+          "yaml.safe_load",
+          "yaml.load with yaml.Loader",
+          "yaml.unsafe_load",
+          "yaml.full_load"
+        ],
+        "answer": 0,
+        "explanation": "yaml.Loader is UnsafeLoader, and PyYAML says not to use FullLoader on untrusted data."
+      },
+      {
+        "type": "choice",
+        "prompt": "The layout cookie had a valid HMAC. Why did the found service still run code?",
+        "options": [
+          "The attacker signed it with a stolen key",
+          "HMAC can't sign binary data",
+          "The signature check was skipped",
+          "SHA-256 is broken"
+        ],
+        "answer": 0,
+        "explanation": "The key came out of the settings file through XXE. A signature proves who wrote the data, not what loading it does."
+      },
+      {
+        "type": "fill",
+        "prompt": "In Base64, Java serialized data starts with which three characters?",
+        "accepted": [
+          "rO0",
+          "rO0AB"
+        ],
+        "explanation": "They encode the bytes AC ED 00 05; OWASP's Deserialization Cheat Sheet lists both as signs to look for in traffic."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the firewall run, why was the YAML attack blocked?",
+        "options": [
+          "Its content type isn't on CRS's allowed list",
+          "A rule recognized the Python tag",
+          "The tag scored 5 points",
+          "ModSecurity parsed the YAML"
+        ],
+        "answer": 0,
+        "explanation": "Rule 920420 blocked it by its Content-Type header, so an ordinary YAML file would be blocked too."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: A statement instead of an expression": [
+      {
+        "type": "choice",
+        "prompt": "Which syntax did Part 1's banner use?",
+        "options": [
+          "A {% for %} statement",
+          "A {{ }} expression",
+          "A YAML tag",
+          "An XML entity"
+        ],
+        "answer": 0,
+        "explanation": "Statements are template syntax too, so filtering {{ catches nothing."
+      },
+      {
+        "type": "self",
+        "prompt": "What would a filter that refuses `{{` have caught here?",
+        "expected": "Nothing: the banner used `{% %}` and the found service ran the loop. The fix is to keep input out of template source.",
+        "explanation": "Your wording will differ."
+      }
+    ],
+    "Part 2: Keep lxml, close every door": [
+      {
+        "type": "self",
+        "prompt": "For an import route, is refusing (defusedxml) or quietly ignoring (the locked-down lxml parser) better, and why?",
+        "expected": "Usually refusing: a partner never needs a DTD, and a refusal tells the sender and the logs that something unusual arrived, while ignoring hides probes.",
+        "explanation": "Either choice reads nothing from outside the document."
+      }
+    ],
+    "Part 3: Three YAML loaders, one file": [
+      {
+        "type": "choice",
+        "prompt": "Which loader called print?",
+        "options": [
+          "yaml.Loader",
+          "full_load",
+          "safe_load",
+          "None of them"
+        ],
+        "answer": 0,
+        "explanation": "The marker printed before the yaml.Loader line because the call happens during loading."
+      }
+    ],
+    "Part 4: Write the finding": [
+      {
+        "type": "self",
+        "prompt": "Does your note follow the chain from the import route to the cookie and ask for key rotation?",
+        "expected": "It names the XXE on /api/import, the stolen view_signing_key, code execution through /api/view, the fix for both routes (no DTDs, no XInclude, signed JSON) and rotating the exposed key and token, with a retest plan.",
+        "explanation": "Compare with the model note in the answers."
+      }
+    ]
+  }
+}

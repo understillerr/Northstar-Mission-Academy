@@ -247,6 +247,58 @@
       "answer": 1,
       "explanation": "An exclusion switches off the one misfiring rule; raising the threshold lets real attacks through, as the CRS documentation warns.",
       "lesson": "web-hardening"
+    },
+    {
+      "type": "choice",
+      "prompt": "A field returns `7777777` for `{{7*'7'}}`. What has a tester learned?",
+      "options": [
+        "It's SSTI, and the engine behaves like Jinja",
+        "It's reflected XSS",
+        "The field is safe",
+        "The database is vulnerable"
+      ],
+      "answer": 0,
+      "explanation": "The server evaluated the expression, and Jinja repeats the string as Python does.",
+      "lesson": "template-and-xml-injection"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which fix closes both XXE and XInclude in the portal's import route?",
+      "options": [
+        "Refuse DTDs and never run XInclude",
+        "Turn off entity resolution only",
+        "Block SYSTEM at the WAF",
+        "Escape angle brackets"
+      ],
+      "answer": 0,
+      "explanation": "The halfway mode turned entities off and XInclude still read the token; the WAF passed both XML attacks.",
+      "lesson": "template-and-xml-injection"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which control stops PHP remote file inclusion but not local inclusion?",
+      "options": [
+        "allow_url_include off",
+        "A page allowlist",
+        "open_basedir",
+        "Disabling display_errors"
+      ],
+      "answer": 0,
+      "explanation": "CWE-98 says keeping it off stops RFI, not LFI; the page list stops both.",
+      "lesson": "inclusion-and-code-injection"
+    },
+    {
+      "type": "choice",
+      "prompt": "An SSRF check resolves the name, then refuses loopback addresses. Which address still gets through?",
+      "options": [
+        "::ffff:127.0.0.1",
+        "127.0.0.1",
+        "0x7f000001",
+        "::1"
+      ],
+      "answer": 0,
+      "explanation": "is_loopback was False for the IPv4-mapped form; unwrap it and require is_global.",
+      "lesson": "inclusion-and-code-injection"
     }
   ]
 }

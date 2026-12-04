@@ -2538,6 +2538,42 @@
      "uses": [],
      "number": "21.9",
      "file_id": "21-09"
+    },
+    {
+     "slug": "template-and-xml-injection",
+     "title": "Template, XML and object injection",
+     "cards": [],
+     "new": [
+      "Server-side template injection",
+      "XML external entities and XInclude",
+      "Deserialization formats and signatures"
+     ],
+     "uses": [
+      "injection",
+      "csrf-and-ssrf",
+      "file-handling-flaws",
+      "web-hardening"
+     ],
+     "number": "21.10",
+     "file_id": "21-10"
+    },
+    {
+     "slug": "inclusion-and-code-injection",
+     "title": "File inclusion, command and code injection",
+     "cards": [],
+     "new": [
+      "File inclusion in PHP",
+      "Command and code injection to code execution",
+      "SSRF filter bypasses"
+     ],
+     "uses": [
+      "injection",
+      "csrf-and-ssrf",
+      "file-handling-flaws",
+      "template-and-xml-injection"
+     ],
+     "number": "21.11",
+     "file_id": "21-11"
     }
    ]
   },

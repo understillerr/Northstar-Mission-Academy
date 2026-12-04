@@ -13,6 +13,8 @@ Part: Building and testing securely · Level: Intermediate
 7. [Lesson 21.7: Business logic and race conditions](21-07_business-logic.md)
 8. [Lesson 21.8: API inventory and design](21-08_api-design.md)
 9. [Lesson 21.9: Errors, headers and verification](21-09_web-hardening.md)
+10. [Lesson 21.10: Template, XML and object injection](21-10_template-and-xml-injection.md)
+11. [Lesson 21.11: File inclusion, command and code injection](21-11_inclusion-and-code-injection.md)
 
 ## Mission 21
 
