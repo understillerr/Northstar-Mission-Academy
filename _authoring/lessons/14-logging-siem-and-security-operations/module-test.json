@@ -258,6 +258,29 @@
       ],
       "explanation": "The diff appears in the alert's syscheck.diff field.",
       "lesson": "wazuh-depth"
+    },
+    {
+      "type": "choice",
+      "prompt": "In Wazuh, what makes an active response stateful?",
+      "options": [
+        "A timeout that reverses the action",
+        "A rule level above 12",
+        "An agent restart",
+        "A second integration"
+      ],
+      "answer": 0,
+      "explanation": "With a timeout the script runs with add and later with delete; without one it runs once and stays done.",
+      "lesson": "wazuh-response"
+    },
+    {
+      "type": "fill",
+      "prompt": "Which Wazuh daemon runs integration scripts such as virustotal and shuffle?",
+      "accepted": [
+        "wazuh-integratord",
+        "integratord"
+      ],
+      "explanation": "It starts only when an <integration> block is configured.",
+      "lesson": "wazuh-response"
     }
   ]
 }

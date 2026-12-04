@@ -65,6 +65,7 @@
         "phishing-analysis",
         "soar",
         "wazuh-depth",
+        "wazuh-response",
         "event-search",
         "baselines",
         "precision-and-recall",
@@ -78,7 +79,6 @@
         "post-incident",
         "evidence-handling",
         "network-forensics",
-        "cve-and-cvss",
         "threat-intelligence",
         "iocs-and-osint",
         "threat-hunting",
@@ -157,7 +157,7 @@
         {
           "module": "14",
           "keep": true,
-          "note": "Needs Lessons 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 8.3, 14.7; all are in this track."
+          "note": "Needs Lessons 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 8.3, 14.7, 14.8; all are in this track."
         },
         {
           "module": "15",
@@ -173,11 +173,6 @@
           "module": "17",
           "keep": false,
           "note": "Needs Lessons 17.1, 17.2, 17.3, 17.5, 17.6, 17.7; this track leaves out 17.2, 17.3, 17.5, 17.7, so the Mission is not part of it."
-        },
-        {
-          "module": "18",
-          "keep": false,
-          "note": "Needs Lessons 18.1, 18.2, 18.3, 18.4, 18.5; this track leaves out 18.1, 18.2, 18.4, 18.5, so the Mission is not part of it."
         },
         {
           "module": "19",
@@ -199,6 +194,10 @@
         {
           "module": "0",
           "note": "Skips Module 0, IT support fundamentals. You give up the help desk basics (tickets, a troubleshooting method, hardware); start there if you have never worked in IT support."
+        },
+        {
+          "module": "18",
+          "note": "Skips vulnerability management. You give up CVE, CVSS, KEV and EPSS scoring, scanning and patch prioritization, which another team usually owns; Lesson 14.7 still shows how a vulnerability finding reaches the SIEM."
         },
         {
           "module": "20",
@@ -399,7 +398,7 @@
         {
           "module": "14",
           "keep": false,
-          "note": "Needs Lessons 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 8.3, 14.7; this track leaves out 14.2, 14.3, 14.4, 14.5, 14.6, 8.3, 14.7, so the Mission is not part of it."
+          "note": "Needs Lessons 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 8.3, 14.7, 14.8; this track leaves out 14.2, 14.3, 14.4, 14.5, 14.6, 8.3, 14.7, 14.8, so the Mission is not part of it."
         },
         {
           "module": "18",
@@ -622,7 +621,7 @@
         {
           "module": "14",
           "keep": false,
-          "note": "Needs Lessons 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 8.3, 14.7; this track leaves out 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, so the Mission is not part of it."
+          "note": "Needs Lessons 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 8.3, 14.7, 14.8; this track leaves out 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, so the Mission is not part of it."
         },
         {
           "module": "16",

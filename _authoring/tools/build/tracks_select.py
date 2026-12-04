@@ -25,6 +25,7 @@ OUT = os.path.join(L.AUTHORING, 'build', 'tracks.json')
 
 # One or two sentences per module a track leaves out: what is skipped and what the learner gives up.
 SOC = {
+ '18': 'Skips vulnerability management. You give up CVE, CVSS, KEV and EPSS scoring, scanning and patch prioritization, which another team usually owns; Lesson 14.7 still shows how a vulnerability finding reaches the SIEM.',
  '20': 'Skips secure development and the software supply chain. You give up SBOMs, secrets in pipelines and build integrity, which matter when an alert involves a CI/CD system or a poisoned dependency.',
  '21': 'Skips web and API security. You give up hands-on work with an intercepting proxy and the web flaws (access control, XSS, SSRF) behind many web-server alerts, so web attack alerts will be harder to judge.',
  '22': "Skips authorized security testing. You give up running reconnaissance, exploitation and pentest reporting yourself; you still see those attacks from the defender's side in Modules 11, 12 and 15.",
@@ -73,14 +74,14 @@ TRACKS = [
          r'Structured formats', r'Regex and SQL', r'Hashes and HMAC',
          r'Phishing and social engineering', r'Guessing, spraying', r'Session and token theft', r'^Malware types',
          r'Lateral movement', r'TTPs, campaigns and ATT&CK', r'^Kerberoasting',
-         r'Event-source coverage', r'Collection and normalization', r'SIEM, EDR', r'Decoders and rules you write', r'Triage and lifecycle',
+         r'Event-source coverage', r'Collection and normalization', r'SIEM, EDR', r'Decoders and rules you write', r'Active response: commands the server sends', r'Triage and lifecycle',
          r'Reading email headers', r'SOAR playbooks',
          r'Queries and correlation', r'Baselines and anomalies', r'Precision and recall', r'^Sigma and YARA',
          r'Atomic Red Team',
          r'incident response lifecycle', r'Scope and timeline', r'Containment tradeoffs', r'Stakeholder communication',
          r'Eradication and root cause', r'Post-incident review',
          r'Provenance and custody', r'PCAP and Zeek',
-         r'CISA KEV and EPSS', r'Intelligence requirements', r'IOCs, age', r'Hypothesis-driven hunting', r'From hunt to detection',
+         r'Intelligence requirements', r'IOCs, age', r'Hypothesis-driven hunting', r'From hunt to detection',
          r'SPF, DKIM and DMARC', r'Phishing reporting and response', r'Tickets and collaboration', r'Resumes, home labs'],
      'summary': 'Monitoring, triage and first response: the networking, Windows and Linux logging the alerts come '
                 'from, how attacks show up in evidence, SIEM and detection work, incident response and the hunting '

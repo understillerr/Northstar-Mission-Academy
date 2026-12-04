@@ -1806,6 +1806,23 @@
      ],
      "number": "14.7",
      "file_id": "14-07"
+    },
+    {
+     "slug": "wazuh-response",
+     "title": "Wazuh in depth: response and integrations",
+     "cards": [],
+     "new": [
+      "Active response: commands the server sends",
+      "Integrations: sending alerts to other tools",
+      "Asking endpoints questions: commands and osquery"
+     ],
+     "uses": [
+      "siem-and-edr",
+      "alert-triage",
+      "soar"
+     ],
+     "number": "14.8",
+     "file_id": "14-08"
     }
    ]
   },

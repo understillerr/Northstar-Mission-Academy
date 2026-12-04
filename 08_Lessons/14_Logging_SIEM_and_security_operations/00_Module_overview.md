@@ -11,6 +11,7 @@ Part: Defensive operations · Level: Intermediate
 5. [Lesson 14.5: Analyzing a phishing report](14-05_phishing-analysis.md)
 6. [Lesson 14.6: Automation and SOAR](14-06_soar.md)
 7. [Lesson 14.7: Wazuh in depth: detection](14-07_wazuh-depth.md)
+8. [Lesson 14.8: Wazuh in depth: response and integrations](14-08_wazuh-response.md)
 
 ## Mission 14
 

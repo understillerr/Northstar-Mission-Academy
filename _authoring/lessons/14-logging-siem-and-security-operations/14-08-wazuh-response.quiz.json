@@ -1,0 +1,203 @@
+{
+  "lesson": "wazuh-response",
+  "sections": {
+    "Active response: commands the server sends": [
+      {
+        "type": "choice",
+        "prompt": "An active response has <location>local</location>. Where does its script run?",
+        "options": [
+          "On the agent that reported the event",
+          "On the Wazuh server",
+          "On every agent",
+          "On the attacker's host"
+        ],
+        "answer": 0,
+        "explanation": "local means the agent whose event raised the alert, which isn't always the host under attack."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the agent send a stateful response script when the timeout ends?",
+        "options": [
+          "The JSON again, with delete",
+          "A kill signal",
+          "Nothing; the script sleeps",
+          "A new alert"
+        ],
+        "answer": 0,
+        "explanation": "The script runs once with command add and again with command delete, which undoes the action."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which ossec.conf option lists addresses that no active response may act on?",
+        "accepted": [
+          "white_list",
+          "<white_list>",
+          "white list"
+        ],
+        "explanation": "It sits in the <global> section and is the protected-targets list from Lesson 14.6."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the course's first isolation test the host was cut off, but the server showed no isolation alert. Why?",
+        "options": [
+          "Its log write failed: file in use",
+          "The firewall was off",
+          "Rule 62123 never fired",
+          "The timeout was too short"
+        ],
+        "answer": 0,
+        "explanation": "Add-Content couldn't write to active-responses.log while the agent held it open, so the action left no record until the script opened the file shared."
+      }
+    ],
+    "Integrations: sending alerts to other tools": [
+      {
+        "type": "choice",
+        "prompt": "What does Wazuh's VirusTotal integration send to VirusTotal?",
+        "options": [
+          "The file's hash",
+          "The whole file",
+          "The file's name only",
+          "The agent's key"
+        ],
+        "answer": 0,
+        "explanation": "It takes the MD5 hash from the FIM alert and asks the file report API about it; the file never leaves the host."
+      },
+      {
+        "type": "choice",
+        "prompt": "A lookup comes back as rule 87103. What does that mean?",
+        "options": [
+          "VirusTotal has no record of the hash",
+          "The file is clean",
+          "The API key was refused",
+          "An engine flagged the file"
+        ],
+        "answer": 0,
+        "explanation": "Nobody has submitted that file. Unknown isn't the same as clean."
+      },
+      {
+        "type": "fill",
+        "prompt": "The name of an integration script you write yourself must begin with what?",
+        "accepted": [
+          "custom-",
+          "custom"
+        ],
+        "explanation": "Wazuh's own are slack, pagerduty, virustotal, shuffle and maltiverse; yours are named custom-something."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why filter an integration by rule ID and not by level?",
+        "options": [
+          "A level sends its false positives too",
+          "Levels are slower to match",
+          "Rule IDs are encrypted",
+          "Levels need an API key"
+        ],
+        "answer": 0,
+        "explanation": "Every rule at that level is forwarded, wanted or not; name the rules you mean."
+      }
+    ],
+    "Asking endpoints questions: commands and osquery": [
+      {
+        "type": "choice",
+        "prompt": "Which log_format makes a command's whole output one event?",
+        "options": [
+          "full_command",
+          "command",
+          "syslog",
+          "json"
+        ],
+        "answer": 0,
+        "explanation": "command makes every output line its own event; full_command keeps the output together, which is what a diff needs."
+      },
+      {
+        "type": "choice",
+        "prompt": "With logcollector.remote_commands=0, what does an agent ignore?",
+        "options": [
+          "Command blocks pushed from the server",
+          "All active responses",
+          "Its own local command blocks",
+          "osquery results"
+        ],
+        "answer": 0,
+        "explanation": "Commands in the agent's own ossec.conf still run; only those arriving through central configuration are refused."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which rule option makes a rule fire only when a command's output differs from the last run?",
+        "accepted": [
+          "check_diff",
+          "<check_diff />",
+          "<check_diff/>"
+        ],
+        "explanation": "The server keeps the previous output and compares."
+      },
+      {
+        "type": "choice",
+        "prompt": "After its first run, what does a differential osquery query log?",
+        "options": [
+          "Only rows added or removed",
+          "Every row, every run",
+          "Nothing, ever",
+          "Only rows that stayed"
+        ],
+        "answer": 0,
+        "explanation": "The first run logs every row as added; after that, only changes."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: A protected address": [
+      {
+        "type": "choice",
+        "prompt": "Two addresses replayed the guessing run. Which one did rule 651 name?",
+        "options": [
+          "203.0.113.99",
+          "198.51.100.77",
+          "Both",
+          "Neither"
+        ],
+        "answer": 0,
+        "explanation": "198.51.100.77 was on the white list, so the response skipped it."
+      },
+      {
+        "type": "self",
+        "prompt": "What did the detection do for the protected address?",
+        "expected": "It still raised rule 100303; only the response was skipped.",
+        "explanation": "A white list protects against the action, not against being noticed."
+      }
+    ],
+    "Part 2: A guardrail, tested with a bad input": [
+      {
+        "type": "fill",
+        "prompt": "What exit status did the script print for both forged messages?",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "It refused both and left the canary alone."
+      },
+      {
+        "type": "self",
+        "prompt": "Which line stopped the path that climbed out of the folder, and what would have happened without it?",
+        "expected": "realpath resolved the ../ parts before the case test; without it the path would have matched /opt/nslab/config/* as text and the canary would have been deleted.",
+        "explanation": "Check a path after resolving it, never as typed."
+      }
+    ],
+    "Part 3: Three questions for one host": [
+      {
+        "type": "self",
+        "prompt": "For each of the three answers, what would a surprising row make you check next?",
+        "expected": "An unknown account with a shell: who created it and when. A listener on a non-loopback address: which program and whether the firewall exposes it. An unexpected cron job: what it runs and who added it.",
+        "explanation": "Your wording will differ."
+      }
+    ],
+    "Part 4: Three responses, judged": [
+      {
+        "type": "self",
+        "prompt": "Give each response its blast radius, undo and production setting.",
+        "expected": "Address block: one outside address, undone by the timeout, automatic with a white list. Host isolation: one person can't work, undone by the timeout or a release, approval or automatic only for very high confidence and never on servers. File removal: a deleted file, not undone at all, approval or quarantine instead of deletion outside a lab.",
+        "explanation": "Compare with the table in Lesson 14.6."
+      }
+    ]
+  }
+}

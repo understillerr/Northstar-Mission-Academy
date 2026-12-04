@@ -1,6 +1,6 @@
 # Northstar Mission Academy: course map
 
-The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. 218 of 218 lessons are written so far.
+The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. 219 of 219 lessons are written so far.
 
 ## Start here (Beginner)
 
@@ -27,7 +27,7 @@ The course is organized as Part, then Module, then Lesson. Each module ends with
 
 ## Defensive operations (Intermediate)
 
-- [Module 14: Logging, SIEM and security operations](14_Logging_SIEM_and_security_operations/00_Module_overview.md) · 7 of 7 lessons written
+- [Module 14: Logging, SIEM and security operations](14_Logging_SIEM_and_security_operations/00_Module_overview.md) · 8 of 8 lessons written
 - [Module 15: Detection engineering](15_Detection_engineering/00_Module_overview.md) · 5 of 5 lessons written
 - [Module 16: Incident response](16_Incident_response/00_Module_overview.md) · 6 of 6 lessons written
 - [Module 17: Digital forensics](17_Digital_forensics/00_Module_overview.md) · 8 of 8 lessons written

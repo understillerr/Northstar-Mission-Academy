@@ -990,4 +990,4 @@ Previous: [Automation and SOAR](14-06_soar.md) (Lesson 14.6)
 
 [Module 14 overview](00_Module_overview.md)
 
-Next: [Mission 14](99_Mission.md)
+Next: [Wazuh in depth: response and integrations](14-08_wazuh-response.md) (Lesson 14.8)

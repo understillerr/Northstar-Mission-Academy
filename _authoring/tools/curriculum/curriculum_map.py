@@ -228,6 +228,8 @@ MISSIONS = [
    # Phase 6 step 6-4 (P6-12, December 3, 2026, chat P6-S13): last in Module 14 (Owner's choice over the matrix's
    # 14.4), so nothing is renumbered.
    L('Wazuh in depth: detection', [], ['Decoders and rules you write', 'Watching hosts: files, configuration and vulnerabilities', 'Network, web and Windows sources'], ['11.03', '11.09', '04.21', '05.05']),
+   # Phase 6 step 6-4 (P6-13, December 3, 2026, chat P6-S14): last in Module 14, after 14.7, so nothing is renumbered.
+   L('Wazuh in depth: response and integrations', [], ['Active response: commands the server sends', 'Integrations: sending alerts to other tools', 'Asking endpoints questions: commands and osquery'], ['11.03', '11.09', '11.11']),
   ]),
  ]),
  ('12', 'Incident response and forensics', [

@@ -829,6 +829,10 @@
     "current": "08_Lessons/14_Logging_SIEM_and_security_operations/14-07_wazuh-depth.html",
     "previous": []
   },
+  "wazuh-response": {
+    "current": "08_Lessons/14_Logging_SIEM_and_security_operations/14-08_wazuh-response.html",
+    "previous": []
+  },
   "web-hardening": {
     "current": "08_Lessons/21_Web_and_API_security/21-09_web-hardening.html",
     "previous": []

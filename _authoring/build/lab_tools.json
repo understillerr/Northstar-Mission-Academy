@@ -75,6 +75,15 @@
    "what": "The required lab in Lesson 14.3: a Wazuh server in a lab VM (Wazuh's prebuilt VM or its install script) and the wazuh-agent package from Wazuh's repository. Mission 14 and Mission 16 reuse it. Check the VM size Lesson 14.3 gives before you start."
   },
   {
+   "id": "osquery",
+   "name": "osquery",
+   "first": "wazuh-response",
+   "match": "osquery",
+   "tool": "",
+   "url": "https://osquery.io/downloads",
+   "what": "Lesson 14.8 downloads the pinned osquery 5.24.1 package from the osquery project's repository, checks its SHA-256 and installs it in WSL2, where the Wazuh agent's osquery module runs it."
+  },
+  {
    "id": "atomic",
    "name": "Invoke-AtomicRedTeam (PowerShell modules)",
    "first": "adversary-emulation",
