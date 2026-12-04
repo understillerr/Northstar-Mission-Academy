@@ -278,7 +278,7 @@ MISSIONS = [
   ('Secure software', [
    L('The secure development lifecycle', ['09.02.01:Requirements and lifecycle', '09.02.01:Secure coding and review', '09.02.01:Verification and disclosure', '09.01.01:Tickets and acceptance criteria'], ['OWASP ASVS as a requirements checklist']),
    L('Memory safety and memory corruption', ['16.01.02:Memory corruption and mitigations', '09.02.01:Memory and concurrency safety'], ['Buffer overflow walkthrough in a lab'], ['02.03']),
-   L('Security testing tools: SAST, DAST and SCA', ['09.02.01:SAST, DAST and SCA']),
+   L('Security testing tools: SAST, DAST and SCA', ['09.02.01:SAST, DAST and SCA'], ['Fast code review']),
   ]),
   ('Supply chain and delivery', [
    L('Dependencies and SBOMs', ['09.02.01:SBOM and dependencies', '09.01.02:Lockfiles and builds']),

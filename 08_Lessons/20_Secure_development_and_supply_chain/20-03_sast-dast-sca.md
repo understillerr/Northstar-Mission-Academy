@@ -1,6 +1,6 @@
 # Lesson 20.3: Security testing tools: SAST, DAST and SCA
 
-Module 20: Secure development and supply chain · about 75 minutes · status: published · facts checked 2026-11-06
+Module 20: Secure development and supply chain · about 90 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -8,14 +8,15 @@ On May 20, 2024, the maintainers of Requests, one of the most widely used Python
 
 Nothing in an application's own source would look wrong. A reviewer reading `verify=True` on the later call would reasonably believe the request was verified. A scanner reading the application's code would see the same thing. The defect lived in a dependency, and the way to find it was to know which version of Requests the application actually used and compare it with published advisory data.
 
-That's the point of this lesson. Static analysis, dynamic testing and dependency analysis each see a different slice of a program. Each finds things the others can't, and each has blind spots you have to name before you trust a clean result.
+That's the point of this lesson. Static analysis, dynamic testing and dependency analysis each see a different slice of a program. Each finds things the others can't, and each has blind spots you have to name before you trust a clean result. The last section adds the reviewer's own pass over a whole codebase: a fast search for risky patterns, then a careful trace of each hit.
 
 ## Before you start
 
 - Recall requirements, security gates and regression tests from [The secure development lifecycle](20-01_secure-sdlc.md) (Lesson 20.1). This lesson uses one requirement for Northstar's made-up export service: the `count` value in an export request must be a whole number from 1 to 100, and anything else is rejected.
 - Recall memory errors and sanitizers from [Memory safety and memory corruption](20-02_memory-safety.md) (Lesson 20.2); a sanitizer is one kind of dynamic check.
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. Two tools need installing once: Clang, and Semgrep in its own virtual environment. The install steps follow this list. One block downloads an advisory. No lesson block needs root. Tested on Kali 2026.2 with Clang 21.1.8 and Python 3.13.12, and re-run on Ubuntu 24.04 under WSL2 with Clang 18.1.3, Python 3.12.3 and Semgrep 1.184.0, with the same output.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. Two tools need installing once: Clang, and Semgrep in its own virtual environment. The install steps follow this list. One block downloads an advisory. No lesson block needs root. Tested on Kali 2026.2 with Clang 21.1.8 and Python 3.13.12, and re-run on Ubuntu 24.04 under WSL2 with Clang 18.1.3, Python 3.12.3 and Semgrep 1.184.0, with the same output. The fast code review section was added on December 4, 2026 and the whole lesson run again that day on Ubuntu 24.04 under WSL2 with GNU grep 3.11; that section installs nothing.
 - Recall CVE records and version ranges from [CVE, CWE and CVSS](../18_Vulnerability_management/18-03_cve-and-cvss.md) (Lesson 18.3), and false positives and false negatives from [Measuring a detection: precision and recall](../15_Detection_engineering/15-03_precision-and-recall.md) (Lesson 15.3).
+- Recall `grep` and its `-r`, `-n` and `-i` options from [The shell and the filesystem](../03_Linux_fundamentals/03-01_linux-shell.md) (Lesson 3.1), regular expressions from [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3), and shell command injection and its fixes from [Injection: when data becomes code](../08_Scripting_automation_and_version_control/08-05_injection.md) (Lesson 8.5). The fast code review section uses all three.
 
 Install the tools once. These commands change the system: run them in WSL2 or the lab guest only. They need internet, and `apt` asks for your sudo password.
 
@@ -33,7 +34,7 @@ python3 -m venv ~/semgrep-venv
 
 If you can't install one of them, you can still do most of the lesson. The dynamic test and the dependency matcher need neither tool, only Python 3 (the matcher also needs the advisory download). Without Clang, the analyzer block in the first worked example and Part 1 of the Try it print `clang not found: install it first (see Before you start)` and stop with exit status 1. Without Semgrep, the Semgrep block prints `semgrep not found: install it first (see Before you start)` and stops the same way. Read the captured output under each block instead. Those blocks stop with `exit 1`, and `exit` ends the shell that runs it: if you pasted the block into an open terminal, that terminal closes. Open a new one; every later block starts with its own `cd`.
 
-All code, the Northstar export service and the package inventory are made-up training examples. The advisory is a real public record, downloaded from the OSV API; the matcher checks it against the copy this lesson was written from. Work only in `~/m20lab/testing`. The dynamic test binds to `127.0.0.1` and never contacts another host.
+All code, the Northstar export service, the report viewer and the package inventory are made-up training examples. The advisory is a real public record, downloaded from the OSV API; the matcher checks it against the copy this lesson was written from. Work only in `~/m20lab/testing`. The dynamic test binds to `127.0.0.1` and never contacts another host. The report viewer in the last section is never started as a server.
 
 ## What you'll be able to do
 
@@ -41,6 +42,7 @@ All code, the Northstar export service and the package inventory are made-up tra
 - Write a bounded dynamic test against a loopback-only service and show it catches a defect the happy path misses.
 - Compare a dependency inventory with one real advisory and state exactly what the comparison does and doesn't prove.
 - Explain why each kind of testing needs the others.
+- Run a fast pattern search over a codebase and trace each hit from source to sink before calling it a finding.
 
 ## SAST, DAST and SCA
 
@@ -303,6 +305,236 @@ The picture sets the three families side by side, with what each found in this l
 2. Which of the three families would have found the Requests `verify=False` problem in an application whose own code was correct, and what would it need to be given?
 3. An SCA report says "no known vulnerabilities" for an internal library. What does that tell you?
 
+## Fast code review
+
+### The problem
+
+jlee's export change came as a diff: a short list of changed lines that a reviewer could read in one sitting. The next request is different. Another team wrote a small report viewer for the portal, and Northstar wants it reviewed before it goes live. There's no diff, the code is new to the reviewer, and there's one day. Reading every file top to bottom spends most of that day on code that can't hurt anyone.
+
+### White-box review in two passes
+
+**White-box testing** means testing with the source code in hand, so you can see why a program does what it does. Black-box testing works only from outside, through inputs and outputs, as the dynamic test above did. OWASP's Secure Code Review Cheat Sheet calls a review of a whole codebase a baseline review, and a review of one change, like jlee's in [The secure development lifecycle](20-01_secure-sdlc.md) (Lesson 20.1), a diff-based review. A baseline review of unfamiliar code goes faster in two passes.
+
+The fast pass searches the whole tree for a short list of things that are risky wherever they appear, and keeps every hit. The cheat sheet's own command-line examples use `grep` to look for hard-coded secrets and unsafe functions. Four searches cover what a fast pass is for:
+
+- Dangerous functions: calls that run text as code or as a shell command, or turn bytes back into objects, such as Python's `eval` and `exec`, `subprocess` with `shell=True`, `os.system` and `pickle.loads`. Python's documentation says `pickle` is not secure: crafted data can run arbitrary code while it's being unpickled.
+- Secrets: names like key, password and token assigned a literal value. The weakness is CWE-798, Use of Hard-coded Credentials.
+- Debug features: debug flags and debug routes. CWE-489, Active Debug Code, is a product released with debugging still switched on. Flask's documentation, for one, warns that its built-in debugger lets whoever reaches it run Python code from the browser.
+- Dependencies: the pinned versions, compared with advisory data. That's the SCA worked example again, and the weakness is CWE-1395, Dependency on Vulnerable Third-Party Component.
+
+A hit is not a finding. `grep` matches text, not meaning, so it can't tell whether anything an attacker sends ever reaches the matched line. The detailed pass takes the hits one at a time. A **Sink** is an operation where data can do harm if an attacker controls it: a shell command, an `eval`, a deserializer, a SQL query. Start at the sink, follow its arguments back, and ask whether any path leads from a source the attacker controls, such as a query parameter, a header or an uploaded file. A hit with such a path is a true positive. A hit fed only by a constant in the code is a false positive, though it may still be worth cleaning up. CWE's pages on eval injection and deserialization describe automated static analysis the same way: it looks for paths from input sources to dangerous sinks.
+
+### Worked example: the fast pass
+
+The first block writes the report viewer: three made-up Python files with planted flaws and a requirements file. It's never started as a server in this lesson. Then three searches run over the tree. In them, `-r` searches every file under the folder and `-n` adds line numbers (both from [The shell and the filesystem](../03_Linux_fundamentals/03-01_linux-shell.md) (Lesson 3.1)), `-i` ignores case, and `--include='*.py'` limits the search to Python files. `-E` reads the pattern as an extended regular expression, in which `|` means "or", `\(` and `\.` match a literal parenthesis and dot, ` *` (a space and a star) matches any run of spaces, `?` makes the letter before it optional, and `\b` matches the edge of a word. `grep -r` lists files in whatever order the filesystem returns them, which can differ between machines, so each search goes through `LC_ALL=C sort` to give the same order everywhere.
+
+**Linux**
+
+```bash
+# Make the review folder and its tests folder, then move into the review folder
+mkdir -p ~/m20lab/testing/review/tests && cd ~/m20lab/testing/review
+# Write app.py: the made-up report viewer, with flaws planted for the review
+cat > app.py <<'PY'
+"""Northstar report viewer: made-up training code with planted flaws. Never deploy it."""
+import os
+import pickle
+import subprocess
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import parse_qs, urlsplit
+
+
+def list_reports(team):
+    # List one team's report folder for the download page
+    return subprocess.run('ls reports/' + team, shell=True, capture_output=True, text=True).stdout
+
+
+def load_prefs(blob):
+    return pickle.loads(blob)
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        url = urlsplit(self.path)
+        query = parse_qs(url.query)
+        if url.path == '/reports':
+            body = list_reports(query.get('team', [''])[0])
+        elif url.path == '/prefs':
+            body = str(load_prefs(bytes.fromhex(query.get('p', [''])[0])))
+        elif url.path == '/debug/env':
+            body = repr(dict(os.environ))
+        else:
+            body = 'not found'
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(body.encode())
+
+
+if __name__ == '__main__':
+    HTTPServer(('127.0.0.1', 8020), Handler).serve_forever()
+PY
+# Write settings.py: the app's settings, with a made-up key
+cat > settings.py <<'PY'
+import os
+
+DEBUG = True
+API_KEY = 'NSFAKE-7f3a-training-only'
+DB_PASSWORD = os.environ.get('DB_PASSWORD', '')
+PY
+# Write tests/test_units.py: one unit test
+cat > tests/test_units.py <<'PY'
+def test_page_size():
+    assert eval('2 * 50') == 100
+PY
+# Write requirements.txt: the app's dependencies, one pinned and one not
+printf 'requests==2.31.0\npyyaml\n' > requirements.txt
+# Print a heading for the first search
+echo '== dangerous functions'
+# Search for code execution, shell commands and unsafe deserialization, sorted the same way on every machine
+grep -rnE --include='*.py' '\b(eval|exec)\(|shell=True|os\.system\(|pickle\.loads?\(|yaml\.load\(' . | LC_ALL=C sort
+# Print a heading for the second search
+echo '== secrets'
+# Search for a name like key, secret, password or token assigned a quoted value (-i ignores case)
+grep -rniE --include='*.py' "(key|secret|password|token)[a-z_]* *= *['\"]" . | LC_ALL=C sort
+# Print a heading for the third search
+echo '== debug features'
+# Search for debug flags switched on and for debug routes
+grep -rnE --include='*.py' 'DEBUG *= *True|debug=True|/debug' . | LC_ALL=C sort
+```
+```text
+== dangerous functions
+./app.py:11:    return subprocess.run('ls reports/' + team, shell=True, capture_output=True, text=True).stdout
+./app.py:15:    return pickle.loads(blob)
+./tests/test_units.py:2:    assert eval('2 * 50') == 100
+== secrets
+./settings.py:4:API_KEY = 'NSFAKE-7f3a-training-only'
+== debug features
+./app.py:26:        elif url.path == '/debug/env':
+./settings.py:3:DEBUG = True
+```
+
+Six hits in three searches, from three files. Read them as a to-do list, not a report. The secrets search matched `API_KEY` but not `DB_PASSWORD`, because that line reads its value from the environment and has no quoted value after the `=`. Patterns cut both ways: this one would also miss a key kept in a JSON or YAML file, because `--include` limited the search to Python files, and it says nothing about secrets that were committed once and deleted. [Secrets in code and pipelines](20-05_secrets-in-code.md) (Lesson 20.5) covers scanners built for that, and the history a search of today's files can't see.
+
+The fourth check is the dependencies. The next block turns `requirements.txt` into the inventory format the SCA worked example's matcher reads, and lists any line without an exact `==` pin, since the matcher needs one exact version to compare. `re.fullmatch` checks that the whole line has the shape name, `==`, version. The matcher reads `advisory.json` from the folder it runs in, so the block runs it from `~/m20lab/testing`, where the SCA worked example downloaded the advisory.
+
+**Linux**
+
+```bash
+# Work in the review folder
+cd ~/m20lab/testing/review
+# Write pins.py: turns exact pins into the matcher's inventory format and lists lines that aren't pinned
+cat > pins.py <<'PY'
+import json, re, sys
+rows, loose = [], []
+for line in open(sys.argv[1], encoding='utf-8'):
+    line = line.split('#')[0].strip()
+    if not line:
+        continue
+    m = re.fullmatch(r'([A-Za-z0-9._-]+)==([A-Za-z0-9.+!-]+)', line)
+    if m:
+        rows.append({'ecosystem': 'PyPI', 'name': m.group(1).lower(), 'version': m.group(2)})
+    else:
+        loose.append(line)
+json.dump(rows, open('inventory-review.json', 'w'))
+print('pinned:', len(rows), '| not pinned, so not matched:', ', '.join(loose) or 'none')
+PY
+# Make the inventory from the app's requirements file
+python3 pins.py requirements.txt
+# Move up to the folder that holds advisory.json and match.py
+cd ~/m20lab/testing
+# Match the review's inventory against the advisory
+python3 match.py review/inventory-review.json
+```
+```text
+pinned: 1 | not pinned, so not matched: pyyaml
+advisory: GHSA-9wx4-h78v-vm56
+requests 2.31.0 | AFFECTED range
+```
+
+`requests 2.31.0` is in the advisory's range, which starts the same investigation as Try it Part 4. `pyyaml` has no pin, so nothing here can say which version gets installed. That's a finding of its own: the install can change from one day to the next without anyone changing the code.
+
+### Worked example: the detailed pass
+
+Take the `shell=True` hit in `list_reports` first, because a shell command is the most dangerous sink in the list. Is it reachable? The first command shows every line of `app.py` that names `list_reports` or the word `team`. Then the block confirms the hit the safe way: it calls the function directly, on your own machine, with a team name that adds a harmless second command, `echo`, after a semicolon. Nothing is sent to a server. `python3 -c` runs the Python in the quotes, and `end=''` stops `print` adding a second line break.
+
+**Linux**
+
+```bash
+# Work in the review folder
+cd ~/m20lab/testing/review
+# Show every line of app.py that names list_reports or the word team
+grep -n "list_reports\|team" app.py
+# Make one report folder with one empty file, so the listing has something to show
+mkdir -p reports/blue && touch reports/blue/q3.csv
+# Call the function directly with a team name that adds a harmless echo after a semicolon
+python3 -c "from app import list_reports; print(list_reports('blue; echo INJECTED by review'), end='')"
+```
+```text
+9:def list_reports(team):
+10:    # List one team's report folder for the download page
+11:    return subprocess.run('ls reports/' + team, shell=True, capture_output=True, text=True).stdout
+23:            body = list_reports(query.get('team', [''])[0])
+q3.csv
+INJECTED by review
+```
+
+Read the trace from the bottom up. Line 23 passes the `team` query value from a `/reports` request, a source anyone can set, straight into `list_reports`, and line 11 joins it into a shell command. The payload printed `INJECTED by review` after the real listing: the shell ran a second command the caller chose. That's a true positive, CWE-78, OS command injection, which [Injection: when data becomes code](../08_Scripting_automation_and_version_control/08-05_injection.md) (Lesson 8.5) explains in full. The next block applies that lesson's fixes, an allowlist and an argument list with no shell, and retests with the same payload. Python's `subprocess` documentation says that without a shell, metacharacters pass to the program as plain characters. The last line looks for anything that reads the `DEBUG` flag.
+
+**Linux**
+
+```bash
+# Work in the review folder
+cd ~/m20lab/testing/review
+# Write fixed.py: list_reports with an allowlist for the team name and no shell
+cat > fixed.py <<'PY'
+import re
+import subprocess
+
+
+def list_reports(team):
+    # Team names are 1 to 20 lowercase letters; anything else is refused before any command runs
+    if not re.fullmatch(r'[a-z]{1,20}', team):
+        raise ValueError('unknown team')
+    # A list of arguments and no shell
+    return subprocess.run(['ls', '--', 'reports/' + team], capture_output=True, text=True).stdout
+PY
+# Run the Python below: try a real team and the payload against the fixed function
+python3 - <<'PY'
+from fixed import list_reports
+for team in ('blue', 'blue; echo INJECTED by review'):
+    try:
+        print(repr(team), '->', list_reports(team).strip())
+    except ValueError as e:
+        print(repr(team), '-> rejected:', e)
+PY
+# Search every Python file for the DEBUG flag
+grep -rn --include='*.py' 'DEBUG' .
+```
+```text
+'blue' -> q3.csv
+'blue; echo INJECTED by review' -> rejected: unknown team
+./settings.py:3:DEBUG = True
+```
+
+The fixed function lists the real team and refuses the payload before any command runs. The `DEBUG` search finds only the line that sets it: nothing in this tree reads the flag. The table records a verdict for every hit, which is what the review hands back.
+
+| Hit | Source that reaches it | Verdict |
+| --- | --- | --- |
+| `shell=True` in `list_reports` (app.py line 11) | The `team` query value on `/reports` | True positive, CWE-78; confirmed with a harmless payload and fixed |
+| `eval` in tests/test_units.py line 2 | None: a constant in a test | False positive; replace it with `2 * 50` anyway, so the next search is quieter |
+| `pickle.loads` in `load_prefs` (app.py line 15) | Not traced yet | Open: Try it Part 5 |
+| `API_KEY` in settings.py line 4 | Not an input question: the key is in the code | True positive, CWE-798; rotate the key and load it from the environment |
+| The `/debug/env` route (app.py line 26) | Any request to that path | True positive, CWE-489; it prints the whole environment, `DB_PASSWORD` included |
+| `DEBUG = True` in settings.py line 3 | Nothing reads it | Low; remove it so a later change can't quietly rely on it |
+| `requests==2.31.0`; `pyyaml` unpinned | The installed packages | In the advisory's range; exposure decided as in Try it Part 4. Pin `pyyaml` |
+
+A clean fast pass proves less than a clean scanner run: it found only what four patterns describe. Flaws with no dangerous function in them, such as the missing range check from the dynamic test or a route with no authorization, never show up in a search. The fast pass decides where to read first, not when to stop.
+
+### Check your understanding
+
+4. A search for `shell=True` finds a line in a web app. Why isn't that a finding yet?
+5. The secrets search didn't match `DB_PASSWORD`. Does that make `settings.py` safe to publish?
+6. Why confirm the `list_reports` hit by calling the function with `echo`, rather than starting the app and sending it a real command?
+
 ## Common mistakes
 
 **Treating a clean scan as proof of safety.** Every tool reports only what it can see. Write down what each run covered and what it couldn't.
@@ -317,7 +549,7 @@ The picture sets the three families side by side, with what each found in this l
 
 ## Try it
 
-This exercise takes about 30 minutes. Stand in `~/m20lab/testing` (every block starts with `cd ~/m20lab/testing`). Part 1 makes its own file. Parts 2 and 4 need `advisory.json`, and Part 2 also needs `inventory.json` and `match.py`; Part 3 needs `dynamic.py`. If one is missing, rerun the worked example blocks that made it: the download block and the matcher block for the first three, the dynamic test block for `dynamic.py`. Every part writes its own new files and overwrites them on a second run, so repeating a part gives the same result, and the worked examples' files stay as they were.
+This exercise takes about 35 minutes. Stand in `~/m20lab/testing` (every block starts with `cd ~/m20lab/testing`). Part 1 makes its own file. Parts 2 and 4 need `advisory.json`, and Part 2 also needs `inventory.json` and `match.py`; Part 3 needs `dynamic.py`. If one is missing, rerun the worked example blocks that made it: the download block and the matcher block for the first three, the dynamic test block for `dynamic.py`. Every part writes its own new files and overwrites them on a second run, so repeating a part gives the same result, and the worked examples' files stay as they were. Part 5 needs the review folder that the fast code review worked examples made.
 
 **Part 1: Run the analyzer on a corrected function**
 
@@ -460,6 +692,29 @@ Expected: the block prints the advisory ID, its publication time, its aliases, w
 
 If it differs: a `FileNotFoundError` means `advisory.json` is missing, so rerun the download block (it needs internet). Without internet, write the note from the worked example's facts: the matcher's checks guarantee the range shown there. Saving the note again simply replaces it.
 
+**Part 5: Trace the pickle hit**
+
+Purpose: finish the review. The table left one hit open: `pickle.loads` in `load_prefs`.
+
+Do: run the block, then answer two questions. Can a value an attacker controls reach `pickle.loads`, and through what? What would you change?
+
+**Linux**
+
+```bash
+# Work in the review folder
+cd ~/m20lab/testing/review
+# Show every line of app.py that names load_prefs or reads the p value
+grep -n "load_prefs\|'p'" app.py
+```
+```text
+14:def load_prefs(blob):
+25:            body = str(load_prefs(bytes.fromhex(query.get('p', [''])[0])))
+```
+
+Expected: two lines, line 14 with `def load_prefs(blob):` and line 25, the `/prefs` route that calls it.
+
+If it differs: `No such file or directory` means the review folder is missing, so rerun the fast pass block of the worked example. Don't test this hit with a crafted pickle: reading the path is enough to decide it, and a payload that runs code proves nothing more here.
+
 ## Summary
 
 - SAST reads code without running it. It sees paths no test reaches, and it can report impossible paths and miss runtime problems.
@@ -468,18 +723,24 @@ If it differs: a `FileNotFoundError` means `advisory.json` is missing, so rerun 
 - A version inside an advisory's range starts an investigation. A version outside one advisory's range proves nothing about the others.
 - Boundary and invalid inputs test requirements. Tests that only use valid inputs can pass on broken code.
 - Record what each tool covered and what it couldn't before calling a change tested.
+- A fast code review searches a whole codebase for dangerous functions, secrets, debug features and dependency pins, then traces each hit from source to sink. A hit is a lead, not a finding.
 
 ### Key terms
 
 - **Static application security testing (SAST):** Analyzing source code, bytecode or binaries without running the program, to find patterns and data flows that indicate security defects.
 - **Dynamic application security testing (DAST):** Testing a running application from the outside by sending it requests and examining its responses.
 - **Software composition analysis (SCA):** Identifying the third-party components in software and their versions, and comparing them with vulnerability and license data.
+- **White-box testing:** Testing with the source code available, so the tester can see why the program behaves as it does.
+- **Sink:** An operation where data can do harm if an attacker controls it, such as a shell command, `eval`, a deserializer or a SQL query.
 
 ## Check your answers
 
 1. **Each check covered one slice.** The analyzer looked at one C function and the dynamic test checked five inputs on one handler. Neither looked at dependencies, configuration or the rest of the code paths, so together they support the change but don't prove it secure.
 2. **SCA, given an accurate inventory.** The application's code asked for verification correctly, so SAST and DAST of that code would look fine. SCA needs the exact installed version of `requests` and current advisory data; then the investigator checks whether the code uses `Session` with `verify=False` first.
 3. **Almost nothing.** Public advisory databases don't know internal packages, so "no known vulnerabilities" means nothing was matched, not that the library was checked. It needs review and testing of its own.
+4. **It's a lead, not a finding.** `grep` matched text. The detailed pass has to show that a value an attacker controls reaches that command; if only a constant does, it's a false positive.
+5. **No.** `DB_PASSWORD` takes its value from the environment, so that line leaks nothing. But line 4 holds a literal `API_KEY`, which the same search found. The file isn't safe to publish until the key is out of the code and has been rotated.
+6. **It proves the path without doing harm.** `echo` shows a second command ran without changing anything, and a direct call on your own machine touches no server, yours or anyone else's. Starting the app and sending a real command adds risk and proves nothing more.
 
 **Try it answers.**
 
@@ -487,10 +748,11 @@ If it differs: a `FileNotFoundError` means `advisory.json` is missing, so rerun 
 2. The real run printed `requests 2.32.0rc1 | UNSUPPORTED version; manual review`. **The matcher refuses to guess.** Under PEP 440, a release candidate sorts before its final release, so `2.32.0rc1` would fall inside the affected range. A matcher that compared only the numbers would call it outside the range: a silent false negative. Refusing and asking for review is safer than a confident wrong answer.
 3. The real run printed `old implementation exit with valid-only tests: 0` after both valid cases passed. **The broken handler passes.** With only valid inputs, the test can't tell the old handler from the fixed one, so "all tests pass" would have approved code that accepts `0` and `101`.
 4. **The version match starts the investigation; the code decides exposure.** A model note: "Finding: Northstar's inventory lists PyPI `requests` 2.31.0. GHSA-9wx4-h78v-vm56 (CVE-2024-35195) covers versions from `introduced: 0` up to, but not including, `fixed: 2.32.0`, so 2.31.0 is in range. Exposure: the advisory matters only where code makes the first request to an origin in a `Session` with `verify=False` and later requests to that origin expect verification. Search the code for `verify=False` (this lesson's Semgrep rule finds method calls such as `session.get(..., verify=False)`) and for `session.verify = False`, then read each hit. Fix: upgrade to a current Requests release, not 2.32.0 or 2.32.1, which were yanked; 2.32.4 or later also fixes GHSA-9hjg-9r4m-mvj7. Until then, the advisory's workaround is to call `close()` on a `Session` after using `verify=False`, and better still remove `verify=False`, which is a risk on any version. Not shown: whether 2.31.0 is what's actually installed, other advisories for this version, and whether any code path reaches the affected behavior." A good note keeps what the version match proved (in range) apart from what it didn't (exposure), and names the evidence still needed.
+5. The real run printed line 14, `def load_prefs(blob):`, and line 25, the `/prefs` route. **It's reachable: a true positive, CWE-502.** The `p` query value goes through `bytes.fromhex` straight into `pickle.loads`, so anyone who can send `/prefs?p=` chooses the bytes that get unpickled, and Python's documentation says crafted pickle data can run code while it's unpickled. The fix is a format that can only hold data: store the preferences as JSON, read them with `json.loads`, and check that the keys and types are the ones you expect.
 
 ## Sources and further reading
 
-Sources and facts checked as of November 13, 2026 (Semgrep's size and newest version on November 19, 2026).
+Sources and facts checked as of November 13, 2026 (Semgrep's size and newest version on November 19, 2026; the fast code review sources on December 4, 2026).
 
 - Python Software Foundation, [Requests advisory GHSA-9wx4-h78v-vm56](https://github.com/psf/requests/security/advisories/GHSA-9wx4-h78v-vm56) (May 20, 2024): affected versions before 2.32.0, the `Session` and `verify=False` behavior, and the recommended upgrade and workarounds.
 - OSV, [GHSA-9wx4-h78v-vm56 record](https://api.osv.dev/v1/vulns/GHSA-9wx4-h78v-vm56) (downloaded November 6, 2026, file SHA-256 07a0249f7b5b44ffde672d5a117b004317a1664a81099ad5827f08d4a4154354; downloaded again November 8, 2026 with the same content in a different key order, file SHA-256 90d6e56f2f5cf3400fd612940b9d471cf38f27e19c3c8a939434d86627f4e7f6; sorted-content SHA-256 d7087a1eaa73a35a525a245b04314d07e4904467b26832826ed0d5a67ef2fb92 on both days) and [OSV API](https://google.github.io/osv.dev/api/): the record used by the matcher and the endpoint that served it.
@@ -504,6 +766,12 @@ Sources and facts checked as of November 13, 2026 (Semgrep's size and newest ver
 - PyPI, [requests JSON metadata](https://pypi.org/pypi/requests/json) (checked November 13, 2026): 2.32.0 and 2.32.1 yanked with the reason "Yanked due to conflicts with CVE-2024-35195 mitigation"; 2.32.2 not yanked.
 - Python Enhancement Proposals, [PEP 592, Adding "Yank" Support to the Simple API](https://peps.python.org/pep-0592/): installers ignore yanked releases when a non-yanked version satisfies the request; an exact `==` pin can still select one.
 - Python Software Foundation, [Requests advisory GHSA-9hjg-9r4m-mvj7](https://github.com/psf/requests/security/advisories/GHSA-9hjg-9r4m-mvj7) (June 9, 2025): `.netrc` credentials leaked with crafted URLs; affected before 2.32.4, fixed in 2.32.4.
+- OWASP, [Secure Code Review Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html): baseline and diff-based reviews, command-line pattern searches for hard-coded secrets and unsafe functions, data flow from sources to sinks, and human judgment on automated findings.
+- OWASP, [Code Review Guide](https://owasp.org/www-project-code-review-guide/) (version 2.0, July 2017): the longer guide, with a code reviewer's checklist.
+- MITRE, [CWE-78](https://cwe.mitre.org/data/definitions/78.html), [CWE-95](https://cwe.mitre.org/data/definitions/95.html), [CWE-489](https://cwe.mitre.org/data/definitions/489.html), [CWE-502](https://cwe.mitre.org/data/definitions/502.html), [CWE-798](https://cwe.mitre.org/data/definitions/798.html) and [CWE-1395](https://cwe.mitre.org/data/definitions/1395.html) (CWE 5.0): the weaknesses the fast pass looks for; the CWE-95 and CWE-502 pages describe static analysis as tracing paths from input sources to dangerous sinks.
+- Python documentation, [subprocess, Security Considerations](https://docs.python.org/3/library/subprocess.html#security-considerations) and [pickle](https://docs.python.org/3/library/pickle.html): no shell unless asked for, quoting is the application's job with `shell=True`, and pickle is not secure.
+- Flask, [Debugging Application Errors](https://flask.palletsprojects.com/en/stable/debugging/): the built-in debugger lets whoever reaches it run Python code from the browser, and must not run in production.
+- GNU grep 3.11, grep(1) on Ubuntu 24.04 (`man grep`): `-r`, `-n`, `-i`, `-E` and `--include`.
 
 ---
 

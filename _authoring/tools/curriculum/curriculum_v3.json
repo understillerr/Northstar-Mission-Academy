@@ -2348,7 +2348,9 @@
      "cards": [
       "09.02.01:SAST, DAST and SCA"
      ],
-     "new": [],
+     "new": [
+      "Fast code review"
+     ],
      "uses": [],
      "number": "20.3",
      "file_id": "20-03"

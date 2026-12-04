@@ -182,6 +182,19 @@
       "answer": 2,
       "explanation": "Run detection tests with the release.",
       "lesson": "safe-releases"
+    },
+    {
+      "type": "choice",
+      "prompt": "A review starts by searching a whole codebase for eval, shell=True and pickle.loads. What is each hit?",
+      "options": [
+        "A lead to trace from source to sink",
+        "A confirmed vulnerability to report",
+        "A false positive to ignore",
+        "Proof that the code is unsafe"
+      ],
+      "answer": 0,
+      "explanation": "grep matches text; the detailed pass decides whether input an attacker controls reaches the line.",
+      "lesson": "sast-dast-sca"
     }
   ]
 }

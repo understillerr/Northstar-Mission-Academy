@@ -50,6 +50,63 @@
         "answer": 3,
         "explanation": "If the analyzer hadn't run, the file would be empty too."
       }
+    ],
+    "Fast code review": [
+      {
+        "type": "choice",
+        "prompt": "A fast pass finds shell=True in a web app. What does the detailed pass decide about that hit?",
+        "options": [
+          "Whether attacker input reaches the command",
+          "Whether grep searched the right folder",
+          "Whether the line has a comment above it",
+          "Whether the app has any unit tests"
+        ],
+        "answer": 0,
+        "explanation": "grep matches text. Tracing from the sink back to a source an attacker controls turns a hit into a finding, or shows it's a false positive."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the lesson's fast pass, which hit turned out to be a false positive?",
+        "options": [
+          "shell=True in list_reports",
+          "eval('2 * 50') in a unit test",
+          "API_KEY in settings.py",
+          "The /debug/env route"
+        ],
+        "answer": 1,
+        "explanation": "Only a constant reaches that eval. It's still worth replacing, so later searches are quieter."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the secrets search match API_KEY but not DB_PASSWORD?",
+        "options": [
+          "DB_PASSWORD reads its value from the environment",
+          "grep -i skips names in capital letters",
+          "settings.py was left out of the search",
+          "The pattern only matches the word token"
+        ],
+        "answer": 0,
+        "explanation": "The pattern looks for a quoted value after the equals sign, and that line has none."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is the name for an operation where data can do harm if an attacker controls it, such as a shell command or a deserializer? (one word)",
+        "accepted": [
+          "sink",
+          "a sink"
+        ],
+        "explanation": "The detailed pass starts at the sink and follows its arguments back toward a source."
+      },
+      {
+        "type": "fill",
+        "prompt": "Testing with the source code in hand, so you can see why the program behaves as it does, is called what? (two words)",
+        "accepted": [
+          "white-box testing",
+          "white box testing",
+          "whitebox testing"
+        ],
+        "explanation": "Black-box testing works only from outside, through inputs and outputs."
+      }
     ]
   },
   "tryit": {
@@ -215,6 +272,32 @@
         "prompt": "Write your triage note.",
         "expected": "Finding: Northstar's inventory lists PyPI requests 2.31.0. GHSA-9wx4-h78v-vm56 (CVE-2024-35195) covers versions from introduced 0 up to, but not including, fixed 2.32.0, so 2.31.0 is in range. Exposure: the advisory matters only where code makes the first request to an origin in a Session with verify=False and later requests to that origin expect verification. Search the code for verify=False and for session.verify = False, then read each hit. Fix: upgrade to a current Requests release, not 2.32.0 or 2.32.1, which were yanked; 2.32.4 or later also fixes GHSA-9hjg-9r4m-mvj7. Until then, call close() on a Session after using verify=False, and better still remove verify=False. Not shown: whether 2.31.0 is what's actually installed, other advisories for this version, and whether any code path reaches the affected behavior.",
         "explanation": "Finding, exposure, fix and what the scan didn't show."
+      }
+    ],
+    "Part 5: Trace the pickle hit": [
+      {
+        "type": "choice",
+        "prompt": "Can a request reach pickle.loads in the report viewer?",
+        "options": [
+          "Yes, through the p value on /prefs",
+          "No, only a unit test calls it",
+          "Only through the /debug/env route",
+          "Only while DEBUG is set to True"
+        ],
+        "answer": 0,
+        "explanation": "The p query value goes through bytes.fromhex straight into pickle.loads: a true positive, CWE-502."
+      },
+      {
+        "type": "choice",
+        "prompt": "What fixes the pickle hit?",
+        "options": [
+          "Store preferences as JSON and check their shape",
+          "Encode the p value in base64 instead of hex",
+          "Move the route to a longer, secret path",
+          "Catch every exception that pickle raises"
+        ],
+        "answer": 0,
+        "explanation": "JSON can only hold data, so reading it can't run code; then check the keys and types you expect."
       }
     ]
   }
