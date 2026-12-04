@@ -100,6 +100,63 @@
         "answer": 2,
         "explanation": "GDPR, PCI DSS and the SEC rule each have their own clocks."
       }
+    ],
+    "Android app packages": [
+      {
+        "type": "choice",
+        "prompt": "apksigner verify reports that the FAKE ColdScan release verifies. What does that establish?",
+        "options": [
+          "Polar Facilities is the app's real author",
+          "A CA vouched for the signing certificate",
+          "One key signed it and nothing changed since",
+          "The app passed Google Play's review"
+        ],
+        "answer": 2,
+        "explanation": "Android uses self-signed certificates and does no CA verification of them, so a signature ties the release to a key, not to a company."
+      },
+      {
+        "type": "choice",
+        "prompt": "check_nsc.py reported N3 for the first release although its pin set was still in the file. What did that mean?",
+        "options": [
+          "Pinning stopped when the pin set's expiration date passed",
+          "The pin hash was written in the wrong digest format",
+          "Android ignored the pins because the app was debuggable",
+          "The domain-config named the wrong host"
+        ],
+        "answer": 0,
+        "explanation": "An expiration date turns pinning off on that date; after it, the host is checked against the trusted CAs like any other."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the lesson's lab not run the Android emulator in WSL2?",
+        "options": [
+          "The emulator has no Linux version",
+          "Ubuntu does not package apktool",
+          "jadx needs a running device to decompile",
+          "A VM-accelerated emulator can't run inside another VM"
+        ],
+        "answer": 3,
+        "explanation": "Google's documentation says a VM-accelerated emulator must run directly on the host, and WSL2 is a virtual machine."
+      },
+      {
+        "type": "fill",
+        "prompt": "apktool disassembles classes.dex into text files, one per class. What is that text form of Dalvik bytecode called? (one word)",
+        "accepted": [
+          "smali",
+          "smali code"
+        ],
+        "explanation": "apktool uses baksmali to write .smali files, and can assemble them back into an APK."
+      },
+      {
+        "type": "fill",
+        "prompt": "Besides the current key's pin, what should every pin-set include, so that a server key change doesn't cut the app off? (two words)",
+        "accepted": [
+          "backup pin",
+          "a backup pin",
+          "backup key"
+        ],
+        "explanation": "Without one, a key change breaks the app's connections until an update ships."
+      }
     ]
   },
   "tryit": {

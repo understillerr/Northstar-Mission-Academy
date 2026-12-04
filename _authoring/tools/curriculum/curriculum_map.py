@@ -433,7 +433,7 @@ MISSIONS = [
   ('OT, IoT and embedded', [
    L('OT and industrial control systems', ['20.01.01:OT and ICS', '20.01.01:Legacy and vendor constraints']),
    L('IoT and embedded devices', ['20.01.01:IoT and embedded systems']),
-   L('Mobile, macOS and sector contexts', ['20.01.01:Mobile and macOS contexts', '20.01.01:Sector-specific operations']),
+   L('Mobile, macOS and sector contexts', ['20.01.01:Mobile and macOS contexts', '20.01.01:Sector-specific operations'], ['Android app packages']),
   ]),
   ('Physical and hardware', [
    L('Physical security and telecom dependencies', ['20.01.02:Physical access and environment', '20.01.02:Telecommunications dependencies']),

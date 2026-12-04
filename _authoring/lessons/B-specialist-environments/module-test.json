@@ -107,6 +107,19 @@
     },
     {
       "type": "choice",
+      "prompt": "A vendor's release APK pins its API host with one pin set whose expiration date passed last year. What is true?",
+      "options": [
+        "The app enforces the pin until the next update",
+        "Android refuses to install the expired release",
+        "The app no longer enforces pinning for that host",
+        "The pin is enforced only in debuggable builds"
+      ],
+      "answer": 2,
+      "explanation": "After its expiration date a pin set is no longer enforced, so the host is checked only against the trusted CAs.",
+      "lesson": "mobile-and-macos"
+    },
+    {
+      "type": "choice",
       "prompt": "A badge-out with no badge-in follows a flagged tailgate. What does the badge-out add?",
       "options": [
         "It proves the door was held for over 30 seconds",

@@ -1102,6 +1102,48 @@
   },
   {
    "via": "apt",
+   "name": "aapt",
+   "first": "mobile-and-macos",
+   "module": "B",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "android-sdk-platform-23",
+   "first": "mobile-and-macos",
+   "module": "B",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "apksigner",
+   "first": "mobile-and-macos",
+   "module": "B",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "apktool",
+   "first": "mobile-and-macos",
+   "module": "B",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "dalvik-exchange",
+   "first": "mobile-and-macos",
+   "module": "B",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "zipalign",
+   "first": "mobile-and-macos",
+   "module": "B",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
    "name": "swtpm",
    "first": "hardware-attacks",
    "module": "B",

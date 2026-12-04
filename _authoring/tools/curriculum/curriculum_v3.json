@@ -3532,7 +3532,9 @@
       "20.01.01:Mobile and macOS contexts",
       "20.01.01:Sector-specific operations"
      ],
-     "new": [],
+     "new": [
+      "Android app packages"
+     ],
      "uses": [],
      "number": "B.3",
      "file_id": "B-03"

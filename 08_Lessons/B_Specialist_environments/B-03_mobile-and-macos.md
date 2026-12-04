@@ -1,6 +1,6 @@
 # Lesson B.3: Mobile, macOS and sector contexts
 
-Elective B: Specialist environments · about 85 minutes · status: published · facts checked 2026-11-08
+Elective B: Specialist environments · about 110 minutes · status: reviewed · facts checked 2026-11-08
 
 ## Why this matters
 
@@ -10,26 +10,33 @@ They did not find it on the phones. They noticed it "while monitoring the networ
 
 In December 2023 they described the whole chain: four vulnerabilities, starting with CVE-2023-41990 in a TrueType font instruction and including CVE-2023-38606, which used undocumented hardware registers to get around the kernel's hardware memory protection. Apple fixed that one in iOS 16.6.
 
-You will not stop an attack like that with a configuration file. The lesson for defenders is different: on phones you cannot run your usual tools inside the device, so you depend on what the platform enforces, on how the device is configured, and on evidence from outside it (network monitoring, backups, management reports). This lesson works on the part you control: the configuration.
+You will not stop an attack like that with a configuration file. The lesson for defenders is different: on phones you cannot run your usual tools inside the device, so you depend on what the platform enforces, on how the device is configured, and on evidence from outside it (network monitoring, backups, management reports). This lesson works on the part you control: the configuration, and, for an Android app you are about to deploy, what the released file actually contains.
 
 ## Before you start
 
 - Recall MDM, Device compliance and Remote wipe from [Endpoint management and remote work](../25_Data_email_and_endpoint_security/25-05_endpoint-management.md) (Lesson 25.5): an MDM pushes settings to enrolled devices and reports their state; what it can see depends on ownership and enrollment.
 - Recall Secure Boot and Chain of trust from [Boot and hardware trust](../02_How_computers_work/02-06_boot-trust.md) (Lesson 2.6), Persistence from [Processes, services and persistence points](../07_Windows/07-04_windows-services.md) (Lesson 7.4), Sandbox from [Handling samples safely](../26_Malware_analysis/26-01_sample-handling.md) (Lesson 26.1), and Change control from [Change control and control validation](../13_Security_architecture_and_resilience/13-06_change-control.md) (Lesson 13.6).
 - Recall Breach notification and the HIPAA and PCI DSS sections of [Privacy and regulations](../27_Governance_risk_and_compliance/27-05_regulations.md) (Lesson 27.5), and Retention schedule from [The data lifecycle](../25_Data_email_and_endpoint_security/25-01_data-lifecycle.md) (Lesson 25.1).
-- Work as an ordinary user with Python 3. Tested on November 14, 2026 on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3 and file 5.45; every output shown was confirmed there. The labs use only the standard library (`plistlib` for Apple property lists, `xml.etree` for the Android manifest) and the `file` command. No network, no root. On a fresh Ubuntu without them, the install is one line (the course machine already had both). It changes the system, needs internet and your sudo password, and is for WSL2 or the lab guest only:
+- For the Android app packages section: recall Trust store from [Certificates and PKI](../09_Cryptography_and_PKI/09-04_pki.md) (Lesson 9.4) and certificate validation from [TLS](../09_Cryptography_and_PKI/09-05_tls.md) (Lesson 9.5); the proxy from [Using an intercepting proxy](../21_Web_and_API_security/21-02_intercepting-proxy.md) (Lesson 21.2); Decompiler from [Debuggers, decompilers and anti-analysis](../26_Malware_analysis/26-06_reverse-engineering-tools.md) (Lesson 26.6); Hooking from [Hardening Linux](../03_Linux_fundamentals/03-06_linux-hardening.md) (Lesson 3.6); why keys stay out of code from [Secrets in code and pipelines](../20_Secure_development_and_supply_chain/20-05_secrets-in-code.md) (Lesson 20.5); and written permission to test from [Rules of engagement and safety](../22_Authorized_security_testing/22-01_rules-of-engagement.md) (Lesson 22.1).
+- Work as an ordinary user with Python 3. Tested on November 14, 2026 on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3 and file 5.45; every output shown was confirmed there. The Android app packages section was added on December 4, 2026, and the whole lesson was run again that day on the same system with OpenJDK 21.0.13.1, apktool 2.7.0, aapt, apksigner 0.9, zipalign, dalvik-exchange (dx 1.16), Android's API 23 platform from Ubuntu's packages, and jadx 1.5.7; the earlier outputs were unchanged. The first two sections use only the standard library (`plistlib` for Apple property lists, `xml.etree` for the Android manifest) and the `file` command, with no network and no root. On a fresh Ubuntu without them, the install is one line (the course machine already had both). Each install line changes the system, needs internet and your sudo password, and is for WSL2 or the lab guest only:
 
 ```
 sudo apt-get install --no-install-recommends python3 file
 ```
 
-The lab has no phone and no Mac. You read and fix the same file formats Apple and Android devices use, but a file is a statement of intent, not a device. Gatekeeper, SIP and TCC are enforced by macOS and cannot run in Linux; only an MDM report or the device itself tells you what is actually applied. Every profile, app, record and rule here is made up and labeled FAKE.
+The Android app packages section needs six more packages. On the course machine, which already had OpenJDK 21, this line added 75 packages with their Java libraries, about 145 MB; none of them starts a service. That section also downloads jadx from GitHub into `~/mBlab/tools`, with no install:
+
+```
+sudo apt-get install --no-install-recommends apktool aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
+```
+
+The lab has no phone, no Mac and no Android emulator. You read and fix the same file formats Apple and Android devices use, but a file is a statement of intent, not a device. Gatekeeper, SIP and TCC are enforced by macOS and cannot run in Linux; only an MDM report or the device itself tells you what is actually applied. Every profile, app, record and rule here is made up and labeled FAKE.
 
 ## What you'll be able to do
 
 - Explain the app sandbox, sideloading and jailbreaking, and why phones are configured rather than inspected.
 - Lint a configuration profile, a launchd job and an app's Info.plist with `plistlib`, including keys that are absent and fall back to a default.
-- Check an Android manifest for debuggable builds, cleartext traffic, backups, exported components and unneeded permissions.
+- Check an Android manifest for debuggable builds, cleartext traffic, backups, exported components and unneeded permissions, and take a built APK apart with apktool and jadx to check its pins and embedded secrets.
 - Describe what Gatekeeper, notarization, SIP and TCC each enforce on a Mac, and what they do not.
 - Apply a sector matrix to records so the strictest rule wins, and spot when a fast deadline collides with a validated system.
 
@@ -713,13 +720,391 @@ Two notices: the QA lead within 24 hours for the custody register, and the study
 4. Why does R2 get its patch deadline from research but its audit trail from cold-chain?
 5. The ipad-app line says CONFLICT. Give two ways to resolve it that do not involve skipping the patch.
 
+## Android app packages
+
+### The problem
+
+Polar's reply about the ColdScan manifest arrives in May 2027: they don't share source any more, only the release they ship to the scanners. The manifest you linted earlier was a statement of intent; this file is what actually runs. avega has to check the release itself before Northstar's MDM pushes it to forty scanners. In this lab there is no vendor, so you build the FAKE release yourself first and then take it apart as if it came from Polar. Practice only on an app you built or one whose owner has given you written permission to test, as the authorization rules in [Rules of engagement and safety](../22_Authorized_security_testing/22-01_rules-of-engagement.md) (Lesson 22.1) require.
+
+### What is inside an APK
+
+An **Android package (APK)** is the file Android installs an app from: a ZIP archive holding the compiled manifest, the app's code as Dalvik bytecode in `classes.dex`, its resources, and its signatures. Four parts matter to a reviewer:
+
+- `AndroidManifest.xml`, compiled into Android's binary XML, so a text editor shows noise and a tool has to decode it first.
+- `classes.dex`, the app's Java or Kotlin code compiled to Dalvik bytecode, the format Android runs. Ubuntu's `dalvik-exchange` package describes itself as the tool that produces dex files.
+- `resources.arsc` and the `res/` folder: strings, layouts and XML files such as the network security configuration.
+- The signatures. The oldest scheme, v1, is JAR signing; since Android 7.0 the v2 scheme signs the whole file from an APK Signing Block, and Android's documentation says any change to the APK, even to its ZIP metadata, invalidates that signature. v3, from Android 9, adds more information to the block.
+
+A signature proves that one key signed every byte, not who owns the key. Android's documentation says apps use self-signed certificates and that Android "doesn't perform CA verification for app certificates." Anyone who rebuilds an APK, a tester or an attacker, signs it with their own key, so what the signature tells you is whether this release came from the same key as the ones before it. The `apksigner` documentation adds one rule for builders: run `zipalign` before signing, because any change after signing breaks the signature.
+
+### Worked example: build the FAKE ColdScan release
+
+The block writes the app's source, a network security configuration and a `build.sh` that turns them into a signed APK with the tools from the install line in Before you start: `javac` against Android's API 23 library, `dalvik-exchange` for the dex file, `aapt` to compile the manifest and resources, `zipalign`, and `apksigner` with a FAKE key made by `keytool`. The source carries planted problems, as a rushed vendor release might. Then it checks the signature and lists what is inside.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
+export LC_ALL=C TZ=UTC
+# Make the app folder ~/mBlab/mobile/apk with folders for the Java source and the XML resources, and move into it
+mkdir -p ~/mBlab/mobile/apk/src/net/example/coldscan ~/mBlab/mobile/apk/res/xml && cd ~/mBlab/mobile/apk
+# Write the FAKE release manifest: it names a network security configuration and sets no allowBackup
+cat > AndroidManifest.xml <<'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="net.example.coldscan"
+    android:versionCode="7" android:versionName="2.4-FAKE">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application android:label="ColdScan (FAKE)" android:networkSecurityConfig="@xml/network_security_config">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+EOF
+# Write the FAKE network security configuration: one pin for the API host, expiring June 30, 2026, and a debug override
+cat > res/xml/network_security_config.xml <<'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <domain-config>
+        <domain includeSubdomains="true">api.coldscan.example.net</domain>
+        <pin-set expiration="2026-06-30">
+            <pin digest="SHA-256">FAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKE000=</pin>
+        </pin-set>
+    </domain-config>
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>
+EOF
+# Write the FAKE app code: one screen, with an API key written into the code
+cat > src/net/example/coldscan/MainActivity.java <<'EOF'
+package net.example.coldscan;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.widget.TextView;
+
+public class MainActivity extends Activity {
+    static final String API_BASE = "https://api.coldscan.example.net/v2/";
+    static final String API_KEY = "NSFAKE-cs-7Q2-TEACHING-ONLY";
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        TextView t = new TextView(this);
+        t.setText("ColdScan (FAKE) " + API_BASE);
+        setContentView(t);
+    }
+}
+EOF
+# Write build.sh: source to signed APK; the FAKE key and its password are lab-only (a real release key never sits next to the source)
+cat > build.sh <<'EOF'
+#!/bin/bash
+set -eu
+rm -rf classes out && mkdir -p classes out
+# compile the Java source against Android's API 23 library, as Java 8 class files, which dalvik-exchange reads
+javac -Xlint:-options -source 8 -target 8 -bootclasspath /usr/lib/android-sdk/platforms/android-23/android.jar -d classes src/net/example/coldscan/MainActivity.java
+# turn the class files into Dalvik bytecode
+dalvik-exchange --dex --output=out/classes.dex classes
+# compile the manifest and res/ into an unsigned APK; framework-res.apk supplies the android: attributes
+aapt package -f -M AndroidManifest.xml -S res -I /usr/share/android-framework-res/framework-res.apk -F out/unsigned.apk
+# add the dex file at the top level of the APK
+(cd out && aapt add unsigned.apk classes.dex > /dev/null)
+# align first: signing must be the last change
+zipalign -f 4 out/unsigned.apk out/aligned.apk
+# make the FAKE release key once (keytool reports on stderr; 2>&1 shows it)
+[ -f fake-release.jks ] || keytool -genkeypair -keystore fake-release.jks -storepass FAKE-lab-only -keypass FAKE-lab-only -alias coldscan -keyalg RSA -keysize 2048 -validity 365 -dname "CN=ColdScan FAKE, O=Polar Facilities FAKE" 2>&1
+# sign the aligned APK with the FAKE key; apksigner picks the signature schemes
+apksigner sign --ks fake-release.jks --ks-key-alias coldscan --ks-pass pass:FAKE-lab-only --out coldscan-FAKE.apk out/aligned.apk
+EOF
+# Build the release (a fresh run also makes the key)
+rm -f fake-release.jks && bash build.sh
+# Check the signature, without the line about a source stamp the lab never adds
+apksigner verify -v coldscan-FAKE.apk | grep -v SourceStamp
+# Name the file type
+file coldscan-FAKE.apk
+# List the entries by name only (-Z1), since sizes and times are not the point
+unzip -Z1 coldscan-FAKE.apk
+# Show that the packed manifest is binary: Python reads its first 8 bytes from the ZIP
+python3 -c "import zipfile; print(zipfile.ZipFile('coldscan-FAKE.apk').read('AndroidManifest.xml')[:8].hex(' '))"
+)
+```
+```text
+Generating 2,048 bit RSA key pair and self-signed certificate (SHA384withRSA) with a validity of 365 days
+	for: CN=ColdScan FAKE, O=Polar Facilities FAKE
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v4 scheme (APK Signature Scheme v4): false
+Number of signers: 1
+coldscan-FAKE.apk: Android package (APK), with AndroidManifest.xml, with APK Signing Block
+AndroidManifest.xml
+res/xml/network_security_config.xml
+resources.arsc
+classes.dex
+META-INF/COLDSCAN.SF
+META-INF/COLDSCAN.RSA
+META-INF/MANIFEST.MF
+03 00 08 00 d0 08 00 00
+```
+
+apksigner reports `Verifies` and one signer. It picks the signature schemes from the app's `minSdkVersion`, and `verify` checks that the signature will be accepted on every Android version the APK supports, here API level 29 and up; on this run that was the v3 signature. `file` sees an APK with an APK Signing Block, and `unzip` lists the parts above. The manifest inside is binary: its first bytes are not `<?xml`, which is why the next block needs a decoder. keytool made a new key on this run, so your key and signature differ from anyone else's; nothing printed depends on them.
+
+### Taking it apart: apktool and jadx
+
+Two tools do most of the static work, and they answer different questions. apktool decodes the binary manifest and resources back to readable XML and disassembles `classes.dex` with baksmali into **Smali**: the text form of Dalvik bytecode, one `.smali` file per class, which apktool can also assemble back into an APK. jadx, a "Dex to Java decompiler", turns the same bytecode into Java. Its documentation warns that it usually can't decompile 100% of the code; as with the Decompiler in [Debuggers, decompilers and anti-analysis](../26_Malware_analysis/26-06_reverse-engineering-tools.md) (Lesson 26.6), the result reads like source but isn't the source. Ubuntu packages apktool 2.7.0; jadx is not in Ubuntu's archive, so the block downloads its 1.5.7 release (November 18, 2026) from the project's GitHub page into `~/mBlab/tools` and checks it against the SHA-256 digest GitHub publishes for that file.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
+export LC_ALL=C TZ=UTC
+# Make a folder for downloaded tools and move into it
+mkdir -p ~/mBlab/tools && cd ~/mBlab/tools
+# Download the jadx 1.5.7 release once (about 75 MB, GitHub)
+[ -f jadx-1.5.7.zip ] || curl -sSL -o jadx-1.5.7.zip https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip
+# Check the download against the digest GitHub lists for it; a mismatch stops the block
+echo "1755e4242ade71a077438723689f404079592ec7764a3a0572f98fef94ebcbf3  jadx-1.5.7.zip" | sha256sum -c
+# Unpack it once into jadx-1.5.7 (no install, nothing outside this folder)
+[ -d jadx-1.5.7 ] || unzip -q -d jadx-1.5.7 jadx-1.5.7.zip
+# Work in the app folder
+cd ~/mBlab/mobile/apk
+# Decode the APK into decoded/ with apktool, overwriting any earlier decode (-f); its progress lines go to apktool.log
+apktool d -f -o decoded coldscan-FAKE.apk > apktool.log
+# List what apktool wrote
+find decoded -type f | sort
+# apktool moves uses-sdk out of the manifest into apktool.yml: show the SDK levels it recorded
+grep -E 'minSdkVersion|targetSdkVersion' decoded/apktool.yml
+# Lint the decoded manifest with the linter from the first concept
+python3 ../lint_manifest.py decoded/AndroidManifest.xml
+# Decompile to Java with jadx into jadx-out/, quietly (-q)
+~/mBlab/tools/jadx-1.5.7/bin/jadx -q -d jadx-out coldscan-FAKE.apk
+# Show the decompiled class
+cat jadx-out/sources/net/example/coldscan/MainActivity.java
+# Search the Smali and the Java for names that suggest secrets, case-insensitively (-i), with line numbers (-n)
+grep -rni -E 'api_?key|secret|passw|token' decoded/smali jadx-out/sources | sort
+)
+```
+```text
+jadx-1.5.7.zip: OK
+decoded/AndroidManifest.xml
+decoded/apktool.yml
+decoded/original/AndroidManifest.xml
+decoded/original/META-INF/COLDSCAN.RSA
+decoded/original/META-INF/COLDSCAN.SF
+decoded/original/META-INF/MANIFEST.MF
+decoded/res/values/public.xml
+decoded/res/xml/network_security_config.xml
+decoded/smali/net/example/coldscan/MainActivity.smali
+  minSdkVersion: '29'
+  targetSdkVersion: '35'
+decoded/AndroidManifest.xml: package net.example.coldscan, targetSdk 1
+  FAIL A3 allowBackup is not set (default true): app data can leave the device in backups
+  result: FAIL (1 finding)
+package net.example.coldscan;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.widget.TextView;
+
+/* JADX INFO: loaded from: classes.dex */
+public class MainActivity extends Activity {
+    static final String API_BASE = "https://api.coldscan.example.net/v2/";
+    static final String API_KEY = "NSFAKE-cs-7Q2-TEACHING-ONLY";
+
+    @Override // android.app.Activity
+    protected void onCreate(Bundle bundle) {
+        super.onCreate(bundle);
+        TextView textView = new TextView(this);
+        textView.setText("ColdScan (FAKE) https://api.coldscan.example.net/v2/");
+        setContentView(textView);
+    }
+}
+decoded/smali/net/example/coldscan/MainActivity.smali:9:.field static final API_KEY:Ljava/lang/String; = "NSFAKE-cs-7Q2-TEACHING-ONLY"
+jadx-out/sources/net/example/coldscan/MainActivity.java:10:    static final String API_KEY = "NSFAKE-cs-7Q2-TEACHING-ONLY";
+```
+
+`sha256sum -c` printed OK, so the zip is the file GitHub published. apktool wrote the decoded manifest, `apktool.yml`, the XML resources, one Smali file and an `original/` copy of the signed files. The linter's `targetSdk 1` is wrong for this APK: apktool moved `uses-sdk` into `apktool.yml`, which shows 35, and the linter treats a manifest without `uses-sdk` as level 1, the shortcut the first concept named. It still found what matters, `allowBackup` not set. A2 stayed quiet because the manifest names a network security configuration, which the linter accepts without opening; the next block opens it.
+
+jadx's Java is close to Polar's but not the same: the parameter `state` came back as `bundle`, and the `API_BASE` that Polar's `setText` call used came back written out as its value. Treat decompiled code as a reading aid, not as evidence of what the developer typed. The key needed no decompiler: the Smali line has it in plain text. Whatever a release carries, anyone holding the APK can read. That is CWE-798, Use of Hard-coded Credentials.
+
+### Certificate pinning
+
+TLS normally trusts any certificate that chains to a CA in the device's Trust store, as [Certificates and PKI](../09_Cryptography_and_PKI/09-04_pki.md) (Lesson 9.4) and [TLS](../09_Cryptography_and_PKI/09-05_tls.md) (Lesson 9.5) showed. **Certificate pinning** narrows that: the app accepts a server only if the certificate chain contains a public key the app already expects. On Android the network security configuration does it declaratively. Each `pin` is the base64 SHA-256 hash of a certificate's SubjectPublicKeyInfo, inside a `pin-set` for a domain. Google's page gives two rules that matter here: always include a backup pin, or a key change cuts the app off until an update ships; and an `expiration` date turns pinning off on that date. A `debug-overrides` section applies only when the app is debuggable and is "completely ignored" otherwise. OWASP's MASVS-NETWORK-2 asks that an app pin "all remote endpoints under the developer's control", and its MASTG tests 0242 and 0243 fail an app whose first-party domains have no pins, or pins whose expiration date has passed.
+
+This is also why testers care. The proxy from [Using an intercepting proxy](../21_Web_and_API_security/21-02_intercepting-proxy.md) (Lesson 21.2) works by presenting its own CA's certificate; a pinned app refuses it, and the request never appears in the proxy. The weakness behind a missing or broken check is CWE-295, Improper Certificate Validation.
+
+`check_nsc.py` applies those rules to the decoded APK as of a stated review date, May 20, 2027, the day avega reviews the release; a fixed date keeps the output the same every time you run it.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
+export LC_ALL=C TZ=UTC
+# Work in the app folder
+cd ~/mBlab/mobile/apk
+# Write check_nsc.py: checks a decoded APK's network security configuration against stated rules on a review date
+cat > check_nsc.py <<'EOF'
+"""Check the network security configuration of an APK decoded by apktool. Teaching checker, stated rules:
+N1 the app names a networkSecurityConfig; N2 every domain-config has a pin-set (MASTG-TEST-0242);
+N3 no pin-set has expired by the review date (MASTG-TEST-0243); N4 every pin-set has two or more pins (a backup);
+N5 no cleartextTrafficPermitted="true"; N6 no user-added CAs outside debug-overrides.
+debug-overrides count only when the manifest sets debuggable="true". Usage: check_nsc.py DECODED_DIR YYYY-MM-DD"""
+import datetime, sys, xml.etree.ElementTree as ET
+A = '{http://schemas.android.com/apk/res/android}'
+d, on = sys.argv[1], datetime.date.fromisoformat(sys.argv[2])
+app = ET.parse(d + '/AndroidManifest.xml').getroot().find('application')
+ref, debug = app.get(A + 'networkSecurityConfig'), app.get(A + 'debuggable') == 'true'
+print('%s: networkSecurityConfig %s, debuggable %s, review date %s' % (d, ref, app.get(A + 'debuggable', 'not set'), on))
+bad = []
+if ref is None:
+    bad.append('N1 no networkSecurityConfig: nothing is pinned')
+else:
+    for c in ET.parse('%s/res/%s.xml' % (d, ref.lstrip('@'))).getroot():
+        if c.tag == 'debug-overrides':
+            print('  note: debug-overrides %s' % ('APPLY (debuggable)' if debug else 'ignored: not debuggable'))
+            if not debug:
+                continue
+        where = ', '.join(x.text for x in c.findall('domain')) or c.tag
+        if c.get('cleartextTrafficPermitted') == 'true':
+            bad.append('N5 %s allows cleartext' % where)
+        if c.find('trust-anchors/certificates[@src="user"]') is not None:
+            bad.append('N6 %s trusts user-added CAs' % where)
+        if c.tag != 'domain-config':
+            continue
+        ps = c.find('pin-set')
+        if ps is None:
+            bad.append('N2 %s has no pin-set' % where)
+            continue
+        exp, pins = ps.get('expiration'), ps.findall('pin')
+        print('  %s: %d pin%s, expiration %s' % (where, len(pins), '' if len(pins) == 1 else 's', exp or 'none'))
+        if exp and datetime.date.fromisoformat(exp) < on:
+            bad.append('N3 %s pins expired %s: pinning is off, any trusted CA is accepted' % (where, exp))
+        if len(pins) < 2:
+            bad.append('N4 %s has no backup pin' % where)
+for b in bad:
+    print('  FAIL', b)
+print('  result: %s (%d finding%s)' % ('PASS' if not bad else 'FAIL', len(bad), '' if len(bad) == 1 else 's'))
+EOF
+# Check the decoded release as of the review date
+python3 check_nsc.py decoded 2027-05-20
+)
+```
+```text
+decoded: networkSecurityConfig @xml/network_security_config, debuggable not set, review date 2027-05-20
+  api.coldscan.example.net: 1 pin, expiration 2026-06-30
+  note: debug-overrides ignored: not debuggable
+  FAIL N3 api.coldscan.example.net pins expired 2026-06-30: pinning is off, any trusted CA is accepted
+  FAIL N4 api.coldscan.example.net has no backup pin
+  result: FAIL (2 findings)
+```
+
+Two findings. The pin set expired on June 30, 2026, eleven months before the review, so since then the app has checked the API host like any other: against the CAs it trusts by default, which for an app targeting API level 28 or later are the system CAs. The pin is still in the file, which is how a reader misses it. There is no backup pin either, so with an unexpired pin set, Polar changing its server key would cut every scanner off until an update shipped. The debug override trusts user-added CAs, but this release is not debuggable, so Android ignores it; it matters only in a debuggable build. Before reporting N3, MASTG-TEST-0243 asks you to confirm the app really connects to that domain; the jadx output shows `API_BASE` on it.
+
+### Worked fix: a release that passes
+
+Polar fixes its source; the block plays Polar's part. The manifest gains `allowBackup="false"`, the configuration gets two pins with no expiration date and loses the debug override, and the API key leaves the app. The FAKE key value is gone from the code: a key that ships in an APK is readable by anyone who has the file, so the real fix moves it to the server, as [Secrets in code and pipelines](../20_Secure_development_and_supply_chain/20-05_secrets-in-code.md) (Lesson 20.5) describes, and the leaked key is revoked. Then the block rebuilds with the same key and runs every check again.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
+export LC_ALL=C TZ=UTC
+# Work in the app folder
+cd ~/mBlab/mobile/apk
+# Add allowBackup="false" to the application element (sed edits the manifest in place)
+sed -i 's|<application android:label="ColdScan (FAKE)"|<application android:label="ColdScan (FAKE)" android:allowBackup="false"|' AndroidManifest.xml
+# Write the fixed configuration: two FAKE pins (current key and backup key), no expiration, no debug override
+cat > res/xml/network_security_config.xml <<'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <domain-config>
+        <domain includeSubdomains="true">api.coldscan.example.net</domain>
+        <pin-set>
+            <pin digest="SHA-256">FAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKE000=</pin>
+            <pin digest="SHA-256">FAKEBACKUPFAKEBACKUPFAKEBACKUPFAKEBACKUP00=</pin>
+        </pin-set>
+    </domain-config>
+</network-security-config>
+EOF
+# Remove the line holding the API key from the Java source (sed deletes the matching line)
+sed -i '/API_KEY/d' src/net/example/coldscan/MainActivity.java
+# Rebuild with the same FAKE key (keytool is skipped, so build.sh prints nothing)
+bash build.sh
+# Check the signature again
+apksigner verify coldscan-FAKE.apk && echo "signature verifies"
+# Decode the new release over the old decode, progress lines to apktool.log
+apktool d -f -o decoded coldscan-FAKE.apk > apktool.log
+# Decompile it again over the old output
+~/mBlab/tools/jadx-1.5.7/bin/jadx -q -d jadx-out coldscan-FAKE.apk
+# Lint the decoded manifest
+python3 ../lint_manifest.py decoded/AndroidManifest.xml
+# Check the pins as of the review date
+python3 check_nsc.py decoded 2027-05-20
+# Search for secrets again; grep finds nothing and exits 1, so say so instead of stopping the block
+grep -rni -E 'api_?key|secret|passw|token' decoded/smali jadx-out/sources || echo "no secret-like names found"
+)
+```
+```text
+signature verifies
+decoded/AndroidManifest.xml: package net.example.coldscan, targetSdk 1
+  result: PASS (0 findings)
+decoded: networkSecurityConfig @xml/network_security_config, debuggable not set, review date 2027-05-20
+  api.coldscan.example.net: 2 pins, expiration none
+  result: PASS (0 findings)
+no secret-like names found
+```
+
+Every check passes on the rebuilt release, and no secret-like name is left. Two limits: the pins are FAKE, so this lab never shows they match a real server's keys (a reviewer hashes the server's actual public key and compares); and deleting the key from the code does nothing about copies of the old APK already on scanners, which is why the old key is revoked, not just removed.
+
+### Dynamic testing, and why this lab stops here
+
+Static work shows what a release contains; dynamic testing shows what it does while it runs: which hosts it calls, what it stores, whether the pin holds. That needs an Android device or emulator. Google's emulator documentation says a hardware-accelerated emulator can't run inside another virtual machine and must run directly on the host computer. WSL2 is a virtual machine, and installing the Android SDK on your own PC is outside this course's lab rules, so the tools below are described here, not run:
+
+- adb, the Android Debug Bridge, is "a versatile command-line tool that lets you communicate with a device": `adb devices`, `adb install`, `adb shell`, `adb push`. A phone needs USB debugging turned on under Developer options.
+- Frida calls itself a dynamic instrumentation toolkit: it hooks functions in a running app, the Hooking idea from [Hardening Linux](../03_Linux_fundamentals/03-06_linux-hardening.md) (Lesson 3.6). Its Android guide needs a rooted device or an emulator, with frida-server pushed by adb and started as root.
+- MobSF, the Mobile Security Framework, automates static and dynamic analysis. Its static analyzer takes an APK, and its README runs it as a Docker container on port 8000.
+- OWASP's MASTG technique 0012 lists how testers get past pinning in their own test setups: hooking the pin check with Frida, or decoding with apktool, replacing the pins and rebuilding. The rebuilt APK carries the tester's key, not the vendor's.
+
+So pinning protects users from interception on networks they don't control. It doesn't keep the owner of a rooted device out of the app's traffic, and it is no place to hide a secret.
+
+### Check your understanding
+
+6. Polar's release passed `apksigner verify`. What does that prove about the APK, and what does it not prove?
+7. On May 20, 2027 the first release still had a pin set for its API host. Why did `check_nsc.py` say pinning was off, and what would a reviewer confirm before reporting it?
+8. The jadx output showed the API key, yet the Java code jadx printed was not the code Polar wrote. Name one difference the run showed, and say why the key was readable anyway.
+
 ## Common mistakes
 
 **Reading only what a profile says.** Restrictions default to allowed. Lint for absent keys, and set every key your policy depends on explicitly.
 
 **Trusting signatures to judge persistence.** Gatekeeper, notarization and SIP do not review what a launch agent runs from a user-writable folder. Review launchd jobs yourself.
 
-**Shipping development settings.** debuggable, cleartext traffic and broad permissions often start as conveniences. Lint every build that leaves the developer.
+**Shipping development settings.** debuggable, cleartext traffic and broad permissions often start as conveniences. Lint every build that leaves the developer, and check the built APK, not only its source: the release is what runs.
 
 **Calling a lint a device check.** A file says what should be applied. The MDM report or the device says what is.
 
@@ -926,6 +1311,7 @@ If it differs: if your reply approves the change with no owner or end date, rere
 - An Android manifest shows debuggable builds, cleartext traffic, backups, exported components and permissions; defaults change with the target API level.
 - Sector rules change the parameters of the same controls: patch deadlines, evidence retention and who is told by when.
 - Tag records with every sector, let the strictest rule win per record, roll up to systems, and plan for validated systems before the patch arrives.
+- An APK is a signed ZIP that apktool and jadx turn back into readable XML, Smali and Java, so any key it carries is readable; check its pins for an expiration date and a backup pin.
 
 ### Key terms
 
@@ -937,6 +1323,9 @@ If it differs: if your reply approves the change with no owner or end date, rere
 - **Notarization:** Apple's automated scan of Developer ID-signed software for malicious content and code-signing problems, which issues a ticket Gatekeeper can find.
 - **System Integrity Protection (SIP):** a macOS protection that keeps critical system locations read-only for every process, with or without administrator rights, except Apple-signed ones.
 - **Transparency, Consent, and Control (TCC):** the macOS framework that makes apps get the user's consent, or an MDM policy, before they reach protected data and devices.
+- **Android package (APK):** the signed ZIP archive Android installs an app from, holding the compiled manifest, Dalvik bytecode in classes.dex, resources and signatures.
+- **Smali:** the text form of Dalvik bytecode that apktool's baksmali writes, one file per class, and that apktool can assemble back into an APK.
+- **Certificate pinning:** an app accepting a server only if its certificate chain contains a public key the app already expects; on Android, SHA-256 pins in the network security configuration.
 
 ## Check your answers
 
@@ -945,6 +1334,9 @@ If it differs: if your reply approves the change with no owner or end date, rere
 3. **Evidence from outside the device.** Monitor and log mobile network traffic (a separate Wi-Fi network for phones helps), keep the ability to take backups or MDM reports from managed devices, and know the tools (MVT, triangle_check) before you need them.
 4. **The strictest rule wins per parameter.** Research has the shorter patch deadline (30 days against 90) and the longer retention (10 years against 3); cold-chain is the one that requires an audit trail. Each parameter is taken from whichever sector is strictest for it.
 5. **Prepare or separate.** Write and test the validation plan for iPad app updates in advance, so a validated change can happen within 30 days; or move the custody register off the iPads to a validated system with its own window, so the iPads carry only research data.
+6. **One key signed every byte, and nothing has changed since.** It doesn't prove the key is Polar's: Android does no CA verification of app certificates, and this lab's key was made by keytool a minute earlier. Compare the signer's certificate, which `apksigner verify --print-certs` shows, with the one on releases you already trust.
+7. **The pin set's expiration date, June 30, 2026, had passed.** From that date Android stops enforcing the pins, and the host is checked against the trusted CAs like any other. MASTG-TEST-0243 asks you to confirm the app really connects to that domain before you report it; the decompiled `API_BASE` shows it does.
+8. **`state` came back as `bundle`** (or: the `API_BASE` in `setText` came back as its value). The key was readable because it was stored as a string in `classes.dex`: the Smali line showed it with no decompiling at all. Anything in an APK can be read by whoever holds the file.
 
 **Try it answers.**
 
@@ -956,7 +1348,7 @@ If it differs: if your reply approves the change with no owner or end date, rere
 
 ## Sources and further reading
 
-Sources checked November 8, 2026 (UTC) and rechecked November 20, 2026 (Module B review; the support.apple.com pages read in the desktop app's browser, the Apple Developer pages through their JSON). Northstar Cold Store, Polar Facilities, the apps, profiles, records and sector matrix are made-up teaching data.
+Sources checked November 8, 2026 (UTC) and rechecked November 20, 2026 (Module B review; the support.apple.com pages read in the desktop app's browser, the Apple Developer pages through their JSON). The Android app packages sources were read on December 4, 2026 through a fetch that summarizes each page, and the tools' options were checked in their own help output in WSL. Northstar Cold Store, Polar Facilities, the apps, profiles, records and sector matrix are made-up teaching data.
 
 - Kaspersky Securelist, [Operation Triangulation: iOS devices targeted with previously unknown malware](https://securelist.com/operation-triangulation/109842/) (June 1, 2023): the zero-click iMessage infection, deleted message and attachment, discovery through monitoring the corporate mobile Wi-Fi, offline backups and MVT, the BackupAgent indicator and traces back to 2019.
 - Kaspersky Securelist, [In search of the Triangulation: triangle_check utility](https://securelist.com/find-the-triangulation-utility/109867/) (June 2, 2023): the backup-scanning tool and its DETECTED and SUSPICION results.
@@ -980,6 +1372,17 @@ Sources checked November 8, 2026 (UTC) and rechecked November 20, 2026 (Module B
 - Apple, device-management repository, [Passcode payload definition](https://github.com/apple/device-management/blob/release/mdm/profiles/com.apple.mobiledevice.passwordpolicy.yaml) (read November 14, 2026): payload description, maxInactivity range 0 to 15 minutes, maxFailedAttempts 2 to 11, Shared iPad not allowed, deprecated from iOS and macOS 27.0.
 - Legal Information Institute, [45 CFR 164.404 Notification to individuals](https://www.law.cornell.edu/cfr/text/45/164.404): notice without unreasonable delay and no later than 60 calendar days after discovery of a breach of unsecured PHI.
 - US eCFR, [21 CFR 11.10 Controls for closed systems](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.10) (read November 20, 2026; title 21 up to date as of November 18, 2026): validation for accuracy, reliability and consistent intended performance, limited access, and audit trails retained at least as long as the subject records.
+- Android Developers, [Network security configuration](https://developer.android.com/privacy-and-security/security-config) (last updated August 28, 2026): domain-config, pin-set and its expiration, SHA-256 pins of the SubjectPublicKeyInfo, the backup-pin advice, debug-overrides ignored unless debuggable, and default trust by target API level.
+- Android Open Source Project, [App signing](https://source.android.com/docs/security/features/apksigning) (last updated December 1, 2026): v1, v2 from Android 7.0 and v3 from Android 9, any change invalidates the signature, self-signed certificates and no CA verification.
+- Android Developers, [apksigner](https://developer.android.com/tools/apksigner) (last updated March 5, 2026): sign and verify options, schemes chosen from minSdkVersion, `--print-certs`, and zipalign before signing.
+- Android Developers, [Android Debug Bridge (adb)](https://developer.android.com/tools/adb): what adb is, USB debugging, and the devices, install, shell and push commands.
+- Android Developers, [Configure hardware acceleration for the Android Emulator](https://developer.android.com/studio/run/emulator-acceleration) (last updated November 13, 2026): KVM on Linux, and no VM-accelerated emulator inside another VM.
+- Apktool, [Decoding](https://apktool.org/docs/the-basics/decoding) and [CLI parameters](https://apktool.org/docs/cli-parameters): `apktool d`, `-o`, `-f`, and baksmali for the dex files.
+- jadx, [skylot/jadx](https://github.com/skylot/jadx) and its [1.5.7 release](https://github.com/skylot/jadx/releases/tag/v1.5.7) (November 18, 2026): Dex to Java decompiler, inputs, `-d`, the warning that it can't decompile all code, and the release file's SHA-256 digest.
+- Frida, [Android](https://frida.re/docs/android/): a rooted device or an emulator, frida-server pushed with adb and run as root.
+- MobSF, [Mobile Security Framework](https://github.com/MobSF/Mobile-Security-Framework-MobSF): static and dynamic analysis, APK input, and the Docker container on port 8000.
+- OWASP MAS, [MASVS-NETWORK-2](https://mas.owasp.org/MASVS/controls/MASVS-NETWORK-2/), [MASTG-TEST-0242](https://mas.owasp.org/MASTG/tests/android/MASVS-NETWORK/MASTG-TEST-0242/), [MASTG-TEST-0243](https://mas.owasp.org/MASTG/tests/android/MASVS-NETWORK/MASTG-TEST-0243/) and [MASTG-TECH-0012](https://mas.owasp.org/MASTG/techniques/android/MASTG-TECH-0012/): pinning for first-party endpoints, the missing-pin and expired-pin tests, and how testers bypass pinning.
+- MITRE, [CWE-295](https://cwe.mitre.org/data/definitions/295.html) and [CWE-798](https://cwe.mitre.org/data/definitions/798.html) (CWE 5.0): Improper Certificate Validation; Use of Hard-coded Credentials.
 
 ---
 
