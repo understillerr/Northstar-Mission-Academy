@@ -1,0 +1,191 @@
+{
+  "lesson": "saml-and-jwt-signature-flaws",
+  "sections": {
+    "SAML signatures the service provider misreads": [
+      {
+        "type": "choice",
+        "prompt": "The found wiki checks the signature only when one is present. What does an attacker do?",
+        "options": [
+          "Remove the signature",
+          "Sign with SHA-1",
+          "Send two signatures",
+          "Shorten the assertion"
+        ],
+        "answer": 0,
+        "explanation": "Signature exclusion: with no signature, nothing is checked."
+      },
+      {
+        "type": "choice",
+        "prompt": "In XML signature wrapping, what does the signature still cover?",
+        "options": [
+          "The genuine signed assertion",
+          "The attacker's assertion",
+          "The whole response",
+          "Nothing at all"
+        ],
+        "answer": 0,
+        "explanation": "The service then reads a different, unsigned element."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did a comment inside the signed NameID leave the signature valid?",
+        "options": [
+          "The canonical form leaves comments out",
+          "Comments are signed twice",
+          "lxml removes all comments",
+          "The IdP signed the comment"
+        ],
+        "answer": 0,
+        "explanation": "signxml's default, Canonical XML 1.1 without comments, does not cover them."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which signxml result attribute holds the element the signature covers?",
+        "accepted": [
+          "signed_xml",
+          "result.signed_xml"
+        ],
+        "explanation": "signxml's documentation says to trust only the data verify() returns."
+      }
+    ],
+    "Algorithm confusion": [
+      {
+        "type": "choice",
+        "prompt": "What does mallory use as the HMAC secret in algorithm confusion?",
+        "options": [
+          "The issuer's public key",
+          "The issuer's private key",
+          "An empty string",
+          "Her own password"
+        ],
+        "answer": 0,
+        "explanation": "The verifier runs HMAC with the only key it has, the public key, which anyone can download."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which rule stops algorithm confusion in PyJWT?",
+        "options": [
+          "Passing algorithms=['RS256']",
+          "Calling get_unverified_header",
+          "Requiring a typ header",
+          "Using a shorter token"
+        ],
+        "answer": 0,
+        "explanation": "The caller chooses the accepted algorithms; HS256 is refused before any key is used."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which RFC sets the JWT best practices, including one key per algorithm?",
+        "accepted": [
+          "RFC 8725",
+          "8725"
+        ],
+        "explanation": "Section 3.1: the caller chooses algorithms, and each key is used with exactly one algorithm."
+      },
+      {
+        "type": "choice",
+        "prompt": "What in the found API's log gave the forged token away?",
+        "options": [
+          "HS256 under an RSA key ID",
+          "An expired exp claim",
+          "A missing aud claim",
+          "A very long signature"
+        ],
+        "answer": 0,
+        "explanation": "This identity provider never issues HS256 tokens."
+      }
+    ],
+    "Untrusted key headers, kid and jku": [
+      {
+        "type": "choice",
+        "prompt": "Where did the found API put the token's `kid`?",
+        "options": [
+          "Into an SQL query",
+          "Into a file name",
+          "Into a cookie",
+          "Into the audience check"
+        ],
+        "answer": 0,
+        "explanation": "Pasted into the query, the kid let mallory add a UNION with her own secret."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did the found API do with the `jku` header?",
+        "options": [
+          "Fetched the key set from that URL",
+          "Ignored it completely",
+          "Logged it and refused",
+          "Compared it to iss"
+        ],
+        "answer": 0,
+        "explanation": "It downloaded mallory's key set and verified her signature with her key."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is a JSON document listing an issuer's public keys, each with its kid, called?",
+        "accepted": [
+          "JSON Web Key Set",
+          "JWKS",
+          "a JWK Set"
+        ],
+        "explanation": "The fixed API loads one from a configured source, never from a URL in the token."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which record showed the jku attack outside the API's own log?",
+        "options": [
+          "The attacker server's request log",
+          "The wiki's log",
+          "The firewall's audit log",
+          "The certificate log"
+        ],
+        "answer": 0,
+        "explanation": "The API fetched /jwks.json from mallory's server: an outbound request nobody configured."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Read the headers": [
+      {
+        "type": "choice",
+        "prompt": "Which header field gives away the jku token before any cryptography?",
+        "options": [
+          "jku",
+          "typ",
+          "alg",
+          "exp"
+        ],
+        "answer": 0,
+        "explanation": "This identity provider never sends jku, and the kid is unknown too."
+      }
+    ],
+    "Part 2: An alert on the API log": [
+      {
+        "type": "self",
+        "prompt": "Where should the header check from Part 2 run, besides in the log review?",
+        "expected": "In front of verification, refusing anything but RS256, a known kid and no jku.",
+        "explanation": "It works even when the verification code is broken."
+      }
+    ],
+    "Part 3: An alert on the wiki's log": [
+      {
+        "type": "choice",
+        "prompt": "Which forged response did the structural check on the wiki's log miss?",
+        "options": [
+          "The comment response",
+          "The stripped response",
+          "The wrapped response",
+          "None of them"
+        ],
+        "answer": 0,
+        "explanation": "It had one signed, referenced assertion; only the IdP's own log shows no sign-in by dana."
+      },
+      {
+        "type": "self",
+        "prompt": "What other record would show that dana never signed in?",
+        "expected": "The identity provider's own log: no sign-in by dana at that time.",
+        "explanation": "Correlate service-provider sign-ins with the identity provider's."
+      }
+    ]
+  }
+}

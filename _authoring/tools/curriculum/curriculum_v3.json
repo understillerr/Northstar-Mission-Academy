@@ -2643,6 +2643,43 @@
      ],
      "number": "21.15",
      "file_id": "21-15"
+    },
+    {
+     "slug": "oauth-flaws-and-subdomain-takeover",
+     "title": "OAuth flaws and subdomain takeover",
+     "cards": [],
+     "new": [
+      "Stealing the code through a loose redirect check",
+      "Codes in the wrong session, state and PKCE",
+      "Subdomain takeover and watching for it"
+     ],
+     "uses": [
+      "sso",
+      "redirects-framing-and-csrf-bypasses",
+      "safe-releases",
+      "pki",
+      "web-hardening"
+     ],
+     "number": "21.16",
+     "file_id": "21-16"
+    },
+    {
+     "slug": "saml-and-jwt-signature-flaws",
+     "title": "SAML and JWT signature flaws",
+     "cards": [],
+     "new": [
+      "SAML signatures the service provider misreads",
+      "Algorithm confusion",
+      "Untrusted key headers, kid and jku"
+     ],
+     "uses": [
+      "sso",
+      "tokens",
+      "template-and-xml-injection",
+      "web-hardening"
+     ],
+     "number": "21.17",
+     "file_id": "21-17"
     }
    ]
   },

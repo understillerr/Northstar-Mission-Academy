@@ -1,0 +1,193 @@
+{
+  "lesson": "oauth-flaws-and-subdomain-takeover",
+  "sections": {
+    "Stealing the code through a loose redirect check": [
+      {
+        "type": "choice",
+        "prompt": "The identity provider accepts any `redirect_uri` that starts with the portal's address. Which value still sends the code out?",
+        "options": [
+          "The portal's /go?next= to another host",
+          "The registered /callback address",
+          "A typo in the client_id",
+          "A missing scope"
+        ],
+        "answer": 0,
+        "explanation": "The prefix passes, and the portal's open redirect forwards the browser to the attacker."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the code reach the attacker's page after a second redirect?",
+        "options": [
+          "The browser kept the fragment",
+          "The portal copied it into next",
+          "The firewall forwarded it",
+          "The Referer header carried it"
+        ],
+        "answer": 0,
+        "explanation": "When a redirect target has no fragment of its own, the browser keeps the old one (RFC 9700 4.1.2)."
+      },
+      {
+        "type": "choice",
+        "prompt": "The attacker never had the client secret. How was the stolen code redeemed?",
+        "options": [
+          "The portal's own callback exchanged it",
+          "The code was the access token",
+          "The secret was in the code",
+          "The IdP skips secrets"
+        ],
+        "answer": 0,
+        "explanation": "Authorization code injection: the client redeems a code it never asked for, in the attacker's session."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which check at /token, required by RFC 6749 section 4.1.3, did the found identity provider skip?",
+        "accepted": [
+          "redirect_uri",
+          "the redirect_uri check",
+          "redirect uri match"
+        ],
+        "explanation": "The token request's redirect_uri must equal the one in the authorization request."
+      }
+    ],
+    "Codes in the wrong session, state and PKCE": [
+      {
+        "type": "choice",
+        "prompt": "In login CSRF, whose account does the victim end up using?",
+        "options": [
+          "The attacker's",
+          "Their own",
+          "The administrator's",
+          "No account at all"
+        ],
+        "answer": 0,
+        "explanation": "The attacker's code signs the victim's browser in to the attacker's account."
+      },
+      {
+        "type": "choice",
+        "prompt": "What stops login CSRF at the client?",
+        "options": [
+          "A state value bound to the browser",
+          "A longer client secret",
+          "A shorter code lifetime",
+          "An HttpOnly cookie"
+        ],
+        "answer": 0,
+        "explanation": "The callback refuses a state this browser was never given."
+      },
+      {
+        "type": "choice",
+        "prompt": "The attacker injected a stolen code with their own valid `state`. What refused it?",
+        "options": [
+          "PKCE at the identity provider",
+          "The state check",
+          "The firewall",
+          "The open redirect fix"
+        ],
+        "answer": 0,
+        "explanation": "The verifier came from the attacker's sign-in, so it did not hash to the stolen code's challenge."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which PKCE value does the client keep secret and send only to /token?",
+        "accepted": [
+          "code_verifier",
+          "the code verifier",
+          "verifier"
+        ],
+        "explanation": "Only its SHA-256 hash, the code_challenge, travels through the browser."
+      }
+    ],
+    "Subdomain takeover and watching for it": [
+      {
+        "type": "choice",
+        "prompt": "What makes a CNAME record dangling?",
+        "options": [
+          "It points at a deleted resource",
+          "Its time to live is too short",
+          "It names an A record",
+          "It uses a wildcard"
+        ],
+        "answer": 0,
+        "explanation": "Anyone who can claim that resource on the service can then serve content under the name."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the taken-over page receive dana's portal session?",
+        "options": [
+          "The cookie was scoped to the parent domain",
+          "The platform copied the session",
+          "The CNAME carried cookies",
+          "Firefox ignores Domain"
+        ],
+        "answer": 0,
+        "explanation": "Domain=northstar.localhost sends the cookie to every subdomain, and without HttpOnly a script can read it."
+      },
+      {
+        "type": "choice",
+        "prompt": "When retiring a hosted name, what comes first?",
+        "options": [
+          "Removing the DNS record",
+          "Deleting the hosted site",
+          "Revoking its certificate",
+          "Emailing the platform"
+        ],
+        "answer": 0,
+        "explanation": "OWASP: remove the record and wait out its time to live, then delete the resource."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which public logs can show a certificate issued for your subdomain that you did not request?",
+        "accepted": [
+          "Certificate Transparency",
+          "CT logs",
+          "CT"
+        ],
+        "explanation": "An unexpected certificate for a name you no longer control is a strong sign of takeover."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Which redirects each check accepts": [
+      {
+        "type": "choice",
+        "prompt": "Why does the exact match refuse the registered callback with one extra trailing `/`?",
+        "options": [
+          "It is a different string",
+          "Trailing slashes are illegal",
+          "The port changed",
+          "PKCE was missing"
+        ],
+        "answer": 0,
+        "explanation": "Exact matching compares whole strings, so nobody has to decide which differences are safe."
+      }
+    ],
+    "Part 2: Alerts from the identity provider's log": [
+      {
+        "type": "self",
+        "prompt": "Write the two daily checks for the identity provider's log and say what you would do for each hit.",
+        "expected": "Authorizations whose redirect_uri is not the registered callback (end the user's sessions, remove the open redirect); /token refusals for a verifier mismatch (find where the code leaked).",
+        "explanation": "Both point at the user named in the line."
+      }
+    ],
+    "Part 3: A new record, caught before anyone claims it": [
+      {
+        "type": "choice",
+        "prompt": "A new CNAME points at a site that doesn't exist yet. What should happen first?",
+        "options": [
+          "Create the site, then add the record",
+          "Add the record, then create the site",
+          "Wait for a certificate",
+          "Nothing until it is used"
+        ],
+        "answer": 0,
+        "explanation": "The reverse of retiring a name: never leave a record pointing at something unclaimed."
+      },
+      {
+        "type": "self",
+        "prompt": "Why is a dangling record a risk even before anyone has claimed it?",
+        "expected": "Anyone can claim the target at any time and be served under your name.",
+        "explanation": "The monitor catches it before the claim, which is the cheapest moment to fix it."
+      }
+    ]
+  }
+}

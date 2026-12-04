@@ -316,6 +316,12 @@ MISSIONS = [
    L('Redirects, framing and CSRF bypasses', [], ['Open redirects and the checks that miss', 'Clickjacking and framing defenses', 'Getting past CSRF defenses'], ['16.01', '16.05', '16.09']),
    L('Cross-origin reads: CORS, JSONP and postMessage', [], ['CORS allowlists that trust too much', 'JSONP and a filter that misses', 'postMessage and DOM-based XSS'], ['16.01', '16.04', '16.09', '16.14']),
   ]),
+  # Phase 6 step 6-5 (P6-18, December 3, 2026, chat P6-S19): split in two at Owner's choice, both last in Module 21,
+  # in a topic of their own after Browser-side and cross-origin flaws, so nothing is renumbered.
+  ('Login and token flaws', [
+   L('OAuth flaws and subdomain takeover', [], ['Stealing the code through a loose redirect check', 'Codes in the wrong session, state and PKCE', 'Subdomain takeover and watching for it'], ['08.05', '16.14', '15.07', '07.04', '16.09']),
+   L('SAML and JWT signature flaws', [], ['SAML signatures the service provider misreads', 'Algorithm confusion', 'Untrusted key headers, kid and jku'], ['08.05', '08.06', '16.10', '16.09']),
+  ]),
  ]),
  ('17', 'Authorized security testing', [
   ('Testing methodology', [

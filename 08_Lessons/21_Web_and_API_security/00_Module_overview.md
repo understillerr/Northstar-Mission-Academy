@@ -19,6 +19,8 @@ Part: Building and testing securely · Level: Intermediate
 13. [Lesson 21.13: sqlmap and NoSQL injection](21-13_sqlmap-and-nosql-injection.md)
 14. [Lesson 21.14: Redirects, framing and CSRF bypasses](21-14_redirects-framing-and-csrf-bypasses.md)
 15. [Lesson 21.15: Cross-origin reads: CORS, JSONP and postMessage](21-15_cross-origin-reads-cors-jsonp-and-postmessage.md)
+16. [Lesson 21.16: OAuth flaws and subdomain takeover](21-16_oauth-flaws-and-subdomain-takeover.md)
+17. [Lesson 21.17: SAML and JWT signature flaws](21-17_saml-and-jwt-signature-flaws.md)
 
 ## Mission 21
 

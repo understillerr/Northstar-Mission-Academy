@@ -403,6 +403,58 @@
       "answer": 0,
       "explanation": "The attacker's input reaches a dangerous sink in the page's own script without the server sending it.",
       "lesson": "cross-origin-reads-cors-jsonp-and-postmessage"
+    },
+    {
+      "type": "choice",
+      "prompt": "An authorization server matches `redirect_uri` by prefix, and the client has an open redirect. What can an attacker get?",
+      "options": [
+        "The victim's authorization code",
+        "The client secret",
+        "The IdP's signing key",
+        "The user's password"
+      ],
+      "answer": 0,
+      "explanation": "RFC 6749 10.15: a URI that passes partial validation can still deliver the code to the attacker.",
+      "lesson": "oauth-flaws-and-subdomain-takeover"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which defense stops a stolen authorization code being redeemed with the attacker's own valid `state`?",
+      "options": [
+        "PKCE with S256",
+        "SameSite=Lax",
+        "A longer state value",
+        "HTTPS alone"
+      ],
+      "answer": 0,
+      "explanation": "The verifier belongs to the attacker's sign-in, so it does not match the code's challenge.",
+      "lesson": "oauth-flaws-and-subdomain-takeover"
+    },
+    {
+      "type": "choice",
+      "prompt": "A SAML service provider verifies the signature, then reads the first NameID in the document. What attack works?",
+      "options": [
+        "XML signature wrapping",
+        "Algorithm confusion",
+        "Open redirect",
+        "Login CSRF"
+      ],
+      "answer": 0,
+      "explanation": "An unsigned assertion placed first is read, while the signature still covers the genuine one.",
+      "lesson": "saml-and-jwt-signature-flaws"
+    },
+    {
+      "type": "choice",
+      "prompt": "A JWT verifier runs whatever `alg` the token names, using the issuer's RSA public key. What can be forged?",
+      "options": [
+        "An HS256 token keyed with that public key",
+        "Only expired tokens",
+        "Nothing without the private key",
+        "Only the kid header"
+      ],
+      "answer": 0,
+      "explanation": "Algorithm confusion: the public key acts as the HMAC secret.",
+      "lesson": "saml-and-jwt-signature-flaws"
     }
   ]
 }

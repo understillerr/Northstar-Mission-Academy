@@ -794,6 +794,20 @@
   },
   {
    "via": "pip",
+   "name": "signxml",
+   "first": "saml-and-jwt-signature-flaws",
+   "module": "21",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "pyjwt",
+   "first": "saml-and-jwt-signature-flaws",
+   "module": "21",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
    "name": "boto3",
    "first": "cloud-iam",
    "module": "23",

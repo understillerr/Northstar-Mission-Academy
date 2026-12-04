@@ -521,6 +521,10 @@
     "current": "08_Lessons/04_How_data_moves/04-01_network-layers.html",
     "previous": []
   },
+  "oauth-flaws-and-subdomain-takeover": {
+    "current": "08_Lessons/21_Web_and_API_security/21-16_oauth-flaws-and-subdomain-takeover.html",
+    "previous": []
+  },
   "ot-ics": {
     "current": "08_Lessons/B_Specialist_environments/B-01_ot-ics.html",
     "previous": []
@@ -669,6 +673,10 @@
   },
   "safe-releases": {
     "current": "08_Lessons/20_Secure_development_and_supply_chain/20-07_safe-releases.html",
+    "previous": []
+  },
+  "saml-and-jwt-signature-flaws": {
+    "current": "08_Lessons/21_Web_and_API_security/21-17_saml-and-jwt-signature-flaws.html",
     "previous": []
   },
   "sample-handling": {
