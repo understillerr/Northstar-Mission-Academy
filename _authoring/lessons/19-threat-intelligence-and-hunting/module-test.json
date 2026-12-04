@@ -156,6 +156,19 @@
       "answer": 2,
       "explanation": "4698 auditing is a detection data source.",
       "lesson": "hunt-to-detection"
+    },
+    {
+      "type": "choice",
+      "prompt": "Before sending an indicator to a public reputation service, what must you check about it?",
+      "options": [
+        "That it holds no sensitive or personal data",
+        "That its score is already above 50",
+        "That it was first seen within 30 days",
+        "That two other services list it too"
+      ],
+      "answer": 0,
+      "explanation": "A lookup tells the service what you are looking at, and VirusTotal adds queried indicators to its dataset.",
+      "lesson": "iocs-and-osint"
     }
   ]
 }

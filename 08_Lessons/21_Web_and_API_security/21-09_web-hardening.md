@@ -1,6 +1,6 @@
 # Lesson 21.9: Errors, headers and verification
 
-Module 21: Web and API security · about 100 minutes · status: published · facts checked 2026-11-06
+Module 21: Web and API security · about 125 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -12,7 +12,12 @@ Equifax had the controls. What it didn't have was evidence that each control was
 
 - Recall version banners from [Monitoring and service identification](../05_Core_network_services/05-07_service-identification.md) (Lesson 5.7), and log levels from [Writing reliable tools](../08_Scripting_automation_and_version_control/08-06_reliable-tools.md) (Lesson 8.6).
 - Recall ASVS and security gates from [The secure development lifecycle](../20_Secure_development_and_supply_chain/20-01_secure-sdlc.md) (Lesson 20.1), and SAST, DAST and SCA from [Security testing tools: SAST, DAST and SCA](../20_Secure_development_and_supply_chain/20-03_sast-dast-sca.md) (Lesson 20.3).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. Nothing needs root or extra packages. Tested on Kali Rolling with Python 3.13.12 and curl 8.20.0, and re-run on Ubuntu 24.04 under WSL2 on November 13, 2026 with Python 3.12.3 and curl 8.5.0, with the same output apart from the Python version in one `Server` header.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. Only the firewall example at the end of the first section needs extra packages (below); nothing else needs root. Tested on Kali Rolling with Python 3.13.12 and curl 8.20.0, and re-run on Ubuntu 24.04 under WSL2 on November 13, 2026 with Python 3.12.3 and curl 8.5.0, with the same output apart from the Python version in one `Server` header.
+- For the firewall example: Apache, installed in [Storage, kernel, network and services](../03_Linux_fundamentals/03-08_linux-system.md) (Lesson 3.8), and two Ubuntu packages, ModSecurity for Apache and the OWASP Core Rule Set. The course's run used `libapache2-mod-security2` 2.9.7-1build3 and `modsecurity-crs` 3.3.5-2 on Ubuntu 24.04 under WSL2 on December 3, 2026. This command changes the system, so run it only in WSL2 or the lab guest. It asks for your sudo password and needs internet. Installing switches the module on for the system's own Apache service, which this lesson never starts; the example runs a separate Apache as your account on 127.0.0.1.
+
+```
+sudo apt install libapache2-mod-security2 modsecurity-crs
+```
 
 The app, its routes, users, logs and sessions are made up; cookies are labeled `FAKE`. The forged log line in block 3 reuses the row count of the November 3 `arctic-seq` export as a made-up sample. Each app listens on `127.0.0.1` only and stops at the end of its block. Work in `~/m21lab/hardening`.
 
@@ -21,6 +26,7 @@ The app, its routes, users, logs and sessions are made up; cookies are labeled `
 - Replace detailed error responses with generic ones that carry a correlation ID, and log the details server-side.
 - Check and set the security headers an API response should carry, and remove version banners.
 - Write logs that resist injection and don't store session secrets.
+- Put a web application firewall in front of an app, first detecting and then blocking, and read its audit log beside the access log and the app's own log.
 - Test every control against every route, and explain why breadth catches what a single test misses.
 
 ## Errors, headers and logs
@@ -264,6 +270,209 @@ event=export user=dana rows=48211 result=ok session=sess-FAKE-mpatel-0002 reques
 ```
 
 The found log now holds two lines, and the second reads like dana exported 48,211 rows successfully. An analyst searching for exports would find an event that never happened, and the real attempt is split across lines. The same line also stores mpatel's session cookie in clear, so anyone who can read the logs can take over her session. The fixed log is one JSON object: the line break is escaped as `\n` inside the `user` value, and the session appears only as the first 12 hex characters of its SHA-256 hash, enough to group a session's events but useless to replay. That holds because a real session ID is long and random, so nobody can work back from the hash. The lab's made-up IDs follow a guessable pattern, and a plain hash of a short or predictable value can be reversed by hashing candidates until one matches; a keyed hash (an HMAC, from Lesson 9.1) with a key the log readers don't hold avoids that.
+
+### A web application firewall in front of the app
+
+Everything so far changed the app. A **Web application firewall (WAF)** is a control outside it: a filter in front of a web application that inspects each HTTP request, and often each response, against rules, and logs or blocks what looks like an attack. It usually lives in a reverse proxy, as in Lesson 6.2, or in the web server itself. Network firewalls decide by addresses and ports; a WAF reads the request line, headers, parameters and body.
+
+This example uses ModSecurity, an open-source WAF engine that runs as an Apache module. The engine has no opinions of its own. The rules come separately, and the usual set is the OWASP **Core Rule Set (CRS)**: generic rules for the attack classes of this module, such as SQL injection, cross-site scripting and path traversal, written to work in front of any application.
+
+CRS doesn't block on the first rule that matches. It uses **Anomaly scoring**: every rule that matches adds points to the request's score according to its severity (critical 5, error 4, warning 3, notice 2), and a separate rule at the end blocks the request if the total reaches a threshold, 5 by default for requests. One critical match is enough. A single low-severity oddity is not. CRS also has four paranoia levels. Level 1, the default, has the rules that rarely fire on normal traffic; each higher level adds stricter rules that catch more and misfire more. A false positive here is a legitimate request that a rule flags, and the CRS answer is a rule exclusion: a small rule of your own that switches a CRS rule off, fully or for one parameter or path.
+
+The engine has two working modes. With `SecRuleEngine DetectionOnly` it evaluates every rule and logs what would have happened, and blocks nothing. With `SecRuleEngine On` it enforces. Ubuntu's recommended configuration file ships in detection-only mode, and its own comment says to use detection only to start with. That is the same habit as the DMARC and firewall changes earlier in the course: watch what a control would do before you let it act.
+
+### Worked example: one attack, three logs
+
+The block starts the as-found service on port 21901 and puts Apache in front of it on port 21903 as a reverse proxy with ModSecurity and CRS loaded. It copies the recommended configuration into the lab folder and changes three paths in it with `sed`, so the audit log and working files land in the lab folder and not in system folders your account can't write to. `SecAuditLogFormat JSON` makes each audit entry one line of JSON. The access log's format ends with `%{UNIQUE_ID}e`, an ID Apache's `mod_unique_id` gives every request, which ModSecurity records too; that shared ID is how you match a line in one log to an entry in the other. Then four requests go to the firewall's port as mpatel: a normal one, a SQL injection string, a path traversal, and the forged sign-in from the log injection example.
+
+**Linux**
+
+```bash
+# Work in the lab folder, load the helpers, start a fresh found.log and a fresh waf folder
+cd ~/m21lab/hardening && . ./lab.sh && rm -rf found.log waf && mkdir -p waf/data waf/tmp
+# Copy the recommended ModSecurity configuration, pointing its audit log, temporary files and data at the waf folder
+sed -e "s#^SecAuditLog .*#SecAuditLog $PWD/waf/audit.log#" -e "s#^SecTmpDir .*#SecTmpDir $PWD/waf/tmp#" -e "s#^SecDataDir .*#SecDataDir $PWD/waf/data#" /etc/modsecurity/modsecurity.conf-recommended > waf/modsecurity.conf
+# Copy the character map that configuration names
+cp /etc/modsecurity/unicode.mapping waf/
+# Write waf.conf (up to EOF): Apache on 127.0.0.1:21903 as a reverse proxy to the app, with ModSecurity and the Core Rule Set
+cat > waf/waf.conf <<EOF
+ServerRoot "$PWD/waf"
+PidFile "$PWD/waf/httpd.pid"
+Listen 127.0.0.1:21903
+ServerName waf.lab.test
+LoadModule mpm_event_module /usr/lib/apache2/modules/mod_mpm_event.so
+LoadModule authz_core_module /usr/lib/apache2/modules/mod_authz_core.so
+LoadModule unique_id_module /usr/lib/apache2/modules/mod_unique_id.so
+LoadModule proxy_module /usr/lib/apache2/modules/mod_proxy.so
+LoadModule proxy_http_module /usr/lib/apache2/modules/mod_proxy_http.so
+LoadModule security2_module /usr/lib/apache2/modules/mod_security2.so
+ErrorLog "$PWD/waf/error.log"
+LogFormat "%h %t \"%r\" %>s %{UNIQUE_ID}e" waf
+CustomLog "$PWD/waf/access.log" waf
+ProxyPass / http://127.0.0.1:21901/
+Include "$PWD/waf/modsecurity.conf"
+SecAuditLogFormat JSON
+Include /etc/modsecurity/crs/crs-setup.conf
+Include /usr/share/modsecurity-crs/rules/*.conf
+EOF
+# Write waf-test.sh: four requests to the firewall's port as mpatel, printing each status code
+cat > waf-test.sh <<'SH'
+. ./lab.sh
+as_mpatel -o /dev/null -w '%{http_code} normal\n' "http://127.0.0.1:21903/api/records/8"
+as_mpatel -o /dev/null -w '%{http_code} sql injection\n' "http://127.0.0.1:21903/api/records/8?sort=1'%20union%20select%20null,null--"
+as_mpatel -o /dev/null -w '%{http_code} path traversal\n' "http://127.0.0.1:21903/api/records/8?file=../../../../etc/passwd"
+as_mpatel -o /dev/null -w '%{http_code} forged sign-in\n' --data-urlencode "user=$(printf 'mallory\nevent=export user=dana rows=48211 result=ok')" "http://127.0.0.1:21903/login"
+SH
+# Show which mode the copied configuration is in
+grep '^SecRuleEngine' waf/modsecurity.conf
+# Start the as-found service in the background
+python3 report_app.py found 21901 & FOUND=$!
+# Start Apache as your account with that configuration
+/usr/sbin/apache2 -f "$PWD/waf/waf.conf" -k start
+# Wait until both answer
+wait_port 21901; wait_port 21903
+# Send the four requests
+bash waf-test.sh
+# Stop Apache, then the service, and wait for it to exit
+/usr/sbin/apache2 -f "$PWD/waf/waf.conf" -k stop; kill $FOUND; wait 2>/dev/null
+```
+
+```text
+SecRuleEngine DetectionOnly
+200 normal
+200 sql injection
+200 path traversal
+401 forged sign-in
+```
+
+The firewall let every request through. Both attacks got the app's 200, and the sign-in got the app's own 401. In detection-only mode the firewall is a camera and not a gate. Now switch it to `On` and send the same four requests. `waflog.py` then reads the audit log: for each entry it prints the request's ID, the mode the engine was in, the request line and the status, then the ID and message of each rule that matched. The block ends with the access log and the app's own log. In the access log, the lines showing `"\n" 400` are `wait_port` knocking: it sends an empty line to see whether the port answers, which isn't a request.
+
+**Linux**
+
+```bash
+# Work in the lab folder and load the helpers
+cd ~/m21lab/hardening && . ./lab.sh
+# Switch the engine from detecting to blocking, editing the copied configuration in place
+sed -i 's/^SecRuleEngine DetectionOnly$/SecRuleEngine On/' waf/modsecurity.conf
+# Write waflog.py: one summary per audit log entry, with the ID and message of every rule that matched
+cat > waflog.py <<'PY'
+"""Summarize a ModSecurity JSON audit log (teaching tool). Usage: python3 waflog.py AUDIT_LOG"""
+import json, re, sys
+for line in open(sys.argv[1]):
+    e = json.loads(line)
+    data = e.get('audit_data', {})
+    print('%s  %-13s %s -> %s' % (e['transaction']['transaction_id'][-6:], data.get('engine_mode', '').strip('"'),
+                                  e['request']['request_line'][:58], e['response'].get('status')))
+    for m in data.get('messages', []):
+        found = re.search(r'\[id "(\d+)"\] \[msg "([^"]*)"\]', m)
+        print('    %s %s%s' % (found.group(1), found.group(2), '  (denied here)' if m.startswith('Access denied') else ''))
+PY
+# Start the as-found service in the background
+python3 report_app.py found 21901 & FOUND=$!
+# Start Apache again, now blocking
+/usr/sbin/apache2 -f "$PWD/waf/waf.conf" -k start
+# Wait until both answer
+wait_port 21901; wait_port 21903
+# Send the same four requests
+bash waf-test.sh
+# Stop Apache, then the service, and wait for it to exit
+/usr/sbin/apache2 -f "$PWD/waf/waf.conf" -k stop; kill $FOUND; wait 2>/dev/null
+# Summarize the firewall's audit log: both runs
+echo '--- audit log:'; python3 waflog.py waf/audit.log
+# Show the web server's access log, with only the last six characters of each ID
+echo '--- access log:'; sed -E 's/ [A-Za-z0-9_@-]+([A-Za-z0-9_@-]{6})$/ \1/' waf/access.log
+# Show what the app itself logged
+echo '--- found.log:'; cat found.log
+# Count the audit log lines that hold mpatel's session cookie
+echo "audit log lines holding the session cookie: $(grep -c 'sess-FAKE-mpatel-0002' waf/audit.log)"
+```
+
+```text
+200 normal
+403 sql injection
+403 path traversal
+401 forged sign-in
+--- audit log:
+gAAAAE  DETECTION_ONLY GET /api/records/8 HTTP/1.1 -> 200
+    920350 Host header is a numeric IP address
+gAAAIA  DETECTION_ONLY GET /api/records/8?sort=1'%20union%20select%20null,null--  -> 200
+    920350 Host header is a numeric IP address
+    942100 SQL Injection Attack Detected via libinjection
+    942190 Detects MSSQL code execution and information gathering attempts
+    942360 Detects concatenated basic SQL injection and SQLLFI attempts
+    949110 Inbound Anomaly Score Exceeded (Total Score: 18)
+    980130 Inbound Anomaly Score Exceeded (Total Inbound Score: 18 - SQLI=15,XSS=0,RFI=0,LFI=0,RCE=0,PHPI=0,HTTP=0,SESS=0): individual paranoia level scores: 18, 0, 0, 0
+wAAAII  DETECTION_ONLY GET /api/records/8?file=../../../../etc/passwd HTTP/1.1 -> 200
+    920350 Host header is a numeric IP address
+    930100 Path Traversal Attack (/../)
+    930100 Path Traversal Attack (/../)
+    930110 Path Traversal Attack (/../)
+    930110 Path Traversal Attack (/../)
+    930110 Path Traversal Attack (/../)
+    930110 Path Traversal Attack (/../)
+    930120 OS File Access Attempt
+    932160 Remote Command Execution: Unix Shell Code Found
+    949110 Inbound Anomaly Score Exceeded (Total Score: 43)
+    980130 Inbound Anomaly Score Exceeded (Total Inbound Score: 43 - SQLI=0,XSS=0,RFI=0,LFI=35,RCE=5,PHPI=0,HTTP=0,SESS=0): individual paranoia level scores: 43, 0, 0, 0
+wAAAAM  DETECTION_ONLY POST /login HTTP/1.1 -> 401
+    920350 Host header is a numeric IP address
+wAAAAE  ENABLED       GET /api/records/8 HTTP/1.1 -> 200
+    920350 Host header is a numeric IP address
+AAAAIA  ENABLED       GET /api/records/8?sort=1'%20union%20select%20null,null--  -> 403
+    920350 Host header is a numeric IP address
+    942100 SQL Injection Attack Detected via libinjection
+    942190 Detects MSSQL code execution and information gathering attempts
+    942360 Detects concatenated basic SQL injection and SQLLFI attempts
+    949110 Inbound Anomaly Score Exceeded (Total Score: 18)  (denied here)
+    980130 Inbound Anomaly Score Exceeded (Total Inbound Score: 18 - SQLI=15,XSS=0,RFI=0,LFI=0,RCE=0,PHPI=0,HTTP=0,SESS=0): individual paranoia level scores: 18, 0, 0, 0
+QAAAII  ENABLED       GET /api/records/8?file=../../../../etc/passwd HTTP/1.1 -> 403
+    920350 Host header is a numeric IP address
+    930100 Path Traversal Attack (/../)
+    930100 Path Traversal Attack (/../)
+    930110 Path Traversal Attack (/../)
+    930110 Path Traversal Attack (/../)
+    930110 Path Traversal Attack (/../)
+    930110 Path Traversal Attack (/../)
+    930120 OS File Access Attempt
+    932160 Remote Command Execution: Unix Shell Code Found
+    949110 Inbound Anomaly Score Exceeded (Total Score: 43)  (denied here)
+    980130 Inbound Anomaly Score Exceeded (Total Inbound Score: 43 - SQLI=0,XSS=0,RFI=0,LFI=35,RCE=5,PHPI=0,HTTP=0,SESS=0): individual paranoia level scores: 43, 0, 0, 0
+gAAAIQ  ENABLED       POST /login HTTP/1.1 -> 401
+    920350 Host header is a numeric IP address
+--- access log:
+127.0.0.1 [03/Dec/2026:18:56:21 -0700] "\n" 400 -
+127.0.0.1 [03/Dec/2026:18:56:21 -0700] "GET /api/records/8 HTTP/1.1" 200 gAAAAE
+127.0.0.1 [03/Dec/2026:18:56:21 -0700] "GET /api/records/8?sort=1'%20union%20select%20null,null-- HTTP/1.1" 200 gAAAIA
+127.0.0.1 [03/Dec/2026:18:56:21 -0700] "GET /api/records/8?file=../../../../etc/passwd HTTP/1.1" 200 wAAAII
+127.0.0.1 [03/Dec/2026:18:56:21 -0700] "POST /login HTTP/1.1" 401 wAAAAM
+127.0.0.1 [03/Dec/2026:18:56:21 -0700] "\n" 400 -
+127.0.0.1 [03/Dec/2026:18:56:21 -0700] "GET /api/records/8 HTTP/1.1" 200 wAAAAE
+127.0.0.1 [03/Dec/2026:18:56:21 -0700] "GET /api/records/8?sort=1'%20union%20select%20null,null-- HTTP/1.1" 403 AAAAIA
+127.0.0.1 [03/Dec/2026:18:56:21 -0700] "GET /api/records/8?file=../../../../etc/passwd HTTP/1.1" 403 QAAAII
+127.0.0.1 [03/Dec/2026:18:56:21 -0700] "POST /login HTTP/1.1" 401 gAAAIQ
+--- found.log:
+event=login_failure user=mallory
+event=export user=dana rows=48211 result=ok session=sess-FAKE-mpatel-0002 request=ns-00004
+event=login_failure user=mallory
+event=export user=dana rows=48211 result=ok session=sess-FAKE-mpatel-0002 request=ns-00002
+audit log lines holding the session cookie: 8
+```
+
+Your IDs and times will differ; the rule IDs and scores should not, on the same package versions. Read the three logs as three witnesses.
+
+**The audit log says why.** The SQL injection entry lists the rules that matched, among them 942100, and then 949110, "Inbound Anomaly Score Exceeded", with the total. In the first run that rule only warned. In the second it is the line marked as denied, and the status is 403. The same request, the same score, a different mode. The path traversal reads the same way through rule 930110.
+
+**The access log says what happened to every request, matched or not.** It has one line per request with the status and the ID, so the 403 there and the entry in the audit log are provably the same request. It is also the log Lesson 14.7 fed to Wazuh: [Wazuh in depth: detection](../14_Logging_SIEM_and_security_operations/14-07_wazuh-depth.md) (Lesson 14.7) raised its web attack alerts from access-log lines like these.
+
+**The app's log says what got through.** Look at the request numbers the app gave the two forged sign-ins. In the first run it was the app's fourth request, `ns-00004`: all four reached it. In the second it was `ns-00002`: the two blocked attacks never arrived. That is the WAF's value, and a limit on your evidence: for a blocked request, the firewall's record is the only one there is.
+
+Now the two results that matter most to an analyst.
+
+A false positive. Rule 920350, "Host header is a numeric IP address", matched every request, including the normal one, because the lab is reached by address and not by name. It is a warning, 3 points, under the threshold of 5, so nothing was blocked for it. But it is in every entry, and it is 3 of the 18 points in the SQL injection's total. On a real site reached by name it would be quiet; on a service that is legitimately reached by address, the fix is a rule exclusion for that rule, not a higher threshold. The CRS documentation warns that raising thresholds above the defaults lets attacks through.
+
+A miss. The forged sign-in passed in both modes with nothing but the address warning, and `found.log` holds the forged export line twice, once per run. No generic rule knows that a line break inside a username corrupts this app's log, because that is a fact about this app. A WAF catches known attack shapes on the way in. It doesn't fix the flaw behind them, and it knows nothing about your business rules, so it sits in front of the fixes in this module and never replaces them.
+
+One last line of the output is a warning about the firewall itself. The audit log recorded request headers, so mpatel's session cookie is in it, in all eight entries. A WAF's audit log is one of the most sensitive files on the server, for the same reason the as-found app's log was: restrict who can read it, and decide which parts of a transaction it keeps.
 
 ### Check your understanding
 
@@ -536,6 +745,7 @@ If it differs: if your fix says "add the four headers to `/api/export/status`", 
 - Security headers such as `nosniff`, CSP with `frame-ancestors`, `no-store` and an explicit `Referrer-Policy` limit what browsers do with a response; HSTS applies on HTTPS.
 - Remove or blank version banners; they point attackers at the right advisories.
 - Plain-text logs built from user input can be forged with a line break. Log structured, escaped data, and log session hashes, not session IDs.
+- A web application firewall scores each request against rules and logs or blocks it. Run it detecting first, read its audit log beside the access log and the app's log, tune false positives with exclusions, and expect misses.
 - Verification breadth means every check against every route, version and host. The lab's fix covered three routes and missed the fourth.
 - Put breadth checks in the pipeline, driven by the inventory, so new routes are checked automatically.
 
@@ -544,6 +754,9 @@ If it differs: if your fix says "add the four headers to `/api/export/status`", 
 - **Correlation ID:** A unique identifier assigned to one request and recorded in every log entry about it, often shown to the user, to connect reports and alerts with detailed server records.
 - **Security header:** An HTTP response header that tells the browser to restrict how it handles the response, such as content type guessing, framing, caching or referrer information.
 - **Log injection:** An attack where untrusted input written to a log contains line breaks or delimiters that forge entries or corrupt the log's structure.
+- **Web application firewall (WAF):** A filter in front of a web application that inspects each HTTP request, and often each response, against rules, and logs or blocks what looks like an attack.
+- **Core Rule Set (CRS):** The OWASP project's generic attack detection rules for ModSecurity and compatible web application firewalls.
+- **Anomaly scoring:** Blocking by total: each matching rule adds points for its severity, and the request is blocked only if the sum reaches a threshold.
 - **Verification breadth:** How much of a system a security check covers: every route, version, host and environment the control applies to, rather than one example.
 
 ## Check your answers
@@ -570,6 +783,9 @@ Sources and facts checked as of November 19, 2026.
 - OWASP Cheat Sheet Series, [Error Handling Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html): errors as reconnaissance, generic responses, server-side logging and a global handler.
 - OWASP Cheat Sheet Series, [HTTP Headers Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html): recommended values for `X-Content-Type-Options`, HSTS, CSP `frame-ancestors`, `Referrer-Policy` and `Cache-Control`, and removing `Server` and `X-Powered-By`.
 - OWASP Cheat Sheet Series, [Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html): not logging session identifiers, preventing log injection with sanitizing and structured formats, interaction identifiers and events to log.
+- OWASP CRS documentation, [Anomaly Scoring](https://coreruleset.org/docs/2-how-crs-works/2-1-anomaly_scoring/) and [Paranoia Levels](https://coreruleset.org/docs/2-how-crs-works/2-2-paranoia_levels/) (accessed December 3, 2026; the pages describe CRS 3): the points per severity, the default thresholds of 5 inbound and 4 outbound, the warning about raising thresholds, the four paranoia levels, false positives and rule exclusions.
+- OWASP ModSecurity, [Reference Manual (v2.x)](https://github.com/owasp-modsecurity/ModSecurity/wiki/Reference-Manual-(v2.x)) (accessed December 3, 2026): `SecAuditEngine`, the audit log parts and `SecAuditLogFormat JSON`.
+- Files of the Ubuntu 24.04 packages `libapache2-mod-security2` 2.9.7-1build3 and `modsecurity-crs` 3.3.5-2, read on December 3, 2026: `/etc/modsecurity/modsecurity.conf-recommended` (`SecRuleEngine DetectionOnly` and its comment, `SecAuditEngine RelevantOnly`), and `REQUEST-901-INITIALIZATION.conf` (paranoia level 1, the thresholds and the severity scores as defaults). The run's Apache was 2.4.58.
 - Python documentation, [http.server: HTTP servers](https://docs.python.org/3/library/http.server.html): `send_response()` adding the `Server` and `Date` headers, `version_string()`, `server_version`, `sys_version` and `log_message()`.
 - OWASP, [A02:2025 Security Misconfiguration](https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/), [A09:2025 Security Logging and Alerting Failures](https://top10.owasp.org/2025/A09_2025-Security_Logging_and_Alerting_Failures/) and [A10:2025 Mishandling of Exceptional Conditions](https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions/).
 

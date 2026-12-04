@@ -281,6 +281,19 @@
       ],
       "explanation": "It starts only when an <integration> block is configured.",
       "lesson": "wazuh-response"
+    },
+    {
+      "type": "choice",
+      "prompt": "Blocking a phishing sender's domain did not stop a second lure from another domain. Which message trace search finds both?",
+      "options": [
+        "The first message's Message-ID",
+        "The sending server's IP address",
+        "The first lure's subject line",
+        "The reporter's own mailbox"
+      ],
+      "answer": 1,
+      "explanation": "Both lures left the same server, so its address finds them; the Message-ID, subject and domain all differed.",
+      "lesson": "phishing-analysis"
     }
   ]
 }

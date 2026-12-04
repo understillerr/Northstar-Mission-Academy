@@ -234,6 +234,19 @@
       "answer": 0,
       "explanation": "Detail stays on the server.",
       "lesson": "web-hardening"
+    },
+    {
+      "type": "choice",
+      "prompt": "CRS rule 920350 fires on every legitimate request to a service that is reached by IP address. What is the right fix?",
+      "options": [
+        "A higher anomaly threshold",
+        "A rule exclusion for that rule",
+        "Paranoia level 4",
+        "Turning the rule engine off"
+      ],
+      "answer": 1,
+      "explanation": "An exclusion switches off the one misfiring rule; raising the threshold lets real attacks through, as the CRS documentation warns.",
+      "lesson": "web-hardening"
     }
   ]
 }

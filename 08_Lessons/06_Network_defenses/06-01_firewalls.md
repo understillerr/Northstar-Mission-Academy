@@ -1,6 +1,6 @@
 # Lesson 6.1: Firewalls
 
-Module 6: Network defenses · about 100 minutes · status: published · facts checked 2026-10-30
+Module 6: Network defenses · about 120 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -32,7 +32,7 @@ sudo apt install nftables
 - Explain what a firewall rule matches on, and how rule order and a default policy decide each packet's fate.
 - Explain the difference between a stateless packet filter and a stateful firewall, and demonstrate why stateless return-traffic rules open holes.
 - Explain ingress and egress filtering, and why blocking outbound traffic matters after a compromise.
-- Write, check, apply and test an nftables host firewall, and prove each rule works with counters and test traffic.
+- Write, check, apply and test an nftables host firewall, prove each rule with counters and test traffic, and read a firewall log for scans, internal sweeps, timed callbacks and floods.
 - Describe the equivalent tools on Ubuntu (ufw) and Windows (Windows Defender Firewall), and the lockout risk of changing a firewall remotely.
 
 ## Stateful and stateless filtering
@@ -394,6 +394,135 @@ Now read the counters as evidence:
 
 **Making it permanent.** Rules loaded with `nft -f` vanish at reboot. On Ubuntu, the `nftables` package ships a systemd service whose start command is `nft -f /etc/nftables.conf`. So you put your ruleset in `/etc/nftables.conf`, check it with `sudo nft -c -f /etc/nftables.conf`, and enable the service with `sudo systemctl enable --now nftables`. These are described here, not run: they would change your real system's firewall, and the lab rules disappear anyway.
 
+### Reading a firewall log
+
+A counter says how many packets a rule matched. It doesn't say who sent them, to which port, or when. For that the firewall has to write a record for each packet it decides, and those records are one of the most useful things a security team reads, because the firewall sees every connection that crosses it, including the ones it allowed.
+
+In nftables the `log` statement writes the record. Its manual, nft(8), describes two forms you'll meet. Plain `log` prints the packet's header fields to the kernel log, which only root can read. `log group 1` hands the packet to a numbered nflog group instead, where one program can subscribe and receive it. `prefix` puts a label of your choice on each record, and `queue-threshold 1` passes every packet on at once; without it the kernel hands them over in batches, and in the course's test run records that were seconds apart arrived with the same time. The manual also notes that `log` is a non-terminating statement: the rule carries on after it, so `log ... accept` records the packet and then accepts it.
+
+Which rules log is a decision. Many firewalls log only what they drop. That hides the connections that mattered most in an incident, the ones that got through. The ruleset below logs the first packet of every connection it allows and every packet it drops. Packets of connections already under way match the `established,related` rule first and are never logged, so an allowed connection is one line however long it lasts.
+
+### Worked example: four patterns in one log
+
+Until now the firewall sat on the portal. This one sits on the router, where it sees traffic between every network, and its policy is the one Northstar wants: staff and guests may load the portal, staff may use SSH on it, the portal may fetch updates, and nothing else crosses. The traffic script then sends ordinary traffic and four things that stand in for stages of an attack, all inside the lab: a guest device trying ports 1 to 100 on the portal, the portal trying SSH on six staff addresses, the portal fetching the same page from the update server every 3 seconds, and the guest opening 300 connections to the portal's web port at once. `tcpdump -i nflog:1` subscribes to group 1 and saves what arrives; `$!` is the process ID of that background job, used to stop it at the end. Each `( ... & done; wait )` starts its connections side by side and waits for them all.
+
+After the lab ends, `tshark` reads the saved file as you, outside any namespace. `-T fields` prints only the fields named with `-e`: the seconds since the first record, the rule's prefix, the source and destination addresses and the destination port. `awk` lines them up in columns.
+
+**Linux**
+
+```bash
+# Go to the lab folder
+cd ~/m6lab/firewalls
+# Write rtr-log.nft (up to EOF): the router's forward chain, default drop, logging the first packet of each connection it allows and every packet it drops to nflog group 1
+cat > rtr-log.nft <<'EOF'
+table inet rtr_fw {
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+        ct state established,related accept
+        ip saddr { 10.20.30.0/24, 10.20.50.0/24 } ip daddr 10.20.40.10 tcp dport 80 log prefix "ALLOW " group 1 queue-threshold 1 accept
+        ip saddr 10.20.30.0/24 ip daddr 10.20.40.10 tcp dport 22 log prefix "ALLOW " group 1 queue-threshold 1 accept
+        ip saddr 10.20.40.10 ip daddr 198.51.100.25 tcp dport { 80, 443 } log prefix "ALLOW " group 1 queue-threshold 1 accept
+        log prefix "DROP " group 1 queue-threshold 1
+    }
+}
+EOF
+# Write fwlog-run.sh: load the ruleset on the router, record nflog group 1 with tcpdump, then send ordinary traffic and four kinds of suspicious traffic
+cat > fwlog-run.sh <<'SH'
+#!/bin/bash
+# Usage, inside the lab: bash fwlog-run.sh
+ip netns exec rtr nft -f rtr-log.nft || exit 1
+ip netns exec rtr tcpdump -Z root -i nflog:1 -w fw.pcap 2> /dev/null &
+TD=$!
+sleep 1
+# ordinary: staff load the portal three times and open SSH to it
+for i in 1 2 3; do ip netns exec ws curl -s -o /dev/null -m 3 http://10.20.40.10/; done
+ip netns exec ws nc -z -w 2 10.20.40.10 22 2> /dev/null
+sleep 2
+# 1: the guest tries ports 1 to 100 on the portal
+( for p in $(seq 1 100); do ip netns exec guest nc -z -w 1 10.20.40.10 $p & done; wait ) > /dev/null 2>&1
+sleep 2
+# 2: the portal tries SSH on six staff addresses
+for h in 70 71 72 73 74 75; do ip netns exec portal nc -z -w 1 10.20.30.$h 22 2> /dev/null; done
+sleep 2
+# 3: the portal fetches the same page from the update server every 3 seconds
+for i in 1 2 3 4 5 6 7 8; do ip netns exec portal curl -s -o /dev/null -m 2 http://198.51.100.25/; sleep 3; done
+# 4: the guest opens 300 connections to the portal's web port at once
+( for i in $(seq 300); do ip netns exec guest nc -z -w 1 10.20.40.10 80 & done; wait ) > /dev/null 2>&1
+sleep 1
+kill $TD; wait $TD 2> /dev/null
+SH
+# Build the lab in a throwaway namespace and run the traffic (about 45 seconds)
+unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash firewall-lab.sh bash fwlog-run.sh'
+# Turn the capture into fw.log, one line per record: seconds since the first record, prefix, source, destination, destination port
+tshark -r fw.pcap -T fields -e frame.time_relative -e nflog.prefix -e ip.src -e ip.dst -e tcp.dstport | awk '{printf "%7.2f %-5s %-12s %-14s %s\n", $1, $2, $3, $4, $5}' > fw.log
+# Show the first six records
+head -6 fw.log
+# Count the records for each verdict
+awk '{print $2}' fw.log | sort | uniq -c
+```
+
+```text
+   0.00 ALLOW 10.20.30.70  10.20.40.10    80
+   0.01 ALLOW 10.20.30.70  10.20.40.10    80
+   0.01 ALLOW 10.20.30.70  10.20.40.10    80
+   0.02 ALLOW 10.20.30.70  10.20.40.10    22
+   2.02 DROP  10.20.50.20  10.20.40.10    1
+   2.02 DROP  10.20.50.20  10.20.40.10    4
+    328 ALLOW
+    105 DROP
+```
+
+Each line is one decision: when, the verdict, who, to whom, which port. Your times and totals will differ a little from run to run: a dropped connection that retries is logged once per try. Four hundred lines is already too many to read one by one, and a real firewall writes millions a day, so you ask the log questions. Each question below is a pattern worth knowing by sight.
+
+**Linux**
+
+```bash
+# Go to the lab folder
+cd ~/m6lab/firewalls
+# Print a heading
+echo "different ports tried, per source and destination:"
+# List each source, destination and port once (sort -u), then count the ports per pair, largest first
+awk '{print $3, "->", $4, $5}' fw.log | sort -u | awk '{print $1, $2, $3}' | uniq -c | sort -rn | head -3
+# Print a heading
+echo "different hosts tried on port 22, per source:"
+# List each source and destination on port 22 once, then count the destinations per source
+awk '$5 == 22 {print $3, $4}' fw.log | sort -u | awk '{print $1}' | uniq -c | sort -rn
+# Print a heading
+echo "seconds between the portal's connections to 198.51.100.25:"
+# For those records, print the time since the previous one (p holds the previous record's time)
+awk '$3 == "10.20.40.10" && $4 == "198.51.100.25" {if (p != "") printf "%.1f ", $1 - p; p = $1} END {print ""}' fw.log
+# Print a heading
+echo "busiest seconds:"
+# Cut each time down to its whole second, then count identical second, source, destination and port
+awk '{print int($1) " s", $3, "->", $4, $5}' fw.log | sort | uniq -c | sort -rn | head -3
+```
+
+```text
+different ports tried, per source and destination:
+    100 10.20.50.20 -> 10.20.40.10
+      2 10.20.30.70 -> 10.20.40.10
+      1 10.20.40.10 -> 198.51.100.25
+different hosts tried on port 22, per source:
+      6 10.20.40.10
+      1 10.20.50.20
+      1 10.20.30.70
+seconds between the portal's connections to 198.51.100.25:
+3.0 3.0 3.0 3.0 3.0 3.0 3.2 
+busiest seconds:
+    300 37 s 10.20.50.20 -> 10.20.40.10 80
+     15 38 s 10.20.50.20 -> 10.20.40.10 80
+      3 0 s 10.20.30.70 -> 10.20.40.10 80
+```
+
+Read the four answers in order.
+
+1. **A scan.** One source tried 100 different ports on one destination, and normal clients use one or two. Finding out what a host offers by trying its ports is the usual first step of an attack, and it's loud in a firewall log as long as drops are logged. The allowed line among them, port 80, tells you what the scanner learned.
+2. **An internal sweep.** The portal tried port 22 on six different staff addresses. A server has no reason to open administration connections to workstations, and one host trying the same administration port across many internal hosts is what an attacker moving from a first machine to the next looks like. Defenders call that lateral movement. Every try was dropped here; on a flat network with no internal rules, nothing would have stopped it or recorded it.
+3. **A timed callback.** The portal's connections to the update server were all allowed, on an allowed port, to an allowed address. Nothing about any one of them is wrong. The spacing is: about 3 seconds apart, every time. People and update checks aren't that regular over a long stretch, and malware that calls its operator for instructions on a timer is. Real malware waits minutes or hours and varies the wait on purpose, so in practice you look for regular spacing over days, toward a destination few other hosts use. This is the reason to log allowed connections: a drops-only log has no line for any of these.
+4. **A flood.** Hundreds of new connections from one source to one port inside a second or two. Against a real service that's an attempt to use up its capacity, a denial of service. The firewall allowed every one, because the rule allows guests to load the portal; a rule that matches can't tell 3 requests from 300. Rate limits handle that, and nftables has a `limit` statement for them.
+
+Keep the limits in view. A firewall log shows addresses, ports, times and verdicts. It doesn't show what was said inside a connection, whether a login succeeded, or who was at the keyboard. An address is not a person, and the counts that make a pattern suspicious (100 ports, 6 hosts, 300 connections) are thresholds you choose for your own network, not standards. The log tells you where to look next: the host's own logs, and the proxy and IDS you'll meet in the rest of this module. Module 12 names the attack stages these four patterns belong to.
+
 ### ufw and Windows Defender Firewall
 
 Ubuntu also ships **ufw** (Uncomplicated Firewall), available but disabled by default, which its manual describes as a program for managing a netfilter firewall. It hides the rule syntax behind short commands. The portal's inbound policy in ufw looks like this:
@@ -622,6 +751,7 @@ unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash fir
 - Egress filtering limits what a compromised host can reach. Ingress filtering limits who can reach it.
 - nftables organizes rules into tables, base chains with hooks and policies, named sets and counters. `nft -c` checks a file, and `/etc/nftables.conf` makes rules permanent on Ubuntu.
 - Prove every rule with real traffic from the right source, and read the counters. A timeout from the outside usually means a drop.
+- A firewall log records each decision. Log allowed connections as well as drops, and ask it for many ports from one source, one port across many hosts, evenly spaced connections and sudden bursts.
 - ufw and Windows Defender Firewall manage the same ideas with simpler commands, and changing a firewall remotely risks locking you out.
 
 ### Key terms
@@ -721,7 +851,8 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - nftables wiki, [Quick reference: nftables in 10 minutes](https://wiki.nftables.org/wiki-nftables/index.php/Quick_reference-nftables_in_10_minutes): tables, chains, hooks, policies and counters, accessed October 30, 2026.
 - IETF, [RFC 4890: Recommendations for Filtering ICMPv6 Messages in Firewalls](https://www.rfc-editor.org/rfc/rfc4890.html) (May 2007): section 4.4.1 lists the ICMPv6 messages addressed to the machine itself that must not be dropped, including Destination Unreachable and Packet Too Big.
 - Ubuntu manual, [iptables-extensions(8) for Ubuntu 24.04](https://manpages.ubuntu.com/manpages/noble/man8/iptables-extensions.8.html): the conntrack states, where RELATED includes an ICMP error about an existing connection.
-- Ubuntu manual, [nft(8) for Ubuntu 24.04](https://manpages.ubuntu.com/manpages/noble/man8/nft.8.html): `-c` (check without applying), the priority name `filter` for the value 0, the `interval` set flag and `iif`/`oif`.
+- Ubuntu manual, [nft(8) for Ubuntu 24.04](https://manpages.ubuntu.com/manpages/noble/man8/nft.8.html): `-c` (check without applying), the priority name `filter` for the value 0, the `interval` set flag and `iif`/`oif`. Its LOG STATEMENT section (read on WSL2 Ubuntu 24.04, nftables 1.0.9, on December 3, 2026): the kernel-log and `group` forms, `prefix`, `queue-threshold`, and that `log` is non-terminating.
+- The firewall log example was run on WSL2 Ubuntu 24.04 on December 3, 2026 with nftables 1.0.9, tcpdump reading `nflog:1` and TShark 4.2.2 (whose field list names `nflog.prefix`). The batching without `queue-threshold 1` was seen in the course's own test run, not taken from a document.
 - IETF, [RFC 6298: Computing TCP's Retransmission Timer](https://www.rfc-editor.org/rfc/rfc6298.html) (June 2011): the 1-second initial retransmission timeout and the doubling of the timeout on each retry.
 - Linux kernel documentation, [IP Sysctl](https://docs.kernel.org/networking/ip-sysctl.html): `tcp_syn_linear_timeouts` (default 4), the linear 1-second SYN retries before exponential backoff, accessed November 17, 2026; the value 4 was read from `/proc/sys/net/ipv4/tcp_syn_linear_timeouts` in WSL2.
 - Ubuntu, [Firewall - Ubuntu security documentation](https://documentation.ubuntu.com/security/security-features/network/firewall/): the nftables backend for iptables as the default since Ubuntu 20.10, the nftables service disabled by default, and ufw available but disabled by default, accessed November 12, 2026.

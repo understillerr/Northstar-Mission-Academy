@@ -49,6 +49,28 @@
         ],
         "answer": 1,
         "explanation": "The proxy compares only what the client asks for against its rules."
+      },
+      {
+        "type": "choice",
+        "prompt": "In hunt.py's table, what set the planted check-in apart from the hourly update checks?",
+        "options": [
+          "Only one client used that destination",
+          "It was seen in all 24 hours",
+          "Its gaps varied by under 5%",
+          "Its sizes barely changed"
+        ],
+        "answer": 0,
+        "explanation": "The update checks were also regular, same-sized and around the clock, but all nine clients made them; one client alone used the planted destination."
+      },
+      {
+        "type": "fill",
+        "prompt": "Malware that checks in on a timer leaves proxy log lines with what kind of gaps between them: regular or irregular?",
+        "accepted": [
+          "regular",
+          "regular gaps",
+          "even"
+        ],
+        "explanation": "A timer produces evenly spaced requests; people browse in bursts with gaps that vary by more than their own average."
       }
     ],
     "Reverse proxies and load balancers": [

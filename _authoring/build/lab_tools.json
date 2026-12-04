@@ -730,6 +730,20 @@
    "source": "pypi"
   },
   {
+   "via": "apt",
+   "name": "libapache2-mod-security2",
+   "first": "web-hardening",
+   "module": "21",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "modsecurity-crs",
+   "first": "web-hardening",
+   "module": "21",
+   "source": "ubuntu"
+  },
+  {
    "via": "pip",
    "name": "boto3",
    "first": "cloud-iam",

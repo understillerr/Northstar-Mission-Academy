@@ -1,6 +1,6 @@
 # Lesson 19.2: Indicators and OSINT
 
-Module 19: Threat intelligence and hunting · about 100 minutes · status: published · facts checked 2026-11-06
+Module 19: Threat intelligence and hunting · about 115 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -12,7 +12,7 @@ Think about what that does to a list of bad IP addresses. Each address belonged 
 
 - Work through [Intelligence that drives decisions](19-01_threat-intelligence.md) (Lesson 19.1) first. This lesson continues with report RSX-2026-114 and its technical items.
 - Recall lookalike domains from [Social engineering and phishing](../12_Threats_attacks_and_threat_modeling/12-01_phishing.md) (Lesson 12.1), enrichment from [Automation and SOAR](../14_Logging_SIEM_and_security_operations/14-06_soar.md) (Lesson 14.6), and MITRE ATT&CK from [Attack frameworks: kill chain and ATT&CK](../12_Threats_attacks_and_threat_modeling/12-07_attack-frameworks.md) (Lesson 12.7).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. Two download blocks need the network: the RDAP and TLP block, and the ATT&CK and TAXII block. The STIX blocks need the `stix2` and `stix2-patterns` libraries, which Ubuntu doesn't package, so install them once in their own virtual environment, as shown below the list. The blocks that use them run `~/stix2-venv/bin/python3`, the virtual environment's own Python, which is the one that sees those libraries. Tested on Kali 2026.2 with Python 3.13.12 and the Kali packages `python3-stix2` 3.0.1 and `python3-stix2-patterns` 2.0.0, and re-run on Ubuntu 24.04 under WSL2 with Python 3.12.3, stix2 3.0.2 and stix2-patterns 2.1.2: the same output, apart from the hashes of the live downloads.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. Two download blocks need the network: the RDAP and TLP block, and the ATT&CK and TAXII block. The reputation lookups at the end of the second section need the network too, and two free API keys; that section says how to get them. The STIX blocks need the `stix2` and `stix2-patterns` libraries, which Ubuntu doesn't package, so install them once in their own virtual environment, as shown below the list. The blocks that use them run `~/stix2-venv/bin/python3`, the virtual environment's own Python, which is the one that sees those libraries. Tested on Kali 2026.2 with Python 3.13.12 and the Kali packages `python3-stix2` 3.0.1 and `python3-stix2-patterns` 2.0.0, and re-run on Ubuntu 24.04 under WSL2 with Python 3.12.3, stix2 3.0.2 and stix2-patterns 2.1.2: the same output, apart from the hashes of the live downloads.
 
 This command changes the system, so run it only in WSL2 or the lab guest. It asks for your sudo password and needs internet.
 
@@ -34,7 +34,7 @@ The indicators, passive DNS counts, sharing plan and lifetime policy are made up
 ## What you'll be able to do
 
 - Decide whether to block, alert on or retire an indicator, given its age and whether its infrastructure is shared.
-- Look up registration data with RDAP, and check a sharing plan against TLP labels.
+- Look up registration data with RDAP, read what reputation and scan services say about an address or a site, and check a sharing plan against TLP labels.
 - Build and validate a STIX 2.1 bundle, and read collections from a real TAXII 2.1 server.
 - Place indicators and behaviors on the Pyramid of Pain and explain which ones cost an attacker the most.
 
@@ -252,6 +252,102 @@ Read every line before trusting it. 203.0.113.77 returns 404 from APNIC: no regi
 The sharing check found three problems. RSX's report can go to Northstar's SOC and IT, because they're Northstar. It can't go to the managed SOC vendor: a provider isn't Northstar's own organization or its client. It can't go to a university peers list either. Northstar's own sighting, labeled GREEN, can go to RSX members but not to Northstar's blog. For RSX's report, every STOP has the same fix: ask the source, who can relabel it or allow a specific share. The blog STOP is different, because Northstar is the source of its own sighting. Northstar can relabel it TLP:CLEAR after its own approval, as long as the post doesn't reveal what RSX's AMBER report said, such as the fact that RSX had already reported the address. The script can't tell who the source is, so it prints the same advice for both. Information sharing communities, including the industry groups known as Information Sharing and Analysis Centers (ISACs), run on that trust, and one leak can end a member's access.
 
 `share.py` is a teaching model. TLP 2.0 defines only three groups: an organization (members bound by its common policies), its clients (people or entities that receive cybersecurity services from it) and a community (peers with common goals and informal trust). `provider` is this course's own category for a company that serves Northstar, and the script treats it as outside all three, which is the cautious reading; your sharing community may have its own rule for contractors. The script also knows only the five TLP 2.0 labels, so a share labeled `white`, or one of MISP's extra labels, passes the taxonomy check and then stops with a KeyError.
+
+### Reputation and scan services
+
+RDAP says who registered an address. It doesn't say what anyone has seen that address do. For that, analysts ask a **Reputation service**: a service that collects reports, scan results and verdicts about addresses, domains, URLs and file hashes from many contributors, and answers lookups about them. Four names come up in almost every SOC:
+
+- **VirusTotal** runs a file, URL, domain or address past dozens of security vendors' engines and blocklists and shows each verdict, with community votes beside them. Lesson 14.8 used it from Wazuh for a file hash: [Wazuh in depth: response and integrations](../14_Logging_SIEM_and_security_operations/14-08_wazuh-response.md) (Lesson 14.8). Here you ask it about an address yourself.
+- **AbuseIPDB** is a database of abuse reports about IP addresses, sent in by its users. It turns the reports into an abuse confidence score from 0 to 100.
+- **urlscan.io** loads a web page in its own browser and keeps what happened: the address it ended up at, the requests it made, a screenshot. You can search past scans without scanning anything.
+- **IBM X-Force Exchange** is IBM's portal for the same kinds of lookup. IBM's support pages say free accounts no longer get access to its API, so this course doesn't call it; in a browser it answers the same questions.
+
+Three rules apply to all of them. First, a lookup tells the service what you're looking at. VirusTotal's documentation says anything queried through its API is added to its dataset, and warns against querying indicators that hold sensitive or personal data. A hash or a public address is fine. A URL with a user's name or a session token in it is not, and submitting a page for a new scan can make it public, as Lesson 14.5 warned. Second, free keys have quotas and terms: VirusTotal's public API allows 4 lookups a minute and 500 a day and no commercial use, and AbuseIPDB's standard plan allows 1,000 address checks a day. Third, a key is a secret. Keep it in a file only you can read, and never in a script, a ticket or a screenshot.
+
+To run the example you need a free account at virustotal.com and one at abuseipdb.com. Each gives you an API key on its account page. Save each key as the only line of its own file, `~/m19lab/keys/vt.key` and `~/m19lab/keys/abuseipdb.key`, with a text editor, then run `chmod 600 ~/m19lab/keys/*.key` so only your account can read them. Without keys, read the captured output. The urlscan.io search needs no key; without one it is limited to a small quota per IP address.
+
+### Worked example: two addresses, three services
+
+The block looks up two addresses that are safe to send anywhere: 1.1.1.1, a public DNS resolver that millions of machines use, and 203.0.113.77, I1's documentation address, which can't exist on the internet. Then it searches urlscan.io for pages that ended up on `example.com`. In the AbuseIPDB call, `-G` makes curl put the `--data-urlencode` and `-d` values in the URL of a GET request, and `maxAgeInDays=90` asks for 90 days of reports instead of the default 30. Each key is read from its file by `$(cat ...)` and sent in a request header, which is where both services expect it.
+
+**Linux**
+
+```bash
+# Make the reputation folder and move into it
+mkdir -p ~/m19lab/iocs/rep && cd ~/m19lab/iocs/rep
+# For a public resolver's address and the documentation address:
+for ip in 1.1.1.1 203.0.113.77; do
+  # Ask AbuseIPDB for 90 days of reports about it, save the answer, and print the service, the address and the HTTP status code
+  curl -sS -m 30 -G https://api.abuseipdb.com/api/v2/check --data-urlencode "ipAddress=$ip" -d maxAgeInDays=90 -H "Key: $(cat ~/m19lab/keys/abuseipdb.key)" -H 'Accept: application/json' -o "abuse-$ip.json" -w "abuseipdb $ip %{http_code}\n"
+  # Ask VirusTotal for its report on the same address
+  curl -sS -m 30 "https://www.virustotal.com/api/v3/ip_addresses/$ip" -H "x-apikey: $(cat ~/m19lab/keys/vt.key)" -o "vt-$ip.json" -w "virustotal $ip %{http_code}\n"
+done
+# Search urlscan.io's public scans for pages that ended up on example.com, three results (no key)
+curl -sS -m 30 -G https://urlscan.io/api/v1/search/ --data-urlencode 'q=page.domain:example.com' -d size=3 -o urlscan.json -w "urlscan %{http_code}\n"
+```
+
+```text
+abuseipdb 1.1.1.1 200
+virustotal 1.1.1.1 200
+abuseipdb 203.0.113.77 200
+virustotal 203.0.113.77 200
+urlscan 200
+```
+
+Five answers saved, each with status 200. `rep-read.py` pulls out the fields an analyst reads first. For urlscan it prints, for each scan, whether the address that was submitted is on the same domain as the page the browser ended on, without printing the submitted address: those are other people's submissions, and some are live phishing links.
+
+**Linux**
+
+```bash
+# Work in the reputation folder
+cd ~/m19lab/iocs/rep
+# Write rep-read.py: summarizes the saved AbuseIPDB, VirusTotal and urlscan.io answers
+cat > rep-read.py <<'PY'
+"""Summarize saved reputation lookups (teaching tool)."""
+import json
+for ip in ('1.1.1.1', '203.0.113.77'):
+    a = json.load(open('abuse-%s.json' % ip))['data']
+    v = json.load(open('vt-%s.json' % ip))['data']['attributes']
+    s, votes = v['last_analysis_stats'], v['total_votes']
+    print(ip)
+    print('  AbuseIPDB  score %d, %d reports from %d users, whitelisted %s, public %s, usage: %s'
+          % (a['abuseConfidenceScore'], a['totalReports'], a['numDistinctUsers'], a['isWhitelisted'], a['isPublic'], a['usageType']))
+    print('  VirusTotal %d malicious, %d suspicious, %d harmless, %d undetected; votes %d harmless, %d malicious; owner %s; tags %s'
+          % (s['malicious'], s['suspicious'], s['harmless'], s['undetected'], votes['harmless'], votes['malicious'],
+             v.get('as_owner', '-'), ', '.join(v.get('tags', [])) or '-'))
+u = json.load(open('urlscan.json'))
+print('urlscan.io: %d scans matched; showing %d' % (u['total'], len(u['results'])))
+for r in u['results']:
+    same = r['task']['domain'] == r['page']['domain']
+    print('  %s  ended at %s (status %s)  submitted on the same domain: %s'
+          % (r['task']['time'][:19], r['page']['url'], r['page'].get('status', '-'), 'yes' if same else 'NO'))
+PY
+# Summarize the answers
+python3 rep-read.py
+```
+
+```text
+1.1.1.1
+  AbuseIPDB  score 0, 349 reports from 78 users, whitelisted True, public True, usage: Content Delivery Network
+  VirusTotal 1 malicious, 0 suspicious, 57 harmless, 34 undetected; votes 159 harmless, 39 malicious; owner Cloudflare, Inc.; tags suspicious-udp
+203.0.113.77
+  AbuseIPDB  score 0, 20 reports from 14 users, whitelisted True, public False, usage: Reserved
+  VirusTotal 0 malicious, 0 suspicious, 54 harmless, 38 undetected; votes 0 harmless, 1 malicious; owner -; tags private
+urlscan.io: 1938 scans matched; showing 3
+  2026-12-04T01:39:58  ended at https://example.com/ (status 200)  submitted on the same domain: NO
+  2026-12-04T01:35:54  ended at https://example.com/web (status 404)  submitted on the same domain: NO
+  2026-12-04T01:27:39  ended at https://example.com/ (status 200)  submitted on the same domain: yes
+```
+
+These are live answers from December 3, 2026, and yours will differ. Read them the way you read the RDAP answers: for what each number is made of.
+
+**Reports are claims.** In the course's run, 1.1.1.1 had hundreds of abuse reports from dozens of users in 90 days, one vendor on VirusTotal called it malicious, and dozens of community votes agreed. It is a DNS resolver. Machines everywhere talk to it constantly, so it turns up in every log an inexperienced reporter searches, and it is the shared infrastructure of the first section in its purest form. AbuseIPDB's own score stayed at 0 and its whitelist flag was set; its documentation says to act on the score, not on the whitelist flag or the raw report count. One engine out of ninety is not a verdict either. Read who said it and how many didn't.
+
+**Even an impossible address has a reputation.** 203.0.113.77 is reserved and can't be routed. AbuseIPDB correctly said it isn't public and called its usage "Reserved". It still held reports from several users, and VirusTotal held a malicious vote. Nobody was attacked from that address. People report what their logs show, and logs hold forged, mistyped and example addresses. A reputation service repeats what it was told.
+
+**A scan shows where a page ended up.** Every urlscan.io result ended on `example.com`, but where the last column says NO, the address someone submitted was on a different domain and the browser was sent on. That gap between the submitted address and the final page is the redirect chain of a phishing link, seen without your visiting anything.
+
+So a lookup is enrichment, in the sense of Lesson 14.6: context to weigh, with a date on it. It can't prove an address is safe, and a bad score can't say what the address did to you. Record which service said what and when, and let your own logs decide what happened on your network.
 
 ### Check your understanding
 
@@ -632,6 +728,7 @@ If it differs: if your note quotes or paraphrases any RSX item, take it out; tha
 - An IOC is an observable value that points to malicious activity. Give each type a lifetime, then retire it from blocking but keep it for searching older logs.
 - Indicators on shared infrastructure can be true and still unsafe to block. Alert with context instead.
 - OSINT sources such as RDAP are useful and imperfect. An empty answer isn't evidence, and records can disagree with their own primary sources.
+- Reputation services repeat what contributors reported. Read the score, who reported and how many didn't, never send them sensitive data, and let your own logs decide.
 - TLP 2.0 labels limit who may receive information. AMBER covers your organization and its clients, not vendors or peers.
 - STIX describes intelligence as typed, linked, marked objects. TAXII moves it over HTTPS through discovery, API roots and collections.
 - The Pyramid of Pain ranks indicators by the cost to the attacker. Behavior at the top is worth the most and needs the most care.
@@ -643,6 +740,7 @@ If it differs: if your note quotes or paraphrases any RSX item, take it out; tha
 - **Shared infrastructure:** An address, domain or service used by many unrelated parties at once, so an indicator on it may also match legitimate activity.
 - **Open-source intelligence (OSINT):** Intelligence produced from publicly available information, such as registration records, certificate logs, DNS and published reports.
 - **Registration Data Access Protocol (RDAP):** The structured, JSON-based replacement for WHOIS, used to look up who registered an IP range, domain or autonomous system number.
+- **Reputation service:** A service that collects reports, scan results and verdicts about addresses, domains, URLs and file hashes from many contributors, and answers lookups about them.
 - **Traffic Light Protocol (TLP):** FIRST's labels (RED, AMBER, AMBER+STRICT, GREEN, CLEAR) that tell recipients how far they may share information.
 - **Structured Threat Information Expression (STIX):** An OASIS standard language and JSON format for threat intelligence, built from typed objects linked by relationships.
 - **Trusted Automated Exchange of Intelligence Information (TAXII):** An OASIS protocol for exchanging threat intelligence over HTTPS through API roots and collections.
@@ -676,6 +774,10 @@ Sources and facts checked as of November 6, 2026.
 - IETF, [RFC 5737, IPv4 Address Blocks Reserved for Documentation](https://www.rfc-editor.org/rfc/rfc5737) (January 2010): TEST-NET-1, -2 and -3, and that they shouldn't appear on the public internet.
 - RDAP.org, [About](https://about.rdap.org/) (accessed November 6, 2026): the bootstrap redirect service, its 404 behavior, its operator, and the RDAP RFCs 7480, 7481, 9082, 9083 and 9224.
 - ICANN, [ICANN Update: Launching RDAP; Sunsetting WHOIS](https://www.icann.org/en/announcements/details/icann-update-launching-rdap-sunsetting-whois-27-01-2025-en) (January 27, 2025): RDAP the definitive source for gTLD registration data from January 28, 2025.
+- AbuseIPDB, [API documentation](https://docs.abuseipdb.com/) (accessed December 3, 2026): the `check` endpoint, the `Key` header, `maxAgeInDays` (default 30, at most 365), the response fields, acting on `abuseConfidenceScore` rather than `isWhitelisted`, and 1,000 checks a day on the standard plan.
+- VirusTotal, [Get an IP address report](https://docs.virustotal.com/reference/ip-info) (accessed December 3, 2026): the endpoint, the `x-apikey` header, and the caution that queried indicators are added to VirusTotal's dataset; [Public vs Premium API](https://docs.virustotal.com/reference/public-vs-premium-api) (accessed December 3, 2026): 4 requests a minute, 500 a day, no commercial use.
+- urlscan.io, [API introduction](https://docs.urlscan.io/pages/api-intro) (accessed December 3, 2026): searching existing scans, and minor quotas for unauthenticated users. The search endpoint, its `page.domain:` query and its per-address quota headers were read from the service's own answers on December 3, 2026.
+- IBM Support, [QRadar: X-Force API subscription changes](https://www.ibm.com/support/pages/node/7233123) (modified October 22, 2026; accessed December 3, 2026): free X-Force Exchange API keys no longer have API access.
 - FIRST, [Traffic Light Protocol (TLP)](https://www.first.org/tlp/) (TLP 2.0, authoritative from August 2022): label definitions, labeling rules, and what TLP is not.
 - MISP Project, [misp-taxonomies](https://github.com/MISP/misp-taxonomies): the `tlp` machine tags (downloaded November 6, 2026).
 - OASIS, [STIX Version 2.1](https://docs.oasis-open.org/cti/stix/v2.1/os/stix-v2.1-os.html) and [TAXII Version 2.1](https://docs.oasis-open.org/cti/taxii/v2.1/os/taxii-v2.1-os.html) (OASIS Standards, June 10, 2021): confidence range, indicator relationships, discovery, API roots, collections, the reserved channels and the TAXII media type. OASIS CTI TC, [Introduction to STIX](https://oasis-open.github.io/cti-documentation/stix/intro): the object types.

@@ -49,6 +49,27 @@
         ],
         "answer": 2,
         "explanation": "Lesson 12.1's business email compromise used a real vendor relationship. Confirm through a known contact."
+      },
+      {
+        "type": "choice",
+        "prompt": "A message trace row for a group address shows the status Expanded. What does that mean?",
+        "options": [
+          "The message was held as phishing",
+          "Delivery is still being retried",
+          "The group was expanded to its members",
+          "The message was rejected as spam"
+        ],
+        "answer": 2,
+        "explanation": "Expanded marks a distribution group whose message was sent on to its members; the members' own rows follow with the same Message-ID."
+      },
+      {
+        "type": "fill",
+        "prompt": "In message trace, which status means the service handed the message to the recipient's mailbox?",
+        "accepted": [
+          "Delivered",
+          "Delivered status"
+        ],
+        "explanation": "Delivered says the copy reached the mailbox. It does not say the person opened it or that it is still there."
       }
     ]
   },

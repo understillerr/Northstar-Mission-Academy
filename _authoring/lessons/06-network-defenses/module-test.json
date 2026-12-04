@@ -242,6 +242,32 @@
       ],
       "explanation": "/etc/services lists socks as 1080/tcp; Tor's client uses 9050 by default.",
       "lesson": "anonymity-networks"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why should a firewall log connections it allows as well as packets it drops?",
+      "options": [
+        "Dropped packets are never retried by the sender",
+        "Counters only work on rules that also log",
+        "Allowed connections are slower without logging",
+        "Allowed traffic can still be an attack, such as a timed callback"
+      ],
+      "answer": 3,
+      "explanation": "The evenly spaced connections to the update server were all allowed; a drops-only log has no line for any of them.",
+      "lesson": "firewalls"
+    },
+    {
+      "type": "choice",
+      "prompt": "A proxy log shows steady, same-sized CONNECT tunnels from one workstation to a name no other client uses. What is the right next step?",
+      "options": [
+        "Block every site that workstation visited",
+        "Close it: tunnels can't be inspected",
+        "Find which program on that host opened them",
+        "Reimage every workstation on the network"
+      ],
+      "answer": 2,
+      "explanation": "The hunt gives a shortlist, not a verdict; the endpoint's own logs say which program made the connections.",
+      "lesson": "proxies"
     }
   ]
 }

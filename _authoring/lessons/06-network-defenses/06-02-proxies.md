@@ -6,8 +6,8 @@ uses: []
 concepts:
   - Forward proxies
   - Reverse proxies and load balancers
-minutes: 95
-status: published
+minutes: 115
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -40,7 +40,7 @@ sudo apt install nftables
 ## What you'll be able to do
 
 - Explain how a forward proxy and a reverse proxy differ, and which side of a connection each one serves.
-- Read a forward proxy's log and say which internal client requested which destination, and whether it was allowed.
+- Read a forward proxy's log and say which internal client requested which destination and whether it was allowed, and search it for the timed, rare, same-sized connections of malware calling its operator.
 - Explain what a proxy can see in an HTTPS request sent with the CONNECT method, and what it can't.
 - Describe how a load balancer uses health checks to stop sending traffic to a failed server.
 - Read an X-Forwarded-For header, identify which part of it you can trust, and explain why trusting the rest is a spoofing hole.
@@ -495,6 +495,140 @@ cat proxy.log
 
 This is the answer to the security team. Northstar would know which internal machine (10.20.30.70) tried to reach which site, when, whether it was allowed and roughly how much data moved. For HTTPS it would know the site name but not the pages. The byte count on the allowed CONNECT line is the whole encrypted exchange in both directions, handshake included; it changes a little from run to run. A sudden tunnel carrying hundreds of megabytes to a site nobody uses would be exactly the clue an investigator looks for.
 
+### Hunting command and control in a proxy log
+
+Malware on a workstation is little use to its operator until it can ask for instructions and send results back. That channel is called command and control, or C2. Most C2 hides in web traffic, because web traffic is what every network lets out. Where the proxy is the only way out, that's good news: every C2 connection has to pass through it, and gets a log line like any other. Finding those lines among a day of ordinary browsing is called hunting, and four traits make them findable even when each is a CONNECT tunnel you can't read:
+
+- **Regular timing.** The malware checks in on a timer. People click in bursts and then go quiet.
+- **Similar sizes.** A check-in that asks "anything for me?" and hears "no" moves about the same number of bytes each time.
+- **A rare destination.** The whole company uses the mail site. One machine uses the attacker's server.
+- **All hours.** The malware doesn't go home at 18:00.
+
+Start with what a timer looks like in this lab's own log. The step fetches the update site over HTTPS six times, 2 seconds apart, as a script standing in for malware would:
+
+**Linux**
+
+```bash
+# Go to the lab folder
+cd ~/m6lab/proxies
+# Write beacon.sh: fetch the update site through the proxy six times, 2 seconds apart
+cat > beacon.sh <<'SH'
+for i in 1 2 3 4 5 6; do
+  ip netns exec ws curl -sS -o /dev/null -x http://proxy.lab.test:3128 --cacert site.crt https://updates.example/
+  sleep 2
+done
+SH
+# Build the lab, run the timed fetches, stop everything
+unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash lab.sh && bash beacon.sh; bash stop.sh'
+# Show the six newest lines of the proxy log
+tail -6 proxy.log
+```
+
+```text
+2026-12-03T18:55:28-0700 10.20.30.70 CONNECT updates.example:443 200 7339
+2026-12-03T18:55:30-0700 10.20.30.70 CONNECT updates.example:443 200 7340
+2026-12-03T18:55:32-0700 10.20.30.70 CONNECT updates.example:443 200 7341
+2026-12-03T18:55:35-0700 10.20.30.70 CONNECT updates.example:443 200 7341
+2026-12-03T18:55:37-0700 10.20.30.70 CONNECT updates.example:443 200 7340
+2026-12-03T18:55:39-0700 10.20.30.70 CONNECT updates.example:443 200 7341
+```
+
+Six tunnels to one name, a steady 2 or 3 seconds apart (the log's clock counts whole seconds), each within a few bytes of the others. No line is suspicious alone. The row of them is. Your times and byte counts will differ slightly.
+
+Six lines are easy to see. A real log has hundreds of thousands, so you compute. The next block writes two short Python tools. `mkday.py` makes a made-up day of proxy log for nine staff workstations in this lab's format: bursts of browsing in working hours, an hourly update check from every machine, and one planted check-in every five minutes or so from one machine. Its random numbers start from a fixed seed, so your file matches this one. `hunt.py` groups the lines by client and destination. For every pair with at least 20 requests it prints how many clients use that destination, the median gap between requests, how much the gaps vary and how much the sizes vary (each as a percentage of its average: low means steady), and in how many of the day's 24 hours the pair was seen.
+
+**Linux**
+
+```bash
+# Go to the lab folder
+cd ~/m6lab/proxies
+# Write mkday.py (up to PY): a made-up day of proxy log with browsing, hourly update checks and one planted check-in
+cat > mkday.py <<'PY'
+"""Write proxy-day.log: one made-up day of forward proxy log in this lab's format (teaching data, fixed seed)."""
+import random
+from datetime import datetime, timedelta, timezone
+r = random.Random(62)
+day = datetime(2026, 11, 9, tzinfo=timezone.utc)
+clients = ['10.20.30.%d' % n for n in range(70, 79)]
+sites = ['mail', 'calendar', 'search', 'news', 'papers', 'maps', 'video', 'weather', 'docs', 'shop']
+rows = []
+for c in clients:
+    for _ in range(r.randint(30, 45)):              # browsing: bursts between 08:00 and 18:00
+        t = 8 * 3600 + r.random() * 10 * 3600
+        site = r.choice(sites) + '.example:443'
+        for _ in range(r.randint(3, 12)):
+            t += r.random() * 20
+            rows.append((t, c, site, r.randint(2000, 900000)))
+    t = r.random() * 3600                           # every machine: an update check about once an hour
+    while t < 86400:
+        rows.append((t, c, 'updates.example:443', r.randint(7280, 7340)))
+        t += 3600 + r.uniform(-5, 5)
+t = 140.0                                           # one machine: a check-in about every five minutes
+while t < 86400:
+    rows.append((t, '10.20.30.74', 'cdn-metrics.example:443', r.randint(5150, 5250)))
+    t += 300 + r.uniform(-20, 20)
+with open('proxy-day.log', 'w') as f:
+    for t, c, site, size in sorted(rows):
+        f.write('%s %s CONNECT %s 200 %d\n' % ((day + timedelta(seconds=int(t))).strftime('%Y-%m-%dT%H:%M:%S%z'), c, site, size))
+print('wrote proxy-day.log: %d lines' % len(rows))
+PY
+# Write hunt.py (up to PY): per client and destination, how regular the timing and sizes are and how many clients share the destination
+cat > hunt.py <<'PY'
+"""List client and destination pairs in a proxy log by how regular their timing is (teaching tool).
+Usage: python3 hunt.py LOGFILE"""
+import statistics, sys
+from collections import defaultdict
+from datetime import datetime
+pairs, users = defaultdict(list), defaultdict(set)
+for line in open(sys.argv[1]):
+    when, client, method, target, status, size = line.split()
+    host = target.rsplit(':', 1)[0]
+    pairs[client, host].append((datetime.strptime(when, '%Y-%m-%dT%H:%M:%S%z'), int(size)))
+    users[host].add(client)
+out = []
+for (client, host), seen in pairs.items():
+    if len(seen) < 20:
+        continue
+    times = sorted(t for t, _ in seen)
+    gaps = [(b - a).total_seconds() for a, b in zip(times, times[1:])]
+    sizes = [s for _, s in seen]
+    out.append((100 * statistics.pstdev(gaps) / statistics.mean(gaps), client, host, len(seen), len(users[host]),
+                statistics.median(gaps), 100 * statistics.pstdev(sizes) / statistics.mean(sizes), len({t.hour for t in times})))
+print('%-12s %-20s %5s %7s %8s %8s %8s %5s' % ('client', 'destination', 'reqs', 'clients', 'gap s', 'gap var', 'size var', 'hours'))
+for var, client, host, n, shared, gap, svar, hours in sorted(out)[:12]:
+    print('%-12s %-20s %5d %7d %8.0f %7.0f%% %7.0f%% %5d' % (client, host, n, shared, gap, var, svar, hours))
+print('%d pairs with 20 or more requests; the 12 steadiest are shown' % len(out))
+PY
+# Make the day's log
+python3 mkday.py
+# List the steadiest client and destination pairs
+python3 hunt.py proxy-day.log
+```
+
+```text
+wrote proxy-day.log: 2832 lines
+client       destination           reqs clients    gap s  gap var size var hours
+10.20.30.74  updates.example         24       9     3600       0%       0%    24
+10.20.30.70  updates.example         24       9     3601       0%       0%    24
+10.20.30.72  updates.example         24       9     3599       0%       0%    24
+10.20.30.75  updates.example         24       9     3600       0%       0%    24
+10.20.30.77  updates.example         24       9     3602       0%       0%    24
+10.20.30.71  updates.example         24       9     3599       0%       0%    24
+10.20.30.78  updates.example         24       9     3599       0%       0%    24
+10.20.30.73  updates.example         24       9     3599       0%       0%    24
+10.20.30.76  updates.example         24       9     3602       0%       0%    24
+10.20.30.74  cdn-metrics.example    289       1      298       4%       1%    24
+10.20.30.74  docs.example            27       9        9     232%      62%     6
+10.20.30.72  video.example           22       8       13     254%      65%     4
+70 pairs with 20 or more requests; the 12 steadiest are shown
+```
+
+Read the table from the top: the steadiest pairs come first. Nine of them are every workstation's hourly check with `updates.example`: very regular and around the clock, and shared by all nine clients. That's what known software on every machine looks like, and a hunter learns to recognize it and set it aside. One line is different in the column that matters. 10.20.30.74 reached `cdn-metrics.example` hundreds of times, about 300 seconds apart, in all 24 hours, with sizes that barely moved, and it is the only client that ever went there. Regular, same-sized, rare and sleepless: that pair goes to the top of the list. Below them, browsing looks nothing like either: gaps and sizes that vary by more than their own average.
+
+The planted check-in varies its wait by up to 20 seconds each way, as real malware does to avoid a perfectly even rhythm, and it still stands out, because a few percent of variation is nothing like a person's. What the table gives you is a shortlist and not a verdict. Backup agents, chat clients and telemetry all poll on timers. The next questions go elsewhere: which program on 10.20.30.74 opened those tunnels (the endpoint's own logs, Module 14), what else is known about the name (Module 19), and whether to block it at the proxy today.
+
+Know where the method runs out. A check-in once a day gives too few points to measure. C2 that hides inside a service everyone uses, such as a big cloud storage or chat provider, fails the rarity test. And without TLS interception you have names, times and sizes only. Production proxies log more per request than this lab's: Squid's native log line, for example, also carries how long the transaction took, the user name when the proxy makes users sign in, and the content type, and each of those gives a hunter another column to compare.
+
 ### Check your understanding
 
 1. Why does a forward proxy need a matching firewall rule on the router to be effective?
@@ -799,6 +933,7 @@ There's nothing to remove afterward: each run line removed its lab when it ended
 - A load balancer spreads requests across backends, and health checks remove failed backends automatically.
 - Backends behind a proxy see the proxy's address. X-Forwarded-For carries the client's address, but clients can forge it, so trust only entries added by proxies you control, counted from the right.
 - Proxy and load balancer logs are evidence. Keep them, and log forwarded client addresses on backends.
+- Malware calling its operator through a proxy shows as regular, same-sized connections to a destination few clients use, at all hours. Compute those per client and destination, and treat the result as a shortlist.
 
 ### Key terms
 
@@ -879,6 +1014,7 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - HAProxy, [Starter Guide, version 3.4](https://docs.haproxy.org/3.4/intro.html): load balancing, round robin, health checks (including checks that watch production traffic), and layer 4 versus layer 7, accessed November 12, 2026. 3.4 is the newest long-term-support branch listed on [haproxy.org](https://www.haproxy.org/).
 - Squid, [Squid configuration directive forwarded_for](https://www.squid-cache.org/Doc/config/forwarded_for/): Squid adds the client's address in X-Forwarded-For unless configured otherwise.
 - Squid, [Configuration reference: acl](https://www.squid-cache.org/Doc/config/acl/): destination-domain rules in a production forward proxy.
+- Squid wiki, [Feature: Customizable Log Formats](https://wiki.squid-cache.org/Features/LogFormat): the fields of Squid's native access log (time, duration, client address, result codes, bytes, method, URL, user, hierarchy code, content type), accessed December 3, 2026. The timed fetches and the hunt over the made-up day were run on WSL2 Ubuntu 24.04 with Python 3.12.3 on December 3, 2026.
 - Squid, [Feature: SslBump Peek and Splice](https://wiki.squid-cache.org/Features/SslPeekAndSplice): reading the SNI of an intercepted HTTPS connection and passing it through without decrypting.
 - IETF, [RFC 9849: TLS Encrypted Client Hello](https://www.rfc-editor.org/rfc/rfc9849.html) (March 2026): encrypting the first TLS message, SNI included.
 - IETF, [RFC 6761: Special-Use Domain Names](https://www.rfc-editor.org/rfc/rfc6761.html) and [RFC 5737: IPv4 Address Blocks Reserved for Documentation](https://www.rfc-editor.org/rfc/rfc5737.html): the reserved names and addresses used in the lab.

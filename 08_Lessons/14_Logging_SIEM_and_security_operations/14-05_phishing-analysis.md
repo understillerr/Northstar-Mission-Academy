@@ -1,6 +1,6 @@
 # Lesson 14.5: Analyzing a phishing report
 
-Module 14: Logging, SIEM and security operations · about 85 minutes · status: published · facts checked 2026-11-05
+Module 14: Logging, SIEM and security operations · about 100 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -29,7 +29,7 @@ sudo apt install jq
 - Read the headers that matter: From, Reply-To, Return-Path, the Received path and the Authentication-Results verdicts.
 - Compare what a link shows with where it goes, and share links in defanged form.
 - Identify an attachment by its real type and hash without opening it.
-- Find who else received a message and who acted on it, and decide what happens next.
+- Find who else received a message and who acted on it, from the mail gateway's message trace and the proxy log, and decide what happens next.
 
 ## Reading email headers, URLs and attachments safely
 
@@ -404,6 +404,88 @@ The report has turned into a priority list:
 - **Block** the sending domain, the link host and the attachment's hash at the mail gateway, the web proxy and the EDR.
 - **Close the loop with Dana:** thank her, and tell her it was malicious. People who hear back keep reporting.
 
+### The gateway's record: message trace
+
+The delivery log in that example had four fields. A real one has more, and knowing what it records tells you which questions it can answer. Mail from outside reaches an organization through a **Secure email gateway (SEG)**: the mail server or cloud service at the edge that receives inbound mail, runs the sender checks, spam, phishing and malware filters on it, and decides whether each copy is delivered, held or refused. `mx1.lab.test` plays that part at Northstar. For every message and every recipient, the gateway records what it decided.
+
+In Microsoft 365 that record is searched with **Message trace**: a search of the mail service's delivery records that shows, for each message and recipient, when it arrived, who sent it, and what the service did with it. Microsoft's documentation describes it as following a message through the organization and showing whether the service received, rejected, deferred or delivered it. The facts that matter in an investigation, from that page:
+
+- **What you can search by:** sender, recipient, time range, delivery status, direction (inbound or outbound), the Message-ID (the full header value, angle brackets included) and, in the downloadable reports, the original client IP address.
+- **What each row shows:** date, sender, recipient, subject (the first 256 characters) and status. Opening a row adds the Message-ID, the size and the From and To IP addresses.
+- **The statuses:** Delivered; Failed; Pending (delivery is being tried or retried); Expanded (the recipient was a distribution group, and the message was sent on to its members); Quarantined (held as spam, bulk or phishing); Filtered as spam (rejected or blocked, not held); and Getting status (just arrived, nothing known yet).
+- **How far back:** 90 days. Searches of 10 days or less answer on screen at once. Anything longer comes as a downloadable report prepared from archived data, which can take hours. Start that request early in an investigation.
+- **How fresh:** a reported status can lag the real one by 5 to 10 minutes.
+- **Who can run it:** mail administrators, not every analyst. Know before the incident who will run searches for you. From PowerShell the cmdlet is `Get-MessageTraceV2`, which returns the last 48 hours unless you give it dates and searches at most 10 days per query.
+
+Two cautions come before any query. Delivered means the service handed the message to the mailbox. It doesn't say the person opened it, and it doesn't say the message is still there. And a trace shows what the gateway decided, not why a filter decided it; the reasons are in the gateway's own detail records and quarantine.
+
+You have no Microsoft 365 organization in this course, so the next block writes a made-up trace export, one JSON object per row, with fields named after the columns above. It covers the morning of November 5 and holds more than the two delivery logs did.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m14lab/phishing
+# Write trace.jsonl: a made-up message trace export for November 5 (sample data, fields named after Microsoft's columns)
+cat > trace.jsonl <<'EOF'
+{"date": "2026-11-05T08:41:05Z", "direction": "Inbound", "sender": "bounce@account-verify.example", "recipient": "dana@lab.test", "subject": "Action required: renew your MFA today", "status": "Delivered", "message_id": "<7731.renew@account-verify.example>", "from_ip": "198.51.100.23"}
+{"date": "2026-11-05T09:02:42Z", "direction": "Inbound", "sender": "billing@kestrel-lab.example", "recipient": "pwalsh@lab.test", "subject": "Invoice KLS-2291 for October calibration", "status": "Delivered", "message_id": "<kls-2291@kestrel-lab.example>", "from_ip": "203.0.113.80"}
+{"date": "2026-11-05T09:05:11Z", "direction": "Outbound", "sender": "mpatel@lab.test", "recipient": "accounts@kestrel-lab.example", "subject": "Shared document: updated bank details", "status": "Delivered", "message_id": "<a1@lab.test>", "from_ip": "192.0.2.199"}
+{"date": "2026-11-05T09:05:12Z", "direction": "Outbound", "sender": "mpatel@lab.test", "recipient": "grants@funder.example", "subject": "Shared document: updated bank details", "status": "Delivered", "message_id": "<a2@lab.test>", "from_ip": "192.0.2.199"}
+{"date": "2026-11-05T09:05:12Z", "direction": "Outbound", "sender": "mpatel@lab.test", "recipient": "old-contact@partner.example", "subject": "Shared document: updated bank details", "status": "Failed", "message_id": "<a3@lab.test>", "from_ip": "192.0.2.199"}
+{"date": "2026-11-05T09:30:00Z", "direction": "Inbound", "sender": "news@conference.example", "recipient": "jlee@lab.test", "subject": "Early registration closes Friday", "status": "FilteredAsSpam", "message_id": "<n-551@conference.example>", "from_ip": "203.0.113.150"}
+{"date": "2026-11-05T10:15:29Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "jdoe@lab.test", "subject": "Your November payslip is ready", "status": "Delivered", "message_id": "<ps-0412@lab-test.example>", "from_ip": "203.0.113.45"}
+{"date": "2026-11-05T10:15:30Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "mpatel@lab.test", "subject": "Your November payslip is ready", "status": "Delivered", "message_id": "<ps-0413@lab-test.example>", "from_ip": "203.0.113.45"}
+{"date": "2026-11-05T10:15:30Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "pwalsh@lab.test", "subject": "Your November payslip is ready", "status": "Delivered", "message_id": "<ps-0414@lab-test.example>", "from_ip": "203.0.113.45"}
+{"date": "2026-11-05T10:15:31Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "lab-bench@lab.test", "subject": "Your November payslip is ready", "status": "Quarantined", "message_id": "<ps-0415@lab-test.example>", "from_ip": "203.0.113.45"}
+{"date": "2026-11-05T10:15:31Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "field-team@lab.test", "subject": "Your November payslip is ready", "status": "Expanded", "message_id": "<ps-0416@lab-test.example>", "from_ip": "203.0.113.45"}
+{"date": "2026-11-05T10:15:32Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "dana@lab.test", "subject": "Your November payslip is ready", "status": "Delivered", "message_id": "<ps-0416@lab-test.example>", "from_ip": "203.0.113.45"}
+{"date": "2026-11-05T10:15:32Z", "direction": "Inbound", "sender": "payroll@lab-test.example", "recipient": "jlee@lab.test", "subject": "Your November payslip is ready", "status": "Quarantined", "message_id": "<ps-0416@lab-test.example>", "from_ip": "203.0.113.45"}
+{"date": "2026-11-05T11:40:07Z", "direction": "Inbound", "sender": "benefits@northstar-hr.example", "recipient": "pwalsh@lab.test", "subject": "Confirm your benefits enrollment", "status": "Delivered", "message_id": "<be-77@northstar-hr.example>", "from_ip": "203.0.113.45"}
+{"date": "2026-11-05T11:40:08Z", "direction": "Inbound", "sender": "benefits@northstar-hr.example", "recipient": "jdoe@lab.test", "subject": "Confirm your benefits enrollment", "status": "FilteredAsSpam", "message_id": "<be-78@northstar-hr.example>", "from_ip": "203.0.113.45"}
+EOF
+# Print a heading
+echo "From the payslip sender's server, 203.0.113.45:"
+# List every row whose sending server was that address: time, sender, recipient and status
+jq -r 'select(.from_ip == "203.0.113.45") | "  \(.date[11:19])  \(.sender)  \(.recipient)  \(.status)"' trace.jsonl
+# Print a heading
+echo "Statuses for that server:"
+# Count those rows by status
+jq -r 'select(.from_ip == "203.0.113.45") | .status' trace.jsonl | sort | uniq -c
+# Print a heading
+echo "Outbound from mpatel after 08:44:"
+# List what mpatel's account sent after his password was submitted: time, recipient, status and sending address
+jq -r 'select(.direction == "Outbound" and .sender == "mpatel@lab.test" and .date > "2026-11-05T08:44:19Z") | "  \(.date[11:19])  \(.recipient)  \(.status)  \(.from_ip)"' trace.jsonl
+```
+
+```text
+From the payslip sender's server, 203.0.113.45:
+  10:15:29  payroll@lab-test.example  jdoe@lab.test  Delivered
+  10:15:30  payroll@lab-test.example  mpatel@lab.test  Delivered
+  10:15:30  payroll@lab-test.example  pwalsh@lab.test  Delivered
+  10:15:31  payroll@lab-test.example  lab-bench@lab.test  Quarantined
+  10:15:31  payroll@lab-test.example  field-team@lab.test  Expanded
+  10:15:32  payroll@lab-test.example  dana@lab.test  Delivered
+  10:15:32  payroll@lab-test.example  jlee@lab.test  Quarantined
+  11:40:07  benefits@northstar-hr.example  pwalsh@lab.test  Delivered
+  11:40:08  benefits@northstar-hr.example  jdoe@lab.test  FilteredAsSpam
+Statuses for that server:
+      5 Delivered
+      1 Expanded
+      1 FilteredAsSpam
+      2 Quarantined
+Outbound from mpatel after 08:44:
+  09:05:11  accounts@kestrel-lab.example  Delivered  192.0.2.199
+  09:05:12  grants@funder.example  Delivered  192.0.2.199
+  09:05:12  old-contact@partner.example  Failed  192.0.2.199
+```
+
+In jq, `.date[11:19]` cuts the time of day out of the timestamp, and comparing two timestamps written this way as text puts them in time order.
+
+Searching by the sending server's address did what the Message-ID and the sender's domain could not. It found the payslip wave, including a copy sent to the `field-team` group: the Expanded row is the group, and the two rows after it with the same Message-ID are its members, one delivered and one quarantined. It also found a second lure from a different domain, `northstar-hr.example`, sent from the same server 85 minutes later. Blocking `lab-test.example` would not have stopped that one. The status count is the work list: five Delivered copies to purge from four people's mailboxes, three copies the gateway already held or refused, and one group to remember when you tell people.
+
+The last query answers a question the earlier example could only raise. After mpatel submitted his password at 08:44:19, his account sent three messages about "updated bank details" to outside contacts, from an address that is not one of Northstar's. Two were delivered. That is an account takeover in use, and now the incident has victims outside the company who need to hear from Northstar by another channel. Outbound trace is the first place to look once any account is suspected.
+
 ### Optional: ask olevba about macros
 
 The analyzer flags `MFA_Renewal_Form.docm contains a macro project` only because a part inside the zip is named `vbaProject.bin`. A name is a hint, not proof. olevba, from the free oletools package, reads the macro storage itself. In a modern Office file it looks inside the zip for OLE files (OLE is the older Office container format, which also holds VBA projects such as `word/vbaProject.bin`) and decodes any VBA it finds. It can read bytes you already hold in memory, so the attachment still never touches the disk.
@@ -716,6 +798,7 @@ If it differs: if you can't tell who received the message from who acted, run th
 - Identify attachments by their first bytes and SHA-256 hash; a name, declared type and real type that disagree are a finding.
 - A flag count isn't a verdict: judge the combination, since legitimate mail trips individual checks.
 - Then scope it: the Message-ID finds every recipient, proxy and sign-in logs find who acted, and the reporter hears back.
+- The gateway's message trace records each copy's sender, recipient, status and sending server. Search it by the server's address as well as the sender, and search outbound mail from any account you suspect.
 
 ### Key terms
 
@@ -724,6 +807,8 @@ If it differs: if you can't tell who received the message from who acted, run th
 - **Return-Path:** The envelope sender address, written into a message on delivery, where bounces go and the address SPF checks.
 - **Message-ID:** A unique identifier the sending system gives each message, used to find every copy of it in mail logs.
 - **Authentication-Results header:** A header the receiving mail server adds to record the verdicts of its sender checks, such as SPF, DKIM and DMARC.
+- **Secure email gateway (SEG):** The mail server or cloud service at an organization's edge that receives inbound mail, filters it and decides whether each copy is delivered, held or refused.
+- **Message trace:** A search of a mail service's delivery records that shows, for each message and recipient, when it arrived, who sent it and what the service did with it.
 
 ## Check your answers
 
@@ -756,6 +841,8 @@ Sources and facts checked as of November 5, 2026.
 - Microsoft Learn, [Configurable token lifetimes in the Microsoft identity platform](https://learn.microsoft.com/en-us/entra/identity-platform/configurable-token-lifetimes) (updated April 8, 2026; fetched November 19, 2026): an access token's default lifetime is "a random value ranging between 60-90 minutes (75 minutes on average)", and clients that support continuous access evaluation may get tokens lasting up to 28 hours.
 - Microsoft Learn, [Continuous access evaluation](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-continuous-access-evaluation) (updated April 8, 2026; fetched November 14, 2026): critical events such as a password reset or an administrator revoking all refresh tokens are acted on in "near real time", with "latency of up to 15 minutes".
 - IETF, [RFC 3227: Guidelines for Evidence Collection and Archiving](https://www.rfc-editor.org/rfc/rfc3227) (February 2002; fetched November 14, 2026): section 4.1, chain of custody: "You should be able to clearly describe how the evidence was found, how it was handled and everything that happened to it."
+- Microsoft Learn, [Message trace in the Exchange admin center](https://learn.microsoft.com/en-us/exchange/monitoring/trace-an-email-message/message-trace-modern-eac) (updated September 16, 2026; fetched December 3, 2026): what message trace shows, the search filters, the summary columns and row details, the delivery statuses, the 90-day range with on-screen results for 10 days or less, the 5 to 10 minute status lag and the roles that can run it.
+- Microsoft Learn, [Get-MessageTraceV2](https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-messagetracev2) (fetched December 3, 2026): the last 48 hours by default, 90 days of data, 10 days per query, and the status values as the cmdlet spells them (`FilteredAsSpam`, `GettingStatus`).
 - oletools, [olevba](https://github.com/decalage2/oletools/wiki/olevba) (fetched November 14, 2026): olevba looks for the OLE files stored in a zip-based Office file, also accepts a text file of VBA source (in olevba.py, `open_text` marks any such file as containing macros without examining it), and its Python API takes `VBA_Parser(myfile, data=filedata)` and `detect_vba_macros()`. Version 0.60.2 was the one installed and run for this lesson's output.
 - Python documentation, [email: An email and MIME handling package](https://docs.python.org/3/library/email.html), and [email.message: Representing an email message](https://docs.python.org/3/library/email.message.html): `get_all`, `walk`, `get_content` and `iter_attachments`.
 

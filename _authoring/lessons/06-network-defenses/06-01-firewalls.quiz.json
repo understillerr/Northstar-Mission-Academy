@@ -96,6 +96,28 @@
           "etc/nftables.conf"
         ],
         "explanation": "Check it first with nft -c -f /etc/nftables.conf."
+      },
+      {
+        "type": "choice",
+        "prompt": "A firewall log shows one source trying 100 different ports on one host within a few seconds. What is that pattern?",
+        "options": [
+          "A timed callback",
+          "A port scan",
+          "An internal sweep",
+          "A connection flood"
+        ],
+        "answer": 1,
+        "explanation": "Many ports from one source to one destination is a scan; the allowed lines among the drops show what it found."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which nftables statement writes a record of each matching packet and then lets the rule carry on?",
+        "accepted": [
+          "log",
+          "log statement",
+          "the log statement"
+        ],
+        "explanation": "nft(8) calls log a non-terminating statement: the rule continues after it, so log followed by accept records the packet and accepts it."
       }
     ]
   },

@@ -49,6 +49,28 @@
         ],
         "answer": 3,
         "explanation": "JSON gives every value a field and escapes control characters."
+      },
+      {
+        "type": "choice",
+        "prompt": "With SecRuleEngine DetectionOnly, what happens to a request whose anomaly score passes the threshold?",
+        "options": [
+          "It is blocked with status 403",
+          "It is dropped without any record",
+          "It is delayed until an admin approves",
+          "It is logged and passed to the app"
+        ],
+        "answer": 3,
+        "explanation": "Detection-only evaluates every rule and records what would have happened, and blocks nothing; the same request got 403 once the engine was On."
+      },
+      {
+        "type": "fill",
+        "prompt": "In Core Rule Set anomaly scoring, how many points does one critical rule match add by default?",
+        "accepted": [
+          "5",
+          "five",
+          "5 points"
+        ],
+        "explanation": "Critical adds 5, and the default inbound threshold is 5, so one critical match is enough to block."
       }
     ],
     "Verification breadth": [

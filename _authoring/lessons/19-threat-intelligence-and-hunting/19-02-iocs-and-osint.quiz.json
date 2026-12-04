@@ -75,6 +75,27 @@
         ],
         "answer": 0,
         "explanation": "Own data out, RSX data held."
+      },
+      {
+        "type": "choice",
+        "prompt": "AbuseIPDB held hundreds of reports for 1.1.1.1 but gave it a confidence score of 0. What should an analyst conclude?",
+        "options": [
+          "The address is attacking and must be blocked",
+          "The score is broken and should be ignored",
+          "Reports are claims; a shared resolver draws many",
+          "The reports prove dozens of compromises"
+        ],
+        "answer": 2,
+        "explanation": "A public resolver appears in everyone's logs, so it collects reports; the score and the whitelist flag reflect that it is shared, benign infrastructure."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which HTTP request header carries the API key in a VirusTotal API v3 lookup?",
+        "accepted": [
+          "x-apikey",
+          "the x-apikey header"
+        ],
+        "explanation": "VirusTotal's v3 API reads the key from the x-apikey header; AbuseIPDB reads its key from a header named Key."
       }
     ],
     "STIX and TAXII": [
