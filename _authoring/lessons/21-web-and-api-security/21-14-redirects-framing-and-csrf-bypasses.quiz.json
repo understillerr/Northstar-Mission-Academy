@@ -1,0 +1,211 @@
+{
+  "lesson": "redirects-framing-and-csrf-bypasses",
+  "sections": {
+    "Open redirects and the checks that miss": [
+      {
+        "type": "choice",
+        "prompt": "The portal accepts any `next` that starts with `/`. Which value still leaves the site?",
+        "options": [
+          "//localhost:21149/landing",
+          "/datasets",
+          "/home?tab=2",
+          "/settings"
+        ],
+        "answer": 0,
+        "explanation": "A value starting with // is a scheme-relative URL: the same scheme, and the host that follows."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does an attacker gain from an open redirect on its own?",
+        "options": [
+          "A trusted-looking phishing link",
+          "Write access to the database",
+          "The server's private key",
+          "A copy of the session table"
+        ],
+        "answer": 0,
+        "explanation": "The link starts with the real site's address; the landing page then asks for a password."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which CWE is URL Redirection to Untrusted Site?",
+        "accepted": [
+          "CWE-601",
+          "601"
+        ],
+        "explanation": "OWASP Top 10 2025 maps it to A01 Broken Access Control."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does the fixed portal decide whether `next` is safe?",
+        "options": [
+          "It parses it and accepts a local path only",
+          "It looks for the text http",
+          "It blocks the word localhost",
+          "It asks the user to confirm"
+        ],
+        "answer": 0,
+        "explanation": "No scheme, no host, a leading / and no // or backslash; anything else becomes /home."
+      }
+    ],
+    "Clickjacking and framing defenses": [
+      {
+        "type": "choice",
+        "prompt": "Why didn't the anti-CSRF token stop the clickjacked share?",
+        "options": [
+          "The click sent the real token",
+          "The token had expired",
+          "Tokens never cover POST",
+          "The frame removed the token"
+        ],
+        "answer": 0,
+        "explanation": "The hidden frame was the real share page in dana's session; her click sent a genuine same-origin request."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which header value tells the browser that no page may frame this one?",
+        "options": [
+          "frame-ancestors 'none'",
+          "default-src 'none'",
+          "script-src 'self'",
+          "X-Content-Type-Options"
+        ],
+        "answer": 0,
+        "explanation": "MDN: default-src does not cover frame-ancestors, so a policy of default-src 'none' still allows framing."
+      },
+      {
+        "type": "choice",
+        "prompt": "Before the fix, why did the attack fail from the attacker's site but work from the wiki?",
+        "options": [
+          "Lax withheld the cookie cross-site",
+          "The wiki had a valid token",
+          "Firefox blocks all frames",
+          "The attacker page was slow"
+        ],
+        "answer": 0,
+        "explanation": "A SameSite=Lax cookie is not sent with a cross-site frame; the wiki is on the same site."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which request header value showed the share page being loaded in a frame?",
+        "accepted": [
+          "Sec-Fetch-Dest: iframe",
+          "iframe"
+        ],
+        "explanation": "The fixed portal still logs it, because the browser must fetch a page to read its headers."
+      }
+    ],
+    "Getting past CSRF defenses": [
+      {
+        "type": "choice",
+        "prompt": "Which gap worked from the attacker's site despite `SameSite=Lax`?",
+        "options": [
+          "The route accepted GET",
+          "The token was optional",
+          "Any issued token passed",
+          "The cookie was HttpOnly"
+        ],
+        "answer": 0,
+        "explanation": "Lax sends the cookie with a cross-site top-level navigation that uses a safe method such as GET."
+      },
+      {
+        "type": "choice",
+        "prompt": "jdoe's own token changed dana's email. What was wrong with the token check?",
+        "options": [
+          "It wasn't bound to the session",
+          "The token was too short",
+          "It compared case-insensitively",
+          "It ran after the change"
+        ],
+        "answer": 0,
+        "explanation": "The found portal accepted any token it had ever issued, to anyone."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does `Sec-Fetch-Site: same-site` say about a request?",
+        "options": [
+          "Another origin on the same site sent it",
+          "The page itself sent it",
+          "The user typed the address",
+          "It came from another site"
+        ],
+        "answer": 0,
+        "explanation": "same-origin is the page's own origin; same-site is another origin of the same site, such as another port."
+      },
+      {
+        "type": "fill",
+        "prompt": "What must a state-changing request carry, besides passing fetch metadata, in the fixed portal?",
+        "accepted": [
+          "a session-bound token",
+          "token",
+          "an anti-CSRF token"
+        ],
+        "explanation": "The token is an HMAC of the session ID, required on every POST."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: A check that compares the start of the URL": [
+      {
+        "type": "choice",
+        "prompt": "In `http://127.0.0.1:21143@localhost:21149/landing`, which host does the browser contact?",
+        "options": [
+          "localhost:21149",
+          "127.0.0.1:21143",
+          "Both, in turn",
+          "Neither: it fails"
+        ],
+        "answer": 0,
+        "explanation": "The text before @ is user information; the host follows the @."
+      },
+      {
+        "type": "self",
+        "prompt": "Would the fixed portal's check accept that value?",
+        "expected": "No: it has a scheme and a host, so the fixed check sends the user to /home.",
+        "explanation": "Parsing decides by parts, not by how the text begins."
+      }
+    ],
+    "Part 2: A detection rule from the log": [
+      {
+        "type": "choice",
+        "prompt": "Which forged request does the rule miss?",
+        "options": [
+          "The clickjacked share",
+          "The GET email change",
+          "The token-less POST",
+          "The POST with jdoe's token"
+        ],
+        "answer": 0,
+        "explanation": "The clickjacked POST was a real same-origin click; its trace is the GET of the share page with dest=iframe."
+      },
+      {
+        "type": "self",
+        "prompt": "Which log field would catch the clickjacking instead?",
+        "expected": "Sec-Fetch-Dest: the share page fetched with dest=iframe from another origin.",
+        "explanation": "Your wording will differ."
+      }
+    ],
+    "Part 3: Allowing your own origin": [
+      {
+        "type": "choice",
+        "prompt": "Why did `frame-ancestors 'self'` refuse the wiki on the same site?",
+        "options": [
+          "The wiki is a different origin",
+          "Firefox ignores the value self",
+          "The wiki sent no cookie",
+          "The header was malformed"
+        ],
+        "answer": 0,
+        "explanation": "'self' means the page's own scheme, host and port; another port is another origin."
+      }
+    ],
+    "Part 4: Which layer stopped what": [
+      {
+        "type": "self",
+        "prompt": "Does your table show that the firewall stopped none of the attacks that worked against the found portal?",
+        "expected": "Yes: rule 931130 at level 2 blocked only the full-URL redirect, which the found portal had already refused. The two redirects that worked, the clickjacked click and the forged email changes all passed.",
+        "explanation": "Compare with the model table in the answers."
+      }
+    ]
+  }
+}

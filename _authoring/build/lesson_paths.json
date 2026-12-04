@@ -195,6 +195,10 @@
     "current": "08_Lessons/C_Attack_and_defense_pairs/C-03_credential-dumping-from-lsass.html",
     "previous": []
   },
+  "cross-origin-reads-cors-jsonp-and-postmessage": {
+    "current": "08_Lessons/21_Web_and_API_security/21-15_cross-origin-reads-cors-jsonp-and-postmessage.html",
+    "previous": []
+  },
   "csrf-and-ssrf": {
     "current": "08_Lessons/21_Web_and_API_security/21-05_csrf-and-ssrf.html",
     "previous": []
@@ -621,6 +625,10 @@
   },
   "recon": {
     "current": "08_Lessons/22_Authorized_security_testing/22-02_recon.html",
+    "previous": []
+  },
+  "redirects-framing-and-csrf-bypasses": {
+    "current": "08_Lessons/21_Web_and_API_security/21-14_redirects-framing-and-csrf-bypasses.html",
     "previous": []
   },
   "regulations": {

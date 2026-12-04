@@ -1,0 +1,196 @@
+{
+  "lesson": "cross-origin-reads-cors-jsonp-and-postmessage",
+  "sections": {
+    "CORS allowlists that trust too much": [
+      {
+        "type": "choice",
+        "prompt": "The service allows any origin that starts with `http://127.0.0.1`. Which page read dana's record?",
+        "options": [
+          "The wiki on the same site",
+          "The attacker's localhost page",
+          "No page on any site",
+          "Only the dashboard"
+        ],
+        "answer": 0,
+        "explanation": "Its origin matched the prefix, and being same-site, its fetch carried dana's Lax cookie."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is `Access-Control-Allow-Origin: null` dangerous?",
+        "options": [
+          "Any page can get a null origin",
+          "It disables cookies for all",
+          "It allows every method",
+          "Browsers treat it as *"
+        ],
+        "answer": 0,
+        "explanation": "A sandboxed frame, a data: document or a file: document is sent with the origin null."
+      },
+      {
+        "type": "choice",
+        "prompt": "After the fix, the wiki's request still reached the service. What stopped the read?",
+        "options": [
+          "The browser, with no allow header",
+          "The service refused the request",
+          "The firewall blocked it",
+          "The cookie had expired"
+        ],
+        "answer": 0,
+        "explanation": "CORS decides who may read in a browser, not who may ask."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which response header should accompany an origin-specific Access-Control-Allow-Origin, so caches keep answers apart?",
+        "accepted": [
+          "Vary: Origin",
+          "Vary"
+        ],
+        "explanation": "MDN advises it whenever the allowed origin depends on the request."
+      }
+    ],
+    "JSONP and a filter that misses": [
+      {
+        "type": "choice",
+        "prompt": "How did the wiki read dana's record through the JSONP route without CORS?",
+        "options": [
+          "It loaded the route as a script",
+          "It sent a preflight request",
+          "It used a sandboxed frame",
+          "It read the server log"
+        ],
+        "answer": 0,
+        "explanation": "The same-origin policy does not stop running a script from another origin, and the script called the wiki's function."
+      },
+      {
+        "type": "choice",
+        "prompt": "What let the third search get past `script-src 'self'`?",
+        "options": [
+          "The script came from the service",
+          "The tag was in capitals",
+          "The policy had a typo",
+          "Firefox ignores CSP"
+        ],
+        "answer": 0,
+        "explanation": "'self' allows scripts from the page's own origin, and the JSONP route let the attacker write that script's text."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the uppercase `<SCRIPT>` get past the filter?",
+        "options": [
+          "HTML tag names ignore case",
+          "The filter ran after output",
+          "Uppercase tags are not HTML",
+          "The CSP allowed it"
+        ],
+        "answer": 0,
+        "explanation": "The filter removed only the exact text <script>."
+      },
+      {
+        "type": "fill",
+        "prompt": "What fixed help page function turned the markup into harmless text?",
+        "accepted": [
+          "html.escape",
+          "escape"
+        ],
+        "explanation": "Output encoding, as in Lesson 21.4."
+      }
+    ],
+    "postMessage and DOM-based XSS": [
+      {
+        "type": "choice",
+        "prompt": "What must a message listener check before using a message?",
+        "options": [
+          "The sender's exact origin",
+          "The message length",
+          "The page title",
+          "The cookie value"
+        ],
+        "answer": 0,
+        "explanation": "Any window that can reach yours can post to it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did ignoring messages containing `<script` do nothing for safety?",
+        "options": [
+          "innerHTML runs other markup",
+          "Messages are always encrypted",
+          "Scripts run only in frames",
+          "The check was server-side"
+        ],
+        "answer": 0,
+        "explanation": "innerHTML does not run script elements, and img onerror runs code without the word script."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which trace of the injected markup appeared in the service's log?",
+        "options": [
+          "A GET for /x from the widget",
+          "The message text",
+          "A POST from the attacker",
+          "A blocked CORS request"
+        ],
+        "answer": 0,
+        "explanation": "The injected img src=x asked the service for /x; the message itself never reached the server."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which property should the widget use to show a message as plain text?",
+        "accepted": [
+          "textContent",
+          "Node.textContent"
+        ],
+        "explanation": "It is never parsed as HTML."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: What the prefix would also trust": [
+      {
+        "type": "choice",
+        "prompt": "Why did the found service allow `http://127.0.0.1.attacker.example`?",
+        "options": [
+          "Its text starts with http://127.0.0.1",
+          "It resolves to 127.0.0.1",
+          "Its port matched",
+          "It sent a cookie"
+        ],
+        "answer": 0,
+        "explanation": "A prefix test reads text, and that host is in a domain an attacker can register."
+      },
+      {
+        "type": "self",
+        "prompt": "What did the fixed service send for the two origins it refused?",
+        "expected": "No Access-Control-Allow-Origin header at all, so a browser would withhold the answer.",
+        "explanation": "Exact matching names one origin and nothing else."
+      }
+    ],
+    "Part 2: An alert on the CORS decisions": [
+      {
+        "type": "self",
+        "prompt": "Which two answers did the check list, and what does each tell you to change?",
+        "expected": "The wiki reading record 7 and the null origin reading the inventory. Both call for an exact allowlist; the second also says the inventory needs its own sign-in.",
+        "explanation": "Your wording will differ."
+      }
+    ],
+    "Part 3: Which layer stopped what": [
+      {
+        "type": "choice",
+        "prompt": "Which of the lesson's attacks did the firewall block?",
+        "options": [
+          "The help page searches",
+          "The CORS reads",
+          "The JSONP page",
+          "The postMessage attack"
+        ],
+        "answer": 0,
+        "explanation": "Markup in a parameter matched its XSS rules; the rest looked ordinary or never crossed the network."
+      },
+      {
+        "type": "self",
+        "prompt": "Does your table name the fix in the code for each row?",
+        "expected": "Exact allowlist (CORS and null), removed route (JSONP), encoding and removed route (help search), origin check and textContent (postMessage).",
+        "explanation": "Compare with the model table in the answers."
+      }
+    ]
+  }
+}

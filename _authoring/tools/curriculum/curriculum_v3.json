@@ -2608,6 +2608,41 @@
      ],
      "number": "21.13",
      "file_id": "21-13"
+    },
+    {
+     "slug": "redirects-framing-and-csrf-bypasses",
+     "title": "Redirects, framing and CSRF bypasses",
+     "cards": [],
+     "new": [
+      "Open redirects and the checks that miss",
+      "Clickjacking and framing defenses",
+      "Getting past CSRF defenses"
+     ],
+     "uses": [
+      "browser-security",
+      "csrf-and-ssrf",
+      "web-hardening"
+     ],
+     "number": "21.14",
+     "file_id": "21-14"
+    },
+    {
+     "slug": "cross-origin-reads-cors-jsonp-and-postmessage",
+     "title": "Cross-origin reads: CORS, JSONP and postMessage",
+     "cards": [],
+     "new": [
+      "CORS allowlists that trust too much",
+      "JSONP and a filter that misses",
+      "postMessage and DOM-based XSS"
+     ],
+     "uses": [
+      "browser-security",
+      "xss",
+      "web-hardening",
+      "redirects-framing-and-csrf-bypasses"
+     ],
+     "number": "21.15",
+     "file_id": "21-15"
     }
    ]
   },

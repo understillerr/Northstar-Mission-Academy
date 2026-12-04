@@ -310,6 +310,12 @@ MISSIONS = [
    L('SQL injection in depth', [], ['Reading data with UNION and errors', 'Blind injection by answers and by time', 'Second-order injection and what the defender sees'], ['06.05', '16.09', '16.11']),
    L('sqlmap and NoSQL injection', [], ['Automated testing with sqlmap', 'Operator injection in a document database', 'Blind NoSQL extraction and what the firewall sees'], ['06.05', '16.09', '16.12']),
   ]),
+  # Phase 6 step 6-5 (P6-17, December 3, 2026, chat P6-S18): split in two at Owner's choice, both last in Module 21,
+  # in a topic of their own after Server-side injection, so nothing is renumbered.
+  ('Browser-side and cross-origin flaws', [
+   L('Redirects, framing and CSRF bypasses', [], ['Open redirects and the checks that miss', 'Clickjacking and framing defenses', 'Getting past CSRF defenses'], ['16.01', '16.05', '16.09']),
+   L('Cross-origin reads: CORS, JSONP and postMessage', [], ['CORS allowlists that trust too much', 'JSONP and a filter that misses', 'postMessage and DOM-based XSS'], ['16.01', '16.04', '16.09', '16.14']),
+  ]),
  ]),
  ('17', 'Authorized security testing', [
   ('Testing methodology', [

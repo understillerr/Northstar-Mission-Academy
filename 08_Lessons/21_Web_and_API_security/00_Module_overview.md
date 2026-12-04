@@ -17,6 +17,8 @@ Part: Building and testing securely · Level: Intermediate
 11. [Lesson 21.11: File inclusion, command and code injection](21-11_inclusion-and-code-injection.md)
 12. [Lesson 21.12: SQL injection in depth](21-12_sql-injection-in-depth.md)
 13. [Lesson 21.13: sqlmap and NoSQL injection](21-13_sqlmap-and-nosql-injection.md)
+14. [Lesson 21.14: Redirects, framing and CSRF bypasses](21-14_redirects-framing-and-csrf-bypasses.md)
+15. [Lesson 21.15: Cross-origin reads: CORS, JSONP and postMessage](21-15_cross-origin-reads-cors-jsonp-and-postmessage.md)
 
 ## Mission 21
 

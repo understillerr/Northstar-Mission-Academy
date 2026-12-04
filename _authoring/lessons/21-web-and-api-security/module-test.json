@@ -351,6 +351,58 @@
       "answer": 0,
       "explanation": "An object with a query operator changes the logic of the query; the fix is to require strings.",
       "lesson": "sqlmap-and-nosql-injection"
+    },
+    {
+      "type": "choice",
+      "prompt": "A sign-in link accepts `next` values that start with `/`. What does `//other.example/x` do?",
+      "options": [
+        "Sends the user to other.example",
+        "Stays on the same site",
+        "Causes a server error",
+        "Logs the user out"
+      ],
+      "answer": 0,
+      "explanation": "A leading // makes it a scheme-relative URL to another host.",
+      "lesson": "redirects-framing-and-csrf-bypasses"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which control stops clickjacking itself, rather than limiting its effect?",
+      "options": [
+        "CSP frame-ancestors 'none'",
+        "An anti-CSRF token",
+        "SameSite=Lax cookies",
+        "A web application firewall"
+      ],
+      "answer": 0,
+      "explanation": "Only a framing header stops another page from showing yours in a frame.",
+      "lesson": "redirects-framing-and-csrf-bypasses"
+    },
+    {
+      "type": "choice",
+      "prompt": "An API allows any origin whose text starts with its own host. What is the flaw?",
+      "options": [
+        "It trusts origins nobody listed",
+        "It blocks the real dashboard",
+        "It disables cookies",
+        "It breaks preflight requests"
+      ],
+      "answer": 0,
+      "explanation": "Prefix, suffix and substring tests match more than intended; compare the whole origin with an exact list.",
+      "lesson": "cross-origin-reads-cors-jsonp-and-postmessage"
+    },
+    {
+      "type": "choice",
+      "prompt": "A widget writes each `postMessage` into the page with `innerHTML` and never checks the sender. What is this?",
+      "options": [
+        "DOM-based XSS",
+        "Server-side request forgery",
+        "An open redirect",
+        "SQL injection"
+      ],
+      "answer": 0,
+      "explanation": "The attacker's input reaches a dangerous sink in the page's own script without the server sending it.",
+      "lesson": "cross-origin-reads-cors-jsonp-and-postmessage"
     }
   ]
 }
