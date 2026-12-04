@@ -21,6 +21,8 @@ Part: Building and testing securely · Level: Intermediate
 15. [Lesson 21.15: Cross-origin reads: CORS, JSONP and postMessage](21-15_cross-origin-reads-cors-jsonp-and-postmessage.md)
 16. [Lesson 21.16: OAuth flaws and subdomain takeover](21-16_oauth-flaws-and-subdomain-takeover.md)
 17. [Lesson 21.17: SAML and JWT signature flaws](21-17_saml-and-jwt-signature-flaws.md)
+18. [Lesson 21.18: Recon from public sources and exposed files](21-18_recon-from-public-sources-and-exposed-files.md)
+19. [Lesson 21.19: Content discovery and fuzzing](21-19_content-discovery-and-fuzzing.md)
 
 ## Mission 21
 

@@ -1,0 +1,214 @@
+{
+  "lesson": "recon-from-public-sources-and-exposed-files",
+  "sections": {
+    "Passive recon from public sources": [
+      {
+        "type": "choice",
+        "prompt": "Which of these is passive reconnaissance?",
+        "options": [
+          "Reading CT logs for the domain",
+          "Fetching the site's robots.txt",
+          "Guessing paths on the site",
+          "Scanning its open ports"
+        ],
+        "answer": 0,
+        "explanation": "CT logs are a third-party source; the other three send requests to the target."
+      },
+      {
+        "type": "choice",
+        "prompt": "A `site:` search returns no `dev.` hosts. What does that prove?",
+        "options": [
+          "Nothing about whether they exist",
+          "No dev hosts exist",
+          "The hosts are firewalled",
+          "The domain blocks crawlers"
+        ],
+        "answer": 0,
+        "explanation": "Google says site: doesn't necessarily return every URL under a prefix."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does MITRE say passive recon is hard to detect?",
+        "options": [
+          "It happens outside the target's visibility",
+          "It is always encrypted",
+          "It uses the target's own logs",
+          "It is too slow to notice"
+        ],
+        "answer": 0,
+        "explanation": "The defense is reducing what you publish, not detection."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which public, append-only logs list every publicly trusted TLS certificate, and with it every host name in one?",
+        "accepted": [
+          "Certificate Transparency",
+          "CT logs",
+          "Certificate Transparency logs"
+        ],
+        "explanation": "RFC 6962; Intruder started its search from stored CT data."
+      }
+    ],
+    "Fingerprinting a web stack": [
+      {
+        "type": "choice",
+        "prompt": "Which response header did the found site use to name both its product and Python's version?",
+        "options": [
+          "Server",
+          "X-Powered-By",
+          "Set-Cookie",
+          "Content-Type"
+        ],
+        "answer": 0,
+        "explanation": "X-Powered-By named the product only."
+      },
+      {
+        "type": "choice",
+        "prompt": "The fixed site hides its headers. What else can still identify a server, per WSTG-INFO-02?",
+        "options": [
+          "Its default error pages",
+          "Its TLS certificate dates",
+          "The client's user agent",
+          "The page's font choices"
+        ],
+        "answer": 0,
+        "explanation": "Malformed requests or unusual methods often get the framework's stock error page."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which RFC says robots.txt rules are not a form of access authorization?",
+        "accepted": [
+          "RFC 9309",
+          "9309"
+        ],
+        "explanation": "It also warns that listing paths makes them discoverable."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does hiding the version number achieve?",
+        "options": [
+          "It stops the cheapest banner matching",
+          "It fixes the vulnerable version",
+          "It blocks every scanner",
+          "It encrypts the headers"
+        ],
+        "answer": 0,
+        "explanation": "Patching still comes first."
+      }
+    ],
+    "Exposed .git and leftover files": [
+      {
+        "type": "choice",
+        "prompt": "Why can a served `.git` folder be downloaded without a directory listing?",
+        "options": [
+          "Object file names are their IDs",
+          "Git serves a listing itself",
+          "The index lists every URL",
+          "Browsers guess the paths"
+        ],
+        "answer": 0,
+        "explanation": "From HEAD, each commit and tree names the IDs, and so the URLs, of what it points to."
+      },
+      {
+        "type": "choice",
+        "prompt": "The team removed `settings.env` in a later commit. What must happen to its password now?",
+        "options": [
+          "Rotate it",
+          "Nothing, it was deleted",
+          "Add it to .gitignore again",
+          "Rename the file"
+        ],
+        "answer": 0,
+        "explanation": "It stays in history, and the served .git folder handed over that history."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which CWE number is Exposure of Version-Control Repository to an Unauthorized Control Sphere?",
+        "accepted": [
+          "CWE-527",
+          "527"
+        ],
+        "explanation": "MITRE's mitigation is removing repositories from the production server."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which deploy step left the `.git` folder out of the fixed release?",
+        "options": [
+          "git archive of the last commit",
+          "git clone into the root",
+          "Copying the whole folder",
+          "Running git gc first"
+        ],
+        "answer": 0,
+        "explanation": "git archive writes the committed tree only: no .git folder and no untracked leftovers."
+      }
+    ],
+    "A recon script with a dated report": [
+      {
+        "type": "choice",
+        "prompt": "Why does `recon.sh` write each run to a folder named by host and time?",
+        "options": [
+          "So runs can be compared",
+          "So reports are encrypted",
+          "So the target can't see it",
+          "So it runs faster"
+        ],
+        "answer": 0,
+        "explanation": "No run overwrites another, and diff between two reports shows what changed."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does sending its own user agent give the target's defenders?",
+        "options": [
+          "A way to tell the test apart",
+          "A way to block all scans",
+          "The tester's password",
+          "Nothing at all"
+        ],
+        "answer": 0,
+        "explanation": "They can confirm which requests were the authorized assessment."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which Bash builtin does `recon.sh` use to read its -u, -o and -d options?",
+        "accepted": [
+          "getopts",
+          "the getopts builtin"
+        ],
+        "explanation": "Lesson 8.2 taught it; the script refuses to run without -u."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: What the log shows": [
+      {
+        "type": "self",
+        "prompt": "If the Python client in the log were an attacker, what would they change first, and what would still give them away?",
+        "expected": "The user agent; the burst of /.git/ requests from one address in a second or two would still show.",
+        "explanation": "Volume and paths are harder to disguise than a header."
+      }
+    ],
+    "Part 2: A new leftover, caught by the next report": [
+      {
+        "type": "choice",
+        "prompt": "What would the same pass show for `/index.html.bak` against the fixed site?",
+        "options": [
+          "404, backup names are refused",
+          "200, the file is served",
+          "403, it needs a login",
+          "500, the file is broken"
+        ],
+        "answer": 0,
+        "explanation": "The fixed server refuses backup names even if one lands in the release."
+      }
+    ],
+    "Part 3: A check before deploying": [
+      {
+        "type": "self",
+        "prompt": "Should a deploy check fail on `.gitignore` in the release, and what should the server do either way?",
+        "expected": "Either is fine if deliberate; the server should refuse dot files either way.",
+        "explanation": "Two layers: the deploy and the server rule."
+      }
+    ]
+  }
+}

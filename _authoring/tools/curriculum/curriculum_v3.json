@@ -2680,6 +2680,44 @@
      ],
      "number": "21.17",
      "file_id": "21-17"
+    },
+    {
+     "slug": "recon-from-public-sources-and-exposed-files",
+     "title": "Recon from public sources and exposed files",
+     "cards": [],
+     "new": [
+      "Passive recon from public sources",
+      "Fingerprinting a web stack",
+      "Exposed .git and leftover files",
+      "A recon script with a dated report"
+     ],
+     "uses": [
+      "pki",
+      "service-identification",
+      "secrets-in-code",
+      "bash-scripting"
+     ],
+     "number": "21.18",
+     "file_id": "21-18"
+    },
+    {
+     "slug": "content-discovery-and-fuzzing",
+     "title": "Content discovery and fuzzing",
+     "cards": [],
+     "new": [
+      "Content discovery with ffuf",
+      "Virtual hosts, API versions and parameters",
+      "Login guessing, lockout and rate limits",
+      "Proxy extensions and what the firewall sees"
+     ],
+     "uses": [
+      "intercepting-proxy",
+      "credential-attacks",
+      "web-hardening",
+      "recon-from-public-sources-and-exposed-files"
+     ],
+     "number": "21.19",
+     "file_id": "21-19"
     }
    ]
   },

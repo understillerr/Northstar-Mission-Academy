@@ -797,4 +797,4 @@ Previous: [OAuth flaws and subdomain takeover](21-16_oauth-flaws-and-subdomain-t
 
 [Module 21 overview](00_Module_overview.md)
 
-Next: [Mission 21](99_Mission.md)
+Next: [Recon from public sources and exposed files](21-18_recon-from-public-sources-and-exposed-files.md) (Lesson 21.18)

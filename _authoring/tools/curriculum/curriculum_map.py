@@ -322,6 +322,12 @@ MISSIONS = [
    L('OAuth flaws and subdomain takeover', [], ['Stealing the code through a loose redirect check', 'Codes in the wrong session, state and PKCE', 'Subdomain takeover and watching for it'], ['08.05', '16.14', '15.07', '07.04', '16.09']),
    L('SAML and JWT signature flaws', [], ['SAML signatures the service provider misreads', 'Algorithm confusion', 'Untrusted key headers, kid and jku'], ['08.05', '08.06', '16.10', '16.09']),
   ]),
+  # Phase 6 step 6-5 (P6-19, December 4, 2026, chat P6-S20): split in two at Owner's choice, both last in Module 21,
+  # in a topic of their own after Login and token flaws, so nothing is renumbered.
+  ('Recon and fuzzing', [
+   L('Recon from public sources and exposed files', [], ['Passive recon from public sources', 'Fingerprinting a web stack', 'Exposed .git and leftover files', 'A recon script with a dated report'], ['07.04', '04.14', '15.05', '06.02']),
+   L('Content discovery and fuzzing', [], ['Content discovery with ffuf', 'Virtual hosts, API versions and parameters', 'Login guessing, lockout and rate limits', 'Proxy extensions and what the firewall sees'], ['16.02', '09.02', '16.09', '16.18']),
+  ]),
  ]),
  ('17', 'Authorized security testing', [
   ('Testing methodology', [

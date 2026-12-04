@@ -179,6 +179,10 @@
     "current": "08_Lessons/16_Incident_response/16-03_containment.html",
     "previous": []
   },
+  "content-discovery-and-fuzzing": {
+    "current": "08_Lessons/21_Web_and_API_security/21-19_content-discovery-and-fuzzing.html",
+    "previous": []
+  },
   "continuous-learning": {
     "current": "08_Lessons/28_Professional_practice_and_portfolio/28-02_continuous-learning.html",
     "previous": []
@@ -629,6 +633,10 @@
   },
   "recon": {
     "current": "08_Lessons/22_Authorized_security_testing/22-02_recon.html",
+    "previous": []
+  },
+  "recon-from-public-sources-and-exposed-files": {
+    "current": "08_Lessons/21_Web_and_API_security/21-18_recon-from-public-sources-and-exposed-files.html",
     "previous": []
   },
   "redirects-framing-and-csrf-bypasses": {

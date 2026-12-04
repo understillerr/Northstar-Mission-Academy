@@ -455,6 +455,58 @@
       "answer": 0,
       "explanation": "Algorithm confusion: the public key acts as the HMAC secret.",
       "lesson": "saml-and-jwt-signature-flaws"
+    },
+    {
+      "type": "choice",
+      "prompt": "A tester reads Certificate Transparency logs for a client's domain. What kind of reconnaissance is this?",
+      "options": [
+        "Passive",
+        "Active",
+        "Credentialed",
+        "Internal"
+      ],
+      "answer": 0,
+      "explanation": "Nothing is sent to the client's systems.",
+      "lesson": "recon-from-public-sources-and-exposed-files"
+    },
+    {
+      "type": "choice",
+      "prompt": "A web server serves the site's `.git` folder. A secret was removed in a later commit. What is exposed?",
+      "options": [
+        "The secret, from history",
+        "Only the latest files",
+        "Nothing, it was removed",
+        "Only the commit messages"
+      ],
+      "answer": 0,
+      "explanation": "Anyone can rebuild the history from HEAD; rotate the secret.",
+      "lesson": "recon-from-public-sources-and-exposed-files"
+    },
+    {
+      "type": "choice",
+      "prompt": "An app answers every unknown path with 200 \"page not found\". What is this, and what does it do to a fuzzer?",
+      "options": [
+        "A soft 404; every guess looks like a hit",
+        "A redirect; guesses are followed",
+        "A rate limit; guesses are slowed",
+        "A lockout; guesses are refused"
+      ],
+      "answer": 0,
+      "explanation": "Filter by size or calibrate, and make your own apps return real 404s.",
+      "lesson": "content-discovery-and-fuzzing"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which control does OWASP tie to the account, not the source address, so rotating addresses doesn't evade it?",
+      "options": [
+        "The failed-login counter",
+        "The TLS certificate",
+        "The session cookie",
+        "The CORS allowlist"
+      ],
+      "answer": 0,
+      "explanation": "Lockout counts failures per account, with care that it can't lock out others at will.",
+      "lesson": "content-discovery-and-fuzzing"
     }
   ]
 }

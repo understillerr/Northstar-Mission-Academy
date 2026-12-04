@@ -807,6 +807,13 @@
    "source": "pypi"
   },
   {
+   "via": "apt",
+   "name": "ffuf",
+   "first": "content-discovery-and-fuzzing",
+   "module": "21",
+   "source": "ubuntu"
+  },
+  {
    "via": "pip",
    "name": "boto3",
    "first": "cloud-iam",

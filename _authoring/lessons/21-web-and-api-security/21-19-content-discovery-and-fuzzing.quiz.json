@@ -1,0 +1,216 @@
+{
+  "lesson": "content-discovery-and-fuzzing",
+  "sections": {
+    "Content discovery with ffuf": [
+      {
+        "type": "choice",
+        "prompt": "Why did ffuf's first pass report almost every name as a hit?",
+        "options": [
+          "The shop sent soft 404s",
+          "The rate limit was off",
+          "The wordlist had duplicates",
+          "ffuf followed redirects"
+        ],
+        "answer": 0,
+        "explanation": "Every unknown path got the same 200 \"page not found\" page, which the default matchers keep."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does ffuf's `-ac` do?",
+        "options": [
+          "Calibrates filters from random names",
+          "Adds common file extensions",
+          "Caps requests per second",
+          "Follows every redirect"
+        ],
+        "answer": 0,
+        "explanation": "It requests a few random names first and filters what their answers share."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which ffuf option caps requests per second (its default, 0, means no limit)?",
+        "accepted": [
+          "-rate",
+          "rate"
+        ],
+        "explanation": "Set it, and -t for threads, on every run."
+      },
+      {
+        "type": "choice",
+        "prompt": "What made the fixed shop's log a clean signal of the scan?",
+        "options": [
+          "A burst of real 404s",
+          "Encrypted log lines",
+          "A login lockout",
+          "A WAF block page"
+        ],
+        "answer": 0,
+        "explanation": "With honest status codes, one client and many 404s stands out."
+      }
+    ],
+    "Virtual hosts, API versions and parameters": [
+      {
+        "type": "choice",
+        "prompt": "How did the host name fuzz find `dev` without a DNS record?",
+        "options": [
+          "It set the Host header",
+          "It read the zone file",
+          "It queried CT logs",
+          "It guessed IP addresses"
+        ],
+        "answer": 0,
+        "explanation": "The server picks the site from the Host header."
+      },
+      {
+        "type": "choice",
+        "prompt": "The API index listed only v1, but v2 answered. What is v2?",
+        "options": [
+          "A shadow API",
+          "A soft 404",
+          "A dangling record",
+          "A rate limit"
+        ],
+        "answer": 0,
+        "explanation": "An endpoint nobody documents or monitors; add it to the inventory or retire it."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which parameter name made the orders endpoint add its SQL query to the answer?",
+        "accepted": [
+          "debug",
+          "debug=1"
+        ],
+        "explanation": "Remove debug switches from production builds instead of hiding them."
+      }
+    ],
+    "Login guessing, lockout and rate limits": [
+      {
+        "type": "choice",
+        "prompt": "Which Intruder attack type tries every combination of two payload lists?",
+        "options": [
+          "Cluster bomb",
+          "Pitchfork",
+          "Sniper",
+          "Battering ram"
+        ],
+        "answer": 0,
+        "explanation": "It sends the product of the list sizes."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which Intruder attack type pairs the first entries, then the second, like leaked credential pairs?",
+        "options": [
+          "Pitchfork",
+          "Cluster bomb",
+          "Sniper",
+          "Battering ram"
+        ],
+        "answer": 0,
+        "explanation": "It sends as many requests as the shortest list."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did comparing \"No such user\" with \"Wrong password\" give an attacker?",
+        "options": [
+          "Which user names exist",
+          "The password hashes",
+          "The rate limit value",
+          "The session cookie"
+        ],
+        "answer": 0,
+        "explanation": "Different failure answers enumerate users; answer every failure the same way."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which CWE number is Improper Restriction of Excessive Authentication Attempts?",
+        "accepted": [
+          "CWE-307",
+          "307"
+        ],
+        "explanation": "Its mitigations include delays and temporary account lockout."
+      }
+    ],
+    "Proxy extensions and what the firewall sees": [
+      {
+        "type": "choice",
+        "prompt": "Which API do new Burp extensions use, according to PortSwigger?",
+        "options": [
+          "Montoya",
+          "Extender",
+          "Selenium",
+          "Jython"
+        ],
+        "answer": 0,
+        "explanation": "The legacy Extender API, needed for Jython, is no longer actively maintained."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the site-built wordlist find `/clearance/` when the general one didn't?",
+        "options": [
+          "The site's own text named it",
+          "It had more entries",
+          "It used extensions",
+          "It skipped calibration"
+        ],
+        "answer": 0,
+        "explanation": "Lists built from the target find the names only it uses."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the firewall pass the same scan with a browser's user agent?",
+        "options": [
+          "Its rule matched only the user agent",
+          "Browsers are always allowed",
+          "The rate was lower",
+          "The paths were encoded"
+        ],
+        "answer": 0,
+        "explanation": "The attacker picks the user agent, so the scanner rule is weak on its own."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Pitchfork, the credential stuffing shape": [
+      {
+        "type": "choice",
+        "prompt": "With two files of three lines each, how many requests would cluster bomb send?",
+        "options": [
+          "Nine",
+          "Three",
+          "Six",
+          "Twelve"
+        ],
+        "answer": 0,
+        "explanation": "Every combination: three times three."
+      },
+      {
+        "type": "self",
+        "prompt": "Which defense stops a reused password even when it is correct?",
+        "expected": "Multi-factor authentication.",
+        "explanation": "Checking new passwords against breached lists helps too."
+      }
+    ],
+    "Part 2: An alert on the login log": [
+      {
+        "type": "self",
+        "prompt": "What would a per-address attempt count miss?",
+        "expected": "A slow attack spread over many addresses; count failures per account and site-wide too.",
+        "explanation": "Password spraying is built to stay under per-address limits."
+      }
+    ],
+    "Part 3: Rate and duration": [
+      {
+        "type": "choice",
+        "prompt": "How long would 20,000 names take at 10 requests a second?",
+        "options": [
+          "About 33 minutes",
+          "About 3 minutes",
+          "About 5 hours",
+          "About 20 seconds"
+        ],
+        "answer": 0,
+        "explanation": "20,000 divided by 10 is 2,000 seconds."
+      }
+    ]
+  }
+}
