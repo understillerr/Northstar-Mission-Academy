@@ -13,9 +13,9 @@
   "04_Lab_Toolkit/README.md": "e106df0698b29ffeb4aad1b210ea5db145a7669abe2e257e56172fdc8bc92f65",
   "05_Reference_Library/03_Curated_Sources.md": "e5cc6cdb6a9fec0f98693301ca65c7eae46e8a604d7c86b0135d39e04fc3b17a",
   "05_Reference_Library/06_Downloads_and_Templates.md": "bb4a5d3f7f23c0884072b7dcfe8b7c33f06334824736fcc69f337fd1bea93198",
-  "07_App/academy-data.js": "df9eae71b6793e7eb187755900f3e2e26590926efd3b12f9875856aacd9263e9",
+  "07_App/academy-data.js": "d57e7ed24090e7c69a1dd24914bab1066cdd328e8d00d3fdc8d59a87b972ef53",
   "07_App/assets/northstar.ico": "beb843fdf84a68e00f0cf6cb4d85c53d2ad976b0c5457ecdcf45a75673583a42",
-  "07_App/Verification/Content_Source_Hashes.json": "f097dc24a95b3064552db5e3e9f29dbee905e05af368d708cac21e6e33e84fb9",
+  "07_App/Verification/Content_Source_Hashes.json": "a6ea16c443d9826c6a072780c7fb87e66739b75a1cdfc322d175e7a0d40bf0dc",
   "05_Reference_Library/Lab_Setup/00_Shared_Setup.md": "8d9fa4576a88b45ae2f1f2d0c043666bf782aa973be1bbe7b5eb74d64836e1d0",
   "05_Reference_Library/Lab_Setup/01_vmware.md": "fe6c975a7026c02ad83a8e9e73bab6fa310ac1d382090ede40b6aedfad6ad5d5",
   "05_Reference_Library/Lab_Setup/02_virtualbox.md": "291a2ef8f06f81c6393eed83ac85f9364c74febd35d627d64b586f3f2578f1f6",
@@ -355,7 +355,7 @@
   "08_Lessons/26_Malware_analysis/26-07_report-to-detection.md": "e90b110357d9785dfb8dbd560e1d1a1a8528a688adb8be6b0f0faeb36f51b7a2",
   "08_Lessons/27_Governance_risk_and_compliance/27-07_defense-compliance.md": "af8e247010c9a71ad99098602c280f177ca46e8eb8ec99d9e9b62a9224c51cc5",
   "08_Lessons/B_Specialist_environments/B-06_fab-security.md": "45f45b61ccbf78d00c9a809129edccb3c2038a54374cfd4810cc25596d5a6769",
-  "07_App/course-v3.js": "4c913acf005ed5a9b06fe803ca6590bbeaa3f8db7cb59dec70c728cebe88f985",
+  "07_App/course-v3.js": "9d982258a227252ec22f745fa147656425d42243d60b0081f81e7974134dacce",
   "07_App/app.js": "d538d985339e061a28bdbf27a90411a99ac251276c1737b4b0d9f50240b20091",
   "07_App/app.css": "a7ef4219fd1fcde7ee10302042a1c1927de0b1c52244e853fde848df586350f1",
   "06_My_Work/01_Security_orientation/00_HAND_IN_HERE.txt": "ac1f76e3b83b087a1a122e89263cb72e747edc34d6a55c381176c0e0e6e13e85",
@@ -637,5 +637,6 @@
   "08_Lessons/26_Malware_analysis/26-11_anti-analysis-shellcode-and-the-kernel.md": "368c2b71e935c686ecd9606bd4fb3d2c9b476f89d257a998ef2614cacc83645a",
   "08_Lessons/26_Malware_analysis/26-12_network-signatures-from-malware-findings.md": "9a6330f9ed7c3955f9925b204e9485cf0430e4e0c192e3015c39a670f85a1287",
   "08_Lessons/14_Logging_SIEM_and_security_operations/14-09_how-an-edr-sees-windows.md": "4bca46a809e80346dbcbf0c36373c091e0445322a4bcdbc63a5e4833083c0555",
-  "08_Lessons/14_Logging_SIEM_and_security_operations/14-10_protecting-the-sensor.md": "34f5fac139aaca7f35e6710499409a6042c3198e3f0f6c08d9fc8f1361be99d7"
+  "08_Lessons/14_Logging_SIEM_and_security_operations/14-10_protecting-the-sensor.md": "34f5fac139aaca7f35e6710499409a6042c3198e3f0f6c08d9fc8f1361be99d7",
+  "05_Reference_Library/Lab_Setup/63_metasploitable.md": "563a93e3e35128abb8450cc3c583745c225149198f4e6c87b2f0d497d9bfbce2"
 }

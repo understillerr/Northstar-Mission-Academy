@@ -1931,6 +1931,18 @@
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "metasploitable",
+   "name": "Metasploitable 2 (vulnerable target VM)",
+   "where": "guest",
+   "url": "https://www.rapid7.com/products/metasploit/metasploitable/",
+   "setup": "https://docs.rapid7.com/metasploit/metasploitable-2/",
+   "limits": "Free download from Rapid7. Deliberately vulnerable: run it only on an internal VirtualBox network shared with your Kali VM, never on a NAT, bridged or host-only adapter.",
+   "doc": "05_Reference_Library/Lab_Setup/63_metasploitable.html",
+   "first": "",
+   "match": "",
+   "use": "Optional for now: no lesson requires it yet. It is the target for the Metasploit hands-on lessons being added to Module 22."
   }
  ]
 }

@@ -380,5 +380,6 @@
   "08_Lessons/26_Malware_analysis/26-11_anti-analysis-shellcode-and-the-kernel.html": "f9805d37cc9cfcaba32ca9cdbea18916e3735479f614d8dd8bbbb6f0ff8137a8",
   "08_Lessons/26_Malware_analysis/26-12_network-signatures-from-malware-findings.html": "5a2d6c3a1cd1e3d7c9bdabb3d326636947143d7c899743e895bb31747768f93b",
   "08_Lessons/14_Logging_SIEM_and_security_operations/14-09_how-an-edr-sees-windows.html": "455440fd21956390d29b4a080871a4a5c9f5f42075930ab2a05e130d74e2a680",
-  "08_Lessons/14_Logging_SIEM_and_security_operations/14-10_protecting-the-sensor.html": "4da3399da3ffdf0a94d56d96abf29a810ef59e99872d2efe0e2fdea0c4a8f1ad"
+  "08_Lessons/14_Logging_SIEM_and_security_operations/14-10_protecting-the-sensor.html": "4da3399da3ffdf0a94d56d96abf29a810ef59e99872d2efe0e2fdea0c4a8f1ad",
+  "05_Reference_Library/Lab_Setup/63_metasploitable.html": "563a93e3e35128abb8450cc3c583745c225149198f4e6c87b2f0d497d9bfbce2"
 }
