@@ -3266,6 +3266,23 @@
      ],
      "number": "26.11",
      "file_id": "26-11"
+    },
+    {
+     "slug": "network-signatures-from-malware-findings",
+     "title": "Network signatures from malware findings",
+     "cards": [],
+     "new": [
+      "What findings give a sensor",
+      "From indicator rules to content rules"
+     ],
+     "uses": [
+      "report-to-detection",
+      "reading-compiled-code-in-ghidra",
+      "ids-ips",
+      "packet-capture"
+     ],
+     "number": "26.12",
+     "file_id": "26-12"
     }
    ]
   },

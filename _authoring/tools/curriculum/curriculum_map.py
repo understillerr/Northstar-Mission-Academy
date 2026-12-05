@@ -402,6 +402,12 @@ MISSIONS = [
    L('Reading compiled code in Ghidra', [], ['C constructs in compiled code', 'C++ objects and virtual functions', '32-bit code and WOW64', 'Decoding XOR and RC4'], ['21.04', '21.06', '21.02', '07.01']),
    L('Anti-analysis, shellcode and the kernel', [], ['Injection internals', 'Anti-disassembly and anti-VM checks', 'Shellcode analysis', 'Kernel debugging and rootkits'], ['21.10', '21.03', '21.09', '12.11', '02.04']),
   ]),
+  # Phase 6 step 6-6 (P6-25, December 5, 2026, chat P6-S28): network signatures from malware findings, its own lesson
+  # by Owner's card (26.7 would have passed the 6,000-word cap), last in Module 26 in a topic of its own, so nothing is
+  # renumbered.
+  ('Network detection from analysis', [
+   L('Network signatures from malware findings', [], ['What findings give a sensor', 'From indicator rules to content rules'], ['21.07', '21.10', '04.21', '04.06']),
+  ]),
  ]),
  ('22', 'Governance, risk and compliance', [
   ('Managing risk', [

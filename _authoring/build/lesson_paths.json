@@ -541,6 +541,10 @@
     "current": "08_Lessons/04_How_data_moves/04-01_network-layers.html",
     "previous": []
   },
+  "network-signatures-from-malware-findings": {
+    "current": "08_Lessons/26_Malware_analysis/26-12_network-signatures-from-malware-findings.html",
+    "previous": []
+  },
   "oauth-flaws-and-subdomain-takeover": {
     "current": "08_Lessons/21_Web_and_API_security/21-16_oauth-flaws-and-subdomain-takeover.html",
     "previous": []
