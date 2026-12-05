@@ -3209,6 +3209,24 @@
      ],
      "number": "26.8",
      "file_id": "26-08"
+    },
+    {
+     "slug": "debugging-and-unpacking-on-windows",
+     "title": "Debugging and unpacking on Windows",
+     "cards": [],
+     "new": [
+      "Breakpoints and stepping in x64dbg",
+      "Seeing and bypassing anti-debugging checks",
+      "Unpacking UPX by hand"
+     ],
+     "uses": [
+      "dynamic-analysis-on-windows",
+      "reverse-engineering-tools",
+      "pe-and-elf",
+      "processes-and-memory"
+     ],
+     "number": "26.9",
+     "file_id": "26-09"
     }
    ]
   },

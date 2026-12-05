@@ -103,12 +103,12 @@
   "08_Lessons/23_Cloud_security/00_Module_overview.html": "0dc0010a501ca5aceaac4a712cd224a8e79370381c7780c15136fe3e08268df2",
   "08_Lessons/24_Containers_and_Kubernetes/00_Module_overview.html": "4a1963723f4ba9f69365d27e0e79c84e399d6222c9600bd1b1c9ed0caf4982ef",
   "08_Lessons/25_Data_email_and_endpoint_security/00_Module_overview.html": "83e2ea9c26c0d9df40356c331b32fdd5e2822bc28985e140858e021ef086c9d3",
-  "08_Lessons/26_Malware_analysis/00_Module_overview.html": "08375ad55866bb1d7bab2af78a9095fa5896cb3c2aca5af0da97c0abc8bf6a3f",
+  "08_Lessons/26_Malware_analysis/00_Module_overview.html": "b0f08a13ac8614a29a5ad2e15e8a05477b1c6b94e03c040c5c426f6541cd5d1b",
   "08_Lessons/27_Governance_risk_and_compliance/00_Module_overview.html": "2c30cabb6af3661ec23e8d47956280e7d217960b32cc3f4fa8781fa8241f0ff5",
   "08_Lessons/28_Professional_practice_and_portfolio/00_Module_overview.html": "1dd3aadf8e8575181c45be013250574d11e315b11ad512e6bb8bebcc38453333",
   "08_Lessons/A_AI_security/00_Module_overview.html": "788ea9d07e3e33edbc946f4c2bb866c5dd695619b4f5e6c53a6ce6b6fe9f7fe0",
   "08_Lessons/B_Specialist_environments/00_Module_overview.html": "55d1086bde74bf47d7b97c39d6916e0cb4d17284e992ff4a870a1d17d22f93ec",
-  "08_Lessons/00_Course_map.html": "95e4dbcf4fb31aed88bf52666d1b64d293619f748eebbff238a677ed093f280b",
+  "08_Lessons/00_Course_map.html": "45e8d4f7489360047ebc1ad483bd8831f21f673fe20ef870ba010b235d139f03",
   "08_Lessons/01_Security_orientation/01-02_careers.html": "37f9ee3be017ba5b7ace827ffba73ce31a39e1aba5226b1364e3b6a2eaf01701",
   "08_Lessons/01_Security_orientation/01-03_security-controls.html": "7b064bf243bab5f16d79a00791db1cd672f28f6a63dcddc7e13a3bd9402ed055",
   "08_Lessons/02_How_computers_work/02-01_data-representation.html": "aa24f84569d3df09e92473f9d52ac1e6f80d85255916403646172186d4254374",
@@ -374,5 +374,6 @@
   "08_Lessons/21_Web_and_API_security/21-18_recon-from-public-sources-and-exposed-files.html": "777d094aa1d49cd8d1484864d6fdea19ee8c6e08f18969857bb57420914088b6",
   "08_Lessons/21_Web_and_API_security/21-19_content-discovery-and-fuzzing.html": "c26b5efc2d60f530fa1b1923ff56f8dc86d3b417e15048789e68508d6b8af910",
   "08_Lessons/22_Authorized_security_testing/22-06_bug-bounty-and-disclosure.html": "e7b3fec79bd2ff221676f7db22745feac9b64f5d7b2d059f7fcf2bf42df8cf34",
-  "08_Lessons/26_Malware_analysis/26-08_dynamic-analysis-on-windows.html": "5e30a7008fb46dc82863dc14b4cfd65f7d5fe6a2b94ee86b93a5f6ad436ed45d"
+  "08_Lessons/26_Malware_analysis/26-08_dynamic-analysis-on-windows.html": "6beb7a83cffa96b66b929488826c469aca44ed27402a0d24b4b3857917f56821",
+  "08_Lessons/26_Malware_analysis/26-09_debugging-and-unpacking-on-windows.html": "b87b39255c45c47a8155bd820e5e7115c23383a9af55e990eebb8d807c139fcd"
 }

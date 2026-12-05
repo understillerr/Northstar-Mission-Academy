@@ -393,6 +393,8 @@ MISSIONS = [
   # its own after Reading code, so nothing is renumbered; 26.9 (debugging and unpacking on Windows) joins it next.
   ('Windows dynamic analysis', [
    L('Dynamic analysis on Windows', [], ['Building a Windows sandbox', 'Watching processes, files and the registry', 'Faking the network'], ['21.01', '21.03', '21.06', '05.04']),
+   # Phase 6 step 6-6 (P6-23, December 4, 2026, chat P6-S26): 26.9 joins the topic last, so nothing is renumbered.
+   L('Debugging and unpacking on Windows', [], ['Breakpoints and stepping in x64dbg', 'Seeing and bypassing anti-debugging checks', 'Unpacking UPX by hand'], ['21.08', '21.06', '21.02', '02.03']),
   ]),
  ]),
  ('22', 'Governance, risk and compliance', [
