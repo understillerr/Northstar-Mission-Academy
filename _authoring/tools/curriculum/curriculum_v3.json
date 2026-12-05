@@ -1823,6 +1823,43 @@
      ],
      "number": "14.8",
      "file_id": "14-08"
+    },
+    {
+     "slug": "how-an-edr-sees-windows",
+     "title": "How an EDR sees Windows",
+     "cards": [],
+     "new": [
+      "User-mode hooks and their limits",
+      "Kernel callbacks",
+      "Minifilters, named pipes and network filters"
+     ],
+     "uses": [
+      "siem-and-edr",
+      "windows-logging",
+      "endpoint-protection",
+      "kernel-and-syscalls"
+     ],
+     "number": "14.9",
+     "file_id": "14-09"
+    },
+    {
+     "slug": "protecting-the-sensor",
+     "title": "Protecting the sensor",
+     "cards": [],
+     "new": [
+      "ETW and the Threat-Intelligence provider",
+      "AMSI, early launch and protected processes",
+      "What tampering looks like and how to alert on it"
+     ],
+     "uses": [
+      "how-an-edr-sees-windows",
+      "endpoint-protection",
+      "windows-baselines",
+      "boot-trust",
+      "wazuh-depth"
+     ],
+     "number": "14.10",
+     "file_id": "14-10"
     }
    ]
   },

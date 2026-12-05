@@ -12,6 +12,8 @@ Part: Defensive operations · Level: Intermediate
 6. [Lesson 14.6: Automation and SOAR](14-06_soar.md)
 7. [Lesson 14.7: Wazuh in depth: detection](14-07_wazuh-depth.md)
 8. [Lesson 14.8: Wazuh in depth: response and integrations](14-08_wazuh-response.md)
+9. [Lesson 14.9: How an EDR sees Windows](14-09_how-an-edr-sees-windows.md)
+10. [Lesson 14.10: Protecting the sensor](14-10_protecting-the-sensor.md)
 
 ## Mission 14
 

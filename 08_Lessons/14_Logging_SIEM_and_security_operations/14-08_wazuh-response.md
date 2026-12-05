@@ -1152,4 +1152,4 @@ Previous: [Wazuh in depth: detection](14-07_wazuh-depth.md) (Lesson 14.7)
 
 [Module 14 overview](00_Module_overview.md)
 
-Next: [Mission 14](99_Mission.md)
+Next: [How an EDR sees Windows](14-09_how-an-edr-sees-windows.md) (Lesson 14.9)

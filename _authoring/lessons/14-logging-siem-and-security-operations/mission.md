@@ -14,7 +14,7 @@ Plan for three to four hours for tasks 1 to 8, and one more for task 9, which us
 
 ## Before you start
 
-This Mission uses the whole module. Reread these if anything below is unfamiliar:
+This Mission uses Lessons 14.1 to 14.8. Reread these if anything below is unfamiliar:
 
 - [What to log and why](lesson:log-sources): sources, coverage and what each one can tell you.
 - [The collection pipeline](lesson:log-pipeline): normalization, event time and ingestion time, at-least-once delivery, duplicates and silent sources.

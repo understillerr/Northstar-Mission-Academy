@@ -294,6 +294,58 @@
       "answer": 1,
       "explanation": "Both lures left the same server, so its address finds them; the Message-ID, subject and domain all differed.",
       "lesson": "phishing-analysis"
+    },
+    {
+      "type": "choice",
+      "prompt": "An EDR uses only user-mode hooks in each process. Why is that weak?",
+      "options": [
+        "Code in the process can undo or skip them",
+        "Hooks slow the kernel's scheduler",
+        "Hooks can't see PowerShell",
+        "Hooks need a reboot to load"
+      ],
+      "answer": 0,
+      "explanation": "The hook lives in memory the monitored program owns; kernel callbacks and filters don't.",
+      "lesson": "how-an-edr-sees-windows"
+    },
+    {
+      "type": "choice",
+      "prompt": "A Sysmon sensor was attached where it could see an action, yet nothing was logged. What is the most likely reason?",
+      "options": [
+        "Sysmon only logs at boot",
+        "Its configuration rules discarded it",
+        "The kernel did not report it",
+        "The event log was full"
+      ],
+      "answer": 1,
+      "explanation": "Include and exclude groups decide what is kept; seen is not the same as logged.",
+      "lesson": "how-an-edr-sees-windows"
+    },
+    {
+      "type": "choice",
+      "prompt": "An administrator runs Set-MpPreference to switch off real-time protection and sees no error. Tamper protection is on. What happened?",
+      "options": [
+        "Defender restarted without protection",
+        "Nothing was recorded anywhere",
+        "It was blocked and event 5013 logged",
+        "Protection is off until the next boot"
+      ],
+      "answer": 2,
+      "explanation": "Microsoft warns such changes may appear to succeed; the setting stays and 5013 is written.",
+      "lesson": "protecting-the-sensor"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which alert still works if an attacker stops every sensor on a host before acting?",
+      "options": [
+        "Defender event 5001 on that host",
+        "Sysmon event 4 on that host",
+        "Security event 1102 on that host",
+        "A host gone quiet past its usual gap"
+      ],
+      "answer": 3,
+      "explanation": "The silence rule runs in the SIEM on what didn't arrive, so it needs nothing from the host.",
+      "lesson": "protecting-the-sensor"
     }
   ]
 }

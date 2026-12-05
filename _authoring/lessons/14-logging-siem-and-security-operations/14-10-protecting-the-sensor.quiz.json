@@ -1,0 +1,196 @@
+{
+  "lesson": "protecting-the-sensor",
+  "sections": {
+    "ETW and the Threat-Intelligence provider": [
+      {
+        "type": "choice",
+        "prompt": "In ETW, what starts a trace session and enables providers in it?",
+        "options": [
+          "A controller",
+          "A consumer",
+          "A provider",
+          "A minifilter"
+        ],
+        "answer": 0,
+        "explanation": "Providers write events when enabled; consumers read them."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the AutoLogger registry key worth watching?",
+        "options": [
+          "It stores Defender's exclusions",
+          "Changes there silently take effect at the next boot",
+          "It holds the Security log's events",
+          "It lists every running process"
+        ],
+        "answer": 1,
+        "explanation": "A Start or Enabled value set to 0 does nothing until a restart, so checking running sessions right after shows nothing wrong."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the run, what happened when an administrator started a session for the Threat-Intelligence provider?",
+        "options": [
+          "logman crashed and the VM restarted",
+          "Defender detected the session as malware",
+          "The session ran with no provider in it",
+          "The session received every event"
+        ],
+        "answer": 2,
+        "explanation": "logman reported Access is denied; the query showed a running session with no provider and no buffers written."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is the name of the boot-time ETW sessions' registry key, under HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI? (one word)",
+        "accepted": [
+          "Autologger",
+          "WMI\\Autologger"
+        ],
+        "explanation": "Microsoft's AutoLogger page gives the key and its Start and Enabled values."
+      }
+    ],
+    "AMSI, early launch and protected processes": [
+      {
+        "type": "choice",
+        "prompt": "Why does AMSI catch a script that was obfuscated on disk?",
+        "options": [
+          "It decrypts every file on the disk",
+          "It blocks Invoke-Expression completely",
+          "It reads the script from the network",
+          "It sees the final code just before it runs"
+        ],
+        "answer": 3,
+        "explanation": "However many decoding layers, the host hands plain code to AMSI before running it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where did the run find Defender's AMSI provider, MpOav.dll?",
+        "options": [
+          "Loaded inside the PowerShell process",
+          "Only in the Defender service",
+          "In the early launch driver",
+          "In a WFP callout"
+        ],
+        "answer": 0,
+        "explanation": "The provider runs inside the scanned process, next to amsi.dll."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does ELAM let an antimalware driver do?",
+        "options": [
+          "Turn off Secure Boot for updates",
+          "Judge other boot drivers before they start",
+          "Read every process's memory at boot",
+          "Replace the Windows boot manager"
+        ],
+        "answer": 1,
+        "explanation": "It classifies each boot driver as known good, known bad or unknown before initialization."
+      },
+      {
+        "type": "fill",
+        "prompt": "In the run, an administrator got an empty main module for MsMpEng. What kind of process withholds that? (three words, or its abbreviation)",
+        "accepted": [
+          "Protected Process Light",
+          "PPL"
+        ],
+        "explanation": "Windows refuses ordinary processes, even administrators', the access to protected ones."
+      }
+    ],
+    "What tampering looks like and how to alert on it": [
+      {
+        "type": "choice",
+        "prompt": "Set-MpPreference printed no error, yet the setting stayed off. Which event showed the attempt?",
+        "options": [
+          "Sysmon 4",
+          "Security 4688",
+          "Defender 5013",
+          "Defender 1116"
+        ],
+        "answer": 2,
+        "explanation": "Tamper protection blocked the change and logged 5013 in the same second."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the lesson alert on 5007 only when it names a protection or exclusion?",
+        "options": [
+          "5007 never appears when tampering happens",
+          "Wazuh cannot read 5007 events",
+          "5007 is written only at boot",
+          "Most 5007 events are routine changes"
+        ],
+        "answer": 3,
+        "explanation": "On the VM without a network, Defender wrote a 5007 every few seconds about its cloud check."
+      },
+      {
+        "type": "choice",
+        "prompt": "Sysmon event 16 appeared after an administrator reloaded the same configuration. What does the alert need?",
+        "options": [
+          "A change record to compare the hash with",
+          "Nothing: event 16 is always harmless",
+          "A reboot to confirm the change",
+          "The Threat-Intelligence provider"
+        ],
+        "answer": 0,
+        "explanation": "Sysmon records that the configuration changed, not whether the change was approved."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is MITRE ATT&CK's abbreviation for bringing a signed vulnerable driver onto a machine to run code in the kernel? (the abbreviation or the full phrase)",
+        "accepted": [
+          "BYOVD",
+          "bring your own vulnerable driver"
+        ],
+        "explanation": "Microsoft's vulnerable driver blocklist counters it."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Tamper rules against real and sample events": [
+      {
+        "type": "choice",
+        "prompt": "Which of the run's real events raised alerts?",
+        "options": [
+          "None of them",
+          "The 5013 and the Sysmon 16",
+          "Every 5007 and the Sysmon 4",
+          "Only the Sysmon 4"
+        ],
+        "answer": 1,
+        "explanation": "The 5007s named the cloud check and Sysmon 4 was Started, so both were ignored."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which host would you investigate first?",
+        "options": [
+          "FS-02",
+          "WS-101",
+          "WS-114",
+          "STUDENT"
+        ],
+        "answer": 2,
+        "explanation": "Its samples show the sensors removed one by one within three minutes."
+      }
+    ],
+    "Part 2: Notice a host that has gone quiet": [
+      {
+        "type": "choice",
+        "prompt": "Why isn't FS-02 flagged although it has been quiet longest?",
+        "options": [
+          "It is a server, not a workstation",
+          "Its events are encrypted",
+          "It never had Sysmon installed",
+          "Its usual gap is much longer"
+        ],
+        "answer": 3,
+        "explanation": "The threshold is three times each host's own usual gap."
+      }
+    ],
+    "Part 3: Answer pwalsh's second question": [
+      {
+        "type": "self",
+        "prompt": "Write the four or five sentences for pwalsh.",
+        "expected": "Names the protections seen (protected processes, early launch driver, AMSI catching the test sample); describes the blocked attempt (no error, setting unchanged, event 5013); lists the rules to deploy; explains that the silence rule fires on what didn't arrive; says what was not tested (a real attacker, a vulnerable driver, memory integrity).",
+        "explanation": "A good note keeps what the run showed apart from what it didn't test."
+      }
+    ]
+  }
+}
