@@ -1018,6 +1018,34 @@
   },
   {
    "via": "apt",
+   "name": "g++-mingw-w64-x86-64",
+   "first": "reading-compiled-code-in-ghidra",
+   "module": "26",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "gcc-mingw-w64-i686",
+   "first": "reading-compiled-code-in-ghidra",
+   "module": "26",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "nasm",
+   "first": "anti-analysis-shellcode-and-the-kernel",
+   "module": "26",
+   "source": "ubuntu"
+  },
+  {
+   "via": "pip",
+   "name": "unicorn",
+   "first": "anti-analysis-shellcode-and-the-kernel",
+   "module": "26",
+   "source": "pypi"
+  },
+  {
+   "via": "apt",
    "name": "unzip",
    "first": "log-sources",
    "module": "14",

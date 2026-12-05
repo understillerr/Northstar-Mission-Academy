@@ -3227,6 +3227,45 @@
      ],
      "number": "26.9",
      "file_id": "26-09"
+    },
+    {
+     "slug": "reading-compiled-code-in-ghidra",
+     "title": "Reading compiled code in Ghidra",
+     "cards": [],
+     "new": [
+      "C constructs in compiled code",
+      "C++ objects and virtual functions",
+      "32-bit code and WOW64",
+      "Decoding XOR and RC4"
+     ],
+     "uses": [
+      "assembly",
+      "reverse-engineering-tools",
+      "pe-and-elf",
+      "hashing"
+     ],
+     "number": "26.10",
+     "file_id": "26-10"
+    },
+    {
+     "slug": "anti-analysis-shellcode-and-the-kernel",
+     "title": "Anti-analysis, shellcode and the kernel",
+     "cards": [],
+     "new": [
+      "Injection internals",
+      "Anti-disassembly and anti-VM checks",
+      "Shellcode analysis",
+      "Kernel debugging and rootkits"
+     ],
+     "uses": [
+      "reading-compiled-code-in-ghidra",
+      "malware-behaviors",
+      "debugging-and-unpacking-on-windows",
+      "memory-forensics",
+      "kernel-and-syscalls"
+     ],
+     "number": "26.11",
+     "file_id": "26-11"
     }
    ]
   },

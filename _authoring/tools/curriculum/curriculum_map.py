@@ -396,6 +396,12 @@ MISSIONS = [
    # Phase 6 step 6-6 (P6-23, December 4, 2026, chat P6-S26): 26.9 joins the topic last, so nothing is renumbered.
    L('Debugging and unpacking on Windows', [], ['Breakpoints and stepping in x64dbg', 'Seeing and bypassing anti-debugging checks', 'Unpacking UPX by hand'], ['21.08', '21.06', '21.02', '02.03']),
   ]),
+  # Phase 6 step 6-6 (P6-24, December 4, 2026, chat P6-S27): advanced reversing, split in two by Owner's card, last in
+  # Module 26 in a topic of its own after Windows dynamic analysis, so nothing is renumbered.
+  ('Advanced reversing', [
+   L('Reading compiled code in Ghidra', [], ['C constructs in compiled code', 'C++ objects and virtual functions', '32-bit code and WOW64', 'Decoding XOR and RC4'], ['21.04', '21.06', '21.02', '07.01']),
+   L('Anti-analysis, shellcode and the kernel', [], ['Injection internals', 'Anti-disassembly and anti-VM checks', 'Shellcode analysis', 'Kernel debugging and rootkits'], ['21.10', '21.03', '21.09', '12.11', '02.04']),
+  ]),
  ]),
  ('22', 'Governance, risk and compliance', [
   ('Managing risk', [

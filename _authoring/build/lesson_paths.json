@@ -55,6 +55,10 @@
     "current": "08_Lessons/06_Network_defenses/06-07_anonymity-networks.html",
     "previous": []
   },
+  "anti-analysis-shellcode-and-the-kernel": {
+    "current": "08_Lessons/26_Malware_analysis/26-11_anti-analysis-shellcode-and-the-kernel.html",
+    "previous": []
+  },
   "api-design": {
     "current": "08_Lessons/21_Web_and_API_security/21-08_api-design.html",
     "previous": []
@@ -641,6 +645,10 @@
   },
   "ransomware-precursors-inhibiting-recovery": {
     "current": "08_Lessons/C_Attack_and_defense_pairs/C-02_ransomware-precursors-inhibiting-recovery.html",
+    "previous": []
+  },
+  "reading-compiled-code-in-ghidra": {
+    "current": "08_Lessons/26_Malware_analysis/26-10_reading-compiled-code-in-ghidra.html",
     "previous": []
   },
   "recon": {
