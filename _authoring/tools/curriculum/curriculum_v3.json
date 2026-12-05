@@ -3191,6 +3191,24 @@
      ],
      "number": "26.7",
      "file_id": "26-07"
+    },
+    {
+     "slug": "dynamic-analysis-on-windows",
+     "title": "Dynamic analysis on Windows",
+     "cards": [],
+     "new": [
+      "Building a Windows sandbox",
+      "Watching processes, files and the registry",
+      "Faking the network"
+     ],
+     "uses": [
+      "sample-handling",
+      "malware-behaviors",
+      "reverse-engineering-tools",
+      "windows-services"
+     ],
+     "number": "26.8",
+     "file_id": "26-08"
     }
    ]
   },

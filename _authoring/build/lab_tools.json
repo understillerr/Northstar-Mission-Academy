@@ -1010,6 +1010,13 @@
    "source": "ubuntu"
   },
   {
+   "via": "pip",
+   "name": "pycdlib",
+   "first": "dynamic-analysis-on-windows",
+   "module": "26",
+   "source": "pypi"
+  },
+  {
    "via": "apt",
    "name": "unzip",
    "first": "log-sources",

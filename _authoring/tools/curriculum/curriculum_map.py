@@ -389,6 +389,11 @@ MISSIONS = [
    L('Debuggers, decompilers and anti-analysis', ['16.01.02:Debuggers and decompilers', '16.01.02:Packing and anti-analysis'], ['Static triage in Ghidra on a benign training binary']),
    L('From analysis report to detection', [], ['Reading an analysis report', 'Rules from a report'], ['11.07', '21.03']),
   ]),
+  # Phase 6 step 6-6 (P6-23, December 4, 2026, chat P6-S25): Windows dynamic analysis, last in Module 26 in a topic of
+  # its own after Reading code, so nothing is renumbered; 26.9 (debugging and unpacking on Windows) joins it next.
+  ('Windows dynamic analysis', [
+   L('Dynamic analysis on Windows', [], ['Building a Windows sandbox', 'Watching processes, files and the registry', 'Faking the network'], ['21.01', '21.03', '21.06', '05.04']),
+  ]),
  ]),
  ('22', 'Governance, risk and compliance', [
   ('Managing risk', [

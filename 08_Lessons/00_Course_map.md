@@ -1,6 +1,6 @@
 # Northstar Mission Academy: course map
 
-The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. 230 of 230 lessons are written so far.
+The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. 231 of 231 lessons are written so far.
 
 ## Start here (Beginner)
 
@@ -45,7 +45,7 @@ The course is organized as Part, then Module, then Lesson. Each module ends with
 
 ## Specialist depth and professional practice (Intermediate)
 
-- [Module 26: Malware analysis](26_Malware_analysis/00_Module_overview.md) · 7 of 7 lessons written
+- [Module 26: Malware analysis](26_Malware_analysis/00_Module_overview.md) · 8 of 8 lessons written
 - [Module 27: Governance, risk and compliance](27_Governance_risk_and_compliance/00_Module_overview.md) · 8 of 8 lessons written
 - [Module 28: Professional practice and portfolio](28_Professional_practice_and_portfolio/00_Module_overview.md) · 5 of 5 lessons written
 

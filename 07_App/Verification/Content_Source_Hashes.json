@@ -103,12 +103,12 @@
   "08_Lessons/23_Cloud_security/00_Module_overview.html": "0dc0010a501ca5aceaac4a712cd224a8e79370381c7780c15136fe3e08268df2",
   "08_Lessons/24_Containers_and_Kubernetes/00_Module_overview.html": "4a1963723f4ba9f69365d27e0e79c84e399d6222c9600bd1b1c9ed0caf4982ef",
   "08_Lessons/25_Data_email_and_endpoint_security/00_Module_overview.html": "83e2ea9c26c0d9df40356c331b32fdd5e2822bc28985e140858e021ef086c9d3",
-  "08_Lessons/26_Malware_analysis/00_Module_overview.html": "256e1b91f778cc6b814e0270c1f24fbfb670c56d4199f142e29e7155430a1955",
+  "08_Lessons/26_Malware_analysis/00_Module_overview.html": "08375ad55866bb1d7bab2af78a9095fa5896cb3c2aca5af0da97c0abc8bf6a3f",
   "08_Lessons/27_Governance_risk_and_compliance/00_Module_overview.html": "2c30cabb6af3661ec23e8d47956280e7d217960b32cc3f4fa8781fa8241f0ff5",
   "08_Lessons/28_Professional_practice_and_portfolio/00_Module_overview.html": "1dd3aadf8e8575181c45be013250574d11e315b11ad512e6bb8bebcc38453333",
   "08_Lessons/A_AI_security/00_Module_overview.html": "788ea9d07e3e33edbc946f4c2bb866c5dd695619b4f5e6c53a6ce6b6fe9f7fe0",
   "08_Lessons/B_Specialist_environments/00_Module_overview.html": "55d1086bde74bf47d7b97c39d6916e0cb4d17284e992ff4a870a1d17d22f93ec",
-  "08_Lessons/00_Course_map.html": "ca048638f3d571f7020b55e68705ad224aa932ea573254cb884b061a758f30ff",
+  "08_Lessons/00_Course_map.html": "95e4dbcf4fb31aed88bf52666d1b64d293619f748eebbff238a677ed093f280b",
   "08_Lessons/01_Security_orientation/01-02_careers.html": "37f9ee3be017ba5b7ace827ffba73ce31a39e1aba5226b1364e3b6a2eaf01701",
   "08_Lessons/01_Security_orientation/01-03_security-controls.html": "7b064bf243bab5f16d79a00791db1cd672f28f6a63dcddc7e13a3bd9402ed055",
   "08_Lessons/02_How_computers_work/02-01_data-representation.html": "aa24f84569d3df09e92473f9d52ac1e6f80d85255916403646172186d4254374",
@@ -326,7 +326,7 @@
   "08_Lessons/B_Specialist_environments/B-05_hardware-attacks.html": "539441b4ee01513b27649891bbff839f76816a6a625db20d1979062296a44a82",
   "08_Lessons/B_Specialist_environments/99_Mission.html": "3a1b596f8778a12ff7ec822aa7bd85a02fe68c7ac99cdb239635fb522620b3bd",
   "08_Lessons/A_AI_security/A-06_ai-in-security-operations.html": "6fd0616e6c253fe76f8d1b069e0bc6701480d3b981b98f778d27f58d010a9418",
-  "08_Lessons/26_Malware_analysis/26-07_report-to-detection.html": "507a25e3244bbd9974c2c0de4de3433eeea40c2a552b06ea31d3149a6229dfb3",
+  "08_Lessons/26_Malware_analysis/26-07_report-to-detection.html": "30a2f7477808064d34f9099418a376a0392dfc9f7df38c6b6e1113e9dc8c9571",
   "08_Lessons/27_Governance_risk_and_compliance/27-07_defense-compliance.html": "f0c19991808af75efc598439f8a56caf5c4b45a5cc8e0fbbad5bc69c66153a9f",
   "08_Lessons/B_Specialist_environments/B-06_fab-security.html": "95d7b8a236b2d51a2e15044e8c013c1977b294b1499e36693701530878d1683e",
   "05_Reference_Library/Lab_Setup/62_hyperv_virtualbox.html": "41a234eb2a0e05aaa2a5835f25a559a8863f6c7e258699403b2a81c07a1d8196",
@@ -373,5 +373,6 @@
   "08_Lessons/21_Web_and_API_security/21-17_saml-and-jwt-signature-flaws.html": "c7f8663cc64aee052702f90ba6fa66aeedb48e4e2efa6c855a419ed1e48c8093",
   "08_Lessons/21_Web_and_API_security/21-18_recon-from-public-sources-and-exposed-files.html": "777d094aa1d49cd8d1484864d6fdea19ee8c6e08f18969857bb57420914088b6",
   "08_Lessons/21_Web_and_API_security/21-19_content-discovery-and-fuzzing.html": "c26b5efc2d60f530fa1b1923ff56f8dc86d3b417e15048789e68508d6b8af910",
-  "08_Lessons/22_Authorized_security_testing/22-06_bug-bounty-and-disclosure.html": "e7b3fec79bd2ff221676f7db22745feac9b64f5d7b2d059f7fcf2bf42df8cf34"
+  "08_Lessons/22_Authorized_security_testing/22-06_bug-bounty-and-disclosure.html": "e7b3fec79bd2ff221676f7db22745feac9b64f5d7b2d059f7fcf2bf42df8cf34",
+  "08_Lessons/26_Malware_analysis/26-08_dynamic-analysis-on-windows.html": "5e30a7008fb46dc82863dc14b4cfd65f7d5fe6a2b94ee86b93a5f6ad436ed45d"
 }
