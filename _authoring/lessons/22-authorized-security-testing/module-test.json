@@ -234,6 +234,32 @@
       "answer": 0,
       "explanation": "Replying on the report keeps one thread; a new report is a duplicate of your own.",
       "lesson": "bug-bounty-and-disclosure"
+    },
+    {
+      "type": "choice",
+      "prompt": "A module's check reports Vulnerable. What must have happened?",
+      "options": [
+        "It read a version banner",
+        "It used the flaw and got evidence",
+        "It found the port open",
+        "It opened a full session"
+      ],
+      "answer": 1,
+      "explanation": "Vulnerable is reserved for hard evidence from using the flaw, so a check is not always a harmless look.",
+      "lesson": "metasploit-in-the-lab"
+    },
+    {
+      "type": "choice",
+      "prompt": "A fix was applied, and the retest check says the state could not be determined. What closes the finding?",
+      "options": [
+        "That answer alone, since it isn't Vulnerable",
+        "The changed settings file on its own",
+        "Port states, the change and the failed run together",
+        "A second scan with a different tool"
+      ],
+      "answer": 2,
+      "explanation": "Unknown is not Safe; the finding closes on the evidence together, with the original run failing.",
+      "lesson": "metasploit-in-the-lab"
     }
   ]
 }

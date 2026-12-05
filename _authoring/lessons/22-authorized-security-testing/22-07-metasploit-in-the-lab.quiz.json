@@ -1,0 +1,246 @@
+{
+  "lesson": "metasploit-in-the-lab",
+  "sections": {
+    "The console, workspaces and the database": [
+      {
+        "type": "choice",
+        "prompt": "Which console command runs Nmap and stores what it finds in the database?",
+        "options": [
+          "db_nmap",
+          "db_status",
+          "services",
+          "hosts"
+        ],
+        "answer": 0,
+        "explanation": "db_nmap runs Nmap with your options and records the hosts and services; hosts and services only read them back."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a workspace keep apart?",
+        "options": [
+          "Exploit modules from payload modules",
+          "One engagement's findings from another's",
+          "Kali's routes from the target's routes",
+          "The console's colors from its text"
+        ],
+        "answer": 1,
+        "explanation": "Hosts, services and findings recorded while a workspace is active belong to that workspace."
+      },
+      {
+        "type": "choice",
+        "prompt": "Before the lab, Kali's route list shows a line that starts with default. What do you do?",
+        "options": [
+          "Scan faster so the lab ends sooner",
+          "Carry on, since Nmap ignores routes",
+          "Stop and unplug the extra cable first",
+          "Delete the nslab workspace first"
+        ],
+        "answer": 2,
+        "explanation": "A default route means Kali can reach beyond the lab network, which the scope forbids while the target runs."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which command sets an option for every module in this console session? (one word)",
+        "accepted": [
+          "setg",
+          "set -g"
+        ],
+        "explanation": "setg writes to the global datastore, so three scanners in a row share one RHOSTS."
+      }
+    ],
+    "Choosing, checking and running a module": [
+      {
+        "type": "choice",
+        "prompt": "A check answers that the target appears to be vulnerable. What is that based on?",
+        "options": [
+          "A passive sign such as a banner",
+          "A command it ran on the target",
+          "A session it opened and closed",
+          "The module's rank in search"
+        ],
+        "answer": 0,
+        "explanation": "Appears is an inference from a version or banner; Vulnerable needs evidence from using the flaw."
+      },
+      {
+        "type": "choice",
+        "prompt": "In a reverse shell, who opens the connection?",
+        "options": [
+          "The tester's handler opens it",
+          "The target opens it to the tester",
+          "The DHCP server relays it",
+          "Nmap opens it during the scan"
+        ],
+        "answer": 1,
+        "explanation": "The payload makes the target call LHOST on LPORT, where the handler is listening."
+      },
+      {
+        "type": "choice",
+        "prompt": "A run with cmd/unix/generic prints the command output, then \"Exploit completed, but no session was created\". What does that mean?",
+        "options": [
+          "The exploit failed on the target",
+          "The handler used the wrong port",
+          "That payload opens no session",
+          "The check code was Unknown"
+        ],
+        "answer": 2,
+        "explanation": "The generic payload runs one command and reports its output; it never opens a shell."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where do you see what the default payload would do before you run anything?",
+        "options": [
+          "sessions -l",
+          "workspace -a",
+          "db_status",
+          "show options"
+        ],
+        "answer": 3,
+        "explanation": "show options lists the payload chosen for you and every option it would use."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which console command saves the commands typed so far as a resource script? (one word)",
+        "accepted": [
+          "makerc",
+          "makerc FILE"
+        ],
+        "explanation": "makerc writes the commands run since startup to a file that msfconsole -r can replay."
+      }
+    ],
+    "What the run leaves behind": [
+      {
+        "type": "choice",
+        "prompt": "The abused FTP server's own log held only connection lines. What is the safest conclusion?",
+        "options": [
+          "A service's own log may miss its abuse",
+          "The attack never reached the server",
+          "FTP logs are always complete",
+          "The shell deleted the log lines"
+        ],
+        "answer": 0,
+        "explanation": "A log records what its program was written to record; use sources the abused program doesn't control."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which trace would still exist if the shell traffic had been encrypted?",
+        "options": [
+          "The text uid=0(root) in a packet",
+          "The payload's command line as text",
+          "The target opening a connection out",
+          "The commands typed in the session"
+        ],
+        "answer": 2,
+        "explanation": "Who connected to whom, and when, is visible without reading any payload."
+      },
+      {
+        "type": "choice",
+        "prompt": "One rule shows two alert lines for a single FTP connection. What do you report?",
+        "options": [
+          "Two attacks, one per alert line",
+          "One event, grouped by flow_id",
+          "No attack until a third alert",
+          "Two attackers on one address"
+        ],
+        "answer": 1,
+        "explanation": "Alert lines are not events; group them by connection before counting."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which Suricata rule option limits a content match to the first bytes of the payload? (one word)",
+        "accepted": [
+          "depth",
+          "depth:"
+        ],
+        "explanation": "depth says how many bytes from the start of the payload are checked."
+      }
+    ],
+    "The fix and the retest": [
+      {
+        "type": "choice",
+        "prompt": "What is the real fix for a program that was shipped with a backdoor in its code?",
+        "options": [
+          "Change its configuration file",
+          "Restart the service twice",
+          "Replace it with a verified build",
+          "Rename the program's binary"
+        ],
+        "answer": 2,
+        "explanation": "No setting removes code; install a build whose signature or hash you have checked."
+      },
+      {
+        "type": "choice",
+        "prompt": "After a fix, the module's check says the state could not be determined. Which code is that, and is it enough?",
+        "options": [
+          "Safe, and it closes the finding",
+          "Unknown, so gather more evidence",
+          "Vulnerable, so the fix failed",
+          "Appears, so rerun the scanner"
+        ],
+        "answer": 1,
+        "explanation": "Unknown means the module could not decide; close the finding on port states, the change made and the failed run together."
+      },
+      {
+        "type": "choice",
+        "prompt": "After the fix, the distcc port still answers but the module gets no output. What does that show?",
+        "options": [
+          "An open port can be a fixed service",
+          "The fix has failed on that port",
+          "Nmap is wrong about the port",
+          "distccd must be uninstalled"
+        ],
+        "answer": 0,
+        "explanation": "The server still runs for local use; it now refuses jobs from other addresses."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which distccd option names the addresses that may send it jobs?",
+        "accepted": [
+          "--allow",
+          "-a",
+          "allow"
+        ],
+        "explanation": "distcc's notes say to limit access with --allow, and current versions refuse to start without it."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Read the session off the wire": [
+      {
+        "type": "choice",
+        "prompt": "If the payload had been an encrypted one, what could the capture still show?",
+        "options": [
+          "The connection's two ends and its timing",
+          "Each command the operator typed",
+          "The answers the target sent back",
+          "The words the console echoed"
+        ],
+        "answer": 0,
+        "explanation": "Encryption hides content, not the fact, direction and time of a connection."
+      }
+    ],
+    "Part 2: A rule that doesn't read the payload": [
+      {
+        "type": "self",
+        "prompt": "Name one console option that makes the port 4444 rule miss, and say what a broader outbound rule would need.",
+        "expected": "A different LPORT makes it miss; a rule for any outbound connection needs a list of what each server is supposed to call.",
+        "explanation": "A port number is easy to change; a baseline of expected outbound traffic is what makes behavior rules usable."
+      }
+    ],
+    "Part 3: Fill in the review table": [
+      {
+        "type": "self",
+        "prompt": "Does every row of your table name something you can point to in scope.txt or in the output?",
+        "expected": "Target address, module, the payload chosen and why, one session and its closing, what the payload created, and the snapshot restore.",
+        "explanation": "A review row that says unknown means the run should not have happened yet."
+      }
+    ],
+    "Part 4: A session with less privilege": [
+      {
+        "type": "self",
+        "prompt": "What did id answer in the distcc session, and what could that account not do that root could?",
+        "expected": "uid=1(daemon); it cannot read root-only files such as /etc/shadow or change system files and services.",
+        "explanation": "A session has the power of the account its service ran as."
+      }
+    ]
+  }
+}

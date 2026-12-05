@@ -2859,6 +2859,26 @@
      ],
      "number": "22.6",
      "file_id": "22-06"
+    },
+    {
+     "slug": "metasploit-in-the-lab",
+     "title": "Metasploit in the lab",
+     "cards": [],
+     "new": [
+      "The console, workspaces and the database",
+      "Choosing, checking and running a module",
+      "What the run leaves behind",
+      "The fix and the retest"
+     ],
+     "uses": [
+      "rules-of-engagement",
+      "recon",
+      "exploitation",
+      "packet-capture",
+      "ids-ips"
+     ],
+     "number": "22.7",
+     "file_id": "22-07"
     }
    ]
   },

@@ -937,4 +937,4 @@ Previous: [Proving impact and reporting](22-05_pentest-reporting.md) (Lesson 22.
 
 [Module 22 overview](00_Module_overview.md)
 
-Next: [Mission 22](99_Mission.md)
+Next: [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7)

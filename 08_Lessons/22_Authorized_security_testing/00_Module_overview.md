@@ -10,6 +10,7 @@ Part: Building and testing securely · Level: Intermediate
 4. [Lesson 22.4: Exploitation fundamentals](22-04_exploitation.md)
 5. [Lesson 22.5: Proving impact and reporting](22-05_pentest-reporting.md)
 6. [Lesson 22.6: Bug bounty and disclosure](22-06_bug-bounty-and-disclosure.md)
+7. [Lesson 22.7: Metasploit in the lab](22-07_metasploit-in-the-lab.md)
 
 ## Mission 22
 

@@ -346,6 +346,11 @@ MISSIONS = [
   ('Bug bounty and disclosure', [
    L('Bug bounty and disclosure', [], ['Programs, platforms and scope', 'Safe harbor and program rules', 'Writing the report and its states', 'Triage, disputes and disclosure'], ['01.04', '17.01', '17.05', '16.18']),
   ]),
+  # Phase 6 step 6-10 (P6-32, December 5, 2026, chat P6-S31): Metasploit hands-on against the lab's own target, last in
+  # Module 22 in a topic of its own by Owner's card, so nothing is renumbered (the matrix's home was a new 22.5).
+  ('Exploitation in the lab', [
+   L('Metasploit in the lab', [], ['The console, workspaces and the database', 'Choosing, checking and running a module', 'What the run leaves behind', 'The fix and the retest'], ['17.01', '17.02', '17.04', '04.06', '04.21']),
+  ]),
  ]),
  ('18', 'Cloud security', [
   ('Cloud foundations', [
