@@ -312,6 +312,32 @@
       "answer": 3,
       "explanation": "Every reverse payload makes the target call out; the other three depend on choices the tester can change.",
       "lesson": "detecting-and-removing-meterpreter"
+    },
+    {
+      "type": "choice",
+      "prompt": "A defender deletes an intruder's boot script from /etc/init.d on an old Linux server. What is still in place?",
+      "options": [
+        "Nothing, the script is gone",
+        "Links to it in the runlevel folders",
+        "A new entry in /etc/crontab",
+        "The script back in its place"
+      ],
+      "answer": 1,
+      "explanation": "The runlevel links, and whatever else was installed around the script, remain until they are removed too.",
+      "lesson": "finding-and-removing-linux-persistence"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which evidence best shows that persistence was removed from a server?",
+      "options": [
+        "The administrator's statement",
+        "A clean process list today",
+        "A restart and a baseline comparison",
+        "An empty /tmp folder"
+      ],
+      "answer": 2,
+      "explanation": "Persistence is an arrangement for later, so the proof is what the machine does after a restart, compared with a known state.",
+      "lesson": "finding-and-removing-linux-persistence"
     }
   ]
 }

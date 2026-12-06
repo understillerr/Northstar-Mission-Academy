@@ -2917,6 +2917,27 @@
      ],
      "number": "22.9",
      "file_id": "22-09"
+    },
+    {
+     "slug": "finding-and-removing-linux-persistence",
+     "title": "Finding and removing Linux persistence",
+     "cards": [],
+     "new": [
+      "Where a system starts things",
+      "A baseline, three markers and the hunt",
+      "Removing it and proving it"
+     ],
+     "uses": [
+      "rules-of-engagement",
+      "detecting-and-removing-meterpreter",
+      "linux-packages",
+      "linux-services",
+      "linux-ops",
+      "ssh-and-rdp",
+      "eradication"
+     ],
+     "number": "22.10",
+     "file_id": "22-10"
     }
    ]
   },

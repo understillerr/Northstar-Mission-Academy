@@ -354,6 +354,9 @@ MISSIONS = [
    # card (6,634 teaching words against the 6,000 cap); both last in the module, nothing renumbered.
    L('Meterpreter in the lab', [], ['Meterpreter and how it arrives', 'Working in a session', 'Post modules, loot and credentials'], ['17.01', '17.04', '17.07', '04.06', '08.02']),
    L('Detecting and removing Meterpreter', [], ['Reading the session off the wire', 'Rules for what the session must do', 'Finding it on the target and removing it'], ['17.01', '17.07', '17.08', '04.06', '04.21']),
+   # Phase 6 step 6-10 (the rest of P6-33, December 6, 2026, chat P6-S33): reshaped by Owner's decision to defender work
+   # (markers planted by hand, found, removed, proved by restart); last in the module, nothing renumbered.
+   L('Finding and removing Linux persistence', [], ['Where a system starts things', 'A baseline, three markers and the hunt', 'Removing it and proving it'], ['17.01', '17.09', '03.03', '03.04', '03.07', '04.11', '12.05']),
   ]),
  ]),
  ('18', 'Cloud security', [

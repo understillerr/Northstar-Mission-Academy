@@ -1,0 +1,214 @@
+{
+  "lesson": "finding-and-removing-linux-persistence",
+  "sections": {
+    "Where a system starts things": [
+      {
+        "type": "choice",
+        "prompt": "Which command lists the second scheduler on a current Ubuntu system?",
+        "options": [
+          "crontab -l for every user",
+          "systemctl list-unit-files --type=timer",
+          "cat /etc/crontab as root",
+          "ls of the /etc/cron.d folder"
+        ],
+        "answer": 1,
+        "explanation": "A current system has cron and systemd timers; the crontabs show only the first."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does a line in authorized_keys count as persistence?",
+        "options": [
+          "It starts a program at boot",
+          "It runs a job every minute",
+          "It keeps a login open without a password",
+          "It changes the root password"
+        ],
+        "answer": 2,
+        "explanation": "Whoever holds the matching private key can log in as that user for as long as the line stays."
+      },
+      {
+        "type": "choice",
+        "prompt": "A file in a start-up folder belongs to no package. What does that tell you?",
+        "options": [
+          "It is certainly malicious",
+          "It can never run at boot",
+          "It was changed this week",
+          "It was not installed by a package"
+        ],
+        "answer": 3,
+        "explanation": "It arrived some other way. Administrators write such files too, so it is a short list to read first, not proof."
+      },
+      {
+        "type": "choice",
+        "prompt": "The first ownership loop printed nine innocent files. Why?",
+        "options": [
+          "dpkg had recorded them under /lib",
+          "The nine packages were removed",
+          "systemd had disabled all nine",
+          "The loop ran without root rights"
+        ],
+        "answer": 0,
+        "explanation": "dpkg -S compares names as text, and /lib is a link to usr/lib, so each file has two names."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which ATT&CK tactic do all the techniques in the lesson's table share? (one word)",
+        "accepted": [
+          "Persistence",
+          "Persistence tactic"
+        ],
+        "explanation": "Each of the techniques in the table lists Persistence among its tactics."
+      }
+    ],
+    "A baseline, three markers and the hunt": [
+      {
+        "type": "choice",
+        "prompt": "runlevel printed N 2. What does the N mean?",
+        "options": [
+          "Networking is disabled",
+          "Normal multi-user mode",
+          "No previous runlevel",
+          "Not yet fully booted"
+        ],
+        "answer": 2,
+        "explanation": "The manual page says N is printed when the record holds no previous runlevel."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the comparison, one path appears on a < line and on a > line. What happened to that file?",
+        "options": [
+          "The file was deleted",
+          "The file was changed",
+          "The file is brand new",
+          "The file was renamed"
+        ],
+        "answer": 1,
+        "explanation": "Same path, new hash: the old line is only in the baseline and the new line only in the new inventory."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the ownership check miss the crontab and the key?",
+        "options": [
+          "No package ever owns user data",
+          "They were hidden by the kernel",
+          "The check only reads /tmp",
+          "They were owned by root"
+        ],
+        "answer": 0,
+        "explanation": "Ownership separates packaged from unpackaged files only where packages put files, such as /etc/init.d."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of a file's times can touch not set?",
+        "options": [
+          "The access time",
+          "The modified time",
+          "Both of those times",
+          "The status-changed time"
+        ],
+        "answer": 3,
+        "explanation": "touch sets the access and modified times; the system sets the status-changed time itself."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which command made the seven runlevel links for the boot script? (one word)",
+        "accepted": [
+          "update-rc.d",
+          "sudo update-rc.d"
+        ],
+        "explanation": "update-rc.d NAME defaults made start links in runlevels 2 to 5 and stop links in 0, 1 and 6."
+      }
+    ],
+    "Removing it and proving it": [
+      {
+        "type": "choice",
+        "prompt": "After the restart the marker in /tmp was gone. Why?",
+        "options": [
+          "cron deleted it as a duplicate",
+          "This system empties /tmp at boot",
+          "The boot script overwrote it",
+          "SSH removed it at logout"
+        ],
+        "answer": 1,
+        "explanation": "TMPTIME=0 in /etc/default/rcS means files in /tmp are removed at every startup."
+      },
+      {
+        "type": "choice",
+        "prompt": "The boot script was deleted first. What did find -xtype l list then?",
+        "options": [
+          "Seven links pointing at nothing",
+          "The deleted script itself",
+          "Every link in /etc/rc2.d",
+          "The crontab of each user"
+        ],
+        "answer": 0,
+        "explanation": "The runlevel links stayed behind, an instruction to run whatever file appears at that path."
+      },
+      {
+        "type": "choice",
+        "prompt": "After the marker line was taken out of the crontab, what did the comparison still show?",
+        "options": [
+          "A changed rc.local file",
+          "A new key in root's list",
+          "Seven new runlevel links",
+          "An empty crontab file"
+        ],
+        "answer": 3,
+        "explanation": "The baseline had no crontab file for the user; removing the last line left the file. crontab -r removed it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which result shows the key no longer opens the target?",
+        "options": [
+          "uptime printed one minute",
+          "diff printed nothing at all",
+          "ssh printed Permission denied",
+          "ls could not find the log"
+        ],
+        "answer": 2,
+        "explanation": "With password prompts switched off, the key alone was refused and ssh exited with code 255."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which crontab option removes the whole crontab? (two characters)",
+        "accepted": [
+          "-r",
+          "crontab -r"
+        ],
+        "explanation": "It is right only when there was no crontab before; otherwise put the saved one back."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: A marker in your own crontab": [
+      {
+        "type": "self",
+        "prompt": "Why must a hunt for every user's crontab run as root?",
+        "expected": "Others have no permission on /var/spool/cron/crontabs, so an ordinary user cannot list or read other users' crontabs.",
+        "explanation": "The lesson ran inv.sh with sudo for this reason."
+      }
+    ],
+    "Part 2: Read what a unit starts": [
+      {
+        "type": "choice",
+        "prompt": "Which line of the unit file names the program that runs?",
+        "options": [
+          "WantedBy=",
+          "ExecStart=",
+          "Restart=",
+          "After="
+        ],
+        "answer": 1,
+        "explanation": "ExecStart= named /usr/sbin/cron; WantedBy= is the request that enabling turns into a link."
+      }
+    ],
+    "Part 3: A line added to an existing file": [
+      {
+        "type": "self",
+        "prompt": "Which check found the line added to rc.local, and why were the others blind to it?",
+        "expected": "Only the comparison with the baseline, as a changed file. No file or link was added, so the ownership check had nothing new to report.",
+        "explanation": "A line added to a file that already exists is found by comparing content."
+      }
+    ]
+  }
+}

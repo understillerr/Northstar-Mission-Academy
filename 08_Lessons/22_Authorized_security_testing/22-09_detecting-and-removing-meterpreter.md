@@ -747,4 +747,4 @@ Previous: [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8
 
 [Module 22 overview](00_Module_overview.md)
 
-Next: [Mission 22](99_Mission.md)
+Next: [Finding and removing Linux persistence](22-10_finding-and-removing-linux-persistence.md) (Lesson 22.10)
