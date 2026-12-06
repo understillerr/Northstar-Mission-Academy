@@ -99,7 +99,7 @@
    "match": "Kali lab VM",
    "tool": "",
    "url": "https://www.kali.org/get-kali/",
-   "what": "The Greenbone section of Lesson 18.2 needs it (gvm and gvm-tools from Kali's packages), and so does the attack half of Lesson 22.7 (Metasploit, which Kali ships). Everything else in the course runs in WSL2 Ubuntu."
+   "what": "The Greenbone section of Lesson 18.2 needs it (gvm and gvm-tools from Kali's packages), and so do the attack parts of Lessons 22.7 to 22.9 (Metasploit, which Kali ships). Everything else in the course runs in WSL2 Ubuntu."
   },
   {
    "id": "metasploitable",
@@ -108,7 +108,7 @@
    "match": "Metasploitable 2",
    "tool": "metasploitable",
    "url": "https://www.rapid7.com/products/metasploit/metasploitable/",
-   "what": "The attack half of Lesson 22.7: Rapid7's deliberately vulnerable VM (a download of about 0.9 GB) on a VirtualBox internal network that only your Kali VM shares, built as its setup page describes. Never put it on a NAT, bridged or host-only adapter. The lesson's defender half needs neither VM: it runs in WSL2 on the course's own capture."
+   "what": "The attack parts of Lessons 22.7 to 22.9: Rapid7's deliberately vulnerable VM (a download of about 0.9 GB) on a VirtualBox internal network that only your Kali VM shares, built as its setup page describes. Never put it on a NAT, bridged or host-only adapter. The defender parts of Lessons 22.7 and 22.9 need neither VM: they run in WSL2 on the course's own captures."
   },
   {
    "id": "firefox",
@@ -1951,7 +1951,7 @@
    "doc": "05_Reference_Library/Lab_Setup/63_metasploitable.html",
    "first": "metasploit-in-the-lab",
    "match": "Metasploitable 2",
-   "use": "Lesson 22.7 runs Metasploit's own modules against it from the Kali VM; it is the target for the lab attack lessons of Module 22."
+   "use": "Lessons 22.7 to 22.9 run Metasploit's own modules against it from the Kali VM; it is the target for the lab attack lessons of Module 22."
   }
  ]
 }

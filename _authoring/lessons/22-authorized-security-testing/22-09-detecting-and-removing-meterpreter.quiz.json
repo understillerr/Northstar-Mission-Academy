@@ -1,0 +1,214 @@
+{
+  "lesson": "detecting-and-removing-meterpreter",
+  "sections": {
+    "Reading the session off the wire": [
+      {
+        "type": "choice",
+        "prompt": "Which lines of the connection list show the takeover without reading any contents?",
+        "options": [
+          "Kali opening FTP on port 21",
+          "Kali knocking on port 6200",
+          "The target calling out to Kali",
+          "The DHCP server answering"
+        ],
+        "answer": 2,
+        "explanation": "A server that only ever answers started two connections of its own, to ports 8080 and 4444."
+      },
+      {
+        "type": "choice",
+        "prompt": "An HTTP response says text/html, but its body starts with the bytes 7F E L F. What is it?",
+        "options": [
+          "A web page that failed to load",
+          "A program sent under a false label",
+          "A compressed copy of a log file",
+          "An encrypted Meterpreter packet"
+        ],
+        "answer": 1,
+        "explanation": "Those four bytes begin every Linux program file; the header was written by the download server."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the session's first packet, the key shows again wherever the header holds zeros. Why?",
+        "options": [
+          "AES leaves zero bytes as they are",
+          "TCP repeats bytes that were lost",
+          "The key is sent six times for safety",
+          "Zero XOR the key gives the key"
+        ],
+        "answer": 3,
+        "explanation": "Everything after the key is XORed with it, so a zero field appears on the wire as the key itself."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why wasn't the shipped capture made by keeping the first 200 bytes of every packet?",
+        "options": [
+          "Suricata dropped the cut packets as invalid",
+          "tshark cannot open a file like that",
+          "The file would be larger that way",
+          "Base64 cannot hold cut packets"
+        ],
+        "answer": 0,
+        "explanation": "Suricata 7.0.3 treated the shortened packets as invalid, so the capture was cut by connection and every kept packet is whole."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which program on the target made the download, by the request's User-Agent line? (one word)",
+        "accepted": [
+          "curl",
+          "curl/7.18.0"
+        ],
+        "explanation": "The request named curl/7.18.0, the target's own copy."
+      }
+    ],
+    "Rules for what the session must do": [
+      {
+        "type": "choice",
+        "prompt": "Rule 1000713 gave 26 alerts, all with one flow_id. What goes in the report?",
+        "options": [
+          "One connection",
+          "26 sessions",
+          "13 attackers",
+          "Two downloads"
+        ],
+        "answer": 0,
+        "explanation": "Alert lines are not events; group them by connection before counting."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of the four rules reads no packet contents at all?",
+        "options": [
+          "1000711",
+          "1000712",
+          "1000713",
+          "1000714"
+        ],
+        "answer": 3,
+        "explanation": "Rule 1000714 matches the lab server sending the first packet of any connection."
+      },
+      {
+        "type": "choice",
+        "prompt": "The stock ET Open rules fired once on this capture. On what?",
+        "options": [
+          "The program in the HTTP response",
+          "The session's encrypted packets",
+          "The module's id answered as root",
+          "The command line with chmod"
+        ],
+        "answer": 2,
+        "explanation": "The exploit module sent id over the clear-text backdoor shell; nothing in the set alerted on the download or the session."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which change by the tester would make rule 1000712 miss?",
+        "options": [
+          "A different LPORT",
+          "A download over HTTPS",
+          "A different file name",
+          "A second session"
+        ],
+        "answer": 1,
+        "explanation": "The rule needs the program to cross the wire as plain HTTP so its first bytes can be read."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which Suricata keyword makes content match inside a file being transferred, such as an HTTP response body?",
+        "accepted": [
+          "file.data",
+          "file_data"
+        ],
+        "explanation": "file.data points the following content match at the transferred file, here the body of the response."
+      }
+    ],
+    "Finding it on the target and removing it": [
+      {
+        "type": "choice",
+        "prompt": "Which command showed the file a running process was started from?",
+        "options": [
+          "sudo readlink /proc/$P/exe",
+          "sudo netstat -tnp",
+          "sudo sha256sum",
+          "sudo kill $P"
+        ],
+        "answer": 0,
+        "explanation": "/proc/PID/exe is the kernel's own record of the program file behind a process."
+      },
+      {
+        "type": "choice",
+        "prompt": "After kill, no connection to port 4444 is left. What is still wrong with the machine?",
+        "options": [
+          "Nothing; the machine is clean now",
+          "Files on disk and the way in still open",
+          "Only the FTP log needs clearing",
+          "The capture has to be deleted"
+        ],
+        "answer": 1,
+        "explanation": "The program files remain, the backdoored service still runs, and the hashes were already read."
+      },
+      {
+        "type": "choice",
+        "prompt": "The payload file's SHA-256 differed between two runs. What follows?",
+        "options": [
+          "The first file was corrupted",
+          "The target has two intruders",
+          "SHA-256 is unreliable for files",
+          "That hash won't find the next incident"
+        ],
+        "answer": 3,
+        "explanation": "The file differs from run to run; record the hash as evidence, but detect on what the tool must do."
+      },
+      {
+        "type": "choice",
+        "prompt": "Kali printed Reason: Died during the wait. Who ended the session?",
+        "options": [
+          "The tester, with sessions -K",
+          "The defender, by killing the process",
+          "The handler, after a timeout",
+          "The target, by rebooting"
+        ],
+        "answer": 1,
+        "explanation": "The process was killed at the target's console, and the tester's console could only report it."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which command stops a process by its ID? (one word)",
+        "accepted": [
+          "kill",
+          "sudo kill"
+        ],
+        "explanation": "kill sends the process a signal to stop; here it ended the Meterpreter process."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: A rule from the request line": [
+      {
+        "type": "choice",
+        "prompt": "Which single payload option would the tester change to make the curl rule miss?",
+        "options": [
+          "FETCH_COMMAND",
+          "FETCH_SRVPORT",
+          "FETCH_DELETE",
+          "LPORT"
+        ],
+        "answer": 0,
+        "explanation": "With another download program the request names a different client; rules 1000711 to 1000714 do not read that name."
+      }
+    ],
+    "Part 2: Measure the session without reading it": [
+      {
+        "type": "self",
+        "prompt": "Which row's byte count is far smaller than the real traffic, and how do you know the real size?",
+        "expected": "The port 8080 row, 6,578 bytes, because the capture is cut; the response's Content-Length header says 1,188,612 bytes.",
+        "explanation": "Sizes and times can be read from a capture even when its contents cannot."
+      }
+    ],
+    "Part 3: Change the download program": [
+      {
+        "type": "self",
+        "prompt": "Which rule missed after the change, and which rule depends only on something the payload has to do?",
+        "expected": "Rule 1000715 missed, since the request named Wget; rule 1000714 depends only on the target having to call out.",
+        "explanation": "Detections built on what a tool must do last longer than detections built on what the tester chose."
+      }
+    ]
+  }
+}

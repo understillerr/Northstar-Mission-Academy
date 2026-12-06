@@ -1186,4 +1186,4 @@ Previous: [Bug bounty and disclosure](22-06_bug-bounty-and-disclosure.md) (Lesso
 
 [Module 22 overview](00_Module_overview.md)
 
-Next: [Mission 22](99_Mission.md)
+Next: [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8)

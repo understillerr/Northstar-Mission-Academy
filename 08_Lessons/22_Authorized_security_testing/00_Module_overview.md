@@ -11,6 +11,8 @@ Part: Building and testing securely · Level: Intermediate
 5. [Lesson 22.5: Proving impact and reporting](22-05_pentest-reporting.md)
 6. [Lesson 22.6: Bug bounty and disclosure](22-06_bug-bounty-and-disclosure.md)
 7. [Lesson 22.7: Metasploit in the lab](22-07_metasploit-in-the-lab.md)
+8. [Lesson 22.8: Meterpreter in the lab](22-08_meterpreter-in-the-lab.md)
+9. [Lesson 22.9: Detecting and removing Meterpreter](22-09_detecting-and-removing-meterpreter.md)
 
 ## Mission 22
 

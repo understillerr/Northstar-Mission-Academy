@@ -260,6 +260,58 @@
       "answer": 2,
       "explanation": "Unknown is not Safe; the finding closes on the evidence together, with the original run failing.",
       "lesson": "metasploit-in-the-lab"
+    },
+    {
+      "type": "choice",
+      "prompt": "A payload is named cmd/linux/http/x86/meterpreter_reverse_tcp. What does the target do first when the exploit delivers it?",
+      "options": [
+        "Listens on port 4444 for Kali",
+        "Downloads a program over HTTP",
+        "Sends its password hashes out",
+        "Opens a clear-text shell"
+      ],
+      "answer": 1,
+      "explanation": "It is a fetch payload: one command line downloads the stageless Meterpreter program, then runs it.",
+      "lesson": "meterpreter-in-the-lab"
+    },
+    {
+      "type": "choice",
+      "prompt": "hashdump read /etc/shadow through the vsftpd session. Why would it fail through Lesson 22.7's distcc access?",
+      "options": [
+        "That access ran as daemon, not root",
+        "distcc blocks every post module",
+        "The file is missing on that path",
+        "Post modules need Meterpreter"
+      ],
+      "answer": 0,
+      "explanation": "Only root can read /etc/shadow by default, and a session has the power of the account its service ran as.",
+      "lesson": "meterpreter-in-the-lab"
+    },
+    {
+      "type": "choice",
+      "prompt": "A defender kills a Meterpreter process on a server. What remains to be done?",
+      "options": [
+        "Nothing, since the session is gone",
+        "Only a restart of the FTP service",
+        "Remove files, close the way in, change passwords",
+        "Delete the capture and the rules"
+      ],
+      "answer": 2,
+      "explanation": "Stopping the process leaves the program files, the vulnerable service and the already-read hashes.",
+      "lesson": "detecting-and-removing-meterpreter"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which detection still works after the tester changes the download program and the session port?",
+      "options": [
+        "A rule on the curl client name",
+        "A rule on text in the command",
+        "A rule on port 4444 alone",
+        "The server opening a connection"
+      ],
+      "answer": 3,
+      "explanation": "Every reverse payload makes the target call out; the other three depend on choices the tester can change.",
+      "lesson": "detecting-and-removing-meterpreter"
     }
   ]
 }

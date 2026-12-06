@@ -255,6 +255,10 @@
     "current": "08_Lessons/27_Governance_risk_and_compliance/27-07_defense-compliance.html",
     "previous": []
   },
+  "detecting-and-removing-meterpreter": {
+    "current": "08_Lessons/22_Authorized_security_testing/22-09_detecting-and-removing-meterpreter.html",
+    "previous": []
+  },
   "dhcp-icmp-ntp": {
     "current": "08_Lessons/05_Core_network_services/05-02_dhcp-icmp-ntp.html",
     "previous": []
@@ -535,6 +539,10 @@
   },
   "metasploit-in-the-lab": {
     "current": "08_Lessons/22_Authorized_security_testing/22-07_metasploit-in-the-lab.html",
+    "previous": []
+  },
+  "meterpreter-in-the-lab": {
+    "current": "08_Lessons/22_Authorized_security_testing/22-08_meterpreter-in-the-lab.html",
     "previous": []
   },
   "mobile-and-macos": {

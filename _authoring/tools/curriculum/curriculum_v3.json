@@ -2879,6 +2879,44 @@
      ],
      "number": "22.7",
      "file_id": "22-07"
+    },
+    {
+     "slug": "meterpreter-in-the-lab",
+     "title": "Meterpreter in the lab",
+     "cards": [],
+     "new": [
+      "Meterpreter and how it arrives",
+      "Working in a session",
+      "Post modules, loot and credentials"
+     ],
+     "uses": [
+      "rules-of-engagement",
+      "exploitation",
+      "metasploit-in-the-lab",
+      "packet-capture",
+      "authentication"
+     ],
+     "number": "22.8",
+     "file_id": "22-08"
+    },
+    {
+     "slug": "detecting-and-removing-meterpreter",
+     "title": "Detecting and removing Meterpreter",
+     "cards": [],
+     "new": [
+      "Reading the session off the wire",
+      "Rules for what the session must do",
+      "Finding it on the target and removing it"
+     ],
+     "uses": [
+      "rules-of-engagement",
+      "metasploit-in-the-lab",
+      "meterpreter-in-the-lab",
+      "packet-capture",
+      "ids-ips"
+     ],
+     "number": "22.9",
+     "file_id": "22-09"
     }
    ]
   },

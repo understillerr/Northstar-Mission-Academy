@@ -1,0 +1,215 @@
+{
+  "lesson": "meterpreter-in-the-lab",
+  "sections": {
+    "Meterpreter and how it arrives": [
+      {
+        "type": "choice",
+        "prompt": "In Metasploit's naming, which end of a Meterpreter session is the server?",
+        "options": [
+          "The part that runs on the target",
+          "The console on the tester's machine",
+          "The download server on Kali",
+          "Whichever side opened the connection"
+        ],
+        "answer": 0,
+        "explanation": "The documentation calls the end on the target the server, whichever side opened the connection."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which payload name is a stageless Meterpreter?",
+        "options": [
+          "meterpreter/reverse_tcp",
+          "meterpreter_reverse_tcp",
+          "cmd/unix/reverse_netcat",
+          "cmd/unix/generic"
+        ],
+        "answer": 1,
+        "explanation": "An underscore before the connection type means one complete program; a slash means it arrives in stages."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a fetch payload make the target do?",
+        "options": [
+          "Open a listening port for the tester",
+          "Send its account files to the tester",
+          "Download a program with a tool it has",
+          "Restart the abused service as root"
+        ],
+        "answer": 2,
+        "explanation": "The delivered command line uses a program already on the target, such as curl, to download the payload and run it."
+      },
+      {
+        "type": "choice",
+        "prompt": "FETCH_DELETE is false. What do you expect on the target after the session is closed?",
+        "options": [
+          "A new account for the tester",
+          "A cron job that restarts it",
+          "A changed FTP settings file",
+          "The program file still on disk"
+        ],
+        "answer": 3,
+        "explanation": "The option says the binary is not deleted after it runs, and closing a session deletes nothing."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which extension implements most of the Meterpreter commands people know? (one word)",
+        "accepted": [
+          "stdapi",
+          "stdapi extension"
+        ],
+        "explanation": "Metasploit's documentation says stdapi implements most of the commands familiar to users."
+      }
+    ],
+    "Working in a session": [
+      {
+        "type": "choice",
+        "prompt": "Which option of sessions sends a Meterpreter command, not a shell command?",
+        "options": [
+          "Lower-case -c",
+          "Upper-case -C",
+          "Upper-case -K",
+          "Lower-case -l"
+        ],
+        "answer": 1,
+        "explanation": "-C runs a Meterpreter command on the session; -c hands a command line to the target's shell."
+      },
+      {
+        "type": "choice",
+        "prompt": "How does a command sent with -c show up in the target's process list?",
+        "options": [
+          "As /bin/sh and the program, under the payload",
+          "Only inside Meterpreter's own process",
+          "As a new line in the FTP log",
+          "As a new login by root"
+        ],
+        "answer": 0,
+        "explanation": "The Meterpreter process starts /bin/sh, and sh starts the program you named, so new processes appear."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why record the SHA-1 of a downloaded file from both the target and Kali?",
+        "options": [
+          "To make the download run faster",
+          "To hide the file from the target",
+          "To prove the copy matches the original",
+          "To unlock the file for reading"
+        ],
+        "answer": 2,
+        "explanation": "Two matching hashes show the evidence copy is identical to the file it was taken from."
+      },
+      {
+        "type": "choice",
+        "prompt": "load kiwi failed on the Linux session. What did the error message name?",
+        "options": [
+          "A missing root password",
+          "A blocked port on Kali",
+          "An expired module license",
+          "The payloads that support it"
+        ],
+        "answer": 3,
+        "explanation": "The message lists windows/meterpreter* payloads: the techniques that extension carries are Windows techniques."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which Meterpreter command retrieves the checksum of a file on the target? (one word)",
+        "accepted": [
+          "checksum",
+          "checksum sha1"
+        ],
+        "explanation": "checksum makes the target compute the hash, so it can be compared with the hash of the copy."
+      }
+    ],
+    "Post modules, loot and credentials": [
+      {
+        "type": "choice",
+        "prompt": "Which line of a post module's info page says whether it can run through a plain shell session?",
+        "options": [
+          "Module stability",
+          "Compatible session types",
+          "Check supported",
+          "Available targets"
+        ],
+        "answer": 1,
+        "explanation": "Compatible session types lists Meterpreter, Shell or both."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why could hashdump read /etc/shadow through this session?",
+        "options": [
+          "The module turns file checks off",
+          "The session ran as root",
+          "The file is readable by everyone",
+          "The loot folder was shared"
+        ],
+        "answer": 1,
+        "explanation": "By default only root can read /etc/shadow, and the payload ran as the account of the service it came through."
+      },
+      {
+        "type": "choice",
+        "prompt": "Every hash on the target begins $1$. What does that tell you?",
+        "options": [
+          "No salt was used at all",
+          "The account is locked out",
+          "It is md5crypt: salted but fast",
+          "The password has one character"
+        ],
+        "answer": 2,
+        "explanation": "crypt(5) names the $1$ method md5crypt and says it should not be used for new hashes."
+      },
+      {
+        "type": "choice",
+        "prompt": "creds calls each hash a Nonreplayable hash. What does that mean?",
+        "options": [
+          "It can be used only one time",
+          "It was copied without its salt",
+          "It expires when the session closes",
+          "It can't be sent in place of the password"
+        ],
+        "answer": 3,
+        "explanation": "The hash has to be guessed offline; it cannot be presented to a login instead of the password."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which file holds the password hashes and is readable only by root by default?",
+        "accepted": [
+          "/etc/shadow",
+          "shadow",
+          "etc/shadow"
+        ],
+        "explanation": "ATT&CK T1003.008 describes reading /etc/passwd and /etc/shadow together for offline guessing."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Make the same kind of hash": [
+      {
+        "type": "choice",
+        "prompt": "Your first line begins $1$ and your second $6$. Which could have come from this lesson's target?",
+        "options": [
+          "The first, the md5crypt one",
+          "The second, the SHA-512 one",
+          "Both, since the salt matches",
+          "Neither, since both are salted"
+        ],
+        "answer": 0,
+        "explanation": "Every hash hashdump printed began $1$, the md5crypt prefix, with 22 characters after the salt."
+      }
+    ],
+    "Part 2: Read three payload names": [
+      {
+        "type": "self",
+        "prompt": "Which of the three names is a fetch payload with a staged Meterpreter, and what in the name says so?",
+        "expected": "cmd/linux/http/x86/meterpreter/reverse_tcp: cmd and http make it a fetch payload, and the slash before reverse_tcp makes the Meterpreter part staged.",
+        "explanation": "A payload name predicts how it arrives and what it puts on the target."
+      }
+    ],
+    "Part 3: Write the session record": [
+      {
+        "type": "self",
+        "prompt": "Does the row about what was copied list the hashes, and does the row about what was left name the files?",
+        "expected": "Fourteen loot records including seven password hashes, in ~/.msf4/loot and the nslab workspace; a program file left in / by every session.",
+        "explanation": "A session record with a row that says unknown means the test is not finished."
+      }
+    ]
+  }
+}

@@ -350,6 +350,10 @@ MISSIONS = [
   # Module 22 in a topic of its own by Owner's card, so nothing is renumbered (the matrix's home was a new 22.5).
   ('Exploitation in the lab', [
    L('Metasploit in the lab', [], ['The console, workspaces and the database', 'Choosing, checking and running a module', 'What the run leaves behind', 'The fix and the retest'], ['17.01', '17.02', '17.04', '04.06', '04.21']),
+   # Phase 6 step 6-10 (P6-33 in part, December 5, 2026, chat P6-S32): written as one lesson and split in two by Owner's
+   # card (6,634 teaching words against the 6,000 cap); both last in the module, nothing renumbered.
+   L('Meterpreter in the lab', [], ['Meterpreter and how it arrives', 'Working in a session', 'Post modules, loot and credentials'], ['17.01', '17.04', '17.07', '04.06', '08.02']),
+   L('Detecting and removing Meterpreter', [], ['Reading the session off the wire', 'Rules for what the session must do', 'Finding it on the target and removing it'], ['17.01', '17.07', '17.08', '04.06', '04.21']),
   ]),
  ]),
  ('18', 'Cloud security', [
