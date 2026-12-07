@@ -524,6 +524,8 @@ MISSIONS = [
   # C.9 poisoning and relay as measurements and controls, no attack tool; C.10 to C.13 follow in this topic.
   ('Hardening the directory', [
    L('Closing name fallback and NTLM relay', [], ['Name fallback and unsigned SMB, measured without an attack tool', 'Turning fallback off and requiring signing, tested before it is applied'], ['04.08', '04.12', '04.06', '08.10', '08.11', '08.15']),
+   # C.10 (P6-S42): pass-the-hash's controls, LAPS and tiering, measured and tested; pass-the-hash itself in words only.
+   L('LAPS and administrative tiers', [], ['Unique local administrator passwords with Windows LAPS', 'Keeping Tier 0 credentials off workstations, tested logon type by logon type'], ['05.05', '08.10', '08.11', '08.12', '08.15']),
   ]),
  ]),
 ]

@@ -234,6 +234,32 @@
    "answer": 2,
    "explanation": "The DNS client policy stops asking; the card setting (TcpipNetbiosOptions 2) removed the listener.",
    "lesson": "closing-name-fallback-and-ntlm-relay"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.10, what did Windows LAPS give the workstation and the member server?",
+   "options": [
+    "One shared password kept in SYSVOL",
+    "A new domain account for each machine",
+    "Passwords printed in event 10018",
+    "Different random passwords, stored encrypted in AD"
+   ],
+   "answer": 3,
+   "explanation": "Get-LapsADPassword showed EncryptedPassword on both and the two passwords differed.",
+   "lesson": "laps-and-administrative-tiers"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.10, what did the second procedure find after the first deny GPO?",
+   "options": [
+    "Protected Users allowed NTLM again",
+    "LAPS stopped rotating the password",
+    "The batch logon type was still allowed",
+    "The schema update had failed"
+   ],
+   "answer": 2,
+   "explanation": "Only the console and Remote Desktop rights were denied; adding batch, service and network closed every type.",
+   "lesson": "laps-and-administrative-tiers"
   }
  ]
 }

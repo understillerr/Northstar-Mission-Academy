@@ -643,4 +643,4 @@ Previous: [Session replay past MFA](C-08_session-replay-past-mfa.md) (Lesson C.8
 
 [Elective C overview](00_Module_overview.md)
 
-Next: [Mission C](99_Mission.md)
+Next: [LAPS and administrative tiers](C-10_laps-and-administrative-tiers.md) (Lesson C.10)

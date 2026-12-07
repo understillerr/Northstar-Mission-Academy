@@ -1,0 +1,170 @@
+{
+ "lesson": "laps-and-administrative-tiers",
+ "sections": {
+  "Unique local administrator passwords with Windows LAPS": [
+   {
+    "type": "choice",
+    "prompt": "What risk does one shared local administrator password create?",
+    "options": [
+     "One stolen hash opens every machine",
+     "Domain admins cannot sign in anywhere",
+     "Group Policy stops applying to the OU",
+     "Kerberos tickets expire after 4 hours"
+    ],
+    "answer": 0,
+    "explanation": "Pass-the-hash with the shared account works on every machine built from the same image."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which BackupDirectory value backs LAPS passwords up to Active Directory?",
+    "accepted": [
+     "2",
+     "two"
+    ],
+    "explanation": "0 is disabled, 1 is Microsoft Entra ID, 2 is Active Directory."
+   },
+   {
+    "type": "choice",
+    "prompt": "Who can decrypt an encrypted LAPS password by default?",
+    "options": [
+     "Account Operators and help desk staff",
+     "Domain Admins, the default decryptors",
+     "Any account that can read the object",
+     "The computer account only"
+    ],
+    "answer": 1,
+    "explanation": "ADPasswordEncryptionPrincipal defaults to Domain Admins; reading the attribute is not enough."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which LAPS event ID says the new password was saved in Active Directory?",
+    "accepted": [
+     "10018",
+     "event 10018"
+    ],
+    "explanation": "The workstation logged 10018 before 10020, which set the local account."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which group had full control on the computer object but was missed by the OU check?",
+    "options": [
+     "Domain Users",
+     "Backup Operators",
+     "Account Operators",
+     "Enterprise Admins"
+    ],
+    "answer": 2,
+    "explanation": "The object's own access list showed BUILTIN\\Account Operators with GenericAll; encryption kept it from a readable password."
+   },
+   {
+    "type": "choice",
+    "prompt": "How did the run rotate the workstation's password on demand?",
+    "options": [
+     "Deleted the password attribute in AD",
+     "Disabled and enabled the local account",
+     "Moved the computer to another OU",
+     "Set its expiry in AD to now, then a cycle"
+    ],
+    "answer": 3,
+    "explanation": "Set-LapsADPasswordExpirationTime, then Invoke-LapsPolicyProcessing on the workstation (10015, 10018, 10020)."
+   }
+  ],
+  "Keeping Tier 0 credentials off workstations, tested logon type by logon type": [
+   {
+    "type": "fill",
+    "prompt": "Which logon type number is a scheduled task (Batch)?",
+    "accepted": [
+     "4",
+     "type 4"
+    ],
+    "explanation": "Types 2, 4, 5, 8, 9 and 10 leave reusable credentials; type 3 does not."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which status did event 4625 show for a logon refused by a deny right?",
+    "options": [
+     "0xc000015b",
+     "0xc000006e",
+     "0xc000006a",
+     "0xc0000234"
+    ],
+    "answer": 0,
+    "explanation": "0xC000015B: the user has not been granted the requested logon type at this machine (error 1385)."
+   },
+   {
+    "type": "choice",
+    "prompt": "What did Protected Users change for t0-admin on the workstation?",
+    "options": [
+     "The interactive logon was allowed again",
+     "NTLM logons were refused, Kerberos still worked",
+     "Every logon type was refused at once",
+     "The account was removed from Domain Admins"
+    ],
+    "answer": 1,
+    "explanation": "The NTLM-only network logon failed with 0xc000006e (event 100 on the DC); Negotiate used Kerberos."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which logon type was still allowed after the first deny GPO?",
+    "options": [
+     "Remote desktop, type 10",
+     "Service, type 5",
+     "Batch, type 4",
+     "Interactive, type 2"
+    ],
+    "answer": 2,
+    "explanation": "Only the console and Remote Desktop rights were set; the batch right came through local Administrators."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which SceCli event ID says a GPO's security settings were applied?",
+    "accepted": [
+     "1704",
+     "event 1704"
+    ],
+    "explanation": "Event 1001 in the earlier try meant the template could not be read, while gpupdate reported nothing wrong."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why did the run sign in to the workstation as its built-in Administrator in Part 2?",
+    "options": [
+     "It is the only account LAPS can create",
+     "Domain accounts cannot read event logs",
+     "Protected Users blocks local accounts",
+     "The deny GPO refuses domain admins there"
+    ],
+    "answer": 3,
+    "explanation": "With LAPS it is the workstation's own admin account, unique per machine, the way in once Domain Admins are denied."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Which logons broke the tier rule?": [
+   {
+    "type": "self",
+    "prompt": "Which run rows were tier violations, and what closed each?",
+    "expected": "The two type 2 logons (closed by the console deny right) and the type 4 batch logon (closed by SeDenyBatchLogonRight).",
+    "explanation": "Network logons leave nothing reusable; every 4625 is a control working."
+   }
+  ],
+  "Part 2: Is every machine's LAPS password fresh?": [
+   {
+    "type": "fill",
+    "prompt": "How many of the six machines are flagged?",
+    "accepted": [
+     "3",
+     "three"
+    ],
+    "explanation": "ws-0177 has no password, ws-0201 expired and ws-0230 stores it in clear text."
+   }
+  ],
+  "Part 3: Run the pair yourself": [
+   {
+    "type": "self",
+    "prompt": "Did your run match the lesson's shape?",
+    "expected": "No LAPS policy before and 10018 after; different encrypted passwords; type 2 allowed then refused; NTLM refused after Protected Users; batch open until all five rights.",
+    "explanation": "Times, SIDs and names may differ; the shape should not."
+   }
+  ]
+ }
+}

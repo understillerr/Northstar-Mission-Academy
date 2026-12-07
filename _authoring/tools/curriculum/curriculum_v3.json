@@ -4110,6 +4110,24 @@
      ],
      "number": "C.9",
      "file_id": "C-09"
+    },
+    {
+     "slug": "laps-and-administrative-tiers",
+     "title": "LAPS and administrative tiers",
+     "cards": [],
+     "new": [
+      "Unique local administrator passwords with Windows LAPS",
+      "Keeping Tier 0 credentials off workstations, tested logon type by logon type"
+     ],
+     "uses": [
+      "windows-logging",
+      "group-policy",
+      "kerberos",
+      "service-accounts",
+      "ad-attacks"
+     ],
+     "number": "C.10",
+     "file_id": "C-10"
     }
    ]
   }

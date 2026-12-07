@@ -4,7 +4,7 @@ It reads the files in a hand-in folder as data and runs none of them. It checks 
 asks for are present and agree with each other. It cannot check that what you wrote is true: only you, your
 evidence and a reviewer can do that, with the rubric in Check your work.
   missionC.py pairs              list the pairs and what each one's hand-in must hold
-  missionC.py check PAIR FOLDER  check the hand-in in FOLDER for PAIR (C.1 to C.9)
+  missionC.py check PAIR FOLDER  check the hand-in in FOLDER for PAIR (C.1 to C.10)
 """
 import argparse
 import csv
@@ -35,6 +35,8 @@ PAIRS = {
             'events': ['LOGIN', 'CODE_TO_TOKEN', 'REFRESH_TOKEN_ERROR'], 'detection': ['replay.py', 'detect.ps1', 'detect.jq', 'detect.py'], 'extra': []},
     'C.9': {'title': 'Closing name fallback and NTLM relay', 'techniques': ['T1557.001'], 'events': ['5312'],
             'detection': ['fallback.ps1', 'detect.ps1', 'detect.jq', 'detect.py'], 'extra': []},
+    'C.10': {'title': 'LAPS and administrative tiers', 'techniques': ['T1550.002'], 'events': ['4624', '4625', '10018'],
+             'detection': ['logontest.ps1', 'detect.ps1', 'detect.jq', 'detect.py'], 'extra': []},
 }
 COLUMNS = ['time', 'event_id', 'user', 'integrity', 'detail', 'source', 'run']
 RUNS = {'attack', 'blocked', 'task6', 'quiet', 'recorded'}
