@@ -3046,6 +3046,27 @@
      ],
      "number": "22.15",
      "file_id": "22-15"
+    },
+    {
+     "slug": "auditing-windows-for-escalation-paths",
+     "title": "Auditing Windows for escalation paths",
+     "cards": [],
+     "new": [
+      "Where Windows escalation paths come from",
+      "Five weak settings, planted and found",
+      "The fix and the proof"
+     ],
+     "uses": [
+      "powershell",
+      "windows-identity",
+      "windows-permissions",
+      "windows-services",
+      "rules-of-engagement",
+      "exploitation",
+      "auditing-linux-for-escalation-paths"
+     ],
+     "number": "22.16",
+     "file_id": "22-16"
     }
    ]
   },

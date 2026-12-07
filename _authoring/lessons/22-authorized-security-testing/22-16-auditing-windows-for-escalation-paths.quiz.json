@@ -1,0 +1,208 @@
+{
+  "lesson": "auditing-windows-for-escalation-paths",
+  "sections": {
+    "Where Windows escalation paths come from": [
+      {
+        "type": "choice",
+        "prompt": "Which service right lets a caller change the program a service runs?",
+        "options": [
+          "SERVICE_CHANGE_CONFIG",
+          "SERVICE_QUERY_STATUS",
+          "SERVICE_START",
+          "READ_CONTROL"
+        ],
+        "answer": 0,
+        "explanation": "Microsoft warns it should be granted only to administrators, because it changes the executable the system runs."
+      },
+      {
+        "type": "choice",
+        "prompt": "For C:\\Program Files\\Sub Dir\\app.exe without quotes, which file does Windows try first?",
+        "options": [
+          "C:\\Program Files\\app.exe",
+          "C:\\Program.exe",
+          "C:\\Program Files\\Sub.exe",
+          "C:\\Program Files\\Sub Dir\\app.exe"
+        ],
+        "answer": 1,
+        "explanation": "CreateProcess tries each name up to a space, shortest first."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the audit not count \"create a file\" on folders above a service program?",
+        "options": [
+          "Only administrators can create files",
+          "The audit cannot read that right",
+          "A new file does not replace the program",
+          "Windows forbids new files there"
+        ],
+        "answer": 2,
+        "explanation": "Replacing the program needs delete, delete child, permissions or ownership; a new file beside it is a separate risk."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did the letter pair DC decode to in a service descriptor?",
+        "options": [
+          "0x40, delete child",
+          "0x10000, delete",
+          "0x10, start",
+          "2, SERVICE_CHANGE_CONFIG"
+        ],
+        "answer": 3,
+        "explanation": "The block decoded a one-entry descriptor that grants only DC and printed 2."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which command prints a service's own permissions in SDDL? (two words)",
+        "accepted": [
+          "sc.exe sdshow",
+          "sc sdshow"
+        ],
+        "explanation": "sc.exe sdshow NAME prints the service security descriptor."
+      }
+    ],
+    "Five weak settings, planted and found": [
+      {
+        "type": "choice",
+        "prompt": "Why is the lab account disabled as soon as it is made?",
+        "options": [
+          "So nobody can sign in with it",
+          "So the audit can read it",
+          "Because secedit needs it",
+          "So it gets no SID"
+        ],
+        "answer": 0,
+        "explanation": "The settings granted to it exist only for the finder."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which setting lets any user install packages as SYSTEM once the machine half is on?",
+        "options": [
+          "An unquoted path",
+          "AlwaysInstallElevated",
+          "SeImpersonatePrivilege",
+          "SERVICE_START"
+        ],
+        "answer": 1,
+        "explanation": "Microsoft: once the per-machine policy is enabled, any user can set their per-user setting."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does SeBackupPrivilege let its holder do through the backup API?",
+        "options": [
+          "Sign in without a password",
+          "Change other accounts' passwords",
+          "Read past file and registry permissions",
+          "Start any service"
+        ],
+        "answer": 2,
+        "explanation": "It bypasses file, directory and registry permissions for backing up."
+      },
+      {
+        "type": "choice",
+        "prompt": "The w4 audit printed two missing baseline lines. Why?",
+        "options": [
+          "Two services were deleted",
+          "The baseline was overwritten",
+          "The audit skipped two kinds",
+          "Two lines changed from OK to FINDING"
+        ],
+        "answer": 3,
+        "explanation": "The AIE line and SeBackupPrivilege's PRIV line changed verdict."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which secedit option limits a template to user rights? (option and value)",
+        "accepted": [
+          "/areas USER_RIGHTS",
+          "USER_RIGHTS"
+        ],
+        "explanation": "With /areas USER_RIGHTS the template changes only privileges and logon rights."
+      }
+    ],
+    "The fix and the proof": [
+      {
+        "type": "choice",
+        "prompt": "Why did icacls /remove on job.exe leave the SVC finding in place?",
+        "options": [
+          "The entry was inherited from the folder",
+          "icacls needs a reboot",
+          "The service was still running",
+          "The audit cached its result"
+        ],
+        "answer": 0,
+        "explanation": "icacls showed the entry as (I): it lives on C:\\M22 Lab."
+      },
+      {
+        "type": "choice",
+        "prompt": "After the folder fix, who could still change job.exe?",
+        "options": [
+          "Nobody",
+          "Authenticated Users",
+          "The lab account",
+          "Backup Operators"
+        ],
+        "answer": 1,
+        "explanation": "A folder under C:\\ inherits Authenticated Users Modify for its contents."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does icacls /inheritance:d do to a folder?",
+        "options": [
+          "Denies all inherited rights",
+          "Resets the folder to defaults",
+          "Stops inheriting and copies the entries",
+          "Deletes every inherited entry"
+        ],
+        "answer": 2,
+        "explanation": "icacls /?: d disables inheritance and copies the ACEs."
+      },
+      {
+        "type": "choice",
+        "prompt": "The last audit's hash equals the baseline's. What does that not prove?",
+        "options": [
+          "The lab account is gone",
+          "The service is gone",
+          "The policy value is gone",
+          "Nothing changed outside what it reads"
+        ],
+        "answer": 3,
+        "explanation": "The finder proves only what it reads; tasks, Run keys and DLLs are outside it."
+      },
+      {
+        "type": "fill",
+        "prompt": "How does icacls name a SID given as a number, such as Authenticated Users? (the SID as typed)",
+        "accepted": [
+          "*S-1-5-11",
+          "/remove:g *S-1-5-11"
+        ],
+        "explanation": "icacls /?: if a SID is given in numerical form, affix a * to its start."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: What a folder under C:\\ inherits": [
+      {
+        "type": "self",
+        "prompt": "Which entry would you remove before putting a service program in a folder under C:\\?",
+        "expected": "Authenticated Users Modify, after stopping inheritance on that folder, or use C:\\Program Files instead.",
+        "explanation": "The new folder carried (I)(M) and (I)(OI)(CI)(IO)(M) for Authenticated Users."
+      }
+    ],
+    "Part 2: Close one gap": [
+      {
+        "type": "self",
+        "prompt": "How would you extend audit.ps1 to scheduled tasks that run as SYSTEM?",
+        "expected": "Loop over Get-ScheduledTask where Principal.UserId is SYSTEM and run chain on each action's Execute.",
+        "explanation": "A task program SYSTEM starts is the same risk as a service program."
+      }
+    ],
+    "Part 3: Write the finding": [
+      {
+        "type": "self",
+        "prompt": "What is the evidence and the proof for the SVC finding?",
+        "expected": "The FINDING line and the (I) entries in icacls; the same audit printing OK after each fix.",
+        "explanation": "The first fix removed nothing; the folder fix uncovered Authenticated Users."
+      }
+    ]
+  }
+}

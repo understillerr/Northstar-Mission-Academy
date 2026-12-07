@@ -626,4 +626,4 @@ Previous: [Auditing Linux for escalation paths](22-14_auditing-linux-for-escalat
 
 [Module 22 overview](00_Module_overview.md)
 
-Next: [Mission 22](99_Mission.md)
+Next: [Auditing Windows for escalation paths](22-16_auditing-windows-for-escalation-paths.md) (Lesson 22.16)

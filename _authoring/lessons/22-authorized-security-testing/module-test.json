@@ -468,6 +468,32 @@
       "answer": 2,
       "explanation": "PermitOpen lists the destinations a forward may reach.",
       "lesson": "ssh-forwarding-and-what-a-defender-sees"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which service right should only administrators hold, because it changes the program SYSTEM runs?",
+      "options": [
+        "SERVICE_QUERY_STATUS",
+        "SERVICE_INTERROGATE",
+        "SERVICE_ENUMERATE_DEPENDENTS",
+        "SERVICE_CHANGE_CONFIG"
+      ],
+      "answer": 3,
+      "explanation": "Microsoft's service access rights page gives this warning for SERVICE_CHANGE_CONFIG.",
+      "lesson": "auditing-windows-for-escalation-paths"
+    },
+    {
+      "type": "choice",
+      "prompt": "icacls shows (I) on an entry you want to remove. Where must you remove it?",
+      "options": [
+        "In the service settings",
+        "In the local rights policy",
+        "On the folder it is inherited from",
+        "On the file itself only"
+      ],
+      "answer": 2,
+      "explanation": "An inherited entry can only be removed where it is defined, or by stopping inheritance.",
+      "lesson": "auditing-windows-for-escalation-paths"
     }
   ]
 }

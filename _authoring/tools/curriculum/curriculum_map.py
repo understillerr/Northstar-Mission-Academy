@@ -374,6 +374,10 @@ MISSIONS = [
    # SSH forwards used as an admin uses them through a bastion in WSL2 namespaces, read from the bastion's side, then
    # AllowTcpForwarding and PermitOpen as the control, proved by the same tunnels; last, nothing renumbered.
    L('SSH forwarding and what a defender sees', [], ['Three kinds of forward', 'What the bastion shows', 'The control and the proof'], ['03.04', '03.05', '04.06', '04.11', '04.16', '04.18', '04.22', '17.01', '17.14']),
+   # Phase 6 step 6-11 (its Windows privilege escalation item in the defender shape Owner carded, December 7, 2026, chat
+   # P6-S39): an audit of six kinds of setting in a Windows 11 VM, five weak ones planted for a disabled account, found,
+   # fixed in three steps, proved by the same finder and removed; nothing started or run; last, nothing renumbered.
+   L('Auditing Windows for escalation paths', [], ['Where Windows escalation paths come from', 'Five weak settings, planted and found', 'The fix and the proof'], ['05.01', '05.02', '05.03', '05.04', '17.01', '17.04', '17.14']),
   ]),
  ]),
  ('18', 'Cloud security', [
