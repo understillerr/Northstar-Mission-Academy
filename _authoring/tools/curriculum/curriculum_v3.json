@@ -2961,6 +2961,26 @@
      ],
      "number": "22.11",
      "file_id": "22-11"
+    },
+    {
+     "slug": "reading-a-modules-source",
+     "title": "Reading a module's source",
+     "cards": [],
+     "new": [
+      "The source you can trust",
+      "What the source says it will send",
+      "Testing the prediction against the evidence"
+     ],
+     "uses": [
+      "exploitation",
+      "metasploit-in-the-lab",
+      "meterpreter-in-the-lab",
+      "detecting-and-removing-meterpreter",
+      "running-an-authorized-test-end-to-end",
+      "packet-capture"
+     ],
+     "number": "22.12",
+     "file_id": "22-12"
     }
    ]
   },

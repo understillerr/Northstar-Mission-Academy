@@ -675,6 +675,10 @@
     "current": "08_Lessons/C_Attack_and_defense_pairs/C-02_ransomware-precursors-inhibiting-recovery.html",
     "previous": []
   },
+  "reading-a-modules-source": {
+    "current": "08_Lessons/22_Authorized_security_testing/22-12_reading-a-modules-source.html",
+    "previous": []
+  },
   "reading-compiled-code-in-ghidra": {
     "current": "08_Lessons/26_Malware_analysis/26-10_reading-compiled-code-in-ghidra.html",
     "previous": []

@@ -786,4 +786,4 @@ Previous: [Finding and removing Linux persistence](22-10_finding-and-removing-li
 
 [Module 22 overview](00_Module_overview.md)
 
-Next: [Mission 22](99_Mission.md)
+Next: [Reading a module's source](22-12_reading-a-modules-source.md) (Lesson 22.12)

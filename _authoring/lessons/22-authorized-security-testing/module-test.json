@@ -364,6 +364,32 @@
       "answer": 1,
       "explanation": "What cannot be shown goes under limitations; the next plan says which output to save and when.",
       "lesson": "running-an-authorized-test-end-to-end"
+    },
+    {
+      "type": "choice",
+      "prompt": "Before running a module, you read its source and write down what it will send. Why write it first?",
+      "options": [
+        "So the module runs faster",
+        "So the license allows the run",
+        "So the console prints less",
+        "So the evidence can prove it wrong"
+      ],
+      "answer": 3,
+      "explanation": "A prediction written after seeing the evidence will fit it; written first, it is a test.",
+      "lesson": "reading-a-modules-source"
+    },
+    {
+      "type": "choice",
+      "prompt": "A module's source predicts its traffic. What else does a review of what it leaves on the target need?",
+      "options": [
+        "Only the check code",
+        "Nothing else",
+        "The payload and the target itself",
+        "Only the module's description"
+      ],
+      "answer": 2,
+      "explanation": "Processes and files on the target come from the payload and from how the target runs the service.",
+      "lesson": "reading-a-modules-source"
     }
   ]
 }

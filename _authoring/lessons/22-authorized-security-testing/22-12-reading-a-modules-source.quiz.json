@@ -1,0 +1,208 @@
+{
+  "lesson": "reading-a-modules-source",
+  "sections": {
+    "The source you can trust": [
+      {
+        "type": "choice",
+        "prompt": "Why does the download URL name the release tag 6.4.135?",
+        "options": [
+          "So the file is the code that ran",
+          "So the download is faster",
+          "So the license applies to it",
+          "So Kali can install it"
+        ],
+        "answer": 0,
+        "explanation": "The newest version may differ from the release on Kali; the tag returns the file as it was in that release."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the module's hash let a later reader do?",
+        "options": [
+          "Prove the license allows printing",
+          "Prove their copy is the same bytes",
+          "Prove the module is safe to run",
+          "Prove the run used this file"
+        ],
+        "answer": 1,
+        "explanation": "A matching hash shows the bytes are identical, and nothing more."
+      },
+      {
+        "type": "choice",
+        "prompt": "The license file covers every file with one stanza. What else must you check?",
+        "options": [
+          "That the author is still active",
+          "That the file has no comments",
+          "That the module is not an exception",
+          "That the module has a check"
+        ],
+        "answer": 2,
+        "explanation": "The license lists third-party files under other licenses; the count of lines naming this module was 0."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which method runs when the console prints Running automatic check?",
+        "options": [
+          "exploit",
+          "get_banner",
+          "handle_backdoor",
+          "check"
+        ],
+        "answer": 3,
+        "explanation": "The module prepends the AutoCheck file, which prints that line and calls check before exploit."
+      },
+      {
+        "type": "fill",
+        "prompt": "What Ruby keyword ends a method definition? (one word)",
+        "accepted": [
+          "end",
+          "end keyword"
+        ],
+        "explanation": "A method definition is the def keyword, a name, the body and the end keyword."
+      }
+    ],
+    "What the source says it will send": [
+      {
+        "type": "choice",
+        "prompt": "What does connect(false, { 'RPORT' => 6200 }) do?",
+        "options": [
+          "Opens a side connection to port 6200",
+          "Closes the connection on port 6200",
+          "Listens on port 6200 on Kali",
+          "Changes RPORT to 6200 for good"
+        ],
+        "answer": 0,
+        "explanation": "With false the new connection is not made the main one, and the RPORT in opts overrides the port."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which line shows the module does not wait for the reply to PASS?",
+        "options": [
+          "PASS uses rand_text_alphanumeric",
+          "No get_once follows the PASS put",
+          "The PASS line ends in rescue nil",
+          "PASS is sent with vprint_status"
+        ],
+        "answer": 1,
+        "explanation": "Every other send is followed by a get_once; after PASS the comment says not to bother reading the response."
+      },
+      {
+        "type": "choice",
+        "prompt": "How long can the random user names and passwords be?",
+        "options": [
+          "6 characters exactly",
+          "1 to 5 characters",
+          "1 to 6 characters",
+          "0 to 6 characters"
+        ],
+        "answer": 2,
+        "explanation": "rand(6) is 0 to 5, and the code adds 1."
+      },
+      {
+        "type": "choice",
+        "prompt": "When are vprint_status messages printed?",
+        "options": [
+          "Only when a check fails",
+          "Only in resource scripts",
+          "Always, in grey",
+          "Only when VERBOSE is on"
+        ],
+        "answer": 3,
+        "explanation": "Each vprint_ method calls the matching print_ method only if VERBOSE is set."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is the largest payload, in bytes, the module allows? (a number)",
+        "accepted": [
+          "2000",
+          "2,000"
+        ],
+        "explanation": "'Space' => 2000 in initialize is the payload's size limit."
+      }
+    ],
+    "Testing the prediction against the evidence": [
+      {
+        "type": "choice",
+        "prompt": "P2 printed RRR before the password and A after it. What happened between?",
+        "options": [
+          "The backdoor's port opened",
+          "Kali changed its address",
+          "The capture lost packets",
+          "The module ran its check"
+        ],
+        "answer": 0,
+        "explanation": "The three knocks before the smiley login were refused; the one after it was accepted."
+      },
+      {
+        "type": "choice",
+        "prompt": "The FTP server's reply to PASS came 26.8 seconds later. Why did it not matter?",
+        "options": [
+          "The reply was encrypted",
+          "The module never reads it",
+          "The capture missed it",
+          "It was the 331 reply"
+        ],
+        "answer": 1,
+        "explanation": "The module tries port 6200 right after PASS, without waiting; the late reply was an error nobody read."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why was the seen next to Session wrong?",
+        "options": [
+          "The module printed it twice",
+          "The console file was edited",
+          "Eight characters matched another line",
+          "VERBOSE was on in Lesson 22.7"
+        ],
+        "answer": 2,
+        "explanation": "Session 1 created in the background appears nowhere in this module's source."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where does the root shell listening on port 6200 come from?",
+        "options": [
+          "The module's handle_backdoor",
+          "The payload module",
+          "Metasploit's handler",
+          "The backdoor in vsftpd's code"
+        ],
+        "answer": 3,
+        "explanation": "The module only knocks on port 6200; the listener is the altered vsftpd, started as root."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many of the eight predictions held on the capture of Lesson 22.7? (a number)",
+        "accepted": [
+          "8",
+          "eight"
+        ],
+        "explanation": "All eight held, and again on the capture of Lesson 22.9."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: The same predictions, a different run": [
+      {
+        "type": "self",
+        "prompt": "Which numbers changed on the second capture, and why?",
+        "expected": "One knock and one FTP connection fewer, two USER lines (no separate check); 105 payload bytes (the curl fetch payload).",
+        "explanation": "The module did the same thing; the run and the payload were different."
+      }
+    ],
+    "Part 2: When port 6200 is already open": [
+      {
+        "type": "self",
+        "prompt": "What does the check do if the first knock on port 6200 is accepted?",
+        "expected": "It prints that the backdoor port is already open and returns Unknown, with no FTP connection.",
+        "explanation": "Lines 88 to 92 of the source; with AutoCheck on, an Unknown answer stops the run."
+      }
+    ],
+    "Part 3: Where the rest lives": [
+      {
+        "type": "self",
+        "prompt": "Name the three places a full review would read next.",
+        "expected": "The backdoor's code in vsftpd and how the target starts it; the payload module; the handler code behind handler(s).",
+        "explanation": "The exploit module predicts the traffic; what is left on the target and the session timing live elsewhere."
+      }
+    ]
+  }
+}

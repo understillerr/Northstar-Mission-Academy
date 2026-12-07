@@ -360,6 +360,9 @@ MISSIONS = [
    # Phase 6 step 6-10 (the last part of P6-33, December 6, 2026, chat P6-S34): the reshaped simulated test, a paperwork and
    # process lesson in WSL2 with no lab work and no attack; last in the module, nothing renumbered.
    L('Running an authorized test end to end', [], ['The plan on paper', 'The activity log and the evidence', 'The report and the cleanup record'], ['17.01', '17.05', '17.07', '17.08', '17.09', '17.10', '04.06', '12.07', '12.13']),
+   # Phase 6 step 6-10 (P6-34 as reshaped, December 6, 2026, chat P6-S35): a reading lesson, no module written and nothing
+   # run against a machine; the source of the vsftpd module read and tested against the captures; last, nothing renumbered.
+   L('Reading a module\'s source', [], ['The source you can trust', 'What the source says it will send', 'Testing the prediction against the evidence'], ['17.04', '17.07', '17.08', '17.09', '17.11', '04.06']),
   ]),
  ]),
  ('18', 'Cloud security', [
