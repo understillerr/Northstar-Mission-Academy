@@ -378,6 +378,10 @@ MISSIONS = [
    # P6-S39): an audit of six kinds of setting in a Windows 11 VM, five weak ones planted for a disabled account, found,
    # fixed in three steps, proved by the same finder and removed; nothing started or run; last, nothing renumbered.
    L('Auditing Windows for escalation paths', [], ['Where Windows escalation paths come from', 'Five weak settings, planted and found', 'The fix and the proof'], ['05.01', '05.02', '05.03', '05.04', '17.01', '17.04', '17.14']),
+   # Phase 6 step 6-11 (its ARP and MITM item in the defender shape Owner carded, December 7, 2026, chat P6-S40): four
+   # namespaces on a bridge, the neighbor and switch tables, a capture and arpwatch; a new card and a claim of the
+   # gateway's address made with ip commands; a static entry proved by the same claim; no spoofing tool; last, no renumber.
+   L('ARP conflicts and what a defender sees', [], ['Reading the neighbor table', 'A changed MAC and a conflict', 'A static entry and the proof'], ['04.03', '04.06', '09.03', '12.14', '17.01', '17.14', '17.15']),
   ]),
  ]),
  ('18', 'Cloud security', [

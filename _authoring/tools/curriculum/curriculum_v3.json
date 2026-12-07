@@ -3067,6 +3067,27 @@
      ],
      "number": "22.16",
      "file_id": "22-16"
+    },
+    {
+     "slug": "arp-conflicts-and-what-a-defender-sees",
+     "title": "ARP conflicts and what a defender sees",
+     "cards": [],
+     "new": [
+      "Reading the neighbor table",
+      "A changed MAC and a conflict",
+      "A static entry and the proof"
+     ],
+     "uses": [
+      "switching",
+      "packet-capture",
+      "session-theft",
+      "capture-security",
+      "rules-of-engagement",
+      "auditing-linux-for-escalation-paths",
+      "ssh-forwarding-and-what-a-defender-sees"
+     ],
+     "number": "22.17",
+     "file_id": "22-17"
     }
    ]
   },

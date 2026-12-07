@@ -1,0 +1,208 @@
+{
+  "lesson": "arp-conflicts-and-what-a-defender-sees",
+  "sections": {
+    "Reading the neighbor table": [
+      {
+        "type": "choice",
+        "prompt": "Which table tells you the port a MAC was last seen behind?",
+        "options": [
+          "The switch's bridge fdb table",
+          "The host's neighbor table",
+          "arpwatch's database file",
+          "The routing table"
+        ],
+        "answer": 0,
+        "explanation": "bridge fdb show listed each MAC with its port, such as p-client and p-gw."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does arpwatch report the first time it sees a MAC?",
+        "options": [
+          "ethernet mismatch",
+          "new station",
+          "flip flop",
+          "changed ethernet address"
+        ],
+        "answer": 1,
+        "explanation": "The arpwatch(8) manual: new station means the ethernet address has not been seen before."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does arpwatch -d change?",
+        "options": [
+          "It drops root after it starts",
+          "It ignores bogon addresses",
+          "It stays in front and writes reports to the screen",
+          "It deletes its database at the start"
+        ],
+        "answer": 2,
+        "explanation": "The manual: -d enables debugging, stops forking and mailing, and sends reports to stderr."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did arpwatch report the workstation's own address?",
+        "options": [
+          "It pinged itself first",
+          "The switch forwarded a copy",
+          "arpwatch always lists its own card",
+          "Its requests carry the sender's pair"
+        ],
+        "answer": 3,
+        "explanation": "An ARP request states the asker's own address and MAC."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which file must exist, empty, before arpwatch first runs? (its name in this lab)",
+        "accepted": [
+          "arp.dat",
+          "arpwatch database"
+        ],
+        "explanation": "The manual: an empty arp.dat must be created before the first run; -f named it."
+      }
+    ],
+    "A changed MAC and a conflict": [
+      {
+        "type": "choice",
+        "prompt": "What is a gratuitous ARP?",
+        "options": [
+          "A host announcing its own pair unasked",
+          "A reply sent to the wrong host",
+          "A request for a broadcast address",
+          "An entry added by hand"
+        ],
+        "answer": 0,
+        "explanation": "Its sender and target are both its own address, sent to broadcast."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does arp_notify=1 make the kernel do?",
+        "options": [
+          "Log every ARP message it receives",
+          "Send gratuitous ARP when the card comes up or its MAC changes",
+          "Accept gratuitous ARP for new entries",
+          "Reply only on the card that holds the address"
+        ],
+        "answer": 1,
+        "explanation": "The kernel ip-sysctl documentation describes arp_notify this way; it is off by default."
+      },
+      {
+        "type": "choice",
+        "prompt": "During the claim, how many ICMP packets crossed the real gateway?",
+        "options": [
+          "Six",
+          "One",
+          "None",
+          "Three"
+        ],
+        "answer": 2,
+        "explanation": "All three pings were answered by the other machine; the gateway card carried 0 packets."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which arpwatch subject did both the new card and the claim produce?",
+        "options": [
+          "new station",
+          "flip flop",
+          "reused old ethernet address",
+          "changed ethernet address"
+        ],
+        "answer": 3,
+        "explanation": "arpwatch reports that a pair changed, not why."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which port was the claiming MAC behind? (port name)",
+        "accepted": [
+          "p-other",
+          "port p-other"
+        ],
+        "explanation": "bridge fdb show listed 02:00:00:00:40:66 behind p-other."
+      }
+    ],
+    "A static entry and the proof": [
+      {
+        "type": "choice",
+        "prompt": "Which ip neigh state makes an entry that ARP never changes?",
+        "options": [
+          "permanent",
+          "stale",
+          "reachable",
+          "noarp"
+        ],
+        "answer": 0,
+        "explanation": "ip-neighbour(8): permanent is valid forever and can only be removed administratively."
+      },
+      {
+        "type": "choice",
+        "prompt": "What proved the static entry held?",
+        "options": [
+          "The switch table after it",
+          "Six ICMP packets on the gateway's card",
+          "The ping exit status",
+          "arpwatch's silence about the claim"
+        ],
+        "answer": 1,
+        "explanation": "The same claim and pings; the requests and replies crossed the real gateway."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did ip neigh flush leave the gateway entry?",
+        "options": [
+          "Flush needs a device name",
+          "arpwatch had locked the entry",
+          "Flush skips permanent entries by default",
+          "The entry was still reachable"
+        ],
+        "answer": 2,
+        "explanation": "The manual: flush does not include permanent and noarp entries by default."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the cost of a static entry for the gateway?",
+        "options": [
+          "It slows every packet down",
+          "arpwatch stops seeing claims",
+          "Other hosts lose the gateway",
+          "An honest MAC change cuts the host off"
+        ],
+        "answer": 3,
+        "explanation": "It refuses every change; a replaced card would leave the host sending to a MAC nobody owns."
+      },
+      {
+        "type": "fill",
+        "prompt": "What does arpwatch call a change back to the MAC seen just before? (two words)",
+        "accepted": [
+          "flip flop",
+          "flip-flop"
+        ],
+        "explanation": "The manual: the ethernet address changed from the most recent to the second most recent."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Pairs from the capture": [
+      {
+        "type": "self",
+        "prompt": "Which MAC claiming 10.66.40.1 would you ask about first?",
+        "expected": "02:00:00:00:40:66, because it also holds an ordinary host address and no change was planned for it.",
+        "explanation": "The capture listed three MACs for 10.66.40.1 and one MAC with two addresses."
+      }
+    ],
+    "Part 2: A rule from a report": [
+      {
+        "type": "self",
+        "prompt": "Which arpwatch reports should alert at once?",
+        "expected": "Changed ethernet address or flip flop for the gateway and other pinned addresses; the rest in a daily list.",
+        "explanation": "New stations and ordinary changes are expected; the gateway changing is not."
+      }
+    ],
+    "Part 3: Where each control lives": [
+      {
+        "type": "self",
+        "prompt": "Where do the static entry, arpwatch and the switch control go?",
+        "expected": "A static entry on the few hosts that must keep the gateway, arpwatch where it sees broadcasts, DAI with DHCP snooping on the switch.",
+        "explanation": "Lesson 4.3 named DAI; the static entry needs a change process so a card swap updates it."
+      }
+    ]
+  }
+}

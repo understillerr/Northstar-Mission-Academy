@@ -858,6 +858,13 @@
    "source": "ubuntu"
   },
   {
+   "via": "apt",
+   "name": "arpwatch",
+   "first": "arp-conflicts-and-what-a-defender-sees",
+   "module": "22",
+   "source": "ubuntu"
+  },
+  {
    "via": "pip",
    "name": "boto3",
    "first": "cloud-iam",

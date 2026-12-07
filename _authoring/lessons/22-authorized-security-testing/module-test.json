@@ -494,6 +494,32 @@
       "answer": 2,
       "explanation": "An inherited entry can only be removed where it is defined, or by stopping inheritance.",
       "lesson": "auditing-windows-for-escalation-paths"
+    },
+    {
+      "type": "choice",
+      "prompt": "Another host claims your gateway address. Which signal fires the same way as for a replaced card?",
+      "options": [
+        "The switch port of the new MAC",
+        "One MAC holding two addresses",
+        "No change planned by the owner",
+        "arpwatch's changed ethernet address"
+      ],
+      "answer": 3,
+      "explanation": "arpwatch reports the change of pair, not its reason.",
+      "lesson": "arp-conflicts-and-what-a-defender-sees"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does a static neighbor entry for the gateway stop?",
+      "options": [
+        "arpwatch from reporting the claim",
+        "The switch learning the MAC",
+        "ARP changing where your host sends",
+        "Other hosts sending forged ARP"
+      ],
+      "answer": 2,
+      "explanation": "It protects one host table; the claim still happens and is still reported.",
+      "lesson": "arp-conflicts-and-what-a-defender-sees"
     }
   ]
 }

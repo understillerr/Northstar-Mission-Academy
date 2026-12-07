@@ -20,6 +20,7 @@ Part: Building and testing securely · Level: Intermediate
 14. [Lesson 22.14: Auditing Linux for escalation paths](22-14_auditing-linux-for-escalation-paths.md)
 15. [Lesson 22.15: SSH forwarding and what a defender sees](22-15_ssh-forwarding-and-what-a-defender-sees.md)
 16. [Lesson 22.16: Auditing Windows for escalation paths](22-16_auditing-windows-for-escalation-paths.md)
+17. [Lesson 22.17: ARP conflicts and what a defender sees](22-17_arp-conflicts-and-what-a-defender-sees.md)
 
 ## Mission 22
 
