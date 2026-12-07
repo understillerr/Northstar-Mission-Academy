@@ -520,6 +520,11 @@ MISSIONS = [
   ('Identity and sessions', [
    L('Session replay past MFA', [], ['Replaying a copied session cookie and the trail in the identity provider', 'Detecting a session used from two addresses and ending it'], ['09.03', '08.03', '08.06', '08.02', '11.04']),
   ]),
+  # Phase 6 step 6-12 (AD attacks as Elective C pairs, in the defender shape Owner carded December 7, 2026, chat P6-S41):
+  # C.9 poisoning and relay as measurements and controls, no attack tool; C.10 to C.13 follow in this topic.
+  ('Hardening the directory', [
+   L('Closing name fallback and NTLM relay', [], ['Name fallback and unsigned SMB, measured without an attack tool', 'Turning fallback off and requiring signing, tested before it is applied'], ['04.08', '04.12', '04.06', '08.10', '08.11', '08.15']),
+  ]),
  ]),
 ]
 

@@ -12,6 +12,7 @@ Part: Electives · Level: Intermediate
 6. [Lesson C.6: Command and control beaconing over DNS](C-06_command-and-control-beaconing-over-dns.md)
 7. [Lesson C.7: Lateral movement with remote services](C-07_lateral-movement-with-remote-services.md)
 8. [Lesson C.8: Session replay past MFA](C-08_session-replay-past-mfa.md)
+9. [Lesson C.9: Closing name fallback and NTLM relay](C-09_closing-name-fallback-and-ntlm-relay.md)
 
 ## Mission C
 

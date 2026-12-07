@@ -163,6 +163,10 @@
     "current": "08_Lessons/01_Security_orientation/01-01_cia-and-risk.html",
     "previous": []
   },
+  "closing-name-fallback-and-ntlm-relay": {
+    "current": "08_Lessons/C_Attack_and_defense_pairs/C-09_closing-name-fallback-and-ntlm-relay.html",
+    "previous": []
+  },
   "cloud-iam": {
     "current": "08_Lessons/23_Cloud_security/23-03_cloud-iam.html",
     "previous": []

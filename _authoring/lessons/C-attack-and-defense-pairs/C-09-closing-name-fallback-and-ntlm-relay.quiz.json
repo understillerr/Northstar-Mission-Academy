@@ -1,0 +1,161 @@
+{
+ "lesson": "closing-name-fallback-and-ntlm-relay",
+ "sections": {
+  "Name fallback and unsigned SMB, measured without an attack tool": [
+   {
+    "type": "choice",
+    "prompt": "When DNS has no answer, what do LLMNR, mDNS and NBT-NS have in common?",
+    "options": [
+     "They ask every machine on the segment",
+     "They ask the DNS server again later",
+     "They check the answer with a signature",
+     "They only run on domain controllers"
+    ],
+    "answer": 0,
+    "explanation": "Each sends the question by multicast or broadcast, and none can check who answers."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which UDP port does LLMNR use?",
+    "accepted": [
+     "5355",
+     "udp 5355"
+    ],
+    "explanation": "LLMNR goes to 224.0.0.252 and ff02::1:3 on UDP 5355; mDNS uses 5353 and NBT-NS 137."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why did one lookup send packets from two source addresses?",
+    "options": [
+     "Two programs asked for the name",
+     "The card has an IPv4 and an IPv6 address",
+     "pktmon logged each packet twice",
+     "The domain controller forwarded it"
+    ],
+    "answer": 1,
+    "explanation": "The multicast protocols went out over IPv4 and IPv6; with --comp nics each packet is logged once."
+   },
+   {
+    "type": "choice",
+    "prompt": "When is an SMB 2 or 3 session left unsigned?",
+    "options": [
+     "When only the client requires it",
+     "When the dialect is 3.1.1",
+     "When neither side requires signing",
+     "When only the server requires it"
+    ],
+    "answer": 2,
+    "explanation": "Microsoft's table: signed if either RequireSecuritySignature is 1, unsigned only when both are 0."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which default did the member server show for inbound signing?",
+    "options": [
+     "Required, as every 2025 server ships",
+     "Required only for the Reports share",
+     "Turned off by the lab build",
+     "Not required, as Server 2025 ships"
+    ],
+    "answer": 3,
+    "explanation": "Windows Server 2025 requires signing outbound only; its RequireSecuritySignature read False."
+   }
+  ],
+  "Turning fallback off and requiring signing, tested before it is applied": [
+   {
+    "type": "choice",
+    "prompt": "What did security filtering do for the test ring?",
+    "options": [
+     "Let only STUDENT$ apply the linked GPO",
+     "Hid the GPO from every computer",
+     "Moved the workstation into a new OU",
+     "Linked the GPO to the Computers folder"
+    ],
+    "answer": 0,
+    "explanation": "Authenticated Users kept read; only the workstation account had GpoApply until the ring passed."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which Group Policy event ID lists the GPOs a computer applied?",
+    "accepted": [
+     "5312",
+     "event 5312"
+    ],
+    "explanation": "Microsoft-Windows-GroupPolicy/Operational event 5312 listed the new GPO after gpupdate."
+   },
+   {
+    "type": "choice",
+    "prompt": "After the GPO, why was the weak client given a signed session?",
+    "options": [
+     "The share was moved to SYSVOL",
+     "The server now required signing",
+     "The client was set back to require it",
+     "The dialect changed to SMB 3.0"
+    ],
+    "answer": 1,
+    "explanation": "The client still did not require signing; the server did, so Microsoft's table says signed."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why did the run close the server's sessions before testing again?",
+    "options": [
+     "gpupdate cannot run while sessions exist",
+     "The GPO only applies to new users",
+     "A session keeps the terms it started with",
+     "Closing them turns signing on"
+    ],
+    "answer": 2,
+    "explanation": "Close-SmbSession made the client connect again under the new rule."
+   },
+   {
+    "type": "choice",
+    "prompt": "What did the listener check show that nbtstat -A could not?",
+    "options": [
+     "The GPO had not applied at all",
+     "NetBIOS was already off on the card",
+     "The domain controller was offline",
+     "UDP 137 still listened behind the firewall"
+    ],
+    "answer": 3,
+    "explanation": "From outside a firewall drop and a closed port look the same; System still held UDP 137."
+   },
+   {
+    "type": "fill",
+    "prompt": "What TcpipNetbiosOptions value turns NetBIOS over TCP/IP off on a card?",
+    "accepted": [
+     "2",
+     "two"
+    ],
+    "explanation": "0 uses the DHCP setting, 1 turns it on and 2 turns it off; SetTcpipNetbios returned 0, success."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Who is still asking?": [
+   {
+    "type": "self",
+    "prompt": "Which senders would you chase after the policy, and how?",
+    "expected": "PRN-3F (mDNS only): give it a DNS record; 192.168.20.41 (all three): find why the GPO did not apply, with gpresult.",
+    "explanation": "Machines still asking after a policy either cannot take it or were missed by it."
+   }
+  ],
+  "Part 2: Signed or not?": [
+   {
+    "type": "fill",
+    "prompt": "How many of the four rows are not signed?",
+    "accepted": [
+     "1",
+     "one"
+    ],
+    "explanation": "Only client 0 and server 0; every row where either side is 1 is signed."
+   }
+  ],
+  "Part 3: Run the pair yourself": [
+   {
+    "type": "self",
+    "prompt": "Did your run match the lesson's shape?",
+    "expected": "Fallback packets on all three protocols before, none (or a stray NetBIOS broadcast) after; Signed False then True; UDP 137 listening until the card change.",
+    "explanation": "Counts and addresses may differ; the shape should not."
+   }
+  ]
+ }
+}

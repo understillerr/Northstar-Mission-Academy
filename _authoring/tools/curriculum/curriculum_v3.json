@@ -4091,6 +4091,25 @@
      ],
      "number": "C.8",
      "file_id": "C-08"
+    },
+    {
+     "slug": "closing-name-fallback-and-ntlm-relay",
+     "title": "Closing name fallback and NTLM relay",
+     "cards": [],
+     "new": [
+      "Name fallback and unsigned SMB, measured without an attack tool",
+      "Turning fallback off and requiring signing, tested before it is applied"
+     ],
+     "uses": [
+      "dns",
+      "smb-and-ldap",
+      "packet-capture",
+      "group-policy",
+      "kerberos",
+      "ad-attacks"
+     ],
+     "number": "C.9",
+     "file_id": "C-09"
     }
    ]
   }

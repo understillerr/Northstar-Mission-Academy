@@ -208,6 +208,32 @@
    "answer": 2,
    "explanation": "A service that validates tokens locally checks the signature and exp and never asks the issuer about the session. The token had 293 seconds left, which is why access tokens are kept short.",
    "lesson": "session-replay-past-mfa"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.9, what did one mistyped server name show before any policy was applied?",
+   "options": [
+    "An answer from a poisoner on the lab network",
+    "A failed sign-in on the member server",
+    "Nothing, because DNS answered at once",
+    "Questions sent to the whole segment on three protocols"
+   ],
+   "answer": 3,
+   "explanation": "LLMNR, mDNS and NBT-NS packets went out from both addresses; nothing answered, and the asking is the exposure.",
+   "lesson": "closing-name-fallback-and-ntlm-relay"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.9, what did the GPO leave open on the workstation?",
+   "options": [
+    "Unsigned sessions to the domain controller",
+    "mDNS questions for names ending .local",
+    "A NetBIOS listener on UDP 137, hidden by the firewall",
+    "LLMNR on the IPv6 address only"
+   ],
+   "answer": 2,
+   "explanation": "The DNS client policy stops asking; the card setting (TcpipNetbiosOptions 2) removed the listener.",
+   "lesson": "closing-name-fallback-and-ntlm-relay"
   }
  ]
 }

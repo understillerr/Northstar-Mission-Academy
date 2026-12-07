@@ -614,4 +614,4 @@ Previous: [Lateral movement with remote services](C-07_lateral-movement-with-rem
 
 [Elective C overview](00_Module_overview.md)
 
-Next: [Mission C](99_Mission.md)
+Next: [Closing name fallback and NTLM relay](C-09_closing-name-fallback-and-ntlm-relay.md) (Lesson C.9)
