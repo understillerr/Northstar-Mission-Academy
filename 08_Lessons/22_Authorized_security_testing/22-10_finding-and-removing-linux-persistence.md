@@ -826,4 +826,4 @@ Previous: [Detecting and removing Meterpreter](22-09_detecting-and-removing-mete
 
 [Module 22 overview](00_Module_overview.md)
 
-Next: [Mission 22](99_Mission.md)
+Next: [Running an authorized test end to end](22-11_running-an-authorized-test-end-to-end.md) (Lesson 22.11)

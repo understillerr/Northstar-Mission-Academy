@@ -338,6 +338,32 @@
       "answer": 2,
       "explanation": "Persistence is an arrangement for later, so the proof is what the machine does after a restart, compared with a known state.",
       "lesson": "finding-and-removing-linux-persistence"
+    },
+    {
+      "type": "choice",
+      "prompt": "A tester writes complete rules of engagement the day after a test. What does the document authorize?",
+      "options": [
+        "Everything the test did",
+        "Nothing that already happened",
+        "Only the retest, unsigned",
+        "The findings in the report"
+      ],
+      "answer": 1,
+      "explanation": "Permission cannot be written afterward. The scope written before the test is the authorization, and it stays as evidence.",
+      "lesson": "running-an-authorized-test-end-to-end"
+    },
+    {
+      "type": "choice",
+      "prompt": "A cleanup step was done, but its output was not saved. How should the report treat it?",
+      "options": [
+        "As proven, since it was done",
+        "As a limitation with no record",
+        "As a new finding to fix",
+        "As out of scope"
+      ],
+      "answer": 1,
+      "explanation": "What cannot be shown goes under limitations; the next plan says which output to save and when.",
+      "lesson": "running-an-authorized-test-end-to-end"
     }
   ]
 }

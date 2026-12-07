@@ -2938,6 +2938,29 @@
      ],
      "number": "22.10",
      "file_id": "22-10"
+    },
+    {
+     "slug": "running-an-authorized-test-end-to-end",
+     "title": "Running an authorized test end to end",
+     "cards": [],
+     "new": [
+      "The plan on paper",
+      "The activity log and the evidence",
+      "The report and the cleanup record"
+     ],
+     "uses": [
+      "rules-of-engagement",
+      "pentest-reporting",
+      "metasploit-in-the-lab",
+      "meterpreter-in-the-lab",
+      "detecting-and-removing-meterpreter",
+      "finding-and-removing-linux-persistence",
+      "packet-capture",
+      "evidence-handling",
+      "evidence-correlation"
+     ],
+     "number": "22.11",
+     "file_id": "22-11"
     }
    ]
   },

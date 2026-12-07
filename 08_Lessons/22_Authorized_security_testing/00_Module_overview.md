@@ -14,6 +14,7 @@ Part: Building and testing securely · Level: Intermediate
 8. [Lesson 22.8: Meterpreter in the lab](22-08_meterpreter-in-the-lab.md)
 9. [Lesson 22.9: Detecting and removing Meterpreter](22-09_detecting-and-removing-meterpreter.md)
 10. [Lesson 22.10: Finding and removing Linux persistence](22-10_finding-and-removing-linux-persistence.md)
+11. [Lesson 22.11: Running an authorized test end to end](22-11_running-an-authorized-test-end-to-end.md)
 
 ## Mission 22
 

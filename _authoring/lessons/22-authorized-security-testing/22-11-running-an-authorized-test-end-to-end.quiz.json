@@ -1,0 +1,222 @@
+{
+  "lesson": "running-an-authorized-test-end-to-end",
+  "sections": {
+    "The plan on paper": [
+      {
+        "type": "choice",
+        "prompt": "Which of SP 800-115's four phases contains no testing?",
+        "options": [
+          "Planning",
+          "Discovery",
+          "Attack",
+          "Reporting"
+        ],
+        "answer": 0,
+        "explanation": "In planning the rules are identified and the approval is documented. Nothing is tested yet."
+      },
+      {
+        "type": "choice",
+        "prompt": "When does reporting happen, according to the guide?",
+        "options": [
+          "Only after the attack phase",
+          "Alongside the other three phases",
+          "Before planning is finished",
+          "Only when a finding is disputed"
+        ],
+        "answer": 1,
+        "explanation": "Reporting runs at the same time as the other phases, as a log, and ends with the report."
+      },
+      {
+        "type": "choice",
+        "prompt": "A fuller rules of engagement document is written after a test. What can it do?",
+        "options": [
+          "Authorize what was already done",
+          "Replace the original scope files",
+          "Serve the next round, once signed",
+          "Widen the list of allowed modules"
+        ],
+        "answer": 2,
+        "explanation": "Permission cannot be written afterward. The original scope stays as evidence and the new document is for the next round."
+      },
+      {
+        "type": "choice",
+        "prompt": "The widening check printed two post modules. What had happened?",
+        "options": [
+          "The old scope named them in shorthand",
+          "The new document added two modules",
+          "The scope files were edited afterward",
+          "The check read its files in the wrong order"
+        ],
+        "answer": 0,
+        "explanation": "Lesson 22.8's scope allowed checkvm, enum_system and hashdump but gave the full path only for the first."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many main headings does the rules of engagement template in Appendix B have? (a number)",
+        "accepted": [
+          "7",
+          "seven"
+        ],
+        "explanation": "Introduction, logistics, communication strategy, target system or network, testing execution, reporting and a signature page."
+      }
+    ],
+    "The activity log and the evidence": [
+      {
+        "type": "choice",
+        "prompt": "Which of these is NOT among the minimum fields of a hand-written activity log?",
+        "options": [
+          "The date and time",
+          "The tool and the command",
+          "The target",
+          "The severity of the finding"
+        ],
+        "answer": 3,
+        "explanation": "The log records what was done: time, assessor, testing machine, target, tool, command and comments. Severity belongs to a finding."
+      },
+      {
+        "type": "choice",
+        "prompt": "The captures' hashes match the ones printed on December 5. What does that show?",
+        "options": [
+          "The files are unchanged since that day",
+          "The captures recorded every packet",
+          "The test stayed inside its scope",
+          "The tester wrote the hashes down"
+        ],
+        "answer": 0,
+        "explanation": "A matching hash shows the bytes are the same as when the hash was recorded, and nothing more."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is a console text file written today weaker evidence than a capture hashed on the day?",
+        "options": [
+          "Text files cannot be hashed",
+          "Its hash only covers it from today on",
+          "It holds no times at all",
+          "sha256sum skips text files"
+        ],
+        "answer": 1,
+        "explanation": "The manifest cannot reach back: it says nothing about whether the copied lines are what the console printed."
+      },
+      {
+        "type": "choice",
+        "prompt": "The capture shows the callback at 20:54:07 and the console a session at 20:54:14. What explains it?",
+        "options": [
+          "Kali's clock was seven seconds off",
+          "Two events on the same connection",
+          "Two separate connections",
+          "A time zone left unconverted"
+        ],
+        "answer": 1,
+        "explanation": "Both times came from the same clock: the connection arriving, then the console announcing the session."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which time standard does the lesson's timeline use for every row? (three letters)",
+        "accepted": [
+          "UTC",
+          "Coordinated Universal Time"
+        ],
+        "explanation": "date -u -d converted the console times, and the captures were already read in UTC."
+      }
+    ],
+    "The report and the cleanup record": [
+      {
+        "type": "choice",
+        "prompt": "A retest passed, and then the snapshot restore removed the fix. What is the honest status?",
+        "options": [
+          "Closed for good",
+          "Retested, but still open",
+          "Proposed and no more",
+          "Fixed and verified"
+        ],
+        "answer": 1,
+        "explanation": "The retest happened and the fix worked, but the fix was not kept, so the line has to say both."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does labreport.py refuse a finding that contains $1$?",
+        "options": [
+          "It marks an unfinished placeholder",
+          "It is the start of a password hash",
+          "It is not a valid status word",
+          "It breaks the JSON format"
+        ],
+        "answer": 1,
+        "explanation": "The hashes read in Lesson 22.8 begin with $1$, and a hash must never travel in a report."
+      },
+      {
+        "type": "choice",
+        "prompt": "Two cleanup duties printed NO RECORD. What does that mean?",
+        "options": [
+          "They were never carried out",
+          "They were done, but nothing saved the output",
+          "The evidence files were changed",
+          "The scope did not require them"
+        ],
+        "answer": 1,
+        "explanation": "The count was read off a screen and the restores ran from PowerShell; neither output was kept."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the removal in Lesson 22.10 have the strongest record?",
+        "options": [
+          "It was done by the owner",
+          "It used no Metasploit module",
+          "Its proof was planned before any change",
+          "It ran on a newer system"
+        ],
+        "answer": 2,
+        "explanation": "A baseline was hashed first, so the comparison after the restart could prove the removal."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which status word describes a finding whose original test was run again after the fix? (one word)",
+        "accepted": [
+          "Retested",
+          "Re-tested"
+        ],
+        "explanation": "Retested means the agreed cases were actually rerun; it does not say the fix was kept."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Catch a change in a working copy": [
+      {
+        "type": "self",
+        "prompt": "What would the check print if someone changed a file and the manifest together, and what would still show the change?",
+        "expected": "OK for every file. Only the manifest's own hash, kept somewhere else, would show it.",
+        "explanation": "A manifest protects files only against someone who cannot also change the manifest."
+      }
+    ],
+    "Part 2: Write finding F-02": [
+      {
+        "type": "self",
+        "prompt": "What must the retest line of your F-02 say?",
+        "expected": "A status word, what was rerun and when, and that the fix was not kept, so the finding is open.",
+        "explanation": "With distccd restarted by hand the same run printed no output, and the restore removed that change."
+      }
+    ],
+    "Part 3: Plan the cleanup record": [
+      {
+        "type": "self",
+        "prompt": "What would you record before the first scan so that \"clean afterward\" can be shown?",
+        "expected": "A baseline of the target, with its hash kept off the machine.",
+        "explanation": "Lesson 22.10 could prove its removal because the baseline came first."
+      }
+    ],
+    "Part 4: Read a platform's rules as a scope": [
+      {
+        "type": "choice",
+        "prompt": "Under both platforms' rules, which machines may you attack?",
+        "options": [
+          "Any machine on the platform's network",
+          "Only the ones assigned to you",
+          "Other members, if they agree",
+          "The platform's own website"
+        ],
+        "answer": 1,
+        "explanation": "Both sets of rules limit you to the targets you are given; gateways, other members and the platform itself are out."
+      }
+    ]
+  }
+}

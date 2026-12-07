@@ -357,6 +357,9 @@ MISSIONS = [
    # Phase 6 step 6-10 (the rest of P6-33, December 6, 2026, chat P6-S33): reshaped by Owner's decision to defender work
    # (markers planted by hand, found, removed, proved by restart); last in the module, nothing renumbered.
    L('Finding and removing Linux persistence', [], ['Where a system starts things', 'A baseline, three markers and the hunt', 'Removing it and proving it'], ['17.01', '17.09', '03.03', '03.04', '03.07', '04.11', '12.05']),
+   # Phase 6 step 6-10 (the last part of P6-33, December 6, 2026, chat P6-S34): the reshaped simulated test, a paperwork and
+   # process lesson in WSL2 with no lab work and no attack; last in the module, nothing renumbered.
+   L('Running an authorized test end to end', [], ['The plan on paper', 'The activity log and the evidence', 'The report and the cleanup record'], ['17.01', '17.05', '17.07', '17.08', '17.09', '17.10', '04.06', '12.07', '12.13']),
   ]),
  ]),
  ('18', 'Cloud security', [
