@@ -627,4 +627,4 @@ Previous: [Running an authorized test end to end](22-11_running-an-authorized-te
 
 [Module 22 overview](00_Module_overview.md)
 
-Next: [Mission 22](99_Mission.md)
+Next: [Password strength on your own hashes](22-13_password-strength-on-your-own-hashes.md) (Lesson 22.13)

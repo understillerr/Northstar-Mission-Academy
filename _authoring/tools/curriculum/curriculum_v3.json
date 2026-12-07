@@ -2981,6 +2981,26 @@
      ],
      "number": "22.12",
      "file_id": "22-12"
+    },
+    {
+     "slug": "password-strength-on-your-own-hashes",
+     "title": "Password strength on your own hashes",
+     "cards": [],
+     "new": [
+      "What a hash format decides",
+      "What a wordlist and rules decide",
+      "The fix and the proof"
+     ],
+     "uses": [
+      "rules-of-engagement",
+      "running-an-authorized-test-end-to-end",
+      "signatures",
+      "credential-attacks",
+      "authentication",
+      "linux-permissions"
+     ],
+     "number": "22.13",
+     "file_id": "22-13"
     }
    ]
   },

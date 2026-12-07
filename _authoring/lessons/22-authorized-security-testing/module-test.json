@@ -390,6 +390,32 @@
       "answer": 2,
       "explanation": "Processes and files on the target come from the payload and from how the target runs the service.",
       "lesson": "reading-a-modules-source"
+    },
+    {
+      "type": "choice",
+      "prompt": "A copied hash file uses a slow, salted format. What still decides which passwords fall?",
+      "options": [
+        "Only the hash format",
+        "Only the salt length",
+        "Nothing: slow hashes cannot fall",
+        "Whether they are among the candidates"
+      ],
+      "answer": 3,
+      "explanation": "The format sets the time per guess; a password on the list falls on the first try.",
+      "lesson": "password-strength-on-your-own-hashes"
+    },
+    {
+      "type": "choice",
+      "prompt": "How do you prove a password screen works?",
+      "options": [
+        "Score each password with pwscore",
+        "Raise the hash cost",
+        "Attack accepted passwords and recover none",
+        "Count the lines of its blocklist"
+      ],
+      "answer": 2,
+      "explanation": "Run the same attacks against passwords the screen accepted; the proof covers those candidates only.",
+      "lesson": "password-strength-on-your-own-hashes"
     }
   ]
 }

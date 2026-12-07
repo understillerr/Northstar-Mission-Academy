@@ -823,6 +823,41 @@
    "source": "ubuntu"
   },
   {
+   "via": "apt",
+   "name": "john",
+   "first": "password-strength-on-your-own-hashes",
+   "module": "22",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "hashcat",
+   "first": "password-strength-on-your-own-hashes",
+   "module": "22",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "pocl-opencl-icd",
+   "first": "password-strength-on-your-own-hashes",
+   "module": "22",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "libpwquality-tools",
+   "first": "password-strength-on-your-own-hashes",
+   "module": "22",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "whois",
+   "first": "password-strength-on-your-own-hashes",
+   "module": "22",
+   "source": "ubuntu"
+  },
+  {
    "via": "pip",
    "name": "boto3",
    "first": "cloud-iam",

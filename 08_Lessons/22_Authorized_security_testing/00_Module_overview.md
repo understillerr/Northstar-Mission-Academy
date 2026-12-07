@@ -16,6 +16,7 @@ Part: Building and testing securely · Level: Intermediate
 10. [Lesson 22.10: Finding and removing Linux persistence](22-10_finding-and-removing-linux-persistence.md)
 11. [Lesson 22.11: Running an authorized test end to end](22-11_running-an-authorized-test-end-to-end.md)
 12. [Lesson 22.12: Reading a module's source](22-12_reading-a-modules-source.md)
+13. [Lesson 22.13: Password strength on your own hashes](22-13_password-strength-on-your-own-hashes.md)
 
 ## Mission 22
 

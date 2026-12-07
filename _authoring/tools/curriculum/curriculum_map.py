@@ -363,6 +363,9 @@ MISSIONS = [
    # Phase 6 step 6-10 (P6-34 as reshaped, December 6, 2026, chat P6-S35): a reading lesson, no module written and nothing
    # run against a machine; the source of the vsftpd module read and tested against the captures; last, nothing renumbered.
    L('Reading a module\'s source', [], ['The source you can trust', 'What the source says it will send', 'Testing the prediction against the evidence'], ['17.04', '17.07', '17.08', '17.09', '17.11', '04.06']),
+   # Phase 6 step 6-11 (its password-cracking item in the defender shape Owner carded, December 6, 2026, chat P6-S36):
+   # made-up passwords hashed five ways and attacked only there, then screened and rehashed; last, nothing renumbered.
+   L('Password strength on your own hashes', [], ['What a hash format decides', 'What a wordlist and rules decide', 'The fix and the proof'], ['17.01', '17.11', '07.03', '09.02', '08.02', '03.02']),
   ]),
  ]),
  ('18', 'Cloud security', [

@@ -581,6 +581,10 @@
     "current": "08_Lessons/05_Core_network_services/05-08_packet-troubleshooting.html",
     "previous": []
   },
+  "password-strength-on-your-own-hashes": {
+    "current": "08_Lessons/22_Authorized_security_testing/22-13_password-strength-on-your-own-hashes.html",
+    "previous": []
+  },
   "patching": {
     "current": "08_Lessons/18_Vulnerability_management/18-04_patching.html",
     "previous": []
