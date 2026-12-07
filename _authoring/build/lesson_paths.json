@@ -83,6 +83,10 @@
     "current": "08_Lessons/12_Threats_attacks_and_threat_modeling/12-06_attack-progression.html",
     "previous": []
   },
+  "auditing-linux-for-escalation-paths": {
+    "current": "08_Lessons/22_Authorized_security_testing/22-14_auditing-linux-for-escalation-paths.html",
+    "previous": []
+  },
   "audits": {
     "current": "08_Lessons/27_Governance_risk_and_compliance/27-06_audits.html",
     "previous": []

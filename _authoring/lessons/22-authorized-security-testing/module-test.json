@@ -416,6 +416,32 @@
       "answer": 2,
       "explanation": "Run the same attacks against passwords the screen accepted; the proof covers those candidates only.",
       "lesson": "password-strength-on-your-own-hashes"
+    },
+    {
+      "type": "choice",
+      "prompt": "A root cron job runs a root-owned script. What else must the audit check?",
+      "options": [
+        "Only the cron file mode",
+        "The size of the script",
+        "Nothing: root owns it",
+        "Every folder above the script"
+      ],
+      "answer": 3,
+      "explanation": "Whoever can write a folder in the chain can replace the script.",
+      "lesson": "auditing-linux-for-escalation-paths"
+    },
+    {
+      "type": "choice",
+      "prompt": "How do you prove a privilege fix worked?",
+      "options": [
+        "Log in as the lab account",
+        "Check that visudo parses",
+        "Rerun the same finder: no FINDING",
+        "Run the planted program"
+      ],
+      "answer": 2,
+      "explanation": "A same-finder proof; it covers what the finder checks and no more.",
+      "lesson": "auditing-linux-for-escalation-paths"
     }
   ]
 }

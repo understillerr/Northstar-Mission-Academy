@@ -3001,6 +3001,28 @@
      ],
      "number": "22.13",
      "file_id": "22-13"
+    },
+    {
+     "slug": "auditing-linux-for-escalation-paths",
+     "title": "Auditing Linux for escalation paths",
+     "cards": [],
+     "new": [
+      "Where escalation paths come from",
+      "Five weak settings, planted and found",
+      "The fix and the proof"
+     ],
+     "uses": [
+      "linux-permissions",
+      "linux-packages",
+      "linux-services",
+      "linux-hardening",
+      "linux-ops",
+      "rules-of-engagement",
+      "exploitation",
+      "finding-and-removing-linux-persistence"
+     ],
+     "number": "22.14",
+     "file_id": "22-14"
     }
    ]
   },

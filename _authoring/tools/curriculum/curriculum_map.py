@@ -366,6 +366,10 @@ MISSIONS = [
    # Phase 6 step 6-11 (its password-cracking item in the defender shape Owner carded, December 6, 2026, chat P6-S36):
    # made-up passwords hashed five ways and attacked only there, then screened and rehashed; last, nothing renumbered.
    L('Password strength on your own hashes', [], ['What a hash format decides', 'What a wordlist and rules decide', 'The fix and the proof'], ['17.01', '17.11', '07.03', '09.02', '08.02', '03.02']),
+   # Phase 6 step 6-11 (its Linux privilege escalation item in the defender shape Owner carded, December 6, 2026, chat
+   # P6-S37): an audit of five kinds of setting, five weak ones planted for a locked account, found, fixed, proved by
+   # the same finder and removed; nothing exploited; last, nothing renumbered.
+   L('Auditing Linux for escalation paths', [], ['Where escalation paths come from', 'Five weak settings, planted and found', 'The fix and the proof'], ['03.02', '03.03', '03.04', '03.06', '03.07', '17.01', '17.04', '17.10']),
   ]),
  ]),
  ('18', 'Cloud security', [

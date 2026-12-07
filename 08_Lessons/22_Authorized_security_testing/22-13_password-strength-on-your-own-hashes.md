@@ -518,4 +518,4 @@ Previous: [Reading a module's source](22-12_reading-a-modules-source.md) (Lesson
 
 [Module 22 overview](00_Module_overview.md)
 
-Next: [Mission 22](99_Mission.md)
+Next: [Auditing Linux for escalation paths](22-14_auditing-linux-for-escalation-paths.md) (Lesson 22.14)

@@ -1,0 +1,208 @@
+{
+  "lesson": "auditing-linux-for-escalation-paths",
+  "sections": {
+    "Where escalation paths come from": [
+      {
+        "type": "choice",
+        "prompt": "What does the audit ask about a setuid file?",
+        "options": [
+          "Which package installed it",
+          "Who last ran it",
+          "How large the file is",
+          "When it was last read"
+        ],
+        "answer": 0,
+        "explanation": "A setuid file no package owns was added by a person and is marked FINDING."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the write chain of a path?",
+        "options": [
+          "The lines of a cron file",
+          "The file and every folder above it",
+          "The programs a script starts",
+          "The accounts in the sudo group"
+        ],
+        "answer": 1,
+        "explanation": "If any part of it can be changed by another account, so can what the path means."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which files in /etc/sudoers.d does sudo skip?",
+        "options": [
+          "Files with mode 0440",
+          "Files longer than one line",
+          "Names with a dot or a final ~",
+          "Files owned by root"
+        ],
+        "answer": 2,
+        "explanation": "The sudoers manual: names that end in ~ or contain a dot are skipped."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does find in audit.sh use -xdev in WSL2?",
+        "options": [
+          "To include hidden files",
+          "To follow symbolic links",
+          "To sort the output",
+          "To stay off the Windows drive"
+        ],
+        "answer": 3,
+        "explanation": "-xdev keeps find on the root filesystem, so /mnt/c is not walked."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which command names the package that installed a file? (two words, the command and its option)",
+        "accepted": [
+          "dpkg-query -S",
+          "dpkg -S"
+        ],
+        "explanation": "audit.sh calls dpkg-query -S for every setuid file and capability."
+      }
+    ],
+    "Five weak settings, planted and found": [
+      {
+        "type": "choice",
+        "prompt": "What does passwd -S print as the second field for m22user?",
+        "options": [
+          "L, for a locked password",
+          "P, for a usable password",
+          "NP, for no password",
+          "E, for an expired account"
+        ],
+        "answer": 0,
+        "explanation": "useradd left the password locked; L means locked."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the sudo rule checked with visudo -cf before it is installed?",
+        "options": [
+          "It sets the mode to 0440",
+          "A bad file breaks the whole policy",
+          "visudo installs it as well",
+          "sudo refuses unchecked files"
+        ],
+        "answer": 1,
+        "explanation": "sudo reads every file in /etc/sudoers.d as one policy."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does cap_dac_read_search on a copy of cat let any account do?",
+        "options": [
+          "Change any file at all",
+          "Start any service",
+          "Read any file at all",
+          "Become root at once"
+        ],
+        "answer": 2,
+        "explanation": "It bypasses file read and directory search checks, so /etc/shadow is readable."
+      },
+      {
+        "type": "choice",
+        "prompt": "A unit sets no User= line. Which account runs its program?",
+        "options": [
+          "nobody, the guest",
+          "the unit file owner",
+          "the account that wrote it",
+          "root, the default"
+        ],
+        "answer": 3,
+        "explanation": "systemd.exec(5): a system service runs as root unless User= names another account."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many FINDING lines did the audit print after the plant block? (a number)",
+        "accepted": [
+          "5",
+          "five"
+        ],
+        "explanation": "One for each weak setting, and no baseline line went missing."
+      }
+    ],
+    "The fix and the proof": [
+      {
+        "type": "choice",
+        "prompt": "After the first fix, what part did the three remaining findings name?",
+        "options": [
+          "The folder /opt/m22audit",
+          "The scripts themselves",
+          "The sudo rule file",
+          "The cron file"
+        ],
+        "answer": 0,
+        "explanation": "The folder still belonged to m22user, who could replace the files in it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is a same-finder proof?",
+        "options": [
+          "Reading the fix back aloud",
+          "Rerunning the check that found it",
+          "Asking the owner to confirm",
+          "Running the planted program"
+        ],
+        "answer": 1,
+        "explanation": "The finder, unchanged, run again; it proves only what the finder checks."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is the sudo rule acceptable after the folder fix?",
+        "options": [
+          "The account was deleted",
+          "visudo parsed it",
+          "Only root can change what it runs",
+          "It now asks for a password"
+        ],
+        "answer": 2,
+        "explanation": "The rule hands out one fixed task; nobody else can change the script or its folder."
+      },
+      {
+        "type": "choice",
+        "prompt": "cmp printed nothing for after.txt and baseline.txt. What does that mean?",
+        "options": [
+          "The files could not be read",
+          "after.txt is empty",
+          "cmp found no findings",
+          "The two files are the same"
+        ],
+        "answer": 3,
+        "explanation": "cmp exits 0 only when two files are the same byte for byte."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which command shows the owner and mode of every part of a path? (one word)",
+        "accepted": [
+          "namei",
+          "namei -l"
+        ],
+        "explanation": "namei -l showed /opt/m22audit owned by m22user."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Read a write chain yourself": [
+      {
+        "type": "self",
+        "prompt": "Why is a root job that runs /var/tmp/report.sh a finding despite the sticky bit?",
+        "expected": "Any account may create that file first; the sticky bit only stops deleting or renaming others' files.",
+        "explanation": "audit.sh flags /var/tmp because mode 1777 has the group and other write bits."
+      }
+    ],
+    "Part 2: Close one gap": [
+      {
+        "type": "self",
+        "prompt": "How do lines in root's own crontab differ from those in /etc/cron.d?",
+        "expected": "They have no user field: five time fields, then the command, and all run as root.",
+        "explanation": "crontab(5) gives the user field only to the system crontab."
+      }
+    ],
+    "Part 3: Write the finding": [
+      {
+        "type": "self",
+        "prompt": "What proves the CRON fix in your finding?",
+        "expected": "The same audit, rerun after the fix, printing the line as OK.",
+        "explanation": "The evidence is the finder output, not a statement that the fix was made."
+      }
+    ]
+  }
+}

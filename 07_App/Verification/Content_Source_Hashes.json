@@ -99,7 +99,7 @@
   "08_Lessons/19_Threat_intelligence_and_hunting/00_Module_overview.html": "76bc4711b379e70919e74bf8575fcd64cf6b7ae35d109459e23a75b873627e8f",
   "08_Lessons/20_Secure_development_and_supply_chain/00_Module_overview.html": "a3f22b790aca4934964d5a21a5f3ce99efc627d89c9466654dd1261dc15f29b0",
   "08_Lessons/21_Web_and_API_security/00_Module_overview.html": "b057a0b743b8d88575db8baa2b194983938435a3fd9ade8007623ae55dfbf733",
-  "08_Lessons/22_Authorized_security_testing/00_Module_overview.html": "e1bb3ed5fdc0fb88a26683e24dfab57d9e5d9eab7acff20dcfea23d480217e7d",
+  "08_Lessons/22_Authorized_security_testing/00_Module_overview.html": "838d44d48b3f6024937c93d1c9de5bd11e6973ad57e3ec7c9d62dfa978879d8c",
   "08_Lessons/23_Cloud_security/00_Module_overview.html": "0dc0010a501ca5aceaac4a712cd224a8e79370381c7780c15136fe3e08268df2",
   "08_Lessons/24_Containers_and_Kubernetes/00_Module_overview.html": "4a1963723f4ba9f69365d27e0e79c84e399d6222c9600bd1b1c9ed0caf4982ef",
   "08_Lessons/25_Data_email_and_endpoint_security/00_Module_overview.html": "83e2ea9c26c0d9df40356c331b32fdd5e2822bc28985e140858e021ef086c9d3",
@@ -108,7 +108,7 @@
   "08_Lessons/28_Professional_practice_and_portfolio/00_Module_overview.html": "1dd3aadf8e8575181c45be013250574d11e315b11ad512e6bb8bebcc38453333",
   "08_Lessons/A_AI_security/00_Module_overview.html": "788ea9d07e3e33edbc946f4c2bb866c5dd695619b4f5e6c53a6ce6b6fe9f7fe0",
   "08_Lessons/B_Specialist_environments/00_Module_overview.html": "55d1086bde74bf47d7b97c39d6916e0cb4d17284e992ff4a870a1d17d22f93ec",
-  "08_Lessons/00_Course_map.html": "319bfbcb11983435e48f70555915636b2396f5487622ff325f119f04d2b42678",
+  "08_Lessons/00_Course_map.html": "7cf8254857bc69eacc8256e042478a073caddd93f99c86977d0a33197980eaff",
   "08_Lessons/01_Security_orientation/01-02_careers.html": "37f9ee3be017ba5b7ace827ffba73ce31a39e1aba5226b1364e3b6a2eaf01701",
   "08_Lessons/01_Security_orientation/01-03_security-controls.html": "7b064bf243bab5f16d79a00791db1cd672f28f6a63dcddc7e13a3bd9402ed055",
   "08_Lessons/02_How_computers_work/02-01_data-representation.html": "aa24f84569d3df09e92473f9d52ac1e6f80d85255916403646172186d4254374",
@@ -271,7 +271,7 @@
   "08_Lessons/22_Authorized_security_testing/22-01_rules-of-engagement.html": "b37a0f6a2d488b282ac80d4a07d9ff2de041d0b527a70d76b42ea2b73a5e3d53",
   "08_Lessons/22_Authorized_security_testing/22-02_recon.html": "a471d60faafc0ad10c62dce76933e83665bc391c9480c5beeb0af48907fde834",
   "08_Lessons/22_Authorized_security_testing/22-03_test-methods.html": "115b0c394f98ede88036f88fc2dd93ff7de8f43d23f2a5395524ccab29c18d58",
-  "08_Lessons/22_Authorized_security_testing/22-04_exploitation.html": "68cf26b8278a019e131e50cb507369188d524865396080f21580b9b4eaca95bd",
+  "08_Lessons/22_Authorized_security_testing/22-04_exploitation.html": "b2f98185d962dac0e3e058569139437f08b5ee569fa202c7b3bb22d02bd24044",
   "08_Lessons/22_Authorized_security_testing/22-05_pentest-reporting.html": "06994489fbe9dca6fc4d434ef791c56d6e7bd34bef159d1b1e7db8b8115b29c0",
   "08_Lessons/22_Authorized_security_testing/99_Mission.html": "b68e46ece72fe9b59beeef3137ed71011f8c7d7f2490dd6c4c48647938a7998a",
   "08_Lessons/23_Cloud_security/23-01_shared-responsibility.html": "ad347d63c98cb203631e6eb7fbfaaf6c5eddb47694bb7e89d67b35a0c2951578",
@@ -388,5 +388,6 @@
   "08_Lessons/22_Authorized_security_testing/22-10_finding-and-removing-linux-persistence.html": "81a38e2bf1f8ec66204464a22c61159cd8526801496ea5b139353b822875b75c",
   "08_Lessons/22_Authorized_security_testing/22-11_running-an-authorized-test-end-to-end.html": "8e59f300c476b763a44e6e1044daa5f8d17ef96d560f2d1f6db84f819e9ac136",
   "08_Lessons/22_Authorized_security_testing/22-12_reading-a-modules-source.html": "021ff3cdfbf6504f3f508172e95bb1d1d5997535ae9103e6f9b9ba5ff29a72fb",
-  "08_Lessons/22_Authorized_security_testing/22-13_password-strength-on-your-own-hashes.html": "89e3fa7d0ea2ef2507b517015e5ddcfb731596151f3aff1d84f26008e5a16ebb"
+  "08_Lessons/22_Authorized_security_testing/22-13_password-strength-on-your-own-hashes.html": "94d073fd7d8b811a9c948d304d018f5c7977a2b97a0ac1f4cb5a86d58dfb8783",
+  "08_Lessons/22_Authorized_security_testing/22-14_auditing-linux-for-escalation-paths.html": "8cc7976d7d682fab341210e17ad52eef5aa5c213cbd41d8fa78be5aa51ed6187"
 }
