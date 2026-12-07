@@ -259,7 +259,7 @@ The session's own `help`, read on the course's Kali, sorts its commands into gro
 | File system | `cat`, `download`, `checksum` | Read a file to the screen; download a file or directory; retrieve the checksum of a file |
 | System | `sysinfo`, `getuid`, `getpid`, `ps`, `pgrep` | Information about the remote system; the user the server runs as; the current process ID; list running processes; filter processes by name |
 
-The same help lists commands this lesson does not run, and you should know they are there: `upload`, `edit`, `rm`, `kill` and `execute` change the target, and `portfwd` and `route` relay traffic through it to reach other networks. The scope forbids the first group. The second, called pivoting, needs a second network to reach and is taught later.
+The same help lists commands this lesson does not run, and you should know they are there: `upload`, `edit`, `rm`, `kill` and `execute` change the target, and `portfwd` and `route` relay traffic through it to reach other networks. The scope forbids the first group. The second, called pivoting, needs a second network to reach. [SSH forwarding and what a defender sees](22-15_ssh-forwarding-and-what-a-defender-sees.md) (Lesson 22.15) (Lesson 22.15) builds one and shows the same idea with SSH forwarding, from the bastion's defender's side; no lesson in this course relays traffic through a Meterpreter session.
 
 ### Extensions, and what a Linux session doesn't have
 

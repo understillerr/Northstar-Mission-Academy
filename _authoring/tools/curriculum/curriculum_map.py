@@ -370,6 +370,10 @@ MISSIONS = [
    # P6-S37): an audit of five kinds of setting, five weak ones planted for a locked account, found, fixed, proved by
    # the same finder and removed; nothing exploited; last, nothing renumbered.
    L('Auditing Linux for escalation paths', [], ['Where escalation paths come from', 'Five weak settings, planted and found', 'The fix and the proof'], ['03.02', '03.03', '03.04', '03.06', '03.07', '17.01', '17.04', '17.10']),
+   # Phase 6 step 6-11 (its pivoting item in the defender shape Owner carded, December 6, 2026, chat P6-S38): the three
+   # SSH forwards used as an admin uses them through a bastion in WSL2 namespaces, read from the bastion's side, then
+   # AllowTcpForwarding and PermitOpen as the control, proved by the same tunnels; last, nothing renumbered.
+   L('SSH forwarding and what a defender sees', [], ['Three kinds of forward', 'What the bastion shows', 'The control and the proof'], ['03.04', '03.05', '04.06', '04.11', '04.16', '04.18', '04.22', '17.01', '17.14']),
   ]),
  ]),
  ('18', 'Cloud security', [

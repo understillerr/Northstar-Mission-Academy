@@ -513,4 +513,4 @@ Previous: [Password strength on your own hashes](22-13_password-strength-on-your
 
 [Module 22 overview](00_Module_overview.md)
 
-Next: [Mission 22](99_Mission.md)
+Next: [SSH forwarding and what a defender sees](22-15_ssh-forwarding-and-what-a-defender-sees.md) (Lesson 22.15)

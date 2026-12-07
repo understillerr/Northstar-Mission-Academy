@@ -442,6 +442,32 @@
       "answer": 2,
       "explanation": "A same-finder proof; it covers what the finder checks and no more.",
       "lesson": "auditing-linux-for-escalation-paths"
+    },
+    {
+      "type": "choice",
+      "prompt": "Through an SSH local forward, which address does the destination see?",
+      "options": [
+        "The client's address",
+        "The loopback address",
+        "No address at all",
+        "The SSH server's address"
+      ],
+      "answer": 3,
+      "explanation": "The SSH server makes the last hop, so the destination logs the server.",
+      "lesson": "ssh-forwarding-and-what-a-defender-sees"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which sshd setting limits where a forward may connect?",
+      "options": [
+        "PermitListen",
+        "AllowUsers",
+        "PermitOpen",
+        "GatewayPorts"
+      ],
+      "answer": 2,
+      "explanation": "PermitOpen lists the destinations a forward may reach.",
+      "lesson": "ssh-forwarding-and-what-a-defender-sees"
     }
   ]
 }

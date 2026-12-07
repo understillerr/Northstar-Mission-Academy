@@ -851,6 +851,10 @@
     "current": "08_Lessons/05_Core_network_services/05-04_ssh-and-rdp.html",
     "previous": []
   },
+  "ssh-forwarding-and-what-a-defender-sees": {
+    "current": "08_Lessons/22_Authorized_security_testing/22-15_ssh-forwarding-and-what-a-defender-sees.html",
+    "previous": []
+  },
   "sso": {
     "current": "08_Lessons/10_Identity_and_access/10-05_sso.html",
     "previous": []

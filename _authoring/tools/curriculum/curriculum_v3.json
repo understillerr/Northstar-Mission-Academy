@@ -3023,6 +3023,29 @@
      ],
      "number": "22.14",
      "file_id": "22-14"
+    },
+    {
+     "slug": "ssh-forwarding-and-what-a-defender-sees",
+     "title": "SSH forwarding and what a defender sees",
+     "cards": [],
+     "new": [
+      "Three kinds of forward",
+      "What the bastion shows",
+      "The control and the proof"
+     ],
+     "uses": [
+      "linux-services",
+      "linux-logging",
+      "packet-capture",
+      "ssh-and-rdp",
+      "firewalls",
+      "vpns",
+      "anonymity-networks",
+      "rules-of-engagement",
+      "auditing-linux-for-escalation-paths"
+     ],
+     "number": "22.15",
+     "file_id": "22-15"
     }
    ]
   },

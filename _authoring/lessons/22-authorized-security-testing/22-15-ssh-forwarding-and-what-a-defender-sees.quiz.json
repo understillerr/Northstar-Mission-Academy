@@ -1,0 +1,208 @@
+{
+  "lesson": "ssh-forwarding-and-what-a-defender-sees",
+  "sections": {
+    "Three kinds of forward": [
+      {
+        "type": "choice",
+        "prompt": "In a local forward, which machine opens the last hop?",
+        "options": [
+          "The SSH server, the bastion",
+          "The client, the laptop",
+          "The destination server",
+          "The SOCKS client"
+        ],
+        "answer": 0,
+        "explanation": "The request travels inside the session; the bastion connects to the destination."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does ssh -D 127.0.0.1:1080 start on the client?",
+        "options": [
+          "A second SSH server",
+          "A SOCKS server on port 1080",
+          "A web server on port 1080",
+          "A listener on the bastion"
+        ],
+        "answer": 1,
+        "explanation": "Each SOCKS request names its own destination, and the bastion connects there."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where does a remote forward listen?",
+        "options": [
+          "On the destination",
+          "On every machine",
+          "On the SSH server",
+          "On the SSH client"
+        ],
+        "answer": 2,
+        "explanation": "ssh -R makes the server listen and carries connections back to the client."
+      },
+      {
+        "type": "choice",
+        "prompt": "What do -M and -S give an ssh tunnel?",
+        "options": [
+          "A second encryption layer",
+          "A password prompt",
+          "A remote command",
+          "A control socket to manage it"
+        ],
+        "answer": 3,
+        "explanation": "ssh -S ctl -O exit closes the master connection and every tunnel it carries."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which ssh option runs no remote command, for a tunnel only? (one option)",
+        "accepted": [
+          "-N",
+          "N"
+        ],
+        "explanation": "The ssh(1) manual: -N is useful for just forwarding ports."
+      }
+    ],
+    "What the bastion shows": [
+      {
+        "type": "choice",
+        "prompt": "Which address did the inside app log for every request?",
+        "options": [
+          "10.66.30.1, the bastion",
+          "10.66.20.10, the laptop",
+          "127.0.0.1, the loopback",
+          "10.66.30.20, itself"
+        ],
+        "answer": 0,
+        "explanation": "The bastion made every last hop, so the app saw only the bastion."
+      },
+      {
+        "type": "choice",
+        "prompt": "At LogLevel INFO, what did sshd log about the forwards that worked?",
+        "options": [
+          "The destination only",
+          "Nothing at all",
+          "One line per forward",
+          "One line per request"
+        ],
+        "answer": 1,
+        "explanation": "Three logins were logged; allowed forwards left no line."
+      },
+      {
+        "type": "choice",
+        "prompt": "What on the bastion shows a remote forward?",
+        "options": [
+          "A new account",
+          "A change to known_hosts",
+          "A new sshd listening port",
+          "A line in the app log"
+        ],
+        "answer": 2,
+        "explanation": "ss -tlnp showed sshd listening on 127.0.0.1 port 9900."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why were the systemd and (sd-pam) processes running as m22fwd?",
+        "options": [
+          "The account ran a shell",
+          "The forward needed them",
+          "The laptop started them",
+          "PAM started a user manager"
+        ],
+        "answer": 3,
+        "explanation": "With UsePAM yes, a login starts the account's user manager even with no shell."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which Host header did the app see through the local forward? (address:port)",
+        "accepted": [
+          "127.0.0.1:8080",
+          "Host: 127.0.0.1:8080"
+        ],
+        "explanation": "curl sent the name it connected to, the laptop's own port."
+      }
+    ],
+    "The control and the proof": [
+      {
+        "type": "choice",
+        "prompt": "After AllowTcpForwarding no and a restart, the old tunnel still worked. Why?",
+        "options": [
+          "Open sessions keep their settings",
+          "The file was not installed",
+          "sshd -t failed quietly",
+          "The proxy cached the page"
+        ],
+        "answer": 0,
+        "explanation": "Killing the listening sshd does not touch sessions already open."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does turning forwarding off matter only for accounts with no shell?",
+        "options": [
+          "The manual forbids shells",
+          "A shell can run its own forwarder",
+          "Shells block forwarding anyway",
+          "Keys work only without a shell"
+        ],
+        "answer": 1,
+        "explanation": "sshd_config(5): users with shell access can always install their own forwarders."
+      },
+      {
+        "type": "choice",
+        "prompt": "Under PermitOpen 10.66.30.20:8080, what happened to the console through the proxy?",
+        "options": [
+          "It timed out silently",
+          "It reached the app instead",
+          "It was refused and logged",
+          "It answered normally"
+        ],
+        "answer": 2,
+        "explanation": "sshd logged that the request to port 9090 was denied."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the refused -R fail when ssh started?",
+        "options": [
+          "The client could not bind",
+          "The key was refused",
+          "curl was not running",
+          "The server must listen first"
+        ],
+        "answer": 3,
+        "explanation": "ExitOnForwardFailure ends ssh when the bastion refuses to listen."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which AllowTcpForwarding value allows -L and -D but not -R? (one word)",
+        "accepted": [
+          "local",
+          "AllowTcpForwarding local"
+        ],
+        "explanation": "local allows forwarding from the perspective of ssh(1) local only."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Settings for one account": [
+      {
+        "type": "self",
+        "prompt": "Why is a Match block for one account safer than allowing local forwards for everyone?",
+        "expected": "Every other account, including any new one or one whose key leaks, gets no forwarding at all.",
+        "explanation": "sshd -T -C showed no forwarding for others and one destination for deploy."
+      }
+    ],
+    "Part 2: The key instead of the server": [
+      {
+        "type": "self",
+        "prompt": "Which authorized_keys options limit a key to local forwards to one destination?",
+        "expected": "restrict, port-forwarding and permitopen=\"10.66.30.20:8080\" before the key.",
+        "explanation": "restrict turns everything off; port-forwarding turns forwarding back on; permitopen limits -L."
+      }
+    ],
+    "Part 3: What to watch": [
+      {
+        "type": "self",
+        "prompt": "Which forward could you alert on from the bastion alone, and how?",
+        "expected": "The remote forward: a new sshd listening port in ss -tlnp.",
+        "explanation": "Allowed local and dynamic forwards leave nothing in sshd's log at INFO."
+      }
+    ]
+  }
+}

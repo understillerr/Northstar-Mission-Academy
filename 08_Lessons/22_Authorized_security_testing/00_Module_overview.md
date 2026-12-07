@@ -18,6 +18,7 @@ Part: Building and testing securely · Level: Intermediate
 12. [Lesson 22.12: Reading a module's source](22-12_reading-a-modules-source.md)
 13. [Lesson 22.13: Password strength on your own hashes](22-13_password-strength-on-your-own-hashes.md)
 14. [Lesson 22.14: Auditing Linux for escalation paths](22-14_auditing-linux-for-escalation-paths.md)
+15. [Lesson 22.15: SSH forwarding and what a defender sees](22-15_ssh-forwarding-and-what-a-defender-sees.md)
 
 ## Mission 22
 
