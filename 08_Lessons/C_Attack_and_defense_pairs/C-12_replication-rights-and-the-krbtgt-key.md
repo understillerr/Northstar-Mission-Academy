@@ -828,4 +828,4 @@ Previous: [Attack paths in directory ACLs](C-11_attack-paths-in-directory-acls.m
 
 [Elective C overview](00_Module_overview.md)
 
-Next: [Mission C](99_Mission.md)
+Next: [Certificate templates and ESC1](C-13_certificate-templates-and-esc1.md) (Lesson C.13)

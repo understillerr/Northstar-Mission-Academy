@@ -312,6 +312,32 @@
    "answer": 2,
    "explanation": "Its key had left the two-password history; the session recovered with a new 4768.",
    "lesson": "replication-rights-and-the-krbtgt-key"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.13, what did the template fix leave behind?",
+   "options": [
+    "A pending request on the CA",
+    "A second copy of the template",
+    "An Enroll entry for Domain Users",
+    "A certificate it had already issued"
+   ],
+   "answer": 3,
+   "explanation": "The certificate stayed valid until the CA database search found it and it was revoked.",
+   "lesson": "certificate-templates-and-esc1"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.13, which three conditions did NSLabUser have besides being published?",
+   "options": [
+    "No EKU, authorized signatures, Enroll for admins",
+    "Supplied subject, no EKU, GenericAll for Everyone",
+    "Supplied subject, Client Authentication, Enroll for Domain Users",
+    "Manager approval, Any Purpose, AutoEnroll"
+   ],
+   "answer": 2,
+   "explanation": "With no approval step, all four parts of ESC1 held and the sweep marked it FINDING.",
+   "lesson": "certificate-templates-and-esc1"
   }
  ]
 }

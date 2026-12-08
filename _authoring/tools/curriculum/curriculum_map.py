@@ -530,6 +530,8 @@ MISSIONS = [
    L('Attack paths in directory ACLs', [], ["Reading who controls Tier 0 objects, and removing what doesn't belong", 'Inheritance, AdminSDHolder and defaults the first sweep missed'], ['05.03', '08.09', '08.12', '08.15']),
    # C.12 (P6-S44): DCSync and golden tickets as a defender sees them: replication rights read and fixed, krbtgt reset twice; no attack tool.
    L('Replication rights and the krbtgt key', [], ["Who may replicate the directory's secrets, and who may grant that right", 'The krbtgt key: two resets, and what a forged ticket leaves in the logs'], ['05.03', '05.05', '08.11', '08.13', '08.15']),
+   # C.13 (P6-S45): AD CS ESC1 as a defender sees it: an enterprise CA added in the snapshot, one bad template found, fixed, and what it issued revoked; no attack tool.
+   L('Certificate templates and ESC1', [], ['Templates that let the requester name the account, read from both seats', 'Fixing the template, and the certificates it already issued'], ['05.03', '05.05', '07.04', '08.09', '08.11', '08.13', '08.15']),
   ]),
  ]),
 ]

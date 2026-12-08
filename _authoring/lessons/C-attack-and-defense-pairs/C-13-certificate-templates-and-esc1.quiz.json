@@ -1,0 +1,173 @@
+{
+ "lesson": "certificate-templates-and-esc1",
+ "sections": {
+  "Templates that let the requester name the account, read from both seats": [
+   {
+    "type": "choice",
+    "prompt": "Which template attribute bit lets the requester supply the subject?",
+    "options": [
+     "msPKI-Certificate-Name-Flag 0x1",
+     "msPKI-Enrollment-Flag 0x2",
+     "msPKI-Private-Key-Flag 0x10",
+     "msPKI-RA-Signature 1"
+    ],
+    "answer": 0,
+    "explanation": "CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT is bit 0x1 of the name flag; the console calls it Supply in the request."
+   },
+   {
+    "type": "choice",
+    "prompt": "Where in Active Directory do certificate templates live?",
+    "options": [
+     "Each CA server's registry",
+     "The configuration partition",
+     "The domain partition",
+     "The schema partition"
+    ],
+    "answer": 1,
+    "explanation": "CN=Certificate Templates,CN=Public Key Services,CN=Services in the configuration partition, shared by the forest."
+   },
+   {
+    "type": "fill",
+    "prompt": "What is the display name of the extended right a template grants for enrollment?",
+    "accepted": [
+     "Enroll",
+     "Certificate-Enrollment"
+    ],
+    "explanation": "GUID 0e10c968-78fb-11d2-90d4-00c04f79dc55; AutoEnroll is a separate right."
+   },
+   {
+    "type": "choice",
+    "prompt": "The first sweep showed SubCA with supply=True and auth=True. Why was it not a finding?",
+    "options": [
+     "It requires manager approval",
+     "It has no Client Authentication EKU",
+     "Only administrators may enroll in it",
+     "The CA does not publish it"
+    ],
+    "answer": 2,
+    "explanation": "broad-enroll was False: no broad group holds Enroll on SubCA."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which extension was missing from the certificate hd-ana received?",
+    "options": [
+     "Extended key usage",
+     "CRL distribution point",
+     "Authority key identifier",
+     "The SID extension 1.3.6.1.4.1.311.25.2"
+    ],
+    "answer": 3,
+    "explanation": "Microsoft adds the SID extension for online templates; NSLabUser let the requester supply the name."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which CA event records that a certificate request was approved and a certificate issued?",
+    "accepted": [
+     "4887",
+     "event 4887"
+    ],
+    "explanation": "4886 is the request received; 4887 carries requester, subject, SAN and template."
+   }
+  ],
+  "Fixing the template, and the certificates it already issued": [
+   {
+    "type": "choice",
+    "prompt": "After the template was fixed, what was still true of hd-ana's earlier certificate?",
+    "options": [
+     "It was valid until revoked or expired",
+     "It was revoked automatically",
+     "It lost its Client Authentication EKU",
+     "It moved to the CA's pending queue"
+    ],
+    "answer": 0,
+    "explanation": "A template is the rule for future requests; certificates it issued are separate and stay valid."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why revoke every certificate the template issued, even one whose name matched its requester?",
+    "options": [
+     "The CRL cannot be published otherwise",
+     "The CA never checked any of the names",
+     "Revocation lists hold only whole templates",
+     "A matching name is a sign of abuse"
+    ],
+    "answer": 1,
+    "explanation": "With the supply flag set the CA issued whatever name it was given, so none can be trusted."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which certutil disposition number marks a revoked certificate in the CA database?",
+    "accepted": [
+     "21",
+     "21 -- Revoked"
+    ],
+    "explanation": "The run showed 20 -- Issued before the revocation and 21 -- Revoked after."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which event on the CA records a change to its own audit filter?",
+    "options": [
+     "4898",
+     "5136",
+     "4885",
+     "4887"
+    ],
+    "answer": 2,
+    "explanation": "Microsoft rates 4885 high: turning the filter off hides every later request."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which audit setting must be on for the CA to write 4886 and 4887?",
+    "options": [
+     "Directory Service Changes only",
+     "Logon and logoff only",
+     "Kerberos Authentication Service only",
+     "Certification Services, plus the CA audit filter"
+    ],
+    "answer": 3,
+    "explanation": "The run turned on the subcategory with auditpol and set CA\\AuditFilter to 127."
+   },
+   {
+    "type": "choice",
+    "prompt": "What did event 5136 on the domain controller show about the fix?",
+    "options": [
+     "Each changed template attribute and who changed it",
+     "Each certificate the CA revoked",
+     "The requests hd-ana made",
+     "The CA service restarting"
+    ],
+    "answer": 0,
+    "explanation": "An audit entry on the templates container made every write to a template a 5136."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Which templates have all four parts?": [
+   {
+    "type": "fill",
+    "prompt": "How many run rows does esc1check.py mark ESC1?",
+    "accepted": [
+     "1",
+     "one"
+    ],
+    "explanation": "NSLabUser before the fix; the built-in templates each miss at least one part."
+   }
+  ],
+  "Part 2: Whose name did each request carry?": [
+   {
+    "type": "self",
+    "prompt": "Why is a requester whose name differs from the subject not always an attack?",
+    "expected": "Some templates are meant for an enrollment agent or a service to request for others; check who may do that before calling it abuse.",
+    "explanation": "The check narrows where to look; it does not decide."
+   }
+  ],
+  "Part 3: Run it on your domain": [
+   {
+    "type": "self",
+    "prompt": "Did your run match the lesson's shape?",
+    "expected": "NSLabUser the only FINDING, hd-ana sees all four parts, 4886 4898 4887 for her request, the fix closes it, and the CA database shows her certificate revoked.",
+    "explanation": "Counts, times, serials and OIDs will differ; the shape should not."
+   }
+  ]
+ }
+}

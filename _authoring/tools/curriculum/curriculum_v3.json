@@ -4163,6 +4163,26 @@
      ],
      "number": "C.12",
      "file_id": "C-12"
+    },
+    {
+     "slug": "certificate-templates-and-esc1",
+     "title": "Certificate templates and ESC1",
+     "cards": [],
+     "new": [
+      "Templates that let the requester name the account, read from both seats",
+      "Fixing the template, and the certificates it already issued"
+     ],
+     "uses": [
+      "windows-permissions",
+      "windows-logging",
+      "pki",
+      "active-directory",
+      "kerberos",
+      "ad-trusts-and-adcs",
+      "ad-attacks"
+     ],
+     "number": "C.13",
+     "file_id": "C-13"
     }
    ]
   }
