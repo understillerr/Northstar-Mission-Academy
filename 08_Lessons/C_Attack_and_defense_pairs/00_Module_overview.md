@@ -14,6 +14,7 @@ Part: Electives · Level: Intermediate
 8. [Lesson C.8: Session replay past MFA](C-08_session-replay-past-mfa.md)
 9. [Lesson C.9: Closing name fallback and NTLM relay](C-09_closing-name-fallback-and-ntlm-relay.md)
 10. [Lesson C.10: LAPS and administrative tiers](C-10_laps-and-administrative-tiers.md)
+11. [Lesson C.11: Attack paths in directory ACLs](C-11_attack-paths-in-directory-acls.md)
 
 ## Mission C
 

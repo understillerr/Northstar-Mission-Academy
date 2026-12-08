@@ -108,7 +108,7 @@
   "08_Lessons/28_Professional_practice_and_portfolio/00_Module_overview.html": "1dd3aadf8e8575181c45be013250574d11e315b11ad512e6bb8bebcc38453333",
   "08_Lessons/A_AI_security/00_Module_overview.html": "788ea9d07e3e33edbc946f4c2bb866c5dd695619b4f5e6c53a6ce6b6fe9f7fe0",
   "08_Lessons/B_Specialist_environments/00_Module_overview.html": "55d1086bde74bf47d7b97c39d6916e0cb4d17284e992ff4a870a1d17d22f93ec",
-  "08_Lessons/00_Course_map.html": "42804d6f66d74eef0426f0611cef5c35afae8f65676170a3fba898e4d0cfec0d",
+  "08_Lessons/00_Course_map.html": "0727a81703bc248410ff7ec823ea13fb25d2b77e73ae21d3fd7313b13e16d538",
   "08_Lessons/01_Security_orientation/01-02_careers.html": "37f9ee3be017ba5b7ace827ffba73ce31a39e1aba5226b1364e3b6a2eaf01701",
   "08_Lessons/01_Security_orientation/01-03_security-controls.html": "7b064bf243bab5f16d79a00791db1cd672f28f6a63dcddc7e13a3bd9402ed055",
   "08_Lessons/02_How_computers_work/02-01_data-representation.html": "aa24f84569d3df09e92473f9d52ac1e6f80d85255916403646172186d4254374",
@@ -330,10 +330,10 @@
   "08_Lessons/27_Governance_risk_and_compliance/27-07_defense-compliance.html": "f0c19991808af75efc598439f8a56caf5c4b45a5cc8e0fbbad5bc69c66153a9f",
   "08_Lessons/B_Specialist_environments/B-06_fab-security.html": "95d7b8a236b2d51a2e15044e8c013c1977b294b1499e36693701530878d1683e",
   "05_Reference_Library/Lab_Setup/62_hyperv_virtualbox.html": "41a234eb2a0e05aaa2a5835f25a559a8863f6c7e258699403b2a81c07a1d8196",
-  "08_Lessons/C_Attack_and_defense_pairs/00_Module_overview.html": "9ce46b7a53792b6333ed7422a572e47d087a87d214b674eb7041a879cfac3a3f",
+  "08_Lessons/C_Attack_and_defense_pairs/00_Module_overview.html": "9880209f3db3304c8a7ea6543801e50a6b5ececbbc99ecff09e6587efc622375",
   "08_Lessons/C_Attack_and_defense_pairs/C-01_persistence-with-scheduled-tasks.html": "0717d0f5213e7b626ef8f6c1a975d4b8065c9f876ac19fa4f7237861b21fade5",
   "08_Lessons/C_Attack_and_defense_pairs/C-02_ransomware-precursors-inhibiting-recovery.html": "07a6721bebdcb1dc7f40f26bce8022dd0c9a47a2a6f286e9dce9460b1d083317",
-  "08_Lessons/C_Attack_and_defense_pairs/99_Mission.html": "90bd001d0c920602b7fd663e2b93455bb715e8b59a772e59749afdb354f3d019",
+  "08_Lessons/C_Attack_and_defense_pairs/99_Mission.html": "21d61759ce261c3a60396cbcbf33277cfd13bc1e5d411392e58a466760c15cbc",
   "08_Lessons/C_Attack_and_defense_pairs/C-03_credential-dumping-from-lsass.html": "b503da72628b83fc4d67916b5efb1813d5c0170ed06d1eb8ed7f868fdebc68d5",
   "08_Lessons/C_Attack_and_defense_pairs/C-04_kerberoasting-end-to-end.html": "d403278c19a645bde4ccd019edec5b5f67c677389e8fc75dd2ed5aa94d7bbc7e",
   "08_Lessons/C_Attack_and_defense_pairs/C-05_data-staging-and-exfiltration.html": "8e648dbdb84735b8d7898f7bf44af22c4888afb51fe85b52c1aee076a65996e8",
@@ -394,5 +394,6 @@
   "08_Lessons/22_Authorized_security_testing/22-16_auditing-windows-for-escalation-paths.html": "3519b69b4547efc5c39bf242320fd4ad0194e459f2414183153f32d53e299ce4",
   "08_Lessons/22_Authorized_security_testing/22-17_arp-conflicts-and-what-a-defender-sees.html": "c972ac6f80bdf4302a56d33361a1cd1b9b83588c5e7210ffda45c0f292b39b87",
   "08_Lessons/C_Attack_and_defense_pairs/C-09_closing-name-fallback-and-ntlm-relay.html": "b4fb0184468d851cc99ef8606f153ae1a8bde621933ea74c705b1df387b85eda",
-  "08_Lessons/C_Attack_and_defense_pairs/C-10_laps-and-administrative-tiers.html": "5c6fee5b0b06cd943ed33cc92384e0163d2e2862bafebc6ec224749a0cf8c40c"
+  "08_Lessons/C_Attack_and_defense_pairs/C-10_laps-and-administrative-tiers.html": "8b86726f80f52f8216719ee43dc614f4c7f63b9334ed0d49529fc364c494f487",
+  "08_Lessons/C_Attack_and_defense_pairs/C-11_attack-paths-in-directory-acls.html": "03f0f79566ea0d5fd4f7cb4268185356d7686dbfa9a2092fbcd7d5d44956be51"
 }

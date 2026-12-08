@@ -1069,4 +1069,4 @@ Previous: [Closing name fallback and NTLM relay](C-09_closing-name-fallback-and-
 
 [Elective C overview](00_Module_overview.md)
 
-Next: [Mission C](99_Mission.md)
+Next: [Attack paths in directory ACLs](C-11_attack-paths-in-directory-acls.md) (Lesson C.11)

@@ -4128,6 +4128,23 @@
      ],
      "number": "C.10",
      "file_id": "C-10"
+    },
+    {
+     "slug": "attack-paths-in-directory-acls",
+     "title": "Attack paths in directory ACLs",
+     "cards": [],
+     "new": [
+      "Reading who controls Tier 0 objects, and removing what doesn't belong",
+      "Inheritance, AdminSDHolder and defaults the first sweep missed"
+     ],
+     "uses": [
+      "windows-permissions",
+      "active-directory",
+      "service-accounts",
+      "ad-attacks"
+     ],
+     "number": "C.11",
+     "file_id": "C-11"
     }
    ]
   }

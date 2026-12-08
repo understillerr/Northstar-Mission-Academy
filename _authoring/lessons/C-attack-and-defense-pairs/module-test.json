@@ -260,6 +260,32 @@
    "answer": 2,
    "explanation": "Only the console and Remote Desktop rights were denied; adding batch, service and network closed every type.",
    "lesson": "laps-and-administrative-tiers"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.11, why did the first ACL sweep miss the help desk's entry on DC01?",
+   "options": [
+    "The entry was on AdminSDHolder",
+    "dsacls had not finished writing it",
+    "DC01 is not a Tier 0 object",
+    "It skipped inherited entries"
+   ],
+   "answer": 3,
+   "explanation": "Plant C lived on the Domain Controllers OU and reached DC01 as an inherited copy.",
+   "lesson": "attack-paths-in-directory-acls"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.11, what did running SDProp do to a planted entry on a domain admin?",
+   "options": [
+    "Spread it to every domain admin",
+    "Nothing until the next reboot",
+    "Removed it, copying AdminSDHolder's list",
+    "Copied it to AdminSDHolder"
+   ],
+   "answer": 2,
+   "explanation": "t0-admin went from 51 entries to 23, with HelpDesk and Account Operators gone.",
+   "lesson": "attack-paths-in-directory-acls"
   }
  ]
 }

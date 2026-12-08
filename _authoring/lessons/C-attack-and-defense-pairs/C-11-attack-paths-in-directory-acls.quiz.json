@@ -1,0 +1,170 @@
+{
+ "lesson": "attack-paths-in-directory-acls",
+ "sections": {
+  "Reading who controls Tier 0 objects, and removing what doesn't belong": [
+   {
+    "type": "choice",
+    "prompt": "Which right lets its holder set a user's password without knowing the old one?",
+    "options": [
+     "Reset Password (an extended right)",
+     "Change Password (an extended right)",
+     "ReadProperty on pwdLastSet",
+     "List Object on the user"
+    ],
+    "answer": 0,
+    "explanation": "Reset Password is User-Force-Change-Password; Change Password needs the old password."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why is WriteProperty on member of Domain Admins a path to Tier 0?",
+    "options": [
+     "It grants logon rights on the DC",
+     "The holder can add itself to the group",
+     "It lets the holder read every password",
+     "It disables SDProp on the group"
+    ],
+    "answer": 1,
+    "explanation": "Membership is the member attribute, so writing it is as good as being a member."
+   },
+   {
+    "type": "fill",
+    "prompt": "How many entries did the first sweep report beyond AdminSDHolder's three template entries?",
+    "accepted": [
+     "3",
+     "three"
+    ],
+    "explanation": "Plants A and B, and Account Operators' GenericAll on t0-admin; plant C was missing."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why did allowedAttributesEffective show nothing on t0-admin while plant A was there?",
+    "options": [
+     "SDProp had already removed the entry",
+     "ADSI needs RSAT on the workstation",
+     "It lists property writes, not extended rights",
+     "The help desk could not read the object"
+    ],
+    "answer": 2,
+    "explanation": "Reset Password is an extended right; only the access list shows it."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which dsacls switch removes every entry a principal holds on an object?",
+    "accepted": [
+     "/R",
+     "R"
+    ],
+    "explanation": "dsacls OBJECT /R NSLAB\\HelpDesk removed A and B in w4."
+   },
+   {
+    "type": "choice",
+    "prompt": "What could hd-ana, an ordinary user with no RSAT, do from the workstation?",
+    "options": [
+     "Run dsacls against the domain controller",
+     "Change AdminSDHolder's access list",
+     "Force an SDProp run on the PDC",
+     "Read the Tier 0 access lists through ADSI"
+    ],
+    "answer": 3,
+    "explanation": "Access lists are readable by ordinary users, and ADSI is built into Windows."
+   }
+  ],
+  "Inheritance, AdminSDHolder and defaults the first sweep missed": [
+   {
+    "type": "choice",
+    "prompt": "Where did the run fix plant C?",
+    "options": [
+     "On the Domain Controllers OU",
+     "On the DC01 computer object",
+     "On AdminSDHolder",
+     "On the HelpDesk group"
+    ],
+    "answer": 0,
+    "explanation": "The entry on DC01 was an inherited copy; removing the source removed the copy."
+   },
+   {
+    "type": "fill",
+    "prompt": "How often does SDProp run by default, in minutes?",
+    "accepted": [
+     "60",
+     "sixty"
+    ],
+    "explanation": "Every 60 minutes on the PDC emulator, per Microsoft's Appendix C."
+   },
+   {
+    "type": "choice",
+    "prompt": "What did SDProp do to t0-admin's access list in w9?",
+    "options": [
+     "Left it unchanged until the next reboot",
+     "Replaced it with AdminSDHolder's and turned inheritance off",
+     "Added HelpDesk to AdminSDHolder",
+     "Deleted t0-admin from Domain Admins"
+    ],
+    "answer": 1,
+    "explanation": "adminCount 1, inheritance off, entries 51 to 23, HelpDesk and Account Operators gone."
+   },
+   {
+    "type": "choice",
+    "prompt": "Where does Account Operators' full control on new users, groups and computers come from?",
+    "options": [
+     "AdminSDHolder's access list",
+     "A GPO linked to the Users container",
+     "The schema's defaultSecurityDescriptor",
+     "An inheritable entry on the domain root"
+    ],
+    "answer": 2,
+    "explanation": "The SDDL for all three classes gives AO RPWPCRCCDCLCLORCWOWDSDDTSW, which MS-ADTS defines as GenericAll."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why is AdminSDHolder's own access list the one to watch most closely?",
+    "options": [
+     "It controls who can join computers",
+     "It holds the krbtgt password",
+     "Group Policy reads it on every logon",
+     "SDProp copies it onto every protected object"
+    ],
+    "answer": 3,
+    "explanation": "A bad entry there spreads to every protected account and group on every run."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which rootDSE attribute asks the PDC emulator to run SDProp now?",
+    "accepted": [
+     "RunProtectAdminGroupsTask",
+     "RunProtectAdminGroupsTask=1"
+    ],
+    "explanation": "w9 wrote it with the value 1 through ADSI."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: What does each entry let its holder do?": [
+   {
+    "type": "fill",
+    "prompt": "How many rows does acecheck.py mark PATH?",
+    "accepted": [
+     "6",
+     "six"
+    ],
+    "explanation": "Three run rows (A, B, C) and three samples; Account Operators is a default and description is read by hand."
+   }
+  ],
+  "Part 2: Paths before and after each fix": [
+   {
+    "type": "self",
+    "prompt": "Which target still had a path after fixes A and B, and why?",
+    "expected": "DC01, through HelpDesk's GenericWrite inherited from the Domain Controllers OU (plant C).",
+    "explanation": "That matches the help desk's view in w5 before fix C."
+   }
+  ],
+  "Part 3: Run it on your domain": [
+   {
+    "type": "self",
+    "prompt": "Did your run match the lesson's shape?",
+    "expected": "A and B in the first sweep, C only in the second with From the Domain Controllers OU, writable attributes to 0, SDProp setting adminCount and removing A.",
+    "explanation": "Counts, times and names may differ; the shape should not."
+   }
+  ]
+ }
+}
