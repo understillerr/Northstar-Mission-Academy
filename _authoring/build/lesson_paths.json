@@ -735,6 +735,10 @@
     "current": "08_Lessons/18_Vulnerability_management/18-05_remediation-closure.html",
     "previous": []
   },
+  "replication-rights-and-the-krbtgt-key": {
+    "current": "08_Lessons/C_Attack_and_defense_pairs/C-12_replication-rights-and-the-krbtgt-key.html",
+    "previous": []
+  },
   "report-to-detection": {
     "current": "08_Lessons/26_Malware_analysis/26-07_report-to-detection.html",
     "previous": []

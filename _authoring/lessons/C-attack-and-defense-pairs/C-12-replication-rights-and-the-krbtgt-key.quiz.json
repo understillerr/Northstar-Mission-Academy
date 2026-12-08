@@ -1,0 +1,167 @@
+{
+ "lesson": "replication-rights-and-the-krbtgt-key",
+ "sections": {
+  "Who may replicate the directory's secrets, and who may grant that right": [
+   {
+    "type": "choice",
+    "prompt": "Which replication right does Microsoft describe as allowing the replication of secret domain data?",
+    "options": [
+     "Replicating Directory Changes All",
+     "Replicating Directory Changes",
+     "Replicating Directory Changes In Filtered Set",
+     "Replication Synchronization"
+    ],
+    "answer": 0,
+    "explanation": "DS-Replication-Get-Changes-All, GUID 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why did the first sweep not list Domain Admins?",
+    "options": [
+     "The sweep skipped every group",
+     "Their entry grants all extended rights, with no GUID",
+     "Domain Admins cannot replicate at all",
+     "SDProp had removed their entry"
+    ],
+    "answer": 1,
+    "explanation": "An entry granting control access with no GUID covers every extended right, the replication rights included."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which right did plant B give DirDelegates on the domain object?",
+    "accepted": [
+     "WriteDacl",
+     "WD"
+    ],
+    "explanation": "WriteDacl lets the holder rewrite the access list and grant itself the replication rights."
+   },
+   {
+    "type": "choice",
+    "prompt": "What did hd-ana, an ordinary user, read from the workstation?",
+    "options": [
+     "The domain controller audit policy settings",
+     "Nothing, since RSAT was not installed",
+     "The domain object access list and krbtgt key version",
+     "The krbtgt password hash"
+    ],
+    "answer": 2,
+    "explanation": "ADSI is built into Windows; ordinary users can read the access list and msDS-KeyVersionNumber."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which event ID recorded each change to the domain object access list?",
+    "accepted": [
+     "5136",
+     "event 5136"
+    ],
+    "explanation": "A directory service object was modified, once Directory Service Changes auditing was on."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does the second sweep list the users behind each group?",
+    "options": [
+     "dsacls cannot remove group entries",
+     "Groups cannot hold extended rights",
+     "The audit list names users only",
+     "Rights reach people through nested groups"
+    ],
+    "answer": 3,
+    "explanation": "labadmin could replicate secrets through Administrators; hd-ana could grant itself the rights through DirDelegates."
+   }
+  ],
+  "The krbtgt key: two resets, and what a forged ticket leaves in the logs": [
+   {
+    "type": "fill",
+    "prompt": "What is the password history value Microsoft gives for the krbtgt account?",
+    "accepted": [
+     "2",
+     "two"
+    ],
+    "explanation": "The two most recent passwords both work, which is why the reset is done twice."
+   },
+   {
+    "type": "fill",
+    "prompt": "How many hours does Microsoft say to wait between the two resets by default?",
+    "accepted": [
+     "10",
+     "ten"
+    ],
+    "explanation": "The default maximum lifetime of a user ticket and of a service ticket."
+   },
+   {
+    "type": "choice",
+    "prompt": "After the first reset, what happened to a TGT issued before it?",
+    "options": [
+     "It still got a service ticket",
+     "It was refused with 0x1f",
+     "It was deleted from the cache",
+     "It forced a reboot of the DC"
+    ],
+    "answer": 0,
+    "explanation": "The previous key is still in the two-password history after one reset."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why did the 0x1f failure in w12 carry no account name?",
+    "options": [
+     "The audit policy hid user names",
+     "The KDC could not open the TGT to read it",
+     "hd-ana was a disabled account",
+     "Account names are logged on 4768 only"
+    ],
+    "answer": 1,
+    "explanation": "The key that sealed it had left the history; only the client address tied it to hd-ana."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which event would a forged TGT never produce for itself?",
+    "options": [
+     "4634, an account logged off",
+     "4624, an account logged on",
+     "4768, a TGT issued by the KDC",
+     "4769, a service ticket request"
+    ],
+    "answer": 2,
+    "explanation": "A forged TGT is made outside the KDC, so no AS exchange is logged for it."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which event ID did each krbtgt reset write?",
+    "accepted": [
+     "4724",
+     "event 4724"
+    ],
+    "explanation": "An attempt was made to reset an account password, by Administrator."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: What does each grant let its holder do?": [
+   {
+    "type": "fill",
+    "prompt": "How many run rows does repcheck.py mark PATH?",
+    "accepted": [
+     "3",
+     "three"
+    ],
+    "explanation": "SyncOps twice and DirDelegates once; the Tier 0 rows are expected."
+   }
+  ],
+  "Part 2: Which service tickets have no TGT behind them?": [
+   {
+    "type": "self",
+    "prompt": "Why is a service ticket with no TGT in the log not proof of a golden ticket?",
+    "expected": "The TGT may have come from another domain controller or before the oldest event in the log.",
+    "explanation": "The check narrows where to look; it does not decide."
+   }
+  ],
+  "Part 3: Run it on your domain": [
+   {
+    "type": "self",
+    "prompt": "Did your run match the lesson's shape?",
+    "expected": "A in the first sweep, B only in the second, 5136 for each change, a ticket from the old TGT after reset 1, then a nameless 0x1f failure and a new 4768 after reset 2.",
+    "explanation": "Counts, times and names may differ; the shape should not."
+   }
+  ]
+ }
+}

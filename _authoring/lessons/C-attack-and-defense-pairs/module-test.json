@@ -286,6 +286,32 @@
    "answer": 2,
    "explanation": "t0-admin went from 51 entries to 23, with HelpDesk and Account Operators gone.",
    "lesson": "attack-paths-in-directory-acls"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.12, why did the first replication sweep miss DirDelegates?",
+   "options": [
+    "Its entry was inherited from an OU",
+    "dsacls had not finished writing it",
+    "The group had no members yet",
+    "It held WriteDacl, not a replication right"
+   ],
+   "answer": 3,
+   "explanation": "The first sweep looked for the three replication GUIDs only; WriteDacl lets the holder grant them.",
+   "lesson": "replication-rights-and-the-krbtgt-key"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.12, what did a TGT issued before both krbtgt resets get?",
+   "options": [
+    "A 4724 password reset event",
+    "A 5136 change on the domain",
+    "A 4769 failure 0x1f, then a new TGT",
+    "A service ticket, as before"
+   ],
+   "answer": 2,
+   "explanation": "Its key had left the two-password history; the session recovered with a new 4768.",
+   "lesson": "replication-rights-and-the-krbtgt-key"
   }
  ]
 }

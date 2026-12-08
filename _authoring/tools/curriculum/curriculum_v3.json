@@ -4145,6 +4145,24 @@
      ],
      "number": "C.11",
      "file_id": "C-11"
+    },
+    {
+     "slug": "replication-rights-and-the-krbtgt-key",
+     "title": "Replication rights and the krbtgt key",
+     "cards": [],
+     "new": [
+      "Who may replicate the directory's secrets, and who may grant that right",
+      "The krbtgt key: two resets, and what a forged ticket leaves in the logs"
+     ],
+     "uses": [
+      "windows-permissions",
+      "windows-logging",
+      "kerberos",
+      "ad-trusts-and-adcs",
+      "ad-attacks"
+     ],
+     "number": "C.12",
+     "file_id": "C-12"
     }
    ]
   }

@@ -661,4 +661,4 @@ Previous: [LAPS and administrative tiers](C-10_laps-and-administrative-tiers.md)
 
 [Elective C overview](00_Module_overview.md)
 
-Next: [Mission C](99_Mission.md)
+Next: [Replication rights and the krbtgt key](C-12_replication-rights-and-the-krbtgt-key.md) (Lesson C.12)

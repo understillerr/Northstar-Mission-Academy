@@ -528,6 +528,8 @@ MISSIONS = [
    L('LAPS and administrative tiers', [], ['Unique local administrator passwords with Windows LAPS', 'Keeping Tier 0 credentials off workstations, tested logon type by logon type'], ['05.05', '08.10', '08.11', '08.12', '08.15']),
    # C.11 (P6-S43): attack paths read from the directory's own access lists, fixed and re-read; no BloodHound collection.
    L('Attack paths in directory ACLs', [], ["Reading who controls Tier 0 objects, and removing what doesn't belong", 'Inheritance, AdminSDHolder and defaults the first sweep missed'], ['05.03', '08.09', '08.12', '08.15']),
+   # C.12 (P6-S44): DCSync and golden tickets as a defender sees them: replication rights read and fixed, krbtgt reset twice; no attack tool.
+   L('Replication rights and the krbtgt key', [], ["Who may replicate the directory's secrets, and who may grant that right", 'The krbtgt key: two resets, and what a forged ticket leaves in the logs'], ['05.03', '05.05', '08.11', '08.13', '08.15']),
   ]),
  ]),
 ]
