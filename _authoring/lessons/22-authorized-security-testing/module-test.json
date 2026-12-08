@@ -520,6 +520,32 @@
       "answer": 2,
       "explanation": "It protects one host table; the claim still happens and is still reported.",
       "lesson": "arp-conflicts-and-what-a-defender-sees"
+    },
+    {
+      "type": "choice",
+      "prompt": "A server log names the proxy, not the client. Where do you find the real client?",
+      "options": [
+        "In the server's ss output",
+        "In the TLS server's alert",
+        "In the scanner's results",
+        "In the proxy's own log"
+      ],
+      "answer": 3,
+      "explanation": "The proxy logged the client address with the connection it opened.",
+      "lesson": "python-sockets-and-what-a-defender-sees"
+    },
+    {
+      "type": "choice",
+      "prompt": "After a drop rule, why does a connect scan see filtered ports?",
+      "options": [
+        "The SYN gets a TLS alert",
+        "The host sends ICMP replies",
+        "No reset comes back",
+        "The service closes at once"
+      ],
+      "answer": 2,
+      "explanation": "The SYN is dropped without an answer, so the scanner waits out its timeout.",
+      "lesson": "python-sockets-and-what-a-defender-sees"
     }
   ]
 }

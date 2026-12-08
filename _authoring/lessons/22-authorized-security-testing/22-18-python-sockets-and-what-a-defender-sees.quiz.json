@@ -1,0 +1,208 @@
+{
+  "lesson": "python-sockets-and-what-a-defender-sees",
+  "sections": {
+    "Sockets from Python": [
+      {
+        "type": "choice",
+        "prompt": "Which call returns a new socket for one client?",
+        "options": [
+          "accept()",
+          "listen()",
+          "bind()",
+          "recvfrom()"
+        ],
+        "answer": 0,
+        "explanation": "accept() waits for a client and returns a socket for that conversation; the listening socket keeps listening."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does socket.create_connection() do?",
+        "options": [
+          "Sends one UDP datagram",
+          "Makes a socket and connects it",
+          "Makes a socket and listens on it",
+          "Wraps a socket in TLS"
+        ],
+        "answer": 1,
+        "explanation": "It makes the socket and connects it, which is the three-way handshake."
+      },
+      {
+        "type": "choice",
+        "prompt": "How did the UDP client learn port 9002 was closed?",
+        "options": [
+          "Its recv timed out after a second",
+          "ss listed no socket on 9002",
+          "An ICMP port unreachable came back",
+          "The server sent a TCP reset"
+        ],
+        "answer": 2,
+        "explanation": "The capture held \"udp port 9002 unreachable\"; udp(7) reports it as ECONNREFUSED on a connected socket."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which ss options listed the TCP listeners with their program?",
+        "options": [
+          "-Hulnp",
+          "-Htanp",
+          "-Hs",
+          "-Htlnp"
+        ],
+        "answer": 3,
+        "explanation": "No header, TCP, listening, numeric, process."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which socket option lets a restarted server bind its port again at once? (name)",
+        "accepted": [
+          "SO_REUSEADDR",
+          "reuseaddr"
+        ],
+        "explanation": "socket(7): SO_REUSEADDR allows reuse of local addresses unless a socket is already listening there."
+      }
+    ],
+    "Relaying and encrypting bytes": [
+      {
+        "type": "choice",
+        "prompt": "What did shutdown(SHUT_WR) do for pycat?",
+        "options": [
+          "Told the listener the file was complete",
+          "Closed both directions at once",
+          "Reset the connection immediately",
+          "Stopped the listener from writing"
+        ],
+        "answer": 0,
+        "explanation": "It closes this side's writing half: the listener's next recv returned empty."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which address did the echo server log for the proxied message?",
+        "options": [
+          "0.0.0.0",
+          "10.66.50.30",
+          "10.66.50.10",
+          "10.66.50.20"
+        ],
+        "answer": 1,
+        "explanation": "The server's conversation was with the proxy on the middle machine."
+      },
+      {
+        "type": "choice",
+        "prompt": "How many lines of report.txt could the capture read?",
+        "options": [
+          "1",
+          "14",
+          "200",
+          "0"
+        ],
+        "answer": 2,
+        "explanation": "tcpdump -A printed the payload and grep -c counted 200 lines with CONFIDENTIAL."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the client refuse other.lab?",
+        "options": [
+          "The certificate had expired",
+          "The proxy changed the bytes",
+          "The server sent a reset",
+          "The certificate's name didn't match"
+        ],
+        "answer": 3,
+        "explanation": "Hostname mismatch: the certificate holds only srv.lab."
+      },
+      {
+        "type": "fill",
+        "prompt": "What travels in the clear in a TLS 1.3 ClientHello in this lab? (the name asked for)",
+        "accepted": [
+          "srv.lab",
+          "the server name"
+        ],
+        "explanation": "The capture on the middle machine found srv.lab 4 times and SECRET nowhere."
+      }
+    ],
+    "A port scanner and its trail": [
+      {
+        "type": "choice",
+        "prompt": "What did connect_ex return for a closed port?",
+        "options": [
+          "ECONNREFUSED (111)",
+          "0, the success value",
+          "A timeout error",
+          "An empty bytes result"
+        ],
+        "answer": 0,
+        "explanation": "The host answered the SYN with a reset; RFC 9293 says it sends one for a connection that does not exist."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a filtered port mean to a connect scanner?",
+        "options": [
+          "The service sent zero bytes",
+          "No answer came before the timeout",
+          "The host answered with a reset",
+          "The handshake finished at once"
+        ],
+        "answer": 1,
+        "explanation": "It cannot tell a firewall drop from a missing host."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did the TLS server send the scanner before the reset?",
+        "options": [
+          "A ServerHello with its key",
+          "A FIN with no data at all",
+          "A fatal decode_error alert",
+          "Its certificate in plain text"
+        ],
+        "answer": 2,
+        "explanation": "The 7 bytes 15 03 03 00 02 02 32: alert, length 2, fatal, decode_error (50)."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did detect.py call the second scan ok at a limit of 20?",
+        "options": [
+          "The table hid its SYNs",
+          "It ran slower than 20 a second",
+          "It used UDP, not TCP",
+          "It touched only 12 ports"
+        ],
+        "answer": 3,
+        "explanation": "detect.py counts ports per source; 12 is under 20."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which nftables set flag lets rules add elements from the packet path? (one word)",
+        "accepted": [
+          "dynamic",
+          "flags dynamic"
+        ],
+        "explanation": "nft(8): a set the set statement adds to needs the dynamic or timeout flag."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Two scans, two speeds": [
+      {
+        "type": "self",
+        "prompt": "Which scan would a rule of more than 20 SYNs a second catch, and what caught the other?",
+        "expected": "Only the first scan; the knockers set caught the second, because it lists any knock on an unserved port.",
+        "explanation": "The second scan sent 12 SYNs over several seconds."
+      }
+    ],
+    "Part 2: What a relay would need": [
+      {
+        "type": "self",
+        "prompt": "What would a relay need to read SECRET-7731?",
+        "expected": "To end the TLS with a certificate for srv.lab signed by a CA in the client trust store.",
+        "explanation": "The client's name check and chain check are what stop it."
+      }
+    ],
+    "Part 3: An unexplained listener": [
+      {
+        "type": "self",
+        "prompt": "What do you check first about an unexplained python3 listener?",
+        "expected": "Its command line and owner, what it is connected to, and whether a change record approved it, before stopping it.",
+        "explanation": "Keep the script and a capture as evidence."
+      }
+    ]
+  }
+}

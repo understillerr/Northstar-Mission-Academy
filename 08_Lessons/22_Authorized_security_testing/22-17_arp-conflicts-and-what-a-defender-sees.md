@@ -507,4 +507,4 @@ Previous: [Auditing Windows for escalation paths](22-16_auditing-windows-for-esc
 
 [Module 22 overview](00_Module_overview.md)
 
-Next: [Mission 22](99_Mission.md)
+Next: [Python sockets and what a defender sees](22-18_python-sockets-and-what-a-defender-sees.md) (Lesson 22.18)

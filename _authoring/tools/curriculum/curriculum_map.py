@@ -383,6 +383,12 @@ MISSIONS = [
    # gateway's address made with ip commands; a static entry proved by the same claim; no spoofing tool; last, no renumber.
    L('ARP conflicts and what a defender sees', [], ['Reading the neighbor table', 'A changed MAC and a conflict', 'A static entry and the proof'], ['04.03', '04.06', '09.03', '12.14', '17.01', '17.14', '17.15']),
   ]),
+  # Phase 6 step 6-13 (P6-56 part 1, December 8, 2026, chat P6-S46): offensive Python in Module 22 (Owner's December 1
+  # call), in a topic of its own by his card, so nothing is renumbered: sockets, a netcat replacement (no command mode),
+  # a logging proxy, TLS and a rate-limited scanner in WSL2 namespaces, each paired with what it sets off.
+  ('Python tools in the lab', [
+   L('Python sockets and what a defender sees', [], ['Sockets from Python', 'Relaying and encrypting bytes', 'A port scanner and its trail'], ['04.04', '04.06', '04.16', '06.09', '07.04', '07.05', '17.01', '17.02', '17.15', '17.17']),
+  ]),
  ]),
  ('18', 'Cloud security', [
   ('Cloud foundations', [

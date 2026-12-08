@@ -3088,6 +3088,30 @@
      ],
      "number": "22.17",
      "file_id": "22-17"
+    },
+    {
+     "slug": "python-sockets-and-what-a-defender-sees",
+     "title": "Python sockets and what a defender sees",
+     "cards": [],
+     "new": [
+      "Sockets from Python",
+      "Relaying and encrypting bytes",
+      "A port scanner and its trail"
+     ],
+     "uses": [
+      "tcp-udp",
+      "packet-capture",
+      "firewalls",
+      "python-depth",
+      "pki",
+      "tls",
+      "rules-of-engagement",
+      "recon",
+      "ssh-forwarding-and-what-a-defender-sees",
+      "arp-conflicts-and-what-a-defender-sees"
+     ],
+     "number": "22.18",
+     "file_id": "22-18"
     }
    ]
   },
