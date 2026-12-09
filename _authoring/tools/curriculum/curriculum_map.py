@@ -391,6 +391,9 @@ MISSIONS = [
    # Phase 6 step 6-13 (P6-56 part 2, December 8, 2026, chat P6-S47): raw sockets with struct and ctypes, UDP host
    # discovery, Scapy and pcap files, and an ARP conflict detector that only reads captures (nothing spoofed).
    L('Raw packets and Scapy', [], ['A raw-socket sniffer', 'UDP host discovery', 'Scapy and pcap files'], ['02.01', '04.01', '04.03', '04.04', '04.06', '06.09', '12.14', '17.01', '17.02', '17.17', '17.18']),
+   # Phase 6 step 6-13 (P6-57, December 8, 2026, chat P6-S48): paramiko SSH and a forward built from channels, crawling,
+   # a rate-limited directory and sign-in tester against the course's own app (stops at the lockout), a Volatility 3 plugin.
+   L('Python automation in the lab', [], ['SSH from Python', 'Crawling a site', 'Testing folders and sign-ins', 'A Volatility 3 plugin'], ['04.10', '04.11', '06.09', '09.02', '12.11', '16.19', '17.01', '17.15', '17.18', '17.19']),
   ]),
  ]),
  ('18', 'Cloud security', [

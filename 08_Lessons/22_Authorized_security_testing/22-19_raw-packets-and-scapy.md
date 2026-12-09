@@ -731,4 +731,4 @@ Previous: [Python sockets and what a defender sees](22-18_python-sockets-and-wha
 
 [Module 22 overview](00_Module_overview.md)
 
-Next: [Mission 22](99_Mission.md)
+Next: [Python automation in the lab](22-20_python-automation-in-the-lab.md) (Lesson 22.20)

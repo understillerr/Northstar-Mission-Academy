@@ -1,0 +1,243 @@
+{
+  "lesson": "python-automation-in-the-lab",
+  "sections": {
+    "SSH from Python": [
+      {
+        "type": "choice",
+        "prompt": "What does paramiko's RejectPolicy do with an unknown host key?",
+        "options": [
+          "Refuses the server",
+          "Saves the key and connects",
+          "Warns and connects",
+          "Asks the user"
+        ],
+        "answer": 0,
+        "explanation": "paramiko's help: a policy for automatically rejecting the unknown hostname and key."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the blocks pass key_filename with allow_agent and look_for_keys off?",
+        "options": [
+          "To speed up the key exchange",
+          "To log in with the lab key only",
+          "To skip the host key check",
+          "To allow password logins"
+        ],
+        "answer": 1,
+        "explanation": "connect otherwise also tries an agent and every id_* key in ~/.ssh."
+      },
+      {
+        "type": "choice",
+        "prompt": "What kind of SSH channel carries a local forward?",
+        "options": [
+          "forwarded-tcpip",
+          "x11",
+          "direct-tcpip",
+          "session"
+        ],
+        "answer": 2,
+        "explanation": "RFC 4254 7.2: the side where the forwarded port gets a connection opens direct-tcpip."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did the app log as the source of the tunnelled request?",
+        "options": [
+          "10.66.50.10",
+          "10.66.50.20",
+          "Nothing at all",
+          "127.0.0.1"
+        ],
+        "answer": 3,
+        "explanation": "sshd made the last hop from the server itself."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which sshd_config setting refused the forward to port 22? (one word)",
+        "accepted": [
+          "PermitOpen",
+          "permit open"
+        ],
+        "explanation": "PermitOpen listed only 127.0.0.1:8080."
+      }
+    ],
+    "Crawling a site": [
+      {
+        "type": "choice",
+        "prompt": "What did the crawler do with the link to another host?",
+        "options": [
+          "Skipped it without a request",
+          "Fetched it once",
+          "Fetched its robots.txt",
+          "Logged an error"
+        ],
+        "answer": 0,
+        "explanation": "It follows only links whose host is the one it started on."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does robots.txt give a site?",
+        "options": [
+          "Encrypted paths",
+          "A request to crawlers",
+          "Access control for folders",
+          "A login for each folder"
+        ],
+        "answer": 1,
+        "explanation": "RFC 9309: the rules are not a form of access authorization."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which call parses a page with the lxml parser?",
+        "options": [
+          "urljoin(url, 'lxml')",
+          "can_fetch('lxml', url)",
+          "BeautifulSoup(text, 'lxml')",
+          "requests.get(url, 'lxml')"
+        ],
+        "answer": 2,
+        "explanation": "Beautiful Soup builds the tree; lxml is the parser it uses."
+      },
+      {
+        "type": "fill",
+        "prompt": "What User-Agent does requests 2.34.2 send if you set none?",
+        "accepted": [
+          "python-requests/2.34.2",
+          "python-requests"
+        ],
+        "explanation": "requests.utils.default_user_agent() returned it, and the app logged it."
+      }
+    ],
+    "Testing folders and sign-ins": [
+      {
+        "type": "choice",
+        "prompt": "Which folder did the directory tester find that nothing links to?",
+        "options": [
+          "/docs/",
+          "/login",
+          "/about.html",
+          "/backup/"
+        ],
+        "answer": 3,
+        "explanation": "/backup/ answered 200 and appears in no page."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the sign-in tester stop at try 6?",
+        "options": [
+          "The app said the account was locked",
+          "It found the password",
+          "The list ran out",
+          "The app stopped answering"
+        ],
+        "answer": 0,
+        "explanation": "The fifth failure locked the account; the stop rule reads the locked page."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did the owner get with the right password after the lockout?",
+        "options": [
+          "A password reset",
+          "403 and the locked page",
+          "200 and a welcome",
+          "401 wrong password"
+        ],
+        "answer": 1,
+        "explanation": "A lockout holds for everyone until someone resets it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which count shows password spraying across accounts?",
+        "options": [
+          "Pages per crawler",
+          "404s per folder",
+          "Failures per source address",
+          "Failures per account"
+        ],
+        "answer": 2,
+        "explanation": "One try per account never reaches a per-account lockout."
+      },
+      {
+        "type": "fill",
+        "prompt": "How long did both testers wait between requests? (seconds)",
+        "accepted": [
+          "1",
+          "one"
+        ],
+        "explanation": "time.sleep(1): one request a second."
+      }
+    ],
+    "A Volatility 3 plugin": [
+      {
+        "type": "choice",
+        "prompt": "What does a Volatility 3 plugin return from run?",
+        "options": [
+          "A list of strings",
+          "A memory layer",
+          "A symbol table",
+          "A TreeGrid"
+        ],
+        "answer": 3,
+        "explanation": "Columns with names and types, filled by a generator."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did regexscan.RegExScan refuse model.bin?",
+        "options": [
+          "It needs a kernel memory layer",
+          "The file was too small",
+          "The pattern was invalid",
+          "It needs network access"
+        ],
+        "answer": 0,
+        "explanation": "Its requirement asks for a memory layer for the kernel."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which record did the plugin show as running but unlinked?",
+        "options": [
+          "3120 w3wp.exe",
+          "4412 updater.exe",
+          "5208 powershell.exe",
+          "4 System"
+        ],
+        "answer": 1,
+        "explanation": "Not in the list and no exit time."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which vol option tells Volatility where your plugins are? (the short form)",
+        "accepted": [
+          "-p",
+          "--plugin-dirs"
+        ],
+        "explanation": "vol -h: -p PLUGIN_DIRS, a semicolon-separated list of paths."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Who called the app, and what the plugin finds": [
+      {
+        "type": "self",
+        "prompt": "How many requests carried python-requests, and how many records did the plugin count, all and unlinked?",
+        "expected": "19 python-requests and 7 from the crawler; 7 records, 2 unlinked.",
+        "explanation": "fetch.py twice, 10 folder tries, 6 sign-in tries and the owner."
+      }
+    ],
+    "Part 2: Spraying instead of guessing": [
+      {
+        "type": "self",
+        "prompt": "What would one password against five accounts leave in the log?",
+        "expected": "Five FAIL lines with failures=1 and no lockout; only a count per source address shows it.",
+        "explanation": "Per-account lockouts never fire on one try each."
+      }
+    ],
+    "Part 3: What PermitOpen doesn't stop": [
+      {
+        "type": "self",
+        "prompt": "What could m22ssh still do after PermitOpen refused the forward?",
+        "expected": "Run its own forwarder from its shell; take the shell away to close it.",
+        "explanation": "sshd_config(5): forwarding limits mean little while users have shell access."
+      }
+    ]
+  }
+}

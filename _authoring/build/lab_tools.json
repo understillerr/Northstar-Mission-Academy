@@ -873,6 +873,27 @@
   },
   {
    "via": "pip",
+   "name": "paramiko",
+   "first": "python-automation-in-the-lab",
+   "module": "22",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "requests",
+   "first": "python-automation-in-the-lab",
+   "module": "22",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
+   "name": "beautifulsoup4",
+   "first": "python-automation-in-the-lab",
+   "module": "22",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
    "name": "boto3",
    "first": "cloud-iam",
    "module": "23",

@@ -572,6 +572,32 @@
       "answer": 2,
       "explanation": "Discovery on a local network asks ARP for every target first.",
       "lesson": "raw-packets-and-scapy"
+    },
+    {
+      "type": "choice",
+      "prompt": "A server log shows 5 failed sign-ins for one account from one address in seconds, then a lockout. What ran?",
+      "options": [
+        "A web crawler",
+        "A directory tester",
+        "An SSH forward",
+        "An online guessing tool"
+      ],
+      "answer": 3,
+      "explanation": "Failures per source, then the lockout: the sign-in tester left that mark.",
+      "lesson": "python-automation-in-the-lab"
+    },
+    {
+      "type": "choice",
+      "prompt": "A crawler honors robots.txt. What does that mean for a folder robots.txt lists?",
+      "options": [
+        "It needs a login now",
+        "It is removed from the site",
+        "Anyone can still request it",
+        "Only crawlers can read it"
+      ],
+      "answer": 2,
+      "explanation": "RFC 9309: robots.txt rules are not access authorization.",
+      "lesson": "python-automation-in-the-lab"
     }
   ]
 }

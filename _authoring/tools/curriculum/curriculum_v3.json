@@ -3137,6 +3137,31 @@
      ],
      "number": "22.19",
      "file_id": "22-19"
+    },
+    {
+     "slug": "python-automation-in-the-lab",
+     "title": "Python automation in the lab",
+     "cards": [],
+     "new": [
+      "SSH from Python",
+      "Crawling a site",
+      "Testing folders and sign-ins",
+      "A Volatility 3 plugin"
+     ],
+     "uses": [
+      "http",
+      "ssh-and-rdp",
+      "python-depth",
+      "credential-attacks",
+      "memory-forensics",
+      "content-discovery-and-fuzzing",
+      "rules-of-engagement",
+      "ssh-forwarding-and-what-a-defender-sees",
+      "python-sockets-and-what-a-defender-sees",
+      "raw-packets-and-scapy"
+     ],
+     "number": "22.20",
+     "file_id": "22-20"
     }
    ]
   },
