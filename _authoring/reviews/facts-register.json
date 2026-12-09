@@ -363,10 +363,10 @@
    "kind": "kb",
    "text": "KB2267602",
    "newest": true,
-   "checked": "2026-11-17",
-   "checked_by": "review record windows-baselines.txt",
-   "recheck_after": "2026-12-09",
-   "note": ""
+   "checked": "2026-12-09",
+   "checked_by": "facts_due.py --mark",
+   "recheck_after": "2027-01-13",
+   "note": "DATE-CHECKS-1 2026-12-09: still the KB for Defender security intelligence updates (learn.microsoft.com defender-endpoint/microsoft-defender-antivirus-updates, WebFetch summary: \"Microsoft Defender Antivirus: KB2267602\"). The lesson shows it in captured update history, not as the newest update."
   },
   "07-windows/07-07-windows-baselines.md|kb|KB5054156": {
    "file": "07-windows/07-07-windows-baselines.md",
@@ -407,10 +407,10 @@
    "kind": "kb",
    "text": "KB5127648",
    "newest": true,
-   "checked": "2026-11-17",
-   "checked_by": "review record windows-baselines.txt",
-   "recheck_after": "2026-12-09",
-   "note": ""
+   "checked": "2026-12-09",
+   "checked_by": "facts_due.py --mark",
+   "recheck_after": "2027-01-13",
+   "note": "DATE-CHECKS-1 2026-12-09: Windows 11 release information (learn.microsoft.com, WebFetch summary, page updated 2026-12-08): 2026-12 B row KB5135566 26300.10248 dated 2026-12-08; 2026-10 B row KB5127648 26300.9711 dated 2026-10-13 unchanged. The lesson names it as the October update, still true."
   },
   "07-windows/07-07-windows-baselines.md|kb|KB5127694": {
    "file": "07-windows/07-07-windows-baselines.md",
@@ -451,10 +451,10 @@
    "kind": "kb",
    "text": "KB5132061",
    "newest": true,
-   "checked": "2026-11-17",
-   "checked_by": "review record windows-baselines.txt",
-   "recheck_after": "2026-12-09",
-   "note": "Row 23: named as the newest update; recheck after the December 8, 2026 Patch Tuesday. Module 7 cannot be signed off before this."
+   "checked": "2026-12-09",
+   "checked_by": "facts_due.py --mark",
+   "recheck_after": "2027-01-13",
+   "note": "DATE-CHECKS-1 2026-12-09: Windows 11 release information (learn.microsoft.com, WebFetch summary, page updated 2026-12-08): 2026-12 B row KB5135566 26300.10248 dated 2026-12-08; so KB5132061 (2026-11 B, 26300.9974) is no longer newest. The lesson names it only as the newest B row \"at the time of writing (November 12, 2026)\" (P7G made row 23 date-proof), still true; Owner chose no text change. KB5135566 confirmed on support.microsoft.com (WebFetch summary)."
   },
   "07-windows/07-07-windows-baselines.md|kb|KB5132688": {
    "file": "07-windows/07-07-windows-baselines.md",
@@ -484,10 +484,10 @@
    "kind": "kb",
    "text": "KB5132061",
    "newest": true,
-   "checked": "2026-11-17",
-   "checked_by": "review record windows-baselines.txt",
-   "recheck_after": "2026-12-09",
-   "note": "Row 23: named as the newest update; recheck after the December 8, 2026 Patch Tuesday. Module 7 cannot be signed off before this."
+   "checked": "2026-12-09",
+   "checked_by": "facts_due.py --mark",
+   "recheck_after": "2027-01-13",
+   "note": "DATE-CHECKS-1 2026-12-09: Windows 11 release information (learn.microsoft.com, WebFetch summary, page updated 2026-12-08): 2026-12 B row KB5135566 26300.10248 dated 2026-12-08; the quiz explanation says \"At the time of writing that row was KB5132061\", still true; Owner chose no text change."
   },
   "08-scripting-automation-and-version-control/08-06-reliable-tools.md|as-of|as of August 2026": {
    "file": "08-scripting-automation-and-version-control/08-06-reliable-tools.md",
