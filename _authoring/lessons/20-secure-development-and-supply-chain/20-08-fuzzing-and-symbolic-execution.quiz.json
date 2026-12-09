@@ -1,0 +1,260 @@
+{
+  "lesson": "fuzzing-and-symbolic-execution",
+  "sections": {
+    "Coverage-guided fuzzing with libFuzzer": [
+      {
+        "type": "choice",
+        "prompt": "What does a coverage-guided fuzzer keep from the inputs it tries?",
+        "options": [
+          "Inputs that reach new code",
+          "Every input it generates",
+          "Only inputs that crash",
+          "Only the seed inputs"
+        ],
+        "answer": 0,
+        "explanation": "It keeps mutations that reached code no earlier input reached, so the corpus grows deeper."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which input made libFuzzer stop in the lesson?",
+        "options": [
+          "An empty record",
+          "01 00 99 02 68",
+          "01 00 02 68 69",
+          "02 00 05 North"
+        ],
+        "answer": 1,
+        "explanation": "An ECHO declaring 153 bytes and carrying 2; the copy read 153 bytes."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the blocks give libFuzzer an empty work folder before the seeds?",
+        "options": [
+          "Seeds must be deleted first",
+          "It needs write access to seeds",
+          "New finds go to the first folder",
+          "It reads only the last folder"
+        ],
+        "answer": 2,
+        "explanation": "The documentation: new inputs are written back to the first corpus folder."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which libFuzzer option fixes its random choices so a run repeats? (one word, no dash)",
+        "accepted": [
+          "seed",
+          "-seed"
+        ],
+        "explanation": "-seed=1; 0, the default, makes a new seed each run."
+      }
+    ],
+    "AFL++ and crash triage": [
+      {
+        "type": "choice",
+        "prompt": "What does @@ stand for on an afl-fuzz command line?",
+        "options": [
+          "The output folder",
+          "The seed number",
+          "The time limit",
+          "The input file's name"
+        ],
+        "answer": 3,
+        "explanation": "AFL++ writes each input to a file and puts its name where @@ is."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did AFL++ refuse its first start on WSL2?",
+        "options": [
+          "core_pattern sends crashes to a pipe",
+          "The program had no sanitizer",
+          "The seed folder was empty",
+          "It needs to run as root"
+        ],
+        "answer": 0,
+        "explanation": "A crash would reach it late and could look like a timeout; it asks for a setting or a variable."
+      },
+      {
+        "type": "choice",
+        "prompt": "Triage of the saved crashes found how many distinct bugs?",
+        "options": [
+          "No bugs at all",
+          "Two distinct bugs",
+          "One bug",
+          "One bug per file"
+        ],
+        "answer": 1,
+        "explanation": "A heap over-read (ECHO) and a stack overflow on a write (NAME)."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did every old crash input give after the fix?",
+        "options": [
+          "result 0",
+          "A timeout",
+          "result -1, the refusal",
+          "A sanitizer report"
+        ],
+        "answer": 2,
+        "explanation": "The fixed parser refuses both shapes, with no AddressSanitizer report."
+      }
+    ],
+    "Fuzzing a network protocol": [
+      {
+        "type": "choice",
+        "prompt": "What did the Python service answer to an ECHO declaring 200 bytes and carrying 2?",
+        "options": [
+          "Its own memory",
+          "Nothing at all",
+          "ERR length",
+          "echo hi"
+        ],
+        "answer": 3,
+        "explanation": "Python's slice stops at the bytes that exist; the fix later made it ERR length."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which exception caused most of the old service's failed requests?",
+        "options": [
+          "KeyError",
+          "IndexError",
+          "UnicodeDecodeError",
+          "TimeoutError"
+        ],
+        "answer": 0,
+        "explanation": "Unknown type bytes failed the handler lookup 41 times."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a burst of REJECT lines from one address tell a defender?",
+        "options": [
+          "The namespace is down",
+          "Something is sending malformed records",
+          "The service has crashed",
+          "A user forgot a password"
+        ],
+        "answer": 1,
+        "explanation": "Fuzzing, or a broken client; a count per source is the alert."
+      }
+    ],
+    "Symbolic execution with angr": [
+      {
+        "type": "choice",
+        "prompt": "What does symbolic execution treat the input as?",
+        "options": [
+          "A fixed test file",
+          "Encrypted data",
+          "Unknowns to solve for",
+          "Random bytes to try"
+        ],
+        "answer": 2,
+        "explanation": "Conditions along a path are collected and solved for an input."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did strings not show the door code?",
+        "options": [
+          "It is downloaded at run time",
+          "It is in the C library",
+          "It is typed by the vendor",
+          "It is stored XORed with 0x5a"
+        ],
+        "answer": 3,
+        "explanation": "The program holds each byte XOR 0x5a and compares after the same change."
+      },
+      {
+        "type": "choice",
+        "prompt": "What fixes the door code being recoverable from the program?",
+        "options": [
+          "Checking it off the device",
+          "Removing the maintenance branch",
+          "A longer XOR key",
+          "Building without -g"
+        ],
+        "answer": 0,
+        "explanation": "Anything the program compares against can be recovered; move the check to a server or secure element."
+      }
+    ],
+    "The Heartbleed case": [
+      {
+        "type": "choice",
+        "prompt": "Which OpenSSL version fixed Heartbleed?",
+        "options": [
+          "0.9.8",
+          "1.0.1g",
+          "1.0.1f",
+          "1.0.0"
+        ],
+        "answer": 1,
+        "explanation": "The advisory of April 7, 2014: 1.0.1 through 1.0.1f were affected."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does RFC 6520 say to do with a heartbeat whose payload_length is too large?",
+        "options": [
+          "Close the connection",
+          "Answer with padding",
+          "Discard it silently",
+          "Answer with an error"
+        ],
+        "answer": 2,
+        "explanation": "The OpenSSL fix's comment cites the same rule."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where could a defender see Heartbleed attempts?",
+        "options": [
+          "The web server access log",
+          "The TLS error log",
+          "The system journal",
+          "Request and reply sizes on the wire"
+        ],
+        "answer": 3,
+        "explanation": "heartbleed.com: no abnormal trace in logs; IDS compared heartbeat sizes."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: What the files say": [
+      {
+        "type": "choice",
+        "prompt": "How many inputs did libFuzzer keep in work/ in the course run?",
+        "options": [
+          "3",
+          "5",
+          "100000",
+          "0"
+        ],
+        "answer": 0,
+        "explanation": "Only inputs that reached new code are kept; the two seeds stay in seeds/."
+      },
+      {
+        "type": "choice",
+        "prompt": "How many ERROR lines did the old service log, and why that number?",
+        "options": [
+          "108, one per answer",
+          "65, one per case with no answer",
+          "200, one per case",
+          "27, one per short echo"
+        ],
+        "answer": 1,
+        "explanation": "Every failed request ended without a reply."
+      }
+    ],
+    "Part 2: A fuzzer's blind spot": [
+      {
+        "type": "self",
+        "prompt": "What would libFuzzer have reported for the ECHO bug without AddressSanitizer?",
+        "expected": "Nothing: the over-read would not crash, so the fuzzer would keep going.",
+        "explanation": "A fuzzer sees only failures; the sanitizer makes the over-read one."
+      }
+    ],
+    "Part 3: A NAME that really is too long": [
+      {
+        "type": "self",
+        "prompt": "What does the fixed parser do with a 20-byte ASCII NAME?",
+        "expected": "Refuses it (-1); the protocol should state the maximum length.",
+        "explanation": "The limit lives only in the code until the protocol names it."
+      }
+    ]
+  }
+}

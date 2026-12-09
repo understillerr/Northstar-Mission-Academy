@@ -373,6 +373,10 @@
     "current": "08_Lessons/06_Network_defenses/06-01_firewalls.html",
     "previous": []
   },
+  "fuzzing-and-symbolic-execution": {
+    "current": "08_Lessons/20_Secure_development_and_supply_chain/20-08_fuzzing-and-symbolic-execution.html",
+    "previous": []
+  },
   "git": {
     "current": "08_Lessons/08_Scripting_automation_and_version_control/08-07_git.html",
     "previous": []

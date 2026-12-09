@@ -591,4 +591,4 @@ Previous: [Build and release integrity](20-06_build-integrity.md) (Lesson 20.6)
 
 [Module 20 overview](00_Module_overview.md)
 
-Next: [Mission 20](99_Mission.md)
+Next: [Fuzzing and symbolic execution](20-08_fuzzing-and-symbolic-execution.md) (Lesson 20.8)

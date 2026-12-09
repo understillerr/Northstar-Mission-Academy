@@ -195,6 +195,32 @@
       "answer": 0,
       "explanation": "grep matches text; the detailed pass decides whether input an attacker controls reaches the line.",
       "lesson": "sast-dast-sca"
+    },
+    {
+      "type": "choice",
+      "prompt": "A record declares a 153-byte payload and carries 2. What must a parser compare before copying?",
+      "options": [
+        "The type byte with the length",
+        "The payload with a checksum",
+        "The reply size with the input size",
+        "The declared length with the bytes that came"
+      ],
+      "answer": 3,
+      "explanation": "Heartbleed's fix and the NSR fix both compare the declared length with the record that arrived.",
+      "lesson": "fuzzing-and-symbolic-execution"
+    },
+    {
+      "type": "choice",
+      "prompt": "A fuzzer ran 200,000 inputs on a fixed parser and found nothing. What does that show?",
+      "options": [
+        "The parser is memory safe",
+        "No sanitizer is needed",
+        "Those inputs reached no failure",
+        "The parser has no bugs"
+      ],
+      "answer": 2,
+      "explanation": "A clean run is evidence, not proof; keep fuzzing and keep old crashes as tests.",
+      "lesson": "fuzzing-and-symbolic-execution"
     }
   ]
 }

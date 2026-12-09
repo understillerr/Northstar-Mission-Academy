@@ -289,6 +289,9 @@ MISSIONS = [
    L('Secrets in code and pipelines', ['09.01.02:Ignore rules and secret history', '09.02.02:Runner secrets and rollback'], ['Secret scanning before commit'], ['07.06', '06.07']),
    L('Build and release integrity', ['09.02.02:CI/CD identities', '09.02.02:Build-system trust', '09.02.02:Registries and artifacts', '09.02.02:Signing and provenance', '09.02.02:Reproducible builds and releases']),
    L('Releasing safely', ['09.01.02:Environment separation', '09.01.02:Release notes and change records', '09.01.02:Rollback and state', '09.01.02:Ownership and decommissioning', '09.01.01:Configuration and detection versioning']),
+   # Phase 6 step 6-13 (P6-58, December 8, 2026, chat P6-S49): libFuzzer and AFL++ on course-built C, crash triage and the
+   # fix, a protocol fuzzer against the course's own service, angr on a course program, Heartbleed as a case study only.
+   L('Fuzzing and symbolic execution', [], ['Coverage-guided fuzzing with libFuzzer', 'AFL++ and crash triage', 'Fuzzing a network protocol', 'Symbolic execution with angr', 'The Heartbleed case'], ['01.04', '02.03', '04.01', '04.04', '06.09', '15.02', '15.03']),
   ]),
  ]),
  ('16', 'Web and API security', [

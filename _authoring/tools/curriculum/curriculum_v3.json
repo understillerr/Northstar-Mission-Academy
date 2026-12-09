@@ -2450,6 +2450,29 @@
      "uses": [],
      "number": "20.7",
      "file_id": "20-07"
+    },
+    {
+     "slug": "fuzzing-and-symbolic-execution",
+     "title": "Fuzzing and symbolic execution",
+     "cards": [],
+     "new": [
+      "Coverage-guided fuzzing with libFuzzer",
+      "AFL++ and crash triage",
+      "Fuzzing a network protocol",
+      "Symbolic execution with angr",
+      "The Heartbleed case"
+     ],
+     "uses": [
+      "law-and-ethics",
+      "processes-and-memory",
+      "network-layers",
+      "tcp-udp",
+      "python-depth",
+      "memory-safety",
+      "sast-dast-sca"
+     ],
+     "number": "20.8",
+     "file_id": "20-08"
     }
    ]
   },

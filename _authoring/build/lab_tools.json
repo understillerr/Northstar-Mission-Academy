@@ -712,6 +712,20 @@
   },
   {
    "via": "apt",
+   "name": "afl++",
+   "first": "fuzzing-and-symbolic-execution",
+   "module": "20",
+   "source": "ubuntu"
+  },
+  {
+   "via": "pip",
+   "name": "angr",
+   "first": "fuzzing-and-symbolic-execution",
+   "module": "20",
+   "source": "pypi"
+  },
+  {
+   "via": "apt",
    "name": "firefox-esr",
    "first": "browser-security",
    "module": "21",

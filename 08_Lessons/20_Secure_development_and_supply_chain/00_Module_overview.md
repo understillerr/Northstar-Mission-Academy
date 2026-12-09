@@ -11,6 +11,7 @@ Part: Building and testing securely · Level: Intermediate
 5. [Lesson 20.5: Secrets in code and pipelines](20-05_secrets-in-code.md)
 6. [Lesson 20.6: Build and release integrity](20-06_build-integrity.md)
 7. [Lesson 20.7: Releasing safely](20-07_safe-releases.md)
+8. [Lesson 20.8: Fuzzing and symbolic execution](20-08_fuzzing-and-symbolic-execution.md)
 
 ## Mission 20
 

@@ -1,6 +1,6 @@
 # Northstar Mission Academy: course map
 
-The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. 256 of 256 lessons are written so far.
+The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. 257 of 257 lessons are written so far.
 
 ## Start here (Beginner)
 
@@ -36,7 +36,7 @@ The course is organized as Part, then Module, then Lesson. Each module ends with
 
 ## Building and testing securely (Intermediate)
 
-- [Module 20: Secure development and supply chain](20_Secure_development_and_supply_chain/00_Module_overview.md) · 7 of 7 lessons written
+- [Module 20: Secure development and supply chain](20_Secure_development_and_supply_chain/00_Module_overview.md) · 8 of 8 lessons written
 - [Module 21: Web and API security](21_Web_and_API_security/00_Module_overview.md) · 19 of 19 lessons written
 - [Module 22: Authorized security testing](22_Authorized_security_testing/00_Module_overview.md) · 20 of 20 lessons written
 - [Module 23: Cloud security](23_Cloud_security/00_Module_overview.md) · 7 of 7 lessons written
