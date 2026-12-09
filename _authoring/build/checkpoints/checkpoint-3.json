@@ -4,18 +4,6 @@
   "questions": [
     {
       "type": "choice",
-      "prompt": "In which byte order do the core internet protocols carry multi-byte numbers?",
-      "options": [
-        "Big-endian",
-        "Little-endian",
-        "The sending CPU's own order"
-      ],
-      "answer": 0,
-      "explanation": "Network byte order is big-endian. Intel and AMD x86-64 processors are little-endian, which is why a value can look reversed in a dump.",
-      "lesson": "data-representation"
-    },
-    {
-      "type": "choice",
       "prompt": "Which permission bit stops users deleting each other's files in a shared directory such as /tmp?",
       "options": [
         "The sticky bit",
@@ -27,24 +15,14 @@
       "lesson": "linux-permissions"
     },
     {
-      "type": "fill",
-      "prompt": "DNS normally runs over UDP and must also work over TCP. On which port number?",
-      "accepted": [
-        "53",
-        "port 53"
-      ],
-      "explanation": "DNS uses UDP port 53 and must also work over TCP port 53, because answers too big for a UDP reply are retried over TCP.",
-      "lesson": "dns"
-    },
-    {
       "type": "choice",
       "prompt": "How do you prove that a VPN tunnel actually encrypts its traffic?",
       "options": [
+        "Ping a host on the far side of the tunnel",
         "Capture packets outside the tunnel and read them",
-        "Check that the tunnel interface shows as up",
-        "Ping a host on the far side of the tunnel"
+        "Check that the tunnel interface shows as up"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "A working tunnel is not evidence that its traffic is protected (GRE protects nothing). Only a capture outside the tunnel shows whether the payload is readable.",
       "lesson": "vpns"
     },
@@ -52,37 +30,13 @@
       "type": "choice",
       "prompt": "What is the most reliable answer to \"how current is this Windows machine?\"",
       "options": [
-        "Its build number, checked against Windows release health",
         "The list of updates that Get-HotFix prints for it",
-        "The product name stored in its registry"
+        "The product name stored in its registry",
+        "Its build number, checked against Windows release health"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Get-HotFix misses some updates, and the registry product name says Windows 10 on Windows 11. The build number against release health is reliable.",
       "lesson": "windows-baselines"
-    },
-    {
-      "type": "choice",
-      "prompt": "Your script checks each of a million log lines against 50,000 known-bad addresses. Which structure should hold the addresses?",
-      "options": [
-        "A set",
-        "A list",
-        "A tuple"
-      ],
-      "answer": 0,
-      "explanation": "Set and dictionary lookups take roughly constant time, while list lookups grow with the list. Measured in the lesson, a set was thousands of times faster.",
-      "lesson": "programming-basics"
-    },
-    {
-      "type": "choice",
-      "prompt": "An API answers 429 Too Many Requests with Retry-After: 30. What should your client do?",
-      "options": [
-        "Wait 30 seconds, then retry",
-        "Retry at once with a new token",
-        "Treat it as a permanent failure"
-      ],
-      "answer": 0,
-      "explanation": "429 means you hit a rate limit and Retry-After says how long to wait. Honor it; 429 is one of the transient errors worth retrying.",
-      "lesson": "apis"
     },
     {
       "type": "choice",
@@ -100,11 +54,11 @@
       "type": "choice",
       "prompt": "What does just-in-time access do with administrative privilege?",
       "options": [
+        "Keeps it in a vault that every administrator can browse",
         "Grants it for one approved, time-boxed task, then expires it",
-        "Grants it permanently to whoever is on call that week",
-        "Keeps it in a vault that every administrator can browse"
+        "Grants it permanently to whoever is on call that week"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Standing privilege is stealable at all times. Just-in-time access exists only for an approved task and expires automatically.",
       "lesson": "privileged-access"
     },
@@ -112,11 +66,11 @@
       "type": "choice",
       "prompt": "Which defense stops Kerberoasting?",
       "options": [
-        "gMSAs or long random service passwords, with AES",
         "Turning off Kerberos pre-authentication for users",
-        "Disabling SMB signing on the domain controllers"
+        "Disabling SMB signing on the domain controllers",
+        "gMSAs or long random service passwords, with AES"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Kerberoasting guesses service account passwords offline from service tickets. gMSAs, long random passwords and AES stop it. Turning off pre-authentication enables AS-REP roasting.",
       "lesson": "ad-attacks"
     },
@@ -144,25 +98,61 @@
     },
     {
       "type": "choice",
-      "prompt": "Which kind of SOAR action is usually the safest, and the first to automate?",
+      "lesson": "wazuh-depth",
+      "prompt": "Before a new custom Wazuh rule goes live, how do you test it?",
       "options": [
-        "Enrichment",
-        "Disabling accounts",
-        "Isolating hosts"
+        "Raise its level to 15 so that every match is sure to alert",
+        "wazuh-logtest with one line that must fire and one that must not",
+        "Restart the manager and wait for a real attack to show up"
+      ],
+      "answer": 1,
+      "explanation": "Each custom rule is tested in wazuh-logtest with a line that should fire and one that should not, then wazuh-analysisd -t runs before the manager restarts. A detection counts only after a test with a known answer has fired it."
+    },
+    {
+      "type": "choice",
+      "lesson": "wazuh-response",
+      "prompt": "The Wazuh VirusTotal integration answers \"no records\" for a file's hash. What does that mean?",
+      "options": [
+        "The file is clean, because no engine flagged it",
+        "The hash was malformed and has to be sent again",
+        "VirusTotal knows nothing about it, which isn't the same as clean"
+      ],
+      "answer": 2,
+      "explanation": "No records means VirusTotal has no entry for that hash. Treat the file as unknown, not as clean."
+    },
+    {
+      "type": "choice",
+      "lesson": "how-an-edr-sees-windows",
+      "prompt": "Why can't an EDR rely on its user-mode hooks alone?",
+      "options": [
+        "The process can remove the hooks from its own memory",
+        "Hooks only work in 32-bit Windows programs",
+        "Hooks slow every program down until it stops"
       ],
       "answer": 0,
-      "explanation": "Enrichment adds context and changes nothing. Decide the rest by blast radius and how easily an action is undone.",
-      "lesson": "soar"
+      "explanation": "A user-mode hook patches a function's first bytes inside the process's own memory, so code in that process can undo it. Compare the bytes in memory with the file, and know what your own product changes."
+    },
+    {
+      "type": "choice",
+      "lesson": "protecting-the-sensor",
+      "prompt": "An attacker brings a signed but vulnerable driver to switch the sensor off from kernel mode. Which Windows control counters this?",
+      "options": [
+        "Turning AMSI off for scripts",
+        "The vulnerable driver blocklist",
+        "A larger Security log maximum size"
+      ],
+      "answer": 1,
+      "explanation": "Bring your own vulnerable driver (BYOVD) loads a signed driver with a known flaw to run code in kernel mode, where the sensors run. The vulnerable driver blocklist counters it."
     },
     {
       "type": "choice",
       "prompt": "A z-score rule went quiet after one huge spike entered its history. Which statistics resist that?",
       "options": [
-        "The median and the MAD",
         "The mean and standard deviation",
-        "The maximum and the minimum"
+        "The maximum and the minimum",
+        "The median and the MAD"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The mean and standard deviation are dragged by outliers, so one past spike can blind a z-score rule. The median and MAD are not.",
       "lesson": "baselines"
     },
@@ -192,13 +182,25 @@
       "type": "choice",
       "prompt": "Who coordinates the response and makes the decisions during an incident?",
       "options": [
+        "Whoever found the incident",
         "The incident commander",
-        "The first analyst on shift",
-        "Whoever found the incident"
+        "The first analyst on shift"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "The incident response plan names an incident commander who coordinates and decides; every role needs a backup.",
       "lesson": "ir-preparation"
+    },
+    {
+      "type": "choice",
+      "prompt": "A proxy log shows 10.0.4.23 at 14:05 last Tuesday. How do you find which machine that was?",
+      "options": [
+        "Ask the network team who has it today",
+        "Look the address up in DNS right now",
+        "Check the DHCP lease in force at that time"
+      ],
+      "answer": 2,
+      "explanation": "An internal IP identifies a machine only at a point in time. Map it with the DHCP lease in force then.",
+      "lesson": "incident-scoping"
     },
     {
       "type": "choice",
@@ -214,25 +216,13 @@
     },
     {
       "type": "choice",
-      "prompt": "A proxy log shows 10.0.4.23 at 14:05 last Tuesday. How do you find which machine that was?",
-      "options": [
-        "Check the DHCP lease in force at that time",
-        "Ask the network team who has it today",
-        "Look the address up in DNS right now"
-      ],
-      "answer": 0,
-      "explanation": "An internal IP identifies a machine only at a point in time. Map it with the DHCP lease in force then.",
-      "lesson": "incident-scoping"
-    },
-    {
-      "type": "choice",
       "prompt": "Following the order of volatility, which do you collect first from a running, compromised server?",
       "options": [
+        "Its weekly backup",
         "Its memory",
-        "Its disk image",
-        "Its weekly backup"
+        "Its disk image"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Memory before disk, and short-retention logs before they roll over. A backup survives on its own.",
       "lesson": "acquisition"
     },
@@ -240,23 +230,35 @@
       "type": "choice",
       "prompt": "Which Windows artifact is evidence that a program ran (when it is enabled), not just that a file was present?",
       "options": [
-        "Prefetch",
         "Shimcache",
-        "Amcache"
+        "Amcache",
+        "Prefetch"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Prefetch is evidence of execution when enabled; Shimcache and most Amcache entries only show a file was present.",
       "lesson": "windows-artifacts"
     },
     {
       "type": "choice",
-      "prompt": "What does EPSS give you about a vulnerability?",
+      "lesson": "capture-security",
+      "prompt": "Which pattern in a capture points to ARP poisoning?",
       "options": [
-        "A forecast of exploitation in the next 30 days",
-        "A record of exploitation already observed",
-        "The business priority for fixing it"
+        "One IP address claimed by two MACs, with replies nobody asked for",
+        "Many SYNs to different ports from one address",
+        "One cookie sent from two addresses and two clients"
       ],
       "answer": 0,
+      "explanation": "ARP poisoning shows as one address claimed by two MACs and unrequested replies, then the victim's packets reappearing from the attacker's MAC with the TTL one lower. The other two patterns are a scan and a hijacked session."
+    },
+    {
+      "type": "choice",
+      "prompt": "What does EPSS give you about a vulnerability?",
+      "options": [
+        "The business priority for fixing it",
+        "A forecast of exploitation in the next 30 days",
+        "A record of exploitation already observed"
+      ],
+      "answer": 1,
       "explanation": "KEV records observed exploitation; EPSS forecasts it for the next 30 days. Neither is your business priority.",
       "lesson": "cve-and-cvss"
     },
@@ -264,11 +266,11 @@
       "type": "choice",
       "prompt": "A behavioral retest of a fixed finding comes back INCONCLUSIVE. What happens to the finding?",
       "options": [
-        "It stays open",
         "It closes as fixed",
-        "It closes with a note"
+        "It closes with a note",
+        "It stays open"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "A finding closes on evidence: the change plus a retest by the original method with coverage established. INCONCLUSIVE never closes a finding.",
       "lesson": "remediation-closure"
     },
@@ -288,11 +290,11 @@
       "type": "choice",
       "prompt": "A hunt finds no sign of the behavior it looked for. When does that result mean something?",
       "options": [
+        "Only when the query ran on a weekday",
         "Only when the coverage behind it is reported",
-        "Always: no match means the host is clean",
-        "Only when the query ran on a weekday"
+        "Always: no match means the host is clean"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "A negative result means something only with the coverage behind it. Report visibility gaps beside every \"not found\".",
       "lesson": "threat-hunting"
     }

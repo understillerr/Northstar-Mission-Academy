@@ -639,7 +639,8 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         bad(lambda d: d['questions'][0].__setitem__('explanation', 'x \u2014 y'), 'em dash')
         bad(lambda d: d['questions'][0].pop('lesson'), 'keys must be exactly')
         bad(lambda d: [q.__setitem__('lesson', 'cia-and-risk') for q in d['questions'][10:]], 'from the newest block')
-        bad(lambda d: [q.__setitem__('lesson', 'aaa') for q in d['questions'] if q['lesson'] in ('git', 'injection', 'bash-scripting')],
+        m8 = {l['slug'] for l in next(m for m in mods if m['number'] == '8')['lessons']}  # P6-S53: every Module 8 lesson
+        bad(lambda d: [q.__setitem__('lesson', 'aaa') for q in d['questions'] if q['lesson'] in m8],
             'no question from module 8')
         bad(lambda d: [q.__setitem__('lesson', 'aaa') for q in d['questions'][:10]], 'needs at least 2')
         # S6-5: Module 0 is first in the map, so every block index moved by one and checkpoint 1 covers Modules 0 to 7

@@ -26,25 +26,13 @@
     },
     {
       "type": "choice",
-      "prompt": "A file's mtime says 2019 but its ctime is yesterday. What does that tell you?",
-      "options": [
-        "It is a lead worth testing, not proof of backdating",
-        "It proves someone backdated the file on purpose",
-        "It proves the machine's clock was wrong in 2019"
-      ],
-      "answer": 0,
-      "explanation": "An owner can set atime and mtime, but ctime moves to the current time when they do. The mismatch is a lead to test, not proof.",
-      "lesson": "filesystems"
-    },
-    {
-      "type": "choice",
       "prompt": "A process ended with exit status 137. What ended it?",
       "options": [
+        "SIGSTOP (signal 19)",
         "SIGKILL (signal 9)",
-        "SIGTERM (signal 15)",
-        "SIGSTOP (signal 19)"
+        "SIGTERM (signal 15)"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "An exit status of 128 + N means signal N ended the process: 137 is 128 + 9, SIGKILL. SIGTERM would give 143.",
       "lesson": "linux-services"
     },
@@ -60,25 +48,13 @@
     },
     {
       "type": "choice",
-      "prompt": "Your laptop on a switched office network captures in promiscuous mode. What traffic can it record?",
-      "options": [
-        "Only traffic that reaches its own interface",
-        "Every frame that crosses the switch",
-        "Every frame sent by any host in the building"
-      ],
-      "answer": 0,
-      "explanation": "Promiscuous mode does not defeat a switch. Capture on a machine in the conversation, or from a mirrored port.",
-      "lesson": "packet-capture"
-    },
-    {
-      "type": "choice",
       "prompt": "SSH warns that a server's host key has changed since your last login. How do you treat it?",
       "options": [
-        "As a possible machine-in-the-middle until proven otherwise",
         "As routine: accept the new key and carry on working",
-        "As proof that your own private key has been stolen"
+        "As proof that your own private key has been stolen",
+        "As a possible machine-in-the-middle until proven otherwise"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Clients identify servers by host keys. A changed key is a possible man-in-the-middle until you verify the new fingerprint out of band.",
       "lesson": "ssh-and-rdp"
     },
@@ -96,25 +72,13 @@
     },
     {
       "type": "choice",
-      "prompt": "Under zero trust as NIST SP 800-207 defines it, what does a laptop get just from being on the internal network?",
-      "options": [
-        "No implicit trust: access is decided per session",
-        "Full trust, since it is inside the firewall",
-        "Trust for the day once it has joined the network"
-      ],
-      "answer": 0,
-      "explanation": "Zero trust grants no implicit trust based on network location and decides access per session, using identity, device and context.",
-      "lesson": "zero-trust"
-    },
-    {
-      "type": "choice",
       "prompt": "Why does every Microsoft Defender exclusion need a reason and an owner?",
       "options": [
+        "Exclusions turn off tamper protection",
         "Exclusions are blind spots that attackers target",
-        "Exclusions expire after a week unless renewed",
-        "Exclusions turn off tamper protection"
+        "Exclusions expire after a week unless renewed"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Defender does not look where an exclusion points, so each one is a blind spot and an attacker target. Count them when you check its real state.",
       "lesson": "endpoint-protection"
     },
@@ -122,11 +86,11 @@
       "type": "choice",
       "prompt": "Which line makes a Bash script stop on errors, treat unset variables as errors and report a failure anywhere in a pipeline?",
       "options": [
-        "set -euo pipefail",
         "|| true",
-        "#!/usr/bin/env bash"
+        "#!/usr/bin/env bash",
+        "set -euo pipefail"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "By default Bash keeps going after errors, treats unset variables as empty and reports only a pipeline's last command. set -euo pipefail fixes all three; || true marks an expected non-zero result.",
       "lesson": "bash-scripting"
     },
@@ -146,23 +110,59 @@
       "type": "choice",
       "prompt": "A password was committed to a shared repository last week and deleted in today's commit. What is the fix?",
       "options": [
+        "Add the file to .gitignore so Git forgets the old copy",
         "Rotate the password: it is still in history and every clone",
-        "Nothing more: today's commit removed it from the project",
-        "Add the file to .gitignore so Git forgets the old copy"
+        "Nothing more: today's commit removed it from the project"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "A secret committed once stays in history and in every clone. Deleting it later is not a fix, and .gitignore only affects untracked files.",
       "lesson": "git"
     },
     {
       "type": "choice",
-      "prompt": "An attacker controls both a download and the SHA-256 digest published beside it. What does a matching hash prove?",
+      "lesson": "python-depth",
+      "prompt": "A file integrity checker reports no changes since its baseline. What does that prove?",
       "options": [
-        "Only that the bytes equal that published digest",
-        "That the vendor really built the downloaded file",
-        "That the downloaded file contains no malware"
+        "The machine hasn't been compromised since the baseline",
+        "No account has logged in since the baseline was made",
+        "The files still match the hashes saved in the baseline"
+      ],
+      "answer": 2,
+      "explanation": "File integrity monitoring compares files with a saved baseline of hashes. A clean run proves the content is unchanged since then and nothing more, and only if the baseline lives where the watched system can't change it."
+    },
+    {
+      "type": "choice",
+      "lesson": "data-charts",
+      "prompt": "An hourly chart of failed logins draws a gentle slope across hours that had no failures at all. What went wrong?",
+      "options": [
+        "Hours with no events got no point; list every hour first",
+        "The y axis starts above zero and truncates the values",
+        "The chart uses a log scale and doesn't label it"
       ],
       "answer": 0,
+      "explanation": "A Counter holds only the hours that had events, so empty hours vanish and the line joins across them. Choose every step of the series first, then look each one up, so a quiet hour shows as zero."
+    },
+    {
+      "type": "choice",
+      "lesson": "django-app",
+      "prompt": "In a Django app, a signed-in user asks for another user's record by its number. What should the app answer?",
+      "options": [
+        "403, after loading the record to check its owner",
+        "404, because every query filters on owner=request.user",
+        "The record, because the user is signed in"
+      ],
+      "answer": 1,
+      "explanation": "The ownership check belongs in every query, with the owner taken only from the session, so someone else's record is not found and answers 404."
+    },
+    {
+      "type": "choice",
+      "prompt": "An attacker controls both a download and the SHA-256 digest published beside it. What does a matching hash prove?",
+      "options": [
+        "That the vendor really built the downloaded file",
+        "That the downloaded file contains no malware",
+        "Only that the bytes equal that published digest"
+      ],
+      "answer": 2,
       "explanation": "A matching hash proves the bytes equal the reference, not who made the reference. An attacker who controls both file and digest defeats the check.",
       "lesson": "hashing"
     },
@@ -192,11 +192,11 @@
       "type": "choice",
       "prompt": "A fully signed-in user asks to open the payroll folder and is refused. Which AAA step refused them?",
       "options": [
+        "Accounting",
         "Authorization",
-        "Authentication",
-        "Accounting"
+        "Authentication"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Authentication proved who they are; authorization decides what they may do, and an authenticated user can still be correctly denied. Accounting records the refusal.",
       "lesson": "aaa"
     },
@@ -204,11 +204,11 @@
       "type": "choice",
       "prompt": "Why doesn't a TOTP code stop real-time phishing?",
       "options": [
-        "The user types it, so a fake site can relay it",
         "The server keeps it in plain text after use",
-        "The code never expires once it is generated"
+        "The code never expires once it is generated",
+        "The user types it, so a fake site can relay it"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "TOTP resists credential stuffing and database theft, but the user types the code, so a phishing proxy can pass it on at once. Passkeys never type a secret.",
       "lesson": "authentication"
     },
@@ -228,11 +228,11 @@
       "type": "choice",
       "prompt": "Which of these is the security boundary in Active Directory?",
       "options": [
+        "The OU",
         "The forest",
-        "The domain",
-        "The OU"
+        "The domain"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Domains in a forest share one schema, configuration and global catalog, so the forest, not the domain, is the security boundary. OUs only organize objects.",
       "lesson": "active-directory"
     },
@@ -240,11 +240,11 @@
       "type": "choice",
       "prompt": "A user maps a file share by the server's IP address instead of its name. What usually happens to authentication?",
       "options": [
-        "Negotiate falls back to NTLM without saying so",
         "Kerberos is used exactly as it is by name",
-        "Windows refuses the connection outright"
+        "Windows refuses the connection outright",
+        "Negotiate falls back to NTLM without saying so"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Kerberos needs SPN host names. With an IP address, Negotiate silently falls back to NTLM, which is why NTLM audits find these causes.",
       "lesson": "kerberos"
     },
@@ -272,27 +272,27 @@
     },
     {
       "type": "choice",
-      "prompt": "The business says it can lose at most four hours of order data. Which recovery target is that?",
+      "prompt": "Two components work in series, each 99 percent available. About how available is the pair?",
       "options": [
-        "RPO",
-        "RTO",
-        "SLO"
+        "Exactly 99 percent",
+        "About 98 percent",
+        "About 99.99 percent"
       ],
-      "answer": 0,
-      "explanation": "RPO is how much data, measured in time, the business can lose. RTO is how long recovery may take.",
-      "lesson": "backups"
+      "answer": 1,
+      "explanation": "Components in series multiply their availabilities: 0.99 x 0.99 = 0.9801, about 98 percent. Parallel replicas multiply unavailabilities instead.",
+      "lesson": "availability"
     },
     {
       "type": "choice",
-      "prompt": "Two components work in series, each 99 percent available. About how available is the pair?",
+      "prompt": "The business says it can lose at most four hours of order data. Which recovery target is that?",
       "options": [
-        "About 98 percent",
-        "About 99.99 percent",
-        "Exactly 99 percent"
+        "RTO",
+        "SLO",
+        "RPO"
       ],
-      "answer": 0,
-      "explanation": "Components in series multiply their availabilities: 0.99 x 0.99 = 0.9801, about 98 percent. Parallel replicas multiply unavailabilities instead.",
-      "lesson": "availability"
+      "answer": 2,
+      "explanation": "RPO is how much data, measured in time, the business can lose. RTO is how long recovery may take.",
+      "lesson": "backups"
     }
   ]
 }

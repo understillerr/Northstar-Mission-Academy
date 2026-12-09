@@ -4,38 +4,37 @@
   "questions": [
     {
       "type": "choice",
+      "prompt": "To fix one user's ticket, a level 1 technician finds that the floor's shared printer needs a driver setting changed. What should level 1 do?",
+      "options": [
+        "Write a change request and escalate it, without making the change",
+        "Back up the user's files first, then change the setting",
+        "Change the setting now, since it can be undone later"
+      ],
+      "answer": 0,
+      "explanation": "A printer everyone uses is shared, so the change goes through change control: level 1 writes the request and escalates, and doesn't make the change. Easy-to-undo changes on one user's own device are level 1's; a backup is for changes that could lose that user's data.",
+      "lesson": "troubleshooting-method"
+    },
+    {
+      "type": "choice",
       "prompt": "A burst of traffic knocks a clinic's booking site offline for an afternoon. No record is read or changed. Which property failed?",
       "options": [
-        "Confidentiality",
         "Integrity",
-        "Availability"
+        "Availability",
+        "Confidentiality"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "Authorized people could not reach the system when they needed it: availability. Nothing was seen (confidentiality) or altered (integrity).",
       "lesson": "cia-and-risk"
     },
     {
       "type": "choice",
-      "prompt": "A sign on a server room door reads \"Authorized staff only\". What type of control is the sign?",
-      "options": [
-        "Directive",
-        "Detective",
-        "Corrective",
-        "Compensating"
-      ],
-      "answer": 0,
-      "explanation": "Directive controls tell people what to do, such as policies and signs. The sign neither notices an event nor repairs damage.",
-      "lesson": "security-controls"
-    },
-    {
-      "type": "choice",
       "prompt": "During an approved test of one web server you find a database the written approval does not list. What do you do?",
       "options": [
-        "Stop and ask the approver before touching it",
         "Test it quickly while you are already inside",
-        "Test it, then leave it out of the report"
+        "Test it, then leave it out of the report",
+        "Stop and ask the approver before touching it"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "When a discovery crosses the stated scope, stop and seek clarification. The approval covers only the targets it names.",
       "lesson": "law-and-ethics"
     },
@@ -48,18 +47,6 @@
       ],
       "explanation": "An observation is something you saw or measured; an inference is a conclusion drawn from observations. Keep them separate and state your confidence.",
       "lesson": "evidence-reasoning"
-    },
-    {
-      "type": "choice",
-      "prompt": "To fix one user's ticket, a level 1 technician finds that the floor's shared printer needs a driver setting changed. What should level 1 do?",
-      "options": [
-        "Change the setting now, since it can be undone later",
-        "Write a change request and escalate it, without making the change",
-        "Back up the user's files first, then change the setting"
-      ],
-      "answer": 1,
-      "explanation": "A printer everyone uses is shared, so the change goes through change control: level 1 writes the request and escalates, and doesn't make the change. Easy-to-undo changes on one user's own device are level 1's; a backup is for changes that could lose that user's data.",
-      "lesson": "troubleshooting-method"
     },
     {
       "type": "choice",
@@ -77,25 +64,13 @@
       "type": "choice",
       "prompt": "A user's PATH is /tmp/tools:/usr/bin and both folders hold a program named ls. Which one runs when the user types ls?",
       "options": [
+        "Whichever of the two files is newer",
         "/tmp/tools/ls, the first match in folder order",
-        "/usr/bin/ls, because system folders always win",
-        "Whichever of the two files is newer"
+        "/usr/bin/ls, because system folders always win"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "PATH is searched in order and the first match wins. That is why a writable folder early in PATH lets someone else's file run instead of the real one.",
       "lesson": "kernel-and-syscalls"
-    },
-    {
-      "type": "choice",
-      "prompt": "Which statement about Secure Boot is correct?",
-      "options": [
-        "It checks who signed boot code, not whether that code is safe",
-        "It scans boot code for malware before it is allowed to run",
-        "It encrypts the disk until the TPM releases the key at startup"
-      ],
-      "answer": 0,
-      "explanation": "Secure Boot runs boot code only if its signer is trusted and it is not revoked. Signed but vulnerable code still runs until the dbx revokes it, as BlackLotus showed.",
-      "lesson": "boot-trust"
     },
     {
       "type": "fill",
@@ -111,37 +86,37 @@
       "type": "choice",
       "prompt": "On Ubuntu, which file is the first stop for \"who logged in over SSH, and when?\"",
       "options": [
-        "/var/log/auth.log",
         "/etc/passwd",
-        "/etc/shadow"
+        "/etc/shadow",
+        "/var/log/auth.log"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "/var/log/auth.log records SSH logins, sudo use and PAM activity. /etc/passwd and /etc/shadow list accounts and password data, not logins.",
       "lesson": "linux-logging"
     },
     {
       "type": "choice",
-      "prompt": "APT's signed Release file and its chain of checksums protect you against which of these?",
+      "lesson": "linux-ops",
+      "prompt": "A script runs fine from your shell, but the same command in a crontab line can't find a program in ~/.local/bin. Why?",
       "options": [
-        "A mirror that alters a package in transit",
-        "Malicious code published by the real developers",
-        "A thief who stole the repository signing key"
+        "cron gives the job a short PATH and runs no startup files",
+        "cron runs every job as root, which has no home folder",
+        "cron can only start programs that live in /usr/bin"
       ],
       "answer": 0,
-      "explanation": "The chain stops tampering in transit and on mirrors. It cannot stop a compromised archive, a stolen key or malicious code from the real developers, as the 2024 xz backdoor showed.",
-      "lesson": "linux-packages"
+      "explanation": "cron starts a job with a short PATH, /usr/bin/sh and HOME from the account database, and reads none of your startup files. Use the full path, or set PATH at the top of the crontab."
     },
     {
       "type": "choice",
-      "prompt": "A packet crosses three routers on its way to a web server. What is replaced at every hop?",
+      "lesson": "linux-system",
+      "prompt": "/etc/hosts maps portal.lab.test to one address and the DNS server answers with another. On Ubuntu's usual setup, which address does a program get?",
       "options": [
-        "The link-layer header",
-        "The destination IP address",
-        "The TCP port numbers"
+        "Whichever answer arrives first over the network",
+        "The /etc/hosts address, because files are checked first",
+        "The DNS answer, because a server outranks a local file"
       ],
-      "answer": 0,
-      "explanation": "Routers replace the link-layer header at each hop, while IP addresses and everything above stay the same end to end (NAT aside).",
-      "lesson": "network-layers"
+      "answer": 1,
+      "explanation": "/etc/nsswitch.conf sets the order of name sources, and on Ubuntu it checks /etc/hosts before the DNS servers in /etc/resolv.conf."
     },
     {
       "type": "fill",
@@ -157,11 +132,11 @@
       "type": "choice",
       "prompt": "A scanner sends a SYN to port 8080 on a host and gets a RST back. What does that show?",
       "options": [
-        "The host is up and nothing accepted a connection on that port",
         "The port is open and waiting for the handshake to finish",
-        "A firewall silently dropped the probe before it arrived"
+        "A firewall silently dropped the probe before it arrived",
+        "The host is up and nothing accepted a connection on that port"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "A RST in reply to a SYN means the host answered but nothing is listening there. Scanners rely on that difference; a silent drop usually shows as a timeout.",
       "lesson": "tcp-udp"
     },
@@ -179,25 +154,27 @@
     },
     {
       "type": "choice",
-      "prompt": "Which statement about DNSSEC is correct?",
+      "lesson": "wireshark-depth",
+      "prompt": "Why must a TLS key log file be handled as a secret?",
       "options": [
-        "It proves answers are authentic but does not encrypt them",
-        "It encrypts lookups so nobody on the path can read them",
-        "It hides lookups from the defenders who watch DNS logs"
+        "It lists every password typed into the browser",
+        "Anyone holding it can decrypt those TLS sessions",
+        "It holds the server's private key in plain text"
       ],
-      "answer": 0,
-      "explanation": "DNSSEC adds proof of authenticity, not secrecy. DoT and DoH are what encrypt lookups, and they can hide them from defenders.",
-      "lesson": "dns"
+      "answer": 1,
+      "explanation": "A key log file holds the session secrets a client wrote while SSLKEYLOGFILE was set. With it an analyzer decrypts those sessions, TLS 1.3 included."
     },
     {
-      "type": "fill",
-      "prompt": "A DHCP lease lasts 8 hours. After how many hours does the client first try to renew it, by default?",
-      "accepted": [
-        "4",
-        "four"
+      "type": "choice",
+      "prompt": "Which statement about DNSSEC is correct?",
+      "options": [
+        "It encrypts lookups so nobody on the path can read them",
+        "It hides lookups from the defenders who watch DNS logs",
+        "It proves answers are authentic but does not encrypt them"
       ],
-      "explanation": "By default the client renews at half the lease (T1), so 4 hours, and asks any server at 87.5 percent (T2).",
-      "lesson": "dhcp-icmp-ntp"
+      "answer": 2,
+      "explanation": "DNSSEC adds proof of authenticity, not secrecy. DoT and DoH are what encrypt lookups, and they can hide them from defenders.",
+      "lesson": "dns"
     },
     {
       "type": "choice",
@@ -215,13 +192,25 @@
       "type": "choice",
       "prompt": "How should you read the Received headers of a suspicious email?",
       "options": [
+        "Only the top line, since the sender wrote it",
         "Bottom up, trusting only lines your own servers wrote",
-        "Top down, trusting every line the same amount",
-        "Only the top line, since the sender wrote it"
+        "Top down, trusting every line the same amount"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Each server adds its Received header at the top, so read them bottom up. Lines added before your servers can be forged.",
       "lesson": "email-protocols"
+    },
+    {
+      "type": "choice",
+      "lesson": "packet-troubleshooting",
+      "prompt": "During a slow transfer, a capture shows the receiving server advertising a TCP window of 0. What does that tell you?",
+      "options": [
+        "The connection was reset and has to start again",
+        "The network dropped every packet of that flight",
+        "The receiver is behind, so the sender has to wait"
+      ],
+      "answer": 2,
+      "explanation": "The window is flow control: the bytes the receiver will accept. A zero window tells the sender to stop until the receiver catches up."
     },
     {
       "type": "choice",
@@ -237,27 +226,39 @@
     },
     {
       "type": "choice",
+      "prompt": "A backend gets X-Forwarded-For: 203.0.113.9, 198.51.100.4. Only the last entry was added by your own proxy. Which address can you trust as the client's?",
+      "options": [
+        "Both, since a header cannot be forged",
+        "198.51.100.4, the entry your proxy added",
+        "203.0.113.9, the first entry in the list"
+      ],
+      "answer": 1,
+      "explanation": "Clients can forge X-Forwarded-For. Trust only entries added by proxies you control, counted from the right; anything to their left came from the client.",
+      "lesson": "proxies"
+    },
+    {
+      "type": "choice",
       "prompt": "Which kind of detection result is the most dangerous, because nobody sees it?",
       "options": [
-        "False negative",
         "False positive",
-        "True positive"
+        "True positive",
+        "False negative"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "A false negative is an attack the sensor missed, so no alert exists to investigate. False positives cost time but are visible.",
       "lesson": "ids-ips"
     },
     {
       "type": "choice",
-      "prompt": "A backend gets X-Forwarded-For: 203.0.113.9, 198.51.100.4. Only the last entry was added by your own proxy. Which address can you trust as the client's?",
+      "lesson": "anonymity-networks",
+      "prompt": "A SOCKS5 request to a proxy carries an IP address instead of a host name. What does that show?",
       "options": [
-        "198.51.100.4, the entry your proxy added",
-        "203.0.113.9, the first entry in the list",
-        "Both, since a header cannot be forged"
+        "The client looked the name up itself: a DNS leak",
+        "The proxy resolved the name before it connected",
+        "The destination refused to give out its name"
       ],
       "answer": 0,
-      "explanation": "Clients can forge X-Forwarded-For. Trust only entries added by proxies you control, counted from the right; anything to their left came from the client.",
-      "lesson": "proxies"
+      "explanation": "A SOCKS5 client can send a name for the proxy to resolve, or an address it resolved itself. An address means the lookup went to the normal resolver, outside the proxy."
     },
     {
       "type": "fill",
@@ -273,11 +274,11 @@
       "type": "choice",
       "prompt": "Over a share, a user gets Full Control from NTFS permissions but only Read from the share permissions. What is their effective access?",
       "options": [
+        "No access at all",
         "Read",
-        "Full Control",
-        "No access at all"
+        "Full Control"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Over a share, effective access is the most restrictive of the share permissions and the NTFS permissions: Read.",
       "lesson": "windows-permissions"
     },

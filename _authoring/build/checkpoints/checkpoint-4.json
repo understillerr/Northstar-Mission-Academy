@@ -4,18 +4,6 @@
   "questions": [
     {
       "type": "choice",
-      "prompt": "In the 2020 Twitter incident, powerful account tools were open to more than 1,000 employees. Which principle did that break?",
-      "options": [
-        "Least privilege",
-        "Least functionality",
-        "Defense in depth"
-      ],
-      "answer": 0,
-      "explanation": "Least privilege gives users only the access their tasks need. Tools open to over 1,000 employees broke it; the missing second approval broke separation of duties.",
-      "lesson": "security-controls"
-    },
-    {
-      "type": "choice",
       "prompt": "Which VirtualBox network mode should never be used for a vulnerable lab machine?",
       "options": [
         "Bridged",
@@ -30,11 +18,11 @@
       "type": "choice",
       "prompt": "An attacker captured a WPA2-Personal handshake. What defends the network against offline guessing of the key?",
       "options": [
+        "Turning on WPS so devices pair with a PIN",
         "A long random passphrase, or WPA3's SAE",
-        "Hiding the network name from broadcasts",
-        "Turning on WPS so devices pair with a PIN"
+        "Hiding the network name from broadcasts"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "The WPA2-Personal key comes from the passphrase and SSID alone, so a captured handshake allows offline guessing. Only a long random passphrase, or SAE, defends against it; WPS adds a PIN weakness.",
       "lesson": "wireless-security"
     },
@@ -42,23 +30,13 @@
       "type": "choice",
       "prompt": "How should a tool write its report so that a crash never leaves a half-written file behind?",
       "options": [
-        "Write a temporary file in the same folder, then os.replace it",
         "Open the final file with \"w\" and write each line as it goes",
-        "Write the report twice and keep the larger of the two"
+        "Write the report twice and keep the larger of the two",
+        "Write a temporary file in the same folder, then os.replace it"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Writing to a temporary file in the same folder and renaming it with os.replace is atomic: readers see the old file or the new one, never half of one.",
       "lesson": "reliable-tools"
-    },
-    {
-      "type": "fill",
-      "prompt": "Every how many minutes do domain controllers refresh Group Policy in the background?",
-      "accepted": [
-        "5",
-        "five"
-      ],
-      "explanation": "Member computers refresh every 90 minutes plus a random offset of up to 30; domain controllers refresh every 5 minutes.",
-      "lesson": "group-policy"
     },
     {
       "type": "choice",
@@ -76,11 +54,11 @@
       "type": "choice",
       "prompt": "A user reports a phishing email. How do you examine it?",
       "options": [
+        "Forward it to colleagues and ask whether it looks fake",
         "Get the original .eml and read it as text, never rendered",
-        "Open it in a mail client and click the links to test them",
-        "Forward it to colleagues and ask whether it looks fake"
+        "Open it in a mail client and click the links to test them"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "A reported message is evidence. Read the original .eml as text; never render it, follow its links or open its attachments.",
       "lesson": "phishing-analysis"
     },
@@ -88,37 +66,13 @@
       "type": "choice",
       "prompt": "Real attacks are rare in your sign-in data. What does even an accurate detection rule then produce?",
       "options": [
-        "Mostly false positives",
         "Mostly true positives",
-        "No alerts at all"
+        "No alerts at all",
+        "Mostly false positives"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "With a low base rate, even an accurate detection produces mostly false positives. Convert rates into alerts per day before deploying.",
       "lesson": "precision-and-recall"
-    },
-    {
-      "type": "choice",
-      "prompt": "Why are post-incident reviews run blameless?",
-      "options": [
-        "People who fear blame hide the facts a review needs",
-        "Blame is decided later by the legal department",
-        "Mistakes by people never cause real incidents"
-      ],
-      "answer": 0,
-      "explanation": "Blameless reviews look for the system conditions behind mistakes, because fear of blame hides facts. Corrective actions then change systems, processes or tools.",
-      "lesson": "post-incident"
-    },
-    {
-      "type": "choice",
-      "prompt": "What do you run your forensic examination on?",
-      "options": [
-        "A verified working copy, with the original untouched",
-        "The original evidence, so no detail is ever lost",
-        "A copy made once the analysis is finished"
-      ],
-      "answer": 0,
-      "explanation": "Keep the original untouched and stored securely, examine verified working copies, and record SHA-256 digests.",
-      "lesson": "evidence-handling"
     },
     {
       "type": "choice",
@@ -134,51 +88,99 @@
     },
     {
       "type": "choice",
-      "prompt": "Why deploy and verify a container image by its digest rather than its tag?",
+      "lesson": "fuzzing-and-symbolic-execution",
+      "prompt": "After a fix, a new fuzzing run finds no crashes. What else shows the fix worked?",
       "options": [
-        "A digest names exact bytes; a tag can move",
-        "A digest is shorter and easier to type",
-        "A tag stops working once a week has passed"
+        "Nothing: a clean run proves the program is now safe",
+        "Replaying the old saved crashes against the fixed build",
+        "Deleting the crash files so the next run starts clean"
       ],
-      "answer": 0,
-      "explanation": "A tag is a pointer that can be moved to other bytes. A digest names exact bytes, so production runs what was tested.",
-      "lesson": "build-integrity"
+      "answer": 1,
+      "explanation": "A fix is shown by fuzzing again and replaying the crashes saved before it, which become regression tests. Even then a clean run is evidence, not proof."
     },
     {
       "type": "choice",
       "prompt": "Which pair of URLs share the same origin?",
       "options": [
-        "https://a.example.com/x and https://a.example.com:443/y",
         "http://a.example.com/x and https://a.example.com/x",
-        "https://a.example.com/x and https://b.example.com/x"
+        "https://a.example.com/x and https://b.example.com/x",
+        "https://a.example.com/x and https://a.example.com:443/y"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "An origin is scheme, host and port. Paths don't matter and default ports are normalized, so :443 on https is the same origin. A different scheme or host is a different origin.",
       "lesson": "browser-security"
     },
     {
       "type": "choice",
-      "prompt": "What is the fix for cross-site scripting?",
+      "lesson": "sql-injection-in-depth",
+      "prompt": "Which part of a SQL query can't be a bound parameter, so it has to come from an allowlist?",
       "options": [
-        "Output encoding for the exact context",
-        "Removing < and > from every input",
-        "Removing quotes from every input"
+        "A column or table name",
+        "A search term the user typed",
+        "A date picked in a form"
       ],
       "answer": 0,
-      "explanation": "Filters that remove characters fail by context: replacing < and > still let an attribute payload run. Encode output for the exact context, and always quote attributes.",
-      "lesson": "xss"
+      "explanation": "Parameter binding passes values apart from the SQL text, but names of columns and tables are part of the text, so they come from a fixed list of allowed names."
+    },
+    {
+      "type": "choice",
+      "lesson": "saml-and-jwt-signature-flaws",
+      "prompt": "A service checks an HS256 token using the issuer's RSA public key as the HMAC secret. What is this flaw called?",
+      "options": [
+        "Subdomain takeover",
+        "Algorithm confusion",
+        "XML signature wrapping"
+      ],
+      "answer": 1,
+      "explanation": "In algorithm confusion the caller chooses the algorithm, and the verifier treats an RSA public key as an HMAC secret. Each key has one algorithm, set by the service."
     },
     {
       "type": "choice",
       "prompt": "A client sends ten hosts to test; one of them is outside the signed scope. What do you do?",
       "options": [
-        "Refuse the whole set until the scope is fixed",
         "Test the nine that are in scope right away",
-        "Test all ten, since one host is minor"
+        "Test all ten, since one host is minor",
+        "Refuse the whole set until the scope is fixed"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Refuse an entire proposed set when any member is outside scope, and confirm the authority behind the permission.",
       "lesson": "rules-of-engagement"
+    },
+    {
+      "type": "choice",
+      "lesson": "detecting-and-removing-meterpreter",
+      "prompt": "A lab session read a host's password hashes. Besides ending the process and removing its files, what must cleanup include?",
+      "options": [
+        "Changing every password whose hash was read",
+        "Rebooting the host so its memory is cleared",
+        "Deleting the logs that recorded the session"
+      ],
+      "answer": 0,
+      "explanation": "Removing a session means finding the process, recording and removing its files, closing the way in and changing every password whose hash was read."
+    },
+    {
+      "type": "choice",
+      "lesson": "running-an-authorized-test-end-to-end",
+      "prompt": "A fuller plan for a test is written after the testing. What does it authorize for the work already done?",
+      "options": [
+        "Any target the testers actually reached",
+        "Nothing: the original scope is what authorized it",
+        "Everything that the new plan now lists"
+      ],
+      "answer": 1,
+      "explanation": "A plan written afterward authorizes nothing. The original scope stays as the evidence, and fuller rules of engagement are for the next round and may only be tighter."
+    },
+    {
+      "type": "choice",
+      "lesson": "red-team-operations",
+      "prompt": "Which question does a red team exercise answer that a penetration test doesn't set out to?",
+      "options": [
+        "Which known holes does this system have today?",
+        "Which detections fire when both sides sit together?",
+        "Would the organization notice and stop a chosen threat?"
+      ],
+      "answer": 2,
+      "explanation": "A red team emulates a chosen threat without the defenders knowing, to see whether it is noticed and stopped. A penetration test finds holes; purple teaming fixes detections with both sides in the room."
     },
     {
       "type": "choice",
@@ -196,11 +198,11 @@
       "type": "choice",
       "prompt": "In AWS, one policy allows s3:GetObject and another explicitly denies it for the same request. What is the result?",
       "options": [
+        "Whichever policy was attached last",
         "Denied: an explicit deny wins",
-        "Allowed: an allow is enough",
-        "Whichever policy was attached last"
+        "Allowed: an allow is enough"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "AWS evaluation: an explicit deny wins; otherwise an allow is needed; otherwise the request is implicitly denied.",
       "lesson": "cloud-iam"
     },
@@ -208,11 +210,11 @@
       "type": "choice",
       "prompt": "What is a container, underneath?",
       "options": [
-        "An ordinary process on the host kernel",
         "A small VM with a kernel of its own",
-        "A user account with no login shell"
+        "A user account with no login shell",
+        "An ordinary process on the host kernel"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Namespaces limit what the process can see and control groups limit what it can use, but it runs on the host kernel.",
       "lesson": "container-isolation"
     },
@@ -232,11 +234,11 @@
       "type": "choice",
       "prompt": "A discovery scan says a file holds card numbers. Who decides the file's classification?",
       "options": [
+        "The help desk, when it is asked",
         "The data owner, who records why",
-        "The scan tool, from its pattern match",
-        "The help desk, when it is asked"
+        "The scan tool, from its pattern match"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "The scan proposes a classification; the data owner decides and records why. Unowned data blocks every later step.",
       "lesson": "data-lifecycle"
     },
@@ -244,47 +246,47 @@
       "type": "choice",
       "prompt": "When does a message pass DMARC?",
       "options": [
-        "When SPF or DKIM passes for a domain aligned with the visible From:",
         "When SPF passes for any domain in the message envelope",
-        "When the message carries any DKIM signature at all"
+        "When the message carries any DKIM signature at all",
+        "When SPF or DKIM passes for a domain aligned with the visible From:"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "DMARC passes only when SPF or DKIM passes for a domain aligned with the From: domain the reader sees.",
       "lesson": "spf-dkim-dmarc"
     },
     {
       "type": "choice",
-      "prompt": "Which four bytes open every ELF file?",
+      "lesson": "dynamic-analysis-on-windows",
+      "prompt": "Before a Windows sample runs in a VM, which three properties must the VM have?",
       "options": [
-        "7f 45 4c 46",
-        "4d 5a 90 00",
-        "25 50 44 46"
+        "Isolated, disposable and observable",
+        "Patched, encrypted and backed up",
+        "Domain-joined, licensed and monitored"
       ],
       "answer": 0,
-      "explanation": "ELF files start with 7f 45 4c 46 (0x7f then \"ELF\"). PE files start with MZ. Identify executables by their bytes, not their names.",
-      "lesson": "pe-and-elf"
+      "explanation": "Isolated (cables unplugged), disposable (restored from a snapshot after every run) and observable (the tools on the analysis account's desktop)."
     },
     {
       "type": "choice",
-      "prompt": "Which tool runs the sample's code, so you use it only inside the sandbox?",
+      "lesson": "network-signatures-from-malware-findings",
+      "prompt": "Which parts of a beacon's traffic are the cheapest for its authors to change?",
       "options": [
-        "A debugger",
-        "A disassembler",
-        "A decompiler"
+        "The fields its server has to parse",
+        "Its names, addresses and ports",
+        "The body layout its protocol needs"
       ],
-      "answer": 0,
-      "explanation": "A disassembler and a decompiler read the code without running it. A debugger lets the sample decode its own secrets while you watch, which means it runs.",
-      "lesson": "reverse-engineering-tools"
+      "answer": 1,
+      "explanation": "Indicators such as names, addresses and ports are the cheapest to change, so a rule typed in from them misses a moved beacon. Match what the protocol needs: in the lesson the body layout outlasted the User-Agent."
     },
     {
       "type": "choice",
       "prompt": "A company buys cyber insurance that pays some costs of a breach. Which risk treatment is that?",
       "options": [
-        "Transfer",
         "Avoid",
-        "Accept"
+        "Accept",
+        "Transfer"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Transfer shifts part of a risk's consequences to another party, usually by contract or insurance. It moves only some consequences: lost customer trust stays.",
       "lesson": "risk-management"
     },
