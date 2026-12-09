@@ -3185,6 +3185,31 @@
      ],
      "number": "22.20",
      "file_id": "22-20"
+    },
+    {
+     "slug": "red-team-operations",
+     "title": "Red team operations",
+     "cards": [],
+     "new": [
+      "Planning a red team operation",
+      "C2 at the design level, and how defenders find it",
+      "Culmination, reporting and metrics"
+     ],
+     "uses": [
+      "proxies",
+      "tls",
+      "attack-progression",
+      "attack-frameworks",
+      "adversary-emulation",
+      "how-an-edr-sees-windows",
+      "incident-scoping",
+      "memory-forensics",
+      "rules-of-engagement",
+      "pentest-reporting",
+      "running-an-authorized-test-end-to-end"
+     ],
+     "number": "22.21",
+     "file_id": "22-21"
     }
    ]
   },

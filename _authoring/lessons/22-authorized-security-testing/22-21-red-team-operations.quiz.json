@@ -1,0 +1,199 @@
+{
+  "lesson": "red-team-operations",
+  "sections": {
+    "Planning a red team operation": [
+      {
+        "type": "choice",
+        "prompt": "What question does a red team operation answer that a penetration test does not?",
+        "options": [
+          "Would we notice and stop this threat?",
+          "Which systems have holes?",
+          "Is every patch installed?",
+          "Which ports are open?"
+        ],
+        "answer": 0,
+        "explanation": "A red team measures detection and response against a chosen threat; a pentest finds holes."
+      },
+      {
+        "type": "choice",
+        "prompt": "Who answers the SOC's \"is this the exercise?\" during an operation?",
+        "options": [
+          "The firewall vendor",
+          "A trusted agent in the control cell",
+          "The red team operator",
+          "The SOC analyst herself"
+        ],
+        "answer": 1,
+        "explanation": "Trusted agents know about the operation and check alerts against the red log."
+      },
+      {
+        "type": "choice",
+        "prompt": "Alert A-302 fired two minutes after a red team step, on a host the red team never touched. What is it?",
+        "options": [
+          "A duplicate of A-301",
+          "A leg-up the red team asked for",
+          "Not the exercise: handle it as real",
+          "The exercise, because the time fits"
+        ],
+        "answer": 2,
+        "explanation": "Deconfliction needs the host and the time to match the red log."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which document describes the adversary the red team will act as? (two words)",
+        "accepted": [
+          "threat profile",
+          "a threat profile"
+        ],
+        "explanation": "The Red Team Guide: the rules for how the red team will act and operate."
+      },
+      {
+        "type": "choice",
+        "prompt": "When may a TIBER-EU leg-up be granted?",
+        "options": [
+          "Whenever the red team asks",
+          "To hand over a flag quickly",
+          "To turn off a security control",
+          "When testers can't progress and the control team agrees"
+        ],
+        "answer": 3,
+        "explanation": "It must be agreed, logged, and never hand over a flag or disable a control."
+      }
+    ],
+    "C2 at the design level, and how defenders find it": [
+      {
+        "type": "choice",
+        "prompt": "Why does a C2 design put a redirector between the agent and the team server?",
+        "options": [
+          "A block costs one piece, not the server",
+          "It makes the agent check in faster",
+          "It encrypts the traffic for free",
+          "It removes the need for a domain"
+        ],
+        "answer": 0,
+        "explanation": "ATT&CK T1090.002: an intermediary masks the C2 server and adds resilience."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does \"sleep 300 20\" give in Cobalt Strike's own example?",
+        "options": [
+          "A wait between 300 and 360 seconds",
+          "A wait between 240 and 300 seconds",
+          "A wait of exactly 320 seconds",
+          "Twenty check-ins every 300 seconds"
+        ],
+        "answer": 1,
+        "explanation": "Jitter takes a random percentage off the base wait."
+      },
+      {
+        "type": "choice",
+        "prompt": "The antivirus updater scored as a timer. What does that show?",
+        "options": [
+          "The score is broken",
+          "Jitter is required to be legitimate",
+          "Legitimate software runs on timers too",
+          "The updater is the attacker"
+        ],
+        "answer": 2,
+        "explanation": "A timer score starts a hunt; check the destination, process and software."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did reversing the cipher order not change JA4's part b?",
+        "options": [
+          "Part b ignores ciphers",
+          "SHA-256 ignores order",
+          "Part b is only the count",
+          "The ciphers are sorted before hashing"
+        ],
+        "answer": 3,
+        "explanation": "The specification sorts the four-digit hex codes, then hashes them."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the Sigma rule miss winsock_0c2f?",
+        "options": [
+          "It is not a default name",
+          "Sysmon did not log it",
+          "dllhost.exe is allowlisted",
+          "The rule needs event ID 18"
+        ],
+        "answer": 0,
+        "explanation": "The rule looks for default names; the maker check looks at which program made the pipe."
+      }
+    ],
+    "Culmination, reporting and metrics": [
+      {
+        "type": "choice",
+        "prompt": "Which of these is a job at culmination, before the report?",
+        "options": [
+          "Telling the SOC every step",
+          "Rolling back every change made",
+          "Registering new C2 domains",
+          "Sending a second phishing wave"
+        ],
+        "answer": 1,
+        "explanation": "The Red Team Guide's closeout: roll up data, roll back changes, review, brief."
+      },
+      {
+        "type": "choice",
+        "prompt": "Step 2 was alerted in 1.8 minutes and closed as a false positive. What kind of gap is it?",
+        "options": [
+          "A logging gap",
+          "A scope gap",
+          "A triage gap",
+          "A detection gap"
+        ],
+        "answer": 2,
+        "explanation": "The detection worked; the decision on the alert did not."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many of LANTERN's seven steps did the blue team see? (a number)",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "Steps 2, 5 and 6."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is a red team operation scored per step?",
+        "options": [
+          "Only the flag counts legally",
+          "Steps are easier to count",
+          "It hides the leg-ups",
+          "It shows what the defenders can fix"
+        ],
+        "answer": 3,
+        "explanation": "Seen, how fast and what was done, for every step."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: How much jitter hides a timer?": [
+      {
+        "type": "self",
+        "prompt": "Which machines did the score mark as timers, and what did the 90% machine pay?",
+        "expected": "The original agent and the 50% machine; the 90% machine made 897 connections, many as close as 6 seconds apart.",
+        "explanation": "More jitter widened the gaps past the threshold but cost predictability and noise; sizes, destination, fingerprint and pipes still give it away."
+      }
+    ],
+    "Part 2: Deconflict two more alerts": [
+      {
+        "type": "self",
+        "prompt": "What does the trusted agent say about A-305 and A-306?",
+        "expected": "A-305 is the exercise (srv-07, 7 minutes after step 5); A-306 is not by the 15-minute rule (fs-02, 20 minutes after step 7).",
+        "explanation": "Host and time must both match the red log; anything else is handled as real."
+      }
+    ],
+    "Part 3: Plan a different operation": [
+      {
+        "type": "self",
+        "prompt": "What makes the insider threat profile and flag usable?",
+        "expected": "A profile of an insider with ordinary access, real ATT&CK IDs, a flag both sides can score, and limits that keep real customer data out.",
+        "explanation": "The papers before the first action decide what the test can measure."
+      }
+    ]
+  }
+}

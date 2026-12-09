@@ -598,6 +598,32 @@
       "answer": 2,
       "explanation": "RFC 9309: robots.txt rules are not access authorization.",
       "lesson": "python-automation-in-the-lab"
+    },
+    {
+      "type": "choice",
+      "prompt": "An alert fires on a host the red team used, three hours after its last step there. What does the control cell say?",
+      "options": [
+        "It is the exercise: ignore it",
+        "It is a leg-up",
+        "It ends the operation",
+        "Not the exercise: handle it as real"
+      ],
+      "answer": 3,
+      "explanation": "Nothing in the red log explains it, so it is handled as a real incident.",
+      "lesson": "red-team-operations"
+    },
+    {
+      "type": "choice",
+      "prompt": "A timer score, a rare JA4 and an unusual pipe maker point at one host. How should a defender read them?",
+      "options": [
+        "They cancel each other out",
+        "Only the pipe name matters",
+        "Leads that line up make a case",
+        "Any one alone is proof"
+      ],
+      "answer": 2,
+      "explanation": "Each sign can be legitimate alone; together they justify a closer look.",
+      "lesson": "red-team-operations"
     }
   ]
 }

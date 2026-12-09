@@ -739,6 +739,10 @@
     "current": "08_Lessons/21_Web_and_API_security/21-18_recon-from-public-sources-and-exposed-files.html",
     "previous": []
   },
+  "red-team-operations": {
+    "current": "08_Lessons/22_Authorized_security_testing/22-21_red-team-operations.html",
+    "previous": []
+  },
   "redirects-framing-and-csrf-bypasses": {
     "current": "08_Lessons/21_Web_and_API_security/21-14_redirects-framing-and-csrf-bypasses.html",
     "previous": []

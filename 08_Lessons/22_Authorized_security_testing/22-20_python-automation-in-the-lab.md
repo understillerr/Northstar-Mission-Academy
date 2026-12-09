@@ -965,4 +965,4 @@ Previous: [Raw packets and Scapy](22-19_raw-packets-and-scapy.md) (Lesson 22.19)
 
 [Module 22 overview](00_Module_overview.md)
 
-Next: [Mission 22](99_Mission.md)
+Next: [Red team operations](22-21_red-team-operations.md) (Lesson 22.21)

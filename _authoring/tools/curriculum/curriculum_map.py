@@ -398,6 +398,11 @@ MISSIONS = [
    # a rate-limited directory and sign-in tester against the course's own app (stops at the lockout), a Volatility 3 plugin.
    L('Python automation in the lab', [], ['SSH from Python', 'Crawling a site', 'Testing folders and sign-ins', 'A Volatility 3 plugin'], ['04.10', '04.11', '06.09', '09.02', '12.11', '16.19', '17.01', '17.15', '17.18', '17.19']),
   ]),
+  # Phase 6 step 6-14 (P6-59, December 8, 2026, chat P6-S50): red team operations, design and detection only, last in
+  # Module 22 in a topic of its own by Owner's card, so nothing is renumbered (the matrix said 22.15, the plan after 22.5).
+  ('Red team operations', [
+   L('Red team operations', [], ['Planning a red team operation', 'C2 at the design level, and how defenders find it', 'Culmination, reporting and metrics'], ['04.17', '07.05', '09.06', '09.07', '11.08', '11.14', '12.02', '12.11', '17.01', '17.05', '17.11']),
+  ]),
  ]),
  ('18', 'Cloud security', [
   ('Cloud foundations', [

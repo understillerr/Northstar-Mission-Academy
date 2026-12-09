@@ -24,6 +24,7 @@ Part: Building and testing securely · Level: Intermediate
 18. [Lesson 22.18: Python sockets and what a defender sees](22-18_python-sockets-and-what-a-defender-sees.md)
 19. [Lesson 22.19: Raw packets and Scapy](22-19_raw-packets-and-scapy.md)
 20. [Lesson 22.20: Python automation in the lab](22-20_python-automation-in-the-lab.md)
+21. [Lesson 22.21: Red team operations](22-21_red-team-operations.md)
 
 ## Mission 22
 
