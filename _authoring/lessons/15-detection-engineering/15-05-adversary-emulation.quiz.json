@@ -49,6 +49,28 @@
         ],
         "answer": 2,
         "explanation": "The question is whether the detection stack sees the technique."
+      },
+      {
+        "type": "choice",
+        "prompt": "In a purple team exercise an alert fired for a procedure, but nobody in the SOC acted on it. Which PTEF gap type is that?",
+        "options": [
+          "A visibility gap",
+          "A detection logic gap",
+          "A process gap",
+          "A timeliness gap"
+        ],
+        "answer": 2,
+        "explanation": "The data and the rule both worked; the breakdown was in what people did with the alert."
+      },
+      {
+        "type": "fill",
+        "prompt": "What does Caldera call the program on a lab machine that checks in with the server for instructions?",
+        "accepted": [
+          "agent",
+          "an agent",
+          "a caldera agent"
+        ],
+        "explanation": "Agents check in on a sleep timer and run what the server sends, which is why Caldera is a C2 framework."
       }
     ],
     "Mapping detection coverage to ATT&CK": [
@@ -87,6 +109,30 @@
         ],
         "answer": 0,
         "explanation": "Instead: the techniques relevant threats use, log sources confirmed, top few per important tactic, each validated with emulation."
+      },
+      {
+        "type": "choice",
+        "prompt": "A technique scored 2 in round 1 and 1 in round 2, with the same procedure. What is that called?",
+        "options": [
+          "A detection regression",
+          "A new technique",
+          "A coverage gain",
+          "A dropped technique"
+        ],
+        "answer": 0,
+        "explanation": "It was detected before and is detected less well now: something changed between the rounds."
+      },
+      {
+        "type": "choice",
+        "prompt": "In VECTR-style tracking, the EDR blocked a test case and the SIEM alerted on it. What is the overall outcome?",
+        "options": [
+          "Alerted",
+          "Logged",
+          "Blocked",
+          "None"
+        ],
+        "answer": 2,
+        "explanation": "The highest-priority tool outcome wins: Blocked comes before Alerted."
       }
     ]
   },
@@ -295,6 +341,32 @@
         "prompt": "Write your three sentences to the SOC lead: what you'll ship, why, and what you're deferring.",
         "expected": "We'll ship the RDP rule for logons not from the jump host, and prove the New MFA device rule with an emulation run. The RDP rule fills an empty tactic with low noise from logs we have, and proving the MFA rule turns a claim into evidence. Domain account discovery waits for an allowlist and the Defender rule for its log to be forwarded; each new rule ships with an emulation run and a precision check.",
         "explanation": "Shipping new rules untested raises covered without raising validated."
+      }
+    ],
+    "Part 6: Record a third round": [
+      {
+        "type": "choice",
+        "prompt": "Why do three techniques show as dropped in the round 3 diff?",
+        "options": [
+          "Round 3 didn't run their test cases",
+          "Their rules were deleted after round 2",
+          "Their scores fell to zero",
+          "ATT&CK retired those techniques"
+        ],
+        "answer": 0,
+        "explanation": "A layer shows only what its round tested."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which two techniques improved from 1 to 2 in round 3?",
+        "options": [
+          "T1059.001 and T1087.002",
+          "T1053.005 and T1490",
+          "T1021.001 and T1098.005",
+          "T1059.001 and T1490"
+        ],
+        "answer": 0,
+        "explanation": "The encoded PowerShell rule fires again and the domain account rule now alerts."
       }
     ]
   }

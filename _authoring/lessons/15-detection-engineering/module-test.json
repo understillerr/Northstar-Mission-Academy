@@ -195,6 +195,19 @@
       "answer": 1,
       "explanation": "Instead: the techniques relevant threats use, with log sources confirmed and each rule validated by emulation.",
       "lesson": "adversary-emulation"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why does a purple team re-run proven test cases on a schedule?",
+      "options": [
+        "Because atomic tests expire after one month",
+        "To catch detection regressions, such as a renamed field breaking a rule",
+        "To raise the coverage percentage each round",
+        "Because ATT&CK changes every week"
+      ],
+      "answer": 1,
+      "explanation": "A rule that once fired can stop firing when a log source, field or exception changes.",
+      "lesson": "adversary-emulation"
     }
   ]
 }

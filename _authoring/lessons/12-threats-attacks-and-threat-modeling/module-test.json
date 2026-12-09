@@ -380,6 +380,19 @@
       ],
       "explanation": "Unknown, unmanaged assets such as personal cloud storage or unapproved AI tools.",
       "lesson": "threat-actors-and-vectors"
+    },
+    {
+      "type": "choice",
+      "prompt": "In a 2023 study, listeners judging single speech clips caught generated voices 73% of the time. What does that mean for a defense?",
+      "options": [
+        "Training staff to listen carefully is enough",
+        "About one fake in four passes, so a process check must decide",
+        "Deepfakes are easy to spot on phone lines",
+        "Only video deepfakes are a real risk"
+      ],
+      "answer": 1,
+      "explanation": "People spot generated speech unreliably, so call-backs, code words and payment-change rules decide.",
+      "lesson": "phishing"
     }
   ]
 }

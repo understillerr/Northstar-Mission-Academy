@@ -5,8 +5,8 @@ module: 12
 uses: []
 concepts:
   - Phishing and social engineering
-minutes: 80
-status: published
+minutes: 95
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -38,6 +38,7 @@ No earlier lesson is required, but this one recaps three ideas and needs a termi
 - Identify phishing, spear phishing, pretexting, vishing, smishing, quishing and business email compromise from a description.
 - Spot lookalike and punycode domains, and decode one with a short script.
 - Choose controls that stop a convincing message from becoming a loss: out-of-band verification, phishing-resistant MFA and easy reporting.
+- Explain how deepfake video and cloned voices are used in fraud, why spotting them by eye or ear is unreliable, and which checks still work: call-backs, code words and payment-change rules.
 
 ## Phishing and social engineering
 
@@ -65,7 +66,7 @@ Notice that none of these is stupidity. The most effective attacks target exactl
 
 - **Spear phishing** is phishing aimed at a specific person or small group, written with details about them so it feels genuine. An email to Northstar's research lead that mentions her current grant and her collaborator by name is spear phishing.
 - **Pretexting** is building a believable invented situation (a pretext) to justify the request: "I'm from the auditors and need the vendor list before Friday's review." Most targeted attacks use a pretext.
-- **Vishing** (voice phishing) uses phone calls or voicemail. Attackers often call the help desk while pretending to be an employee. Voice cloning makes this easier.
+- **Vishing** (voice phishing) uses phone calls or voicemail. Attackers often call the help desk while pretending to be an employee. Voice cloning makes this easier, as the section on deepfakes below shows.
 - **Smishing** uses text messages: a delivery problem, a bank alert, a "your MFA is expiring" link.
 - **Quishing** hides the link in a QR code, so the email contains no clickable link for a filter to check, and the victim scans it with a personal phone that has fewer protections.
 - **Business email compromise (BEC)** is fraud in which an attacker impersonates or takes over an executive's, employee's or supplier's email to get a payment or sensitive data sent to them. A classic BEC message has no link or attachment at all: just a supplier "updating its bank details" before the next invoice.
@@ -238,11 +239,124 @@ The one-liner is a list comprehension: `[... for c in ...]` builds a list by run
 
 A checker like this belongs in a mail gateway, a browser policy or a domain-monitoring service, not in a person's head. Its job is to turn "look carefully at the address bar" into an automatic warning. You'll analyze full message headers, links and attachments in a later module.
 
+### Deepfakes and cloned voices
+
+The Arup call at the start of this lesson is the extreme case of a growing pattern. A **deepfake** is audio, video or an image made or changed with machine learning so that it shows a real person saying or doing something they never did. The 2023 information sheet on deepfakes from NSA, FBI and CISA counts both media a model created from scratch and real media a model edited. **Voice cloning** is the audio form: a model trained on recordings of one person's voice that can then speak any text in that voice. Anyone with interviews, podcasts, videos or voicemail greetings online has given attackers training material.
+
+Public warnings show how attackers use them:
+
+- **A fake executive on a call.** The FBI's December 2024 warning on generative AI and fraud describes criminals making video for real-time chats in which they pose as company executives or police. FinCEN's November 2024 alert to banks reports criminals impersonating an executive or other trusted employee with generated media and telling staff to pay large sums into accounts the criminals control. The NSA, FBI and CISA sheet describes two attempts from May 2023. In one, a product line manager was invited over WhatsApp to an interactive call with a fake CEO whose voice sounded right. In the other, a staff member got a poor-quality WhatsApp call, then a Teams meeting in which the screen seemed to show the executive in an office; when the connection stayed poor, the caller moved to text and pressed for a wire transfer. That target grew suspicious and stopped answering.
+- **A cloned relative in a crisis.** The same FBI warning describes short clips of a loved one's voice used in a staged emergency to demand urgent money, and cloned voices used to get into victims' bank accounts.
+- **A cloned official.** In May 2025 the FBI warned of a campaign, under way since April, of text messages and AI-generated voice messages claiming to come from senior US officials, sent to build trust before the sender tries to get into the target's personal accounts.
+- **A fake job candidate.** In 2022 the FBI reported complaints of voice spoofing, and possibly voice deepfakes, in online interviews for remote jobs, where the person's lip movements didn't fully match the audio.
+
+**Why spotting it by eye or ear is unreliable.** Published advice still lists tells: hands or teeth that look wrong, lips out of step with the sound, lag, a tone or choice of words that doesn't fit. They help when they show, but they aren't a test you can rely on. In a 2023 study published in PLOS ONE, 529 people heard clips in English or Mandarin one at a time and judged each real or generated. They caught the generated clips 73% of the time, so roughly one fake in four got through, and hearing five example fakes beforehand raised accuracy only slightly. The authors concluded that trying to improve human detection is unrealistic. Real calls are harder still: a phone line or a compressed video call blurs the details people look for, and attackers blame glitches on a bad connection or switch channels, behavior FinCEN lists as a red flag during live identity checks. Detection software exists and banks use it, but it's one more signal, not a verdict, and it only improves as fast as the generators it chases.
+
+So the defense changes the question from "does this look and sound like her?" to "what is being asked, and was it checked through a channel the caller doesn't control?"
+
+- **Call back on a number you already have.** Hang up and call the person on the number in the directory, the vendor record or your own saved contacts, never one the caller gives. The FBI gives the same advice: end the call and contact the person or organization through a number you find yourself. This is out-of-band verification applied to voice and video.
+- **Code words.** A **code word** is a word or phrase agreed in advance, in person or over a trusted channel, that a caller must say before a request is acted on. The FBI recommends one for families, so a "relative" in trouble can be checked in seconds. At work a code word suits low-risk checks, such as confirming who asked for a meeting, but it can be overheard, phished or shared with too many people, so it never replaces a call-back for money or access.
+- **Payment-change rules.** Treat a new payee, a change of bank details or an unusual urgent payment as a process with fixed steps: a call-back on the number on file, a second approver and, for a new payee, often a short hold before the money moves. The steps apply whoever seems to be asking, the CFO on video included.
+- **Help desk rules.** A password or MFA reset needs a check a voice can't pass: a call-back on the number in the directory, an in-person check of ID, or a manager's approval.
+
+People also need permission to say "I'll call you back" to a senior executive without being blamed. A rule nobody dares apply to the CFO fails exactly when it's needed.
+
+### Worked example: six requests that sound right
+
+Northstar writes these rules into a short policy and tests it on six requests from last month. Each row records the channel, who the caller claimed to be, what they asked for, how the request was checked and whether a second person approved it. The last column records whether the caller looked or sounded real. The script never reads that column, and that's the point. The requests are made up for this lesson, and the outputs were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in December 2026. This block writes `callcheck.py` and `requests.csv` in the lesson folder:
+
+**Linux**
+
+```bash
+# Make the lab folder and move into it
+mkdir -p ~/m12lab/phishing && cd ~/m12lab/phishing
+# Write callcheck.py: decides HOLD, REFUSE or PROCEED for each request from what is asked and how it was checked
+cat > callcheck.py <<'PY'
+#!/usr/bin/env python3
+"""Decide what to do with a request that arrived by call, video or message (teaching tool).
+Usage: python3 callcheck.py requests.csv"""
+import csv, sys
+
+# Northstar's policy (made up for this lesson): which checks each kind of request needs.
+# The rules look at WHAT is asked and HOW it was checked, never at how real it seemed.
+NEEDS = {
+    'payment-change': {'callback-on-file'},
+    'new-payment':    {'callback-on-file'},
+    'mfa-reset':      {'callback-on-file', 'in-person-id'},
+    'gift-cards':     set(),                      # no check makes this normal
+    'meeting':        {'none', 'callback-on-file', 'code-word'},
+}
+SECOND = {'payment-change', 'new-payment'}        # these also need a second approver
+
+for r in csv.DictReader(open(sys.argv[1])):
+    ask, check = r['asks'], r['verified_by']
+    if ask not in NEEDS:
+        verdict = 'HOLD: unknown kind of request, ask the security team'
+    elif not NEEDS[ask]:
+        verdict = 'REFUSE: never allowed, report it'
+    elif check not in NEEDS[ask]:
+        verdict = 'HOLD: verify by ' + ' or '.join(sorted(NEEDS[ask] - {'none'}))
+    elif ask in SECOND and r['second_approver'] != 'yes':
+        verdict = 'HOLD: verified, now needs a second approver'
+    else:
+        verdict = 'PROCEED'
+    print('%-3s %-13s %-9s %-14s %s' % (r['id'], r['channel'], r['claimed'], ask, verdict))
+PY
+# Write requests.csv: six requests that reached Northstar staff (made-up data)
+cat > requests.csv <<'CSV'
+id,channel,claimed,asks,verified_by,second_approver,looked_real
+R1,video call,CFO,new-payment,none,no,yes
+R2,voice message,CEO,gift-cards,none,no,yes
+R3,phone,Kestrel,payment-change,callback-given,no,yes
+R4,phone,jdoe (IT),mfa-reset,callback-on-file,no,no
+R5,video call,CFO,new-payment,callback-on-file,yes,yes
+R6,phone,Dana,meeting,none,no,yes
+CSV
+```
+
+How the script works:
+
+- `csv.DictReader` reads the file's first line as column names and returns each later row as a dictionary, so `r['asks']` is that row's kind of request.
+- `NEEDS` maps each kind of request to the set of checks that count for it. An empty set, as for gift cards, means no check makes the request acceptable. `SECOND` lists the kinds that also need a second approver.
+- `NEEDS[ask] - {'none'}` removes "no check" from the set before the script names what to do, and `sorted` and `' or '.join` turn what's left into readable text.
+- The `if` and `elif` tests run in order and the first one that matches decides: an unknown kind of request, a never-allowed one, a missing or wrong check, a missing second approver, and only then `PROCEED`.
+
+Now run it:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m12lab/phishing
+# Decide each request in requests.csv
+python3 callcheck.py requests.csv
+```
+
+```text
+R1  video call    CFO       new-payment    HOLD: verify by callback-on-file
+R2  voice message CEO       gift-cards     REFUSE: never allowed, report it
+R3  phone         Kestrel   payment-change HOLD: verify by callback-on-file
+R4  phone         jdoe (IT) mfa-reset      PROCEED
+R5  video call    CFO       new-payment    PROCEED
+R6  phone         Dana      meeting        PROCEED
+```
+
+Read it row by row:
+
+- **R1** looked and sounded like the CFO on video, the Arup pattern, and nobody checked. It's held: a new payment needs a call-back on the number on file.
+- **R2** asks for gift cards, which Northstar never buys on anyone's word. No check fixes that, so the verdict is refuse and report.
+- **R3** was checked, but by calling the number the caller gave (`callback-given`). That number reaches the attacker, so the check doesn't count.
+- **R4** sounded wrong (`looked_real` is `no`), yet it goes ahead: the help desk called jdoe back on the number in the directory, and he really had asked for the reset.
+- **R5** is R1 done properly: called back on the number on file and approved by a second person.
+- **R6** asks for a meeting, a low-risk request that needs no check.
+
+R1 and R4 are the lesson in two lines: the request that looked perfect is held, and the one that sounded wrong goes ahead. The check decides, never the face or the voice. A real organization keeps rules like these in its payment and help desk procedures rather than in a script, but writing them down this precisely shows where they have gaps.
+
 ### Controls that make social engineering fail
 
 Put the pieces together and the defenses fall into four groups:
 
-- **Process controls that a message can't skip:** out-of-band verification for payments and bank-detail changes, two-person approval for large transfers, and identity checks before any password or MFA reset. These are the controls that stopped Reports 1 and 3.
+- **Process controls that a message can't skip:** out-of-band verification for payments and bank-detail changes, two-person approval for large transfers, and identity checks before any password or MFA reset. These are the controls that stopped Reports 1 and 3. Call-backs on numbers already on file and code words carry the same idea to calls and video, where a face or a voice can be generated.
 - **Authentication that doesn't leak:** phishing-resistant MFA such as passkeys or security keys, so a copied login page captures nothing reusable.
 - **Technical filtering:** email and web filtering, lookalike-domain alerts, and labels on external mail. They reduce volume; they don't reach zero. Email authentication belongs here too. DMARC is a standard that lets a domain's owner publish a policy telling receiving servers what to do with mail whose `From:` domain fails authentication checks; with the policy `p=reject`, servers that check it refuse mail that fakes that exact domain. DMARC doesn't stop a lookalike domain, which can pass the checks for its own name, or mail sent from a real but compromised mailbox, a common route for BEC. Module 25 covers SPF, DKIM and DMARC in depth.
 - **People who report:** a one-click "report phishing" button and a team that responds quickly and without blame. One early report lets the team block a link for everyone. Training works best when it teaches people what to do, not just what to fear.
@@ -255,7 +369,7 @@ Put the pieces together and the defenses fall into four groups:
 
 ## Common mistakes
 
-**Treating the displayed sender as proof.** The name and address in the `From:` line are typed by the sender. A real address can also be compromised, as in BEC. Verify the request, not the envelope.
+**Treating the displayed sender as proof.** The name and address in the `From:` line are typed by the sender. A real address can also be compromised, as in BEC. A familiar face or voice on a call proves no more: either can be generated. Verify the request, not the envelope.
 
 **Relying on training alone.** Training lowers the click rate; it never reaches zero, and the people who click are often the busiest and most helpful. Pair awareness with process controls and phishing-resistant MFA, so one click isn't a breach.
 
@@ -267,7 +381,7 @@ Put the pieces together and the defenses fall into four groups:
 
 ## Try it
 
-This exercise takes about 40 minutes. Every part runs as an ordinary user and needs only Python 3. Stand in `~/m12lab/phishing`. Parts 1 to 6 use `lookalike.py` from the worked example. If the folder or the script is missing (for example in a fresh terminal on the lab guest), re-run the worked example's first block: it recreates `lookalike.py` and `domains.txt`. If `python3 lookalike.py lab.test < domains.txt` doesn't print seven lines, fix that before you start.
+This exercise takes about 50 minutes. Every part runs as an ordinary user and needs only Python 3. Stand in `~/m12lab/phishing`. Parts 1 to 6 use `lookalike.py` from the lookalike-domain worked example, and Part 8 uses `callcheck.py` from the deepfake worked example. If the folder or the script is missing (for example in a fresh terminal on the lab guest), re-run the worked example's first block: it recreates `lookalike.py` and `domains.txt`. If `python3 lookalike.py lab.test < domains.txt` doesn't print seven lines, fix that before you start.
 
 **Part 1: Names the skeleton doesn't fix**
 
@@ -425,6 +539,32 @@ labtest.example        labtest.example        SUSPICIOUS (contains the brand)
 - **Expected:** a type, two or three levers and at least one process or authentication control.
 - **If it differs:** compare with answer 7, and check your control works even if the caller is convincing.
 
+**Part 8: Two more requests**
+
+- **Purpose:** apply the policy to requests that look checked but aren't checked enough.
+- **Do:** this uses `callcheck.py` and `requests.csv` from the worked example in the deepfake section.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m12lab/phishing
+# Copy the header line of requests.csv into more.csv
+head -n 1 requests.csv > more.csv
+# Add two new requests to more.csv (made-up data)
+printf 'R7,phone,Kestrel,payment-change,code-word,yes,yes\nR8,text,CFO,new-payment,callback-on-file,no,no\n' >> more.csv
+# Decide the two new requests
+python3 callcheck.py more.csv
+```
+
+```text
+R7  phone         Kestrel   payment-change HOLD: verify by callback-on-file
+R8  text          CFO       new-payment    HOLD: verified, now needs a second approver
+```
+
+- **Expected:** two lines. Explain why each request is held, even though R7's caller said the right code word and R8 was called back on the number on file.
+- **If it differs:** `No such file or directory` means `callcheck.py` or `requests.csv` is missing: re-run the first block of the deepfake worked example. A `KeyError` means a row is missing a column; compare `more.csv` with `requests.csv` using `cat`.
+
 ## Summary
 
 - Social engineering manipulates people through authority, urgency, familiarity, fear or helpfulness, and it starts a large share of attacks.
@@ -433,6 +573,7 @@ labtest.example        labtest.example        SUSPICIOUS (contains the brand)
 - Lookalike domains swap characters or add the brand as a label; punycode (`xn--`) can hide letters from other alphabets. Read domains from the right.
 - The strongest defenses are process steps a message can't skip, such as out-of-band verification and second approvals, plus phishing-resistant MFA.
 - Filtering reduces volume and fast, blame-free reporting limits damage; neither reaches zero alone.
+- Deepfake video and cloned voices make a request look and sound right, and people spot them unreliably; call-backs on numbers on file, code words and payment-change rules decide instead.
 
 ### Key terms
 
@@ -448,6 +589,9 @@ labtest.example        labtest.example        SUSPICIOUS (contains the brand)
 - **Punycode:** The ASCII encoding used to store non-ASCII domain labels in DNS host names; encoded labels start with `xn--`.
 - **Homograph attack:** Using letters from another alphabet that look identical to the expected ones.
 - **Out-of-band verification:** Confirming a request through a separate, already-trusted channel the requester doesn't control.
+- **Deepfake:** Audio, video or an image made or changed with machine learning so that it shows a real person saying or doing something they never did.
+- **Voice cloning:** Training a model on recordings of one person's voice so that it can speak any text in that voice.
+- **Code word:** A word or phrase agreed in advance over a trusted channel, which a caller must say before a request is acted on.
 
 ## Check your answers
 
@@ -464,10 +608,11 @@ labtest.example        labtest.example        SUSPICIOUS (contains the brand)
 5. The verdict is `SUSPICIOUS (non-ASCII letters)`, and the second command prints `CYRILLIC SMALL LETTER IE`. After ` LETTER `, the first word is `IE`, two letters, so the shortcut keeps the Cyrillic letter; the skeleton `h` + Cyrillic e + `lp.test` doesn't equal `help.test`, and the next rule, non-ASCII letters, fires instead. The name is still flagged, but not as an imitation of `help.test`. A real tool uses the UTS #39 confusables data, which maps Cyrillic e to Latin e by shape.
 6. `lab.test` is `trusted`: allow it (DMARC on `lab.test` is what stops outsiders faking it exactly). `xn--lb-7kc.test` is `LOOKALIKE`: block it at the mail gateway, search the mail logs for every message from that domain and who received it, warn or pull those messages, and for anyone who clicked or entered a password, reset it and end their sessions. `lab.test.billing.example` is `SUSPICIOUS (contains the brand)`; its registered domain is `billing.example`, which Northstar doesn't own, so treat it the same way: block, then search and notify. `labtest.example` is also flagged for the brand; it's a different registered domain, so investigate first: if Northstar didn't register it, block it and add it to domain monitoring. `kestrel-labservices.example` is a false positive: the naive brand rule flagged `lab` inside the real vendor's domain. Don't block a vendor on file; record an exception for that domain, and keep the process control, because a real vendor mailbox can still be compromised (Report 1), so any change of bank details is still confirmed by phone.
 7. **Vishing with a pretext**, using authority (a real vendor's name), helpfulness and urgency. The code may be an MFA code or a password-reset code, so reading it out hands over an account. Controls: a rule that nobody ever reads a code to anyone, vendor support that only happens through a ticket Northstar opened, and phishing-resistant MFA that has no code to read.
+8. R7 is held with `HOLD: verify by callback-on-file`: for a change of payment details only a call-back on the number on file counts. A code word can be overheard, phished or known to too many people, so Northstar's policy doesn't accept it where money moves. R8 was verified the right way, but a new payment also needs a second approver, so it's held with `HOLD: verified, now needs a second approver`. Neither verdict depends on how real the request seemed: R7's `looked_real` is `yes`, R8's is `no`, and the script reads neither.
 
 ## Sources and further reading
 
-Sources and facts checked as of November 5, 2026.
+Sources and facts checked as of November 5, 2026. The sources of the deepfake section were checked on December 8, 2026.
 
 - FBI Internet Crime Complaint Center, [2025 Internet Crime Report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf) (released April 2026): 1,008,597 complaints, about $20.9 billion in losses, phishing/spoofing as the most-reported type, business email compromise losses of about $3.05 billion. Figures, including 191,561 phishing/spoofing complaints and BEC losses of $3,046,598,558, checked against the PDF on November 5, 2026.
 - The Guardian, [report on the Arup deepfake scam](https://www.theguardian.com/technology/article/2024/may/17/uk-engineering-arup-deepfake-scam-hong-kong-ai-video) (May 17, 2024), a report on the video-call deepfake (the page couldn't be opened for checking on November 19, 2026). South China Morning Post, [report confirming Arup as the victim](https://www.scmp.com/news/hong-kong/law-and-crime/article/3263151/uk-multinational-arup-confirmed-victim-hk200-million-deepfake-scam-used-digital-version-cfo-dupe) (May 17, 2024): "HK$200 million (US$25.6 million)", 15 transfers to five bank accounts, a digitally recreated chief financial officer on the call, and Arup's statement that "none of our internal systems were compromised", checked November 19, 2026. CNN's May 16, 2024 report couldn't be loaded for checking.
@@ -481,4 +626,10 @@ Sources and facts checked as of November 5, 2026.
 - [Public Suffix List](https://publicsuffix.org/): what a public suffix is (examples `com`, `co.uk`), used by real tools to find the registered domain.
 - Python 3.12 documentation, [codecs: encodings.idna](https://docs.python.org/3.12/library/codecs.html#module-encodings.idna): the built-in codec implements RFC 3490 (IDNA 2003); the docs point to the third-party `idna` package for IDNA 2008.
 - Chromium, [IDN in Google Chrome](https://chromium.googlesource.com/chromium/src/+/main/docs/idn.md): a label that fails the script-mixing check, such as Latin mixed with Cyrillic, is shown in punycode.
+- FBI Internet Crime Complaint Center, [Criminals Use Generative Artificial Intelligence to Facilitate Financial Fraud (I-120324-PSA)](https://www.ic3.gov/PSA/2024/PSA241203) (December 3, 2024): AI-generated audio of a loved one in a crisis and of bank customers, video for real-time chats with fake executives or police, and the advice to agree a secret word or phrase with family and to hang up and call a number you look up yourself.
+- FBI Internet Crime Complaint Center, [public service announcement I-051525-PSA](https://www.ic3.gov/PSA/2025/PSA250515) (May 15, 2025): text and AI-generated voice messages impersonating senior US officials since April 2025, sent to build rapport before getting into personal accounts; verify the caller independently and agree a secret word or phrase with family.
+- FBI Internet Crime Complaint Center, [public service announcement I-062822-PSA](https://www.ic3.gov/PSA/2022/PSA220628) (June 28, 2022): voice spoofing, and possibly voice deepfakes, in online interviews for remote jobs, with lip movement that didn't fully match the audio.
+- FinCEN, [Alert on Fraud Schemes Involving Deepfake Media Targeting Financial Institutions (FIN-2024-Alert004)](https://fincen.gov/system/files/shared/FinCEN-Alert-DeepFakes-Alert508FINAL.pdf) (November 13, 2024): generated media used to impersonate an executive or trusted employee and direct payments; red flags such as claimed glitches or a switch of communication method during a live check.
+- NSA, FBI and CISA, [Contextualizing Deepfake Threats to Organizations](https://media.defense.gov/2023/Sep/12/2003298925/-1/-1/0/CSI-DEEPFAKE-THREATS.PDF) (September 2023): fully and partially synthetic media made with machine learning, the two May 2023 attempts to impersonate executives over WhatsApp and Teams, real-time verification for financial transactions, and planned and rehearsed responses.
+- Kimberly T. Mai, Sergi Bray, Toby Davies and Lewis D. Griffin, [Warning: Humans cannot reliably detect speech deepfakes](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0285333), PLOS ONE (August 2, 2023): 529 participants, English and Mandarin clips, generated speech identified 73% of the time when judging one clip at a time, a small gain after five examples, and the conclusion that improving human detection is unrealistic.
 - Further reading: [FIDO Alliance, passkeys](https://fidoalliance.org/passkeys/), for why origin-bound credentials resist phishing.

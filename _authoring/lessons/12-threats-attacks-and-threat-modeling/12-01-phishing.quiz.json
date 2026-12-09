@@ -49,6 +49,28 @@
         ],
         "answer": 0,
         "explanation": "The mail really came from the supplier's account, so only an out-of-band check reaches the real supplier."
+      },
+      {
+        "type": "choice",
+        "prompt": "A caller on a video call looks and sounds exactly like Northstar's CFO and asks for an urgent new payment. What should decide whether it goes ahead?",
+        "options": [
+          "How closely the face and voice match recordings of the CFO",
+          "A call-back on the number on file and a second approver",
+          "Whether the video has lag or blurred hands",
+          "Whether the caller knows recent company news"
+        ],
+        "answer": 1,
+        "explanation": "In a 2023 study listeners caught only 73% of generated voices; the check, not the face or voice, decides."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is a word or phrase agreed in advance, which a caller must say before a request is acted on, called?",
+        "accepted": [
+          "code word",
+          "a code word",
+          "secret word"
+        ],
+        "explanation": "The FBI recommends one for families; at work it suits low-risk checks only."
       }
     ]
   },
@@ -302,6 +324,32 @@
         "prompt": "Name the levers the caller uses.",
         "expected": "Authority (a real vendor's name), helpfulness and urgency.",
         "explanation": "Not scored. Compare with answer 7."
+      }
+    ],
+    "Part 8: Two more requests": [
+      {
+        "type": "choice",
+        "prompt": "Why is R7 held although the caller said the code word?",
+        "options": [
+          "Payment changes need a call-back to the number on file",
+          "The code word was typed in lower case",
+          "Kestrel is not in Northstar's vendor record",
+          "Phone requests are always refused"
+        ],
+        "answer": 0,
+        "explanation": "For money, only a call-back on the number on file counts; a code word can leak."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does R8 still need before it can proceed?",
+        "options": [
+          "A second approver",
+          "A code word from the CFO",
+          "A call-back to the number it gave",
+          "Nothing, it can proceed"
+        ],
+        "answer": 0,
+        "explanation": "It was verified by a call-back on file, but a new payment also needs a second approver."
       }
     ]
   }

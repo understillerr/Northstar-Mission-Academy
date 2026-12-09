@@ -1,6 +1,6 @@
 # Lesson 15.5: Testing detections with adversary emulation
 
-Module 15: Detection engineering · about 100 minutes · status: published · facts checked 2026-11-05
+Module 15: Detection engineering · about 125 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -24,6 +24,7 @@ This lesson builds on these:
 - Read an Atomic Red Team test definition and plan a safe run in an isolated lab, including prerequisites and cleanup.
 - Map detections to ATT&CK techniques and measure coverage per tactic.
 - Tell coverage apart from validated detection, and choose gaps to work on.
+- Plan a scenario-based purple team exercise, track its results per test case, and compare two rounds of ATT&CK Navigator layers to find improvements and regressions.
 
 ## Atomic Red Team in an isolated lab
 
@@ -158,6 +159,29 @@ Invoke-AtomicTest T1053.005 -TestNames "Scheduled task Local" -Cleanup
 ```
 
 They were run on November 22, 2026 in an isolated Windows 11 lab VM, as an ordinary domain user in Windows PowerShell 5.1. `Install-Module` asked twice before installing: once to install the NuGet provider (answer Y) and once whether to trust the PSGallery repository (answer A for these two modules). It installed Invoke-AtomicRedTeam 2.3.0 and powershell-yaml 0.4.12. The first line matters: without it, `Invoke-AtomicTest` failed because the module could not be loaded. Every scope's policy was Undefined, and Microsoft's about_Execution_Policies says the effective policy is then Restricted on Windows clients, which blocks script modules. `-ShowDetailsBrief` listed 14 tests and `-CheckPrereqs` printed "Prerequisites met". Test 2 printed `SUCCESS: The scheduled task "spawn" has successfully been created.` and exit code 0, and after the cleanup `schtasks /query /tn spawn` reported that the task could not be found. Microsoft Defender also reacted to the downloaded atomics folder, as the project warns. These commands download code from the internet, so run them only in an isolated, snapshotted Windows guest. Read `install-atomicsfolder.ps1` before the line that runs it; the project's all-in-one alternative (`install-atomicredteam.ps1` piped into `IEX`) runs a remote script without that pause. After the run, check the SIEM: did "New scheduled task created with schtasks.exe" fire, how long after, and with which fields? Then repeat with test 4, which uses the `Register-ScheduledTask` PowerShell cmdlet instead of `schtasks.exe`. A rule that watches only for `schtasks.exe` process creation will miss test 4 entirely, which is why Northstar's detection is marked only partly validated in the next section.
+
+### Purple teaming by scenario
+
+One atomic test answers one question about one rule. Real intruders chain many techniques, and a SOC also needs to know whether its people and processes work, not only its rules. A scenario-based purple team exercise tests the chain. The method below follows SCYTHE's open Purple Team Exercise Framework (PTEF, version 4), a common starting point:
+
+1. **Pick the adversary.** Cyber threat intelligence (CTI) picks a group, or a kind of attack, that actually targets organizations like yours, and pulls its behavior out of reports at the procedure level: not just "scheduled task" but which command, run how.
+2. **Write the emulation plan.** An **emulation plan** is the ordered list of procedures to run, each mapped to ATT&CK, with its setup, exact commands and cleanup. MITRE's Center for Threat-Informed Defense publishes free ones: full plans that follow one group from initial access to exfiltration (FIN6 and APT29 among them), and micro plans for one compound behavior, such as a web shell. Atomic tests are the building blocks of many plans.
+3. **Prepare.** The defenders record a baseline for each technique in the plan: no telemetry, telemetry only, a rule, or a validated rule. They check that the logs the plan needs actually arrive.
+4. **Run it in the open, one procedure at a time.** For each procedure, CTI explains why the adversary does it, and everyone says what they expect to see (a short tabletop discussion of the expected controls). The red side runs it while sharing its screen and announces the host, the account and the exact time. The blue side follows its normal process to find it while the coordinator times them. If a quick fix is possible, detection engineering makes it and the red side runs the procedure again.
+5. **Record and follow up.** Each procedure gets an outcome and, if it was missed, a gap type, then a fix with an owner and a date.
+
+PTEF grades each procedure from 0 to 5 instead of pass or fail: 0 no visibility, 1 telemetry available, 2 a hunt can find it, 3 an alert fires, 4 the alert is triaged correctly and escalated in time, 5 the full response happens. A miss is classified by its cause: a visibility gap (the data isn't collected), a detection logic gap (the data is there but no rule uses it), an alert suppression gap (a rule exists but was tuned out or disabled), a process gap (the alert fired and nobody acted) or a timeliness gap (found, but too late). The cause decides who fixes it: a visibility gap goes to whoever onboards log sources and a process gap to the SOC lead, not to the detection engineer.
+
+### Caldera, read from its documentation
+
+MITRE's Caldera, introduced above as the other free emulation tool, automates step 4. This lesson read its documentation and one of its ability files; Caldera itself wasn't installed or run. The documentation describes these parts:
+
+- **Agents** are programs on the lab machines that connect back to the Caldera server at intervals to get instructions. Each one checks in on a sleep timer, runs what the server sends and returns the results. The default agent, Sandcat, can talk to the server over HTTP, DNS tunneling or a GitHub gist.
+- **Abilities** each implement one ATT&CK technique as a YAML entry: the tactic, the technique ID and, for each platform, an executor (`sh`, `psh` for PowerShell or `cmd`) with its command and an optional cleanup. A parser can turn an ability's output into facts, pieces of information about a host such as a user name, which later abilities fill into their own commands. Stockpile, the plugin that holds Caldera's built-in abilities, includes "Domain Account Discovery": it runs `net user /domain` through cmd and maps to T1087.002.
+- **Adversaries** are ordered lists of abilities: the profile Caldera emulates.
+- **Operations** run an adversary against a group of agents. A planner sets the order; the default, atomic, sends one ability at a time in the adversary's order. An operation can run by itself or in manual mode, where the operator approves each command, and it waits a random 2 to 8 seconds between abilities by default. Its results download as a JSON report, which becomes the red side's record in the tracking table.
+
+Put an ability next to an atomic test and you'll see the same idea: a technique ID, an executor, a command and a cleanup. The difference is delivery. An agent that checks in on a timer and runs whatever commands a server sends is a command-and-control (C2) agent, and Caldera is a C2 framework built for testing. That's why this course reads it instead of running it, and why Module 22's red team lesson teaches the beacon timing, network fingerprints and named pipes that give such agents away. If you use Caldera at work, run it only in an isolated lab or under a written test plan, and tell the SOC which hosts carry agents, or their check-ins will look exactly like the intrusion they imitate. A purple team that wants to know whether domain discovery from a workstation is seen would build an operation from abilities like Domain Account Discovery; in Northstar's terms, that's the discovery candidate in Try it part 5.
 
 ### Check your understanding
 
@@ -303,6 +327,175 @@ T1098  Account Manipulation                          New MFA device, then sign-i
 
 Two of 22 persistence techniques are covered, and the detail shows how thin even that is. Scheduled Task/Job is only partly validated, as the atomic tests showed. Account Manipulation has one proven rule (admin group changes) and one never tested (new MFA device). Twenty persistence techniques have nothing. A reasonable next step isn't to write twenty rules; it's to pick the two or three persistence techniques that the threats Northstar worries about actually use, check that the logs can show them (Lesson 14.1), write the rules, and prove them with atomic tests.
 
+### Tracking results over time
+
+A coverage table is a snapshot. A purple team program needs history: which procedures ran, when, what each defensive tool did, and whether a rule that once fired still does. Teams start with a spreadsheet and often move to a tracker such as VECTR, a free purple team tracking platform from Security Risk Advisors. VECTR groups test cases (one procedure, run once) into campaigns, and records an outcome for each defensive tool on each test case. Its outcome values, in priority order, are Blocked, Alerted, Logged, None, N/A and TBD (to be determined: not run yet). A test case's overall outcome is the highest-priority outcome any tool achieved, so if the EDR only logged the action but the SIEM alerted, the test case counts as Alerted.
+
+For the picture, teams export each round as an ATT&CK Navigator layer. A **Navigator layer** is a JSON file in MITRE's published layer format (version 4.5) that gives techniques scores, colors and comments; the Navigator draws it as a colored matrix. A layer needs a `name`, a `domain` (`enterprise-attack`) and a `versions` object, and lists `techniques`, each with a `techniqueID` and, optionally, a `score` and a `comment`; a `gradient` turns scores into colors. PTEF suggests keeping four kinds of layer: the baseline before an exercise, the adversary's techniques from CTI, the exercise results, and the coverage after the fixes. The Navigator can also build a new layer from loaded ones with a score expression, so `b-a` shows what changed between two rounds. Keep the layers in version control next to the detection rules.
+
+Comparing rounds catches the most important event in a purple team program: a **detection regression**, a technique that was detected in an earlier round and isn't anymore. Rules break quietly. A log source stops forwarding, a field is renamed, an exception grows too wide, a product update changes an event. Only re-running proven tests finds the break before an intruder does.
+
+### Worked example: two rounds and a diff
+
+Northstar ran two purple team rounds, in September and December. Each row of the tracking file is one test case in one round, with the outcome from each of two tools, the EDR and the SIEM. The data is made up for this lesson from this lesson's atomic tests and Northstar's detections; the outputs were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in December 2026. This block writes `rounds.csv` and `track.py`, which prints one round, works out each test case's overall outcome and writes that round's layer, then tracks round 1:
+
+**Linux**
+
+```bash
+# Make the lab folder if it isn't there yet, and move into it
+mkdir -p ~/m15lab/emulation && cd ~/m15lab/emulation
+# Write rounds.csv: two purple team rounds, one row per test case, with each defense tool's outcome (made-up data)
+cat > rounds.csv <<'CSV'
+round,date,case,technique,procedure,edr,siem
+1,2026-09-15,TC1,T1053.005,Atomic T1053.005 test 2 (schtasks),Logged,Alerted
+1,2026-09-15,TC2,T1053.005,Atomic T1053.005 test 4 (cmdlet),Logged,None
+1,2026-09-15,TC3,T1059.001,Office app starts encoded PowerShell,Logged,Alerted
+1,2026-09-15,TC4,T1087.002,net user /domain on a workstation,Logged,None
+1,2026-09-15,TC5,T1490,Shadow copy deletion,Blocked,Alerted
+1,2026-09-15,TC6,T1021.001,RDP logon not from the jump host,TBD,TBD
+2,2026-12-01,TC1,T1053.005,Atomic T1053.005 test 2 (schtasks),Logged,Alerted
+2,2026-12-01,TC2,T1053.005,Atomic T1053.005 test 4 (cmdlet),Logged,Alerted
+2,2026-12-01,TC3,T1059.001,Office app starts encoded PowerShell,Logged,None
+2,2026-12-01,TC4,T1087.002,net user /domain on a workstation,Logged,None
+2,2026-12-01,TC5,T1490,Shadow copy deletion,Blocked,Alerted
+2,2026-12-01,TC6,T1021.001,RDP logon not from the jump host,None,Alerted
+CSV
+# Write track.py: prints one round's test cases with their overall outcome and writes that round's Navigator layer
+cat > track.py <<'PY'
+#!/usr/bin/env python3
+"""Track a purple team round in the style of VECTR and write an ATT&CK Navigator layer (teaching tool).
+Usage: python3 track.py rounds.csv ROUND"""
+import csv, json, sys
+
+ORDER = ['Blocked', 'Alerted', 'Logged', 'None', 'TBD']   # VECTR's priority: the best tool outcome wins
+SCORE = {'Blocked': 3, 'Alerted': 2, 'Logged': 1, 'None': 0}  # teaching scale for the layer; TBD stays unscored
+
+rnd = sys.argv[2]
+rows = [r for r in csv.DictReader(open(sys.argv[1])) if r['round'] == rnd]
+print('%-4s %-10s %-36s %-8s %-8s %s' % ('case', 'technique', 'procedure', 'edr', 'siem', 'outcome'))
+worst, cases, tally = {}, {}, {}
+for r in rows:
+    outcome = min((r['edr'], r['siem']), key=ORDER.index)
+    tally[outcome] = tally.get(outcome, 0) + 1
+    print('%-4s %-10s %-36s %-8s %-8s %s' % (r['case'], r['technique'], r['procedure'][:36], r['edr'], r['siem'], outcome))
+    if outcome in SCORE:                       # a technique scores its WEAKEST tested procedure
+        t = r['technique']
+        worst[t] = min(worst.get(t, 3), SCORE[outcome])
+        cases.setdefault(t, []).append(r['case'] + ' ' + outcome)
+print('round %s: %d test cases;' % (rnd, len(rows)), ', '.join('%s %d' % (o, tally[o]) for o in ORDER if o in tally))
+layer = {'name': 'Northstar purple team round ' + rnd,
+         'versions': {'attack': '20', 'navigator': '5.3.2', 'layer': '4.5'},
+         'domain': 'enterprise-attack',
+         'description': 'Score = weakest outcome among the technique\'s test cases (made-up data)',
+         'techniques': [{'techniqueID': t, 'score': s, 'comment': '; '.join(cases[t])} for t, s in sorted(worst.items())],
+         'gradient': {'colors': ['#ff6666', '#ffe766', '#8ec843'], 'minValue': 0, 'maxValue': 3}}
+json.dump(layer, open('layer-r%s.json' % rnd, 'w'), indent=1)
+print('wrote layer-r%s.json with %d techniques' % (rnd, len(worst)))
+PY
+# Track round 1
+python3 track.py rounds.csv 1
+```
+
+```text
+case technique  procedure                            edr      siem     outcome
+TC1  T1053.005  Atomic T1053.005 test 2 (schtasks)   Logged   Alerted  Alerted
+TC2  T1053.005  Atomic T1053.005 test 4 (cmdlet)     Logged   None     Logged
+TC3  T1059.001  Office app starts encoded PowerShell Logged   Alerted  Alerted
+TC4  T1087.002  net user /domain on a workstation    Logged   None     Logged
+TC5  T1490      Shadow copy deletion                 Blocked  Alerted  Blocked
+TC6  T1021.001  RDP logon not from the jump host     TBD      TBD      TBD
+round 1: 6 test cases; Blocked 1, Alerted 2, Logged 2, TBD 1
+wrote layer-r1.json with 4 techniques
+```
+
+How it works:
+
+- `min((r['edr'], r['siem']), key=ORDER.index)` picks whichever tool outcome comes first in `ORDER`, VECTR's priority: Blocked beats Alerted, which beats Logged. TC5 was blocked by the EDR and alerted in the SIEM, so it counts as Blocked.
+- `SCORE` turns outcomes into numbers from 0 to 3 for the layer. That scale is this lesson's teaching choice, not a standard; PTEF's 0 to 5 grade says more, but needs a person's judgment of the triage and response. TBD isn't in `SCORE`, so a test case not yet run leaves its technique unscored instead of scoring it 0. That's why round 1 has six test cases but only four techniques in its layer.
+- Each technique gets the score of its weakest test case (`worst[t] = min(...)`). T1053.005 has two test cases in round 1, Alerted and Logged, so it scores 1. Scoring the best case instead would hide the cmdlet path, the mistake the coverage section warned about.
+- `json.dump(layer, ..., indent=1)` writes the layer file. Its `versions` object names the ATT&CK version, the Navigator version and the layer format it was written for. In the ATT&CK Navigator website, open a new tab, choose "Open Existing Layer" and then "Upload from local" to see it as a colored matrix.
+
+Track round 2:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m15lab/emulation
+# Track round 2
+python3 track.py rounds.csv 2
+```
+
+```text
+case technique  procedure                            edr      siem     outcome
+TC1  T1053.005  Atomic T1053.005 test 2 (schtasks)   Logged   Alerted  Alerted
+TC2  T1053.005  Atomic T1053.005 test 4 (cmdlet)     Logged   Alerted  Alerted
+TC3  T1059.001  Office app starts encoded PowerShell Logged   None     Logged
+TC4  T1087.002  net user /domain on a workstation    Logged   None     Logged
+TC5  T1490      Shadow copy deletion                 Blocked  Alerted  Blocked
+TC6  T1021.001  RDP logon not from the jump host     None     Alerted  Alerted
+round 2: 6 test cases; Blocked 1, Alerted 3, Logged 2
+wrote layer-r2.json with 5 techniques
+```
+
+Round 2 has more alerts than round 1 and nothing left untested. A short report would stop there. Now compare the two layers technique by technique; `layerdiff.py` prints each technique's old score, its new one and what changed:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m15lab/emulation
+# Write layerdiff.py: compares the scores in two Navigator layers, technique by technique
+cat > layerdiff.py <<'PY'
+#!/usr/bin/env python3
+"""Compare two ATT&CK Navigator layers technique by technique (teaching tool).
+Usage: python3 layerdiff.py OLD.json NEW.json"""
+import json, sys
+
+def scores(path):
+    return {t['techniqueID']: t.get('score') for t in json.load(open(path))['techniques']}
+
+old, new = scores(sys.argv[1]), scores(sys.argv[2])
+for tid in sorted(set(old) | set(new)):
+    a, b = old.get(tid), new.get(tid)
+    if a is None:
+        change = 'new'
+    elif b is None:
+        change = 'dropped'
+    else:
+        change = 'improved' if b > a else 'REGRESSED' if b < a else 'same'
+    print('%-10s %2s -> %-2s %s' % (tid, '-' if a is None else a, '-' if b is None else b, change))
+PY
+# Compare round 1 with round 2
+python3 layerdiff.py layer-r1.json layer-r2.json
+```
+
+```text
+T1021.001   - -> 2  new
+T1053.005   1 -> 2  improved
+T1059.001   2 -> 1  REGRESSED
+T1087.002   1 -> 1  same
+T1490       3 -> 3  same
+```
+
+Read the diff:
+
+- **T1053.005 improved** from 1 to 2: the cmdlet test (TC2) now alerts, the fix from Try it part 3.
+- **T1059.001 regressed** from 2 to 1: the encoded PowerShell rule alerted in September and didn't in December, although the EDR still logged the action. Something changed in between. In a real program that's a ticket for the detection engineer, with the dates to search between.
+- **T1021.001 is new:** the RDP rule from Try it part 5 alerted in its first test.
+- **T1087.002 stayed at 1:** `net user /domain` is logged and nothing alerts, a known gap waiting for an allowlist of the admins and scripts that run it.
+- **T1490 stayed at 3,** blocked both times.
+
+The round 2 summary line hides the regression; the diff shows it.
+
+### Building a purple team function
+
+PTEF describes three stages. Most organizations start with single purple team exercises, planned and run as events. Next comes an operationalized purple team: a virtual team of CTI, red and blue people who act whenever new intelligence arrives, run the new procedure in a small exercise and record it. Some organizations go on to hire dedicated purple team staff to coordinate exercises or run breach and attack simulation tools.
+
+The roles exist even when one person holds several: a sponsor who backs the work and receives the results; an exercise coordinator who plans, times and takes notes; CTI, who choose and describe the adversary; the red side, who run the procedures; and the blue side, the SOC, hunt and incident response people, who find and respond. At Northstar's two-person scale, one analyst might write the plan from a CTI report and run the atomic tests while the other watches the SIEM as on any shift.
+
+A workable rhythm, adapted from PTEF's suggested cadence: re-run every proven test case on a schedule (PTEF suggests weekly, scripted or automated), so regressions surface within days; run a small exercise of five to ten new or changed procedures each month; and run a full scenario exercise each quarter, reported to the sponsor with the before and after layers. Report the detection rate (test cases alerted or blocked, out of those run), the average grade, the time from execution to detection, the gaps by type, the regressions found and what was fixed since last time. The trend across rounds matters more than any one number.
+
 ### Check your understanding
 
 4. Northstar's map shows Scheduled Task/Job as covered. Give two reasons that doesn't mean a scheduled-task persistence would be caught.
@@ -315,7 +508,7 @@ Two of 22 persistence techniques are covered, and the detail shows how thin even
 
 **Skipping the cleanup and the revert.** A forgotten test task or registry change becomes a mystery for the next person, or a real weakness.
 
-**Counting a mapping as protection.** A technique ID on a rule is a claim. Only an emulation run that fires the rule turns it into evidence.
+**Counting a mapping as protection.** A technique ID on a rule is a claim. Only an emulation run that fires the rule turns it into evidence. Evidence ages, too: re-run proven tests on a schedule to catch regressions.
 
 **Testing one procedure and calling the technique covered.** Attackers have many ways to perform each technique. Test several variants, as the 14 scheduled-task tests show.
 
@@ -323,7 +516,7 @@ Two of 22 persistence techniques are covered, and the detail shows how thin even
 
 ## Try it
 
-This exercise takes about 40 minutes. Every part runs as your ordinary user in `~/m15lab/emulation` and reuses four files from the worked examples: `T1053.005.yaml`, `enterprise-attack.json`, `detections.json` and `coverage.py`. If any is missing (`ls ~/m15lab/emulation` shows what's there), run the worked-example blocks above again, in order. No part runs an atomic test, and none changes the original `detections.json`: changed versions go into new files.
+This exercise takes about 55 minutes. Every part runs as your ordinary user in `~/m15lab/emulation`. Parts 1 to 5 reuse four files from the worked examples, `T1053.005.yaml`, `enterprise-attack.json`, `detections.json` and `coverage.py`, and Part 6 reuses `rounds.csv`, `track.py`, `layerdiff.py` and `layer-r2.json` from the tracking worked example. If any is missing (`ls ~/m15lab/emulation` shows what's there), run the worked-example blocks above again, in order. No part runs an atomic test, and none changes the original `detections.json`: changed versions go into new files.
 
 **Part 1: Read one tactic's coverage**
 
@@ -549,12 +742,54 @@ Expected: lateral-movement and discovery each go from 0 to 1 in `covered`, and `
 
 If it differs: a `KeyError` means a technique ID in the plan was mistyped; compare it with the table above.
 
+**Part 6: Record a third round**
+
+Purpose: add a round, find what changed, and see what a layer leaves out.
+
+In round 3 Northstar re-ran only the two test cases it had fixed, TC3 and TC4, and tested the "New MFA device" rule for the first time as TC7. The block writes the round into a copy of the tracking file, tracks it and compares it with round 2:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m15lab/emulation
+# Copy rounds.csv to rounds3.csv
+cp rounds.csv rounds3.csv
+# Add round 3: TC3 and TC4 after their fixes, and a new test case TC7 (made-up data)
+printf '3,2026-12-15,TC3,T1059.001,Office app starts encoded PowerShell,Logged,Alerted\n3,2026-12-15,TC4,T1087.002,net user /domain on a workstation,Logged,Alerted\n3,2026-12-15,TC7,T1098.005,New MFA device then a new address,None,Alerted\n' >> rounds3.csv
+# Track round 3 from the new file
+python3 track.py rounds3.csv 3
+# Compare round 2 with round 3
+python3 layerdiff.py layer-r2.json layer-r3.json
+```
+
+```text
+case technique  procedure                            edr      siem     outcome
+TC3  T1059.001  Office app starts encoded PowerShell Logged   Alerted  Alerted
+TC4  T1087.002  net user /domain on a workstation    Logged   Alerted  Alerted
+TC7  T1098.005  New MFA device then a new address    None     Alerted  Alerted
+round 3: 3 test cases; Alerted 3
+wrote layer-r3.json with 3 techniques
+T1021.001   2 -> -  dropped
+T1053.005   2 -> -  dropped
+T1059.001   1 -> 2  improved
+T1087.002   1 -> 2  improved
+T1098.005   - -> 2  new
+T1490       3 -> -  dropped
+```
+
+Expected: three test cases, all Alerted, then six diff lines: two `improved`, one `new` and three `dropped`. Which rules got better, and why do T1021.001, T1053.005 and T1490 say `dropped`? What should a program do about it?
+
+If it differs: `No such file or directory` means `track.py`, `layerdiff.py` or `layer-r2.json` is missing: run the three blocks of the tracking worked example again, in order. A `ValueError` that names an outcome means it's misspelled; outcomes must be written exactly as in `ORDER`.
+
 ## Summary
 
 - Adversary emulation carries out attacker techniques safely and with permission, to test whether defenses detect them.
 - Atomic Red Team provides small atomic tests, one technique or procedure each, with setup and cleanup; Invoke-AtomicRedTeam runs them.
 - Run tests only in an isolated, snapshotted lab with the real detection stack on; read each test and its cleanup first; expect antivirus to react.
 - Purple teaming pairs running techniques with tuning detections until they fire.
+- Scenario-based purple teaming runs an emulation plan one procedure at a time in the open, grades each result and classifies each miss by its cause.
+- Track each test case per tool and per round, export each round as a Navigator layer and compare rounds to catch detection regressions. Caldera automates emulation, but it is itself a C2 framework.
 - Detection coverage maps detections to ATT&CK techniques per tactic. Coverage isn't proof: track validation, test several procedures per technique, and prioritize by threat and data rather than chasing percentages.
 
 ### Key terms
@@ -563,6 +798,9 @@ If it differs: a `KeyError` means a technique ID in the plan was mistyped; compa
 - **Atomic test:** A small, self-contained test that performs one ATT&CK technique or procedure on a test system, with setup and cleanup commands.
 - **Purple teaming:** Attackers' and defenders' skills working together on the same exercise, running techniques and tuning detections until they work.
 - **Detection coverage:** The set of attacker techniques an organization has at least one detection for, usually mapped to ATT&CK per tactic.
+- **Emulation plan:** The ordered list of procedures a purple team will run to emulate an adversary, each mapped to ATT&CK, with its setup, commands and cleanup.
+- **Navigator layer:** A JSON file in MITRE's layer format that gives ATT&CK techniques scores, colors and comments, drawn by the ATT&CK Navigator as a colored matrix.
+- **Detection regression:** A technique that an earlier test round detected and a later one no longer does.
 
 ## Check your answers
 
@@ -580,10 +818,11 @@ If it differs: a `KeyError` means a technique ID in the plan was mistyped; compa
 3. Part 3: `grep -c` printed `detections.json:1` and `detections-fixed.json:0`, and the real run changed three rows in the `validated` column: **execution, persistence and privilege-escalation each went from 1 to 2.** Every tactic that Scheduled Task belongs to gains a validated technique. The `covered` column doesn't change, because the technique was already covered; only the evidence improved.
 4. Part 4: **T1562.001 is revoked in v20.0** (replaced by T1685 when v19 split Defense Evasion), so `live` drops it and `techniques['T1562.001']` raises a `KeyError`. After the remap, T1685 appears under defense-impairment with the rule marked `[no]`. Every ATT&CK upgrade, each mapping has to be checked against the new data; in a detection-as-code pipeline ([Writing rules: Sigma and YARA](15-04_sigma-and-yara.md) (Lesson 15.4)) a test that fails when a rule names a technique that isn't live catches this before it reaches a report.
 5. Part 5: there's no single right answer, but a defensible choice is **the RDP rule and the MFA-device emulation run**. The RDP rule fills an empty tactic with low noise from logs Northstar already has, and CISA's red team moved laterally for months unseen. Proving the MFA rule turns an existing claim into evidence, which a new rule can't do. Defer domain account discovery until there's an allowlist of the scripts and admins that run it, or it will flood the queue, and defer the Defender rule until its log is forwarded (log source first, Lesson 14.1). Tell the SOC lead that shipping both new rules untested would raise `covered` without raising `validated`, as Part 5's table showed, so each new rule ships with an emulation run and a precision check.
+6. Part 6: the real run printed three Alerted test cases. **T1059.001 and T1087.002 improved from 1 to 2:** the encoded PowerShell rule fires again and the domain account rule now alerts. **T1098.005 is new at 2,** the MFA rule's first proof. The three `dropped` lines aren't losses: round 3 didn't run those test cases, and a layer shows only what its round tested. A program either carries each technique's last result forward with its date, or re-runs every proven test case every round. Otherwise a layer can make coverage look worse than it is, or, if nobody compares rounds, hide a real regression. That's why proven tests belong in a scheduled regression run.
 
 ## Sources and further reading
 
-Sources and facts checked as of November 5, 2026.
+Sources and facts checked as of November 5, 2026. The sources of the purple teaming sections were checked on December 8, 2026.
 
 - CISA, [CISA Red Team Shares Key Findings to Improve Monitoring and Hardening of Networks (AA23-059A)](https://www.cisa.gov/sites/default/files/2023-03/aa23-059a-cisa_red_team_shares_key_findings_to_improve_monitoring_and_hardening_of_networks_1.pdf) (February 28, 2023): three-month assessment in 2022; "Despite having a mature cyber posture, the organization did not detect the red team's activity"; recommendations to exercise, test and validate the security program against ATT&CK techniques.
 - Red Canary, [Atomic Red Team](https://github.com/redcanaryco/atomic-red-team): test definitions, including [T1053.005 at commit 7107ec4](https://github.com/redcanaryco/atomic-red-team/blob/7107ec4e200d5a337487dbaee5a379586206586d/atomics/T1053.005/T1053.005.yaml) (October 27, 2026; 14 tests, eight with `elevation_required: true`, checked November 13, 2026; the file on `master` changes over time).
@@ -598,6 +837,12 @@ Sources and facts checked as of November 5, 2026.
 - Microsoft Learn, [4698(S): A scheduled task was created](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4698): generated by the "Audit Other Object Access Events" subcategory.
 - Microsoft Learn, [Event ID 106 - General Task Registration](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc774938%28v=ws.10%29) (archived Windows Server 2008 R2 page): "The user ... registered the Task Scheduler task ...".
 - The Microsoft Defender detection of `T1059.001.yaml` was observed on a Windows 11 PC on November 5, 2026 (`Get-MpThreatDetection`), with the user name removed from the path.
+- SCYTHE, [Purple Team Exercise Framework](https://github.com/scythe-io/purple-team-exercise-framework), version 4 ([PTEFv4.md at commit bebd834](https://github.com/scythe-io/purple-team-exercise-framework/blob/bebd834e381f2028c36dcfa8961a32d5a479aa25/PTEFv4.md), read December 8, 2026): the exercise flow, graded outcome scoring from 0 to 5, the gap categories, the four layer types, the testing cadence, and exercises, operationalized and dedicated purple teams.
+- MITRE Center for Threat-Informed Defense, [Adversary Emulation Library](https://github.com/center-for-threat-informed-defense/adversary_emulation_library) (README read December 8, 2026): full and micro emulation plans.
+- MITRE, [Caldera documentation: Learning the terminology](https://caldera.readthedocs.io/en/latest/Learning-the-terminology.html) and [Basic Usage](https://caldera.readthedocs.io/en/latest/Basic-Usage.html) (checked December 8, 2026): agents that connect back at intervals for instructions and Sandcat's channels; abilities, adversaries, operations, facts and planners; the atomic planner, manual mode, the default 2 to 8 second jitter and the JSON report.
+- MITRE, [stockpile ability "Domain Account Discovery"](https://github.com/mitre/stockpile/blob/996ec41cd1c5d1c7cc09e620fc55dabe5aefd9cc/data/abilities/discovery/c7ec57cd-933e-42b6-99a4-e852a9e57a33.yml) (commit 996ec41, April 30, 2026): `net user /domain` through cmd, T1087.002.
+- Security Risk Advisors, [VECTR documentation](https://docs.vectr.io/) and [Recording Outcomes](https://docs.vectr.io/user/recording-outcomes/) (checked December 8, 2026): assessment groups, campaigns and test cases; the outcome priority Blocked, Alerted, Logged, None, N/A, TBD.
+- MITRE, [ATT&CK Navigator layer format 4.5](https://github.com/mitre-attack/attack-navigator/blob/master/layers/spec/v4.5/layerformat.md) and [Navigator usage guide](https://github.com/mitre-attack/attack-navigator/blob/master/USAGE.md) (read December 8, 2026; Navigator 5.3.2 per its nav-app/package.json): the required fields and gradient, creating a layer from other layers with a score expression, and "Open Existing Layer".
 
 ---
 
