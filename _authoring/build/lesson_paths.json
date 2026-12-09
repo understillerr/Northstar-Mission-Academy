@@ -711,6 +711,10 @@
     "current": "08_Lessons/C_Attack_and_defense_pairs/C-02_ransomware-precursors-inhibiting-recovery.html",
     "previous": []
   },
+  "raw-packets-and-scapy": {
+    "current": "08_Lessons/22_Authorized_security_testing/22-19_raw-packets-and-scapy.html",
+    "previous": []
+  },
   "reading-a-modules-source": {
     "current": "08_Lessons/22_Authorized_security_testing/22-12_reading-a-modules-source.html",
     "previous": []

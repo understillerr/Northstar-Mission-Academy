@@ -3112,6 +3112,31 @@
      ],
      "number": "22.18",
      "file_id": "22-18"
+    },
+    {
+     "slug": "raw-packets-and-scapy",
+     "title": "Raw packets and Scapy",
+     "cards": [],
+     "new": [
+      "A raw-socket sniffer",
+      "UDP host discovery",
+      "Scapy and pcap files"
+     ],
+     "uses": [
+      "data-representation",
+      "network-layers",
+      "switching",
+      "tcp-udp",
+      "packet-capture",
+      "python-depth",
+      "capture-security",
+      "rules-of-engagement",
+      "recon",
+      "arp-conflicts-and-what-a-defender-sees",
+      "python-sockets-and-what-a-defender-sees"
+     ],
+     "number": "22.19",
+     "file_id": "22-19"
     }
    ]
   },

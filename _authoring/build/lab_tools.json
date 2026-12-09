@@ -866,6 +866,13 @@
   },
   {
    "via": "pip",
+   "name": "scapy",
+   "first": "raw-packets-and-scapy",
+   "module": "22",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
    "name": "boto3",
    "first": "cloud-iam",
    "module": "23",

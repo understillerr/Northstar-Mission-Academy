@@ -388,6 +388,9 @@ MISSIONS = [
   # a logging proxy, TLS and a rate-limited scanner in WSL2 namespaces, each paired with what it sets off.
   ('Python tools in the lab', [
    L('Python sockets and what a defender sees', [], ['Sockets from Python', 'Relaying and encrypting bytes', 'A port scanner and its trail'], ['04.04', '04.06', '04.16', '06.09', '07.04', '07.05', '17.01', '17.02', '17.15', '17.17']),
+   # Phase 6 step 6-13 (P6-56 part 2, December 8, 2026, chat P6-S47): raw sockets with struct and ctypes, UDP host
+   # discovery, Scapy and pcap files, and an ARP conflict detector that only reads captures (nothing spoofed).
+   L('Raw packets and Scapy', [], ['A raw-socket sniffer', 'UDP host discovery', 'Scapy and pcap files'], ['02.01', '04.01', '04.03', '04.04', '04.06', '06.09', '12.14', '17.01', '17.02', '17.17', '17.18']),
   ]),
  ]),
  ('18', 'Cloud security', [

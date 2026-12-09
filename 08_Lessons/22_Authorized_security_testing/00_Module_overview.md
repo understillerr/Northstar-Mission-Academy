@@ -22,6 +22,7 @@ Part: Building and testing securely · Level: Intermediate
 16. [Lesson 22.16: Auditing Windows for escalation paths](22-16_auditing-windows-for-escalation-paths.md)
 17. [Lesson 22.17: ARP conflicts and what a defender sees](22-17_arp-conflicts-and-what-a-defender-sees.md)
 18. [Lesson 22.18: Python sockets and what a defender sees](22-18_python-sockets-and-what-a-defender-sees.md)
+19. [Lesson 22.19: Raw packets and Scapy](22-19_raw-packets-and-scapy.md)
 
 ## Mission 22
 

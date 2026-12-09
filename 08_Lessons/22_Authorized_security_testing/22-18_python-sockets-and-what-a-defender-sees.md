@@ -857,4 +857,4 @@ Previous: [ARP conflicts and what a defender sees](22-17_arp-conflicts-and-what-
 
 [Module 22 overview](00_Module_overview.md)
 
-Next: [Mission 22](99_Mission.md)
+Next: [Raw packets and Scapy](22-19_raw-packets-and-scapy.md) (Lesson 22.19)

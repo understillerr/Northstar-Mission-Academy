@@ -1,0 +1,208 @@
+{
+  "lesson": "raw-packets-and-scapy",
+  "sections": {
+    "A raw-socket sniffer": [
+      {
+        "type": "choice",
+        "prompt": "What did opening the raw socket as nobody return?",
+        "options": [
+          "Operation not permitted",
+          "Connection refused",
+          "Address already in use",
+          "No route to host"
+        ],
+        "answer": 0,
+        "explanation": "raw(7): a raw socket needs CAP_NET_RAW; without it the call fails with EPERM."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a raw IPv4 socket hand the program on receiving?",
+        "options": [
+          "Only the source address",
+          "The packet with its IP header",
+          "Only the ICMP data bytes",
+          "The Ethernet frame and header"
+        ],
+        "answer": 1,
+        "explanation": "raw(7): for receiving, the IP header is always included."
+      },
+      {
+        "type": "choice",
+        "prompt": "In what unit is the IPv4 header length field counted?",
+        "options": [
+          "Bits",
+          "8-byte blocks",
+          "4-byte words",
+          "Single bytes"
+        ],
+        "answer": 2,
+        "explanation": "RFC 791: 32-bit words, at least 5, so 20 bytes."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which ss option lists raw sockets?",
+        "options": [
+          "-t",
+          "-u",
+          "-x",
+          "-w"
+        ],
+        "answer": 3,
+        "explanation": "ss(8): -w, --raw, display RAW sockets."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which struct byte-order character means network byte order? (one character)",
+        "accepted": [
+          "!",
+          ">"
+        ],
+        "explanation": "struct's help: '!' is the same as '>', big-endian."
+      }
+    ],
+    "UDP host discovery": [
+      {
+        "type": "choice",
+        "prompt": "What answer marks a live host in UDP discovery to a closed port?",
+        "options": [
+          "ICMP port unreachable",
+          "A TCP reset",
+          "An ARP request",
+          "A UDP echo reply"
+        ],
+        "answer": 0,
+        "explanation": "Type 3 code 3, quoting the datagram, came back from each live host."
+      },
+      {
+        "type": "choice",
+        "prompt": "How many ICMP host unreachables did the workstation read?",
+        "options": [
+          "113",
+          "37",
+          "3",
+          "40"
+        ],
+        "answer": 1,
+        "explanation": "One for each of the 37 addresses whose ARP requests got no answer."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the server see the whole ARP sweep?",
+        "options": [
+          "Its card was in a mirror port",
+          "Every reply was sent to it",
+          "ARP requests are broadcast",
+          "It was the default gateway"
+        ],
+        "answer": 2,
+        "explanation": "Every host on the segment receives broadcast requests."
+      },
+      {
+        "type": "choice",
+        "prompt": "How many ARP requests did each missing address get?",
+        "options": [
+          "1",
+          "5",
+          "37",
+          "3"
+        ],
+        "answer": 3,
+        "explanation": "arp(7): mcast_solicit defaults to 3; 37 x 3 + 2 = 113."
+      },
+      {
+        "type": "fill",
+        "prompt": "What did discover.py put in each datagram to recognize its own answers? (the marker)",
+        "accepted": [
+          "NORTHSTAR-M22",
+          "the marker"
+        ],
+        "explanation": "The port unreachable quotes the datagram, so the marker comes back."
+      }
+    ],
+    "Scapy and pcap files": [
+      {
+        "type": "choice",
+        "prompt": "What is Scapy's default TCP source port?",
+        "options": [
+          "Port 20, ftp_data",
+          "Port 80, http",
+          "Port 53, domain",
+          "A random high port"
+        ],
+        "answer": 0,
+        "explanation": "ls(TCP): sport 20 (ftp_data), dport 80, window 8192."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did Scapy show the marker datagram as DNS?",
+        "options": [
+          "tcpdump labeled it so",
+          "Its source port was 53",
+          "It held a DNS name",
+          "The server answered with DNS"
+        ],
+        "answer": 1,
+        "explanation": "UDP's default source port is 53; probe 1 read port 40000 as Raw."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the filter tcp[12] & 0xf0 == 0x50 match?",
+        "options": [
+          "Packets to port 80",
+          "Resets with no data",
+          "TCP headers with no options",
+          "SYNs with the ACK flag"
+        ],
+        "answer": 2,
+        "explanation": "A data offset of 5 words is a 20-byte header: no options."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which reads a pcap file into a list of packets?",
+        "options": [
+          "wrpcap",
+          "sr1",
+          "sniff with prn",
+          "rdpcap"
+        ],
+        "answer": 3,
+        "explanation": "rdpcap reads; wrpcap writes; sr1 sends and waits for one answer."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which ARP field holds the address a message states for its sender? (Scapy name)",
+        "accepted": [
+          "psrc",
+          "ARP.psrc"
+        ],
+        "explanation": "psrc is the sender address and hwsrc the sender MAC; the detector pairs them."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Which capture holds what": [
+      {
+        "type": "self",
+        "prompt": "Which capture held the conflict, and which capture held a SYN without options?",
+        "expected": "arp.pcap held the conflict for 10.66.50.20; scapy.pcap held the bare SYN, so 2 of 3 had none.",
+        "explanation": "The detector read both files; pcapstats counted the captures with none."
+      }
+    ],
+    "Part 2: Make a crafted packet look ordinary": [
+      {
+        "type": "self",
+        "prompt": "Which fields would a crafted SYN need to change, and what would still show?",
+        "expected": "A random high source port, the kernel's window and options; a raw socket on the sender and the context still show.",
+        "explanation": "Defaults are a fingerprint, not the only mark."
+      }
+    ],
+    "Part 3: Lesson 22.17's own capture": [
+      {
+        "type": "self",
+        "prompt": "What would arpconflict.py print for Lesson 22.17's capture?",
+        "expected": "A conflict for 10.66.40.1 with 40:01, 40:02 and 40:66 in order, and 40:66 claiming 10.66.40.66 and 10.66.40.1.",
+        "explanation": "Worked out from the lines Lesson 22.17 printed."
+      }
+    ]
+  }
+}

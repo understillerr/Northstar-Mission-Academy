@@ -546,6 +546,32 @@
       "answer": 2,
       "explanation": "The SYN is dropped without an answer, so the scanner waits out its timeout.",
       "lesson": "python-sockets-and-what-a-defender-sees"
+    },
+    {
+      "type": "choice",
+      "prompt": "A python3 process holds a raw socket on a server. What does that tell you?",
+      "options": [
+        "It is a normal web server",
+        "It listens on a TCP port",
+        "It was started without sudo",
+        "It runs as root or holds CAP_NET_RAW"
+      ],
+      "answer": 3,
+      "explanation": "raw(7): opening a raw socket needs CAP_NET_RAW.",
+      "lesson": "raw-packets-and-scapy"
+    },
+    {
+      "type": "choice",
+      "prompt": "One host sends ARP requests for 39 addresses in seconds. What is it?",
+      "options": [
+        "An address conflict",
+        "A normal neighbor refresh",
+        "An ARP sweep, as in host discovery",
+        "A gateway changing its card"
+      ],
+      "answer": 2,
+      "explanation": "Discovery on a local network asks ARP for every target first.",
+      "lesson": "raw-packets-and-scapy"
     }
   ]
 }
