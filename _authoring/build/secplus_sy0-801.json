@@ -266,7 +266,7 @@
     {
      "number": "1.3.f",
      "title": "Tools",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "boot-trust",
@@ -281,7 +281,7 @@
        "section": "Secret managers and vaults"
       }
      ],
-     "note": "CompTIA lists no examples; read as cryptographic tools. TPMs and secret managers are taught; hardware security modules are not."
+     "note": "P6-S54 (2026-12-09, Version 2.0 rechecked): CompTIA lists no examples; read as cryptographic tools. TPMs, secret managers and hardware security modules are taught (9.6 \"Keys and secret stores\" defines an HSM; that text predates Phase 6 and was missed on 2026-11-20)."
     },
     {
      "number": "1.3.g",
@@ -838,9 +838,17 @@
       {
        "lesson": "wireless-security",
        "section": "WPA2, WPA3 and common Wi-Fi attacks"
+      },
+      {
+       "lesson": "password-strength-on-your-own-hashes",
+       "section": "What a hash format decides"
+      },
+      {
+       "lesson": "saml-and-jwt-signature-flaws",
+       "section": "Algorithm confusion"
       }
      ],
-     "note": "Weak password hashing, nonce misuse and Wi-Fi crypto attacks are taught; cryptographic vulnerabilities are not taught as a category (weak algorithms, downgrade)."
+     "note": "P6-S54 (2026-12-09, Version 2.0 rechecked): Weak algorithms are now taught: 22.13 reads md5crypt, sha512crypt and raw MD5 against yescrypt, and 21.17 teaches algorithm confusion (an RS256 key checked as an HS256 secret); weak password hashing, nonce misuse and Wi-Fi crypto attacks as before; downgrade is still not taught as a category."
     },
     {
      "number": "2.4.l",
@@ -1033,9 +1041,17 @@
       {
        "lesson": "wireless-security",
        "section": "Enterprise Wi-Fi and 802.1X"
+      },
+      {
+       "lesson": "capture-security",
+       "section": "Scans, spoofing and stolen sessions in a capture"
+      },
+      {
+       "lesson": "raw-packets-and-scapy",
+       "section": "A raw-socket sniffer"
       }
      ],
-     "note": "DDoS, on-path, spoofing, DNS cache poisoning and rogue access points are taught; protocol downgrade and sniffing as attacks are not."
+     "note": "P6-S54 (2026-12-09, Version 2.0 rechecked): Sniffing is now taught: 17.8 shows a session cookie read off the LAN in plain HTTP and replayed, and 22.19 builds a sniffer and shows the raw socket a defender can see; DDoS, on-path, spoofing, DNS cache poisoning and rogue access points as before; protocol downgrade has one sentence (the WPA3 transition-mode downgrade in 6.4) and is not taught as an attack."
     },
     {
      "number": "2.5.d",
@@ -1072,9 +1088,21 @@
       {
        "lesson": "session-replay-past-mfa",
        "section": "Detecting a session used from two addresses and ending it"
+      },
+      {
+       "lesson": "linux-logging",
+       "section": "Linux logs and the journal"
+      },
+      {
+       "lesson": "linux-logging",
+       "section": "Auditing with auditd"
+      },
+      {
+       "lesson": "windows-logging",
+       "section": "Key security event IDs"
       }
      ],
-     "note": "S6-7 (2026-11-28, Version 2.0 rechecked): Concurrent sessions (one session used from two addresses) are taught as an indicator in C.8; hashes, IPs, domains, processes, file artifacts, timestamps and impossible travel as before; log manipulation, excessive resource consumption and plaintext strings as indicators are not."
+     "note": "P6-S54 (2026-12-09, Version 2.0 rechecked): Log manipulation is now taught: a vacuumed journal and a blinded audit system in 3.5, cleared Windows logs (1102 and 104) in 7.5. Concurrent sessions in C.8; hashes, IPs, domains, processes, file artifacts, timestamps and impossible travel as before; excessive resource consumption and plaintext strings as indicators are not."
     },
     {
      "number": "2.5.f",
@@ -1111,7 +1139,7 @@
     {
      "number": "2.5.g",
      "title": "Credential attacks",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "credential-attacks",
@@ -1120,9 +1148,17 @@
       {
        "lesson": "credential-attacks",
        "section": "MFA fatigue and recovery abuse"
+      },
+      {
+       "lesson": "content-discovery-and-fuzzing",
+       "section": "Login guessing, lockout and rate limits"
+      },
+      {
+       "lesson": "closing-name-fallback-and-ntlm-relay",
+       "section": "Name fallback and unsigned SMB, measured without an attack tool"
       }
      ],
-     "note": "Spraying, brute force and MFA bypass are taught; user enumeration is not."
+     "note": "P6-S54 (2026-12-09, Version 2.0 rechecked): User enumeration through different login answers is now taught in 21.19, and C.9 explains relaying a victim's NTLM sign-in to a real server; spraying, brute force, replay of leaked pairs (credential stuffing) and MFA bypass as before."
     }
    ]
   },
@@ -1415,9 +1451,13 @@
       {
        "lesson": "ssh-and-rdp",
        "section": "SSH and RDP"
+      },
+      {
+       "lesson": "key-management",
+       "section": "Signed and encrypted email"
       }
      ],
-     "note": "VPNs, tunneling, remote access and out-of-band management are taught; end-to-end encrypted messaging and Security Service Edge are not."
+     "note": "P6-S54 (2026-12-09, Version 2.0 rechecked): End-to-end encrypted messaging is now taught for email (OpenPGP and S/MIME) in 9.6; VPNs, tunneling, remote access and out-of-band management as before; Security Service Edge is not."
     },
     {
      "number": "3.2.d",
@@ -2283,7 +2323,7 @@
     {
      "number": "4.4.d",
      "title": "Protocols",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "linux-logging",
@@ -2296,9 +2336,13 @@
       {
        "lesson": "policies",
        "section": "Control design and operation"
+      },
+      {
+       "lesson": "capture-security",
+       "section": "Zeek logs, beacons, flows and replay"
       }
      ],
-     "note": "syslog, SNMP and SCAP are taught; NetFlow is only mentioned."
+     "note": "P6-S54 (2026-12-09, Version 2.0 rechecked): NetFlow is now taught in 17.8 (a capture exported as NetFlow version 9, read with nfdump, and what a flow record keeps and loses); syslog, SNMP and SCAP as before."
     },
     {
      "number": "4.4.e",
@@ -2801,9 +2845,13 @@
       {
        "lesson": "packet-capture",
        "section": "Capturing packets with tcpdump and Wireshark"
+      },
+      {
+       "lesson": "capture-security",
+       "section": "Zeek logs, beacons, flows and replay"
       }
      ],
-     "note": "Scans, security tools and packet captures are taught; NetFlow and IPFIX and surveillance footage are not."
+     "note": "P6-S54 (2026-12-09, Version 2.0 rechecked): NetFlow and IPFIX are now taught in 17.8; vulnerability scans, security tools and packet captures as before; surveillance footage as a data source is not."
     },
     {
      "number": "4.8.c",
