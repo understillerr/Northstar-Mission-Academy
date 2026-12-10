@@ -346,6 +346,32 @@
       "answer": 3,
       "explanation": "The silence rule runs in the SIEM on what didn't arrive, so it needs nothing from the host.",
       "lesson": "protecting-the-sensor"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which three subcategories that Defender for Identity asks for wrote nothing on the lab domain controller?",
+      "options": [
+        "Credential Validation, User Account Management, Directory Service Access",
+        "Computer Account Management, Security Group Management, Logon",
+        "Kerberos Authentication Service, Special Logon, Logoff",
+        "Distribution Group Management, Directory Service Changes, Security System Extension"
+      ],
+      "answer": 3,
+      "explanation": "mdicheck.ps1 printed GAP for those three; the others were OK or PART.",
+      "lesson": "siem-and-edr"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why can't the course lab run Microsoft Defender for Identity itself?",
+      "options": [
+        "It needs a Windows Server 2025 domain controller",
+        "It needs a Microsoft license and a Microsoft cloud tenant",
+        "It only works with a standalone sensor and port mirroring",
+        "It was retired with Advanced Threat Analytics in 2026"
+      ],
+      "answer": 1,
+      "explanation": "It needs E5-level or standalone licensing and its analysis runs in Microsoft's cloud; ATA is the product that was retired.",
+      "lesson": "siem-and-edr"
     }
   ]
 }

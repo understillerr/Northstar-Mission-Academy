@@ -1,6 +1,6 @@
 # Lesson 11.5: Trusts and certificate services
 
-Module 11: Enterprise directories · about 125 minutes · status: published · facts checked 2026-10-30
+Module 11: Enterprise directories · about 145 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -21,7 +21,7 @@ This lesson builds on these:
 ## What you'll be able to do
 
 - Read a trust's direction and transitivity and work out which users can be granted access where.
-- Explain what SID history is for and how SID filtering stops it being abused across a trust.
+- Explain what SID history is for, how SID filtering stops it being abused across a trust, and why a child domain's administrators can take over the forest root.
 - Explain multi-master replication, USNs and how a conflict is resolved.
 - Describe how an enterprise CA, certificate templates and enrollment work, and which certificates can authenticate.
 - Identify the ESC1 template condition and the fix, and explain what strong certificate mapping changed.
@@ -49,6 +49,16 @@ Two less common types round out the list: a shortcut trust links two domains ins
 When accounts are migrated between domains they get new SIDs, which would break their access to old resources. **SID history** is an attribute that keeps an account's former SIDs, so they're added to its token and old ACLs still match. Useful in a migration, but dangerous across a trust: if an attacker controls the other forest, they can put *any* SID in an account's SID history, including the SID of your Domain Admins group.
 
 **SID filtering** is the defense: when a token arrives across a trust, the trusting domain drops SIDs the other side has no business presenting. Microsoft's specification of the Kerberos authorization data spells out the rules: a forest trust lets through the SIDs of the other forest's domains but drops any SID that belongs to the trusting forest itself, and an external trust drops those too. An external trust can also be quarantined, which keeps only the SIDs of the directly trusted domain, and an administrator can loosen a forest trust by enabling SID history on it (the `/enablesidhistory` option of `netdom trust`), which Microsoft says to do only if you trust the other forest's administrators. Between domains of the same forest, every domain controller trusts every other, and that forest-level filtering doesn't apply, which is another way of saying the forest is the security boundary.
+
+### Child to parent, and across forests
+
+MS-PAC's rule table names each kind of boundary a token can cross. Inside one forest, every domain controller trusts every other, and the table lists no SID filtering at that boundary. Across a forest trust or an external trust, every **ForestSpecific SID** (MS-PAC's name for them) is dropped: the well-known domain RIDs from 500 to 999, among them 512 (Domain Admins), 518 (Schema Admins) and 519 (Enterprise Admins), which are never allowed in a token from outside the forest unless they belong to the domain it came from. So a partner forest's administrator can't hand one of their users your Enterprise Admins SID, whatever they put in SID history.
+
+Inside the forest that protection doesn't exist, and Enterprise Admins is the group that matters. Microsoft describes it as authorized to make forest-wide changes, such as adding child domains, able to change the membership of every administrative group, and existing only in the forest root domain. Now suppose an attacker becomes Domain Admin of the child domain `eu.ad.lab.test`. They control that domain's keys, so they can forge a golden ticket (Lesson 11.7) naming any groups they like, the root domain's Enterprise Admins SID included. MITRE ATT&CK's SID-History Injection technique (T1134.005) notes that Mimikatz uses SID-History Injection to carry golden tickets and DCSync beyond a single domain. The root's domain controllers accept the forged SID, because within the forest nothing filters it. That's the practical meaning of "the forest is the security boundary": whoever owns any domain in a forest can own the whole forest, so every domain controller in every domain of the forest is Tier 0.
+
+There is a quarantine setting for a parent-child trust between a leaf domain and its parent (MS-PAC calls the boundary QuarantinedWithinForest: only the Enterprise Domain Controllers SID and the leaf domain's own SIDs pass), but Microsoft's own guidance says not to use SID filtering to make a "restricted-access" domain within a forest, because it disrupts the forest's normal trust and authentication behavior and causes problems that are hard to troubleshoot. If two parts of an organization need to be isolated from each other's administrators, they need two forests, joined by a trust with SID filtering left on.
+
+Detection follows the same split. When SID history is added to an account, a domain controller writes event 4765 (and 4766 when an attempt fails); Microsoft's list of events to monitor rates both High, and outside a planned migration there should be none. Microsoft's Defender for Identity (Lesson 14.3) alerts on *Suspected SID-History injection* and flags accounts with risky SID history. A forged ticket's extra SIDs never pass through any account's attributes, so 4765 can't catch it; catching those takes ticket and traffic analysis on the domain controllers.
 
 ### Replication
 
@@ -206,6 +216,92 @@ Each tuple is the value and its version number. Both edits produced version 2, a
 
 On a real domain, `repadmin /showrepl` shows each partner and the last successful replication, and `repadmin /showobjmeta` shows an object's per-attribute version numbers; neither can run in the course lab.
 
+The same smuggled SID behaves differently depending on which boundary it crosses. `trustsid.py` is a **teaching model** of a few rules from MS-PAC's table: a token arrives at the root domain `ad.lab.test` from the child domain, from the child domain with its trust quarantined, and from the partner forest, each time carrying a forged Enterprise Admins SID. The domain SIDs are short made-up ones so the output fits. This block creates it:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m11lab/ad-trusts-and-adcs
+# Write trustsid.py: what happens to a forged Enterprise Admins SID at each kind of trust boundary
+cat > trustsid.py <<'PY'
+#!/usr/bin/env python3
+"""A teaching model of SID filtering at trust boundaries, after the rule table in Microsoft's MS-PAC 4.1.2.2
+(a few of its rules only: RIDs 500 to 999 are 'ForestSpecific', valid only inside their own forest)."""
+ROOT, EU, PARTNER = "S-1-5-21-111-111-111", "S-1-5-21-222-222-222", "S-1-5-21-333-333-333"
+FOREST = {ROOT: "ad.lab.test", EU: "ad.lab.test", PARTNER: "partner.example"}
+EA = ROOT + "-519"                      # Enterprise Admins: the forest root domain's SID + 519
+
+def passes(sid, boundary, from_dom):
+    dom, rid = sid.rsplit("-", 1)
+    forest_specific = int(rid) < 1000
+    if boundary == "WithinForest":
+        return True                                      # every DC trusts every other DC in the forest
+    if boundary == "QuarantinedWithinForest":
+        return dom == from_dom                           # only the leaf domain's own SIDs (simplified)
+    if boundary in ("CrossForest", "External"):
+        return not (forest_specific and FOREST.get(dom) == "ad.lab.test")   # our forest's privileged SIDs are dropped
+    raise ValueError(boundary)
+
+CASES = [  # (who signs in, home domain SID, boundary into ad.lab.test)
+    ("kpatel@eu.ad.lab.test", EU, "WithinForest"),
+    ("kpatel@eu.ad.lab.test", EU, "QuarantinedWithinForest"),
+    ("rnovak@partner.example", PARTNER, "CrossForest"),
+]
+for who, home, boundary in CASES:
+    token = [home + "-1105", home + "-513", EA]          # the last SID is forged: extra SIDs or SID history
+    kept = [s for s in token if passes(s, boundary, home)]
+    print(f"{who:23} {boundary:24} EA kept: {EA in kept!s:5}  kept {[s.rsplit('-', 1)[1] for s in kept]}")
+PY
+```
+
+Run it:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m11lab/ad-trusts-and-adcs
+# Run it
+python3 trustsid.py
+```
+
+```text
+kpatel@eu.ad.lab.test   WithinForest             EA kept: True   kept ['1105', '513', '519']
+kpatel@eu.ad.lab.test   QuarantinedWithinForest  EA kept: False  kept ['1105', '513']
+rnovak@partner.example  CrossForest              EA kept: False  kept ['1105', '513']
+```
+
+How the code works: `sid.rsplit("-", 1)` splits a SID once at its last `-` into the domain part and the RID, and `int(rid) < 1000` is the ForestSpecific test. `passes` returns whether one SID survives one boundary: within the forest everything passes; a quarantined child may present only its own domain's SIDs; across a forest or external trust, ForestSpecific SIDs of Northstar's own forest are dropped. `{EA in kept!s:5}` turns the true-or-false answer into text (`!s`) so it can be padded to five characters.
+
+The first line is the child-to-parent problem: kpatel's token from `eu.ad.lab.test` keeps 519, and the root treats the bearer as an Enterprise Admin. Quarantining the child drops it, at the cost Microsoft warns about. The partner forest's token loses 519 with no special setting, because a forest trust filters ForestSpecific SIDs by default. The model leaves out most of the real table: the Enterprise Domain Controllers SID, the always-filtered and never-filtered classes, SIDs of 1000 and above, and the rule that rejects a token whose logon domain claims to be inside the local forest.
+
+On the lab domain from Mission 11 Part 2 you can read the same facts from the real directory. The lab has one domain and no trusts, so two lines print nothing interesting, which is itself the baseline. In an elevated Windows PowerShell on the domain controller:
+
+**Windows PowerShell**
+
+```powershell
+# On the domain controller: the domains in this forest, and how many trusts it has
+(Get-ADForest).Domains; "trusts: $(@(Get-ADTrust -Filter *).Count)"
+# The SID of Enterprise Admins: the forest root domain's SID followed by RID 519
+(Get-ADGroup 'Enterprise Admins').SID.Value
+# Each trust's SID filtering settings (prints nothing where there are no trusts)
+Get-ADTrust -Filter * | Select-Object Name, Direction, IntraForest, ForestTransitive, SIDFilteringForestAware, SIDFilteringQuarantined
+# How many objects carry anything in sIDHistory
+"objects with sIDHistory: $(@(Get-ADObject -LDAPFilter '(sIDHistory=*)').Count)"
+```
+
+The course's run, on DC01 on December 9, 2026:
+
+```text
+ad.lab.test
+trusts: 0
+S-1-5-21-3727506159-2982025340-189311357-519
+objects with sIDHistory: 0
+```
+
+One domain, no trusts, no SID history anywhere, and an Enterprise Admins SID that is the domain's SID with 519 on the end. On a domain with trusts, the `Get-ADTrust` line prints one row per trust; a Microsoft blog on checking SID filtering (archived on Microsoft Learn, December 2015) reads two columns: `SIDFilteringForestAware` true on a forest trust, or `SIDFilteringQuarantined` false on an external trust, means SID filtering is disabled on that trust. Any `objects with sIDHistory` above 0 is a migration leftover to clean up or an injection to investigate.
+
 ### Check your understanding
 
 1. "Northstar trusts partner.example." Whose users can be granted access to whose resources?
@@ -334,7 +430,7 @@ On a real enterprise CA, `certutil -v -dsTemplate` lists templates and their fla
 
 ## Try it
 
-This takes about 45 minutes, in the WSL2 Ubuntu 24.04 terminal from Module 1 (or the Ubuntu lab guest). You need only `python3` and `openssl`; nothing here needs root or an install. Parts 1 to 6 work in the lesson folder, parts 7 and 8 in its `ca` folder, and part 9 is reading and reasoning only. Start by standing in the lesson folder and checking the worked examples' files are there:
+This takes about 50 minutes, in the WSL2 Ubuntu 24.04 terminal from Module 1 (or the Ubuntu lab guest). You need only `python3` and `openssl`; nothing here needs root or an install. Parts 1 to 6 work in the lesson folder, parts 7 and 8 in its `ca` folder, part 9 is reading and reasoning only, and part 10 is back in the lesson folder. Start by standing in the lesson folder and checking the worked examples' files are there:
 
 **Linux**
 
@@ -343,7 +439,7 @@ This takes about 45 minutes, in the WSL2 Ubuntu 24.04 terminal from Module 1 (or
 cd ~/m11lab/ad-trusts-and-adcs && ls
 ```
 
-You should see `ca`, `repl.py` and `trusts.py`. If any is missing, or you want to start a part over from a clean copy, rerun the worked example blocks in order: they recreate the folder and overwrite both scripts with fresh copies (the CA block makes new random keys, which is fine). The parts change the scripts for you with `sed -i` (edit the file in place) and `cat >>` (add lines to the end of a file), so you never edit Python by hand. Run the parts in order, because later parts expect the earlier changes. `python3 -c '...'` runs one line of Python, and `import trusts` inside it loads your `trusts.py` as a module: that runs the whole script first, so its normal output prints before the answer you asked for, which is always the last line or lines.
+You should see `ca`, `repl.py`, `trusts.py` and `trustsid.py`. If any is missing, or you want to start a part over from a clean copy, rerun the worked example blocks in order: they recreate the folder and overwrite the scripts with fresh copies (the CA block makes new random keys, which is fine). The parts change the scripts for you with `sed -i` (edit the file in place) and `cat >>` (add lines to the end of a file), so you never edit Python by hand. Run the parts in order, because later parts expect the earlier changes. `python3 -c '...'` runs one line of Python, and `import trusts` inside it loads your `trusts.py` as a module: that runs the whole script first, so its normal output prints before the answer you asked for, which is always the last line or lines.
 
 **Part 1: Make the forest trust two-way.**
 
@@ -657,11 +753,37 @@ Expected: three short written answers that name specific settings, an event numb
 
 If it differs: compare with the answers under Check your answers, then reread "ESC1: when the requester picks the name" and the "Replication" section.
 
+**Part 10: An external trust and the forged SID.**
+
+Purpose: check that an external trust, not only a forest trust, drops the trusting forest's ForestSpecific SIDs.
+
+Do: make a copy of `trustsid.py` with a fourth case, a user from `legacy.example` arriving over the external trust with the same forged Enterprise Admins SID, and run it. The `sed` command adds (`a\`) a line after the partner case:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m11lab/ad-trusts-and-adcs
+# Make trustsid_ext.py with a fourth case: a user from an external trust to legacy.example, the same forged SID
+sed -e '/^    ("rnovak@partner.example"/a\    ("old-svc@legacy.example", "S-1-5-21-444-444-444", "External"),' trustsid.py > trustsid_ext.py
+# Run it and keep the last line
+python3 trustsid_ext.py | tail -n 1
+```
+
+```text
+old-svc@legacy.example  External                 EA kept: False  kept ['1105', '513']
+```
+
+Expected: one line for `old-svc@legacy.example` with `External` and `EA kept: False`.
+
+If it differs: if the last line is still rnovak's, the `sed` pattern didn't match; rerun the `trustsid.py` block from the worked example and try again.
+
 ## Summary
 
 - A domain trust lets one domain accept another's authentication; "A trusts B" means B's users can be granted access in A.
 - Parent-child trusts are automatic, two-way and transitive; forest trusts are transitive across two forests; external trusts are non-transitive.
 - SID history keeps old SIDs after migration; SID filtering drops foreign SIDs at a forest trust so they can't be abused.
+- Inside a forest nothing filters SIDs, so a child domain's Domain Admin can forge the root's Enterprise Admins SID; forest and external trusts drop ForestSpecific SIDs (RIDs 500 to 999), and 4765 logs SID history being added.
 - Multi-master replication lets any domain controller accept changes; USNs track what's been pulled, and higher version then later time wins a conflict.
 - AD CS runs an enterprise CA that issues certificates from templates; a client-authentication certificate from a trusted CA can log on like a password.
 - ESC1 is enrollee-supplied subject plus an authentication EKU plus open enrollment plus no approval and no authorized signatures; fix the template.
@@ -676,6 +798,7 @@ If it differs: compare with the answers under Check your answers, then reread "E
 - **External trust:** A non-transitive trust between one domain and a domain in another forest.
 - **SID history:** An account attribute holding former SIDs, added to its token so old permissions still apply.
 - **SID filtering:** Dropping SIDs that don't belong to the trusted domain or forest from tokens arriving across a trust.
+- **ForestSpecific SID:** In MS-PAC's filtering rules, a well-known domain SID (RID 500 to 999) that is valid only inside its own forest and is dropped from tokens arriving across a forest or external trust.
 - **Multi-master replication:** A model in which any domain controller accepts changes and copies them to the others.
 - **Update sequence number (USN):** A domain controller's own increasing counter for the changes it commits, used to track replication.
 - **Active Directory Certificate Services (AD CS):** The Windows Server role that runs a PKI integrated with Active Directory.
@@ -721,6 +844,13 @@ If it differs: compare with the answers under Check your answers, then reread "E
 - Australian Signals Directorate and partners, [Detecting and mitigating Active Directory compromises](https://media.defense.gov/2024/Sep/25/2003553985/-1/-1/0/CTR-Detecting-and-Mitigating-AD-Compromises.PDF) (September 2024, NSA-hosted PDF): AD CS compromises, and PingCastle and Purple Knight as assessment tools.
 - Microsoft Learn, [Netdom trust](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netdom-trust) (last updated 2025-06-09): quarantine (accept only SIDs from the directly trusted domain), enabling SID history on a forest trust, selective authentication and realm trusts.
 - Microsoft Learn, [Allowed-To-Authenticate extended right](https://learn.microsoft.com/en-us/windows/win32/adschema/r-allowed-to-authenticate): the right that controls who can authenticate to a computer under selective authentication.
+- Microsoft, [MS-PAC 4.1.2.2 SID Filtering and Claims Transformation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/55fc19f2-55ba-4251-8a6a-103dd7c66280) (read December 9, 2026 through a summarizing fetch): the WithinForest, QuarantinedWithinForest, CrossForest and External boundaries, and the ForestSpecific class for RIDs 500 to 999.
+- Microsoft Learn, [Active Directory security groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups): Enterprise Admins makes forest-wide changes, can change every administrative group and exists only in the forest root domain.
+- MITRE ATT&CK, [Access Token Manipulation: SID-History Injection (T1134.005)](https://attack.mitre.org/techniques/T1134/005/) (version 2.0, modified November 4, 2026): SID-History injection carrying golden tickets and DCSync beyond a single domain; SID filtering on forest and external trusts and SID-History clean-up as mitigations.
+- Microsoft Learn, [Establishing Secure Collaboration with Other Forests](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc772620(v=ws.10)) (Windows Server 2003 to 2008 R2 guidance): don't use SID filtering to make a restricted-access domain within a forest.
+- Microsoft Learn, [Appendix L: Events to monitor](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/appendix-l--events-to-monitor): 4765 and 4766 rated High; [Microsoft Defender for Identity classic alerts](https://learn.microsoft.com/en-us/defender-for-identity/alerts-mdi-classic): Suspected SID-History injection (1106).
+- Microsoft Learn archive, [Security Focus: sIDHistory / sID Filtering Sanity Check, Part 2](https://learn.microsoft.com/en-us/archive/blogs/poshchap/security-focus-sidhistory-sid-filtering-sanity-check-part-2) (December 2015): reading SIDFilteringForestAware and SIDFilteringQuarantined from Get-ADTrust.
+- Lab run: the read-only block on the course's lab domain controller DC01, restored from a snapshot before and after, December 9, 2026; `trustsid.py` in WSL2 Ubuntu 24.04 (Python 3.12.3).
 
 ---
 

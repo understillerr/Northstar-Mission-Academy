@@ -100,6 +100,53 @@
         "answer": 2,
         "explanation": "Return to Wazuh when you have a machine that meets the requirements."
       }
+    ],
+    "Identity threat detection": [
+      {
+        "type": "choice",
+        "prompt": "Which kind of data does Defender for Identity's sensor read on a domain controller that no audit policy can put in a log for a SIEM?",
+        "options": [
+          "Event 4776 NTLM credential validations on the DC",
+          "The domain controller's own network traffic",
+          "Security group membership changes",
+          "The domain object's SACL entries"
+        ],
+        "answer": 1,
+        "explanation": "The sensor reads Kerberos, NTLM, LDAP and replication traffic with deep packet inspection; audit policies only decide which events Windows writes."
+      },
+      {
+        "type": "choice",
+        "prompt": "Directory Service Access was set to Success on the lab domain controller. Why does a change to a user's attributes still write no 4662?",
+        "options": [
+          "4662 is only written on read-only domain controllers",
+          "Directory Service Changes must also be on before 4662 is written",
+          "No SACL entry on the domain object audits writes to users",
+          "Defender for Identity must be installed first"
+        ],
+        "answer": 2,
+        "explanation": "A 4662 is written for an object only when an entry in its SACL asks for it; saclcheck.ps1 found none for users, groups or computers."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which event ID records that a directory service object was modified?",
+        "accepted": [
+          "5136",
+          "event 5136"
+        ],
+        "explanation": "5136, from the Directory Service Changes subcategory, which the lab domain controller didn't audit."
+      },
+      {
+        "type": "choice",
+        "prompt": "mdicheck.ps1 printed PART for Credential Validation. What does PART mean?",
+        "options": [
+          "The subcategory is not audited at all",
+          "The event is collected by a standalone sensor",
+          "The policy is set in a GPO but has not yet been applied to the DC",
+          "Successes are audited, and the page also asks for failures"
+        ],
+        "answer": 3,
+        "explanation": "Credential Validation has failure events, and the setting was Success only."
+      }
     ]
   },
   "tryit": {

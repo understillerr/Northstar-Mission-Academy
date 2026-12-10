@@ -273,6 +273,45 @@
       "answer": 2,
       "explanation": "Breaking the shortest path doesn't remove the others.",
       "lesson": "ad-attacks"
+    },
+    {
+      "type": "choice",
+      "prompt": "What does Microsoft advise for membership of Account Operators?",
+      "options": [
+        "Add every help desk lead to it",
+        "Use it for delegated administration of OUs and users",
+        "Leave it empty and don't use it to delegate",
+        "Add only service accounts to it"
+      ],
+      "answer": 2,
+      "explanation": "Microsoft's service-administration guidance says to leave it empty and never use it for delegated administration.",
+      "lesson": "service-accounts"
+    },
+    {
+      "type": "choice",
+      "prompt": "On the lab domain controller, which of these groups had no adminCount mark?",
+      "options": [
+        "Account Operators",
+        "Backup Operators",
+        "Print Operators",
+        "DnsAdmins"
+      ],
+      "answer": 3,
+      "explanation": "DnsAdmins isn't a protected group, so SDProp never marks or guards it.",
+      "lesson": "service-accounts"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which event does a domain controller write when SID history is added to an account?",
+      "options": [
+        "4662",
+        "4765",
+        "4732",
+        "5136"
+      ],
+      "answer": 1,
+      "explanation": "4765, rated High in Microsoft's events to monitor; 4766 when the attempt fails.",
+      "lesson": "ad-trusts-and-adcs"
     }
   ]
 }

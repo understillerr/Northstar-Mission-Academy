@@ -6,8 +6,9 @@ uses: [log-sources, log-pipeline, ids-ips]
 concepts:
   - SIEM, EDR, NDR and XDR
   - Running a SIEM in the lab
-minutes: 330
-status: published
+  - Identity threat detection
+minutes: 355
+status: reviewed
 verified: 2026-11-14
 ---
 
@@ -28,6 +29,7 @@ This lesson builds on these:
 - IDS and IPS, Suricata alerts and alert fatigue, from [Intrusion detection and prevention](lesson:ids-ips).
 - Sysmon and Microsoft Defender Antivirus, from [Windows logging and Sysmon](lesson:windows-logging) and [Endpoint protection and application control](lesson:endpoint-protection).
 - DHCP leases, which map IP addresses to machines, from [DHCP, ICMP and NTP](lesson:dhcp-icmp-ntp), and beacons, from [Intrusion detection and prevention](lesson:ids-ips).
+- The SACL rule for event 4662, from [Attacking and defending Active Directory](lesson:ad-attacks), and the lab domain controller from Mission 11 Part 2, which the identity section reads.
 - Your terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The worked examples need `python3` and `jq`. If `jq --version` fails, install jq first (about 64 kB); it's the same tool as in [Working with data: CSV, JSON, regex and SQL](lesson:data-formats). The Wazuh server near the end is the one exception: it runs in its own lab VM, as that section explains, and Try it Parts 6 to 9 need a computer that can give that VM 8 GB of RAM. Parts 7 and 8 reuse the recordings in `~/m14lab/process-tree` from [What to log and why](lesson:log-sources). The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, jq 1.7.1) in November 2026.
 
 This installs software and changes your system: run it only in WSL2 or the lab guest.
@@ -42,6 +44,7 @@ sudo apt install jq
 - Show, for one intrusion, which steps each sensor recorded and how a combined timeline tells the whole story.
 - Explain how a SIEM rule engine turns events into alerts with severity levels.
 - Stand up a Wazuh server in a lab VM, enroll an agent, and work its alert queue: find planted events, tune a noisy rule and save your searches.
+- Explain what an identity threat detection sensor such as Microsoft Defender for Identity reads on a domain controller, and check whether a domain controller writes the events and audit entries it needs.
 
 ## SIEM, EDR, NDR and XDR
 
@@ -386,11 +389,167 @@ The noisy line now stops at level 0 and raises nothing, and a full root disk sti
 5. What do the Wazuh indexer, server and dashboard each do?
 6. Your laptop has 8 GB of RAM in total. What's the realistic way to practice with a SIEM this week?
 
+## Identity threat detection
+
+### The problem
+
+The attacks on Active Directory from Lesson 11.7 (Kerberoasting, DCSync, golden tickets) travel as Kerberos, NTLM, LDAP and replication traffic to the domain controllers. An EDR sees the tool on a workstation, a SIEM sees whatever events the domain controllers write, and neither reads the domain controllers' traffic. **Identity threat detection** is the category of tool that does: a sensor on the identity servers that watches authentication and directory activity and alerts on attacks against the directory.
+
+### What Defender for Identity watches
+
+Microsoft's product is **Microsoft Defender for Identity**, which replaced Advanced Threat Analytics (ATA; extended support ended January 13, 2026). Its sensor is installed on every domain controller, and on AD FS, AD CS and Entra Connect servers. On a domain controller it reads the server's own network traffic with deep packet inspection, the Windows events it needs, and Event Tracing for Windows (ETW). Analysis runs in Microsoft's cloud, and alerts land in the Microsoft Defender portal beside endpoint and email alerts. A few of its alerts, with Microsoft's IDs, map onto Module 11: *Suspected DCSync attack* (2006), *Suspected AS-REP Roasting attack* (2412), *Suspected Golden Ticket usage (encryption downgrade)* (2009), *Suspicious additions to sensitive groups* (2024) and *Honeytoken authentication activity* (2014). Some detections first learn what normal looks like and raise nothing during a **learning period**, a month for at least one reconnaissance detection. It needs an E5-level or standalone Microsoft license and a cloud tenant, so the course lab can't run it. What the lab can check is what every identity sensor and every SIEM depends on: whether the domain controller writes the events at all.
+
+### What the sensor needs from the domain controller
+
+Microsoft's page "Configure audit policies for Windows event logs" asks for these advanced audit policy subcategories (Lesson 7.5) on domain controllers, Success and Failure:
+
+| Subcategory | Events the sensor uses |
+|---|---|
+| Credential Validation | 4776 |
+| Computer Account Management | 4741, 4743 |
+| Distribution Group Management | 4753, 4763 |
+| Security Group Management | 4728, 4729, 4730, 4732, 4733, 4756, 4757, 4758 |
+| User Account Management | 4726 |
+| Directory Service Changes | 5136 |
+| Security System Extension | 4697 |
+| Directory Service Access | 4662 |
+
+Only Credential Validation, User Account Management and Directory Service Access have failure events. Event 4662 also needs the domain object's SACL to ask for it, Lesson 11.7's two-part rule: Everyone, Success, write access, one entry for each of six kinds of object below the domain (users, groups, computers, group managed, managed and, with a Windows Server 2025 domain controller, delegated managed service accounts). NTLM details (8004) need three "Restrict NTLM" audit settings. None of this is product-specific: 5136, "A directory service object was modified", and 4697, "A service was installed in the system", are what any SIEM rule needs too.
+
+### Worked example: is the lab domain controller ready?
+
+Both scripts only read. Run them in an elevated Windows PowerShell on the domain controller from Mission 11 Part 2. The run shown was on the course's DC01 (Windows Server 2025), restored from a snapshot, on December 9, 2026. The first block writes `mdicheck.ps1`, which compares the audit policy with the table:
+
+On the domain controller:
+
+**Windows PowerShell**
+
+```powershell
+# On the domain controller: make this lesson's folder in your profile and stand in it
+New-Item -ItemType Directory -Force "$HOME\m14-identity" | Out-Null; Set-Location "$HOME\m14-identity"
+# Write mdicheck.ps1: compares this DC's audit policy with what Defender for Identity's audit page asks for
+@'
+# What the page asks for: subcategory, the events it gives the sensor, and whether Failure is wanted as well
+$need = @(
+  @('Credential Validation',         '4776',                                    $true),
+  @('Computer Account Management',   '4741 4743',                               $false),
+  @('Distribution Group Management', '4753 4763',                               $false),
+  @('Security Group Management',     '4728 4729 4730 4732 4733 4756 4757 4758', $false),
+  @('User Account Management',       '4726',                                    $true),
+  @('Directory Service Changes',     '5136',                                    $false),
+  @('Security System Extension',     '4697',                                    $false),
+  @('Directory Service Access',      '4662',                                    $true)
+)
+# Read every subcategory's setting once, as CSV (/r), into a table keyed by its name
+$now = @{}
+auditpol /get /category:* /r | ConvertFrom-Csv | ForEach-Object { $now[$_.Subcategory] = $_.'Inclusion Setting' }
+foreach ($n in $need) {
+  $set = $now[$n[0]]
+  # GAP: no Success at all; PART: Success, but Failure is wanted too; OK: everything asked for
+  if ($set -notmatch 'Success') { $v = 'GAP' } elseif ($n[2] -and $set -ne 'Success and Failure') { $v = 'PART' } else { $v = 'OK' }
+  '{0,-4} {1,-30} {2,-20} {3}' -f $v, $n[0], $set, $n[1]
+}
+'@ | Set-Content -Encoding ASCII mdicheck.ps1
+```
+
+`auditpol /get /category:* /r` prints every setting as CSV, and `ConvertFrom-Csv` turns each line into an object, so `$_.'Inclusion Setting'` is the setting. GAP means no Success; PART means Success where failure events also exist (`$n[2]`). Run it:
+
+**Windows PowerShell**
+
+```powershell
+# Run it
+.\mdicheck.ps1
+```
+
+Output:
+
+```text
+PART Credential Validation          Success              4776
+OK   Computer Account Management    Success              4741 4743
+GAP  Distribution Group Management  No Auditing          4753 4763
+OK   Security Group Management      Success              4728 4729 4730 4732 4733 4756 4757 4758
+PART User Account Management        Success              4726
+GAP  Directory Service Changes      No Auditing          5136
+GAP  Security System Extension      No Auditing          4697
+PART Directory Service Access       Success              4662
+```
+
+Three subcategories write nothing: no distribution group changes, no 5136 record of what changed in an object, no 4697 for a service installed on the domain controller. The PART lines lose failures, such as failed credential validations from password guessing.
+
+The second script reads the domain object's SACL. An audit entry names its object class by GUID, so it maps every class in the schema to its name first. `InheritanceType` `None` means the domain object only; `All` means everything below it too:
+
+**Windows PowerShell**
+
+```powershell
+# Write saclcheck.ps1: lists the domain object's audit entries (its SACL) and checks the six object types the page names
+@'
+# The domain's distinguished name and the schema's, to look up the six classes
+$dn = (Get-ADDomain).DistinguishedName
+$schema = (Get-ADRootDSE).schemaNamingContext
+$classes = 'user', 'group', 'computer', 'msDS-GroupManagedServiceAccount', 'msDS-ManagedServiceAccount', 'msDS-DelegatedManagedServiceAccount'
+# Every class in this forest's schema, its schemaIDGUID mapped to its name (audit entries name classes by GUID)
+$name = @{}
+Get-ADObject -SearchBase $schema -LDAPFilter '(objectClass=classSchema)' -Properties lDAPDisplayName, schemaIDGUID |
+  ForEach-Object { $name[([guid]$_.schemaIDGUID).ToString()] = $_.lDAPDisplayName }
+# The domain object's audit entries (-Audit), read through the AD: drive
+$rules = @((Get-Acl -Audit -Path "AD:\$dn").Audit)
+"audit entries on the domain object: $($rules.Count)"
+$all = '00000000-0000-0000-0000-000000000000'
+foreach ($r in $rules) {
+  # The all-zero GUID means the entry is for every object type
+  $t = $r.InheritedObjectType.ToString()
+  $for = if ($t -eq $all) { '(all)' } elseif ($name[$t]) { $name[$t] } else { $t }
+  '{0,-22} {1,-8} {2,-5} {3,-20} {4}' -f $r.IdentityReference, $r.AuditFlags, $r.InheritanceType, $for, $r.ActiveDirectoryRights
+}
+# The page's test: an Everyone, Success entry that reaches child objects of that class and audits a write
+foreach ($c in $classes) {
+  $hit = $rules | Where-Object { "$($_.IdentityReference)" -eq 'Everyone' -and "$($_.AuditFlags)" -match 'Success' -and
+    "$($_.InheritanceType)" -ne 'None' -and "$($_.ActiveDirectoryRights)" -match 'Write|GenericAll' -and
+    ($name[$_.InheritedObjectType.ToString()] -eq $c -or $_.InheritedObjectType.ToString() -eq $all) }
+  '{0,-36} {1}' -f $c, $(if ($hit) { 'covered' } else { 'NOT covered' })
+}
+'@ | Set-Content -Encoding ASCII saclcheck.ps1
+```
+
+Run it:
+
+**Windows PowerShell**
+
+```powershell
+# Run it
+.\saclcheck.ps1
+```
+
+Output:
+
+```text
+audit entries on the domain object: 5
+Everyone               Success  None  (all)                WriteProperty, WriteDacl, WriteOwner
+BUILTIN\Administrators Success  None  (all)                ExtendedRight
+NSLAB\Domain Users     Success  None  (all)                ExtendedRight
+Everyone               Success  All   organizationalUnit   WriteProperty
+Everyone               Success  All   organizationalUnit   WriteProperty
+user                                 NOT covered
+group                                NOT covered
+computer                             NOT covered
+msDS-GroupManagedServiceAccount      NOT covered
+msDS-ManagedServiceAccount           NOT covered
+msDS-DelegatedManagedServiceAccount  NOT covered
+```
+
+Three entries apply only to the domain object, among them the extended-rights entries a DCSync detection needs (Lesson 11.7). Two reach down, but only to organizational units. Nothing audits writes to users, groups, computers or service accounts, so even with Directory Service Access on, changing an account writes no 4662. Fixing both is a Tier 0 change, not a read: an audit policy GPO on the Domain Controllers OU and six SACL entries, as Microsoft's page describes; then rerun the scripts.
+
+### Check your understanding
+
+7. Defender for Identity's sensor uses three kinds of data on a domain controller. Which one can no audit policy setting give a SIEM?
+8. On the lab domain controller Directory Service Access was set to Success, yet a change to a user's attributes writes no 4662. Why?
+9. Why does a GAP on Directory Service Changes matter even to an organization that will never buy Defender for Identity?
+
 ## Common mistakes
 
 **Buying by acronym instead of by visibility.** EDR, NDR, a SIEM and XDR each see different things. Map them against your coverage matrix from Lesson 14.1 and buy for the gaps.
 
-**Assuming EDR covers every machine.** EDR only sees devices it's installed on and running on. Track agent coverage and health, and use network and identity sources for what agents can't reach.
+**Assuming EDR covers every machine.** EDR only sees devices it's installed on and running on. Track agent coverage and health, and use network and identity sources for what agents can't reach. Check that the domain controllers write the identity events too: the lab's wrote no 5136 or 4697.
 
 **Sending everything to the SIEM with no rules or owners.** A SIEM full of unread events is an expensive archive. Start from questions and a few high-value detections, give alerts levels, and make sure someone works the queue.
 
@@ -869,7 +1028,7 @@ powershell.exe -NoProfile -EncodedCommand $enc
 
 ## Summary
 
-- No sensor sees everything: identity logs show access, EDR shows what ran on managed endpoints, NDR shows traffic from every device but rarely the user or program.
+- No sensor sees everything: identity logs show access, EDR shows what ran on managed endpoints, NDR shows traffic from every device but rarely the user or program; an identity sensor such as Defender for Identity reads the domain controllers' own traffic, and every tool needs them to write the events it uses.
 - A SIEM collects and normalizes events from many sources and lets analysts search, correlate and alert in one place; it only knows what it's sent.
 - EDR records detailed endpoint activity and gives responders remote actions such as isolation; NDR analyzes traffic for patterns like beacons and large transfers; XDR packages detection and response across a vendor's layers.
 - A combined timeline joins the views; enrichment maps IP addresses to hosts and users.
@@ -885,6 +1044,8 @@ powershell.exe -NoProfile -EncodedCommand $enc
 - **Network detection and response (NDR):** A system that analyzes network traffic to detect suspicious activity and support investigation with flow records and sometimes packets.
 - **Extended detection and response (XDR):** A product approach that combines detection and response across endpoint, identity, email, cloud and sometimes network, with built-in correlation.
 - **Indexer:** The SIEM component that stores events and builds the search indexes that make queries fast.
+- **Identity threat detection:** Tools that watch authentication and directory activity on the identity servers themselves and alert on attacks against the directory.
+- **Learning period:** The time after deployment during which a detection builds its picture of normal activity and raises no alerts.
 
 ## Check your answers
 
@@ -894,6 +1055,9 @@ powershell.exe -NoProfile -EncodedCommand $enc
 4. **Because no rule matches a single successful sign-in, and the meaning is in the sequence:** failures, then a success, from the same outside address within a short window. That needs a correlation rule across several events, the subject of Lesson 15.1.
 5. **The indexer** stores events and alerts and makes them searchable; **the server** receives agent data, decodes it, applies rules and manages agents; **the dashboard** is the web interface for searching, viewing alerts and managing the deployment.
 6. **Use the teaching rule engine and supplied events,** or a hosted lab if one is available to you, rather than squeezing an 8 GiB SIEM into an 8 GB laptop. Return to Wazuh when you have a machine (or a spare PC) that meets the requirements.
+7. **Its network traffic.** The sensor reads the domain controller's own Kerberos, NTLM, LDAP and replication traffic with deep packet inspection, and ETW as well. Audit policies decide which events Windows writes; they don't copy network traffic into any log, so a SIEM fed only from event logs never sees it.
+8. **Because the SACL decides which objects are audited.** Directory Service Access only switches the subcategory on; a 4662 is written for an object only when an entry in its SACL asks for it, and the lab domain object's SACL had no entry for writes to users, groups or computers.
+9. **Because 5136 is the record of what changed in a directory object,** and any SIEM rule for a changed attribute, such as a new SPN or new SID history, depends on it. With Directory Service Changes off, the domain controller never writes it (and, like 4662, it also needs a SACL entry on the object), so no product can alert on the change.
 
 **Try it answers.**
 
@@ -924,3 +1088,9 @@ Sources and facts checked as of November 14, 2026.
 - Microsoft Learn, [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon): Event ID 3, network connection, logs TCP and UDP connections linked to a process and is disabled by default.
 - NIST, [SP 800-94, Guide to Intrusion Detection and Prevention Systems (IDPS)](https://csrc.nist.gov/pubs/sp/800/94/final): network-based sensors and where they're placed.
 - Security Onion, [Hardware](https://docs.securityonion.net/en/3/main/hardware/) (version 3 documentation, checked November 8, 2026): minimum specs for Eval mode are 4 CPU cores, 8 GB RAM, 200 GB storage and 2 NICs, "the absolute bare minimum requirements."
+- Microsoft Learn, [Microsoft Defender for Identity architecture](https://learn.microsoft.com/en-us/defender-for-identity/architecture) and [Microsoft Defender for Identity frequently asked questions](https://learn.microsoft.com/en-us/defender-for-identity/technical-faq) (last updated October 14, 2026; read December 9, 2026 through summarizing fetches): the sensor on domain controllers and AD FS, AD CS and Entra Connect servers, network traffic without port mirroring, deep packet inspection, Windows events, ETW, a sensor for every domain controller, ATA's final release and end of support on January 13, 2026, EMS E5 or a standalone license.
+- Microsoft Learn, [Deploy Microsoft Defender for Identity](https://learn.microsoft.com/en-us/defender-for-identity/deploy-defender-identity) and [Prerequisites](https://learn.microsoft.com/en-us/defender-for-identity/prerequisites): sensors on every domain controller including read-only ones, and on AD FS, AD CS and Entra Connect servers; the licenses that cover it.
+- Microsoft Learn, [Configure audit policies for Windows event logs](https://learn.microsoft.com/en-us/defender-for-identity/configure-windows-event-collection) and [Event collection with Microsoft Defender for Identity](https://learn.microsoft.com/en-us/defender-for-identity/deploy/event-collection-overview) (both last updated November 11, 2026): the subcategory table, Success and Failure, the domain object auditing entries for six object types, the three NTLM settings for 8004, automatic auditing with the v3 sensor once a day, and `auditpol.exe /get /category:*`.
+- Microsoft Learn, [Microsoft Defender for Identity classic alerts](https://learn.microsoft.com/en-us/defender-for-identity/alerts-mdi-classic) (updated November 2026): the phases, the alert names and external IDs quoted, and the one-month learning period of a reconnaissance detection.
+- Microsoft Learn, [5136: A directory service object was modified](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136) (the object needs a SACL entry) and [4697: A service was installed in the system](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4697).
+- Lab run: `mdicheck.ps1` and `saclcheck.ps1` on the course's lab domain controller DC01 (Windows Server 2025 Standard Evaluation, PowerShell 5.1), restored from a snapshot before the run and after it, December 9, 2026; nothing on the domain controller was changed.

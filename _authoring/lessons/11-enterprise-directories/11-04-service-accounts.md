@@ -6,8 +6,9 @@ uses: []
 concepts:
   - Service accounts and delegation
   - Administrative separation
-minutes: 110
-status: published
+  - Built-in groups and management servers
+minutes: 135
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -36,7 +37,7 @@ This lesson builds on these:
 - Describe unconstrained, constrained and resource-based constrained delegation, and rank their risk.
 - Protect privileged accounts from delegation with Protected Users or the sensitive flag.
 - Assign accounts and machines to tiers and identify logons that break the tier model.
-- Explain why privileged access workstations exist.
+- Explain why privileged access workstations exist, and spot the built-in groups and management servers that are Tier 0 in practice.
 
 ## Service accounts and delegation
 
@@ -294,6 +295,166 @@ On a real domain, these records come from the Security log (event 4624) collecte
 5. A security vendor's agent runs on every workstation under a service account that is a member of Domain Admins. Which tier rule does that break, and what's the risk?
 6. Why is a jump server that admins use to reach the domain controllers a Tier 0 asset, even if it runs no directory software?
 
+## Built-in groups and management servers
+
+### The problem
+
+Tier 0 isn't only Domain Admins. The tier model page you read above puts built-in groups such as Backup Operators and Server Operators in Tier 0, and with them any system that manages the domain controllers: backup, monitoring, patching and similar tools. These are the side doors. Their names sound like routine operations, nobody reviews them as often as Domain Admins, and some of them hand over a domain controller just as surely.
+
+### The built-in operator groups and DnsAdmins
+
+Microsoft's "Active Directory security groups" page describes the four built-in operator groups. Each has no members by default and is protected by AdminSDHolder (the template whose permissions the SDProp task copies onto protected accounts and groups every 60 minutes by default; Lesson C.11 watches it work):
+
+- **Account Operators** can create and change most kinds of account, users and groups included, and can sign in locally to domain controllers. They can't manage the administrators' accounts or the Administrators and operator groups. Microsoft's older service-administration guidance adds that the group can change computer accounts, domain controllers' included, and says to leave it empty and never use it for delegated administration.
+- **Backup Operators** can back up and restore every file on a computer whatever its permissions, and sign in to and shut down domain controllers. Microsoft says plainly that because they can replace files, operating system files included, on domain controllers, they count as **service administrator** accounts: accounts that can take over the directory service itself.
+- **Server Operators** administer domain controllers: sign in interactively, create and delete shares, start and stop services, back up and restore files, format the disk and shut down. Microsoft counts them as service administrators too.
+- **Print Operators** manage printers on domain controllers and can sign in to and shut them down, and they hold the *Load and unload device drivers* right. Microsoft's page: because members can load and unload device drivers on all domain controllers, add users with caution.
+
+**DnsAdmins** is different. Microsoft describes it only as having access to network DNS information; it exists when the DNS Server role is or was installed on a domain controller, has no members by default and is not one of the protected groups. Yet DNS usually runs on the domain controllers, and the DNS server's own management protocol (MS-DNSP) defines a setting, `ServerLevelPluginDll`, that names a DLL for the DNS server to load; the specification says it treats the path only as a string and doesn't constrain it. A security researcher showed Microsoft that DnsAdmins members can set it, and that the DNS service, running as SYSTEM on a domain controller, loads that DLL when it starts; Microsoft judged it a feature rather than a vulnerability. So treat DnsAdmins as Tier 0 even though Windows doesn't. Two signals help: a non-empty `ServerLevelPluginDll` on any domain controller, and DNS Server event 150, which Windows writes when the DNS server can't load or initialize a plug-in DLL.
+
+For all five groups, the cheapest detection is a membership change. Windows logs one as 4732 when a member is added to a security-enabled local group and 4733 when one is removed (4728 and 4729 for global groups, 4756 and 4757 for universal ones); the lab domain controller reports all five of these groups with the scope DomainLocal, so 4732 and 4733 are the ones to alert on. Defender for Identity raises *Suspicious additions to sensitive groups* for the same thing (Lesson 14.3).
+
+### Management servers
+
+A **management server** is one whose software can change or install things on many other machines. Three are common in Windows networks, and each can reach Tier 0:
+
+- **Exchange.** In Exchange's default shared permissions model, its setup gives the Exchange Windows Permissions group access-control entries at the domain root that let it change the permissions (Write DACL) of user objects; Microsoft's KB4490059 narrows those entries and, for Exchange 2016 and later, removes the Exchange Trusted Subsystem group's Write DACL on groups from AdminSDHolder. In the split permissions model, Exchange servers can't create or change security principals at all. An Exchange server that can rewrite permissions in the directory is a Tier 0 machine, whatever the mail team calls it.
+- **WSUS**, Windows Server Update Services, decides which updates every client installs. Microsoft's guidance is to protect its connections with HTTPS, because plain HTTP for update metadata "breaks the chain of trust". The server itself is a target too: in October 2025 CISA warned that CVE-2025-59287 let an unauthenticated attacker run code with system privileges on servers with the WSUS role, urged Microsoft's out-of-band update of October 23, 2025, and, until it could be installed, disabling the role or blocking inbound ports 8530 and 8531; it added the CVE to its Known Exploited Vulnerabilities catalog on October 24, 2025.
+- **Configuration Manager** (also called SCCM or MECM) installs its client and software across the estate. Its client push installation account must be a local Administrator on every computer it installs the client on (Microsoft adds that it doesn't need Domain Admin rights, and should be denied local sign-in), and its network access account, used by clients that can't use their own computer account, should have the least rights possible, no interactive sign-in, and isn't needed at all once the site uses HTTPS or Enhanced HTTP.
+
+The rule from the tier model decides each one: **a management server belongs to the highest tier it controls.** If WSUS patches the domain controllers, WSUS, its administrators and its update approvals are Tier 0.
+
+### Worked example: sorting Northstar's side doors
+
+`privgroups.py` is a **teaching model** of Northstar's five built-in groups and three management servers. What each group can do comes from Microsoft's page; the memberships are made up, nested groups included. For each group it lists the event to alert on and every user the group finally holds who isn't a Tier 0 admin; for each server it applies the tier rule. This block creates it in the lesson folder:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m11lab/service-accounts
+# Write privgroups.py: sorts Northstar's built-in groups and management servers by what they can reach
+cat > privgroups.py <<'PY'
+#!/usr/bin/env python3
+"""A teaching model, not AD: Northstar's built-in privileged groups and its management servers.
+What each group can do comes from Microsoft's 'Active Directory security groups' page; the members are made up."""
+GROUPS = {  # group: (scope, what membership allows on the domain controllers)
+    "Account Operators": ("builtin", "create and change most users and groups, sign in to DCs"),
+    "Server Operators":  ("builtin", "sign in to DCs, start and stop services, back up and restore files"),
+    "Backup Operators":  ("builtin", "back up and restore every file on DCs, system files included"),
+    "Print Operators":   ("builtin", "load and unload device drivers on DCs"),
+    "DnsAdmins":         ("domain local", "change the DNS server's settings, its plugin DLL included"),
+}
+MEMBERS = {"Account Operators": ["helpdesk-leads"], "Server Operators": [], "Backup Operators": ["svc-backup"],
+           "Print Operators": [], "DnsAdmins": ["netops"],                  # made-up memberships
+           "helpdesk-leads": ["hd-ana", "hd-raj"], "netops": ["kpatel", "jdoe-t0"]}  # nested groups
+TIER0_ADMINS = {"jdoe-t0"}
+EVENTS = {"builtin": "4732/4733", "domain local": "4732/4733", "global": "4728/4729", "universal": "4756/4757"}
+
+def users_in(group, seen=()):
+    """Expand nested groups into the user accounts they finally hold."""
+    out = []
+    for m in MEMBERS.get(group, []):
+        if m in seen:
+            continue
+        out += users_in(m, seen + (m,)) if m in MEMBERS else [m]
+    return out
+
+print("== built-in groups (membership = Tier 0)")
+for g, (scope, power) in GROUPS.items():
+    users = users_in(g)
+    extra = [u for u in users if u not in TIER0_ADMINS]
+    verdict = "ok: empty" if not users else "ok: Tier 0 admins only" if not extra else "FINDING: " + ", ".join(extra)
+    print(f"{g:18} alert on {EVENTS[scope]:10} {verdict}")
+
+TIER = {"dc01": 0, "domain root": 0, "fs01": 1, "sql01": 1, "ws-0142": 2, "ws-0177": 2}
+SERVERS = {  # server: (product, what it can change or install on)
+    "exch01": ("Exchange, shared permissions", ["domain root"]),   # Write DACL entry at the domain root
+    "wsus01": ("WSUS", ["dc01", "fs01", "sql01", "ws-0142", "ws-0177"]),
+    "sccm01": ("Configuration Manager", ["fs01", "sql01", "ws-0142", "ws-0177"]),
+}
+print("\n== management servers (a server's tier is the highest tier it controls)")
+for s, (product, targets) in SERVERS.items():
+    top = min(TIER[t] for t in targets)
+    print(f"{s:7} {product:29} Tier {top}  via {', '.join(t for t in targets if TIER[t] == top)}")
+PY
+```
+
+Run it:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m11lab/service-accounts
+# Run it
+python3 privgroups.py
+```
+
+```text
+== built-in groups (membership = Tier 0)
+Account Operators  alert on 4732/4733  FINDING: hd-ana, hd-raj
+Server Operators   alert on 4732/4733  ok: empty
+Backup Operators   alert on 4732/4733  FINDING: svc-backup
+Print Operators    alert on 4732/4733  ok: empty
+DnsAdmins          alert on 4732/4733  FINDING: kpatel
+
+== management servers (a server's tier is the highest tier it controls)
+exch01  Exchange, shared permissions  Tier 0  via domain root
+wsus01  WSUS                          Tier 0  via dc01
+sccm01  Configuration Manager         Tier 1  via fs01, sql01
+```
+
+How it works: `users_in` expands nested groups recursively: for each member, if that name is itself a key of `MEMBERS` it's a group and the function calls itself on it, otherwise it's a user. The tuple `seen` carries the groups already on the path, so a group nested inside itself can't loop forever. The chained conditional expression `"a" if x else "b" if y else "c"` picks the first true branch. For the servers, `min(TIER[t] for t in targets)` takes the lowest tier number among everything a server controls, which is the most powerful.
+
+Read the findings as an auditor would. **Account Operators** holds two help-desk leads through the nested group `helpdesk-leads`; Microsoft says to leave this group empty, so the fix is a delegated permission on the OUs they manage, not a membership. **Backup Operators** holds `svc-backup`, a Tier 1 service account: anyone who controls the backup server can now restore files onto domain controllers, which makes the backup service Tier 0 or calls for a separate backup account for the domain controllers. **DnsAdmins** reaches `kpatel` through `netops`: a network engineer one plugin setting away from SYSTEM on a domain controller. `jdoe-t0` in the same nested group doesn't count, because he's Tier 0 already. On the server side, `exch01` and `wsus01` are Tier 0, the first through its rights at the domain root and the second because it patches `dc01`; `sccm01` stays Tier 1 only because it manages no domain controller.
+
+The model is smaller than a real audit. It knows the five groups, not every built-in group with rights on domain controllers, and it takes each server's reach from a list you wrote rather than reading it from the product. A real review would also read the access-control entries on the domain root (Lesson C.11 does that), and check who administers each management server, since they inherit its tier.
+
+### On the lab domain
+
+After Mission 11 Part 2 you have a real domain controller. This block only reads: the five groups' scope, the `adminCount` mark that SDProp leaves on protected objects, and their members; the user accounts SDProp has marked; and the DNS server's plugin setting. In an elevated Windows PowerShell on the domain controller:
+
+**Windows PowerShell**
+
+```powershell
+# On the domain controller: each built-in operator group and DnsAdmins, its scope, the adminCount mark and its members
+foreach ($g in 'Account Operators', 'Server Operators', 'Backup Operators', 'Print Operators', 'DnsAdmins') {
+  # The group itself, with its adminCount attribute
+  $o = Get-ADGroup $g -Properties adminCount
+  # Its members, nested groups expanded (-Recursive), by account name
+  $m = @(Get-ADGroupMember $g -Recursive | ForEach-Object SamAccountName)
+  # One line: name, scope, adminCount, how many members and who
+  '{0,-18} {1,-12} adminCount={2,-2} members={3} [{4}]' -f $g, $o.GroupScope, $o.adminCount, $m.Count, ($m -join ',')
+}
+# User accounts the SDProp task has marked as protected (adminCount=1)
+Get-ADUser -LDAPFilter '(adminCount=1)' | Select-Object -ExpandProperty SamAccountName
+# The DNS server's plugin DLL setting on this DC ('' means none is set)
+"plugin DLL: '$((Get-DnsServerSetting -All -WarningAction SilentlyContinue).ServerLevelPluginDll)'"
+```
+
+The course's run, on the lab domain controller DC01 on December 9, 2026:
+
+```text
+Account Operators  DomainLocal  adminCount=1  members=0 []
+Server Operators   DomainLocal  adminCount=1  members=0 []
+Backup Operators   DomainLocal  adminCount=1  members=0 []
+Print Operators    DomainLocal  adminCount=1  members=0 []
+DnsAdmins          DomainLocal  adminCount=   members=0 []
+Administrator
+labadmin
+krbtgt
+plugin DLL: ''
+```
+
+All five groups are empty and scoped DomainLocal, so membership changes would log 4732 and 4733. The four operator groups carry `adminCount=1` and DnsAdmins doesn't: SDProp guards the first four and leaves DnsAdmins to you. The marked users are the built-in Administrator, `labadmin` (a member of the built-in Administrators group, which is protected) and `krbtgt`. No plugin DLL is set. Keep this output: it's the baseline a later change is compared with.
+
+### Check your understanding
+
+7. Print Operators sounds harmless. Which of its default rights makes membership as good as control of the domain controllers?
+8. On the lab domain controller the four operator groups had `adminCount=1` and DnsAdmins didn't. What does that tell you, and what do you monitor for DnsAdmins anyway?
+9. `sccm01` manages only servers and workstations. What changes, for the server and for the people who run it, if it starts managing `dc01` too?
+
 ## Common mistakes
 
 **Running services as ordinary user accounts with permanent passwords.** The password ends up old, shared and crackable. Use a gMSA wherever the application supports it, and grant it only the rights the service needs.
@@ -304,11 +465,11 @@ On a real domain, these records come from the Security log (event 4624) collecte
 
 **Using one admin account everywhere.** A Domain Admin who signs in to workstations leaves Tier 0 credentials on Tier 2 machines. Keep separate accounts per tier and do Tier 0 work only from a PAW.
 
-**Giving agents domain-wide rights.** Backup, monitoring and security agents that run as Domain Admins on lower-tier machines make every one of those machines a path to Tier 0.
+**Giving agents domain-wide rights.** Backup, monitoring and security agents that run as Domain Admins on lower-tier machines make every one of those machines a path to Tier 0. The operator groups and DnsAdmins are the same trap: keep them empty, delegate narrow permissions instead, and alert on every membership change.
 
 ## Try it
 
-This takes about 40 minutes, in the WSL2 Ubuntu 24.04 terminal from Module 1 (or the Ubuntu 24.04 lab guest). You need `python3` only: nothing here needs sudo, an install or python3-cryptography, and the lab guest's Python 3.12 gives the same results as WSL2. Every part runs in `~/m11lab/service-accounts`. You won't edit the worked examples' scripts by hand: each part makes a changed copy with `sed`, so the originals stay exactly as the lesson shows them and you can compare.
+This takes about 45 minutes, in the WSL2 Ubuntu 24.04 terminal from Module 1 (or the Ubuntu 24.04 lab guest). You need `python3` only: nothing here needs sudo, an install or python3-cryptography, and the lab guest's Python 3.12 gives the same results as WSL2. Every part runs in `~/m11lab/service-accounts`. You won't edit the worked examples' scripts by hand: each part makes a changed copy with `sed`, so the originals stay exactly as the lesson shows them and you can compare.
 
 Two tools are new here. `sed -e 's/OLD/NEW/' in.py > out.py` reads `in.py`, replaces the first match of OLD on each line with NEW, and writes the result to `out.py`; several `-e` options run one after another, `s|OLD|NEW|` is the same command with `|` as the separator (handy when the text contains `/`), and `^` means "at the start of the line". `diff a b` prints only the lines that differ between two files: lines starting `<` come from the first file, lines starting `>` from the second.
 
@@ -461,6 +622,39 @@ Expected: one fix per violation (four in `tiers_more.py`, three in `tiers_types.
 
 If it differs: if a fix you wrote only hides the record (for example "stop logging type 10 logons"), rethink it: the tier rule is about where credentials end up, not about what the log shows.
 
+**Part 7: A management server that reaches a domain controller**
+
+Purpose: watch the tier rule for management servers change a verdict.
+
+Do: make a copy of `privgroups.py` in which `sccm01` also manages `dc01`, and run it:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m11lab/service-accounts
+# Make privgroups_dc.py where sccm01 also manages dc01 (the first match of "fs01", on sccm01's line, gets "dc01", in front)
+sed -e '/"sccm01"/s/\["fs01"/["dc01", "fs01"/' privgroups.py > privgroups_dc.py
+# Show the changed line
+diff privgroups.py privgroups_dc.py
+# Run it and keep the last three lines
+python3 privgroups_dc.py | tail -n 3
+```
+
+```text
+37c37
+<     "sccm01": ("Configuration Manager", ["fs01", "sql01", "ws-0142", "ws-0177"]),
+---
+>     "sccm01": ("Configuration Manager", ["dc01", "fs01", "sql01", "ws-0142", "ws-0177"]),
+exch01  Exchange, shared permissions  Tier 0  via domain root
+wsus01  WSUS                          Tier 0  via dc01
+sccm01  Configuration Manager         Tier 0  via dc01
+```
+
+Expected: `diff` shows only sccm01's line, and the last line now reads `Tier 0  via dc01`. Then say, in one or two sentences, which people and accounts move to Tier 0 with the server.
+
+If it differs: if `diff` prints nothing, the `sed` pattern didn't match; rerun the `privgroups.py` block from the worked example and try again.
+
 ## Summary
 
 - A service account running as an ordinary user tends to have an old, shared, crackable password and too many rights.
@@ -470,6 +664,7 @@ If it differs: if a fix you wrote only hides the record (for example "stop loggi
 - The tier model separates Tier 0 (identity control plane), Tier 1 (servers) and Tier 2 (workstations); control flows down, credentials don't.
 - Interactive, remote desktop, batch and service logons leave reusable credentials; network logons don't, unless the target is trusted for delegation.
 - Admin work happens only from a privileged access workstation for that tier, with separate accounts per tier; Tier 0 credentials never touch anything else.
+- The operator groups and DnsAdmins can each take over domain controllers (keep them empty, alert on 4732 and 4733), and a management server belongs to the highest tier it controls.
 
 ### Key terms
 
@@ -483,6 +678,8 @@ If it differs: if a fix you wrote only hides the record (for example "stop loggi
 - **Tier 0:** The identity control plane: domain controllers, other identity infrastructure and the accounts that control them.
 - **Reusable credentials:** Authentication material left on a machine by a logon that someone controlling that machine could take and reuse.
 - **Privileged access workstation (PAW):** A dedicated, hardened machine used only for administering one tier, with no email or web browsing.
+- **Service administrator:** Microsoft's term for an account or group that can control the directory service itself, such as Backup or Server Operators, which can replace files on domain controllers.
+- **Management server:** A server whose software can change or install things on many other machines, such as WSUS, Configuration Manager or Exchange with its directory rights.
 
 ## Check your answers
 
@@ -492,6 +689,9 @@ If it differs: if a fix you wrote only hides the record (for example "stop loggi
 4. **A type 3 network logon to a file share doesn't leave reusable credentials on `fs01` (fs01 isn't trusted for delegation); a type 10 Remote Desktop logon leaves them on `ws-0142`.** The tier rule is about credentials left where a lower-tier attacker could take them.
 5. **It breaks "credentials don't flow down": a Tier 0 credential (Domain Admins) is left as a service logon on every Tier 2 machine.** Compromising any one workstation would give the attacker a Domain Admin credential.
 6. **Because anything that handles Tier 0 credentials, or that Tier 0 admins depend on, can take over Tier 0.** Admins' credentials and sessions pass through the jump server, so whoever controls it can capture them. Microsoft's tier-model guidance says such a jump server is a Tier 0 asset.
+7. ***Load and unload device drivers***, which Print Operators hold on every domain controller. Microsoft's page warns to add users with caution for exactly that reason.
+8. **That SDProp guards the four operator groups and not DnsAdmins, which isn't a protected group.** DnsAdmins still controls the DNS service on the domain controllers, so alert on 4732 and 4733 for it, and watch the `ServerLevelPluginDll` setting and DNS Server event 150.
+9. **`sccm01` becomes Tier 0, because a management server belongs to the highest tier it controls.** Its administrators, its client push installation account and the server itself must then be handled as Tier 0: Tier 0 admin accounts and PAWs, and no Tier 0 credentials left on lower-tier machines by its agents.
 
 **Try it answers.**
 
@@ -501,6 +701,7 @@ If it differs: if a fix you wrote only hides the record (for example "stop loggi
 - Part 4: the type 8 line is a VIOLATION: a Tier 0 credential left on a Tier 1 machine (NetworkCleartext). The type 3 logon to the same share left nothing, but CredSSP sends jdoe-t0's password to `fs01`, so whoever controls `fs01` could reuse it. Before types 8 and 9 were added to `REUSABLE`, the model would have called this logon `ok`.
 - Part 5: (1) `app01`, the only computer trusted for unconstrained delegation in the model, plus every domain controller, such as `dc01`, which are trusted for delegation by design and are expected in that list. After the Part 2 fix, `app01` would drop out. (2) The Security log on `ws-0142`, event 4624, logon type 10; the "Deny log on through Remote Desktop Services" right for Tier 0 accounts on Tier 2 machines (or an authentication policy silo) would have blocked it. (3) Because Windows stored svc-backup's password as an LSA secret on `ws-0177`'s disk, anyone who controlled that workstation may already have it: change svc-backup's password after removing the agent, or replace the account with a gMSA.
 - Part 6: for jdoe-t0 on `ws-0142`, help users with a Tier 2 help-desk account, and deny Tier 0 accounts interactive and Remote Desktop logon on Tier 2 machines (then treat `ws-0142` as possibly exposed). For svc-backup on `ws-0177`, use a separate Tier 2 backup account (or a gMSA allowed only on workstations) so the Tier 1 account never runs there. For jdoe-t1 on `ws-0142`, the same as jdoe-t0: a Tier 2 account for desktop work and a deny-logon right for Tier 1 accounts on workstations. For jdoe-t0 on `app01`, remove unconstrained delegation from `app01` and protect jdoe-t0 from delegation. For jdoe-t0's type 8 logon to `fs01`, do server work with jdoe-t1 from a Tier 1 PAW, and use plain PowerShell remoting (a type 3 network logon) instead of CredSSP.
+- Part 7: `diff` shows only the `sccm01` line, with `"dc01", ` added, and the last line is `sccm01  Configuration Manager         Tier 0  via dc01`. Everything that controls `sccm01` moves with it: the server, its administrators, its client push installation account, and the site's update and software approvals. They need Tier 0 accounts and PAWs, or the domain controllers must be managed by a separate Tier 0 instance.
 
 ## Sources and further reading
 
@@ -517,3 +718,14 @@ If it differs: if a fix you wrote only hides the record (for example "stop loggi
 - Microsoft Learn, [Administrative tools and logon types](https://learn.microsoft.com/en-us/windows-server/identity/securing-privileged-access/reference-tools-logon-types): which logon types leave reusable credentials on the target, and the exception that a network logon leaves Kerberos tickets when delegation is enabled.
 - Microsoft Learn, [Remote Credential Guard](https://learn.microsoft.com/en-us/windows/security/identity-protection/remote-credential-guard): Remote Credential Guard and Restricted Admin mode don't send credentials to the remote host.
 - Microsoft Learn, [Authentication policies and authentication policy silos](https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/authentication-policies-and-authentication-policy-silos): containing high-privilege credentials to selected systems, since Windows Server 2012 R2.
+- Microsoft Learn, [Active Directory security groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups) (read December 9, 2026 through summarizing fetches): Account, Backup, Server and Print Operators and DnsAdmins: their rights, default members, scope, AdminSDHolder protection, and the service-administrator and device-driver warnings.
+- Microsoft Learn, [Establishing Secure Service Administration Practices](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc773283(v=ws.10)) (Windows Server 2003 to 2008 R2 guidance): Account Operators can change computer accounts, domain controllers' included; leave the group empty and don't use it for delegated administration.
+- Microsoft Learn, [Appendix C: Protected accounts and groups in Active Directory](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory): the protected groups, AdminSDHolder and SDProp every 60 minutes by default.
+- Microsoft, [MS-DNSP 3.1.1.1.3 DNS Server String Properties](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dnsp/c9d38538-8827-44e6-aa5e-022a016ed723): `ServerLevelPluginDll`, a DLL path the protocol doesn't constrain; [DNS Server event 150](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd349678(v=ws.10)): the server couldn't load or initialize a plug-in DLL.
+- A security researcher's write-up, [Feature, not bug: DnsAdmin to DC compromise in one line](https://medium.com/@esnesenon/feature-not-bug-dnsadmin-to-dc-compromise-in-one-line-a0f779b8dc83) (read through a summarizing fetch): DnsAdmins members can set the plugin DLL, which the DNS service loads as SYSTEM; Microsoft ruled it not a vulnerability.
+- Microsoft Learn, [Audit Security Group Management](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-security-group-management) and [Appendix L: Events to monitor](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/appendix-l--events-to-monitor): 4732 and 4733 for local groups, 4728 and 4729 for global, 4756 and 4757 for universal.
+- Microsoft Support, [KB4490059: Reducing permissions required to run Exchange Server when you use the Shared Permissions Model](https://support.microsoft.com/en-us/help/4490059): the Exchange Windows Permissions entries at the domain root, the Exchange Trusted Subsystem entry on AdminSDHolder, and the split permissions model.
+- Microsoft Windows IT Pro Blog, [Changes to improve security for Windows devices scanning WSUS](https://techcommunity.microsoft.com/blog/windows-itpro-blog/changes-to-improve-security-for-windows-devices-scanning-wsus/1645547) (September 8, 2020): HTTP for update metadata breaks the chain of trust; use HTTPS.
+- CISA, [Microsoft Releases Out-of-Band Security Update to Mitigate Windows Server Update Service Vulnerability, CVE-2025-59287](https://content.govdelivery.com/accounts/USDHSCISA/bulletins/3f896f9) (October 24, 2025): unauthenticated code execution with system privileges, the October 23 update, the 8530 and 8531 workaround, added to the KEV catalog on October 24, 2025.
+- Microsoft Learn, [Accounts used in Configuration Manager](https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/hierarchy/accounts): the client push installation account (local Administrator on targets, no Domain Admin rights needed, deny local sign-in) and the network access account (least rights, no interactive sign-in, not needed with HTTPS or Enhanced HTTP).
+- Lab run: the read-only block on the course's lab domain controller DC01 (Windows Server 2025 Standard Evaluation), restored from a snapshot before and after, December 9, 2026; `privgroups.py` in WSL2 Ubuntu 24.04 (Python 3.12.3).

@@ -37,6 +37,30 @@
         ],
         "answer": 0,
         "explanation": "The tie on version number is broken by timestamp."
+      },
+      {
+        "type": "choice",
+        "prompt": "A child domain's Domain Admin forges a ticket with the forest root's Enterprise Admins SID. Why do the root's domain controllers accept it?",
+        "options": [
+          "Enterprise Admins is a global group",
+          "Within a forest no SID filtering applies",
+          "The root trusts the child one way only",
+          "Replication copies the child's SIDs to the root domain"
+        ],
+        "answer": 1,
+        "explanation": "MS-PAC lists no filtering for the WithinForest boundary, so the root's ForestSpecific 519 passes."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does Microsoft say about using SID filtering to isolate a domain inside a forest?",
+        "options": [
+          "Use it on every child domain trust",
+          "It's required on every parent-child trust in a forest",
+          "Don't: it disrupts the forest's trust behavior",
+          "Use it only with Windows Server 2025"
+        ],
+        "answer": 2,
+        "explanation": "Microsoft warns it disrupts the forest's default trust and authentication behavior; isolation needs a second forest."
       }
     ],
     "AD CS and certificates": [
@@ -428,6 +452,29 @@
           "repadmin /showobjmeta"
         ],
         "explanation": "Real AD settles a version-and-time tie with the originating DC's GUID."
+      }
+    ],
+    "Part 10: An external trust and the forged SID": [
+      {
+        "type": "fill",
+        "prompt": "Is the forged Enterprise Admins SID kept for old-svc over the external trust? (True or False)",
+        "accepted": [
+          "False",
+          "no"
+        ],
+        "explanation": "EA kept: False; only 1105 and 513 survive."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is it dropped?",
+        "options": [
+          "legacy.example is quarantined by default",
+          "The forged SID's RID is 1000 or more, so it is filtered",
+          "External trusts are transitive",
+          "External trusts drop our forest's ForestSpecific SIDs"
+        ],
+        "answer": 3,
+        "explanation": "MS-PAC filters ForestSpecific SIDs at external trusts as at forest trusts."
       }
     ]
   }
