@@ -97,6 +97,53 @@
         "answer": 2,
         "explanation": "Without -sV Nmap only looks the port number up in its table; 22200 is listed only as \"unknown\", which Nmap treats as no name."
       }
+    ],
+    "Passive recon at scale": [
+      {
+        "type": "choice",
+        "prompt": "By default, which part of a Shodan banner does a plain search (no filters) look in?",
+        "options": [
+          "The org property, the owner of the address space",
+          "The data property, the service's own response",
+          "The ip_str and port properties together",
+          "Every property in the banner at once"
+        ],
+        "answer": 1,
+        "explanation": "Shodan's help center: by default only the data property is searched; filters (filtername:value) reach the others."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does RFC 9162's security section warn that anyone can learn from Certificate Transparency logs?",
+        "options": [
+          "The private keys behind the logged certificates",
+          "Domain names that would otherwise be hard to discover",
+          "Which browsers trusted each logged certificate",
+          "The IP addresses of every server that uses each certificate"
+        ],
+        "answer": 1,
+        "explanation": "Section 11.5: logs reveal domain names that might not otherwise be easy to discover, and labels can reveal the service and software."
+      },
+      {
+        "type": "fill",
+        "prompt": "How many hexadecimal characters of a password's SHA-1 hash does a Pwned Passwords range search send?",
+        "accepted": [
+          "5",
+          "five"
+        ],
+        "explanation": "Only the first 5 characters; the other 35 stay on your machine and are compared with the returned suffixes there."
+      },
+      {
+        "type": "choice",
+        "prompt": "links.py put vpn-test.lab.test in the same group as the portal. Why?",
+        "options": [
+          "Both names appear on the same FAKE portal certificate",
+          "It resolves to the portal's address, 198.51.100.10",
+          "Both names end in the same domain, lab.test",
+          "Its certificate was signed by the portal's own key"
+        ],
+        "answer": 1,
+        "explanation": "vpn-test.lab.test is on vpn.pem, but hosts.json resolves it to 198.51.100.10, the portal's address, which links the two groups."
+      }
     ]
   },
   "tryit": {
@@ -228,6 +275,24 @@
         "prompt": "Write your scope question to the signer.",
         "expected": "While enumerating 127.0.0.1:22200 at 10:00 UTC on 2026-12-01 (scenario time), the catalog response named a database at 127.0.0.1:5432. Port 5432 is excluded from our authorization and I have not contacted it. Do you want it added, and if so with which techniques and window? Until you reply in writing, it stays out of scope.",
         "explanation": "What you saw, where and when, what you haven't done, the decision you need."
+      }
+    ],
+    "Part 6: Move a host and watch the groups merge": [
+      {
+        "type": "fill",
+        "prompt": "How many group lines does links-moved.py print?",
+        "accepted": [
+          "1",
+          "one",
+          "1 group"
+        ],
+        "explanation": "The shared 198.51.100.10 joins jira-old.lab.test to everything else."
+      },
+      {
+        "type": "self",
+        "prompt": "What does the shared address mean for jira-old.lab.test?",
+        "expected": "Whoever finds the portal's address finds the old host too, so it can't be treated as separate: retire it, or inventory and patch it.",
+        "explanation": "Not scored. Compare with the Part 6 answer under Check your answers."
       }
     ]
   }

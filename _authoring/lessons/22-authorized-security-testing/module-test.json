@@ -624,6 +624,32 @@
       "answer": 2,
       "explanation": "Each sign can be legitimate alone; together they justify a closer look.",
       "lesson": "red-team-operations"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement about reading Shodan's results for your own company's addresses is right?",
+      "options": [
+        "It is active testing on your part, because Shodan had to connect to your servers to collect them",
+        "It is passive for you, and it doesn't authorize confirming the services yourself",
+        "It authorizes a follow-up scan of every service it lists",
+        "It is passive only when you pay for a Shodan account"
+      ],
+      "answer": 1,
+      "explanation": "Someone else's scan made the data; confirming a listed service yourself is active testing that needs approval.",
+      "lesson": "recon"
+    },
+    {
+      "type": "choice",
+      "prompt": "In a k-anonymity range search for a password, what does the service receive?",
+      "options": [
+        "The full SHA-1 hash of the password",
+        "The first 5 characters of the hash",
+        "The password encrypted with the service's public key",
+        "The last 35 characters of the hash"
+      ],
+      "answer": 1,
+      "explanation": "Only the 5-character prefix; about 800 hashes share it, so the service can't tell which password was checked.",
+      "lesson": "recon"
     }
   ]
 }

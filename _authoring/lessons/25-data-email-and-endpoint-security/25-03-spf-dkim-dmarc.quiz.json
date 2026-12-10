@@ -50,6 +50,54 @@
         "answer": 0,
         "explanation": "Enforcing before reading it risks rejecting real mail from a sender nobody listed."
       }
+    ],
+    "SMTP auditing": [
+      {
+        "type": "choice",
+        "prompt": "mx-old answered VRFY with 250 for jdoe and 550 for nobody7. What does that allow?",
+        "options": [
+          "Relaying mail to outside domains",
+          "Listing which mailboxes exist (user enumeration)",
+          "Reading the messages stored in other users' mailboxes",
+          "Logging in without a password"
+        ],
+        "answer": 1,
+        "explanation": "Different answers for real and invented users let anyone list valid addresses."
+      },
+      {
+        "type": "choice",
+        "prompt": "According to RFC 5321, what should a server that won't verify addresses answer to VRFY?",
+        "options": [
+          "250 for every address",
+          "550 for every address",
+          "252, which means neither yes nor no",
+          "502 only for unknown users"
+        ],
+        "answer": 2,
+        "explanation": "Section 7.3: a site that disables VRFY must answer 252; 550 for everything is non-conforming too."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which Postfix setting stops the server announcing or accepting AUTH before TLS? (the parameter name)",
+        "accepted": [
+          "smtpd_tls_auth_only",
+          "smtpd_tls_auth_only = yes",
+          "smtpd_tls_auth_only=yes"
+        ],
+        "explanation": "postconf(5): when TLS is optional, smtpd_tls_auth_only = yes withholds SASL authentication on unencrypted connections."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the relay test stop at RCPT TO?",
+        "options": [
+          "Because a server only decides about relaying after the whole message body has arrived in DATA",
+          "The reply to RCPT TO is the finding, and DATA through a real open relay would deliver a message",
+          "Because Nmap and smtplib can't send a DATA command",
+          "Because RCPT TO is the last command an SMTP session allows"
+        ],
+        "answer": 1,
+        "explanation": "Relay permission is decided at RCPT TO (smtpd_relay_restrictions); going on to DATA would send real mail through a real relay."
+      }
     ]
   },
   "tryit": {
@@ -182,6 +230,24 @@
         "prompt": "Write the four to six sentences to the lab.test domain owner.",
         "expected": "Move lab.test to p=quarantine once about a month of reports from several receivers shows no legitimate source failing, for example on February 8, 2027, and to p=reject after another clean month. The January 4, 2027 report from mx.lab.test lists two sources: 10.20.40.25 (mail.lab.test), 1 message passing DKIM and SPF aligned, and 203.0.113.77, 1 message failing both, which is the spoof. Before reject, check reports from other receivers, every tool that sends as lab.test, and staff mail sent through mailing lists, which Part 3 showed can fail DKIM and then DMARC. Subdomains are already covered by sp=reject from Part 1. These verdicts come from a teaching receiver that follows the records; they show what lab.test asks for, not what Gmail, Yahoo or Outlook.com will do.",
         "explanation": "A policy, a date, the report's evidence, what to check before reject, and the receiver's limits."
+      }
+    ],
+    "Part 5: Fix VRFY on mx-old": [
+      {
+        "type": "fill",
+        "prompt": "Which Postfix setting makes the same change as smtplab-fixed.py? (the parameter name)",
+        "accepted": [
+          "disable_vrfy_command",
+          "disable_vrfy_command = yes",
+          "disable_vrfy_command=yes"
+        ],
+        "explanation": "Postfix's disable_vrfy_command (default no) turns VRFY off."
+      },
+      {
+        "type": "self",
+        "prompt": "Which of mx-old's findings remain after the fix?",
+        "expected": "The relay (250 for outside.example), no STARTTLS and AUTH offered in the clear; the version in the banner stays a note.",
+        "explanation": "Not scored. Compare with the Part 5 answer under Check your answers."
       }
     ]
   }

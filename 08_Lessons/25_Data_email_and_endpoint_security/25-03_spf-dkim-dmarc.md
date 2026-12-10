@@ -1,6 +1,6 @@
 # Lesson 25.3: Email authentication: SPF, DKIM and DMARC
 
-Module 25: Data, email and endpoint security · about 90 minutes · status: published · facts checked 2026-11-07
+Module 25: Data, email and endpoint security · about 115 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -12,19 +12,19 @@ Northstar has a reason of its own. In [Analyzing a phishing report](../14_Loggin
 
 - Recall TXT and MX records from [DNS](../05_Core_network_services/05-01_dns.md) (Lesson 5.1), and the Envelope, Header From and SMTP from [Email protocols](../05_Core_network_services/05-06_email-protocols.md) (Lesson 5.6).
 - Digital signatures come from [Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3); the Authentication-Results header from [Analyzing a phishing report](../14_Logging_SIEM_and_security_operations/14-05_phishing-analysis.md) (Lesson 14.5).
-- Work in WSL2 Ubuntu 24.04 (or the lab guest running Ubuntu 24.04) as an ordinary user. Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) on November 13, 2026, with Python 3.12.3, swaks 20240103.0, dig from bind9-dnsutils 9.18.39, python3-dnspython 2.6.1, dkimpy (python3-dkim) 1.1.6, pyspf (python3-spf) 2.0.14 and python3-cryptography 41.0.7; every captured output in this lesson was confirmed there.
+- Work in WSL2 Ubuntu 24.04 (or the lab guest running Ubuntu 24.04) as an ordinary user. Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) on November 13, 2026, with Python 3.12.3, swaks 20240103.0, dig from bind9-dnsutils 9.18.39, python3-dnspython 2.6.1, dkimpy (python3-dkim) 1.1.6, pyspf (python3-spf) 2.0.14 and python3-cryptography 41.0.7; every captured output in this lesson was confirmed there. The SMTP auditing section adds python3-aiosmtpd 1.4.4, Nmap 7.94SVN and OpenSSL 3.0.13; its blocks were run the same way on December 10, 2026.
 
 Install the tools once if you don't have them.
 
 This command changes your system, needs internet access and your sudo password, and is for WSL2 or the lab guest only:
 
 ```
-sudo apt install swaks bind9-dnsutils python3-dnspython python3-dkim python3-spf python3-cryptography
+sudo apt install swaks bind9-dnsutils python3-dnspython python3-dkim python3-spf python3-cryptography python3-aiosmtpd nmap
 ```
 
-On the test system every package was already installed. If one is missing, the blocks stop early rather than give wrong answers: without dig, the first worked example prints a `dig: command not found` message and empty values; without swaks, the second worked example stops before it prints any `sent` line; without a Python library, a block ends with `ModuleNotFoundError: No module named 'dkim'` (or `'spf'`, `'dns'` or `'cryptography'`). Install the missing package and rerun the blocks in order. If you can't install software (no sudo or no internet), read the worked examples and their captured outputs, and do Part 4 of the Try it, which needs no commands.
+On the test system every package was already installed. If one is missing, the blocks stop early rather than give wrong answers: without dig, the first worked example prints a `dig: command not found` message and empty values; without swaks, the second worked example stops before it prints any `sent` line; without a Python library, a block ends with `ModuleNotFoundError: No module named 'dkim'` (or `'spf'`, `'dns'` or `'cryptography'`). Without python3-aiosmtpd or Nmap, the SMTP auditing blocks stop with an error; read their captured outputs. Install the missing package and rerun the blocks in order. If you can't install software (no sudo or no internet), read the worked examples and their captured outputs, and do Part 4 of the Try it, which needs no commands.
 
-Everything runs on loopback: a teaching DNS server on 127.0.0.1:25300 answers for the made-up zones, and a teaching mail receiver listens on 127.0.0.1:25301. Loopback addresses such as 127.0.0.77 stand for the lab addresses in `addrmap.json`. The keys, messages and invoice are FAKE. `mailauth.py` implements a stated subset of the standards and prints, beside each verdict, what the reference libraries pyspf and dkimpy say.
+Everything runs on loopback: a teaching DNS server on 127.0.0.1:25300 answers for the made-up zones, and a teaching mail receiver listens on 127.0.0.1:25301, and the SMTP auditing section adds two teaching mail servers on 127.0.0.1:25310 and 25311. Loopback addresses such as 127.0.0.77 stand for the lab addresses in `addrmap.json`. The keys, messages and invoice are FAKE. `mailauth.py` implements a stated subset of the standards and prints, beside each verdict, what the reference libraries pyspf and dkimpy say.
 
 ## What you'll be able to do
 
@@ -32,6 +32,7 @@ Everything runs on loopback: a teaching DNS server on 127.0.0.1:25300 answers fo
 - Explain identifier alignment and why DMARC can pass when SPF fails.
 - Verify messages against those records and read the Authentication-Results they produce.
 - Plan a move from p=none to reject using aggregate reports, and predict what breaks forwarded mail.
+- Audit your own SMTP server for open relaying, VRFY user enumeration, STARTTLS and AUTH before TLS, and name the Postfix setting behind each finding.
 
 ## SPF, DKIM and DMARC
 
@@ -670,6 +671,226 @@ The picture puts the three messages' verdicts side by side and shows what lab.te
 2. An attacker registers `lab-test-billing.example`, publishes a valid SPF record for it, and sends mail with that domain in `MAIL FROM` and `From: payroll@lab.test`. Which of SPF, DKIM and DMARC fails, and why?
 3. Why did lab.test publish `p=none` first and read a report before moving to `reject`?
 
+## SMTP auditing
+
+### The problem
+
+SPF, DKIM and DMARC tell a receiver what to do with a message. They say nothing about how your own mail server behaves when a stranger connects to it. A server that relays anyone's mail, confirms which mailboxes exist, or takes passwords over an unencrypted connection is found the same way an attacker would find it: by talking SMTP to it. So that is how you audit it, from outside like the stranger, only on your own servers, and stopping before any message is sent.
+
+### What the audit checks
+
+Each check below names the Postfix setting that controls it, from the postconf(5) manual of Postfix 3.8.6, the package Ubuntu 24.04 ships.
+
+- **Relaying.** An **open relay** is a mail server that accepts mail from anyone for any domain and passes it on, so spammers and spoofers can send through it. Test it by asking, without logging in, for a recipient at a domain the server doesn't serve: a `250` reply to `RCPT TO` is the finding. In Postfix, `smtpd_relay_restrictions` decides this at `RCPT TO`; its default is `permit_mynetworks, permit_sasl_authenticated, defer_unauth_destination`, and `mynetworks` lists the "trusted" clients that may relay. So a relay test means something only from an address outside `mynetworks`: run from the server itself, it proves nothing.
+- **VRFY.** The SMTP command `VRFY` asks whether a mailbox exists. A server that answers `250` for real users and `550` for everyone else lets anyone list its users, which is **user enumeration**. RFC 5321 (section 7.3) lets a site disable `VRFY` and `EXPN` for security reasons, but then the server must answer `252`, a code that can't be confused with success or failure; answering `550` to every address is just as non-conforming, and a `250` must mean the address was really checked (section 3.5.3). Postfix's `disable_vrfy_command` (default `no`) turns it off; its manual says this "stops some techniques used to harvest email addresses."
+- **STARTTLS.** `smtpd_tls_security_level = may` announces STARTTLS but doesn't require it; `encrypt` requires it, and the manual says that must not be applied to a publicly referenced SMTP server, only to dedicated ones. A public mail exchanger offers TLS; it can't demand it from every sender.
+- **AUTH before TLS.** If a server offers `AUTH` on a plain connection, a password can cross the network unencrypted. `smtpd_tls_auth_only = yes` stops Postfix announcing or accepting authentication until TLS is up (Postfix enables authentication at all only with `smtpd_sasl_auth_enable`, default `no`).
+- **Banner.** The `220` greeting. Postfix's default `smtpd_banner` is `$myhostname ESMTP $mail_name`, with no version. RFC 5321 (section 7.5) records the debate: a version helps debugging and attackers alike, and it is better to secure a server than hope a hidden version protects it. The audit below marks a version as INFO, a note, not a hole.
+- **Where it listens.** Postfix's `inet_interfaces` defaults to `all`; `loopback-only` receives mail on loopback only, which is enough for a machine that only sends its own system mail. This one is read from the configuration, not tested over the network: `postconf -n` prints the settings that `main.cf` sets explicitly.
+
+The two lab servers are built on aiosmtpd, the library behind the lab mail server in [Email protocols](../05_Core_network_services/05-06_email-protocols.md) (Lesson 5.6). Its options mirror Postfix's: `tls_context` makes it offer STARTTLS, `auth_require_tls` (on by default) keeps `AUTH` out of the `EHLO` reply until TLS is up, and the handler's `handle_VRFY` and `handle_RCPT` decide the `VRFY` and relay answers; with no `VRFY` handler, aiosmtpd answers `252` (read in aiosmtpd 1.4.4's `smtp.py`). `mx-old` on port 25310 is set up the way many old servers were: a version in its banner, no STARTTLS, `AUTH` offered in the clear, a `VRFY` that tells real users from others, and every recipient accepted. `mx-new` on 25311 is the fixed one. Both write any message they accept to `audit-inbox/` and never pass it on, and no account can log in to either.
+
+### Worked example: audit two servers
+
+`smtplab.py` starts both servers. `smtpaudit.py` connects to each, reads the banner and the `EHLO` reply, asks `VRFY` about a real user and an invented one, asks to relay to `outside.example` and then resets the transaction with `RSET`, so no message is ever sent; where STARTTLS is offered it upgrades the connection and reads `EHLO` again. The `.example` and `.test` top-level domains are reserved for testing and documentation (RFC 2606), so no real server is ever named.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
+export LC_ALL=C TZ=UTC
+# Make the lab folder ~/m25lab/mail if it is not there yet and work in it
+mkdir -p ~/m25lab/mail && cd ~/m25lab/mail
+# Make a FAKE self-signed certificate for mx-new (EC P-256 key, valid 30 days, names mx-new.lab.test and 127.0.0.1), hiding openssl's progress messages
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout mx-new.key -out mx-new.crt -days 30 -subj /CN=mx-new.lab.test -addext 'subjectAltName=DNS:mx-new.lab.test,IP:127.0.0.1' 2>/dev/null
+# Write smtplab.py: two teaching SMTP servers on loopback, mx-old on 25310 and mx-new on 25311
+cat > smtplab.py <<'PY'
+"""Two original teaching SMTP servers for the audit, built on aiosmtpd (the lab mail server from Email protocols).
+mx-old (127.0.0.1:25310) is set up the way many old servers were; mx-new (127.0.0.1:25311) is the fixed one.
+FAKE users only. Accepted messages are written to audit-inbox/, never passed on to any other server."""
+import asyncio, pathlib, ssl, sys, threading
+from aiosmtpd.controller import Controller
+from aiosmtpd.smtp import AuthResult
+
+USERS = {'jdoe', 'dana', 'pwalsh'}
+INBOX = pathlib.Path('audit-inbox')
+INBOX.mkdir(exist_ok=True)
+
+def no_logins(server, session, envelope, mechanism, auth_data):
+    return AuthResult(success=False)   # the lab has no mail accounts: every login fails
+
+class Store:
+    async def handle_DATA(self, server, session, envelope):
+        n = len(list(INBOX.iterdir())) + 1
+        (INBOX / ('msg%d.eml' % n)).write_bytes(envelope.original_content)
+        return '250 2.0.0 Stored, not relayed'
+
+class Old(Store):
+    async def handle_VRFY(self, server, session, envelope, address):
+        user = address.split('@')[0].lower()
+        return '250 2.1.5 <%s@lab.test>' % user if user in USERS else '550 5.1.1 User unknown'
+    async def handle_RCPT(self, server, session, envelope, address, rcpt_options):
+        envelope.rcpt_tos.append(address)          # any recipient, any domain: an open relay
+        return '250 2.1.5 OK'
+
+class New(Store):
+    async def handle_VRFY(self, server, session, envelope, address):
+        return '252 2.0.0 Cannot VRFY user, but will accept message'
+    async def handle_RCPT(self, server, session, envelope, address, rcpt_options):
+        if not address.lower().endswith('@lab.test') and not session.authenticated:
+            return '554 5.7.1 Relay access denied'
+        envelope.rcpt_tos.append(address)
+        return '250 2.1.5 OK'
+
+tls = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+tls.load_cert_chain('mx-new.crt', 'mx-new.key')
+servers = [
+    Controller(Old(), hostname='127.0.0.1', port=25310, server_hostname='mx-old.lab.test',
+               ident='ESMTP LabMail 1.0.3 (FAKE build)', authenticator=no_logins, auth_require_tls=False),
+    Controller(New(), hostname='127.0.0.1', port=25311, server_hostname='mx-new.lab.test',
+               ident='ESMTP', authenticator=no_logins, auth_require_tls=True, tls_context=tls),
+]
+for s in servers:
+    s.start()
+print('READY', flush=True)
+threading.Event().wait()
+PY
+# Write smtpaudit.py: connects to each server and checks banner, STARTTLS, AUTH before TLS, VRFY and relaying; it never sends a message (no DATA)
+cat > smtpaudit.py <<'PY'
+"""Audit an SMTP server the way a defender reviews their own: six checks, no message sent. INFO marks a note, not a hole."""
+import re, smtplib, ssl, sys
+
+class Client(smtplib.SMTP):
+    def connect(self, *args, **kwargs):
+        code, msg = super().connect(*args, **kwargs)
+        self.banner = msg.decode()          # keep the 220 greeting, which smtplib otherwise drops
+        return code, msg
+
+def line(name, check, ok, seen, setting):
+    print('%-7s %-14s %-4s %-48s %s' % (name, check, {True: 'PASS', False: 'FAIL', None: 'INFO'}[ok], seen, setting))
+
+def audit(name, port, cafile):
+    s = Client('127.0.0.1', port, local_hostname='audit.lab.test', timeout=5)
+    banner = s.banner
+    line(name, 'banner', None if re.search(r'\d+\.\d+', banner) else True, banner, 'smtpd_banner')   # a version is a note, not a hole
+    s.ehlo()
+    tls_offered = s.has_extn('starttls')
+    line(name, 'starttls', tls_offered, 'STARTTLS offered' if tls_offered else 'no STARTTLS in EHLO', 'smtpd_tls_security_level')
+    auth = s.esmtp_features.get('auth', '').strip()
+    line(name, 'auth-cleartext', not auth, 'AUTH ' + auth + ' before TLS' if auth else 'no AUTH before TLS', 'smtpd_tls_auth_only')
+    known, unknown = s.verify('jdoe'), s.verify('nobody7')
+    same = known[0] == unknown[0] and known[0] != 250
+    line(name, 'vrfy', same, 'jdoe %d, nobody7 %d' % (known[0], unknown[0]), 'disable_vrfy_command')
+    s.mail('audit@outside.example')
+    rc = s.rcpt('relaytest@outside.example')[0]
+    s.rset()
+    line(name, 'relay', rc != 250, 'RCPT to outside.example: %d' % rc, 'smtpd_relay_restrictions')
+    if tls_offered:
+        ctx = ssl.create_default_context(cafile=cafile)
+        s.starttls(context=ctx)
+        s.ehlo()
+        auth = s.esmtp_features.get('auth', '').strip()
+        line(name, 'auth-tls', bool(auth), 'after TLS: AUTH ' + auth, 'smtpd_sasl_auth_enable')
+    s.quit()
+
+for name, port in (('mx-old', 25310), ('mx-new', 25311)):
+    audit(name, port, 'mx-new.crt')
+PY
+# Start both servers in the background, sending their log to smtplab.log; stop them when the block ends (trap)
+python3 -u smtplab.py > smtplab.log 2>&1 & labpid=$!
+# When the block ends (EXIT), stop the background servers and wait for them to finish
+trap 'kill "$labpid" 2>/dev/null || true; wait "$labpid" 2>/dev/null || true' EXIT
+# Wait (up to 5 seconds per port) until READY is logged and both ports accept a TCP connection (bash /dev/tcp)
+for port in 25310 25311; do for i in $(seq 1 50); do grep -qx READY smtplab.log 2>/dev/null && (exec 3<>/dev/tcp/127.0.0.1/$port) 2>/dev/null && break; sleep 0.1; done; done
+# Audit both servers
+python3 smtpaudit.py
+# Count the messages the servers stored (the audit sent none)
+ls audit-inbox | wc -l
+)
+```
+```text
+mx-old  banner         INFO mx-old.lab.test ESMTP LabMail 1.0.3 (FAKE build) smtpd_banner
+mx-old  starttls       FAIL no STARTTLS in EHLO                              smtpd_tls_security_level
+mx-old  auth-cleartext FAIL AUTH LOGIN PLAIN before TLS                      smtpd_tls_auth_only
+mx-old  vrfy           FAIL jdoe 250, nobody7 550                            disable_vrfy_command
+mx-old  relay          FAIL RCPT to outside.example: 250                     smtpd_relay_restrictions
+mx-new  banner         PASS mx-new.lab.test ESMTP                            smtpd_banner
+mx-new  starttls       PASS STARTTLS offered                                 smtpd_tls_security_level
+mx-new  auth-cleartext PASS no AUTH before TLS                               smtpd_tls_auth_only
+mx-new  vrfy           PASS jdoe 252, nobody7 252                            disable_vrfy_command
+mx-new  relay          PASS RCPT to outside.example: 554                     smtpd_relay_restrictions
+mx-new  auth-tls       PASS after TLS: AUTH LOGIN PLAIN                      smtpd_sasl_auth_enable
+0
+```
+
+`mx-old` fails four checks and gets one note. `mx-new` answers `252` to both `VRFY` questions, as RFC 5321 asks of a server that won't verify, refuses the relay with `554` at `RCPT TO`, before any message could exist, and offers `AUTH` only after STARTTLS. The last line `0` is the count of stored messages: the audit never sent `DATA`.
+
+The audit trusts `mx-new`'s certificate because `create_default_context(cafile='mx-new.crt')` pins it, and hostname checking stays on: `127.0.0.1` is in the certificate's subjectAltName. Never switch verification off to make an audit pass; a check that accepts any certificate would also accept an attacker's.
+
+How the block works: `openssl req -x509` makes a self-signed certificate in one step, `-addext` adds the subjectAltName, and `2>/dev/null` hides its progress output. In `smtplab.py`, aiosmtpd's `Controller` runs each server in its own thread; `server_hostname` sets the name in the banner and `EHLO` reply, and `ident` the rest of the banner. In `smtpaudit.py`, `Client` extends Python's `smtplib.SMTP` only to keep the `220` greeting, which `smtplib` otherwise discards; `has_extn` and `esmtp_features` read the `EHLO` reply; `verify` sends `VRFY`; `mail`, `rcpt` and `rset` send `MAIL FROM`, `RCPT TO` and `RSET`.
+
+### Worked example: a second opinion from Nmap
+
+Two tools agreeing is stronger evidence than one. Nmap ships SMTP scripts: `smtp-commands` "Attempts to use EHLO and HELP to gather the Extended commands supported by an SMTP server", and `smtp-open-relay` tries 16 combinations of `MAIL FROM` and `RCPT TO` written into the script and reports how many the server accepted (both descriptions from the scripts in Ubuntu's Nmap 7.94 package). The relay script's domain defaults to `nmap.scanme.org`, a real name, which is why the block sets `smtp-open-relay.domain=outside.example`. Nmap's documentation files the relay script under its intrusive and external categories: pointed at a real open relay, its tests are real relay requests, one more reason to run it only against servers you own. Nmap runs these scripts only on ports it recognizes as SMTP, so the block adds light service detection.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
+export LC_ALL=C TZ=UTC
+# Work in the lab folder
+cd ~/m25lab/mail
+# Start both servers in the background again, stopped when the block ends
+python3 -u smtplab.py > smtplab.log 2>&1 & labpid=$!
+# When the block ends (EXIT), stop the background servers and wait for them to finish
+trap 'kill "$labpid" 2>/dev/null || true; wait "$labpid" 2>/dev/null || true' EXIT
+# Wait (up to 5 seconds per port) until both ports accept a TCP connection
+for port in 25310 25311; do for i in $(seq 1 50); do grep -qx READY smtplab.log 2>/dev/null && (exec 3<>/dev/tcp/127.0.0.1/$port) 2>/dev/null && break; sleep 0.1; done; done
+# For each of two Nmap SMTP scripts: TCP connect scan (-sT) of the two lab ports only, no discovery (-Pn) or DNS (-n), light service detection so the script runs on these ports; the relay test uses outside.example; normal output to a file
+for script in smtp-commands smtp-open-relay; do
+  # Run Nmap with this one script against the two lab ports on 127.0.0.1
+  nmap -sT -Pn -n -p 25310,25311 -sV --version-light --script $script --script-args smtp-open-relay.domain=outside.example -oN $script.txt 127.0.0.1 > /dev/null
+  # Show the port lines and the script's lines, without the dated header and timing lines
+  grep -E '^[0-9]+/tcp|^\|' $script.txt
+done
+# Count the messages the servers stored (the scripts send none)
+ls audit-inbox | wc -l
+)
+```
+```text
+25310/tcp open  smtp
+|_smtp-commands: mx-old.lab.test, SIZE 33554432, 8BITMIME, SMTPUTF8, AUTH LOGIN PLAIN, HELP
+25311/tcp open  smtp
+|_smtp-commands: mx-new.lab.test, SIZE 33554432, 8BITMIME, SMTPUTF8, STARTTLS, HELP
+25310/tcp open  smtp
+|_smtp-open-relay: Server is an open relay (14/16 tests)
+25311/tcp open  smtp
+|_smtp-open-relay: Server doesn't seem to be an open relay, all tests failed
+0
+```
+
+The two tools agree: `mx-old` lists `AUTH LOGIN PLAIN` with no STARTTLS and relays, `mx-new` lists STARTTLS without `AUTH` and relays nothing. aiosmtpd refused 2 of the script's 16 address forms, which doesn't matter: one accepted combination makes a server an open relay. If the two tools had disagreed, the next step would be to read the SMTP conversation itself, one command at a time, not to pick the answer you prefer.
+
+### Audit your real servers the same way
+
+- **Get approval first.** A company's mail may run on a provider's servers, and the authorization rules of [Rules of engagement and safety](../22_Authorized_security_testing/22-01_rules-of-engagement.md) (Lesson 22.1) apply to your own servers too.
+- **Test relaying from outside the trusted networks,** and stop at `RCPT TO`. Never send `DATA` to an outside address: a real open relay would deliver it.
+- **Read the configuration as well.** `postconf -n` on a Postfix server shows `inet_interfaces`, `mynetworks` and the settings above in one list, including the ones no network test can see.
+- **Keep the two layers apart.** The audit checks the door: who may connect, relay, verify and log in. SPF, DKIM and DMARC check the letter: whether a message really comes from the domain it names. A server can pass every check above and still deliver a spoof if the receiving side ignores DMARC, as 14.5's `p=none` showed.
+
+### Check your understanding
+
+4. `mx-old` answered `VRFY` with `250` for jdoe and `550` for nobody7. Why is that a finding, and what should a server that won't verify addresses answer instead?
+5. Why must a relay test run from an address outside the server's trusted networks, and why does it stop at `RCPT TO`?
+
 ## Common mistakes
 
 **Jumping straight to p=reject.** A forgotten newsletter tool or ticketing system starts bouncing. Monitor with reports first and fix every legitimate sender.
@@ -684,7 +905,7 @@ The picture puts the three messages' verdicts side by side and shows what lab.te
 
 ## Try it
 
-This takes about 25 minutes: about 15 for the three runs and 10 for the written decision in Part 4. Work in `~/m25lab/mail`, the folder the worked examples filled. The parts need the files those blocks wrote (zone.json, sel1.pem, k1.key, dns.sh, dnsd25.py, smtprecv.py, dkimv.py, mailauth.py, addrmap.json, legit.eml, kestrel.eml and spoof.eml). If any is missing, or you want to start again, rerun the four worked-example blocks in order; they rebuild everything, including a new sel1 key. Run the parts in order: each changes zone.json for the next, and Part 2 can't run twice without that reset. Each block starts its own DNS server and receiver on loopback and stops them when it ends; if one stops with `Address already in use`, see the note after the first worked example.
+This takes about 35 minutes: about 15 for the three runs, 10 for the written decision in Part 4 and 10 for Part 5, which uses the SMTP auditing files. Work in `~/m25lab/mail`, the folder the worked examples filled. The parts need the files those blocks wrote (zone.json, sel1.pem, k1.key, dns.sh, dnsd25.py, smtprecv.py, dkimv.py, mailauth.py, addrmap.json, legit.eml, kestrel.eml and spoof.eml). If any is missing, or you want to start again, rerun the four worked-example blocks in order; they rebuild everything, including a new sel1 key. Run the parts in order: each changes zone.json for the next, and Part 2 can't run twice without that reset. Each block starts its own DNS server and receiver on loopback and stops them when it ends; if one stops with `Address already in use`, see the note after the first worked example.
 
 **Part 1: A subdomain under sp=reject**
 
@@ -853,6 +1074,53 @@ Expected: a short note with a policy, a date, the evidence and its limits. Compa
 
 If it differs: if your note moves straight to `reject` on the strength of one day's report, or treats the lab's `deliver as` lines as what a real provider would do, revise it before you compare.
 
+**Part 5: Fix VRFY on mx-old**
+
+Purpose: change one behavior and confirm that only its check moves.
+
+Do: run it after the SMTP auditing worked examples. The block makes `smtplab-fixed.py`, a copy in which mx-old answers every `VRFY` with `252`, starts it and audits again, keeping mx-old's lines. Before you run it, predict which of mx-old's five lines change.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output; TZ=UTC makes any local time a tool prints show in UTC
+export LC_ALL=C TZ=UTC
+# Work in the lab folder
+cd ~/m25lab/mail
+# Make smtplab-fixed.py: a copy in which mx-old answers every VRFY with 252, as mx-new does
+sed "s/250 2\.1\.5 <%s@lab\.test>' % user if user in USERS else '550 5\.1\.1 User unknown/252 2.0.0 Cannot VRFY user, but will accept message/" smtplab.py > smtplab-fixed.py
+# Show the one changed line (diff exits 1 when the files differ, so || true keeps the block going)
+diff smtplab.py smtplab-fixed.py || true
+# Start the fixed servers in the background, stopped when the block ends
+python3 -u smtplab-fixed.py > smtplab.log 2>&1 & labpid=$!
+# When the block ends (EXIT), stop the background servers and wait for them to finish
+trap 'kill "$labpid" 2>/dev/null || true; wait "$labpid" 2>/dev/null || true' EXIT
+# Wait (up to 5 seconds per port) until both ports accept a TCP connection
+for port in 25310 25311; do for i in $(seq 1 50); do grep -qx READY smtplab.log 2>/dev/null && (exec 3<>/dev/tcp/127.0.0.1/$port) 2>/dev/null && break; sleep 0.1; done; done
+# Audit again and keep only mx-old's lines
+python3 smtpaudit.py | grep '^mx-old'
+)
+```
+```text
+24c24
+<         return '250 2.1.5 <%s@lab.test>' % user if user in USERS else '550 5.1.1 User unknown'
+---
+>         return '252 2.0.0 Cannot VRFY user, but will accept message'
+mx-old  banner         INFO mx-old.lab.test ESMTP LabMail 1.0.3 (FAKE build) smtpd_banner
+mx-old  starttls       FAIL no STARTTLS in EHLO                              smtpd_tls_security_level
+mx-old  auth-cleartext FAIL AUTH LOGIN PLAIN before TLS                      smtpd_tls_auth_only
+mx-old  vrfy           PASS jdoe 252, nobody7 252                            disable_vrfy_command
+mx-old  relay          FAIL RCPT to outside.example: 250                     smtpd_relay_restrictions
+```
+
+Expected: `diff` shows the one handler line, and only the `vrfy` line changes, to `PASS` with `jdoe 252, nobody7 252`; the relay, STARTTLS and AUTH findings stay. Then name the Postfix setting that makes the same change on a real server.
+
+If it differs: if `diff` prints nothing, the `sed` pattern didn't match; rerun the first SMTP auditing block to rewrite `smtplab.py`, then this part. If the audit stops with `Connection refused`, the servers didn't start: read `smtplab.log`.
+
 ## Summary
 
 - SPF lets a domain list the servers that may use it in `MAIL FROM`; it checks the envelope only and breaks on forwarding.
@@ -861,6 +1129,7 @@ If it differs: if your note moves straight to `reject` on the strength of one da
 - p=none monitors, quarantine sends failures to spam, reject refuses them; sp= and np= cover subdomains, and t=y tests one level lower.
 - Aggregate reports show every source using your domain; read them before enforcing.
 - Rotate DKIM keys by publishing the new selector first and removing the old one later.
+- Audit your own mail servers over SMTP: no relaying for strangers (tested from outside the trusted networks, stopping at RCPT TO), VRFY answering 252, STARTTLS offered and AUTH only after it.
 
 ### Key terms
 
@@ -869,6 +1138,7 @@ If it differs: if your note moves straight to `reject` on the strength of one da
 - **DKIM selector:** the `s=` label in a DKIM signature that names which of a domain's published keys to use, found at `<selector>._domainkey.<domain>`.
 - **Domain-based Message Authentication, Reporting and Conformance (DMARC):** a DNS policy that accepts a message for its From: domain only when SPF or DKIM passes for an aligned domain, says how to treat failures and where to send reports.
 - **Identifier alignment:** the requirement that a domain authenticated by SPF or DKIM match the From: header's domain, exactly (strict) or within the same organizational domain (relaxed).
+- **User enumeration:** learning which accounts or mailboxes exist from a system's different answers for real and invented names, such as `250` and `550` to `VRFY`.
 - **DMARC aggregate report:** a periodic XML summary sent to a domain's rua= address, counting messages that used the domain by source and listing their authentication results and disposition.
 
 ## Check your answers
@@ -876,6 +1146,8 @@ If it differs: if your note moves straight to `reject` on the strength of one da
 1. **DKIM.** The signature had `d=kestrel-lab.example`, the same as the `From:` domain, and the list relay did not change the signed headers or body. Without the signature, only SPF would remain, it failed at the list host, and DMARC would have failed and been rejected under `p=reject`.
 2. **DMARC fails; SPF passes.** SPF passes for `lab-test-billing.example`, which the attacker controls, but that domain is not aligned with `lab.test` in `From:`. There is no lab.test signature, so DKIM gives nothing aligned either, and DMARC fails.
 3. **To find legitimate senders first.** The report lists every source using the domain. Enforcing before reading it risks rejecting real mail from a sender nobody listed; lab.test's report showed only its own server passing and the spoof failing, so moving was safe.
+4. **It lets anyone list the real mailboxes.** Different answers for real and invented users are user enumeration: a spammer or password guesser learns valid addresses. RFC 5321 says a server that won't verify must answer `252`, which reads as neither success nor failure, and `550` for every address is non-conforming too. In Postfix the switch is `disable_vrfy_command = yes`.
+5. **Because trusted clients may relay by design.** Postfix lets the clients in `mynetworks` relay, so a test from inside them passes even on a safe server. It stops at `RCPT TO` because the answer to the recipient is the finding; sending `DATA` through a real open relay would deliver a message to an outside address.
 
 **Try it answers.**
 
@@ -883,6 +1155,7 @@ If it differs: if your note moves straight to `reject` on the strength of one da
 2. The run printed `dkim=fail` for the old-key message and `dkim=pass header.d=lab.test` for the new one, and `dmarc=pass` for both. **The old selector's key was gone, so its signature could not be checked, but SPF still passed aligned and DMARC passed.** A forwarded message signed with `sel1` would have had nothing left and failed. That is why the old key stays published for a while. RFC 8601 also has a `permerror` result for an error such as a missing key, and a real receiver may write that instead of `fail`; either way, only `pass` counts for DMARC.
 3. The run printed `spf=fail`, `dkim=fail`, `dmarc=fail (p=reject)` and `deliver as REJECTED`, and both reference libraries agreed. **The subject is a signed header, so the change broke the signature, and SPF had already failed at the list host.** Lists that tag subjects or add footers break DKIM (RFC 7960 describes these indirect mail flows), so their mail fails DMARC for senders whose policy is quarantine or reject. Authenticated Received Chain (ARC, RFC 8617, an Experimental RFC) lets each relay record the results it saw so a later receiver can choose to trust them; it is not covered here.
 4. A sample note (yours will differ in wording): **Move lab.test to `p=quarantine` once about a month of reports from several receivers shows no legitimate source failing, for example on February 8, 2027, and to `p=reject` after another clean month.** The January 4, 2027 report from mx.lab.test lists two sources: 10.20.40.25 (mail.lab.test), 1 message passing DKIM and SPF aligned, and 203.0.113.77, 1 message failing both, which is the spoof. Before `reject`, check reports from other receivers, every tool that sends as lab.test (newsletters, ticketing), and staff mail sent through mailing lists, which Part 3 showed can fail DKIM and then DMARC. Subdomains are already covered by `sp=reject` from Part 1. These verdicts come from a teaching receiver that follows the records; they show what lab.test asks for, not what Gmail, Yahoo or Outlook.com will do, since each applies its own local policy.
+5. Only `vrfy` changed, from `FAIL jdoe 250, nobody7 550` to `PASS jdoe 252, nobody7 252`. **One fix closes one finding:** mx-old still relays for outside.example, offers no STARTTLS and offers `AUTH` in the clear. On Postfix the same change is `disable_vrfy_command = yes`; the relay finding is `smtpd_relay_restrictions` and `mynetworks`, the STARTTLS one `smtpd_tls_security_level = may`, and the AUTH one `smtpd_tls_auth_only = yes`.
 
 ## Sources and further reading
 
@@ -900,6 +1173,11 @@ Sources checked as of November 19, 2026 (Module 25 review; first checked Novembe
 - IETF, [RFC 8601, Message Header Field for Indicating Message Authentication Status](https://www.rfc-editor.org/rfc/rfc8601.html) (May 2019): the Authentication-Results syntax and the DKIM results pass, fail, neutral, temperror and permerror.
 - IETF, [RFC 7960, Interoperability Issues between DMARC and Indirect Email Flows](https://www.rfc-editor.org/rfc/rfc7960.html) (September 2016, Informational): forwarders that break SPF and mailing lists whose subject tags and footers break DKIM.
 - IETF, [RFC 8617, The Authenticated Received Chain (ARC) Protocol](https://www.rfc-editor.org/rfc/rfc8617.html) (July 2019, Experimental): what ARC records and why it is only a pointer here.
+- IETF, [RFC 5321, Simple Mail Transfer Protocol](https://www.rfc-editor.org/rfc/rfc5321.html) (October 2008): section 3.5.3 (a 250 only for a verified address, 252 when it can't be verified), section 7.1 (spoofing), section 7.3 (disabling VRFY and EXPN, the 252 reply, 550 for everything non-conforming) and section 7.5 (type and version in the greeting), read December 10, 2026.
+- Postfix, postconf(5) and postconf(1) manuals from Ubuntu 24.04's postfix 3.8.6 package ([online copy](https://www.postfix.org/postconf.5.html)): `disable_vrfy_command`, `smtpd_relay_restrictions`, `mynetworks`, `smtpd_tls_security_level`, `smtpd_tls_auth_only`, `smtpd_sasl_auth_enable`, `smtpd_banner`, `inet_interfaces` and `postconf -n`, read December 10, 2026.
+- aiosmtpd 1.4.4, `smtp.py` from Ubuntu 24.04's python3-aiosmtpd package ([project documentation](https://aiosmtpd.aio-libs.org/)): `auth_require_tls`, `tls_context`, the `EHLO` reply, the default `252` answer to `VRFY`, read December 10, 2026.
+- Nmap, the `smtp-commands` and `smtp-open-relay` scripts from Ubuntu 24.04's nmap 7.94 package ([NSE documentation](https://nmap.org/nsedoc/scripts/smtp-open-relay.html)): their descriptions, the 16 relay tests and the default domain, read December 10, 2026.
+- IETF, [RFC 2606, Reserved Top Level DNS Names](https://www.rfc-editor.org/rfc/rfc2606.html): `.test` and `.example` for testing and documentation.
 
 ---
 

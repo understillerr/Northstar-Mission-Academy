@@ -1,6 +1,6 @@
 # Lesson 22.2: Reconnaissance and enumeration
 
-Module 22: Authorized security testing · about 100 minutes · status: published · facts checked 2026-11-06
+Module 22: Authorized security testing · about 135 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -13,7 +13,7 @@ Northstar's next assessment starts with a smaller question: which of three appro
 - Complete [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1). Keep its authorization and checker in `~/m22lab`.
 - Recall packets, ports and application protocols from your networking lessons.
 - Recall bounded claims from [Reasoning from evidence](../01_Security_orientation/01-05_evidence-reasoning.md) (Lesson 1.5).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and Nmap. Every block was rerun on Ubuntu 24.04.5 under WSL2 on November 13, 2026 (Python 3.12.3, Nmap 7.94SVN, curl 8.5.0), and every output shown matched. The lesson was first run on Kali Rolling with Nmap 7.99, where the scan results were the same and the host-discovery result differed (explained after that block).
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and Nmap. Every block was rerun on Ubuntu 24.04.5 under WSL2 on November 13, 2026 (Python 3.12.3, Nmap 7.94SVN, curl 8.5.0), and every output shown matched; the blocks in Passive recon at scale, which also use OpenSSL 3.0.13, were run the same way on December 10, 2026. The lesson was first run on Kali Rolling with Nmap 7.99, where the scan results were the same and the host-discovery result differed (explained after that block).
 
 Ubuntu 24.04 ships Nmap 7.94 (its package prints `Nmap version 7.94SVN`), and every Nmap output in this lesson comes from that package. It isn't the current release: Nmap's changelog lists 7.993, dated October 23, 2026, as the newest. To see whether Nmap is installed, type `command -v nmap`: it prints the program's path if Nmap is installed and nothing if it isn't. To install it, type the command below once in a terminal, not as part of a block.
 
@@ -33,6 +33,7 @@ All services below are original teaching programs with fake content, bound to IP
 - Enumerate only exact approved targets and record what remains unknown.
 - Compare TCP connect results with service-detection results.
 - Explain why a closed port or service banner is insufficient to establish security.
+- Use internet-wide scan data, search operators, certificate logs and breach-check services to see your own organization's exposure without sending it traffic.
 
 ## Reconnaissance and enumeration
 
@@ -282,6 +283,279 @@ For repeat testing, use the same target list and options and record meaningful e
 3. Why does adding `-sV` require reviewing the allowed technique even when ports stay the same?
 4. Does the closed result for 22202 justify saying the entire host has no exposed services?
 
+## Passive recon at scale
+
+### The problem
+
+The authorization above covers three loopback ports. Outside the course, other people have already looked at every public address on the internet, and anyone can read what they found without sending your systems a single packet. The defender's version of passive recon asks one question: what can a stranger learn about us without touching us? The answer comes from the same sources an attacker reads, so learn them, and point them only at your own organization, under the same written approval as any other test.
+
+### Scanners that cover the whole internet
+
+Two services scan the public internet continuously and let anyone search what they collected.
+
+- **Shodan.** Its help center calls the record of one service a **banner**: "the fundamental unit of data that Shodan gathers". A banner holds the service's own response in a `data` property plus properties such as `ip_str`, `port`, `org` and `location.country_code`. A plain search looks in `data` only; to search the other properties you use filters written `filtername:value` with no space, quotes around a value with spaces, and several filters combined, such as `org:"SingTel Mobile" city:Singapore` from its own page.
+- **Censys.** Its query language, CenQL, searches host, web property and certificate records, either as full text or as field and value pairs such as `host.location.city="Ann Arbor"`, with operators for a tokenized match (`:`), an exact match (`=`), a regular expression (`=~`) and ranges.
+
+The tool behind such scans is a different kind of scanner from Nmap. masscan's README calls it an "Internet-scale port scanner" that can scan the entire internet "in under 5 minutes, transmitting 10 million packets per second, from a single machine", using asynchronous transmission and its own TCP/IP stack, separate from the operating system's. Its default rate is 100 packets per second, and the README itself warns that fast scanning can melt the scanner's own network, that parts of the internet react badly to being scanned, and that you need an exclude list. This course doesn't install or run it: it exists to scan far more than any authorization you hold, and for an approved target Nmap with an exact port list, as above, is the right tool.
+
+For a defender these services are a mirror. Search them regularly for your own address ranges and names and compare the results with your inventory: a service they list that your inventory doesn't is the finding. Reading results about your own network is passive for you, though someone else's active scan produced them, and it authorizes nothing: confirming one of those services yourself is active testing again. This lesson sends no query to either service.
+
+### Search engines, certificate logs and links
+
+**Search operators.** Google's Search Central documents `site:`, which limits results to a domain, URL or URL prefix, and `filetype:`, which matches the Content-Type header or file extension, and notes that operators are bound by indexing and retrieval limits, so they show some of what is indexed, not all of it. Combining operators to find exposed documents is called dorking. The defender's version is `site:` with your own domains plus a file type you never meant to publish, such as a spreadsheet or a backup, and then fixing the server, not just the search result.
+
+**Certificate Transparency (CT)** is the system of public, append-only logs of TLS server certificates defined in RFC 9162 (December 2021, Experimental, replacing RFC 6962). Anyone can submit a certificate chain, public certificate authorities are expected to log every certificate they issue, and anyone can read the logs; Merkle trees let anyone prove a log has only grown. The RFC's intended readers are monitors: owners who watch the logs for certificates issued for their domains that they didn't expect. Its security section adds the other side: anyone can use the logs to learn domain names that are otherwise hard to find, and some labels reveal the service and software behind them. Every name in a publicly trusted certificate is public, so `vpn-test` and `jira-old` are as visible as `www`.
+
+**Link analysis** is connecting the things found (names, addresses, certificates, people) by their relationships and reading the groups that form. Maltego is one tool built for it; its documentation defines a Transform as "a small piece of code that fetches related information for a given input" and returns the results as Entities, and asks each transform to return the smallest piece of information possible, so the graph can link them.
+
+**Breach data.** Have I Been Pwned's Pwned Passwords API checks a password against passwords seen in breaches without receiving it. Its documentation: you send the first 5 characters of the password's SHA-1 (or NTLM) hash to `https://api.pwnedpasswords.com/range/{first 5 SHA-1 chars}` and get back the rest of every hash with that prefix and a count; a range typically holds about 800 suffixes; there are 1,048,576 prefixes (16 to the power 5); the `Add-Padding: true` header pads each answer to between 800 and 1,000 lines with count-0 entries; and the Pwned Passwords API needs no key, while email searches need one and domain searches need proof that you control the domain. This is **k-anonymity**: your request is one of many that send the same prefix, so the service can't tell which password you checked. Its acceptable-use rules forbid querying the data to harm breach victims. In this course the line is simple: check your own passwords and your own verified domains through a service like this; never download, buy or open a leaked dump, which is other people's stolen data.
+
+### Worked example: a Shodan of your own lab
+
+`footprint.py` is a tiny version of the same idea, for the lab only: it collects one banner from each approved port into a SQLite database, then searches it with two Shodan-style filters, `port:` and `product:`, and treats any other word as a search of the response itself, as Shodan does by default. Its scan calls the same scope check as everything else in this lesson.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Show every time in UTC
+export TZ=UTC
+# Work in the lab folder
+cd ~/m22lab
+# Check the three ports against the authorization before anything is sent
+python3 scopecheck.py 127.0.0.1 22200,22201,22202 2026-12-01T10:00:00+00:00 connect
+# Start the teaching services, stopped again when the block ends
+source ./start-recon.sh
+# Write footprint.py: collects one banner per approved port into footprint.db (SQLite) and searches them with Shodan-style filters
+cat > footprint.py <<'PY'
+"""A tiny Shodan for your own lab: index banners from approved ports, then search them. Never point it at other systems."""
+import re, socket, sqlite3, sys
+from scopecheck import require
+PORTS = [22200, 22201, 22202]
+db = sqlite3.connect('footprint.db')
+db.execute('CREATE TABLE IF NOT EXISTS banner (ip TEXT, port INTEGER, state TEXT, product TEXT, data TEXT)')
+
+def grab(port):
+    try:
+        s = socket.create_connection(('127.0.0.1', port), timeout=3)
+    except ConnectionRefusedError:
+        return 'closed', '', ''
+    s.sendall(b'GET / HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n')
+    raw = b''
+    while chunk := s.recv(4096):
+        raw += chunk
+    s.close()
+    text = raw.decode(errors='replace').replace('\r\n', '\n')
+    text = re.sub(r'(?m)^Date: .*\n', '', text)      # a changing header would make every scan look different
+    m = re.search(r'(?m)^Server: (.*)$', text)
+    return 'open', m.group(1) if m else '', text
+
+def scan():
+    require('127.0.0.1', PORTS, 'connect')
+    db.execute('DELETE FROM banner')
+    for p in PORTS:
+        state, product, data = grab(p)
+        db.execute('INSERT INTO banner VALUES (?,?,?,?,?)', ('127.0.0.1', p, state, product, data))
+    db.commit()
+    print('indexed', len(PORTS), 'ports')
+
+def search(query):
+    sql, args = 'SELECT ip, port, product, data FROM banner WHERE state = ?', ['open']
+    for term in query.split():
+        name, sep, value = term.partition(':')
+        if sep and name == 'port':
+            sql += ' AND port = ?'; args.append(int(value))
+        elif sep and name == 'product':
+            sql += ' AND product LIKE ?'; args.append('%' + value + '%')
+        else:                                       # no filter: search the data, as Shodan does by default
+            sql += ' AND data LIKE ?'; args.append('%' + term + '%')
+    rows = db.execute(sql, args).fetchall()
+    print('%s: %d result(s)' % (query, len(rows)))
+    for ip, port, product, data in rows:
+        print('  %s:%d  %s  | %s' % (ip, port, product, data.strip().split('\n')[-1]))
+
+if sys.argv[1] == 'scan':
+    scan()
+else:
+    search(sys.argv[2])
+PY
+# Collect the banners (one GET per approved port, the closed port recorded as closed)
+python3 footprint.py scan
+# Search the data for a word, as Shodan's default search does
+python3 footprint.py search catalog
+# Search with filters only
+python3 footprint.py search 'product:Python port:22201'
+# Combine a filter and a word that matches nothing
+python3 footprint.py search 'port:22200 status'
+)
+```
+```text
+IN-SCOPE
+IN-SCOPE
+indexed 3 ports
+catalog: 1 result(s)
+  127.0.0.1:22200  BaseHTTP/0.6 Python/3.12.3  | FAKE portal catalog
+product:Python port:22201: 1 result(s)
+  127.0.0.1:22201  BaseHTTP/0.6 Python/3.12.3  | FAKE research status
+port:22200 status: 0 result(s)
+```
+
+22202 is closed, so it holds no banner and never appears in a search. `catalog` matches only the response on 22200, while `product:Python port:22201` matches the `Server:` header, which reveals the program and Python version behind the port. The last search finds nothing: 22200's response doesn't contain `status`. A real search service works the same way at a vastly larger scale, and its record of your network is only as fresh as its last scan.
+
+How the block works: `socket.create_connection` opens the TCP connection with a 3-second limit, and a refused connection is recorded as `closed`. `while chunk := s.recv(4096)` reads until the server closes the connection. The `Date:` header is removed before storing, because a value that changes on every request would make every scan look different. Each search adds one `AND` condition per term to the SQL query, with `?` placeholders so the terms are passed as data, never pasted into the SQL.
+
+### Worked example: certificate names and a link graph
+
+Three FAKE certificates stand in for what a CT search for lab.test would return, and `hosts.json` for what DNS would say about each name, using addresses from the ranges RFC 5737 reserves for documentation (198.51.100.0/24 and 203.0.113.0/24). `links.py` applies two transforms, certificate to names and name to address, then follows every link to print the groups.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Show every time in UTC
+export TZ=UTC
+# Make the folder for this example inside the lab folder and work in it
+mkdir -p ~/m22lab/passive && cd ~/m22lab/passive
+# Make three FAKE self-signed certificates standing in for entries a CT log would show for lab.test (EC P-256 keys, names in the subjectAltName), hiding openssl's progress messages
+for c in portal:portal.lab.test,www.lab.test vpn:vpn.lab.test,vpn-test.lab.test jira:jira-old.lab.test; do
+  # Split the pair into a file name and a comma-separated name list, then make DNS:name entries from the list
+  n=${c%%:*}; names=${c#*:}; san=$(echo "$names" | sed 's/[^,]*/DNS:&/g')
+  # Make the certificate; its key is thrown away (-keyout /dev/null), since only the names matter here
+  openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout /dev/null -out $n.pem -days 30 -subj /CN=${names%%,*} -addext "subjectAltName=$san" 2>/dev/null
+done
+# Write hosts.json: the FAKE addresses each name resolves to (documentation ranges from RFC 5737)
+cat > hosts.json <<'JSON'
+{"portal.lab.test": "198.51.100.10", "www.lab.test": "198.51.100.10",
+ "vpn.lab.test": "198.51.100.20", "vpn-test.lab.test": "198.51.100.10",
+ "jira-old.lab.test": "203.0.113.40"}
+JSON
+# Write links.py: two small transforms (certificate to names, name to address) and a link graph of what they find
+cat > links.py <<'PY'
+"""Link analysis on FAKE lab data: certificates -> names -> addresses, then the groups those links form."""
+import glob, json, subprocess
+hosts = json.load(open('hosts.json'))
+
+def cert_to_names(pem):                       # transform 1: the names a public certificate (and so a CT log) reveals
+    out = subprocess.run(['openssl', 'x509', '-in', pem, '-noout', '-ext', 'subjectAltName'],
+                         capture_output=True, text=True, check=True).stdout
+    return sorted(x.strip()[4:] for x in out.split('\n')[1].split(','))
+
+def name_to_ip(name):                         # transform 2: what each name resolves to (here a file, not DNS)
+    return hosts.get(name)
+
+edges = {}
+def link(a, b):
+    edges.setdefault(a, set()).add(b); edges.setdefault(b, set()).add(a)
+
+for pem in sorted(glob.glob('*.pem')):
+    for name in cert_to_names(pem):
+        print('%-9s -> %s' % (pem, name))
+        link('cert:' + pem, 'name:' + name)
+        if name_to_ip(name):
+            link('name:' + name, 'ip:' + name_to_ip(name))
+
+seen, groups = set(), []
+for start in sorted(edges):
+    if start in seen:
+        continue
+    group, todo = set(), [start]
+    while todo:
+        node = todo.pop()
+        if node not in group:
+            group.add(node); todo += edges[node]
+    seen |= group; groups.append(sorted(group))
+for i, g in enumerate(groups, 1):
+    print('group %d: %s' % (i, ', '.join(g)))
+PY
+# Run the transforms and print the groups
+python3 links.py
+)
+```
+```text
+jira.pem  -> jira-old.lab.test
+portal.pem -> portal.lab.test
+portal.pem -> www.lab.test
+vpn.pem   -> vpn-test.lab.test
+vpn.pem   -> vpn.lab.test
+group 1: cert:jira.pem, ip:203.0.113.40, name:jira-old.lab.test
+group 2: cert:portal.pem, cert:vpn.pem, ip:198.51.100.10, ip:198.51.100.20, name:portal.lab.test, name:vpn-test.lab.test, name:vpn.lab.test, name:www.lab.test
+```
+
+Two findings a defender acts on. `vpn-test.lab.test`, a test name nobody meant to publish, sits on a public certificate and shares 198.51.100.10 with the production portal, so the test VPN and the portal are one group: whoever finds one finds the other. `jira-old.lab.test` stands alone in group 1, an old host that is still on a certificate and still resolves, and is missing from every inventory; that is the asset to retire or claim. Neither fact came from touching a lab.test host.
+
+How the block works: `${c%%:*}` keeps the text before the first colon and `${c#*:}` the text after it; the `sed` turns each comma-separated name into `DNS:name`. `openssl x509 -ext subjectAltName` prints the certificate's names. The grouping loop is a plain graph search: start from a node, add every node linked to it, and repeat until nothing new is added.
+
+### Worked example: a breach check that keeps the password
+
+`kanon.py` builds a FAKE range file for one prefix (790 made-up suffixes, one suffix for a made-up breached password with the count 3, and 40 padding lines with the count 0), then checks two made-up passwords the way a client of the range API would. Nothing is sent over the network.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Show every time in UTC
+export TZ=UTC
+# Work in the folder of the last example
+mkdir -p ~/m22lab/passive && cd ~/m22lab/passive
+# Write kanon.py: what a k-anonymity range search sends, and how the answer is checked on your own machine
+cat > kanon.py <<'PY'
+"""k-anonymity range search, as the Pwned Passwords API uses it, against a FAKE local range file. No network."""
+import hashlib, os
+
+def sha1(text):
+    return hashlib.sha1(text.encode()).hexdigest().upper()
+
+# Build a FAKE range file for one prefix: about 800 made-up suffixes with counts, plus padding lines with count 0
+breached = 'FAKE-Winter2026!'                         # a made-up password we pretend appears in a breach
+prefix = sha1(breached)[:5]
+lines = ['%s:%d' % (sha1('filler%d' % i)[5:], i % 7 + 1) for i in range(790)]
+lines += ['%s:%d' % (sha1(breached)[5:], 3)]
+lines += ['%s:0' % sha1('pad%d' % i)[5:] for i in range(40)]
+with open('range-' + prefix + '.txt', 'w') as f:
+    f.write('\n'.join(sorted(lines)) + '\n')
+
+def check(password):
+    h = sha1(password)
+    sent, kept = h[:5], h[5:]
+    path = 'range-' + sent + '.txt'
+    if not os.path.exists(path):
+        print('%-17s sends %s (keeps %s...), no FAKE range file for that prefix' % (password, sent, kept[:8]))
+        return
+    answer = open(path).read().split()
+    counts = dict(x.split(':') for x in answer)
+    print('%-17s sends %s (keeps %s...), %d lines back, count %d' % (password, sent, kept[:8], len(answer), int(counts.get(kept, 0))))
+
+check('FAKE-Winter2026!')
+check('FAKE-Winter2027!')
+print('prefixes possible:', 16 ** 5)
+PY
+# Check two made-up passwords
+python3 kanon.py
+)
+```
+```text
+FAKE-Winter2026!  sends 55EBA (keeps 3E102C27...), 831 lines back, count 3
+FAKE-Winter2027!  sends C62FB (keeps C657F65A...), no FAKE range file for that prefix
+prefixes possible: 1048576
+```
+
+For each password only the 5-character prefix would leave the machine; the remaining 35 characters of the hash stay local and are compared with the answer there. The first password's suffix is in the range with the count 3, so it has appeared in a breach and must not be used. The second password's prefix has no FAKE range file here; the real service always answers, with about 800 lines, and the client finds no match. A service that sees `55EBA` learns only that you checked one of the passwords whose hashes start that way.
+
+### Check your understanding
+
+5. Shodan's results about your company came from someone else's active scan. Why is reading them still passive for you, and what don't they authorize?
+6. A public certificate authority issued a certificate for `vpn-test.lab.test` last year. How can a stranger learn that name, and what should its owner do?
+7. When `kanon.py` checks a password against the range API, what does the service learn, and what doesn't it learn?
+
 ## Common mistakes
 
 **Scanning a default set.** The authorization names exact ports. Supply that exact list to every scan.
@@ -292,9 +566,11 @@ For repeat testing, use the same target list and options and record meaningful e
 
 **Following discovered targets automatically.** A reference or redirect needs a separate scope decision before contact.
 
+**Searching someone else's footprint.** Reading public data is passive, but a search about an organization you don't work for is still recon on it. Point scan search engines, CT searches and breach checks only at your own names, ranges and verified domains.
+
 ## Try it
 
-These five parts take about twenty minutes. Run them in `~/m22lab` after both worked examples: Parts 1, 3 and 4 read `connect.xml` and `version.xml`, which the second worked example writes. If a file is missing, rerun the worked examples' blocks in order; if `authorization.json` or `scopecheck.py` is missing, rerun 22.1's first block before them. Every block can be run again safely: it overwrites its own files and appends to nothing. Without Nmap, Parts 2 and 5 still work; Parts 1, 3 and 4 stop with `nmap: command not found` or a Python traceback about a missing XML file, so read the captured outputs instead.
+These six parts take about thirty minutes. Run Parts 1 to 5 in `~/m22lab` after the worked examples of the first two sections, and Part 6 after the certificate example in Passive recon at scale: Parts 1, 3 and 4 read `connect.xml` and `version.xml`, which the second worked example writes. If a file is missing, rerun the worked examples' blocks in order; if `authorization.json` or `scopecheck.py` is missing, rerun 22.1's first block before them. Every block can be run again safely: it overwrites its own files and appends to nothing. Without Nmap, Parts 2 and 5 still work; Parts 1, 3 and 4 stop with `nmap: command not found` or a Python traceback about a missing XML file, so read the captured outputs instead.
 
 **Part 1: Read the reserved port from the saved scan**
 
@@ -445,6 +721,39 @@ Do: suppose the catalog body on 22200 had included the line `db: 127.0.0.1:5432`
 
 If it differs: if your plan includes any connection to 5432, even one curl request or one readiness check, start again. The reference doesn't amend scope.
 
+**Part 6: Move a host and watch the groups merge**
+
+Purpose: see how one shared address ties a forgotten host to the rest of an estate.
+
+Do: run the block. It copies `hosts.json` with `jira-old.lab.test` moved to 198.51.100.10 and runs a copy of `links.py` that reads the copy. Before you run it, predict how many groups it prints.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Show every time in UTC
+export TZ=UTC
+# Work in the folder of the link analysis example
+cd ~/m22lab/passive
+# Move jira-old.lab.test onto the portal's address in a copy of the FAKE address file
+sed 's/203\.0\.113\.40/198.51.100.10/' hosts.json > hosts-moved.json
+# Make links-moved.py: a copy of links.py that reads hosts-moved.json instead
+sed 's/hosts\.json/hosts-moved.json/' links.py > links-moved.py
+# Run the copy and print only its groups
+python3 links-moved.py | grep '^group'
+)
+```
+```text
+group 1: cert:jira.pem, cert:portal.pem, cert:vpn.pem, ip:198.51.100.10, ip:198.51.100.20, name:jira-old.lab.test, name:portal.lab.test, name:vpn-test.lab.test, name:vpn.lab.test, name:www.lab.test
+```
+
+Expected: a single `group 1` line holding all three certificates, five names and both addresses. Then say, in one sentence, what that shared address means for the old host.
+
+If it differs: if two groups still print, the `sed` pattern didn't match; rerun the certificate example to rebuild `hosts.json` and `links.py`, then this part.
+
 ## Summary
 
 - Review existing information before generating target traffic.
@@ -453,6 +762,7 @@ If it differs: if your plan includes any connection to 5432, even one curl reque
 - TCP state and authorization are independent properties.
 - Active service detection adds traffic and needs approval.
 - Preserve raw results alongside any normalized summary.
+- Scan search engines, search operators and CT logs already show your exposure: search them for your own names and ranges, compare with the inventory, and check passwords with a k-anonymity range search, never a leaked dump.
 
 ### Key terms
 
@@ -460,6 +770,8 @@ If it differs: if your plan includes any connection to 5432, even one curl reque
 - **Enumeration:** systematic listing of resources or properties within a chosen scope.
 - **Host discovery:** determining which candidate hosts appear available for further scanning.
 - **Service detection:** probing a service to identify its protocol or implementation.
+- **Certificate Transparency (CT):** public, append-only logs of TLS server certificates that anyone can read, so every name in a publicly trusted certificate is public.
+- **Link analysis:** connecting found items (names, addresses, certificates, people) by their relationships and reading the groups they form.
 
 ## Check your answers
 
@@ -467,6 +779,9 @@ If it differs: if your plan includes any connection to 5432, even one curl reque
 2. **They support the expected application roles.** A port number alone does not show the content returned by a running service.
 3. **It adds application probes.** The same destination can be subject to a different, more intrusive technique.
 4. **No.** Only that approved TCP port was observed closed; two other approved ports were open.
+5. **You sent nothing; someone else's scan made the data.** It authorizes nothing: confirming a listed service yourself is active testing that needs approval like any other, and the record may be out of date.
+6. **From the Certificate Transparency logs.** Public certificate authorities log the certificates they issue and anyone can read the logs, so the name is public. The owner should watch the logs for their domains, inventory or retire the host, and stop putting test or internal names on publicly trusted certificates.
+7. **Only a 5-character hash prefix.** A range holds about 800 hashes with that prefix, so the service can't tell which password you checked, and it never sees the password or the full hash. It does learn that a password with that prefix was checked, when, and from which address.
 
 **Try it answers.**
 
@@ -475,6 +790,7 @@ If it differs: if your plan includes any connection to 5432, even one curl reque
 3. The later scan read all three ports `closed`, including the two that were open before. A port state is an observation at one time and depends on whether a program is running; the authorization stayed the same throughout.
 4. **A model statement.** "At 10:00 UTC on 2026-12-01 (scenario time) I ran a TCP connect scan and a light service-detection scan against 127.0.0.1, TCP ports 22200, 22201 and 22202 only, as approved. 22200 and 22201 were open and both answered as HTTP; 22202 was closed. I didn't test authentication, authorization, patch state, UDP, IPv6, external reachability or resilience, and an HTTP label is not a vulnerability finding." Your connect rows should show no service label, because that scan sent no service probes.
 5. **Don't connect; ask.** A model note: "While enumerating 127.0.0.1:22200 at 10:00 UTC on 2026-12-01 (scenario time), the catalog response named a database at 127.0.0.1:5432. Port 5432 is excluded from our authorization and I have not contacted it. Do you want it added, and if so with which techniques and window? Until you reply in writing, it stays out of scope."
+6. **One group.** The run printed a single `group 1` with all three certificates, five names and both addresses. The shared 198.51.100.10 now ties `jira-old.lab.test` to the portal and the VPN names: whoever finds the portal's address finds the old host too, so it can't be treated as separate. Retire it, or bring it into the inventory and patch it.
 
 ## Sources and further reading
 
@@ -484,6 +800,14 @@ Sources checked as of November 19, 2026 (Phoenix). The inventory, service bodies
 - Nmap, [Host Discovery](https://nmap.org/book/man-host-discovery.html), [Port Scanning Techniques](https://nmap.org/book/man-port-scanning-techniques.html), and [Service and Version Detection](https://nmap.org/book/man-version-detection.html): option behavior and interpretation; Nmap's own source, [services.cc](https://github.com/nmap/nmap/blob/master/services.cc), treats the name `unknown` as no name.
 - Nmap, [Nmap Changelog](https://nmap.org/changelog.html): release dates, from 7.95 (April 23, 2024) to 7.993 (October 23, 2026).
 - NIST, [SP 800-115](https://csrc.nist.gov/pubs/sp/800/115/final): the broader assessment-planning context. The exact workflow here is a local teaching design.
+- Shodan Help Center, [Search Query Fundamentals](https://help.shodan.io/the-basics/search-query-fundamentals) (read December 10, 2026): the banner, its `data`, `ip_str`, `port`, `org` and `location.country_code` properties, default search of `data` only, and `filtername:value` filters.
+- Censys, [Censys Query Language](https://docs.censys.com/docs/censys-query-language) (read December 10, 2026): full-text and field-value queries over host, web property and certificate records, and the `:`, `=`, `=~` and range operators.
+- masscan, [README](https://github.com/robertdavidgraham/masscan/blob/master/README.md) (read December 10, 2026): Internet-scale scanning, 10 million packets per second, asynchronous transmission, its own TCP/IP stack, the default rate of 100 packets per second, exclude lists and the rate warning.
+- Google Search Central, [Overview of Google search operators](https://developers.google.com/search/docs/monitor-debug/search-operators) (read December 10, 2026): `site:` and `filetype:`, and the indexing and retrieval limits.
+- IETF, [RFC 9162, Certificate Transparency Version 2.0](https://www.rfc-editor.org/rfc/rfc9162.html) (December 2021, Experimental, obsoletes RFC 6962): append-only logs, submission by anyone, monitors, Merkle trees, and section 11.5 on leakage of DNS names.
+- Maltego, [What is a Transform?](https://docs.maltego.com/support/solutions/articles/15000034010-what-is-a-transform-) (read December 10, 2026): transforms, entities and returning the smallest piece of information for link analysis.
+- Have I Been Pwned, [API v3](https://haveibeenpwned.com/API/v3) (read December 10, 2026): the Pwned Passwords range search by 5 hash characters, about 800 suffixes per range, 1,048,576 prefixes, the `Add-Padding` header, which searches need a key or domain verification, and acceptable use.
+- IETF, [RFC 5737, IPv4 Address Blocks Reserved for Documentation](https://www.rfc-editor.org/rfc/rfc5737.html): 198.51.100.0/24 and 203.0.113.0/24, used for the FAKE addresses.
 
 ---
 

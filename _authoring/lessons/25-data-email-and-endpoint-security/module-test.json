@@ -156,6 +156,32 @@
       "answer": 2,
       "explanation": "A full wipe would erase the owner's personal data too.",
       "lesson": "endpoint-management"
+    },
+    {
+      "type": "choice",
+      "prompt": "Where must a relay test of a Postfix server run from to mean anything?",
+      "options": [
+        "The server itself, over loopback",
+        "An address inside mynetworks",
+        "An address outside mynetworks, without logging in",
+        "Any client address, as long as it has logged in with SASL first"
+      ],
+      "answer": 2,
+      "explanation": "Postfix lets mynetworks and authenticated clients relay, so only a stranger's address tests the policy.",
+      "lesson": "spf-dkim-dmarc"
+    },
+    {
+      "type": "choice",
+      "prompt": "Nmap's smtp-open-relay reported 14/16 tests for mx-old. What does that mean?",
+      "options": [
+        "The server is an open relay; one accepted combination is enough",
+        "The server is mostly safe, since 2 tests failed",
+        "Nmap could not finish the scan",
+        "It counts as an open relay only if all 16 combinations are accepted"
+      ],
+      "answer": 0,
+      "explanation": "Each accepted MAIL FROM and RCPT TO combination is a relay; the 2 refusals were address forms aiosmtpd rejects.",
+      "lesson": "spf-dkim-dmarc"
     }
   ]
 }
