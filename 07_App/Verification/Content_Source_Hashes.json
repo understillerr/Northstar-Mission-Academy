@@ -108,7 +108,7 @@
   "08_Lessons/28_Professional_practice_and_portfolio/00_Module_overview.html": "1dd3aadf8e8575181c45be013250574d11e315b11ad512e6bb8bebcc38453333",
   "08_Lessons/A_AI_security/00_Module_overview.html": "788ea9d07e3e33edbc946f4c2bb866c5dd695619b4f5e6c53a6ce6b6fe9f7fe0",
   "08_Lessons/B_Specialist_environments/00_Module_overview.html": "55d1086bde74bf47d7b97c39d6916e0cb4d17284e992ff4a870a1d17d22f93ec",
-  "08_Lessons/00_Course_map.html": "3b6dee9973c2a8f4cfef4c6f914a9109451fdbe22c1786df3e783cf23e43da63",
+  "08_Lessons/00_Course_map.html": "6d4480e66f2d852e8033794d61fae325e840db1eb21eddf7c8c2d8d782e553b2",
   "08_Lessons/01_Security_orientation/01-02_careers.html": "37f9ee3be017ba5b7ace827ffba73ce31a39e1aba5226b1364e3b6a2eaf01701",
   "08_Lessons/01_Security_orientation/01-03_security-controls.html": "7b064bf243bab5f16d79a00791db1cd672f28f6a63dcddc7e13a3bd9402ed055",
   "08_Lessons/02_How_computers_work/02-01_data-representation.html": "aa24f84569d3df09e92473f9d52ac1e6f80d85255916403646172186d4254374",
@@ -330,10 +330,10 @@
   "08_Lessons/27_Governance_risk_and_compliance/27-07_defense-compliance.html": "f0c19991808af75efc598439f8a56caf5c4b45a5cc8e0fbbad5bc69c66153a9f",
   "08_Lessons/B_Specialist_environments/B-06_fab-security.html": "95d7b8a236b2d51a2e15044e8c013c1977b294b1499e36693701530878d1683e",
   "05_Reference_Library/Lab_Setup/62_hyperv_virtualbox.html": "41a234eb2a0e05aaa2a5835f25a559a8863f6c7e258699403b2a81c07a1d8196",
-  "08_Lessons/C_Attack_and_defense_pairs/00_Module_overview.html": "89a8f461b1605c08779715487fe11d7a7dec542db4acdfb15efc2f30d7165c56",
+  "08_Lessons/C_Attack_and_defense_pairs/00_Module_overview.html": "678f0c891a00fab6aacee57aa9830983091924e843b6a03150da93a45a2f968a",
   "08_Lessons/C_Attack_and_defense_pairs/C-01_persistence-with-scheduled-tasks.html": "0717d0f5213e7b626ef8f6c1a975d4b8065c9f876ac19fa4f7237861b21fade5",
   "08_Lessons/C_Attack_and_defense_pairs/C-02_ransomware-precursors-inhibiting-recovery.html": "07a6721bebdcb1dc7f40f26bce8022dd0c9a47a2a6f286e9dce9460b1d083317",
-  "08_Lessons/C_Attack_and_defense_pairs/99_Mission.html": "76d7d77c1cd1fe8d8ad66998ec81257bce369c23ba06615d0c5f09e4be1a5cbe",
+  "08_Lessons/C_Attack_and_defense_pairs/99_Mission.html": "5c1a7c78a4f274f9a4793d007d75ff2f3fe7dc7df4fdec2a7ae0ca3f78d10962",
   "08_Lessons/C_Attack_and_defense_pairs/C-03_credential-dumping-from-lsass.html": "b503da72628b83fc4d67916b5efb1813d5c0170ed06d1eb8ed7f868fdebc68d5",
   "08_Lessons/C_Attack_and_defense_pairs/C-04_kerberoasting-end-to-end.html": "d403278c19a645bde4ccd019edec5b5f67c677389e8fc75dd2ed5aa94d7bbc7e",
   "08_Lessons/C_Attack_and_defense_pairs/C-05_data-staging-and-exfiltration.html": "8e648dbdb84735b8d7898f7bf44af22c4888afb51fe85b52c1aee076a65996e8",
@@ -403,5 +403,6 @@
   "08_Lessons/22_Authorized_security_testing/22-20_python-automation-in-the-lab.html": "52266a95364d716b53d4b4132086834497fcd575b9c376fde98ced60250d9dcd",
   "08_Lessons/20_Secure_development_and_supply_chain/20-08_fuzzing-and-symbolic-execution.html": "4e375600160316979fe0d15facd7e69bdf9c236539fbc775427af65ea3f8e275",
   "08_Lessons/22_Authorized_security_testing/22-21_red-team-operations.html": "1df91db062a4c2854f8fc02cab5dedcd4b711f1204946b27616fa0fa06f7eda5",
-  "08_Lessons/C_Attack_and_defense_pairs/C-14_group-policy-rights-and-managed-passwords.html": "d26b06fe23683820afbb4e5bacc2e41cf35bfe51eb9b5949bd61e62e34e0c3c3"
+  "08_Lessons/C_Attack_and_defense_pairs/C-14_group-policy-rights-and-managed-passwords.html": "8213503e8957bd7f105073cad1706ec735f2956e8398b9a9987b7005c217ae13",
+  "08_Lessons/C_Attack_and_defense_pairs/C-15_delegation-settings-and-the-tickets-they-leave.html": "a4e19017c8d7283142c453d70f89da761b66955d764bdfcfe09d7aaf97833785"
 }

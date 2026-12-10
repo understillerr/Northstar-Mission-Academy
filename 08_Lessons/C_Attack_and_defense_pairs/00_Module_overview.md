@@ -18,6 +18,7 @@ Part: Electives · Level: Intermediate
 12. [Lesson C.12: Replication rights and the krbtgt key](C-12_replication-rights-and-the-krbtgt-key.md)
 13. [Lesson C.13: Certificate templates and ESC1](C-13_certificate-templates-and-esc1.md)
 14. [Lesson C.14: Group Policy rights and managed passwords](C-14_group-policy-rights-and-managed-passwords.md)
+15. [Lesson C.15: Delegation settings and the tickets they leave](C-15_delegation-settings-and-the-tickets-they-leave.md)
 
 ## Mission C
 

@@ -364,6 +364,32 @@
    "answer": 1,
    "explanation": "The SACL entry audited ReadProperty on that one attribute, so a 4662 naming its GUID is a password read.",
    "lesson": "group-policy-rights-and-managed-passwords"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.15, which two settings together gave hd-ana a path to act as users on the member server?",
+   "options": [
+    "Membership in Protected Users and the sensitive flag on her",
+    "HelpDesk's write on its resource-based list and the quota",
+    "svc-web's list and the member server's SPNs",
+    "The owner's rights and Account Operators' full control"
+   ],
+   "answer": 1,
+   "explanation": "The quota lets her make an account with SPNs, and the write right lets her name it in the member server's list.",
+   "lesson": "delegation-settings-and-the-tickets-they-leave"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.15, what did the member server hold after the administrator opened its C$ share while U was set?",
+   "options": [
+    "Only a cifs service ticket for its own share",
+    "A forwarded TGT in a session logged as Delegation",
+    "The administrator's NT hash in its SAM database",
+    "A copy of the krbtgt key from the domain controller"
+   ],
+   "answer": 1,
+   "explanation": "klist showed the session holding a forwarded TGT, and 4624 logged the logon's impersonation level as Delegation.",
+   "lesson": "delegation-settings-and-the-tickets-they-leave"
   }
  ]
 }

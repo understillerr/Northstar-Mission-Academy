@@ -722,4 +722,4 @@ Previous: [Certificate templates and ESC1](C-13_certificate-templates-and-esc1.m
 
 [Elective C overview](00_Module_overview.md)
 
-Next: [Mission C](99_Mission.md)
+Next: [Delegation settings and the tickets they leave](C-15_delegation-settings-and-the-tickets-they-leave.md) (Lesson C.15)

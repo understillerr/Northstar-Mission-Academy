@@ -554,6 +554,8 @@ MISSIONS = [
    L('Certificate templates and ESC1', [], ['Templates that let the requester name the account, read from both seats', 'Fixing the template, and the certificates it already issued'], ['05.03', '05.05', '07.04', '08.09', '08.11', '08.13', '08.15']),
    # C.14 (P6-S57): Group Policy edit and link rights and gMSA password readers as a defender sees them: planted in the snapshot, swept, read from the help desk's seat, removed; no attack tool.
    L('Group Policy rights and managed passwords', [], ['Who can change the policy Tier 0 runs, and who can link it', 'Who can read a managed password, and who can add themselves'], ['05.03', '05.05', '08.09', '08.10', '08.12', '08.15']),
+   # C.15 (P6-S58): unconstrained, constrained and resource-based delegation as a defender sees them: planted in snapshots, swept, read from the help desk's seat, the forwarded TGT an admin's visit leaves seen with klist, removed; no attack tool.
+   L('Delegation settings and the tickets they leave', [], ['Which accounts can act as another user, and who can set that', 'What a delegating server holds, and the accounts it must never get'], ['05.03', '05.05', '08.09', '08.11', '08.12', '08.15']),
   ]),
  ]),
 ]

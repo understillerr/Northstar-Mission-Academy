@@ -1,0 +1,170 @@
+{
+ "lesson": "delegation-settings-and-the-tickets-they-leave",
+ "sections": {
+  "Which accounts can act as another user, and who can set that": [
+   {
+    "type": "choice",
+    "prompt": "Which attribute holds resource-based constrained delegation?",
+    "options": [
+     "msDS-AllowedToDelegateTo on the front-end service account",
+     "msDS-AllowedToActOnBehalfOfOtherIdentity on the back end",
+     "userAccountControl on the domain controller's own account",
+     "ms-DS-MachineAccountQuota on the domain's root object"
+    ],
+    "answer": 1,
+    "explanation": "It is a security descriptor on the back end that names the front ends it accepts; PowerShell shows it as PrincipalsAllowedToDelegateToAccount."
+   },
+   {
+    "type": "choice",
+    "prompt": "Where is unconstrained delegation stored?",
+    "options": [
+     "As a bit in the server account's userAccountControl",
+     "As an SPN list on every user account that connects to it",
+     "As an allow entry on the back end's own access list",
+     "As a value in the member server's local registry"
+    ],
+    "answer": 0,
+    "explanation": "TRUSTED_FOR_DELEGATION, 0x80000; domain controllers have it by design."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does protocol transition add to an account's constrained delegation list?",
+    "options": [
+     "Delegation to any service in the domain, not just the list",
+     "Tickets in a user's name without that user signing in to it",
+     "A forwarded copy of each visiting user's TGT, kept on the server",
+     "The right to rewrite its own delegation list"
+    ],
+    "answer": 1,
+    "explanation": "TRUSTED_TO_AUTH_FOR_DELEGATION, \"use any authentication protocol\"; the list still limits where it may go."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why doesn't resource-based delegation need SeEnableDelegationPrivilege to set?",
+    "options": [
+     "It is set on the back end's own object, so a write right there is enough",
+     "The setting is only ever held by domain controllers, which already have it",
+     "The quota grants every user that privilege for up to ten computers",
+     "It is set through Group Policy, which applies it as the SYSTEM account"
+    ],
+    "answer": 0,
+    "explanation": "That is why the sweep looks for write rights on computer objects, not for the user right."
+   },
+   {
+    "type": "fill",
+    "prompt": "How many computer accounts may each authenticated user create by default (ms-DS-MachineAccountQuota)?",
+    "accepted": [
+     "10",
+     "ten"
+    ],
+    "explanation": "The lab set it to 0 in the fixes; joins then go through a delegated group."
+   },
+   {
+    "type": "fill",
+    "prompt": "What MITRE ATT&CK technique ID is Steal or Forge Kerberos Tickets?",
+    "accepted": [
+     "T1558",
+     "T1558 Steal or Forge Kerberos Tickets"
+    ],
+    "explanation": "Using a stolen TGT is T1550.003, Pass the Ticket."
+   }
+  ],
+  "What a delegating server holds, and the accounts it must never get": [
+   {
+    "type": "choice",
+    "prompt": "Which flag on a service ticket tells the client the server may receive its delegated credentials?",
+    "options": [
+     "forwardable",
+     "name_canonicalize",
+     "ok_as_delegate",
+     "pre_authent"
+    ],
+    "answer": 2,
+    "explanation": "RFC 4120 2.8; the cifs ticket for the member server carried it while U was set."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which 4624 impersonation level means the session can act as the user on other machines?",
+    "options": [
+     "Identification",
+     "Impersonation",
+     "Delegation",
+     "Anonymous"
+    ],
+    "answer": 2,
+    "explanation": "Impersonation acts as the user on this machine only; Identification can only read who the user is."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why did the fixes end with a restart of the member server?",
+    "options": [
+     "Delegation settings only load when the server boots",
+     "A TGT already held stays until its session ends",
+     "The quota change needs every member server restarted",
+     "dsacls changes apply only after the next reboot"
+    ],
+    "answer": 1,
+    "explanation": "The session opened before the sensitive flag still held its forwarded TGT."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why shouldn't the member server's account be put in Protected Users?",
+    "options": [
+     "Protected Users is meant to hold only members of Domain Admins",
+     "Its password is always on the host, so it protects nothing",
+     "It would turn the server into a domain controller",
+     "The group applies only to accounts made after 2016"
+    ],
+    "answer": 1,
+    "explanation": "Microsoft says never to add service or computer accounts; protect admin users and fix the server's own setting."
+   },
+   {
+    "type": "fill",
+    "prompt": "After the sensitive flag went on, which ticket flag was missing from the administrator's new TGT?",
+    "accepted": [
+     "forwardable",
+     "the forwardable flag"
+    ],
+    "explanation": "Without it the client cannot get a forwarded TGT to send."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which Security event ID recorded the change that trusted the member server for delegation?",
+    "accepted": [
+     "4742",
+     "event 4742"
+    ],
+    "explanation": "Computer account changed; user accounts like svc-web log 4738."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: What does each row hand over?": [
+   {
+    "type": "fill",
+    "prompt": "How many run rows does the script list before the made-up sample rows?",
+    "accepted": [
+     "9",
+     "nine"
+    ],
+    "explanation": "Three paths (U, K, R), two Account Operators defaults, the owner's row, the quota and two exposed admins."
+   }
+  ],
+  "Part 2: Paths before and after each fix": [
+   {
+    "type": "self",
+    "prompt": "After the flag and the restart, what can hd-ana still reach, and why?",
+    "expected": "NSLAB-SRV01, through the quota and HelpDesk's write on its resource-based list; no longer Domain Admins, because no Administrator TGT is left there.",
+    "explanation": "The fixes then remove the quota, R and K, and nothing is left."
+   }
+  ],
+  "Part 3: Run it on your domain": [
+   {
+    "type": "self",
+    "prompt": "Did your run match the lesson's shape?",
+    "expected": "The three plants in the sweep, hd-ana able to write only the resource-based attribute, a forwarded TGT and a Delegation logon on the server, no forwardable TGT after the flag, and nothing left after the fixes and the restart.",
+    "explanation": "Times and logon IDs will differ; the shape should not."
+   }
+  ]
+ }
+}

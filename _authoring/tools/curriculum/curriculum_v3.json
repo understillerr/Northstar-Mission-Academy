@@ -4324,6 +4324,25 @@
      ],
      "number": "C.14",
      "file_id": "C-14"
+    },
+    {
+     "slug": "delegation-settings-and-the-tickets-they-leave",
+     "title": "Delegation settings and the tickets they leave",
+     "cards": [],
+     "new": [
+      "Which accounts can act as another user, and who can set that",
+      "What a delegating server holds, and the accounts it must never get"
+     ],
+     "uses": [
+      "windows-permissions",
+      "windows-logging",
+      "active-directory",
+      "kerberos",
+      "service-accounts",
+      "ad-attacks"
+     ],
+     "number": "C.15",
+     "file_id": "C-15"
     }
    ]
   }
