@@ -4305,6 +4305,25 @@
      ],
      "number": "C.13",
      "file_id": "C-13"
+    },
+    {
+     "slug": "group-policy-rights-and-managed-passwords",
+     "title": "Group Policy rights and managed passwords",
+     "cards": [],
+     "new": [
+      "Who can change the policy Tier 0 runs, and who can link it",
+      "Who can read a managed password, and who can add themselves"
+     ],
+     "uses": [
+      "windows-permissions",
+      "windows-logging",
+      "active-directory",
+      "group-policy",
+      "service-accounts",
+      "ad-attacks"
+     ],
+     "number": "C.14",
+     "file_id": "C-14"
     }
    ]
   }

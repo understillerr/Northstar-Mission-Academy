@@ -552,6 +552,8 @@ MISSIONS = [
    L('Replication rights and the krbtgt key', [], ["Who may replicate the directory's secrets, and who may grant that right", 'The krbtgt key: two resets, and what a forged ticket leaves in the logs'], ['05.03', '05.05', '08.11', '08.13', '08.15']),
    # C.13 (P6-S45): AD CS ESC1 as a defender sees it: an enterprise CA added in the snapshot, one bad template found, fixed, and what it issued revoked; no attack tool.
    L('Certificate templates and ESC1', [], ['Templates that let the requester name the account, read from both seats', 'Fixing the template, and the certificates it already issued'], ['05.03', '05.05', '07.04', '08.09', '08.11', '08.13', '08.15']),
+   # C.14 (P6-S57): Group Policy edit and link rights and gMSA password readers as a defender sees them: planted in the snapshot, swept, read from the help desk's seat, removed; no attack tool.
+   L('Group Policy rights and managed passwords', [], ['Who can change the policy Tier 0 runs, and who can link it', 'Who can read a managed password, and who can add themselves'], ['05.03', '05.05', '08.09', '08.10', '08.12', '08.15']),
   ]),
  ]),
 ]

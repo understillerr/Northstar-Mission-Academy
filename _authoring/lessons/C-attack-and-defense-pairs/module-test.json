@@ -338,6 +338,32 @@
    "answer": 2,
    "explanation": "With no approval step, all four parts of ESC1 held and the sweep marked it FINDING.",
    "lesson": "certificate-templates-and-esc1"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.14, which right turned the help desk's intended edit right on its own GPO into a path to the domain controllers?",
+   "options": [
+    "Read on Default Domain Policy",
+    "The link right on the Domain Controllers OU",
+    "Write on Workstation Baseline's SYSVOL folder",
+    "A place on gmsa-web's reader list"
+   ],
+   "answer": 1,
+   "explanation": "With it the help desk could link a GPO it edits where the domain controllers live.",
+   "lesson": "group-policy-rights-and-managed-passwords"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.14, what showed that hd-ana had read gmsa-web's password?",
+   "options": [
+    "A 4625 for her account",
+    "A 4662 naming the msDS-ManagedPassword GUID",
+    "A 5136 recording a change to the reader list",
+    "A 4769 for gmsa-web"
+   ],
+   "answer": 1,
+   "explanation": "The SACL entry audited ReadProperty on that one attribute, so a 4662 naming its GUID is a password read.",
+   "lesson": "group-policy-rights-and-managed-passwords"
   }
  ]
 }

@@ -17,6 +17,7 @@ Part: Electives · Level: Intermediate
 11. [Lesson C.11: Attack paths in directory ACLs](C-11_attack-paths-in-directory-acls.md)
 12. [Lesson C.12: Replication rights and the krbtgt key](C-12_replication-rights-and-the-krbtgt-key.md)
 13. [Lesson C.13: Certificate templates and ESC1](C-13_certificate-templates-and-esc1.md)
+14. [Lesson C.14: Group Policy rights and managed passwords](C-14_group-policy-rights-and-managed-passwords.md)
 
 ## Mission C
 

@@ -803,4 +803,4 @@ Previous: [Replication rights and the krbtgt key](C-12_replication-rights-and-th
 
 [Elective C overview](00_Module_overview.md)
 
-Next: [Mission C](99_Mission.md)
+Next: [Group Policy rights and managed passwords](C-14_group-policy-rights-and-managed-passwords.md) (Lesson C.14)
