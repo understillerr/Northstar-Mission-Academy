@@ -878,7 +878,7 @@
       testCard + '<section class="card handin"><p class="kicker">Mission</p><h2>' + esc(m.mission.title) + '</h2><p>' + esc(m.mission.assignment) + '</p>' +
       (m.mission.seeded ? '<p class="small">This Mission ships a data generator: each attempt can use fresh data.</p>' : '') +
       '<p class="actions">' + (m.mission.doc ? link('mission/' + m.number, 'Open ' + esc(m.mission.title), 'btn primary') : badge('not yet written', 'muted')) + '</p></section>' +
-      checkpointCard(ctx, m) + myWorkCard(ctx, m) + '<p class="small">' + link(docRoute(m.overview), 'Module overview as a document') + '</p>';
+      checkpointCard(ctx, m) + myWorkCard(ctx, m) + '<p class="small">' + link(docRoute(m.overview), 'Module overview as a document') + ' · ' + link('glossary/' + m.number, 'Key terms for this module') + '</p>';
   };
   function checkpointCard(ctx, m) {
     const c = (ctx.idx.checkpointAfter || {})[m.number];
@@ -1051,11 +1051,24 @@
   };
 
   // ------------------------------------------------------------------ glossary and flashcards (built from every lesson's Key terms)
-  views.glossary = function (ctx) {
-    const idx = ctx.idx, rows = idx.C.glossary || [];
-    let h = '<header class="page-head"><p class="kicker">Glossary</p><h1>' + rows.length + ' key terms</h1><p>Every term from every lesson’s Key terms list, with the lesson that teaches it.</p>' +
-      '<label class="filter">Filter <input type="search" data-filter="glossary" placeholder="Type part of a term"></label></header><section class="card"><dl class="glossary">';
-    let letter = '';
+  views.glossary = function (ctx, arg) {
+    const idx = ctx.idx, all = idx.C.glossary || [];
+    const m = arg && idx.byModule[arg] ? idx.byModule[arg] : null; // glossary/<module number> shows one module's terms, lesson by lesson
+    const rows = m ? deckFor(idx, m.number) : all;
+    let h = '<header class="page-head"><p class="kicker">Glossary</p><h1>' + rows.length + ' key terms' + (m ? ' in ' + esc(m.label) : '') + '</h1>' +
+      '<p>' + (m ? 'The Key terms from every lesson of ' + esc(m.label + ': ' + m.title) + ', in lesson order.' : 'Every term from every lesson’s Key terms list, with the lesson that teaches it.') + '</p>' +
+      '<div class="gl-tools"><label class="filter">Module <select data-action="gl-module"><option value="all"' + (m ? '' : ' selected') + '>All modules, A to Z (' + all.length + ')</option>' +
+      idx.modules.map(function (x) { return '<option value="' + esc(x.number) + '"' + (m && m.number === x.number ? ' selected' : '') + '>' + esc(x.label + ': ' + x.title) + ' (' + deckFor(idx, x.number).length + ')</option>'; }).join('') +
+      '</select></label><label class="filter">Filter <input type="search" data-filter="glossary" placeholder="Type part of a term"></label></div></header><section class="card"><dl class="glossary">';
+    let head = '';
+    if (m) {
+      for (const r of rows) {
+        const l = idx.bySlug[r[2]];
+        if (r[2] !== head) { head = r[2]; h += '<dt class="letter lesson-head" data-letter>' + link('lesson/' + r[2], 'Lesson ' + esc(l.number) + ': ' + esc(l.title)) + '</dt>'; }
+        h += '<div class="gterm" data-k="' + esc((plain(r[0]) + ' ' + plain(r[1])).toLowerCase()) + '"><dt>' + inlineMd(r[0]) + '</dt><dd>' + inlineMd(r[1]) + '</dd></div>';
+      }
+      return h + '</dl></section>';
+    }
     // Sort by the term's first letter or digit, ignoring case and leading punctuation, so code terms (ExecStart=, .gitignore) file under their letter
     const gkey = function (r) { return plain(r[0]).replace(/^[^A-Za-z0-9]+/, '').toLowerCase(); };
     const sorted = rows.map(function (r, i) { return { r: r, k: gkey(r), i: i }; }).sort(function (a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : a.i - b.i; });
@@ -1063,7 +1076,7 @@
       const r = s.r;
       const first = s.k.charAt(0).toUpperCase();
       const L = /[A-Z]/.test(first) ? first : '#';
-      if (L !== letter) { letter = L; h += '<dt class="letter" data-letter>' + esc(L) + '</dt>'; }
+      if (L !== head) { head = L; h += '<dt class="letter" data-letter>' + esc(L) + '</dt>'; }
       const l = idx.bySlug[r[2]];
       h += '<div class="gterm" data-k="' + esc((plain(r[0]) + ' ' + plain(r[1])).toLowerCase()) + '"><dt>' + inlineMd(r[0]) + '</dt><dd>' + inlineMd(r[1]) +
         ' ' + link('lesson/' + r[2], 'Lesson ' + esc(l.number)) + '</dd></div>';
@@ -1491,6 +1504,8 @@
       hidePop();
       content.innerHTML = out.html;
       if (content.setAttribute) content.setAttribute('data-view', out.route.view); // app.css: reading width for lessons, Missions, documents
+      // app.css hides the empty progress bars until the learner has read at least one lesson
+      if (content.setAttribute) content.setAttribute('data-started', Object.keys(progress.lessons || {}).some(function (k) { return isRead(progress, k); }) ? 'yes' : 'no');
       readyMarks();
       readyCopy();
       doc.title = titleFor(idx, out.route) + ' · Northstar Mission Academy';
@@ -1649,6 +1664,7 @@
     doc.addEventListener('change', function (e) {
       const a = e.target.getAttribute && e.target.getAttribute('data-action');
       if (draftQuiz(e.target)) return;
+      if (a === 'gl-module') { go(e.target.value === 'all' ? 'glossary' : 'glossary/' + encodeURIComponent(e.target.value)); return; }
       if (a === 'fc-deck') { ui.fc = { deck: e.target.value, i: 0, flipped: false, order: null }; render(true); }
       if (a === 'import') {
         const f = e.target.files && e.target.files[0];

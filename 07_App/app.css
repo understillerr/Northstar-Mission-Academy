@@ -363,6 +363,16 @@ ol.lessons li { align-items: baseline; }
 .hero .actions { gap: .4em; }
 .hero .actions .btn { font-size: .86em; padding-left: .85em; padding-right: .85em; }
 @media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; } /* phones: one column (the wide-screen hero grid above would otherwise apply) */
   .home-logo img { width: min(160px, 45%); }
   .mainnav .inner { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5em), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2.5em), transparent); padding-right: 2.5em; }
 }
+/* Glossary by module (December 11, 2026) */
+.gl-tools { display: flex; flex-wrap: wrap; gap: .6em 1.4em; align-items: center; }
+.gl-tools select { max-width: 100%; }
+dl.glossary dt.lesson-head { font-size: 1.05em; }
+dl.glossary dt.lesson-head a { text-decoration: none; }
+dl.glossary dt.lesson-head a:hover, dl.glossary dt.lesson-head a:focus-visible { text-decoration: underline; }
+@media (max-width: 760px) { .gl-tools, .gl-tools .filter { width: 100%; min-width: 0; } .gl-tools select { display: block; box-sizing: border-box; width: 100%; min-width: 0; margin: .3em 0 0; } }
+/* Progress bars stay hidden (space kept, so rows stay aligned) until the first lesson is read; the "0 of N" counts still show */
+#content[data-started="no"] .bar { visibility: hidden; }
