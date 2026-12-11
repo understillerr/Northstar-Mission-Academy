@@ -80,7 +80,7 @@
    "first": "wazuh-response",
    "match": "osquery",
    "tool": "",
-   "url": "https://osquery.io/downloads",
+   "url": "https://github.com/osquery/osquery/releases",
    "what": "Lesson 14.8 downloads the pinned osquery 5.24.1 package from the osquery project's repository, checks its SHA-256 and installs it in WSL2, where the Wazuh agent's osquery module runs it."
   },
   {
@@ -97,7 +97,7 @@
    "name": "Kali Linux lab VM",
    "first": "vulnerability-scanning",
    "match": "Kali lab VM",
-   "tool": "",
+   "tool": "kali",
    "url": "https://www.kali.org/get-kali/",
    "what": "The Greenbone section of Lesson 18.2 needs it (gvm and gvm-tools from Kali's packages), and so do the attack parts of Lessons 22.7 to 22.9 (Metasploit, which Kali ships) and the lab part of Lesson 22.10 (an SSH login to the target). Everything else in the course runs in WSL2 Ubuntu."
   },
@@ -1294,28 +1294,16 @@
  ],
  "tools": [
   {
-   "id": "vmware",
-   "name": "VMware Workstation Pro",
-   "where": "host",
-   "url": "https://knowledge.broadcom.com/external/article/368667/download-and-license-information-for-vmw.html",
-   "setup": "https://knowledge.broadcom.com/external/article/368667/download-and-license-information-for-vmw.html",
-   "limits": "Free for personal, educational and commercial use. Guest operating-system licenses are separate.",
-   "doc": "Reference_Library/Lab_Setup/01_vmware.html",
-   "first": "",
-   "match": "",
-   "use": "Not used: the course builds its guests in VirtualBox."
-  },
-  {
    "id": "virtualbox",
    "name": "VirtualBox base package",
    "where": "host",
-   "url": "https://www.oracle.com/virtualization/technologies/vm/downloads/virtualbox-downloads.html",
-   "setup": "https://download.oracle.com/virtualbox/UserManual.pdf",
+   "url": "https://www.virtualbox.org/wiki/Downloads",
+   "setup": "https://www.virtualbox.org/manual/topics/installation.html",
    "limits": "Free base package. Do not install the optional Extension Pack just for these exercises.",
    "doc": "Reference_Library/Lab_Setup/02_virtualbox.html",
    "first": "mission-1",
    "match": "VirtualBox",
-   "use": "Mission 1 installs it and builds the lab guest."
+   "use": "Mission 1 installs it and builds the lab guest. It is the course's only hypervisor: every VM step in the lessons uses VirtualBox, so you don't need VMware or a second hypervisor."
   },
   {
    "id": "ubuntu",
@@ -1346,7 +1334,7 @@
    "name": "Wireshark",
    "where": "host",
    "url": "https://www.wireshark.org/download.html",
-   "setup": "https://www.wireshark.org/docs/wsug_html_chunked/ChapterIntroduction.html",
+   "setup": "https://www.wireshark.org/docs/wsug_html_chunked/ChBuildInstallWinInstall.html",
    "limits": "Free local software; follow the official license.",
    "doc": "Reference_Library/Lab_Setup/05_wireshark.html",
    "first": "network-layers",
@@ -2024,6 +2012,18 @@
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
+  },
+  {
+   "id": "kali",
+   "name": "Kali Linux (attack lab VM)",
+   "where": "guest",
+   "url": "https://www.kali.org/get-kali/",
+   "setup": "https://www.kali.org/docs/virtualization/import-premade-virtualbox/",
+   "limits": "Free download from Kali. Its pre-built VMs all start with the login kali / kali: change the password at first login.",
+   "doc": "Reference_Library/Lab_Setup/64_kali.html",
+   "first": "vulnerability-scanning",
+   "match": "Kali lab VM",
+   "use": "Lesson 18.2's Greenbone section and the attack parts of Lessons 22.7 to 22.10 run on it. Import Kali's pre-built VirtualBox image as its setup page shows."
   },
   {
    "id": "metasploitable",

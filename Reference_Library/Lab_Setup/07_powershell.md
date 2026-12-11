@@ -8,6 +8,17 @@
 
 Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
 
+## What to pick in the installer
+
+Optional: the lessons use Windows PowerShell, which is already part of Windows. Install PowerShell 7 only if you want it. Microsoft's "Install PowerShell on Windows" page (read December 11, 2026) lists one MSI option for each choice below; the installer's screen offers the same choices.
+
+- **Adding PowerShell to the PATH:** keep it on, so `pwsh` works in any terminal.
+- **Registering the Windows Event Logging manifest:** keep it on, so Windows can record PowerShell 7's events.
+- **Enabling PowerShell remoting:** leave it off. It lets other computers run commands on this PC, and no lesson needs that on your own PC.
+- **The Open PowerShell and Run with PowerShell items in Explorer's right-click menu:** your choice.
+- **Updating through Microsoft Update:** keep both update options on, so PowerShell 7 gets its security fixes through Windows Update.
+- **Disabling telemetry:** your choice.
+
 ## Set it up
 
 1. Windows includes Windows PowerShell. PowerShell 7 is an optional current cross-platform installation from Microsoft.

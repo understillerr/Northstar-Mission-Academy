@@ -8,6 +8,14 @@
 
 Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
 
+## What to pick in the installer
+
+Optional: the lessons run `python3` inside WSL2, which Ubuntu includes. Install Python on Windows only if you want it there too. This follows Python's "Using Python on Windows" page (3.15 documentation, read December 11, 2026).
+
+- **What you download.** Python.org's Windows download is now the **Python install manager**, the same app the Microsoft Store offers. The older full installer, with its "Add python.exe to PATH" box, is marked deprecated in that page.
+- **The install screen.** Double-click the file and choose **Install**. There are no features to pick.
+- **The first run.** Open a new terminal and run `python`. With no Python installed yet, the install manager downloads the latest stable release. If it asks to add a folder to your PATH, the page calls that optional: `py` and `python` work without it.
+
 ## Set it up
 
 1. Install a supported Python 3 release from Python.org. Follow the current Windows installer/manager instructions.

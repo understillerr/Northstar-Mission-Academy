@@ -489,6 +489,15 @@ class Build:
                     if name.endswith('.md'):
                         rel = os.path.relpath(os.path.join(dirpath, name), dest or ROOT).replace(os.sep, '/')
                         docs.setdefault(rel[:-3] + '.html', {'title': '', 'text': None, 'html': ''})
+        # December 11, 2026 (PC & lab setup thread): a hand-written page whose Markdown was taken out of the working
+        # folder leaves the app too (its doc, its hash and its manifest entry), so a removed page can't linger as a doc
+        # with no source. A release copies only some pages into DEST, so this runs on the working folder only.
+        removed_hand = []
+        if dest is None:
+            for key in sorted(k for k in docs if k.startswith(tuple(r + '/' for r in HAND_ROOTS))):
+                if not os.path.exists(q(key[:-5] + '.md')):
+                    del docs[key]
+                    removed_hand.append(key[:-5] + '.md')
         capstones, capstone_changes = [], []
         for key in sorted(k for k in docs if k.startswith(tuple(r + '/' for r in HAND_ROOTS))):
             rel = key[:-5] + '.md'
@@ -534,7 +543,7 @@ class Build:
         hashes = {k: sha(d['text'].encode('utf-8')) for k, d in docs.items()}
 
         report = {'lessons': len(self.sources), 'pages': len(self.outputs), 'renamed': changes,
-                  'removed_docs': stale, 'stale_files': [],
+                  'removed_docs': stale, 'removed_hand': removed_hand, 'stale_files': [],
                   'capstones': capstone_changes, 'dropped_aliases': dropped_aliases, 'assets': len(self.assets)}
         if not write:
             return report
@@ -567,6 +576,8 @@ class Build:
 
         # 4. manifest: the build owns Lessons, the app data, the hashes, the course index and the app entry points
         manifest = json.loads(read_bytes(MANIFEST_REL))
+        for rel in removed_hand:
+            manifest.pop(rel, None)
         for k in [k for k in manifest if k.startswith(L.OUTPUT_ROOT + '/')]:
             if k not in self.outputs and k not in self.assets:
                 del manifest[k]
@@ -861,6 +872,8 @@ def main():
         print('  alias dropped, its doc is gone: ' + k)
     for k in r['removed_docs']:
         print('  removed doc no longer generated: ' + k)
+    for k in r.get('removed_hand', []):
+        print('  hand-written page removed from the app, its Markdown is gone: ' + k)
     for f in r['stale_files']:
         print('  STALE FILE (delete it by hand, then rebuild): ' + f)
     if r['stale_files']:

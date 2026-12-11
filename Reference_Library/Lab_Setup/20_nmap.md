@@ -8,6 +8,13 @@
 
 Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
 
+## What to pick in the installer
+
+Optional: the lessons install the `nmap` package inside WSL2 from Module 17. Install Nmap on Windows only if you want it there too. This follows the Nmap book's "Windows" installation page (read December 11, 2026).
+
+- **Choose Components.** All components are ticked by default (Nmap, Npcap, Ncat, Nping, Zenmap, Ndiff, the performance registry changes and adding Nmap to PATH). Keep them.
+- **Npcap.** If you already installed Npcap with Wireshark, Npcap's guide says its installer won't replace a newer Npcap, nor the same version unless the options change. If Npcap's own options screen appears, choose as the [Wireshark page](05_wireshark.md) says: only **Restrict Npcap driver's access to Administrators only** ticked.
+
 ## Set it up
 
 1. Install Nmap from the official site. Review any bundled capture-driver terms if installing on Windows.

@@ -8,6 +8,14 @@
 
 Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
 
+## What to pick in the installer
+
+Optional: no lesson requires an editor on Windows. This follows the VS Code docs page "Visual Studio Code on Windows" (read December 11, 2026).
+
+- **Which download.** Take the **User setup**. The docs recommend it for most people: it needs no administrator rights and updates itself most smoothly.
+- **PATH.** The docs say setup adds VS Code to your PATH. Keep that option, so `code` works in a terminal.
+- **Copilot command.** Setup can also add GitHub Copilot's `copilot` command; that is a separate product with its own license and the course doesn't use it. Your choice.
+
 ## Set it up
 
 1. Install the official Windows editor and open only the lab project directory.

@@ -8,6 +8,16 @@
 
 Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
 
+## What to pick in the installer
+
+VirtualBox is the course's only hypervisor: Missions 1 and 11, Lessons 17.5, 22.7 to 22.10, 26.8 and 26.9 and Module C give VirtualBox steps and `VBoxManage` commands, and no lesson is written for another hypervisor. Install VirtualBox, not VMware or Hyper-V Manager, and you don't need a second hypervisor. The choices below follow the VirtualBox manual's "Installing on Windows Hosts" section (read December 11, 2026, for VirtualBox 7.2).
+
+- **The feature list (Custom Setup).** Keep **Networking**: it holds both the bridged and the host-only drivers, and Missions 1 and 11 use host-only networks. Turn **USB support** off: it adds drivers so guests can use your USB devices, and no lesson passes a USB device into a guest. Turn **Python support** off: it is for scripting VirtualBox from Python on Windows, which no lesson does, and it needs Python already installed on Windows. The application itself can't be turned off.
+- **Install location.** Keep the default under `C:\Program Files\Oracle\VirtualBox`. The lessons' PowerShell blocks call `VBoxManage.exe` there, and the manual says a custom folder must meet extra permission rules.
+- **Shortcuts and file types.** Your choice. Linking `.vbox`, `.ova` and similar files to VirtualBox is harmless.
+- **Driver warnings.** If Windows warns about the drivers, click **Continue**: the manual says VirtualBox might not work correctly otherwise.
+- **Extension Pack.** Don't install it. The course never needs it, and it has its own license.
+
 ## Set it up
 
 1. Download the base package for your host from virtualbox.org and install it. Record the version number. On an Apple silicon Mac, use the Apple Silicon build: Oracle's 7.2 release notes say x86_64 VMs won't run on an Arm64 host.

@@ -8,6 +8,10 @@
 
 Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
 
+## What to pick in the installer
+
+No lesson needs this tool, so the course hasn't checked its installer screen by screen. If you install it anyway, follow the official instructions linked above, and don't let it change Npcap or another capture driver you already installed for Wireshark.
+
 ## Set it up
 
 1. On Windows follow Podman Desktop installation and its WSL2 or Hyper-V prerequisites. Changes to Windows virtualization features may require a reboot.

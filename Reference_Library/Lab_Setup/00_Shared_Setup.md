@@ -8,7 +8,7 @@ Every mission keeps its study, questions, guided lab, setup links and evidence i
 
 The original supplied-data exercises and browser simulations remain available without installing a full lab. Each mission now also has a connected hands-on route. Its displayed time and hardware figures are planning estimates, not vendor guarantees. Optional advanced tools may need considerably more memory/storage. Do not count both routes as required unless you want the extra practice. External workshops add to the original earlier fixed-hour plan.
 
-1. Open the mission's Guided lab tab. Install only the listed requirements; when two hypervisors are shown as alternatives, choose one.
+1. Open the mission's Guided lab tab. Install only the listed requirements. The course's hypervisor is VirtualBox: every VM step in the lessons uses it, so you don't need VMware or a second hypervisor.
 2. Read each tool's built-in setup guide, then use its official download/instructions links. These are routes to the publisher, not bundled installers. Review licensing, accounts and current prerequisites.
 3. Complete the explicit verification check. A detected program is not proof that it runs, has the right version or is configured correctly.
 4. Record versions, scope, expected results and recovery steps in the mission's built-in notebook.
@@ -24,7 +24,7 @@ The report is stored in `App/Local/pc-readiness.json` with a companion JavaScrip
 
 ## Build an isolated VM network
 
-Use VirtualBox **Internal Network** or VMware **LAN Segment** named `Northstar-Lab` for guest-to-guest exercises. NAT is useful temporarily for updates but is not full internet isolation. **Host-only includes your host**; use it only for exercises that explicitly need host administration. Do not use Bridged mode for vulnerable training environments.
+Use a VirtualBox **Internal Network** named `Northstar-Lab` for guest-to-guest exercises. NAT is useful temporarily for updates but is not full internet isolation. **Host-only includes your host**; use it only for exercises that explicitly need host administration. Do not use Bridged mode for vulnerable training environments.
 
 For a simple two-VM lab, use `10.77.0.10/24` for client and `10.77.0.20/24` for server, with no gateway/DNS when internet access is intentionally disconnected. These are course-private examples: first check that the chosen lab subnet does not overlap a VPN or other network you use. Never apply these addresses to your physical Windows adapter.
 

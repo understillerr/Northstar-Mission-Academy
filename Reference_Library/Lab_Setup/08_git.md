@@ -8,6 +8,16 @@
 
 Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
 
+## What to pick in the installer
+
+Optional: the lessons run `git` inside WSL2 from Lesson 8.7. Install Git for Windows only if you want Git on Windows too. The screen names below come from the Git for Windows installer's own script (`installer/install.iss` in the git-for-windows/build-extra repository, read December 11, 2026).
+
+- **Select Components.** Keep what is ticked. Adding a desktop icon is your choice.
+- **Choosing the default editor used by Git.** Pick **Notepad** or **Visual Studio Code** (if you installed it). The installer itself warns that Vim, the default, is hard to use and is the default only for historical reasons.
+- **Adjusting the name of the initial branch in new repositories.** Either choice works for the course.
+- **Every later screen** (PATH, SSH executable, HTTPS backend, line endings, terminal emulator, `git pull` behavior, credential helper, extra options): keep the option already selected.
+- **Configuring experimental options.** Leave them off.
+
 ## Set it up
 
 1. Install Git for Windows from the official download route; on Ubuntu use the distribution package.
