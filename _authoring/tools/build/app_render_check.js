@@ -20,6 +20,7 @@ const routes = ['home', 'portfolio', 'library', 'glossary', 'flashcards', 'progr
 routes.push('tracks', 'secplus'); for (const t of C.tracks || []) routes.push('tracks/' + t.id);   // Phase 5
 for (const c of C.checkpoints || []) routes.push('checkpoint/' + c.number);                          // Phase 5 step 3
 for (const m of idx.modules) { routes.push('module/' + m.number); if (m.mission.doc) routes.push('mission/' + m.number); }
+routes.push('portfolio/export'); for (const m of idx.modules) if (m.mission.doc) routes.push('writeup/' + m.number);   // December 11, 2026: lab write-ups
 for (const l of idx.lessons) if (l.doc) routes.push('lesson/' + l.slug);
 const docKeys = Object.keys(A.docs).filter(k => /^(Lessons|Capstones|03_Challenges|Lab_Toolkit|Reference_Library)\//.test(k));
 for (const k of docKeys) routes.push('doc/' + encodeURIComponent(k));
@@ -504,7 +505,109 @@ async function folderTests() {
     JSON.stringify(App.cleanProgress({ version: 4, lessons: {}, checkpoints: { 99: { best: 50, last: 50, attempts: 1 } } }, idx)) === JSON.stringify(App.emptyProgress()));
   out.counts.checkpoints = cps.length;
 })();
-folderTests().catch(e => out.errors.push('S3 folder tests: ' + e.stack.split('\n').slice(0, 2).join(' '))).then(function () {
+// ------------------------------------------------------------------ WU: lab write-ups and portfolio export (December 11, 2026)
+function wuDir(name, files, dirs) {
+  files = files || {}; dirs = dirs || {};
+  function fh(n) {
+    return { kind: 'file', name: n,
+      getFile: async function () { const t = files[n]; return { size: Buffer.byteLength(t), text: async () => t }; },
+      createWritable: async function () { let buf = ''; return { write: async t => { buf += (typeof t === 'string' ? t : t.__text); }, close: async () => { files[n] = buf; }, abort: async () => {} }; } };
+  }
+  const d = { kind: 'directory', name: name, files: files, dirs: dirs,
+    getFileHandle: async function (n, o) { if (!(n in files)) { if (!(o && o.create)) { const e = new Error('nf'); e.name = 'NotFoundError'; throw e; } files[n] = ''; } return fh(n); },
+    getDirectoryHandle: async function (n, o) { if (!dirs[n]) { if (!(o && o.create)) { const e = new Error('nf'); e.name = 'NotFoundError'; throw e; } dirs[n] = wuDir(n); } return dirs[n]; },
+    values: async function* () { for (const n of Object.keys(dirs)) yield dirs[n]; for (const n of Object.keys(files)) yield fh(n); } };
+  return d;
+}
+const wuMissions = idx.modules.filter(m => m.mission.doc);
+const wuM = idx.byModule['3'] && idx.byModule['3'].mission.doc ? idx.byModule['3'] : wuMissions[0];
+(function wuSync() {
+  const E = App.emptyProgress();
+  let cards = 0, steps = 0, five = 0, fake = 0;
+  for (const m of wuMissions) {
+    const h = App.renderRoute(mk(E), '#mission/' + m.number).html;
+    if (/<section class="card publish" id="publish">/.test(h) && h.indexOf('href="#writeup/' + m.number + '"') >= 0) cards++;
+    if (App.missionTasks(A.docs[m.mission.doc].text).length) steps++;
+    const md = App.writeupMarkdown(idx, E, m);
+    if (['What it is', 'Reproduce', 'Evidence', 'Skills shown', 'What it does not show'].every(s => md.indexOf('\n## ' + s + '\n') >= 0)) five++;
+    if (/course lab, FAKE data/.test(md.split('\n')[0]) && md.indexOf('northstar-export:') > 0 && md.indexOf('\u2014') < 0) fake++;
+  }
+  ok('WU every Mission page has the Publish it on GitHub card linking its write-up', cards === wuMissions.length);
+  ok('WU every Mission gives its task names as steps', steps === wuMissions.length);
+  ok('WU every README has the five portfolio-check sections', five === wuMissions.length);
+  ok('WU every README title says course lab, FAKE data and carries the export mark', fake === wuMissions.length);
+  const caps = Object.keys(A.docs).filter(k => k.indexOf('Capstones/') === 0);
+  ok('WU every capstone page has the publish card', caps.every(k => /<section class="card publish">/.test(App.renderRoute(mk(E), '#doc/' + encodeURIComponent(k)).html)));
+  const n = wuM.number;
+  let p = App.setWriteupField(E, n, 'result', '3 problems fixed');
+  p = App.setWriteupField(p, n, 'step0', 'Listed timers.\n```\nsystemctl list-timers\n```');
+  p = App.setWriteupField(p, n, 'files', 'check.py | my checker\nshot.png | the timer list');
+  p = App.setWriteupReady(p, n, '2026-12-11');
+  p = App.setPortfolio(p, 'name', 'Sam');
+  const md = App.writeupMarkdown(idx, p, wuM);
+  ok('WU fields reach the README', md.indexOf('**Result:** 3 problems fixed') > 0 && md.indexOf('systemctl list-timers') > 0 &&
+    md.indexOf('- E1 `files/check.py` my checker') > 0 && md.indexOf('- E2 `screenshots/shot.png` the timer list') > 0);
+  ok('WU write-up survives clean, merge and export/import', JSON.stringify(App.cleanProgress(JSON.parse(JSON.stringify(p)), idx)) === JSON.stringify(p) &&
+    JSON.stringify(App.importProgress(App.exportProgress(p), idx).progress) === JSON.stringify(p) &&
+    App.writeupOf(App.mergeProgress(E, p), n).ready === '2026-12-11' && App.mergeProgress(E, p).portfolio.name === 'Sam' &&
+    App.writeupOf(App.mergeProgress(App.setWriteupField(E, n, 'result', 'mine'), p), n).f.result === 'mine');
+  ok('WU unknown fields, bad dates and other types are dropped', JSON.stringify(App.cleanWriteup({ f: { title: 'x', evil: 'y', step7: 3 }, ready: 'soon' })) === JSON.stringify({ f: { title: 'x' } }) &&
+    App.cleanWriteup({ f: {} }) === null && App.cleanPortfolio({ name: 'x'.repeat(101) }) === null);
+  ok('WU a write-up never passes its size cap', App.setWriteupField(E, n, 'summary', 'x'.repeat(App.MAX_WRITEUP_TEXT + 1)) === null);
+  ok('WU reset gives the course text back', App.writeupValue(idx, App.resetWriteupField(App.setWriteupField(E, n, 'title', 'T'), n, 'title'), wuM, 'title') === App.writeupDefault(idx, E, wuM, 'title'));
+  ok('WU ready list and NOTES.md of five lines', App.readyWriteups(idx, p).length === 1 && App.notesMarkdown(idx, p, wuM).trim().split('\n').length <= 5);
+  const front = App.portfolioMarkdown(idx, p);
+  ok('WU front page links the ready write-up', front.indexOf('# Sam: security lab portfolio') === 0 && front.indexOf('](' + App.writeupFolder(wuM) + '/README.md)') > 0);
+  const S = t => App.scrubText(t).map(x => x.level + ':' + x.kind.split(':')[0]);
+  const has = (t, lv, kind) => App.scrubText(t).some(x => x.level === lv && x.kind.indexOf(kind) === 0);
+  ok('WU scrub blocks passwords, keys, hashes and tokens', has('password = Winter2026!', 'block', 'Looks like a password') && has('-----BEGIN OPENSSH PRIVATE KEY-----', 'block', 'Private key') &&
+    has('root:$6$abcdefgh$xyzxyzxyzxyz:19000', 'block', 'Password hash') && has('AKIAIOSFODNN7EXAMPLE', 'block', 'Cloud access key') &&
+    has('ghp_' + 'a'.repeat(36), 'block', 'Access token') && has('sshpass -p hunter22 ssh x', 'block', 'Password typed'));
+  ok('WU scrub warns on user paths, emails, public IPs and long hashes', has('C:\\Users\\owner\\Desktop', 'warn', 'Your Windows user name') && has('mail sam@gmail.com', 'warn', 'Email') &&
+    has('dns 8.8.8.8 answered', 'warn', 'Public IP') && has('d41d8cd98f00b204e9800998ecf8427e', 'warn', 'Long hash'));
+  ok('WU scrub leaves lab and placeholder values alone', S('C:\\Users\\Public and sam@example.com and 203.0.113.5 and password: [REDACTED] and kernel 6.8.0.45 and password = $PASS').length === 0 &&
+    S('target 192.168.56.10').join() === 'info:Private lab address');
+  ok('WU scrub fixes', App.scrubText('password = Winter2026!')[0].fix === 'password = [REDACTED]' && App.scrubText('C:\\Users\\owner\\x')[0].fix === '%USERPROFILE%');
+  const p2 = App.setWriteupField(p, n, 'learned', 'I used password = Winter2026! here'), f2 = App.exportFindings(idx, p2);
+  const p3 = App.fixWriteupFinding(idx, p2, wuM, f2[0].key, f2[0].match, f2[0].fix);
+  ok('WU export page locks on a must-fix and Replace fixes it', f2.length === 1 && f2[0].level === 'block' &&
+    /data-action="portfolio-export" disabled/.test(App.renderRoute(mk(p2), '#portfolio/export').html) &&
+    App.writeupValue(idx, p3, wuM, 'learned') === 'I used password = [REDACTED] here' && App.exportFindings(idx, p3).length === 0 &&
+    !/data-action="portfolio-export" disabled/.test(App.renderRoute(mk(p3), '#portfolio/export').html));
+  ok('WU export page with nothing ready says so', /No write-up is ready yet/.test(App.renderRoute(mk(E), '#portfolio/export').html));
+  const wv = App.renderRoute(mk(p), '#writeup/' + n).html;
+  ok('WU editor: one box per field, a preview, Add files and Mark as draft', App.writeupKeys(idx, wuM).every(k => wv.indexOf('data-writeup="' + n + '|' + k + '"') >= 0) &&
+    /id="wu-preview"/.test(wv) && /data-action="wu-addfiles"/.test(wv) && /data-ready="0"/.test(wv) && App.titleFor(idx, App.parseRoute(idx, '#writeup/' + n)) === wuM.mission.title + ' write-up');
+  const pv = App.mdPreview('# T\n<script>x</script> [a](javascript:alert(1)) ![i](screenshots/a.png) `<b>`\n\n| a | b |\n| --- | --- |\n| 1 | 2 |');
+  ok('WU preview is inert', pv.indexOf('<script') < 0 && pv.indexOf('<a ') < 0 && pv.indexOf('<img') < 0 && pv.indexOf('&lt;script&gt;') >= 0 && /<table>/.test(pv) && pv.indexOf('<code>&lt;b&gt;</code>') >= 0);
+  ok('WU evidence paths', JSON.stringify(App.evidenceItems('a.py | x\nshot.PNG\nfiles/b.sh|y').map(x => x.path)) === JSON.stringify(['files/a.py', 'screenshots/shot.PNG', 'files/b.sh']));
+  ok('WU unknown write-up routes are not found', App.parseRoute(idx, '#writeup/99').view === 'notfound');
+})();
+async function wuExportTests() {
+  const n = wuM.number, F = App.writeupFolder(wuM);
+  let p = App.setWriteupField(App.emptyProgress(), n, 'files', 'check.py | my checker\nshot.png | the timer list');
+  p = App.setWriteupReady(p, n, '2026-12-11');
+  const course = wuDir('Northstar', { 'Start_Here.html': 'x' }, { App: wuDir('App') });
+  let refused = false; try { await App.exportPortfolio(course, idx, p); } catch (e) { refused = /outside the course/.test(e.message); }
+  let none = false; try { await App.exportPortfolio(wuDir('pf'), idx, App.emptyProgress()); } catch (e) { none = /No write-up is marked ready/.test(e.message); }
+  ok('WU export refuses the course folder and an empty portfolio', refused && none && Object.keys(course.files).length === 1);
+  const leak = wuDir('pf', {}, { [F]: wuDir(F, {}, { files: wuDir('files', { 'check.py': 'PASSWORD = "Winter2026!"\n' }) }) });
+  const r1 = await App.exportPortfolio(leak, idx, p);
+  ok('WU export blocks on a secret in a learner file and writes nothing', r1.blocked && r1.findings.some(x => x.where === F + '/files/check.py' && x.level === 'block') &&
+    !('README.md' in leak.files) && !('README.md' in leak.dirs[F].files));
+  const good = wuDir('pf', { 'README.md': 'my own front page' }, { [F]: wuDir(F, {}, { files: wuDir('files', { 'check.py': 'print(1)\n', 'tool.exe': 'MZ' }) }) });
+  const r2 = await App.exportPortfolio(good, idx, p);
+  ok('WU export writes the write-up, keeps a hand-written README, lists missing and binary files', !r2.blocked &&
+    good.dirs[F].files['README.md'] === App.writeupMarkdown(idx, p, wuM) && good.dirs[F].files['NOTES.md'] === App.notesMarkdown(idx, p, wuM) &&
+    good.files['README.md'] === 'my own front page' && r2.skipped.indexOf('README.md') >= 0 && '.gitignore' in good.files &&
+    r2.missing.join() === F + '/screenshots/shot.png' && r2.binaries.join() === F + '/files/tool.exe' && good.dirs[F].files['check.py'] === undefined && good.dirs[F].dirs.files.files['check.py'] === 'print(1)\n');
+  const r3 = await App.exportPortfolio(good, idx, p);
+  ok('WU export again changes nothing', r3.written.length === 0 && r3.same.indexOf(F + '/README.md') >= 0);
+  const fresh = wuDir('pf');
+  await App.exportPortfolio(fresh, idx, p);
+  ok('WU export writes the front page into an empty folder', fresh.files['README.md'] === App.portfolioMarkdown(idx, p));
+}
+folderTests().then(wuExportTests).catch(e => out.errors.push('S3 folder or WU export tests: ' + e.stack.split('\n').slice(0, 2).join(' '))).then(function () {
 out.counts = Object.assign(out.counts, { rendered: rendered, routes: routes.length, lessons: idx.lessons.length, modules: idx.modules.length, glossary: C.glossary.length, tools: C.lab.tools.length, pc: !!pc, noMarks: out.noMarks.length, searchPhishing: sr2.total });
 console.log(JSON.stringify(out));
 });

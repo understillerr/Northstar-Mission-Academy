@@ -281,7 +281,8 @@ class Release(unittest.TestCase):
         # 11 fixed views + the two Phase 5 views and one per track + one per shipped checkpoint (P5-3: none here) + every
         # module page + every Mission + the one lesson + every doc
         self.assertEqual(cv3['checkpoints'], [], 'a one-lesson release ships no checkpoint')
-        self.assertEqual(c['routes'], 13 + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + len([m for m in mods if m['mission']['doc']]) + 1 + n_docs)
+        # December 11, 2026: + portfolio/export and one writeup/<n> route per Mission (lab write-ups)
+        self.assertEqual(c['routes'], 14 + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + 2 * len([m for m in mods if m['mission']['doc']]) + 1 + n_docs)
         check_tracks_released(self, dest, cv3)
         probe = ("const fs=require('fs'),vm=require('vm'),path=require('path');const root=process.argv[1];"
                  "const ctx={console:console};vm.createContext(ctx);"
@@ -611,7 +612,8 @@ class ReleaseFixture(unittest.TestCase):
         self.assertEqual(c['rendered'], 2 * c['routes'], 'some routes did not render')
         n_docs = len([k for k in docs if re.match(r'(Lessons|Capstones|03_Challenges|Lab_Toolkit|Reference_Library)/', k)])
         self.assertEqual(cv3['checkpoints'], [], 'P5-3: checkpoint 1 needs Modules 0 to 7, so a first-module release ships none')
-        self.assertEqual(c['routes'], 13 + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + len([m for m in mods if m['mission']['doc']]) + len(slugs1) + n_docs)
+        # December 11, 2026: + portfolio/export and one writeup/<n> route per Mission (lab write-ups)
+        self.assertEqual(c['routes'], 14 + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + 2 * len([m for m in mods if m['mission']['doc']]) + len(slugs1) + n_docs)
         check_tracks_released(self, dest, cv3)
         # (c) the same script without "release": pure functions, boot, progress, safe save and S4 quiz/module-test
         # tests run on the release (they need lessons 1 and 2 released, which Module 1 gives)

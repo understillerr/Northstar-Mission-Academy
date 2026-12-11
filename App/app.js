@@ -89,6 +89,7 @@
     if (kind === 'mission' && idx.byModule[rest] && idx.byModule[rest].mission.doc) return { view: 'mission', arg: rest };
     if (kind === 'lesson' && idx.bySlug[rest] && idx.bySlug[rest].doc) return { view: 'lesson', arg: rest };
     if (kind === 'checkpoint' && own(idx.byCheckpoint || {}, rest)) return { view: 'checkpoint', arg: rest };
+    if (kind === 'writeup' && idx.byModule[rest] && idx.byModule[rest].mission.doc) return { view: 'writeup', arg: rest };
     if (kind === 'doc') {
       const key = resolveDoc(idx.A, rest);
       if (!key) return { view: 'notfound', arg: h };
@@ -146,6 +147,7 @@
     }
     const tb = cleanTables(v.tables); if (tb) out.tables = tb;
     const hi = cleanHandin(v.handin); if (hi) out.handin = hi;
+    const wu = cleanWriteup(v.writeup); if (wu) out.writeup = wu;
     return Object.keys(out).length ? out : null;
   }
   // Other versions give an empty record; unknown slugs or module numbers, wrong types and out-of-range values are dropped.
@@ -165,6 +167,7 @@
       for (const k of Object.keys(raw.checkpoints).sort()) { if (!own(idx.byCheckpoint || {}, k)) continue; const v = cleanScore(raw.checkpoints[k]); if (v) cps[k] = v; }
       if (Object.keys(cps).length) out.checkpoints = cps;
     }
+    const pf = cleanPortfolio(raw.portfolio); if (pf) out.portfolio = pf;
     return out;
   }
   function mergeScore(a, b) {
@@ -193,6 +196,7 @@
     const t = mergeScore((a || {}).test, (b || {}).test); if (t) out.test = t;
     const tb = mergeTables((a || {}).tables, (b || {}).tables); if (tb) out.tables = tb;
     const hi = mergeHandin((a || {}).handin, (b || {}).handin); if (hi) out.handin = hi;
+    const wu = mergeWriteup((a || {}).writeup, (b || {}).writeup); if (wu) out.writeup = wu;
     [a, b].forEach(function (m) {
       ((m && m.mission && m.mission.attempts) || []).forEach(function (x) {
         const k = x.started + '|' + x.seed;
@@ -209,11 +213,13 @@
     const ca = a.checkpoints || {}, cb = b.checkpoints || {}, cps = {};
     Object.keys(ca).concat(Object.keys(cb)).sort().forEach(function (k) { if (!own(cps, k)) cps[k] = mergeScore(ca[k], cb[k]); });
     if (Object.keys(cps).length) out.checkpoints = cps;
+    const pf = cleanPortfolio(Object.assign({}, b.portfolio || {}, a.portfolio || {})); if (pf) out.portfolio = pf; // this browser's text wins
     return out;
   }
   function copyProgress(p) {
     const out = { version: 4, lessons: Object.assign({}, p.lessons), modules: Object.assign({}, p.modules || {}) };
     if (p.checkpoints && Object.keys(p.checkpoints).length) out.checkpoints = Object.assign({}, p.checkpoints);
+    if (p.portfolio) out.portfolio = Object.assign({}, p.portfolio);
     return out;
   }
   function putLesson(out, slug, cur) { if (Object.keys(cur).length) out.lessons[slug] = cur; else delete out.lessons[slug]; return out; }
@@ -962,7 +968,7 @@
       sectionChips(split.sections) + '</header>' +
       '<article class="lesson mission">' + sectionCards(split.sections, [], null, { last: split.sections.length - 1, extra: function (heading) {
         return heading === 'What to hand in' ? { after: handinCard(ctx, m) } : null;
-      } }) + '</article>' + attemptsCard(ctx, m) +
+      } }) + '</article>' + attemptsCard(ctx, m) + publishCard(ctx, m) +
       '<nav class="pager" aria-label="Mission navigation">' + (last && last.doc ? link('lesson/' + last.slug, '← Lesson ' + esc(last.number), 'btn') : '') +
       link('module/' + m.number, esc(m.label) + ' page', 'btn') + link('portfolio', 'Portfolio →', 'btn primary') + '</nav>';
   };
@@ -977,7 +983,7 @@
     const d = ctx.idx.A.docs[key];
     return crumbs(docCrumbTrail(key).concat([[d.title, '']])) +
       (key.indexOf('Capstones/') === 0 && d.text.indexOf(LEGACY_MARK) >= 0 ? '<p class="note">Legacy brief: this capstone has not been ported to the new course yet.</p>' : '') +
-      readerCards(d.html);
+      readerCards(d.html) + (key.indexOf('Capstones/') === 0 ? capstonePublishCard(ctx.idx) : '');
   };
   // A long document (3 or more "## " parts) is shown as one card per part, so the page can fold them (boot: foldCards).
   function readerCards(html) {
@@ -991,10 +997,28 @@
   function docsUnder(A, prefix) {
     return Object.keys(A.docs).filter(function (k) { return k.indexOf(prefix) === 0; }).sort();
   }
-  views.portfolio = function (ctx) {
-    const idx = ctx.idx, A = idx.A;
+  views.portfolio = function (ctx, arg) {
+    if (arg === 'export') return portfolioExportView(ctx);
+    const idx = ctx.idx, A = idx.A, p = ctx.progress.portfolio || {};
     const caps = docsUnder(A, 'Capstones/');
+    const missions = idx.modules.filter(function (m) { return m.mission.doc; });
+    const ready = readyWriteups(idx, ctx.progress).length;
     let h = '<header class="page-head"><p class="kicker">Portfolio</p><h1>Capstones and hand-ins</h1><p>What you build to show an employer: the capstone projects, and the hand-in from each module’s Mission.</p></header>';
+    h += '<section class="card publish"><h2>Publish your work on GitHub</h2>' +
+      '<p>Turn a finished Mission into a lab write-up an employer can read: what you built, what you found, the evidence and what you learned. The app fills in what it knows from the course and your hand-in; you add the rest, your scripts and your screenshots.</p>' +
+      '<ol class="steps"><li><b>Write it up.</b> Open a write-up below. It starts filled in from the Mission and your hand-in boxes.</li>' +
+      '<li><b>Check it.</b> Export first checks your write-ups and your files for passwords, keys, hashes, your user name and real addresses.</li>' +
+      '<li><b>Export.</b> The app writes a ready-to-publish folder where you choose, with a front page that links every write-up.</li>' +
+      '<li><b>Publish.</b> Follow ' + guideLink(idx, 'Publish your portfolio with GitHub Desktop') + ': click by click, no command line. The app never asks for your GitHub password.</li></ol>' +
+      '<p class="actions">' + link('portfolio/export', 'Check and export (' + ready + ' ready)', 'btn primary') + guideLink(idx, 'Publishing guide', 'btn') + '</p></section>';
+    h += '<section class="card"><h2>Your front page</h2><p class="small">The README.md at the top of your portfolio repository: the first thing a visitor sees. Leave your name out if you prefer.</p>' +
+      '<div class="wu-item"><label for="pf-name">Name or handle shown in the title</label><input type="text" id="pf-name" data-pf="name" maxlength="' + MAX_PORTFOLIO_NAME + '" value="' + esc(p.name || '') + '"></div>' +
+      '<div class="wu-item"><label for="pf-about">About you: two or three sentences</label><textarea id="pf-about" data-pf="about" rows="3" maxlength="' + MAX_PORTFOLIO_ABOUT + '" placeholder="For example: Help desk technician moving into security operations. These labs show Linux, networking and detection work.">' + esc(p.about || '') + '</textarea></div></section>';
+    h += '<section class="card"><h2>Lab write-ups: ' + plural(ready, 'ready') + '</h2><table class="progress handins"><tbody>' + missions.map(function (m) {
+      const s = writeupState(idx, ctx.progress, m);
+      return '<tr><th scope="row">' + link('mission/' + m.number, esc(m.mission.title + ': ' + m.mission.assignment)) + '</th><td>' + badge(s.text, s.cls) + '</td><td>' +
+        link('writeup/' + m.number, s.ready || s.draft ? 'Edit write-up' : 'Start write-up', 'btn' + (s.draft ? ' primary' : '')) + '</td></tr>';
+    }).join('') + '</tbody></table><p class="small">You can start a write-up at any time; it is best once the Mission is handed in.</p></section>';
     h += '<section class="card"><h2>Capstones</h2><ul class="doclist">' + caps.map(function (k) {
       const legacy = A.docs[k].text.indexOf(LEGACY_MARK) >= 0;
       return '<li>' + link(docRoute(k), esc(A.docs[k].title)) + (legacy ? ' ' + badge('legacy brief, port pending', 'muted') : '') + '</li>';
@@ -1010,6 +1034,50 @@
       }).join('') + '</tbody></table></section>';
     return h;
   };
+  function findingRow(x, i, fixable) {
+    const cls = x.level === 'block' ? 'k-block' : x.level === 'warn' ? 'k-warn' : 'k-info';
+    const lab = x.level === 'block' ? 'Must fix' : x.level === 'warn' ? 'Look at' : 'Note';
+    const shown = x.kind === 'Private key' || x.level === 'block' ? x.match.slice(0, 18) + (x.match.length > 18 ? '...' : '') : x.match;
+    return '<li class="flag"><span class="kind ' + cls + '">' + lab + '</span><span><b>' + esc(x.kind) + '</b> in ' + esc(x.where) + '<br><code>' + esc(shown) + '</code></span><span class="act">' +
+      (fixable && x.fix !== null ? '<button type="button" class="btn" data-action="wu-fix" data-i="' + i + '">Replace with ' + esc(x.fix.length > 28 ? x.fix.slice(0, 25) + '...' : x.fix) + '</button>' : '') +
+      (x.key && x.key.indexOf('portfolio:') === 0 ? link('portfolio', 'Go to it', 'btn') : x.module !== undefined && x.key ? link('writeup/' + x.module, 'Go to it', 'btn') : '') + '</span></li>';
+  }
+  function exportFindings(idx, progress) { // findings in the ready write-ups' own fields, for the export page
+    const out = [];
+    readyWriteups(idx, progress).forEach(function (m) {
+      scrubWriteup(idx, progress, m).forEach(function (x) { out.push(Object.assign({ where: writeupFolder(m) + ' write-up, ' + x.label, module: m.number }, x)); });
+    });
+    return byLevel(out.concat(scrubPortfolio(progress)));
+  }
+  function portfolioExportView(ctx) {
+    const idx = ctx.idx, list = readyWriteups(idx, ctx.progress), found = exportFindings(idx, ctx.progress), last = (ctx.ui || {}).exportResult;
+    const blocks = found.filter(function (x) { return x.level === 'block'; }).length, warns = found.filter(function (x) { return x.level === 'warn'; }).length;
+    let h = crumbs([['Portfolio', 'portfolio'], ['Check and export', '']]) +
+      '<header class="page-head"><p class="kicker">Portfolio · Export</p><h1>Check before you publish</h1>' +
+      '<p>Everything you export becomes public once you push it to a public repository, and stays in its history. The app checks your ready write-ups now, and the files in your export folder when you export. It cannot read text inside screenshots: look at each one yourself for names, addresses and passwords.</p></header>';
+    if (!list.length) return h + '<section class="card"><h2>No write-up is ready yet</h2><p>Open a write-up from the ' + link('portfolio', 'Portfolio') + ' page, fill it in and click Mark ready.</p></section>';
+    h += '<section class="card"><h2>Safety check: ' + plural(blocks, 'must fix', 'must fix') + ', ' + plural(warns, 'to look at', 'to look at') + '</h2>' +
+      (found.length ? '<ul class="flags">' + found.map(function (x, i) { return findingRow(x, i, true); }).join('') + '</ul>' : '<p>Nothing found in ' + plural(list.length, 'ready write-up') + '.</p>') +
+      '<p class="small">Checked for private keys, passwords and secrets, password hashes, cloud keys and access tokens, your Windows user name in paths, email addresses, public IP addresses and long hashes. Export stays locked until every "Must fix" is gone. A check like this catches common mistakes, not every one: read your write-ups yourself too.</p></section>';
+    h += '<section class="card"><h2>What the export writes</h2><p class="small">To a folder you pick outside the course folder, for example the folder GitHub Desktop made for your portfolio repository. It never deletes anything, and never replaces a README.md or NOTES.md you wrote yourself.</p>' +
+      '<pre class="tree">your-portfolio\\\n  README.md            front page: about you, skills, one row per write-up\n  .gitignore\n' + list.map(function (m) {
+        return '  ' + writeupFolder(m) + '\\\n    README.md\n    NOTES.md\n    files\\          your scripts, rules, configs\n    screenshots\\    your images';
+      }).join('\n') + '</pre>' +
+      '<p class="actions"><button type="button" class="btn primary" data-action="portfolio-export"' + (blocks ? ' disabled' : '') + '>' + (blocks ? 'Export (fix ' + plural(blocks, 'item') + ' first)' : 'Export ' + plural(list.length, 'write-up')) + '</button>' +
+      guideLink(idx, 'Publishing guide', 'btn') + '</p></section>';
+    if (last) {
+      h += '<section class="card" id="export-result"><h2>' + (last.blocked ? 'Not exported: fix the files below first' : 'Exported') + '</h2>';
+      const ff = last.findings.filter(function (x) { return !x.key; });
+      if (ff.length) h += '<p>Found in files in your export folder. Open each file, remove the secret, save it, then export again.</p><ul class="flags">' + ff.map(function (x, i) { return findingRow(x, i, false); }).join('') + '</ul>';
+      if (!last.blocked) h += '<p>' + plural(last.written.length, 'file') + ' written, ' + last.same.length + ' unchanged.' +
+        (last.skipped.length ? ' Not replaced, because the app did not write them: ' + last.skipped.map(esc).join(', ') + '.' : '') + '</p>';
+      if (last.missing.length) h += '<p><b>Missing files</b> your write-ups name: ' + last.missing.map(function (x) { return '<code>' + esc(x) + '</code>'; }).join(', ') + '. Add them with Add files on the write-up, or fix the name.</p>';
+      if (last.binaries.length) h += '<p><b>Look at these before you publish:</b> ' + last.binaries.map(function (x) { return '<code>' + esc(x) + '</code>'; }).join(', ') + '. Programs, archives, captures, disk images and course lab kit files do not belong in a portfolio: move them out of the folder.</p>';
+      if (!last.blocked) h += '<p>Next: in GitHub Desktop, commit and push. ' + guideLink(idx, 'Publishing guide') + ' shows each click.</p>';
+      h += '</section>';
+    }
+    return h;
+  }
 
   views.library = function (ctx) {
     const A = ctx.idx.A;
@@ -1367,6 +1435,495 @@
       '<p class="actions"><button type="button" class="btn' + (open ? '' : ' primary') + '" data-action="mission-start" data-module="' + esc(m.number) + '">Start a new attempt</button>' +
       (open ? '<button type="button" class="btn primary" data-action="mission-handin" data-module="' + esc(m.number) + '">Mark latest attempt handed in</button>' : '') + '</p></section>';
   }
+  // ------------------------------------------------------------------ lab write-ups and portfolio export (December 11, 2026)
+  // Owner: learners turn a finished Mission into a GitHub-ready write-up, modelled on his own lab write-up (summary and
+  // result, skills, tools, lab setup, steps, findings, detection, what I learned, next steps) and on the course's
+  // portfolio card (Lesson 28.3: What it is, Reproduce, Evidence, Skills shown, What it does not show). Saved per Mission
+  // as progress.modules[n].writeup = { f: { field: text }, ready: 'YYYY-MM-DD' }; the front page's name and about text
+  // as progress.portfolio = { name, about }. A field never typed in shows the course's starting text (writeupDefault).
+  const MAX_WRITEUP_TEXT = 40000;     // characters of written write-up per Mission (all its fields)
+  const MAX_PORTFOLIO_NAME = 100, MAX_PORTFOLIO_ABOUT = 2000;
+  const WRITEUP_KEY_RE = /^(title|summary|result|tools|skills|setup|isolation|evidence|files|detect|notshow|reproduce|learned|next|wrong|check|step(?:0|[1-9][0-9]?))$/;
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const EXPORT_MARK = '<!-- northstar-export: written by the Northstar Mission Academy app; exporting again replaces this file -->';
+  const PUBLISH_GUIDE = 'Reference_Library/09_Publish_your_portfolio_on_GitHub.html';
+  const IMAGE_EXT = /\.(png|jpe?g|gif|webp)$/i;
+  const TEXT_EXT = /\.(md|txt|py|sh|bash|ps1|psm1|psd1|bat|cmd|js|ts|json|ya?ml|toml|ini|cfg|conf|config|xml|csv|tsv|log|sql|kql|spl|rules?|yar|yara|sigma|tf|hcl|dockerfile|env|html?|css|rb|go|rs|java|c|h|cpp|cs|php|pl|r|ipynb|reg|service|timer|j2)$/i;
+  const BINARY_EXT = /\.(exe|dll|sys|so|dylib|bin|elf|msi|zip|7z|rar|tar|gz|tgz|xz|iso|img|ova|ovf|vdi|vmdk|qcow2|pcap|pcapng|evtx|dmp|mem|raw|jar|class|apk|docm|xlsm)$/i;
+  const LABKIT_NAME = /(lab-kit|setup-mission-|mission\d*-seed|generator)/i;
+
+  function cleanWriteup(v) {
+    if (!isObj(v)) return null;
+    const out = {}, f = {};
+    let used = 0;
+    if (isObj(v.f)) Object.keys(v.f).filter(function (k) { return WRITEUP_KEY_RE.test(k); }).sort().forEach(function (k) {
+      const t = v.f[k];
+      if (typeof t !== 'string' || used + t.length > MAX_WRITEUP_TEXT) return;
+      used += t.length; f[k] = t;
+    });
+    if (Object.keys(f).length) out.f = f;
+    if (typeof v.ready === 'string' && DATE_RE.test(v.ready)) out.ready = v.ready;
+    return Object.keys(out).length ? out : null;
+  }
+  function mergeWriteup(a, b) { // per field, this browser's (a) text wins; ready if either copy is ready
+    const ca = cleanWriteup(a), cb = cleanWriteup(b);
+    if (!ca && !cb) return null;
+    const f = Object.assign({}, (cb && cb.f) || {}, (ca && ca.f) || {});
+    const ready = (ca && ca.ready) || (cb && cb.ready);
+    return cleanWriteup({ f: f, ready: ready }) || ca;
+  }
+  function cleanPortfolio(v) {
+    if (!isObj(v)) return null;
+    const out = {};
+    if (typeof v.name === 'string' && v.name.trim() && v.name.length <= MAX_PORTFOLIO_NAME) out.name = v.name;
+    if (typeof v.about === 'string' && v.about.trim() && v.about.length <= MAX_PORTFOLIO_ABOUT) out.about = v.about;
+    return Object.keys(out).length ? out : null;
+  }
+  function setPortfolio(progress, key, text) {
+    const out = copyProgress(progress), cur = Object.assign({}, out.portfolio || {});
+    const max = key === 'name' ? MAX_PORTFOLIO_NAME : MAX_PORTFOLIO_ABOUT;
+    if (key !== 'name' && key !== 'about') return out;
+    const t = String(text || '').slice(0, max);
+    if (t.trim()) cur[key] = t; else delete cur[key];
+    const c = cleanPortfolio(cur);
+    if (c) out.portfolio = c; else delete out.portfolio;
+    return out;
+  }
+  function writeupOf(progress, n) { const m = (progress.modules || {})[n]; return (m && m.writeup) || {}; }
+  function putWriteup(progress, n, w) {
+    const out = copyProgress(progress), cur = Object.assign({}, out.modules[n] || {}), c = cleanWriteup(w);
+    if (c) cur.writeup = c; else delete cur.writeup;
+    if (Object.keys(cur).length) out.modules[n] = cur; else delete out.modules[n];
+    return out;
+  }
+  function setWriteupField(progress, n, key, text) { // null when the write-up would pass MAX_WRITEUP_TEXT
+    if (!WRITEUP_KEY_RE.test(key)) return progress;
+    const w = writeupOf(progress, n), f = Object.assign({}, w.f || {});
+    f[key] = String(text == null ? '' : text);
+    const used = Object.keys(f).reduce(function (s, k) { return s + f[k].length; }, 0);
+    if (used > MAX_WRITEUP_TEXT) return null;
+    return putWriteup(progress, n, { f: f, ready: w.ready });
+  }
+  function resetWriteupField(progress, n, key) {
+    const w = writeupOf(progress, n), f = Object.assign({}, w.f || {});
+    delete f[key];
+    return putWriteup(progress, n, { f: f, ready: w.ready });
+  }
+  function setWriteupReady(progress, n, date) {
+    const w = writeupOf(progress, n);
+    return putWriteup(progress, n, { f: w.f, ready: date && DATE_RE.test(date) ? date : undefined });
+  }
+  // The bold labels of a Mission's "## Your tasks" numbered list: ['Find the job', ...].
+  function missionTasks(md) {
+    const text = String(md || '').replace(/\r\n/g, '\n'), a = text.indexOf('\n## Your tasks');
+    if (a < 0) return [];
+    const rest = text.slice(a + 1), end = rest.indexOf('\n## ', 3), sec = end < 0 ? rest : rest.slice(0, end);
+    const out = [];
+    sec.split('\n').forEach(function (line) {
+      const m = /^\d+\. (?:\*\*(.+?)\*\*|(.+))/.exec(line);
+      if (!m || out.length >= 20) return;
+      let t = (m[1] || m[2].split(/\.(\s|$)/)[0]).replace(/[`*]/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[.:]$/, '').trim();
+      if (t.length > 70) t = t.slice(0, 67).replace(/\s+\S*$/, '') + '...';
+      if (t) out.push(t);
+    });
+    return out;
+  }
+  function writeupFields(idx, m) {
+    const tasks = m.mission.doc && idx.A.docs[m.mission.doc] ? missionTasks(idx.A.docs[m.mission.doc].text) : [];
+    const steps = (tasks.length ? tasks : ['What I did']).map(function (t, i) { return { key: 'step' + i, label: 'Step ' + (i + 1) + ': ' + t, rows: 3, step: t }; });
+    return [
+      { group: 'Title and summary', fields: [
+        { key: 'title', label: 'Title', line: true },
+        { key: 'summary', label: 'Summary: what you did, and in what kind of lab', rows: 4 },
+        { key: 'result', label: 'Headline result: one sentence, with a number if you can', line: true, hint: 'For example: 3 problems found and fixed; the report kept running.' },
+        { key: 'tools', label: 'Tools used, separated by commas', line: true, hint: 'For example: VirtualBox, Ubuntu 24.04, systemctl, journalctl' }] },
+      { group: 'Lab setup', fields: [
+        { key: 'setup', label: 'Machines: one per line, as name | role | operating system | network', rows: 3, hint: 'lab guest | target | Ubuntu 24.04 | host-only' },
+        { key: 'isolation', label: 'Network and isolation: how the lab is kept apart from real networks', rows: 2 }] },
+      { group: 'What I did', note: 'One box per task of the Mission. Put commands between lines of three backticks (```). Show a screenshot with ![what it shows](screenshots/file-name.png).', fields: steps },
+      { group: 'Evidence', note: 'Evidence files: one per line, as file name | what it shows. Each becomes E1, E2 and so on. A script or rule goes in files, an image in screenshots; Add files below copies them into your export folder.', fields: [
+        { key: 'files', label: 'Evidence files: file name | what it shows', rows: 4, hint: 'check_ports.py | the script that compares ports with the baseline' },
+        { key: 'evidence', label: 'Findings: tables, before and after, what you saw', rows: 10 }] },
+      { group: 'Skills shown', fields: [
+        { key: 'skills', label: 'One skill per line, with the evidence that shows it, as in Least privilege for a service (E1, E2)', rows: 5 }] },
+      { group: 'Detection and monitoring (optional)', fields: [
+        { key: 'detect', label: 'What a defender would see, and any rule or alert you built', rows: 3 }] },
+      { group: 'What it does not show', fields: [
+        { key: 'notshow', label: 'One limit per line: be honest about what this lab is not', rows: 3 }] },
+      { group: 'Reproduce', fields: [
+        { key: 'reproduce', label: 'How someone could run it again: the command in backticks, and what it should print', rows: 3 }] },
+      { group: 'What I learned and next steps', fields: [
+        { key: 'learned', label: 'What I learned', rows: 3 },
+        { key: 'next', label: 'Next steps', rows: 2 },
+        { key: 'wrong', label: 'For NOTES.md: one thing that went wrong', line: true },
+        { key: 'check', label: 'For NOTES.md: what you would check next', line: true }] }
+    ];
+  }
+  function writeupKeys(idx, m) { return writeupFields(idx, m).reduce(function (a, g) { return a.concat(g.fields.map(function (f) { return f.key; })); }, []); }
+  // Starting text from the course for a field the learner has not typed in ('' when the course has none).
+  function writeupDefault(idx, progress, m, key) {
+    if (key === 'title') return m.mission.assignment.replace(/\.$/, '') + ' (course lab, FAKE data)';
+    if (key === 'summary') return 'A hands-on lab from ' + m.label + ' (' + m.title + ') of my cybersecurity training: ' +
+      m.mission.assignment.charAt(0).toLowerCase() + m.mission.assignment.slice(1).replace(/\.?$/, '.') + ' It ran in my own isolated lab, on data made for practice.';
+    if (key === 'skills') return m.lessons.filter(function (l) { return l.doc; }).map(function (l) { return l.title; }).join('\n');
+    if (key === 'evidence') {
+      const h = handinMarkdown(idx, progress, m);
+      return h ? h.replace(/^# .*\n+/, '').replace(/^## /gm, '### ').replace(/^### [^\n]*\n\n\(not written yet\)\n*/gm, '').replace(/\n+$/, '') : '';
+    }
+    if (key === 'notshow') return 'Work in a lab I set up myself, not on a production system\nPractice data, not a real organization\'s data';
+    if (key === 'reproduce') return 'The lab comes from ' + m.mission.title + ' of ' + m.label + ' in the course. This repository holds only my own work, not the course\'s lab kit.';
+    return '';
+  }
+  function writeupValue(idx, progress, m, key) {
+    const f = writeupOf(progress, m.number).f || {};
+    return own(f, key) ? f[key] : writeupDefault(idx, progress, m, key);
+  }
+  function writeupFolder(m) { return 'module-' + missionCode(m.number); }
+  function writeupProgressCount(idx, progress, m) { // filled parts out of the 9 groups
+    const groups = writeupFields(idx, m);
+    let done = 0;
+    groups.forEach(function (g) {
+      if (/optional/.test(g.group)) return;
+      if (g.fields.some(function (f) { return writeupValue(idx, progress, m, f.key).trim(); })) done++;
+    });
+    return { done: done, total: groups.filter(function (g) { return !/optional/.test(g.group); }).length };
+  }
+  function linesOf(v) { return String(v || '').replace(/\r\n/g, '\n').split('\n').map(function (l) { return l.trim(); }).filter(Boolean); }
+  function bulletsOf(v) { return linesOf(v).map(function (l) { return /^[-*] /.test(l) ? '- ' + l.slice(2) : '- ' + l; }); }
+  function mdCell(c) { return String(c).replace(/\|/g, '\\|').trim() || ' '; }
+  function evidencePath(name) {
+    const n = String(name).trim().replace(/\\/g, '/').replace(/^\.\//, '');
+    return /^(files|screenshots)\//.test(n) ? n : (IMAGE_EXT.test(n) ? 'screenshots/' : 'files/') + n;
+  }
+  function evidenceItems(v) {
+    return linesOf(v).map(function (l, i) {
+      const p = l.split('|'), name = p[0].trim(), desc = p.slice(1).join('|').trim();
+      return { id: 'E' + (i + 1), path: evidencePath(name), desc: desc };
+    }).filter(function (x) { return x.path !== 'files/'; });
+  }
+  // The write-up as README.md. Its section names include the five the course's portfolio check looks for.
+  function writeupMarkdown(idx, progress, m) {
+    const v = function (k) { return writeupValue(idx, progress, m, k).replace(/\r\n/g, '\n').replace(/\s+$/, ''); };
+    let out = '# ' + (v('title') || m.mission.assignment.replace(/\.$/, '')) + '\n\n';
+    out += '## What it is\n\n' + (v('summary') ? v('summary') + '\n\n' : '');
+    if (v('result')) out += '**Result:** ' + v('result') + '\n\n';
+    if (v('tools')) out += '**Tools used:** ' + v('tools') + '\n\n';
+    const machines = linesOf(v('setup')).map(function (l) { return l.split('|').map(function (x) { return x.trim(); }); });
+    if (machines.length || v('isolation')) {
+      out += '## Lab setup\n\n';
+      if (machines.length) {
+        out += '| Machine | Role | Operating system | Network |\n| --- | --- | --- | --- |\n' + machines.map(function (r) {
+          const row = r.slice(0, 4); while (row.length < 4) row.push('');
+          return '| ' + row.map(mdCell).join(' | ') + ' |';
+        }).join('\n') + '\n\n';
+      }
+      if (v('isolation')) out += v('isolation') + '\n\n';
+    }
+    const steps = writeupFields(idx, m)[2].fields.filter(function (f) { return v(f.key); });
+    if (steps.length) {
+      out += '## What I did\n\n';
+      steps.forEach(function (f, i) { out += '### ' + (i + 1) + '. ' + f.step + '\n\n' + v(f.key) + '\n\n'; });
+    }
+    const ev = evidenceItems(v('files'));
+    out += '## Evidence\n\n';
+    if (ev.length) out += ev.map(function (x) { return '- ' + x.id + ' `' + x.path + '`' + (x.desc ? ' ' + x.desc : ''); }).join('\n') + '\n\n';
+    if (v('evidence')) out += v('evidence') + '\n\n';
+    if (!ev.length && !v('evidence')) out += '(not written yet)\n\n';
+    if (v('detect')) out += '## Detection and monitoring\n\n' + v('detect') + '\n\n';
+    out += '## Skills shown\n\n' + (bulletsOf(v('skills')).join('\n') || '(not written yet)') + '\n\n';
+    out += '## What it does not show\n\n' + (bulletsOf(v('notshow')).join('\n') || '(not written yet)') + '\n\n';
+    out += '## Reproduce\n\n' + (v('reproduce') || '(not written yet)') + '\n\n';
+    if (v('learned')) out += '## What I learned\n\n' + v('learned') + '\n\n';
+    if (v('next')) out += '## Next steps\n\n' + v('next') + '\n\n';
+    return out + EXPORT_MARK + '\n';
+  }
+  function notesMarkdown(idx, progress, m) { // NOTES.md, five lines: the course asks for five lines or fewer
+    const v = function (k) { return writeupValue(idx, progress, m, k).replace(/\s+/g, ' ').trim(); };
+    return '# Notes: ' + (v('title') || m.mission.title) + ' ' + EXPORT_MARK + '\n\n' +
+      '- What I did: ' + (v('result') || v('summary') || '(not written yet)') + '\n' +
+      '- What went wrong: ' + (v('wrong') || '(not written yet)') + '\n' +
+      '- What I would check next: ' + (v('check') || '(not written yet)') + '\n';
+  }
+  function readyWriteups(idx, progress) { return idx.modules.filter(function (m) { return m.mission.doc && writeupOf(progress, m.number).ready; }); }
+  function portfolioMarkdown(idx, progress) {
+    const p = progress.portfolio || {}, list = readyWriteups(idx, progress), skills = [], seen = {};
+    let out = '# ' + (p.name ? p.name.trim() + ': security lab portfolio' : 'Security lab portfolio') + '\n\n';
+    out += (p.about ? p.about.trim() : 'Hands-on security labs I built and wrote up while working through a self-paced cybersecurity course.') + '\n\n';
+    out += '## Lab write-ups\n\n| Lab | Result |\n| --- | --- |\n' + list.map(function (m) {
+      const t = writeupValue(idx, progress, m, 'title').replace(/\s*\(course lab, FAKE data\)\s*$/, '') || m.mission.title;
+      return '| [' + mdCell(t).replace(/[\[\]]/g, '') + '](' + writeupFolder(m) + '/README.md) | ' + mdCell(writeupValue(idx, progress, m, 'result').replace(/\s+/g, ' ')) + ' |';
+    }).join('\n') + '\n\n';
+    list.forEach(function (m) {
+      linesOf(writeupValue(idx, progress, m, 'skills')).forEach(function (s) {
+        const k = s.replace(/^[-*] /, '').replace(/\s*\((E\d+(,\s*)?)+\)\s*$/, '').trim();
+        if (k && !seen[k.toLowerCase()]) { seen[k.toLowerCase()] = true; skills.push(k); }
+      });
+    });
+    if (skills.length) out += '## Skills\n\n' + skills.map(function (s) { return '- ' + s; }).join('\n') + '\n\n';
+    out += '## How these were made\n\nEach write-up is lab work on machines I set up myself, with data made for practice. Every one says what it does not show.\n\n';
+    return out + EXPORT_MARK + '\n';
+  }
+
+  // Safety check before anything is published. Levels: block (export refuses), warn (look at it), info (a note).
+  function isPrivateV4(a) {
+    return a[0] === 10 || a[0] === 127 || (a[0] === 172 && a[1] >= 16 && a[1] <= 31) || (a[0] === 192 && a[1] === 168) || (a[0] === 169 && a[1] === 254);
+  }
+  function isSpecialV4(a) { // not a real public address: 0/8, CGNAT 100.64/10, documentation ranges, multicast and above
+    return a[0] === 0 || a[0] >= 224 || (a[0] === 100 && a[1] >= 64 && a[1] <= 127) || (a[0] === 192 && a[1] === 0 && a[2] === 2) ||
+      (a[0] === 198 && a[1] === 51 && a[2] === 100) || (a[0] === 203 && a[1] === 0 && a[2] === 113) || (a[0] === 198 && (a[1] === 18 || a[1] === 19));
+  }
+  const SCRUB_RULES = [
+    { level: 'block', kind: 'Private key', re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/g, fix: null },
+    { level: 'block', kind: 'Looks like a password or secret', re: /\b(password|passwd|passphrase|pwd|secret|token|api[_-]?key|client[_-]?secret)\b(["']?\s*[:=]\s*)(["']?)([^\s"',;]{4,})\3/gi,
+      skip: function (m) { return /^(\[redacted\]|<[^>]*>|\$\{?\w+\}?|%\w+%|\*+|x+|none|null|false|true|required|prompt|changeme-in-lab)$/i.test(m[4]); },
+      fix: function (m) { return m[1] + m[2] + m[3] + '[REDACTED]' + m[3]; } },
+    { level: 'block', kind: 'Password typed on a command line', re: /\b(sshpass\s+-p\s*|--password[= ]|mysql\s[^\n]*?\s-p)(\S+)/g,
+      skip: function (m) { return /^\[redacted\]/i.test(m[2]) || /^[\-$<%]/.test(m[2]); },
+      fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'block', kind: 'Cloud access key', re: /\b(AKIA|ASIA)[0-9A-Z]{16}\b/g, fix: function () { return '[REDACTED KEY]'; } },
+    { level: 'block', kind: 'Access token', re: /\b(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|xox[abprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{20,})\b/g, fix: function () { return '[REDACTED TOKEN]'; } },
+    { level: 'block', kind: 'Password hash', re: /\$(1|2[abxy]|5|6|y|7|argon2id?)\$[^\s:'"]{8,}/g, fix: function () { return '[REDACTED HASH]'; } },
+    { level: 'warn', kind: 'Your Windows user name in a path', re: /\b([A-Za-z]):\\Users\\([^\\\s"'<>|]+)/g,
+      skip: function (m) { return /^(public|default|all users|learner|%username%|\[you\]|you|user|name)$/i.test(m[2]); },
+      fix: function () { return '%USERPROFILE%'; } },
+    { level: 'warn', kind: 'Email address', re: /\b[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}\b/g,
+      skip: function (m) { return /@(([\w-]+\.)*example\.(com|org|net)|users\.noreply\.github\.com|[\w.-]+\.(test|invalid|example|local|lab|internal))$/i.test(m[0]); },
+      fix: function () { return 'name@example.com'; } },
+    { level: 'warn', kind: 'Long hash: fine for a file hash, never for a password hash', re: /\b[a-fA-F0-9]{32,128}\b/g,
+      fix: function (m) { return m[0].slice(0, 8) + '...' + m[0].slice(-4); } },
+    { level: 'warn', kind: 'Public IP address', re: /\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b/g,
+      skip: function (m, text) {
+        const a = m.slice(1, 5).map(Number);
+        if (a.some(function (x) { return x > 255; }) || isPrivateV4(a) || isSpecialV4(a)) return true;
+        const before = text.slice(Math.max(0, m.index - 12), m.index);
+        return /(version|ver|v|release|build|kernel|\d\.)\s*$/i.test(before) || text.charAt(m.index + m[0].length) === '.';
+      },
+      fix: function () { return '203.0.113.10'; } },
+    { level: 'info', kind: 'Private lab address: fine for an isolated lab; never publish your home network\'s', re: /\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b/g,
+      skip: function (m) { const a = m.slice(1, 5).map(Number); return a.some(function (x) { return x > 255; }) || !isPrivateV4(a) || a[0] === 127; }, fix: null }
+  ];
+  function scrubText(text) {
+    const t = String(text || ''), out = [];
+    SCRUB_RULES.forEach(function (r) {
+      r.re.lastIndex = 0;
+      let m;
+      while ((m = r.re.exec(t)) !== null) {
+        if (m[0] === '') { r.re.lastIndex++; continue; }
+        if (r.skip && r.skip(m, t)) continue;
+        out.push({ level: r.level, kind: r.kind, match: m[0], fix: r.fix ? r.fix(m) : null, at: m.index });
+        if (out.length > 200) return;
+      }
+    });
+    return out;
+  }
+  function scrubWriteup(idx, progress, m) { // [{ key, label, level, kind, match, fix }] over every field that will be exported
+    const out = [], labels = {};
+    writeupFields(idx, m).forEach(function (g) { g.fields.forEach(function (f) { labels[f.key] = f.label.replace(/:.*$/, ''); }); });
+    Object.keys(labels).forEach(function (k) {
+      scrubText(writeupValue(idx, progress, m, k)).forEach(function (x) { out.push(Object.assign({ key: k, label: labels[k] }, x)); });
+    });
+    return out;
+  }
+  function scrubPortfolio(progress) { // the front page's name and about text
+    const out = [];
+    ['name', 'about'].forEach(function (k) {
+      scrubText((progress.portfolio || {})[k]).forEach(function (x) { out.push(Object.assign({ key: 'portfolio:' + k, label: 'Your front page', where: 'your front page' }, x)); });
+    });
+    return out;
+  }
+  const LEVEL_ORDER = { block: 0, warn: 1, info: 2 };
+  function byLevel(list) { return list.map(function (x, i) { return [x, i]; }).sort(function (a, b) { return LEVEL_ORDER[a[0].level] - LEVEL_ORDER[b[0].level] || a[1] - b[1]; }).map(function (p) { return p[0]; }); }
+  function fixWriteupFinding(idx, progress, m, key, match, fix) { // replaces every copy of match in one field
+    if (fix === null || fix === undefined) return progress;
+    const cur = writeupValue(idx, progress, m, key);
+    if (cur.indexOf(match) < 0) return progress;
+    return setWriteupField(progress, m.number, key, cur.split(match).join(fix)) || progress;
+  }
+
+  // ------------------------------------------------------------------ writing the portfolio folder (browser folder handles)
+  async function fileText(fh, max) { const f = await fh.getFile(); return f.size > max ? null : await f.text(); }
+  async function walkFiles(dir, prefix, depth, out) {
+    if (depth > 4 || out.length > 2000) return out;
+    for await (const h of dir.values()) {
+      if (h.kind === 'directory') { if (h.name !== '.git') await walkFiles(h, prefix + h.name + '/', depth + 1, out); }
+      else out.push({ path: prefix + h.name, handle: h });
+    }
+    return out;
+  }
+  async function hasEntry(dir, name, kind) {
+    try { if (kind === 'directory') await dir.getDirectoryHandle(name); else await dir.getFileHandle(name); return true; }
+    catch (e) { return false; }
+  }
+  async function isCourseFolder(dir) {
+    if (dir.name === 'My_Work' || dir.name === 'App') return true;
+    return (await hasEntry(dir, 'App', 'directory')) && ((await hasEntry(dir, 'Start_Here.html', 'file')) || (await hasEntry(dir, 'My_Work', 'directory')));
+  }
+  async function writeGenerated(dir, name, text) { // 'written', 'same' or 'skipped' (a file the app did not write)
+    let fh = null;
+    try { fh = await dir.getFileHandle(name); } catch (e) { fh = null; }
+    if (fh) {
+      const old = await fileText(fh, 2000000);
+      if (old === text) return 'same';
+      if (old === null || old.indexOf('northstar-export:') < 0) return 'skipped';
+    } else fh = await dir.getFileHandle(name, { create: true });
+    const w = await fh.createWritable();
+    try { await w.write(text); await w.close(); } catch (e) { try { await w.abort(); } catch (ignore) { /* closed */ } throw e; }
+    return 'written';
+  }
+  // Checks every ready write-up and every file already in its export folder, then writes the folder. Writes nothing when
+  // a "block" finding remains. Never deletes, and never replaces a file the app did not write.
+  async function exportPortfolio(dir, idx, progress) {
+    if (await isCourseFolder(dir)) throw Error('Pick a folder outside the course, for example a new folder in Documents. A course update could overwrite anything inside the course folder.');
+    const list = readyWriteups(idx, progress);
+    if (!list.length) throw Error('No write-up is marked ready yet. Open one from the Portfolio page and click Mark ready.');
+    const res = { written: [], same: [], skipped: [], findings: [], files: [], binaries: [], missing: [], blocked: false };
+    for (const m of list) scrubWriteup(idx, progress, m).forEach(function (x) { res.findings.push(Object.assign({ where: writeupFolder(m) + ' write-up, ' + x.label, module: m.number }, x)); });
+    scrubPortfolio(progress).forEach(function (x) { res.findings.push(x); });
+    for (const m of list) {
+      let sub = null;
+      try { sub = await dir.getDirectoryHandle(writeupFolder(m)); } catch (e) { sub = null; }
+      const all = sub ? await walkFiles(sub, writeupFolder(m) + '/', 0, []) : [];
+      for (const f of all) {
+        const name = f.path.split('/').pop();
+        if (name === 'README.md' || name === 'NOTES.md') continue;
+        res.files.push(f.path);
+        if (BINARY_EXT.test(name) || LABKIT_NAME.test(name)) { res.binaries.push(f.path); continue; }
+        if (IMAGE_EXT.test(name) || !(TEXT_EXT.test(name) || name.indexOf('.') < 0)) continue;
+        const text = await fileText(f.handle, 1000000);
+        if (text === null) continue;
+        scrubText(text).forEach(function (x) { if (x.level !== 'info') res.findings.push(Object.assign({ where: f.path, module: m.number, key: null }, x)); });
+      }
+    }
+    res.findings = byLevel(res.findings);
+    res.blocked = res.findings.some(function (x) { return x.level === 'block'; });
+    if (res.blocked) return res;
+    const note = function (path, r) { res[r === 'written' ? 'written' : r === 'same' ? 'same' : 'skipped'].push(path); };
+    for (const m of list) {
+      const sub = await dir.getDirectoryHandle(writeupFolder(m), { create: true });
+      await sub.getDirectoryHandle('files', { create: true });
+      await sub.getDirectoryHandle('screenshots', { create: true });
+      const readme = writeupMarkdown(idx, progress, m);
+      note(writeupFolder(m) + '/README.md', await writeGenerated(sub, 'README.md', readme));
+      note(writeupFolder(m) + '/NOTES.md', await writeGenerated(sub, 'NOTES.md', notesMarkdown(idx, progress, m)));
+      const wanted = {};
+      (readme.match(/\]\((screenshots\/[^)\s]+)\)/g) || []).forEach(function (s) { wanted[s.slice(2, -1)] = true; });
+      evidenceItems(writeupValue(idx, progress, m, 'files')).forEach(function (x) { wanted[x.path] = true; });
+      for (const p of Object.keys(wanted)) {
+        const parts = p.split('/');
+        let d = sub, ok = true;
+        for (let i = 0; i < parts.length - 1 && ok; i++) { try { d = await d.getDirectoryHandle(parts[i]); } catch (e) { ok = false; } }
+        if (!ok || !(await hasEntry(d, parts[parts.length - 1], 'file'))) res.missing.push(writeupFolder(m) + '/' + p);
+      }
+    }
+    note('README.md', await writeGenerated(dir, 'README.md', portfolioMarkdown(idx, progress)));
+    if (!(await hasEntry(dir, '.gitignore', 'file'))) note('.gitignore', await writeGenerated(dir, '.gitignore', '# northstar-export: Windows folder files that do not belong in the repository\ndesktop.ini\nThumbs.db\n'));
+    return res;
+  }
+
+  // A small Markdown preview for the editor: headings, paragraphs, lists, tables, code blocks, `code`, **bold**, links
+  // and images as text. Everything is escaped first; nothing in it is a live link or loads anything.
+  function mdInline(s) {
+    return String(s).split('`').map(function (part, i) {
+      if (i % 2) return '<code>' + esc(part) + '</code>';
+      return esc(part).replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<span class="md-img">[image: $2]</span>')
+        .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<span class="md-link" title="$2">$1</span>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    }).join('');
+  }
+  function mdPreview(md) {
+    const lines = String(md || '').replace(/\r\n/g, '\n').split('\n'), out = [];
+    let i = 0, para = [];
+    const flush = function () { if (para.length) { out.push('<p>' + mdInline(para.join(' ')) + '</p>'); para = []; } };
+    while (i < lines.length) {
+      const l = lines[i];
+      if (/^<!--.*-->\s*$/.test(l.trim())) { i++; continue; }
+      if (/^```/.test(l)) {
+        flush(); const code = []; i++;
+        while (i < lines.length && !/^```/.test(lines[i])) code.push(lines[i++]);
+        i++; out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>'); continue;
+      }
+      const h = /^(#{1,4}) (.*)$/.exec(l);
+      if (h) { flush(); out.push('<h' + (h[1].length + 1) + '>' + mdInline(h[2].replace(/<!--.*?-->/g, '').trim()) + '</h' + (h[1].length + 1) + '>'); i++; continue; }
+      if (/^\s*\|.*\|\s*$/.test(l)) {
+        flush(); const rows = [];
+        while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(lines[i++]);
+        const cells = function (r) { return r.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(function (c) { return c.replace(/\\\|/g, '|').trim(); }); };
+        const body = rows.filter(function (r, k) { return !(k === 1 && /^[\s|:-]+$/.test(r)); });
+        out.push('<table><tbody>' + body.map(function (r, k) {
+          return '<tr>' + cells(r).map(function (c) { return (k === 0 ? '<th>' : '<td>') + mdInline(c) + (k === 0 ? '</th>' : '</td>'); }).join('') + '</tr>';
+        }).join('') + '</tbody></table>');
+        continue;
+      }
+      if (/^\s*([-*]|\d+\.) /.test(l)) {
+        flush(); const ol = /^\s*\d+\. /.test(l), items = [];
+        while (i < lines.length && /^\s*([-*]|\d+\.) /.test(lines[i])) items.push(lines[i++].replace(/^\s*([-*]|\d+\.) /, ''));
+        out.push((ol ? '<ol>' : '<ul>') + items.map(function (x) { return '<li>' + mdInline(x) + '</li>'; }).join('') + (ol ? '</ol>' : '</ul>'));
+        continue;
+      }
+      if (!l.trim()) { flush(); i++; continue; }
+      para.push(l.trim()); i++;
+    }
+    flush();
+    return out.join('\n');
+  }
+
+  // ------------------------------------------------------------------ write-up views
+  function guideLink(idx, label, cls) { return idx.A.docs[PUBLISH_GUIDE] ? link(docRoute(PUBLISH_GUIDE), label, cls) : esc(label); }
+  function writeupState(idx, progress, m) {
+    const w = writeupOf(progress, m.number), st = missionStatus(progress, m.number);
+    if (w.ready) return { text: 'ready ' + w.ready, cls: 'ok', ready: true };
+    if (w.f && Object.keys(w.f).length) { const c = writeupProgressCount(idx, progress, m); return { text: 'draft: ' + c.done + ' of ' + c.total + ' parts', cls: '', draft: true }; }
+    if (st.state === 'handed in') return { text: 'handed in, no write-up yet', cls: 'muted' };
+    return { text: st.state === 'in progress' ? 'Mission in progress' : 'Mission not started', cls: 'muted' };
+  }
+  // On every Mission page: how this Mission becomes part of the learner's public portfolio.
+  function publishCard(ctx, m) {
+    const s = writeupState(ctx.idx, ctx.progress, m);
+    return '<section class="card publish" id="publish"><p class="kicker">Show your work</p><h2>Publish it on GitHub</h2>' +
+      '<p>An employer can&#39;t see your hand-in. A write-up on GitHub shows what you built, what you found, the evidence and what you learned.</p>' +
+      '<ol class="steps"><li><b>Write it up.</b> The write-up starts filled in from this Mission and your hand-in boxes. Add your commands, your scripts and screenshots.</li>' +
+      '<li><b>Mark it ready, then export.</b> The Portfolio page checks it for passwords, keys, hashes, your user name and real addresses, then writes a ready-to-publish folder where you choose.</li>' +
+      '<li><b>Publish.</b> ' + guideLink(ctx.idx, 'Publish your portfolio with GitHub Desktop') + ': click by click, no command line. The course never asks for your GitHub password.</li></ol>' +
+      '<p class="small">Only your own work, on lab or FAKE data. Do not publish the course&#39;s lab kit code, sample binaries or anything that works as attack tooling: publish the report, your scripts and your detections. Write-up: ' + badge(s.text, s.cls) + '</p>' +
+      '<p class="actions">' + link('writeup/' + m.number, s.ready || s.draft ? 'Edit the write-up' : 'Start the write-up', 'btn primary') + link('portfolio', 'Portfolio', 'btn') + '</p></section>';
+  }
+  function capstonePublishCard(idx) {
+    return '<section class="card publish"><p class="kicker">Show your work</p><h2>Publish it on GitHub</h2>' +
+      '<p>Give your capstone its own folder in your portfolio repository, with a README.md that has these sections: What it is, Lab setup, What I did, Evidence, Skills shown, What it does not show, Reproduce, What I learned. Put your scripts in files and your images in screenshots.</p>' +
+      '<p>Before you publish, check every file for passwords, keys, hashes, your Windows user name, email addresses and real IP addresses, and use only lab or FAKE data. ' + guideLink(idx, 'Publish your portfolio with GitHub Desktop') + ' shows how, click by click.</p></section>';
+  }
+  function writeupField(idx, progress, m, f) {
+    const wf = writeupOf(progress, m.number).f || {}, mine = own(wf, f.key), def = writeupDefault(idx, progress, m, f.key);
+    const val = mine ? wf[f.key] : def, id = 'wu-' + esc(m.number) + '-' + esc(f.key), data = esc(m.number + '|' + f.key);
+    const tag = !mine && def ? ' <span class="wu-src">from the course</span>' : mine && def && wf[f.key] !== def ?
+      ' <button type="button" class="btn wu-reset" data-action="wu-default" data-module="' + esc(m.number) + '" data-key="' + esc(f.key) + '">Use the course text</button>' : '';
+    return '<div class="wu-item"><label for="' + id + '">' + esc(f.label) + '</label>' + tag +
+      (f.line ? '<input type="text" id="' + id + '" data-writeup="' + data + '" value="' + esc(val) + '"' + (f.hint ? ' placeholder="' + esc(f.hint) + '"' : '') + '>'
+        : '<textarea id="' + id + '" data-writeup="' + data + '" rows="' + (f.rows || 3) + '"' + (f.hint ? ' placeholder="' + esc(f.hint) + '"' : '') + '>' + esc(val) + '</textarea>') + '</div>';
+  }
+  views.writeup = function (ctx, n) {
+    const idx = ctx.idx, m = idx.byModule[n], w = writeupOf(ctx.progress, n), c = writeupProgressCount(idx, ctx.progress, m);
+    const groups = writeupFields(idx, m);
+    let h = crumbs([['Portfolio', 'portfolio'], [m.mission.title + ' write-up', '']]) +
+      '<header class="page-head"><p class="kicker">' + esc(m.label + ': ' + m.title) + ' · Lab write-up</p><h1>Write up ' + esc(m.mission.title) + ' for GitHub</h1>' +
+      '<p class="meta-line"><span class="meter" aria-hidden="true"><span style="width:' + Math.round(100 * c.done / c.total) + '%"></span></span>' + c.done + ' of ' + c.total + ' parts filled · saves as you type' +
+      (w.ready ? ' · ' + badge('ready ' + w.ready, 'ok') : '') + '</p>' +
+      '<p class="small">Parts marked <span class="wu-src">from the course</span> are starting text from this Mission and your hand-in: change anything. Write for a stranger: someone who has never seen this course. ' +
+      link('mission/' + n, 'Back to the Mission') + '</p></header><div class="wu-grid"><div class="wu-form">';
+    groups.forEach(function (g, gi) {
+      h += '<fieldset class="wu-group"><legend>' + (gi + 1) + '. ' + esc(g.group) + '</legend>' + (g.note ? '<p class="small">' + esc(g.note) + '</p>' : '') +
+        g.fields.map(function (f) { return writeupField(idx, ctx.progress, m, f); }).join('') +
+        (g.group === 'Evidence' ? '<p class="actions"><button type="button" class="btn" data-action="wu-addfiles" data-module="' + esc(n) + '">Add files</button></p>' +
+          '<p class="small">Add files copies scripts, rules, configs and images into <code>' + esc(writeupFolder(m)) + '\\files</code> or <code>' + esc(writeupFolder(m)) + '\\screenshots</code> in your portfolio folder and lists them above. Only your own work: not the course&#39;s lab kit, sample binaries or attack tooling.</p>' : '') +
+        '</fieldset>';
+    });
+    h += '<p class="actions">' + (w.ready ? '<button type="button" class="btn" data-action="wu-ready" data-module="' + esc(n) + '" data-ready="0">Mark as draft again</button>'
+      : '<button type="button" class="btn primary" data-action="wu-ready" data-module="' + esc(n) + '" data-ready="1">Mark ready</button>') + link('portfolio/export', 'Check and export', 'btn') + link('portfolio', 'Portfolio', 'btn') + '</p>';
+    h += '</div><section class="wu-preview" aria-label="README.md preview"><p class="wu-ph"><span>README.md preview, close to how GitHub shows it</span></p><div class="wu-pb" id="wu-preview">' +
+      mdPreview(writeupMarkdown(idx, ctx.progress, m)) + '</div></section></div>';
+    return h;
+  };
+
   function renderRoute(ctx, hash) {
     const r = parseRoute(ctx.idx, hash);
     return { route: r, html: views[r.view](ctx, r.arg) };
@@ -1375,6 +1932,8 @@
     if (r.view === 'lesson') return 'Lesson ' + idx.bySlug[r.arg].number + ': ' + idx.bySlug[r.arg].title;
     if (r.view === 'module') return idx.byModule[r.arg].label + ': ' + idx.byModule[r.arg].title;
     if (r.view === 'mission') return idx.byModule[r.arg].mission.title;
+    if (r.view === 'writeup') return idx.byModule[r.arg].mission.title + ' write-up';
+    if (r.view === 'portfolio' && r.arg === 'export') return 'Check and export your portfolio';
     if (r.view === 'checkpoint') return checkpointLabel(idx.byCheckpoint[r.arg]);
     if (r.view === 'doc') return idx.A.docs[r.arg].title;
     if (r.view === 'notfound') return 'Page not found';
@@ -1706,6 +2265,18 @@
       return work;
     }
 
+    async function portfolioDir(pick) { // the portfolio folder (outside the course); remembered for Add files
+      let d = pick ? null : await idb('readonly', function (st) { return st.get('portfolio'); });
+      if (d && d.requestPermission && (await d.requestPermission({ mode: 'readwrite' })) !== 'granted') d = null;
+      if (!d) {
+        if (!win.showDirectoryPicker) throw Error('This browser cannot write to folders. Use a current Edge or Chrome.');
+        d = await win.showDirectoryPicker({ id: 'northstar-portfolio', mode: 'readwrite', startIn: 'documents' });
+      }
+      if (await isCourseFolder(d)) throw Error('Pick a folder outside the course, for example the one GitHub Desktop made for your portfolio. A course update could overwrite anything inside the course folder.');
+      await idb('readwrite', function (st) { return st.put(d, 'portfolio'); });
+      return d;
+    }
+
     doc.addEventListener('click', function (e) {
       const fb = e.target.closest('.fold-btn');
       if (fb) { setFold(fb.closest('.foldable'), fb.getAttribute('aria-expanded') !== 'true', true); return; }
@@ -1778,6 +2349,73 @@
             .catch(function (err) { act.disabled = false; say(err && err.name === 'AbortError' ? 'Save canceled. Your progress is unchanged.' : 'Not saved: ' + (err && err.message)); });
           return;
         }
+        if (a === 'wu-ready') {
+          const n = act.getAttribute('data-module');
+          if (!idx.byModule[n]) return;
+          const on = act.getAttribute('data-ready') === '1';
+          progress = setWriteupReady(progress, n, on ? new Date().toISOString().slice(0, 10) : null);
+          if (store()) say(on ? 'Marked ready. Check and export it from the Portfolio page.' : 'Marked as a draft again.');
+          render(true); return;
+        }
+        if (a === 'wu-default') {
+          const n = act.getAttribute('data-module');
+          if (!idx.byModule[n]) return;
+          progress = resetWriteupField(progress, n, act.getAttribute('data-key'));
+          if (store()) say('Back to the course text.');
+          render(true); return;
+        }
+        if (a === 'wu-fix') {
+          const x = exportFindings(idx, progress)[Number(act.getAttribute('data-i'))];
+          if (!x || x.fix === null) return;
+          if (x.key.indexOf('portfolio:') === 0) { const k = x.key.slice(10); progress = setPortfolio(progress, k, String((progress.portfolio || {})[k] || '').split(x.match).join(x.fix)); }
+          else progress = fixWriteupFinding(idx, progress, idx.byModule[x.module], x.key, x.match, x.fix);
+          if (store()) say('Replaced in the write-up.');
+          render(true); return;
+        }
+        if (a === 'portfolio-export') {
+          act.disabled = true; say('Pick your portfolio folder...');
+          portfolioDir(true).then(function (dir) { say('Checking and exporting...'); return exportPortfolio(dir, idx, progress); })
+            .then(function (r) {
+              ui.exportResult = r; render(true);
+              const sec = doc.getElementById('export-result');
+              if (sec) { sec.setAttribute('tabindex', '-1'); sec.scrollIntoView({ block: 'start' }); sec.focus({ preventScroll: true }); }
+              say(r.blocked ? 'Not exported: a file in the folder holds a secret. See the list.' : 'Exported: ' + plural(r.written.length, 'file') + ' written.');
+            })
+            .catch(function (err) { act.disabled = false; say(err && err.name === 'AbortError' ? 'Export canceled.' : 'Not exported: ' + (err && err.message)); });
+          return;
+        }
+        if (a === 'wu-addfiles') {
+          const n = act.getAttribute('data-module'), m = idx.byModule[n];
+          if (!m) return;
+          if (!win.showOpenFilePicker) { say('This browser cannot copy files. Copy them into ' + writeupFolder(m) + '\\files in your portfolio folder yourself, then list them here.'); return; }
+          let picked = null;
+          win.showOpenFilePicker({ multiple: true, id: 'northstar-evidence' })
+            .then(function (hs) { picked = hs; say('Pick your portfolio folder (once; the app remembers it)...'); return portfolioDir(false); })
+            .then(async function (dir) {
+              const sub = await dir.getDirectoryHandle(writeupFolder(m), { create: true }), added = [], kept = [];
+              for (const fh of picked) {
+                const f = await fh.getFile(), into = IMAGE_EXT.test(f.name) ? 'screenshots' : 'files';
+                if (f.size > 25000000) { kept.push(f.name + ' (over 25 MB)'); continue; }
+                const d = await sub.getDirectoryHandle(into, { create: true });
+                let exists = true;
+                try { await d.getFileHandle(f.name); } catch (e) { exists = false; }
+                if (exists) { kept.push(f.name + ' (already there)'); continue; }
+                const out = await d.getFileHandle(f.name, { create: true }), w = await out.createWritable();
+                await w.write(f); await w.close();
+                added.push(into + '/' + f.name);
+              }
+              if (added.length) {
+                const cur = writeupValue(idx, progress, m, 'files').replace(/\s+$/, '');
+                const next = setWriteupField(progress, n, 'files', (cur ? cur + '\n' : '') + added.map(function (p) { return p + ' | '; }).join('\n'));
+                if (next) { progress = next; store(); }
+              }
+              render(true);
+              say((added.length ? 'Copied ' + plural(added.length, 'file') + ' into ' + writeupFolder(m) + ': say what each shows after its | in Evidence files.' : 'Nothing copied.') +
+                (kept.length ? ' Not copied: ' + kept.join(', ') + '.' : ''));
+            })
+            .catch(function (err) { say(err && err.name === 'AbortError' ? 'Canceled.' : 'Not copied: ' + (err && err.message)); });
+          return;
+        }
         if (a === 'reset') {
           if (win.confirm('Clear lessons read, notes and Mission attempts in this browser? Export a backup first if you want to keep them. The course-folder copy is not touched.')) { progress = emptyProgress(); store(); say('Progress cleared.'); render(true); }
           return;
@@ -1830,6 +2468,19 @@
         if (!next) { say('This hand-in is full (' + MAX_HANDIN_TEXT + ' characters). Shorten a box; long outputs can stay in your lab folder.'); return; }
         progress = next; store(); return;
       }
+      const wu = e.target.getAttribute && e.target.getAttribute('data-writeup');
+      if (wu) {
+        const bar = wu.lastIndexOf('|'), n = wu.slice(0, bar), m = idx.byModule[n];
+        if (!m) return;
+        const next = setWriteupField(progress, n, wu.slice(bar + 1), e.target.value);
+        if (!next) { say('This write-up is full (' + MAX_WRITEUP_TEXT + ' characters). Shorten a part; long outputs can go in files.'); return; }
+        progress = next; store();
+        const pv = content.querySelector('#wu-preview');
+        if (pv) pv.innerHTML = mdPreview(writeupMarkdown(idx, progress, m));
+        return;
+      }
+      const pfk = e.target.getAttribute && e.target.getAttribute('data-pf');
+      if (pfk) { progress = setPortfolio(progress, pfk, e.target.value); store(); return; }
       if (draftQuiz(e.target)) return;
       const ns = e.target.getAttribute && e.target.getAttribute('data-notes');
       if (ns && idx.bySlug[ns]) { progress = setNotes(progress, ns, e.target.value); store(); return; }
@@ -1898,6 +2549,12 @@
     highlightTerms: highlightTerms, termNeedles: termNeedles, searchCourse: searchCourse, deckFor: deckFor,
     normalize: normalize, gradeItem: gradeItem, scoreBlock: scoreBlock, lessonBlocks: lessonBlocks, moduleBlock: moduleBlock, checkpointBlock: checkpointBlock, setCheckpointScore: setCheckpointScore, checkpointScore: checkpointScore, partLabel: partLabel, partKey: partKey,
     submitBlock: submitBlock, setQuizScore: setQuizScore, setTestScore: setTestScore, quizBlock: quizBlock, sectionCards: sectionCards,
+    cleanWriteup: cleanWriteup, mergeWriteup: mergeWriteup, cleanPortfolio: cleanPortfolio, setPortfolio: setPortfolio, writeupOf: writeupOf,
+    setWriteupField: setWriteupField, resetWriteupField: resetWriteupField, setWriteupReady: setWriteupReady, missionTasks: missionTasks,
+    writeupFields: writeupFields, writeupKeys: writeupKeys, writeupDefault: writeupDefault, writeupValue: writeupValue, writeupFolder: writeupFolder,
+    writeupMarkdown: writeupMarkdown, notesMarkdown: notesMarkdown, portfolioMarkdown: portfolioMarkdown, readyWriteups: readyWriteups,
+    scrubText: scrubText, scrubWriteup: scrubWriteup, scrubPortfolio: scrubPortfolio, fixWriteupFinding: fixWriteupFinding, exportFindings: exportFindings, exportPortfolio: exportPortfolio,
+    isCourseFolder: isCourseFolder, mdPreview: mdPreview, publishCard: publishCard, evidenceItems: evidenceItems, MAX_WRITEUP_TEXT: MAX_WRITEUP_TEXT, PUBLISH_GUIDE: PUBLISH_GUIDE,
     validPcReport: validPcReport, toolReadiness: toolReadiness, extLink: extLink, views: views, renderRoute: renderRoute, titleFor: titleFor, boot: boot, dataSources: dataSources
   };
   global.NorthstarApp = api;

@@ -13,9 +13,9 @@
   "Lab_Toolkit/README.md": "e106df0698b29ffeb4aad1b210ea5db145a7669abe2e257e56172fdc8bc92f65",
   "Reference_Library/03_Curated_Sources.md": "e5cc6cdb6a9fec0f98693301ca65c7eae46e8a604d7c86b0135d39e04fc3b17a",
   "Reference_Library/06_Downloads_and_Templates.md": "19c7f2dcedb872db48466143495d00d541eab66a7d49ee55d2ac84e5c6a549a9",
-  "App/academy-data.js": "8d26d0d32ea9f648f6fe340767a41993c244fe5723823601eea52063f08f4850",
+  "App/academy-data.js": "83a4ef4db8574b9b38707a3a75097f64ee65352258cc7ef8fbd52aa5e222876e",
   "App/assets/northstar.ico": "beb843fdf84a68e00f0cf6cb4d85c53d2ad976b0c5457ecdcf45a75673583a42",
-  "App/Verification/Content_Source_Hashes.json": "9f20b4e7815f0cfb23522ca6d062321c1034dabb2348ccf7aae14f15a9758211",
+  "App/Verification/Content_Source_Hashes.json": "e50e8c07b2457861d21ba2597d43c1806feb4f70270048574853e4cf6293e6ac",
   "Reference_Library/Lab_Setup/00_Shared_Setup.md": "9e5d29b7c77e929f8fa3dbbc41d98370e8cdd6bb58d54ea232e1aa1af29242e3",
   "Reference_Library/Lab_Setup/02_virtualbox.md": "a2ecfdf63b5250452031a38851e51dcfb08168d247791505220462bda0f42bc8",
   "Reference_Library/Lab_Setup/03_ubuntu.md": "24c38fda8e53d3fab0e6315b3e9051db058f0be409d2a77f0766f4f8ecc5054c",
@@ -355,8 +355,8 @@
   "Lessons/27_Governance_risk_and_compliance/27-07_defense-compliance.md": "af8e247010c9a71ad99098602c280f177ca46e8eb8ec99d9e9b62a9224c51cc5",
   "Lessons/B_Specialist_environments/B-06_fab-security.md": "45f45b61ccbf78d00c9a809129edccb3c2038a54374cfd4810cc25596d5a6769",
   "App/course-v3.js": "5d391190a35668876c715b3c5eb4785a177c5317a4d0a4bbd8d5bbdb549aafb4",
-  "App/app.js": "e62ba4d6f2b8260aa7d5d43fb9c23d0bbbf25e72d3066d4555b9012a9de89f6f",
-  "App/app.css": "9c285a51516fd3b5fa3bf4856c88e2e8d0fd66953cef5b16c325aafe8577fd9f",
+  "App/app.js": "2143d85cd43d9958efffc45b5de18f44b8459dd46db639d174d67dea493d1cb0",
+  "App/app.css": "7f2a779ec6568fa070be85293de72234ed8aab8eba1d4dd11b38731491b01371",
   "My_Work/01_Security_orientation/00_HAND_IN_HERE.txt": "5f90710027bec213803d4dbd3ce21a2d76b9893fe284f321123ab67ac79bf0d3",
   "My_Work/02_How_computers_work/00_HAND_IN_HERE.txt": "4dcde2e0385c7d1024ae5a3cd6a58c9a64a2e12d653bd07b0a674eee001f79d5",
   "My_Work/03_Linux_fundamentals/00_HAND_IN_HERE.txt": "01d709a85f5d88b8ab0aaeb50082d013a253a8ada5c61e2bfba2ba506c462c76",
@@ -664,5 +664,6 @@
   "Lessons/C_Attack_and_defense_pairs/C-16_dsrm-and-lsa-packages-on-a-domain-controller.md": "58dae5484546700689731322dab64014d3dc5213df8e721b6a194c1f0c57ec91",
   "Reference_Library/07_Blue_Team_Field_Reference.md": "e53d4d803ac4fc4ab7bfb997c741b9dacdb8b6a09cab605c036700633492cb91",
   "Reference_Library/08_Lab_Attack_Reference.md": "12a30b3a76c33e9550dd8848a1f51cb6dcc74fd520e049bd86ea57f06fccc949",
-  "Reference_Library/Lab_Setup/64_kali.md": "ad5b3480d374547b7f905f23c542eb2c9bb4645e1b10f234bba1b71cf09e0643"
+  "Reference_Library/Lab_Setup/64_kali.md": "ad5b3480d374547b7f905f23c542eb2c9bb4645e1b10f234bba1b71cf09e0643",
+  "Reference_Library/09_Publish_your_portfolio_on_GitHub.md": "d3cbc44b25cd8cafa62341ff66e697acd47b9758488774b89897e9eb81c9668a"
 }
