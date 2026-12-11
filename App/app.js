@@ -2049,6 +2049,48 @@
     }
     if (histBack) histBack.addEventListener('click', function () { if (histPos > 0) win.history.back(); });
     if (histFwd) histFwd.addEventListener('click', function () { if (histPos < histEnd) win.history.forward(); });
+
+    // Narrow windows (December 11, 2026, Owner: a second monitor turned vertical cut the menu off). When the page links do
+    // not fit, arrow buttons appear at both ends of the strip, the edge that hides links fades (app.css .more-left and
+    // .more-right), and the mouse wheel over the strip scrolls it sideways. Tab still walks every link and scrolls it into view.
+    const navStrip = doc.querySelector ? doc.querySelector('.mainnav .navlinks') : null;
+    const navBtns = doc.querySelectorAll ? Array.prototype.slice.call(doc.querySelectorAll('[data-navscroll]')) : [];
+    function navEdges() {
+      if (!navStrip || !navStrip.classList) return;
+      let over = navStrip.scrollWidth - navStrip.clientWidth;
+      const shown = navBtns.length && !navBtns[0].hidden;
+      // with the arrows hidden the strip is wider: hide them again once the links would fit without them
+      if (shown && over > 2) { const room = navBtns.reduce(function (s, b) { return s + (b.offsetWidth || 0); }, 0); if (over <= room) { navBtns.forEach(function (b) { b.hidden = true; }); over = navStrip.scrollWidth - navStrip.clientWidth; } }
+      if (over > 2 && !shown) { navBtns.forEach(function (b) { b.hidden = false; }); over = navStrip.scrollWidth - navStrip.clientWidth; }
+      if (over <= 2) navBtns.forEach(function (b) { b.hidden = true; });
+      const atStart = navStrip.scrollLeft <= 2, atEnd = navStrip.scrollLeft >= over - 2;
+      navStrip.classList.toggle('more-left', over > 2 && !atStart);
+      navStrip.classList.toggle('more-right', over > 2 && !atEnd);
+      navBtns.forEach(function (b) { b.disabled = b.getAttribute('data-navscroll') === '-1' ? atStart : atEnd; });
+    }
+    navBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!navStrip) return;
+        const by = Number(b.getAttribute('data-navscroll')) * Math.max(80, Math.round(navStrip.clientWidth * 0.7));
+        if (navStrip.scrollBy) navStrip.scrollBy({ left: by, behavior: reducedMotion() ? 'auto' : 'smooth' }); else navStrip.scrollLeft += by;
+      });
+    });
+    if (navStrip && navStrip.addEventListener) {
+      navStrip.addEventListener('scroll', navEdges, { passive: true });
+      // a link reached with Tab can sit half under the faded edge: bring all of it into view
+      navStrip.addEventListener('focusin', function (e) { const t = e.target; if (t && t.scrollIntoView && t.getAttribute && t.getAttribute('data-nav')) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+      navStrip.addEventListener('wheel', function (e) {
+        const over = navStrip.scrollWidth - navStrip.clientWidth;
+        if (over <= 2 || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        // at the end the wheel goes on scrolling the page as usual
+        if ((e.deltaY < 0 && navStrip.scrollLeft <= 0) || (e.deltaY > 0 && navStrip.scrollLeft >= over - 1)) return;
+        navStrip.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 40 : 1);
+        e.preventDefault();
+      }, { passive: false });
+      win.addEventListener('resize', navEdges);
+      if (typeof win.ResizeObserver === 'function') { try { new win.ResizeObserver(navEdges).observe(navStrip); } catch (e) { /* resize event still runs */ } }
+      navEdges();
+    }
     win.addEventListener('scroll', function () { scrollAt[histPos] = win.scrollY || 0; }, { passive: true });
     try { if (win.history && 'scrollRestoration' in win.history) win.history.scrollRestoration = 'manual'; } catch (e) { /* not supported */ }
 
@@ -2202,6 +2244,7 @@
         const left = cur.offsetLeft - strip.offsetLeft;
         if (left < strip.scrollLeft || left + cur.offsetWidth > strip.scrollLeft + strip.clientWidth - 40) strip.scrollLeft = Math.max(0, left - 16);
       }
+      navEdges();
       const box = doc.getElementById('header-search');
       if (box && out.route.view !== 'search') box.value = '';
       // On the first page of a visit focus stays at the top of the page, so Tab reaches the skip link, search and menu first.

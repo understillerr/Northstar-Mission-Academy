@@ -461,3 +461,24 @@ pre.tree { white-space: pre; }
   .flag .act { justify-content: flex-start; }
 }
 @media print { .wu-form, .flags .act { display: none; } .wu-grid { display: block; } }
+/* Narrow windows (December 11, 2026, Owner: on a second monitor turned vertical the menu links ran off the right edge with
+   no sign that more were there). The link strip now shows a thin scroll bar, fades the edge that hides links, and gets
+   arrow buttons at each end while it does not fit. The mouse wheel scrolls it sideways too (app.js). */
+.mainnav .navlinks { scrollbar-width: thin; scrollbar-color: var(--muted) transparent; -webkit-mask-image: none; mask-image: none; padding-right: 0; }
+.mainnav .navlinks::-webkit-scrollbar { display: block; height: 8px; }
+.mainnav .navlinks::-webkit-scrollbar-track { background: transparent; }
+.mainnav .navlinks::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 4px; }
+.mainnav .navlinks::-webkit-scrollbar-thumb:hover { background: var(--ink); }
+.mainnav .navlinks::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.mainnav .navlinks.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5em), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2.5em), transparent); }
+.mainnav .navlinks.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.5em), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 2.5em), transparent); }
+.mainnav .navlinks.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5em, #000 calc(100% - 2.5em), transparent); mask-image: linear-gradient(to right, transparent, #000 2.5em, #000 calc(100% - 2.5em), transparent); }
+.navscroll { flex: 0 0 auto; align-self: center; font: inherit; font-size: 1.25em; line-height: 1; min-width: 1.9em; min-height: 1.9em; padding: 0 .3em; margin: 0 .15em; border-radius: 6px; border: 1px solid var(--line); background: var(--card-alt); color: var(--ink); cursor: pointer; }
+.navscroll[hidden] { display: none; }
+.navscroll:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.navscroll:disabled { opacity: .35; cursor: default; }
+.navscroll:focus-visible { outline: 3px solid #8cc4ea; outline-offset: 1px; }
+@media (max-width: 760px) { .navscroll { min-width: 2.2em; min-height: 2.75em; } }
+@media (max-width: 480px) { .navscroll:not([hidden]) { display: none; } } /* phones: room for the links; swipe, the scroll bar and the fade remain */
+@media (forced-colors: active) { .navscroll { border-color: ButtonText; } .mainnav .navlinks { -webkit-mask-image: none !important; mask-image: none !important; } }
+@media print { .navscroll { display: none !important; } }
