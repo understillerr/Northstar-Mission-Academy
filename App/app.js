@@ -977,8 +977,16 @@
     const d = ctx.idx.A.docs[key];
     return crumbs(docCrumbTrail(key).concat([[d.title, '']])) +
       (key.indexOf('Capstones/') === 0 && d.text.indexOf(LEGACY_MARK) >= 0 ? '<p class="note">Legacy brief: this capstone has not been ported to the new course yet.</p>' : '') +
-      '<article class="card reader">' + d.html + '</article>';
+      readerCards(d.html);
   };
+  // A long document (3 or more "## " parts) is shown as one card per part, so the page can fold them (boot: foldCards).
+  function readerCards(html) {
+    const split = splitSections(html);
+    if (split.sections.length < 3) return '<article class="card reader">' + html + '</article>';
+    return '<article class="reader-doc">' + (split.head.trim() ? '<div class="card reader reader-head">' + split.head + '</div>' : '') +
+      split.sections.map(function (x, i) { return '<section class="card reader" id="sec-' + (i + 1) + '"><h2>' + x.headingHtml + '</h2>' + x.body + '</section>'; }).join('\n') +
+      '</article>';
+  }
 
   function docsUnder(A, prefix) {
     return Object.keys(A.docs).filter(function (k) { return k.indexOf(prefix) === 0; }).sort();
@@ -1056,33 +1064,49 @@
   // ------------------------------------------------------------------ glossary and flashcards (built from every lesson's Key terms)
   views.glossary = function (ctx, arg) {
     const idx = ctx.idx, all = idx.C.glossary || [];
-    const m = arg && idx.byModule[arg] ? idx.byModule[arg] : null; // glossary/<module number> shows one module's terms, lesson by lesson
+    const az = arg === 'az'; // glossary/az: every term A to Z; glossary/<module number>: one module; glossary: by module, each module folds
+    const m = !az && arg && idx.byModule[arg] ? idx.byModule[arg] : null;
     const rows = m ? deckFor(idx, m.number) : all;
-    let h = '<header class="page-head"><p class="kicker">Glossary</p><h1>' + rows.length + ' key terms' + (m ? ' in ' + esc(m.label) : '') + '</h1>' +
-      '<p>' + (m ? 'The Key terms from every lesson of ' + esc(m.label + ': ' + m.title) + ', in lesson order.' : 'Every term from every lesson’s Key terms list, with the lesson that teaches it.') + '</p>' +
-      '<div class="gl-tools"><label class="filter">Module <select data-action="gl-module"><option value="all"' + (m ? '' : ' selected') + '>All modules, A to Z (' + all.length + ')</option>' +
-      idx.modules.map(function (x) { return '<option value="' + esc(x.number) + '"' + (m && m.number === x.number ? ' selected' : '') + '>' + esc(x.label + ': ' + x.title) + ' (' + deckFor(idx, x.number).length + ')</option>'; }).join('') +
-      '</select></label><label class="filter">Filter <input type="search" data-filter="glossary" placeholder="Type part of a term"></label></div></header><section class="card"><dl class="glossary">';
-    let head = '';
-    if (m) {
-      for (const r of rows) {
+    const term = function (r, withLesson) {
+      return '<div class="gterm" data-k="' + esc((plain(r[0]) + ' ' + plain(r[1])).toLowerCase()) + '"><dt>' + inlineMd(r[0]) + '</dt><dd>' + inlineMd(r[1]) +
+        (withLesson ? ' ' + link('lesson/' + r[2], 'Lesson ' + esc(idx.bySlug[r[2]].number)) : '') + '</dd></div>';
+    };
+    const byLesson = function (list) { // terms under their lesson, in lesson order
+      let out = '', head = '';
+      for (const r of list) {
         const l = idx.bySlug[r[2]];
-        if (r[2] !== head) { head = r[2]; h += '<dt class="letter lesson-head" data-letter>' + link('lesson/' + r[2], 'Lesson ' + esc(l.number) + ': ' + esc(l.title)) + '</dt>'; }
-        h += '<div class="gterm" data-k="' + esc((plain(r[0]) + ' ' + plain(r[1])).toLowerCase()) + '"><dt>' + inlineMd(r[0]) + '</dt><dd>' + inlineMd(r[1]) + '</dd></div>';
+        if (r[2] !== head) { head = r[2]; out += '<dt class="letter lesson-head" data-letter>' + link('lesson/' + r[2], 'Lesson ' + esc(l.number) + ': ' + esc(l.title)) + '</dt>'; }
+        out += term(r, false);
       }
-      return h + '</dl></section>';
+      return out;
+    };
+    const lead = m ? 'The Key terms from every lesson of ' + esc(m.label + ': ' + m.title) + ', in lesson order.'
+      : az ? 'Every term from every lesson’s Key terms list, A to Z, with the lesson that teaches it.'
+      : 'Every term from every lesson’s Key terms list, grouped by module. Select a module’s title to open its terms, or type in Filter to search all of them.';
+    let h = '<header class="page-head"><p class="kicker">Glossary</p><h1>' + rows.length + ' key terms' + (m ? ' in ' + esc(m.label) : az ? ', A to Z' : ', by module') + '</h1>' +
+      '<p>' + lead + '</p>' +
+      '<div class="gl-tools"><label class="filter">Show <select data-action="gl-module"><option value="all"' + (m || az ? '' : ' selected') + '>By module, in folding sections (' + all.length + ')</option>' +
+      '<option value="az"' + (az ? ' selected' : '') + '>All terms, A to Z (' + all.length + ')</option>' +
+      idx.modules.map(function (x) { return '<option value="' + esc(x.number) + '"' + (m && m.number === x.number ? ' selected' : '') + '>' + esc(x.label + ': ' + x.title) + ' (' + deckFor(idx, x.number).length + ')</option>'; }).join('') +
+      '</select></label><label class="filter">Filter <input type="search" data-filter="glossary" placeholder="Type part of a term"></label></div></header>';
+    if (m) return h + '<section class="card"><dl class="glossary">' + byLesson(rows) + '</dl></section>';
+    if (!az) {
+      return h + idx.modules.map(function (x) {
+        const d = deckFor(idx, x.number);
+        return d.length ? '<section class="card gl-mod" id="gl-' + esc(x.number) + '"><h2>' + esc(x.label + ': ' + x.title) + ' <span class="gl-count">' + plural(d.length, 'term') + '</span></h2>' +
+          '<dl class="glossary">' + byLesson(d) + '</dl></section>' : '';
+      }).join('');
     }
+    h += '<section class="card"><dl class="glossary">';
     // Sort by the term's first letter or digit, ignoring case and leading punctuation, so code terms (ExecStart=, .gitignore) file under their letter
     const gkey = function (r) { return plain(r[0]).replace(/^[^A-Za-z0-9]+/, '').toLowerCase(); };
     const sorted = rows.map(function (r, i) { return { r: r, k: gkey(r), i: i }; }).sort(function (a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : a.i - b.i; });
-    for (const s of sorted) {
-      const r = s.r;
-      const first = s.k.charAt(0).toUpperCase();
+    let head = '';
+    for (const x of sorted) {
+      const first = x.k.charAt(0).toUpperCase();
       const L = /[A-Z]/.test(first) ? first : '#';
       if (L !== head) { head = L; h += '<dt class="letter" data-letter>' + esc(L) + '</dt>'; }
-      const l = idx.bySlug[r[2]];
-      h += '<div class="gterm" data-k="' + esc((plain(r[0]) + ' ' + plain(r[1])).toLowerCase()) + '"><dt>' + inlineMd(r[0]) + '</dt><dd>' + inlineMd(r[1]) +
-        ' ' + link('lesson/' + r[2], 'Lesson ' + esc(l.number)) + '</dd></div>';
+      h += term(x.r, true);
     }
     return h + '</dl></section>';
   };
@@ -1376,6 +1400,99 @@
     const content = doc.getElementById('content'), status = doc.getElementById('status');
     let lastHash = null;
 
+    // Folding sections (December 11, 2026, Owner: pages were too long to scroll). Long pages show each card's heading
+    // as a button with a Show / Hide label and a chevron; the first card starts open (glossary modules all start closed).
+    // What the learner opens is kept per page for this visit, so Back returns to the page as it was left. The page HTML
+    // the views build is unchanged: the folding is added here, on the real page only. Ctrl+F still finds text in a closed
+    // section where the browser supports hidden="until-found" (it opens the section).
+    const FOLD_VIEWS = { lesson: 1, mission: 1, doc: 1, glossary: 1, lab: 1, secplus: 1, library: 1, module: 1, tracks: 1, checkpoint: 1 };
+    const foldOpen = {};
+    const untilFound = !!(doc.documentElement && 'onbeforematch' in doc.documentElement);
+    let foldSeq = 0;
+    function kid(el, test) { return Array.prototype.filter.call(el.children || [], test)[0] || null; }
+    function isH2(n) { return n.tagName === 'H2'; }
+    function setFold(card, open, save) {
+      const btn = card.querySelector('.fold-btn'), body = kid(card, function (n) { return n.classList.contains('fold-body'); });
+      if (!btn || !body) return;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.querySelector('.fold-state').textContent = open ? 'Hide' : 'Show';
+      if (open) body.removeAttribute('hidden'); else if (untilFound) body.setAttribute('hidden', 'until-found'); else body.hidden = true;
+      card.classList.toggle('folded', !open);
+      if (save) { const h = win.location.hash || '#home'; (foldOpen[h] = foldOpen[h] || {})[btn.getAttribute('data-fold')] = open; }
+    }
+    function foldCards(view) {
+      if (!FOLD_VIEWS[view] || !content.querySelectorAll) return;
+      const hash = win.location.hash || '#home';
+      const cards = Array.prototype.filter.call(content.querySelectorAll('section.card'), function (c) {
+        return !c.classList.contains('check') && !c.classList.contains('answers') && !!kid(c, isH2) && !c.closest('.fold-body');
+      });
+      if (cards.length < 3) return; // short pages stay as they are
+      const saved = foldOpen[hash] || {};
+      cards.forEach(function (card, i) {
+        const h2 = kid(card, isH2);
+        const body = doc.createElement('div');
+        body.className = 'fold-body'; body.id = 'fold-' + (++foldSeq);
+        let n = h2.nextSibling;
+        while (n) { const nx = n.nextSibling; body.appendChild(n); n = nx; }
+        // a concept's Section check card follows it on the page: it opens and closes with its concept
+        while (card.nextElementSibling && card.nextElementSibling.matches('section.card.check')) body.appendChild(card.nextElementSibling);
+        card.appendChild(body);
+        const key = card.id || ('c' + i);
+        const btn = doc.createElement('button');
+        btn.type = 'button'; btn.className = 'fold-btn'; btn.setAttribute('aria-controls', body.id); btn.setAttribute('data-fold', key);
+        const title = doc.createElement('span'); title.className = 'fold-title';
+        while (h2.firstChild) title.appendChild(h2.firstChild);
+        Array.prototype.slice.call(title.querySelectorAll('a')).forEach(function (a) { const sp = doc.createElement('span'); sp.innerHTML = a.innerHTML; a.parentNode.replaceChild(sp, a); });
+        const state = doc.createElement('span'); state.className = 'fold-state';
+        const chev = doc.createElement('span'); chev.className = 'chev'; chev.setAttribute('aria-hidden', 'true');
+        btn.appendChild(chev); btn.appendChild(title); btn.appendChild(state);
+        h2.appendChild(btn); h2.classList.add('fold-head'); card.classList.add('foldable');
+        setFold(card, own(saved, key) ? saved[key] : (view !== 'glossary' && i === 0), false);
+      });
+      const tools = doc.createElement('div');
+      tools.className = 'fold-tools';
+      tools.innerHTML = '<p class="small">This page is split into sections. Select a section’s title to show or hide it.</p>' +
+        '<button type="button" class="btn" data-action="fold-all" data-open="1">Show all sections</button>' +
+        '<button type="button" class="btn" data-action="fold-all" data-open="0">Hide all sections</button>';
+      cards[0].parentNode.insertBefore(tools, cards[0]);
+    }
+    function refold() { // after a filter is cleared: back to what the learner had open
+      const saved = foldOpen[win.location.hash || '#home'] || {};
+      content.querySelectorAll('.foldable').forEach(function (c, i) {
+        const key = c.querySelector('.fold-btn').getAttribute('data-fold');
+        c.hidden = false;
+        setFold(c, own(saved, key) ? saved[key] : (!c.classList.contains('gl-mod') && i === 0), false);
+      });
+    }
+
+    // Back and Forward (December 11, 2026, Owner): buttons at the left of the menu bar move through the pages this tab has
+    // shown, like the browser's own arrows (Alt+Left / Alt+Right still work). Each page the app shows gets a place number in
+    // its history entry, so the buttons know when there is nothing further back or forward, and Back returns to where
+    // the page was scrolled.
+    const histBack = doc.querySelector ? doc.querySelector('[data-hist="back"]') : null, histFwd = doc.querySelector ? doc.querySelector('[data-hist="forward"]') : null;
+    const HIST_KEY = 'northstar-history-end';
+    let histPos = 0, histEnd = 0;
+    const scrollAt = {};
+    function sess(k, v) { try { if (v === undefined) return win.sessionStorage.getItem(k); win.sessionStorage.setItem(k, String(v)); } catch (e) { return null; } return null; }
+    function histUpdate() { // called at the start of each page change: true when this page was reached with Back or Forward
+      const st = win.history && win.history.state;
+      let traversal = false;
+      if (st && typeof st.nsPos === 'number') {
+        traversal = lastHash !== null; histPos = st.nsPos;
+        histEnd = Math.max(histPos, Number(sess(HIST_KEY)) || 0);
+      } else {
+        histPos = lastHash === null ? 0 : histPos + 1; histEnd = histPos; sess(HIST_KEY, histEnd);
+        try { win.history.replaceState({ nsPos: histPos }, '', win.location.href); } catch (e) { /* history entry kept as it is */ }
+      }
+      if (histBack) histBack.disabled = histPos <= 0;
+      if (histFwd) histFwd.disabled = histPos >= histEnd;
+      return traversal;
+    }
+    if (histBack) histBack.addEventListener('click', function () { if (histPos > 0) win.history.back(); });
+    if (histFwd) histFwd.addEventListener('click', function () { if (histPos < histEnd) win.history.forward(); });
+    win.addEventListener('scroll', function () { scrollAt[histPos] = win.scrollY || 0; }, { passive: true });
+    try { if (win.history && 'scrollRestoration' in win.history) win.history.scrollRestoration = 'manual'; } catch (e) { /* not supported */ }
+
     // Accessibility pass (December 11, 2026): the message shows at the bottom of the screen (app.css .status) and
     // clears itself after a while, so it never stays over the page. role="status" still reads it to screen readers.
     let sayTimer = null;
@@ -1506,10 +1623,12 @@
     }
     function render(keepScroll) {
       const hash = win.location.hash || '#home';
+      const traversal = hash !== lastHash ? histUpdate() : false;
       const out = renderRoute(ctx(), hash);
       const keep = keepScroll ? focusKey(doc.activeElement) : null;
       hidePop();
       content.innerHTML = out.html;
+      foldCards(out.route.view);
       if (content.setAttribute) content.setAttribute('data-view', out.route.view); // app.css: reading width for lessons, Missions, documents
       // app.css hides the empty progress bars until the learner has read at least one lesson
       if (content.setAttribute) content.setAttribute('data-started', Object.keys(progress.lessons || {}).some(function (k) { return isRead(progress, k); }) ? 'yes' : 'no');
@@ -1518,10 +1637,16 @@
       doc.title = titleFor(idx, out.route) + ' · Northstar Mission Academy';
       const navKey = { module: 'home', lesson: 'home', mission: 'home', checkpoint: 'home' }[out.route.view] || out.route.view;
       doc.querySelectorAll('[data-nav]').forEach(function (a) { a.setAttribute('aria-current', a.getAttribute('data-nav') === navKey ? 'page' : 'false'); });
+      // the menu scrolls sideways on narrow screens: keep the current page's link in view
+      const cur = doc.querySelector ? doc.querySelector('[data-nav][aria-current="page"]') : null, strip = cur && cur.parentNode;
+      if (strip && strip.scrollWidth > strip.clientWidth && cur.offsetLeft !== undefined) {
+        const left = cur.offsetLeft - strip.offsetLeft;
+        if (left < strip.scrollLeft || left + cur.offsetWidth > strip.scrollLeft + strip.clientWidth - 40) strip.scrollLeft = Math.max(0, left - 16);
+      }
       const box = doc.getElementById('header-search');
       if (box && out.route.view !== 'search') box.value = '';
       // On the first page of a visit focus stays at the top of the page, so Tab reaches the skip link, search and menu first.
-      if (!keepScroll && hash !== lastHash) { win.scrollTo(0, 0); if (lastHash !== null) focusPage(); }
+      if (!keepScroll && hash !== lastHash) { win.scrollTo(0, traversal ? (scrollAt[histPos] || 0) : 0); if (lastHash !== null) focusPage(); }
       else if (keep) refocus(keep);
       lastHash = hash;
     }
@@ -1582,14 +1707,23 @@
     }
 
     doc.addEventListener('click', function (e) {
+      const fb = e.target.closest('.fold-btn');
+      if (fb) { setFold(fb.closest('.foldable'), fb.getAttribute('aria-expanded') !== 'true', true); return; }
       const mk = e.target.closest('mark.kt');
       if (mk) { if (pinned === mk) hidePop(); else showPop(mk, true); return; }
       if (pinned && !e.target.closest('.kt-pop')) hidePop();
       const act = e.target.closest('[data-action]');
       if (act && act.tagName !== 'SELECT' && act.tagName !== 'INPUT') {
         const a = act.getAttribute('data-action');
+        if (a === 'fold-all') {
+          content.querySelectorAll('.foldable').forEach(function (c) { if (!c.hidden) setFold(c, act.getAttribute('data-open') === '1', true); });
+          say(act.getAttribute('data-open') === '1' ? 'All sections shown.' : 'All sections hidden.');
+          return;
+        }
         if (a === 'scroll') {
           const t = doc.getElementById(act.getAttribute('data-target'));
+          const fc = t && t.closest('.foldable');
+          if (fc && fc.classList.contains('folded')) setFold(fc, true, true);
           if (t) { t.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }
           return;
         }
@@ -1705,6 +1839,12 @@
       const sel = f === 'glossary' ? '.gterm' : '.lab-tool';
       content.querySelectorAll(sel).forEach(function (row) { row.hidden = !!q && row.getAttribute('data-k').indexOf(q) < 0; });
       if (f === 'glossary') content.querySelectorAll('[data-letter]').forEach(function (d) { d.hidden = !!q; });
+      if (!q) refold();
+      else content.querySelectorAll('.foldable').forEach(function (c) {
+        const hit = Array.prototype.some.call(c.querySelectorAll(sel), function (row) { return !row.hidden; });
+        if (c.classList.contains('gl-mod')) c.hidden = !hit;
+        if (hit) setFold(c, true, false);
+      });
       const shown = Array.prototype.filter.call(content.querySelectorAll(sel), function (row) { return !row.hidden; }).length;
       say(q ? plural(shown, f === 'glossary' ? 'term matches' : 'tool matches', f === 'glossary' ? 'terms match' : 'tools match') + ' "' + e.target.value.trim() + '".' : '');
     });
@@ -1731,6 +1871,7 @@
       if (mk && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (pinned === mk) hidePop(); else showPop(mk, true); }
     });
     win.addEventListener('hashchange', function () { render(); });
+    doc.addEventListener('beforematch', function (e) { const c = e.target.closest && e.target.closest('.foldable'); if (c) setFold(c, true, true); }, true);
     // Audit November 19, 2026: another window of the course saved progress (windows of one browser profile share this
     // storage). Take its copy, so the next change here does not overwrite that window's work with an older record.
     win.addEventListener('storage', function (e) {

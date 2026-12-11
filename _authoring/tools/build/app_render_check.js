@@ -122,6 +122,19 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
   ok('P3 lab view links first-needed lessons', firsts.length > 0 && firsts.every(f => lh.indexOf('href="#lesson/' + f + '"') >= 0));
   ok('P3 lab view links the safety guide', lh.indexOf('href="#doc/' + encodeURIComponent('Reference_Library/Orientation/01_Safe_Lab_Setup.html') + '"') >= 0);
 })();
+// December 11, 2026 (folding pages): the glossary's default view groups every term under its module, one card per module
+// (the app folds them), each term exactly once; glossary/az keeps every term A to Z; a long document is one card per part.
+(function () {
+  const c0 = { idx, A, progress: App.emptyProgress(), ui: {}, pc: null, now: 0 };
+  const gm = App.renderRoute(c0, '#glossary').html, gaz = App.renderRoute(c0, '#glossary/az').html;
+  const terms = (C.glossary || []).length;
+  ok('FOLD glossary by module: one card per module with terms', (gm.match(/<section class="card gl-mod"/g) || []).length === idx.modules.filter(m => App.deckFor(idx, m.number).length).length);
+  ok('FOLD glossary by module lists every term once', (gm.match(/class="gterm"/g) || []).length === terms && terms > 0);
+  ok('FOLD glossary A to Z lists every term once', (gaz.match(/class="gterm"/g) || []).length === terms && /<dt class="letter" data-letter>A<\/dt>/.test(gaz));
+  const dk = Object.keys(A.docs).filter(k => (A.docs[k].html.match(/<h2>/g) || []).length >= 3 && !idx.docRoutes[k])[0];
+  const dh = dk ? App.renderRoute(c0, '#doc/' + encodeURIComponent(dk)).html : '';
+  ok('FOLD long document is one card per part', !dk || (dh.match(/<section class="card reader" id="sec-/g) || []).length === (A.docs[dk].html.match(/<h2>/g) || []).length);
+})();
 // Phase 5 (November 20, 2026): the role-track views list every track lesson (a link when it has a doc, otherwise a
 // "not yet released/written" badge), the Missions kept and a note per skipped module; the Security+ view shows every
 // item number, a gaps table with one row per partial or none item, and the summary counts.
