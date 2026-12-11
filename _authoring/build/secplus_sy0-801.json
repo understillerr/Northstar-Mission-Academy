@@ -825,7 +825,7 @@
     {
      "number": "2.4.k",
      "title": "Cryptographic vulnerabilities",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "signatures",
@@ -846,9 +846,13 @@
       {
        "lesson": "saml-and-jwt-signature-flaws",
        "section": "Algorithm confusion"
+      },
+      {
+       "lesson": "signatures",
+       "section": "Signatures and key exchange"
       }
      ],
-     "note": "P6-S54 (2026-12-09, Version 2.0 rechecked): Weak algorithms are now taught: 22.13 reads md5crypt, sha512crypt and raw MD5 against yescrypt, and 21.17 teaches algorithm confusion (an RS256 key checked as an HS256 secret); weak password hashing, nonce misuse and Wi-Fi crypto attacks as before; downgrade is still not taught as a category."
+     "note": "P6-S64 (2026-12-11, against the P6-S54 note of missing examples): Downgrade is now taught: 9.3 (P6-S60) explains Logjam, an attacker in the middle pushing TLS down to 512-bit export-grade Diffie-Hellman and breaking it, with the fix (no export suites; 2048-bit groups or elliptic curves). Weak algorithms (22.13, 21.17), weak password hashing, nonce misuse and Wi-Fi crypto attacks as before."
     },
     {
      "number": "2.4.l",
@@ -1024,7 +1028,7 @@
     {
      "number": "2.5.c",
      "title": "Network attacks",
-     "coverage": "partial",
+     "coverage": "full",
      "sections": [
       {
        "lesson": "attack-progression",
@@ -1049,9 +1053,13 @@
       {
        "lesson": "raw-packets-and-scapy",
        "section": "A raw-socket sniffer"
+      },
+      {
+       "lesson": "signatures",
+       "section": "Signatures and key exchange"
       }
      ],
-     "note": "P6-S54 (2026-12-09, Version 2.0 rechecked): Sniffing is now taught: 17.8 shows a session cookie read off the LAN in plain HTTP and replayed, and 22.19 builds a sniffer and shows the raw socket a defender can see; DDoS, on-path, spoofing, DNS cache poisoning and rogue access points as before; protocol downgrade has one sentence (the WPA3 transition-mode downgrade in 6.4) and is not taught as an attack."
+     "note": "P6-S64 (2026-12-11, against the P6-S54 note of missing examples): Protocol downgrade is now taught as an attack: 9.3 (P6-S60) shows Logjam's on-path downgrade of TLS to export-grade Diffie-Hellman and its fix, besides 6.4's WPA3 transition-mode downgrade. Sniffing (17.8, 22.19), DDoS, on-path, spoofing, DNS cache poisoning and rogue access points as before."
     },
     {
      "number": "2.5.d",

@@ -12,9 +12,9 @@
    "toc_source": "https://nostarch.com/download/resources/foundations-of-cybersecurity-2e_TOC.pdf",
    "source_note": "detailed TOC PDF; WebFetch returned a summary of it (section level)",
    "counts": {
-    "full": 33,
-    "none": 6,
-    "partial": 13
+    "full": 51,
+    "partial": 1,
+    "none": 0
    }
   },
   {
@@ -25,9 +25,9 @@
    "toc_source": "https://nostarch.com/download/LinuxBasicsforHackers2e_detailedTOC.pdf",
    "source_note": "detailed TOC PDF; WebFetch summary (section level)",
    "counts": {
-    "full": 16,
-    "partial": 16,
-    "none": 9
+    "full": 36,
+    "partial": 3,
+    "none": 2
    }
   },
   {
@@ -38,9 +38,9 @@
    "toc_source": "https://nostarch.com/download/PPA3_TOC.pdf",
    "source_note": "detailed TOC PDF; WebFetch summary (section level)",
    "counts": {
-    "full": 7,
-    "partial": 22,
-    "none": 10
+    "full": 35,
+    "partial": 4,
+    "none": 0
    }
   },
   {
@@ -51,9 +51,9 @@
    "toc_source": "https://nostarch.com/download/PCC3e_detailedTOC.pdf",
    "source_note": "detailed TOC PDF; WebFetch summary (section level)",
    "counts": {
-    "partial": 10,
-    "full": 6,
-    "none": 4
+    "full": 16,
+    "partial": 3,
+    "none": 1
    }
   },
   {
@@ -64,9 +64,9 @@
    "toc_source": "https://pbio.akademia.mil.pl/wp-content/scans/2024/CYBERBEZPIECZENSTWO/OCR/26618_III_OCR.pdf",
    "source_note": "library catalog scan of the book's contents pages (Polish military academy library); WebFetch summary; matrixed by section",
    "counts": {
-    "full": 12,
-    "partial": 10,
-    "none": 4
+    "full": 24,
+    "partial": 2,
+    "none": 0
    }
   },
   {
@@ -77,9 +77,9 @@
    "toc_source": "https://nostarch.com/download/samples/Ethical_Hacking_toc.pdf",
    "source_note": "detailed TOC PDF; WebFetch summary (section level)",
    "counts": {
-    "partial": 24,
-    "none": 19,
-    "full": 6
+    "full": 26,
+    "partial": 17,
+    "none": 6
    }
   },
   {
@@ -90,8 +90,9 @@
    "toc_source": "https://packtpub.com/en-MT/product/effective-threat-investigation-for-soc-analysts-9781837634781/chapter/preface-pref/section/what-this-book-covers-preflvl1sec03",
    "source_note": "Packt 'What this book covers' (chapter level only); WebFetch summary",
    "counts": {
-    "partial": 9,
-    "full": 6
+    "full": 15,
+    "partial": 0,
+    "none": 0
    }
   },
   {
@@ -102,9 +103,9 @@
    "toc_source": "https://packtpub.com/en-it/product/security-monitoring-with-wazuh-9781837632152/chapter/preface-pref/section/what-this-book-covers-preflvl1sec03",
    "source_note": "Packt 'What this book covers' (chapter level only); WebFetch summary",
    "counts": {
-    "partial": 8,
-    "none": 2,
-    "full": 1
+    "full": 10,
+    "partial": 1,
+    "none": 0
    }
   },
   {
@@ -115,9 +116,9 @@
    "toc_source": "https://nostarch.com/download/Metasploit2e_TOC.pdf",
    "source_note": "detailed TOC PDF; WebFetch summary (section level)",
    "counts": {
-    "full": 2,
-    "partial": 16,
-    "none": 16
+    "full": 9,
+    "partial": 20,
+    "none": 5
    }
   },
   {
@@ -128,9 +129,9 @@
    "toc_source": "https://packtpub.com/en-ch/product/pentesting-active-directory-and-windows-based-infrastructure-9781804611364/chapter/preface-pref/section/what-this-book-covers-preflvl1sec03",
    "source_note": "Packt 'What this book covers' (chapter level only); WebFetch summary",
    "counts": {
-    "full": 3,
-    "partial": 14,
-    "none": 5
+    "full": 8,
+    "partial": 12,
+    "none": 2
    }
   },
   {
@@ -141,9 +142,9 @@
    "toc_source": "https://nostarch.com/download/samples/BugBounty_TOC.pdf",
    "source_note": "detailed TOC PDF; WebFetch summary (section level)",
    "counts": {
-    "none": 9,
-    "partial": 18,
-    "full": 8
+    "full": 34,
+    "partial": 1,
+    "none": 0
    }
   },
   {
@@ -154,9 +155,9 @@
    "toc_source": "https://nostarch.com/download/samples/BHP2e_detailedTOC.pdf",
    "source_note": "detailed TOC PDF; WebFetch summary (section level)",
    "counts": {
-    "full": 2,
-    "none": 11,
-    "partial": 5
+    "full": 13,
+    "partial": 3,
+    "none": 2
    }
   },
   {
@@ -167,8 +168,9 @@
    "toc_source": "https://redteam.guide/docs/about_the_book/",
    "source_note": "TOC NOT FOUND: the TOC PDF linked from redteam.guide failed to load twice; rows use the authors' site sections and the publisher description",
    "counts": {
-    "none": 2,
-    "partial": 5
+    "full": 6,
+    "partial": 1,
+    "none": 0
    }
   },
   {
@@ -179,9 +181,9 @@
    "toc_source": "https://systemoverlord.com/2014/05/02/book-review-red-team-field-manual",
    "source_note": "TOC NOT FOUND for v2 on a legitimate page; v1 section list from this review plus v2 additions from the Bookshare synopsis (https://www.bookshare.org/browse/book/6451375); matrixed by section",
    "counts": {
-    "none": 1,
-    "full": 3,
-    "partial": 8
+    "full": 9,
+    "partial": 3,
+    "none": 0
    }
   },
   {
@@ -192,9 +194,9 @@
    "toc_source": "https://nostarch.com/download/samples/practical-malware-analysis_toc.pdf",
    "source_note": "detailed TOC PDF; WebFetch summary (section level)",
    "counts": {
-    "full": 5,
-    "partial": 11,
-    "none": 7
+    "full": 23,
+    "partial": 0,
+    "none": 0
    }
   },
   {
@@ -205,9 +207,9 @@
    "toc_source": "https://nostarch.com/download/EvadingEDR_detailedTOC.pdf",
    "source_note": "detailed TOC PDF; WebFetch summary (section level)",
    "counts": {
-    "partial": 10,
-    "none": 15,
-    "full": 1
+    "full": 12,
+    "partial": 3,
+    "none": 11
    }
   },
   {
@@ -218,9 +220,9 @@
    "toc_source": "https://www.schweitzer-online.de/buch/Champion/Practical-Purple-Teaming/9781718504288/A73137222",
    "source_note": "retailer listing (chapter level); WebFetch summary",
    "counts": {
-    "partial": 6,
-    "full": 5,
-    "none": 1
+    "full": 10,
+    "partial": 2,
+    "none": 0
    }
   }
  ],
@@ -228,7 +230,16 @@
   "L1": "PHASE6-PLAN hard limit: no EDR or AV evasion how-to (EDR internals and tamper detection only)",
   "L2": "PHASE6-PLAN hard limit: no working implants, trojans, keyloggers, C2 agents or droppers as course code",
   "L3": "PHASE6-PLAN hard limit: no working exploits for real CVEs written by the course",
-  "L4": "PHASE6-PLAN hard limit: no phishing kits"
+  "L4": "PHASE6-PLAN hard limit: no phishing kits",
+  "L5": "Owner's December 6, 2026 decision (PHASE6-PLAN STATUS 6-10, P6-33 and P6-34 reshaped): no persistence module run, no MySQL brute force, no UDF upload, no scripted attack chain, no Metasploit module written; the topics are taught as defender work (22.10 to 22.12)",
+  "L6": "Owner's December 7, 2026 card (STATUS 6-12): the Elective C items in a defender shape, every attack tool out (Responder, ntlmrelayx, Certipy, Impacket, Mimikatz, pass-the-hash tools, SharpHound and BloodHound collection); each weakness is planted, found, fixed and proved in the lab",
+  "L7": "Owner's cards for step 6-11 (STATUS 6-11, December 6, 2026): password cracking, Linux and Windows privilege escalation, pivoting and ARP attacks in a defender shape (audit, detect, fix, prove) without running the attack",
+  "L8": "Owner's P6-S52 card (December 9, 2026): P6-41 (container escape), P6-45 (overflow exploit) and P6-54 (MSSQL attacks) are stated limits under his December 6 decision; not built",
+  "L9": "Owner's P6-S52 card (December 9, 2026): P6-42 (Wi-Fi and Bluetooth hands-on) waits for a monitor-mode adapter; a stated limit until then",
+  "L10": "Recorded by the P6-S64 recheck: the row's main topic is taught in the cited sections; the sub-topics the note names are not (outside the item as built, not a safety limit)",
+  "L11": "Owner's December 8, 2026 card (STATUS 6-13): ARP spoofing as defender work in 22.19, Scapy reads 22.17-style captures, nothing is spoofed and no traffic is stolen",
+  "L12": "HARD LIMIT: nothing aimed outside the course's own files and lab (no live bug bounty program or real third-party target)",
+  "L13": "HARD LIMIT: no C2 framework installed or run (22.21 is design and detection only; Owner's December 8, 2026 card reads Caldera from its documentation)"
  },
  "steps": {
   "6-1": "Packet analysis in depth",
@@ -793,16 +804,22 @@
    "book": "BBB",
    "chapter": "1 Picking a Bug Bounty Program",
    "topic": "State of the industry, asset types, platforms, scope, payouts, private programs, choosing",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.6",
+     "section": "Programs, platforms and scope"
+    }
+   ],
    "item": "P6-20",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
    "chapter": "2 Sustaining Your Success",
    "topic": "Writing a good report (title to validation)",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "22.5",
@@ -811,19 +828,30 @@
     {
      "lesson": "1.6",
      "section": "Technical and executive writing"
+    },
+    {
+     "lesson": "22.6",
+     "section": "Writing the report and its states"
     }
    ],
    "item": "P6-20",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
    "chapter": "2 Sustaining Your Success",
    "topic": "Report states, conflict, partnership; why you are not finding bugs; getting unstuck",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.6",
+     "section": "Triage, disputes and disclosure"
+    }
+   ],
    "item": "P6-20",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
@@ -855,30 +883,45 @@
    "book": "BBB",
    "chapter": "4 Environmental Setup and Traffic Interception",
    "topic": "Browser and proxy setup; Burp proxy, Intruder, Repeater, Decoder, Comparer; saving requests; notes",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "21.2",
      "section": "Burp Suite Community or ZAP: intercept, repeat, compare"
+    },
+    {
+     "lesson": "21.19",
+     "section": "Proxy extensions and what the firewall sees"
+    },
+    {
+     "lesson": "21.19",
+     "section": "Login guessing, lockout and rate limits"
     }
    ],
    "item": "P6-19",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
    "chapter": "5 Web Hacking Reconnaissance",
    "topic": "Walking the target, Google dorking",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "21.18",
+     "section": "Passive recon from public sources"
+    }
+   ],
    "item": "P6-19",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
    "chapter": "5 Web Hacking Reconnaissance",
    "topic": "Scope discovery: WHOIS, IPs, certificate parsing, subdomain and service enumeration",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "22.2",
@@ -887,16 +930,25 @@
     {
      "lesson": "9.4",
      "section": "PKI and trust stores"
+    },
+    {
+     "lesson": "21.18",
+     "section": "Passive recon from public sources"
+    },
+    {
+     "lesson": "19.2",
+     "section": "OSINT and sharing"
     }
    ],
    "item": "P6-19",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
    "chapter": "5 Web Hacking Reconnaissance",
    "topic": "Directory brute forcing, spidering, third-party hosting, GitHub recon, OSINT, tech stack fingerprinting",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "20.5",
@@ -905,24 +957,42 @@
     {
      "lesson": "22.2",
      "section": "Reconnaissance and enumeration"
+    },
+    {
+     "lesson": "21.18",
+     "section": "Passive recon from public sources"
+    },
+    {
+     "lesson": "21.18",
+     "section": "Fingerprinting a web stack"
+    },
+    {
+     "lesson": "21.19",
+     "section": "Content discovery with ffuf"
     }
    ],
    "item": "P6-19",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
    "chapter": "5 Web Hacking Reconnaissance",
    "topic": "Writing recon scripts in Bash (dates, options, parsing, master report, scheduling); recon APIs",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "8.2",
      "section": "Turning a one-liner into a safe script"
+    },
+    {
+     "lesson": "21.18",
+     "section": "A recon script with a dated report"
     }
    ],
    "item": "P6-19",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
@@ -942,38 +1012,58 @@
    "book": "BBB",
    "chapter": "6 Cross-Site Scripting",
    "topic": "Hunting XSS, bypassing filters, escalating, automating",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "21.4",
      "section": "XSS and output encoding"
+    },
+    {
+     "lesson": "21.15",
+     "section": "postMessage and DOM-based XSS"
+    },
+    {
+     "lesson": "21.15",
+     "section": "JSONP and a filter that misses"
     }
    ],
    "item": "P6-17",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
    "chapter": "7 Open Redirects",
    "topic": "Mechanisms, prevention, hunting, bypasses, escalation",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "21.14",
+     "section": "Open redirects and the checks that miss"
+    }
+   ],
    "item": "P6-17",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
    "chapter": "8 Clickjacking",
    "topic": "Mechanisms, prevention, hunting, bypasses, delivery",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "21.9",
      "section": "Errors, headers and logs"
+    },
+    {
+     "lesson": "21.14",
+     "section": "Clickjacking and framing defenses"
     }
    ],
    "item": "P6-17",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
@@ -993,15 +1083,20 @@
    "book": "BBB",
    "chapter": "9 Cross-Site Request Forgery",
    "topic": "Bypassing CSRF protection; escalation; delivery",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "21.5",
      "section": "CSRF and SSRF"
+    },
+    {
+     "lesson": "21.14",
+     "section": "Getting past CSRF defenses"
     }
    ],
    "item": "P6-17",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
@@ -1025,15 +1120,36 @@
    "book": "BBB",
    "chapter": "11 SQL Injection",
    "topic": "Classic, blind and second-order SQLi; exfiltration; NoSQL injection; web shell; sqlmap",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "8.5",
      "section": "Injection and parameter binding"
+    },
+    {
+     "lesson": "21.12",
+     "section": "Reading data with UNION and errors"
+    },
+    {
+     "lesson": "21.12",
+     "section": "Blind injection by answers and by time"
+    },
+    {
+     "lesson": "21.12",
+     "section": "Second-order injection and what the defender sees"
+    },
+    {
+     "lesson": "21.13",
+     "section": "Automated testing with sqlmap"
+    },
+    {
+     "lesson": "21.13",
+     "section": "Operator injection in a document database"
     }
    ],
    "item": "P6-16",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
@@ -1071,7 +1187,7 @@
    "book": "BBB",
    "chapter": "13 Server-Side Request Forgery",
    "topic": "Bypassing allowlists and blocklists; scanning, instance metadata, blind SSRF",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "21.5",
@@ -1080,42 +1196,64 @@
     {
      "lesson": "23.2",
      "section": "Control and data planes"
+    },
+    {
+     "lesson": "21.11",
+     "section": "SSRF filter bypasses"
     }
    ],
    "item": "P6-15",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
    "chapter": "14 Insecure Deserialization",
    "topic": "PHP and Java mechanisms, prevention, hunting, escalation",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "21.6",
      "section": "Uploads, traversal and deserialization"
+    },
+    {
+     "lesson": "21.10",
+     "section": "Deserialization formats and signatures"
     }
    ],
    "item": "P6-15",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
    "chapter": "15 XML External Entity",
    "topic": "Classic, blind, file-embedded XXE, XInclude; file reads, SSRF, DoS, exfiltration",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "21.10",
+     "section": "XML external entities and XInclude"
+    }
+   ],
    "item": "P6-15",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
    "chapter": "16 Template Injection",
    "topic": "Template engines, detecting and identifying engines, sandbox escape, automation",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "21.10",
+     "section": "Server-side template injection"
+    }
+   ],
    "item": "P6-15",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
@@ -1143,38 +1281,62 @@
    "book": "BBB",
    "chapter": "18 Remote Code Execution",
    "topic": "Code injection, file inclusion, hunting, bypassing protection",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "8.5",
      "section": "Shells and command injection"
+    },
+    {
+     "lesson": "21.11",
+     "section": "File inclusion in PHP"
+    },
+    {
+     "lesson": "21.11",
+     "section": "Command and code injection to code execution"
     }
    ],
    "item": "P6-15",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
    "chapter": "19 Same-Origin Policy Vulnerabilities",
    "topic": "CORS misconfiguration",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "21.1",
      "section": "Same-origin policy and CORS"
+    },
+    {
+     "lesson": "21.15",
+     "section": "CORS allowlists that trust too much"
     }
    ],
    "item": "P6-17",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
    "chapter": "19 Same-Origin Policy Vulnerabilities",
    "topic": "postMessage and JSONP bugs; SOP bypass by XSS",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "21.15",
+     "section": "postMessage and DOM-based XSS"
+    },
+    {
+     "lesson": "21.15",
+     "section": "JSONP and a filter that misses"
+    }
+   ],
    "item": "P6-17",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
@@ -1198,30 +1360,45 @@
    "book": "BBB",
    "chapter": "20 Single-Sign-On Security Issues",
    "topic": "Subdomain takeover hunting and monitoring",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "20.7",
      "section": "Ownership and decommissioning"
+    },
+    {
+     "lesson": "21.16",
+     "section": "Subdomain takeover and watching for it"
     }
    ],
    "item": "P6-18",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
    "chapter": "20 Single-Sign-On Security Issues",
    "topic": "SAML signature bypass; OAuth token theft",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "21.17",
+     "section": "SAML signatures the service provider misreads"
+    },
+    {
+     "lesson": "21.16",
+     "section": "Stealing the code through a loose redirect check"
+    }
+   ],
    "item": "P6-18",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
    "chapter": "21 Information Disclosure",
    "topic": "Path traversal, Wayback Machine, paste sites, exposed .git directories, public files",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "21.6",
@@ -1230,16 +1407,21 @@
     {
      "lesson": "20.5",
      "section": "Ignore rules and secret history"
+    },
+    {
+     "lesson": "21.18",
+     "section": "Exposed .git and leftover files"
     }
    ],
    "item": "P6-19",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
    "chapter": "22 Conducting Code Reviews",
    "topic": "White-box vs black-box; grep for dangerous patterns, secrets, outdated dependencies, debug features; detailed approach",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "20.1",
@@ -1248,24 +1430,34 @@
     {
      "lesson": "20.3",
      "section": "SAST, DAST and SCA"
+    },
+    {
+     "lesson": "20.3",
+     "section": "Fast code review"
     }
    ],
    "item": "P6-21",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
    "chapter": "23 Hacking Android Apps",
    "topic": "Mobile proxy, certificate pinning bypass, APK anatomy, adb, Android Studio, Apktool, Frida, MobSF",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "B.3",
      "section": "Mobile and macOS contexts"
+    },
+    {
+     "lesson": "B.3",
+     "section": "Android app packages"
     }
    ],
    "item": "P6-22",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BBB",
@@ -1284,19 +1476,30 @@
     {
      "lesson": "8.4",
      "section": "Retries and rate limits"
+    },
+    {
+     "lesson": "21.19",
+     "section": "Virtual hosts, API versions and parameters"
     }
    ],
    "item": "P6-19",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): REST API versions and parameters are taught; GraphQL and SOAP are not."
   },
   {
    "book": "BBB",
    "chapter": "25 Automatic Vulnerability Discovery Using Fuzzers",
    "topic": "Web fuzzing process, Wfuzz path enumeration, auth brute force, common vulns; fuzzing vs static analysis",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "21.19",
+     "section": "Content discovery with ffuf"
+    }
+   ],
    "item": "P6-19",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BHP",
@@ -1320,101 +1523,163 @@
    "book": "BHP",
    "chapter": "2 Basic Networking Tools",
    "topic": "TCP client, UDP client, TCP server, a netcat replacement",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.18",
+     "section": "Sockets from Python"
+    }
+   ],
    "item": "P6-56",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BHP",
    "chapter": "2 Basic Networking Tools",
    "topic": "Building a TCP proxy",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.18",
+     "section": "Relaying and encrypting bytes"
+    }
+   ],
    "item": "P6-56",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BHP",
    "chapter": "2 Basic Networking Tools",
    "topic": "SSH with Paramiko; SSH tunneling",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.20",
+     "section": "SSH from Python"
+    }
+   ],
    "item": "P6-57",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BHP",
    "chapter": "3 Writing a Sniffer",
    "topic": "UDP host discovery; raw-socket sniffing on Windows and Linux",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.19",
+     "section": "UDP host discovery"
+    },
+    {
+     "lesson": "22.19",
+     "section": "A raw-socket sniffer"
+    }
+   ],
    "item": "P6-56",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BHP",
    "chapter": "3 Writing a Sniffer",
    "topic": "Decoding IP and ICMP with ctypes and struct",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "2.1",
      "section": "Encodings and endianness"
+    },
+    {
+     "lesson": "22.19",
+     "section": "A raw-socket sniffer"
     }
    ],
    "item": "P6-56",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BHP",
    "chapter": "4 Owning the Network with Scapy",
    "topic": "Stealing email credentials from traffic; ARP cache poisoning with Scapy",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.19",
+     "section": "Scapy and pcap files"
+    }
+   ],
    "item": "P6-56",
-   "limit": null
+   "limit": "L11",
+   "note": "P6-S64 (2026-12-11): Scapy reads captures; no credential is stolen and nothing is poisoned."
   },
   {
    "book": "BHP",
    "chapter": "4 Owning the Network with Scapy",
    "topic": "pcap processing",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.19",
+     "section": "Scapy and pcap files"
+    }
+   ],
    "item": "P6-56",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BHP",
    "chapter": "5 Web Hackery",
    "topic": "urllib, requests, lxml, BeautifulSoup",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "8.4",
      "section": "APIs and clients"
+    },
+    {
+     "lesson": "22.20",
+     "section": "Crawling a site"
     }
    ],
    "item": "P6-57",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BHP",
    "chapter": "5 Web Hackery",
    "topic": "Mapping open-source web apps; brute-forcing directories and HTML form logins",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.20",
+     "section": "Testing folders and sign-ins"
+    }
+   ],
    "item": "P6-57",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BHP",
    "chapter": "6 Extending Burp Proxy",
    "topic": "Burp extensions: fuzzing, Bing lookups, wordlist generation",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "21.19",
+     "section": "Proxy extensions and what the firewall sees"
+    }
+   ],
    "item": "P6-19",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BHP",
@@ -1456,15 +1721,24 @@
    "book": "BHP",
    "chapter": "10 Windows Privilege Escalation",
    "topic": "Vulnerable service; process monitoring with WMI",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "7.4",
      "section": "Registry and WMI"
+    },
+    {
+     "lesson": "22.16",
+     "section": "Where Windows escalation paths come from"
+    },
+    {
+     "lesson": "22.16",
+     "section": "Five weak settings, planted and found"
     }
    ],
    "item": "P6-38",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BHP",
@@ -1475,10 +1749,15 @@
     {
      "lesson": "7.2",
      "section": "Access tokens"
+    },
+    {
+     "lesson": "22.16",
+     "section": "Where Windows escalation paths come from"
     }
    ],
    "item": "P6-38",
-   "limit": null
+   "limit": "L7",
+   "note": "P6-S64 (2026-12-11): Token privileges are audited; a race and code injection are not run."
   },
   {
    "book": "BHP",
@@ -1498,10 +1777,16 @@
    "book": "BHP",
    "chapter": "11 Offensive Forensics",
    "topic": "volshell and custom Volatility plug-ins",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.20",
+     "section": "A Volatility 3 plugin"
+    }
+   ],
    "item": "P6-57",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BTFM",
@@ -1543,7 +1828,7 @@
    "book": "BTFM",
    "chapter": "1 Identify (Scope)",
    "topic": "Windows: network discovery, DHCP, DNS, hashing, NetBIOS, user activity, passwords",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "0.6",
@@ -1556,10 +1841,15 @@
     {
      "lesson": "7.5",
      "section": "Key security event IDs"
+    },
+    {
+     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "section": "Identify: what is on the network and who is on it"
     }
    ],
    "item": "P6-28",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BTFM",
@@ -1574,16 +1864,21 @@
     {
      "lesson": "11.1",
      "section": "AD DS, domains and forests"
+    },
+    {
+     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "section": "Identify: what is on the network and who is on it"
     }
    ],
    "item": "P6-28",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): AD inventory is covered; MBSA (retired by Microsoft) is not."
   },
   {
    "book": "BTFM",
    "chapter": "1 Identify (Scope)",
    "topic": "Linux: network discovery, DHCP, DNS, hashing, NetBIOS, passwords",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "4.3",
@@ -1596,10 +1891,15 @@
     {
      "lesson": "9.1",
      "section": "Hashes and HMAC"
+    },
+    {
+     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "section": "Identify: what is on the network and who is on it"
     }
    ],
    "item": "P6-28",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BTFM",
@@ -1675,25 +1975,37 @@
    "book": "BTFM",
    "chapter": "3 Detect (Visibility)",
    "topic": "PCAP tools: editcap, mergecap",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "4.7",
+     "section": "Decrypting, cutting and combining captures"
+    }
+   ],
    "item": "P6-01",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BTFM",
    "chapter": "3 Detect (Visibility)",
    "topic": "Honey techniques (Windows, Linux, netcat)",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "section": "Honey techniques"
+    }
+   ],
    "item": "P6-28",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): Honey techniques are reference prose with sources; the course has no honeypot or honeytoken lab."
   },
   {
    "book": "BTFM",
    "chapter": "3 Detect (Visibility)",
    "topic": "Passive DNS monitoring",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "19.2",
@@ -1701,7 +2013,8 @@
     }
    ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BTFM",
@@ -1725,7 +2038,7 @@
    "book": "BTFM",
    "chapter": "4 Respond (Analysis)",
    "topic": "Live triage Windows: system, users, network, services, policy and patches, autoruns, logs, files and shares",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "17.4",
@@ -1738,16 +2051,21 @@
     {
      "lesson": "7.4",
      "section": "Services and scheduled tasks"
+    },
+    {
+     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "section": "Respond: live triage"
     }
    ],
    "item": "P6-28",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BTFM",
    "chapter": "4 Respond (Analysis)",
    "topic": "Live triage Linux: system, users, network, services, policy and patches, autoruns, logs, files",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "3.4",
@@ -1756,24 +2074,38 @@
     {
      "lesson": "17.2",
      "section": "Volatile evidence and memory"
+    },
+    {
+     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "section": "Respond: live triage"
     }
    ],
    "item": "P6-28",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BTFM",
    "chapter": "4 Respond (Analysis)",
    "topic": "Malware analysis: static basics, identify malware, Process Explorer",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "26.2",
      "section": "Strings, imports and sections"
+    },
+    {
+     "lesson": "26.8",
+     "section": "Building a Windows sandbox"
+    },
+    {
+     "lesson": "26.8",
+     "section": "Watching processes, files and the registry"
     }
    ],
    "item": "P6-23",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BTFM",
@@ -1837,7 +2169,7 @@
    "book": "BTFM",
    "chapter": "6 Tactics (Tips and Tricks)",
    "topic": "OS cheats; decoding and hex conversion",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "2.1",
@@ -1846,10 +2178,15 @@
     {
      "lesson": "9.1",
      "section": "Encoding, hashing and encryption"
+    },
+    {
+     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "section": "Hex and decoding"
     }
    ],
    "item": "P6-28",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BTFM",
@@ -1873,7 +2210,7 @@
    "book": "BTFM",
    "chapter": "6 Tactics (Tips and Tricks)",
    "topic": "Fingerprinting DoS and DDoS",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "12.6",
@@ -1881,16 +2218,23 @@
     }
    ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BTFM",
    "chapter": "6 Tactics (Tips and Tricks)",
    "topic": "Tool suites: prebuilt ISOs, VMs and distributions",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "section": "Analysis distributions"
+    }
+   ],
    "item": "P6-28",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BTFM",
@@ -1918,10 +2262,16 @@
    "book": "BTFM",
    "chapter": "8 Security Incident Identification (Schema)",
    "topic": "VERIS vocabulary",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "16.1",
+     "section": "The incident response lifecycle (NIST SP 800-61)"
+    }
+   ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "BTFM",
@@ -1941,21 +2291,26 @@
    "book": "BTFM",
    "chapter": "8 Security Incident Identification (Schema)",
    "topic": "Prioritized defended asset list",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "18.1",
      "section": "Inventory and ownership"
+    },
+    {
+     "lesson": "18.1",
+     "section": "Internal and external exposure"
     }
    ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EDR",
    "chapter": "1 EDR-chitecture",
    "topic": "Components: agent, telemetry, sensors, detections; context; brittle vs robust detections; agent designs",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "14.3",
@@ -1964,10 +2319,19 @@
     {
      "lesson": "15.3",
      "section": "Precision and recall"
+    },
+    {
+     "lesson": "14.9",
+     "section": "User-mode hooks and their limits"
+    },
+    {
+     "lesson": "14.9",
+     "section": "Kernel callbacks"
     }
    ],
    "item": "P6-26",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EDR",
@@ -1982,10 +2346,16 @@
    "book": "EDR",
    "chapter": "2 Function-Hooking DLLs",
    "topic": "How user-mode hooking works (Detours, DLL injection); detecting hooks",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "14.9",
+     "section": "User-mode hooks and their limits"
+    }
+   ],
    "item": "P6-26",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EDR",
@@ -2000,15 +2370,20 @@
    "book": "EDR",
    "chapter": "3 Process- and Thread-Creation Notifications",
    "topic": "Callback routines, process and thread notifications, viewing registered callbacks, remote thread detection",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "26.5",
      "section": "System calls and APIs"
+    },
+    {
+     "lesson": "14.9",
+     "section": "Kernel callbacks"
     }
    ],
    "item": "P6-26",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EDR",
@@ -2028,15 +2403,20 @@
    "book": "EDR",
    "chapter": "4 Object Notifications",
    "topic": "Object callbacks and process-handle monitoring",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "C.3",
      "section": "Detecting access to LSASS and the SAM hive gap"
+    },
+    {
+     "lesson": "14.9",
+     "section": "Kernel callbacks"
     }
    ],
    "item": "P6-26",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EDR",
@@ -2051,15 +2431,20 @@
    "book": "EDR",
    "chapter": "5 Image-Load and Registry Notifications",
    "topic": "Image-load and registry callbacks, what they collect",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "7.5",
      "section": "PowerShell logging and Sysmon"
+    },
+    {
+     "lesson": "14.9",
+     "section": "Kernel callbacks"
     }
    ],
    "item": "P6-26",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EDR",
@@ -2074,10 +2459,16 @@
    "book": "EDR",
    "chapter": "6 Filesystem Minifilter Drivers",
    "topic": "Filter manager, minifilter architecture, managing minifilters, file and named-pipe detections",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "14.9",
+     "section": "Minifilters, named pipes and network filters"
+    }
+   ],
    "item": "P6-26",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EDR",
@@ -2092,10 +2483,16 @@
    "book": "EDR",
    "chapter": "7 Network Filter Drivers",
    "topic": "Network vs endpoint monitoring, NDIS, Windows Filtering Platform, what network filters detect",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "14.9",
+     "section": "Minifilters, named pipes and network filters"
+    }
+   ],
    "item": "P6-26",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): The Windows Filtering Platform is taught; NDIS filter drivers are not."
   },
   {
    "book": "EDR",
@@ -2110,24 +2507,35 @@
    "book": "EDR",
    "chapter": "8 Event Tracing for Windows",
    "topic": "Providers, controllers, consumers; a .NET assembly consumer",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "7.5",
      "section": "PowerShell logging and Sysmon"
+    },
+    {
+     "lesson": "14.10",
+     "section": "ETW and the Threat-Intelligence provider"
     }
    ],
    "item": "P6-26",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EDR",
    "chapter": "8 Event Tracing for Windows",
    "topic": "Patching, configuration changes, trace-session tampering (taught as tamper detection)",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "14.10",
+     "section": "What tampering looks like and how to alert on it"
+    }
+   ],
    "item": "P6-26",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EDR",
@@ -2164,15 +2572,20 @@
    "book": "EDR",
    "chapter": "10 Antimalware Scan Interface",
    "topic": "Script malware challenge, how AMSI works, PowerShell's AMSI, custom provider",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "C.3",
      "section": "Dumping LSASS memory as an attacker and what refuses it"
+    },
+    {
+     "lesson": "14.10",
+     "section": "AMSI, early launch and protected processes"
     }
    ],
    "item": "P6-26",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EDR",
@@ -2187,15 +2600,20 @@
    "book": "EDR",
    "chapter": "11 Early Launch Antimalware Drivers",
    "topic": "How ELAM protects boot, load order and signing",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "2.6",
      "section": "Boot, UEFI and Secure Boot"
+    },
+    {
+     "lesson": "14.10",
+     "section": "AMSI, early launch and protected processes"
     }
    ],
    "item": "P6-26",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EDR",
@@ -2210,15 +2628,20 @@
    "book": "EDR",
    "chapter": "12 Microsoft-Windows-Threat-Intelligence",
    "topic": "What EtwTi emits, protected processes, consuming events",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "C.3",
      "section": "Detecting access to LSASS and the SAM hive gap"
+    },
+    {
+     "lesson": "14.10",
+     "section": "ETW and the Threat-Intelligence provider"
     }
    ],
    "item": "P6-26",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EDR",
@@ -2251,16 +2674,21 @@
     {
      "lesson": "2.6",
      "section": "TPM, measured boot and recovery"
+    },
+    {
+     "lesson": "14.9",
+     "section": "User-mode hooks and their limits"
     }
    ],
    "item": "P6-26",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): RPC filters and hypervisor-based security are not taught."
   },
   {
    "book": "EH",
    "chapter": "1 Setting Up",
    "topic": "Virtual lab with pfSense, internal network, Metasploitable, Kali, Ubuntu desktop",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "1.7",
@@ -2269,19 +2697,30 @@
     {
      "lesson": "1.7",
      "section": "Guest networks and isolation"
+    },
+    {
+     "page": "05_Reference_Library/Lab_Setup/63_metasploitable.md",
+     "section": "Set it up"
     }
    ],
    "item": "P6-31",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
    "chapter": "1 Setting Up",
    "topic": "First hack: a backdoor in Metasploitable",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.7",
+     "section": "Choosing, checking and running a module"
+    }
+   ],
    "item": "P6-32",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
@@ -2314,19 +2753,34 @@
     {
      "lesson": "4.3",
      "section": "Switching and VLANs"
+    },
+    {
+     "lesson": "22.17",
+     "section": "Reading the neighbor table"
+    },
+    {
+     "lesson": "22.17",
+     "section": "A changed MAC and a conflict"
     }
    ],
    "item": "P6-35",
-   "limit": null
+   "limit": "L7",
+   "note": "P6-S64 (2026-12-11): ARP spoofing is detected from the conflict it leaves and fixed; it is not performed; MAC flooding is not taught."
   },
   {
    "book": "EH",
    "chapter": "2 Capturing Traffic with ARP Spoofing",
    "topic": "Exercise: an ARP spoofer in Python",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.19",
+     "section": "Scapy and pcap files"
+    }
+   ],
    "item": "P6-56",
-   "limit": null
+   "limit": "L11",
+   "note": "P6-S64 (2026-12-11): No ARP spoofer is built."
   },
   {
    "book": "EH",
@@ -2354,7 +2808,7 @@
    "book": "EH",
    "chapter": "4 Crafting TCP Shells and Botnets",
    "topic": "Sockets, handshakes, scanning, exploiting a vulnerable service",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "4.4",
@@ -2363,19 +2817,34 @@
     {
      "lesson": "22.2",
      "section": "Nmap: host discovery, port and service scans"
+    },
+    {
+     "lesson": "22.7",
+     "section": "Choosing, checking and running a module"
+    },
+    {
+     "lesson": "22.18",
+     "section": "Sockets from Python"
     }
    ],
    "item": "P6-32",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
    "chapter": "4 Crafting TCP Shells and Botnets",
    "topic": "Reverse shell client and listener (lab use, with detection)",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.18",
+     "section": "Sockets from Python"
+    }
+   ],
    "item": "P6-39",
-   "limit": null
+   "limit": "L7",
+   "note": "P6-S64 (2026-12-11): A client and listener are built in 22.18; no reverse shell is built."
   },
   {
    "book": "EH",
@@ -2390,21 +2859,26 @@
    "book": "EH",
    "chapter": "4 Crafting TCP Shells and Botnets",
    "topic": "Exercises: SYN scans, detecting Xmas scans",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "22.2",
      "section": "Nmap: host discovery, port and service scans"
+    },
+    {
+     "lesson": "17.8",
+     "section": "Scans, spoofing and stolen sessions in a capture"
     }
    ],
    "item": "P6-03",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
    "chapter": "5 Cryptography and Ransomware",
    "topic": "One-time pad, PRNGs, block cipher modes, file encryption, email encryption",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "9.2",
@@ -2413,16 +2887,21 @@
     {
      "lesson": "9.3",
      "section": "Randomness and passwords"
+    },
+    {
+     "lesson": "9.2",
+     "section": "Symmetric and asymmetric systems"
     }
    ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
    "chapter": "5 Cryptography and Ransomware",
    "topic": "Public-key crypto, RSA math, OAEP",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "9.2",
@@ -2430,7 +2909,8 @@
     }
    ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
@@ -2467,7 +2947,7 @@
    "book": "EH",
    "chapter": "6 TLS and Diffie-Hellman",
    "topic": "Diffie-Hellman and ECDH step by step; attacks on DH",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "9.3",
@@ -2475,16 +2955,23 @@
     }
    ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
    "chapter": "6 TLS and Diffie-Hellman",
    "topic": "Writing TLS client and server sockets",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.18",
+     "section": "Relaying and encrypting bytes"
+    }
+   ],
    "item": "P6-56",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
@@ -2498,13 +2985,14 @@
     }
    ],
    "item": "P6-35",
-   "limit": null
+   "limit": "L7",
+   "note": "P6-S64 (2026-12-11): SSL stripping is not run; HSTS is taught in Module 12 and Module 21 web hardening."
   },
   {
    "book": "EH",
    "chapter": "7 Phishing and Deepfakes",
    "topic": "Faking email: MX lookup, SMTP, an email spoofer, SMTPS",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "5.6",
@@ -2513,10 +3001,15 @@
     {
      "lesson": "25.3",
      "section": "SPF, DKIM and DMARC"
+    },
+    {
+     "lesson": "25.3",
+     "section": "SMTP auditing"
     }
    ],
    "item": "P6-43",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
@@ -2536,39 +3029,56 @@
    "book": "EH",
    "chapter": "7 Phishing and Deepfakes",
    "topic": "Deepfake video and voice cloning",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "12.1",
+     "section": "Phishing and social engineering"
+    }
+   ],
    "item": "P6-44",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
    "chapter": "7 Phishing and Deepfakes",
    "topic": "SMTP auditing",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "25.3",
      "section": "SPF, DKIM and DMARC"
+    },
+    {
+     "lesson": "25.3",
+     "section": "SMTP auditing"
     }
    ],
    "item": "P6-43",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
    "chapter": "8 Scanning Targets",
    "topic": "Link analysis and Maltego",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.2",
+     "section": "Passive recon at scale"
+    }
+   ],
    "item": "P6-40",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
    "chapter": "8 Scanning Targets",
    "topic": "Leaked credential databases, SIM jacking",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "12.2",
@@ -2577,19 +3087,30 @@
     {
      "lesson": "12.2",
      "section": "MFA fatigue and recovery abuse"
+    },
+    {
+     "lesson": "22.2",
+     "section": "Passive recon at scale"
     }
    ],
    "item": "P6-40",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
    "chapter": "8 Scanning Targets",
    "topic": "Google dorking; Masscan; Shodan",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.2",
+     "section": "Passive recon at scale"
+    }
+   ],
    "item": "P6-40",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
@@ -2613,7 +3134,7 @@
    "book": "EH",
    "chapter": "8 Scanning Targets",
    "topic": "Vulnerability databases and scanners; nmap scans; Discover; your own OSINT tool",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "18.3",
@@ -2626,10 +3147,15 @@
     {
      "lesson": "22.2",
      "section": "Nmap: host discovery, port and service scans"
+    },
+    {
+     "lesson": "22.2",
+     "section": "Passive recon at scale"
     }
    ],
    "item": "P6-40",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
@@ -2644,19 +3170,35 @@
    "book": "EH",
    "chapter": "9 Fuzzing for Zero-Day Vulnerabilities",
    "topic": "Fuzzing, writing a fuzzer, AFL; fuzzing web protocols and an open-source project",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "20.8",
+     "section": "AFL++ and crash triage"
+    },
+    {
+     "lesson": "20.8",
+     "section": "Fuzzing a network protocol"
+    }
+   ],
    "item": "P6-58",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
    "chapter": "9 Fuzzing for Zero-Day Vulnerabilities",
    "topic": "Symbolic and dynamic symbolic execution with angr; CTF exercises",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "20.8",
+     "section": "Symbolic execution with angr"
+    }
+   ],
    "item": "P6-58",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
@@ -2680,10 +3222,16 @@
    "book": "EH",
    "chapter": "10 Building Trojans",
    "topic": "Writing a Metasploit module",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.12",
+     "section": "The source you can trust"
+    }
+   ],
    "item": "P6-34",
-   "limit": null
+   "limit": "L5",
+   "note": "P6-S64 (2026-12-11): A module is read and its traffic predicted (22.12); no module is written."
   },
   {
    "book": "EH",
@@ -2707,24 +3255,43 @@
    "book": "EH",
    "chapter": "11 Building and Installing Linux Rootkits",
    "topic": "Rootkit detection on Linux (defender side of the chapter)",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "3.6",
+     "section": "Kernel modules and rootkits"
+    }
+   ],
    "item": "P6-11",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
    "chapter": "12 Stealing and Cracking Passwords",
    "topic": "SQL injection, writing an injection tool, sqlmap, NoSQL injection",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "8.5",
      "section": "Injection and parameter binding"
+    },
+    {
+     "lesson": "21.12",
+     "section": "Reading data with UNION and errors"
+    },
+    {
+     "lesson": "21.13",
+     "section": "Automated testing with sqlmap"
+    },
+    {
+     "lesson": "21.13",
+     "section": "Operator injection in a document database"
     }
    ],
    "item": "P6-16",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
@@ -2757,10 +3324,19 @@
     {
      "lesson": "12.2",
      "section": "Guessing, spraying and credential stuffing"
+    },
+    {
+     "lesson": "22.13",
+     "section": "What a hash format decides"
+    },
+    {
+     "lesson": "22.13",
+     "section": "What a wordlist and rules decide"
     }
    ],
    "item": "P6-36",
-   "limit": null
+   "limit": "L7",
+   "note": "P6-S64 (2026-12-11): John and hashcat on the course's own hashes; Hydra and Burp login brute force are not run."
   },
   {
    "book": "EH",
@@ -2793,33 +3369,54 @@
    "book": "EH",
    "chapter": "13 Serious Cross-Site Scripting Exploitation",
    "topic": "Exercise: hunting bugs in a bug bounty program",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.6",
+     "section": "Triage, disputes and disclosure"
+    }
+   ],
    "item": "P6-20",
-   "limit": null
+   "limit": "L12",
+   "note": "P6-S64 (2026-12-11): How a program triages reports is taught; no live program is hunted."
   },
   {
    "book": "EH",
    "chapter": "14 Pivoting and Privilege Escalation",
    "topic": "Dual-homed pivoting, Metasploit pivoting, an attacker proxy",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.15",
+     "section": "Three kinds of forward"
+    },
+    {
+     "lesson": "22.15",
+     "section": "What the bastion shows"
+    }
+   ],
    "item": "P6-39",
-   "limit": null
+   "limit": "L7",
+   "note": "P6-S64 (2026-12-11): SSH forwarding through a bastion and what it leaves; Metasploit pivoting and an attacker proxy are not run."
   },
   {
    "book": "EH",
    "chapter": "14 Pivoting and Privilege Escalation",
    "topic": "Linux password storage and hash extraction",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "3.2",
      "section": "Users, groups and ordinary permissions"
+    },
+    {
+     "lesson": "22.14",
+     "section": "Five weak settings, planted and found"
     }
    ],
    "item": "P6-37",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "EH",
@@ -2833,7 +3430,8 @@
     }
    ],
    "item": "P6-37",
-   "limit": null
+   "limit": "L7",
+   "note": "P6-S64 (2026-12-11): No kernel exploit (Dirty COW): 22.14 audits configuration, and patching is Module 3."
   },
   {
    "book": "EH",
@@ -2848,10 +3446,15 @@
     {
      "lesson": "11.7",
      "section": "Kerberoasting, AS-REP roasting, pass-the-hash and DCSync"
+    },
+    {
+     "lesson": "C.10",
+     "section": "Keeping Tier 0 credentials off workstations, tested logon type by logon type"
     }
    ],
    "item": "P6-50",
-   "limit": null
+   "limit": "L6",
+   "note": "P6-S64 (2026-12-11): Tiering and LAPS stop the reuse; Mimikatz is not run."
   },
   {
    "book": "EH",
@@ -2866,10 +3469,19 @@
     {
      "lesson": "11.1",
      "section": "AD DS, domains and forests"
+    },
+    {
+     "lesson": "C.11",
+     "section": "Reading who controls Tier 0 objects, and removing what doesn't belong"
+    },
+    {
+     "lesson": "C.14",
+     "section": "Who can read a managed password, and who can add themselves"
     }
    ],
    "item": "P6-51",
-   "limit": null
+   "limit": "L6",
+   "note": "P6-S64 (2026-12-11): The directory is read with built-in tools; DNS and AD attacks are not run."
   },
   {
    "book": "EH",
@@ -2883,7 +3495,8 @@
     }
    ],
    "item": "P6-51",
-   "limit": null
+   "limit": "L6",
+   "note": "P6-S64 (2026-12-11): SharpHound and BloodHound collection are out; C.11 reads the same rights with built-in tools."
   },
   {
    "book": "EH",
@@ -2898,10 +3511,19 @@
     {
      "lesson": "C.4",
      "section": "Requesting service tickets as an attacker and the trail on the domain controller"
+    },
+    {
+     "lesson": "C.12",
+     "section": "Who may replicate the directory's secrets, and who may grant that right"
+    },
+    {
+     "lesson": "C.12",
+     "section": "The krbtgt key: two resets, and what a forged ticket leaves in the logs"
     }
    ],
    "item": "P6-48",
-   "limit": null
+   "limit": "L6",
+   "note": "P6-S64 (2026-12-11): DCSync rights and the krbtgt key are defender work; pass the ticket is not run; Kerberoasting is the Atomic pair C.4."
   },
   {
    "book": "EH",
@@ -2916,10 +3538,15 @@
     {
      "lesson": "3.6",
      "section": "Updates and rollback"
+    },
+    {
+     "lesson": "6.7",
+     "section": "How Tor works"
     }
    ],
    "item": "P6-08",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): Tor and Tails are taught from the defender side; a VPS attack environment and its hardening are not."
   },
   {
    "book": "EH",
@@ -2942,10 +3569,15 @@
     {
      "lesson": "9.7",
      "section": "At rest, in transit and agility"
+    },
+    {
+     "lesson": "9.3",
+     "section": "Signatures and key exchange"
     }
    ],
    "item": "P6-30",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): Quantum effects on cryptography are taught; SDR, cellular and air gaps are not."
   },
   {
    "book": "FOC",
@@ -2965,10 +3597,16 @@
    "book": "FOC",
    "chapter": "1 What Is Cybersecurity?",
    "topic": "Parkerian hexad",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "1.1",
+     "section": "Confidentiality, integrity and availability"
+    }
+   ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
@@ -3048,7 +3686,7 @@
    "book": "FOC",
    "chapter": "3 Identification and Authentication",
    "topic": "Identification, verification, falsification",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "10.1",
@@ -3060,7 +3698,8 @@
     }
    ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
@@ -3080,21 +3719,26 @@
    "book": "FOC",
    "chapter": "3 Identification and Authentication",
    "topic": "Mutual authentication",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "9.5",
      "section": "TLS handshakes and forward secrecy"
+    },
+    {
+     "lesson": "9.5",
+     "section": "TLS identity"
     }
    ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
    "chapter": "3 Identification and Authentication",
    "topic": "Biometrics",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "10.2",
@@ -3102,7 +3746,8 @@
     }
    ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
@@ -3122,7 +3767,7 @@
    "book": "FOC",
    "chapter": "4 Authorization and Access Controls",
    "topic": "ACLs and capabilities",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "7.3",
@@ -3131,10 +3776,15 @@
     {
      "lesson": "3.2",
      "section": "Changing permissions safely"
+    },
+    {
+     "lesson": "10.4",
+     "section": "RBAC and ABAC"
     }
    ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
@@ -3158,10 +3808,16 @@
    "book": "FOC",
    "chapter": "4 Authorization and Access Controls",
    "topic": "Multilevel models (Bell-LaPadula, Biba)",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "10.4",
+     "section": "RBAC and ABAC"
+    }
+   ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
@@ -3235,19 +3891,31 @@
    "book": "FOC",
    "chapter": "6 Cryptography",
    "topic": "History: Caesar cipher, machines, Kerckhoffs",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "9.2",
+     "section": "Symmetric and asymmetric systems"
+    }
+   ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
    "chapter": "6 Cryptography",
    "topic": "Keyword ciphers and one-time pads",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "9.2",
+     "section": "Symmetric and asymmetric systems"
+    }
+   ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
@@ -3279,7 +3947,7 @@
    "book": "FOC",
    "chapter": "6 Cryptography",
    "topic": "Data at rest, in motion, in use",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "9.7",
@@ -3287,21 +3955,27 @@
     }
    ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
    "chapter": "6 Cryptography",
    "topic": "Project: encrypting with PGP",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "9.6",
      "section": "Keys and secret stores"
+    },
+    {
+     "lesson": "9.6",
+     "section": "Signed and encrypted email"
     }
    ],
    "item": "P6-10",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
@@ -3365,10 +4039,16 @@
    "book": "FOC",
    "chapter": "7 Security Architecture",
    "topic": "Enterprise architecture frameworks (SABSA, TOGAF)",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "13.1",
+     "section": "Architecture decisions and ownership"
+    }
+   ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
@@ -3423,10 +4103,15 @@
     {
      "lesson": "15.3",
      "section": "Precision and recall"
+    },
+    {
+     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "section": "Honey techniques"
     }
    ],
    "item": "P6-28",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): Honeypots and honeytokens are reference prose; there is no honeytoken project."
   },
   {
    "book": "FOC",
@@ -3472,7 +4157,7 @@
    "book": "FOC",
    "chapter": "9 Operating System Security",
    "topic": "Tools: scanners, vulnerability tools, exploit frameworks; project: Zenmap",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "22.2",
@@ -3481,10 +4166,15 @@
     {
      "lesson": "18.2",
      "section": "Hands-on: Greenbone OpenVAS Community in the lab"
+    },
+    {
+     "lesson": "22.7",
+     "section": "The console, workspaces and the database"
     }
    ],
    "item": "P6-32",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
@@ -3552,7 +4242,7 @@
    "book": "FOC",
    "chapter": "11 Application Security",
    "topic": "Database security, protocol issues, arbitrary code execution, privilege escalation",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "25.2",
@@ -3561,16 +4251,25 @@
     {
      "lesson": "12.6",
      "section": "Privilege escalation and persistence"
+    },
+    {
+     "lesson": "21.10",
+     "section": "Server-side template injection"
+    },
+    {
+     "lesson": "21.11",
+     "section": "Command and code injection to code execution"
     }
    ],
    "item": "P6-15",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
    "chapter": "11 Application Security",
    "topic": "Tools: sniffers, web analysis tools, fuzzers",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "21.2",
@@ -3579,10 +4278,15 @@
     {
      "lesson": "20.3",
      "section": "SAST, DAST and SCA"
+    },
+    {
+     "lesson": "20.8",
+     "section": "Coverage-guided fuzzing with libFuzzer"
     }
    ],
    "item": "P6-58",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
@@ -3650,7 +4354,7 @@
    "book": "FOC",
    "chapter": "13 SecOps, the SOC and Incident Response",
    "topic": "Detecting identity misuse; IAM life cycle",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "10.8",
@@ -3659,10 +4363,19 @@
     {
      "lesson": "15.1",
      "section": "Windows and thresholds"
+    },
+    {
+     "lesson": "14.3",
+     "section": "Identity threat detection"
+    },
+    {
+     "lesson": "10.1",
+     "section": "Enrollment and recovery"
     }
    ],
    "item": "P6-14",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
@@ -3726,7 +4439,7 @@
    "book": "FOC",
    "chapter": "14 Governance, Risk and Compliance",
    "topic": "Modern challenges: cloud, AI, cryptocurrency; project: crypto compliance plan",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "23.1",
@@ -3735,16 +4448,21 @@
     {
      "lesson": "A.6",
      "section": "Dual-use safeguards and verified access"
+    },
+    {
+     "lesson": "27.5",
+     "section": "Privacy and data responsibilities"
     }
    ],
    "item": "P6-30",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
    "chapter": "15 Vulnerability Assessments and Penetration Testing",
    "topic": "Mapping, scanning, pentest process and types, bug bounty, realism, detecting your own attacks",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "18.2",
@@ -3757,10 +4475,15 @@
     {
      "lesson": "15.5",
      "section": "Atomic Red Team in an isolated lab"
+    },
+    {
+     "lesson": "22.6",
+     "section": "Programs, platforms and scope"
     }
    ],
    "item": "P6-20",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
@@ -3788,10 +4511,16 @@
    "book": "FOC",
    "chapter": "16 Social Engineering",
    "topic": "Project: designing your own Shodan",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.2",
+     "section": "Passive recon at scale"
+    }
+   ],
    "item": "P6-40",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "FOC",
@@ -3864,10 +4593,15 @@
     {
      "lesson": "12.2",
      "section": "Guessing, spraying and credential stuffing"
+    },
+    {
+     "lesson": "11.4",
+     "section": "Built-in groups and management servers"
     }
    ],
    "item": "P6-55",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): Exchange is named as a management server; ProxyLogon, ProxyShell and OWA spraying are not taught."
   },
   {
    "book": "ISK",
@@ -3882,7 +4616,7 @@
    "book": "ISK",
    "chapter": "2 Defense Evasion",
    "topic": "Detecting those evasions (defender side)",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "7.5",
@@ -3891,10 +4625,15 @@
     {
      "lesson": "7.6",
      "section": "Application control"
+    },
+    {
+     "lesson": "14.10",
+     "section": "What tampering looks like and how to alert on it"
     }
    ],
    "item": "P6-26",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "ISK",
@@ -3905,19 +4644,30 @@
     {
      "lesson": "11.7",
      "section": "Attack paths with BloodHound and how to break them"
+    },
+    {
+     "lesson": "C.11",
+     "section": "Reading who controls Tier 0 objects, and removing what doesn't belong"
     }
    ],
    "item": "P6-51",
-   "limit": null
+   "limit": "L6",
+   "note": "P6-S64 (2026-12-11): Rights are read with built-in tools; BloodHound is not used."
   },
   {
    "book": "ISK",
    "chapter": "3 Domain Reconnaissance and Discovery",
    "topic": "Microsoft ATA / Defender for Identity",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "14.3",
+     "section": "Identity threat detection"
+    }
+   ],
    "item": "P6-27",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "ISK",
@@ -3928,10 +4678,15 @@
     {
      "lesson": "12.3",
      "section": "Adversary-in-the-middle and local-network abuse"
+    },
+    {
+     "lesson": "C.9",
+     "section": "Name fallback and unsigned SMB, measured without an attack tool"
     }
    ],
    "item": "P6-46",
-   "limit": null
+   "limit": "L6",
+   "note": "P6-S64 (2026-12-11): Name fallback is measured and turned off; Responder and coercion tools are not run."
   },
   {
    "book": "ISK",
@@ -3964,10 +4719,15 @@
     {
      "lesson": "11.4",
      "section": "Service accounts and delegation"
+    },
+    {
+     "lesson": "C.14",
+     "section": "Who can read a managed password, and who can add themselves"
     }
    ],
    "item": "P6-51",
-   "limit": null
+   "limit": "L6",
+   "note": "P6-S64 (2026-12-11): Who can read LAPS and gMSA secrets is found and fixed; no secret is collected."
   },
   {
    "book": "ISK",
@@ -3978,10 +4738,15 @@
     {
      "lesson": "11.7",
      "section": "Kerberoasting, AS-REP roasting, pass-the-hash and DCSync"
+    },
+    {
+     "lesson": "C.12",
+     "section": "Who may replicate the directory's secrets, and who may grant that right"
     }
    ],
    "item": "P6-48",
-   "limit": null
+   "limit": "L6",
+   "note": "P6-S64 (2026-12-11): Replication rights are found and removed; Impacket is not run."
   },
   {
    "book": "ISK",
@@ -3992,10 +4757,19 @@
     {
      "lesson": "11.4",
      "section": "Service accounts and delegation"
+    },
+    {
+     "lesson": "C.15",
+     "section": "Which accounts can act as another user, and who can set that"
+    },
+    {
+     "lesson": "C.15",
+     "section": "What a delegating server holds, and the accounts it must never get"
     }
    ],
    "item": "P6-52",
-   "limit": null
+   "limit": "L6",
+   "note": "P6-S64 (2026-12-11): Delegation settings are planted, found and removed; no ticket is abused."
   },
   {
    "book": "ISK",
@@ -4010,10 +4784,15 @@
     {
      "lesson": "C.7",
      "section": "Moving to a server with a stolen credential and the trail on both machines"
+    },
+    {
+     "lesson": "C.10",
+     "section": "Keeping Tier 0 credentials off workstations, tested logon type by logon type"
     }
    ],
    "item": "P6-50",
-   "limit": null
+   "limit": "L6",
+   "note": "P6-S64 (2026-12-11): Logon types and tiering are tested; pass-the-hash and ticket tools are not run."
   },
   {
    "book": "ISK",
@@ -4024,16 +4803,25 @@
     {
      "lesson": "11.3",
      "section": "NTLM and legacy dependence"
+    },
+    {
+     "lesson": "C.9",
+     "section": "Name fallback and unsigned SMB, measured without an attack tool"
+    },
+    {
+     "lesson": "C.9",
+     "section": "Turning fallback off and requiring signing, tested before it is applied"
     }
    ],
    "item": "P6-46",
-   "limit": null
+   "limit": "L6",
+   "note": "P6-S64 (2026-12-11): Relay is explained and stopped by signing; ntlmrelayx is not run."
   },
   {
    "book": "ISK",
    "chapter": "5 Lateral Movement in Domain and Across Forests",
    "topic": "Moving into other forests",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "11.5",
@@ -4041,7 +4829,8 @@
     }
    ],
    "item": "P6-55",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "ISK",
@@ -4056,16 +4845,25 @@
     {
      "lesson": "11.2",
      "section": "GPO scope and effective policy"
+    },
+    {
+     "lesson": "C.11",
+     "section": "Reading who controls Tier 0 objects, and removing what doesn't belong"
+    },
+    {
+     "lesson": "C.14",
+     "section": "Who can change the policy Tier 0 runs, and who can link it"
     }
    ],
    "item": "P6-51",
-   "limit": null
+   "limit": "L6",
+   "note": "P6-S64 (2026-12-11): ACL and GPO rights are found and removed; the abuse is not run."
   },
   {
    "book": "ISK",
    "chapter": "6 Domain Privilege Escalation",
    "topic": "Special built-in groups; child to parent domain",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "11.4",
@@ -4074,10 +4872,15 @@
     {
      "lesson": "11.5",
      "section": "Directory trusts and replication"
+    },
+    {
+     "lesson": "11.4",
+     "section": "Built-in groups and management servers"
     }
    ],
    "item": "P6-55",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "ISK",
@@ -4088,19 +4891,38 @@
     {
      "lesson": "11.7",
      "section": "Kerberoasting, AS-REP roasting, pass-the-hash and DCSync"
+    },
+    {
+     "lesson": "C.12",
+     "section": "The krbtgt key: two resets, and what a forged ticket leaves in the logs"
     }
    ],
    "item": "P6-49",
-   "limit": null
+   "limit": "L6",
+   "note": "P6-S64 (2026-12-11): A forged ticket's traces and the krbtgt reset are taught; silver and diamond tickets are not."
   },
   {
    "book": "ISK",
    "chapter": "7 Persistence on Domain Level",
    "topic": "Manipulated ACLs and objects (AdminSDHolder); DC persistence: Skeleton Key, malicious SSP, registry backdoor, DSRM",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "C.16",
+     "section": "Who can log on to a domain controller as its DSRM administrator"
+    },
+    {
+     "lesson": "C.16",
+     "section": "What the LSA loads on a domain controller, and keeping it signed"
+    },
+    {
+     "lesson": "C.11",
+     "section": "Inheritance, AdminSDHolder and defaults the first sweep missed"
+    }
+   ],
    "item": "P6-53",
-   "limit": null
+   "limit": "L6",
+   "note": "P6-S64 (2026-12-11): AdminSDHolder, DSRM and LSA packages detection-first; Skeleton Key is explained, nothing is planted as an attacker."
   },
   {
    "book": "ISK",
@@ -4129,10 +4951,19 @@
     {
      "lesson": "11.5",
      "section": "AD CS and certificates"
+    },
+    {
+     "lesson": "C.13",
+     "section": "Templates that let the requester name the account, read from both seats"
+    },
+    {
+     "lesson": "C.13",
+     "section": "Fixing the template, and the certificates it already issued"
     }
    ],
    "item": "P6-47",
-   "limit": null
+   "limit": "L6",
+   "note": "P6-S64 (2026-12-11): ESC1 is found from both seats and fixed; Certipy is not run; certificate theft and persistence are not taught."
   },
   {
    "book": "ISK",
@@ -4141,16 +4972,23 @@
    "coverage": "none",
    "taught_in": [],
    "item": "P6-54",
-   "limit": null
+   "limit": "L8",
+   "note": "P6-S64 (2026-12-11): Not built (P6-54)."
   },
   {
    "book": "ISK",
    "chapter": "10 Taking over WSUS and SCCM",
    "topic": "IT management software as an attack path",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "11.4",
+     "section": "Built-in groups and management servers"
+    }
+   ],
    "item": "P6-55",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
@@ -4216,7 +5054,7 @@
    "book": "LBH",
    "chapter": "2 Text Manipulation",
    "topic": "head, tail, nl, grep, sed find-and-replace, more and less",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "3.1",
@@ -4225,10 +5063,15 @@
     {
      "lesson": "3.1",
      "section": "Pipes, quoting and exit status"
+    },
+    {
+     "lesson": "3.7",
+     "section": "Text tools and the shell environment"
     }
    ],
    "item": "P6-07",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
@@ -4252,16 +5095,22 @@
    "book": "LBH",
    "chapter": "3 Analyzing and Managing Networks",
    "topic": "iwconfig and wireless devices",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "3.8",
+     "section": "Network settings from the shell"
+    }
+   ],
    "item": "P6-07",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
    "chapter": "3 Analyzing and Managing Networks",
    "topic": "Changing IP, mask, broadcast; spoofing a MAC; DHCP renewal",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "4.3",
@@ -4270,10 +5119,15 @@
     {
      "lesson": "5.2",
      "section": "DHCP leases"
+    },
+    {
+     "lesson": "3.8",
+     "section": "Network settings from the shell"
     }
    ],
    "item": "P6-07",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
@@ -4311,15 +5165,20 @@
    "book": "LBH",
    "chapter": "4 Adding and Removing Software",
    "topic": "GUI installer; installing software with git",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "8.7",
      "section": "Repositories and commits"
+    },
+    {
+     "lesson": "3.7",
+     "section": "Archives, compression and installing from git"
     }
    ],
    "item": "P6-07",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
@@ -4343,7 +5202,7 @@
    "book": "LBH",
    "chapter": "5 Controlling File and Directory Permissions",
    "topic": "SUID, SGID, sticky bit and privilege escalation",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "3.2",
@@ -4352,10 +5211,15 @@
     {
      "lesson": "12.6",
      "section": "Privilege escalation and persistence"
+    },
+    {
+     "lesson": "22.14",
+     "section": "Five weak settings, planted and found"
     }
    ],
    "item": "P6-37",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
@@ -4375,24 +5239,35 @@
    "book": "LBH",
    "chapter": "6 Process Management",
    "topic": "Scheduling processes (at)",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "3.7",
+     "section": "Scheduling jobs with cron and at"
+    }
+   ],
    "item": "P6-07",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
    "chapter": "7 Managing User Environment Variables",
    "topic": "Viewing and changing variables, PATH, PS1, user-defined variables, making changes permanent",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "2.4",
      "section": "PATH, environment and dependencies"
+    },
+    {
+     "lesson": "3.7",
+     "section": "Text tools and the shell environment"
     }
    ],
    "item": "P6-07",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
@@ -4416,7 +5291,7 @@
    "book": "LBH",
    "chapter": "9 Compressing and Archiving",
    "topic": "tar, gzip, bzip2, compress",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "20.6",
@@ -4425,10 +5300,15 @@
     {
      "lesson": "C.5",
      "section": "Staging data and sending it out as an attacker and the trail it leaves"
+    },
+    {
+     "lesson": "3.7",
+     "section": "Archives, compression and installing from git"
     }
    ],
    "item": "P6-07",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
@@ -4448,29 +5328,39 @@
    "book": "LBH",
    "chapter": "10 Filesystem and Storage Device Management",
    "topic": "/dev, partitions, block and character devices",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "2.5",
      "section": "Partitions, filesystems and mounts"
+    },
+    {
+     "lesson": "3.8",
+     "section": "Devices, storage and the kernel"
     }
    ],
    "item": "P6-07",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
    "chapter": "10 Filesystem and Storage Device Management",
    "topic": "lsblk, lsusb, mount, umount, df, fsck",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "2.5",
      "section": "Partitions, filesystems and mounts"
+    },
+    {
+     "lesson": "3.8",
+     "section": "Devices, storage and the kernel"
     }
    ],
    "item": "P6-07",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
@@ -4494,10 +5384,20 @@
    "book": "LBH",
    "chapter": "11 The Logging System",
    "topic": "Covering tracks with journalctl; disabling logging (taught as detection)",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "3.5",
+     "section": "Linux logs and the journal"
+    },
+    {
+     "lesson": "7.5",
+     "section": "Key security event IDs"
+    }
+   ],
    "item": "P6-09",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
@@ -4517,15 +5417,20 @@
    "book": "LBH",
    "chapter": "12 Using and Abusing Services",
    "topic": "Apache web server: serve a page",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "21.9",
      "section": "Errors, headers and logs"
+    },
+    {
+     "lesson": "3.8",
+     "section": "Serving a page with Apache and querying MariaDB"
     }
    ],
    "item": "P6-07",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
@@ -4545,7 +5450,7 @@
    "book": "LBH",
    "chapter": "12 Using and Abusing Services",
    "topic": "MySQL/MariaDB: start, query, passwords, remote database access",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "25.2",
@@ -4554,19 +5459,34 @@
     {
      "lesson": "8.3",
      "section": "Regex and SQL"
+    },
+    {
+     "lesson": "3.8",
+     "section": "Serving a page with Apache and querying MariaDB"
     }
    ],
    "item": "P6-07",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
    "chapter": "13 Becoming Secure and Anonymous",
    "topic": "How the internet gives you away; Tor; proxies and proxychains",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "6.7",
+     "section": "How Tor works"
+    },
+    {
+     "lesson": "6.7",
+     "section": "SOCKS proxies and proxychains"
+    }
+   ],
    "item": "P6-08",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
@@ -4586,10 +5506,16 @@
    "book": "LBH",
    "chapter": "13 Becoming Secure and Anonymous",
    "topic": "Encrypted email",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "9.6",
+     "section": "Signed and encrypted email"
+    }
+   ],
    "item": "P6-10",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
@@ -4603,7 +5529,8 @@
     }
    ],
    "item": "P6-42",
-   "limit": null
+   "limit": "L9",
+   "note": "P6-S64 (2026-12-11): Waits for an adapter (P6-42)."
   },
   {
    "book": "LBH",
@@ -4612,7 +5539,8 @@
    "coverage": "none",
    "taught_in": [],
    "item": "P6-42",
-   "limit": null
+   "limit": "L9",
+   "note": "P6-S64 (2026-12-11): Waits for an adapter (P6-42)."
   },
   {
    "book": "LBH",
@@ -4621,13 +5549,14 @@
    "coverage": "none",
    "taught_in": [],
    "item": "P6-42",
-   "limit": null
+   "limit": "L9",
+   "note": "P6-S64 (2026-12-11): Waits for an adapter (P6-42)."
   },
   {
    "book": "LBH",
    "chapter": "15 Managing the Linux Kernel and LKMs",
    "topic": "Kernel version, sysctl tuning",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "2.4",
@@ -4636,25 +5565,36 @@
     {
      "lesson": "4.5",
      "section": "Routing and asymmetric paths"
+    },
+    {
+     "lesson": "3.8",
+     "section": "Devices, storage and the kernel"
     }
    ],
    "item": "P6-07",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
    "chapter": "15 Managing the Linux Kernel and LKMs",
    "topic": "Kernel modules: lsmod, modinfo, modprobe, insmod, rmmod",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "3.8",
+     "section": "Devices, storage and the kernel"
+    }
+   ],
    "item": "P6-07",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
    "chapter": "16 Automating Tasks with Job Scheduling",
    "topic": "crontab, cron shortcuts, scheduled backups",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "3.4",
@@ -4663,10 +5603,15 @@
     {
      "lesson": "19.3",
      "section": "Hypothesis-driven hunting"
+    },
+    {
+     "lesson": "3.7",
+     "section": "Scheduling jobs with cron and at"
     }
    ],
    "item": "P6-07",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
@@ -4677,10 +5622,15 @@
     {
      "lesson": "3.4",
      "section": "Services, timers and the journal"
+    },
+    {
+     "lesson": "3.7",
+     "section": "Scheduling jobs with cron and at"
     }
    ],
    "item": "P6-07",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): SysV rc scripts and runlevels are not taught."
   },
   {
    "book": "LBH",
@@ -4708,24 +5658,35 @@
    "book": "LBH",
    "chapter": "17 Python Scripting Basics for Hackers",
    "topic": "TCP client and TCP listener in Python",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.18",
+     "section": "Sockets from Python"
+    }
+   ],
    "item": "P6-56",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
    "chapter": "17 Python Scripting Basics for Hackers",
    "topic": "Exceptions and a password cracker",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "9.3",
      "section": "Password cracking: why fast hashes fall to offline attacks"
+    },
+    {
+     "lesson": "22.13",
+     "section": "What a wordlist and rules decide"
     }
    ],
    "item": "P6-36",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "LBH",
@@ -4784,25 +5745,40 @@
     {
      "lesson": "18.2",
      "section": "Credentialed and uncredentialed scans"
+    },
+    {
+     "lesson": "22.7",
+     "section": "The console, workspaces and the database"
     }
    ],
    "item": "P6-32",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): PTES phases and overt versus covert tests are not named (22.1 teaches rules of engagement)."
   },
   {
    "book": "MSF",
    "chapter": "1 The Absolute Basics of Penetration Testing",
    "topic": "Installing Kali, Metasploit and Metasploitable",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "page": "05_Reference_Library/Lab_Setup/63_metasploitable.md",
+     "section": "Set it up"
+    },
+    {
+     "page": "05_Reference_Library/Lab_Setup/63_metasploitable.md",
+     "section": "Metasploit's database on Kali"
+    }
+   ],
    "item": "P6-31",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "MSF",
    "chapter": "2 Metasploit Fundamentals",
    "topic": "Terminology: exploit, payload, shellcode, module, listener",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "22.4",
@@ -4811,19 +5787,30 @@
     {
      "lesson": "22.4",
      "section": "Metasploit in an isolated lab"
+    },
+    {
+     "lesson": "22.7",
+     "section": "Choosing, checking and running a module"
     }
    ],
    "item": "P6-32",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "MSF",
    "chapter": "2 Metasploit Fundamentals",
    "topic": "MSFconsole and resource scripts",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.7",
+     "section": "The console, workspaces and the database"
+    }
+   ],
    "item": "P6-32",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "MSF",
@@ -4834,25 +5821,36 @@
     {
      "lesson": "12.5",
      "section": "Malware types"
+    },
+    {
+     "lesson": "22.21",
+     "section": "C2 at the design level, and how defenders find it"
     }
    ],
    "item": "P6-59",
-   "limit": null
+   "limit": "L13",
+   "note": "P6-S64 (2026-12-11): Cobalt Strike is discussed at the design level and how defenders find it; Armitage is not taught."
   },
   {
    "book": "MSF",
    "chapter": "2 Metasploit Fundamentals",
    "topic": "MSFvenom and NASM shell; Metasploit Pro",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.7",
+     "section": "Choosing, checking and running a module"
+    }
+   ],
    "item": "P6-32",
-   "limit": null
+   "limit": "L5",
+   "note": "P6-S64 (2026-12-11): msfvenom is only named; NASM shell and Metasploit Pro are not taught."
   },
   {
    "book": "MSF",
    "chapter": "3 Intelligence Gathering",
    "topic": "Passive: whois, Netcraft, DNS analysis",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "22.2",
@@ -4861,24 +5859,34 @@
     {
      "lesson": "5.1",
      "section": "DNS resolution and records"
+    },
+    {
+     "lesson": "19.2",
+     "section": "OSINT and sharing"
     }
    ],
    "item": "P6-40",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "MSF",
    "chapter": "3 Intelligence Gathering",
    "topic": "Active: Nmap and Metasploit port scanning",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "22.2",
      "section": "Nmap: host discovery, port and service scans"
+    },
+    {
+     "lesson": "22.7",
+     "section": "The console, workspaces and the database"
     }
    ],
    "item": "P6-32",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "MSF",
@@ -4893,10 +5901,15 @@
     {
      "lesson": "5.7",
      "section": "Default ports and identification"
+    },
+    {
+     "lesson": "22.7",
+     "section": "The console, workspaces and the database"
     }
    ],
    "item": "P6-32",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): The scans 22.7 runs against NSLAB-MS2 are taught; MSSQL, S3 and SNMP scanners and a custom scanner are not."
   },
   {
    "book": "MSF",
@@ -4914,34 +5927,53 @@
     }
    ],
    "item": "P6-32",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): Nessus and Nexpose scans and their import into Metasploit are not taught."
   },
   {
    "book": "MSF",
    "chapter": "4 Vulnerability Analysis",
    "topic": "Specialty scanners: validating SMB logins, scanners for recent exploits",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.7",
+     "section": "The console, workspaces and the database"
+    }
+   ],
    "item": "P6-32",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): SMB login validation and specialty scanners are not taught."
   },
   {
    "book": "MSF",
    "chapter": "5 The Joy of Exploitation",
    "topic": "searchsploit, info, show payloads and targets, set/setg, save, exploit",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.7",
+     "section": "Choosing, checking and running a module"
+    }
+   ],
    "item": "P6-32",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "MSF",
    "chapter": "5 The Joy of Exploitation",
    "topic": "Exploiting a Windows and an Ubuntu machine",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.7",
+     "section": "Choosing, checking and running a module"
+    }
+   ],
    "item": "P6-32",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): Only the Linux target (Metasploitable 2) is exploited; no Windows exploit is run."
   },
   {
    "book": "MSF",
@@ -4950,16 +5982,23 @@
    "coverage": "none",
    "taught_in": [],
    "item": "P6-33",
-   "limit": null
+   "limit": "L5",
+   "note": "P6-S64 (2026-12-11): MySQL brute force and UDF upload are out by the December 6 decision."
   },
   {
    "book": "MSF",
    "chapter": "6 Meterpreter",
    "topic": "Basic commands: screenshots, platform information, keystroke capture",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.8",
+     "section": "Working in a session"
+    }
+   ],
    "item": "P6-33",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): Platform information is taught; screenshots and keystroke capture were tried and are not supported by the Linux Meterpreter."
   },
   {
    "book": "MSF",
@@ -4970,10 +6009,15 @@
     {
      "lesson": "C.3",
      "section": "Dumping LSASS memory as an attacker and what refuses it"
+    },
+    {
+     "lesson": "22.8",
+     "section": "Post modules, loot and credentials"
     }
    ],
    "item": "P6-33",
-   "limit": null
+   "limit": "L6",
+   "note": "P6-S64 (2026-12-11): Hash extraction is taught in 22.8; pass the hash is out (no pass-the-hash tool)."
   },
   {
    "book": "MSF",
@@ -4988,19 +6032,38 @@
     {
      "lesson": "11.7",
      "section": "Kerberoasting, AS-REP roasting, pass-the-hash and DCSync"
+    },
+    {
+     "lesson": "22.8",
+     "section": "Working in a session"
+    },
+    {
+     "lesson": "C.12",
+     "section": "Who may replicate the directory's secrets, and who may grant that right"
+    },
+    {
+     "lesson": "C.12",
+     "section": "The krbtgt key: two resets, and what a forged ticket leaves in the logs"
     }
    ],
    "item": "P6-33",
-   "limit": null
+   "limit": "L6",
+   "note": "P6-S64 (2026-12-11): Token commands are tried in 22.8; DCSync and Golden Ticket are taught as defender work in C.12."
   },
   {
    "book": "MSF",
    "chapter": "6 Meterpreter",
    "topic": "RDP enabling, traffic viewing, scraping, persistence, Railgun, pivoting",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.10",
+     "section": "Where a system starts things"
+    }
+   ],
    "item": "P6-33",
-   "limit": null
+   "limit": "L5",
+   "note": "P6-S64 (2026-12-11): Persistence is found and removed by hand (22.10); no persistence module is run; RDP enabling, scraping and Railgun are not taught; pivoting is 22.15 in a defender shape."
   },
   {
    "book": "MSF",
@@ -5055,25 +6118,42 @@
     }
    ],
    "item": "P6-42",
-   "limit": null
+   "limit": "L9",
+   "note": "P6-S64 (2026-12-11): Waits for an adapter (P6-42)."
   },
   {
    "book": "MSF",
    "chapter": "11 Auxiliary Modules",
    "topic": "Exploring and searching auxiliary modules",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.7",
+     "section": "The console, workspaces and the database"
+    },
+    {
+     "lesson": "22.7",
+     "section": "Choosing, checking and running a module"
+    }
+   ],
    "item": "P6-32",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "MSF",
    "chapter": "11 Auxiliary Modules",
    "topic": "Creating, running and debugging an auxiliary module",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.12",
+     "section": "The source you can trust"
+    }
+   ],
    "item": "P6-34",
-   "limit": null
+   "limit": "L5",
+   "note": "P6-S64 (2026-12-11): An auxiliary module is read, not created or debugged."
   },
   {
    "book": "MSF",
@@ -5091,7 +6171,8 @@
     }
    ],
    "item": "P6-45",
-   "limit": null
+   "limit": "L8",
+   "note": "P6-S64 (2026-12-11): Not built (P6-45)."
   },
   {
    "book": "MSF",
@@ -5109,7 +6190,8 @@
    "coverage": "none",
    "taught_in": [],
    "item": "P6-54",
-   "limit": null
+   "limit": "L8",
+   "note": "P6-S64 (2026-12-11): Not built (P6-54)."
   },
   {
    "book": "MSF",
@@ -5133,10 +6215,19 @@
     {
      "lesson": "22.5",
      "section": "Reporting and disclosure"
+    },
+    {
+     "lesson": "22.11",
+     "section": "The plan on paper"
+    },
+    {
+     "lesson": "22.11",
+     "section": "The report and the cleanup record"
     }
    ],
    "item": "P6-33",
-   "limit": null
+   "limit": "L5",
+   "note": "P6-S64 (2026-12-11): The end-to-end test is paperwork from the 22.7 to 22.9 results (22.11); no scripted attack chain."
   },
   {
    "book": "MSF",
@@ -5180,7 +6271,8 @@
     }
    ],
    "item": "P6-41",
-   "limit": null
+   "limit": "L8",
+   "note": "P6-S64 (2026-12-11): Not built (P6-41)."
   },
   {
    "book": "MSF",
@@ -5191,25 +6283,40 @@
     {
      "lesson": "1.7",
      "section": "Setting up the lab safely"
+    },
+    {
+     "page": "05_Reference_Library/Lab_Setup/63_metasploitable.md",
+     "section": "Set it up"
     }
    ],
    "item": "P6-31",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): ARM builds and Kali metapackages are not covered."
   },
   {
    "book": "MSF",
    "chapter": "Appendix B Cheat Sheet",
    "topic": "MSFconsole, Meterpreter, MSFvenom, post exploitation",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "section": "Metasploit cheat sheet (what the course runs)"
+    },
+    {
+     "lesson": "22.8",
+     "section": "Post modules, loot and credentials"
+    }
+   ],
    "item": "P6-29",
-   "limit": null
+   "limit": "L5",
+   "note": "P6-S64 (2026-12-11): The console, Meterpreter and post modules as the course runs them; msfvenom is only named (22.7 builds no payload file)."
   },
   {
    "book": "PCC",
    "chapter": "1 Getting Started",
    "topic": "Install Python, VS Code, run programs from an editor and a terminal",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "8.1",
@@ -5218,10 +6325,15 @@
     {
      "lesson": "8.6",
      "section": "Dependencies, secrets and interfaces"
+    },
+    {
+     "lesson": "8.9",
+     "section": "Packages, virtual environments and pytest"
     }
    ],
    "item": "P6-05",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PCC",
@@ -5267,7 +6379,8 @@
     }
    ],
    "item": "P6-05",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): Comprehensions, slices, tuples and PEP 8 are not taught as such."
   },
   {
    "book": "PCC",
@@ -5301,66 +6414,96 @@
    "book": "PCC",
    "chapter": "7 User Input and while Loops",
    "topic": "input(), int(), modulo, while, flags, break, continue, infinite loops, lists and dicts in loops",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "8.1",
      "section": "Types and control flow"
+    },
+    {
+     "lesson": "8.9",
+     "section": "Functions, classes and errors in depth"
     }
    ],
    "item": "P6-05",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PCC",
    "chapter": "8 Functions",
    "topic": "Defining, arguments and parameters, positional and keyword, defaults, return values, passing lists, *args and **kwargs",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "8.1",
      "section": "Modules, classes and files"
+    },
+    {
+     "lesson": "8.9",
+     "section": "Functions, classes and errors in depth"
     }
    ],
    "item": "P6-05",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PCC",
    "chapter": "8 Functions",
    "topic": "Storing functions in modules, import forms, aliases, styling",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "8.1",
      "section": "Modules, classes and files"
+    },
+    {
+     "lesson": "8.9",
+     "section": "Functions, classes and errors in depth"
+    },
+    {
+     "lesson": "8.9",
+     "section": "Packages, virtual environments and pytest"
     }
    ],
    "item": "P6-05",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PCC",
    "chapter": "9 Classes",
    "topic": "Creating classes, __init__, attributes, methods",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "8.1",
      "section": "Modules, classes and files"
+    },
+    {
+     "lesson": "8.9",
+     "section": "Functions, classes and errors in depth"
     }
    ],
    "item": "P6-05",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PCC",
    "chapter": "9 Classes",
    "topic": "Inheritance, overriding, instances as attributes, importing classes, standard library",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "8.9",
+     "section": "Functions, classes and errors in depth"
+    }
+   ],
    "item": "P6-05",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PCC",
@@ -5384,7 +6527,7 @@
    "book": "PCC",
    "chapter": "10 Files and Exceptions",
    "topic": "Exceptions: try-except-else, FileNotFoundError, failing silently, which errors to report",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "8.3",
@@ -5393,10 +6536,15 @@
     {
      "lesson": "8.6",
      "section": "Testing and debugging"
+    },
+    {
+     "lesson": "8.9",
+     "section": "Functions, classes and errors in depth"
     }
    ],
    "item": "P6-05",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PCC",
@@ -5416,15 +6564,20 @@
    "book": "PCC",
    "chapter": "11 Testing Your Code",
    "topic": "pip and pytest; testing functions and classes; assertions; fixtures",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "8.6",
      "section": "Testing and debugging"
+    },
+    {
+     "lesson": "8.9",
+     "section": "Packages, virtual environments and pytest"
     }
    ],
    "item": "P6-05",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PCC",
@@ -5439,10 +6592,16 @@
    "book": "PCC",
    "chapter": "15 Generating Data",
    "topic": "Matplotlib line and scatter plots, random walks, Plotly dice",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "8.10",
+     "section": "Charts from log data"
+    }
+   ],
    "item": "P6-06",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): Line and bar charts from logs are taught; scatter plots, random walks and Plotly are not."
   },
   {
    "book": "PCC",
@@ -5453,16 +6612,21 @@
     {
      "lesson": "8.3",
      "section": "Structured formats"
+    },
+    {
+     "lesson": "8.10",
+     "section": "From CSV, JSON and an API to a chart"
     }
    ],
    "item": "P6-06",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): GeoJSON world maps are not taught."
   },
   {
    "book": "PCC",
    "chapter": "17 Working with APIs",
    "topic": "API calls with requests, summarizing and visualizing results",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "8.4",
@@ -5471,19 +6635,38 @@
     {
      "lesson": "8.4",
      "section": "Retries and rate limits"
+    },
+    {
+     "lesson": "8.10",
+     "section": "From CSV, JSON and an API to a chart"
     }
    ],
    "item": "P6-06",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PCC",
    "chapter": "18-20 Learning Log (Django project)",
    "topic": "Django project, apps, pages, user data entry, accounts, ownership, styling, deployment",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "8.11",
+     "section": "Projects, apps, models and migrations"
+    },
+    {
+     "lesson": "8.11",
+     "section": "Views, templates and accounts"
+    },
+    {
+     "lesson": "8.11",
+     "section": "Per-user data, tested"
+    }
+   ],
    "item": "P6-06",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
@@ -5529,7 +6712,7 @@
    "book": "PMA",
    "chapter": "2 Malware Analysis in Virtual Machines",
    "topic": "VM structure, building and using an analysis machine, VM risks, record/replay",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "26.1",
@@ -5538,33 +6721,53 @@
     {
      "lesson": "1.7",
      "section": "Hypervisors, virtual machines and containers"
+    },
+    {
+     "lesson": "26.8",
+     "section": "Building a Windows sandbox"
     }
    ],
    "item": "P6-23",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
    "chapter": "3 Basic Dynamic Analysis",
    "topic": "Sandboxes and running malware",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "26.1",
      "section": "Static and dynamic analysis"
+    },
+    {
+     "lesson": "26.8",
+     "section": "Building a Windows sandbox"
     }
    ],
    "item": "P6-23",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
    "chapter": "3 Basic Dynamic Analysis",
    "topic": "Process Monitor, Process Explorer, Regshot, faked networks, INetSim, Wireshark",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "26.8",
+     "section": "Watching processes, files and the registry"
+    },
+    {
+     "lesson": "26.8",
+     "section": "Faking the network"
+    }
+   ],
    "item": "P6-23",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
@@ -5592,29 +6795,39 @@
    "book": "PMA",
    "chapter": "5 IDA Pro",
    "topic": "Loading, interface, cross-references, functions, graphs, enhancing disassembly, plug-ins (taught with Ghidra)",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "26.6",
      "section": "Debuggers and decompilers"
+    },
+    {
+     "lesson": "26.10",
+     "section": "C constructs in compiled code"
     }
    ],
    "item": "P6-24",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
    "chapter": "6 Recognizing C Code Constructs in Assembly",
    "topic": "Variables, arithmetic, if, loops, calling conventions, switch, arrays, structs, linked lists",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "26.4",
      "section": "Calling conventions and memory"
+    },
+    {
+     "lesson": "26.10",
+     "section": "C constructs in compiled code"
     }
    ],
    "item": "P6-24",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
@@ -5642,33 +6855,50 @@
    "book": "PMA",
    "chapter": "8 Debugging",
    "topic": "Source vs assembly debuggers, kernel vs user, breakpoints, exceptions, modifying execution",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "26.6",
      "section": "Debuggers and decompilers"
+    },
+    {
+     "lesson": "26.9",
+     "section": "Breakpoints and stepping in x64dbg"
     }
    ],
    "item": "P6-23",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
    "chapter": "9 OllyDbg",
    "topic": "Debugger interface, memory map, threads, stepping, breakpoints, tracing, patching, shellcode, scripting (taught with x64dbg)",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "26.9",
+     "section": "Breakpoints and stepping in x64dbg"
+    }
+   ],
    "item": "P6-23",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
    "chapter": "10 Kernel Debugging with WinDbg",
    "topic": "Drivers, kernel debugging setup, symbols, rootkits, loading drivers",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "26.11",
+     "section": "Kernel debugging and rootkits"
+    }
+   ],
    "item": "P6-24",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
@@ -5692,21 +6922,26 @@
    "book": "PMA",
    "chapter": "12 Covert Malware Launching",
    "topic": "Launchers, process injection, replacement, hook injection, Detours, APC injection",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "26.3",
      "section": "Persistence, injection and command channels"
+    },
+    {
+     "lesson": "26.11",
+     "section": "Injection internals"
     }
    ],
    "item": "P6-24",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
    "chapter": "13 Data Encoding",
    "topic": "Simple ciphers, common crypto, custom encoding, decoding",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "9.1",
@@ -5715,16 +6950,21 @@
     {
      "lesson": "26.7",
      "section": "Reading an analysis report"
+    },
+    {
+     "lesson": "26.10",
+     "section": "Decoding XOR and RC4"
     }
    ],
    "item": "P6-24",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
    "chapter": "14 Malware-Focused Network Signatures",
    "topic": "Network countermeasures, safe online investigation, content signatures, attacker perspective",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "6.6",
@@ -5733,80 +6973,123 @@
     {
      "lesson": "26.7",
      "section": "Rules from a report"
+    },
+    {
+     "lesson": "26.12",
+     "section": "What findings give a sensor"
+    },
+    {
+     "lesson": "26.12",
+     "section": "From indicator rules to content rules"
     }
    ],
    "item": "P6-25",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
    "chapter": "15 Anti-Disassembly",
    "topic": "Defeating disassembly algorithms, flow obscuring, stack-frame thwarting",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "26.11",
+     "section": "Anti-disassembly and anti-VM checks"
+    }
+   ],
    "item": "P6-24",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
    "chapter": "16 Anti-Debugging",
    "topic": "Debugger detection and interference",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "26.6",
      "section": "Packing and anti-analysis"
+    },
+    {
+     "lesson": "26.9",
+     "section": "Seeing and bypassing anti-debugging checks"
     }
    ],
    "item": "P6-24",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
    "chapter": "17 Anti-Virtual Machine Techniques",
    "topic": "VM artifacts, vulnerable instructions, settings, escape",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "26.11",
+     "section": "Anti-disassembly and anti-VM checks"
+    }
+   ],
    "item": "P6-24",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
    "chapter": "18 Packers and Unpacking",
    "topic": "Packer anatomy, identifying, automated and manual unpacking, common packers, packed DLLs",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "26.6",
      "section": "Packing and anti-analysis"
+    },
+    {
+     "lesson": "26.9",
+     "section": "Unpacking UPX by hand"
     }
    ],
    "item": "P6-23",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
    "chapter": "19 Shellcode Analysis",
    "topic": "Loading shellcode, PIC, symbol resolution, encodings, NOP sleds, finding shellcode",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "26.11",
+     "section": "Shellcode analysis"
+    }
+   ],
    "item": "P6-24",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
    "chapter": "20 C++ Analysis",
    "topic": "OOP, virtual functions, object lifetime",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "26.10",
+     "section": "C++ objects and virtual functions"
+    }
+   ],
    "item": "P6-24",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PMA",
    "chapter": "21 64-Bit Malware",
    "topic": "x64 differences, WOW64, 64-bit hints",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "26.2",
@@ -5815,10 +7098,15 @@
     {
      "lesson": "26.4",
      "section": "Calling conventions and memory"
+    },
+    {
+     "lesson": "26.10",
+     "section": "32-bit code and WOW64"
     }
    ],
    "item": "P6-24",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
@@ -5865,10 +7153,15 @@
     {
      "lesson": "4.3",
      "section": "Switching and VLANs"
+    },
+    {
+     "lesson": "4.7",
+     "section": "Decrypting, cutting and combining captures"
     }
    ],
    "item": "P6-01",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): Hubs, promiscuous mode and sniffer placement are not taught; mirror ports and taps are only mentioned."
   },
   {
    "book": "PPA",
@@ -5883,143 +7176,219 @@
     {
      "lesson": "12.3",
      "section": "Adversary-in-the-middle and local-network abuse"
+    },
+    {
+     "lesson": "22.17",
+     "section": "Reading the neighbor table"
     }
    ],
    "item": "P6-35",
-   "limit": null
+   "limit": "L7",
+   "note": "P6-S64 (2026-12-11): ARP poisoning is seen and fixed; nothing is poisoned to sniff."
   },
   {
    "book": "PPA",
    "chapter": "3 Introduction to Wireshark",
    "topic": "Install, main window, preferences, coloring, configuration files and profiles",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "4.6",
      "section": "Capturing packets with tcpdump and Wireshark"
+    },
+    {
+     "lesson": "4.7",
+     "section": "Shaping the view: time, names, decoding and profiles"
     }
    ],
    "item": "P6-01",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "4 Working with Captured Packets",
    "topic": "Saving, exporting, merging captures; finding, marking, printing packets",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "4.6",
      "section": "Capturing packets with tcpdump and Wireshark"
+    },
+    {
+     "lesson": "4.7",
+     "section": "Decrypting, cutting and combining captures"
+    },
+    {
+     "lesson": "4.7",
+     "section": "Shaping the view: time, names, decoding and profiles"
     }
    ],
    "item": "P6-01",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "4 Working with Captured Packets",
    "topic": "Time display formats, references, time shifting",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "4.7",
+     "section": "Shaping the view: time, names, decoding and profiles"
+    }
+   ],
    "item": "P6-01",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "4 Working with Captured Packets",
    "topic": "Capture options (input, output, ring buffers)",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "4.6",
      "section": "Capturing packets with tcpdump and Wireshark"
+    },
+    {
+     "lesson": "4.7",
+     "section": "Decrypting, cutting and combining captures"
     }
    ],
    "item": "P6-01",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "4 Working with Captured Packets",
    "topic": "Capture filters and display filters; saved and toolbar filters",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "4.6",
      "section": "Capturing packets with tcpdump and Wireshark"
+    },
+    {
+     "lesson": "4.7",
+     "section": "Shaping the view: time, names, decoding and profiles"
     }
    ],
    "item": "P6-01",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "5 Advanced Wireshark Features",
    "topic": "Endpoints, conversations, top talkers",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "4.7",
+     "section": "Statistics and expert information"
+    }
+   ],
    "item": "P6-01",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "5 Advanced Wireshark Features",
    "topic": "Protocol hierarchy statistics",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "4.7",
+     "section": "Statistics and expert information"
+    }
+   ],
    "item": "P6-01",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "5 Advanced Wireshark Features",
    "topic": "Name resolution and its drawbacks",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "4.7",
+     "section": "Shaping the view: time, names, decoding and profiles"
+    }
+   ],
    "item": "P6-01",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "5 Advanced Wireshark Features",
    "topic": "Protocol dissection, decode as, dissector source",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "4.7",
+     "section": "Shaping the view: time, names, decoding and profiles"
+    }
+   ],
    "item": "P6-01",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "5 Advanced Wireshark Features",
    "topic": "Following streams, including SSL/TLS streams",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "4.6",
      "section": "Following a TCP stream and reading a handshake"
+    },
+    {
+     "lesson": "4.7",
+     "section": "Decrypting, cutting and combining captures"
     }
    ],
    "item": "P6-01",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "5 Advanced Wireshark Features",
    "topic": "Packet lengths; IO, round-trip time and flow graphs",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "4.7",
+     "section": "Statistics and expert information"
+    }
+   ],
    "item": "P6-01",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "5 Advanced Wireshark Features",
    "topic": "Expert information",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "4.7",
+     "section": "Statistics and expert information"
+    }
+   ],
    "item": "P6-01",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
@@ -6039,7 +7408,7 @@
    "book": "PPA",
    "chapter": "6 Packet Analysis on the Command Line",
    "topic": "TShark: name resolution, time formats, summary statistics; TShark vs tcpdump",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "4.6",
@@ -6048,10 +7417,19 @@
     {
      "lesson": "B.1",
      "section": "OT and ICS"
+    },
+    {
+     "lesson": "4.7",
+     "section": "Shaping the view: time, names, decoding and profiles"
+    },
+    {
+     "lesson": "4.7",
+     "section": "Statistics and expert information"
     }
    ],
    "item": "P6-01",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
@@ -6071,7 +7449,7 @@
    "book": "PPA",
    "chapter": "7 Network Layer Protocols",
    "topic": "IPv4 and IPv6 headers",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "4.1",
@@ -6080,10 +7458,15 @@
     {
      "lesson": "4.2",
      "section": "IPv4 and IPv6 address scope"
+    },
+    {
+     "lesson": "5.8",
+     "section": "IP headers in captured packets"
     }
    ],
    "item": "P6-02",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
@@ -6121,21 +7504,26 @@
    "book": "PPA",
    "chapter": "9 Common Upper-Layer Protocols",
    "topic": "DHCP and DHCPv6 packets and options",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "5.2",
      "section": "DHCP leases"
+    },
+    {
+     "lesson": "5.8",
+     "section": "Service protocols on the wire: DHCP, DNS and SMTP"
     }
    ],
    "item": "P6-02",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "9 Common Upper-Layer Protocols",
    "topic": "DNS packets, question types, recursion, zone transfers",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "5.1",
@@ -6144,10 +7532,15 @@
     {
      "lesson": "5.1",
      "section": "DNS security basics"
+    },
+    {
+     "lesson": "5.8",
+     "section": "Service protocols on the wire: DHCP, DNS and SMTP"
     }
    ],
    "item": "P6-02",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
@@ -6171,21 +7564,26 @@
    "book": "PPA",
    "chapter": "9 Common Upper-Layer Protocols",
    "topic": "SMTP: sending, tracking, attachments",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "5.6",
      "section": "Sending mail: SMTP"
+    },
+    {
+     "lesson": "5.8",
+     "section": "Service protocols on the wire: DHCP, DNS and SMTP"
     }
    ],
    "item": "P6-02",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "10 Basic Real-World Scenarios",
    "topic": "Missing content, unresponsive service, no internet, printer, branch office, data corruption",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "0.6",
@@ -6194,76 +7592,108 @@
     {
      "lesson": "Mission 4",
      "section": "Your tasks"
+    },
+    {
+     "lesson": "5.8",
+     "section": "Slow and failing connections"
     }
    ],
    "item": "P6-02",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "11 Fighting a Slow Network",
    "topic": "TCP retransmissions, duplicate ACKs, fast retransmit",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "5.8",
+     "section": "Slow and failing connections"
+    }
+   ],
    "item": "P6-02",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "11 Fighting a Slow Network",
    "topic": "Flow control: window size, zero window, sliding window",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "5.8",
+     "section": "Slow and failing connections"
+    }
+   ],
    "item": "P6-02",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "11 Fighting a Slow Network",
    "topic": "Locating latency: wire, client, server; latency framework",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "4.5",
      "section": "MTU and performance"
+    },
+    {
+     "lesson": "5.8",
+     "section": "Slow and failing connections"
     }
    ],
    "item": "P6-02",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "11 Fighting a Slow Network",
    "topic": "Network baselining: site, host, application",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "15.2",
      "section": "Baselines and anomalies"
+    },
+    {
+     "lesson": "5.8",
+     "section": "Slow and failing connections"
     }
    ],
    "item": "P6-02",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "12 Packet Analysis for Security",
    "topic": "SYN scan and OS fingerprinting in captures",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "22.2",
      "section": "Nmap: host discovery, port and service scans"
+    },
+    {
+     "lesson": "17.8",
+     "section": "Scans, spoofing and stolen sessions in a capture"
     }
    ],
    "item": "P6-03",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "12 Packet Analysis for Security",
    "topic": "ARP cache poisoning and session hijacking in captures",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "12.3",
@@ -6272,10 +7702,15 @@
     {
      "lesson": "12.3",
      "section": "Adversary-in-the-middle and local-network abuse"
+    },
+    {
+     "lesson": "17.8",
+     "section": "Scans, spoofing and stolen sessions in a capture"
     }
    ],
    "item": "P6-03",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
@@ -6290,61 +7725,91 @@
     {
      "lesson": "C.6",
      "section": "Detecting a steady beacon and refusing its domain at the resolver"
+    },
+    {
+     "lesson": "17.8",
+     "section": "Zeek logs, beacons, flows and replay"
     }
    ],
    "item": "P6-03",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): Beacons are taught in Zeek logs; ransomware, exploit-kit and remote-access-trojan traffic in captures is not."
   },
   {
    "book": "PPA",
    "chapter": "13 Wireless Packet Analysis",
    "topic": "Channels, interference, card modes, sniffing on Windows and Linux",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "6.4",
      "section": "Wireless networks and radio context"
+    },
+    {
+     "lesson": "6.4",
+     "section": "Wi-Fi in a capture"
     }
    ],
    "item": "P6-04",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "13 Wireless Packet Analysis",
    "topic": "802.11 structure, wireless columns and filters, profiles",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "6.4",
+     "section": "Wi-Fi in a capture"
+    }
+   ],
    "item": "P6-04",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "13 Wireless Packet Analysis",
    "topic": "WEP and WPA authentication in captures",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "6.4",
      "section": "WPA2, WPA3 and common Wi-Fi attacks"
+    },
+    {
+     "lesson": "6.4",
+     "section": "Wi-Fi in a capture"
     }
    ],
    "item": "P6-04",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
    "chapter": "Appendix A Further Reading",
    "topic": "Tools: CloudShark, Scapy, Tcpreplay, NetworkMiner, CapTipper, ngrep, Npcap, hping",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "17.6",
      "section": "Reconstructing activity from PCAP and Zeek logs"
+    },
+    {
+     "lesson": "17.8",
+     "section": "Zeek logs, beacons, flows and replay"
+    },
+    {
+     "lesson": "22.19",
+     "section": "Scapy and pcap files"
     }
    ],
    "item": "P6-03",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPA",
@@ -6362,13 +7827,14 @@
     }
    ],
    "item": "P6-01",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): Packet diagrams and the mystery-packet exercise are not taught."
   },
   {
    "book": "PPT",
    "chapter": "1 The Basics of Purple Teaming",
    "topic": "Purple vs red teaming and penetration testing",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "15.5",
@@ -6376,7 +7842,8 @@
     }
    ],
    "item": "P6-60",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPT",
@@ -6426,7 +7893,7 @@
    "book": "PPT",
    "chapter": "4 The Scenario-Based Methodology",
    "topic": "Scenario-based exercises and emulation plans",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "Mission C",
@@ -6435,10 +7902,15 @@
     {
      "lesson": "15.5",
      "section": "Mapping detection coverage to ATT&CK"
+    },
+    {
+     "lesson": "15.5",
+     "section": "Atomic Red Team in an isolated lab"
     }
    ],
    "item": "P6-60",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPT",
@@ -6484,7 +7956,7 @@
    "book": "PPT",
    "chapter": "7 Network Scanning and Event Tracing",
    "topic": "Network scan telemetry; ETW",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "6.6",
@@ -6493,10 +7965,19 @@
     {
      "lesson": "7.5",
      "section": "PowerShell logging and Sysmon"
+    },
+    {
+     "lesson": "14.9",
+     "section": "Minifilters, named pipes and network filters"
+    },
+    {
+     "lesson": "14.10",
+     "section": "ETW and the Threat-Intelligence provider"
     }
    ],
    "item": "P6-26",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPT",
@@ -6529,25 +8010,36 @@
     {
      "lesson": "11.7",
      "section": "Attack paths with BloodHound and how to break them"
+    },
+    {
+     "lesson": "15.5",
+     "section": "Atomic Red Team in an isolated lab"
     }
    ],
    "item": "P6-60",
-   "limit": null
+   "limit": "L13",
+   "note": "P6-S64 (2026-12-11): Caldera is read from its documentation; it is not installed or run."
   },
   {
    "book": "PPT",
    "chapter": "10 Domain Compromise with Mythic",
    "topic": "Mythic C2 framework in a lab",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.21",
+     "section": "C2 at the design level, and how defenders find it"
+    }
+   ],
    "item": "P6-59",
-   "limit": null
+   "limit": "L13",
+   "note": "P6-S64 (2026-12-11): Mythic is not installed or run."
   },
   {
    "book": "PPT",
    "chapter": "11 Reporting and Tracking",
    "topic": "Reporting results, tracking coverage over time",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "15.5",
@@ -6559,36 +8051,60 @@
     }
    ],
    "item": "P6-60",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "PPT",
    "chapter": "12 Implementing Purple Teaming",
    "topic": "Building a cross-functional purple team function",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "16.6",
      "section": "Post-incident review and exercises"
+    },
+    {
+     "lesson": "15.5",
+     "section": "Atomic Red Team in an isolated lab"
+    },
+    {
+     "lesson": "15.5",
+     "section": "Mapping detection coverage to ATT&CK"
     }
    ],
    "item": "P6-60",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "RTDO",
    "chapter": "TABLE OF CONTENTS NOT FOUND",
    "topic": "The book's TOC PDF on redteam.guide failed to load twice (client error); rows below are the topic areas on the authors' site (Concepts, Planning, Templates, Threat Profiles, Exercises) and the publisher description, not chapters",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "22.21",
+     "section": "Planning a red team operation"
+    },
+    {
+     "lesson": "22.21",
+     "section": "C2 at the design level, and how defenders find it"
+    },
+    {
+     "lesson": "22.21",
+     "section": "Culmination, reporting and metrics"
+    }
+   ],
    "item": "P6-59",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "RTDO",
    "chapter": "Concepts",
    "topic": "What a red team is; red team vs penetration test vs purple team",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "22.1",
@@ -6597,16 +8113,21 @@
     {
      "lesson": "15.5",
      "section": "Atomic Red Team in an isolated lab"
+    },
+    {
+     "lesson": "22.21",
+     "section": "Planning a red team operation"
     }
    ],
    "item": "P6-59",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "RTDO",
    "chapter": "Planning",
    "topic": "Engagement planning: objectives, scope, rules of engagement, threat profiles, CONOPS, deconfliction, trusted agents",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "22.1",
@@ -6615,16 +8136,21 @@
     {
      "lesson": "22.1",
      "section": "Written authorization"
+    },
+    {
+     "lesson": "22.21",
+     "section": "Planning a red team operation"
     }
    ],
    "item": "P6-59",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "RTDO",
    "chapter": "Planning",
    "topic": "Threat profiles and threat-informed scenarios",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "19.1",
@@ -6633,25 +8159,36 @@
     {
      "lesson": "12.7",
      "section": "TTPs, campaigns and ATT&CK"
+    },
+    {
+     "lesson": "22.21",
+     "section": "Planning a red team operation"
     }
    ],
    "item": "P6-59",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "RTDO",
    "chapter": "Execution",
    "topic": "Operations: OPSEC, tradecraft, C2 infrastructure, operator logs",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "22.21",
+     "section": "C2 at the design level, and how defenders find it"
+    }
+   ],
    "item": "P6-59",
-   "limit": null
+   "limit": "L13",
+   "note": "P6-S64 (2026-12-11): OPSEC, C2 design and operator logs are taught; no operation is run."
   },
   {
    "book": "RTDO",
    "chapter": "Culmination and Reporting",
    "topic": "Data rollup, rollback, attack narratives and diagrams, findings, remediation plan",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "22.5",
@@ -6660,33 +8197,61 @@
     {
      "lesson": "22.5",
      "section": "Safe proof of impact"
+    },
+    {
+     "lesson": "22.21",
+     "section": "Culmination, reporting and metrics"
     }
    ],
    "item": "P6-59",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "RTDO",
    "chapter": "Exercises",
    "topic": "Red team exercises, tabletop and metrics",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "16.6",
      "section": "Running a tabletop exercise"
+    },
+    {
+     "lesson": "22.21",
+     "section": "Culmination, reporting and metrics"
     }
    ],
    "item": "P6-59",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "RTFM",
    "chapter": "TABLE OF CONTENTS NOT FOUND (v2)",
    "topic": "No legitimate page shows the v2 contents; rows use the v1 section list (systemoverlord.com review) plus the v2 additions named in the Bookshare synopsis (Mac OS section, tradecraft considerations)",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "section": "Reconnaissance and enumeration: nmap"
+    },
+    {
+     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "section": "Web testing: curl, ffuf and sqlmap"
+    },
+    {
+     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "section": "Password strength: John the Ripper and hashcat"
+    },
+    {
+     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "section": "Metasploit cheat sheet (what the course runs)"
+    }
+   ],
    "item": "P6-29",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "RTFM",
@@ -6736,21 +8301,26 @@
    "book": "RTFM",
    "chapter": "Mac OS (new in v2)",
    "topic": "Mac OS details, enumeration, users and groups",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "B.3",
      "section": "Mobile and macOS contexts"
+    },
+    {
+     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "section": "macOS"
     }
    ],
    "item": "P6-29",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "RTFM",
    "chapter": "Networking",
    "topic": "Network commands, tunnels and port forwards",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "0.6",
@@ -6759,24 +8329,34 @@
     {
      "lesson": "5.4",
      "section": "SSH and RDP"
+    },
+    {
+     "lesson": "22.15",
+     "section": "Three kinds of forward"
     }
    ],
    "item": "P6-39",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "RTFM",
    "chapter": "Tips and Tricks",
    "topic": "Operator tips",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "3.1",
      "section": "Pipes, quoting and exit status"
+    },
+    {
+     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "section": "Tradecraft concerns, as a defender reads them"
     }
    ],
    "item": "P6-29",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "RTFM",
@@ -6787,16 +8367,29 @@
     {
      "lesson": "22.2",
      "section": "Nmap: host discovery, port and service scans"
+    },
+    {
+     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "section": "Reconnaissance and enumeration: nmap"
+    },
+    {
+     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "section": "Password strength: John the Ripper and hashcat"
+    },
+    {
+     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "section": "Metasploit cheat sheet (what the course runs)"
     }
    ],
    "item": "P6-29",
-   "limit": null
+   "limit": "L7",
+   "note": "P6-S64 (2026-12-11): Nmap, Metasploit, John and hashcat syntax is on the page; Hydra is not taught (online guessing only in 21.19 and 22.20, rate-limited)."
   },
   {
    "book": "RTFM",
    "chapter": "Web",
    "topic": "Web testing commands",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "21.2",
@@ -6805,10 +8398,15 @@
     {
      "lesson": "5.3",
      "section": "HTTP messages and sessions"
+    },
+    {
+     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "section": "Web testing: curl, ffuf and sqlmap"
     }
    ],
    "item": "P6-29",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "RTFM",
@@ -6823,10 +8421,15 @@
     {
      "lesson": "25.2",
      "section": "Database roles and auditing"
+    },
+    {
+     "lesson": "3.8",
+     "section": "Serving a page with Apache and querying MariaDB"
     }
    ],
    "item": "P6-07",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): Only the MariaDB client is taught."
   },
   {
    "book": "RTFM",
@@ -6862,13 +8465,14 @@
     }
    ],
    "item": "P6-42",
-   "limit": null
+   "limit": "L9",
+   "note": "P6-S64 (2026-12-11): Waits for an adapter (P6-42)."
   },
   {
    "book": "RTFM",
    "chapter": "Tradecraft Concerns (new in v2)",
    "topic": "Artifacts, persistence, remote execution, infrastructure, token manipulation, end-of-day operations (taught as what defenders see)",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "C.1",
@@ -6881,16 +8485,21 @@
     {
      "lesson": "7.2",
      "section": "Access tokens"
+    },
+    {
+     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "section": "Tradecraft concerns, as a defender reads them"
     }
    ],
    "item": "P6-29",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "WZ",
    "chapter": "1 Intrusion Detection System Using Wazuh",
    "topic": "IDS basics, Suricata features, Wazuh install with Suricata",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "6.6",
@@ -6899,53 +8508,78 @@
     {
      "lesson": "14.3",
      "section": "Running a SIEM in the lab"
+    },
+    {
+     "lesson": "14.7",
+     "section": "Watching hosts: files, configuration and vulnerabilities"
+    },
+    {
+     "lesson": "14.7",
+     "section": "Network, web and Windows sources"
     }
    ],
    "item": "P6-12",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "WZ",
    "chapter": "1 Intrusion Detection System Using Wazuh",
    "topic": "Detecting scans, Metasploit exploits, DVWA web attacks; testing with tmNIDS",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "partial",
+   "taught_in": [
+    {
+     "lesson": "14.7",
+     "section": "Network, web and Windows sources"
+    }
+   ],
    "item": "P6-12",
-   "limit": null
+   "limit": "L10",
+   "note": "P6-S64 (2026-12-11): Scans and web attacks are detected; Metasploit, DVWA and tmNIDS test traffic is not used."
   },
   {
    "book": "WZ",
    "chapter": "2 Malware Detection Using Wazuh",
    "topic": "FIM for malware detection",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "14.3",
      "section": "Try it"
+    },
+    {
+     "lesson": "14.7",
+     "section": "Watching hosts: files, configuration and vulnerabilities"
     }
    ],
    "item": "P6-12",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "WZ",
    "chapter": "2 Malware Detection Using Wazuh",
    "topic": "VirusTotal integration; Windows Defender and Sysmon integration",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "14.3",
      "section": "Running a SIEM in the lab"
+    },
+    {
+     "lesson": "14.8",
+     "section": "Integrations: sending alerts to other tools"
     }
    ],
    "item": "P6-13",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "WZ",
    "chapter": "3 Threat Intelligence and Analysis",
    "topic": "MISP, TheHive and Cortex with Wazuh",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "19.2",
@@ -6954,39 +8588,55 @@
     {
      "lesson": "19.1",
      "section": "Reliability and confidence"
+    },
+    {
+     "lesson": "14.8",
+     "section": "Integrations: sending alerts to other tools"
     }
    ],
    "item": "P6-13",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "WZ",
    "chapter": "4 Security Automation Using Shuffle",
    "topic": "SOAR workflows and playbooks with Wazuh and Shuffle",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "14.6",
      "section": "SOAR playbooks and when automation is safe"
+    },
+    {
+     "lesson": "14.8",
+     "section": "Integrations: sending alerts to other tools"
     }
    ],
    "item": "P6-13",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "WZ",
    "chapter": "5 Incident Response with Wazuh",
    "topic": "Active response: blocking brute force, isolating Windows hosts",
-   "coverage": "none",
-   "taught_in": [],
+   "coverage": "full",
+   "taught_in": [
+    {
+     "lesson": "14.8",
+     "section": "Active response: commands the server sends"
+    }
+   ],
    "item": "P6-13",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "WZ",
    "chapter": "6 Threat Hunting with Wazuh",
    "topic": "Log analysis, attack mapping, osquery, command monitoring",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "19.3",
@@ -6995,16 +8645,21 @@
     {
      "lesson": "14.3",
      "section": "Running a SIEM in the lab"
+    },
+    {
+     "lesson": "14.8",
+     "section": "Asking endpoints questions: commands and osquery"
     }
    ],
    "item": "P6-13",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "WZ",
    "chapter": "7 Vulnerability and Configuration Assessment",
    "topic": "Vulnerability detection, SCA, PCI DSS, NIST 800-53, HIPAA mapping",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "18.2",
@@ -7013,24 +8668,38 @@
     {
      "lesson": "27.5",
      "section": "Privacy and data responsibilities"
+    },
+    {
+     "lesson": "14.7",
+     "section": "Watching hosts: files, configuration and vulnerabilities"
     }
    ],
    "item": "P6-12",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "WZ",
    "chapter": "8 Appendix: Custom Rules",
    "topic": "Custom PowerShell, auditd, Kaspersky and Sysmon rules mapped to ATT&CK",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "14.3",
      "section": "Running a SIEM in the lab"
+    },
+    {
+     "lesson": "14.7",
+     "section": "Decoders and rules you write"
+    },
+    {
+     "lesson": "14.7",
+     "section": "Network, web and Windows sources"
     }
    ],
    "item": "P6-12",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "WZ",
@@ -7054,7 +8723,7 @@
    "book": "YH",
    "chapter": "1 Investigating Email Threats",
    "topic": "Email attack types and secure email gateway logs",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "12.1",
@@ -7066,7 +8735,8 @@
     }
    ],
    "item": "P6-14",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "YH",
@@ -7184,7 +8854,7 @@
    "book": "YH",
    "chapter": "8 Network Firewall Logs Analysis",
    "topic": "Firewall log structure and use",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "6.1",
@@ -7196,13 +8866,14 @@
     }
    ],
    "item": "P6-14",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "YH",
    "chapter": "9 Investigating Threats with Firewall Logs",
    "topic": "Recon, lateral movement, C2 and DoS in firewall logs",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "C.5",
@@ -7211,16 +8882,21 @@
     {
      "lesson": "12.6",
      "section": "DoS and DDoS"
+    },
+    {
+     "lesson": "6.1",
+     "section": "Host firewalls in practice"
     }
    ],
    "item": "P6-14",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "YH",
    "chapter": "10 Web Proxy Logs Analysis",
    "topic": "Proxy log fields and security value",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "6.2",
@@ -7228,13 +8904,14 @@
     }
    ],
    "item": "P6-14",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "YH",
    "chapter": "11 C2 Communications in Proxy Logs",
    "topic": "C2 traffic traits and how proxy logs expose them",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "C.6",
@@ -7243,16 +8920,21 @@
     {
      "lesson": "26.3",
      "section": "Persistence, injection and command channels"
+    },
+    {
+     "lesson": "6.2",
+     "section": "Forward proxies"
     }
    ],
    "item": "P6-14",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "YH",
    "chapter": "12 Investigating External Threats",
    "topic": "Web attacks and remote-service access in WAF and application logs",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "21.9",
@@ -7264,13 +8946,14 @@
     }
    ],
    "item": "P6-14",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "YH",
    "chapter": "13 Network Flows and Security Solution Alerts",
    "topic": "NetFlow; IDS/IPS, antivirus, sandbox and EDR alerts",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "17.6",
@@ -7283,16 +8966,21 @@
     {
      "lesson": "14.3",
      "section": "SIEM, EDR, NDR and XDR"
+    },
+    {
+     "lesson": "17.8",
+     "section": "Zeek logs, beacons, flows and replay"
     }
    ],
    "item": "P6-03",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "YH",
    "chapter": "14 Threat Intelligence in a SOC Analyst's Day",
    "topic": "VirusTotal, X-Force, AbuseIPDB, Google",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "19.2",
@@ -7301,16 +8989,21 @@
     {
      "lesson": "19.1",
      "section": "Reliability and confidence"
+    },
+    {
+     "lesson": "19.2",
+     "section": "OSINT and sharing"
     }
    ],
    "item": "P6-14",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   },
   {
    "book": "YH",
    "chapter": "15 Malware Sandboxing",
    "topic": "Building an on-premises sandbox for static and dynamic analysis",
-   "coverage": "partial",
+   "coverage": "full",
    "taught_in": [
     {
      "lesson": "26.1",
@@ -7319,10 +9012,15 @@
     {
      "lesson": "26.1",
      "section": "Static and dynamic analysis"
+    },
+    {
+     "lesson": "26.8",
+     "section": "Building a Windows sandbox"
     }
    ],
    "item": "P6-23",
-   "limit": null
+   "limit": null,
+   "note": "P6-S64 (2026-12-11): taught in the Phase 6 sections now listed."
   }
  ],
  "metasploitable": {
@@ -7352,10 +9050,11 @@
  },
  "totals": {
   "rows": 442,
-  "none": 121,
-  "partial": 205,
-  "full": 116,
-  "limit_rows": 31,
+  "none": 29,
+  "partial": 76,
+  "full": 337,
+  "limit_rows": 105,
   "items": 60
- }
+ },
+ "recheck": "P6-S64, 2026-12-11 (step 6-15, matrix recheck; applied with Owner's yes): every open row with a work item was checked against the lessons and pages its item built (git log b7be75c..965f944 and PHASE6-PLAN STATUS 6-0 to 6-15); 221 rows now full with the sections that teach them, 74 rows carry a stated limit (L5 to L13) with a note; every row is full or under a stated limit. Item homes in \"items\" are the P6-S1 plan and are not rewritten; the PHASE6-PLAN status lines record where each item went."
 }
