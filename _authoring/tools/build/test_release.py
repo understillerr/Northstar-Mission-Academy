@@ -1077,5 +1077,68 @@ class RangePack(unittest.TestCase):
         self.assertEqual(tree_hashes(self.root), before, 'a refused release changed the fixture copy')
 
 
+class SignRelease(unittest.TestCase):
+    """December 11, 2026 security pass: sign_release.py lists and hashes every file of a package, signs the list with an
+    SSH key, and the signature verifies; changing a listed file or the list breaks it. Uses a throwaway key under a
+    scratch folder, never the real signing key. The learner checker is shipped and carries the real public key."""
+
+    def setUp(self):
+        import sign_release
+        self.sr = sign_release
+        self.top = tempfile.mkdtemp(prefix='northstar-sign-')
+        self.addCleanup(shutil.rmtree, self.top, True)
+        self.key = os.path.join(self.top, 'key')
+        subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', self.key], check=True)
+        with open(self.key + '.pub', encoding='utf-8') as f:
+            pub = f.read().split()
+        self.allowed = os.path.join(self.top, 'allowed')
+        with open(self.allowed, 'w', encoding='utf-8', newline='\n') as f:
+            f.write('%s namespaces="%s" %s %s\n' % (sign_release.IDENTITY, sign_release.NAMESPACE, pub[0], pub[1]))
+        self.dest = os.path.join(self.top, 'dest')
+        for rel, data in (('Start_Here.html', b'<p>x</p>'), ('App/app.js', b'1;'), ('App/Verification/SHA256_Manifest.json', b'{}'),
+                          ('My_Work/README.md', b'# work\n')):
+            os.makedirs(os.path.dirname(os.path.join(self.dest, rel)), exist_ok=True)
+            with open(os.path.join(self.dest, rel), 'wb') as f:
+                f.write(data)
+
+    def test_1_sign_list_and_verify(self):
+        self.assertIsNone(self.sr.sign(self.dest, self.key, self.allowed))
+        with open(os.path.join(self.dest, self.sr.LIST), encoding='utf-8') as f:
+            lines = f.read().splitlines()
+        self.assertEqual([l.split('  ', 1)[1] for l in lines],
+                         ['App/Verification/Check_Download.ps1', 'App/Verification/SHA256_Manifest.json', 'App/app.js',
+                          'My_Work/README.md', 'Start_Here.html'])
+        self.assertTrue(all(re.match(r'[0-9a-f]{64}  ', l) for l in lines))
+        self.assertTrue(self.sr.verify(self.dest, self.allowed)[0])
+
+    def test_2_a_changed_list_fails(self):
+        self.assertIsNone(self.sr.sign(self.dest, self.key, self.allowed))
+        with open(os.path.join(self.dest, self.sr.LIST), 'ab') as f:
+            f.write(b'0' * 64 + b'  App/evil.js\n')
+        self.assertFalse(self.sr.verify(self.dest, self.allowed)[0])
+
+    def test_3_a_changed_file_no_longer_matches_the_list(self):
+        self.assertIsNone(self.sr.sign(self.dest, self.key, self.allowed))
+        signed = open(os.path.join(self.dest, self.sr.LIST), 'rb').read()
+        with open(os.path.join(self.dest, 'App/app.js'), 'ab') as f:
+            f.write(b'alert(1);')
+        self.assertNotEqual(self.sr.make_list(self.dest), signed)
+
+    def test_4_wrong_key_is_refused_and_leaves_no_signature(self):
+        other = os.path.join(self.top, 'other')
+        subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', other], check=True)
+        self.assertIn('does not verify', self.sr.sign(self.dest, other, self.allowed))
+        self.assertFalse(os.path.exists(os.path.join(self.dest, self.sr.SIG)))
+
+    def test_5_checker_carries_the_real_public_key(self):
+        with open(os.path.join(self.sr.SIGNING, 'northstar-signing.pub'), encoding='utf-8') as f:
+            key = ' '.join(f.read().split()[:2])
+        with open(os.path.join(self.sr.SIGNING, 'Check_Download.ps1'), encoding='utf-8') as f:
+            ps = f.read()
+        self.assertIn("$publicKey = '%s'" % key, ps)
+        with open(os.path.join(self.sr.SIGNING, 'allowed_signers'), encoding='utf-8') as f:
+            self.assertIn(key, f.read())
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

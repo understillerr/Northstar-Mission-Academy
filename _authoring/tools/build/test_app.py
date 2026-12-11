@@ -235,6 +235,38 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         self.assertNotIn('<script>', page.replace(' ', ''), 'no inline script')
         self.assertIsNone(re.search(r'\son[a-z]+=', page), 'no inline event handler')
 
+    def test_10f_doc_html_is_inert(self):
+        """December 11, 2026 security pass: every page in academy-data.js is shown with innerHTML, so its HTML must hold no
+        active content: no script, iframe, object, embed, form or style element, no on* attribute, links only to https,
+        a page in the course or an anchor, and images only from the course or embedded raster/SVG data with no script."""
+        import base64
+        from html.parser import HTMLParser
+        raw = self.read_course(build.DATA_REL).decode('utf-8')
+        docs = json.loads(raw[len(build.PREFIX):-3])['docs']
+        problems = []
+
+        class Check(HTMLParser):
+            def handle_starttag(self, tag, attrs):
+                if tag in ('script', 'iframe', 'object', 'embed', 'form', 'style', 'base', 'meta', 'link'):
+                    problems.append((key, '<%s>' % tag))
+                for name, val in attrs:
+                    val = val or ''
+                    if name.startswith('on'):
+                        problems.append((key, name))
+                    elif name == 'href' and re.match(r'[a-zA-Z][a-zA-Z0-9+.-]*:', val) and not val.startswith('https://'):
+                        problems.append((key, 'href ' + val[:40]))
+                    elif name == 'src' and re.match(r'[a-zA-Z][a-zA-Z0-9+.-]*:', val):
+                        m = re.match(r'data:image/(png|svg\+xml);base64,([A-Za-z0-9+/=]+)$', val)
+                        if not m:
+                            problems.append((key, 'src ' + val[:40]))
+                        elif m.group(1) == 'svg+xml' and re.search(r'<script|\son[a-z]+\s*=|javascript:|<foreignObject',
+                                                                   base64.b64decode(m.group(2)).decode('utf-8', 'replace'), re.I):
+                            problems.append((key, 'active SVG'))
+        for key, d in docs.items():
+            Check().feed(d.get('html') or '')
+        self.assertEqual(problems, [])
+        self.assertGreater(len(docs), 300)
+
     def test_10c_brand_icons(self):
         """S5 M3b: the Northstar Research logo is wired in. The favicon and header mark are hashed by build.py and
         referenced by Start_Here.html; the favicon is a 7-image PNG icon; every image of
