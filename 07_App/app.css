@@ -41,7 +41,7 @@ img { max-width: 100%; }
 .brand small { display: block; font-weight: 400; letter-spacing: .04em; opacity: .75; font-size: .72em; }
 .topbar form { display: flex; gap: .4em; }
 .topbar input { font: inherit; font-size: .9em; padding: .35em .6em; border-radius: 6px; border: 1px solid #44566a; background: #1c2e3f; color: #fff; width: 19em; max-width: 60vw; } /* wide enough for the whole placeholder */
-.topbar button { font: inherit; font-size: .9em; padding: .35em .8em; border-radius: 6px; border: 0; background: #2f7fb5; color: #fff; cursor: pointer; }
+.topbar button { font: inherit; font-size: .9em; padding: .35em .8em; border-radius: 6px; border: 0; background: var(--accent-strong); color: #fff; cursor: pointer; } /* accessibility pass: #2f7fb5 gave white text 4.35:1, under the 4.5:1 AA minimum */
 .mainnav { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
 .mainnav .inner { max-width: 1100px; margin: 0 auto; padding: 0 1.2em; display: flex; flex-wrap: wrap; gap: .2em; }
 .mainnav a { padding: .65em .8em; text-decoration: none; color: var(--ink); border-bottom: 3px solid transparent; font-size: .95em; }
@@ -226,3 +226,143 @@ td[data-cell]:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
 .handin-box .hi-num { display: inline-block; min-width: 1.6em; height: 1.6em; line-height: 1.6em; text-align: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); margin-right: .3em; font-size: .9em; }
 .handin-box textarea { width: 100%; box-sizing: border-box; background: var(--field); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: .6em; font: inherit; resize: vertical; }
 .handin-box textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+
+/* Accessibility pass (December 11, 2026; WCAG 2.1 AA review with screenshots at desktop and phone widths) */
+/* 2.4.7: one clear focus ring for everything a keyboard can reach (the browser's own ring was a thin 1px line) */
+:focus-visible { outline: 3px solid #8cc4ea; outline-offset: 2px; }
+.mainnav a:focus-visible, td[data-cell]:focus-visible { outline-offset: -3px; }
+mark.kt:focus-visible { outline: 3px solid #8cc4ea; outline-offset: 2px; }
+/* a heading or card the app moves focus to (new page, section chip) shows no ring: it is not a control */
+[tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; }
+/* what focus or a section chip lands on is never hidden under the sticky menu */
+h1, h2, h3, .card, .qscore, form.quiz { scroll-margin-top: 4.5em; }
+/* bigger radio buttons and checkboxes, easier to see and to hit */
+input[type=radio], input[type=checkbox] { width: 1.15em; height: 1.15em; vertical-align: -.15em; accent-color: var(--accent); margin: 0 .45em 0 0; }
+.quiz .opt { padding: .4em 0; }
+/* modules on the roadmap open and close: a marker shows it (the native triangle was hidden) */
+details.module > summary { position: relative; padding-left: 2.2em; }
+details.module > summary::before { content: ""; position: absolute; left: .95em; top: 50%; width: .5em; height: .5em; margin-top: -.35em; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); }
+details.module[open] > summary::before { transform: rotate(45deg); margin-top: -.45em; }
+details.module > summary:hover .mtitle { color: var(--accent); }
+/* messages (score saved, copied, marked read) show at the bottom of the screen, where they are seen wherever you are on the page */
+.status { position: fixed; left: 50%; bottom: 1.2em; transform: translateX(-50%); z-index: 40; width: max-content; max-width: calc(100vw - 2em); min-height: 0; margin: 0; padding: .6em 1.1em; border-radius: 8px; background: #0b1219; border: 1px solid var(--ok); color: var(--ok); font-size: .95em; box-shadow: 0 6px 20px rgba(0, 0, 0, .45); }
+.status:empty { display: none; }
+/* bigger targets for the small buttons */
+.chips button { padding: .35em .8em; min-height: 2em; }
+.copy-btn { padding: .3em .8em; opacity: 1; }
+.tbl-tools .btn { padding: .3em .75em; }
+.flashcard .fc-help { margin-top: 1em; }
+@media (max-width: 760px) {
+  /* phones: the menu was four rows tall and, being sticky, hid a quarter of the screen; it is now one row that scrolls sideways */
+  .mainnav .inner { flex-wrap: nowrap; overflow-x: auto; padding: 0 .4em; scrollbar-width: none; }
+  .mainnav .inner::-webkit-scrollbar { display: none; }
+  .mainnav a { white-space: nowrap; flex: 0 0 auto; padding: .75em .7em; }
+  .topbar .inner { padding: .6em .9em; gap: .5em; }
+  .brand small { display: none; }
+  .brand-mark { width: 2em; height: 2em; }
+  .topbar form { width: 100%; }
+  .topbar input { flex: 1; width: auto; max-width: none; min-width: 0; }
+  .home-logo img { width: min(220px, 60%); }
+  .hero { padding: 1.1em; }
+  h1 { font-size: 1.65em; }
+  main { padding: 1em .9em 5em; }
+  details.module > summary { padding-left: 2em; }
+  details.module > summary::before { top: 1.45em; left: .8em; }
+}
+@media (pointer: coarse) {
+  .btn, .chips button, .copy-btn, .topbar button, .topbar input, select { min-height: 44px; }
+  .quiz .opt { padding: .6em 0; }
+}
+/* 2.3.3 and vestibular comfort: no smooth scrolling or motion when the PC asks for less */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+/* Windows High Contrast and other forced-colour modes: keep rings, bars and marks visible */
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight; }
+  .bar { border: 1px solid CanvasText; }
+  .bar span { background: Highlight; forced-color-adjust: none; }
+  .mainnav a[aria-current="page"] { border-bottom-color: Highlight; }
+  mark.kt { border-bottom: 2px solid CanvasText; }
+  .status { border: 2px solid CanvasText; }
+  details.module > summary::before { border-color: CanvasText; }
+}
+
+/* Visual pass (December 11, 2026; Owner: "review every section and make the app visually better"; every view screenshotted
+   at 1440, 1024 and 390 px wide) */
+/* header: the subtitle used the narrow width of the title and broke "32 / MISSIONS" onto a third line */
+.brand { flex: 1 1 24em; min-width: 0; }
+@media (min-width: 1000px) { .brand small { white-space: nowrap; } }
+/* menu: one row at every width. Below about 1100 px it tightens, and when it still does not fit it scrolls sideways
+   instead of wrapping to a second row (Owner's screenshot) */
+.mainnav .inner { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.mainnav .inner::-webkit-scrollbar { display: none; }
+.mainnav a { white-space: nowrap; flex: 0 0 auto; }
+@media (max-width: 1100px) { .mainnav .inner { gap: 0; padding: 0 .6em; } .mainnav a { padding: .65em .6em; font-size: .92em; } }
+/* status pills never break inside ("not / started" in the Portfolio table) */
+.badge { white-space: nowrap; }
+/* tables of rows (Portfolio, Progress, checkpoints, Security+): row lines only, cells centred, the first column takes the room */
+table.progress th { width: auto; }
+table.progress tbody th { width: 60%; }
+table.progress th, table.progress td { border-width: 0 0 1px; vertical-align: middle; }
+table.progress thead th { border-bottom: 2px solid var(--line); background: none; color: var(--muted); font-size: .85em; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+table.progress tbody tr:hover { background: rgba(94, 169, 221, .05); }
+table.progress tbody tr:last-child th, table.progress tbody tr:last-child td { border-bottom: 0; }
+table.handins tbody th { width: 52%; }
+table.handins td:last-child { width: auto; }
+table.handins code { font-size: .85em; }
+table.secplus td { vertical-align: top; }
+table.secplus td:nth-child(1) { width: 4.5em; white-space: nowrap; }
+table.secplus td:nth-child(2) { width: 30%; }
+table.secplus td:nth-child(3) { width: 6.5em; }
+table.secplus td:last-child { width: auto; }
+ul.secplus-refs { margin: 0; padding-left: 1.1em; }
+/* lists of links: no underline until pointed at or focused (every row is a link, so nothing is lost) */
+ol.lessons a, .doclist a, .results a, .card > h2 > a, table.progress tbody th a { text-decoration: none; }
+ol.lessons a:hover, ol.lessons a:focus-visible, .doclist a:hover, .doclist a:focus-visible, .results a:hover, .results a:focus-visible, .card > h2 > a:hover, .card > h2 > a:focus-visible, table.progress tbody th a:hover, table.progress tbody th a:focus-visible { text-decoration: underline; }
+ol.lessons li { align-items: baseline; }
+/* reading width: lessons, Missions, checkpoints and library pages are one centred column of about 90 characters a line
+   (it ran to 130 on a wide screen); app.js render() sets data-view on #content */
+#content[data-view="lesson"], #content[data-view="mission"], #content[data-view="doc"], #content[data-view="checkpoint"] { max-width: 50em; margin: 0 auto; }
+.page-head > p { max-width: 75ch; }
+/* home: the three buttons fit on one line on a wide screen */
+.hero { grid-template-columns: minmax(0, 2.6fr) minmax(13em, 1fr); align-items: start; }
+.hero .stats { border-left: 1px solid var(--line); padding-left: 1.4em; }
+.hero .actions .btn { font-size: .9em; }
+/* PC & lab setup: each platform is its own block, like the tool guides below it */
+.lab-need { border-top: 1px solid var(--line); padding: .8em 0; }
+.lab-need h3 { margin: 0 0 .3em; }
+.lab-need > p { margin: .35em 0; }
+/* role tracks: the NICE line and the bar read as one block */
+.card .meta-line + .bar { margin: .2em 0 .9em; }
+.card h3 .meta { color: var(--muted); font-weight: 400; font-size: .8em; margin-left: .3em; }
+.card > h3 > a { text-decoration: none; }
+.card > h3 > a:hover, .card > h3 > a:focus-visible { text-decoration: underline; }
+@media (max-width: 760px) {
+  .hero .stats { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: .8em; }
+  /* phones: row tables become stacked rows instead of columns squeezed to one word a line */
+  table.progress:not(:has(thead)), table.progress:not(:has(thead)) tbody, table.secplus, table.secplus tbody { display: block; }
+  table.progress:not(:has(thead)) tr, table.secplus tr { display: grid; grid-template-columns: auto 1fr; gap: .3em .8em; align-items: center; padding: .65em 0; border-bottom: 1px solid var(--line); }
+  table.progress:not(:has(thead)) th, table.progress:not(:has(thead)) td, table.secplus td { display: block; width: auto !important; padding: 0; border: 0; }
+  table.progress:not(:has(thead)) th { grid-column: 1 / -1; }
+  table.handins td:last-child { grid-column: 1 / -1; }
+  table.secplus thead { display: none; }
+  table.secplus td:nth-child(2) { grid-column: 2; }
+  table.secplus td:nth-child(3) { grid-column: 1 / -1; }
+  table.secplus td:last-child { grid-column: 1 / -1; }
+  table.progress:not(:has(thead)) tr:last-child, table.secplus tr:last-child { border-bottom: 0; }
+  table.progress .bar { min-width: 0; }
+  table.handins code { font-size: .74em; }
+  table.progress th, table.progress td { padding: .45em .45em; }
+}
+
+/* Visual pass 2 (December 11, 2026): smaller home logo, hero buttons on one row on wide screens, scroll cue on the phone nav */
+.home-logo { margin: 0 0 .8em; }
+.home-logo img { width: min(230px, 55%); }
+.hero { grid-template-columns: minmax(0, 3fr) minmax(12em, 1fr); gap: 1.2em; }
+.hero .actions { gap: .4em; }
+.hero .actions .btn { font-size: .86em; padding-left: .85em; padding-right: .85em; }
+@media (max-width: 760px) {
+  .home-logo img { width: min(160px, 45%); }
+  .mainnav .inner { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5em), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2.5em), transparent); padding-right: 2.5em; }
+}

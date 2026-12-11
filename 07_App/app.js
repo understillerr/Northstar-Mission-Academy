@@ -1056,8 +1056,12 @@
     let h = '<header class="page-head"><p class="kicker">Glossary</p><h1>' + rows.length + ' key terms</h1><p>Every term from every lesson’s Key terms list, with the lesson that teaches it.</p>' +
       '<label class="filter">Filter <input type="search" data-filter="glossary" placeholder="Type part of a term"></label></header><section class="card"><dl class="glossary">';
     let letter = '';
-    for (const r of rows) {
-      const first = plain(r[0]).charAt(0).toUpperCase();
+    // Sort by the term's first letter or digit, ignoring case and leading punctuation, so code terms (ExecStart=, .gitignore) file under their letter
+    const gkey = function (r) { return plain(r[0]).replace(/^[^A-Za-z0-9]+/, '').toLowerCase(); };
+    const sorted = rows.map(function (r, i) { return { r: r, k: gkey(r), i: i }; }).sort(function (a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : a.i - b.i; });
+    for (const s of sorted) {
+      const r = s.r;
+      const first = s.k.charAt(0).toUpperCase();
       const L = /[A-Z]/.test(first) ? first : '#';
       if (L !== letter) { letter = L; h += '<dt class="letter" data-letter>' + esc(L) + '</dt>'; }
       const l = idx.bySlug[r[2]];
@@ -1094,7 +1098,8 @@
       '<p class="actions"><button type="button" class="btn" data-action="fc-prev"' + (i === 0 ? ' disabled' : '') + '>← Previous</button>' +
       '<button type="button" class="btn primary" data-action="fc-flip">' + (fc.flipped ? 'Hide definition' : 'Flip') + '</button>' +
       '<button type="button" class="btn" data-action="fc-next"' + (i >= cards.length - 1 ? ' disabled' : '') + '>Next →</button>' +
-      '<button type="button" class="btn" data-action="fc-shuffle">Shuffle</button></p></section>';
+      '<button type="button" class="btn" data-action="fc-shuffle">Shuffle</button></p>' +
+      '<p class="small fc-help">Keyboard: F flips the card, the left and right arrow keys go back and forward.</p></section>';
     return h;
   };
 
@@ -1351,7 +1356,37 @@
     const content = doc.getElementById('content'), status = doc.getElementById('status');
     let lastHash = null;
 
-    function say(msg) { status.textContent = msg; }
+    // Accessibility pass (December 11, 2026): the message shows at the bottom of the screen (app.css .status) and
+    // clears itself after a while, so it never stays over the page. role="status" still reads it to screen readers.
+    let sayTimer = null;
+    function say(msg) {
+      status.textContent = msg;
+      if (sayTimer) clearTimeout(sayTimer);
+      sayTimer = msg ? setTimeout(function () { status.textContent = ''; sayTimer = null; }, 7000) : null;
+      if (sayTimer && sayTimer.unref) sayTimer.unref(); // node (test_app) only: never holds the test run open
+    }
+    function reducedMotion() { return !!(win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    // Focus kept across a redraw of the same page (Mark as read, Flip, Next, Add row...): the page is rebuilt, so the
+    // control that had focus is found again by what it does. Without this a keyboard user was sent back to the top.
+    function focusKey(el) {
+      if (!el || el === content || !content.contains || !content.contains(el)) return null;
+      if (el.id) return { id: el.id };
+      const attrs = ['data-action', 'data-quiz', 'data-slug', 'data-module', 'data-target', 'data-q', 'data-i', 'data-tbl'];
+      const sel = el.tagName.toLowerCase() + attrs.filter(function (a) { return el.hasAttribute(a); }).map(function (a) { return '[' + a + '="' + String(el.getAttribute(a)).replace(/["\\]/g, '\\$&') + '"]'; }).join('');
+      const all = Array.prototype.slice.call(content.querySelectorAll(sel));
+      return { sel: sel, n: all.indexOf(el), fallback: el.getAttribute('data-action') };
+    }
+    function refocus(key) {
+      if (!key) return;
+      let el = key.id ? doc.getElementById(key.id) : (content.querySelectorAll(key.sel)[key.n] || null);
+      if ((!el || el.disabled) && key.fallback) el = content.querySelector('[data-action="' + key.fallback + '"]:not([disabled])') || content.querySelector('[data-action^="fc-"]:not([disabled])');
+      if (el && el.focus) el.focus({ preventScroll: true });
+    }
+    // A new page: focus goes to its main heading, so a screen reader says where you are and Tab starts from there.
+    function focusPage() {
+      const h = content.querySelector && content.querySelector('h1');
+      if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } else content.focus({ preventScroll: true });
+    }
     function store() {
       try { win.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); return true; } catch (e) { say('This browser refused to save progress. Export a backup file instead.'); return false; }
     }
@@ -1452,16 +1487,20 @@
     function render(keepScroll) {
       const hash = win.location.hash || '#home';
       const out = renderRoute(ctx(), hash);
+      const keep = keepScroll ? focusKey(doc.activeElement) : null;
       hidePop();
       content.innerHTML = out.html;
+      if (content.setAttribute) content.setAttribute('data-view', out.route.view); // app.css: reading width for lessons, Missions, documents
       readyMarks();
       readyCopy();
       doc.title = titleFor(idx, out.route) + ' · Northstar Mission Academy';
-      const navKey = { module: 'home', lesson: 'home', mission: 'home' }[out.route.view] || out.route.view;
+      const navKey = { module: 'home', lesson: 'home', mission: 'home', checkpoint: 'home' }[out.route.view] || out.route.view;
       doc.querySelectorAll('[data-nav]').forEach(function (a) { a.setAttribute('aria-current', a.getAttribute('data-nav') === navKey ? 'page' : 'false'); });
       const box = doc.getElementById('header-search');
       if (box && out.route.view !== 'search') box.value = '';
-      if (!keepScroll && hash !== lastHash) { win.scrollTo(0, 0); content.focus({ preventScroll: true }); }
+      // On the first page of a visit focus stays at the top of the page, so Tab reaches the skip link, search and menu first.
+      if (!keepScroll && hash !== lastHash) { win.scrollTo(0, 0); if (lastHash !== null) focusPage(); }
+      else if (keep) refocus(keep);
       lastHash = hash;
     }
     function quizForm(id) { return Array.prototype.filter.call(content.querySelectorAll('form[data-quiz]'), function (f) { return f.getAttribute('data-quiz') === id; })[0] || null; }
@@ -1477,7 +1516,8 @@
       else if (r.remaining) say('Checked. Submit the other ' + plural(r.remaining, 'check block') + ' on this page to save a lesson score.');
       else say('Checked.');
       render(true);
-      const again = quizForm(id);
+      const again = quizForm(id), score = again && again.querySelector && again.querySelector('.qscore');
+      if (score && score.focus) { score.setAttribute('tabindex', '-1'); score.focus({ preventScroll: true }); } // read out the result; Tab goes on to Try again
       if (again && again.scrollIntoView) again.scrollIntoView({ block: 'nearest' });
     }
     function draftQuiz(t) { // keeps typed answers when the page re-renders (e.g. after another block is checked)
@@ -1526,7 +1566,11 @@
       const act = e.target.closest('[data-action]');
       if (act && act.tagName !== 'SELECT' && act.tagName !== 'INPUT') {
         const a = act.getAttribute('data-action');
-        if (a === 'scroll') { const t = doc.getElementById(act.getAttribute('data-target')); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+        if (a === 'scroll') {
+          const t = doc.getElementById(act.getAttribute('data-target'));
+          if (t) { t.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }
+          return;
+        }
         if (a === 'toggle-read') {
           const slug = act.getAttribute('data-slug');
           progress = setRead(progress, slug, !isRead(progress, slug));
@@ -1535,7 +1579,14 @@
         }
         if (a === 'quiz-submit') { submitQuiz(act.getAttribute('data-quiz')); return; }
         if (a.indexOf('tbl-') === 0) { tableAction(a, act); return; }
-        if (a === 'quiz-reset') { if (ui.quiz) delete ui.quiz[act.getAttribute('data-quiz')]; render(true); return; }
+        if (a === 'quiz-reset') {
+          const qid = act.getAttribute('data-quiz');
+          if (ui.quiz) delete ui.quiz[qid];
+          render(true);
+          const first = Array.prototype.filter.call(content.querySelectorAll('[data-q]'), function (x) { return x.getAttribute('data-q') === qid; })[0];
+          if (first) first.focus(); // back to the first question of that block
+          return;
+        }
         if (a === 'fc-flip') { ui.fc.flipped = !ui.fc.flipped; render(true); return; }
         if (a === 'fc-next') { ui.fc.i++; ui.fc.flipped = false; render(true); return; }
         if (a === 'fc-prev') { ui.fc.i = Math.max(0, ui.fc.i - 1); ui.fc.flipped = false; render(true); return; }
@@ -1631,6 +1682,8 @@
       const sel = f === 'glossary' ? '.gterm' : '.lab-tool';
       content.querySelectorAll(sel).forEach(function (row) { row.hidden = !!q && row.getAttribute('data-k').indexOf(q) < 0; });
       if (f === 'glossary') content.querySelectorAll('[data-letter]').forEach(function (d) { d.hidden = !!q; });
+      const shown = Array.prototype.filter.call(content.querySelectorAll(sel), function (row) { return !row.hidden; }).length;
+      say(q ? plural(shown, f === 'glossary' ? 'term matches' : 'tool matches', f === 'glossary' ? 'terms match' : 'tools match') + ' "' + e.target.value.trim() + '".' : '');
     });
     doc.addEventListener('submit', function (e) {
       const form = e.target;
@@ -1644,6 +1697,13 @@
     doc.addEventListener('mouseout', function (e) { const mk = e.target.closest && e.target.closest('mark.kt'); if (mk && !pinned && pop) pop.hidden = true; });
     doc.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { hidePop(); return; }
+      // Flashcards: F flips, arrows move (not while typing in a box or choosing in a list).
+      const tag = e.target && e.target.tagName;
+      if (!e.ctrlKey && !e.altKey && !e.metaKey && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && content.querySelector && content.querySelector('.flashcard')) {
+        const fk = { f: 'fc-flip', F: 'fc-flip', ArrowLeft: 'fc-prev', ArrowRight: 'fc-next' }[e.key];
+        const b = fk && content.querySelector('[data-action="' + fk + '"]:not([disabled])');
+        if (b) { e.preventDefault(); b.click(); return; }
+      }
       const mk = e.target.closest && e.target.closest('mark.kt');
       if (mk && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (pinned === mk) hidePop(); else showPop(mk, true); }
     });
