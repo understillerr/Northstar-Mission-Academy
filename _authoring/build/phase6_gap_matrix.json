@@ -1,7 +1,7 @@
 {
  "title": "Phase 6 book gap matrix",
  "made": "2026-12-01 (Phoenix) by chat P6-S1, Opus 5.5",
- "method": "Each book's published table of contents (or the stated substitute) is the yardstick. Coverage comes from regex searches over all 240 lesson and Mission files copied from 08_Lessons, then reading the hit sections; every cited lesson section is checked to exist by ~/m/gen.py. full = taught to a working level in the cited section; partial = touched or taught without the hands-on or depth the book row implies; none = not taught. Books are a checklist only; no book text is copied.",
+ "method": "Each book's published table of contents (or the stated substitute) is the yardstick. Coverage comes from regex searches over all 240 lesson and Mission files copied from Lessons, then reading the hit sections; every cited lesson section is checked to exist by ~/m/gen.py. full = taught to a working level in the cited section; partial = touched or taught without the hands-on or depth the book row implies; none = not taught. Books are a checklist only; no book text is copied.",
  "status": "APPROVED by Owner in chat P6-S1, December 1, 2026: item list as is (including the 8.x, 14.x and 22.5 renumbers), target Metasploitable 2, plan order 6-1 to 6-14, all four edge calls (P6-45 overflow on the course program, Pygame out of scope, offensive Python in Module 22, Wi-Fi hands-on P6-42)",
  "books": [
   {
@@ -504,7 +504,7 @@
   {
    "id": "P6-28",
    "step": "6-8",
-   "home": "New page in 05_Reference_Library",
+   "home": "New page in Reference_Library",
    "scope": "Blue team field reference: identify, protect, detect, respond, recover commands the course teaches, by task; live triage tables (Windows, Linux); honey techniques; hex and decoding; analysis distros (SIFT, REMnux, Security Onion)",
    "size": "M",
    "renumber": "no",
@@ -513,7 +513,7 @@
   {
    "id": "P6-29",
    "step": "6-8",
-   "home": "New page in 05_Reference_Library",
+   "home": "New page in Reference_Library",
    "scope": "Lab attack reference: every offensive command the course teaches, what it does, what it leaves behind, the detection lesson; a macOS command section; tradecraft concerns as defender notes; Metasploit cheat sheet",
    "size": "M",
    "renumber": "no",
@@ -1843,7 +1843,7 @@
      "section": "Key security event IDs"
     },
     {
-     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "page": "Reference_Library/07_Blue_Team_Field_Reference.md",
      "section": "Identify: what is on the network and who is on it"
     }
    ],
@@ -1866,7 +1866,7 @@
      "section": "AD DS, domains and forests"
     },
     {
-     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "page": "Reference_Library/07_Blue_Team_Field_Reference.md",
      "section": "Identify: what is on the network and who is on it"
     }
    ],
@@ -1893,7 +1893,7 @@
      "section": "Hashes and HMAC"
     },
     {
-     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "page": "Reference_Library/07_Blue_Team_Field_Reference.md",
      "section": "Identify: what is on the network and who is on it"
     }
    ],
@@ -1993,7 +1993,7 @@
    "coverage": "partial",
    "taught_in": [
     {
-     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "page": "Reference_Library/07_Blue_Team_Field_Reference.md",
      "section": "Honey techniques"
     }
    ],
@@ -2053,7 +2053,7 @@
      "section": "Services and scheduled tasks"
     },
     {
-     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "page": "Reference_Library/07_Blue_Team_Field_Reference.md",
      "section": "Respond: live triage"
     }
    ],
@@ -2076,7 +2076,7 @@
      "section": "Volatile evidence and memory"
     },
     {
-     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "page": "Reference_Library/07_Blue_Team_Field_Reference.md",
      "section": "Respond: live triage"
     }
    ],
@@ -2180,7 +2180,7 @@
      "section": "Encoding, hashing and encryption"
     },
     {
-     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "page": "Reference_Library/07_Blue_Team_Field_Reference.md",
      "section": "Hex and decoding"
     }
    ],
@@ -2228,7 +2228,7 @@
    "coverage": "full",
    "taught_in": [
     {
-     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "page": "Reference_Library/07_Blue_Team_Field_Reference.md",
      "section": "Analysis distributions"
     }
    ],
@@ -2699,7 +2699,7 @@
      "section": "Guest networks and isolation"
     },
     {
-     "page": "05_Reference_Library/Lab_Setup/63_metasploitable.md",
+     "page": "Reference_Library/Lab_Setup/63_metasploitable.md",
      "section": "Set it up"
     }
    ],
@@ -4105,7 +4105,7 @@
      "section": "Precision and recall"
     },
     {
-     "page": "05_Reference_Library/07_Blue_Team_Field_Reference.md",
+     "page": "Reference_Library/07_Blue_Team_Field_Reference.md",
      "section": "Honey techniques"
     }
    ],
@@ -5762,11 +5762,11 @@
    "coverage": "full",
    "taught_in": [
     {
-     "page": "05_Reference_Library/Lab_Setup/63_metasploitable.md",
+     "page": "Reference_Library/Lab_Setup/63_metasploitable.md",
      "section": "Set it up"
     },
     {
-     "page": "05_Reference_Library/Lab_Setup/63_metasploitable.md",
+     "page": "Reference_Library/Lab_Setup/63_metasploitable.md",
      "section": "Metasploit's database on Kali"
     }
    ],
@@ -6285,7 +6285,7 @@
      "section": "Setting up the lab safely"
     },
     {
-     "page": "05_Reference_Library/Lab_Setup/63_metasploitable.md",
+     "page": "Reference_Library/Lab_Setup/63_metasploitable.md",
      "section": "Set it up"
     }
    ],
@@ -6300,7 +6300,7 @@
    "coverage": "partial",
    "taught_in": [
     {
-     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "page": "Reference_Library/08_Lab_Attack_Reference.md",
      "section": "Metasploit cheat sheet (what the course runs)"
     },
     {
@@ -8233,19 +8233,19 @@
    "coverage": "full",
    "taught_in": [
     {
-     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "page": "Reference_Library/08_Lab_Attack_Reference.md",
      "section": "Reconnaissance and enumeration: nmap"
     },
     {
-     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "page": "Reference_Library/08_Lab_Attack_Reference.md",
      "section": "Web testing: curl, ffuf and sqlmap"
     },
     {
-     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "page": "Reference_Library/08_Lab_Attack_Reference.md",
      "section": "Password strength: John the Ripper and hashcat"
     },
     {
-     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "page": "Reference_Library/08_Lab_Attack_Reference.md",
      "section": "Metasploit cheat sheet (what the course runs)"
     }
    ],
@@ -8308,7 +8308,7 @@
      "section": "Mobile and macOS contexts"
     },
     {
-     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "page": "Reference_Library/08_Lab_Attack_Reference.md",
      "section": "macOS"
     }
    ],
@@ -8350,7 +8350,7 @@
      "section": "Pipes, quoting and exit status"
     },
     {
-     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "page": "Reference_Library/08_Lab_Attack_Reference.md",
      "section": "Tradecraft concerns, as a defender reads them"
     }
    ],
@@ -8369,15 +8369,15 @@
      "section": "Nmap: host discovery, port and service scans"
     },
     {
-     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "page": "Reference_Library/08_Lab_Attack_Reference.md",
      "section": "Reconnaissance and enumeration: nmap"
     },
     {
-     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "page": "Reference_Library/08_Lab_Attack_Reference.md",
      "section": "Password strength: John the Ripper and hashcat"
     },
     {
-     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "page": "Reference_Library/08_Lab_Attack_Reference.md",
      "section": "Metasploit cheat sheet (what the course runs)"
     }
    ],
@@ -8400,7 +8400,7 @@
      "section": "HTTP messages and sessions"
     },
     {
-     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "page": "Reference_Library/08_Lab_Attack_Reference.md",
      "section": "Web testing: curl, ffuf and sqlmap"
     }
    ],
@@ -8487,7 +8487,7 @@
      "section": "Access tokens"
     },
     {
-     "page": "05_Reference_Library/08_Lab_Attack_Reference.md",
+     "page": "Reference_Library/08_Lab_Attack_Reference.md",
      "section": "Tradecraft concerns, as a defender reads them"
     }
    ],

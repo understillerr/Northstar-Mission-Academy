@@ -14,7 +14,7 @@ COURSE = os.path.dirname(AUTHORING)                                    # course 
 LESSONS_DIR = os.path.join(AUTHORING, 'lessons')
 MAP_PATH = os.path.join(TOOLS, 'curriculum', 'curriculum_v3.json')
 
-OUTPUT_ROOT = '08_Lessons'          # learner-facing folder the build writes
+OUTPUT_ROOT = 'Lessons'          # learner-facing folder the build writes
 STATUSES = ('draft', 'reviewed', 'published')
 REQUIRED_KEYS = ('id', 'title', 'module', 'uses', 'concepts', 'minutes', 'status', 'verified')
 
@@ -47,7 +47,7 @@ def module_source_folder(m):
 
 
 def module_output_folder(m):
-    """Learner folder for a module: 08_Lessons/01_Security_orientation."""
+    """Learner folder for a module: Lessons/01_Security_orientation."""
     n = m['number']
     words = re.sub(r'[^A-Za-z0-9 ]+', ' ', m['title'].replace('&', ' and ')).split()
     return OUTPUT_ROOT + '/' + ('%02d' % int(n) if n.isdigit() else n) + '_' + '_'.join(words)

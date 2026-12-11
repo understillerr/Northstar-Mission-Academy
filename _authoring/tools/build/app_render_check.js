@@ -2,11 +2,11 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const root = process.argv[1];
 const ctx = { console: console }; vm.createContext(ctx);
-for (const f of ['07_App/academy-data.js', '07_App/course-v3.js', '07_App/app.js'])
+for (const f of ['App/academy-data.js', 'App/course-v3.js', 'App/app.js'])
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 vm.runInContext('this.__A = ACADEMY; this.__C = COURSE_V3;', ctx);
 let pc = null;
-const pcFile = path.join(root, '07_App/Local/pc-readiness.js');
+const pcFile = path.join(root, 'App/Local/pc-readiness.js');
 if (fs.existsSync(pcFile)) { ctx.window = ctx; vm.runInContext(fs.readFileSync(pcFile, 'utf8').replace(/^﻿/, ''), ctx); pc = ctx.NORTHSTAR_PC_CHECK || null; }
 const App = ctx.NorthstarApp, A = ctx.__A, C = ctx.__C;
 const out = { errors: [], badLinks: [], badDocs: [], counts: {}, lessonProblems: [], noMarks: [], pure: [] };
@@ -21,7 +21,7 @@ routes.push('tracks', 'secplus'); for (const t of C.tracks || []) routes.push('t
 for (const c of C.checkpoints || []) routes.push('checkpoint/' + c.number);                          // Phase 5 step 3
 for (const m of idx.modules) { routes.push('module/' + m.number); if (m.mission.doc) routes.push('mission/' + m.number); }
 for (const l of idx.lessons) if (l.doc) routes.push('lesson/' + l.slug);
-const docKeys = Object.keys(A.docs).filter(k => /^(08_Lessons|02_Capstones|03_Challenges|04_Lab_Toolkit|05_Reference_Library)\//.test(k));
+const docKeys = Object.keys(A.docs).filter(k => /^(Lessons|Capstones|03_Challenges|Lab_Toolkit|Reference_Library)\//.test(k));
 for (const k of docKeys) routes.push('doc/' + encodeURIComponent(k));
 const seen = {}, checkedLesson = {}; let rendered = 0;
 function checkHtml(route, html) {
@@ -81,6 +81,9 @@ if (process.argv[2] === 'release') {
 function ok(name, cond) { if (!cond) out.pure.push(name); }
 const s0 = idx.lessons[0].slug, s1 = idx.lessons[1].slug;
 const cp = App.cleanProgress({ version: 4, lessons: { [s0]: { read: true }, 'no-such-lesson': { read: true }, [s1]: { read: 'yes' }, __proto__: { read: true } } }, idx);
+// December 11, 2026 security pass: external links are https only; anything else renders no link
+ok('extLink keeps https', /^<a class="btn" href="https:\/\/example\.org\/x"/.test(App.extLink('Go', 'https://example.org/x')));
+ok('extLink drops other schemes', ['javascript:alert(1)', 'http://example.org', 'file:///C:/x', 'data:text/html,x', ' https://x', 'https://x" onclick="y', '', null].every(function (u) { return App.extLink('Go', u) === ''; }));
 ok('clean keeps a known read lesson', cp.lessons[s0] && cp.lessons[s0].read === true);
 ok('clean drops unknown slugs and non-boolean reads', Object.keys(cp.lessons).length === 1);
 ok('clean rejects other versions', Object.keys(App.cleanProgress({ version: 3, lessons: { [s0]: { read: true } } }, idx).lessons).length === 0);
@@ -117,7 +120,7 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
   ok('P3 lab view shows every tool card', (lh.match(/class="lab-tool"/g) || []).length === lab.tools.length);
   const firsts = lab.needs.map(n => n.first).concat(lab.packages.map(p => p.first)).filter(f => f.indexOf('mission-') !== 0 && idx.bySlug[f] && idx.bySlug[f].doc);
   ok('P3 lab view links first-needed lessons', firsts.length > 0 && firsts.every(f => lh.indexOf('href="#lesson/' + f + '"') >= 0));
-  ok('P3 lab view links the safety guide', lh.indexOf('href="#doc/' + encodeURIComponent('05_Reference_Library/Orientation/01_Safe_Lab_Setup.html') + '"') >= 0);
+  ok('P3 lab view links the safety guide', lh.indexOf('href="#doc/' + encodeURIComponent('Reference_Library/Orientation/01_Safe_Lab_Setup.html') + '"') >= 0);
 })();
 // Phase 5 (November 20, 2026): the role-track views list every track lesson (a link when it has a doc, otherwise a
 // "not yet released/written" badge), the Missions kept and a note per skipped module; the Security+ view shows every
@@ -147,13 +150,13 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
 })();
 const sr2 = App.searchCourse(idx, 'phishing', 50);
 ok('search finds phishing', sr2.total > 0 && sr2.docs.every(d => d.route));
-// boot() in a fake page: a bare "#route" link must be routed by the app (with <base href="07_App/"> the browser would
-// otherwise load the 07_App folder; S2 click-through bug).
+// boot() in a fake page: a bare "#route" link must be routed by the app (with <base href="App/"> the browser would
+// otherwise load the App folder; S2 click-through bug).
 (function () {
   const listeners = {}, focused = [];
   function el(id) { return { id: id, innerHTML: '', textContent: '', value: '', focus: function () { focused.push(id); } }; }
   const els = { content: el('content'), status: el('status'), 'header-search': el('header-search') };
-  const doc = { title: '', baseURI: 'file:///C:/x/07_App/', getElementById: function (id) { return els[id] || null; },
+  const doc = { title: '', baseURI: 'file:///C:/x/App/', getElementById: function (id) { return els[id] || null; },
     querySelectorAll: function () { return []; }, addEventListener: function (t, f) { listeners[t] = f; } };
   const store = {};
   const win = { location: { hash: '' }, localStorage: { getItem: function (k) { return store[k] || null; }, setItem: function (k, v) { store[k] = v; } },
@@ -309,14 +312,14 @@ ok('search finds phishing', sr2.total > 0 && sr2.docs.every(d => d.route));
   const lh = App.renderRoute(mk(p), '#lesson/' + s1).html, mh = App.renderRoute(mk(p), '#mission/' + mSeeded).html, ph = App.renderRoute(mk(p), '#portfolio').html;
   ok('S3 lesson shows saved notes', /data-notes="[^"]+"[^>]*>my note on lesson 2<\/textarea>/.test(lh));
   ok('S3 lesson notes box is not counted as a section card', !/<section class="card mynotes/.test(lh));
-  ok('S3 Mission page shows attempts, seed and hand-in folder', /seed <code>4242<\/code>/.test(mh) && /data-action="mission-handin"/.test(mh) && mh.indexOf('06_My_Work\\' + App.handInFolder(idx.byModule[mSeeded]) + '\\') >= 0);
-  ok('S3 portfolio shows per-module status', /1 of 32 handed in/.test(ph) && /handed in 2026-11-15/.test(ph) && /in progress 2026-11-15/.test(ph) && (ph.match(/06_My_Work\\/g) || []).length === 32);
-  ok('S3 hand-in folders are the 32 lesson folders', new Set(idx.modules.map(App.handInFolder)).size === 32 && idx.modules.every(m => m.overview === '08_Lessons/' + App.handInFolder(m) + '/00_Module_overview.html'));
+  ok('S3 Mission page shows attempts, seed and hand-in folder', /seed <code>4242<\/code>/.test(mh) && /data-action="mission-handin"/.test(mh) && mh.indexOf('My_Work\\' + App.handInFolder(idx.byModule[mSeeded]) + '\\') >= 0);
+  ok('S3 portfolio shows per-module status', /1 of 32 handed in/.test(ph) && /handed in 2026-11-15/.test(ph) && /in progress 2026-11-15/.test(ph) && (ph.match(/My_Work\\/g) || []).length === 32);
+  ok('S3 hand-in folders are the 32 lesson folders', new Set(idx.modules.map(App.handInFolder)).size === 32 && idx.modules.every(m => m.overview === 'Lessons/' + App.handInFolder(m) + '/00_Module_overview.html'));
 })();
 
 // Owner's S2 note: key-term definitions must show in a readable popout, not only the small native tooltip.
 (function () {
-  const css = fs.readFileSync(path.join(root, '07_App/app.css'), 'utf8'), js = fs.readFileSync(path.join(root, '07_App/app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'App/app.css'), 'utf8'), js = fs.readFileSync(path.join(root, 'App/app.js'), 'utf8');
   const rule = (css.match(/\.kt-pop \{[^}]*\}/) || [''])[0], fsz = /font-size: ([0-9.]+)rem/.exec(rule);
   ok('key-term popout styled at body size or larger', !!fsz && parseFloat(fsz[1]) >= 1 && /position: absolute/.test(rule));
   ok('key-term popout wired (title moved to data-def, click and keyboard open it)', /removeAttribute\('title'\)/.test(js) && /closest\('mark\.kt'\)/.test(js) && /e\.key === 'Enter'/.test(js));
@@ -338,30 +341,30 @@ function fakeDir(name, files, opts) {
 const locks = { held: [], request: async function (n, fn) { this.held.push(n); return fn(); } };
 async function folderTests() {
   const p = App.setNotes(App.setRead(App.emptyProgress(), s0, true), s0, 'note');
-  const w1 = fakeDir('06_My_Work', {});
+  const w1 = fakeDir('My_Work', {});
   const r1 = await App.saveProgressToFolder(w1, p, idx, locks);
   ok('S3 save writes progress.json exactly', w1.files['progress.json'] === App.exportProgress(p) && !r1.unchanged);
   ok('S3 save makes the 32 hand-in folders', Object.keys(w1.dirs).length === 32 && idx.modules.every(m => w1.dirs[App.handInFolder(m)]));
-  ok('S3 save takes a Web Lock on the file', locks.held.indexOf('northstar-file:06_My_Work/progress.json') >= 0);
+  ok('S3 save takes a Web Lock on the file', locks.held.indexOf('northstar-file:My_Work/progress.json') >= 0);
   const r2 = await App.saveProgressToFolder(w1, p, idx, locks);
   ok('S3 save again: unchanged', r2.unchanged && w1.files['progress.json'] === App.exportProgress(p));
   const other = App.setRead(App.emptyProgress(), s1, true);
   const r3 = await App.saveProgressToFolder(w1, other, idx, locks);
   ok('S3 save merges the folder copy first', App.isRead(r3.progress, s0) && App.isRead(r3.progress, s1) && App.notesOf(r3.progress, s0) === 'note' && w1.files['progress.json'] === App.exportProgress(r3.progress));
-  const w2 = fakeDir('06_My_Work', { 'progress.json': 'my own file, not progress' });
+  const w2 = fakeDir('My_Work', { 'progress.json': 'my own file, not progress' });
   let refused = false; try { await App.saveProgressToFolder(w2, p, idx, locks); } catch (e) { refused = /not a progress file/.test(e.message); }
   ok('S3 save refuses to overwrite a non-progress progress.json', refused && w2.files['progress.json'] === 'my own file, not progress');
-  const w3 = fakeDir('06_My_Work', { 'x.json': 'A' }, { changeOnRead: { 'x.json': 2 } });
+  const w3 = fakeDir('My_Work', { 'x.json': 'A' }, { changeOnRead: { 'x.json': 2 } });
   let raced = false; try { await App.safeWrite(w3, 'x.json', 'NEW', 'A', locks); } catch (e) { raced = /changed while saving/.test(e.message); }
   ok('S3 safe save refuses when the file changes between check and write', raced && w3.files['x.json'] === 'CHANGED BY SOMEONE ELSE');
-  const w4 = fakeDir('06_My_Work', { 'x.json': 'B' });
+  const w4 = fakeDir('My_Work', { 'x.json': 'B' });
   let stale = false; try { await App.safeWrite(w4, 'x.json', 'NEW', 'A', locks); } catch (e) { stale = /changed while saving/.test(e.message); }
   ok('S3 safe save refuses a stale baseline', stale && w4.files['x.json'] === 'B');
   let nolock = false; try { await App.safeWrite(fakeDir('d', {}), 'x.json', 'NEW', null, null); } catch (e) { nolock = /Web Locks/.test(e.message); }
   ok('S3 safe save needs Web Locks', nolock);
-  const root = fakeDir('Course', {}); root.dirs['07_App'] = fakeDir('07_App', {}); root.dirs['06_My_Work'] = fakeDir('06_My_Work', {});
+  const root = fakeDir('Course', {}); root.dirs['App'] = fakeDir('App', {}); root.dirs['My_Work'] = fakeDir('My_Work', {});
   let wrong = false; try { await App.myWorkDir(fakeDir('Desktop', {})); } catch (e) { wrong = /Pick the course folder/.test(e.message); }
-  ok('S3 folder pick: course root or 06_My_Work only', (await App.myWorkDir(root)) === root.dirs['06_My_Work'] && (await App.myWorkDir(w1)) === w1 && wrong);
+  ok('S3 folder pick: course root or My_Work only', (await App.myWorkDir(root)) === root.dirs['My_Work'] && (await App.myWorkDir(w1)) === w1 && wrong);
 }
 // ------------------------------------------------------------------ S4: section checks, Try it boxes, module tests
 (function s4() {

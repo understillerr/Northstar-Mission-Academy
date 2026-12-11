@@ -1,4 +1,4 @@
-// One-off real-DOM smoke test of 00_START_HERE.html (Phase 3 S2; S4 checks added). Not part of test_all: needs jsdom.
+// One-off real-DOM smoke test of Start_Here.html (Phase 3 S2; S4 checks added). Not part of test_all: needs jsdom.
 // Use: mkdir ~/jd && cd ~/jd && npm install jsdom@24 && cp <this file> . && node app_dom_smoke.js "<course root>"
 const { JSDOM, VirtualConsole } = require('jsdom');
 const root = process.argv[2];
@@ -7,8 +7,8 @@ const vc = new VirtualConsole();
 vc.on('jsdomError', e => errs.push('jsdomError: ' + (e.message || e)));
 vc.on('error', e => errs.push('console.error: ' + e));
 (async () => {
-  const dom = await JSDOM.fromFile(root + '/00_START_HERE.html', {
-    runScripts: 'dangerously', resources: 'usable', virtualConsole: vc, url: 'file://' + root + '/00_START_HERE.html',
+  const dom = await JSDOM.fromFile(root + '/Start_Here.html', {
+    runScripts: 'dangerously', resources: 'usable', virtualConsole: vc, url: 'file://' + root + '/Start_Here.html',
     beforeParse(w) { const m = new Map(); Object.defineProperty(w, 'localStorage', { value: { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) } }); w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {}; }
   });
   const w = dom.window, d = w.document, R = [];
@@ -59,7 +59,7 @@ vc.on('error', e => errs.push('console.error: ' + e));
   await go('#lesson/cia-and-risk');
   const ta = d.querySelector('textarea[data-notes]'); ta.value = 'note typed in jsdom'; ta.dispatchEvent(new w.Event('input', { bubbles: true }));
   R.push(['lesson notes saved as you type', JSON.parse(w.localStorage.getItem('northstar-progress-v4')).lessons['cia-and-risk'].notes === 'note typed in jsdom']);
-  await go('#portfolio'); R.push(['portfolio', /Capstones/.test(txt()) && d.querySelectorAll('#content .doclist li').length === 8]);   // S7-7: 8 pages in 02_Capstones (07_Unscripted_Range.md added)
+  await go('#portfolio'); R.push(['portfolio', /Capstones/.test(txt()) && d.querySelectorAll('#content .doclist li').length === 8]);   // S7-7: 8 pages in Capstones (07_Unscripted_Range.md added)
   await go('#nonsense/x'); R.push(['not found page', /Page not found/.test(txt())]);
   // S7-17: the Copy button on code blocks, on the range page (it has a template and commands)
   await go('#portfolio');

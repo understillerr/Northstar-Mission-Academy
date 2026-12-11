@@ -406,7 +406,7 @@ set -eu
 # Make the mission folder ~/m23mission if it is not there yet
 mkdir -p ~/m23mission
 # Unpack the lab kit into ~/m23mission with Python's zipfile module (-e = extract; wslpath turns the Windows path into a Linux one; put your user name in place of <you>)
-python3 -m zipfile -e "$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\04_Lab_Toolkit\Module23\mission23-lab-kit.zip')" ~/m23mission
+python3 -m zipfile -e "$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\Lab_Toolkit\Module23\mission23-lab-kit.zip')" ~/m23mission
 # List the folder (zipfile prints nothing when it works)
 ls ~/m23mission
 )
@@ -419,7 +419,7 @@ reference
 sample-seed5
 ```
 
-Replace `<you>` with your Windows user name. If the course folder is somewhere else, open `04_Lab_Toolkit\Module23` in File Explorer, click the address bar to see the full folder path, copy it and add `\mission23-lab-kit.zip`. In an Ubuntu VM, copy the zip into the VM first and put its Linux path in place of the whole `"$(wslpath '...')"` part. A wrong path ends in Python's `FileNotFoundError` and extracts nothing. Running the block again replaces the kit's own files with fresh copies; your `submission` folder is not in the kit, so it is left alone.
+Replace `<you>` with your Windows user name. If the course folder is somewhere else, open `Lab_Toolkit\Module23` in File Explorer, click the address bar to see the full folder path, copy it and add `\mission23-lab-kit.zip`. In an Ubuntu VM, copy the zip into the VM first and put its Linux path in place of the whole `"$(wslpath '...')"` part. A wrong path ends in Python's `FileNotFoundError` and extracts nothing. Running the block again replaces the kit's own files with fresh copies; your `submission` folder is not in the kit, so it is left alone.
 
 ## Your tasks
 

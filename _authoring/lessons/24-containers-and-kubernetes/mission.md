@@ -40,7 +40,7 @@ If it prints a `ModuleNotFoundError` for `yaml` instead, install the package. Th
 sudo apt install python3-yaml
 ```
 
-Get the lab kit next. This block makes `~/m24mission` and extracts `04_Lab_Toolkit/Module24/mission24-lab-kit.zip` from the course folder into it with Python's `zipfile` module, the same way Lesson 17.6 extracted its kit. Replace `<you>` with your Windows user name before you run it; if Python stops with `FileNotFoundError` and the zip's path, the user name or the folder is wrong. `wslpath` turns the Windows path into the `/mnt/c/...` path WSL2 uses. In a Linux lab guest instead of WSL2, copy the zip into the guest and put its path inside the double quotes in place of the whole `$(wslpath ...)` part. Extracting again overwrites the kit's own files with fresh copies and leaves your other files alone.
+Get the lab kit next. This block makes `~/m24mission` and extracts `Lab_Toolkit/Module24/mission24-lab-kit.zip` from the course folder into it with Python's `zipfile` module, the same way Lesson 17.6 extracted its kit. Replace `<you>` with your Windows user name before you run it; if Python stops with `FileNotFoundError` and the zip's path, the user name or the folder is wrong. `wslpath` turns the Windows path into the `/mnt/c/...` path WSL2 uses. In a Linux lab guest instead of WSL2, copy the zip into the guest and put its path inside the double quotes in place of the whole `$(wslpath ...)` part. Extracting again overwrites the kit's own files with fresh copies and leaves your other files alone.
 
 **Linux**
 
@@ -52,7 +52,7 @@ set -eu
 # Make the lab folder ~/m24mission if it is not there yet
 mkdir -p ~/m24mission
 # Unpack the lab kit into ~/m24mission with Python's zipfile module (-e = extract; wslpath turns the Windows path into a Linux one; put your user name in place of <you>)
-python3 -m zipfile -e "$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\04_Lab_Toolkit\Module24\mission24-lab-kit.zip')" ~/m24mission
+python3 -m zipfile -e "$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\Lab_Toolkit\Module24\mission24-lab-kit.zip')" ~/m24mission
 # Work in the lab folder
 cd ~/m24mission
 # List the mission folder and its reference folder

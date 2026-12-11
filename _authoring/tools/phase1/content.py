@@ -1,7 +1,7 @@
 """New content for the five missions that used the stub template (09, 10, 11, 20, 21).
 
 Questions and answers are drawn from each mission's own study recap and guided lab.
-Hours come from the per-mission rows of 05_Reference_Library/01_Master_Roadmap.md.
+Hours come from the per-mission rows of Reference_Library/01_Master_Roadmap.md.
 """
 
 MISSIONS = {

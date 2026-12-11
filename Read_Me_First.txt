@@ -1,0 +1,35 @@
+NORTHSTAR MISSION ACADEMY
+
+START THE APPLICATION
+Double-click Northstar Mission Academy.exe in this folder.
+You can copy or move the launcher to your Desktop. Keep the rest of the course folder intact. The launcher finds the course beside itself, at its remembered location, or in nearby Desktop/Downloads folders. If necessary, it asks you to select the course folder once.
+The executable opens the academy in an Edge or Chrome application window. No installation, administrator rights or background service is required. Start_Here.html is the browser fallback. Extract the ZIP before running the launcher.
+
+HOW THE COURSE IS ORGANIZED
+Part, then Module, then Lesson. Module 0, Modules 1 to 28 and Electives A, B and C: 32 modules and 261 lessons. Every module ends with its Mission: hands-on work you hand in to your portfolio.
+Numbering: Module 18 holds Lessons 18.1, 18.2 and so on, and ends with the Module 18 Mission.
+
+THE APP
+Roadmap: the home page. Every part and module with its lessons and Mission, and how many lessons you have read in each module.
+Lesson pages: each section is its own card. Key terms are highlighted where the lesson first uses them (hover for the definition). Common mistakes and Try it are marked. Check your answers stays hidden until you open it. Mark a lesson as read at the bottom.
+Mission pages: the Mission brief, with the hand-in section marked.
+Portfolio: the capstone projects and every module's Mission hand-in.
+Library: the lab toolkit and the reference library.
+Glossary and Flashcards: every key term from every lesson, with the lesson that teaches it.
+Search: the box at the top searches lessons, Missions, capstones and the glossary.
+Progress & backup: lessons read per module; save to the course folder, export and import a backup file, download the old app's records.
+PC & lab setup: the launcher's read-only PC check and a setup guide for every tool. Green check marks mean detected, red crosses mean not detected. Guest tools and online accounts need manual checks.
+
+SAVING
+Progress (lessons read, your lesson notes, Mission attempts) is kept in this browser. In Progress & backup, Save to course folder writes it to My_Work\progress.json (the browser asks you to pick the course folder the first time); Export progress file makes a backup you can import in another browser or profile. Put each Mission's hand-in in its module folder in My_Work.
+
+FOLDERS
+Capstones: portfolio projects
+Lab_Toolkit: lab files and kits the lessons and Missions use
+Reference_Library: lab setup guides, sources and reference pages
+My_Work: your saved work, one hand-in folder per module, progress.json, and templates
+App: application files; no need to edit these
+Lessons: the course, Modules 1 to 28 and Electives A, B and C, each with its lessons and its Mission. Lessons/00_Course_map.md is the printable course map.
+
+COMING FROM AN OLDER COPY
+Older copies had numbered folders (06_My_Work, 07_App and so on). If you kept work in an older copy, copy everything inside its 06_My_Work folder into My_Work here. That includes progress.json. If the app here shows no progress, open Progress & backup and import that progress.json, or a backup file you exported.

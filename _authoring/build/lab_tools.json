@@ -1,6 +1,6 @@
 {
- "note": "Source for the app PC & lab setup view. Extracted once from 07_App/labs-data.js (LABS.tools, LABS.setupDoc) on 2026-11-15, Phase 3 S2, so the view survives the legacy removal (S2b). Edit here; build.py copies it into 07_App/course-v3.js. Phase 4 P3 (November 17, 2026): \"needs\" and each card's \"first\" and \"use\" are curated by hand; \"packages\" is what labneeds.py finds in the lessons and Missions, and test_app checks the two agree.",
- "setupDoc": "05_Reference_Library/Lab_Setup/00_Shared_Setup.html",
+ "note": "Source for the app PC & lab setup view. Extracted once from App/labs-data.js (LABS.tools, LABS.setupDoc) on 2026-11-15, Phase 3 S2, so the view survives the legacy removal (S2b). Edit here; build.py copies it into App/course-v3.js. Phase 4 P3 (November 17, 2026): \"needs\" and each card's \"first\" and \"use\" are curated by hand; \"packages\" is what labneeds.py finds in the lessons and Missions, and test_app checks the two agree.",
+ "setupDoc": "Reference_Library/Lab_Setup/00_Shared_Setup.html",
  "needs": [
   {
    "id": "wsl2",
@@ -1300,7 +1300,7 @@
    "url": "https://knowledge.broadcom.com/external/article/368667/download-and-license-information-for-vmw.html",
    "setup": "https://knowledge.broadcom.com/external/article/368667/download-and-license-information-for-vmw.html",
    "limits": "Free for personal, educational and commercial use. Guest operating-system licenses are separate.",
-   "doc": "05_Reference_Library/Lab_Setup/01_vmware.html",
+   "doc": "Reference_Library/Lab_Setup/01_vmware.html",
    "first": "",
    "match": "",
    "use": "Not used: the course builds its guests in VirtualBox."
@@ -1312,7 +1312,7 @@
    "url": "https://www.oracle.com/virtualization/technologies/vm/downloads/virtualbox-downloads.html",
    "setup": "https://download.oracle.com/virtualbox/UserManual.pdf",
    "limits": "Free base package. Do not install the optional Extension Pack just for these exercises.",
-   "doc": "05_Reference_Library/Lab_Setup/02_virtualbox.html",
+   "doc": "Reference_Library/Lab_Setup/02_virtualbox.html",
    "first": "mission-1",
    "match": "VirtualBox",
    "use": "Mission 1 installs it and builds the lab guest."
@@ -1324,7 +1324,7 @@
    "url": "https://releases.ubuntu.com/24.04/",
    "setup": "https://releases.ubuntu.com/24.04/",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/03_ubuntu.html",
+   "doc": "Reference_Library/Lab_Setup/03_ubuntu.html",
    "first": "mission-1",
    "match": "Ubuntu Desktop 24\\.04",
    "use": "Mission 1 builds an Ubuntu Desktop 24.04 guest from releases.ubuntu.com/24.04."
@@ -1336,7 +1336,7 @@
    "url": "https://www.netacad.com/learning-collections/cisco-packet-tracer",
    "setup": "https://www.netacad.com/learning-collections/cisco-packet-tracer",
    "limits": "Free account/course download. Packet Tracer simulates devices; it does not replace the real VM network.",
-   "doc": "05_Reference_Library/Lab_Setup/04_packettracer.html",
+   "doc": "Reference_Library/Lab_Setup/04_packettracer.html",
    "first": "",
    "match": "",
    "use": "Optional: no lesson requires it."
@@ -1348,7 +1348,7 @@
    "url": "https://www.wireshark.org/download.html",
    "setup": "https://www.wireshark.org/docs/wsug_html_chunked/ChapterIntroduction.html",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/05_wireshark.html",
+   "doc": "Reference_Library/Lab_Setup/05_wireshark.html",
    "first": "network-layers",
    "match": "tshark",
    "use": "Lessons use the tshark package in WSL2 from Module 4. The Windows app is optional."
@@ -1360,7 +1360,7 @@
    "url": "https://www.python.org/downloads/windows/",
    "setup": "https://docs.python.org/3/using/windows.html",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/06_python.html",
+   "doc": "Reference_Library/Lab_Setup/06_python.html",
    "first": "data-representation",
    "match": "python3",
    "use": "Lessons use python3 inside WSL2, which Ubuntu includes. Python on Windows is optional."
@@ -1372,7 +1372,7 @@
    "url": "https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell-on-windows",
    "setup": "https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell-on-windows",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/07_powershell.html",
+   "doc": "Reference_Library/Lab_Setup/07_powershell.html",
    "first": "security-controls",
    "match": "Windows PowerShell",
    "use": "Lessons use Windows PowerShell, already part of Windows. Installing PowerShell 7 is optional."
@@ -1384,7 +1384,7 @@
    "url": "https://git-scm.com/downloads",
    "setup": "https://git-scm.com/downloads",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/08_git.html",
+   "doc": "Reference_Library/Lab_Setup/08_git.html",
    "first": "git",
    "match": "git init",
    "use": "Lessons use git inside WSL2 from Lesson 8.7. Git for Windows is optional."
@@ -1396,7 +1396,7 @@
    "url": "https://code.visualstudio.com/download",
    "setup": "https://code.visualstudio.com/download",
    "limits": "The editor is free; optional extensions and hosted AI services can have separate pricing.",
-   "doc": "05_Reference_Library/Lab_Setup/09_vscode.html",
+   "doc": "Reference_Library/Lab_Setup/09_vscode.html",
    "first": "",
    "match": "",
    "use": "Optional: no lesson requires it."
@@ -1408,7 +1408,7 @@
    "url": "https://learn.microsoft.com/en-us/sysinternals/",
    "setup": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/10_sysinternals.html",
+   "doc": "Reference_Library/Lab_Setup/10_sysinternals.html",
    "first": "windows-logging",
    "match": "Sysmon",
    "use": "Lesson 7.5 installs Sysmon."
@@ -1420,7 +1420,7 @@
    "url": "https://podman.io/downloads",
    "setup": "https://podman-desktop.io/docs/installation/windows-install",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/11_podman.html",
+   "doc": "Reference_Library/Lab_Setup/11_podman.html",
    "first": "",
    "match": "",
    "use": "Optional: no lesson requires it."
@@ -1432,7 +1432,7 @@
    "url": "https://www.keycloak.org/",
    "setup": "https://www.keycloak.org/getting-started/getting-started-docker",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/12_keycloak.html",
+   "doc": "Reference_Library/Lab_Setup/12_keycloak.html",
    "first": "",
    "match": "",
    "use": "Optional: no lesson requires it."
@@ -1444,7 +1444,7 @@
    "url": "https://wazuh.com/",
    "setup": "https://documentation.wazuh.com/current/quickstart.html",
    "limits": "Self-hosted software is free; Wazuh Cloud is a separate hosted offering. Use a dedicated lab guest, not your everyday PC as the monitored endpoint.",
-   "doc": "05_Reference_Library/Lab_Setup/13_wazuh.html",
+   "doc": "Reference_Library/Lab_Setup/13_wazuh.html",
    "first": "siem-and-edr",
    "match": "Wazuh",
    "use": "Lesson 14.3 builds the Wazuh server VM."
@@ -1456,7 +1456,7 @@
    "url": "https://opnsense.org/",
    "setup": "https://docs.opnsense.org/manual/install.html",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/14_opnsense.html",
+   "doc": "Reference_Library/Lab_Setup/14_opnsense.html",
    "first": "",
    "match": "",
    "use": "Optional: no lesson requires it."
@@ -1468,7 +1468,7 @@
    "url": "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html",
    "setup": "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/15_ansible.html",
+   "doc": "Reference_Library/Lab_Setup/15_ansible.html",
    "first": "",
    "match": "",
    "use": "Optional: no lesson requires it."
@@ -1480,7 +1480,7 @@
    "url": "https://opentofu.org/docs/intro/install/",
    "setup": "https://opentofu.org/docs/intro/install/",
    "limits": "OpenTofu is free; resources created in cloud accounts may cost money.",
-   "doc": "05_Reference_Library/Lab_Setup/16_opentofu.html",
+   "doc": "Reference_Library/Lab_Setup/16_opentofu.html",
    "first": "iac-and-serverless",
    "match": "OpenTofu",
    "use": "Lesson 23.6 downloads it."
@@ -1492,7 +1492,7 @@
    "url": "https://kind.sigs.k8s.io/docs/user/quick-start/",
    "setup": "https://kind.sigs.k8s.io/docs/user/quick-start/",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/17_kind.html",
+   "doc": "Reference_Library/Lab_Setup/17_kind.html",
    "first": "",
    "match": "",
    "use": "Optional: no lesson requires it."
@@ -1504,7 +1504,7 @@
    "url": "https://trivy.dev/",
    "setup": "https://www.trivy.dev/docs/latest/getting-started/installation/",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/18_trivy.html",
+   "doc": "Reference_Library/Lab_Setup/18_trivy.html",
    "first": "mission-24",
    "match": "Trivy",
    "use": "Mission 24 downloads it."
@@ -1516,7 +1516,7 @@
    "url": "https://semgrep.dev/products/community-edition/",
    "setup": "https://docs.semgrep.dev/getting-started/quickstart",
    "limits": "Community Edition/local scanning is free; commercial platform capabilities are separate.",
-   "doc": "05_Reference_Library/Lab_Setup/19_semgrep.html",
+   "doc": "Reference_Library/Lab_Setup/19_semgrep.html",
    "first": "sast-dast-sca",
    "match": "semgrep",
    "use": "Lesson 20.3 installs it into a venv from PyPI."
@@ -1528,7 +1528,7 @@
    "url": "https://nmap.org/download.html",
    "setup": "https://nmap.org/download.html",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/20_nmap.html",
+   "doc": "Reference_Library/Lab_Setup/20_nmap.html",
    "first": "capture-security",
    "match": "nmap",
    "use": "Lessons install the nmap package in WSL2 from Module 17. Nmap on Windows is optional."
@@ -1540,7 +1540,7 @@
    "url": "https://www.zaproxy.org/download/",
    "setup": "https://www.zaproxy.org/getting-started/",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/21_zap.html",
+   "doc": "Reference_Library/Lab_Setup/21_zap.html",
    "first": "intercepting-proxy",
    "match": "ZAP",
    "use": "Lesson 21.2 runs mitmproxy and maps each step to Burp and ZAP; installing ZAP is optional."
@@ -1552,7 +1552,7 @@
    "url": "https://portswigger.net/burp/communitydownload",
    "setup": "https://portswigger.net/burp/communitydownload",
    "limits": "Community Edition is free; Professional features are paid.",
-   "doc": "05_Reference_Library/Lab_Setup/22_burp.html",
+   "doc": "Reference_Library/Lab_Setup/22_burp.html",
    "first": "intercepting-proxy",
    "match": "Burp",
    "use": "Lesson 21.2 runs mitmproxy and maps each step to Burp and ZAP; installing Burp is optional."
@@ -1564,7 +1564,7 @@
    "url": "https://owasp.org/projects/webgoat",
    "setup": "https://github.com/WebGoat/WebGoat",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/23_webgoat.html",
+   "doc": "Reference_Library/Lab_Setup/23_webgoat.html",
    "first": "",
    "match": "",
    "use": "Optional: no lesson requires it."
@@ -1576,7 +1576,7 @@
    "url": "https://owasp.org/projects/juice-shop",
    "setup": "https://pwning.owasp-juice.shop/companion-guide/latest/part1/running.html",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/24_juice.html",
+   "doc": "Reference_Library/Lab_Setup/24_juice.html",
    "first": "",
    "match": "",
    "use": "Optional: no lesson requires it."
@@ -1588,7 +1588,7 @@
    "url": "https://docs.velociraptor.app/",
    "setup": "https://docs.velociraptor.app/docs/deployment/quickstart/",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/25_velociraptor.html",
+   "doc": "Reference_Library/Lab_Setup/25_velociraptor.html",
    "first": "",
    "match": "",
    "use": "Optional: no lesson requires it."
@@ -1600,7 +1600,7 @@
    "url": "https://www.autopsy.com/download/",
    "setup": "https://www.autopsy.com/download/",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/26_autopsy.html",
+   "doc": "Reference_Library/Lab_Setup/26_autopsy.html",
    "first": "",
    "match": "",
    "use": "Optional: no lesson requires it."
@@ -1612,7 +1612,7 @@
    "url": "https://volatility3.readthedocs.io/en/stable/",
    "setup": "https://volatility3.readthedocs.io/en/stable/",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/27_volatility.html",
+   "doc": "Reference_Library/Lab_Setup/27_volatility.html",
    "first": "memory-forensics",
    "match": "volatility3",
    "use": "Lesson 17.5 has an optional install into a venv from PyPI."
@@ -1624,7 +1624,7 @@
    "url": "https://gchq.github.io/CyberChef/",
    "setup": "https://gchq.github.io/CyberChef/",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/28_cyberchef.html",
+   "doc": "Reference_Library/Lab_Setup/28_cyberchef.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -1636,7 +1636,7 @@
    "url": "https://github.com/NationalSecurityAgency/ghidra/releases",
    "setup": "https://github.com/NationalSecurityAgency/ghidra/releases",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/29_ghidra.html",
+   "doc": "Reference_Library/Lab_Setup/29_ghidra.html",
    "first": "reverse-engineering-tools",
    "match": "Ghidra",
    "use": "Lesson 26.6 downloads it."
@@ -1648,7 +1648,7 @@
    "url": "https://docs.remnux.org/",
    "setup": "https://docs.remnux.org/",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/30_remnux.html",
+   "doc": "Reference_Library/Lab_Setup/30_remnux.html",
    "first": "",
    "match": "",
    "use": "Optional: no lesson requires it."
@@ -1660,7 +1660,7 @@
    "url": "https://sigmahq.io/docs/guide/about",
    "setup": "https://sigmahq.io/docs/guide/about",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/31_sigma.html",
+   "doc": "Reference_Library/Lab_Setup/31_sigma.html",
    "first": "sigma-and-yara",
    "match": "sigma-cli",
    "use": "Lesson 15.4 installs sigma-cli into a venv from PyPI."
@@ -1672,7 +1672,7 @@
    "url": "https://suricata.io/",
    "setup": "https://suricata.io/",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/32_suricata.html",
+   "doc": "Reference_Library/Lab_Setup/32_suricata.html",
    "first": "ids-ips",
    "match": "suricata",
    "use": "Lesson 6.6 installs the suricata package in WSL2."
@@ -1684,7 +1684,7 @@
    "url": "https://zeek.org/",
    "setup": "https://zeek.org/",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/33_zeek.html",
+   "doc": "Reference_Library/Lab_Setup/33_zeek.html",
    "first": "ids-ips",
    "match": "zeek",
    "use": "Lesson 6.6 adds Zeek's package repository and installs it."
@@ -1696,7 +1696,7 @@
    "url": "https://www.misp-project.org/download/",
    "setup": "https://www.misp-project.org/download/",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/34_misp.html",
+   "doc": "Reference_Library/Lab_Setup/34_misp.html",
    "first": "",
    "match": "",
    "use": "No MISP server is needed: Lesson 19.1 downloads MISP's taxonomies only."
@@ -1708,7 +1708,7 @@
    "url": "https://garak.ai/",
    "setup": "https://garak.ai/",
    "limits": "Open-source scanner. Hosted model APIs and some model licenses have separate conditions.",
-   "doc": "05_Reference_Library/Lab_Setup/35_garak.html",
+   "doc": "Reference_Library/Lab_Setup/35_garak.html",
    "first": "ai-evaluation",
    "match": "garak",
    "use": "Optional section of Lesson A.5, into a venv from PyPI."
@@ -1720,7 +1720,7 @@
    "url": "https://docs.gns3.com/docs/getting-started/installation/windows",
    "setup": "https://docs.gns3.com/docs/getting-started/installation/windows",
    "limits": "Free local software; follow the official license.",
-   "doc": "05_Reference_Library/Lab_Setup/36_gns3.html",
+   "doc": "Reference_Library/Lab_Setup/36_gns3.html",
    "first": "",
    "match": "",
    "use": "Optional: no lesson requires it."
@@ -1732,7 +1732,7 @@
    "url": "https://developer.cisco.com/docs/modeling-labs/cml-free/",
    "setup": "https://developer.cisco.com/docs/modeling-labs/cml-free/",
    "limits": "No-cost limited edition; Cisco account required. Included Cisco images are licensed for CML use only.",
-   "doc": "05_Reference_Library/Lab_Setup/37_cml.html",
+   "doc": "Reference_Library/Lab_Setup/37_cml.html",
    "first": "",
    "match": "",
    "use": "Optional: no lesson requires it."
@@ -1744,7 +1744,7 @@
    "url": "https://docs.securityonion.net/en/2.4/hardware.html",
    "setup": "https://docs.securityonion.net/en/2.4/hardware.html",
    "limits": "A free deployment route exists; commercial features/support and component licenses are separate.",
-   "doc": "05_Reference_Library/Lab_Setup/38_securityonion.html",
+   "doc": "Reference_Library/Lab_Setup/38_securityonion.html",
    "first": "",
    "match": "",
    "use": "Optional: no lesson requires it."
@@ -1756,7 +1756,7 @@
    "url": "https://www.proxmox.com/en/products/proxmox-virtual-environment/get-started",
    "setup": "https://www.proxmox.com/en/products/proxmox-virtual-environment/get-started",
    "limits": "Free software; optional subscriptions cover enterprise repository/support access.",
-   "doc": "05_Reference_Library/Lab_Setup/39_proxmox.html",
+   "doc": "Reference_Library/Lab_Setup/39_proxmox.html",
    "first": "",
    "match": "",
    "use": "Optional: no lesson requires it."
@@ -1768,7 +1768,7 @@
    "url": "https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025",
    "setup": "https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025",
    "limits": "Time-limited evaluation, currently 180 days; not a permanent free Windows license.",
-   "doc": "05_Reference_Library/Lab_Setup/40_windowsserver.html",
+   "doc": "Reference_Library/Lab_Setup/40_windowsserver.html",
    "first": "mission-11",
    "match": "Windows Server 2025 evaluation",
    "use": "Part 2 of Mission 11 builds the domain controller."
@@ -1780,7 +1780,7 @@
    "url": "https://www.netacad.com/",
    "setup": "https://www.netacad.com/",
    "limits": "Free public learning content; account may be required for saved progress.",
-   "doc": "05_Reference_Library/Lab_Setup/41_netacad.html",
+   "doc": "Reference_Library/Lab_Setup/41_netacad.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -1792,7 +1792,7 @@
    "url": "https://learn.microsoft.com/en-us/training/",
    "setup": "https://learn.microsoft.com/en-us/training/",
    "limits": "Free public learning content; account may be required for saved progress.",
-   "doc": "05_Reference_Library/Lab_Setup/42_mslearn.html",
+   "doc": "Reference_Library/Lab_Setup/42_mslearn.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -1804,7 +1804,7 @@
    "url": "https://missing.csail.mit.edu/",
    "setup": "https://missing.csail.mit.edu/",
    "limits": "Free public learning content; account may be required for saved progress.",
-   "doc": "05_Reference_Library/Lab_Setup/43_missing.html",
+   "doc": "Reference_Library/Lab_Setup/43_missing.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -1816,7 +1816,7 @@
    "url": "https://docs.python.org/3/tutorial/",
    "setup": "https://docs.python.org/3/tutorial/",
    "limits": "Free public learning content; account may be required for saved progress.",
-   "doc": "05_Reference_Library/Lab_Setup/44_pythontutorial.html",
+   "doc": "Reference_Library/Lab_Setup/44_pythontutorial.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -1828,7 +1828,7 @@
    "url": "https://www.professormesser.com/sy0-701-certification-course/",
    "setup": "https://www.professormesser.com/sy0-701-certification-course/",
    "limits": "Videos/selected resources are free; companion notes, exams and other products may be paid.",
-   "doc": "05_Reference_Library/Lab_Setup/45_messer.html",
+   "doc": "Reference_Library/Lab_Setup/45_messer.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -1840,7 +1840,7 @@
    "url": "https://overthewire.org/wargames/bandit/",
    "setup": "https://overthewire.org/wargames/bandit/",
    "limits": "Free public learning content; account may be required for saved progress.",
-   "doc": "05_Reference_Library/Lab_Setup/46_bandit.html",
+   "doc": "Reference_Library/Lab_Setup/46_bandit.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -1852,7 +1852,7 @@
    "url": "https://pwn.college/",
    "setup": "https://pwn.college/",
    "limits": "Free public learning content; account may be required for saved progress.",
-   "doc": "05_Reference_Library/Lab_Setup/47_pwncollege.html",
+   "doc": "Reference_Library/Lab_Setup/47_pwncollege.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -1864,7 +1864,7 @@
    "url": "https://portswigger.net/web-security",
    "setup": "https://portswigger.net/web-security",
    "limits": "Free public learning content; account may be required for saved progress.",
-   "doc": "05_Reference_Library/Lab_Setup/48_portswigger.html",
+   "doc": "Reference_Library/Lab_Setup/48_portswigger.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -1876,7 +1876,7 @@
    "url": "https://picoctf.org/",
    "setup": "https://picoctf.org/",
    "limits": "Free public learning content; account may be required for saved progress.",
-   "doc": "05_Reference_Library/Lab_Setup/49_pico.html",
+   "doc": "Reference_Library/Lab_Setup/49_pico.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -1888,7 +1888,7 @@
    "url": "https://seedsecuritylabs.org/",
    "setup": "https://seedsecuritylabs.org/",
    "limits": "Public lab materials; companion books and commercial video courses are separate.",
-   "doc": "05_Reference_Library/Lab_Setup/50_seed.html",
+   "doc": "Reference_Library/Lab_Setup/50_seed.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -1900,7 +1900,7 @@
    "url": "https://opensecuritytraining.info/",
    "setup": "https://opensecuritytraining.info/",
    "limits": "Free public learning content; account may be required for saved progress.",
-   "doc": "05_Reference_Library/Lab_Setup/51_ost2.html",
+   "doc": "Reference_Library/Lab_Setup/51_ost2.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -1912,7 +1912,7 @@
    "url": "https://cryptohack.org/courses/intro/",
    "setup": "https://cryptohack.org/courses/intro/",
    "limits": "Free public learning content; account may be required for saved progress.",
-   "doc": "05_Reference_Library/Lab_Setup/52_cryptohack.html",
+   "doc": "Reference_Library/Lab_Setup/52_cryptohack.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -1924,7 +1924,7 @@
    "url": "https://www.nist.gov/itl/smallbusinesscyber/nist-cybersecurity-framework-0",
    "setup": "https://www.nist.gov/itl/smallbusinesscyber/nist-cybersecurity-framework-0",
    "limits": "Free public learning content; account may be required for saved progress.",
-   "doc": "05_Reference_Library/Lab_Setup/53_nist.html",
+   "doc": "Reference_Library/Lab_Setup/53_nist.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -1936,7 +1936,7 @@
    "url": "https://www.cisa.gov/sites/default/files/2023-01/2_-_ctep_exercise_planner_handbook_2021_final_508.pdf",
    "setup": "https://www.cisa.gov/sites/default/files/2023-01/2_-_ctep_exercise_planner_handbook_2021_final_508.pdf",
    "limits": "Free public learning content; account may be required for saved progress.",
-   "doc": "05_Reference_Library/Lab_Setup/54_cisa.html",
+   "doc": "Reference_Library/Lab_Setup/54_cisa.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -1948,7 +1948,7 @@
    "url": "https://attack.mitre.org/resources/faq/",
    "setup": "https://attack.mitre.org/resources/faq/",
    "limits": "Free public learning content; account may be required for saved progress.",
-   "doc": "05_Reference_Library/Lab_Setup/55_attack.html",
+   "doc": "Reference_Library/Lab_Setup/55_attack.html",
    "first": "malware-types",
    "match": "ATT&CK",
    "use": "Module 12 downloads ATT&CK data from GitHub."
@@ -1960,7 +1960,7 @@
    "url": "https://atlas.mitre.org/",
    "setup": "https://atlas.mitre.org/",
    "limits": "Free public learning content; account may be required for saved progress.",
-   "doc": "05_Reference_Library/Lab_Setup/56_atlas.html",
+   "doc": "Reference_Library/Lab_Setup/56_atlas.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -1972,7 +1972,7 @@
    "url": "https://genai.owasp.org/initiatives/top-10-for-llm-and-genai/",
    "setup": "https://genai.owasp.org/initiatives/top-10-for-llm-and-genai/",
    "limits": "Free public learning content; account may be required for saved progress.",
-   "doc": "05_Reference_Library/Lab_Setup/57_owaspai.html",
+   "doc": "Reference_Library/Lab_Setup/57_owaspai.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -1984,7 +1984,7 @@
    "url": "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0170p",
    "setup": "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0170p",
    "limits": "Eligible students: currently $100 credit over 12 months; no card at sign-up. Limited offer, not unlimited free hosting.",
-   "doc": "05_Reference_Library/Lab_Setup/58_azure.html",
+   "doc": "Reference_Library/Lab_Setup/58_azure.html",
    "first": "",
    "match": "",
    "use": "No lesson needs a cloud account: Module 23 runs locally."
@@ -1996,7 +1996,7 @@
    "url": "https://docs.aws.amazon.com/us_en/awsaccountbilling/latest/aboutv2/free-tier.html",
    "setup": "https://docs.aws.amazon.com/us_en/awsaccountbilling/latest/aboutv2/free-tier.html",
    "limits": "Limited credits/time; current free plan ends after six months or exhausted credits. Paid accounts/services can incur charges.",
-   "doc": "05_Reference_Library/Lab_Setup/59_aws.html",
+   "doc": "Reference_Library/Lab_Setup/59_aws.html",
    "first": "",
    "match": "",
    "use": "No lesson needs a cloud account: Module 23 runs locally."
@@ -2008,7 +2008,7 @@
    "url": "https://tryhackme.com/free-rooms",
    "setup": "https://tryhackme.com/free-rooms",
    "limits": "Selected rooms are free; broader paths/features can require payment.",
-   "doc": "05_Reference_Library/Lab_Setup/60_tryhackme.html",
+   "doc": "Reference_Library/Lab_Setup/60_tryhackme.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -2020,7 +2020,7 @@
    "url": "https://help.hackthebox.com/en/articles/12256202-introduction-to-htb-academy",
    "setup": "https://help.hackthebox.com/en/articles/12256202-introduction-to-htb-academy",
    "limits": "Free starter content only; broader access can require payment.",
-   "doc": "05_Reference_Library/Lab_Setup/61_htb.html",
+   "doc": "Reference_Library/Lab_Setup/61_htb.html",
    "first": "",
    "match": "",
    "use": "Learning source; no lesson requires it."
@@ -2032,7 +2032,7 @@
    "url": "https://www.rapid7.com/products/metasploit/metasploitable/",
    "setup": "https://docs.rapid7.com/metasploit/metasploitable-2/",
    "limits": "Free download from Rapid7. Deliberately vulnerable: run it only on an internal VirtualBox network shared with your Kali VM, never on a NAT, bridged or host-only adapter.",
-   "doc": "05_Reference_Library/Lab_Setup/63_metasploitable.html",
+   "doc": "Reference_Library/Lab_Setup/63_metasploitable.html",
    "first": "metasploit-in-the-lab",
    "match": "Metasploitable 2",
    "use": "Lessons 22.7 to 22.9 run Metasploit's own modules against it from the Kali VM, and in Lesson 22.10 you plant, find and remove harmless markers on it as its administrator; it is the target for the lab lessons of Module 22."

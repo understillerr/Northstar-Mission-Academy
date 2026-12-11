@@ -58,7 +58,7 @@ check('markdown links resolve (%d checked)' % total, not broken, broken[:3])
 # 2 and 3 (legacy briefings, 05_Reference folders, answer naming) were replaced in Phase 3 S2b by section 7.
 
 # 4. App data: parses, every data-doc link and alias resolves
-raw = open('07_App/academy-data.js', encoding='utf-8', newline='').read()
+raw = open('App/academy-data.js', encoding='utf-8', newline='').read()
 assert raw.startswith('const ACADEMY = ') and raw.endswith(';\r\n')
 data = json.loads(raw[len('const ACADEMY = '):-3])
 docs, aliases = data['docs'], data['documentAliases']
@@ -70,22 +70,22 @@ stale = [k for k in docs if os.path.exists(k[:-5] + '.md') and open(k[:-5] + '.m
 check('embedded text matches every Markdown file', not stale, stale[:5])
 
 # 5. Hash files
-ch = json.load(open('07_App/Verification/Content_Source_Hashes.json'))
+ch = json.load(open('App/Verification/Content_Source_Hashes.json'))
 bad_ch = [k for k in docs if ch.get(k) != hashlib.sha256(docs[k]['text'].encode()).hexdigest()]
 check('content hashes match (%d docs)' % len(docs), set(ch) == set(docs) and not bad_ch, bad_ch[:3])
-man = json.load(open('07_App/Verification/SHA256_Manifest.json'))
+man = json.load(open('App/Verification/SHA256_Manifest.json'))
 bad_m = [k for k, v in man.items() if not os.path.exists(k) or hashlib.sha256(open(k, 'rb').read()).hexdigest() != v]
 check('manifest verifies (%d files)' % len(man), not bad_m, bad_m[:5])
 unlisted = [os.path.relpath(os.path.join(r, f)).replace(os.sep, '/') for r, _, fs in package_walk() for f in fs]
-unlisted = [u for u in unlisted if u not in man and u != '07_App/Verification/SHA256_Manifest.json' and not u.startswith('07_App/Local/') and not u.startswith('_authoring/')]
-# Learner files (Phase 3 S3): only 06_My_Work/progress.json and files inside one of the module hand-in folders,
-# which are the module folder names of 08_Lessons as listed in course-v3.js. Replaces the legacy name patterns.
-cv3 = open('07_App/course-v3.js', encoding='utf-8', newline='').read()
+unlisted = [u for u in unlisted if u not in man and u != 'App/Verification/SHA256_Manifest.json' and not u.startswith('App/Local/') and not u.startswith('_authoring/')]
+# Learner files (Phase 3 S3): only My_Work/progress.json and files inside one of the module hand-in folders,
+# which are the module folder names of Lessons as listed in course-v3.js. Replaces the legacy name patterns.
+cv3 = open('App/course-v3.js', encoding='utf-8', newline='').read()
 assert cv3.startswith('const COURSE_V3 = ') and cv3.endswith(';\r\n')
 hand_in = sorted(m['overview'].split('/')[1] for p in json.loads(cv3[len('const COURSE_V3 = '):-3])['parts'] for m in p['modules'])
-no_dir = [h for h in hand_in if not os.path.isdir('06_My_Work/' + h)]
-check('06_My_Work has one hand-in folder per module (%d)' % len(hand_in), len(hand_in) == 32 and len(set(hand_in)) == 32 and not no_dir, no_dir[:5])
-learner = [u for u in unlisted if u == '06_My_Work/progress.json' or (u.count('/') >= 2 and u.split('/')[0] == '06_My_Work' and u.split('/')[1] in hand_in)]
+no_dir = [h for h in hand_in if not os.path.isdir('My_Work/' + h)]
+check('My_Work has one hand-in folder per module (%d)' % len(hand_in), len(hand_in) == 32 and len(set(hand_in)) == 32 and not no_dir, no_dir[:5])
+learner = [u for u in unlisted if u == 'My_Work/progress.json' or (u.count('/') >= 2 and u.split('/')[0] == 'My_Work' and u.split('/')[1] in hand_in)]
 check('only learner files are outside the manifest', len(unlisted) == len(learner), sorted(set(unlisted) - set(learner))[:5])
 
 # 6 (legacy 525 flashcards CSV) was replaced in Phase 3 S2b by the glossary check in section 7.
@@ -175,7 +175,7 @@ check('section checks, Try it boxes and module tests valid by the S4 schema and 
       'every lesson quiz and the module test REQUIRED for module %s; other modules optional until their S5 session'
       % (src_note, len(q or {}), len(tests), req), not bad and len(Q.REQUIRED_MODULES) > 0, bad[:5])
 # S5C command comments: for every module in lessonlib.COMMENTED_MODULES, each lesson and the Mission as shipped in the
-# package (08_Lessons) has a comment line above every command in every shell block (same rule as test_lessons.py).
+# package (Lessons) has a comment line above every command in every shell block (same rule as test_lessons.py).
 CM = Q.L.COMMENTED_MODULES
 bad = [n for n in CM if n not in [m['number'] for m in mods]]
 nfiles = 0
@@ -191,7 +191,7 @@ for m in mods:
         bad += ['%s line %d: %s' % (key, n, x.strip()[:60]) for n, x in Q.L.uncommented(t.replace('\r\n', '\n'))]
 check('command comments: every command line in every shell block has its own comment line, modules %s (%d files)'
       % (', '.join(CM) or 'none yet', nfiles), not bad, bad[:5])
-caps = sorted(glob.glob('02_Capstones/*.md'))
+caps = sorted(glob.glob('Capstones/*.md'))
 bad = []
 for c in caps:
     t = open(c, encoding='utf-8').read()
@@ -201,7 +201,7 @@ for c in caps:
         continue
     for m in re.finditer(r'\]\(([^)#\s]+)(#[^)]*)?\)', t):
         link = m.group(1)
-        if not re.match(r'(https?:|mailto:)', link) and not os.path.exists(os.path.normpath(os.path.join('02_Capstones', link.replace('%20', ' ')))):
+        if not re.match(r'(https?:|mailto:)', link) and not os.path.exists(os.path.normpath(os.path.join('Capstones', link.replace('%20', ' ')))):
             bad.append(c + ' -> ' + link)
     for d in re.findall(r'data-doc="([^"]+)"', docs[key]['html']):
         if not resolves(d) or d.startswith('01_Missions/') or (aliases.get(d) or '').startswith('01_Missions/'):
@@ -226,15 +226,15 @@ check('glossary/flashcards: %d terms = every lesson\'s Key terms, no generic def
 LEGACY_FILE = re.compile(r'(^|/)(01_Missions|Answer_Keys|05_Reference|[^/]*Answers?[^/]*|[^/]*Flashcards?[^/]*\.csv|Simulation[^/]*|01_Briefing\.md)(/|$)', re.I)
 pkg = [os.path.relpath(os.path.join(r, f)).replace(os.sep, '/') for r, _, fs in package_walk() for f in fs]
 bad = [u for u in pkg if LEGACY_FILE.search(u)]
-bad += ['07_App holds %s' % x for x in sorted(set(os.listdir('07_App')) - {'academy-data.js', 'course-v3.js', 'app.js', 'app.css', 'assets', 'Local', 'Verification'})]
-bad += ['07_App/Verification holds %s' % x for x in sorted(set(os.listdir('07_App/Verification')) - {'Content_Source_Hashes.json', 'SHA256_Manifest.json'})]
+bad += ['App holds %s' % x for x in sorted(set(os.listdir('App')) - {'academy-data.js', 'course-v3.js', 'app.js', 'app.css', 'assets', 'Local', 'Verification'})]
+bad += ['App/Verification holds %s' % x for x in sorted(set(os.listdir('App/Verification')) - {'Content_Source_Hashes.json', 'SHA256_Manifest.json'})]
 bad += ['academy-data.js key %s' % k for k in sorted(set(data) - {'docs', 'documentAliases'})]
 bad += [k for k in list(docs) + list(aliases.values()) if LEGACY_FILE.search(k)]
-texts = [(f, open(f, encoding='utf-8').read()) for f in md_files + ['00_READ_ME_FIRST.txt', '00_START_HERE.html', '07_App/app.js', '07_App/app.css']]
-texts += [(k, v['text']) for k, v in docs.items()] + [('07_App/course-v3.js', cv3)]
+texts = [(f, open(f, encoding='utf-8').read()) for f in md_files + ['Read_Me_First.txt', 'Start_Here.html', 'App/app.js', 'App/app.css']]
+texts += [(k, v['text']) for k, v in docs.items()] + [('App/course-v3.js', cv3)]
 bad += [f for f, t in texts if '01_Missions' in t or 'legacy.html' in t]
 check('legacy track removed: no 01_Missions, answer keys, flashcard CSV, simulations, legacy scripts or data keys; nothing mentions 01_Missions (%d files, %d texts)'
-      % (len(pkg), len(texts)), os.path.isdir('08_Lessons') and not bad, bad[:6])
+      % (len(pkg), len(texts)), os.path.isdir('Lessons') and not bad, bad[:6])
 
 print('\n%d checks failed' % len(fails) if fails else '\nALL CHECKS PASSED')
 sys.exit(1 if fails else 0)

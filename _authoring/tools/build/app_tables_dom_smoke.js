@@ -6,7 +6,7 @@ const vc = new VirtualConsole(); vc.on('jsdomError', e => errs.push(String(e.mes
 const ok = (n, c) => R.push((c ? 'PASS ' : 'FAIL ') + n);
 (async () => {
   const m = new Map();
-  const dom = await JSDOM.fromFile(root + '/00_START_HERE.html', { runScripts: 'dangerously', resources: 'usable', virtualConsole: vc, url: 'file://' + root + '/00_START_HERE.html',
+  const dom = await JSDOM.fromFile(root + '/Start_Here.html', { runScripts: 'dangerously', resources: 'usable', virtualConsole: vc, url: 'file://' + root + '/Start_Here.html',
     beforeParse(w) { Object.defineProperty(w, 'localStorage', { value: { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) } }); w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {}; w.confirm = () => true; } });
   const w = dom.window, d = w.document;
   await new Promise(r => w.addEventListener('load', r));

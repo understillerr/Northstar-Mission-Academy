@@ -1,7 +1,7 @@
 """Section checks, Try it boxes and module tests (Phase 3 S4): file format and validation.
 
 One set of rules, used by build.py (build fails on a bad file), test_lessons.py and phase1/verify.py.
-Grading lives only in 07_App/app.js (normalize, gradeItem); app_render_check.js runs it on every answer here.
+Grading lives only in App/app.js (normalize, gradeItem); app_render_check.js runs it on every answer here.
 
 Files (in _authoring/lessons/<module folder>/):
   <file id>-<lesson id>.quiz.json

@@ -4,7 +4,7 @@
   2. lessons    every lesson meets the map and the Lesson Standard (test_lessons.py)
   3. render     the build runs in memory: no lesson: link survives, every in-app link resolves
   4. package    the installed course verifies (phase1/verify.py: links, app data, hashes, manifest)
-  5. app        07_App/course-v3.js is current, matches the map and the app docs, and loads in node (test_app.py)
+  5. app        App/course-v3.js is current, matches the map and the app docs, and loads in node (test_app.py)
   6. release    build.py --release (S6): refuses with exit 3 while no lesson is reviewed; with one lesson marked reviewed
                 in a scratch copy, the release in a scratch folder under ~ ships only that lesson and verifies (test_release.py)
                 Phase 4 P0: on a standalone fixture copy under ~ (statuses set in the copy only), the refusal with every

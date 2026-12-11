@@ -492,7 +492,7 @@ Record each command and its real output in your notes as you go, with the time a
 
 ## What to hand in
 
-Write these in the hand-in boxes that follow this list on the Mission page; the app saves them as you type, and **Save to course folder** writes them into your module folder in `06_My_Work` as `mission-08-hand-in.md` (the bundle itself, `mission-08.bundle`, stays in your lab folder):
+Write these in the hand-in boxes that follow this list on the Mission page; the app saves them as you type, and **Save to course folder** writes them into your module folder in `My_Work` as `mission-08-hand-in.md` (the bundle itself, `mission-08.bundle`, stays in your lab folder):
 
 1. **Your seed**, the command that generates your log, your Python version (`python3 --version`) and the line `make` printed.
 2. **The repository bundle** from task 10. A reviewer will clone it with `git clone mission-08.bundle logtriage`.

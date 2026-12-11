@@ -1,13 +1,13 @@
 """App checks:  python test_app.py   (run by test_all.py as step 5, "app")
 
-07_App/course-v3.js is the course index the app reads. These tests prove it is:
+App/course-v3.js is the course index the app reads. These tests prove it is:
   - framed and parseable (const COURSE_V3 = {...};CRLF, one line, no em dash),
   - current (byte-identical to what build.py generates now from the sources),
   - the map (same parts, modules, lessons, order, slugs, numbers as curriculum_v3.json),
   - wired (every doc key is a doc in academy-data.js; every module has its overview and ends in its Mission),
   - listed in SHA256_Manifest.json with its real hash,
   - loadable by node, with the same counts (30 modules, 191 lessons).
-Phase 3 S2 adds checks on the new app shell (07_App/app.js, app.css, 00_START_HERE.html, 00_READ_ME_FIRST.txt):
+Phase 3 S2 adds checks on the new app shell (App/app.js, app.css, Start_Here.html, Read_Me_First.txt):
   - the app files exist, carry no em dash and are in the manifest with their real hashes,
   - the page loads academy-data.js, course-v3.js, Local/pc-readiness.js and app.js only, its header counts match the course,
     and it has no Simulations tab (note N4),
@@ -186,7 +186,7 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
                                'tests': len(b.tests), 'seeded': seeded})
 
     # ------------------------------------------------------------ Phase 3 S2: the app shell
-    APP_SHELL = ['07_App/app.js', '07_App/app.css', '00_START_HERE.html', '00_READ_ME_FIRST.txt']
+    APP_SHELL = ['App/app.js', 'App/app.css', 'Start_Here.html', 'Read_Me_First.txt']
 
     def read_course(self, rel):
         with open(os.path.join(L.COURSE, rel), 'rb') as f:
@@ -202,35 +202,54 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
 
     def test_10b_launcher_marker(self):
         """S5 M3 fix: Northstar Mission Academy.exe accepts the course folder only if the paths it checks exist
-        (it looks for 00_START_HERE.html, 07_App, a marker script in 07_App, and 06_My_Work). S2b removed its old marker
+        (it looks for Start_Here.html, App, a marker script in App, and My_Work). S2b removed its old marker
         07_App/academy.js and broke it; the marker was patched to app.js. Reads the exe's UTF-16 strings; every path must exist."""
         exe = 'Northstar Mission Academy.exe'
         self.assertIn(exe, build.APP_FILES, 'exe not hashed by build.py')
         man = json.load(open(os.path.join(L.COURSE, build.MANIFEST_REL), encoding='utf-8'))
         raw = self.read_course(exe)
         self.assertEqual(man.get(exe), hashlib.sha256(raw).hexdigest(), 'exe manifest hash')
-        words = [w.decode('utf-16-le') for w in re.findall(rb'(?:[\x20-\x7e]\x00){4,}', raw)]
-        i = words.index('00_START_HERE.html')
-        self.assertEqual(words[i:i + 4], ['00_START_HERE.html', '07_App', 'app.js', '06_My_Work'])
-        for rel in ('00_START_HERE.html', '07_App', '07_App/app.js', '06_My_Work'):
+        # December 11, 2026: {3,} (was {4,}) so the 3-letter folder name App is read; same four paths, same order
+        words = [w.decode('utf-16-le') for w in re.findall(rb'(?:[\x20-\x7e]\x00){3,}', raw)]
+        i = words.index('Start_Here.html')
+        self.assertEqual(words[i:i + 4], ['Start_Here.html', 'App', 'app.js', 'My_Work'])
+        for rel in ('Start_Here.html', 'App', 'App/app.js', 'My_Work'):
             self.assertTrue(os.path.exists(os.path.join(L.COURSE, rel)), 'launcher needs %s' % rel)
         self.assertNotIn('academy.js', words)
 
+    def test_10e_content_security_policy(self):
+        """December 11, 2026 security pass: Start_Here.html's policy loads scripts only from the course files (no inline or
+        eval), sends nothing over the network, and loads images only from the course or embedded data."""
+        page = self.read_course('Start_Here.html').decode('utf-8')
+        m = re.findall(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', page)
+        self.assertEqual(len(m), 1, 'exactly one policy')
+        rules = dict((d.strip().split(' ', 1) + [''])[:2] for d in m[0].split(';') if d.strip())
+        self.assertEqual(rules.get('default-src'), "'none'")
+        self.assertEqual(rules.get('script-src'), "'self'")
+        self.assertEqual(rules.get('connect-src'), "'none'")
+        self.assertEqual(rules.get('object-src'), "'none'")
+        self.assertEqual(rules.get('frame-src'), "'none'")
+        self.assertEqual(rules.get('form-action'), "'none'")
+        self.assertEqual(rules.get('base-uri'), "'self'")
+        self.assertEqual(rules.get('img-src'), "'self' data:")
+        self.assertNotIn('<script>', page.replace(' ', ''), 'no inline script')
+        self.assertIsNone(re.search(r'\son[a-z]+=', page), 'no inline event handler')
+
     def test_10c_brand_icons(self):
         """S5 M3b: the Northstar Research logo is wired in. The favicon and header mark are hashed by build.py and
-        referenced by 00_START_HERE.html; the favicon is a 7-image PNG icon; every image of
+        referenced by Start_Here.html; the favicon is a 7-image PNG icon; every image of
         _authoring/brand/northstar-exe.ico sits inside the launcher exe (its icon resources)."""
         import struct
-        page = self.read_course('00_START_HERE.html').decode('utf-8')
-        for rel, ref in (('07_App/assets/northstar.ico', 'href="assets/northstar.ico"'),
-                         ('07_App/assets/northstar-mark.png', 'src="assets/northstar-mark.png"')):
+        page = self.read_course('Start_Here.html').decode('utf-8')
+        for rel, ref in (('App/assets/northstar.ico', 'href="assets/northstar.ico"'),
+                         ('App/assets/northstar-mark.png', 'src="assets/northstar-mark.png"')):
             self.assertIn(rel, build.APP_FILES, '%s not hashed by build.py' % rel)
-            self.assertIn(ref, page, '00_START_HERE.html does not use %s' % rel)
-        self.assertEqual(self.read_course('07_App/assets/northstar-mark.png')[:8], b'\x89PNG\r\n\x1a\n')
-        self.assertIn('07_App/assets/northstar-logo.png', build.APP_FILES, 'full logo not hashed by build.py')
-        self.assertIn('src="assets/northstar-logo.png"', self.read_course('07_App/app.js').decode('utf-8'),
+            self.assertIn(ref, page, 'Start_Here.html does not use %s' % rel)
+        self.assertEqual(self.read_course('App/assets/northstar-mark.png')[:8], b'\x89PNG\r\n\x1a\n')
+        self.assertIn('App/assets/northstar-logo.png', build.APP_FILES, 'full logo not hashed by build.py')
+        self.assertIn('src="assets/northstar-logo.png"', self.read_course('App/app.js').decode('utf-8'),
                       'home page does not show the full logo')
-        self.assertEqual(self.read_course('07_App/assets/northstar-logo.png')[:8], b'\x89PNG\r\n\x1a\n')
+        self.assertEqual(self.read_course('App/assets/northstar-logo.png')[:8], b'\x89PNG\r\n\x1a\n')
         def images(raw):
             n = struct.unpack('<HHH', raw[:6])[2]
             out = []
@@ -238,7 +257,7 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
                 size, off = struct.unpack('<II', raw[14 + 16 * i:22 + 16 * i])
                 out.append(raw[off:off + size])
             return out
-        fav = images(self.read_course('07_App/assets/northstar.ico'))
+        fav = images(self.read_course('App/assets/northstar.ico'))
         self.assertEqual(len(fav), 7, 'favicon should hold 7 sizes')
         self.assertTrue(all(i[:8] == b'\x89PNG\r\n\x1a\n' for i in fav), 'favicon images must be PNG')
         exe = self.read_course('Northstar Mission Academy.exe')
@@ -248,16 +267,16 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
             self.assertTrue(img in exe, 'an icon image of northstar-exe.ico is missing from the exe')
 
     def test_11_page(self):
-        page = self.read_course('00_START_HERE.html').decode('utf-8')
-        self.assertIn('<base href="07_App/">', page)
+        page = self.read_course('Start_Here.html').decode('utf-8')
+        self.assertIn('<base href="App/">', page)
         self.assertEqual(re.findall(r'<script\b[^>]*\bsrc="([^"]+)"', page),
                          ['academy-data.js', 'course-v3.js', 'Local/pc-readiness.js', 'app.js'], 'page must load these four scripts only')
         self.assertEqual(len(re.findall(r'<script\b', page)), 4, 'no inline scripts')
         self.assertEqual(re.findall(r'<link rel="stylesheet" href="([^"]+)"', page), ['app.css'])
         for ref in re.findall(r'(?:href|src)="([^"#:]+)"', page):
-            if ref in ('07_App/', 'Local/pc-readiness.js'):
+            if ref in ('App/', 'Local/pc-readiness.js'):
                 continue   # base; the launcher writes the PC report on each start
-            target = os.path.normpath(os.path.join(L.COURSE, '07_App', ref))
+            target = os.path.normpath(os.path.join(L.COURSE, 'App', ref))
             self.assertTrue(os.path.exists(target), 'page links a missing file: %s' % ref)
         modules = [m for m in self.modules if m['number'].isdigit()]
         electives = [m for m in self.modules if not m['number'].isdigit()]
@@ -269,11 +288,11 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         self.assertEqual(re.findall(r'data-nav="([^"]+)"', page),
                          ['home', 'portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab', 'tracks', 'secplus'])
         self.assertNotIn('simulation', page.lower(), 'Simulations tab is dropped (note N4)')
-        for name in ('00_START_HERE.html', '07_App', '06_My_Work'):   # the launcher checks these names
+        for name in ('Start_Here.html', 'App', 'My_Work'):   # the launcher checks these names
             self.assertTrue(os.path.exists(os.path.join(L.COURSE, name)), name)
 
     def test_12_no_word_cutting(self):
-        css = self.read_course('07_App/app.css').decode('utf-8')
+        css = self.read_course('App/app.css').decode('utf-8')
         body = re.search(r'html, body \{([^}]*)\}', css)
         self.assertIsNotNone(body, 'app.css must style html, body')
         for rule in ('overflow-wrap: normal', 'word-break: normal', 'hyphens: none'):
@@ -364,34 +383,34 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         self.assertGreater(c['searchPhishing'], 0)
 
     def test_15_read_me(self):
-        text = self.read_course('00_READ_ME_FIRST.txt').decode('utf-8')
+        text = self.read_course('Read_Me_First.txt').decode('utf-8')
         lessons = sum(len(m['lessons']) for m in self.modules)
         self.assertIn('%d modules and %d lessons' % (len(self.modules), lessons), text)
         self.assertNotIn('Simulations', text)
-        self.assertIn('00_START_HERE.html', text)
+        self.assertIn('Start_Here.html', text)
 
 
     def test_16_my_work_folders(self):
-        """S3: 06_My_Work holds one hand-in folder per module (the 08_Lessons folder name), README.md and templates, nothing else."""
-        work = os.path.join(L.COURSE, '06_My_Work')
+        """S3: My_Work holds one hand-in folder per module (the Lessons folder name), README.md and templates, nothing else."""
+        work = os.path.join(L.COURSE, 'My_Work')
         folders = [m['overview'].split('/')[1] for m in self.modules]
         self.assertEqual(len(set(folders)), len(self.modules))
         for m, f in zip(self.modules, folders):
-            self.assertEqual(m['overview'], '08_Lessons/%s/00_Module_overview.html' % f)
-            self.assertTrue(os.path.isdir(os.path.join(L.COURSE, '08_Lessons', f)), f)
+            self.assertEqual(m['overview'], 'Lessons/%s/00_Module_overview.html' % f)
+            self.assertTrue(os.path.isdir(os.path.join(L.COURSE, 'Lessons', f)), f)
         top = sorted(os.listdir(work))
         extra = sorted(set(top) - set(folders) - {'README.md', 'templates', 'progress.json'})
         self.assertEqual(extra, [], 'not a module folder: %s' % extra)
         self.assertEqual(sorted(set(folders) - set(top)), [], 'module without a hand-in folder')
-        man = json.loads(self.read_course('07_App/Verification/SHA256_Manifest.json'))
-        for rel in ['06_My_Work/README.md'] + ['06_My_Work/%s/00_HAND_IN_HERE.txt' % f for f in folders]:
+        man = json.loads(self.read_course('App/Verification/SHA256_Manifest.json'))
+        for rel in ['My_Work/README.md'] + ['My_Work/%s/00_HAND_IN_HERE.txt' % f for f in folders]:
             self.assertIn(rel, man)
             self.assertEqual(man[rel], hashlib.sha256(self.read_course(rel)).hexdigest(), rel)
         for f in folders:
-            text = self.read_course('06_My_Work/%s/00_HAND_IN_HERE.txt' % f).decode('utf-8')
+            text = self.read_course('My_Work/%s/00_HAND_IN_HERE.txt' % f).decode('utf-8')
             self.assertNotIn('\u2014', text)
         legacy = [r for r, _, fs in os.walk(work) for x in fs if x == 'practice-answers.md' or '02_Study' in r]
-        self.assertEqual(legacy, [], 'legacy 06_My_Work layout is back')
+        self.assertEqual(legacy, [], 'legacy My_Work layout is back')
 
     # -------------------------------------------------------- Phase 5 steps 1 and 2 (added November 20, 2026)
     def phase5_fm(self):

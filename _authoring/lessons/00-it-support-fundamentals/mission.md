@@ -10,7 +10,7 @@ The skill is judgment and writing, and it is the work a level 1 technician does 
 
 This Mission applies [The help desk and the support ticket](lesson:help-desk-tickets): Northstar's categories, severity table, escalation levels, the ticket fields from CompTIA's A+ objective 4.1, and the password reset rule. Tasks 7 and 8 apply [A troubleshooting method](lesson:troubleshooting-method) (the six steps, the time box and when to escalate) and [Inside a PC: hardware and safe handling](lesson:pc-hardware-handling) (the symptoms table and the safety rules). Tasks 9 to 11 apply [Accounts, passwords and access requests](lesson:account-support) (verify first, read the account, the 4740 event, approvals and end dates), [Windows support tools](lesson:windows-support-tools) (the System log, Task Manager, and checks before repairs) and [Network problems from the help desk chair](lesson:help-desk-network) (scope first and the order of checks).
 
-Keep Lesson 0.1's three tables open beside you. Write your answers in a text file named `mission0.txt`. When you finish, put it in this Mission's hand-in folder, `06_My_Work\00_IT_support_fundamentals`.
+Keep Lesson 0.1's three tables open beside you. Write your answers in a text file named `mission0.txt`. When you finish, put it in this Mission's hand-in folder, `My_Work\00_IT_support_fundamentals`.
 
 All people, devices and tickets are made up.
 
@@ -442,7 +442,7 @@ The queue at 08:00:
 
 ## What to hand in
 
-One file, `mission0.txt`, in `06_My_Work\00_IT_support_fundamentals`, with:
+One file, `mission0.txt`, in `My_Work\00_IT_support_fundamentals`, with:
 
 - At the top: your seed, and the last line the checker printed (or "seed 0, worked on paper, not checked yet" if you have no lab yet).
 - Task 1: eight lines, each with the ticket number, category, severity, escalation level and reason.

@@ -4,7 +4,7 @@ Usage: python3 phase1.py "<course root>"
 
 Edits Markdown sources and the app's embedded copies (text + HTML) together,
 regenerates the content and file hash lists, and writes a change log.
-Never touches learner work in 06_My_Work except creating missing blank answer sheets.
+Never touches learner work in My_Work except creating missing blank answer sheets.
 Aborts before writing anything if a file it would change differs from the shipped manifest.
 """
 import csv
@@ -57,9 +57,9 @@ def dump_crlf_json(obj):
 
 
 # ---------------------------------------------------------------- load
-MANIFEST_REL = '07_App/Verification/SHA256_Manifest.json'
-HASHES_REL = '07_App/Verification/Content_Source_Hashes.json'
-DATA_REL = '07_App/academy-data.js'
+MANIFEST_REL = 'App/Verification/SHA256_Manifest.json'
+HASHES_REL = 'App/Verification/Content_Source_Hashes.json'
+DATA_REL = 'App/academy-data.js'
 PREFIX = 'const ACADEMY = '
 
 manifest = json.loads(read_bytes(MANIFEST_REL))
@@ -73,18 +73,18 @@ aliases = academy['documentAliases']
 ANSWER_RE = re.compile(r'^01_Missions/([^/]+)/05_Reference/(\d\d)_Answers\.md$')
 answer_files = sorted(k for k in manifest if ANSWER_RE.match(k))
 briefings = sorted(k for k in manifest if re.match(r'^01_Missions/[^/]+/01_Briefing\.md$', k))
-capstones = sorted(k for k in manifest if re.match(r'^02_Capstones/0[1-6]_.*\.md$', k))
+capstones = sorted(k for k in manifest if re.match(r'^Capstones/0[1-6]_.*\.md$', k))
 labs = sorted(k for k in manifest if re.match(r'^01_Missions/[^/]+/03_Guided_Lab\.md$', k))
 touched = set(answer_files + briefings + capstones + labs + [
-    DATA_REL, HASHES_REL, '05_Reference_Library/04_Flashcards.csv', '00_START_HERE.html',
-    '04_Lab_Toolkit/starter_analyzer.py', '04_Lab_Toolkit/ai_guard.py',
-    '07_App/Verification/Current_Status.md'])
+    DATA_REL, HASHES_REL, 'Reference_Library/04_Flashcards.csv', 'Start_Here.html',
+    'Lab_Toolkit/starter_analyzer.py', 'Lab_Toolkit/ai_guard.py',
+    'App/Verification/Current_Status.md'])
 
 # ---------------------------------------------------------------- precondition
 changed = [k for k in sorted(touched) if sha(read_bytes(k)) != manifest[k]]
 if changed:
     sys.exit('ABORT: these files differ from the shipped manifest, nothing was changed:\n  ' + '\n  '.join(changed))
-if os.path.exists(p('07_App/Verification/Change_Log.md')):
+if os.path.exists(p('App/Verification/Change_Log.md')):
     sys.exit('ABORT: Change_Log.md already exists; Phase 1 appears to have run already.')
 
 
@@ -119,7 +119,7 @@ for rel in capstones:
 log.append('Repointed %d capstone prerequisite links from 01_Briefing.html to 01_Briefing.md in %d files.' % (n_links, len(capstones)))
 
 # ---------------------------------------------------------------- 2. hours from roadmap
-roadmap = read_md('05_Reference_Library/01_Master_Roadmap.md')
+roadmap = read_md('Reference_Library/01_Master_Roadmap.md')
 HOURS = {}
 for m in re.finditer(r'^\| (\d\d) \| [^|]+\| \d+ \| ([\d.]+) \| ([\d.]+)–([\d.]+) \| (?:([\d.]+)–([\d.]+)|—) \|', roadmap, re.M):
     num, study, rlo, rhi, ilo, ihi = m.groups()
@@ -132,7 +132,7 @@ assert len(HOURS) == 21, HOURS
 def planned(num):
     study, lo, hi = HOURS[num]
     return ('Planned time: about **%s–%s hours**, including %s study hours, review and a one-hour supplied-data lab '
-            '([master roadmap](../../05_Reference_Library/01_Master_Roadmap.md)).' % (lo, hi, study))
+            '([master roadmap](../../Reference_Library/01_Master_Roadmap.md)).' % (lo, hi, study))
 
 
 BUDGET_RE = re.compile(r'Planning budget: \*\*\d+ hours\*\* including practice, repetition, and evidence\.')
@@ -188,11 +188,11 @@ for key, d in docs.items():
 log.append('Renamed %d answer files to 05_Reference/99_Answers.md, updated %d lab pages, and kept the old paths working as aliases.' % (len(renames), n_refs))
 
 # ---------------------------------------------------------------- 4. five stub missions
-flash_rows = list(csv.DictReader(io.StringIO(read_bytes('05_Reference_Library/04_Flashcards.csv').decode('utf-8'), newline='')))
+flash_rows = list(csv.DictReader(io.StringIO(read_bytes('Reference_Library/04_Flashcards.csv').decode('utf-8'), newline='')))
 new_files = []
 for num, m in MISSIONS.items():
     base = '01_Missions/%s' % m['folder']
-    work = '06_My_Work/%s' % m['folder']
+    work = 'My_Work/%s' % m['folder']
     briefing_rel = base + '/01_Briefing.md'
     old = read_md(briefing_rel)
     situation = re.search(r'## Situation\n\n(.*?)\n\n## ', old, re.S).group(1).strip()
@@ -262,7 +262,7 @@ log.append('Gave missions %s the full briefing loop and a 05_Reference folder (s
 # ---------------------------------------------------------------- 5. flashcards
 with open(os.path.join(HERE, 'flashcard_purposes.json'), encoding='utf-8') as f:
     purposes = json.load(f)
-raw_csv = read_bytes('05_Reference_Library/04_Flashcards.csv').decode('utf-8')
+raw_csv = read_bytes('Reference_Library/04_Flashcards.csv').decode('utf-8')
 rows = list(csv.reader(io.StringIO(raw_csv, newline='')))
 header = rows[0]
 ti, pi, li = header.index('Term'), header.index('Purpose'), header.index('Lesson')
@@ -276,11 +276,11 @@ for r in rows[1:]:
 assert n_purpose == 38, n_purpose
 out = io.StringIO()
 csv.writer(out, lineterminator='\r\n').writerows(rows)
-write_bytes('05_Reference_Library/04_Flashcards.csv', out.getvalue().encode('utf-8'))
+write_bytes('Reference_Library/04_Flashcards.csv', out.getvalue().encode('utf-8'))
 log.append('Wrote a specific purpose for 38 flashcards that shared one generic line, and gave the two "Retesting and closure" cards distinct names by lesson.')
 
 # ---------------------------------------------------------------- 6. scripts and CSP
-starter = read_md('04_Lab_Toolkit/starter_analyzer.py')
+starter = read_md('Lab_Toolkit/starter_analyzer.py')
 old_main = ("if __name__=='__main__':\n"
             "    if len(sys.argv)!=2:raise SystemExit('Usage: python analyzer.py path/to/auth.csv')\n"
             "    with open(sys.argv[1],newline='',encoding='utf-8-sig') as f:\n")
@@ -291,8 +291,8 @@ new_main = ("if __name__=='__main__':\n"
             "    args=parser.parse_args()\n"
             "    with open(args.csv_path,newline='',encoding='utf-8-sig') as f:\n")
 assert starter.count(old_main) == 1
-write_md('04_Lab_Toolkit/starter_analyzer.py', starter.replace(old_main, new_main))
-guard = read_md('04_Lab_Toolkit/ai_guard.py')
+write_md('Lab_Toolkit/starter_analyzer.py', starter.replace(old_main, new_main))
+guard = read_md('Lab_Toolkit/ai_guard.py')
 old_g = ("if __name__=='__main__':\n"
          "    path=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).parent/'data/ai_cases.json'\n")
 new_g = ("if __name__=='__main__':\n"
@@ -301,15 +301,15 @@ new_g = ("if __name__=='__main__':\n"
          "    parser.add_argument('cases',nargs='?',type=Path,default=Path(__file__).parent/'data/ai_cases.json',help='case file (default: data/ai_cases.json)')\n"
          "    path=parser.parse_args().cases\n")
 assert guard.count(old_g) == 1
-write_md('04_Lab_Toolkit/ai_guard.py', guard.replace(old_g, new_g))
+write_md('Lab_Toolkit/ai_guard.py', guard.replace(old_g, new_g))
 log.append('Added argument parsing to starter_analyzer.py and ai_guard.py so --help prints usage instead of a traceback.')
 
-start = read_bytes('00_START_HERE.html').decode('utf-8')
+start = read_bytes('Start_Here.html').decode('utf-8')
 anchor = '<meta charset="utf-8">'
 csp = '<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; object-src \'none\'">'
 assert start.count(anchor) == 1 and 'Content-Security-Policy' not in start
-write_bytes('00_START_HERE.html', start.replace(anchor, anchor + csp).encode('utf-8'))
-log.append("Added a Content-Security-Policy to 00_START_HERE.html (connect-src 'none'; object-src 'none'). The app makes no network requests, so nothing it does is blocked.")
+write_bytes('Start_Here.html', start.replace(anchor, anchor + csp).encode('utf-8'))
+log.append("Added a Content-Security-Policy to Start_Here.html (connect-src 'none'; object-src 'none'). The app makes no network requests, so nothing it does is blocked.")
 
 # ---------------------------------------------------------------- 7. write app data and hashes
 for key, d in docs.items():
@@ -317,23 +317,23 @@ for key, d in docs.items():
 write_bytes(DATA_REL, (PREFIX + json.dumps(academy, ensure_ascii=False) + ';\r\n').encode('utf-8'))
 write_bytes(HASHES_REL, dump_crlf_json(content_hashes))
 
-status = read_md('07_App/Verification/Current_Status.md')
+status = read_md('App/Verification/Current_Status.md')
 status = status.rstrip('\n') + '\n\nPhase 1 audit fixes were applied on %s. See Change_Log.md in this folder for every change.\n' % TODAY
-write_md('07_App/Verification/Current_Status.md', status)
+write_md('App/Verification/Current_Status.md', status)
 
-LEARNER = re.compile(r'^06_My_Work/[^/]+/(practice-answers\.md|evidence\.md|02_Study/.*|Workspace/.*)$')
+LEARNER = re.compile(r'^My_Work/[^/]+/(practice-answers\.md|evidence\.md|02_Study/.*|Workspace/.*)$')
 extra = []
-for dirpath, _dirs, files in os.walk(p('06_My_Work')):
+for dirpath, _dirs, files in os.walk(p('My_Work')):
     for name in files:
         rel = os.path.relpath(os.path.join(dirpath, name), ROOT).replace(os.sep, '/')
-        if rel not in manifest and not LEARNER.match(rel) and not rel.startswith('06_My_Work/Shared/Backups'):
+        if rel not in manifest and not LEARNER.match(rel) and not rel.startswith('My_Work/Shared/Backups'):
             extra.append(rel)
 log_text = ['# Change log', '', '## %s: Phase 1 audit fixes' % TODAY, '']
 log_text += ['- ' + line for line in log]
-log_text += ['- Regenerated Content_Source_Hashes.json and SHA256_Manifest.json. The manifest now also covers %d course-supplied files in 06_My_Work (templates, README, folder notes); learner answer sheets and saved work stay excluded because they change.' % len(extra), '']
-write_md('07_App/Verification/Change_Log.md', '\n'.join(log_text))
+log_text += ['- Regenerated Content_Source_Hashes.json and SHA256_Manifest.json. The manifest now also covers %d course-supplied files in My_Work (templates, README, folder notes); learner answer sheets and saved work stay excluded because they change.' % len(extra), '']
+write_md('App/Verification/Change_Log.md', '\n'.join(log_text))
 
-for rel in new_files + sorted(extra) + ['07_App/Verification/Change_Log.md']:
+for rel in new_files + sorted(extra) + ['App/Verification/Change_Log.md']:
     manifest[rel] = None
 for rel in list(manifest):
     if rel == MANIFEST_REL:

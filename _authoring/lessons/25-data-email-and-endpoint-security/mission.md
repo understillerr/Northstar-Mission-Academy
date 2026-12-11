@@ -14,7 +14,7 @@ Your program reads the package and prints the export's evidence chain, from the 
 
 Complete Lessons 25.1 to 25.5, especially the export manifest and DLP work in [Database access and data loss prevention](lesson:database-and-dlp), the Authentication-Results lines in [Email authentication: SPF, DKIM and DMARC](lesson:spf-dkim-dmarc) and the rule, link and grant reviews in [Mailbox and collaboration risks](lesson:mailbox-risks). You need Python 3; the mission uses the standard library only and installs nothing. Its outputs were confirmed on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1) with Python 3.12.3 on November 13, 2026; other systems were not tested.
 
-Get the lab kit first. If you set up the course folder on your Windows desktop, the block below extracts `04_Lab_Toolkit/Module25/mission25-lab-kit.zip` into `~/m25mission`. Replace `<you>` with your Windows user name (the folder name under `C:\Users`) before you run it. `wslpath` turns a Windows path into the `/mnt/c/...` path that Linux programs in WSL2 can open, and `python3 -m zipfile -e` extracts the zip with the standard library, so nothing is installed. A `FileNotFoundError` means the path is wrong: check the user name and that the kit is where the path says. In a Linux lab guest there is no `wslpath`: copy the zip into the guest (for example through a shared folder) and run `python3 -m zipfile -e` with the zip's path inside the guest instead. Extracting again overwrites only the kit's own files (`mission25.py`, `README.txt`, `reference/` and `sample-seed299/`); your `submission` and `state` folders are left alone.
+Get the lab kit first. If you set up the course folder on your Windows desktop, the block below extracts `Lab_Toolkit/Module25/mission25-lab-kit.zip` into `~/m25mission`. Replace `<you>` with your Windows user name (the folder name under `C:\Users`) before you run it. `wslpath` turns a Windows path into the `/mnt/c/...` path that Linux programs in WSL2 can open, and `python3 -m zipfile -e` extracts the zip with the standard library, so nothing is installed. A `FileNotFoundError` means the path is wrong: check the user name and that the kit is where the path says. In a Linux lab guest there is no `wslpath`: copy the zip into the guest (for example through a shared folder) and run `python3 -m zipfile -e` with the zip's path inside the guest instead. Extracting again overwrites only the kit's own files (`mission25.py`, `README.txt`, `reference/` and `sample-seed299/`); your `submission` and `state` folders are left alone.
 
 **Linux**
 
@@ -28,7 +28,7 @@ mkdir -p ~/m25mission
 # Work in the lab folder
 cd ~/m25mission
 # Unpack the lab kit into ~/m25mission with Python's zipfile module (-e = extract; wslpath turns the Windows path into a Linux one; put your user name in place of <you>)
-python3 -m zipfile -e "$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\04_Lab_Toolkit\Module25\mission25-lab-kit.zip')" ~/m25mission
+python3 -m zipfile -e "$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\Lab_Toolkit\Module25\mission25-lab-kit.zip')" ~/m25mission
 # List the mission folder and its reference folder
 ls . reference
 )

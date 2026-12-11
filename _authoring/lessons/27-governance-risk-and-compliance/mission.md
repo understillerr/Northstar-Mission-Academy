@@ -12,7 +12,7 @@ You hand in two files. `facts.json` holds the numbers the memo rests on. The che
 
 Complete Lessons 27.1 to 27.6. The memo uses risk owners, ranged loss estimates, treatment and exceptions from [Risk registers and treatment](lesson:risk-management), the evidence record and the difference between a control that is designed and one that operates from [Policies and controls](lesson:policies), the SP 800-53 catalog and its control enhancements from [Security frameworks](lesson:security-frameworks), and population, sample and evidence checks from [Audits and metrics](lesson:audits). You need Python 3; the Mission script uses the standard library only and installs nothing. You may compute the facts by hand, in a spreadsheet or with your own script: the checker never runs your code, it only reads the two files you hand in. It was tested on November 13, 2026 on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3; other systems were not tested.
 
-Work in your Linux home folder. The lab kit `04_Lab_Toolkit/Module27/mission27-lab-kit.zip` holds this script as `mission27.py`, the pinned subset `sp800-53-r5.2.0-subset.json`, the reference program `reference/solve.py`, the script that built the subset from NIST's OSCAL files, `build-800-53-subset.py` (you do not need it; it needs the OSCAL files, which the kit does not include), the seed 47 files for readers who cannot run Python (`case-seed47/` and `reference-seed47/`), a `README.txt` and a checksum file, `SHA256SUMS`. Extract it into `~/m27mission` and check it. Replace `<you>` with your Windows user name; the path is the course folder on your Windows Desktop, as in [Network forensics](lesson:network-forensics).
+Work in your Linux home folder. The lab kit `Lab_Toolkit/Module27/mission27-lab-kit.zip` holds this script as `mission27.py`, the pinned subset `sp800-53-r5.2.0-subset.json`, the reference program `reference/solve.py`, the script that built the subset from NIST's OSCAL files, `build-800-53-subset.py` (you do not need it; it needs the OSCAL files, which the kit does not include), the seed 47 files for readers who cannot run Python (`case-seed47/` and `reference-seed47/`), a `README.txt` and a checksum file, `SHA256SUMS`. Extract it into `~/m27mission` and check it. Replace `<you>` with your Windows user name; the path is the course folder on your Windows Desktop, as in [Network forensics](lesson:network-forensics).
 
 **Linux**
 
@@ -22,7 +22,7 @@ Work in your Linux home folder. The lab kit `04_Lab_Toolkit/Module27/mission27-l
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
 # Put the lab kit zip's Linux path in K (wslpath turns the Windows path into one WSL can open; replace <you>)
-K="$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\04_Lab_Toolkit\Module27\mission27-lab-kit.zip')"
+K="$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\Lab_Toolkit\Module27\mission27-lab-kit.zip')"
 # Make the mission folder ~/m27mission if it is not there yet
 mkdir -p ~/m27mission
 # Extract the lab kit into ~/m27mission with Python's built-in zip tool

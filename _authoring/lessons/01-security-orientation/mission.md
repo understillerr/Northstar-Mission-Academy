@@ -112,7 +112,7 @@ If your computer can't run a virtual machine, skip to the last section, "If your
 
 ## What to hand in
 
-Write these in the hand-in boxes that follow this list on the Mission page; the app saves them as you type, and **Save to course folder** writes them into your module folder in `06_My_Work` as `mission-01-hand-in.md`:
+Write these in the hand-in boxes that follow this list on the Mission page; the app saves them as you type, and **Save to course folder** writes them into your module folder in `My_Work` as `mission-01-hand-in.md`:
 
 1. **A lab record table** with: host operating system, virtualization check result (in task 1 and again in task 9), cores, memory, free disk, VirtualBox version, guest operating system and version, guest memory and disk, network mode with your one-sentence reason, the names of your snapshots in order, and your everyday terminal from task 9 with its version output. It is a fill-in table: type straight into the empty right-hand column on the Mission page.
 

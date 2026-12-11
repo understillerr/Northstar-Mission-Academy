@@ -1,5 +1,5 @@
 """Phase 5 step 1: role tracks. Shared by tracks_select.py (writes _authoring/build/tracks.json) and build.py
-(validates it and adds the computed fields to 07_App/course-v3.js). No third-party packages."""
+(validates it and adds the computed fields to App/course-v3.js). No third-party packages."""
 import re
 
 TRACK_MIN, TRACK_MAX = 50, 70

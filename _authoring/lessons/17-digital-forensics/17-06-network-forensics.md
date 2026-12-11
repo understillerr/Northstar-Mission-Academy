@@ -40,11 +40,11 @@ If you can't install it, you can still do the lesson. The teaching summary needs
 
 Keep the preserved evidence and its trusted hashes apart from your working files. Record the sensor location, capture interval, timezone, clock accuracy, filter, packet-size limit and known losses. Every incident time and every displayed lab time in this lesson is UTC.
 
-The exercises use the lab kit `04_Lab_Toolkit/Module17/17-06-network-forensics-lab.zip` from the course folder. It holds a preserved `lab.pcap`, its baseline hash, the teaching reader and the scripts that generated the capture. Extract it straight into `~/m17lab/network` once, before the first block. `python3 -m zipfile -e ZIPFILE FOLDER` runs Python's built-in zip tool and extracts (`-e`) the archive into the folder, so you don't need `unzip`:
+The exercises use the lab kit `Lab_Toolkit/Module17/17-06-network-forensics-lab.zip` from the course folder. It holds a preserved `lab.pcap`, its baseline hash, the teaching reader and the scripts that generated the capture. Extract it straight into `~/m17lab/network` once, before the first block. `python3 -m zipfile -e ZIPFILE FOLDER` runs Python's built-in zip tool and extracts (`-e`) the archive into the folder, so you don't need `unzip`:
 
 ```
 mkdir -p ~/m17lab/network
-python3 -m zipfile -e "$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\04_Lab_Toolkit\Module17\17-06-network-forensics-lab.zip')" ~/m17lab/network
+python3 -m zipfile -e "$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\Lab_Toolkit\Module17\17-06-network-forensics-lab.zip')" ~/m17lab/network
 ls ~/m17lab/network
 ```
 

@@ -198,7 +198,7 @@ And during task 6:
 
 ## What to hand in
 
-Write these in the hand-in boxes that follow this list on the Mission page; the app saves them as you type, and **Save to course folder** writes them into your module folder in `06_My_Work` as `mission-04-hand-in.md`:
+Write these in the hand-in boxes that follow this list on the Mission page; the app saves them as you type, and **Save to course folder** writes them into your module folder in `My_Work` as `mission-04-hand-in.md`:
 
 1. **A fault table** with one row per fault, in the order you found them. Each row names:
     - the layer

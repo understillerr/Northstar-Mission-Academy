@@ -15,7 +15,7 @@
   test_4  Module 1's 7 lessons reviewed in the copy: its lessons, Mission and module test ship, no other lesson, no link
           to an unreleased lesson, DEST verifies; app_render_check runs on DEST in release mode AND in full mode (its
           pure-function, progress and quiz tests); prints a REPORT line (not a failure) of em dashes in the
-          05_Reference_Library pages the release copied.
+          Reference_Library pages the release copied.
   test_5  the em-dash report finds exactly what it should on a synthetic folder.
   November 20, 2026 (sign-off in any order, releases in course order):
   test_6  build.held_back on synthetic maps: a signed-off module after an unsigned one is held; nothing is held when
@@ -40,8 +40,8 @@
           a member without the marker fail the rule.
   test_14 the decoded members equal the key source's files (build.KEY_FILES, debriefs/*.txt) and the packed Mission 3
           scripts by SHA-256, nothing more; a stale pack (key file changed, debrief added) fails.
-  test_15 no ticket text, must-find line or debrief line from the decoded pack appears in 02_Capstones,
-          05_Reference_Library, 08_Lessons or 07_App (app.js, app.css, academy-data.js docs, course-v3.js) of the release
+  test_15 no ticket text, must-find line or debrief line from the decoded pack appears in Capstones,
+          Reference_Library, Lessons or App (app.js, app.css, academy-data.js docs, course-v3.js) of the release
           or the course folder; a must-find line pasted into a page is found.
   test_15b the same scan on the course folder with the REAL key source's answers, when it is reachable ($NORTHSTAR_KEY_SOURCE
           or ~/Northstar-facilitator); skipped otherwise (CI, a shell without it).
@@ -52,7 +52,7 @@
           marker line and parsing as range-evidence.ps1 reads it (items 1 to N per variant; a gap or a stray line fails);
           their pattern lines are answer fragments for test_15 and 15b; a pasted pattern in a page is found; the real
           key source's pattern files parse too, when it is reachable.
-Scratch folders go under the home folder (never the course folder or 06_My_Work) and are removed afterwards.
+Scratch folders go under the home folder (never the course folder or My_Work) and are removed afterwards.
 """
 import collections
 import contextlib
@@ -200,16 +200,16 @@ class Release(unittest.TestCase):
         self.assertEqual([m['number'] for m in mods if 'test' in m], [], 'a module test shipped for an unreleased module')
         self.assertTrue(cv3['glossary'] and all(r[2] == first['slug'] for r in cv3['glossary']))
         self.assertEqual([m['mission'] for m in mods], [m['mission'] for p in work_cv3['parts'] for m in p['modules']])
-        # 08_Lessons: course map, every overview and Mission, and the one lesson; nothing else
+        # Lessons: course map, every overview and Mission, and the one lesson; nothing else
         want = {cv3['course_map']} | {m['overview'] for m in mods} | {m['mission']['doc'] for m in mods if m['mission']['doc']}
         want |= {next(l for l in ls if l['slug'] == first['slug'])['doc']}
         files = {os.path.relpath(os.path.join(r, f), dest).replace(os.sep, '/') for r, _, fs in os.walk(dest) for f in fs}
         pics = pictures_of(docs, want)   # P4 (N5): the pictures the released pages use, and nothing else
-        self.assertEqual({f for f in files if f.startswith('08_Lessons/')}, {k[:-5] + '.md' for k in want} | pics)
+        self.assertEqual({f for f in files if f.startswith('Lessons/')}, {k[:-5] + '.md' for k in want} | pics)
         for pic in pics:
             with open(os.path.join(dest, pic), 'rb') as f, open(os.path.join(L.COURSE, pic), 'rb') as g:
                 self.assertEqual(f.read(), g.read(), 'released picture differs from the working copy: ' + pic)
-        self.assertEqual({k for k in docs if k.startswith('08_Lessons/')}, want)
+        self.assertEqual({k for k in docs if k.startswith('Lessons/')}, want)
         # links to unreleased lessons are plain text everywhere (build pages and copied pages)
         outs = {}
         for m in L.load_map()[0]['modules']:
@@ -225,10 +225,10 @@ class Release(unittest.TestCase):
         self.assertNotIn('not yet written', overview1)
         cmap = read(cv3['course_map'][:-5] + '.md')
         self.assertIn('1 of %d lessons are released so far' % len(lessons), cmap)
-        cap = read('02_Capstones/02_Network_Investigation.md')
+        cap = read('Capstones/02_Network_Investigation.md')
         self.assertNotIn('04-06_packet-capture.md', cap)
         self.assertIn('(Lesson 4.6, not yet released)', cap)
-        for k in [k for k in files if k.startswith('08_Lessons/') or k == build.COURSE_JS_REL]:   # what the build writes
+        for k in [k for k in files if k.startswith('Lessons/') or k == build.COURSE_JS_REL]:   # what the build writes
             self.assertNotIn('\u2014', read(k), k)
         # verify.py-style consistency inside DEST (sections 1, 4 and 5)
         broken = []
@@ -247,7 +247,7 @@ class Release(unittest.TestCase):
         stale = [k for k in docs if os.path.exists(k[:-5] + '.md')
                  and read(k[:-5] + '.md') != docs[k]['text']]
         self.assertEqual(stale, [])
-        self.assertEqual([k for k in docs if not os.path.exists(k[:-5] + '.md') and k.startswith('08_Lessons/')], [])
+        self.assertEqual([k for k in docs if not os.path.exists(k[:-5] + '.md') and k.startswith('Lessons/')], [])
         ch = json.loads(read(build.HASHES_REL))
         self.assertEqual(set(ch), set(docs))
         self.assertEqual([k for k in docs if ch[k] != hashlib.sha256(docs[k]['text'].encode()).hexdigest()], [])
@@ -256,9 +256,9 @@ class Release(unittest.TestCase):
         self.assertEqual(sorted(files - set(man) - {build.MANIFEST_REL}), [], 'files in DEST outside its manifest')
         self.assertEqual(sorted(set(man) - files), [])
         # no authoring or learner files
-        self.assertEqual([f for f in files if f.startswith(('_authoring/', '07_App/Local/')) or f == '06_My_Work/progress.json'], [])
-        self.assertEqual([f for f in files if f.startswith('06_My_Work/') and not (f.startswith('06_My_Work/templates/')
-                          or f == '06_My_Work/README.md' or f.endswith('/00_HAND_IN_HERE.txt'))], [])
+        self.assertEqual([f for f in files if f.startswith(('_authoring/', 'App/Local/')) or f == 'My_Work/progress.json'], [])
+        self.assertEqual([f for f in files if f.startswith('My_Work/') and not (f.startswith('My_Work/templates/')
+                          or f == 'My_Work/README.md' or f.endswith('/00_HAND_IN_HERE.txt'))], [])
         for f in build.APP_FILES:
             self.assertEqual(sha_file(f), sha_file(os.path.join(L.COURSE, f)), f)
         # every app view renders from DEST
@@ -277,7 +277,7 @@ class Release(unittest.TestCase):
         c = o['counts']
         self.assertEqual(c['rendered'], 2 * c['routes'], 'some routes did not render')
         self.assertEqual((c['modules'], c['lessons'], c['glossary']), (len(mods), len(lessons), len(cv3['glossary'])))
-        n_docs = len([k for k in docs if re.match(r'(08_Lessons|02_Capstones|03_Challenges|04_Lab_Toolkit|05_Reference_Library)/', k)])
+        n_docs = len([k for k in docs if re.match(r'(Lessons|Capstones|03_Challenges|Lab_Toolkit|Reference_Library)/', k)])
         # 11 fixed views + the two Phase 5 views and one per track + one per shipped checkpoint (P5-3: none here) + every
         # module page + every Mission + the one lesson + every doc
         self.assertEqual(cv3['checkpoints'], [], 'a one-lesson release ships no checkpoint')
@@ -285,7 +285,7 @@ class Release(unittest.TestCase):
         check_tracks_released(self, dest, cv3)
         probe = ("const fs=require('fs'),vm=require('vm'),path=require('path');const root=process.argv[1];"
                  "const ctx={console:console};vm.createContext(ctx);"
-                 "for(const f of ['07_App/academy-data.js','07_App/course-v3.js','07_App/app.js'])"
+                 "for(const f of ['App/academy-data.js','App/course-v3.js','App/app.js'])"
                  "vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx);"
                  "vm.runInContext('this.__A=ACADEMY;this.__C=COURSE_V3;',ctx);const App=ctx.NorthstarApp;"
                  "const idx=App.buildIndex(ctx.__C,ctx.__A);const out={};"
@@ -309,11 +309,11 @@ FIXTURE_TOOLS = {'build': ['build.py', 'lessonlib.py', 'quizlib.py', 'tracklib.p
                  'curriculum': ['curriculum_v3.json']}
 STATUS_LINE = re.compile(r'^status: (draft|reviewed|published)(\r?)$', re.M)
 EM_DASH = '\u2014'
-REFERENCE_ROOT = '05_Reference_Library/'
+REFERENCE_ROOT = 'Reference_Library/'
 BADGE_PROBE = (
     "const fs=require('fs'),vm=require('vm'),path=require('path');const root=process.argv[1];"
     "const ctx={console:console};vm.createContext(ctx);"
-    "for(const f of ['07_App/academy-data.js','07_App/course-v3.js','07_App/app.js'])"
+    "for(const f of ['App/academy-data.js','App/course-v3.js','App/app.js'])"
     "vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx);"
     "vm.runInContext('this.__A=ACADEMY;this.__C=COURSE_V3;',ctx);const App=ctx.NorthstarApp;"
     "const idx=App.buildIndex(ctx.__C,ctx.__A);const out={};"
@@ -328,7 +328,7 @@ BADGE_PROBE = (
 TRACK_PROBE = (
     "const fs=require('fs'),vm=require('vm'),path=require('path');const root=process.argv[1];"
     "const ctx={console:console};vm.createContext(ctx);"
-    "for(const f of ['07_App/academy-data.js','07_App/course-v3.js','07_App/app.js'])"
+    "for(const f of ['App/academy-data.js','App/course-v3.js','App/app.js'])"
     "vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx);"
     "vm.runInContext('this.__A=ACADEMY;this.__C=COURSE_V3;',ctx);const App=ctx.NorthstarApp;"
     "const idx=App.buildIndex(ctx.__C,ctx.__A);const c={idx:idx,A:ctx.__A,progress:App.emptyProgress(),ui:{},pc:null,now:0};"
@@ -359,7 +359,7 @@ def check_tracks_released(tc, dest, cv3):
 
 
 def pictures_of(docs, keys):
-    """Phase 4 P4 (N5): 08_Lessons paths of the picture files the given pages (doc keys) use."""
+    """Phase 4 P4 (N5): Lessons paths of the picture files the given pages (doc keys) use."""
     out = set()
     for k in keys:
         for _alt, target in build.IMAGE_LINE.findall(docs.get(k, {}).get('text', '')):
@@ -368,7 +368,7 @@ def pictures_of(docs, keys):
 
 
 def make_fixture(top):
-    """Copy into top/course: every package file the working SHA256_Manifest.json lists except 08_Lessons (a release
+    """Copy into top/course: every package file the working SHA256_Manifest.json lists except Lessons (a release
     regenerates those) plus the manifest; _authoring/lessons; _authoring/build/lab_tools.json and lesson_paths.json;
     build.py, lessonlib.py, quizlib.py, mdrender.py and curriculum_v3.json. Returns the copy's root."""
     root = os.path.join(top, 'course')
@@ -420,7 +420,7 @@ def tree_hashes(root):
 
 
 def em_dash_report(base, rels):
-    """P0 (d): [(rel, count)] for the 05_Reference_Library pages among rels (paths under base) that hold an em dash.
+    """P0 (d): [(rel, count)] for the Reference_Library pages among rels (paths under base) that hold an em dash.
     A report, not a failure: Owner decides in P5 whether to fix them."""
     out = []
     for rel in sorted(rels):
@@ -432,8 +432,8 @@ def em_dash_report(base, rels):
 
 
 def release_reference_pages():
-    """The 05_Reference_Library pages a release copies: the working manifest's entries there (release() copies every
-    manifest entry outside 08_Lessons and the three build-written files)."""
+    """The Reference_Library pages a release copies: the working manifest's entries there (release() copies every
+    manifest entry outside Lessons and the three build-written files)."""
     man = json.loads(read(os.path.join(L.COURSE, build.MANIFEST_REL)))
     return [k for k in man if k.startswith(REFERENCE_ROOT)]
 
@@ -483,7 +483,7 @@ class ReleaseFixture(unittest.TestCase):
         """(b) The first module in the map reviewed in the copy only (Module 1's 7 lessons until S6-5; Module 0's 6 since
         Module 0 moved to the top on November 28, 2026): its lessons, Mission and module test ship, no other
         lesson, no link to an unreleased lesson; (c) app_render_check's pure-function, progress and quiz tests run on
-        the release; (d) report the em dashes in the 05_Reference_Library pages it copied."""
+        the release; (d) report the em dashes in the Reference_Library pages it copied."""
         mods_map = L.load_map()[0]['modules']
         m1 = mods_map[0]
         slugs1 = [l['slug'] for l in m1['lessons']]
@@ -531,18 +531,18 @@ class ReleaseFixture(unittest.TestCase):
         self.assertTrue(mis1 and mis1 in docs and os.path.exists(mis1[:-5] + '.md'), 'Module 1 Mission missing')
         self.assertTrue(all(l['slug'] in slugs1 for l in ls if l['doc']))
         self.assertTrue(set(g[2] for g in cv3['glossary']) <= set(slugs1) and cv3['glossary'])
-        # 08_Lessons: course map, every overview and Mission, the first module's lessons; nothing else (files and docs)
+        # Lessons: course map, every overview and Mission, the first module's lessons; nothing else (files and docs)
         lesson_docs = {l['doc'] for l in ls if l['doc']}
         self.assertEqual(len(lesson_docs), len(slugs1))
         want = {cv3['course_map']} | {m['overview'] for m in mods} | {m['mission']['doc'] for m in mods if m['mission']['doc']}
         want |= lesson_docs
         files = {os.path.relpath(os.path.join(r, f), dest).replace(os.sep, '/') for r, _, fs in os.walk(dest) for f in fs}
         pics = pictures_of(docs, want)   # P4 (N5): the pictures the released pages use, and nothing else
-        self.assertEqual({f for f in files if f.startswith('08_Lessons/')}, {k[:-5] + '.md' for k in want} | pics)
+        self.assertEqual({f for f in files if f.startswith('Lessons/')}, {k[:-5] + '.md' for k in want} | pics)
         for pic in pics:
             with open(os.path.join(dest, pic), 'rb') as f, open(os.path.join(L.COURSE, pic), 'rb') as g:
                 self.assertEqual(f.read(), g.read(), 'released picture differs from the working copy: ' + pic)
-        self.assertEqual({k for k in docs if k.startswith('08_Lessons/')}, want)
+        self.assertEqual({k for k in docs if k.startswith('Lessons/')}, want)
         # no link to an unreleased lesson: Markdown links in every copied or built page, data-doc in every doc
         unrel = {}
         for m in L.load_map()[0]['modules']:
@@ -566,7 +566,7 @@ class ReleaseFixture(unittest.TestCase):
         self.assertIn('](99_Mission.md)', last, 'Lesson %s should lead to the Mission' % slugs1[-1])
         cmap = read(cv3['course_map'][:-5] + '.md')
         self.assertIn('%d of %d lessons are released so far' % (len(slugs1), len(self.lessons)), cmap)
-        for k in [k for k in files if k.startswith('08_Lessons/') or k == build.COURSE_JS_REL]:   # what the build writes
+        for k in [k for k in files if k.startswith('Lessons/') or k == build.COURSE_JS_REL]:   # what the build writes
             self.assertNotIn(EM_DASH, read(k), k)
         # verify.py-style consistency inside DEST (sections 1, 4 and 5)
         broken = []
@@ -583,7 +583,7 @@ class ReleaseFixture(unittest.TestCase):
         self.assertEqual(dangling, [])
         self.assertEqual([k for k, v in aliases.items() if v not in docs], [])
         self.assertEqual([k for k in docs if os.path.exists(k[:-5] + '.md') and read(k[:-5] + '.md') != docs[k]['text']], [])
-        self.assertEqual([k for k in docs if not os.path.exists(k[:-5] + '.md') and k.startswith('08_Lessons/')], [])
+        self.assertEqual([k for k in docs if not os.path.exists(k[:-5] + '.md') and k.startswith('Lessons/')], [])
         ch = json.loads(read(build.HASHES_REL))
         self.assertEqual(set(ch), set(docs))
         self.assertEqual([k for k in docs if ch[k] != hashlib.sha256(docs[k]['text'].encode()).hexdigest()], [])
@@ -591,9 +591,9 @@ class ReleaseFixture(unittest.TestCase):
         self.assertEqual([k for k, v in man.items() if not os.path.exists(k) or sha_file(k) != v], [])
         self.assertEqual(sorted(files - set(man) - {build.MANIFEST_REL}), [], 'files in DEST outside its manifest')
         self.assertEqual(sorted(set(man) - files), [])
-        self.assertEqual([f for f in files if f.startswith(('_authoring/', '07_App/Local/')) or f == '06_My_Work/progress.json'], [])
-        self.assertEqual([f for f in files if f.startswith('06_My_Work/') and not (f.startswith('06_My_Work/templates/')
-                          or f == '06_My_Work/README.md' or f.endswith('/00_HAND_IN_HERE.txt'))], [])
+        self.assertEqual([f for f in files if f.startswith(('_authoring/', 'App/Local/')) or f == 'My_Work/progress.json'], [])
+        self.assertEqual([f for f in files if f.startswith('My_Work/') and not (f.startswith('My_Work/templates/')
+                          or f == 'My_Work/README.md' or f.endswith('/00_HAND_IN_HERE.txt'))], [])
         for f in build.APP_FILES:
             self.assertEqual(sha_file(f), sha_file(os.path.join(L.COURSE, f)), f)
         # every view renders from DEST (release mode), with the same expectations as test_2 scaled to the first module's lessons
@@ -609,7 +609,7 @@ class ReleaseFixture(unittest.TestCase):
             self.assertEqual(o[k], [], '%s: %s' % (k, o[k][:10]))
         c = o['counts']
         self.assertEqual(c['rendered'], 2 * c['routes'], 'some routes did not render')
-        n_docs = len([k for k in docs if re.match(r'(08_Lessons|02_Capstones|03_Challenges|04_Lab_Toolkit|05_Reference_Library)/', k)])
+        n_docs = len([k for k in docs if re.match(r'(Lessons|Capstones|03_Challenges|Lab_Toolkit|Reference_Library)/', k)])
         self.assertEqual(cv3['checkpoints'], [], 'P5-3: checkpoint 1 needs Modules 0 to 7, so a first-module release ships none')
         self.assertEqual(c['routes'], 13 + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + len([m for m in mods if m['mission']['doc']]) + len(slugs1) + n_docs)
         check_tracks_released(self, dest, cv3)
@@ -634,32 +634,32 @@ class ReleaseFixture(unittest.TestCase):
         for m in mods:
             self.assertEqual(badges[str(m['number'])], [sum(1 for l in m['lessons'] if l.get('unreleased')), 0],
                              'module %s page badges' % m['number'])
-        # (d) report, not a failure: em dashes in the 05_Reference_Library pages this release copied
+        # (d) report, not a failure: em dashes in the Reference_Library pages this release copied
         rep = em_dash_report(dest, files)
         self.assertEqual(rep, em_dash_report(L.COURSE, release_reference_pages()), 'the release changed reference pages')
-        print('\nREPORT (not a failure): em dashes in %d of %d 05_Reference_Library pages a release copies (%d in all)%s'
+        print('\nREPORT (not a failure): em dashes in %d of %d Reference_Library pages a release copies (%d in all)%s'
               % (len(rep), len([f for f in files if f.startswith(REFERENCE_ROOT) and f.endswith('.md')]),
                  sum(n for _r, n in rep), ''.join('\n  %s: %d' % x for x in rep[:5]) + ('\n  ... and %d more' % (len(rep) - 5) if len(rep) > 5 else '')))
 
     def test_5_em_dash_report_finds_what_it_should(self):
-        """(d) the report itself: finds em dashes only in 05_Reference_Library .md pages, counts them, ignores en
+        """(d) the report itself: finds em dashes only in Reference_Library .md pages, counts them, ignores en
         dashes and other folders. Then prints the report for the working folder's release pages."""
         top = tempfile.mkdtemp(prefix='northstar-p0-emdash-', dir=os.path.expanduser('~'))
         try:
-            pages = {'05_Reference_Library/a.md': 'one \u2014 here', '05_Reference_Library/b.md': 'en \u2013 dash only',
-                     '05_Reference_Library/sub/d.md': '\u2014 two \u2014', '04_Lab_Toolkit/c.md': 'other \u2014 folder',
-                     '05_Reference_Library/e.txt': 'not a page \u2014'}
+            pages = {'Reference_Library/a.md': 'one \u2014 here', 'Reference_Library/b.md': 'en \u2013 dash only',
+                     'Reference_Library/sub/d.md': '\u2014 two \u2014', 'Lab_Toolkit/c.md': 'other \u2014 folder',
+                     'Reference_Library/e.txt': 'not a page \u2014'}
             for rel, t in pages.items():
                 os.makedirs(os.path.dirname(os.path.join(top, rel)), exist_ok=True)
                 with open(os.path.join(top, rel), 'w', encoding='utf-8') as f:
                     f.write(t)
-            self.assertEqual(em_dash_report(top, pages), [('05_Reference_Library/a.md', 1), ('05_Reference_Library/sub/d.md', 2)])
+            self.assertEqual(em_dash_report(top, pages), [('Reference_Library/a.md', 1), ('Reference_Library/sub/d.md', 2)])
         finally:
             shutil.rmtree(top, ignore_errors=True)
         rels = release_reference_pages()
-        self.assertTrue(rels, 'no 05_Reference_Library pages in the manifest')
+        self.assertTrue(rels, 'no Reference_Library pages in the manifest')
         rep = em_dash_report(L.COURSE, rels)
-        print('\nREPORT (not a failure): working folder, %d of %d 05_Reference_Library pages a release copies hold em dashes'
+        print('\nREPORT (not a failure): working folder, %d of %d Reference_Library pages a release copies hold em dashes'
               % (len(rep), len([r for r in rels if r.endswith('.md')])))
 
     def test_6_held_back_rule(self):
@@ -715,7 +715,7 @@ class ReleaseFixture(unittest.TestCase):
         self.assertEqual(cv3['checkpoints'][0]['covers'], [m['number'] for m in mods_map[:8]])
         probe = ("const fs=require('fs'),vm=require('vm'),path=require('path');const root=process.argv[1];"
                  "const ctx={console:console};vm.createContext(ctx);"
-                 "for(const f of ['07_App/academy-data.js','07_App/course-v3.js','07_App/app.js'])"
+                 "for(const f of ['App/academy-data.js','App/course-v3.js','App/app.js'])"
                  "vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx);"
                  "vm.runInContext('this.__A=ACADEMY;this.__C=COURSE_V3;',ctx);const App=ctx.NorthstarApp;"
                  "const idx=App.buildIndex(ctx.__C,ctx.__A);const c={idx:idx,A:ctx.__A,progress:App.emptyProgress(),ui:{},pc:null,now:0};"
@@ -772,7 +772,7 @@ FAKE_DEBRIEF = "Fixture debrief: the wombat service on fixture-portal was change
 FAKE_PATTERN = "re:fixture-%s.*quokka (log|journal) changed at"   # S7-18: a made-up evidence pattern
 PACK_LAUNCHER_KEY = re.compile(r"^\$PackKey = '([^']+)'", re.M)
 ANSWER_PH = re.compile(r'%[-#0 +]*\d*(?:\.\d+)?[sdifrxX]|\{[^{}]*\}')
-ANSWER_ROOTS = ('02_Capstones', '05_Reference_Library', '08_Lessons')
+ANSWER_ROOTS = ('Capstones', 'Reference_Library', 'Lessons')
 
 
 def make_fake_key(root):
@@ -876,19 +876,19 @@ def answer_fragments(members):
 
 
 def page_texts(base):
-    """rel -> whitespace-normalised text of every page under ANSWER_ROOTS and of 07_App (app.js, app.css, the docs'
+    """rel -> whitespace-normalised text of every page under ANSWER_ROOTS and of App (app.js, app.css, the docs'
     text in academy-data.js, course-v3.js), in a course folder or a release."""
     out = {}
     for r in ANSWER_ROOTS:
         for d, _ds, fs in os.walk(os.path.join(base, r)):
             for f in fs:
                 with open(os.path.join(d, f), encoding='utf-8', errors='replace') as fh:
-                    out[os.path.relpath(os.path.join(d, f), base)] = ' '.join(fh.read().split())
-    for n in ('07_App/app.js', '07_App/app.css'):
+                    out[os.path.relpath(os.path.join(d, f), base).replace(os.sep, '/')] = ' '.join(fh.read().split())
+    for n in ('App/app.js', 'App/app.css'):
         out[n] = ' '.join(read(os.path.join(base, n)).split())
     docs = load_js(os.path.join(base, build.DATA_REL), build.PREFIX)['docs']
     for k, v in docs.items():
-        out['07_App/academy-data.js:' + k] = ' '.join((v.get('text') or '').split())
+        out['App/academy-data.js:' + k] = ' '.join((v.get('text') or '').split())
     cv3 = load_js(os.path.join(base, build.COURSE_JS_REL), build.COURSE_JS_PREFIX)
     out[build.COURSE_JS_REL] = ' '.join(json.dumps(cv3, ensure_ascii=False).split())
     return out
@@ -1014,7 +1014,7 @@ class RangePack(unittest.TestCase):
         texts = page_texts(self.dest)
         self.assertEqual(answer_hits(frags, texts), [], 'an answer from the pack is in a release page')
         self.assertEqual(answer_hits(frags, page_texts(L.COURSE)), [], 'an answer from the pack is in a course page')
-        k = '02_Capstones/02_Network_Investigation.md'
+        k = 'Capstones/02_Network_Investigation.md'
         texts[k] += ' ' + (FAKE_ITEM % ('s3', 's3')).split('%')[0]
         self.assertEqual([h[0] for h in answer_hits(frags, texts)], [k], 'a pasted must-find line is found')
 
@@ -1044,7 +1044,7 @@ class RangePack(unittest.TestCase):
         self.assertIn(FAKE_PATTERN % 's2', frags)
         texts = page_texts(self.dest)
         self.assertEqual(answer_hits(frags, texts), [], 'a pattern from the pack is in a release page')
-        k = '02_Capstones/02_Network_Investigation.md'
+        k = 'Capstones/02_Network_Investigation.md'
         texts[k] += ' ' + FAKE_PATTERN % 's4'
         self.assertEqual([h[0] for h in answer_hits(frags, texts)], [k], 'a pasted pattern is found')
         ks = os.environ.get(build.KEY_SOURCE_ENV) or build.KEY_SOURCE_DEFAULT

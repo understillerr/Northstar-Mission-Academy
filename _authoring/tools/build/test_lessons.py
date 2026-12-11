@@ -685,7 +685,7 @@ class TryitLeadSpacing(unittest.TestCase):
 
 class Pictures(unittest.TestCase):
     """Phase 4 P4 (N5): pictures in lessons and Missions. A line holding only ![alt](assets/<name>.svg|.png) names a file
-    in the assets folder beside the source; the build copies it into 08_Lessons and embeds it in the page HTML."""
+    in the assets folder beside the source; the build copies it into Lessons and embeds it in the page HTML."""
 
     @classmethod
     def setUpClass(cls):
@@ -779,27 +779,27 @@ class Pictures(unittest.TestCase):
                 with self.subTest(case=name):
                     b = object.__new__(self.B.Build)
                     b.problems, b.assets = [], {}
-                    b.outputs = {'08_Lessons/M/page.md': 'x\n\n![%s](assets/%s)\n' % (alt, name)}
-                    b.collect_assets('m/page.md', '08_Lessons/M/page.md')
+                    b.outputs = {'Lessons/M/page.md': 'x\n\n![%s](assets/%s)\n' % (alt, name)}
+                    b.collect_assets('m/page.md', 'Lessons/M/page.md')
                     self.assertEqual(len(b.problems), bad, b.problems)
                     if not bad:
-                        self.assertIn('08_Lessons/M/assets/' + name, b.assets)
+                        self.assertIn('Lessons/M/assets/' + name, b.assets)
             for line, why in (('![short](assets/good.svg)', 'alt'), ('![%s](../good.svg)' % alt, 'name'),
                               ('![%s](assets/Good.SVG)' % alt, 'name')):
                 with self.subTest(case=why):
                     b = object.__new__(self.B.Build)
                     b.problems, b.assets = [], {}
-                    b.outputs = {'08_Lessons/M/page.md': 'x\n\n%s\n' % line}
-                    b.collect_assets('m/page.md', '08_Lessons/M/page.md')
+                    b.outputs = {'Lessons/M/page.md': 'x\n\n%s\n' % line}
+                    b.collect_assets('m/page.md', 'Lessons/M/page.md')
                     self.assertTrue(b.problems)
         finally:
             L.LESSONS_DIR = old_dir
             shutil.rmtree(top, ignore_errors=True)
         r = self.B.mdrender.render
         self.assertIn('<p>Text</p>\n<figure class="diagram"><img src="assets/x.svg" alt="A grid"',
-                      r('Text\n![A grid](assets/x.svg)', '08_Lessons/M/a.md'))
+                      r('Text\n![A grid](assets/x.svg)', 'Lessons/M/a.md'))
         self.assertIn('src="data:image/svg+xml;base64,PHN2Zy8+"',
-                      r('![A grid](assets/x.svg)', '08_Lessons/M/a.md', {'08_Lessons/M/assets/x.svg': b'<svg/>'}))
+                      r('![A grid](assets/x.svg)', 'Lessons/M/a.md', {'Lessons/M/assets/x.svg': b'<svg/>'}))
 
 
 class Emphasis(unittest.TestCase):
@@ -837,7 +837,7 @@ class ListNumbers(unittest.TestCase):
     def test_start_number_kept(self):
         sys.path.insert(0, os.path.join(L.TOOLS, 'render'))
         import mdrender
-        r = lambda t: mdrender.render(t, '08_Lessons/M/a.md')
+        r = lambda t: mdrender.render(t, 'Lessons/M/a.md')
         self.assertIn('<ol start="4">', r('4. one\n5. two'))
         self.assertIn('<ol start="3">', r('1. a\n2. b\n\n```bash\nls\n```\n\n3. c'))
         self.assertIn('<ol>', r('1. one\n2. two'))

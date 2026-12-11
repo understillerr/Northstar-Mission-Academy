@@ -1192,7 +1192,7 @@ The worked example below uses seed 145, chosen from a scan of real output for se
     # Stop at the first failing command (-e) or unset variable (-u)
     set -eu
     # Put the lab kit zip's Linux path in K (wslpath turns the Windows path into one WSL can open; replace <you>)
-    K="$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\04_Lab_Toolkit\Module28\mission28-lab-kit.zip')"
+    K="$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\Lab_Toolkit\Module28\mission28-lab-kit.zip')"
     # Make the mission folder and unpack the kit into it with Python's built-in zip tool
     mkdir -p ~/m28mission && python3 -m zipfile -e "$K" ~/m28mission
     # List what the kit holds

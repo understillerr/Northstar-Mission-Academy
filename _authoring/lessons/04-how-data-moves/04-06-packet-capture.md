@@ -610,7 +610,7 @@ The fix is to bind the server to 10.20.40.10 again (the lab's normal run), then 
 
 This takes about 35 minutes. Work in `~/m4lab/packet-capture`, the folder from the worked examples, as your ordinary user. Parts 1 to 8 need no `sudo` and no install; the one `tshark` line in part 7 is optional. Part C (parts 9 and 10) needs `sudo` and about 30 minutes more. Each part gives its purpose, what to do, what you should see and what to do if you don't. Write your answers down, then compare them with Check your answers.
 
-**Part A: a supplied capture.** The course ships a three-packet capture at `04_Lab_Toolkit/data/handshake.pcap`. Parts 1 to 4 all use it.
+**Part A: a supplied capture.** The course ships a three-packet capture at `Lab_Toolkit/data/handshake.pcap`. Parts 1 to 4 all use it.
 
 **Get the file.** Purpose: put the supplied capture where the commands expect it. Do: in WSL2, copy it with the block below, replacing `<you>` with your Windows user name. `wslpath` turns the Windows path into the path Linux uses, and `$( )` runs the command inside it and puts its output in its place, so `cp` receives the Linux path. The `.` at the end means "into this folder."
 
@@ -620,7 +620,7 @@ This takes about 35 minutes. Work in `~/m4lab/packet-capture`, the folder from t
 # Go to the lab folder
 cd ~/m4lab/packet-capture
 # WSL: copy the course's handshake.pcap here (wslpath turns the Windows path into a Linux one); put your Windows user name in place of <you>
-cp "$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\04_Lab_Toolkit\data\handshake.pcap')" .
+cp "$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\Lab_Toolkit\data\handshake.pcap')" .
 ```
 
 `wslpath` exists only in WSL. In the Ubuntu lab guest, use the path of the course folder inside the guest instead, replacing `<course>` with that folder:
@@ -631,7 +631,7 @@ cp "$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academ
 # Go to the lab folder
 cd ~/m4lab/packet-capture
 # Lab guest: copy handshake.pcap here from the course folder (replace <course> with that folder)
-cp ~/<course>/04_Lab_Toolkit/data/handshake.pcap .
+cp ~/<course>/Lab_Toolkit/data/handshake.pcap .
 ```
 
 Expected: no output, and `ls handshake.pcap` then prints the file name. If it differs: "No such file or directory" means the path is wrong, so check the folder names and your user name, and keep the quotes in the WSL2 line because the path contains spaces. If you can't copy the file at all, use the output below as your supplied data; every question works from it.

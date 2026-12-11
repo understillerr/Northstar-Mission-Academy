@@ -17,7 +17,7 @@ Plan about two hours. Completion means a correct scope decision for every catalo
 - Complete [Rules of engagement and safety](lesson:rules-of-engagement), [Reconnaissance and enumeration](lesson:recon), [Manual and automated testing](lesson:test-methods), [Exploitation fundamentals](lesson:exploitation), and [Proving impact and reporting](lesson:pentest-reporting). Review the authorization matrix in [Broken access control](lesson:broken-access-control).
 - Work in WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, the same system you used for Lessons 22.1 to 22.5. The checker uses Unix-only process controls (Python's `resource` module and process groups), so it can't run under native Windows Python. The code uses nothing newer than Python 3.7, so any Python 3.10 or later should work; the tested run on November 13, 2026 used Ubuntu 24.04's Python 3.12.3. The first authoring run, on November 6, 2026, used a Kali VM with Python 3.13.12.
 - Nothing here needs sudo or changes your system. The checker listens only on `127.0.0.1` ports 22600 to 22609, and it writes only into the state and submission folders you name plus a temporary folder it deletes, so no snapshot is needed.
-- Download and extract the [Module 22 lab kit](../../04_Lab_Toolkit/Module22/mission22-lab-kit.zip) into `~/m22mission`. It contains `mission22.py`, a reference under `reference/`, and a preserved seed-36 review package under `sample-seed36/`. The reference is for comparison after your attempt.
+- Download and extract the [Module 22 lab kit](../../Lab_Toolkit/Module22/mission22-lab-kit.zip) into `~/m22mission`. It contains `mission22.py`, a reference under `reference/`, and a preserved seed-36 review package under `sample-seed36/`. The reference is for comparison after your attempt.
 
 The course folder is on the Windows side, so in WSL2 you extract the kit with Python's built-in zip tool. `wslpath` turns the Windows path into a path WSL2 can open. Replace `<you>` with your Windows user name, and change the rest of the path if your course folder isn't on your Desktop. The block makes `~/m22mission`, extracts the kit into it, then prints the Python version and the folder's contents.
 
@@ -29,7 +29,7 @@ The course folder is on the Windows side, so in WSL2 you extract the kit with Py
 # Stop at the first failing command (-e) or unset variable (-u)
 set -eu
 # Turn the kit's Windows path into a path WSL2 can open (replace <you> with your Windows user name)
-kit="$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\04_Lab_Toolkit\Module22\mission22-lab-kit.zip')"
+kit="$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\Lab_Toolkit\Module22\mission22-lab-kit.zip')"
 # Make the lab folder ~/m22mission if it is not there yet
 mkdir -p ~/m22mission
 # Extract the kit into ~/m22mission with Python's built-in zip tool

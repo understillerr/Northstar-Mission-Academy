@@ -266,7 +266,7 @@ Record each command and its output in your notes as you go, with the time and yo
 
 ## What to hand in
 
-Write these in the hand-in boxes that follow this list on the Mission page; the app saves them as you type, and **Save to course folder** writes them into your module folder in `06_My_Work` as `mission-10-hand-in.md`:
+Write these in the hand-in boxes that follow this list on the Mission page; the app saves them as you type, and **Save to course folder** writes them into your module folder in `My_Work` as `mission-10-hand-in.md`:
 
 1. **Your seed**, your Python version (`python3 --version`), and the command that generates your environment.
 2. **Your two inventories** from tasks 1 and 2: everywhere mchen appeared, and everything that had to survive.

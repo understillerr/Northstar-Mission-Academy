@@ -345,7 +345,7 @@ Run every command from `~/mission-12`: if you open a new terminal, run `cd ~/mis
 
 ## What to hand in
 
-Write these in the hand-in boxes that follow this list on the Mission page; the app saves them as you type, and **Save to course folder** writes them into your module folder in `06_My_Work` as `mission-12-hand-in.md`:
+Write these in the hand-in boxes that follow this list on the Mission page; the app saves them as you type, and **Save to course folder** writes them into your module folder in `My_Work` as `mission-12-hand-in.md`:
 
 1. **Your seed**, the command that generates your portal, and your Python version (`python3 --version`).
 2. **Your model**: the element list from task 1, the `must_keep` requirements, and your diagram (the SVG, or a photo of your drawing).

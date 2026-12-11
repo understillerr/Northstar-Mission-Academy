@@ -112,7 +112,7 @@ Record each command and its real output in your notes as you go, with the time a
 
 ## What to hand in
 
-Write these in the hand-in boxes that follow this list on the Mission page; the app saves them as you type, and **Save to course folder** writes them into your module folder in `06_My_Work` as `mission-03-hand-in.md`:
+Write these in the hand-in boxes that follow this list on the Mission page; the app saves them as you type, and **Save to course folder** writes them into your module folder in `My_Work` as `mission-03-hand-in.md`:
 
 1. **A findings table** with one row per problem. Each row names:
     - the problem

@@ -1,1052 +1,1052 @@
 {
   "aaa": {
-    "current": "08_Lessons/10_Identity_and_access/10-01_aaa.html",
+    "current": "Lessons/10_Identity_and_access/10-01_aaa.html",
     "previous": []
   },
   "account-support": {
-    "current": "08_Lessons/00_IT_support_fundamentals/00-04_account-support.html",
+    "current": "Lessons/00_IT_support_fundamentals/00-04_account-support.html",
     "previous": []
   },
   "acquisition": {
-    "current": "08_Lessons/17_Digital_forensics/17-02_acquisition.html",
+    "current": "Lessons/17_Digital_forensics/17-02_acquisition.html",
     "previous": []
   },
   "active-directory": {
-    "current": "08_Lessons/11_Enterprise_directories/11-01_active-directory.html",
+    "current": "Lessons/11_Enterprise_directories/11-01_active-directory.html",
     "previous": []
   },
   "ad-attacks": {
-    "current": "08_Lessons/11_Enterprise_directories/11-07_ad-attacks.html",
+    "current": "Lessons/11_Enterprise_directories/11-07_ad-attacks.html",
     "previous": []
   },
   "ad-trusts-and-adcs": {
-    "current": "08_Lessons/11_Enterprise_directories/11-05_ad-trusts-and-adcs.html",
+    "current": "Lessons/11_Enterprise_directories/11-05_ad-trusts-and-adcs.html",
     "previous": []
   },
   "adversary-emulation": {
-    "current": "08_Lessons/15_Detection_engineering/15-05_adversary-emulation.html",
+    "current": "Lessons/15_Detection_engineering/15-05_adversary-emulation.html",
     "previous": []
   },
   "ai-agents": {
-    "current": "08_Lessons/A_AI_security/A-04_ai-agents.html",
+    "current": "Lessons/A_AI_security/A-04_ai-agents.html",
     "previous": []
   },
   "ai-basics": {
-    "current": "08_Lessons/A_AI_security/A-01_ai-basics.html",
+    "current": "Lessons/A_AI_security/A-01_ai-basics.html",
     "previous": []
   },
   "ai-data-attacks": {
-    "current": "08_Lessons/A_AI_security/A-03_ai-data-attacks.html",
+    "current": "Lessons/A_AI_security/A-03_ai-data-attacks.html",
     "previous": []
   },
   "ai-evaluation": {
-    "current": "08_Lessons/A_AI_security/A-05_ai-evaluation.html",
+    "current": "Lessons/A_AI_security/A-05_ai-evaluation.html",
     "previous": []
   },
   "ai-in-security-operations": {
-    "current": "08_Lessons/A_AI_security/A-06_ai-in-security-operations.html",
+    "current": "Lessons/A_AI_security/A-06_ai-in-security-operations.html",
     "previous": []
   },
   "alert-triage": {
-    "current": "08_Lessons/14_Logging_SIEM_and_security_operations/14-04_alert-triage.html",
+    "current": "Lessons/14_Logging_SIEM_and_security_operations/14-04_alert-triage.html",
     "previous": []
   },
   "anonymity-networks": {
-    "current": "08_Lessons/06_Network_defenses/06-07_anonymity-networks.html",
+    "current": "Lessons/06_Network_defenses/06-07_anonymity-networks.html",
     "previous": []
   },
   "anti-analysis-shellcode-and-the-kernel": {
-    "current": "08_Lessons/26_Malware_analysis/26-11_anti-analysis-shellcode-and-the-kernel.html",
+    "current": "Lessons/26_Malware_analysis/26-11_anti-analysis-shellcode-and-the-kernel.html",
     "previous": []
   },
   "api-design": {
-    "current": "08_Lessons/21_Web_and_API_security/21-08_api-design.html",
+    "current": "Lessons/21_Web_and_API_security/21-08_api-design.html",
     "previous": []
   },
   "apis": {
-    "current": "08_Lessons/08_Scripting_automation_and_version_control/08-04_apis.html",
+    "current": "Lessons/08_Scripting_automation_and_version_control/08-04_apis.html",
     "previous": []
   },
   "arp-conflicts-and-what-a-defender-sees": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-17_arp-conflicts-and-what-a-defender-sees.html",
+    "current": "Lessons/22_Authorized_security_testing/22-17_arp-conflicts-and-what-a-defender-sees.html",
     "previous": []
   },
   "assembly": {
-    "current": "08_Lessons/26_Malware_analysis/26-04_assembly.html",
+    "current": "Lessons/26_Malware_analysis/26-04_assembly.html",
     "previous": []
   },
   "asset-inventory": {
-    "current": "08_Lessons/18_Vulnerability_management/18-01_asset-inventory.html",
+    "current": "Lessons/18_Vulnerability_management/18-01_asset-inventory.html",
     "previous": []
   },
   "attack-frameworks": {
-    "current": "08_Lessons/12_Threats_attacks_and_threat_modeling/12-07_attack-frameworks.html",
+    "current": "Lessons/12_Threats_attacks_and_threat_modeling/12-07_attack-frameworks.html",
     "previous": []
   },
   "attack-paths-in-directory-acls": {
-    "current": "08_Lessons/C_Attack_and_defense_pairs/C-11_attack-paths-in-directory-acls.html",
+    "current": "Lessons/C_Attack_and_defense_pairs/C-11_attack-paths-in-directory-acls.html",
     "previous": []
   },
   "attack-progression": {
-    "current": "08_Lessons/12_Threats_attacks_and_threat_modeling/12-06_attack-progression.html",
+    "current": "Lessons/12_Threats_attacks_and_threat_modeling/12-06_attack-progression.html",
     "previous": []
   },
   "auditing-linux-for-escalation-paths": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-14_auditing-linux-for-escalation-paths.html",
+    "current": "Lessons/22_Authorized_security_testing/22-14_auditing-linux-for-escalation-paths.html",
     "previous": []
   },
   "auditing-windows-for-escalation-paths": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-16_auditing-windows-for-escalation-paths.html",
+    "current": "Lessons/22_Authorized_security_testing/22-16_auditing-windows-for-escalation-paths.html",
     "previous": []
   },
   "audits": {
-    "current": "08_Lessons/27_Governance_risk_and_compliance/27-06_audits.html",
+    "current": "Lessons/27_Governance_risk_and_compliance/27-06_audits.html",
     "previous": []
   },
   "authentication": {
-    "current": "08_Lessons/10_Identity_and_access/10-02_authentication.html",
+    "current": "Lessons/10_Identity_and_access/10-02_authentication.html",
     "previous": []
   },
   "authorization": {
-    "current": "08_Lessons/10_Identity_and_access/10-04_authorization.html",
+    "current": "Lessons/10_Identity_and_access/10-04_authorization.html",
     "previous": []
   },
   "availability": {
-    "current": "08_Lessons/13_Security_architecture_and_resilience/13-04_availability.html",
+    "current": "Lessons/13_Security_architecture_and_resilience/13-04_availability.html",
     "previous": []
   },
   "backups": {
-    "current": "08_Lessons/13_Security_architecture_and_resilience/13-05_backups.html",
+    "current": "Lessons/13_Security_architecture_and_resilience/13-05_backups.html",
     "previous": []
   },
   "baselines": {
-    "current": "08_Lessons/15_Detection_engineering/15-02_baselines.html",
+    "current": "Lessons/15_Detection_engineering/15-02_baselines.html",
     "previous": []
   },
   "bash-scripting": {
-    "current": "08_Lessons/08_Scripting_automation_and_version_control/08-02_bash-scripting.html",
+    "current": "Lessons/08_Scripting_automation_and_version_control/08-02_bash-scripting.html",
     "previous": []
   },
   "boot-trust": {
-    "current": "08_Lessons/02_How_computers_work/02-06_boot-trust.html",
+    "current": "Lessons/02_How_computers_work/02-06_boot-trust.html",
     "previous": []
   },
   "broken-access-control": {
-    "current": "08_Lessons/21_Web_and_API_security/21-03_broken-access-control.html",
+    "current": "Lessons/21_Web_and_API_security/21-03_broken-access-control.html",
     "previous": []
   },
   "browser-security": {
-    "current": "08_Lessons/21_Web_and_API_security/21-01_browser-security.html",
+    "current": "Lessons/21_Web_and_API_security/21-01_browser-security.html",
     "previous": []
   },
   "bug-bounty-and-disclosure": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-06_bug-bounty-and-disclosure.html",
+    "current": "Lessons/22_Authorized_security_testing/22-06_bug-bounty-and-disclosure.html",
     "previous": []
   },
   "build-integrity": {
-    "current": "08_Lessons/20_Secure_development_and_supply_chain/20-06_build-integrity.html",
+    "current": "Lessons/20_Secure_development_and_supply_chain/20-06_build-integrity.html",
     "previous": []
   },
   "business-logic": {
-    "current": "08_Lessons/21_Web_and_API_security/21-07_business-logic.html",
+    "current": "Lessons/21_Web_and_API_security/21-07_business-logic.html",
     "previous": []
   },
   "capture-security": {
-    "current": "08_Lessons/17_Digital_forensics/17-08_capture-security.html",
+    "current": "Lessons/17_Digital_forensics/17-08_capture-security.html",
     "previous": []
   },
   "careers": {
-    "current": "08_Lessons/01_Security_orientation/01-02_careers.html",
+    "current": "Lessons/01_Security_orientation/01-02_careers.html",
     "previous": []
   },
   "certificate-templates-and-esc1": {
-    "current": "08_Lessons/C_Attack_and_defense_pairs/C-13_certificate-templates-and-esc1.html",
+    "current": "Lessons/C_Attack_and_defense_pairs/C-13_certificate-templates-and-esc1.html",
     "previous": []
   },
   "change-control": {
-    "current": "08_Lessons/13_Security_architecture_and_resilience/13-06_change-control.html",
+    "current": "Lessons/13_Security_architecture_and_resilience/13-06_change-control.html",
     "previous": []
   },
   "cia-and-risk": {
-    "current": "08_Lessons/01_Security_orientation/01-01_cia-and-risk.html",
+    "current": "Lessons/01_Security_orientation/01-01_cia-and-risk.html",
     "previous": []
   },
   "closing-name-fallback-and-ntlm-relay": {
-    "current": "08_Lessons/C_Attack_and_defense_pairs/C-09_closing-name-fallback-and-ntlm-relay.html",
+    "current": "Lessons/C_Attack_and_defense_pairs/C-09_closing-name-fallback-and-ntlm-relay.html",
     "previous": []
   },
   "cloud-iam": {
-    "current": "08_Lessons/23_Cloud_security/23-03_cloud-iam.html",
+    "current": "Lessons/23_Cloud_security/23-03_cloud-iam.html",
     "previous": []
   },
   "cloud-ir": {
-    "current": "08_Lessons/23_Cloud_security/23-07_cloud-ir.html",
+    "current": "Lessons/23_Cloud_security/23-07_cloud-ir.html",
     "previous": []
   },
   "cloud-logging": {
-    "current": "08_Lessons/23_Cloud_security/23-05_cloud-logging.html",
+    "current": "Lessons/23_Cloud_security/23-05_cloud-logging.html",
     "previous": []
   },
   "cloud-networking": {
-    "current": "08_Lessons/23_Cloud_security/23-02_cloud-networking.html",
+    "current": "Lessons/23_Cloud_security/23-02_cloud-networking.html",
     "previous": []
   },
   "cloud-storage": {
-    "current": "08_Lessons/23_Cloud_security/23-04_cloud-storage.html",
+    "current": "Lessons/23_Cloud_security/23-04_cloud-storage.html",
     "previous": []
   },
   "command-and-control-beaconing-over-dns": {
-    "current": "08_Lessons/C_Attack_and_defense_pairs/C-06_command-and-control-beaconing-over-dns.html",
+    "current": "Lessons/C_Attack_and_defense_pairs/C-06_command-and-control-beaconing-over-dns.html",
     "previous": []
   },
   "container-hardening": {
-    "current": "08_Lessons/24_Containers_and_Kubernetes/24-02_container-hardening.html",
+    "current": "Lessons/24_Containers_and_Kubernetes/24-02_container-hardening.html",
     "previous": []
   },
   "container-isolation": {
-    "current": "08_Lessons/24_Containers_and_Kubernetes/24-01_container-isolation.html",
+    "current": "Lessons/24_Containers_and_Kubernetes/24-01_container-isolation.html",
     "previous": []
   },
   "containment": {
-    "current": "08_Lessons/16_Incident_response/16-03_containment.html",
+    "current": "Lessons/16_Incident_response/16-03_containment.html",
     "previous": []
   },
   "content-discovery-and-fuzzing": {
-    "current": "08_Lessons/21_Web_and_API_security/21-19_content-discovery-and-fuzzing.html",
+    "current": "Lessons/21_Web_and_API_security/21-19_content-discovery-and-fuzzing.html",
     "previous": []
   },
   "continuous-learning": {
-    "current": "08_Lessons/28_Professional_practice_and_portfolio/28-02_continuous-learning.html",
+    "current": "Lessons/28_Professional_practice_and_portfolio/28-02_continuous-learning.html",
     "previous": []
   },
   "control-design": {
-    "current": "08_Lessons/12_Threats_attacks_and_threat_modeling/12-09_control-design.html",
+    "current": "Lessons/12_Threats_attacks_and_threat_modeling/12-09_control-design.html",
     "previous": []
   },
   "credential-attacks": {
-    "current": "08_Lessons/12_Threats_attacks_and_threat_modeling/12-02_credential-attacks.html",
+    "current": "Lessons/12_Threats_attacks_and_threat_modeling/12-02_credential-attacks.html",
     "previous": []
   },
   "credential-dumping-from-lsass": {
-    "current": "08_Lessons/C_Attack_and_defense_pairs/C-03_credential-dumping-from-lsass.html",
+    "current": "Lessons/C_Attack_and_defense_pairs/C-03_credential-dumping-from-lsass.html",
     "previous": []
   },
   "cross-origin-reads-cors-jsonp-and-postmessage": {
-    "current": "08_Lessons/21_Web_and_API_security/21-15_cross-origin-reads-cors-jsonp-and-postmessage.html",
+    "current": "Lessons/21_Web_and_API_security/21-15_cross-origin-reads-cors-jsonp-and-postmessage.html",
     "previous": []
   },
   "csrf-and-ssrf": {
-    "current": "08_Lessons/21_Web_and_API_security/21-05_csrf-and-ssrf.html",
+    "current": "Lessons/21_Web_and_API_security/21-05_csrf-and-ssrf.html",
     "previous": []
   },
   "cve-and-cvss": {
-    "current": "08_Lessons/18_Vulnerability_management/18-03_cve-and-cvss.html",
+    "current": "Lessons/18_Vulnerability_management/18-03_cve-and-cvss.html",
     "previous": []
   },
   "data-charts": {
-    "current": "08_Lessons/08_Scripting_automation_and_version_control/08-10_data-charts.html",
+    "current": "Lessons/08_Scripting_automation_and_version_control/08-10_data-charts.html",
     "previous": []
   },
   "data-encryption": {
-    "current": "08_Lessons/09_Cryptography_and_PKI/09-07_data-encryption.html",
+    "current": "Lessons/09_Cryptography_and_PKI/09-07_data-encryption.html",
     "previous": []
   },
   "data-formats": {
-    "current": "08_Lessons/08_Scripting_automation_and_version_control/08-03_data-formats.html",
+    "current": "Lessons/08_Scripting_automation_and_version_control/08-03_data-formats.html",
     "previous": []
   },
   "data-lifecycle": {
-    "current": "08_Lessons/25_Data_email_and_endpoint_security/25-01_data-lifecycle.html",
+    "current": "Lessons/25_Data_email_and_endpoint_security/25-01_data-lifecycle.html",
     "previous": []
   },
   "data-representation": {
-    "current": "08_Lessons/02_How_computers_work/02-01_data-representation.html",
+    "current": "Lessons/02_How_computers_work/02-01_data-representation.html",
     "previous": []
   },
   "data-staging-and-exfiltration": {
-    "current": "08_Lessons/C_Attack_and_defense_pairs/C-05_data-staging-and-exfiltration.html",
+    "current": "Lessons/C_Attack_and_defense_pairs/C-05_data-staging-and-exfiltration.html",
     "previous": []
   },
   "database-and-dlp": {
-    "current": "08_Lessons/25_Data_email_and_endpoint_security/25-02_database-and-dlp.html",
+    "current": "Lessons/25_Data_email_and_endpoint_security/25-02_database-and-dlp.html",
     "previous": []
   },
   "debugging-and-unpacking-on-windows": {
-    "current": "08_Lessons/26_Malware_analysis/26-09_debugging-and-unpacking-on-windows.html",
+    "current": "Lessons/26_Malware_analysis/26-09_debugging-and-unpacking-on-windows.html",
     "previous": []
   },
   "defense-compliance": {
-    "current": "08_Lessons/27_Governance_risk_and_compliance/27-07_defense-compliance.html",
+    "current": "Lessons/27_Governance_risk_and_compliance/27-07_defense-compliance.html",
     "previous": []
   },
   "delegation-settings-and-the-tickets-they-leave": {
-    "current": "08_Lessons/C_Attack_and_defense_pairs/C-15_delegation-settings-and-the-tickets-they-leave.html",
+    "current": "Lessons/C_Attack_and_defense_pairs/C-15_delegation-settings-and-the-tickets-they-leave.html",
     "previous": []
   },
   "detecting-and-removing-meterpreter": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-09_detecting-and-removing-meterpreter.html",
+    "current": "Lessons/22_Authorized_security_testing/22-09_detecting-and-removing-meterpreter.html",
     "previous": []
   },
   "dhcp-icmp-ntp": {
-    "current": "08_Lessons/05_Core_network_services/05-02_dhcp-icmp-ntp.html",
+    "current": "Lessons/05_Core_network_services/05-02_dhcp-icmp-ntp.html",
     "previous": []
   },
   "django-app": {
-    "current": "08_Lessons/08_Scripting_automation_and_version_control/08-11_django-app.html",
+    "current": "Lessons/08_Scripting_automation_and_version_control/08-11_django-app.html",
     "previous": []
   },
   "dns": {
-    "current": "08_Lessons/05_Core_network_services/05-01_dns.html",
+    "current": "Lessons/05_Core_network_services/05-01_dns.html",
     "previous": []
   },
   "documentation": {
-    "current": "08_Lessons/08_Scripting_automation_and_version_control/08-08_documentation.html",
+    "current": "Lessons/08_Scripting_automation_and_version_control/08-08_documentation.html",
     "previous": []
   },
   "dsrm-and-lsa-packages-on-a-domain-controller": {
-    "current": "08_Lessons/C_Attack_and_defense_pairs/C-16_dsrm-and-lsa-packages-on-a-domain-controller.html",
+    "current": "Lessons/C_Attack_and_defense_pairs/C-16_dsrm-and-lsa-packages-on-a-domain-controller.html",
     "previous": []
   },
   "dynamic-analysis-on-windows": {
-    "current": "08_Lessons/26_Malware_analysis/26-08_dynamic-analysis-on-windows.html",
+    "current": "Lessons/26_Malware_analysis/26-08_dynamic-analysis-on-windows.html",
     "previous": []
   },
   "email-protocols": {
-    "current": "08_Lessons/05_Core_network_services/05-06_email-protocols.html",
+    "current": "Lessons/05_Core_network_services/05-06_email-protocols.html",
     "previous": []
   },
   "encryption": {
-    "current": "08_Lessons/09_Cryptography_and_PKI/09-02_encryption.html",
+    "current": "Lessons/09_Cryptography_and_PKI/09-02_encryption.html",
     "previous": []
   },
   "endpoint-management": {
-    "current": "08_Lessons/25_Data_email_and_endpoint_security/25-05_endpoint-management.html",
+    "current": "Lessons/25_Data_email_and_endpoint_security/25-05_endpoint-management.html",
     "previous": []
   },
   "endpoint-protection": {
-    "current": "08_Lessons/07_Windows/07-06_endpoint-protection.html",
+    "current": "Lessons/07_Windows/07-06_endpoint-protection.html",
     "previous": []
   },
   "entra-id": {
-    "current": "08_Lessons/11_Enterprise_directories/11-06_entra-id.html",
+    "current": "Lessons/11_Enterprise_directories/11-06_entra-id.html",
     "previous": []
   },
   "eradication": {
-    "current": "08_Lessons/16_Incident_response/16-05_eradication.html",
+    "current": "Lessons/16_Incident_response/16-05_eradication.html",
     "previous": []
   },
   "event-search": {
-    "current": "08_Lessons/15_Detection_engineering/15-01_event-search.html",
+    "current": "Lessons/15_Detection_engineering/15-01_event-search.html",
     "previous": []
   },
   "evidence-correlation": {
-    "current": "08_Lessons/17_Digital_forensics/17-07_evidence-correlation.html",
+    "current": "Lessons/17_Digital_forensics/17-07_evidence-correlation.html",
     "previous": []
   },
   "evidence-handling": {
-    "current": "08_Lessons/17_Digital_forensics/17-01_evidence-handling.html",
+    "current": "Lessons/17_Digital_forensics/17-01_evidence-handling.html",
     "previous": []
   },
   "evidence-reasoning": {
-    "current": "08_Lessons/01_Security_orientation/01-05_evidence-reasoning.html",
+    "current": "Lessons/01_Security_orientation/01-05_evidence-reasoning.html",
     "previous": [
-      "08_Lessons/01_Security_orientation/01-04_evidence-reasoning.html"
+      "Lessons/01_Security_orientation/01-04_evidence-reasoning.html"
     ]
   },
   "exploitation": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-04_exploitation.html",
+    "current": "Lessons/22_Authorized_security_testing/22-04_exploitation.html",
     "previous": []
   },
   "fab-security": {
-    "current": "08_Lessons/B_Specialist_environments/B-06_fab-security.html",
+    "current": "Lessons/B_Specialist_environments/B-06_fab-security.html",
     "previous": []
   },
   "file-handling-flaws": {
-    "current": "08_Lessons/21_Web_and_API_security/21-06_file-handling-flaws.html",
+    "current": "Lessons/21_Web_and_API_security/21-06_file-handling-flaws.html",
     "previous": []
   },
   "filesystem-artifacts": {
-    "current": "08_Lessons/17_Digital_forensics/17-03_filesystem-artifacts.html",
+    "current": "Lessons/17_Digital_forensics/17-03_filesystem-artifacts.html",
     "previous": []
   },
   "filesystems": {
-    "current": "08_Lessons/02_How_computers_work/02-05_filesystems.html",
+    "current": "Lessons/02_How_computers_work/02-05_filesystems.html",
     "previous": []
   },
   "finding-and-removing-linux-persistence": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-10_finding-and-removing-linux-persistence.html",
+    "current": "Lessons/22_Authorized_security_testing/22-10_finding-and-removing-linux-persistence.html",
     "previous": []
   },
   "firewalls": {
-    "current": "08_Lessons/06_Network_defenses/06-01_firewalls.html",
+    "current": "Lessons/06_Network_defenses/06-01_firewalls.html",
     "previous": []
   },
   "fuzzing-and-symbolic-execution": {
-    "current": "08_Lessons/20_Secure_development_and_supply_chain/20-08_fuzzing-and-symbolic-execution.html",
+    "current": "Lessons/20_Secure_development_and_supply_chain/20-08_fuzzing-and-symbolic-execution.html",
     "previous": []
   },
   "git": {
-    "current": "08_Lessons/08_Scripting_automation_and_version_control/08-07_git.html",
+    "current": "Lessons/08_Scripting_automation_and_version_control/08-07_git.html",
     "previous": []
   },
   "group-policy": {
-    "current": "08_Lessons/11_Enterprise_directories/11-02_group-policy.html",
+    "current": "Lessons/11_Enterprise_directories/11-02_group-policy.html",
     "previous": []
   },
   "group-policy-rights-and-managed-passwords": {
-    "current": "08_Lessons/C_Attack_and_defense_pairs/C-14_group-policy-rights-and-managed-passwords.html",
+    "current": "Lessons/C_Attack_and_defense_pairs/C-14_group-policy-rights-and-managed-passwords.html",
     "previous": []
   },
   "hardware-attacks": {
-    "current": "08_Lessons/B_Specialist_environments/B-05_hardware-attacks.html",
+    "current": "Lessons/B_Specialist_environments/B-05_hardware-attacks.html",
     "previous": []
   },
   "hardware-basics": {
-    "current": "08_Lessons/02_How_computers_work/02-02_hardware-basics.html",
+    "current": "Lessons/02_How_computers_work/02-02_hardware-basics.html",
     "previous": []
   },
   "hashing": {
-    "current": "08_Lessons/09_Cryptography_and_PKI/09-01_hashing.html",
+    "current": "Lessons/09_Cryptography_and_PKI/09-01_hashing.html",
     "previous": []
   },
   "help-desk-network": {
-    "current": "08_Lessons/00_IT_support_fundamentals/00-06_help-desk-network.html",
+    "current": "Lessons/00_IT_support_fundamentals/00-06_help-desk-network.html",
     "previous": []
   },
   "help-desk-tickets": {
-    "current": "08_Lessons/00_IT_support_fundamentals/00-01_help-desk-tickets.html",
+    "current": "Lessons/00_IT_support_fundamentals/00-01_help-desk-tickets.html",
     "previous": []
   },
   "how-an-edr-sees-windows": {
-    "current": "08_Lessons/14_Logging_SIEM_and_security_operations/14-09_how-an-edr-sees-windows.html",
+    "current": "Lessons/14_Logging_SIEM_and_security_operations/14-09_how-an-edr-sees-windows.html",
     "previous": []
   },
   "http": {
-    "current": "08_Lessons/05_Core_network_services/05-03_http.html",
+    "current": "Lessons/05_Core_network_services/05-03_http.html",
     "previous": []
   },
   "hunt-to-detection": {
-    "current": "08_Lessons/19_Threat_intelligence_and_hunting/19-04_hunt-to-detection.html",
+    "current": "Lessons/19_Threat_intelligence_and_hunting/19-04_hunt-to-detection.html",
     "previous": []
   },
   "iac-and-serverless": {
-    "current": "08_Lessons/23_Cloud_security/23-06_iac-and-serverless.html",
+    "current": "Lessons/23_Cloud_security/23-06_iac-and-serverless.html",
     "previous": []
   },
   "identity-lifecycle": {
-    "current": "08_Lessons/10_Identity_and_access/10-08_identity-lifecycle.html",
+    "current": "Lessons/10_Identity_and_access/10-08_identity-lifecycle.html",
     "previous": []
   },
   "ids-ips": {
-    "current": "08_Lessons/06_Network_defenses/06-06_ids-ips.html",
+    "current": "Lessons/06_Network_defenses/06-06_ids-ips.html",
     "previous": []
   },
   "incident-communication": {
-    "current": "08_Lessons/16_Incident_response/16-04_incident-communication.html",
+    "current": "Lessons/16_Incident_response/16-04_incident-communication.html",
     "previous": []
   },
   "incident-scoping": {
-    "current": "08_Lessons/16_Incident_response/16-02_incident-scoping.html",
+    "current": "Lessons/16_Incident_response/16-02_incident-scoping.html",
     "previous": []
   },
   "inclusion-and-code-injection": {
-    "current": "08_Lessons/21_Web_and_API_security/21-11_inclusion-and-code-injection.html",
+    "current": "Lessons/21_Web_and_API_security/21-11_inclusion-and-code-injection.html",
     "previous": []
   },
   "injection": {
-    "current": "08_Lessons/08_Scripting_automation_and_version_control/08-05_injection.html",
+    "current": "Lessons/08_Scripting_automation_and_version_control/08-05_injection.html",
     "previous": []
   },
   "insider-threats": {
-    "current": "08_Lessons/12_Threats_attacks_and_threat_modeling/12-04_insider-threats.html",
+    "current": "Lessons/12_Threats_attacks_and_threat_modeling/12-04_insider-threats.html",
     "previous": []
   },
   "intercepting-proxy": {
-    "current": "08_Lessons/21_Web_and_API_security/21-02_intercepting-proxy.html",
+    "current": "Lessons/21_Web_and_API_security/21-02_intercepting-proxy.html",
     "previous": []
   },
   "iocs-and-osint": {
-    "current": "08_Lessons/19_Threat_intelligence_and_hunting/19-02_iocs-and-osint.html",
+    "current": "Lessons/19_Threat_intelligence_and_hunting/19-02_iocs-and-osint.html",
     "previous": []
   },
   "iot": {
-    "current": "08_Lessons/B_Specialist_environments/B-02_iot.html",
+    "current": "Lessons/B_Specialist_environments/B-02_iot.html",
     "previous": []
   },
   "ip-addressing": {
-    "current": "08_Lessons/04_How_data_moves/04-02_ip-addressing.html",
+    "current": "Lessons/04_How_data_moves/04-02_ip-addressing.html",
     "previous": []
   },
   "ir-preparation": {
-    "current": "08_Lessons/16_Incident_response/16-01_ir-preparation.html",
+    "current": "Lessons/16_Incident_response/16-01_ir-preparation.html",
     "previous": []
   },
   "job-search": {
-    "current": "08_Lessons/28_Professional_practice_and_portfolio/28-05_job-search.html",
+    "current": "Lessons/28_Professional_practice_and_portfolio/28-05_job-search.html",
     "previous": []
   },
   "kerberoasting-end-to-end": {
-    "current": "08_Lessons/C_Attack_and_defense_pairs/C-04_kerberoasting-end-to-end.html",
+    "current": "Lessons/C_Attack_and_defense_pairs/C-04_kerberoasting-end-to-end.html",
     "previous": []
   },
   "kerberos": {
-    "current": "08_Lessons/11_Enterprise_directories/11-03_kerberos.html",
+    "current": "Lessons/11_Enterprise_directories/11-03_kerberos.html",
     "previous": []
   },
   "kernel-and-syscalls": {
-    "current": "08_Lessons/02_How_computers_work/02-04_kernel-and-syscalls.html",
+    "current": "Lessons/02_How_computers_work/02-04_kernel-and-syscalls.html",
     "previous": []
   },
   "key-management": {
-    "current": "08_Lessons/09_Cryptography_and_PKI/09-06_key-management.html",
+    "current": "Lessons/09_Cryptography_and_PKI/09-06_key-management.html",
     "previous": []
   },
   "kubernetes-basics": {
-    "current": "08_Lessons/24_Containers_and_Kubernetes/24-03_kubernetes-basics.html",
+    "current": "Lessons/24_Containers_and_Kubernetes/24-03_kubernetes-basics.html",
     "previous": []
   },
   "kubernetes-security": {
-    "current": "08_Lessons/24_Containers_and_Kubernetes/24-04_kubernetes-security.html",
+    "current": "Lessons/24_Containers_and_Kubernetes/24-04_kubernetes-security.html",
     "previous": []
   },
   "laps-and-administrative-tiers": {
-    "current": "08_Lessons/C_Attack_and_defense_pairs/C-10_laps-and-administrative-tiers.html",
+    "current": "Lessons/C_Attack_and_defense_pairs/C-10_laps-and-administrative-tiers.html",
     "previous": []
   },
   "lateral-movement-with-remote-services": {
-    "current": "08_Lessons/C_Attack_and_defense_pairs/C-07_lateral-movement-with-remote-services.html",
+    "current": "Lessons/C_Attack_and_defense_pairs/C-07_lateral-movement-with-remote-services.html",
     "previous": []
   },
   "law-and-ethics": {
-    "current": "08_Lessons/01_Security_orientation/01-04_law-and-ethics.html",
+    "current": "Lessons/01_Security_orientation/01-04_law-and-ethics.html",
     "previous": []
   },
   "linux-hardening": {
-    "current": "08_Lessons/03_Linux_fundamentals/03-06_linux-hardening.html",
+    "current": "Lessons/03_Linux_fundamentals/03-06_linux-hardening.html",
     "previous": []
   },
   "linux-logging": {
-    "current": "08_Lessons/03_Linux_fundamentals/03-05_linux-logging.html",
+    "current": "Lessons/03_Linux_fundamentals/03-05_linux-logging.html",
     "previous": []
   },
   "linux-ops": {
-    "current": "08_Lessons/03_Linux_fundamentals/03-07_linux-ops.html",
+    "current": "Lessons/03_Linux_fundamentals/03-07_linux-ops.html",
     "previous": []
   },
   "linux-packages": {
-    "current": "08_Lessons/03_Linux_fundamentals/03-03_linux-packages.html",
+    "current": "Lessons/03_Linux_fundamentals/03-03_linux-packages.html",
     "previous": []
   },
   "linux-permissions": {
-    "current": "08_Lessons/03_Linux_fundamentals/03-02_linux-permissions.html",
+    "current": "Lessons/03_Linux_fundamentals/03-02_linux-permissions.html",
     "previous": []
   },
   "linux-services": {
-    "current": "08_Lessons/03_Linux_fundamentals/03-04_linux-services.html",
+    "current": "Lessons/03_Linux_fundamentals/03-04_linux-services.html",
     "previous": []
   },
   "linux-shell": {
-    "current": "08_Lessons/03_Linux_fundamentals/03-01_linux-shell.html",
+    "current": "Lessons/03_Linux_fundamentals/03-01_linux-shell.html",
     "previous": []
   },
   "linux-system": {
-    "current": "08_Lessons/03_Linux_fundamentals/03-08_linux-system.html",
+    "current": "Lessons/03_Linux_fundamentals/03-08_linux-system.html",
     "previous": []
   },
   "log-pipeline": {
-    "current": "08_Lessons/14_Logging_SIEM_and_security_operations/14-02_log-pipeline.html",
+    "current": "Lessons/14_Logging_SIEM_and_security_operations/14-02_log-pipeline.html",
     "previous": []
   },
   "log-sources": {
-    "current": "08_Lessons/14_Logging_SIEM_and_security_operations/14-01_log-sources.html",
+    "current": "Lessons/14_Logging_SIEM_and_security_operations/14-01_log-sources.html",
     "previous": []
   },
   "mailbox-risks": {
-    "current": "08_Lessons/25_Data_email_and_endpoint_security/25-04_mailbox-risks.html",
+    "current": "Lessons/25_Data_email_and_endpoint_security/25-04_mailbox-risks.html",
     "previous": []
   },
   "malware-apis": {
-    "current": "08_Lessons/26_Malware_analysis/26-05_malware-apis.html",
+    "current": "Lessons/26_Malware_analysis/26-05_malware-apis.html",
     "previous": []
   },
   "malware-behaviors": {
-    "current": "08_Lessons/26_Malware_analysis/26-03_malware-behaviors.html",
+    "current": "Lessons/26_Malware_analysis/26-03_malware-behaviors.html",
     "previous": []
   },
   "malware-types": {
-    "current": "08_Lessons/12_Threats_attacks_and_threat_modeling/12-05_malware-types.html",
+    "current": "Lessons/12_Threats_attacks_and_threat_modeling/12-05_malware-types.html",
     "previous": []
   },
   "memory-forensics": {
-    "current": "08_Lessons/17_Digital_forensics/17-05_memory-forensics.html",
+    "current": "Lessons/17_Digital_forensics/17-05_memory-forensics.html",
     "previous": []
   },
   "memory-safety": {
-    "current": "08_Lessons/20_Secure_development_and_supply_chain/20-02_memory-safety.html",
+    "current": "Lessons/20_Secure_development_and_supply_chain/20-02_memory-safety.html",
     "previous": []
   },
   "metasploit-in-the-lab": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-07_metasploit-in-the-lab.html",
+    "current": "Lessons/22_Authorized_security_testing/22-07_metasploit-in-the-lab.html",
     "previous": []
   },
   "meterpreter-in-the-lab": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-08_meterpreter-in-the-lab.html",
+    "current": "Lessons/22_Authorized_security_testing/22-08_meterpreter-in-the-lab.html",
     "previous": []
   },
   "mobile-and-macos": {
-    "current": "08_Lessons/B_Specialist_environments/B-03_mobile-and-macos.html",
+    "current": "Lessons/B_Specialist_environments/B-03_mobile-and-macos.html",
     "previous": []
   },
   "network-forensics": {
-    "current": "08_Lessons/17_Digital_forensics/17-06_network-forensics.html",
+    "current": "Lessons/17_Digital_forensics/17-06_network-forensics.html",
     "previous": []
   },
   "network-layers": {
-    "current": "08_Lessons/04_How_data_moves/04-01_network-layers.html",
+    "current": "Lessons/04_How_data_moves/04-01_network-layers.html",
     "previous": []
   },
   "network-signatures-from-malware-findings": {
-    "current": "08_Lessons/26_Malware_analysis/26-12_network-signatures-from-malware-findings.html",
+    "current": "Lessons/26_Malware_analysis/26-12_network-signatures-from-malware-findings.html",
     "previous": []
   },
   "oauth-flaws-and-subdomain-takeover": {
-    "current": "08_Lessons/21_Web_and_API_security/21-16_oauth-flaws-and-subdomain-takeover.html",
+    "current": "Lessons/21_Web_and_API_security/21-16_oauth-flaws-and-subdomain-takeover.html",
     "previous": []
   },
   "ot-ics": {
-    "current": "08_Lessons/B_Specialist_environments/B-01_ot-ics.html",
+    "current": "Lessons/B_Specialist_environments/B-01_ot-ics.html",
     "previous": []
   },
   "packet-capture": {
-    "current": "08_Lessons/04_How_data_moves/04-06_packet-capture.html",
+    "current": "Lessons/04_How_data_moves/04-06_packet-capture.html",
     "previous": []
   },
   "packet-troubleshooting": {
-    "current": "08_Lessons/05_Core_network_services/05-08_packet-troubleshooting.html",
+    "current": "Lessons/05_Core_network_services/05-08_packet-troubleshooting.html",
     "previous": []
   },
   "password-strength-on-your-own-hashes": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-13_password-strength-on-your-own-hashes.html",
+    "current": "Lessons/22_Authorized_security_testing/22-13_password-strength-on-your-own-hashes.html",
     "previous": []
   },
   "patching": {
-    "current": "08_Lessons/18_Vulnerability_management/18-04_patching.html",
+    "current": "Lessons/18_Vulnerability_management/18-04_patching.html",
     "previous": []
   },
   "pc-hardware-handling": {
-    "current": "08_Lessons/00_IT_support_fundamentals/00-03_pc-hardware-handling.html",
+    "current": "Lessons/00_IT_support_fundamentals/00-03_pc-hardware-handling.html",
     "previous": []
   },
   "pe-and-elf": {
-    "current": "08_Lessons/26_Malware_analysis/26-02_pe-and-elf.html",
+    "current": "Lessons/26_Malware_analysis/26-02_pe-and-elf.html",
     "previous": []
   },
   "pentest-reporting": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-05_pentest-reporting.html",
+    "current": "Lessons/22_Authorized_security_testing/22-05_pentest-reporting.html",
     "previous": []
   },
   "persistence-with-scheduled-tasks": {
-    "current": "08_Lessons/C_Attack_and_defense_pairs/C-01_persistence-with-scheduled-tasks.html",
+    "current": "Lessons/C_Attack_and_defense_pairs/C-01_persistence-with-scheduled-tasks.html",
     "previous": []
   },
   "phishing": {
-    "current": "08_Lessons/12_Threats_attacks_and_threat_modeling/12-01_phishing.html",
+    "current": "Lessons/12_Threats_attacks_and_threat_modeling/12-01_phishing.html",
     "previous": []
   },
   "phishing-analysis": {
-    "current": "08_Lessons/14_Logging_SIEM_and_security_operations/14-05_phishing-analysis.html",
+    "current": "Lessons/14_Logging_SIEM_and_security_operations/14-05_phishing-analysis.html",
     "previous": []
   },
   "physical-security": {
-    "current": "08_Lessons/B_Specialist_environments/B-04_physical-security.html",
+    "current": "Lessons/B_Specialist_environments/B-04_physical-security.html",
     "previous": []
   },
   "pki": {
-    "current": "08_Lessons/09_Cryptography_and_PKI/09-04_pki.html",
+    "current": "Lessons/09_Cryptography_and_PKI/09-04_pki.html",
     "previous": []
   },
   "policies": {
-    "current": "08_Lessons/27_Governance_risk_and_compliance/27-02_policies.html",
+    "current": "Lessons/27_Governance_risk_and_compliance/27-02_policies.html",
     "previous": []
   },
   "portfolio": {
-    "current": "08_Lessons/28_Professional_practice_and_portfolio/28-03_portfolio.html",
+    "current": "Lessons/28_Professional_practice_and_portfolio/28-03_portfolio.html",
     "previous": []
   },
   "post-incident": {
-    "current": "08_Lessons/16_Incident_response/16-06_post-incident.html",
+    "current": "Lessons/16_Incident_response/16-06_post-incident.html",
     "previous": []
   },
   "powershell": {
-    "current": "08_Lessons/07_Windows/07-01_powershell.html",
+    "current": "Lessons/07_Windows/07-01_powershell.html",
     "previous": []
   },
   "practice-lab": {
-    "current": "08_Lessons/01_Security_orientation/01-07_practice-lab.html",
+    "current": "Lessons/01_Security_orientation/01-07_practice-lab.html",
     "previous": [
-      "08_Lessons/01_Security_orientation/01-06_practice-lab.html"
+      "Lessons/01_Security_orientation/01-06_practice-lab.html"
     ]
   },
   "precision-and-recall": {
-    "current": "08_Lessons/15_Detection_engineering/15-03_precision-and-recall.html",
+    "current": "Lessons/15_Detection_engineering/15-03_precision-and-recall.html",
     "previous": []
   },
   "privileged-access": {
-    "current": "08_Lessons/10_Identity_and_access/10-07_privileged-access.html",
+    "current": "Lessons/10_Identity_and_access/10-07_privileged-access.html",
     "previous": []
   },
   "processes-and-memory": {
-    "current": "08_Lessons/02_How_computers_work/02-03_processes-and-memory.html",
+    "current": "Lessons/02_How_computers_work/02-03_processes-and-memory.html",
     "previous": []
   },
   "programming-basics": {
-    "current": "08_Lessons/08_Scripting_automation_and_version_control/08-01_programming-basics.html",
+    "current": "Lessons/08_Scripting_automation_and_version_control/08-01_programming-basics.html",
     "previous": []
   },
   "prompt-injection": {
-    "current": "08_Lessons/A_AI_security/A-02_prompt-injection.html",
+    "current": "Lessons/A_AI_security/A-02_prompt-injection.html",
     "previous": []
   },
   "protecting-the-sensor": {
-    "current": "08_Lessons/14_Logging_SIEM_and_security_operations/14-10_protecting-the-sensor.html",
+    "current": "Lessons/14_Logging_SIEM_and_security_operations/14-10_protecting-the-sensor.html",
     "previous": []
   },
   "proxies": {
-    "current": "08_Lessons/06_Network_defenses/06-02_proxies.html",
+    "current": "Lessons/06_Network_defenses/06-02_proxies.html",
     "previous": []
   },
   "python-automation-in-the-lab": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-20_python-automation-in-the-lab.html",
+    "current": "Lessons/22_Authorized_security_testing/22-20_python-automation-in-the-lab.html",
     "previous": []
   },
   "python-depth": {
-    "current": "08_Lessons/08_Scripting_automation_and_version_control/08-09_python-depth.html",
+    "current": "Lessons/08_Scripting_automation_and_version_control/08-09_python-depth.html",
     "previous": []
   },
   "python-sockets-and-what-a-defender-sees": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-18_python-sockets-and-what-a-defender-sees.html",
+    "current": "Lessons/22_Authorized_security_testing/22-18_python-sockets-and-what-a-defender-sees.html",
     "previous": []
   },
   "ransomware-precursors-inhibiting-recovery": {
-    "current": "08_Lessons/C_Attack_and_defense_pairs/C-02_ransomware-precursors-inhibiting-recovery.html",
+    "current": "Lessons/C_Attack_and_defense_pairs/C-02_ransomware-precursors-inhibiting-recovery.html",
     "previous": []
   },
   "raw-packets-and-scapy": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-19_raw-packets-and-scapy.html",
+    "current": "Lessons/22_Authorized_security_testing/22-19_raw-packets-and-scapy.html",
     "previous": []
   },
   "reading-a-modules-source": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-12_reading-a-modules-source.html",
+    "current": "Lessons/22_Authorized_security_testing/22-12_reading-a-modules-source.html",
     "previous": []
   },
   "reading-compiled-code-in-ghidra": {
-    "current": "08_Lessons/26_Malware_analysis/26-10_reading-compiled-code-in-ghidra.html",
+    "current": "Lessons/26_Malware_analysis/26-10_reading-compiled-code-in-ghidra.html",
     "previous": []
   },
   "recon": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-02_recon.html",
+    "current": "Lessons/22_Authorized_security_testing/22-02_recon.html",
     "previous": []
   },
   "recon-from-public-sources-and-exposed-files": {
-    "current": "08_Lessons/21_Web_and_API_security/21-18_recon-from-public-sources-and-exposed-files.html",
+    "current": "Lessons/21_Web_and_API_security/21-18_recon-from-public-sources-and-exposed-files.html",
     "previous": []
   },
   "red-team-operations": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-21_red-team-operations.html",
+    "current": "Lessons/22_Authorized_security_testing/22-21_red-team-operations.html",
     "previous": []
   },
   "redirects-framing-and-csrf-bypasses": {
-    "current": "08_Lessons/21_Web_and_API_security/21-14_redirects-framing-and-csrf-bypasses.html",
+    "current": "Lessons/21_Web_and_API_security/21-14_redirects-framing-and-csrf-bypasses.html",
     "previous": []
   },
   "regulations": {
-    "current": "08_Lessons/27_Governance_risk_and_compliance/27-05_regulations.html",
+    "current": "Lessons/27_Governance_risk_and_compliance/27-05_regulations.html",
     "previous": []
   },
   "reliable-tools": {
-    "current": "08_Lessons/08_Scripting_automation_and_version_control/08-06_reliable-tools.html",
+    "current": "Lessons/08_Scripting_automation_and_version_control/08-06_reliable-tools.html",
     "previous": []
   },
   "remediation-closure": {
-    "current": "08_Lessons/18_Vulnerability_management/18-05_remediation-closure.html",
+    "current": "Lessons/18_Vulnerability_management/18-05_remediation-closure.html",
     "previous": []
   },
   "replication-rights-and-the-krbtgt-key": {
-    "current": "08_Lessons/C_Attack_and_defense_pairs/C-12_replication-rights-and-the-krbtgt-key.html",
+    "current": "Lessons/C_Attack_and_defense_pairs/C-12_replication-rights-and-the-krbtgt-key.html",
     "previous": []
   },
   "report-to-detection": {
-    "current": "08_Lessons/26_Malware_analysis/26-07_report-to-detection.html",
+    "current": "Lessons/26_Malware_analysis/26-07_report-to-detection.html",
     "previous": []
   },
   "reverse-engineering-tools": {
-    "current": "08_Lessons/26_Malware_analysis/26-06_reverse-engineering-tools.html",
+    "current": "Lessons/26_Malware_analysis/26-06_reverse-engineering-tools.html",
     "previous": []
   },
   "risk-management": {
-    "current": "08_Lessons/27_Governance_risk_and_compliance/27-01_risk-management.html",
+    "current": "Lessons/27_Governance_risk_and_compliance/27-01_risk-management.html",
     "previous": []
   },
   "routing-and-nat": {
-    "current": "08_Lessons/04_How_data_moves/04-05_routing-and-nat.html",
+    "current": "Lessons/04_How_data_moves/04-05_routing-and-nat.html",
     "previous": []
   },
   "rules-of-engagement": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-01_rules-of-engagement.html",
+    "current": "Lessons/22_Authorized_security_testing/22-01_rules-of-engagement.html",
     "previous": []
   },
   "runbooks": {
-    "current": "08_Lessons/28_Professional_practice_and_portfolio/28-01_runbooks.html",
+    "current": "Lessons/28_Professional_practice_and_portfolio/28-01_runbooks.html",
     "previous": []
   },
   "running-an-authorized-test-end-to-end": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-11_running-an-authorized-test-end-to-end.html",
+    "current": "Lessons/22_Authorized_security_testing/22-11_running-an-authorized-test-end-to-end.html",
     "previous": []
   },
   "safe-releases": {
-    "current": "08_Lessons/20_Secure_development_and_supply_chain/20-07_safe-releases.html",
+    "current": "Lessons/20_Secure_development_and_supply_chain/20-07_safe-releases.html",
     "previous": []
   },
   "saml-and-jwt-signature-flaws": {
-    "current": "08_Lessons/21_Web_and_API_security/21-17_saml-and-jwt-signature-flaws.html",
+    "current": "Lessons/21_Web_and_API_security/21-17_saml-and-jwt-signature-flaws.html",
     "previous": []
   },
   "sample-handling": {
-    "current": "08_Lessons/26_Malware_analysis/26-01_sample-handling.html",
+    "current": "Lessons/26_Malware_analysis/26-01_sample-handling.html",
     "previous": []
   },
   "sast-dast-sca": {
-    "current": "08_Lessons/20_Secure_development_and_supply_chain/20-03_sast-dast-sca.html",
+    "current": "Lessons/20_Secure_development_and_supply_chain/20-03_sast-dast-sca.html",
     "previous": []
   },
   "sbom": {
-    "current": "08_Lessons/20_Secure_development_and_supply_chain/20-04_sbom.html",
+    "current": "Lessons/20_Secure_development_and_supply_chain/20-04_sbom.html",
     "previous": []
   },
   "secrets-in-code": {
-    "current": "08_Lessons/20_Secure_development_and_supply_chain/20-05_secrets-in-code.html",
+    "current": "Lessons/20_Secure_development_and_supply_chain/20-05_secrets-in-code.html",
     "previous": []
   },
   "secure-sdlc": {
-    "current": "08_Lessons/20_Secure_development_and_supply_chain/20-01_secure-sdlc.html",
+    "current": "Lessons/20_Secure_development_and_supply_chain/20-01_secure-sdlc.html",
     "previous": []
   },
   "security-architecture": {
-    "current": "08_Lessons/13_Security_architecture_and_resilience/13-01_security-architecture.html",
+    "current": "Lessons/13_Security_architecture_and_resilience/13-01_security-architecture.html",
     "previous": []
   },
   "security-awareness-programs": {
-    "current": "08_Lessons/27_Governance_risk_and_compliance/27-08_security-awareness-programs.html",
+    "current": "Lessons/27_Governance_risk_and_compliance/27-08_security-awareness-programs.html",
     "previous": []
   },
   "security-controls": {
-    "current": "08_Lessons/01_Security_orientation/01-03_security-controls.html",
+    "current": "Lessons/01_Security_orientation/01-03_security-controls.html",
     "previous": []
   },
   "security-frameworks": {
-    "current": "08_Lessons/27_Governance_risk_and_compliance/27-04_security-frameworks.html",
+    "current": "Lessons/27_Governance_risk_and_compliance/27-04_security-frameworks.html",
     "previous": []
   },
   "self-assessment": {
-    "current": "08_Lessons/28_Professional_practice_and_portfolio/28-04_self-assessment.html",
+    "current": "Lessons/28_Professional_practice_and_portfolio/28-04_self-assessment.html",
     "previous": []
   },
   "service-accounts": {
-    "current": "08_Lessons/11_Enterprise_directories/11-04_service-accounts.html",
+    "current": "Lessons/11_Enterprise_directories/11-04_service-accounts.html",
     "previous": []
   },
   "service-identification": {
-    "current": "08_Lessons/05_Core_network_services/05-07_service-identification.html",
+    "current": "Lessons/05_Core_network_services/05-07_service-identification.html",
     "previous": []
   },
   "session-replay-past-mfa": {
-    "current": "08_Lessons/C_Attack_and_defense_pairs/C-08_session-replay-past-mfa.html",
+    "current": "Lessons/C_Attack_and_defense_pairs/C-08_session-replay-past-mfa.html",
     "previous": []
   },
   "session-theft": {
-    "current": "08_Lessons/12_Threats_attacks_and_threat_modeling/12-03_session-theft.html",
+    "current": "Lessons/12_Threats_attacks_and_threat_modeling/12-03_session-theft.html",
     "previous": []
   },
   "sessions": {
-    "current": "08_Lessons/10_Identity_and_access/10-03_sessions.html",
+    "current": "Lessons/10_Identity_and_access/10-03_sessions.html",
     "previous": []
   },
   "shared-responsibility": {
-    "current": "08_Lessons/23_Cloud_security/23-01_shared-responsibility.html",
+    "current": "Lessons/23_Cloud_security/23-01_shared-responsibility.html",
     "previous": []
   },
   "siem-and-edr": {
-    "current": "08_Lessons/14_Logging_SIEM_and_security_operations/14-03_siem-and-edr.html",
+    "current": "Lessons/14_Logging_SIEM_and_security_operations/14-03_siem-and-edr.html",
     "previous": []
   },
   "sigma-and-yara": {
-    "current": "08_Lessons/15_Detection_engineering/15-04_sigma-and-yara.html",
+    "current": "Lessons/15_Detection_engineering/15-04_sigma-and-yara.html",
     "previous": []
   },
   "signatures": {
-    "current": "08_Lessons/09_Cryptography_and_PKI/09-03_signatures.html",
+    "current": "Lessons/09_Cryptography_and_PKI/09-03_signatures.html",
     "previous": []
   },
   "smb-and-ldap": {
-    "current": "08_Lessons/05_Core_network_services/05-05_smb-and-ldap.html",
+    "current": "Lessons/05_Core_network_services/05-05_smb-and-ldap.html",
     "previous": []
   },
   "soar": {
-    "current": "08_Lessons/14_Logging_SIEM_and_security_operations/14-06_soar.html",
+    "current": "Lessons/14_Logging_SIEM_and_security_operations/14-06_soar.html",
     "previous": []
   },
   "spf-dkim-dmarc": {
-    "current": "08_Lessons/25_Data_email_and_endpoint_security/25-03_spf-dkim-dmarc.html",
+    "current": "Lessons/25_Data_email_and_endpoint_security/25-03_spf-dkim-dmarc.html",
     "previous": []
   },
   "sql-injection-in-depth": {
-    "current": "08_Lessons/21_Web_and_API_security/21-12_sql-injection-in-depth.html",
+    "current": "Lessons/21_Web_and_API_security/21-12_sql-injection-in-depth.html",
     "previous": []
   },
   "sqlmap-and-nosql-injection": {
-    "current": "08_Lessons/21_Web_and_API_security/21-13_sqlmap-and-nosql-injection.html",
+    "current": "Lessons/21_Web_and_API_security/21-13_sqlmap-and-nosql-injection.html",
     "previous": []
   },
   "ssh-and-rdp": {
-    "current": "08_Lessons/05_Core_network_services/05-04_ssh-and-rdp.html",
+    "current": "Lessons/05_Core_network_services/05-04_ssh-and-rdp.html",
     "previous": []
   },
   "ssh-forwarding-and-what-a-defender-sees": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-15_ssh-forwarding-and-what-a-defender-sees.html",
+    "current": "Lessons/22_Authorized_security_testing/22-15_ssh-forwarding-and-what-a-defender-sees.html",
     "previous": []
   },
   "sso": {
-    "current": "08_Lessons/10_Identity_and_access/10-05_sso.html",
+    "current": "Lessons/10_Identity_and_access/10-05_sso.html",
     "previous": []
   },
   "switching": {
-    "current": "08_Lessons/04_How_data_moves/04-03_switching.html",
+    "current": "Lessons/04_How_data_moves/04-03_switching.html",
     "previous": []
   },
   "tcp-udp": {
-    "current": "08_Lessons/04_How_data_moves/04-04_tcp-udp.html",
+    "current": "Lessons/04_How_data_moves/04-04_tcp-udp.html",
     "previous": []
   },
   "technical-writing": {
-    "current": "08_Lessons/01_Security_orientation/01-06_technical-writing.html",
+    "current": "Lessons/01_Security_orientation/01-06_technical-writing.html",
     "previous": [
-      "08_Lessons/01_Security_orientation/01-05_technical-writing.html"
+      "Lessons/01_Security_orientation/01-05_technical-writing.html"
     ]
   },
   "template-and-xml-injection": {
-    "current": "08_Lessons/21_Web_and_API_security/21-10_template-and-xml-injection.html",
+    "current": "Lessons/21_Web_and_API_security/21-10_template-and-xml-injection.html",
     "previous": []
   },
   "test-methods": {
-    "current": "08_Lessons/22_Authorized_security_testing/22-03_test-methods.html",
+    "current": "Lessons/22_Authorized_security_testing/22-03_test-methods.html",
     "previous": []
   },
   "third-party-integrations": {
-    "current": "08_Lessons/13_Security_architecture_and_resilience/13-03_third-party-integrations.html",
+    "current": "Lessons/13_Security_architecture_and_resilience/13-03_third-party-integrations.html",
     "previous": []
   },
   "threat-actors-and-vectors": {
-    "current": "08_Lessons/12_Threats_attacks_and_threat_modeling/12-10_threat-actors-and-vectors.html",
+    "current": "Lessons/12_Threats_attacks_and_threat_modeling/12-10_threat-actors-and-vectors.html",
     "previous": []
   },
   "threat-hunting": {
-    "current": "08_Lessons/19_Threat_intelligence_and_hunting/19-03_threat-hunting.html",
+    "current": "Lessons/19_Threat_intelligence_and_hunting/19-03_threat-hunting.html",
     "previous": []
   },
   "threat-intelligence": {
-    "current": "08_Lessons/19_Threat_intelligence_and_hunting/19-01_threat-intelligence.html",
+    "current": "Lessons/19_Threat_intelligence_and_hunting/19-01_threat-intelligence.html",
     "previous": []
   },
   "threat-modeling": {
-    "current": "08_Lessons/12_Threats_attacks_and_threat_modeling/12-08_threat-modeling.html",
+    "current": "Lessons/12_Threats_attacks_and_threat_modeling/12-08_threat-modeling.html",
     "previous": []
   },
   "tls": {
-    "current": "08_Lessons/09_Cryptography_and_PKI/09-05_tls.html",
+    "current": "Lessons/09_Cryptography_and_PKI/09-05_tls.html",
     "previous": []
   },
   "tokens": {
-    "current": "08_Lessons/10_Identity_and_access/10-06_tokens.html",
+    "current": "Lessons/10_Identity_and_access/10-06_tokens.html",
     "previous": []
   },
   "troubleshooting-method": {
-    "current": "08_Lessons/00_IT_support_fundamentals/00-02_troubleshooting-method.html",
+    "current": "Lessons/00_IT_support_fundamentals/00-02_troubleshooting-method.html",
     "previous": []
   },
   "trust-zones": {
-    "current": "08_Lessons/13_Security_architecture_and_resilience/13-02_trust-zones.html",
+    "current": "Lessons/13_Security_architecture_and_resilience/13-02_trust-zones.html",
     "previous": []
   },
   "vendor-risk": {
-    "current": "08_Lessons/27_Governance_risk_and_compliance/27-03_vendor-risk.html",
+    "current": "Lessons/27_Governance_risk_and_compliance/27-03_vendor-risk.html",
     "previous": []
   },
   "vpns": {
-    "current": "08_Lessons/06_Network_defenses/06-03_vpns.html",
+    "current": "Lessons/06_Network_defenses/06-03_vpns.html",
     "previous": []
   },
   "vulnerability-scanning": {
-    "current": "08_Lessons/18_Vulnerability_management/18-02_vulnerability-scanning.html",
+    "current": "Lessons/18_Vulnerability_management/18-02_vulnerability-scanning.html",
     "previous": []
   },
   "vulnerability-wave-casebook": {
-    "current": "08_Lessons/18_Vulnerability_management/18-06_vulnerability-wave-casebook.html",
+    "current": "Lessons/18_Vulnerability_management/18-06_vulnerability-wave-casebook.html",
     "previous": []
   },
   "wazuh-depth": {
-    "current": "08_Lessons/14_Logging_SIEM_and_security_operations/14-07_wazuh-depth.html",
+    "current": "Lessons/14_Logging_SIEM_and_security_operations/14-07_wazuh-depth.html",
     "previous": []
   },
   "wazuh-response": {
-    "current": "08_Lessons/14_Logging_SIEM_and_security_operations/14-08_wazuh-response.html",
+    "current": "Lessons/14_Logging_SIEM_and_security_operations/14-08_wazuh-response.html",
     "previous": []
   },
   "web-hardening": {
-    "current": "08_Lessons/21_Web_and_API_security/21-09_web-hardening.html",
+    "current": "Lessons/21_Web_and_API_security/21-09_web-hardening.html",
     "previous": []
   },
   "windows-artifacts": {
-    "current": "08_Lessons/17_Digital_forensics/17-04_windows-artifacts.html",
+    "current": "Lessons/17_Digital_forensics/17-04_windows-artifacts.html",
     "previous": []
   },
   "windows-baselines": {
-    "current": "08_Lessons/07_Windows/07-07_windows-baselines.html",
+    "current": "Lessons/07_Windows/07-07_windows-baselines.html",
     "previous": []
   },
   "windows-identity": {
-    "current": "08_Lessons/07_Windows/07-02_windows-identity.html",
+    "current": "Lessons/07_Windows/07-02_windows-identity.html",
     "previous": []
   },
   "windows-logging": {
-    "current": "08_Lessons/07_Windows/07-05_windows-logging.html",
+    "current": "Lessons/07_Windows/07-05_windows-logging.html",
     "previous": []
   },
   "windows-permissions": {
-    "current": "08_Lessons/07_Windows/07-03_windows-permissions.html",
+    "current": "Lessons/07_Windows/07-03_windows-permissions.html",
     "previous": []
   },
   "windows-services": {
-    "current": "08_Lessons/07_Windows/07-04_windows-services.html",
+    "current": "Lessons/07_Windows/07-04_windows-services.html",
     "previous": []
   },
   "windows-support-tools": {
-    "current": "08_Lessons/00_IT_support_fundamentals/00-05_windows-support-tools.html",
+    "current": "Lessons/00_IT_support_fundamentals/00-05_windows-support-tools.html",
     "previous": []
   },
   "wireless-security": {
-    "current": "08_Lessons/06_Network_defenses/06-04_wireless-security.html",
+    "current": "Lessons/06_Network_defenses/06-04_wireless-security.html",
     "previous": []
   },
   "wireshark-depth": {
-    "current": "08_Lessons/04_How_data_moves/04-07_wireshark-depth.html",
+    "current": "Lessons/04_How_data_moves/04-07_wireshark-depth.html",
     "previous": []
   },
   "xss": {
-    "current": "08_Lessons/21_Web_and_API_security/21-04_xss.html",
+    "current": "Lessons/21_Web_and_API_security/21-04_xss.html",
     "previous": []
   },
   "zero-trust": {
-    "current": "08_Lessons/06_Network_defenses/06-05_zero-trust.html",
+    "current": "Lessons/06_Network_defenses/06-05_zero-trust.html",
     "previous": []
   }
 }

@@ -12,13 +12,13 @@ Usage:   python build.py                 build and write
                                          Exit 4, nothing written, while that key source is missing or incomplete.
 
 Markdown in _authoring/lessons is the only source. One run:
-  1. writes learner copies to 08_Lessons/<module>/ (CRLF), with lesson: links resolved,
+  1. writes learner copies to Lessons/<module>/ (CRLF), with lesson: links resolved,
      plus a module overview per module and a course map,
-  2. updates the docs in 07_App/academy-data.js (title, LF text, HTML),
+  2. updates the docs in App/academy-data.js (title, LF text, HTML),
   3. keeps old paths working: a lesson whose path changed (renumbered) gets a
      documentAliases entry from every path it ever had (_authoring/build/lesson_paths.json),
   4. regenerates Content_Source_Hashes.json and the SHA256_Manifest.json entries it owns,
-  5. writes 07_App/course-v3.js, the course index the new app shell reads (parts > modules > lessons),
+  5. writes App/course-v3.js, the course index the new app shell reads (parts > modules > lessons),
      plus the glossary (every lesson's "### Key terms" list; the flashcards use it too) and the
      PC & lab setup tool table (_authoring/build/lab_tools.json).
      S4: also the section checks, Try it boxes (quizzes) and module tests, read and validated by
@@ -31,14 +31,14 @@ Markdown in _authoring/lessons is the only source. One run:
      Phase 5 step 3: the cumulative checkpoints (_authoring/build/checkpoints/checkpoint-N.json), validated by
      quizlib.load_checkpoints (25 new questions each, lessons only from the modules a checkpoint covers, no prompt
      copied from a lesson quiz, a module test or another checkpoint) and written into course-v3.js as "checkpoints".
-It never touches 06_My_Work, and it never deletes files (stale ones are reported).
+It never touches My_Work, and it never deletes files (stale ones are reported).
 
 S6 release (--release DEST): the same build with every lesson whose status is not reviewed or published left out:
 its page, quiz and glossary terms are dropped, links to it become plain text "(Lesson n, not yet released)" (the trick
 used for unwritten lessons, applied also to links from capstones and other pages copied into DEST), the course map
 lists it as not yet released, and a module test ships only when every lesson of its module is released. DEST gets the
 files the working manifest lists (minus the ones the build writes); learner files (progress.json, hand-ins,
-07_App/Local) are never copied. The working folder is not written.
+App/Local) are never copied. The working folder is not written.
 """
 import collections
 import hashlib
@@ -58,21 +58,21 @@ import tracklib as T  # noqa: E402
 import mdrender  # noqa: E402
 
 ROOT = L.COURSE
-DATA_REL = '07_App/academy-data.js'
-HASHES_REL = '07_App/Verification/Content_Source_Hashes.json'
-MANIFEST_REL = '07_App/Verification/SHA256_Manifest.json'
+DATA_REL = 'App/academy-data.js'
+HASHES_REL = 'App/Verification/Content_Source_Hashes.json'
+MANIFEST_REL = 'App/Verification/SHA256_Manifest.json'
 REGISTRY = os.path.join(L.AUTHORING, 'build', 'lesson_paths.json')
 PREFIX = 'const ACADEMY = '
 # App source files the build may have patched (entry points to the lessons); rehashed every run.
-CAPSTONE_ROOT = '02_Capstones'   # hand-written pages; the build re-embeds one only when its Markdown changed
-REFERENCE_ROOT = '05_Reference_Library'   # Phase 4 P3: hand-written too (the safety guide); same rule as the capstones
+CAPSTONE_ROOT = 'Capstones'   # hand-written pages; the build re-embeds one only when its Markdown changed
+REFERENCE_ROOT = 'Reference_Library'   # Phase 4 P3: hand-written too (the safety guide); same rule as the capstones
 HAND_ROOTS = (CAPSTONE_ROOT, REFERENCE_ROOT)
 # Phase 3 S2: the new shell (app.js, app.css), the page that loads it and the read-me are hashed here too.
 # Phase 3 S2b: the legacy app scripts (academy.js, search-experience.js and the rest) were removed from the package.
 # S5 M3 fix: the launcher exe is hashed by the build too (its folder marker was patched from academy.js to app.js).
-APP_FILES = ['00_START_HERE.html', '00_READ_ME_FIRST.txt', '07_App/app.js', '07_App/app.css', 'Northstar Mission Academy.exe',
-             '07_App/assets/northstar.ico', '07_App/assets/northstar-mark.png',
-             '07_App/assets/northstar-logo.png', 'desktop.ini']
+APP_FILES = ['Start_Here.html', 'Read_Me_First.txt', 'App/app.js', 'App/app.css', 'Northstar Mission Academy.exe',
+             'App/assets/northstar.ico', 'App/assets/northstar-mark.png',
+             'App/assets/northstar-logo.png', 'desktop.ini']
 LAB_TOOLS = os.path.join(L.AUTHORING, 'build', 'lab_tools.json')
 TRACKS = os.path.join(L.AUTHORING, 'build', 'tracks.json')             # Phase 5 step 1
 SECPLUS = os.path.join(L.AUTHORING, 'build', 'secplus_sy0-801.json')   # Phase 5 step 2
@@ -81,7 +81,7 @@ CAREERS_SLUG = 'careers'   # Lesson 1.2: the NICE work role ids a track names mu
 KEY_TERMS = re.compile(r'\n### Key terms\n(.*?)(?=\n#{1,3} |\Z)', re.S)
 KEY_TERM_LINE = re.compile(r'^- \*\*(.+?)\*\*\s*(.*)$')
 MD_LINK = re.compile(r'\[([^\]]+)\]\([^)]*\)')
-COURSE_JS_REL = '07_App/course-v3.js'
+COURSE_JS_REL = 'App/course-v3.js'
 COURSE_JS_PREFIX = 'const COURSE_V3 = '
 SEED_MARK = '--seed'             # a Mission whose mission.md contains this ships a seeded data generator
 RELEASED = ('reviewed', 'published')   # S6: lesson statuses a release build ships (lessonlib.STATUSES has these and draft)
@@ -103,7 +103,7 @@ def held_back(modules, status_of):
     return held
 MD_LINK_TARGET = re.compile(r'\[([^\]]+)\]\(([^)\s]+)\)')
 # Phase 4 P4 (N5): a line holding only ![alt](assets/<name>.svg|.png) is a picture. The file sits in an assets folder
-# beside the lesson or Mission source; the build copies it beside the learner copy (08_Lessons/<module>/assets/,
+# beside the lesson or Mission source; the build copies it beside the learner copy (Lessons/<module>/assets/,
 # hashed in the manifest) and the renderer embeds it in the page HTML as a data: URI.
 IMAGE_LINE = re.compile(r'^!\[([^\]]*)\]\(([^)\s]*)\)\s*$', re.M)
 IMAGE_TARGET = re.compile(r'^assets/[a-z0-9][a-z0-9-]*\.(svg|png)$')
@@ -135,7 +135,7 @@ class Build:
         self.problems = []
         self.outputs = {}          # rel md path -> LF text
         self.titles = {}           # rel md path -> doc title
-        self.assets = {}           # N5: rel path of a copied picture (08_Lessons/<module>/assets/...) -> bytes
+        self.assets = {}           # N5: rel path of a copied picture (Lessons/<module>/assets/...) -> bytes
         for rel in L.lesson_files():
             fm, body, _ = L.read_lesson(os.path.join(L.LESSONS_DIR, rel))
             slug = fm.get('id')
@@ -403,7 +403,7 @@ class Build:
                 'tools': [{k: t[k] for k in ('id', 'name', 'where', 'url', 'setup', 'limits', 'doc', 'first', 'use')} for t in raw['tools']]}
 
     def course_index(self):
-        """07_App/course-v3.js: the course as data for the app. Order is map order; keys inside objects are sorted."""
+        """App/course-v3.js: the course as data for the app. Order is map order; keys inside objects are sorted."""
         parts = []
         for part in self.cur['parts']:
             mods = []
@@ -565,7 +565,7 @@ class Build:
                 json.dump(registry, f, indent=2, sort_keys=True)
                 f.write('\n')
 
-        # 4. manifest: the build owns 08_Lessons, the app data, the hashes, the course index and the app entry points
+        # 4. manifest: the build owns Lessons, the app data, the hashes, the course index and the app entry points
         manifest = json.loads(read_bytes(MANIFEST_REL))
         for k in [k for k in manifest if k.startswith(L.OUTPUT_ROOT + '/')]:
             if k not in self.outputs and k not in self.assets:

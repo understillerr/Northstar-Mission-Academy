@@ -272,7 +272,7 @@ if __name__ == '__main__':
 
 ## What to hand in
 
-Put these in `06_My_Work/C_Attack_and_defense_pairs`:
+Put these in `My_Work/C_Attack_and_defense_pairs`:
 
 - `report.md`, one to two pages: the technique and procedures you ran, what the attack did, the trail, the detection, the control, task 6's result, what the control doesn't cover, and the revert.
 - `evidence.csv`: the table from task 3, one row per event. Its first line is exactly `time,event_id,user,integrity,detail,source,run`. `detail` is the command line, task name or share; `source` is the log that wrote the event; `run` is `attack`, `blocked`, `task6` or `quiet`. Put quotes around a field that holds a comma. For C.8 the events are the identity provider's: `event_id` holds the event type (`LOGIN`, `CODE_TO_TOKEN`, `REFRESH_TOKEN_ERROR`), `detail` the source address and session ID, `source` the identity provider's saved events or its server log, and `integrity` a hyphen, and `user` the account the session belongs to.
@@ -285,7 +285,7 @@ Every value must come from your own VM. Where you couldn't observe something, th
 
 ## Check your work
 
-1. Run the checker on your hand-in folder, with your pair's number, from the folder that holds `missionC.py`. From WSL, your Windows `06_My_Work` folder is under `/mnt/c/`; put its path in quotes if it holds spaces:
+1. Run the checker on your hand-in folder, with your pair's number, from the folder that holds `missionC.py`. From WSL, your Windows `My_Work` folder is under `/mnt/c/`; put its path in quotes if it holds spaces:
 
     **Linux**
 
