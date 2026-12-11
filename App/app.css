@@ -426,8 +426,9 @@ dl.glossary dt.lesson-head a:hover, dl.glossary dt.lesson-head a:focus-visible {
 .meter { height: 8px; background: var(--chip); border-radius: 4px; overflow: hidden; width: 120px; display: inline-block; vertical-align: middle; margin-right: .5em; }
 .meter span { display: block; height: 100%; background: var(--ok); }
 .wu-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-.wu-group { border: 1px solid var(--line); border-radius: var(--radius); padding: .6em 1em .9em; margin: 0 0 12px; background: var(--card); }
-.wu-group legend { font-weight: 600; padding: 0 .3em; }
+.wu-group { border: 1px solid var(--line); border-radius: var(--radius); padding: .9em 1em .9em; margin: 0 0 12px; background: var(--card); }
+.wu-group legend { float: left; width: 100%; font-weight: 600; font-size: 1.05em; padding: 0 0 .4em; margin: 0 0 .5em; border-bottom: 1px solid var(--line); }
+.wu-group legend + * { clear: both; }
 .wu-item { margin: .5em 0; }
 .wu-item label { display: inline-block; font-size: .9em; color: var(--muted); margin: .2em 0; }
 .wu-item input[type=text], .wu-item textarea { display: block; width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: .4em .55em; font: inherit; font-size: .93em; }
