@@ -48,6 +48,42 @@
         ],
         "answer": 0,
         "explanation": "user comes from authentication and decision from authorization; the full record of who, what, when and outcome is accounting."
+      },
+      {
+        "type": "choice",
+        "prompt": "According to RFC 4949, an authentication process has two steps. What are they?",
+        "options": [
+          "Identification and verification",
+          "Enrollment and recovery",
+          "Authorization and accounting",
+          "Proofing and issuance"
+        ],
+        "answer": 0,
+        "explanation": "Present the claimed identifier, then present evidence that proves it."
+      },
+      {
+        "type": "choice",
+        "prompt": "An applicant presents a fake driver's license to claim an identity. What does NIST SP 800-63A-4 call this threat?",
+        "options": [
+          "Synthetic identity fraud",
+          "Evidence falsification",
+          "Automated enrollment",
+          "Social engineering"
+        ],
+        "answer": 1,
+        "explanation": "Creating or modifying evidence to claim an identity is evidence falsification."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of these only identifies, without verifying?",
+        "options": [
+          "A passkey signature over a server's challenge",
+          "The name in an email's From line",
+          "A TOTP code from an enrolled phone",
+          "A password checked against its stored hash"
+        ],
+        "answer": 1,
+        "explanation": "An identifier is a claim; anything that is only an identifier can be made up."
       }
     ],
     "Enrollment and recovery": [

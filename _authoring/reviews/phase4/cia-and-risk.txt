@@ -1,11 +1,11 @@
 REVIEW RECORD cia-and-risk (Lesson 1.1, What security protects)
-DATE: 2026-11-17
-CHECK 1: FIXED 18 facts sourced in this chat; confidentiality quote corrected; March 10 now credited to GAO with the House report's caveat; Colonial route reworded to Colonial's own page
-CHECK 2: PASS no runnable blocks
-CHECK 3: FIXED answers re-derived from the lesson text; quiz positions were 0:13 1:2 2:4, now 0:4 1:7 2:6 3:2 (19 choice); module test (this lesson) was 1,0, now 1,2; GAO fill prompt now says "According to GAO"
-CHECK 4: PASS no commands; no em dash; lesson link resolves (build render step); every Sources URL opened; minutes 80 plausible (Try it 35)
-CHECK 5: PASS module check, see practice-lab.txt (Mission 1 CHECK 5 closed November 20, 2026)
-CHECK 6: FIXED row 10 (answer positions) closed for 01-01's quiz and the Module 1 test, see CHECK 3
+DATE: 2026-12-10
+CHECK 1: FIXED 18 facts sourced in this chat; confidentiality quote corrected; March 10 now credited to GAO with the House report's caveat; Colonial route reworded to Colonial's own page; P6-S60 (December 10, 2026, P6-30): new subsection "Beyond the triad: the Parkerian hexad" sourced in this chat (the built-in browser on the author's PC): Parker 1995 IFIP chapter abstract (Springer; the 1991 paper calls CIA "a dangerously oversimplified definition"); Wikipedia Parkerian Hexad (six properties, 1998 book p. 15, envelope and lost-key examples; secondary, the chapter PDF was not readable as text and a script to read it was refused); NIST glossary authenticity; 44 U.S.C. 3552(b)(3) at LII (integrity includes nonrepudiation and authenticity)
+CHECK 2: PASS no runnable blocks; P6-S60: PASS no runnable blocks added
+CHECK 3: FIXED answers re-derived from the lesson text; quiz positions were 0:13 1:2 2:4, now 0:4 1:7 2:6 3:2 (19 choice); module test (this lesson) was 1,0, now 1,2; GAO fill prompt now says "According to GAO"; P6-S60: quiz +3 in "Confidentiality, integrity and availability" (choice answers 1, 0, 1); module test +1 (answer 2); no check question added (later questions would renumber)
+CHECK 4: PASS no commands; no em dash; lesson link resolves (build render step); every Sources URL opened; minutes 80 plausible (Try it 35); P6-S60: no em dash; key terms Parkerian hexad, Possession or control and Utility new and bolded (Authenticity is 10.6's key term, so not repeated); outcome 5 and Summary bullet 6 added; minutes 80 to 90; status published to draft, reviewed on Owner's yes
+CHECK 5: PASS module check, see practice-lab.txt (Mission 1 CHECK 5 closed November 20, 2026); P6-S60: fixture restructure, tracks, build, test_all parts 1 and 2, verify and both smokes pass
+CHECK 6: FIXED row 10 (answer positions) closed for 01-01's quiz and the Module 1 test, see CHECK 3; P6-S60: P6-30 matrix row(s) for this lesson now taught in the subsection above; theory only, no VM
 FIXES:
 - 01-01-cia-and-risk.md: confidentiality quote "restrictions on access and disclosure" -> "restrictions on information access and disclosure" (NIST glossary, FIPS 200 wording)
 - 01-01-cia-and-risk.md: The exploit paragraph: "GAO reports that on March 10 ..." plus one sentence: the House report calls March 10 the first sign of the flaw used against Equifax and found no direct link to the attack that followed; "attackers went back in" -> "attackers got in through the portal again"
@@ -15,6 +15,8 @@ FIXES:
 - 01-01-cia-and-risk.quiz.json: 10 choice items reordered (options moved, wording unchanged); GAO fill prompt reworded
 - module-test.json: the "Risk C scores 20" question reordered
 - S6-5 2026-11-28: 01-01-cia-and-risk.md Before you start: 'This is the first lesson of the course, so it assumes nothing.' -> 'This is the first lesson of Module 1, and it assumes nothing.' plus one sentence pointing learners new to IT support to Module 0 and its first lesson (lesson:help-desk-tickets); Module 0 moved to the top of the map in S6-5. Staged in reviews\phase5-s6-5-backup\staged first.
+- P6-S60 (December 10, 2026, P6-30): 01-01-cia-and-risk.md: new ### subsection "Beyond the triad: the Parkerian hexad" before the worked example; outcome, Summary bullet, 3 key terms and 3 Sources lines added; minutes 90
+- P6-S60 (December 10, 2026, P6-30): 01-01-cia-and-risk.quiz.json: +3 items; module-test.json: +1 item
 SOURCES:
 - confidentiality, integrity, availability definitions (FIPS 200, 44 U.S.C. 3542): https://csrc.nist.gov/glossary/term/confidentiality , /integrity , /availability
 - 44 U.S.C. 3552(b)(3) defines information security with integrity, confidentiality, availability: https://www.law.cornell.edu/uscode/text/44/3552
@@ -31,10 +33,11 @@ SOURCES:
 - SP 800-30 Rev. 1 link resolves: https://doi.org/10.6028/NIST.SP.800-30r1 (302 to nvlpubs)
 - All WebFetch results are summaries of the page, not the page itself.
 - S6-5 2026-11-28: no new fact; the Module 0 order is curriculum_map.MISSIONS and restructure.PLAN after S6-5 (restructure.py output: Module 0 first), the link target is Lesson 0.1's slug (build.py resolves it; test_all render and lessons PASS)
+- P6-S60: https://doi.org/10.1007/978-0-387-34873-5_13 (abstract), https://en.wikipedia.org/wiki/Parkerian_Hexad, https://csrc.nist.gov/glossary/term/authenticity, https://www.law.cornell.edu/uscode/text/44/3552
 FOR OWNER:
 - DONE November 20, 2026: risk grid picture under "Ranked: C (20), A (16), B (4)" accepted (Owner's "yes for Module 1" in the P4B chat, November 20, 2026 20:48 Phoenix, given after Assistant listed the picture looks and Mission 1's 14 Check your work items; no item reported failing)
 S6-5 2026-11-28: this lesson changed after its sign-off (Owner's yes 2026-11-20; FIXES above); Owner's "Yes for Module 1" for the changed text in the S6-5 chat; CHECK 1 to 4 still hold (one sentence, no quiz change, link resolves, no em dash); status reviewed until a release ships it. Shipped in the S6-9 chat's release 1 refresh of November 28, 2026, so the release now has the new text.
 VERIFY LATER: none
 RELEASED in release 1 (Modules 1 and 2, 13 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P5 chat.
 RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-10

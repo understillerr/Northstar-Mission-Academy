@@ -5,8 +5,8 @@ module: 10
 uses: [signatures]
 concepts:
   - Passwords, MFA and passkeys
-minutes: 105
-status: published
+minutes: 115
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -27,11 +27,11 @@ This lesson builds on these:
 - Slow, salted password hashing (scrypt, Argon2id) for storing passwords, and why fast hashes fall to offline guessing, from [Signatures, key exchange and randomness](lesson:signatures). This lesson is about authenticating, not storing; it recaps that storage, it doesn't re-teach it.
 - Public and private keys, signing with the private key and verifying with the public key, and HMAC, also from [Signatures, key exchange and randomness](lesson:signatures). Passkeys and TOTP use exactly these.
 - Secure random values from a CSPRNG, same lesson. Challenges and secrets depend on it.
-- A terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest from [Building a safe practice lab](lesson:practice-lab). Every block runs as an ordinary user. The one exception is an optional install of `oathtool` with sudo, for WSL2 or the lab guest only; if you can't install it, compare against the captured output shown instead. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, OpenSSL 3.0.13) in November 2026.
+- A terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest from [Building a safe practice lab](lesson:practice-lab). Every block runs as an ordinary user. The one exception is an optional install of `oathtool` with sudo, for WSL2 or the lab guest only; if you can't install it, compare against the captured output shown instead. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, OpenSSL 3.0.13) in November 2026; the block in "Biometrics" was run the same way on December 10, 2026.
 
 ## What you'll be able to do
 
-- Explain the three authentication factor types and why combining types resists more attacks.
+- Explain the three authentication factor types and why combining types resists more attacks, and how a biometric threshold trades false matches against false non-matches.
 - Explain how a password is best stored and checked, and name the attacks passwords remain exposed to.
 - Compute a TOTP code and explain why it's a weak but useful second factor.
 - Explain how a passkey authenticates with public-key cryptography, and why it resists phishing.
@@ -52,6 +52,49 @@ An **authentication factor** is a piece of evidence of identity. Factors come in
 - **Something you are:** a fingerprint, a face, a biometric. Hard to steal remotely, but can't be changed if it ever is, and usually unlocks a local device rather than authenticating to a remote server directly. NIST SP 800-63B-4 doesn't accept a biometric as a factor on its own: it may only be used together with a physical authenticator, such as the fingerprint that unlocks the key on your phone or security key.
 
 **Multi-factor authentication (MFA)** means requiring evidence from two or more *different types*. The "different types" is the whole point. Two passwords are not MFA; they're one type, both phishable in the same way. A password (know) plus a code from your phone (have) is MFA, because stealing the password doesn't give the attacker your phone. MFA raises the bar from "steal one secret" to "steal a secret and compromise a physical device at the same time," which defeats the large majority of remote attacks.
+
+### Biometrics: thresholds, error rates and fake fingers
+
+A password check is exact: the typed string matches or it doesn't. A biometric check never is. The sensor measures your finger or face slightly differently every time, so the system compares the new sample with the stored reference, gets a similarity score, and calls it a match if the score clears a threshold. NIST SP 800-63B-4 names the two ways that can go wrong:
+
+- The **false match rate (FMR)** is how often someone else's sample is wrongly accepted as yours. That's the security error.
+- The **false non-match rate (FNMR)** is how often your own sample is wrongly rejected. That's the usability error.
+
+The threshold trades one for the other. `bio.py` holds 20 genuine scores (the same finger again) and 20 impostor scores (other people's fingers), made up for this example, and measures both rates at four thresholds. It works in this lesson's lab folder, which the block creates:
+
+**Linux**
+
+```bash
+# Make the lab folder and move into it (the worked examples below use it too)
+mkdir -p ~/m10lab/authentication && cd ~/m10lab/authentication
+# Write bio.py: false match and false non-match rates at four thresholds
+cat > bio.py <<'PY'
+# similarity scores from 0 to 1: genuine = the same finger again, impostor = someone else's finger
+genuine  = [0.91, 0.88, 0.95, 0.72, 0.84, 0.93, 0.67, 0.89, 0.81, 0.97,
+            0.78, 0.86, 0.58, 0.92, 0.83, 0.90, 0.75, 0.94, 0.87, 0.80]
+impostor = [0.12, 0.31, 0.22, 0.45, 0.08, 0.37, 0.61, 0.19, 0.27, 0.52,
+            0.15, 0.33, 0.41, 0.05, 0.29, 0.73, 0.24, 0.18, 0.36, 0.11]
+for t in (0.5, 0.6, 0.7, 0.8):     # a score at or above the threshold counts as a match
+    fmr  = sum(s >= t for s in impostor) / len(impostor)
+    fnmr = sum(s < t for s in genuine) / len(genuine)
+    print("threshold %.1f   FMR %4.0f%%   FNMR %4.0f%%" % (t, fmr * 100, fnmr * 100))
+PY
+# Run it
+python3 bio.py
+```
+
+```text
+threshold 0.5   FMR   15%   FNMR    0%
+threshold 0.6   FMR   10%   FNMR    5%
+threshold 0.7   FMR    5%   FNMR   10%
+threshold 0.8   FMR    0%   FNMR   25%
+```
+
+Raising the threshold from 0.5 to 0.8 drove the false match rate from 15% to 0, and pushed the false non-match rate from 0 to 25%: one genuine attempt in four now fails. No threshold makes both zero, because some impostor scores sit above some genuine ones. NIST says a system usually sets the threshold for a low FMR, because a false non-match can be fixed by trying again, and SP 800-63B-4 requires an FMR of one in 10,000 or better for every demographic group, with an FNMR below 5% recommended. Twenty samples can't measure rates like that, and SP 800-63B-4 requires performance testing to ISO/IEC 19795-1.
+
+FMR only measures zero-effort impostors, people who present their own finger. A deliberate attacker presents a copy of yours: a photo of your face, a fingerprint lifted from a glass. SP 800-63B-4 is blunt that biometric characteristics "do not constitute secrets": faces can be photographed, latent fingerprints collected from objects you touch. **Presentation attack detection (PAD)** is the defense. One kind of PAD, liveness detection, measures anatomical characteristics or the person's reactions to judge whether the sample comes from a living person at the sensor. SP 800-63B-4 requires PAD for facial recognition, recommends it for fingerprint and iris, and doesn't allow voice for biometric comparison at all.
+
+Those limits explain the rule you met above. Because a match is probabilistic, because a biometric can be copied and is hard to revoke once it leaks, and because stored biometric data is sensitive personal information, SP 800-63B-4 allows biometrics only as part of multi-factor authentication with a physical authenticator, and requires a non-biometric alternative. It also limits guessing: at most five failed attempts in a row, or ten with PAD, before a delay, and it prefers matching on the user's own device, because attacks on a central verifier can work at a much larger scale.
 
 ### Passwords, done as well as passwords can be
 
@@ -484,6 +527,7 @@ If it differs: compare your note with the answer under "Check your answers" and 
 - Passkeys (WebAuthn/FIDO2) replace the shared secret with a key pair: the private key stays with the user's authenticator or passkey provider, the server stores only the public key.
 - A passkey login signs a fresh random challenge, so there's nothing to phish, captured signatures can't be replayed, and a breached server leaks no login secret.
 - Passkeys and hardware keys are phishing-resistant because the secret is never typed and is bound to the real site's origin.
+- A biometric match is a score against a threshold: raising it lowers false matches and raises false non-matches, and copies need presentation attack detection.
 
 ### Key terms
 
@@ -495,6 +539,9 @@ If it differs: compare your note with the answer under "Check your answers" and 
 - **WebAuthn:** The W3C web standard for passkey authentication, part of FIDO2.
 - **Challenge:** A fresh random value the server sends to be signed, so each login is unique and replays fail.
 - **Phishing resistance:** The property of an authentication method that a fake login site cannot capture anything usable from it.
+- **False match rate (FMR):** The share of impostor comparisons a biometric system wrongly accepts as a match.
+- **False non-match rate (FNMR):** The share of genuine comparisons a biometric system wrongly rejects.
+- **Presentation attack detection (PAD):** Automatically detecting a fake or copied biometric presented to the sensor, for example by liveness detection.
 
 ## Check your answers
 
@@ -520,3 +567,5 @@ If it differs: compare your note with the answer under "Check your answers" and 
 - CISA, [Implementing Phishing-Resistant MFA](https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf): why FIDO/WebAuthn and PKI-based smart cards, not TOTP, count as phishing-resistant; push bombing and number matching; SMS as a last resort.
 - Verizon, [2025 Data Breach Investigations Report news release](https://www.verizon.com/about/news/2025%2Ddata%2Dbreach%2Dinvestigations%2Dreport) (April 23, 2025): credential abuse as the top initial access vector (22%, against 20% for vulnerability exploitation).
 - Verizon, [Vulnerability exploitation top breach entry point, 2026 industry-wide DBIR finds](https://www.verizon.com/about/news/breach-industry-wide-dbir-finds) (May 19, 2026) and the [2026 DBIR executive summary](https://www.verizon.com/business/resources/executivebriefs/dbir-2026-executive-summary.pdf): vulnerability exploitation rose to 31% as the initial access vector and overtook credential abuse, down to 13%.
+- NIST SP 800-63B-4, section 3.2.3, Use of Biometrics (read December 10, 2026): FMR and FNMR, the threshold choice, the reasons for limited use, FMR of one in 10,000 for all demographic groups, FNMR below 5%, ISO/IEC 19795-1 testing, PAD (required for face, recommended for iris and fingerprint, no voice), the five or ten attempt limits and local comparison.
+- NIST Computer Security Resource Center Glossary, [false match rate](https://csrc.nist.gov/glossary/term/false_match_rate) and [presentation attack detection](https://csrc.nist.gov/glossary/term/presentation_attack_detection) (read December 10, 2026).

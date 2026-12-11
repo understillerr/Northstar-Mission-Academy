@@ -49,6 +49,51 @@
         ],
         "answer": 1,
         "explanation": "Only device-bound keys on a hardware security key reach AAL3."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a biometric false match rate (FMR) measure?",
+        "options": [
+          "How often a genuine user is wrongly rejected",
+          "How often an impostor is wrongly accepted",
+          "How often the sensor fails to read a sample",
+          "How often a user enrolls the wrong finger"
+        ],
+        "answer": 1,
+        "explanation": "FMR is the security error; FNMR is the genuine user being rejected."
+      },
+      {
+        "type": "choice",
+        "prompt": "In bio.py's run, which threshold gave 0% false matches?",
+        "options": [
+          "0.5",
+          "0.6",
+          "0.7",
+          "0.8"
+        ],
+        "answer": 3,
+        "explanation": "At 0.8 FMR was 0% and FNMR 25%."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does SP 800-63B-4 require presentation attack detection for facial recognition?",
+        "options": [
+          "Faces change too much with age to match reliably",
+          "A face is not secret and a photo of it can be presented",
+          "Face templates are too large to store on a device",
+          "Cameras cannot measure a similarity score at all"
+        ],
+        "answer": 1,
+        "explanation": "Biometric characteristics \"do not constitute secrets\"; PAD checks for a live person at the sensor."
+      },
+      {
+        "type": "fill",
+        "prompt": "SP 800-63B-4 requires a biometric FMR of one in how many, or better? (number)",
+        "accepted": [
+          "10000",
+          "10,000"
+        ],
+        "explanation": "One in 10,000 for all demographic groups."
       }
     ]
   },

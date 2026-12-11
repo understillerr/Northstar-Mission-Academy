@@ -49,6 +49,42 @@
         ],
         "answer": 3,
         "explanation": "An active intermediary could swap in its own public value; it needs an authenticated surrounding protocol."
+      },
+      {
+        "type": "choice",
+        "prompt": "In finite-field Diffie-Hellman, Northstar publishes ya = g^xa mod p. What does it compute as the shared secret?",
+        "options": [
+          "ya^xb mod p, using the partner's private value",
+          "yb^xa mod p, using its own private value",
+          "g^(ya + yb) mod p, from both public values",
+          "xa times xb mod p, from both private values"
+        ],
+        "answer": 1,
+        "explanation": "Each side raises the other side's public value to its own private value."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does RFC 2631 reject a received public value of p - 1?",
+        "options": [
+          "It would reveal the receiver's private value directly",
+          "It lies outside the group and forces a guessable secret",
+          "It is larger than any value the generator can produce",
+          "It would make the exchange take too long to finish"
+        ],
+        "answer": 1,
+        "explanation": "p - 1 fails y^q mod p = 1; the secret becomes 1 or p - 1, a small subgroup attack."
+      },
+      {
+        "type": "choice",
+        "prompt": "What did the Logjam attack do to vulnerable TLS servers?",
+        "options": [
+          "Downgraded them to 512-bit export-grade Diffie-Hellman",
+          "Stole the server's certificate private key over the network",
+          "Replaced X25519 with an older elliptic curve of the attacker's choice",
+          "Reused nonces in AES-GCM to forge the Finished message"
+        ],
+        "answer": 0,
+        "explanation": "An attacker in the middle forced DHE_EXPORT, then broke the 512-bit exchange."
       }
     ],
     "Randomness and passwords": [

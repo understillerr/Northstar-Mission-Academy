@@ -168,6 +168,19 @@
       "answer": 0,
       "explanation": "If that disk fails or the VM's files are deleted, the snapshots are lost too. A backup is a copy kept somewhere else.",
       "lesson": "practice-lab"
+    },
+    {
+      "type": "choice",
+      "prompt": "A spoofed email appears to come from the CEO, but nothing was leaked, changed or made unreachable. Which Parkerian hexad property names the failure most directly?",
+      "options": [
+        "Availability",
+        "Utility",
+        "Authenticity",
+        "Possession or control"
+      ],
+      "answer": 2,
+      "explanation": "The message is not genuine: it lies about its source.",
+      "lesson": "cia-and-risk"
     }
   ]
 }

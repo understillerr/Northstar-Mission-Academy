@@ -7,8 +7,8 @@ concepts:
   - Signatures and key exchange
   - Randomness and passwords
   - "Password cracking: why fast hashes fall to offline attacks"
-minutes: 95
-status: published
+minutes: 110
+status: reviewed
 verified: 2026-11-14
 ---
 
@@ -28,14 +28,14 @@ This lesson builds on the hashing lesson with three tools. Signatures show which
 - [Symmetric and asymmetric encryption](lesson:encryption): public and private keys form a related pair with different roles.
 - [Remote access: SSH and RDP](lesson:ssh-and-rdp): keep the private key, and share the public key through an appropriate trust process.
 - [Wireless security](lesson:wireless-security): offline guessing works on captured material without sending each guess to a live service.
-- A Linux terminal: your everyday WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. It needs OpenSSL 3 (`openssl version`) and Python 3 with `hashlib.scrypt`; Ubuntu 24.04 has both. Run the blocks in order in one terminal, in `~/m09lab/signatures`, which the first block creates. Random values, keys and timings differ on every run. The outputs shown here were captured in WSL2 Ubuntu 24.04 (OpenSSL 3.0.13, Python 3.12.3) in November 2026.
+- A Linux terminal: your everyday WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. It needs OpenSSL 3 (`openssl version`) and Python 3 with `hashlib.scrypt`; Ubuntu 24.04 has both. Run the blocks in order in one terminal, in `~/m09lab/signatures`, which the first block creates. Random values, keys and timings differ on every run. The outputs shown here were captured in WSL2 Ubuntu 24.04 (OpenSSL 3.0.13, Python 3.12.3) in November 2026; the block in "Diffie-Hellman step by step" was run the same way on December 10, 2026.
 
 All keys below are lab keys; all passwords, tokens, accounts and release files are artificial lab values. No real service or credential database is used.
 
 ## What you'll be able to do
 
 - Sign a lab release manifest, verify it, and explain two rejected replacements.
-- Derive matching X25519 shared secrets and identify the authentication still needed.
+- Work Diffie-Hellman with small numbers, derive matching X25519 shared secrets, and explain public key validation, Logjam and the authentication still needed.
 - Explain why clock-seeded random codes are predictable and select a secure generator.
 - Demonstrate the effect of salts and choose an appropriate password-hashing configuration.
 - Interpret a measured hash-cost comparison without treating it as a password-cracking forecast.
@@ -181,6 +181,85 @@ comparison exit=0
 Each line is 64 hexadecimal characters, which is 32 bytes. The two lines being equal is the agreement. Under the algorithm's security assumptions, a passive observer with only the public values can't feasibly derive this secret. But bare X25519 doesn't authenticate either endpoint. An active intermediary could substitute its own public values. Real protocols authenticate the exchange and run the result through a key-derivation function with protocol context to produce traffic keys. A key-derivation function turns a shared secret into keys of the right length for each purpose; HKDF (RFC 5869), built on HMAC, is a common one. Don't copy this raw secret straight into an improvised encryption design. RFC 7748 also lets an implementation check for an all-zero result and abort, because a malicious public value can force that output.
 
 TLS 1.3 uses this kind of exchange with fresh, temporary key pairs for each connection; RFC 8446 calls these (EC)DHE modes. If both sides erase the temporary private keys afterwards, someone who later steals a server's long-term key still can't decrypt traffic they recorded earlier. That property is called forward secrecy. A TLS 1.3 connection that uses only a pre-shared key, with no fresh exchange, doesn't get forward secrecy for its application data. Lesson 9.5 develops this distinction.
+
+### Diffie-Hellman step by step, and how it fails
+
+X25519 did its arithmetic out of sight. The original Diffie-Hellman works in ordinary modular arithmetic, and RFC 2631 writes it down in four lines. Both sides agree on public numbers: a large prime p, and a generator g. Each side picks a private value, xa and xb, and publishes ya = g^xa mod p and yb = g^xb mod p. Then each raises the other's public value to its own private one:
+
+- Northstar computes yb^xa mod p.
+- The partner computes ya^xb mod p.
+
+Both results equal g^(xa × xb) mod p, so they match, yet that number never crossed the network. An eavesdropper sees p, g, ya and yb. To get the secret they need xa or xb, which means finding which power of g gives ya, a task called the **discrete logarithm problem**. With a large enough, well-chosen group, nobody knows how to do that in practical time.
+
+ECDH, the elliptic-curve version that X25519 belongs to, is the same idea with different arithmetic. The public values are points on a curve, "multiplying" a point by a private number means adding it to itself that many times, and the hard problem is working out the number from the resulting point. Curves need far smaller numbers for the same strength: RFC 7748 puts X25519 at about the 128-bit security level with 32-byte values, while RSA needs a 3072-bit key for that level, as you saw in Lesson 9.2.
+
+`dh_toy.py` runs both with numbers small enough to check by hand. The finite-field part uses p = 23 and g = 4, chosen the way RFC 2631 describes, so that g generates a group of q = 11 values (g^q mod p = 1). The script prints the public values, both sides' secrets and an eavesdropper's brute-force search, then checks three public values the way RFC 2631's public key validation does. The elliptic-curve part uses the tiny curve y² = x³ + 2x + 2 with arithmetic mod 17, base point (5, 1) and the same private numbers. It works in this lesson's folder:
+
+**Linux**
+
+```bash
+# Work in the lesson's folder
+mkdir -p ~/m09lab/signatures && cd ~/m09lab/signatures
+# Write dh_toy.py: finite-field Diffie-Hellman with RFC 2631's formulas, then ECDH on a tiny curve
+cat > dh_toy.py <<'PY'
+p, q, g = 23, 11, 4                # public group: p = 2q + 1, and g has order q (g^q mod p = 1)
+assert pow(g, q, p) == 1
+xa, xb = 6, 9                      # private values, kept by each side
+ya, yb = pow(g, xa, p), pow(g, xb, p)
+print("public values: ya =", ya, " yb =", yb)
+print("Northstar computes yb^xa mod p =", pow(yb, xa, p))
+print("partner   computes ya^xb mod p =", pow(ya, xb, p))
+print("eavesdropper's search for xa:", [x for x in range(1, q) if pow(g, x, p) == ya])
+
+def valid(y):                      # RFC 2631 section 2.1.5: 2 <= y <= p-1 and y^q mod p = 1
+    return 2 <= y <= p - 1 and pow(y, q, p) == 1
+for y in (ya, 1, p - 1):
+    print("check y =", y, "->", "valid" if valid(y) else "invalid",
+          " (secret it would give: " + str(pow(y, xa, p)) + ")")
+
+P, a, b = 17, 2, 2                 # the curve y^2 = x^3 + 2x + 2 over the integers mod 17
+G = (5, 1)                         # public base point
+def add(A, B):
+    if A is None: return B
+    if B is None: return A
+    if A[0] == B[0] and (A[1] + B[1]) % P == 0: return None   # the point at infinity
+    if A == B: s = (3 * A[0] ** 2 + a) * pow(2 * A[1], -1, P) % P
+    else:      s = (B[1] - A[1]) * pow(B[0] - A[0], -1, P) % P
+    x = (s * s - A[0] - B[0]) % P
+    return (x, (s * (A[0] - x) - A[1]) % P)
+def mul(k, X):                     # k * X by repeated addition
+    R = None
+    for _ in range(k): R = add(R, X)
+    return R
+da, db = 6, 9
+QA, QB = mul(da, G), mul(db, G)
+print("ECDH public points: Northstar", QA, " partner", QB)
+print("shared point:", mul(da, QB), "=", mul(db, QA))
+PY
+# Run it
+python3 dh_toy.py
+```
+
+```text
+public values: ya = 2  yb = 13
+Northstar computes yb^xa mod p = 6
+partner   computes ya^xb mod p = 6
+eavesdropper's search for xa: [6]
+check y = 2 -> valid  (secret it would give: 18)
+check y = 1 -> invalid  (secret it would give: 1)
+check y = 22 -> invalid  (secret it would give: 1)
+ECDH public points: Northstar (16, 13)  partner (7, 6)
+shared point: (10, 11) = (10, 11)
+```
+
+Both sides reached 6, and both curve computations reached the point (10, 11). The eavesdropper's search also succeeded at once, because with only 11 possible values the discrete logarithm is no problem at all. Real groups make that search hopeless: X25519's base point generates a group of about 2^252 elements (RFC 7748).
+
+The output also shows the two ways Diffie-Hellman goes wrong in practice:
+
+- **Bad public values.** A public value of 1 always gives the secret 1, and p - 1 (here 22) gives 1 or 22 whatever the private value (1 for Northstar's 6), so an attacker who sends one knows the "shared" secret in advance, or nearly. RFC 2631's **public key validation** rejects both: a valid y must lie between 2 and p - 1, and y^q mod p must equal 1, which keeps it inside the intended group. Its stated purpose is to stop a small subgroup attack. RFC 7748's all-zero check, met in the worked example above, plays the same role for X25519.
+- **Weak or downgraded groups.** In 2015 the Logjam researchers showed that an attacker in the middle could push TLS servers that still supported 512-bit "export-grade" Diffie-Hellman down to it, then break the exchange. They also found that millions of servers shared the same few primes, and that the most expensive step of breaking Diffie-Hellman depends only on the prime: one big computation against a common 1024-bit prime would open many connections at once. Their advice was to disable export suites and use 2048-bit groups, or elliptic curves.
+
+And the oldest failure needs no math at all. Bare Diffie-Hellman doesn't say who is on the other end, so an active intermediary can run one exchange with each side and relay between them. That's why TLS signs the handshake with the server's certificate key, and why Lesson 9.5 spends a whole concept on checking that certificate.
 
 ### Check your understanding
 
@@ -539,6 +618,7 @@ user A's password verifies against user C's record: False
 - Salts separate password records; slow password hashing raises the cost of checking candidates.
 - Offline checks bypass a service's login throttling. Password strength and storage design remain essential.
 - Local timing illustrates a cost difference, not a universal cracking rate or a guaranteed password lifetime.
+- Diffie-Hellman rests on the discrete logarithm problem: validate received public values, use strong groups (Logjam broke 512-bit export ones) and authenticate the exchange.
 
 ### Key terms
 
@@ -554,6 +634,8 @@ user A's password verifies against user C's record: False
 - **Offline attack:** An attempt to recover a secret by testing candidates against captured verification material without querying the live service; offline guessing (Lesson 6.4) applied to a copied password database.
 - **Guessing rate:** The number of candidate checks performed per unit of time under stated conditions.
 - **Dictionary attack:** Guessing from a collection of likely passwords rather than all possible character combinations.
+- **Discrete logarithm problem:** Finding the private exponent x from g, p and g^x mod p (or the private number behind an elliptic-curve point); Diffie-Hellman relies on it being infeasible.
+- **Public key validation:** Checking that a received Diffie-Hellman public value lies inside the intended group before using it, which stops small subgroup attacks.
 
 ## Check your answers
 
@@ -594,3 +676,6 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - NIST, [SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html) (final, July 31, 2025): password rules and verifiers (section 3.1.1), rate limiting (section 3.2.2), and password strength and offline attacks (Appendix A, Strength of Passwords). Status checked on the [CSRC publication page](https://csrc.nist.gov/pubs/sp/800/63/b/4/final) (accessed November 14, 2026).
 - Python Packaging Index, [bcrypt](https://pypi.org/project/bcrypt/): the 5.0.0 changelog, which makes over-long input raise `ValueError` (accessed November 14, 2026).
 - Ubuntu, [login.defs manual for Noble](https://manpages.ubuntu.com/manpages/noble/en/man5/login.defs.5.html): the boundary between login.defs settings and PAM-controlled user-password generation.
+- IETF, [RFC 2631: Diffie-Hellman Key Agreement Method](https://www.rfc-editor.org/rfc/rfc2631.html) (June 1999, read December 10, 2026): section 2.1.1 (ZZ = g^(xb*xa) mod p, p = qj + 1, g of order q) and section 2.1.5 (public key validation against small subgroup attacks).
+- IRTF, RFC 7748 sections 4.1 and 6.1 (read December 10, 2026): curve25519's base point order 2^252 + ..., the ~128-bit security level, 32-byte values and the all-zero check.
+- David Adrian et al., [Weak Diffie-Hellman and the Logjam Attack](https://weakdh.org/) (CCS 2015, read December 10, 2026): the downgrade to 512-bit export-grade Diffie-Hellman, shared primes, the number field sieve's prime-only first step, and the advice to disable export suites and use 2048-bit groups.

@@ -1,6 +1,6 @@
 # Lesson 9.2: Symmetric and asymmetric encryption
 
-Module 9: Cryptography and PKI · about 100 minutes · status: published · facts checked 2026-10-30
+Module 9: Cryptography and PKI · about 120 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -18,21 +18,101 @@ This lesson builds on these:
 - Private and public keys as the two halves of an SSH key pair, from [Remote access: SSH and RDP](../05_Core_network_services/05-04_ssh-and-rdp.md) (Lesson 5.4). This lesson explains what those keys do mathematically.
 - Hex dumps with `xxd`, from [How computers represent data](../02_How_computers_work/02-01_data-representation.md) (Lesson 2.1).
 - KRACK, from [Wireless security](../06_Network_defenses/06-04_wireless-security.md) (Lesson 6.4).
-- A terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest. Every block runs as an ordinary user in one folder, `~/m09lab/encryption`, which the first block creates. Run the blocks in order in the same terminal: later blocks use keys and files that earlier ones made. You need `openssl`, `xxd` and Python's `cryptography` package, which the AES-GCM example checks for. The outputs shown here were captured in WSL2 Ubuntu 24.04 (OpenSSL 3.0.13, Python 3.12.3) in November 2026.
+- A terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest. Every block runs as an ordinary user in one folder, `~/m09lab/encryption`, which the first block creates. Run the blocks in order in the same terminal: later blocks use keys and files that earlier ones made. You need `openssl`, `xxd` and Python's `cryptography` package, which the AES-GCM example checks for. The outputs shown here were captured in WSL2 Ubuntu 24.04 (OpenSSL 3.0.13, Python 3.12.3) in November 2026; the blocks in "Before computers" and "The math behind RSA" were run the same way on December 10, 2026.
 
 ## What you'll be able to do
 
-- Explain the difference between symmetric and asymmetric encryption, and when each is used.
+- Explain why classical ciphers fall and what Kerckhoffs's principle demands, then the difference between symmetric and asymmetric encryption and when each is used.
 - Show with a hex dump why ECB mode leaks patterns, and choose a safe mode instead.
-- Encrypt a file for another person with hybrid encryption using `openssl`.
+- Compute RSA with small numbers and say why it needs OAEP, then encrypt a file for another person with hybrid encryption using `openssl`.
 - Explain what authenticated encryption adds, and show a tampered message being rejected.
-- Explain why a nonce must never repeat under one key, and demonstrate what an attacker gains when it does.
+- Explain why a nonce or a one-time pad key must never repeat, and demonstrate what an attacker gains when a nonce does.
 
 ## Symmetric and asymmetric systems
 
 ### The problem
 
 Northstar wants to send `q4-report.pdf` to an analyst at a partner lab. If both sides already shared a secret key, encryption would be easy. But they've never met, and anything Northstar sends over email or the network could be read on the way. How do you agree on a secret with someone when every channel between you might be watched?
+
+### Before computers: substitution, Kerckhoffs and the one-time pad
+
+People were hiding messages long before there were keys made of bits, and the old ciphers show the two ideas every modern one still rests on.
+
+The Roman historian Suetonius records that when Julius Caesar wrote anything confidential to his friends, he wrote in cipher, so that a reader had to "substitute the fourth letter of the alphabet, namely D, for A, and so with the others." That's a **Caesar cipher**: every letter moves the same number of places along the alphabet. Its weakness is the size of its key space. There are only 25 useful shifts, so anyone who knows the method can simply try them all.
+
+A keyword cipher looks far stronger. You write a keyword with its repeated letters removed, then the rest of the alphabet in order, and use the result as the cipher alphabet. Now the key is a whole rearranged alphabet, and there are far too many of those to try one by one. But every A still becomes the same cipher letter, every T the same other letter, so the pattern of the language survives. Counting which letters appear most often in the ciphertext and matching them to the most common letters of the language, a method called **frequency analysis**, breaks it without trying keys at all.
+
+The block below runs all three ideas in this lesson's working folder. `classic.py` shifts a message by 3 and tries the first five shifts, as an attacker would. It builds the keyword alphabet for NORTHSTAR, encrypts two sentences and compares the four most common letters before and after. Finally it encrypts a message with a one-time pad, explained after the output. In the script, `str.maketrans` and `translate` swap letters by a table, `Counter(...).most_common(4)` counts letters and keeps the four most frequent, `secrets.token_bytes` asks the operating system for random bytes (Lesson 9.3 covers random generators), and `^` is XOR:
+
+**Linux**
+
+```bash
+# Make the lab folder and move into it (the next sections use it too)
+mkdir -p ~/m09lab/encryption && cd ~/m09lab/encryption
+# Write classic.py: a Caesar shift, a keyword alphabet with letter counts, and a one-time pad
+cat > classic.py <<'PY'
+import secrets, string
+from collections import Counter
+
+A = string.ascii_uppercase
+
+def caesar(text, k):
+    # move each letter k places along the alphabet, wrapping Z round to A
+    return "".join(A[(A.index(c) + k) % 26] if c in A else c for c in text)
+
+ct = caesar("ATTACK AT DAWN", 3)
+print("Caesar, shift 3:", ct)
+for k in range(1, 6):                          # the attacker knows the method and tries keys
+    print("  try shift", k, "->", caesar(ct, -k))
+
+key = "".join(dict.fromkeys("NORTHSTAR" + A))   # keyword letters first, then the rest, no repeats
+print("plain  alphabet:", A)
+print("cipher alphabet:", key)
+text = ("THE RESULTS OF THE STUDY ARE READY AND THE TEAM WILL SEND THE REPORT TO THE "
+        "PARTNER LAB ON FRIDAY AFTER THE REVIEW MEETING THAT STARTS AT TEN IN THE MORNING")
+ct2 = text.translate(str.maketrans(A, key))
+print("ciphertext starts:", ct2[:36])
+top = lambda s: " ".join(c for c, n in Counter(x for x in s if x in A).most_common(4))
+print("most common, plaintext :", top(text))
+print("most common, ciphertext:", top(ct2))
+
+m = b"ATTACK AT DAWN"
+pad = secrets.token_bytes(len(m))              # truly random, as long as the message, used once
+c = bytes(x ^ p for x, p in zip(m, pad))
+print("one-time pad ciphertext:", c.hex())
+print("with the real pad :", bytes(x ^ p for x, p in zip(c, pad)).decode())
+other = b"RETREAT AT TEN"
+fake = bytes(x ^ o for x, o in zip(c, other))  # the pad that turns this ciphertext into `other`
+print("with another pad  :", bytes(x ^ p for x, p in zip(c, fake)).decode())
+PY
+# Run it
+python3 classic.py
+```
+
+```text
+Caesar, shift 3: DWWDFN DW GDZQ
+  try shift 1 -> CVVCEM CV FCYP
+  try shift 2 -> BUUBDL BU EBXO
+  try shift 3 -> ATTACK AT DAWN
+  try shift 4 -> ZSSZBJ ZS CZVM
+  try shift 5 -> YRRYAI YR BYUL
+plain  alphabet: ABCDEFGHIJKLMNOPQRSTUVWXYZ
+cipher alphabet: NORTHSABCDEFGIJKLMPQUVWXYZ
+ciphertext starts: QBH MHPUFQP JS QBH PQUTY NMH MHNTY N
+most common, plaintext : T E R A
+most common, ciphertext: Q H M N
+one-time pad ciphertext: bc3087b7cdbb62c700b75216a332
+with the real pad : ATTACK AT DAWN
+with another pad  : RETREAT AT TEN
+```
+
+The one-time pad line holds random bytes, so yours will differ; every other line will match. Shift 3 gave the message back among five tries. The keyword cipher hid every letter, but the counts line up exactly: the plaintext's commonest letters T, E, R and A became Q, H, M and N, the same letters in the same order of frequency. With a long enough message, those counts give the whole alphabet away.
+
+Two lessons come from this. The first is **Kerckhoffs's principle**. In 1883 Auguste Kerckhoffs set out rules for military ciphers in the *Journal des sciences militaires*, and the second is the one that lasted: the system must not need to be secret, and it can fall into the enemy's hands without harm. All the security must sit in the key. The Caesar cipher fails that test, because once the method is known there's almost no key left to guess. AES passes it: its design is a public standard, and the key is the only secret. Machines raised the stakes without changing the principle. Germany's Second World War Enigma machine passed each letter through a set of rotors and a plugboard whose settings changed daily. Polish codebreakers read some Enigma traffic in the 1930s, and the Allies, working at Bletchley Park, went on to break its ciphers and read German communications.
+
+The second is that a cipher can only be unbreakable if the key leaves no pattern at all. That's the **one-time pad**. In 1918 Gilbert Vernam of AT&T applied for a patent (granted in 1919) on combining each character of a teleprinter message with a character from a key tape, and the idea was later tightened into four rules: the key is truly random, at least as long as the message, kept secret, and never reused, in whole or in part. Claude Shannon proved in work published in 1949 that, used this way, the ciphertext tells an attacker nothing at all. The last two lines of the output show why. For a given ciphertext, some pad turns it into "ATTACK AT DAWN" and another turns it into "RETREAT AT TEN", and every other 14-character message has a pad too. Without the real pad, the attacker can't tell which message was sent.
+
+The catch is the rules themselves. A pad as long as all your traffic, shared in advance and never reused, is a key-distribution problem far worse than the one this section started with, so the one-time pad is rare outside special cases. Breaking the reuse rule is fatal. During the Second World War, the Soviet supplier of one-time pads produced duplicate pages under wartime pressure, and US codebreakers in the Venona project found the reuse and read parts of Soviet intelligence messages, exposing spies including Klaus Fuchs and Julius Rosenberg. Modern stream ciphers and counter modes copy the pad's XOR with a keystream made from a short key and a nonce. Reusing that keystream repeats the Venona mistake, as the nonce example later in this lesson shows.
 
 ### Symmetric encryption
 
@@ -180,6 +260,75 @@ exit status: 1
 ```
 
 OpenSSL refused with "data too large for key size" and a non-zero exit status. (The long number at the start of the error line changes every run.) RSA can only encrypt a message smaller than its key, minus room for the padding. With OAEP the limit is the key size in bytes, minus twice the length of the hash OAEP uses, minus 2 (RFC 8017). OpenSSL 3.0 uses SHA-1, a 20-byte hash, unless you pick another, so this 384-byte key takes at most 384 - 40 - 2 = 342 bytes. RSA is also far slower than AES. Asymmetric encryption solves the key-distribution problem but can't carry bulk data.
+
+### The math behind RSA, with small numbers
+
+OpenSSL hid the arithmetic, but RSA is short enough to do by hand with small numbers. RFC 8017 defines it in a few lines:
+
+- Pick two secret primes, p and q. Their product, n, is the modulus, and it's public.
+- Compute λ(n), the least common multiple of p - 1 and q - 1.
+- The public exponent e must share no factor with λ(n). The private exponent d is the number that makes e × d leave a remainder of 1 when divided by λ(n).
+- To encrypt a message m, written as a number smaller than n, compute c = m^e mod n (RFC 8017 calls this step RSAEP). To decrypt, compute m = c^d mod n (RSADP). "mod n" means "the remainder after dividing by n".
+
+The public key is (n, e) and the private key is (n, d). Anyone can encrypt with e, but working out d needs λ(n), and working out λ(n) needs p and q. Only someone who can split n back into its two primes can do that. That's the whole security bet: multiplying two primes is easy, and factoring a large product is believed to be infeasible without a large quantum computer.
+
+`rsa_toy.py` follows those steps with p = 61 and q = 53. `lcm` and `gcd` are Python's least common multiple and greatest common divisor, `pow(m, e, n)` computes m^e mod n, and `pow(e, -1, lam)` finds d. After encrypting and decrypting, the script encrypts the same message again, multiplies two ciphertexts together, and finally plays an attacker who factors n by trying every divisor. The last command asks OpenSSL for the size and public exponent of the real partner key from earlier:
+
+**Linux**
+
+```bash
+# Work in the lesson's folder
+cd ~/m09lab/encryption
+# Write rsa_toy.py: RSA with tiny primes, following RFC 8017's definitions
+cat > rsa_toy.py <<'PY'
+from math import gcd, lcm
+
+p, q = 61, 53                    # two secret primes (real keys use primes of 1,536 bits each)
+n = p * q                        # the modulus, public
+lam = lcm(p - 1, q - 1)          # lambda(n), RFC 8017 section 3.1
+e = 17                           # public exponent: must share no factor with lambda(n)
+assert gcd(e, lam) == 1
+d = pow(e, -1, lam)              # private exponent: e * d = 1 (mod lambda(n))
+print("public key  (n, e):", (n, e))
+print("private key (n, d):", (n, d), " lambda(n) =", lam)
+
+m = 65                           # the message, as a number smaller than n
+c = pow(m, e, n)                 # RSAEP: c = m^e mod n
+print("encrypt", m, "->", c)
+print("decrypt", c, "->", pow(c, d, n))       # RSADP: m = c^d mod n
+print("encrypt", m, "again ->", pow(m, e, n), "(same every time)")
+c2, c3 = pow(2, e, n), pow(3, e, n)
+print("c(2) * c(3) mod n =", c2 * c3 % n, " c(6) =", pow(6, e, n))
+
+f = next(k for k in range(2, n) if n % k == 0)   # an attacker factors n by trial division
+d2 = pow(e, -1, lcm(f - 1, n // f - 1))
+print("factored n =", f, "x", n // f, "-> recovered d =", d2)
+PY
+# Run it
+python3 rsa_toy.py
+# Show the size and the public exponent of the 3072-bit lab key from earlier
+openssl pkey -pubin -in partner.pub -noout -text | grep -E 'Public-Key|Exponent'
+```
+
+```text
+public key  (n, e): (3233, 17)
+private key (n, d): (3233, 413)  lambda(n) = 780
+encrypt 65 -> 2790
+decrypt 2790 -> 65
+encrypt 65 again -> 2790 (same every time)
+c(2) * c(3) mod n = 824  c(6) = 824
+factored n = 53 x 61 -> recovered d = 413
+Public-Key: (3072 bit)
+Exponent: 65537 (0x10001)
+```
+
+Every line follows from the formulas. 65 encrypted to 2790 and decrypted back to 65. Three lines show why nobody uses these formulas raw, a scheme called **textbook RSA**:
+
+- **It's deterministic.** The same message under the same key gave 2790 both times, so an attacker who guesses a likely message can encrypt it with the public key and compare. OAEP mixes in random bytes first, which is why the same message encrypts differently every time with OAEP.
+- **It's malleable.** Multiplying the ciphertexts of 2 and 3 gave 824, exactly the ciphertext of 6, without the private key. An attacker can change what a ciphertext decrypts to in a predictable way. RFC 8017's RSAES-OAEP wraps the primitive in an encoding, and the RFC states it is secure against attackers who submit altered ciphertexts, as long as computing e-th roots modulo n stays infeasible.
+- **It falls the moment n is factored.** A four-digit n split at once and gave back d = 413. The real key's modulus is 3072 bits, a number over 900 digits long, which is why the factoring step that took no time here is out of reach for it.
+
+The real key's public exponent is 65537, which `genpkey` used because the command didn't ask for another. It's public by design and many keys share it; all the secrecy is in the primes behind the 3072-bit modulus.
 
 ### Worked example: hybrid encryption
 
@@ -692,6 +841,7 @@ If it differs: reread "Worked example: hybrid encryption" and the paragraph afte
 - Encryption alone is malleable: CBC ciphertext can be edited into a chosen plaintext without the key.
 - Authenticated encryption (AES-GCM, ChaCha20-Poly1305) adds a tag that rejects any change to the ciphertext or associated data.
 - A nonce must never repeat under one key; reuse lets an attacker read messages, and with GCM forge them.
+- Security must rest on the key alone (Kerckhoffs); a one-time pad is perfect only if its key is random, as long as the message and never reused, and textbook RSA (c = m^e mod n) is deterministic and malleable until OAEP wraps it.
 
 ### Key terms
 
@@ -711,6 +861,11 @@ If it differs: reread "Worked example: hybrid encryption" and the paragraph afte
 - **AES-GCM:** AES in Galois/Counter Mode, a widely used authenticated encryption mode.
 - **Nonce:** A non-secret value that must never repeat for messages under the same key.
 - **Keystream:** The pseudo-random bytes a counter-based mode XORs with plaintext; the same key and nonce give the same keystream.
+- **Caesar cipher:** A cipher that moves every letter the same number of places along the alphabet; with only 25 useful shifts, it falls to trying them all.
+- **Frequency analysis:** Breaking a substitution cipher by matching the most common ciphertext letters to the most common letters of the language.
+- **Kerckhoffs's principle:** A cipher must stay secure even when everything about it except the key is known to the enemy.
+- **One-time pad:** A cipher that combines the message with a truly random key as long as the message, used once and kept secret; used that way, the ciphertext reveals nothing.
+- **Textbook RSA:** The bare RSA formulas, c = m^e mod n and m = c^d mod n, used without padding; deterministic and malleable, so never used alone.
 
 ## Check your answers
 
@@ -750,6 +905,13 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - OpenSSL, [OpenSSL 3.5 release notes](https://openssl-library.org/news/openssl-3.5-notes/): ML-KEM support added in 3.5.0 (April 8, 2025).
 - IETF, [RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3](https://www.rfc-editor.org/rfc/rfc8446.html): the TLS 1.3 cipher suites (Appendix B.4).
 - OpenSSL documentation, [openssl-enc](https://docs.openssl.org/3.0/man1/openssl-enc/), [openssl-genpkey](https://docs.openssl.org/3.0/man1/openssl-genpkey/), [openssl-pkeyutl](https://docs.openssl.org/3.0/man1/openssl-pkeyutl/) (OAEP uses SHA-1 unless set) and [openssl-passphrase-options](https://docs.openssl.org/3.0/man1/openssl-passphrase-options/) (`-pass file:` reads the first line).
+- Suetonius, *Life of Julius Caesar*, chapter 56, in J. C. Rolfe's Loeb translation ([LacusCurtius](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Julius*.html), read December 10, 2026): Caesar's letters in cipher, D for A.
+- Fabien Petitcolas, [Kerckhoffs' principles from « La cryptographie militaire »](https://www.petitcolas.net/kerckhoffs/) (read December 10, 2026): Kerckhoffs's article in the *Journal des sciences militaires*, January and February 1883, and an English version of his six rules.
+- Australian Signals Directorate, [Enigma cipher machine](https://www.asd.gov.au/about/history/asd-stories/2022-04-01-enigma-cipher-machine) (read December 10, 2026): rotors and plugboard, daily settings, Polish work in the 1930s, Bletchley Park.
+- Google Patents, [US1310719A, Secret signaling system](https://patents.google.com/patent/US1310719A/en) (read December 10, 2026): Gilbert S. Vernam, assignor to AT&T, filed September 13, 1918, patented July 22, 1919.
+- Wikipedia, [One-time pad](https://en.wikipedia.org/wiki/One-time_pad) (read December 10, 2026): the four conditions, Mauborgne's random key tape, and Shannon's proof (classified 1945 report, published 1949). Shannon's paper, [Communication Theory of Secrecy Systems](https://doi.org/10.1002/j.1538-7305.1949.tb00928.x) (*Bell System Technical Journal*, October 1949), checked for its date and venue only.
+- U.S. Department of Energy OSTI, [The VENONA Intercepts](https://www.osti.gov/opennet/manhattan-project-history/Events/1945-present/venona.htm), and Wikipedia, [Venona project](https://en.wikipedia.org/wiki/Venona_project) (both read December 10, 2026): one-time pads, the Soviet duplicate pages, and the spies exposed.
+- IETF, RFC 8017 sections 3.1, 3.2, 5.1.1, 5.1.2 and 7.1 (read December 10, 2026): λ(n), e × d = 1 (mod λ(n)), RSAEP, RSADP and RSAES-OAEP's security statement.
 
 ---
 

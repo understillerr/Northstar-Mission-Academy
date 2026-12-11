@@ -1,6 +1,6 @@
 # Lesson 10.4: Authorization models
 
-Module 10: Identity and access · about 100 minutes · status: published · facts checked 2026-10-30
+Module 10: Identity and access · about 115 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -17,13 +17,13 @@ This lesson builds on these:
 - Least privilege (giving users and their programs only the access their tasks need) and separation of duties, from [Controls and how defenders think](../01_Security_orientation/01-03_security-controls.md) (Lesson 1.3). This lesson applies least privilege to authorization models; it recaps the definition, it doesn't re-teach it.
 - Authentication versus authorization as separate steps, from [Authentication, authorization and accounting](10-01_aaa.md) (Lesson 10.1). Authorization is the "what may you do" step.
 - Accounting (recording decisions), same lesson. Emergency access depends on it.
-- A Linux terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026.
+- A Linux terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026; the block in "Access control lists and capabilities" was run the same way on December 10, 2026.
 
 ## What you'll be able to do
 
 - Explain role-based access control and build a simple RBAC check.
 - Explain attribute-based access control and show how context changes a decision.
-- Compare RBAC and ABAC and say when each fits.
+- Compare RBAC and ABAC and say when each fits, then compare ACLs with capability lists and apply the Bell-LaPadula and Biba rules.
 - Explain least privilege applied to authorization, and how privilege creep violates it.
 - Explain break-glass emergency access and why it must be rare, logged and alerted.
 
@@ -138,6 +138,79 @@ Read the code with the output. `abac_allows` returns a pair (a tuple) of the dec
 Same user, same role, same permission, three different answers, because the attributes of the request differ. That contextual power is ABAC's strength and its cost: the rules are more expressive but harder to reason about and audit, because a decision now depends on many inputs instead of just a role.
 
 In practice the two combine. RBAC handles the broad "which job function" decision because it's simple and auditable, and ABAC adds contextual guards on the sensitive actions. That split is a common enterprise pattern, not a universal rule: the OWASP Authorization Cheat Sheet recommends ABAC or ReBAC over plain RBAC inside applications, because per-object rules such as "only the owner of this record" would otherwise need a new role for every case, a problem called role explosion. You'll see the context idea again, driven by device and risk, in [Privileged and conditional access](10-07_privileged-access.md) (Lesson 10.7).
+
+### Access control lists and capabilities
+
+Under every model in this section sits the same table. RFC 4949 calls it the access control matrix: one row per subject (a user or a program), one column per object (a file, a report), and in each cell the access that subject has to that object. Real systems never store the whole matrix, because almost every cell is empty. They store it in one of two slices.
+
+- An **access control list (ACL)** is a column: stored with the object, it lists the subjects that may use it and what each may do. Linux owner, group and other permissions ([Users, groups and permissions](../03_Linux_fundamentals/03-02_linux-permissions.md) (Lesson 3.2)) and the NTFS DACL on a Windows file ([Windows permissions](../07_Windows/07-03_windows-permissions.md) (Lesson 7.3)) are ACLs.
+- A **capability list** is a row: stored with the subject, it lists the objects that subject may use. Each entry works like a capability token, which RFC 4949 describes as an unforgeable object that "gives the bearer or holder the right to access a system resource." A bearer token, which a later lesson on tokens and JWTs covers, behaves this way: whoever presents it gets access, and the service checks the token, not a list of who may use the object.
+
+`models.py` stores one small matrix both ways, then runs the two multilevel models described next. It works in this lesson's folder:
+
+**Linux**
+
+```bash
+# Work in the lesson's folder
+mkdir -p ~/m10lab/authorization && cd ~/m10lab/authorization
+# Write models.py: one access matrix stored as ACLs and as capability lists, then Bell-LaPadula and Biba decisions
+cat > models.py <<'PY'
+MATRIX = {("jlee", "q4-report"): "read", ("jlee", "notes"): "read write",
+          ("mchen", "notes"): "read", ("jdoe", "q4-report"): "read write"}
+print("As ACLs (stored with each object):")
+for obj in ("q4-report", "notes"):
+    print(" ", obj, "->", {s: r for (s, o), r in MATRIX.items() if o == obj})
+print("As capability lists (stored with each subject):")
+for subj in ("jlee", "mchen", "jdoe"):
+    print(" ", subj, "->", {o: r for (s, o), r in MATRIX.items() if s == subj})
+
+LEVEL = {"low": 0, "medium": 1, "high": 2}
+def blp(subj, obj, mode):          # confidentiality: no read up, no write down
+    return LEVEL[subj] >= LEVEL[obj] if mode == "read" else LEVEL[obj] >= LEVEL[subj]
+def biba(subj, obj, mode):         # integrity: no read down, no write up
+    return LEVEL[obj] >= LEVEL[subj] if mode == "read" else LEVEL[subj] >= LEVEL[obj]
+print("subject  object  mode   Bell-LaPadula  Biba")
+for s, o, m in [("medium", "high", "read"), ("medium", "low", "read"),
+                ("medium", "low", "write"), ("medium", "high", "write")]:
+    yes = lambda ok: "allow" if ok else "deny"
+    print("%-8s %-7s %-6s %-14s %s" % (s, o, m, yes(blp(s, o, m)), yes(biba(s, o, m))))
+PY
+# Run it
+python3 models.py
+```
+
+```text
+As ACLs (stored with each object):
+  q4-report -> {'jlee': 'read', 'jdoe': 'read write'}
+  notes -> {'jlee': 'read write', 'mchen': 'read'}
+As capability lists (stored with each subject):
+  jlee -> {'q4-report': 'read', 'notes': 'read write'}
+  mchen -> {'notes': 'read'}
+  jdoe -> {'q4-report': 'read write'}
+subject  object  mode   Bell-LaPadula  Biba
+medium   high    read   deny           allow
+medium   low     read   allow          deny
+medium   low     write  deny           allow
+medium   high    write  allow          deny
+```
+
+The first two groups print the same four grants, sliced differently, and each slice answers a different question easily. "Who can read q4-report?" is one lookup in its ACL; with capability lists you'd have to search every subject. "What can jlee reach?" is one lookup in jlee's capability list; with ACLs you'd have to search every object. That's why the choice matters for security work: an access review of a sensitive file wants ACLs, while revoking everything a departing user holds wants capabilities. Capabilities have one more catch. Because holding one is enough, a capability that's copied or stolen works for the thief, and taking one back means finding every copy, which is one reason access tokens are kept short-lived.
+
+### Multilevel models: Bell-LaPadula and Biba
+
+RBAC and ABAC let administrators grant whatever they like. Multilevel systems, built to hold information at several classification levels on one machine, need something stricter: rules that hold whatever any user or program wants, the mandatory access control you met in [Hardening Linux](../03_Linux_fundamentals/03-06_linux-hardening.md) (Lesson 3.6). Every subject gets a level (a clearance) and every object gets a level (a classification), and two classic models decide what may flow between levels.
+
+The **Bell-LaPadula model**, devised by David Bell and Leonard LaPadula at MITRE in 1973, protects confidentiality. RFC 4949 states its two main rules:
+
+- **Simple security property, "no read up":** a subject may read an object only if the subject's clearance is at or above the object's classification.
+- **Star property, "no write down":** a subject may write to an object only if the object's classification is at or above the subject's clearance. This stops a secret-cleared user, or malware running as that user, from copying secret data into a public file.
+
+The **Biba model** protects integrity instead, and RFC 4949 calls its rules the duals of Bell-LaPadula's. Levels now mean trustworthiness, and both directions flip:
+
+- **No read down:** a subject doesn't read objects of lower integrity, so untrusted data can't contaminate trusted work.
+- **No write up:** a subject can't change objects of higher integrity, so a low-trust process can't alter trusted data.
+
+The last four lines of the output put a medium-level subject against a high and a low object. Every decision Bell-LaPadula allows, Biba denies, and the other way round. That's the price of the models: a system that enforced both strictly on one set of levels would allow only same-level access. Real systems pick the property they care about most, or keep separate labels for secrecy and for integrity. You've used one without knowing it: Windows' Mandatory Integrity Control gives every process and object an integrity level (low, medium, high or system), and by default creates every object with a no-write-up rule, so a low-integrity process can't write to a medium-integrity file even when the file's DACL would allow it. That's Biba's no-write-up rule, checked before the ACL.
 
 ### Check your understanding
 
@@ -524,6 +597,7 @@ If it differs: if you can't say what's wrong, reread the paragraph after the bre
 - Least privilege gives each account only the access its task needs, so a compromised account exposes only its small slice.
 - Break-glass access is a deliberate, rare, loudly logged exception to least privilege for genuine emergencies: sealed emergency accounts, or time-boxed elevation.
 - Routine "just in case" elevated access is privilege creep, not break-glass; every use of emergency access must be visible and reviewed.
+- ACLs store access with the object, capability lists with the subject; Bell-LaPadula keeps secrets from flowing down (no read up, no write down) and Biba keeps untrusted data from flowing up (no read down, no write up).
 
 ### Key terms
 
@@ -533,6 +607,10 @@ If it differs: if you can't say what's wrong, reread the paragraph after the bre
 - **Attribute-based access control (ABAC):** Deciding access from attributes of the user, resource, action and context, evaluated by a rule.
 - **Privilege creep:** The gradual accumulation of access as people change roles, with nothing removed.
 - **Break-glass access:** A deliberate, rare and logged emergency path around normal access controls, through sealed emergency accounts or time-boxed elevation.
+- **Access control list (ACL):** A list stored with an object naming the subjects that may access it and the access each has.
+- **Capability list:** A list stored with a subject naming the objects it may access and how; each entry works like a token that grants access to whoever holds it.
+- **Bell-LaPadula model:** A multilevel confidentiality model: no read up (simple security property) and no write down (star property).
+- **Biba model:** A multilevel integrity model, the dual of Bell-LaPadula: no read down and no write up.
 
 ## Check your answers
 
@@ -566,6 +644,9 @@ Sources and facts checked as of November 13, 2026. Versions, defaults, dates and
 - Pang et al., [Zanzibar: Google's Consistent, Global Authorization System](https://www.usenix.org/conference/atc19/presentation/pang) (USENIX ATC 2019): the best-known relationship-based authorization system.
 - US Senate Commerce Committee, [A "Kill Chain" Analysis of the 2013 Target Data Breach](https://www.commerce.senate.gov/services/files/24d3c229-4f2f-405d-b8db-a3a67f183883) (March 26, 2014): Fazio Mechanical's credentials stolen through phishing emails with malware, likely access to the Ariba external billing system, a former vendor manager's statement that Target rarely required two-factor authentication from low-level contractors, about 40 million cards and 70 million records, and the finding that Target appears to have failed to isolate its most sensitive network assets.
 - Microsoft, [Manage emergency access admin accounts in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access): two or more cloud-only accounts, permanent Global Administrator assignment, exclusion from conditional access policies that block sign-in, phishing-resistant authentication, alerts on every use and testing at least every 90 days.
+- IETF, [RFC 4949: Internet Security Glossary, Version 2](https://www.rfc-editor.org/rfc/rfc4949.html) (August 2007, read December 10, 2026): "access control matrix", "access control list", "capability list", "capability token", "Bell-LaPadula model", "simple security property", "confinement property" (*-property), "Biba model" and "source integrity".
+- NIST Computer Security Resource Center Glossary, [access control list](https://csrc.nist.gov/glossary/term/access_control_list) and [capability list](https://csrc.nist.gov/glossary/term/capability_list) (read December 10, 2026).
+- Microsoft Learn, [Mandatory Integrity Control](https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control) (read December 10, 2026): integrity levels low, medium, high and system, checked before the DACL, and the default SYSTEM_MANDATORY_LABEL_NO_WRITE_UP.
 
 ---
 

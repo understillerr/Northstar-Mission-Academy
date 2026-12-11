@@ -49,6 +49,54 @@
         ],
         "answer": 0,
         "explanation": "One role change applies to everyone who holds it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where is an access control list stored?",
+        "options": [
+          "With each subject, listing the objects it may use",
+          "With each object, listing who may use it and how",
+          "In a central matrix with every cell filled in",
+          "Inside each user's password hash"
+        ],
+        "answer": 1,
+        "explanation": "An ACL is a column of the access matrix; a capability list is a row."
+      },
+      {
+        "type": "choice",
+        "prompt": "You must remove everything a departing user can reach. Which storage makes that a single lookup?",
+        "options": [
+          "Access control lists",
+          "Capability lists",
+          "Role hierarchies",
+          "Break-glass accounts"
+        ],
+        "answer": 1,
+        "explanation": "A capability list holds all of one subject's access in one place."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which pair of rules is Bell-LaPadula?",
+        "options": [
+          "No read up, no write down",
+          "No read down, no write up",
+          "No read up, no write up",
+          "No read down, no write down"
+        ],
+        "answer": 0,
+        "explanation": "Bell-LaPadula protects confidentiality; Biba (no read down, no write up) protects integrity."
+      },
+      {
+        "type": "choice",
+        "prompt": "A secret-cleared user's program tries to copy secret data into a public file. Which Bell-LaPadula rule stops it?",
+        "options": [
+          "The simple security property",
+          "The star property",
+          "The tranquility property",
+          "Biba's no-read-down rule"
+        ],
+        "answer": 1,
+        "explanation": "The star property: no write down."
       }
     ],
     "Least privilege and emergency access": [

@@ -7,8 +7,8 @@ concepts:
   - Confidentiality, integrity and availability
   - Threats, vulnerabilities and exploits
   - Risk and uncertainty
-minutes: 80
-status: published
+minutes: 90
+status: reviewed
 verified: 2026-10-29
 ---
 
@@ -34,6 +34,7 @@ This is the first lesson of Module 1, and it assumes nothing. If you have never 
 - Tell apart a threat, a vulnerability and an exploit in a real incident.
 - Describe risk in terms of likelihood and impact, and rank a small set of risks.
 - Say what you don't know when you estimate a risk, instead of hiding it.
+- Name the three properties the Parkerian hexad adds to the triad, and spot an incident the triad alone would blur.
 
 ## Confidentiality, integrity and availability
 
@@ -86,6 +87,18 @@ Examples of availability failures:
 Strengthening one property can weaken another. Locking a file behind three layers of approval improves confidentiality but hurts availability for the people who legitimately need it. Keeping five copies of a database improves availability but gives you five places where confidentiality can fail.
 
 There is no setting where all three are at maximum. Good security work means deciding, for each system, which property matters most and how much of the others you can trade away. A public weather website cares mostly about availability and integrity; nobody minds who reads the forecast. A patient-records system needs strong confidentiality and integrity, and still can't be unavailable during an emergency.
+
+### Beyond the triad: the Parkerian hexad
+
+The three properties aren't the only way to divide up security. In 1991, Donn Parker of SRI International called the three properties "a dangerously oversimplified definition" of information security, because many kinds of loss fit none of them. His answer, set out in full in his 1998 book *Fighting Computer Crime*, is now called the **Parkerian hexad**: six properties of information, the three you know plus three more.
+
+- **Authenticity** asks whether the information is genuine, and whether it really came from where it claims. A forged invoice can be perfectly intact and readable and still be a lie about its source.
+- **Possession or control** asks whether you still hold the information, even if nobody has read it yet. If a thief takes a sealed envelope holding a bank card and its PIN, nothing has been seen so far, so confidentiality hasn't failed. You've still lost control of it, and the thief can open it whenever they like.
+- **Utility** asks whether the information is still useful. Data encrypted on a disk whose key has been lost is private, intact, authentic and still on the disk, so it's even available in the narrow sense. It's useless all the same.
+
+The three additions make you ask questions the triad lets you skip. A stolen backup tape that is encrypted is a possession loss: you plan as if the attacker will keep trying, and you can't prove they won't succeed. A ransomware gang that encrypts your files has damaged utility as well as availability. A message spoofed from your CEO's address is first of all an authenticity failure.
+
+The triad still covers most of this if you read it generously. US federal law, which defines information security for government systems in 44 U.S.C. 3552, folds authenticity into integrity: integrity "includes ensuring information nonrepudiation and authenticity." NIST's glossary uses the same idea when it defines authenticity as "the property of being genuine and being able to be verified and trusted." So the hexad isn't a rival standard. This course keeps the triad as its vocabulary and uses the hexad as a checklist for the cases the triad blurs. When you classify an incident with the triad, ask the three extra questions as well: was anything forged, was anything taken even though it wasn't read, and is what's left still usable?
 
 ### Worked example: Northstar's three bad mornings
 
@@ -284,6 +297,7 @@ If your new ranking differs from the answer key, check that you changed only the
 - Threats include accidents, failures and insiders, not only attackers.
 - **Risk** combines **likelihood** and **impact**, and it needs a threat, a vulnerability and something of value together.
 - Ranking risks tells you what to fix first. Every estimate is uncertain, so show your reasoning and use ranges.
+- The Parkerian hexad adds authenticity, possession or control, and utility to the triad: ask whether anything was forged, taken unread, or left unusable.
 
 ### Key terms
 
@@ -297,6 +311,9 @@ If your new ranking differs from the answer key, check that you changed only the
 - **Risk:** A measure of how much a possible event threatens an organization, based on its likelihood and impact.
 - **Likelihood:** How probable it is that a harmful event happens.
 - **Impact:** How much harm an event would cause if it happened.
+- **Parkerian hexad:** Donn Parker's six properties of information: confidentiality, possession or control, integrity, authenticity, availability and utility.
+- **Possession or control:** Still holding information and controlling its use, even when nobody has read it yet.
+- **Utility:** Information still being useful, for example not encrypted under a lost key or converted into an unusable form.
 
 ## Check your answers
 
@@ -348,3 +365,6 @@ Sources and facts checked as of November 17, 2026. Versions, defaults, dates and
 - U.S. Federal Trade Commission, [Equifax Data Breach Settlement](https://www.ftc.gov/enforcement/refunds/equifax-data-breach-settlement) (read November 12, 2026): the 147 million figure.
 - U.S. Department of Justice, [press release on the DarkSide ransom seizure](https://www.justice.gov/archives/opa/pr/department-justice-seizes-23-million-cryptocurrency-paid-ransomware-extortionists-darkside) (June 7, 2021): the 75-bitcoin ransom and the 63.7 bitcoins, about $2.3 million, recovered.
 - Further reading: [NIST SP 800-30 Rev. 1, Guide for Conducting Risk Assessments](https://doi.org/10.6028/NIST.SP.800-30r1), sections 2.3 and 3.
+- Donn B. Parker, [A New Framework for Information Security to Avoid Information Anarchy](https://doi.org/10.1007/978-0-387-34873-5_13), in *Information Security, the Next Decade* (IFIP, 1995), abstract read December 10, 2026: the 1991 paper calling confidentiality, integrity and availability "a dangerously oversimplified definition" of information security.
+- Wikipedia, [Parkerian Hexad](https://en.wikipedia.org/wiki/Parkerian_Hexad) (read December 10, 2026): the six properties, Parker's 1998 book *Fighting Computer Crime* (p. 15), and the sealed-envelope and lost-key examples. A secondary source: the original chapter was not readable as text in this check.
+- NIST Computer Security Resource Center Glossary, [authenticity](https://csrc.nist.gov/glossary/term/authenticity) (read December 10, 2026), and 44 U.S.C. 3552(b)(3) ([Legal Information Institute](https://www.law.cornell.edu/uscode/text/44/3552), read December 10, 2026): integrity "includes ensuring information nonrepudiation and authenticity."

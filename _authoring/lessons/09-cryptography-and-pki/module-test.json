@@ -288,6 +288,58 @@
       "answer": 0,
       "explanation": "S/MIME trusts X.509 certificates from a CA; OpenPGP trusts keys whose fingerprints you or people you trust have checked.",
       "lesson": "key-management"
+    },
+    {
+      "type": "choice",
+      "prompt": "An attacker learns the public key (n, e) of a toy RSA key and factors n. What can they do next?",
+      "options": [
+        "Nothing, because e is still needed to decrypt",
+        "Compute d and decrypt anything sent to the key",
+        "Only read messages encrypted after the factoring",
+        "Only forge new keys, not decrypt existing messages"
+      ],
+      "answer": 1,
+      "explanation": "Knowing p and q gives lambda(n), and with it d.",
+      "lesson": "encryption"
+    },
+    {
+      "type": "choice",
+      "prompt": "Diffie-Hellman over p = 23 with g = 4 is broken at once by trying every private value. What protects real exchanges?",
+      "options": [
+        "Keeping g and p secret from the eavesdropper",
+        "Groups so large the discrete logarithm is infeasible",
+        "Sending the private values over a separate channel",
+        "Choosing private values that are always even"
+      ],
+      "answer": 1,
+      "explanation": "The discrete logarithm problem is only hard in large, well-chosen groups.",
+      "lesson": "signatures"
+    },
+    {
+      "type": "choice",
+      "prompt": "A server sets OpenSSL s_server -verify (lower case) instead of -Verify. A client with no certificate connects. What happens?",
+      "options": [
+        "The handshake fails with certificate_required",
+        "The client continues without being authenticated",
+        "The server asks the user for a password instead",
+        "The client is sent a new certificate to install"
+      ],
+      "answer": 1,
+      "explanation": "-verify only requests a certificate; -Verify requires one.",
+      "lesson": "tls"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which protection addresses data while a program is processing it in memory?",
+      "options": [
+        "Full-disk encryption",
+        "TLS between the servers",
+        "Confidential computing",
+        "Cryptographic agility"
+      ],
+      "answer": 2,
+      "explanation": "Disk encryption and TLS cover rest and transit; a TEE protects data in use.",
+      "lesson": "data-encryption"
     }
   ]
 }

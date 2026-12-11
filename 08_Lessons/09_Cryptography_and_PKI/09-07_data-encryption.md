@@ -1,6 +1,6 @@
 # Lesson 9.7: Encryption at rest and in transit
 
-Module 9: Cryptography and PKI · about 90 minutes · status: published · facts checked 2026-10-30
+Module 9: Cryptography and PKI · about 95 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -30,7 +30,7 @@ If you can't install software, read the commands and use the captured outputs in
 
 ## What you'll be able to do
 
-- Explain the difference between encryption at rest and in transit, and why most data needs both.
+- Explain the difference between encryption at rest and in transit and why most data needs both, and what confidential computing adds for data in use.
 - Explain what full-disk encryption protects against and what it doesn't.
 - Read BitLocker's status on a Windows volume and explain the roles of the TPM and the recovery key.
 - Create a LUKS-encrypted container on Linux, add a second key, and confirm the wrong passphrase is refused.
@@ -51,6 +51,16 @@ Northstar's Q4 report is written on a laptop, synced to a file server, backed up
 They defend different moments, and a classic mistake is to assume one covers the other. An HTTPS upload (in transit) to a server that stores the file in plaintext (not at rest) is exposed the moment someone steals the server's disk. A fully encrypted laptop (at rest) that uploads over plain HTTP (not in transit) leaks on the wire. Map where your data rests and where it moves, and cover every leg.
 
 One more limit worth stating plainly: full-disk encryption protects data at rest, meaning when the system is off or the disk is removed. It does nothing once the system is running and unlocked. A laptop that's powered on and logged in has already decrypted the disk; malware or a logged-in thief reads files normally. FDE is protection against physical loss, not against a live compromise.
+
+### The third state: data in use
+
+Rest and transit leave a gap. To do anything with the Q4 report, a program has to decrypt it into memory: the spreadsheet that calculates the totals, the database that answers a query, the analytics job running on a cloud server. While it's being processed, data is in its third state, data in use, and there it's plaintext in RAM. Anyone who controls the machine underneath can read it: malware with enough privilege, a memory dump, or, on someone else's hardware, a cloud provider's administrator or a compromised hypervisor. Disk encryption and TLS do nothing here, and the Confidential Computing Consortium, an open community under the Linux Foundation, describes data in use as exactly the gap "that storage and network encryption leave exposed."
+
+**Confidential computing** is the hardware answer. NIST defines it as hardware-enabled features that isolate and process encrypted data in memory, so the data is at less risk from other workloads and from the underlying system and platform. The protected area is a **trusted execution environment (TEE)**, in NIST's words "an area or enclave protected by a system processor." Intel's Trust Domain Extensions (TDX) is one example: it runs a whole virtual machine as a hardware-isolated "trust domain," encrypts its memory, and, in Intel's description, keeps data in memory "opaque to cloud service providers (CSP) or operators" and to other applications on the same machine.
+
+Isolation alone isn't enough, because the owner of the workload can't see inside the provider's server to check that a TEE is really there. That's the job of remote attestation, the same idea you met for boot measurements in Lesson 2.6: the hardware produces evidence of what is running, and the owner checks it before sending secrets in. Intel describes TDX attestation as confirming "that hardware and software configurations and policies are as expected." Only after that check does it make sense to hand the workload the key that decrypts the data.
+
+So the full map of a data path now has three questions at every stop: is it protected at rest, in transit, and in use? For most of Northstar's systems the honest answer to the third is "no, we trust the machine," and that's often acceptable for hardware you own. It becomes a real decision when sensitive data is processed on hardware someone else runs. Lesson 25.2 returns to data in use from the other side, data loss prevention, where tools watch what people and programs do with data once it's readable.
 
 ### Cryptographic agility
 
@@ -409,6 +419,7 @@ If it differs: your own machine may show other values, such as `ProtectionStatus
 - LUKS is Linux disk encryption: data is encrypted under a volume key, which is stored in key slots, each encrypted under a passphrase.
 - LUKS key slots let you add, remove or change passphrases without re-encrypting the data, and destroying the header destroys access to the data.
 - "Encrypted" is not "protected": audit for protection state, and build for cryptographic agility so algorithms can change; the post-quantum move targets public-key algorithms, not the AES that encrypts the disk.
+- Data in use is plaintext in memory; confidential computing runs it inside a hardware TEE, and attestation lets the owner check the TEE before sending keys in.
 
 ### Key terms
 
@@ -420,6 +431,8 @@ If it differs: your own machine may show other values, such as `ProtectionStatus
 - **LUKS (Linux Unified Key Setup):** The standard Linux disk-encryption format, managed with `cryptsetup`.
 - **Volume key:** The single random key a LUKS volume's data is encrypted under, stored encrypted in the header's key slots; older documents call it the master key.
 - **Key slot:** A place in the LUKS header holding the volume key encrypted under one passphrase; LUKS2 allows up to 32.
+- **Confidential computing:** Hardware features that isolate data and code in memory while they are processed, protecting data in use from the platform underneath.
+- **Trusted execution environment (TEE):** An area or enclave protected by the processor, in which confidential computing runs.
 
 ## Check your answers
 
@@ -460,6 +473,9 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - RFC Editor, [RFC 8461: SMTP MTA Strict Transport Security (MTA-STS)](https://www.rfc-editor.org/rfc/rfc8461): why opportunistic STARTTLS between mail servers can be stripped, and how MTA-STS and DANE enforce TLS.
 - NIST, [Definitions of the SI units: The binary prefixes](https://physics.nist.gov/cuu/Units/binary.html): MiB versus MB.
 - NIST, [Post-Quantum Cryptography](https://csrc.nist.gov/projects/post-quantum-cryptography): FIPS 203, 204 and 205 (August 2024), the transition plan, and why cryptographic agility matters for stored data.
+- Confidential Computing Consortium, [home page](https://confidentialcomputing.io/) (read December 10, 2026): confidential computing protects data in use, the gap "that storage and network encryption leave exposed."
+- NIST Computer Security Resource Center Glossary, [confidential computing](https://csrc.nist.gov/glossary/term/confidential_computing) and [trusted execution environment](https://csrc.nist.gov/glossary/term/trusted_execution_environment) (both from NIST IR 8320, read December 10, 2026).
+- Intel, [Intel Trust Domain Extensions (Intel TDX)](https://www.intel.com/content/www/us/en/developer/tools/trust-domain-extensions/overview.html) (read December 10, 2026): hardware-isolated trust domains, multi-key total memory encryption, data in memory opaque to providers and operators, and remote attestation.
 
 ---
 

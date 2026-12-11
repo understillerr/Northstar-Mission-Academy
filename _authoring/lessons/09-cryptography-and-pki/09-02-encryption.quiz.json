@@ -49,6 +49,75 @@
         ],
         "answer": 1,
         "explanation": "The data is encrypted with a fresh random session key; only the recipient's private key can unwrap it."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does Kerckhoffs's principle require of a cipher?",
+        "options": [
+          "It must stay secure even if the enemy knows everything but the key",
+          "Its design must be kept secret from everyone who does not use it",
+          "Its key must be long enough to be written down on paper",
+          "It must be changed for a new design every time it is used"
+        ],
+        "answer": 0,
+        "explanation": "Security must rest on the key alone; the method may be known."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does a keyword substitution cipher fall even though there are far too many keys to try?",
+        "options": [
+          "Every keyword has to be a real word found in a dictionary",
+          "The same plaintext letter always becomes the same cipher letter",
+          "The cipher alphabet starts with the plain alphabet unchanged",
+          "Its shift is limited to 25 possible values, like Caesar's"
+        ],
+        "answer": 1,
+        "explanation": "Letter frequencies survive, so frequency analysis matches common letters without trying keys."
+      },
+      {
+        "type": "choice",
+        "prompt": "A one-time pad is used with a random key as long as the message. Which mistake breaks it, as in Venona?",
+        "options": [
+          "Sending the ciphertext over an open telegraph line",
+          "Using a key made only of letters instead of bytes",
+          "Using the same pad page for more than one message",
+          "Letting the enemy know a one-time pad is being used"
+        ],
+        "answer": 2,
+        "explanation": "Reuse in whole or in part breaks it; the method itself may be known."
+      },
+      {
+        "type": "choice",
+        "prompt": "With p = 61, q = 53 and e = 17, rsa_toy.py printed d = 413. What does d satisfy?",
+        "options": [
+          "d is the remainder of n divided by e",
+          "e times d leaves 1 when divided by lambda(n)",
+          "d is the product of p - 1 and q - 1",
+          "d equals the ciphertext of the number 1"
+        ],
+        "answer": 1,
+        "explanation": "RFC 8017: e * d = 1 (mod lambda(n)), lambda(n) = lcm(p - 1, q - 1) = 780."
+      },
+      {
+        "type": "choice",
+        "prompt": "In the run, multiplying the ciphertexts of 2 and 3 gave the ciphertext of 6. What property of textbook RSA does this show?",
+        "options": [
+          "It is malleable",
+          "It is forward secret",
+          "It is randomized",
+          "It is authenticated"
+        ],
+        "answer": 0,
+        "explanation": "An attacker can change what a ciphertext decrypts to without the private key; OAEP is designed against that."
+      },
+      {
+        "type": "fill",
+        "prompt": "Textbook RSA encrypts a message m to c = m^e mod n. Which padding scheme, recommended by RFC 8017, adds randomness first? (one word)",
+        "accepted": [
+          "OAEP",
+          "RSAES-OAEP"
+        ],
+        "explanation": "Optimal Asymmetric Encryption Padding."
       }
     ],
     "Authenticated encryption and nonces": [

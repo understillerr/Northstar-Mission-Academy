@@ -46,6 +46,42 @@
           "CIA"
         ],
         "explanation": "Security professionals call the three properties the CIA triad (nothing to do with the intelligence agency)."
+      },
+      {
+        "type": "choice",
+        "prompt": "A thief steals a sealed envelope holding a bank card and its PIN but hasn't opened it yet. Which Parkerian hexad property has already failed?",
+        "options": [
+          "Confidentiality, because the PIN is now known to the thief",
+          "Possession or control, because the owner no longer holds it",
+          "Availability, because the bank can no longer process the card",
+          "Utility, because the card and the PIN have stopped working"
+        ],
+        "answer": 1,
+        "explanation": "Nothing has been read yet, so confidentiality holds; what is lost is control of the information."
+      },
+      {
+        "type": "choice",
+        "prompt": "Northstar encrypted its archive and then lost the only copy of the key. The files are intact and still on the disk. Which hexad property failed?",
+        "options": [
+          "Utility",
+          "Authenticity",
+          "Confidentiality",
+          "Integrity"
+        ],
+        "answer": 0,
+        "explanation": "The data is private, intact, genuine and present, but no longer useful: a utility failure."
+      },
+      {
+        "type": "choice",
+        "prompt": "Where does US federal law (44 U.S.C. 3552) put authenticity?",
+        "options": [
+          "Inside confidentiality, as part of authorized access",
+          "Inside integrity, with nonrepudiation",
+          "Inside availability, as reliable access",
+          "Nowhere: the statute leaves it out entirely"
+        ],
+        "answer": 1,
+        "explanation": "Integrity \"includes ensuring information nonrepudiation and authenticity.\""
       }
     ],
     "Threats, vulnerabilities and exploits": [

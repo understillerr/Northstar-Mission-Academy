@@ -309,6 +309,45 @@
       "answer": 3,
       "explanation": "It catches a leaver the lifecycle missed.",
       "lesson": "identity-lifecycle"
+    },
+    {
+      "type": "choice",
+      "prompt": "A credit file is opened under a name that belongs to no real person. Which identity-proofing threat is this?",
+      "options": [
+        "Evidence falsification",
+        "Identity theft",
+        "Synthetic identity fraud",
+        "Masquerade"
+      ],
+      "answer": 2,
+      "explanation": "NIST SP 800-63A-4: evidence for an identity not associated with a real person.",
+      "lesson": "aaa"
+    },
+    {
+      "type": "choice",
+      "prompt": "A fingerprint system raises its threshold. What happens to its error rates?",
+      "options": [
+        "Both rates fall together",
+        "False matches fall and false non-matches rise",
+        "False matches rise and false non-matches fall",
+        "Neither rate changes, only the speed"
+      ],
+      "answer": 1,
+      "explanation": "The threshold trades one error for the other.",
+      "lesson": "authentication"
+    },
+    {
+      "type": "choice",
+      "prompt": "Under the Biba model, a medium-integrity process wants to write to a high-integrity file. What is the decision?",
+      "options": [
+        "Allow, because writing up is always safe",
+        "Deny, because Biba forbids writing up",
+        "Allow, if the file's ACL also allows it",
+        "Deny, because Biba forbids all writes"
+      ],
+      "answer": 1,
+      "explanation": "Biba: no write up, no read down.",
+      "lesson": "authorization"
     }
   ]
 }

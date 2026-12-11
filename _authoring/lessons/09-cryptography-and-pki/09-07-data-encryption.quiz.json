@@ -49,6 +49,40 @@
         ],
         "answer": 2,
         "explanation": "Migrating means re-encrypting stored data and supporting both old and new during the change."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can't full-disk encryption and TLS protect data while a program is calculating with it?",
+        "options": [
+          "The data is decrypted into memory to be processed",
+          "Disk encryption keys expire while programs run",
+          "TLS encrypts only the headers of each packet",
+          "Programs read data straight from the network card"
+        ],
+        "answer": 0,
+        "explanation": "Data in use is plaintext in RAM, readable by whoever controls the machine."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does remote attestation add to a trusted execution environment?",
+        "options": [
+          "Faster encryption of memory pages by the CPU",
+          "Evidence the owner can check before sending secrets in",
+          "A second copy of the data in case the TEE fails",
+          "A way to read the TEE's memory from the host"
+        ],
+        "answer": 1,
+        "explanation": "It confirms the hardware and software are as expected before keys are released."
+      },
+      {
+        "type": "fill",
+        "prompt": "NIST defines an \"area or enclave protected by a system processor\". What is it called? (abbreviation or full name)",
+        "accepted": [
+          "TEE",
+          "trusted execution environment",
+          "a trusted execution environment"
+        ],
+        "explanation": "NIST IR 8320."
       }
     ],
     "BitLocker and keys": [

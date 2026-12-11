@@ -99,6 +99,39 @@
         ],
         "answer": 3,
         "explanation": "Add the correct CA to the trust store or use the correct hostname instead."
+      },
+      {
+        "type": "choice",
+        "prompt": "In TLS 1.3 mutual authentication, which message from the client proves it holds its certificate's private key?",
+        "options": [
+          "ClientHello",
+          "CertificateVerify",
+          "EncryptedExtensions",
+          "CertificateRequest"
+        ],
+        "answer": 1,
+        "explanation": "The client signs the handshake with its private key in CertificateVerify."
+      },
+      {
+        "type": "choice",
+        "prompt": "A server requests a client certificate and the client sends an empty Certificate message. What does RFC 8446 let the server do?",
+        "options": [
+          "It must always abort the handshake at once",
+          "Continue unauthenticated or abort, at its choice",
+          "It must fall back to TLS 1.2 client authentication",
+          "It must ask the client again until one arrives"
+        ],
+        "answer": 1,
+        "explanation": "The server MAY continue without client authentication or abort with certificate_required."
+      },
+      {
+        "type": "fill",
+        "prompt": "Mutual TLS is often written as a four-letter abbreviation. What is it?",
+        "accepted": [
+          "mTLS",
+          "m-TLS"
+        ],
+        "explanation": "Mutual TLS: both ends present and prove certificates."
       }
     ]
   },
