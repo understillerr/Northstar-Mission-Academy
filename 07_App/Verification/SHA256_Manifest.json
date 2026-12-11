@@ -13,9 +13,9 @@
   "04_Lab_Toolkit/README.md": "e106df0698b29ffeb4aad1b210ea5db145a7669abe2e257e56172fdc8bc92f65",
   "05_Reference_Library/03_Curated_Sources.md": "e5cc6cdb6a9fec0f98693301ca65c7eae46e8a604d7c86b0135d39e04fc3b17a",
   "05_Reference_Library/06_Downloads_and_Templates.md": "bb4a5d3f7f23c0884072b7dcfe8b7c33f06334824736fcc69f337fd1bea93198",
-  "07_App/academy-data.js": "0f14c6b5f5b03107658513504fc913069bc7cce9b31d8ec7090c144675812eb4",
+  "07_App/academy-data.js": "16987b446a20217bb7997882722e14453d411f3a7533df728b73caa4395f7d3f",
   "07_App/assets/northstar.ico": "beb843fdf84a68e00f0cf6cb4d85c53d2ad976b0c5457ecdcf45a75673583a42",
-  "07_App/Verification/Content_Source_Hashes.json": "d20e9d798570395aaab8357230fb6eadf23aba8ebd93427f0a17dd09cbed8af4",
+  "07_App/Verification/Content_Source_Hashes.json": "087499c1ef1128a96373612cf22799505904d1a21059e8ad692a4a2a41ba1458",
   "05_Reference_Library/Lab_Setup/00_Shared_Setup.md": "8d9fa4576a88b45ae2f1f2d0c043666bf782aa973be1bbe7b5eb74d64836e1d0",
   "05_Reference_Library/Lab_Setup/01_vmware.md": "fe6c975a7026c02ad83a8e9e73bab6fa310ac1d382090ede40b6aedfad6ad5d5",
   "05_Reference_Library/Lab_Setup/02_virtualbox.md": "291a2ef8f06f81c6393eed83ac85f9364c74febd35d627d64b586f3f2578f1f6",
@@ -662,5 +662,6 @@
   "08_Lessons/22_Authorized_security_testing/22-21_red-team-operations.md": "5cb8f3b44176941d11549a03964afafd50daaed7fc291c5e8fcfa856e64f45d5",
   "08_Lessons/C_Attack_and_defense_pairs/C-14_group-policy-rights-and-managed-passwords.md": "d7829916fc2f952af6e58ece21ba47908a2aa5718b99af1d8f50ec09f2829837",
   "08_Lessons/C_Attack_and_defense_pairs/C-15_delegation-settings-and-the-tickets-they-leave.md": "48bb0ede5645cf6685fe1e96d723ad9eeaa33e58f5f78ae755edee02c2f9d3b4",
-  "08_Lessons/C_Attack_and_defense_pairs/C-16_dsrm-and-lsa-packages-on-a-domain-controller.md": "58dae5484546700689731322dab64014d3dc5213df8e721b6a194c1f0c57ec91"
+  "08_Lessons/C_Attack_and_defense_pairs/C-16_dsrm-and-lsa-packages-on-a-domain-controller.md": "58dae5484546700689731322dab64014d3dc5213df8e721b6a194c1f0c57ec91",
+  "05_Reference_Library/07_Blue_Team_Field_Reference.md": "4e6f95a64ca276c9095ede982c70809704b4581bbfb9c9250691077a9a0f6d58"
 }
