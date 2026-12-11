@@ -756,4 +756,4 @@ Previous: [Group Policy rights and managed passwords](C-14_group-policy-rights-a
 
 [Elective C overview](00_Module_overview.md)
 
-Next: [Mission C](99_Mission.md)
+Next: [DSRM and LSA packages on a domain controller](C-16_dsrm-and-lsa-packages-on-a-domain-controller.md) (Lesson C.16)

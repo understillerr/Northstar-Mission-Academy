@@ -1,0 +1,170 @@
+{
+ "lesson": "dsrm-and-lsa-packages-on-a-domain-controller",
+ "sections": {
+  "Who can log on to a domain controller as its DSRM administrator": [
+   {
+    "type": "choice",
+    "prompt": "What does DsrmAdminLogonBehavior set to 2 allow?",
+    "options": [
+     "The DSRM administrator to log on only while AD DS is stopped",
+     "The DSRM administrator to log on at any time, started normally",
+     "Domain administrators to restart the server into DSRM remotely",
+     "Only domain accounts to log on, which is the default behavior"
+    ],
+    "answer": 1,
+    "explanation": "Microsoft says 2 is not recommended because the DSRM password is not checked against any password policy."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which account is the DSRM administrator on a domain controller?",
+    "options": [
+     "The domain's built-in Administrator account in Domain Admins",
+     "The krbtgt account that signs every ticket in the domain",
+     "The local Administrator, with the password set at promotion",
+     "The computer account of the domain controller itself"
+    ],
+    "answer": 2,
+    "explanation": "You log on in DSRM with the local Administrator account and the DSRM password set when AD DS was installed."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why did the lab add a \"Set Value\" audit entry to the Lsa key?",
+    "options": [
+     "Event 4657 is written only for keys with such an entry",
+     "Audit Registry cannot be turned on until one exists",
+     "The entry stops anyone else from changing its values",
+     "The sweep reads values only from keys that are audited"
+    ],
+    "answer": 0,
+    "explanation": "The subcategory turns registry auditing on; the key's SACL says what to record."
+   },
+   {
+    "type": "choice",
+    "prompt": "In the 4657 event, why did Security Packages read \"\"*nslabpkg?",
+    "options": [
+     "The planted name was saved with quotes and a wildcard",
+     "4657 shows a multi-string with * between its entries",
+     "The sweep replaced the empty entry with a wildcard",
+     "Windows marks a package with no DLL using a star"
+    ],
+    "answer": 1,
+    "explanation": "The event's own text says new lines in a REG_MULTI_SZ are replaced with *."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which Security event ID records an attempt to set the DSRM administrator's password?",
+    "accepted": [
+     "4794",
+     "event 4794"
+    ],
+    "explanation": "Microsoft says to always monitor it and alert when it occurs."
+   },
+   {
+    "type": "fill",
+    "prompt": "What is the default value of DsrmAdminLogonBehavior (also what applies when it is not set)?",
+    "accepted": [
+     "0",
+     "zero"
+    ],
+    "explanation": "With 0, only domain accounts can log on while the domain controller is started normally."
+   }
+  ],
+  "What the LSA loads on a domain controller, and keeping it signed": [
+   {
+    "type": "choice",
+    "prompt": "After the first restart, why did nslabpkg appear in no 4622 event?",
+    "options": [
+     "Security System Extension auditing was still turned off then",
+     "The LSA loaded it under the name of another package",
+     "No DLL existed, so nothing loaded and nothing was logged",
+     "4622 is only written for packages that fail to load"
+    ],
+    "answer": 2,
+    "explanation": "4622 records what loaded; only a sweep of the registry lists shows an entry waiting for its DLL."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why can't lsasweep.ps1 find a Skeleton Key?",
+    "options": [
+     "It patches LSASS memory and changes no registry value",
+     "It hides its DLL under the name of a Microsoft package",
+     "It deletes the 4657 events the sweep reads to find it",
+     "It only runs on domain controllers in DSRM"
+    ],
+    "answer": 0,
+    "explanation": "Look instead for handles to LSASS with write rights, unsigned DLLs loaded into it, and odd logons."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which event proved that LSA protection was on after the second restart?",
+    "options": [
+     "Event 4622 from Audit Security System Extension at boot",
+     "WinInit event 12, started as a protected process",
+     "Event 4657 for the RunAsPPL value changing",
+     "CodeIntegrity event 3066 in audit mode"
+    ],
+    "answer": 1,
+    "explanation": "Microsoft's LSA protection page names WinInit event 12 as the check."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which pair of access rights would a handle need to patch LSASS's memory?",
+    "options": [
+     "PROCESS_QUERY_LIMITED_INFORMATION and SYNCHRONIZE",
+     "PROCESS_VM_READ and PROCESS_DUP_HANDLE",
+     "PROCESS_VM_OPERATION and PROCESS_VM_WRITE",
+     "PROCESS_CREATE_PROCESS and PROCESS_TERMINATE"
+    ],
+    "answer": 2,
+    "explanation": "0x8 and 0x20; Lesson C.3's dump filter looked for PROCESS_VM_READ, 0x10."
+   },
+   {
+    "type": "fill",
+    "prompt": "What RunAsPPL value turns on LSA protection without a UEFI variable?",
+    "accepted": [
+     "2",
+     "two"
+    ],
+    "explanation": "1 also stores the setting in a UEFI variable where the firmware supports it."
+   },
+   {
+    "type": "fill",
+    "prompt": "What MITRE ATT&CK technique ID is Security Support Provider?",
+    "accepted": [
+     "T1547.005",
+     "T1547.005 Security Support Provider"
+    ],
+    "explanation": "Skeleton Key is T1556.001, Domain Controller Authentication."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Check every domain controller against an allow list": [
+   {
+    "type": "fill",
+    "prompt": "How many run rows are findings in Part 1?",
+    "accepted": [
+     "3",
+     "three"
+    ],
+    "explanation": "The planted package, LSA protection off and the DSRM value 2."
+   }
+  ],
+  "Part 2: Alerts for the LSA key and for LSASS": [
+   {
+    "type": "self",
+    "prompt": "Why should the fixes raise an alert too?",
+    "expected": "Every change to the Lsa key, good or bad, must match a change ticket; a filter that is quiet for fixes would also be quiet for a planted value that looks like one.",
+    "explanation": "Adding a ticket column makes the fixes quiet and leaves the plants loud."
+   }
+  ],
+  "Part 3: Run it on your domain controller": [
+   {
+    "type": "self",
+    "prompt": "Did your run match the lesson's shape?",
+    "expected": "Both plants and LSA protection off in the sweep, 4657 for every change, ten 4622 loads with nothing naming the planted package, and after the fixes and the second restart a clean sweep and WinInit event 12.",
+    "explanation": "Times will differ; the shape should not."
+   }
+  ]
+ }
+}

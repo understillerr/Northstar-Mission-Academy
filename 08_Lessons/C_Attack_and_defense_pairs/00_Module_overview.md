@@ -19,6 +19,7 @@ Part: Electives · Level: Intermediate
 13. [Lesson C.13: Certificate templates and ESC1](C-13_certificate-templates-and-esc1.md)
 14. [Lesson C.14: Group Policy rights and managed passwords](C-14_group-policy-rights-and-managed-passwords.md)
 15. [Lesson C.15: Delegation settings and the tickets they leave](C-15_delegation-settings-and-the-tickets-they-leave.md)
+16. [Lesson C.16: DSRM and LSA packages on a domain controller](C-16_dsrm-and-lsa-packages-on-a-domain-controller.md)
 
 ## Mission C
 

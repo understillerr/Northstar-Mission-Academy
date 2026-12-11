@@ -390,6 +390,32 @@
    "answer": 1,
    "explanation": "klist showed the session holding a forwarded TGT, and 4624 logged the logon's impersonation level as Delegation.",
    "lesson": "delegation-settings-and-the-tickets-they-leave"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.16, what did the planted security package nslabpkg leave after the domain controller restarted?",
+   "options": [
+    "A 4622 event naming nslabpkg as a loaded security package",
+    "No event at all; only the registry sweep showed it",
+    "A System log error saying the DLL was missing",
+    "WinInit event 12 saying LSASS refused to load it"
+   ],
+   "answer": 1,
+   "explanation": "No DLL existed, so the LSA loaded nothing and neither log mentioned it.",
+   "lesson": "dsrm-and-lsa-packages-on-a-domain-controller"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.16, what did RunAsPPL set to 2 do on the Windows Server 2025 domain controller?",
+   "options": [
+    "Nothing, because 2 is enforced only on Windows 11",
+    "LSASS started protected after a restart, logged as event 12",
+    "It locked the setting into a UEFI variable on the server",
+    "It removed every package not signed by Microsoft from the list"
+   ],
+   "answer": 1,
+   "explanation": "WinInit event 12 appeared after the second restart; a protected LSA refuses plug-ins not signed by Microsoft.",
+   "lesson": "dsrm-and-lsa-packages-on-a-domain-controller"
   }
  ]
 }

@@ -4343,6 +4343,24 @@
      ],
      "number": "C.15",
      "file_id": "C-15"
+    },
+    {
+     "slug": "dsrm-and-lsa-packages-on-a-domain-controller",
+     "title": "DSRM and LSA packages on a domain controller",
+     "cards": [],
+     "new": [
+      "Who can log on to a domain controller as its DSRM administrator",
+      "What the LSA loads on a domain controller, and keeping it signed"
+     ],
+     "uses": [
+      "windows-logging",
+      "windows-baselines",
+      "active-directory",
+      "kerberos",
+      "ad-attacks"
+     ],
+     "number": "C.16",
+     "file_id": "C-16"
     }
    ]
   }
