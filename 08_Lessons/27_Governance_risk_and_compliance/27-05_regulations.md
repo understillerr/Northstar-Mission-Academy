@@ -1,6 +1,6 @@
 # Lesson 27.5: Privacy and regulations
 
-Module 27: Governance, risk and compliance · about 75 minutes · status: published · facts checked 2026-11-07
+Module 27: Governance, risk and compliance · about 85 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -32,6 +32,7 @@ All lab data is made up and labeled FAKE. The scripts compute dates from rules s
 - For GDPR, HIPAA, PCI DSS and SOX, state whom each covers in its own words, its security duties, its breach or incident clock and the evidence asked for.
 - Turn a data map into questions for counsel instead of conclusions.
 - Compute outer notification deadlines from given trigger times, and name the event that starts each clock.
+- Name the security duties that FATF's travel rule, MiCA and New York's virtual currency rules place on crypto-asset businesses.
 
 ## Privacy and data responsibilities
 
@@ -76,6 +77,23 @@ Adopted July 26, 2023. A registrant is a company that files reports with the SEC
 ### Box: one state breach law, as an example
 
 Arizona's A.R.S. 18-552 covers a person conducting business in Arizona that owns, maintains or licenses unencrypted, unredacted computerized personal information. After a security incident it investigates promptly. Once it determines a breach occurred, the owner or licensee notifies individuals within 45 days, and above 1,000 individuals also the three largest nationwide consumer reporting agencies, the attorney general and the director of the Arizona Department of Homeland Security. A company that only maintains the data tells the owner as soon as practicable. Other states differ; this is one example.
+
+### Box: crypto-asset businesses
+
+Firms that hold or move crypto-assets for customers answer to rules of their own, and security is written into them. Three examples show the pattern.
+
+**FATF.** The Financial Action Task Force updated its Recommendation 15 in 2019 to cover virtual assets. Virtual asset service providers must be licensed or registered, check who their customers are, keep records and report suspicious transactions. The **Travel rule** requires them to collect the originator's and the beneficiary's information securely, and pass it along with each transfer. FATF published its seventh targeted update on how countries are implementing this on July 16, 2026.
+
+**MiCA.** The EU's Markets in Crypto-Assets Regulation (EU) 2023/1114 of May 31, 2023 applies from December 30, 2024, with its rules on asset-referenced and e-money tokens (Titles III and IV) from June 30, 2024. Firms already serving clients under national law could continue until July 1, 2026 at the latest (Art. 143(3)). A **Crypto-asset service provider (CASP)** is a firm that provides crypto-asset services to clients under MiCA, such as holding their crypto-assets in custody. Every CASP must:
+
+- Ensure continuity with resilient and secure ICT systems, as Regulation (EU) 2022/2554 requires, and keep a business continuity policy with ICT response and recovery plans (Art. 68(7)).
+- Have systems and procedures that safeguard the availability, authenticity, integrity and confidentiality of data (Art. 68(8)).
+- Keep records of its services and transactions for five years, or up to seven if the authority asks (Art. 68(9)).
+- For custody, agree with each client in writing, including a description of the client's authentication system and of the CASP's security systems, and keep a custody policy that minimizes the risk of losing clients' crypto-assets "due to fraud, cyber threats or negligence" (Art. 75).
+
+**New York.** The Department of Financial Services' virtual currency rules (23 NYCRR Part 200) require each licensee to keep a cybersecurity program that identifies risks and protects, detects, responds and recovers (200.16). Its written policy is approved by the board at least once a year, a chief information security officer runs it and reports on it yearly, and testing includes penetration testing at least once a year and vulnerability assessments at least quarterly.
+
+As with the other rules in this lesson, whether a business is a provider under any of them is for counsel to decide; security brings the facts, such as which services it runs, where its keys are kept, and where its records are.
 
 ### Many clocks, many triggers
 
@@ -606,6 +624,7 @@ If it differs: if your question answers itself ("HIPAA does not apply because ..
 - PCI DSS: a contractual standard for the cardholder data environment; validation and reporting run through brands and acquirers.
 - SOX: management's ICFR assessment, tested through IT general controls; the SEC rule adds four business days after a materiality decision.
 - State laws add their own triggers and deadlines; Arizona's is one example.
+- Crypto-asset businesses face rules of their own: FATF's travel rule, MiCA's ICT, data and custody duties for CASPs, and New York's cybersecurity program for virtual currency licensees.
 
 ### Key terms
 
@@ -621,6 +640,8 @@ If it differs: if your question answers itself ("HIPAA does not apply because ..
 - **IT general controls (ITGC):** controls over access, program changes, operations and data in the systems that automated financial controls depend on.
 - **Material cybersecurity incident:** for SEC registrants, a cybersecurity incident there is a substantial likelihood a reasonable shareholder would consider important in making an investment decision; it triggers Form 8-K Item 1.05.
 - **Breach notification:** a notice of a breach, required by law or contract, to a regulator, the affected people or another party, within a set time after a defined trigger.
+- **Travel rule:** FATF's requirement that virtual asset service providers securely collect originator and beneficiary information and pass it on with each transfer.
+- **Crypto-asset service provider (CASP):** under the EU's MiCA regulation, a firm that provides crypto-asset services, such as custody, to clients.
 
 ## Check your answers
 
@@ -657,6 +678,9 @@ Sources checked as of November 19, 2026 (Module 27 review; first checked Novembe
 - U.S. Securities and Exchange Commission, [CTIA comment letter, File No. CLL-15](https://www.sec.gov/comments/CLL-15/cll15-1082159-3759646.pdf) (dated October 2, 2026 in the PDF's properties; read in the desktop app's browser): a comment on reforming Regulation S-K whose first heading asks the SEC to reconsider its approach to cybersecurity disclosures.
 - U.S. Office of Personnel Management, [Federal Holidays](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/): Washington's Birthday, Monday, February 15, 2027.
 - Arizona Legislature, [A.R.S. 18-552](https://www.azleg.gov/ars/18/00552.htm): investigation, 45 days after determination, notices above 1,000 individuals, maintainers, law enforcement delay.
+- FATF, [Virtual Assets](https://www.fatf-gafi.org/en/topics/virtual-assets.html) (read December 10, 2026): Recommendation 15 as updated in 2019, licensing or registration of virtual asset service providers, customer due diligence, record keeping and suspicious transaction reporting, the travel rule, and the seventh targeted update of July 16, 2026.
+- EUR-Lex, [Regulation (EU) 2023/1114 on markets in crypto-assets (MiCA)](https://eur-lex.europa.eu/eli/reg/2023/1114/oj/eng) (May 31, 2023; read December 10, 2026): Articles 68(7), 68(8), 68(9), 75, 143(3) and 149.
+- Legal Information Institute, [23 NYCRR Part 200, Virtual Currencies](https://www.law.cornell.edu/regulations/new-york/title-23/chapter-I/part-200) and [200.16, Cyber security program](https://www.law.cornell.edu/regulations/new-york/23-NYCRR-200.16) (both read December 10, 2026): the program's functions, the board-approved written policy, the chief information security officer and yearly report, and penetration testing at least yearly with vulnerability assessments at least quarterly.
 
 ---
 

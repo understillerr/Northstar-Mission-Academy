@@ -160,6 +160,39 @@
         ],
         "answer": 0,
         "explanation": "The attack still denied service."
+      },
+      {
+        "type": "choice",
+        "prompt": "Flow records show UDP from hundreds of sources, all from source port 11211, in large packets to random high ports on your web server. What is the likely attack?",
+        "options": [
+          "A SYN flood filling the half-open connection queue",
+          "Reflection through memcached servers",
+          "An application flood of expensive search requests",
+          "Port scanning from one misconfigured host"
+        ],
+        "answer": 1,
+        "explanation": "One shared UDP source port, the abused service's, with large packets to scattered high ports is the reflection fingerprint; 11211 is memcached."
+      },
+      {
+        "type": "choice",
+        "prompt": "What makes a DDoS fingerprint useful to an upstream provider?",
+        "options": [
+          "It names the attacker so the provider can close their account",
+          "It gives features a filter can match, such as a source port",
+          "It proves the attack came from a botnet and not one host",
+          "It shows which server is weakest so you can patch it first"
+        ],
+        "answer": 1,
+        "explanation": "A provider filters traffic by features such as protocol, port and packet size, which is what the fingerprint lists."
+      },
+      {
+        "type": "fill",
+        "prompt": "In a SYN flood, nearly every packet carries which single TCP flag?",
+        "accepted": [
+          "SYN",
+          "S"
+        ],
+        "explanation": "A bare SYN starts a handshake that the attacker never completes, filling the half-open queue."
       }
     ]
   },

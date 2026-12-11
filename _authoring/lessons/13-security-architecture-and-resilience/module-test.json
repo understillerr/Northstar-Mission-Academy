@@ -234,6 +234,19 @@
       "answer": 0,
       "explanation": "Also feed it unreadable state and confirm it reports FAIL.",
       "lesson": "change-control"
+    },
+    {
+      "type": "choice",
+      "prompt": "Which statement about TOGAF is accurate?",
+      "options": [
+        "It covers business, data, application and technology",
+        "It is a security-only framework with six layers of controls",
+        "It replaces decision records with a single yearly review",
+        "It is a law that companies in the EU must follow by 2027"
+      ],
+      "answer": 0,
+      "explanation": "TOGAF is The Open Group's enterprise architecture standard across four domains; SABSA is the security framework with six layers.",
+      "lesson": "security-architecture"
     }
   ]
 }

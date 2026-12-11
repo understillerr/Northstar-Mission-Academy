@@ -49,6 +49,42 @@
         ],
         "answer": 2,
         "explanation": "To rely on it she needs the command, the input files and output hashes, plus the limits such as the holiday list and time zone."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does FATF's travel rule require of virtual asset service providers?",
+        "options": [
+          "Pass originator and beneficiary data along with transfers",
+          "Report every transfer to the central bank within 72 hours",
+          "Keep all customer keys in an offline vault in one country",
+          "Stop transfers to any wallet they did not create"
+        ],
+        "answer": 0,
+        "explanation": "They securely collect originator and beneficiary information and transmit it with each transfer."
+      },
+      {
+        "type": "choice",
+        "prompt": "Under MiCA, how long must a CASP keep records of its services and transactions?",
+        "options": [
+          "Five years, or up to seven if the authority asks",
+          "Seventy-two hours after each transfer",
+          "One year, or until the client closes the account",
+          "As long as the blockchain keeps the transaction"
+        ],
+        "answer": 0,
+        "explanation": "Article 68(9): five years, and up to seven where the competent authority requests it."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which testing schedule does New York's virtual currency rule 200.16 set?",
+        "options": [
+          "Penetration tests yearly, vulnerability assessments quarterly",
+          "Penetration tests monthly, no vulnerability assessments",
+          "Vulnerability assessments yearly, penetration tests every five years",
+          "Only when the board asks for a test"
+        ],
+        "answer": 0,
+        "explanation": "Penetration testing at least once a year and vulnerability assessments at least quarterly."
       }
     ]
   },

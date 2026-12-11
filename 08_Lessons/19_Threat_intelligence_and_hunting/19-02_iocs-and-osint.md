@@ -1,6 +1,6 @@
 # Lesson 19.2: Indicators and OSINT
 
-Module 19: Threat intelligence and hunting · about 115 minutes · status: reviewed · facts checked 2026-11-06
+Module 19: Threat intelligence and hunting · about 125 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -12,7 +12,7 @@ Think about what that does to a list of bad IP addresses. Each address belonged 
 
 - Work through [Intelligence that drives decisions](19-01_threat-intelligence.md) (Lesson 19.1) first. This lesson continues with report RSX-2026-114 and its technical items.
 - Recall lookalike domains from [Social engineering and phishing](../12_Threats_attacks_and_threat_modeling/12-01_phishing.md) (Lesson 12.1), enrichment from [Automation and SOAR](../14_Logging_SIEM_and_security_operations/14-06_soar.md) (Lesson 14.6), and MITRE ATT&CK from [Attack frameworks: kill chain and ATT&CK](../12_Threats_attacks_and_threat_modeling/12-07_attack-frameworks.md) (Lesson 12.7).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. Two download blocks need the network: the RDAP and TLP block, and the ATT&CK and TAXII block. The reputation lookups at the end of the second section need the network too, and two free API keys; that section says how to get them. The STIX blocks need the `stix2` and `stix2-patterns` libraries, which Ubuntu doesn't package, so install them once in their own virtual environment, as shown below the list. The blocks that use them run `~/stix2-venv/bin/python3`, the virtual environment's own Python, which is the one that sees those libraries. Tested on Kali 2026.2 with Python 3.13.12 and the Kali packages `python3-stix2` 3.0.1 and `python3-stix2-patterns` 2.0.0, and re-run on Ubuntu 24.04 under WSL2 with Python 3.12.3, stix2 3.0.2 and stix2-patterns 2.1.2: the same output, apart from the hashes of the live downloads.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. Two download blocks need the network: the RDAP and TLP block, and the ATT&CK and TAXII block. The reputation lookups at the end of the second section need the network too, and two free API keys; that section says how to get them. The STIX blocks need the `stix2` and `stix2-patterns` libraries, which Ubuntu doesn't package, so install them once in their own virtual environment, as shown below the list. The blocks that use them run `~/stix2-venv/bin/python3`, the virtual environment's own Python, which is the one that sees those libraries. Tested on Kali 2026.2 with Python 3.13.12 and the Kali packages `python3-stix2` 3.0.1 and `python3-stix2-patterns` 2.0.0, and re-run on Ubuntu 24.04 under WSL2 with Python 3.12.3, stix2 3.0.2 and stix2-patterns 2.1.2: the same output, apart from the hashes of the live downloads. The passive DNS block was added on December 10, 2026 and run on Ubuntu 24.04 under WSL2 (Python 3.12.3) only.
 
 This command changes the system, so run it only in WSL2 or the lab guest. It asks for your sudo password and needs internet.
 
@@ -29,12 +29,13 @@ python3 -m venv ~/stix2-venv
 
 If you can't install, every block except the STIX bundle block (`mkstix.py`) and Try it Part 3 still runs without the libraries: read those two captured outputs instead.
 
-The indicators, passive DNS counts, sharing plan and lifetime policy are made up. Every address is from the documentation ranges and every domain ends in `.example`, so none of them points at anyone real. The RDAP answers, the TLP taxonomy, MITRE's TAXII responses and ATT&CK v20.0 are real public data, downloaded on November 6, 2026. The course pins ATT&CK v20.0; v20.1 has been current since October 13, 2026. Without network access, the two download blocks fail, and so do the blocks that read what they save (`rdap-read.py` and `share.py`, `mkstix.py`, `taxii-read.py`, `pyramid.py`, and Try it Parts 2 and 4): read their captured outputs instead. The indicator policy block and Try it Part 1 need nothing downloaded.
+The indicators, passive DNS counts and records, sharing plan and lifetime policy are made up. Every address is from the documentation ranges and every domain ends in `.example`, so none of them points at anyone real. The RDAP answers, the TLP taxonomy, MITRE's TAXII responses and ATT&CK v20.0 are real public data, downloaded on November 6, 2026. The course pins ATT&CK v20.0; v20.1 has been current since October 13, 2026. Without network access, the two download blocks fail, and so do the blocks that read what they save (`rdap-read.py` and `share.py`, `mkstix.py`, `taxii-read.py`, `pyramid.py`, and Try it Parts 2 and 4): read their captured outputs instead. The indicator policy block, the passive DNS block and Try it Part 1 need nothing downloaded.
 
 ## What you'll be able to do
 
 - Decide whether to block, alert on or retire an indicator, given its age and whether its infrastructure is shared.
 - Look up registration data with RDAP, read what reputation and scan services say about an address or a site, and check a sharing plan against TLP labels.
+- Pivot through passive DNS from an address to the names that used it, and from a name to its earlier addresses.
 - Build and validate a STIX 2.1 bundle, and read collections from a real TAXII 2.1 server.
 - Place indicators and behaviors on the Pyramid of Pain and explain which ones cost an attacker the most.
 
@@ -349,10 +350,70 @@ These are live answers from December 3, 2026, and yours will differ. Read them t
 
 So a lookup is enrichment, in the sense of Lesson 14.6: context to weigh, with a date on it. It can't prove an address is safe, and a bad score can't say what the address did to you. Record which service said what and when, and let your own logs decide what happened on your network.
 
+### Passive DNS
+
+The first worked example's made-up counts stand for passive DNS. **Passive DNS** is a database of DNS answers that sensors have recorded over time. Florian Weimer described the technique in 2005: a sensor near a recursive resolver records the answers it receives from authoritative servers when it fills its cache, so the database keeps what names resolved to and when, not which client asked. You query a passive DNS service, never the attacker's server, so the lookup warns nobody.
+
+An IETF draft for a common output format (draft-dulaunoy-dnsop-passive-dns-cof) puts each record on one line of JSON, with fields such as `rrname` (the name), `rrtype`, `rdata` (the answer), `time_first` and `time_last` (seconds since 1970, in UTC) and `count`, how many times it was seen. Two pivots follow:
+
+- From an address: which names have pointed here, and when? A few new names around the incident date suggest attacker infrastructure; thousands of names suggest shared hosting.
+- From a name: where has it pointed over time? Its older addresses are worth a search of older logs.
+
+`time_first` and `time_last` are when sensors saw the answer, not when a record was created or removed, and each service's sensors see only part of the internet's DNS traffic. No record means no sensor saw an answer, not that the name never existed.
+
+### Worked example: pivot on the incident's address
+
+The block writes five made-up records in the common format and a script that pivots on 203.0.113.77, then on `update.northstar-cdn.example`, a made-up name. It needs no network.
+
+**Linux**
+
+```bash
+# Make a folder for the passive DNS example and move into it
+mkdir -p ~/m19lab/iocs/pdns && cd ~/m19lab/iocs/pdns
+# Write pdns.ndjson: made-up passive DNS answers in the common output format, one JSON object per line
+cat > pdns.ndjson <<'EOF2'
+{"rrname":"update.northstar-cdn.example","rrtype":"A","rdata":"203.0.113.77","time_first":1793491200,"time_last":1794009600,"count":412}
+{"rrname":"update.northstar-cdn.example","rrtype":"A","rdata":"198.51.100.61","time_first":1790812800,"time_last":1793404800,"count":95}
+{"rrname":"login-northstar.example","rrtype":"A","rdata":"203.0.113.77","time_first":1793577600,"time_last":1793923200,"count":38}
+{"rrname":"portal.lab.test.account-verify.example","rrtype":"A","rdata":"203.0.113.77","time_first":1793750400,"time_last":1794009600,"count":57}
+{"rrname":"mail.northstar.example","rrtype":"A","rdata":"192.0.2.25","time_first":1735603200,"time_last":1794009600,"count":15000}
+EOF2
+# Write pivot.py: what an address resolved for, and when, with the first and last time seen as UTC dates
+cat > pivot.py <<'PY'
+import json, sys
+from datetime import datetime, timezone
+day = lambda t: datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d")
+rows = [json.loads(line) for line in open(sys.argv[1])]
+want = sys.argv[2]
+print("names seen resolving to", want)
+for r in sorted((r for r in rows if r["rdata"] == want), key=lambda r: r["time_first"]):
+    print("  %-40s %s to %s  count %d" % (r["rrname"], day(r["time_first"]), day(r["time_last"]), r["count"]))
+name = sys.argv[3]
+print("history of", name)
+for r in sorted((r for r in rows if r["rrname"] == name), key=lambda r: r["time_first"]):
+    print("  %-15s %s to %s" % (r["rdata"], day(r["time_first"]), day(r["time_last"])))
+PY
+# Pivot on the incident's address, then on the update name
+python3 pivot.py pdns.ndjson 203.0.113.77 update.northstar-cdn.example
+```
+
+```text
+names seen resolving to 203.0.113.77
+  update.northstar-cdn.example             2026-11-01 to 2026-11-07  count 412
+  login-northstar.example                  2026-11-02 to 2026-11-06  count 38
+  portal.lab.test.account-verify.example   2026-11-04 to 2026-11-07  count 57
+history of update.northstar-cdn.example
+  198.51.100.61   2026-10-01 to 2026-10-31
+  203.0.113.77    2026-11-01 to 2026-11-07
+```
+
+Three names appeared on 203.0.113.77 within four days, one of them I3's lookalike domain: the address and the domain belong to the same operation, which supports blocking both. The history adds a lead: `update.northstar-cdn.example` used 198.51.100.61 through October, an address in no report yet and worth searching October's logs for. `datetime.fromtimestamp(t, timezone.utc)` turns the seconds into a UTC date.
+
 ### Check your understanding
 
 3. The RDAP lookup for 203.0.113.77 returned 404. What can you conclude about the attacker from that?
 4. Northstar pays a managed SOC vendor to watch its alerts. Why does the check stop the AMBER report from going to them, and what should jlee do?
+5. Passive DNS shows a domain from a report resolving to an address since January, together with thousands of other names. What does that suggest, and what does an empty passive DNS answer for a name prove?
 
 ## STIX and TAXII
 
@@ -521,8 +582,8 @@ One honest note about pinning. An earlier download from the same URL, on Novembe
 
 ### Check your understanding
 
-5. Why include the TLP marking definition object in the bundle, not just its ID?
-6. MITRE's collections show `can_write` false. What does an RSX member need from RSX's own TAXII server instead?
+6. Why include the TLP marking definition object in the bundle, not just its ID?
+7. MITRE's collections show `can_write` false. What does an RSX member need from RSX's own TAXII server instead?
 
 ## The Pyramid of Pain
 
@@ -585,8 +646,8 @@ The report has nothing at the Tools level. That's a gap in the report, not evide
 
 ### Check your understanding
 
-7. Which single item in RSX-2026-114 would cost the attacker most to change if Northstar detected it reliably, and why?
-8. A hash match is almost never a false positive. Why is it still near the bottom of the pyramid?
+8. Which single item in RSX-2026-114 would cost the attacker most to change if Northstar detected it reliably, and why?
+9. A hash match is almost never a false positive. Why is it still near the bottom of the pyramid?
 
 ## Common mistakes
 
@@ -727,6 +788,7 @@ If it differs: if your note quotes or paraphrases any RSX item, take it out; tha
 
 - An IOC is an observable value that points to malicious activity. Give each type a lifetime, then retire it from blocking but keep it for searching older logs.
 - Indicators on shared infrastructure can be true and still unsafe to block. Alert with context instead.
+- Passive DNS shows which names an address served and where a name pointed, from what sensors saw. Pivot both ways, and read an empty answer as no data.
 - OSINT sources such as RDAP are useful and imperfect. An empty answer isn't evidence, and records can disagree with their own primary sources.
 - Reputation services repeat what contributors reported. Read the score, who reported and how many didn't, never send them sensitive data, and let your own logs decide.
 - TLP 2.0 labels limit who may receive information. AMBER covers your organization and its clients, not vendors or peers.
@@ -740,6 +802,7 @@ If it differs: if your note quotes or paraphrases any RSX item, take it out; tha
 - **Shared infrastructure:** An address, domain or service used by many unrelated parties at once, so an indicator on it may also match legitimate activity.
 - **Open-source intelligence (OSINT):** Intelligence produced from publicly available information, such as registration records, certificate logs, DNS and published reports.
 - **Registration Data Access Protocol (RDAP):** The structured, JSON-based replacement for WHOIS, used to look up who registered an IP range, domain or autonomous system number.
+- **Passive DNS:** A database of DNS answers recorded by sensors over time, showing which names resolved to which answers and when, without recording who asked.
 - **Reputation service:** A service that collects reports, scan results and verdicts about addresses, domains, URLs and file hashes from many contributors, and answers lookups about them.
 - **Traffic Light Protocol (TLP):** FIRST's labels (RED, AMBER, AMBER+STRICT, GREEN, CLEAR) that tell recipients how far they may share information.
 - **Structured Threat Information Expression (STIX):** An OASIS standard language and JSON format for threat intelligence, built from typed objects linked by relationships.
@@ -752,10 +815,11 @@ If it differs: if your note quotes or paraphrases any RSX item, take it out; tha
 2. **The address is shared.** 4,211 domains resolve to it, so a block would break unrelated sites for Northstar's users. It stays an alert, and an analyst reviews each hit with that context.
 3. **Nothing.** The 404 says APNIC has no record, which here is because the address is reserved for documentation. For a real address, a missing record could mean a lookup error, a registry gap or a privacy policy, and none of those is evidence about the attacker.
 4. **A provider isn't the organization or its client.** TLP:AMBER allows Northstar and Northstar's clients; the vendor is neither. jlee should ask RSX for permission to share with the vendor, or give the vendor only Northstar's own detections without the report's content.
-5. **So receivers can resolve it.** A reference to a marking the receiver doesn't have tells them nothing. Including the object makes the TLP rule part of the data rather than something they must look up.
-6. **A collection they're allowed to write to.** Sharing needs a server that accepts posts from members, with its own access control. MITRE's server is read-only because it only publishes ATT&CK.
-7. **R3, the scheduled-task behavior.** It's at the TTP level. If Northstar can detect that behavior, the attacker has to change how they persist, not just change an address or recompile a script.
-8. **It's trivial to change.** Any edit to the file changes the hash completely, so a hash catches only that exact file. Precision is high, but the cost to the attacker of evading it is almost nothing.
+5. **A shared host, so alert rather than block the address.** Thousands of names on one address over months look like shared hosting, as with I4. An empty answer proves only that the service's sensors saw no answer for the name; it may still exist.
+6. **So receivers can resolve it.** A reference to a marking the receiver doesn't have tells them nothing. Including the object makes the TLP rule part of the data rather than something they must look up.
+7. **A collection they're allowed to write to.** Sharing needs a server that accepts posts from members, with its own access control. MITRE's server is read-only because it only publishes ATT&CK.
+8. **R3, the scheduled-task behavior.** It's at the TTP level. If Northstar can detect that behavior, the attacker has to change how they persist, not just change an address or recompile a script.
+9. **It's trivial to change.** Any edit to the file changes the hash completely, so a hash catches only that exact file. Precision is high, but the cost to the attacker of evading it is almost nothing.
 
 **Try it answers.**
 
@@ -785,6 +849,7 @@ Sources and facts checked as of November 6, 2026.
 - MITRE, [attack-stix-data](https://github.com/mitre-attack/attack-stix-data) (ATT&CK v20.0 bundle, downloaded November 6, 2026) and the ATT&CK TAXII 2.1 server at `https://attack-taxii.mitre.org/taxii2/` (responses saved November 6, 2026).
 - MITRE ATT&CK, [Versions of ATT&CK](https://attack.mitre.org/resources/versions/) (checked November 8, 2026): v20.1 is the current version, dated October 13, 2026.
 - MWR InfoSecurity with CPNI and CERT-UK, [Threat Intelligence: Collecting, Analysing, Evaluating](https://www.ismsforum.es/ficheros/descargas/threat-intelligence--collecting-analysing.pdf) (2015, mirror copy): technical intelligence's short lifetime.
+- IETF, [Passive DNS: Common Output Format](https://datatracker.ietf.org/doc/html/draft-dulaunoy-dnsop-passive-dns-cof) (draft-dulaunoy-dnsop-passive-dns-cof, an Internet-Draft, not a standard; read December 10, 2026): Florian Weimer's 2005 description, sensors recording cache-fill answers without client addresses, the fields `rrname`, `rrtype`, `rdata`, `time_first`, `time_last` and `count`, one JSON object per line, and the limits of what sensors see.
 
 ---
 

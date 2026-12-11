@@ -1,6 +1,6 @@
 # Lesson 12.6: From foothold to impact
 
-Module 12: Threats, attacks and threat modeling · about 120 minutes · status: published · facts checked 2026-11-05
+Module 12: Threats, attacks and threat modeling · about 130 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -19,7 +19,7 @@ No earlier lesson is required, but this one recaps these:
 - Persistence points (services, scheduled tasks, Run keys) and how to baseline them, from [Processes, services and persistence points](../07_Windows/07-04_windows-services.md) (Lesson 7.4).
 - Beacons, regular check-ins from malware to its operator, from [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6).
 - nftables rules and counters, from [Firewalls](../06_Network_defenses/06-01_firewalls.md) (Lesson 6.1), and attack paths, from [Attacking and defending Active Directory](../11_Enterprise_directories/11-07_ad-attacks.md) (Lesson 11.7).
-- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. You need `python3`, `curl`, `ss` and `ip`, which it already has. The outputs shown here were captured in WSL2 Ubuntu 24.04 (iproute2, Python 3.12.3) in November 2026. On the lab guest, read the If it differs note after the first worked example before you run the namespace labs.
+- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. You need `python3`, `curl`, `ss` and `ip`, which it already has. The outputs shown here were captured in WSL2 Ubuntu 24.04 (iproute2, Python 3.12.3) in November 2026; the flood fingerprint block was run the same way on December 10, 2026. On the lab guest, read the If it differs note after the first worked example before you run the namespace labs.
 - nftables (`nft`), for the rate-limit lab in the last part. WSL2 Ubuntu 24.04 doesn't ship it, so install it once with the command below. This one step needs `sudo` and changes your system: run it only in WSL2 or the lab guest. It adds three packages, enables nothing at boot, and the labs load rules only inside private namespaces, never on the real host. If you can't install software, skip the rate-limit run and work from its captured output.
 
 ```
@@ -31,7 +31,7 @@ sudo apt install nftables
 - Explain how exposed services and misconfigurations create an attack surface, and find a service listening on every address with `ss`.
 - Explain privilege escalation and persistence, and find a new setuid file by comparing against a baseline.
 - Recognize lateral movement and exfiltration in connection logs with `awk`.
-- Explain DoS, DDoS and amplification, and read what a rate limit did from nftables counters.
+- Explain DoS, DDoS and amplification, fingerprint a flood from flow records, and read what a rate limit did from nftables counters.
 - Match each stage to the detection and prevention controls that fit it.
 
 ## Exposed services and misconfiguration
@@ -413,10 +413,84 @@ The rule protected the server: it never had more than a trickle of new connectio
 
 **If it differs.** Your counters will differ: the split depends on how fast your machine starts the 300 jobs, and the two packet counts add up to 300, or slightly less if a job was ended before it could send its SYN. If `nft` isn't installed, the script reports that the `nft` command wasn't found and the final listing fails: install it as shown in Before you start, or work from the captured output above. On a small virtual machine, starting 300 jobs can take a few seconds; if bash reports that it can't fork, lower the count with `sed -i 's/seq 300/seq 100/' flood-lab.sh`, rerun, and expect the counts to add up to 100 or slightly less. On the lab guest, a permission error means the namespace restriction described after the first worked example.
 
+### Fingerprinting a flood
+
+When a flood arrives, the first job is to name its kind, because each kind has a different fix. A **DDoS fingerprint** is the short set of traffic features that identifies one attack: protocol, source and destination ports, packet size, packet and byte rates, TCP flags and how many sources send it. Flow records, summaries of each conversation's addresses, ports, packets and bytes, are usually enough; you rarely need full packets.
+
+The features point to the kind:
+
+- **Reflection and amplification:** UDP from many sources that all use the same *source* port, the port of the service being abused (DNS 53, NTP 123, CLDAP 389, SSDP 1900, memcached 11211), to scattered high destination ports, in large packets. These are answers to requests your server never sent. CISA's amplification guidance suggests watching for abnormally large responses, alerting on large UDP packets to higher-order ports, and looking for anomalies in bytes per packet and packets per second.
+- **SYN flood:** small TCP packets to one service port carrying only the SYN flag, often from spoofed addresses, almost none of which complete the handshake. RFC 4987 describes this as filling the server's backlog of half-open connections.
+- **Application flood:** complete connections and normal-looking requests. Flow records show little that's unusual; the application's own logs show which requests are expensive and who sends them.
+
+The fingerprint is what you hand your provider. "Drop UDP from source port 123 to 192.0.2.10" is a filter a scrubbing service can apply upstream; "we're under attack" isn't. Keep watching it too: attackers change the shape of a flood to get past a filter, and a new fingerprint means a new filter.
+
+### Worked example: fingerprint two floods
+
+The block writes one made-up minute of flow records from two floods, A and B, against Northstar's portal at 192.0.2.10, and a short script that turns each flood into a fingerprint and a verdict. It reads only the file; nothing is sent anywhere.
+
+**Linux**
+
+```bash
+# Work in the lab folder (-p: no error if it already exists)
+mkdir -p ~/m12lab/attack-progression && cd ~/m12lab/attack-progression
+# Write flows.csv: made-up one-minute flow summaries from two floods, A and B, against the portal 192.0.2.10
+cat > flows.csv <<'CSV'
+incident,src,sport,dport,proto,packets,bytes,flags
+A,198.51.100.7,123,40112,udp,900,421200,
+A,198.51.100.23,123,51877,udp,850,397800,
+A,203.0.113.40,123,33021,udp,920,430560,
+A,203.0.113.91,123,60512,udp,880,411840,
+A,198.51.100.140,123,47310,udp,910,425880,
+B,198.51.100.201,40001,443,tcp,1200,72000,S
+B,203.0.113.5,51234,443,tcp,1150,69000,S
+B,198.51.100.66,33333,443,tcp,1300,78000,S
+B,203.0.113.177,61000,443,tcp,1250,75000,S
+B,198.51.100.9,52011,443,tcp,14,5880,SA
+CSV
+# Write ddosfp.py: summarize each flood into a fingerprint, then name the likely kind
+cat > ddosfp.py <<'PY'
+import csv, sys
+from collections import Counter, defaultdict
+REFLECTORS = {53: "DNS", 123: "NTP", 389: "CLDAP", 1900: "SSDP", 11211: "memcached"}
+flows = defaultdict(list)
+for row in csv.DictReader(open(sys.argv[1])):
+    flows[row["incident"]].append(row)
+for inc, rows in sorted(flows.items()):
+    pk = sum(int(r["packets"]) for r in rows)
+    by = sum(int(r["bytes"]) for r in rows)
+    proto = Counter(r["proto"] for r in rows).most_common(1)[0][0]
+    sport, n = Counter(r["sport"] for r in rows).most_common(1)[0]
+    syn_only = sum(int(r["packets"]) for r in rows if r["flags"] == "S") / pk
+    print("flood %s: %d sources, %s, %d packets, %d bytes per packet, top source port %s (%d of %d flows), SYN-only %.0f%%"
+          % (inc, len({r["src"] for r in rows}), proto, pk, by // pk, sport, n, len(rows), syn_only * 100))
+    if proto == "udp" and n == len(rows) and int(sport) in REFLECTORS and by // pk > 200:
+        print("  -> reflection from %s servers: ask upstream to filter UDP source port %s" % (REFLECTORS[int(sport)], sport))
+    elif proto == "tcp" and syn_only > 0.9:
+        print("  -> SYN flood: SYN cookies on the server, scrubbing upstream if the link fills")
+    else:
+        print("  -> no flood signature here: look at the application logs")
+PY
+# Fingerprint the two floods
+python3 ddosfp.py flows.csv
+```
+
+```text
+flood A: 5 sources, udp, 4460 packets, 468 bytes per packet, top source port 123 (5 of 5 flows), SYN-only 0%
+  -> reflection from NTP servers: ask upstream to filter UDP source port 123
+flood B: 5 sources, tcp, 4914 packets, 61 bytes per packet, top source port 40001 (1 of 5 flows), SYN-only 100%
+  -> SYN flood: SYN cookies on the server, scrubbing upstream if the link fills
+```
+
+Flood A is reflection through NTP servers: every flow is UDP from source port 123 to a different high port, at 468 bytes a packet. The portal never asked those servers anything, so the replies are aimed at it with its own address spoofed as the source. Flood B is a SYN flood: TCP to 443 at 61 bytes a packet, with nearly every packet a bare SYN (the script rounds 99.7% to 100%). The one flow flagged `SA` saw both SYN and ACK: a real connection that completed its handshake, 14 packets out of 4,914.
+
+Reading the script: `csv.DictReader` gives each row as a dictionary keyed by the header, and `defaultdict(list)` groups the rows by flood. `Counter(...).most_common(1)` returns the most frequent value and its count, which is how the script finds the shared source port. `by // pk` is whole-number division, the bytes per packet. The rules are deliberately crude. A real tool compares rates with a baseline of normal traffic, knows far more than five reflector ports, and would count the sources before calling a flood distributed. The data is fixed, so your output matches the one above.
+
 ### Check your understanding
 
 8. An attacker sends 60-byte DNS queries with Northstar's address as the spoofed source to thousands of open resolvers, each of which replies with about 3,000 bytes. What kind of attack is this, what is the amplification factor, and why can't Northstar's own firewall solve it?
 9. In the rate-limit lab, the server stayed up. Why is that not the same as the service staying available?
+10. A flow summary shows thousands of UDP packets of about 470 bytes, all from source port 123, to scattered high ports on the portal. What is the fingerprint telling you, what would you ask your provider to filter, and why don't SYN cookies help?
 
 ## Common mistakes
 
@@ -687,6 +761,7 @@ table inet guard {
 - Baselines catch both: comparing setuid files, services, tasks and admin accounts against a known-good list reveals planted backdoors.
 - Lateral movement uses normal admin protocols, so watch for unusual fan-out; C2 beacons and large outbound transfers from servers reveal command and control and exfiltration.
 - DoS and DDoS attack availability; volumetric floods and amplification need upstream protection, while rate limits protect one server but can't keep a service available alone.
+- A DDoS fingerprint (protocol, ports, packet size, flags, sources) names the kind of flood and gives the provider a filter: one UDP source port with large packets means reflection, SYN-only TCP means a SYN flood.
 
 ### Key terms
 
@@ -701,6 +776,7 @@ table inet guard {
 - **Distributed denial of service (DDoS):** A denial-of-service attack from many sources at once.
 - **Botnet:** A network of compromised devices controlled by one operator.
 - **Amplification attack:** Sending small spoofed requests to services that send much larger replies to the victim.
+- **DDoS fingerprint:** The set of traffic features (protocol, ports, packet size, TCP flags, rates and sources) that identifies one denial-of-service attack and the filter that matches it.
 
 ## Check your answers
 
@@ -713,6 +789,7 @@ table inet guard {
 7. **Egress filtering:** a firewall rule that stops `fs01` from starting outbound connections to the internet (except to the few update or backup services it really needs).
 8. **A DNS amplification (reflection) DDoS.** The factor is about 3,000 / 60 = **50 times**. Northstar's firewall sits at the end of its own internet link; by the time traffic reaches it, the link is already full. Filtering has to happen upstream, at the provider or a DDoS-mitigation service, and only the networks the attacker sends from can stop the spoofing itself (BCP 38). The factor of 50 sits inside the 28 to 54 that CISA lists for DNS.
 9. **Because most legitimate users were turned away too.** In the run shown, the rule dropped most of the 300 new connections without knowing which were real. The server had spare capacity, but customers still couldn't connect: the attack still denied service.
+10. **Reflection through NTP servers.** Large UDP packets that all come from the abused service's port, to ports the portal never used, are answers to requests sent with the portal's address spoofed. Ask the provider to drop or rate-limit UDP from source port 123 to the portal's address upstream, except from the time servers the portal really uses. SYN cookies protect a TCP server's half-open queue; this is UDP that fills the link before it reaches any server.
 
 **Try it answers.**
 
@@ -740,6 +817,9 @@ Sources and facts checked as of November 5, 2026.
 - Canonical, [What's new in security for Ubuntu 24.04 LTS?](https://ubuntu.com/blog/whats-new-in-security-for-ubuntu-24-04-lts): unprivileged user namespaces are allowed, but extra permissions inside them are denied, which is why the namespace labs can fail on the lab guest.
 - man7.org, [unshare(1)](https://man7.org/linux/man-pages/man1/unshare.1.html) and [user_namespaces(7)](https://man7.org/linux/man-pages/man7/user_namespaces.7.html): the rootless labs.
 - Output: all outputs, including the rate-limit lab's nftables counters, come from the WSL2 Ubuntu 24.04 run.
+- CISA, [UDP-Based Amplification Attacks](https://www.cisa.gov/news-events/alerts/2014/01/17/udp-based-amplification-attacks) (TA14-017A, revision history ending December 18, 2019; read December 10, 2026): the detection advice used in Fingerprinting a flood (abnormally large responses, large UDP packets to higher-order ports, anomalies in bytes per packet and packets per second) and the reflector ports.
+- IETF, [RFC 4987, TCP SYN Flooding Attacks and Common Mitigations](https://www.rfc-editor.org/rfc/rfc4987.html) (August 2007, read December 10, 2026): SYN floods filling the backlog of half-open connections, often from spoofed addresses.
+- Output: the flood fingerprint block's output comes from its WSL2 Ubuntu 24.04 run on December 10, 2026.
 
 ---
 

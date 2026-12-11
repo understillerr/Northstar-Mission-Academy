@@ -247,6 +247,19 @@
       "answer": 3,
       "explanation": "It checks what people actually do, not whether a control works.",
       "lesson": "security-awareness-programs"
+    },
+    {
+      "type": "choice",
+      "prompt": "MiCA's custody article requires a policy that minimizes the risk of losing clients' crypto-assets due to what?",
+      "options": [
+        "Fraud, cyber threats or negligence",
+        "Market price falls",
+        "Changes in exchange rates",
+        "Delays in the travel rule"
+      ],
+      "answer": 0,
+      "explanation": "Article 75 names fraud, cyber threats and negligence.",
+      "lesson": "regulations"
     }
   ]
 }

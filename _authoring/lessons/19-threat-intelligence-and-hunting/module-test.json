@@ -169,6 +169,19 @@
       "answer": 0,
       "explanation": "A lookup tells the service what you are looking at, and VirusTotal adds queried indicators to its dataset.",
       "lesson": "iocs-and-osint"
+    },
+    {
+      "type": "choice",
+      "prompt": "A passive DNS service has no record for a name. What can you conclude?",
+      "options": [
+        "Its sensors saw no answer for the name",
+        "The name has never existed",
+        "The name is safe to allow",
+        "The attacker deleted the record"
+      ],
+      "answer": 0,
+      "explanation": "Each service sees only part of the internet's DNS traffic; no record means no data.",
+      "lesson": "iocs-and-osint"
     }
   ]
 }

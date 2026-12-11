@@ -393,6 +393,19 @@
       "answer": 1,
       "explanation": "People spot generated speech unreliably, so call-backs, code words and payment-change rules decide.",
       "lesson": "phishing"
+    },
+    {
+      "type": "choice",
+      "prompt": "A flood shows small TCP packets to port 443 carrying only the SYN flag, from many addresses, with almost no completed handshakes. Which defense fits the server itself?",
+      "options": [
+        "SYN cookies",
+        "Filtering UDP source port 123",
+        "Blocking one source address",
+        "Disabling DNS recursion"
+      ],
+      "answer": 0,
+      "explanation": "SYN cookies encode the connection in the SYN-ACK, so the flood has no half-open queue to fill.",
+      "lesson": "attack-progression"
     }
   ]
 }

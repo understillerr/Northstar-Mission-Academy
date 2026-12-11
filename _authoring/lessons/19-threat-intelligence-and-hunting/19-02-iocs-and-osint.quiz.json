@@ -96,6 +96,39 @@
           "the x-apikey header"
         ],
         "explanation": "VirusTotal's v3 API reads the key from the x-apikey header; AbuseIPDB reads its key from a header named Key."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does a passive DNS database record?",
+        "options": [
+          "DNS answers sensors saw, with first and last seen times",
+          "Every client that asked a resolver for each name",
+          "The registrant and contacts of each domain",
+          "Live answers fetched from the attacker's server"
+        ],
+        "answer": 0,
+        "explanation": "Sensors record cache-fill answers, not which client asked, and you query the database, not the attacker."
+      },
+      {
+        "type": "choice",
+        "prompt": "Passive DNS shows three new names on an incident's address within four days, one of them a known lookalike domain. What does that suggest?",
+        "options": [
+          "The address is shared hosting and safe to ignore",
+          "The names likely belong to the same operation",
+          "The lookalike domain was registered years ago",
+          "The address belongs to a content delivery network"
+        ],
+        "answer": 1,
+        "explanation": "A few new names appearing together around the incident point at attacker infrastructure; thousands over years would suggest sharing."
+      },
+      {
+        "type": "fill",
+        "prompt": "In the passive DNS common output format, which field holds the time an answer was first seen?",
+        "accepted": [
+          "time_first",
+          "time first"
+        ],
+        "explanation": "time_first and time_last are seconds since 1970 in UTC, as sensors saw the answer."
       }
     ],
     "STIX and TAXII": [

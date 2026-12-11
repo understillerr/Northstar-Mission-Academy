@@ -113,6 +113,42 @@
         ],
         "answer": 0,
         "explanation": "Revision 3 lists Improvement under detection, containment and post-incident activity alike."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which are VERIS's four A's?",
+        "options": [
+          "Actor, action, asset and attribute",
+          "Alert, analysis, action and after-action",
+          "Access, authentication, authorization and audit",
+          "Asset, attack, alarm and assessment"
+        ],
+        "answer": 0,
+        "explanation": "VERIS calls actor, action, asset and attribute the minimum information necessary to describe an incident."
+      },
+      {
+        "type": "choice",
+        "prompt": "A laptop with unencrypted research data is stolen from a car, and nobody knows whether anyone has opened it. Which half of the confidentiality pair does VERIS record as lost?",
+        "options": [
+          "Confidentiality, because the data may have been read",
+          "Possession, because control of the data was lost",
+          "Both, because theft always counts as disclosure",
+          "Neither, until the thief is identified"
+        ],
+        "answer": 1,
+        "explanation": "Confidentiality loss means data actually observed or disclosed; lost exclusive control without known disclosure is possession."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which VERIS action category fits a researcher copying restricted data to a personal drive against policy?",
+        "options": [
+          "Hacking",
+          "Misuse",
+          "Malware",
+          "Physical"
+        ],
+        "answer": 1,
+        "explanation": "An insider using access they were given for a purpose the policy forbids is misuse."
       }
     ]
   },

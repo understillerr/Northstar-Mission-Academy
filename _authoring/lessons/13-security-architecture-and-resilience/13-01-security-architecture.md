@@ -6,8 +6,8 @@ uses: []
 concepts:
   - Business requirements
   - Architecture decisions and ownership
-minutes: 100
-status: published
+minutes: 115
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -41,7 +41,7 @@ sudo apt install jq
 
 ## What you'll be able to do
 
-- Explain how business requirements lead to security requirements, and write a security requirement with a measurable acceptance criterion.
+- Explain how business requirements lead to security requirements and where the SABSA and TOGAF frameworks fit, and write a security requirement with a measurable acceptance criterion.
 - Use a traceability check to find business needs with no security requirement, and requirements nobody owns or can test.
 - Write an architecture decision record and keep decision records in version control, including superseded ones.
 - Explain the difference between a system owner and a data owner, and what risk acceptance means and who may give it.
@@ -384,6 +384,21 @@ Two remote-access assets have no owner. `vpn-profile-legacy` hasn't been used si
 
 Two details in those `jq` filters matter if you reuse them. `select(.owner == "")` finds owners that are empty strings, but an asset with no `owner` field at all gives `null`, which isn't equal to `""`, so the filter misses it. A real inventory check must treat a missing owner and an empty one the same way; you'll fix the filter in Try it. And `select(.data_owner)` works because `jq` treats only `null` and `false` as false: assets without a `data_owner` field drop out. An asset with `"data_owner": ""` would be kept, though, because an empty string counts as true in `jq` (in Python it counts as false).
 
+### Architecture frameworks: SABSA and TOGAF
+
+Requirements, traceability, decision records and owners are the pieces. Large organizations often arrange them with a published framework, so every team produces the same kinds of documents in the same order. Two come up often in security architecture.
+
+**SABSA** (Sherwood Applied Business Security Architecture) is a method for building security architecture from business requirements, the starting point of this lesson. Its executive summary describes "business-driven, risk and opportunity focused" security architectures that traceably support business objectives. It's laid out as a matrix, in the style of the Zachman framework for enterprise architecture: six layers, from the business view down to day-to-day running (Contextual, Conceptual, Logical, Physical, Component and Operational), crossed with six questions (what: assets; why: motivation; how: process; who: people; where: location; and when: time). Its business requirements engineering framework, known as attributes profiling, records the business needs as a profile of business attributes in the Conceptual layer. Traceability runs both ways through the layers: every control traces up to the business need it serves, and every need traces down to the controls that meet it, the same two directions as the traceability check above. SABSA has been developed since 1995, is open to use rather than a commercial product, and its summary says it can be integrated with TOGAF.
+
+**TOGAF** is The Open Group's standard for enterprise architecture, now in its 10th edition, launched in April 2022. It covers all of an organization's architecture, not only security, in four domains: business, data, application and technology. Its core is the **Architecture Development Method (ADM)**, a cycle of phases:
+
+- A Preliminary phase that sets up the architecture work itself.
+- A Architecture Vision, B Business Architecture, C Information Systems Architectures (data and applications) and D Technology Architecture.
+- E Opportunities and Solutions, F Migration Planning, G Implementation Governance and H Architecture Change Management.
+- Requirements Management at the center, feeding every phase.
+
+You don't need either framework to do what this lesson teaches: a business need, a derived requirement with a test, a decision record and a named owner work on their own. The frameworks matter when you join an organization that uses one. There, the portal's business requirements would belong in phases A and B, its ADRs would record choices made in B to D, and a later change such as ADR 0003 would pass through phase H.
+
 ### Check your understanding
 
 4. Why does Nygard say to mark a reversed decision as superseded instead of deleting its record? Give a security reason.
@@ -611,6 +626,7 @@ If it differs: if `git commit` asks who you are, run the two `git config` comman
 - A security requirement says what must be true, not which product to buy, and needs an acceptance criterion and a verification method so it can be checked.
 - Requirements traceability links needs to requirements, decisions, controls and tests, in both directions, and exposes unprotected needs and unexplained controls.
 - An architecture decision record captures one decision with its context, status and consequences; it lives in the repository, and reversed decisions are marked superseded, never deleted.
+- SABSA builds security architecture from business requirements with two-way traceability through six layers; TOGAF's Architecture Development Method cycles from vision through business, information systems and technology architecture to governance and change management.
 - A system owner is accountable for a system; a data owner is accountable for the data in it. Both need to be named.
 - Risk acceptance is a written, time-limited decision by someone with authority to live with a named risk; unowned risk is not accepted risk.
 - Colonial Pipeline's breach came through a legacy VPN profile that wasn't meant to be in use, had only single-factor authentication and didn't show up in pen testing; inventories with owners, and decision records with review dates, are how you find yours.
@@ -622,6 +638,9 @@ If it differs: if `git commit` asks who you are, run the two `git config` comman
 - **Acceptance criterion:** A specific, testable condition that shows a requirement has been met.
 - **Requirements traceability:** The ability to follow each requirement to the needs, decisions, controls and tests linked to it, in both directions.
 - **Architecture decision record (ADR):** A short, numbered record of one design decision with its context, status and consequences, kept in version control.
+- **SABSA:** Sherwood Applied Business Security Architecture, a method that derives security architecture from business requirements through six layers, with two-way traceability.
+- **TOGAF:** The Open Group's standard for enterprise architecture, covering the business, data, application and technology domains.
+- **Architecture Development Method (ADM):** TOGAF's cycle of architecture phases, from the Preliminary phase and Architecture Vision to Architecture Change Management, with Requirements Management at the center.
 - **System owner:** The person accountable for a system's operation, maintenance and security across its life.
 - **Data owner:** The person accountable for a set of data: who may access it, how it is classified and how long it is kept.
 - **Risk acceptance:** A documented, usually time-limited decision by someone with authority to live with a specific risk instead of reducing it further.
@@ -657,3 +676,7 @@ Sources and facts checked as of November 5, 2026.
 - NIST CSRC Glossary, [information owner](https://csrc.nist.gov/glossary/term/information_owner): "Official with statutory or operational authority for specified information and responsibility for establishing the controls for its generation, collection, processing, dissemination, and disposal" (source: SP 800-37 Rev. 2 and others).
 - Center for Internet Security, [CIS Controls Assessment Specification for Controls v8.1, Control 1: Inventory and Control of Enterprise Assets](https://cas.docs.cisecurity.org/en/latest/source/Controls1/): Safeguard 1.1 asks the inventory to record the "enterprise asset owner, department for each asset" and to "Review and update the inventory of all enterprise assets bi-annually, or more frequently."
 - Further reading: the [adr.github.io](https://adr.github.io/) community site collects ADR templates and tools.
+- SABSA Institute, [SABSA Executive Summary](https://sabsa.org/sabsa-executive-summary/) (read December 10, 2026): "business-driven, risk and opportunity focused" security architectures that traceably support business objectives, the business requirements engineering framework known as Attributes Profiling, open use, development since 1995, and integration with TOGAF.
+- Wikipedia, [Sherwood Applied Business Security Architecture](https://en.wikipedia.org/wiki/Sherwood_Applied_Business_Security_Architecture) (read December 10, 2026): the matrix of six layers and six questions, its Zachman-like structure, and the business attributes profile in the Conceptual layer. A secondary source.
+- The Open Group, [The TOGAF Standard](https://www.opengroup.org/togaf) (read December 10, 2026): the 10th edition. Wikipedia, [The Open Group Architecture Framework](https://en.wikipedia.org/wiki/The_Open_Group_Architecture_Framework) (read December 10, 2026): the four domains, the ADM as its core, and the 10th edition's launch in April 2022. The Open Group's own online documentation needed a sign-in and wasn't used.
+- Sparx Systems, [Enterprise Architect User Guide: ADM documentation](https://sparxsystems.com/enterprise_architect_user_guide/17.2/adm_documentation.html) (read December 10, 2026): the ADM's Preliminary phase, phases A to H and Requirements Management.

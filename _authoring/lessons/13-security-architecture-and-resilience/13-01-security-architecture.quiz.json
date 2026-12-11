@@ -87,6 +87,51 @@
         ],
         "answer": 0,
         "explanation": "A record names the risks and scores, who accepted them, authority, reason, date, expiry and conditions."
+      },
+      {
+        "type": "choice",
+        "prompt": "In SABSA, where do the security architecture's controls ultimately come from?",
+        "options": [
+          "The business requirements, traced through six layers",
+          "A fixed catalog of controls chosen by a vendor",
+          "The newest attacks reported in threat intelligence",
+          "The products the security team already owns"
+        ],
+        "answer": 0,
+        "explanation": "SABSA is business-driven: every control traces up to a business need, and every need down to its controls."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which phase of TOGAF's ADM handles changes to an architecture already in use?",
+        "options": [
+          "The Preliminary phase that sets up the work",
+          "Phase D, Technology Architecture",
+          "Phase G, Implementation Governance",
+          "Phase H, Architecture Change Management"
+        ],
+        "answer": 3,
+        "explanation": "Phase H manages change after the architecture is in use; Requirements Management feeds every phase."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is TOGAF's core cycle of architecture phases called?",
+        "accepted": [
+          "Architecture Development Method",
+          "ADM"
+        ],
+        "explanation": "The ADM runs from the Preliminary phase and Architecture Vision to Architecture Change Management."
+      },
+      {
+        "type": "choice",
+        "prompt": "SABSA's matrix crosses six layers with six questions. Which set are the questions?",
+        "options": [
+          "What, why, how, who, where and when",
+          "Plan, do, check, act, review and retire",
+          "Identify, protect, detect, respond, recover, govern",
+          "Confidentiality, integrity, availability and three more"
+        ],
+        "answer": 0,
+        "explanation": "The columns ask about assets (what), motivation (why), process (how), people (who), location (where) and time (when)."
       }
     ]
   },

@@ -234,6 +234,19 @@
       "answer": 0,
       "explanation": "The goal is to find gaps in the plan, roles and communication.",
       "lesson": "post-incident"
+    },
+    {
+      "type": "choice",
+      "prompt": "Why record incidents in VERIS's fixed categories rather than free text?",
+      "options": [
+        "So incidents can be counted, compared and shared",
+        "So the severity model can be skipped entirely",
+        "So the incident commander needs no deputy",
+        "So no lessons are shared until after recovery"
+      ],
+      "answer": 0,
+      "explanation": "Fixed fields and choices make incidents comparable across years and between organizations.",
+      "lesson": "ir-preparation"
     }
   ]
 }

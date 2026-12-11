@@ -1,6 +1,6 @@
 # Lesson 16.1: Preparing for incidents
 
-Module 16: Incident response · about 85 minutes · status: published · facts checked 2026-11-05
+Module 16: Incident response · about 95 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -31,6 +31,7 @@ No jq, or no sudo? That's fine. Every Try it step in this lesson that uses jq al
 - Describe the roles an incident needs and check a roster for missing authority and missing backups.
 - Tell a security event from a security incident, and assign a severity with stated criteria.
 - Explain the incident response lifecycle in both the classic four-phase form and NIST SP 800-61 Revision 3's CSF 2.0 form.
+- Record an incident in VERIS terms, as actor, action, asset and attribute, so it can be counted and shared.
 - Say what an incident response plan must contain before the first incident.
 
 ## Roles and authority
@@ -268,10 +269,26 @@ Notice the mapping isn't one to one: classic detection and analysis splits betwe
 
 Look at the ninth row. In the classic model, that note waits for the post-incident meeting, possibly weeks later. In Revision 3's view it goes to the detection team immediately, because the same gap could be missing a second intrusion right now.
 
+### Recording incidents the same way: VERIS
+
+Lessons learned only add up if incidents are recorded in a form you can count and compare. "Phishing thing in March" and "the dana account issue" can't be compared across years, or with another organization's incidents. **VERIS**, the Vocabulary for Event Recording and Incident Sharing, is a common language for that: a schema, published on GitHub, with fixed fields and fixed choices. Verizon's Data Breach Investigations Reports give statistics from thousands of incidents classified with VERIS, and the VERIS Community Database (VCDB) is an open, free collection of publicly reported incidents in the same format.
+
+VERIS describes every incident with four A's, which VERIS calls the minimum information necessary to describe an incident:
+
+- **Actor:** who caused it. External, Internal or Partner.
+- **Action:** what they did. Seven categories: Malware, Hacking, Social, Misuse, Physical, Error and Environmental.
+- **Asset:** which systems, people or data were affected.
+- **Attribute:** how each asset was affected. VERIS pairs six attributes: confidentiality and possession, integrity and authenticity, availability and utility. Its own site notes they're commonly called the Parkerian hexad, from [What security protects](../01_Security_orientation/01-01_cia-and-risk.md) (Lesson 1.1). The pairs separate what you know from what you fear: confidentiality is lost when data was actually observed or disclosed to someone unauthorized, while possession is lost when the organization no longer has exclusive control of it, or can't prove it does, even if nobody is known to have read it.
+
+Take E2 from the classifying events example. The actor is External: whoever used 203.0.113.77. The action is Hacking: a guessed password used to sign in. The asset is dana's account in the identity provider. The attribute is integrity: the attacker changed the account by registering their own phone for MFA. Written that way, E2 can be counted with every other external credential attack Northstar records, and shared in the same terms with partners who use VERIS.
+
+VERIS doesn't replace the severity model or the plan. It's the record kept at the end, and during the incident when lessons are shared early, so that next year's preparation rests on counts instead of memories.
+
 ### Check your understanding
 
 6. According to NIST, why was the Revision 2 lifecycle replaced?
 7. In Revision 3, which CSF 2.0 functions make up incident response itself, and which make up preparation?
+8. Record E4, the researcher who copied a restricted dataset to a personal cloud drive, in VERIS's four A's. Which attribute fits if nobody is known to have opened the copy?
 
 ## Common mistakes
 
@@ -439,6 +456,7 @@ Then write a note of three to five sentences to the incident commander. Say the 
 - A security event is any observable occurrence; a security incident jeopardizes confidentiality, integrity or availability, or violates policy, actually or imminently.
 - Incident severity sets urgency, escalation and update frequency, from written criteria that analysts can override with a reason.
 - NIST SP 800-61 Revision 3 (2025) places incident response inside CSF 2.0: preparation in Govern, Identify and Protect; response in Detect, Respond and Recover; lessons learned in Identify's Improvement category, shared as soon as they're found, where possible.
+- VERIS records each incident as actor, action, asset and attribute from fixed categories, so incidents can be counted, compared and shared.
 
 ### Key terms
 
@@ -448,6 +466,7 @@ Then write a note of three to five sentences to the incident commander. Say the 
 - **Security incident:** An occurrence that actually or imminently jeopardizes the confidentiality, integrity or availability of information or a system without lawful authority, or violates or imminently threatens to violate law or security policy.
 - **Incident severity:** A rating that sets how urgently and at what level an incident is handled, based on its actual or potential impact.
 - **Incident response lifecycle:** The sequence of stages incident handling moves through, from preparation to lessons learned.
+- **VERIS:** The Vocabulary for Event Recording and Incident Sharing, a schema that describes each incident by its actors, actions, assets and attributes.
 
 ## Check your answers
 
@@ -458,6 +477,7 @@ Then write a note of three to five sentences to the incident commander. Say the 
 5. For example: **"a confirmed compromise of an account (an attacker signed in) is at least SEV2"**, or more strongly, "SEV1 if the account has access to restricted data or administrative rights".
 6. **Because it reflected an era when incidents were rare and narrow, and response usually finished within a day or two.** Incidents are now frequent and recovery can take weeks or months, so NIST integrated incident response into overall cybersecurity risk management.
 7. **Detect, Respond and Recover** are incident response; **Govern, Identify and Protect** are preparation. Identify's Improvement category is the odd one out: Revision 3's figure draws it as its own layer that every function feeds, and its table of the old phases lists Improvement under detection, containment and post-incident activity alike.
+8. **Actor Internal, action Misuse, asset the restricted dataset (and the server it came from), attribute possession or control.** Northstar no longer has exclusive control of the copy. Confidentiality would be recorded only if someone unauthorized is known to have seen it.
 
 **Try it answers.**
 
@@ -474,6 +494,7 @@ Sources and facts checked as of November 5, 2026.
 - NIST, [SP 800-61 Rev. 3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management: A CSF 2.0 Community Profile](https://csrc.nist.gov/pubs/sp/800/61/r3/final) (April 2025; supersedes Rev. 2 of August 2012), [full text](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf): the Rev. 2 phases and why they changed; the mapping of preparation, response and lessons learned to CSF 2.0 functions; the event and incident definitions; "which roles have the authority to confiscate, disconnect, or shut down technology assets."
 - NIST, [The NIST Cybersecurity Framework (CSF) 2.0](https://www.nist.gov/cyberframework), NIST's CSF home page. The six functions (Govern, Identify, Protect, Detect, Respond, Recover) and category names such as Incident Analysis (RS.AN), Improvement (ID.IM) and Cybersecurity Supply Chain Risk Management (GV.SC, in Govern) are in [NIST CSWP 29, The NIST Cybersecurity Framework (CSF) 2.0](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf) (checked November 19, 2026).
 - FEMA, [National Incident Management System](https://www.fema.gov/emergency-managers/nims) and [Incident Commander](https://emilms.fema.gov/is_0029a/groups/32.html) (FEMA's ICS course IS-29.A): "The Incident Commander is responsible for the overall management of the incident" (checked November 19, 2026).
+- VERIS, [verisframework.org](https://verisframework.org/) and [Incident description](https://verisframework.org/incident-desc.html) (both read December 10, 2026): the schema on GitHub, the VERIS Community Database, the Data Breach Investigations Reports' use of VERIS, the four A's as "the minimum information necessary", the actor and action categories, and the paired attributes "commonly called the 'Parkerian Hexad'", with confidentiality loss meaning data actually observed or disclosed and possession loss meaning lost exclusive control.
 
 ---
 
