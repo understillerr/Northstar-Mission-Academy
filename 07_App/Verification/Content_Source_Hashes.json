@@ -406,5 +406,6 @@
   "08_Lessons/C_Attack_and_defense_pairs/C-14_group-policy-rights-and-managed-passwords.html": "8213503e8957bd7f105073cad1706ec735f2956e8398b9a9987b7005c217ae13",
   "08_Lessons/C_Attack_and_defense_pairs/C-15_delegation-settings-and-the-tickets-they-leave.html": "8e8e78a1b006b538e1fb0219bf5e81cba01cf05c0c6f7f690d20b3cf1a746e5c",
   "08_Lessons/C_Attack_and_defense_pairs/C-16_dsrm-and-lsa-packages-on-a-domain-controller.html": "bf60709c47bda447f41b87c35e9f36039046c0e13fce30532776f788d1a35cc1",
-  "05_Reference_Library/07_Blue_Team_Field_Reference.html": "4e6f95a64ca276c9095ede982c70809704b4581bbfb9c9250691077a9a0f6d58"
+  "05_Reference_Library/07_Blue_Team_Field_Reference.html": "4e6f95a64ca276c9095ede982c70809704b4581bbfb9c9250691077a9a0f6d58",
+  "05_Reference_Library/08_Lab_Attack_Reference.html": "f90ca661af41d5dfbc04f56f4ea03500a67ce3ef16747ceaaedde2822256277c"
 }
