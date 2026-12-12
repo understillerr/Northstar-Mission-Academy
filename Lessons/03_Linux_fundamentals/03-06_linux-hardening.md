@@ -1,6 +1,6 @@
 # Lesson 3.6: Hardening Linux
 
-Module 3: Linux fundamentals · about 115 minutes · status: reviewed · facts checked 2026-10-29
+Module 3: Linux fundamentals · about 130 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -28,7 +28,7 @@ Run the commands in your WSL2 Ubuntu terminal from Module 1 or in your lab guest
 - Explain the difference between discretionary and mandatory access control, and what SELinux and AppArmor add.
 - Check whether AppArmor or SELinux is active on a Linux host and which mode it's in.
 - Explain how Linux capabilities split root's power, and read a file's capabilities with `getcap`.
-- Describe how Ubuntu applies security updates automatically, check what's waiting, and plan an update with a rollback path using snapshots and package holds.
+- Describe how Ubuntu applies security updates automatically, check what's waiting, plan an update with a rollback path using snapshots and package holds, and repeat those checks with an Ansible playbook.
 - Explain how a kernel rootkit hides, compare two kernel views of the loaded modules, check whether a kernel enforces module signatures, and run rkhunter and chkrootkit knowing what they can't see.
 
 ## Mandatory access control with SELinux and AppArmor
@@ -596,7 +596,7 @@ Both scanners ran inside the system they were checking. A kernel rootkit that ho
 
 ## Try it
 
-This exercise takes about 60 minutes. Use your WSL2 terminal or your Ubuntu lab guest. Parts 1 to 5 only read information and need no `sudo`. Two steps are marked lab guest only; each says what a WSL2-only learner does instead. Part 7's scans need `sudo` and say what to do without it. Keep a notes file open and write down what you see as you go.
+This exercise takes about 75 minutes. Use your WSL2 terminal or your Ubuntu lab guest. Parts 1 to 5 only read information and need no `sudo`. Two steps are marked lab guest only; each says what a WSL2-only learner does instead. Part 7's scans need `sudo` and say what to do without it. Part 8 installs Ansible into your home folder and needs no `sudo` unless the `python3-venv` package is missing. Keep a notes file open and write down what you see as you go.
 
 **Part 1: Is MAC running here?**
 
@@ -785,7 +785,126 @@ Pick one path it reports and run `dpkg -S` on it. Record the owning package, or 
 
 If it differs: a name in one file and not the other is a finding. Write down both lists and the time, and don't load or remove anything to "fix" it. A count that differs from yesterday's isn't a finding by itself: compare the names and explain each new one. Keep `modules-today.txt` as your known-good list.
 
-**Part 8: Write the evidence note.**
+**Part 8: Run the same checks as a playbook.**
+
+Purpose: checks typed by hand get skipped on a busy day, and they drift from one machine to the next. Ansible, a free automation tool, runs a written list of tasks, an **Ansible playbook**, against every machine named in its inventory, the same way each time. Here you turn the checks from Parts 1, 4, 5 and 6 into a playbook and run it against your own machine.
+
+Do: first give Ansible a virtual environment of its own in your home folder, so that installing it changes nothing outside that folder. If `python3 -m venv` prints that "the virtual environment was not created successfully because ensurepip is not available", the `python3-venv` package is missing. This command installs software, so run it only in WSL2 or the lab guest, then run the block again:
+
+```
+sudo apt install python3-venv
+```
+
+**Linux**
+
+```bash
+# Ansible refuses to start unless the locale is UTF-8, so set one for this terminal
+export LC_ALL=C.UTF-8
+# Move into the lesson folder from Part 7, making it first if it's missing
+mkdir -p ~/linux-hardening && cd ~/linux-hardening
+# Make a virtual environment for Ansible in your home folder
+python3 -m venv ~/m3-ansible
+# Install a pinned ansible-core, the free core of Ansible, from PyPI into it
+~/m3-ansible/bin/pip install -q ansible-core==2.21.7
+# Print the version line
+~/m3-ansible/bin/ansible --version 2>/dev/null | head -1
+```
+
+Expected: `ansible [core 2.21.7]`. The install takes a minute or two and prints nothing unless something goes wrong.
+
+Now write two files. The inventory lists the machines to manage: here only `localhost`, reached through Ansible's local connection instead of SSH. The playbook lists the tasks. Each task calls one module, a small program that does one job: `slurp` reads a file, `assert` stops with a message if a test fails, `stat` looks a file up, `command` runs a program, and `copy` writes a file.
+
+**Linux**
+
+```bash
+# Write the inventory: one machine, reached locally, using the system's Python
+cat > inventory.ini <<'EOF'
+[lab]
+localhost ansible_connection=local ansible_python_interpreter=/usr/bin/python3
+EOF
+# Write the playbook
+cat > audit.yml <<'EOF'
+- name: Hardening audit
+  hosts: lab
+  gather_facts: false
+  tasks:
+    - name: Read the automatic update settings
+      ansible.builtin.slurp:
+        src: /etc/apt/apt.conf.d/20auto-upgrades
+      register: auto
+
+    - name: Check both automatic update settings are on
+      ansible.builtin.assert:
+        that:
+          - (auto.content | b64decode) is search('Update-Package-Lists "1"')
+          - (auto.content | b64decode) is search('Unattended-Upgrade "1"')
+        success_msg: automatic updates are on
+        fail_msg: an automatic update setting is off or missing
+
+    - name: Look for a pending reboot
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot
+
+    - name: List held packages
+      ansible.builtin.command: apt-mark showhold
+      register: holds
+      changed_when: false
+      check_mode: false
+
+    - name: Read whether AppArmor is enabled
+      ansible.builtin.slurp:
+        src: /sys/module/apparmor/parameters/enabled
+      register: aa
+
+    - name: Write the evidence file
+      ansible.builtin.copy:
+        dest: "{{ lookup('env', 'HOME') }}/linux-hardening/ansible-evidence.txt"
+        mode: "0600"
+        content: |
+          host: {{ inventory_hostname }}
+          automatic updates: on
+          reboot pending: {{ 'yes' if reboot.stat.exists else 'no' }}
+          held packages: {{ holds.stdout_lines | join(', ') if holds.stdout_lines else 'none' }}
+          AppArmor enabled: {{ aa.content | b64decode | trim }}
+EOF
+# Check the playbook's syntax without running any task
+~/m3-ansible/bin/ansible-playbook -i inventory.ini audit.yml --syntax-check
+```
+
+Expected: a blank line, then `playbook: audit.yml`. Above it, this and every later Ansible command in this part may print a `CryptographyDeprecationWarning` that DSA is deprecated: it's a notice from the cryptography library Ansible loads, not an error, and you can ignore it. `slurp` hands back a file's contents base64-encoded, so the playbook decodes them with `b64decode` before testing them.
+
+Next, a dry run. `--check` predicts what would change without changing anything, and `--diff` shows the lines a changed file would get. The `command` task is marked `check_mode: false` because Ansible can't predict what an arbitrary program does, so it skips `command` tasks in check mode unless you say the task is safe. `apt-mark showhold` only reads.
+
+**Linux**
+
+```bash
+# Dry run: predict the changes and show the file's would-be contents
+~/m3-ansible/bin/ansible-playbook -i inventory.ini audit.yml --check --diff
+# Confirm the dry run didn't write the file
+ls ansible-evidence.txt
+```
+
+Expected: one `TASK` heading per task, each followed by `ok: [localhost]`, except the last, which shows a diff of five `+` lines and `changed: [localhost]`. The recap line reads `ok=6 changed=1 ... failed=0`. Then `ls` says there's no such file, because check mode wrote nothing.
+
+Now run it for real, twice, and read only the recap line of each run:
+
+**Linux**
+
+```bash
+# First real run: print only the recap line
+~/m3-ansible/bin/ansible-playbook -i inventory.ini audit.yml | grep 'ok='
+# Second run, with nothing changed in between
+~/m3-ansible/bin/ansible-playbook -i inventory.ini audit.yml | grep 'ok='
+# Read the evidence file the playbook wrote
+cat ansible-evidence.txt
+```
+
+Expected: `changed=1` on the first recap line and `changed=0` on the second, then the five lines of the evidence file. Why did the second run change nothing? What would make a later run report `changed=1` again?
+
+If it differs: `ERROR: Ansible requires the locale encoding to be UTF-8` means the `export LC_ALL=C.UTF-8` line didn't run in this terminal: run it and try again. `FAILED!` on the assert task with `an automatic update setting is off or missing` is a real finding, the same one Part 4 looks for: the play stops for that machine, so record the finding and stop there. On the lab guest the same blocks work unchanged, and the evidence file shows that machine's own answers.
+
+**Part 9: Write the evidence note.**
 
 Purpose: turn what you saw into something a colleague can act on.
 
@@ -803,7 +922,7 @@ If it differs: if a line contains only a conclusion, such as "updates are fine",
 - Capabilities split root into separate powers, so a program like `ping` can hold only `cap_net_raw`.
 - `getcap` shows file capabilities; `cap_sys_admin` is nearly root and should be justified.
 - Ubuntu's unattended upgrades installs security fixes by default but not general updates, and doesn't reboot by default.
-- Every update needs a rollback path: snapshots, temporary package holds with an owner and end date, and staged deployment.
+- Every update needs a rollback path: snapshots, temporary package holds with an owner and end date, and staged deployment; an Ansible playbook repeats such checks the same way on every machine in its inventory.
 - A kernel rootkit hooks the kernel's answers, so compare views (`lsmod` against `/sys/module`), prevent unsigned modules with signature enforcement and lockdown, and treat rkhunter and chkrootkit warnings as leads to triage, not verdicts.
 
 ### Key terms
@@ -823,6 +942,7 @@ If it differs: if a line contains only a conclusion, such as "updates are fine",
 - **Unattended upgrades:** Ubuntu's package for installing security updates automatically.
 - **Rollback:** A planned way to return a system to its state before a change.
 - **Package hold:** A mark that stops apt from automatically installing, upgrading or removing a package.
+- **Ansible playbook:** A YAML file listing tasks that Ansible runs, in order, on the machines its inventory names.
 - **Hooking:** Intercepting a system call or other function so that other code runs first and can change the result.
 - **Cross-view check:** Comparing two separate views of the same thing, such as two lists of loaded modules, so that hiding from one view shows up as a difference.
 - **Module signature enforcement:** A kernel mode in which only modules with a valid signature from a key the kernel holds can load.
@@ -851,7 +971,8 @@ If it differs: if a line contains only a conclusion, such as "updates are fine",
 5. Either answer to the reboot check is valid; what matters is that you recorded which one you got. If you could read the log, note the date and time of the last run and compare it with today: a last run several days old on a machine that's been switched on is worth a line in your note.
 6. A strong plan is specific. For example: "1. Checked: 3 security updates waiting, no holds, no reboot pending. 2. Snapshot `before-portal-update`, taken with the guest shut down, just before the update. 3. Install on the test copy of the portal first. 4. Load the upload page and check the web server's service status and journal. 5. If it breaks: restore the snapshot, then hold the one package that caused it; hold owned by me, review in 7 days." In the guest, `nano` appears in `apt-mark showhold` after the hold and is gone after the unhold.
 7. In WSL2 the two lists matched in the run for this lesson (17 modules after the scans had run, 12 before them) and both kernel options printed `is not set`: nothing stops an unsigned module from loading, so record that WSL2 relies on detection alone. On the lab guest, record the signing options and whether `module.sig_enforce=1` is on the command line. For a reported path, a strong line reads "`/usr/lib/debug/.build-id`: owned by `libc6-dbg`, explained" or "`/etc/.java`: no owner, not yet explained, checking which program created it". chkrootkit exited 0 in the lesson's run even with warnings, so the exit status alone tells you nothing.
-8. A strong note separates observation from interpretation and names a real gap, for example: "Couldn't run `sudo aa-status` in WSL2 because AppArmor isn't enabled there, so I have no profile counts." Disk encryption is a separate hardening control; a later lesson on encryption at rest and in transit covers it.
+8. In WSL2 the evidence file read `automatic updates: on`, `reboot pending: no`, `held packages: none` and `AppArmor enabled: N`, matching what you found by hand in Parts 1, 4, 5 and 6. The second run changed nothing because `copy` compares the content it would write with the file already there and writes only when they differ: the task is idempotent. Any change in a reading changes the content, so a later run reports `changed=1` again if, for example, an update leaves a reboot pending or someone holds a package. That's what makes the playbook useful on a schedule: `changed=0` means nothing moved since last time.
+9. A strong note separates observation from interpretation and names a real gap, for example: "Couldn't run `sudo aa-status` in WSL2 because AppArmor isn't enabled there, so I have no profile counts." Disk encryption is a separate hardening control; a later lesson on encryption at rest and in transit covers it.
 
 ## Sources and further reading
 
@@ -881,6 +1002,8 @@ Sources and facts checked as of October 29, 2026. Versions, defaults, dates and 
 - Linux manual, [kernel_lockdown(7)](https://man7.org/linux/man-pages/man7/kernel_lockdown.7.html) (what lockdown restricts, signed modules only, Secure Boot, CONFIG_SECURITY_LOCKDOWN_LSM) and [init_module(2)](https://man7.org/linux/man-pages/man2/init_module.2.html) (CAP_SYS_MODULE; an unsigned module only taints a kernel without CONFIG_MODULE_SIG_FORCE), read on Ubuntu 24.04 on December 2, 2026.
 - MITRE ATT&CK, [T1014 Rootkit](https://attack.mitre.org/techniques/T1014/) and [T1547.006 Kernel Modules and Extensions](https://attack.mitre.org/techniques/T1547/006/) (Ring 0, what malicious modules hide, rkhunter and chkrootkit as detectors that rootkits may evade), accessed December 2, 2026.
 - Ubuntu manuals, [rkhunter(8)](https://manpages.ubuntu.com/manpages/noble/man8/rkhunter.8.html) (--check, --propupd and its warning, -C, --sk, non-zero exit on any warning, rkhunter.conf.local) and [chkrootkit(8)](https://manpages.ubuntu.com/manpages/noble/man8/chkrootkit.8.html) (-q, -l, -p, -r), with the packages' README files (file properties check; chkproc and chkdirs), rkhunter 1.4.6-12 and chkrootkit 0.58b-1, read December 2, 2026.
+- PyPI, [ansible-core 2.21.7](https://pypi.org/project/ansible-core/2.21.7/) (released November 30, 2026; license GPL-3.0-or-later; needs Python 3.12 or later), accessed December 12, 2026.
+- Ansible documentation, [Validating tasks: check mode and diff mode](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_checkmode.html) (modules without check-mode support report nothing and do nothing; `check_mode: false`; `--diff` alone or with `--check`), [Glossary](https://docs.ansible.com/projects/ansible/latest/reference_appendices/glossary.html) (idempotency, inventory) and [ansible.builtin collection](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/index.html) (the `slurp`, `assert`, `stat`, `command` and `copy` modules), accessed December 12, 2026. The module details were also read with `ansible-doc` and `ansible-playbook --help` from ansible-core 2.21.7.
 - Further reading: [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks), consensus hardening guides for Ubuntu, Red Hat Enterprise Linux and other systems.
 
 ---

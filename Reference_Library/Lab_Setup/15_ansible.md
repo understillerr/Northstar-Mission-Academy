@@ -1,28 +1,30 @@
 # Ansible community — setup and verification
 
-**Where it runs:** lab VM/service environment; verify manually
+**Where it runs:** WSL2 Ubuntu 24.04 (or your Ubuntu lab guest), installed into a virtual environment in your home folder
 
-**Access and cost:** Free local software; follow the official license.
+**Access and cost:** Free. ansible-core is licensed GPL-3.0-or-later and needs Python 3.12 or later (PyPI, read December 12, 2026).
 
-[Official download/resource route](https://docs.ansible.com/projects/ansible/latest/getting_started/index.html) · [Official instructions](https://docs.ansible.com/projects/ansible/latest/getting_started/index.html)
+**Where the course uses it:** [Hardening Linux](../../Lessons/03_Linux_fundamentals/03-06_linux-hardening.md), Try it Part 8, installs ansible-core 2.21.7 and runs a hardening audit playbook against your own machine.
+
+[Official download/resource route](https://pypi.org/project/ansible-core/2.21.7/) · [Official instructions](https://docs.ansible.com/projects/ansible/latest/getting_started/index.html)
 
 Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
 
 ## Set it up
 
-1. Use a Linux lab control VM (not native Windows as the control node). Follow the community installation guide for a supported Python environment.
+1. In WSL2, run `export LC_ALL=C.UTF-8` first: Ansible refuses to start unless the locale is UTF-8.
 
-2. Create an inventory with only your lab VM IPs. Configure SSH using a dedicated lab account; verify host keys rather than disabling host-key checks.
+2. Make a virtual environment with `python3 -m venv ~/m3-ansible`. If it says ensurepip is not available, install the `python3-venv` package with `sudo apt install python3-venv` and run it again.
 
-3. Run ansible --version, then the documented ping module against the inventory. This checks Ansible connectivity, not an ICMP ping.
+3. Install the pinned version with `~/m3-ansible/bin/pip install ansible-core==2.21.7`, then check `~/m3-ansible/bin/ansible --version` prints `ansible [core 2.21.7]`.
 
-4. Write a playbook that creates a harmless file in /tmp or a lab-user directory. Run it twice and compare changed counts.
+4. Follow Lesson 3.6 Part 8 to write `inventory.ini` (only `localhost`, local connection) and `audit.yml`, check the syntax, dry-run with `--check --diff`, then run it twice and compare the `changed=` counts.
 
-5. Do not store real SSH private keys or passwords in the repository. Restore lab state or remove only the test file when done.
+5. To manage other lab machines later, add them to the inventory and reach them over SSH with a dedicated lab account; verify host keys rather than disabling host-key checks, and never store real private keys or passwords in the playbook folder.
 
 ## Verify before starting
 
-The first run changes the intended file; a second identical run reports no unnecessary change.
+The first real run reports `changed=1` and writes the evidence file; a second identical run reports `changed=0`.
 
 ## If the check does not pass
 

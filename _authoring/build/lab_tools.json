@@ -250,6 +250,20 @@
   },
   {
    "via": "apt",
+   "name": "python3-venv",
+   "first": "linux-hardening",
+   "module": "3",
+   "source": "ubuntu"
+  },
+  {
+   "via": "pip",
+   "name": "ansible-core",
+   "first": "linux-hardening",
+   "module": "3",
+   "source": "pypi"
+  },
+  {
+   "via": "apt",
    "name": "tcpdump",
    "first": "network-layers",
    "module": "4",
@@ -385,13 +399,6 @@
    "via": "apt",
    "name": "shellcheck",
    "first": "bash-scripting",
-   "module": "8",
-   "source": "ubuntu"
-  },
-  {
-   "via": "apt",
-   "name": "python3-venv",
-   "first": "reliable-tools",
    "module": "8",
    "source": "ubuntu"
   },
@@ -1457,9 +1464,9 @@
    "setup": "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html",
    "limits": "Free local software; follow the official license.",
    "doc": "Reference_Library/Lab_Setup/15_ansible.html",
-   "first": "",
-   "match": "",
-   "use": "Optional: no lesson requires it."
+   "first": "linux-hardening",
+   "match": "ansible-playbook",
+   "use": "Lesson 3.6 Part 8 installs ansible-core into a venv in WSL2 and runs a hardening audit playbook against your own machine, with a dry run and an idempotence check."
   },
   {
    "id": "opentofu",

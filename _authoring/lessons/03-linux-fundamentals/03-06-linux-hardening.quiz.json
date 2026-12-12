@@ -304,7 +304,27 @@
     "explanation": "chkrootkit's exit status doesn't reflect its warnings, so read the output and explain each path."
    }
   ],
-  "Part 8: Write the evidence note": [
+  "Part 8: Run the same checks as a playbook": [
+   {
+    "type": "self",
+    "prompt": "Record the four readings in your ansible-evidence.txt and the changed= count of each real run.",
+    "expected": "WSL2: automatic updates on, reboot pending no, held packages none, AppArmor enabled N; changed=1 on the first real run and changed=0 on the second. The lab guest shows its own readings, with AppArmor enabled Y.",
+    "explanation": "The readings should match what you found by hand in Parts 1, 4, 5 and 6. If they differ, one of the two is reading the wrong thing: find out which."
+   },
+   {
+    "type": "choice",
+    "prompt": "You run the audit playbook a second time with nothing changed in between, and the recap says changed=0. What does that show?",
+    "options": [
+     "The playbook failed to run its tasks",
+     "Check mode was left on, so nothing was written",
+     "The tasks are idempotent: the system already matched, so nothing needed changing",
+     "Ansible skipped the copy task because it is not supported"
+    ],
+    "answer": 2,
+    "explanation": "copy writes only when the content differs from the file already there. ok=6 with failed=0 shows every task ran; changed=0 means the evidence file already held the same five lines."
+   }
+  ],
+  "Part 9: Write the evidence note": [
    {
     "type": "self",
     "prompt": "Write the five-line note: MAC, services and sockets, capabilities, updates and reboot, and one thing you couldn't check.",
