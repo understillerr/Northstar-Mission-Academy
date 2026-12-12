@@ -1,0 +1,32 @@
+# Northstar Mission Academy
+
+A free, offline cybersecurity engineering course: 32 modules and 262 lessons with hands-on labs, Missions and
+capstones, in a desktop app that runs from this folder. Everything it teaches uses free software.
+
+## Start learning
+
+Clone or download this repository, then double-click `Northstar Mission Academy.exe` (Windows) or open
+`Start_Here.html` in a browser. `Read_Me_First.txt` explains the rest.
+
+## License
+
+- **Code** (the app, launcher, build and lab tools): [MIT](LICENSE).
+- **Course content** (lessons, capstones, reference library, templates, images and logos):
+  [CC BY-SA 4.0](LICENSE-CONTENT.txt). You may share and adapt it, including commercially, if you credit
+  "Northstar Mission Academy by the course author", link the license, and release your changes under CC BY-SA 4.0.
+- **Third-party data and packages** in `_authoring/tools/lab` keep their own terms: see
+  [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+## Contributing
+
+Issues and pull requests are welcome: a wrong fact, a broken lab step, a dead link, a clearer explanation.
+
+- Open an issue first for anything bigger than a small fix, so we can agree on the approach.
+- Edit the source, not the generated files: lessons live in `_authoring/lessons/`, and `App/academy-data.js`,
+  `App/course-v3.js` and the `Lessons/` folder are rebuilt from them by `_authoring/tools/build/build.py`.
+- Run `python3 build.py` and `python3 test_all.py` in `_authoring/tools/build` before you open a pull request;
+  CI runs the same checks.
+- Back every fact with a source you can name (vendor docs, standards, man pages). Labs must use free software only
+  and must never need a paid account or a credit card.
+- Lab data must be fake: never commit real keys, passwords, tokens or personal data.
+- By contributing you agree that your code is released under MIT and your content under CC BY-SA 4.0.

@@ -72,7 +72,8 @@ HAND_ROOTS = (CAPSTONE_ROOT, REFERENCE_ROOT)
 # S5 M3 fix: the launcher exe is hashed by the build too (its folder marker was patched from academy.js to app.js).
 APP_FILES = ['Start_Here.html', 'Read_Me_First.txt', 'App/app.js', 'App/app.css', 'Northstar Mission Academy.exe',
              'App/assets/northstar.ico', 'App/assets/northstar-mark.png',
-             'App/assets/northstar-logo.png', 'desktop.ini']
+             'App/assets/northstar-logo.png', 'desktop.ini',
+             'LICENSE', 'LICENSE-CONTENT.txt', 'THIRD-PARTY-NOTICES.md', 'README.md']   # open source licenses ship with every copy
 LAB_TOOLS = os.path.join(L.AUTHORING, 'build', 'lab_tools.json')
 TRACKS = os.path.join(L.AUTHORING, 'build', 'tracks.json')             # Phase 5 step 1
 SECPLUS = os.path.join(L.AUTHORING, 'build', 'secplus_sy0-801.json')   # Phase 5 step 2

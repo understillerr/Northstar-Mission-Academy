@@ -186,7 +186,8 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
                                'tests': len(b.tests), 'seeded': seeded})
 
     # ------------------------------------------------------------ Phase 3 S2: the app shell
-    APP_SHELL = ['App/app.js', 'App/app.css', 'Start_Here.html', 'Read_Me_First.txt']
+    APP_SHELL = ['App/app.js', 'App/app.css', 'Start_Here.html', 'Read_Me_First.txt',
+                 'LICENSE', 'LICENSE-CONTENT.txt', 'THIRD-PARTY-NOTICES.md', 'README.md']
 
     def read_course(self, rel):
         with open(os.path.join(L.COURSE, rel), 'rb') as f:
