@@ -84,14 +84,14 @@
   "Lessons/10_Identity_and_access/10-04_authorization.html": "d2f599d3aee928cd11451be01f3194d423b94241c8e018ece085e853716eebe2",
   "Lessons/10_Identity_and_access/10-05_sso.html": "db6bf388e6bbd7dc98a75c16beafdd1da54e5a27e141ca19fe6d688ef3b4fb7b",
   "Lessons/10_Identity_and_access/10-06_tokens.html": "3dba8e1abe599059365f823c7557a071db28926326ee611dfbd5ea38669bb7a5",
-  "Lessons/10_Identity_and_access/10-07_privileged-access.html": "dd4ac2e64a0b6b897dc9bf741e246f9326edb8effb4c4896c98614380c6ee9fc",
+  "Lessons/10_Identity_and_access/10-07_privileged-access.html": "9158e6c50a26c85a9df78545257a5cc20cb35a462552fe91b878eead55f39f66",
   "Lessons/10_Identity_and_access/10-08_identity-lifecycle.html": "6604523f5ee852e6261db6d0ae36cb47263f50291d922ecf76e92239873f2289",
   "Lessons/11_Enterprise_directories/11-01_active-directory.html": "7a74f8d481f0effe76fe680fa3217b11007fd543ab920d4e27701d1ef46ecd7d",
   "Lessons/11_Enterprise_directories/11-02_group-policy.html": "0f76234f299ffc6402d5aaf0409431eaf76c05699e3cef63420b40e4c2b0abd6",
   "Lessons/11_Enterprise_directories/11-03_kerberos.html": "5d3b89545aa0956f5197d27e8f232480b223ec3f1fccf78d3854edb130d59880",
   "Lessons/11_Enterprise_directories/11-04_service-accounts.html": "ee644bee49ae3423ec552bcbaba7c9c51da7ed51baa97e765523c3f84c4c3460",
   "Lessons/11_Enterprise_directories/11-05_ad-trusts-and-adcs.html": "453b814992d8c0fb0fa58416440445e69846f331c5a9fff843cd9d62af95e713",
-  "Lessons/11_Enterprise_directories/11-06_entra-id.html": "034817609620e962e80040ad01f27bacaefa1c20ea9be29310f5b206771f331b",
+  "Lessons/11_Enterprise_directories/11-06_entra-id.html": "9bdb8b2364ea34e2fdea5e652aa4d58a5745d52502499d805dde49de47fca2c9",
   "Lessons/11_Enterprise_directories/11-07_ad-attacks.html": "b8162d153b217e7e663b898c23339fd885626e3aa9147dba68db97720d0e7b12",
   "Lessons/12_Threats_attacks_and_threat_modeling/12-01_phishing.html": "0da464721d2bc5d8fa596f330573f268857fdf64b24d996e2a9744b918ec67b4",
   "Lessons/12_Threats_attacks_and_threat_modeling/12-02_credential-attacks.html": "568bb8013ca1be2510b338c76eb4ec77d1b3720e5168379b85511f1d58881617",
@@ -409,5 +409,5 @@
   "Reference_Library/Sources/01_Curated_Sources.html": "af3f631de9a54f8c9e3ade413b7875ea3c8f85276121a43d571eb80e87ebee96",
   "Reference_Library/Lab_Setup/64_kali.html": "ad5b3480d374547b7f905f23c542eb2c9bb4645e1b10f234bba1b71cf09e0643",
   "Reference_Library/09_Publish_your_portfolio_on_GitHub.html": "d3cbc44b25cd8cafa62341ff66e697acd47b9758488774b89897e9eb81c9668a",
-  "Lessons/C_Attack_and_defense_pairs/C-17_microsoft-365-mailbox-takeover-from-the-logs.html": "686cbb6107690f3fb238d20793c339d35bb47e634f859f62cb99f16bccb90b50"
+  "Lessons/C_Attack_and_defense_pairs/C-17_microsoft-365-mailbox-takeover-from-the-logs.html": "00cb2e3a3290773be1c7c75b6fe0d971317c5a5ea14c0a5a1bbedd842ba253bf"
 }
