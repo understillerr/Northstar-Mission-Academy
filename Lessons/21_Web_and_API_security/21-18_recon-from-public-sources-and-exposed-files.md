@@ -109,7 +109,7 @@ API answer: Not Found
 0 captures
 ```
 
-Five requests, none of them to anything the account runs. Each public repository came back with when it was last pushed, each commit with the author name it was made under, and the tree with the files a reviewer would open first; in a company's account those names are where leaked configuration hides. The private repository answered `Not Found`, exactly as a repository that doesn't exist would, so an outsider can't even confirm it's there. The archive had nothing under this account, which is common for small accounts; for a company's main site it usually has years of captures.
+Five requests, none of them to anything the account runs. Each public repository came back with when it was last pushed, each commit with the author name it was made under (the course hides its own author's name above; yours shows in full), and the tree with the files a reviewer would open first; in a company's account those names are where leaked configuration hides. The private repository answered `Not Found`, exactly as a repository that doesn't exist would, so an outsider can't even confirm it's there. The archive had nothing under this account, which is common for small accounts; for a company's main site it usually has years of captures.
 
 ### Check your understanding
 
