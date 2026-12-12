@@ -292,6 +292,20 @@
   },
   {
    "via": "apt",
+   "name": "openconnect",
+   "first": "routing-and-nat",
+   "module": "4",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
+   "name": "telnet",
+   "first": "routing-and-nat",
+   "module": "4",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
    "name": "bind9-dnsutils",
    "first": "packet-capture",
    "module": "4",
@@ -1330,11 +1344,11 @@
    "where": "host",
    "url": "https://www.netacad.com/learning-collections/cisco-packet-tracer",
    "setup": "https://www.netacad.com/learning-collections/cisco-packet-tracer",
-   "limits": "Free account/course download. Packet Tracer simulates devices; it does not replace the real VM network.",
+   "limits": "Free. The download comes through Cisco Networking Academy's free Getting Started with Cisco Packet Tracer course, which needs a free account. It simulates devices; it does not replace the real VM network.",
    "doc": "Reference_Library/Lab_Setup/04_packettracer.html",
-   "first": "",
-   "match": "",
-   "use": "Optional: no lesson requires it."
+   "first": "switching",
+   "match": "switchport access vlan",
+   "use": "Lesson 4.3 Part 10 builds two VLANs on a simulated Cisco 2960 switch and shows that PCs on one subnet can't reach each other across VLANs."
   },
   {
    "id": "wireshark",
@@ -1714,23 +1728,23 @@
    "where": "host",
    "url": "https://docs.gns3.com/docs/getting-started/installation/windows",
    "setup": "https://docs.gns3.com/docs/getting-started/installation/windows",
-   "limits": "Free local software; follow the official license.",
+   "limits": "Free local software; follow the official license. Runs its routers on the GNS3 VM in VirtualBox; router images you add carry their own licenses.",
    "doc": "Reference_Library/Lab_Setup/36_gns3.html",
-   "first": "",
-   "match": "",
-   "use": "Optional: no lesson requires it."
+   "first": "routing-and-nat",
+   "match": "FRRDocker",
+   "use": "Lesson 4.5 Part 6 runs two FRRouting routers and two VPCS PCs on the GNS3 VM and watches OSPF drop and relearn a route when a link is suspended."
   },
   {
    "id": "cml",
-   "name": "Cisco Modeling Labs Free",
-   "where": "guest",
-   "url": "https://developer.cisco.com/docs/modeling-labs/cml-free/",
-   "setup": "https://developer.cisco.com/docs/modeling-labs/cml-free/",
-   "limits": "No-cost limited edition; Cisco account required. Included Cisco images are licensed for CML use only.",
+   "name": "Cisco Modeling Labs (CML) sandbox",
+   "where": "web",
+   "url": "https://developer.cisco.com/sandbox/detail/cml-sandbox",
+   "setup": "https://developer.cisco.com/docs/sandbox/connection/",
+   "limits": "Free Cisco DevNet sandbox: needs a free Cisco.com account and a reservation of up to 2 days, reached over VPN (OpenConnect needs no support contract). Capacity is shared, so a reservation may have to wait.",
    "doc": "Reference_Library/Lab_Setup/37_cml.html",
-   "first": "",
-   "match": "",
-   "use": "Optional: no lesson requires it."
+   "first": "routing-and-nat",
+   "match": "openconnect",
+   "use": "Lesson 4.5 Part 7 connects to the sandbox over VPN from WSL, reads two routing tables on a Cisco IOS router (one in a management VRF) and breaks and restores a return route between R1 and R2."
   },
   {
    "id": "securityonion",

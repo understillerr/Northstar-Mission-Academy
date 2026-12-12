@@ -7,7 +7,7 @@ concepts:
   - Routing and asymmetric paths
   - NAT and PAT
   - MTU and performance
-minutes: 85
+minutes: 140
 status: published
 verified: 2026-10-30
 ---
@@ -30,7 +30,8 @@ This lesson uses ideas from earlier lessons:
 - An address with a prefix length, such as 10.20.30.70/24, names a host and the network it belongs to, from [IP addressing and subnets](lesson:ip-addressing).
 - Connections are identified by addresses plus port numbers, from [TCP, UDP and ports](lesson:tcp-udp).
 - A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. No Linux block needs `sudo`, and nothing outside the lesson folder changes, so you don't need a snapshot. Every output you need is printed here. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](lesson:network-layers) explains; WSL2 doesn't need this.
-- nftables (`nft`), for the NAT and black-hole steps, and `tracepath`, for the path MTU steps. The WSL2 Ubuntu 24.04 image ships neither, nor `tcpdump`, which the capture steps use, so install all three once with the command below; that install is the only use of `sudo`, from [Users, groups and permissions](lesson:linux-permissions). Neither starts anything at boot, and the labs load rules only inside private namespaces, never on the real host.
+- nftables (`nft`), for the NAT and black-hole steps, and `tracepath`, for the path MTU steps. The WSL2 Ubuntu 24.04 image ships neither, nor `tcpdump`, which the capture steps use, so install all three once with the command below; that install and the one in Try it Part 7 are the only uses of `sudo`, from [Users, groups and permissions](lesson:linux-permissions). Neither starts anything at boot, and the labs load rules only inside private namespaces, never on the real host.
+- Two Try it parts use free network labs outside WSL. Part 6 uses GNS3 with its GNS3 VM in VirtualBox; the PC & lab setup page "GNS3" walks through the install. Part 7 uses Cisco's free DevNet sandbox for Cisco Modeling Labs (CML), which needs a free Cisco.com account and a reservation of up to 2 days; the setup page "Cisco Modeling Labs (CML) sandbox" explains it. If you can't run one of them yet, work from its outputs in Check your answers.
 
 ```
 sudo apt install nftables iputils-tracepath tcpdump
@@ -38,8 +39,8 @@ sudo apt install nftables iputils-tracepath tcpdump
 
 ## What you'll be able to do
 
-- Read a Linux routing table and predict, with longest-prefix match, which route a packet will take.
-- Diagnose a missing return route and explain why asymmetric paths confuse stateful devices and investigations.
+- Read a Linux or router routing table and predict, with longest-prefix match, which route a packet will take, and watch a routing protocol withdraw a route when a link fails.
+- Diagnose a missing return route, on Linux hosts or Cisco routers, and explain why asymmetric paths confuse stateful devices and investigations.
 - Explain what source NAT, port translation and destination NAT do to addresses, and what that means for logs.
 - Explain MTU and path MTU discovery, and recognize a path MTU black hole from its symptoms.
 - Tell bandwidth, latency and throughput apart when someone says "the network is slow."
@@ -678,7 +679,7 @@ The modern fix is packetization layer path MTU discovery (PLPMTUD: RFC 4821 for 
 
 ## Try it
 
-This takes about 30 minutes. Work in `~/m4lab/routing-and-nat`, where the worked examples left `lab.sh`, `mtu-lab.sh`, `bh-rules.sh` and the capture files. Every part runs as you, with no `sudo`. Part 3 reads the captures that `nat.sh` made, so it needs the nftables install from Before you start. If you can't run the labs, make each prediction and then use the outputs in Check your answers. Write your answers in your notes.
+Parts 1 to 5 take about 30 minutes; Parts 6 and 7 take about 25 minutes each once GNS3 is installed and the sandbox is reserved. Work in `~/m4lab/routing-and-nat`, where the worked examples left `lab.sh`, `mtu-lab.sh`, `bh-rules.sh` and the capture files. Parts 1 to 5 run as you, with no `sudo`; Part 6 runs in GNS3, and Part 7 installs two packages and connects to Cisco's sandbox. Part 3 reads the captures that `nat.sh` made, so it needs the nftables install from Before you start. If you can't run the labs, make each prediction and then use the outputs in Check your answers. Write your answers in your notes.
 
 **Part 1: predict routes with longest-prefix match.**
 
@@ -801,12 +802,126 @@ Expected: one measure per fact, and a question that looks for what limits the tr
 
 If it differs: reread Bandwidth, latency and throughput. Bandwidth is what a link can carry, latency is time, and throughput is what a transfer actually got.
 
+**Part 6: watch OSPF lose and find a route in GNS3.**
+
+Purpose: the lesson's routes were typed by hand. Larger networks let routers learn routes from each other with a dynamic routing protocol. Here two routers run **Open Shortest Path First (OSPF)** and you watch it find a route, lose it when a link fails and find it again.
+
+Do: install GNS3 and its GNS3 VM as the setup page "GNS3" describes. GNS3 is a **network emulator**: each router runs real routing software, here FRRouting (FRR) in a container on the GNS3 VM, rather than a model of one. Then, in GNS3:
+
+1. When GNS3 asks for a project, create a new one named `m4-ospf`.
+2. Once only: select **File**, then **New template**, then **Install an appliance from the GNS3 server (recommended)**. Type `FRR` in the filter, open **Routers**, select **FRRDocker** and **Install**. Choose **Install the appliance on the GNS3 VM (recommended)**, then **Next** and **Finish**. GNS3 confirms that a template named FRRDocker was created. A red error about downloading the router's symbol is harmless.
+3. Drag **FRRDocker** from the **Routers** list onto the workspace twice: FRRDocker-1 (R1 below) and FRRDocker-2 (R2). The first one takes about 30 seconds while the GNS3 VM pulls the image. Drag **VPCS**, GNS3's tiny virtual PC, from **End devices** twice: PC1 and PC2. When asked which server should run it, choose the GNS3 VM.
+4. Select the **Add a link** tool and connect PC1 Ethernet0 to R1 eth1, R1 eth0 to R2 eth0, and R2 eth1 to PC2 Ethernet0.
+5. Select **Start all** (the green play button) and confirm. Right-click each node and choose **Console**. The FRR consoles open in FRR's router shell, with a prompt such as `FRRDocker-1#`; the PCs show `PC1>`.
+6. Type R1's lines in its console, pressing Enter after each. `terminal length 0` stops long output from pausing. The interface lines give eth0 the link address and eth1 the LAN gateway address. Under `router ospf`, each `network` line turns OSPF on for the interfaces whose address falls inside it, in area 0.
+
+```text
+terminal length 0
+configure terminal
+interface eth0
+ip address 10.0.12.1/30
+interface eth1
+ip address 192.168.1.1/24
+router ospf
+network 10.0.12.0/30 area 0
+network 192.168.1.0/24 area 0
+end
+```
+
+7. Type R2's lines in its console:
+
+```text
+terminal length 0
+configure terminal
+interface eth0
+ip address 10.0.12.2/30
+interface eth1
+ip address 192.168.2.1/24
+router ospf
+network 10.0.12.0/30 area 0
+network 192.168.2.0/24 area 0
+end
+```
+
+8. Give the PCs their address and gateway: type `ip 192.168.1.10/24 192.168.1.1` at PC1 and `ip 192.168.2.10/24 192.168.2.1` at PC2.
+9. Wait about 40 seconds. On R1 run `show ip ospf neighbor` and `show ip route`. At PC1 run `ping 192.168.2.10` and `trace 192.168.2.10`.
+10. Right-click the link between R1 and R2 and choose **Suspend**: GNS3 stops passing frames on it. OSPF routers send each other hellos and drop a neighbor they haven't heard from for the **dead interval**, so R1 doesn't notice at once. At once, run `show ip ospf neighbor` on R1. Wait about 40 seconds more and run it again, then `show ip route ospf`, and at PC1 `ping 192.168.2.10`.
+11. Right-click the link and choose **Resume**. After about 15 seconds, run `show ip ospf neighbor` and `show ip route ospf` on R1 again.
+
+Write in your notes: how long R1 kept R2 as a neighbor after the link stopped, what PC1's ping said once the route was gone, and which device said it.
+
+Expected: before the break, R1 lists 192.168.2.1 as a neighbor in state `Full` and has a route `O>* 192.168.2.0/24 [110/20] via 10.0.12.2`; PC1's pings get replies, and its trace passes 192.168.1.1 and 10.0.12.2. Just after the Suspend, R1 still lists the neighbor, with its Dead Time counting down. Within 40 seconds the neighbor and the route are gone, and PC1's pings come back "Destination network unreachable" from 192.168.1.1. After the Resume, the neighbor and the route return.
+
+If it differs: if R1 shows no neighbor before the break, check the links in step 4 in the Topology Summary pane, which lists what is connected to what, and that both routers have the 10.0.12.0/30 `network` line. If the FRRDocker drag fails, check that the GNS3 VM is running in the Servers Summary pane. Take the route away with Suspend, not by shutting down a router interface: on the PC used for this lesson, shutting an interface down and up left R1 without the route until OSPF was restarted.
+
+**Part 7: break a return route on Cisco routers.**
+
+Purpose: Part 2 found a missing return route between Linux namespaces. Here you find the same fault on Cisco IOS routers in Cisco Modeling Labs (CML), reached over a VPN, and meet a router that keeps two separate routing tables, called **virtual routing and forwarding (VRF)**.
+
+Do: reserve the CML sandbox as the setup page "Cisco Modeling Labs (CML) sandbox" explains. Your reservation lists a VPN endpoint (a host name and port), a VPN username and password, and the routers' addresses and logins: R1 at 10.10.20.171 and R2 at 10.10.20.172, over Telnet. In a WSL terminal, install the OpenConnect VPN client and a Telnet client, then connect. Replace `VPN_ENDPOINT` and `VPN_USERNAME` with your reservation's values; OpenConnect asks for the VPN password, and `--no-dtls`, which Cisco's connection guide recommends, keeps the tunnel on TLS. Leave this terminal open: the VPN lasts while OpenConnect runs.
+
+**Linux**
+
+```bash
+# Install the OpenConnect VPN client and a Telnet client
+sudo apt install openconnect telnet
+# Connect to the sandbox VPN; it asks for your VPN password
+sudo openconnect VPN_ENDPOINT --user VPN_USERNAME --no-dtls
+```
+
+Then open a second WSL terminal and log in to R1 with the login your reservation shows:
+
+**Linux**
+
+```bash
+# Open a Telnet session to router R1
+telnet 10.10.20.171
+```
+
+1. At `R1>`, type the lines below. `show ip route` prints R1's routing table, and `show ip route vrf Mgmt-intf` prints a second table, the one that holds the address you just logged in to. Then `ping 1.1.1.2` tests the link to R2, and `ping 20.20.20.100 source e0/0` pings R2's LAN address from R1's own LAN address, 10.10.10.100.
+
+```text
+terminal length 0
+show ip route
+show ip route vrf Mgmt-intf
+ping 1.1.1.2
+ping 20.20.20.100 source e0/0
+```
+
+2. The last line fails with "% Invalid input detected": choosing a ping's source needs privileged mode. Type `enable`, give the enable password from your reservation, and run `ping 20.20.20.100 source e0/0` again.
+3. Open a third WSL terminal, run `telnet 10.10.20.172` and log in to R2. Delete R2's route back to R1's LAN with these lines:
+
+```text
+enable
+configure terminal
+no ip route 10.10.10.0 255.255.255.0 1.1.1.1
+end
+```
+
+4. Back at `R1#`, run `ping 20.20.20.100 source e0/0`, then a plain `ping 20.20.20.100`.
+5. Put the route back at `R2#`, and check it:
+
+```text
+configure terminal
+ip route 10.10.10.0 255.255.255.0 1.1.1.1
+end
+show ip route static
+```
+
+6. Leave each Telnet session with Ctrl+] and then `quit`, and stop the VPN with Ctrl+C in its terminal.
+
+Write in your notes: which table holds 10.10.20.0/24 on R1, why the sourced ping failed after step 3 while the plain ping still worked, and which router had the fault.
+
+Expected: OpenConnect prints a line beginning "Configured as" with your VPN address, and stays running. R1's main table has 1.1.1.0/24 and 10.10.10.0/24 connected and a static route `S 20.20.20.0 [1/0] via 1.1.1.2`, with no gateway of last resort; the `Mgmt-intf` table has 10.10.20.0/24 and its own default route via 10.10.20.254. Both pings succeed (`!!!!!`) before step 3. After it, the sourced ping prints `.....` and "Success rate is 0 percent (0/5)" while the plain ping still gets `!!!!!`. After step 5, `show ip route static` on R2 shows `S 10.10.10.0 [1/0] via 1.1.1.1` again.
+
+If it differs: if OpenConnect can't find the host, check that the endpoint is just the host name and port from your reservation. If `telnet` waits and then fails, check that the OpenConnect terminal is still connected, and run Telnet in WSL: the VPN runs inside WSL, so Windows programs can't reach the sandbox through it. If the routers' addresses differ, use the ones your reservation lists.
+
 ## Summary
 
 - Every host and router chooses a next hop from its routing table; the most specific matching route wins (longest-prefix match), and the default route catches everything else.
 - `ip route get` shows exactly which route the kernel will use, and "Network is unreachable" means your own host has no route.
 - Routers forward packets and lower the TTL; routing is decided separately in each direction, so asymmetric and missing return paths are common faults.
-- Static routes are set by hand; dynamic routing, such as BGP between organizations, can spread a bad announcement, as in the 2008 YouTube hijack. SDN centralizes the control plane.
+- Static routes are set by hand; dynamic routing, such as BGP between organizations, can spread a bad announcement, as in the 2008 YouTube hijack. Inside one network, OSPF drops a silent neighbor after its dead interval and withdraws the routes through it. SDN centralizes the control plane.
 - NAT and PAT rewrite addresses and ports; destination NAT exposes internal servers. NAT is not a firewall, and it moves attribution into the router's translation records.
 - Path MTU discovery depends on ICMP; blocking it creates black holes where small packets work and large transfers hang.
 - Bandwidth, latency and throughput are different measures of "speed."
@@ -826,6 +941,10 @@ If it differs: reread Bandwidth, latency and throughput. Bandwidth is what a lin
 - **Dynamic routing:** Routers exchanging routing information through a protocol and updating their tables automatically.
 - **Border Gateway Protocol (BGP):** The routing protocol networks use to announce address blocks to each other on the internet.
 - **Route hijack:** An announcement of address space the announcer has no right to, which draws traffic away from its owner.
+- **Open Shortest Path First (OSPF):** A dynamic routing protocol that routers inside one organization use to share the state of their links and compute routes.
+- **Dead interval:** How long an OSPF router waits without hearing a hello from a neighbor before it drops that neighbor; 40 seconds by default in FRR.
+- **Network emulator:** A tool that runs real network device software, such as a router's operating system, on virtual links.
+- **Virtual routing and forwarding (VRF):** Separate routing tables inside one router, so traffic in one VRF can't use another's routes.
 - **Control plane:** The functions that decide how packets should be handled and routed.
 - **Data plane:** The resources that actually forward packets.
 - **Software-defined networking (SDN):** A programmable networking approach that separates the control and data planes through standardized interfaces.
@@ -900,6 +1019,106 @@ From 10.20.30.1 icmp_seq=1 Frag needed and DF set (mtu = 1420)
 ```
 
 5. (a) **Latency**, as a round trip. (b) **Bandwidth.** (c) **Throughput.** Good next questions: what is the latency and packet loss on the path, and do small transfers work while large ones hang (an MTU problem)?
+6. **R1 kept R2 for up to 40 seconds, its dead interval, counted from the last hello it heard.** OSPF routers send hellos (every 10 seconds by default in FRR) and drop a neighbor only after the dead interval passes with none, so until then R1 still routed toward a dead link. Once the neighbor was gone, OSPF withdrew 192.168.2.0/24, and **R1, 192.168.1.1, answered PC1's pings with "Destination network unreachable"**: like the namespaces' "Network is unreachable", it means a router on the way has no route. After the Resume the neighbor came back within about 15 seconds and the route returned. The run, in GNS3 2.2.63 with FRR 10.3 (your times will differ):
+
+```text
+FRRDocker-1# show ip ospf neighbor
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+192.168.2.1       1 Full/DR         18.304s           31.697s 10.0.12.2       eth0:10.0.12.1                       0     0     0
+
+FRRDocker-1# show ip route
+IPv4 unicast VRF default:
+O   10.0.12.0/30 [110/10] is directly connected, eth0, weight 1, 00:01:11
+C>* 10.0.12.0/30 is directly connected, eth0, weight 1, 00:01:15
+L>* 10.0.12.1/32 is directly connected, eth0, weight 1, 00:01:15
+O   192.168.1.0/24 [110/10] is directly connected, eth1, weight 1, 00:01:10
+C>* 192.168.1.0/24 is directly connected, eth1, weight 1, 00:01:13
+L>* 192.168.1.1/32 is directly connected, eth1, weight 1, 00:01:13
+O>* 192.168.2.0/24 [110/20] via 10.0.12.2, eth0, weight 1, 00:00:19
+
+PC1> ping 192.168.2.10
+84 bytes from 192.168.2.10 icmp_seq=1 ttl=62 time=2.547 ms
+
+PC1> trace 192.168.2.10
+trace to 192.168.2.10, 8 hops max, press Ctrl+C to stop
+ 1   192.168.1.1   1.745 ms  0.425 ms  0.271 ms
+ 2   10.0.12.2   1.077 ms  1.169 ms  0.981 ms
+ 3   *192.168.2.10   1.774 ms (ICMP type:3, code:3, Destination port unreachable)
+```
+
+The `show ip route` output is shown without its legend of codes: `O` is OSPF, `C` connected, `L` local, and `>*` marks the route in use. The ping printed five replies like the one shown. After the Suspend, the neighbor stayed `Full` for a while with its Dead Time falling (17.852s at one check), then `show ip ospf neighbor` printed only its header line, `show ip route ospf` listed only the two `O` lines for R1's own networks, 10.0.12.0/30 and 192.168.1.0/24, and PC1's ping got:
+
+```text
+*192.168.1.1 icmp_seq=1 ttl=64 time=0.088 ms (ICMP type:3, code:0, Destination network unreachable)
+```
+
+Pings 2 to 4 got the same answer as ping 1. In the trace, the final `*` and the `(ICMP type:3, code:3, Destination port unreachable)` mean PC2 itself answered.
+
+7. **10.10.20.0/24 is in the Mgmt-intf VRF, and R2 had the fault.** The sourced ping left from 10.10.10.100, so R2's replies needed a route to 10.10.10.0/24, the one you deleted; R1's request arrived, but no reply came back. The plain ping left from R1's outgoing interface address, 1.1.1.1, on a network R2 reaches directly, so it still worked. As in Part 2, the fault sat on the far router while the symptom showed at the sender. The Mgmt-intf VRF keeps the sandbox's management network, the one you log in through, apart from the lab's own routes: R1's main table has no route to 10.10.20.0/24 at all. The run, in the CML 2.7 sandbox (legend of codes left out):
+
+```text
+R1>show ip route
+Gateway of last resort is not set
+
+      1.0.0.0/8 is variably subnetted, 2 subnets, 2 masks
+C        1.1.1.0/24 is directly connected, Ethernet0/1
+L        1.1.1.1/32 is directly connected, Ethernet0/1
+      10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks
+C        10.10.10.0/24 is directly connected, Ethernet0/0
+L        10.10.10.100/32 is directly connected, Ethernet0/0
+      20.0.0.0/24 is subnetted, 1 subnets
+S        20.20.20.0 [1/0] via 1.1.1.2
+R1>show ip route vrf Mgmt-intf
+
+Routing Table: Mgmt-intf
+Gateway of last resort is 10.10.20.254 to network 0.0.0.0
+
+S*    0.0.0.0/0 [1/0] via 10.10.20.254
+      10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks
+C        10.10.20.0/24 is directly connected, Ethernet0/2
+L        10.10.20.171/32 is directly connected, Ethernet0/2
+R1>ping 1.1.1.2
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 1.1.1.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
+R1>ping 20.20.20.100 source e0/0
+                     ^
+% Invalid input detected at '^' marker.
+
+R1>enable
+Password:
+R1#ping 20.20.20.100 source e0/0
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 20.20.20.100, timeout is 2 seconds:
+Packet sent with a source address of 10.10.10.100
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
+```
+
+After R2's route was deleted:
+
+```text
+R1#ping 20.20.20.100 source e0/0
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 20.20.20.100, timeout is 2 seconds:
+Packet sent with a source address of 10.10.10.100
+.....
+Success rate is 0 percent (0/5)
+R1#ping 20.20.20.100
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 20.20.20.100, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
+```
+
+And OpenConnect, as it connected (your address and expiry will differ):
+
+```text
+CSTP connected. DPD 30, Keepalive 20
+Configured as 192.168.254.11, with SSL connected and DTLS disabled
+Session authentication will expire at Sat Dec 26 08:55:20 2026
+```
 
 ## Sources and further reading
 
@@ -924,5 +1143,10 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - Linux man pages, [ip-route(8)](https://man7.org/linux/man-pages/man8/ip-route.8.html) and [tracepath(8)](https://man7.org/linux/man-pages/man8/tracepath.8.html); Ubuntu manpages, [ping(8)](https://manpages.ubuntu.com/manpages/noble/man8/ping.8.html): `-s` data bytes plus the 8-byte ICMP header, and `-M do`.
 - man7.org, [unshare(1)](https://man7.org/linux/man-pages/man1/unshare.1.html) and [user_namespaces(7)](https://man7.org/linux/man-pages/man7/user_namespaces.7.html): the rootless labs.
 - Canonical, [Ubuntu WSL noble image manifest](https://cloud-images.ubuntu.com/wsl/releases/noble/current/ubuntu-noble-wsl-amd64-wsl.manifest): the package list of the WSL image, which has no nftables, iputils-tracepath or tcpdump.
-- Output: every output comes from the WSL2 Ubuntu 24.04 run, including the nftables and `tracepath` steps.
+- GNS3 Documentation, [VPCS](https://docs.gns3.com/docs/emulators/vpcs) and [The GNS3 GUI](https://docs.gns3.com/docs/using-gns3/beginners/the-gns3-gui), read December 12, 2026: VPCS is included by default under End devices and asks which server runs it; the Topology Summary and Servers Summary panes.
+- GNS3 appliance registry, [frr-docker.gns3a](https://github.com/GNS3/gns3-registry/blob/master/appliances/frr-docker.gns3a), read December 12, 2026: the FRRDocker appliance runs the `gns3/frr` image, and its console opens directly in FRR's vtysh.
+- FRRouting documentation, [OSPFv2](https://docs.frrouting.org/en/latest/ospfd.html), read December 12, 2026: the `network` command enables OSPF on interfaces inside the prefix; hello interval 10 seconds and dead interval 40 seconds by default.
+- Cisco DevNet, [DevNet Sandbox documentation](https://developer.cisco.com/docs/sandbox/) and [Connecting to Your Sandbox](https://developer.cisco.com/docs/sandbox/connection/), read December 12, 2026: free sandboxes reserved with a Cisco.com account; Cisco Secure Client needs a support contract, while OpenConnect needs none; `sudo openconnect <VPN_SERVER> --user <VPN_USERNAME> --no-dtls`; Ctrl+C disconnects.
+- Cisco DevNet, [Cisco Modeling Labs (CML) sandbox](https://developer.cisco.com/sandbox/detail/cml-sandbox), read December 12, 2026: on demand, sessions of up to 2 days, CML 2.7, and the device table (R1 10.10.20.171 and R2 10.10.20.172 over Telnet).
+- Output: every output from Parts 1 to 5 and the worked examples comes from the WSL2 Ubuntu 24.04 run, including the nftables and `tracepath` steps. Part 6 ran in GNS3 2.2.63 (GNS3 VM in VirtualBox 7.2, FRR 10.3) and Part 7 in the CML sandbox (CML 2.7.2) from WSL2 with OpenConnect 9.12, both on December 12, 2026.
 - Further reading: [RFC 4787: NAT Behavioral Requirements for Unicast UDP](https://www.rfc-editor.org/rfc/rfc4787.html), on how NAT mappings are kept and expire; section 5 covers how a NAT filters unsolicited inbound packets.

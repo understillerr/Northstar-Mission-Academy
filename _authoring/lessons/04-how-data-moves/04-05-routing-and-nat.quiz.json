@@ -256,6 +256,52 @@
     "expected": "What is the latency and packet loss on the path, and do small transfers work while large ones hang (an MTU problem)?",
     "explanation": "A good question looks for what limits the transfer."
    }
+  ],
+  "Part 6: watch OSPF lose and find a route in GNS3": [
+   {
+    "type": "fill",
+    "prompt": "By default in FRR, how many seconds without a hello before OSPF drops a neighbor?",
+    "accepted": [
+     "40",
+     "40 seconds"
+    ],
+    "explanation": "The dead interval, 40 seconds by default; hellos go every 10 seconds. Until it passes, R1 still routes toward the dead link."
+   },
+   {
+    "type": "choice",
+    "prompt": "Once the route was gone, what answered PC1's pings to 192.168.2.10?",
+    "options": [
+     "R1, 192.168.1.1: destination network unreachable",
+     "PC2: destination port unreachable",
+     "R2, 10.0.12.2: time to live exceeded",
+     "Nothing: every ping timed out silently"
+    ],
+    "answer": 0,
+    "explanation": "R1 had no route left to 192.168.2.0/24, so it reported the network unreachable, as the namespaces' \"Network is unreachable\" did."
+   }
+  ],
+  "Part 7: break a return route on Cisco routers": [
+   {
+    "type": "fill",
+    "prompt": "Which VRF holds R1's 10.10.20.0/24 management network?",
+    "accepted": [
+     "Mgmt-intf",
+     "vrf Mgmt-intf"
+    ],
+    "explanation": "show ip route vrf Mgmt-intf lists it with its own default route; R1's main table has no route to 10.10.20.0/24."
+   },
+   {
+    "type": "choice",
+    "prompt": "After R2's route was deleted, why did a plain ping from R1 still work?",
+    "options": [
+     "It left from 1.1.1.1, which R2 reaches directly",
+     "R2 kept the deleted route cached a while",
+     "It went out through the Mgmt-intf VRF",
+     "R1 sent it to R2's management address"
+    ],
+    "answer": 0,
+    "explanation": "Only replies to 10.10.10.0/24 needed the deleted route. The fault was on R2; the symptom showed at R1."
+   }
   ]
  }
 }

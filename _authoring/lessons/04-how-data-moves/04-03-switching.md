@@ -7,7 +7,7 @@ concepts:
   - MAC, ARP and Neighbor Discovery
   - Switching and VLANs
   - Loops and spanning tree
-minutes: 95
+minutes: 115
 status: published
 verified: 2026-10-30
 ---
@@ -29,13 +29,14 @@ This lesson uses ideas from earlier lessons:
 - A network is built in layers, and each layer wraps the data from the layer above in its own header. This lesson works at the link layer, the one that moves data across a single local network. See [Layers and encapsulation](lesson:network-layers).
 - Every host has an IP address, and hosts on the same subnet, such as 10.20.30.0/24, can reach each other directly. See [IP addressing and subnets](lesson:ip-addressing).
 - A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. No block needs `sudo`, and nothing outside the lesson folder, `~/m4lab/switching`, changes, so no snapshot is needed. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](lesson:network-layers) explains; WSL2 doesn't need this.
+- For Try it Part 10, Cisco Packet Tracer on Windows. Packet Tracer is free, but Cisco Networking Academy hands out the download through its free, self-paced course Getting Started with Cisco Packet Tracer (about 2 hours), so you need a free Networking Academy account. The PC & lab setup page "Cisco Packet Tracer" walks through it. If you don't have it yet, do Part 10 from the outputs in Check your answers.
 
 ## What you'll be able to do
 
 - Read a MAC address and identify its manufacturer prefix, whether it is locally administered, and whether it is a broadcast or multicast address.
 - Explain how ARP and IPv6 Neighbor Discovery map an IP address to a MAC address, and read a host's neighbor table.
 - Explain how a switch learns addresses, when it forwards and when it floods, and read a bridge's forwarding table.
-- Explain what VLANs and 802.1Q tags are, the difference between access and trunk ports, and why VLANs are a segmentation tool.
+- Explain what VLANs and 802.1Q tags are, the difference between access and trunk ports, and why VLANs are a segmentation tool, and put switch ports into VLANs on a simulated Cisco switch.
 - Explain why a loop is fatal on a switched network and how spanning tree prevents it, and name the switch defense for ARP spoofing, MAC flooding and VLAN hopping.
 
 ## MAC, ARP and Neighbor Discovery
@@ -542,7 +543,7 @@ STP trusts BPDUs from any port. A device that sends BPDUs claiming the lowest po
 
 ## Try it
 
-This exercise takes about 40 minutes. Work in `~/m4lab/switching`, where the worked examples created `switch-lab.sh`, `trunk.pcap`, `stp-lab.sh` and `stp-show.sh`. Every part runs as your ordinary user, with no `sudo` and no installs. Write your answers down before you check them under "Check your answers".
+This exercise takes about 60 minutes. Work in `~/m4lab/switching`, where the worked examples created `switch-lab.sh`, `trunk.pcap`, `stp-lab.sh` and `stp-show.sh`. Parts 1 to 9 run as your ordinary user, with no `sudo` and no installs. Part 10 runs in Cisco Packet Tracer on Windows. Write your answers down before you check them under "Check your answers".
 
 **Part 1: Run the experiment.**
 
@@ -710,12 +711,51 @@ Expected: three lines, one per trick.
 
 If it differs: if you can't name one, reread "The attack and the defense" in the matching concept section.
 
+**Part 10: Build two VLANs in Packet Tracer.**
+
+Purpose: in the worked examples you built VLANs with Linux commands on a software bridge. Office switches are usually configured through the vendor's own command line instead. Here you make the same split on a Cisco switch and watch it cut traffic between two groups of ports.
+
+Do: install Cisco Packet Tracer and sign in with your Networking Academy account, as Before you start describes. Packet Tracer is a **network simulator**: the switch and the PCs are software models running on your PC, so nothing you do reaches your real network. Then:
+
+1. In the device box at the bottom left, choose **Network Devices**, then **Switches**, and drag a **2960** onto the workspace. Packet Tracer names it Switch0.
+2. Choose **End Devices** and drag a **PC** onto the workspace four times: PC0 to PC3.
+3. Choose **Connections** (the lightning bolt), then **Copper Straight-Through**. Click PC0, pick **FastEthernet0**, then click Switch0 and pick **FastEthernet0/1**. Connect PC1 to FastEthernet0/2, PC2 to FastEthernet0/3 and PC3 to FastEthernet0/4 the same way. After a few seconds the link lights turn green.
+4. Click PC0, open its **Desktop** tab, then **IP Configuration**. Leave **Static** selected, type `192.168.10.11` as the IPv4 address, then click the Subnet Mask box: it fills in 255.255.255.0. Close the window. Give PC1, PC2 and PC3 the addresses `192.168.10.12`, `192.168.10.13` and `192.168.10.14` the same way. All four are on one subnet, with no gateway.
+5. On PC0, open **Desktop**, then **Command Prompt**, and run `ping 192.168.10.13`. Write down the result.
+6. Click Switch0, open its **CLI** tab and press Enter at "Press RETURN to get started!". Type the lines below, pressing Enter after each. `enable` and `configure terminal` enter configuration mode. `vlan 10` and `name staff` create VLAN 10 and name it, and the next two lines do the same for VLAN 20, named lab. `interface range fastethernet0/1 - 2` selects ports 1 and 2, `switchport mode access` makes them access ports and `switchport access vlan 10` puts them in VLAN 10; the next three lines put ports 3 and 4 in VLAN 20. `end` leaves configuration mode and `show vlan brief` lists each VLAN with its ports.
+
+```text
+enable
+configure terminal
+vlan 10
+name staff
+vlan 20
+name lab
+interface range fastethernet0/1 - 2
+switchport mode access
+switchport access vlan 10
+interface range fastethernet0/3 - 4
+switchport mode access
+switchport access vlan 20
+end
+show vlan brief
+```
+
+7. Back on PC0's Command Prompt, run `ping 192.168.10.12`, then `ping 192.168.10.13` again.
+8. In Switch0's CLI, run `show mac address-table`.
+
+Write in your notes: why does the second ping to 192.168.10.13 fail although both PCs are still on the same subnet, and what would you need to add so the staff VLAN can reach the lab VLAN?
+
+Expected: the first ping to 192.168.10.13 gets four replies. `show vlan brief` lists VLAN 10, staff, with Fa0/1 and Fa0/2, and VLAN 20, lab, with Fa0/3 and Fa0/4. Afterwards PC0 still reaches 192.168.10.12, but the ping to 192.168.10.13 prints "Request timed out." four times. The MAC address table lists only VLAN 10 entries, on Fa0/1 and Fa0/2; your MAC addresses will differ.
+
+If it differs: if a ping fails before step 6, check that every link light is green and that the PC's address and mask are right (open IP Configuration again). If `show vlan brief` leaves a port in VLAN 1, select that port with `configure terminal` and `interface fastethernet0/3` (or the port you need) and type its two `switchport` lines again. Packet Tracer accepts typed commands; pasting with Ctrl+V into its CLI may do nothing.
+
 ## Summary
 
 - Local networks deliver frames by 48-bit MAC address. The first three bytes are the manufacturer's OUI; the local bit marks software-set addresses, the group bit marks multicast, and `ff:ff:ff:ff:ff:ff` is broadcast.
 - ARP (IPv4) and Neighbor Discovery (IPv6) map IP addresses to MAC addresses and store the answers in the neighbor table. Neither checks who is answering, which makes spoofing possible.
 - A switch learns MAC addresses from source addresses, forwards frames to known destinations and floods broadcasts and unknown destinations.
-- VLANs split one switch into separate networks. Access ports carry one VLAN; trunk ports carry many using 802.1Q tags.
+- VLANs split one switch into separate networks. Access ports carry one VLAN; trunk ports carry many using 802.1Q tags. On a Cisco switch, `switchport access vlan` puts a port in a VLAN, and hosts in different VLANs can't reach each other without a router.
 - A loop at layer 2 causes a broadcast storm, because frames never expire. Spanning tree elects a root bridge and blocks the ports that would complete a loop.
 - Each layer 2 attack has a switch defense: Dynamic ARP Inspection for ARP spoofing, port security for MAC flooding, careful trunk and native VLAN settings for VLAN hopping, and BPDU Guard for rogue root bridges.
 
@@ -758,6 +798,7 @@ If it differs: if you can't name one, reread "The attack and the defense" in the
 - **Bridge ID:** A switch's spanning tree identity: a priority followed by its MAC address.
 - **Blocking:** A port state where the port forwards no frames but keeps listening to BPDUs.
 - **BPDU Guard:** A switch feature that shuts down a user-facing port if a BPDU arrives on it.
+- **Network simulator:** A program that models network devices and links in software, so you can build and test a network without the hardware.
 
 ## Check your answers
 
@@ -781,6 +822,55 @@ If it differs: if you can't name one, reread "The attack and the defense" in the
 7. After the two MAC addresses (12 bytes) comes `8100`, the tag type, and then `001e`. In binary that is 0000 0000 0001 1110. The first three bits, 000, are the priority, 0 (`p 0`). The next bit, 0, is the DEI. The last twelve bits, 0000 0001 1110, are 30, the VLAN ID (`vlan 30`). The next two bytes, `0806`, are the real EtherType, ARP.
 8. **`s2` becomes the root bridge.** Its bridge ID starts with priority 4096, lower than `s1`'s 32768, and the priority is compared before the MAC address, so `s1`'s lower MAC no longer matters. All of the root's ports forward, so `b1` and `b2` are `forwarding`. Now `s1` has two equal paths to the root, and the tie is broken at the root's end: `b1` has the lower port ID, so `a1` forwards and `a2` blocks.
 9. Claiming to be the router is ARP spoofing: Dynamic ARP Inspection, with DHCP snooping, on the user VLANs, with the lobby port untrusted. Flooding the switch with fake addresses is MAC flooding: port security on the lobby port, limiting how many MAC addresses it accepts. Reaching the server network is VLAN hopping: make the lobby port a static access port, set trunks statically instead of letting them negotiate, and move the native VLAN off the default with no user ports in it. BPDU Guard on the lobby port also stops the laptop from posing as a root bridge.
+10. **PC2 is now in VLAN 20, a separate network, and nothing routes between the VLANs.** Sharing a subnet doesn't help: PC0's ARP broadcast for 192.168.10.13 stays inside VLAN 10, so PC2 never hears it and never answers. To let staff reach lab you'd add a router, or a switch that can route, between the VLANs, give each VLAN its own subnet and give each PC a gateway. That router is also the place to filter what crosses, which is why VLANs count as segmentation. The MAC table shows the same thing: since the change, only PC0 and PC1 have sent frames the switch learned from, so only VLAN 10 entries remain. The run, in Packet Tracer 8.2.2 (your MAC addresses will differ):
+
+```text
+Reply from 192.168.10.13: bytes=32 time=1ms TTL=128
+Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+```
+
+That was the first ping, shortened to one of its four reply lines and the totals. Then the switch:
+
+```text
+Switch#show vlan brief
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/5, Fa0/6, Fa0/7, Fa0/8
+                                                Fa0/9, Fa0/10, Fa0/11, Fa0/12
+                                                Fa0/13, Fa0/14, Fa0/15, Fa0/16
+                                                Fa0/17, Fa0/18, Fa0/19, Fa0/20
+                                                Fa0/21, Fa0/22, Fa0/23, Fa0/24
+                                                Gig0/1, Gig0/2
+10   staff                            active    Fa0/1, Fa0/2
+20   lab                              active    Fa0/3, Fa0/4
+1002 fddi-default                     active
+1003 token-ring-default               active
+1004 fddinet-default                  active
+1005 trnet-default                    active
+```
+
+The two pings after the change, totals only for 192.168.10.12:
+
+```text
+Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Packets: Sent = 4, Received = 0, Lost = 4 (100% loss),
+```
+
+And the switch's table:
+
+```text
+Switch#show mac address-table
+          Mac Address Table
+-------------------------------------------
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+  10    0001.c7cb.96d9    DYNAMIC     Fa0/1
+  10    0090.2b40.973c    DYNAMIC     Fa0/2
+```
 
 ## Sources and further reading
 
@@ -798,4 +888,6 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - Cisco, [Configuring Dynamic ARP Inspection, Catalyst 9300, IOS XE 17.9](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-9/configuration_guide/sec/b_179_sec_9300_cg/configuring_dynamic_arp_inspection.html) and [Port Security](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-9/configuration_guide/sec/b_179_sec_9300_cg/port_security.html), accessed October 30, 2026.
 - DISA, [Layer 2 Switch Security Requirements Guide](https://stigviewer.com/stigs/layer_2_switch_security_requirements_guide) (via STIG Viewer, V3R4, February 12, 2026): native VLAN and double encapsulation (V-206671, V-206672), static trunks instead of DTP negotiation (V-206665), access ports, DAI and DHCP snooping, BPDU Guard and Root Guard requirements.
 - IEEE, [IEEE 802.1Q-2022: Bridges and Bridged Networks](https://standards.ieee.org/ieee/802.1Q/10323/) (the standard defining VLAN tags and spanning tree; the PDF is free through the IEEE GET program).
+- Cisco Networking Academy, [Cisco Packet Tracer](https://www.netacad.com/learning-collections/cisco-packet-tracer), read December 12, 2026: Packet Tracer is free, and the latest version is downloaded by enrolling in the free, self-paced Getting Started with Cisco Packet Tracer course (2 hours).
+- Output: Try it Part 10 ran in Cisco Packet Tracer 8.2.2 on Windows (2960 switch, IOS 15.0(2)SE4) on December 12, 2026.
 - Further reading: [IEEE Registration Authority](https://regauth.standards.ieee.org/standards-ra-web/pub/view.html#registries), where you can look up any OUI.

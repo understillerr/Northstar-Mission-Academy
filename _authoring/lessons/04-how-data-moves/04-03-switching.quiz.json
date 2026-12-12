@@ -332,6 +332,29 @@
     "expected": "Claiming to be the router: ARP spoofing; Dynamic ARP Inspection with DHCP snooping on the user VLANs, lobby port untrusted. Flooding fake addresses: MAC flooding; port security on the lobby port. Reaching the server network: VLAN hopping; static access lobby port, static trunks, native VLAN moved off the default with no user ports. BPDU Guard on the lobby port also stops a fake root bridge.",
     "explanation": "One line per trick."
    }
+  ],
+  "Part 10: Build two VLANs in Packet Tracer": [
+   {
+    "type": "fill",
+    "prompt": "Which VLAN number holds Fa0/3 and Fa0/4 after your commands?",
+    "accepted": [
+     "20",
+     "vlan 20"
+    ],
+    "explanation": "switchport access vlan 20 on the range fastethernet0/3 - 4; show vlan brief lists them under VLAN 20, lab."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why did PC0's ping to 192.168.10.13 fail after the change?",
+    "options": [
+     "PC2 is in VLAN 20, and nothing routes between VLANs",
+     "PC2's address changed when its port moved",
+     "The switch drops ICMP on every access port",
+     "PC0 needs a gateway to reach its own subnet"
+    ],
+    "answer": 0,
+    "explanation": "Each VLAN is its own network. PC0's ARP broadcast stays in VLAN 10, so PC2 never hears it; reaching VLAN 20 needs a router."
+   }
   ]
  }
 }

@@ -1,8 +1,10 @@
 # Cisco Packet Tracer — setup and verification
 
-**Where it runs:** Windows host (or the explicitly chosen lab guest)
+**Where it runs:** Windows host
 
-**Access and cost:** Free account/course download. Packet Tracer simulates devices; it does not replace the real VM network.
+**Access and cost:** Free. Cisco Networking Academy hands out the download through its free, self-paced course Getting Started with Cisco Packet Tracer (about 2 hours), so you need a free Networking Academy account, and Packet Tracer asks you to sign in with it when it opens. Packet Tracer simulates devices; it does not replace the real VM network.
+
+**Where the course uses it:** [Local networks and switching](../../Lessons/04_How_data_moves/04-03_switching.md), Try it Part 10, builds two VLANs on a simulated Cisco 2960 switch with four PCs and shows that PCs on one subnet can't reach each other across VLANs.
 
 [Official download/resource route](https://www.netacad.com/learning-collections/cisco-packet-tracer) · [Official instructions](https://www.netacad.com/learning-collections/cisco-packet-tracer)
 
@@ -10,23 +12,22 @@ Publisher pages and requirements can change. Review the current instructions bef
 
 ## What to pick in the installer
 
-No lesson needs this tool, so the course hasn't checked its installer screen by screen. If you install it anyway, follow the official instructions linked above, and don't let it change Npcap or another capture driver you already installed for Wireshark.
+Lesson 4.3 Part 10 uses it. The course ran it with Packet Tracer 8.2.2 on Windows in December 2026.
+
+- **Where to get it.** Only from Cisco Networking Academy: the Cisco Packet Tracer page says to enroll in Getting Started with Cisco Packet Tracer to download the latest version. Don't take installers from other sites.
+- **First start.** Packet Tracer opens a sign-in window: sign in with your Networking Academy account.
 
 ## Set it up
 
 1. Create a free Cisco Networking Academy account and enroll in Getting Started with Cisco Packet Tracer.
 
-2. Use the course download/resource link for the Windows installer. Install and sign in to Packet Tracer with that account.
+2. Download the Windows installer from the course, install it, and sign in to Packet Tracer with that account.
 
-3. Create a blank topology, place two PCs and a 2960 switch, and connect PC FastEthernet0 ports to switch FastEthernet ports using copper straight-through cables.
-
-4. Open each PC > Desktop > IP Configuration. Assign 192.0.2.10 and 192.0.2.20 with mask 255.255.255.0. Leave the gateway empty for this single-subnet test.
-
-5. From PC0 > Desktop > Command Prompt, ping 192.0.2.20. Switch to Simulation mode to inspect ARP/ICMP. Save the topology as a .pkt file.
+3. Follow Lesson 4.3 Try it Part 10: a 2960 switch, four PCs on copper straight-through cables, addresses 192.168.10.11 to .14, then two VLANs.
 
 ## Verify before starting
 
-The two simulated PCs can ping. Save and reopen the .pkt file successfully.
+Place a 2960 switch and two PCs, connect them, give the PCs 192.168.10.11 and 192.168.10.12 with mask 255.255.255.0, and ping one from the other's Command Prompt. Four replies mean Packet Tracer works.
 
 ## If the check does not pass
 
