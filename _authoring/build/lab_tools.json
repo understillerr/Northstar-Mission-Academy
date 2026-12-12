@@ -1392,9 +1392,9 @@
    "setup": "https://code.visualstudio.com/download",
    "limits": "The editor is free; optional extensions and hosted AI services can have separate pricing.",
    "doc": "Reference_Library/Lab_Setup/09_vscode.html",
-   "first": "",
-   "match": "",
-   "use": "Optional: no lesson requires it."
+   "first": "python-depth",
+   "match": "install-extension",
+   "use": "Lesson 8.9 Part 5 opens the Python lab from WSL2 in VS Code, runs its pytest suite in the Test Explorer and finds a planted bug with a breakpoint and Debug Test."
   },
   {
    "id": "sysinternals",

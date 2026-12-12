@@ -199,6 +199,29 @@
     "expected": "(a) The baseline was writable by the account that changed site/. (b) Another machine, read-only media, or signed with a key kept elsewhere. (c) Shell history, auth and audit logs, or a job log of fimcheck's output.",
     "explanation": "A baseline the attacker can rewrite proves nothing; keep it out of reach and log every update."
    }
+  ],
+  "Part 5: Debug a failing test in VS Code": [
+   {
+    "type": "fill",
+    "prompt": "After the bug was planted, how many test cases failed in the Testing view?",
+    "accepted": [
+     "2",
+     "two"
+    ],
+    "explanation": "The Added and Removed cases of test_compare_reports_each_kind."
+   },
+   {
+    "type": "choice",
+    "prompt": "After two Step Overs from line 38, where was the debugger?",
+    "options": [
+     "Line 46, return findings, with findings still []",
+     "Line 41, appending an Added finding",
+     "Line 40, inside the loop",
+     "The test had already passed"
+    ],
+    "answer": 0,
+    "explanation": "With &, the loop visits only paths in both dictionaries; old was empty, so the loop body never ran."
+   }
   ]
  }
 }

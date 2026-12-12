@@ -1,6 +1,6 @@
 # Lesson 8.9: Python in depth: building a tested tool
 
-Module 8: Scripting, automation and version control · about 150 minutes · status: reviewed · facts checked 2026-12-02
+Module 8: Scripting, automation and version control · about 170 minutes · status: reviewed · facts checked 2026-12-02
 
 ## Why this matters
 
@@ -16,16 +16,16 @@ This lesson builds on four earlier lessons in this module:
 
 - From [Programming fundamentals](08-01_programming-basics.md) (Lesson 8.1): functions with `def` and `return`, lists, dictionaries and sets, modules and `import`, a class with `__init__` and methods, and reading files in a `with` block.
 - From [Working with data: CSV, JSON, regex and SQL](08-03_data-formats.md) (Lesson 8.3): an exception is Python's way of reporting an error, `try` and `except` catch one, a traceback is the report Python prints when nothing catches it, and JSON is read and written with the `json` module. Error messages belong on standard error.
-- From [Writing reliable tools](08-06_reliable-tools.md) (Lesson 8.6): unit tests and assertions with `unittest`, log levels and the `logging` module, virtual environments and pinned dependencies, an atomic write with `tempfile.mkstemp` and `os.replace`, and a command-line interface built with `argparse` whose exit status is part of its contract.
+- From [Writing reliable tools](08-06_reliable-tools.md) (Lesson 8.6): unit tests and assertions with `unittest`, log levels and the `logging` module, virtual environments and pinned dependencies, an atomic write with `tempfile.mkstemp` and `os.replace`, a command-line interface built with `argparse` whose exit status is part of its contract, and a debugger such as `pdb` pausing a program at a breakpoint so you can inspect it.
 - From [Documentation and reproducibility](08-08_documentation.md) (Lesson 8.8): a checksum is a short value computed from a file's exact bytes, so changing one byte changes it, and `sha256sum` makes one.
 
-You need your WSL2 Ubuntu 24.04 terminal or the Ubuntu lab guest, with Python 3.12 and the `python3-venv` package from [Writing reliable tools](08-06_reliable-tools.md) (Lesson 8.6). One block installs the pytest test framework from the Python Package Index (PyPI) into a virtual environment inside the lesson folder, so it needs internet once and changes nothing outside that folder. Everything happens in `~/m8lab/python-depth`. Each block starts by moving into that folder, but the blocks still build on each other: run them in order. Outputs were captured in WSL2 Ubuntu 24.04.5 with Python 3.12.3 and pytest 9.2.0 in December 2026. Run the lesson as your ordinary user, not root: one step depends on a file your user can't read.
+You need your WSL2 Ubuntu 24.04 terminal or the Ubuntu lab guest, with Python 3.12 and the `python3-venv` package from [Writing reliable tools](08-06_reliable-tools.md) (Lesson 8.6). One block installs the pytest test framework from the Python Package Index (PyPI) into a virtual environment inside the lesson folder, so it needs internet once and changes nothing outside that folder. Everything happens in `~/m8lab/python-depth`. Each block starts by moving into that folder, but the blocks still build on each other: run them in order. Outputs were captured in WSL2 Ubuntu 24.04.5 with Python 3.12.3 and pytest 9.2.0 in December 2026. Run the lesson as your ordinary user, not root: one step depends on a file your user can't read. Try it Part 5 also uses Visual Studio Code (VS Code), Microsoft's free editor, installed on Windows with its WSL extension: the PC & lab setup page "Visual Studio Code" says what to pick in the installer.
 
 ## What you'll be able to do
 
 - Write functions with safe default values, keyword-only parameters, `*args` and `**kwargs`, and explain why a mutable default leaks data between calls.
 - Use inheritance and `super()` to share behavior between classes, define your own exception classes, and handle errors with `else`, `finally` and `raise ... from`.
-- Turn a folder of modules into a Python package, install a pinned third-party package into a virtual environment, and test the package with pytest fixtures, parametrized tests and `pytest.raises`.
+- Turn a folder of modules into a Python package, install a pinned third-party package into a virtual environment, test the package with pytest fixtures, parametrized tests and `pytest.raises`, and debug a failing test in VS Code.
 - Build a command-line file integrity checker with `argparse` subcommands and configured logging, and explain what file integrity monitoring can and cannot prove.
 
 ## Functions, classes and errors in depth
@@ -978,7 +978,7 @@ The biggest limit is trust in the baseline itself. Anyone who can write to `base
 
 ## Try it
 
-This takes about 40 minutes and uses only what this lesson taught. Work in `~/m8lab/python-depth`, which holds the `fimcheck` package, the `tests` folder, `.venv`, `site` and `baseline.json` from the worked examples. If you opened a new terminal, start with `cd ~/m8lab/python-depth`. Each part says what it's for, what to do, what you should see and what to do if you don't. Answers are under "Check your answers".
+This takes about 60 minutes and uses only what this lesson taught, plus VS Code in Part 5. Work in `~/m8lab/python-depth`, which holds the `fimcheck` package, the `tests` folder, `.venv`, `site` and `baseline.json` from the worked examples. If you opened a new terminal, start with `cd ~/m8lab/python-depth`. Each part says what it's for, what to do, what you should see and what to do if you don't. Answers are under "Check your answers".
 
 **Part 1: Break the comparison on purpose.**
 
@@ -1036,6 +1036,7 @@ chmod 644 site/about.html
 Output:
 
 ```text
+WARNING fimcheck.scan: not following symlink home.html
 0 change(s), 0 unreadable
 exit status: 0
 ```
@@ -1098,14 +1099,85 @@ python3 -m fimcheck check site; echo "exit status: $?"
 Output:
 
 ```text
+WARNING fimcheck.scan: not following symlink home.html
 changed  index.html  968d4deef395 -> 96d03fd6d126
 1 change(s), 0 unreadable
 baseline updated
+WARNING fimcheck.scan: not following symlink home.html
 0 change(s), 0 unreadable
 exit status: 0
 ```
 
 Expected: `update` reports one change and saves, and the next check is clean with exit status 0. Questions: (a) what single fact about where `baseline.json` is stored let this work? (b) Name two places to keep the baseline that this attacker couldn't change. (c) Even with the baseline safe, what record would still show that `update` was run?
+
+**Part 5: Debug a failing test in VS Code.**
+
+Purpose: in Part 1 you read a failure from the terminal. In a real project you usually work in an editor, and a debugger shows you *why* a test fails, not just *that* it fails. VS Code runs your pytest suite in its Test Explorer and steps through the code the way `pdb` did in [Writing reliable tools](08-06_reliable-tools.md) (Lesson 8.6), with the values on screen.
+
+Do: install VS Code on Windows and its WSL extension first, as the PC & lab setup page "Visual Studio Code" describes. Then, in your WSL terminal, this block installs Microsoft's Python extension into VS Code's side of WSL, tells VS Code which Python and which test framework this folder uses, plants a new bug in `compare` (a backup first, as in Part 1), and opens the folder. The setting names come from VS Code's Python settings reference. The `&` in the new line makes `compare` loop over only the paths that are in *both* dictionaries, where the original `|` loops over paths in *either*.
+
+**Linux**
+
+```bash
+# Move into the lesson folder
+cd ~/m8lab/python-depth
+# Install Microsoft's Python extension into the VS Code server in WSL
+code --install-extension ms-python.python
+# Make the folder where VS Code keeps this project's settings
+mkdir -p .vscode
+# Tell VS Code which Python and test framework this folder uses
+cat > .vscode/settings.json <<'JSON'
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": ["tests"]
+}
+JSON
+# Back up findings.py, keeping its modification time (-p)
+cp -p fimcheck/findings.py findings.bak
+# Plant the bug: loop over paths in both dictionaries (&) instead of either (|)
+sed -i 's/sorted(set(old) | set(new))/sorted(set(old) \& set(new))/' fimcheck/findings.py
+# Open the folder in VS Code
+code .
+```
+
+Output:
+
+```text
+Installing extensions...
+Installing extension 'ms-python.python'...
+Extension 'ms-python.vscode-python-envs' v1.46.0 was successfully installed.
+Extension 'ms-python.debugpy' v2026.6.0 was successfully installed.
+Extension 'ms-python.python' v2026.14.0 was successfully installed.
+Extension 'ms-python.vscode-pylance' v2026.4.1 was successfully installed.
+```
+
+The first time you run `code` in WSL, it first downloads VS Code's server into `~/.vscode-server` and prints its progress; your version numbers may be newer. Then, in the VS Code window that opens:
+
+1. Check the bottom-left corner says `WSL: Ubuntu-24.04`: the editor runs on Windows, but the files, Python and the tests stay in WSL. If VS Code asks whether you trust the authors of the files in this folder, trust it, because you wrote every file here. If a "Restricted Mode" bar shows across the top instead, select **Manage**, then **Trust**. This is **Workspace Trust**: until you trust a folder, VS Code won't run its tasks, start the debugger or apply its settings: Restricted Mode is meant for safely reading code you don't trust yet, such as a project you just downloaded.
+2. Select the beaker icon (Testing) on the left. Expand the tree and select **Run Tests**, the play button at the top of the Testing view. It finds 12 tests (11 if you skipped Part 3), and two cases of `test_compare_reports_each_kind` fail: `[old0-new0-Added]` and `[old1-new1-Removed]`.
+3. Open `fimcheck/findings.py` from the Explorer (the top icon on the left). Click just left of the line number 38, `findings = []`, so a red dot appears: that's a breakpoint.
+4. Back in Testing, point at the failing `[old0-new0-Added]` case and select **Debug Test**, the play button with a small bug on it. After a few seconds the editor stops on line 38. Under **Variables**, open **Locals**: `old = {}` and `new = {'a.html': '11'}`.
+5. Select **Step Over** (F10) on the debug toolbar at the top, twice, and watch the yellow arrow. Before you do, predict where it should go for a file that is in `new` but not in `old`. Then select **Continue** (F5) to let the test finish.
+
+Back in your WSL terminal, put the original file back:
+
+**Linux**
+
+```bash
+# Move into the lesson folder
+cd ~/m8lab/python-depth
+# Put the original findings.py back and confirm the suite passes again
+mv findings.bak fimcheck/findings.py && .venv/bin/python -m pytest -q | tail -n 1
+```
+
+Output:
+
+```text
+12 passed in 0.03s
+```
+
+Expected: after the second Step Over, the arrow is on line 46, `return findings`, with `findings = []`: the loop body never ran. After the restore, **Run Tests** in VS Code shows 12/12 passed. If the Testing view shows no tests, check the bottom-left corner says WSL, open `.vscode/settings.json` to check it matches the block, and select the refresh button at the top of the Testing view. If **Debug Test** never stops on line 38, look for the red dot and check that the folder is trusted. If the terminal says `code: command not found`, VS Code isn't on your Windows PATH: install it again with the PATH option kept, then open a new WSL terminal.
 
 ## Summary
 
@@ -1114,7 +1186,7 @@ Expected: `update` reports one change and saves, and the next check is clean wit
 - Inheritance lets subclasses reuse a base class and override only what differs; `super()` extends the parent's method instead of replacing it.
 - Your own exception family, `else`, `finally` and `raise ... from` make errors specific, keep cleanup reliable and keep the cause visible.
 - A package is a folder with `__init__.py`; `__main__.py` makes it runnable with `python3 -m`; third-party tools such as pytest go into a virtual environment with pinned versions recorded by `pip freeze`.
-- pytest uses plain `assert`, fixtures such as `tmp_path` and `capsys`, parametrized tests and `pytest.raises`; its exit status says passed, failed or something else.
+- pytest uses plain `assert`, fixtures such as `tmp_path` and `capsys`, parametrized tests and `pytest.raises`; its exit status says passed, failed or something else. VS Code's Test Explorer runs the same tests, and its debugger stops at a breakpoint so you can watch the values.
 - File integrity monitoring compares files against a saved baseline of hashes; it proves content is unchanged since the baseline and nothing more, and the baseline must live where the watched system can't change it.
 
 ### Key terms
@@ -1132,6 +1204,7 @@ Expected: `update` reports one change and saves, and the next check is clean wit
 - **Subcommand:** A named action inside a command-line tool, such as `check` in `fimcheck check`, with its own arguments.
 - **File integrity monitoring (FIM):** Recording a fingerprint of each important file in a known good state and later reporting what was added, removed or changed.
 - **Integrity baseline:** The saved record of file fingerprints that a file integrity check compares against.
+- **Workspace Trust:** VS Code's question about whether you trust the authors of a folder's files; until you do, it won't run the folder's tasks, debug or apply its settings.
 
 ## Check your answers
 
@@ -1151,6 +1224,7 @@ Expected: `update` reports one change and saves, and the next check is clean wit
 2. `0 change(s), 0 unreadable` and exit status 0. The checker hashes content only, so a permission change that let any user rewrite the file is invisible to it. A real FIM tool would record the permission bits in the baseline too, which is a change you could make to `scan` and `compare` yourself.
 3. `1 passed, 11 deselected` (with a timing) and exit status 0; with the assertion inverted, `1 failed` and exit status 1.
 4. (a) `baseline.json` was writable by the same account that could change `site/`, and `update` can save without a person confirming. (b) On a separate machine that collects baselines and runs the comparison, or on read-only media, or signed with a key kept off the watched machine. (c) The shell history and any log of who ran commands on the machine, such as the authentication and audit logs from [Linux logging and auditing](../03_Linux_fundamentals/03-05_linux-logging.md) (Lesson 3.5); the tool itself printed "baseline updated", so a scheduled job that logs its output would show it too.
+5. The arrow goes from line 39 straight to line 46, `return findings`, and `findings` is still `[]`. With `&`, the loop only visits paths that are in both dictionaries; `old` is empty, so there are none, and the `Added` branch can never run. The fix is the original `|`, which visits paths in either dictionary. The debugger showed the empty loop directly; the terminal only showed that the assertion failed.
 
 ## Sources and further reading
 
@@ -1160,6 +1234,7 @@ Expected: `update` reports one change and saves, and the next check is clean wit
 - Python Library Reference: [Built-in functions](https://docs.python.org/3.12/library/functions.html) (`input` and `EOFError`, `isinstance`, `super`); [__main__](https://docs.python.org/3.12/library/__main__.html) (`__main__.py` runs with `-m`, keep it short, `sys.exit(main())`); [argparse](https://docs.python.org/3.12/library/argparse.html) (`add_subparsers`, `add_parser`, `set_defaults(func=...)`, exit status 2); [Logging HOWTO](https://docs.python.org/3.12/howto/logging.html) (`getLogger(__name__)`, `basicConfig` before logging calls, standard error, format attributes); [hashlib](https://docs.python.org/3.12/library/hashlib.html) (`file_digest`, added in 3.11, binary mode); [pathlib](https://docs.python.org/3.12/library/pathlib.html) (`Path.walk` in 3.12 lists symlinks as files by default, `is_symlink`, `relative_to`, `as_posix`); [json](https://docs.python.org/3.12/library/json.html) (`indent`, `sort_keys`, `JSONDecodeError`); [venv](https://docs.python.org/3.12/library/venv.html).
 - pytest documentation: [Get started](https://docs.pytest.org/en/stable/getting-started.html) (test discovery, plain `assert`, `pytest.raises`, `-q`, `tmp_path`, version 9.2.0), [How to use fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html), [How to parametrize](https://docs.pytest.org/en/stable/how-to/parametrize.html), [How to capture stdout/stderr](https://docs.pytest.org/en/stable/how-to/capture-stdout-stderr.html) (`capsys.readouterr()`), [How to invoke pytest](https://docs.pytest.org/en/stable/how-to/usage.html) (`python -m pytest` adds the current folder to `sys.path`; `-k`) and [Exit codes](https://docs.pytest.org/en/stable/reference/exit-codes.html).
 - pip documentation, [pip freeze](https://pip.pypa.io/en/stable/cli/pip_freeze/): requirements format and installing from the file in another environment.
+- Visual Studio Code documentation (read December 12, 2026): [Developing in WSL](https://code.visualstudio.com/docs/remote/wsl) (`code .` from a WSL terminal, the WSL extension, the components VS Code fetches into WSL the first time), [Python testing](https://code.visualstudio.com/docs/python/testing) (the beaker icon and Test Explorer, `python.testing.pytestEnabled`, running and debugging tests, breakpoints), [Python settings reference](https://code.visualstudio.com/docs/python/settings-reference) (`python.defaultInterpreterPath`, `python.testing.pytestArgs`) and [Python debugging](https://code.visualstudio.com/docs/python/debugging). Steps checked with VS Code 1.150.0 and Python extension 2026.14.0.
 - Ubuntu 24.04 package description for `aide` (`apt-cache show aide`, version 0.18.6): a database of file checksums and attributes used to detect changed files.
 - Further reading: the [Python Tutorial](https://docs.python.org/3.12/tutorial/) chapters above in full, and pytest's [How-to guides](https://docs.pytest.org/en/stable/how-to/index.html) on fixtures and markers.
 
