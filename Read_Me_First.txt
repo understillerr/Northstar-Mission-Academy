@@ -3,7 +3,7 @@ NORTHSTAR MISSION ACADEMY
 START THE APPLICATION
 Double-click Northstar Mission Academy.exe in this folder.
 You can copy or move the launcher to your Desktop. Keep the rest of the course folder intact. The launcher finds the course beside itself, at its remembered location, or in nearby Desktop/Downloads folders. If necessary, it asks you to select the course folder once.
-The executable opens the academy in an Edge or Chrome application window. No installation, administrator rights or background service is required. Start_Here.html is the browser fallback. Extract the ZIP before running the launcher.
+The executable opens the academy in an application window of your default browser when that is Edge or Chrome, and in Edge (or Chrome) otherwise. No installation, administrator rights or background service is required. Start_Here.html is the browser fallback. Extract the ZIP before running the launcher.
 
 HOW THE COURSE IS ORGANIZED
 Part, then Module, then Lesson. Start here (Module 0: IT support fundamentals), Modules 1 to 28 and Electives A, B and C: 32 modules and 262 lessons. Every module ends with its Mission: hands-on work you hand in to your portfolio.
@@ -22,7 +22,7 @@ Progress & backup: lessons read per module; save to the course folder, export an
 PC & lab setup: the launcher's read-only PC check and a setup guide for every tool. Green check marks mean detected, red crosses mean not detected. Guest tools and online accounts need manual checks.
 
 SAVING
-Progress (lessons read, your lesson notes, Mission attempts) is kept in this browser. In Progress & backup, Save to course folder writes it to My_Work\progress.json (the browser asks you to pick the course folder the first time); Export progress file makes a backup you can import in another browser or profile. Put each Mission's hand-in in its module folder in My_Work.
+Progress (lessons read, your lesson notes, Mission attempts) is kept in this browser. In Progress & backup, Save to course folder writes it to My_Work\progress.json (the browser asks you to pick the course folder the first time); Export progress file makes a backup you can import in another browser or profile. The executable and a double-click on Start_Here.html share progress only when both open the same browser, which is the case when Edge or Chrome is your default browser. With any other default browser, always open the course with the executable, or move progress with Export and Import (Import merges, nothing is lost). Put each Mission's hand-in in its module folder in My_Work.
 
 FOLDERS
 Capstones: portfolio projects

@@ -8,7 +8,9 @@
 //  1. Finds the course folder: the exe's own folder, then the path saved in %LOCALAPPDATA%\NorthstarMissionAcademy\
 //     course-location.txt, then "Cybersecurity Engineering - Mission Academy" (or any child folder) under the Desktop and
 //     Downloads, then asks with a folder picker. A course folder holds Start_Here.html, App\app.js and My_Work.
-//  2. Finds Microsoft Edge or Google Chrome (App Paths registry key, then the standard install folders).
+//  2. Finds the browser: the one Windows opens .html files with, when that is Edge or Chrome, so the exe and a double-click
+//     on Start_Here.html use the same browser and the same saved progress (December 12, 2026, Owner's choice). Otherwise
+//     Microsoft Edge, then Google Chrome (App Paths registry key, then the standard install folders).
 //  3. Writes App\Local\pc-readiness.json and pc-readiness.js: RAM, CPU threads, virtualization reported by firmware, free
 //     space on the course drive, and which lab tools look installed (uninstall registrations, PATH and standard folders;
 //     nothing is run). The app's PC & lab setup page reads it.
@@ -83,7 +85,34 @@ static class NorthstarLauncher {
     return null;
   }
 
+  // The browser Windows opens .html files with (what a double-click on Start_Here.html uses), if it is Edge or Chrome.
+  static string DefaultHtmlBrowser() {
+    string progId = null, command = null;
+    try {
+      using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.html\UserChoice"))
+        if (key != null) progId = key.GetValue("ProgId") as string;
+    } catch { }
+    try {
+      if (string.IsNullOrEmpty(progId))
+        using (RegistryKey key = Registry.ClassesRoot.OpenSubKey(".html"))
+          if (key != null) progId = key.GetValue(null) as string;
+      if (string.IsNullOrEmpty(progId)) return null;
+      using (RegistryKey key = Registry.ClassesRoot.OpenSubKey(progId + @"\shell\open\command"))
+        if (key != null) command = key.GetValue(null) as string;
+    } catch { }
+    if (string.IsNullOrEmpty(command)) return null;
+    command = command.Trim();
+    string path = command.StartsWith("\"") ? command.Substring(1).Split('"')[0] : command.Split(' ')[0];
+    try {
+      string name = Path.GetFileName(path).ToLowerInvariant();
+      if ((name == "msedge.exe" || name == "chrome.exe") && File.Exists(path)) return path;
+    } catch { }
+    return null;
+  }
+
   static string FindBrowser() {
+    string preferred = DefaultHtmlBrowser();
+    if (preferred != null) return preferred;
     foreach (string exe in new[] { "msedge.exe", "chrome.exe" }) {
       foreach (RegistryKey root in new[] { Registry.CurrentUser, Registry.LocalMachine }) {
         try {
