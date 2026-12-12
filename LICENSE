@@ -1,16 +1,3 @@
-Northstar Mission Academy is under two licenses:
-
-- Code (everything not listed below): MIT License, text below.
-- Course content: Creative Commons Attribution-ShareAlike 4.0 International
-  (CC BY-SA 4.0), full text in LICENSE-CONTENT.txt. Course content is:
-  Lessons/, Capstones/, Reference_Library/, My_Work/ (templates), _authoring/lessons/,
-  _authoring/brand/, App/assets/ (logos and images), Read_Me_First.txt, and the lesson
-  text and pictures built into App/academy-data.js and App/course-v3.js.
-
-Third-party files keep their own terms: see THIRD-PARTY-NOTICES.md.
-
--------------------------------------------------------------------------------
-
 MIT License
 
 Copyright (c) 2026 the course author

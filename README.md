@@ -10,10 +10,11 @@ Clone or download this repository, then double-click `Northstar Mission Academy.
 
 ## License
 
-- **Code** (the app, launcher, build and lab tools): [MIT](LICENSE).
-- **Course content** (lessons, capstones, reference library, templates, images and logos):
-  [CC BY-SA 4.0](LICENSE-CONTENT.txt). You may share and adapt it, including commercially, if you credit
-  "Northstar Mission Academy by the course author", link the license, and release your changes under CC BY-SA 4.0.
+- **Code** (the app, launcher, build and lab tools, and everything not listed as course content below): [MIT](LICENSE).
+- **Course content**: [CC BY-SA 4.0](LICENSE-CONTENT.txt). Course content is `Lessons/`, `Capstones/`,
+  `Reference_Library/`, the `My_Work/` templates, `_authoring/lessons/`, `_authoring/brand/`, `App/assets/` (logos and
+  images), `Read_Me_First.txt`, and the lesson text and pictures built into `App/academy-data.js` and `App/course-v3.js`.
+  You may share and adapt it, including commercially, if you credit "Northstar Mission Academy by the course author", link the license, and release your changes under CC BY-SA 4.0.
 - **Third-party data and packages** in `_authoring/tools/lab` keep their own terms: see
   [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
