@@ -583,6 +583,82 @@ const wuM = idx.byModule['3'] && idx.byModule['3'].mission.doc ? idx.byModule['3
   ok('WU evidence paths', JSON.stringify(App.evidenceItems('a.py | x\nshot.PNG\nfiles/b.sh|y').map(x => x.path)) === JSON.stringify(['files/a.py', 'screenshots/shot.PNG', 'files/b.sh']));
   ok('WU unknown write-up routes are not found', App.parseRoute(idx, '#writeup/99').view === 'notfound');
 })();
+(function wuCapstones() {   // December 12, 2026: every capstone has a write-up, built from its brief
+  const E = App.emptyProgress(), caps = idx.capstones || [], byNum = {};
+  caps.forEach(c => { byNum[c.cap] = c; });
+  const briefs = Object.keys(A.docs).filter(k => /^Capstones\/\d+_/.test(k) && !/^Capstones\/0+_/.test(k));
+  ok('WC every capstone brief has a write-up', caps.length === briefs.length && caps.length >= 7);
+  let cards = 0, editors = 0, five = 0, fake = 0, steps = 0;
+  for (const c of caps) {
+    const h = App.renderRoute(mk(E), '#doc/' + encodeURIComponent(c.doc)).html;
+    if (/<section class="card publish">/.test(h) && h.indexOf('href="#writeup/' + c.number + '"') >= 0) cards++;
+    const wv = App.renderRoute(mk(E), '#writeup/' + c.number);
+    checkHtml('writeup/' + c.number, wv.html);
+    if (wv.route.view === 'writeup' && App.writeupKeys(idx, c).every(k => wv.html.indexOf('data-writeup="' + c.number + '|' + k + '"') >= 0) &&
+      /id="wu-preview"/.test(wv.html) && /data-action="wu-addfiles"/.test(wv.html) && wv.html.indexOf('href="#doc/') >= 0) editors++;
+    const md = App.writeupMarkdown(idx, E, c);
+    if (['What it is', 'Reproduce', 'Evidence', 'Skills shown', 'What it does not show'].every(s => md.indexOf('\n## ' + s + '\n') >= 0)) five++;
+    if (/course capstone, FAKE data/.test(md.split('\n')[0]) && md.indexOf('northstar-export:') > 0 && md.indexOf('\u2014') < 0 && wv.html.indexOf('\u2014') < 0) fake++;
+    const n = (c.parts.length || c.sections.length);
+    if (n >= 2 && App.writeupFields(idx, c)[2].fields.length === n) steps++;
+  }
+  ok('WC every capstone page has a publish card that opens its write-up', cards === caps.length);
+  ok('WC every capstone write-up renders its editor, preview, Add files and a link back', editors === caps.length);
+  ok('WC every capstone README has the five portfolio-check sections', five === caps.length);
+  ok('WC every capstone README title says course capstone, FAKE data, carries the export mark, no em dash', fake === caps.length);
+  ok('WC every capstone gives its parts or report sections as steps', steps === caps.length);
+  ok('WC capstones built on Missions go in the Mission folder their brief names', byNum[1].folder === 'module-11' && byNum[1].file === 'CAPSTONE.md' &&
+    byNum[3].folder === 'module-15' && byNum[4].folder === 'module-16' && byNum[5].folder === 'module-23' && byNum[6].folder === 'module-21' &&
+    byNum[2].folder === 'capstone-02' && byNum[2].file === 'README.md' && byNum[7].folder === 'capstone-07' && byNum[7].sections.length === 7);
+  ok('WC rubric lines become self-score boxes', byNum[1].rubric.length === 5 && byNum[1].rubric.reduce((s, r) => s + r.points, 0) === 100 &&
+    App.writeupKeys(idx, byNum[1]).indexOf('rubric4') >= 0 && App.writeupKeys(idx, byNum[1]).indexOf('wrong') < 0);
+  const c1 = byNum[1], n = c1.number, m11 = idx.byModule['11'];
+  let p = App.setWriteupField(E, n, 'result', 'Both checkers passed');
+  p = App.setWriteupField(p, n, 'rubric0', '18/20, see E1');
+  p = App.setWriteupReady(p, n, '2026-12-12');
+  p = App.setPortfolio(p, 'name', 'Sam');
+  ok('WC capstone write-up survives clean, merge and export/import', JSON.stringify(App.cleanProgress(JSON.parse(JSON.stringify(p)), idx)) === JSON.stringify(p) &&
+    JSON.stringify(App.importProgress(App.exportProgress(p), idx).progress) === JSON.stringify(p) &&
+    App.writeupOf(App.mergeProgress(E, p), n).ready === '2026-12-12' && App.writeupOf(App.mergeProgress(App.setWriteupField(E, n, 'result', 'mine'), p), n).f.result === 'mine' &&
+    p.capstones['1'].writeup.f.result === 'Both checkers passed' && !p.modules['1']);
+  ok('WC unknown capstones are dropped', !App.cleanProgress({ version: 4, lessons: {}, modules: {}, capstones: { '0': { writeup: { f: { title: 'x' } } }, '99': { writeup: { f: { title: 'x' } } } } }, idx).capstones &&
+    App.parseRoute(idx, '#writeup/c99').view === 'notfound' && App.parseRoute(idx, '#writeup/c0').view === 'notfound' && App.parseRoute(idx, '#writeup/c').view === 'notfound');
+  const md = App.writeupMarkdown(idx, p, c1);
+  ok('WC capstone README links each part to its Mission write-up and has the rubric table', md.indexOf('### Part A: ') > 0 && md.indexOf('](../module-10/README.md)') > 0 &&
+    md.indexOf('[README.md](README.md)') > 0 && md.indexOf('| Scope and architecture | 20 | 18/20, see E1 |') > 0 && md.indexOf('**Result:** Both checkers passed') > 0);
+  ok('WC a ready capstone adds the line its brief asks for to its Mission README', App.writeupMarkdown(idx, p, m11).indexOf('see [CAPSTONE.md](CAPSTONE.md). Its other half is [module-10](../module-10/README.md).') > 0 &&
+    App.writeupMarkdown(idx, E, m11).indexOf('CAPSTONE.md') < 0);
+  const front = App.portfolioMarkdown(idx, p);
+  ok('WC front page lists ready capstones apart from labs', front.indexOf('## Capstone projects') > 0 && front.indexOf('](module-11/CAPSTONE.md)') > 0 && front.indexOf('## Lab write-ups') < 0 &&
+    App.readyWriteups(idx, p).length === 1);
+  ok('WC titles and the Portfolio page', App.titleFor(idx, App.parseRoute(idx, '#writeup/' + n)) === 'Capstone 1 write-up' &&
+    caps.every(c => App.renderRoute(mk(p), '#portfolio').html.indexOf('href="#writeup/' + c.number + '"') >= 0));
+  const p2 = App.setWriteupField(p, n, 'learned', 'I used password = Winter2026! here'), f2 = App.exportFindings(idx, p2);
+  const p3 = App.fixWriteupFinding(idx, p2, App.wuSubject(idx, f2[0] && f2[0].module), f2[0] && f2[0].key, f2[0] && f2[0].match, f2[0] && f2[0].fix);
+  ok('WC capstone safety check blocks and Replace fixes it', f2.length === 1 && f2[0].level === 'block' && f2[0].module === n && f2[0].where.indexOf('module-11/CAPSTONE.md') === 0 &&
+    App.writeupValue(idx, p3, c1, 'learned') === 'I used password = [REDACTED] here' && App.exportFindings(idx, p3).length === 0);
+})();
+async function wuCapExportTests() {
+  const byNum = {}; (idx.capstones || []).forEach(c => { byNum[c.cap] = c; });
+  const c1 = byNum[1], c2 = byNum[2], m11 = idx.byModule['11'];
+  let p = App.setWriteupReady(App.emptyProgress(), c1.number, '2026-12-12');
+  p = App.setWriteupReady(p, c2.number, '2026-12-12');
+  p = App.setWriteupField(p, c2.number, 'files', 'stream.txt | the tshark stream');
+  const pf = wuDir('pf', {}, { 'module-11': wuDir('module-11', {}, { files: wuDir('files', { 'notes.txt': 'password: hunter2xx\n' }) }) });
+  const r1 = await App.exportPortfolio(pf, idx, p);
+  ok('WC export checks the shared Mission folder once and blocks on a secret', r1.blocked && r1.findings.filter(x => x.where === 'module-11/files/notes.txt').length === 1 &&
+    !('CAPSTONE.md' in pf.dirs['module-11'].files));
+  pf.dirs['module-11'].dirs.files.files['notes.txt'] = 'fine\n';
+  const r2 = await App.exportPortfolio(pf, idx, p);
+  ok('WC export writes CAPSTONE.md into the Mission folder and a README.md into a capstone folder', !r2.blocked &&
+    pf.dirs['module-11'].files['CAPSTONE.md'] === App.writeupMarkdown(idx, p, c1) && !('README.md' in pf.dirs['module-11'].files) && !('NOTES.md' in pf.dirs['module-11'].files) &&
+    pf.dirs['capstone-02'].files['README.md'] === App.writeupMarkdown(idx, p, c2) && !('NOTES.md' in pf.dirs['capstone-02'].files) &&
+    r2.alone.join() === 'module-11' && r2.missing.join() === 'capstone-02/files/stream.txt' && pf.files['README.md'] === App.portfolioMarkdown(idx, p));
+  p = App.setWriteupReady(p, m11.number, '2026-12-12');
+  const r3 = await App.exportPortfolio(pf, idx, p);
+  ok('WC with its Mission ready too, the Mission README names the capstone', !r3.blocked && pf.dirs['module-11'].files['README.md'].indexOf('[CAPSTONE.md](CAPSTONE.md)') > 0 &&
+    r3.alone.length === 0 && pf.dirs['module-11'].files['CAPSTONE.md'] === App.writeupMarkdown(idx, p, c1));
+}
 async function wuExportTests() {
   const n = wuM.number, F = App.writeupFolder(wuM);
   let p = App.setWriteupField(App.emptyProgress(), n, 'files', 'check.py | my checker\nshot.png | the timer list');
@@ -607,7 +683,7 @@ async function wuExportTests() {
   await App.exportPortfolio(fresh, idx, p);
   ok('WU export writes the front page into an empty folder', fresh.files['README.md'] === App.portfolioMarkdown(idx, p));
 }
-folderTests().then(wuExportTests).catch(e => out.errors.push('S3 folder or WU export tests: ' + e.stack.split('\n').slice(0, 2).join(' '))).then(function () {
+folderTests().then(wuExportTests).then(wuCapExportTests).catch(e => out.errors.push('S3 folder or WU export tests: ' + e.stack.split('\n').slice(0, 2).join(' '))).then(function () {
 out.counts = Object.assign(out.counts, { rendered: rendered, routes: routes.length, lessons: idx.lessons.length, modules: idx.modules.length, glossary: C.glossary.length, tools: C.lab.tools.length, pc: !!pc, noMarks: out.noMarks.length, searchPhishing: sr2.total });
 console.log(JSON.stringify(out));
 });
