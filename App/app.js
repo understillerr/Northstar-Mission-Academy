@@ -1041,13 +1041,12 @@
       return '<tr><th scope="row">' + link('mission/' + m.number, esc(m.mission.title + ': ' + m.mission.assignment)) + '</th><td>' + badge(s.text, s.cls) + '</td><td>' +
         link('writeup/' + m.number, s.ready || s.draft ? 'Edit write-up' : 'Start write-up', 'btn' + (s.draft ? ' primary' : '')) + '</td></tr>';
     }).join('') + '</tbody></table><p class="small">You can start a write-up at any time; it is best once the Mission is handed in.</p></section>';
-    h += '<section class="card"><h2>Capstones: ' + plural(ready - readyLabs, 'write-up', 'write-ups') + ' ready</h2><table class="progress handins"><tbody>' + caps.map(function (k) {
+    h += '<section class="card"><h2>Capstones: ' + plural(ready - readyLabs, 'write-up', 'write-ups') + ' ready</h2><ul class="doclist">' + caps.map(function (k) {
       const legacy = A.docs[k].text.indexOf(LEGACY_MARK) >= 0, c = (idx.capstones || []).filter(function (x) { return x.doc === k; })[0];
       const s = c ? writeupState(idx, ctx.progress, c) : null;
-      return '<tr><th scope="row">' + link(docRoute(k), esc(A.docs[k].title)) + (legacy ? ' ' + badge('legacy brief, port pending', 'muted') : '') + '</th><td>' +
-        (s ? badge(s.text, s.cls) : '<span class="small">how to choose</span>') + '</td><td>' +
-        (c ? link('writeup/' + c.number, s.ready || s.draft ? 'Edit write-up' : 'Start write-up', 'btn' + (s.draft ? ' primary' : '')) : '') + '</td></tr>';
-    }).join('') + '</tbody></table><p class="small">A capstone built on Missions is written up in that Mission&#39;s folder, as CAPSTONE.md next to its README.md, so nothing is copied twice.</p></section>';
+      return '<li>' + link(docRoute(k), esc(A.docs[k].title)) + (legacy ? ' ' + badge('legacy brief, port pending', 'muted') : '') +
+        (c ? ' ' + badge(s.text, s.cls) + ' ' + link('writeup/' + c.number, s.ready || s.draft ? 'Edit write-up' : 'Start write-up', 'btn' + (s.draft ? ' primary' : '')) : '') + '</li>';
+    }).join('') + '</ul><p class="small">A capstone built on Missions is written up in that Mission&#39;s folder, as CAPSTONE.md next to its README.md, so nothing is copied twice.</p></section>';
     const states = idx.modules.map(function (m) { return missionStatus(ctx.progress, m.number); });
     const handed = states.filter(function (x) { return x.state === 'handed in'; }).length;
     h += '<section class="card"><h2>Mission hand-ins: ' + handed + ' of ' + idx.modules.length + ' handed in</h2><p class="small">Each Mission&#39;s hand-in goes in its own folder in My_Work. Start an attempt and mark it handed in on the Mission page; the status below comes from your progress.</p>' +
