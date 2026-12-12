@@ -32,3 +32,7 @@ _authoring/tools/lab/m19lab-wip/sources/l2/attack/enterprise-attack.json
 **/Northstar-facilitator/
 # Range pack (Phase 5 step 7, B8): build.py --release writes range\pack.nsk into a release only; never in git, at any depth
 *.nsk
+
+# PC readiness report: the launcher rewrites it on every start from this PC's scan (App\Local is never shipped)
+App/Local/pc-readiness.js
+App/Local/pc-readiness.json
