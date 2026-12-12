@@ -1,6 +1,6 @@
 # Lesson 6.1: Firewalls
 
-Module 6: Network defenses · about 120 minutes · status: reviewed · facts checked 2026-10-30
+Module 6: Network defenses · about 160 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -27,12 +27,14 @@ This lesson builds directly on Module 4:
 sudo apt install nftables
 ```
 
+- For Try it Part 8, VirtualBox with your Kali VM from Module 2 and two small VMs you set up from the PC & lab setup page "OPNsense": the OPNsense firewall and srv01, an Alpine Linux server. OPNsense and Alpine are free. If you don't have them yet, do Part 8 from the outputs in Check your answers.
+
 ## What you'll be able to do
 
 - Explain what a firewall rule matches on, and how rule order and a default policy decide each packet's fate.
 - Explain the difference between a stateless packet filter and a stateful firewall, and demonstrate why stateless return-traffic rules open holes.
 - Explain ingress and egress filtering, and why blocking outbound traffic matters after a compromise.
-- Write, check, apply and test an nftables host firewall, prove each rule with counters and test traffic, and read a firewall log for scans, internal sweeps, timed callbacks and floods.
+- Write, check, apply and test an nftables host firewall, prove each rule with counters and test traffic, read a firewall log for scans, internal sweeps, timed callbacks and floods, and build, test and read the log of a block rule on an OPNsense network firewall.
 - Describe the equivalent tools on Ubuntu (ufw) and Windows (Windows Defender Firewall), and the lockout risk of changing a firewall remotely.
 
 ## Stateful and stateless filtering
@@ -571,7 +573,7 @@ The most common firewall accident is locking yourself out. You're connected to a
 
 ## Try it
 
-This takes about 45 minutes. Work in `~/m6lab/firewalls`, where `firewall-lab.sh` and `portal-host.nft` from this lesson already are. Every part runs as your ordinary user, with no `sudo` and nothing to install, in a fresh namespace lab that disappears when its command ends. Write your answers down, then compare them with "Check your answers."
+This takes about 85 minutes: 45 for Parts 1 to 7 and 40 for Part 8. Work in `~/m6lab/firewalls`, where `firewall-lab.sh` and `portal-host.nft` from this lesson already are. Parts 1 to 7 run as your ordinary user, with no `sudo` and nothing to install, in a fresh namespace lab that disappears when its command ends. Part 8 runs in three VirtualBox VMs. Write your answers down, then compare them with "Check your answers."
 
 Northstar decides the portal should no longer be reachable on port 80 from guest Wi-Fi. Staff must still load it.
 
@@ -743,6 +745,58 @@ unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash fir
 - **Expected:** Two ufw commands, one PowerShell line and a short ordered list of steps.
 - **If it differs:** Model (a) on the lesson's ufw SSH rule, (b) on its `New-NetFirewallRule` example, and (c) on the habits under "Lockout."
 
+**Part 8: Block the database port on an OPNsense network firewall.**
+
+- **Purpose:** Parts 1 to 7 changed one server's own host firewall. A network firewall sits between networks and decides for every host behind it, so one rule protects the whole server network. Here you write the same kind of policy, staff may load the web page but not reach the database, on OPNsense, a free firewall that you manage from a web page, and read its log.
+- **Do:** This part uses three VirtualBox VMs joined by two internal networks, so nothing reaches your real network. Set up OPNsense and srv01 first, as the PC & lab setup page "OPNsense" shows. Then:
+  - OPNsense: card 1 on the internal network `northstar-users`, card 2 on `northstar-servers`.
+  - srv01: a small Alpine Linux VM, booted from its live image, on `northstar-servers`.
+  - Your Kali VM from Module 2, moved onto `northstar-users` for this part.
+
+  The three VMs as the course set them up use about 12.5 GB of memory together (OPNsense 4 GB, srv01 512 MB, Kali 8 GB). If your PC can't spare that, read the steps and do this part from the outputs in Check your answers.
+
+1. Start srv01. At its `localhost login:` prompt, type `root`; the live image has no root password. Type the lines below, pressing Enter after each. They name the server, give it the address 10.77.20.20 with OPNsense as its gateway, and start two stand-in services with `nc`: a database on port 5432 and a web page on port 80, each in a loop that answers one connection at a time. The live image has no web server, so `nc` plays one.
+
+    ```bash
+    # Name the server srv01, now and in the prompt
+    setup-hostname -n srv01 && hostname srv01
+    # Bring the network card up
+    ip link set eth0 up
+    # Give it the address 10.77.20.20 on a /24 network
+    ip addr add 10.77.20.20/24 dev eth0
+    # Send traffic for other networks to OPNsense's Servers address
+    ip route add default via 10.77.20.1
+    # Stand-in database: answer each connection to port 5432 with one line, forever, in the background
+    (while true; do echo 'Northstar database on srv01' | nc -l -p 5432; done) &
+    # Stand-in web server: answer each connection to port 80 with a short web page, forever, in the background
+    (while true; do printf 'HTTP/1.0 200 OK\r\n\r\nNorthstar web server on srv01\n' | nc -l -p 80; done) &
+    # List the listening TCP ports: 80 and 5432 should be there
+    netstat -ltn
+    ```
+
+2. With Kali powered off, open its **Settings**, then **Network**. Write down how cards 1 to 3 are set, so you can put them back. Set **Adapter 1** to **Attached to: Internal Network**, name `northstar-users`, and under **Advanced** tick **Cable Connected**. On **Adapter 2** and **Adapter 3**, untick **Cable Connected**. Click **OK**.
+3. Start OPNsense and wait for its login prompt, then start Kali and log in. OPNsense hands out addresses on `northstar-users`, so Kali gets one from 192.168.1.0/24. In Kali's Firefox, open `https://192.168.1.1`, and if Firefox warns that the certificate isn't trusted, choose **Advanced**, then **Accept the Risk and Continue**: the address is your own lab firewall. Log in as `root` with the password you set during install.
+4. **Interfaces**, then **Assignments**. Delete the **WAN** row (device em1) with its delete button and click **Apply**. Now add em1 back as the Servers network: click **+**, type the description `SERVERS`, pick device **em1**, click **Save**, then **Apply**. OPNsense names it opt1.
+5. **Interfaces**, then **[SERVERS]**. Tick **Enable Interface**, set **IPv4 Configuration Type** to **Static IPv4**, type `10.77.20.1` in **IPv4 address** and pick **24** beside it. Click **Save**, then **Apply changes**.
+6. In a Kali terminal, test both services before any rule:
+
+    ```bash
+    # Fetch the web page from srv01
+    curl http://10.77.20.20/
+    # Try TCP port 5432 without sending data (-z), report it (-v), give up after 3 seconds (-w 3)
+    nc -vz -w 3 10.77.20.20 5432
+    ```
+
+7. **Firewall**, then **Rules**, and pick **LAN** in the interface filter. Click **+** to add a rule and set: **Action** Block; **Quick** ticked; **Interface** LAN; **Direction** in; **Version** IPv4; **Protocol** TCP; **Source** any; **Destination** Single host or Network, `10.77.20.20`; **Destination port** Single port or range, `5432`; **Log** ticked; **Description** `Block users to srv01 database port`. Click **Save**. The new rule lands at the bottom of the LAN rules, below the default allow rule, so tick its box and click the move arrow (**Move selected rule before this rule**) on the first LAN rule. Then turn on logging for the default IPv4 allow rule on LAN (its bell icon), and click **Apply**.
+8. Run the two commands from step 6 again.
+9. **Firewall**, then **Log Files**, then **Live View**. Find the rows for 10.77.20.20. Then open **Plain View** on the same menu and find the raw line for one of the blocked packets.
+10. Shut the three VMs down and put Kali's network cards back the way you wrote them down in step 2.
+
+Write in your notes: why did `nc` wait 3 seconds instead of being refused at once, and on which interface and in which direction does the rule sit, and why there?
+
+- **Expected:** `netstat` on srv01 lists ports 80 and 5432 as `LISTEN`. Before the rule, `curl` prints the web page and `nc` reports port 5432 `open`. After the rule, `curl` still prints the page, but `nc` ends with `Connection timed out`. Live View shows red block rows on LAN for TCP from Kali's address to 10.77.20.20 with your rule's description, one per SYN, and green pass rows for the web request.
+- **If it differs:** If **Save** in step 4 does nothing, the WAN deletion wasn't applied yet: close the dialog, click **Apply**, then add em1 again. If port 5432 is still open after the rule, check that the rule sits above the default allow rule and that you clicked **Apply**. If Live View shows nothing for port 5432, open the rule and tick **Log**. If Kali has no 192.168.1.x address, check that its card 1 is on `northstar-users` with the cable connected and that OPNsense has finished starting.
+
 ## Summary
 
 - A firewall allows or blocks traffic by matching rules on addresses, protocols, ports, interfaces and direction. The first matching rule wins, and the default policy decides the rest.
@@ -752,7 +806,7 @@ unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash fir
 - nftables organizes rules into tables, base chains with hooks and policies, named sets and counters. `nft -c` checks a file, and `/etc/nftables.conf` makes rules permanent on Ubuntu.
 - Prove every rule with real traffic from the right source, and read the counters. A timeout from the outside usually means a drop.
 - A firewall log records each decision. Log allowed connections as well as drops, and ask it for many ports from one source, one port across many hosts, evenly spaced connections and sudden bursts.
-- ufw and Windows Defender Firewall manage the same ideas with simpler commands, and changing a firewall remotely risks locking you out.
+- ufw and Windows Defender Firewall manage the same ideas with simpler commands, and a network firewall such as OPNsense applies them from a web page to every host behind it, first match first. Changing a firewall remotely risks locking you out.
 
 ### Key terms
 
@@ -841,6 +895,37 @@ unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash fir
     In `order-a.nft`, the guest's packets are to port 80, so the accept rule matches first and the drop rule never gets a say. In `order-b.nft`, the drop rule matches the guest's address first, so the SYN and its retransmissions are dropped and curl reports `000`. This is the first common mistake below, shown with real traffic.
 7. (a) `sudo ufw allow from 10.20.30.0/24 to any port 80 proto tcp`, then `sudo ufw delete allow 80/tcp`; ufw deletes a rule when you put `delete` in front of the rule as you first wrote it. (b) `New-NetFirewallRule -DisplayName "Web from staff" -Direction Inbound -Protocol TCP -LocalPort 80 -RemoteAddress 10.20.30.0/24 -Action Allow`; Windows already blocks unsolicited inbound traffic that no rule allows, so this one allow rule is enough as long as no broader rule for port 80 exists. (c) Check the file with `nft -c -f tryit.nft`. Confirm it keeps `ct state established,related accept` early and still allows SSH from where you are. Save the working rules and start the five-minute restore job. Apply the file. Test from a second SSH session, and test the policy from a staff and a guest address. Only then cancel the restore job, and put the ruleset in `/etc/nftables.conf` if it should survive a reboot.
 
+8. **Because Block drops the SYN and sends nothing back.** Kali's `nc` heard no reply, not even a refusal, so it waited until its 3-second limit. OPNsense's Reject action would have answered with a TCP reset and `nc` would have failed at once. The rule sits on LAN, in the inbound direction, because OPNsense filters traffic where it enters the firewall: Kali's packets come in on the LAN card. It has to sit above the default allow rule because Quick rules work first match, and the allow rule would otherwise pass the packet first. A real run on OPNsense 26.7 gave, on srv01:
+
+    ```text
+    Active Internet connections (only servers)
+    Proto Recv-Q Send-Q Local Address           Foreign Address         State
+    tcp        0      0 :::5432                 :::*                    LISTEN
+    tcp        0      0 :::80                   :::*                    LISTEN
+    ```
+
+    On Kali, before the rule:
+
+    ```text
+    Northstar web server on srv01
+    (UNKNOWN) [10.77.20.20] 5432 (postgresql) open
+    ```
+
+    And after it:
+
+    ```text
+    Northstar web server on srv01
+    (UNKNOWN) [10.77.20.20] 5432 (postgresql) : Connection timed out
+    ```
+
+    Live View showed three red rows, LAN, in, TCP, 192.168.1.188 to 10.77.20.20 port 5432, block, with the rule's description, one second apart: the SYN and its two retries. A green row showed the web request passing on the default allow rule. One raw line from Plain View, shortened:
+
+    ```text
+    69,,,e8a7a292-e44d-4058-acd2-2f4246edefa2,em0,match,block,in,4,0x0,,64,57580,0,DF,6,tcp,60,192.168.1.188,10.77.20.20,39624,5432,0,S,...
+    ```
+
+    Read it left to right: the rule's number and its ID, the card (em0, which is LAN), why it was logged (match), the action (block), the direction (in), IP version 4, then the source and destination addresses, the source and destination ports, and the TCP flag S, a SYN. Your rule number, ID, Kali address and source port will differ.
+
 ## Sources and further reading
 
 Sources and facts checked as of October 30, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
@@ -860,6 +945,9 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - Ubuntu manual, [ufw(8) for Ubuntu 24.04](https://manpages.ubuntu.com/manpages/noble/man8/ufw.8.html): default policies, allow rules, status and the SSH warning when enabling.
 - Microsoft Learn, [Windows Firewall overview](https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/): default behavior, network profiles and the current name Windows Firewall, accessed November 12, 2026.
 - Microsoft Learn, [New-NetFirewallRule](https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule): creating inbound and outbound rules, accessed October 30, 2026.
+- OPNsense documentation, [Rules](https://docs.opnsense.org/manual/firewall.html), read December 12, 2026: stateful rules, the Pass, Block and Reject actions (Block tells the client nothing; Reject returns a TCP reset), Quick rules as first match, the default inbound direction, the move-rule-before button, and the live log viewer with the rule's Log option.
+- OPNsense documentation, [Installation and setup](https://docs.opnsense.org/manual/install.html), read December 12, 2026: LAN 192.168.1.1/24 by default.
+- Output: Try it Part 8 ran on December 12, 2026 in VirtualBox 7.2 on Windows with OPNsense 26.7, Alpine Linux 3.25.0 (the virt live image) and the course's Kali VM.
 - man7.org, [unshare(1)](https://man7.org/linux/man-pages/man1/unshare.1.html): `-r`, `-n` and `-m`, the lesson's rootless lab route.
 - The `nft -c` check option and the Ubuntu `nftables.service` start command (`nft -f /etc/nftables.conf`) were read from nftables 1.0.9 on WSL2 Ubuntu 24.04, the version `nft --version` prints in Step 1. ufw's default policies in `/etc/default/ufw` come from the Ubuntu ufw package.
 

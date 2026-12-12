@@ -1464,11 +1464,11 @@
    "where": "guest",
    "url": "https://opnsense.org/",
    "setup": "https://docs.opnsense.org/manual/install.html",
-   "limits": "Free local software; follow the official license.",
+   "limits": "Free. It runs as a VirtualBox VM with 4 GB of memory and a 40 GB disk; the lab also uses a 512 MB Alpine Linux VM and your Kali VM.",
    "doc": "Reference_Library/Lab_Setup/14_opnsense.html",
-   "first": "",
-   "match": "",
-   "use": "Optional: no lesson requires it."
+   "first": "firewalls",
+   "match": "Block users to srv01 database port",
+   "use": "Lesson 6.1 Part 8 blocks a server's database port on an OPNsense network firewall between two lab networks and reads the block in its live log."
   },
   {
    "id": "ansible",

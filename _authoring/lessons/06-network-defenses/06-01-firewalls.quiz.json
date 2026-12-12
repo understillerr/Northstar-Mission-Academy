@@ -371,6 +371,29 @@
         "expected": "Check with nft -c -f tryit.nft. Confirm it keeps ct state established,related accept early and still allows SSH from where you are. Save the working rules and start the five-minute restore job. Apply the file. Test from a second SSH session, and test from a staff and a guest address. Only then cancel the restore job, and put the ruleset in /etc/nftables.conf if it must survive a reboot.",
         "explanation": "The restore job undoes a lockout you can't fix from outside."
       }
+    ],
+    "Part 8: Block the database port on an OPNsense network firewall": [
+      {
+        "type": "choice",
+        "prompt": "After your Block rule, why did nc wait 3 seconds before reporting port 5432 instead of failing at once?",
+        "options": [
+          "The OPNsense default deny rule slowed the reply",
+          "Block drops the SYN and sends nothing back, so nc waited for its timeout",
+          "srv01's nc loop was busy with another connection",
+          "Reject was chosen, and a reset always takes 3 seconds"
+        ],
+        "answer": 1,
+        "explanation": "Block tells the client nothing, so nc heard no reply until its -w 3 limit. Reject would have returned a TCP reset at once."
+      },
+      {
+        "type": "fill",
+        "prompt": "On which OPNsense interface did the block rule go, so that it sees Kali's packets as they enter the firewall?",
+        "accepted": [
+          "lan",
+          "lan interface"
+        ],
+        "explanation": "OPNsense filters traffic in the inbound direction where it enters; Kali's packets come in on LAN (em0)."
+      }
     ]
   }
 }
