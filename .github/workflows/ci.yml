@@ -39,6 +39,12 @@ jobs:
         working-directory: _authoring/tools/build
         run: npm ci --no-audit --no-fund
 
+      # The launcher writes App/Local/pc-readiness.js from a scan of the PC on every start,
+      # so it is not in git. The DOM smoke test checks the lab view with a PC report, so a
+      # fresh checkout gets a fixed stand-in report (generic values) first.
+      - name: Stand-in PC report
+        run: mkdir -p App/Local && cp _authoring/tools/build/fixtures/pc-readiness.js App/Local/pc-readiness.js
+
       # test_all.py and the jsdom smoke tests share no state (test_all writes only to
       # scratch folders under ~, jsdom only reads the course), so they run side by side
       # on the runner's 2 cores. Measured locally: 25 s one after the other, 16 s together.
