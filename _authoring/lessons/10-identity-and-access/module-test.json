@@ -348,6 +348,19 @@
       "answer": 1,
       "explanation": "Biba: no write up, no read down.",
       "lesson": "authorization"
+    },
+    {
+      "type": "choice",
+      "prompt": "In Lesson 10.7's PIM review, it-ops2 later restored Global Administrator's settings. What did the restore leave in place?",
+      "options": [
+        "Nothing: restoring the settings undid every change",
+        "svc-backup's standing role and rsingh's permanent eligibility",
+        "Only the 24-hour activation, which was still running",
+        "Only the audit records, which the restore had changed"
+      ],
+      "answer": 1,
+      "explanation": "Restoring settings doesn't remove assignments, and the audit log keeps every record; the assignments had to be removed one by one.",
+      "lesson": "privileged-access"
     }
   ]
 }

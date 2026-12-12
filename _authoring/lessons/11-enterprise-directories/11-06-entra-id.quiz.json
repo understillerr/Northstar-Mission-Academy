@@ -100,6 +100,53 @@
         "answer": 1,
         "explanation": "Blocking and revoking stop new tokens. Continuous access evaluation narrows that gap where apps support it."
       }
+    ],
+    "Reading Entra sign-in and audit logs": [
+      {
+        "type": "choice",
+        "prompt": "In the sign-in log, what does ResultType 50074 after a correct password tell you?",
+        "options": [
+          "The account was locked after too many wrong tries",
+          "MFA was required and not passed, so the password is known",
+          "The address is on a list of malicious addresses",
+          "The sign-in came from a legacy client without MFA"
+        ],
+        "answer": 1,
+        "explanation": "Microsoft's playbook calls this a password compromise: the attacker has the password even though MFA stopped them."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did mchen's sign-in succeed on her password alone?",
+        "options": [
+          "Her password was the same one jlee used",
+          "The attacker replayed a token from her phone",
+          "An exclusion meant the MFA policy didn't apply to her",
+          "Conditional Access was in report-only mode that day"
+        ],
+        "answer": 2,
+        "explanation": "The audit log showed it-ops excluding her from \"Require MFA for all users\" on December 4; the sign-in shows notApplied."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which pattern did signlog.py treat as a spray?",
+        "options": [
+          "One address failing on many accounts, a few times each",
+          "One account failing many times from many addresses",
+          "Any sign-in from a country the user never used",
+          "Any account locked out with error 50053"
+        ],
+        "answer": 0,
+        "explanation": "Five accounts, never more than twice each, from 203.0.113.50."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which SigninLogs column is true when the user provided a factor such as a password or MFA answer?",
+        "accepted": [
+          "IsInteractive",
+          "Is Interactive"
+        ],
+        "explanation": "A non-interactive sign-in is a client signing in for the user with a token it already holds."
+      }
     ]
   },
   "tryit": {
@@ -376,6 +423,25 @@
         "prompt": "List the four steps in order, with the system each acts on, and answer the three outage questions.",
         "expected": "(1) Disable-ADAccount on AD DS; (2) Set-ADAccountPassword -Reset twice on AD DS; (3) Update-MgUser -AccountEnabled:$false on Entra ID through Graph; (4) Revoke-MgUserSignInSession on Entra ID. Outage: password hash sync works; pass-through fails; federation fails.",
         "explanation": "Not scored. Compare with the Part 7 answer."
+      }
+    ],
+    "Part 8: Catch a slower spray": [
+      {
+        "type": "fill",
+        "prompt": "How many accounts did the second address fail on in Part 8?",
+        "accepted": [
+          "3",
+          "three"
+        ],
+        "explanation": "One wrong password each on aokafor, pwalsh and tkhan, hours apart."
+      }
+    ],
+    "Part 9: Plan the response for mchen and jlee": [
+      {
+        "type": "self",
+        "prompt": "Write mchen's response steps in order, with the record that confirms each.",
+        "expected": "Reset the password, revoke sessions, remove the outside contact address, set up her MFA and remove the exclusion, each confirmed by an audit record, then MFA in her later sign-ins.",
+        "explanation": "jlee needs a password reset too: the 50074 says the attacker has it."
       }
     ]
   }

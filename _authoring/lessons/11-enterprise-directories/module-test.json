@@ -312,6 +312,19 @@
       "answer": 1,
       "explanation": "4765, rated High in Microsoft's events to monitor; 4766 when the attempt fails.",
       "lesson": "ad-trusts-and-adcs"
+    },
+    {
+      "type": "choice",
+      "prompt": "In Lesson 11.6's sign-in log, the attacker's address got into mchen's account. Which record in the audit log explained how?",
+      "options": [
+        "A Reset password record for rsingh that morning",
+        "An Add member to group record for tkhan",
+        "An Update user record that added a contact address",
+        "An Update Conditional Access policy record that excluded her"
+      ],
+      "answer": 3,
+      "explanation": "Four days earlier it-ops had excluded mchen from Require MFA for all users; the Update user record was what the attacker did afterwards.",
+      "lesson": "entra-id"
     }
   ]
 }

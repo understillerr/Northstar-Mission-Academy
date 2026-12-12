@@ -50,6 +50,53 @@
         "answer": 2,
         "explanation": "PAM also rotates passwords after use."
       }
+    ],
+    "Privileged Identity Management in Entra ID": [
+      {
+        "type": "choice",
+        "prompt": "In PIM, what does an eligible assignment give a user before they activate it?",
+        "options": [
+          "Read-only access to everything the role can change",
+          "No use of the role until they activate it",
+          "The role, but only from a compliant device",
+          "The role for one hour each working day"
+        ],
+        "answer": 1,
+        "explanation": "Eligible means the user must activate the role to use it; once activated, the access is the same as an active assignment."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which PIM audit activity records a role given directly, without PIM?",
+        "options": [
+          "Add member to role outside of PIM (permanent)",
+          "Add member to role completed (PIM activation)",
+          "Remove member from role (PIM activation expired)",
+          "Add member to role approval requested (PIM activation)"
+        ],
+        "answer": 0,
+        "explanation": "pimreview.py flagged svc-backup's Global Administrator assignment from this record."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did it-ops2's 24-hour activation get through without approval?",
+        "options": [
+          "PIM never requires approval for Global Administrator",
+          "it-ops2 was listed as an approver for the role",
+          "The role settings had just been changed to drop approval",
+          "The activation was made from an active assignment"
+        ],
+        "answer": 2,
+        "explanation": "The Update role setting in PIM record two minutes earlier turned approval off and raised the maximum to 24 hours."
+      },
+      {
+        "type": "fill",
+        "prompt": "What is the longest activation maximum duration a PIM role setting allows, in hours?",
+        "accepted": [
+          "24",
+          "24 hours"
+        ],
+        "explanation": "Microsoft's role settings page gives a range from one to 24 hours."
+      }
     ]
   },
   "tryit": {
@@ -353,6 +400,25 @@
         "prompt": "Write five or six sentences on how PAM, JIT and conditional access fit together.",
         "expected": "PAM keeps master-key accounts vaulted and brokered, records their sessions and rotates their passwords after use. JIT grants privilege only for an approved, time-boxed task, then it expires (Part 5: only the 30-minute request with another approver got through). Conditional access re-judges each request on device, network, risk and action, and must treat a missing signal as a reason to block or step up (Part 3). Together they stop trusting a credential just because it authenticated: zero trust for identity.",
         "explanation": "Compare with the Part 7 answer."
+      }
+    ],
+    "Part 8: Put it back and see what stays": [
+      {
+        "type": "fill",
+        "prompt": "How many settings-change alerts did pimreview.py show for it-ops2 after Part 8?",
+        "accepted": [
+          "2",
+          "two"
+        ],
+        "explanation": "The 02:13 change and the 03:02 restore; both stay in the audit log."
+      }
+    ],
+    "Part 9: Plan the cleanup for it-ops2's week": [
+      {
+        "type": "self",
+        "prompt": "List your cleanup steps in order.",
+        "expected": "Remove svc-backup's standing role, remove or time-bound rsingh's eligibility, check the role settings against the change record, suspend and question it-ops2, and alert on settings changes and roles given outside PIM.",
+        "explanation": "Restoring the settings undid none of the assignments."
       }
     ]
   }

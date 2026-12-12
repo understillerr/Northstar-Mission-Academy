@@ -6,9 +6,10 @@ uses: []
 concepts:
   - Entra ID versus AD DS
   - Hybrid synchronization
-minutes: 95
-status: published
-verified: 2026-10-30
+  - Reading Entra sign-in and audit logs
+minutes: 125
+status: reviewed
+verified: 2026-12-12
 ---
 
 # Entra ID and hybrid identity
@@ -33,7 +34,7 @@ This lesson builds on these:
 ## What you'll be able to do
 
 - Explain how Entra ID differs from AD DS in structure, protocols and device management.
-- Decide which system handles a given sign-in or management task in a hybrid organization.
+- Decide which system handles a given sign-in or management task in a hybrid organization, and read what it recorded in the Entra sign-in and audit logs: a password spray, the success that matters, and the change that allowed it.
 - Explain what directory synchronization does, including scope and source of authority.
 - Compare password hash sync, pass-through authentication and federation and their security trade-offs.
 - Plan a leaver in a hybrid environment so cloud access stops promptly, not at the next sync.
@@ -240,6 +241,158 @@ On a real system those steps are `Disable-ADAccount` and `Set-ADAccountPassword`
 5. Northstar wants cloud sign-in to keep working if its on-premises network is down. Which sign-in method does that, and what does it require the sync account to be able to read?
 6. In the leaver model, why does pwalsh keep access until 10:00 even after sign-in is blocked and sessions are revoked at 09:06?
 
+## Reading Entra sign-in and audit logs
+
+### The problem
+
+On Monday December 8, 2026, the service desk sees a run of lockouts across Northstar's accounts from overnight, and one complaint: mchen, who joined last week, says she got an email at 03:30 saying a new contact address was added to her account, and she didn't add one. The security lead asks two questions. Did anyone get in? And if they did, how, when the tenant has a Conditional Access policy called "Require MFA for all users"? Both answers are in two logs every Entra tenant keeps: the sign-in log and the audit log.
+
+### The sign-in log and the audit log
+
+The **Microsoft Entra sign-in log** records every attempt to sign in to the tenant, successful or not. In Azure Monitor it is the `SigninLogs` table, and Microsoft's table reference documents its columns. The ones this lesson reads:
+
+- `UserPrincipalName`, `IPAddress` and `Location` (a two-letter country code): who, and from where.
+- `ResultType`: 0 for a success, and an error code for anything else. Microsoft's error code reference lists the ones that matter here. 50126 is a wrong user name or password, and the page says to expect some of these from users making mistakes. 50053 means the account is locked after too many wrong attempts, or the sign-in came from an address with malicious activity. 50074 and 50076 mean the password was accepted and MFA was then required and not passed. The page also warns that the codes and messages can change, so a query should be checked against it from time to time.
+- `IsInteractive`: true when the user provided a factor, such as a password or an MFA answer; false when a client signed in for the user with a token it already held.
+- `ConditionalAccessStatus`: success, failure, or notApplied when no Conditional Access policy applied to the sign-in.
+- `AuthenticationRequirement`: the strongest level of authentication the sign-in needed, singleFactorAuthentication or multiFactorAuthentication.
+
+The **Microsoft Entra audit log** records changes to the directory: users, groups, roles, applications and policies. It is the `AuditLogs` table. `ActivityDisplayName` names the change (Microsoft's activity reference lists them, such as "Update user", "Reset password" and "Update Conditional Access policy"), `LoggedByService` names the part of Entra that made it, `InitiatedBy` says who, and `TargetResources` says what was changed. In the real table `InitiatedBy` and `TargetResources` are nested objects; the lab flattens them to text.
+
+Neither log is enough on its own. The sign-in log says someone got in; the audit log says what made it possible and what they did once inside. Joining them on the account and the time is the investigation.
+
+**A spray in the sign-in log.** Password spraying, which Lesson 12.2 covers as an attack, tries one or two common passwords against many accounts, so each account sees few failures and no single account trips a lockout. Microsoft's password spray playbook says what that looks like in the sign-in log: many failures from one address or a small set of addresses, across many accounts. It separates two outcomes. A password compromise is a guessed password that MFA then stopped, which the log shows as 50074 or 50076. An account compromise is a guessed password that got in. The playbook says to sort the attacker address's sign-ins in that order of priority: successes first, then sign-ins interrupted at MFA, then failures. It also says to record every success with the password but not MFA, because the attacker has that password.
+
+**Why MFA didn't stop it.** Conditional Access decides after the first factor: Microsoft's page on blocking legacy authentication says the policies are enforced after first-factor authentication is completed. So a policy that requires MFA still lets a correct password through to the MFA step, and a user the policy doesn't apply to gets in on the password alone. When the sign-in log shows `ConditionalAccessStatus` notApplied for an account that should be covered, the next place to look is the audit log for a change to the policy.
+
+### Worked example: a spray, one success and the change that allowed it
+
+The block writes twelve made-up sign-in records and four audit records for December 3 to 8, 2026, with the column names above, and `signlog.py`, which does what the playbook says: find addresses that failed on many accounts with only a few tries each, sort everything those addresses did by outcome, and for each account they got into, read the audit log for the week before and for what the account did afterwards. The addresses are from ranges reserved for documentation.
+
+**Linux**
+
+```bash
+# Make the lab folder and move into it
+mkdir -p ~/m11lab/entra-logs && cd ~/m11lab/entra-logs
+# Write signins.jsonl: made-up Entra sign-in records, one JSON object per line, with columns of the SigninLogs table
+cat > signins.jsonl <<'JSON'
+{"TimeGenerated": "2026-12-08T02:51:10Z", "UserPrincipalName": "rsingh@northstar.test", "AppDisplayName": "Northstar Portal", "IPAddress": "203.0.113.50", "Location": "NL", "ClientAppUsed": "Browser", "IsInteractive": true, "ResultType": "50126", "ResultDescription": "Invalid username or password", "ConditionalAccessStatus": "notApplied", "AuthenticationRequirement": "singleFactorAuthentication"}
+{"TimeGenerated": "2026-12-08T03:10:00Z", "UserPrincipalName": "aokafor@northstar.test", "AppDisplayName": "Northstar Portal", "IPAddress": "203.0.113.50", "Location": "NL", "ClientAppUsed": "Browser", "IsInteractive": true, "ResultType": "50126", "ResultDescription": "Invalid username or password", "ConditionalAccessStatus": "notApplied", "AuthenticationRequirement": "singleFactorAuthentication"}
+{"TimeGenerated": "2026-12-08T03:10:40Z", "UserPrincipalName": "hd-ana@northstar.test", "AppDisplayName": "Northstar Portal", "IPAddress": "203.0.113.50", "Location": "NL", "ClientAppUsed": "Browser", "IsInteractive": true, "ResultType": "50126", "ResultDescription": "Invalid username or password", "ConditionalAccessStatus": "notApplied", "AuthenticationRequirement": "singleFactorAuthentication"}
+{"TimeGenerated": "2026-12-08T03:11:20Z", "UserPrincipalName": "jlee@northstar.test", "AppDisplayName": "Northstar Portal", "IPAddress": "203.0.113.50", "Location": "NL", "ClientAppUsed": "Browser", "IsInteractive": true, "ResultType": "50074", "ResultDescription": "Strong authentication is required", "ConditionalAccessStatus": "failure", "AuthenticationRequirement": "multiFactorAuthentication"}
+{"TimeGenerated": "2026-12-08T03:12:00Z", "UserPrincipalName": "mchen@northstar.test", "AppDisplayName": "Northstar Portal", "IPAddress": "203.0.113.50", "Location": "NL", "ClientAppUsed": "Browser", "IsInteractive": true, "ResultType": "0", "ResultDescription": "", "ConditionalAccessStatus": "notApplied", "AuthenticationRequirement": "singleFactorAuthentication"}
+{"TimeGenerated": "2026-12-08T03:12:40Z", "UserPrincipalName": "pwalsh@northstar.test", "AppDisplayName": "Northstar Portal", "IPAddress": "203.0.113.50", "Location": "NL", "ClientAppUsed": "Browser", "IsInteractive": true, "ResultType": "50126", "ResultDescription": "Invalid username or password", "ConditionalAccessStatus": "notApplied", "AuthenticationRequirement": "singleFactorAuthentication"}
+{"TimeGenerated": "2026-12-08T03:13:20Z", "UserPrincipalName": "rsingh@northstar.test", "AppDisplayName": "Northstar Portal", "IPAddress": "203.0.113.50", "Location": "NL", "ClientAppUsed": "Browser", "IsInteractive": true, "ResultType": "50053", "ResultDescription": "Account is locked", "ConditionalAccessStatus": "notApplied", "AuthenticationRequirement": "singleFactorAuthentication"}
+{"TimeGenerated": "2026-12-08T03:14:00Z", "UserPrincipalName": "tkhan@northstar.test", "AppDisplayName": "Northstar Portal", "IPAddress": "203.0.113.50", "Location": "NL", "ClientAppUsed": "Browser", "IsInteractive": true, "ResultType": "50126", "ResultDescription": "Invalid username or password", "ConditionalAccessStatus": "notApplied", "AuthenticationRequirement": "singleFactorAuthentication"}
+{"TimeGenerated": "2026-12-08T03:20:15Z", "UserPrincipalName": "mchen@northstar.test", "AppDisplayName": "Northstar HR", "IPAddress": "203.0.113.50", "Location": "NL", "ClientAppUsed": "Browser", "IsInteractive": false, "ResultType": "0", "ResultDescription": "", "ConditionalAccessStatus": "notApplied", "AuthenticationRequirement": "singleFactorAuthentication"}
+{"TimeGenerated": "2026-12-08T08:02:31Z", "UserPrincipalName": "jlee@northstar.test", "AppDisplayName": "Northstar Portal", "IPAddress": "192.0.2.10", "Location": "US", "ClientAppUsed": "Browser", "IsInteractive": true, "ResultType": "0", "ResultDescription": "", "ConditionalAccessStatus": "success", "AuthenticationRequirement": "multiFactorAuthentication"}
+{"TimeGenerated": "2026-12-08T08:40:05Z", "UserPrincipalName": "pwalsh@northstar.test", "AppDisplayName": "Northstar Portal", "IPAddress": "192.0.2.10", "Location": "US", "ClientAppUsed": "Browser", "IsInteractive": true, "ResultType": "0", "ResultDescription": "", "ConditionalAccessStatus": "success", "AuthenticationRequirement": "multiFactorAuthentication"}
+{"TimeGenerated": "2026-12-08T09:05:44Z", "UserPrincipalName": "mchen@northstar.test", "AppDisplayName": "Northstar Portal", "IPAddress": "192.0.2.10", "Location": "US", "ClientAppUsed": "Browser", "IsInteractive": true, "ResultType": "0", "ResultDescription": "", "ConditionalAccessStatus": "notApplied", "AuthenticationRequirement": "singleFactorAuthentication"}
+JSON
+# Write audit.jsonl: made-up Entra audit records with columns of the AuditLogs table (InitiatedBy and TargetResources flattened to text)
+cat > audit.jsonl <<'JSON'
+{"ActivityDateTime": "2026-12-03T16:30:02Z", "ActivityDisplayName": "Add member to group", "LoggedByService": "Core Directory", "InitiatedBy": "it-ops@northstar.test", "TargetResources": "Sales: tkhan@northstar.test", "Result": "success", "AdditionalDetails": ""}
+{"ActivityDateTime": "2026-12-04T14:22:09Z", "ActivityDisplayName": "Update Conditional Access policy", "LoggedByService": "Conditional Access", "InitiatedBy": "it-ops@northstar.test", "TargetResources": "Require MFA for all users", "Result": "success", "AdditionalDetails": "excluded users: added mchen@northstar.test (ticket INC-4471: new phone, authenticator app not set up yet)"}
+{"ActivityDateTime": "2026-12-08T03:24:51Z", "ActivityDisplayName": "Update user", "LoggedByService": "Core Directory", "InitiatedBy": "mchen@northstar.test", "TargetResources": "mchen@northstar.test", "Result": "success", "AdditionalDetails": "otherMails: added mchen.files@mailbox-sync.example"}
+{"ActivityDateTime": "2026-12-08T10:15:37Z", "ActivityDisplayName": "Reset password", "LoggedByService": "Core Directory", "InitiatedBy": "it-ops@northstar.test", "TargetResources": "rsingh@northstar.test", "Result": "success", "AdditionalDetails": ""}
+JSON
+# Write signlog.py: find addresses that failed on many accounts, rank what they got, then read the audit log around it
+cat > signlog.py <<'PY'
+#!/usr/bin/env python3
+"""Read signins.jsonl and audit.jsonl (made-up records shaped like the SigninLogs and AuditLogs tables)."""
+import json
+from datetime import datetime, timedelta
+
+MIN_ACCOUNTS = 5   # an address that failed on at least this many accounts...
+MAX_TRIES = 2      # ...with at most this many failures on each is reported
+FAILED_FIRST_FACTOR = {"50126", "50053"}   # wrong user name or password, account locked
+NEEDED_MFA = {"50074", "50076"}            # password accepted, then MFA required and not passed
+
+def load(name):
+    return [json.loads(line) for line in open(name) if line.strip()]
+
+def when(s):
+    return datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ")
+
+signins, audit = load("signins.jsonl"), load("audit.jsonl")
+failures = {}                              # address -> {user: number of failures}
+for r in signins:
+    if r["ResultType"] in FAILED_FIRST_FACTOR:
+        per_user = failures.setdefault(r["IPAddress"], {})
+        per_user[r["UserPrincipalName"]] = per_user.get(r["UserPrincipalName"], 0) + 1
+print(f"Addresses that failed on {MIN_ACCOUNTS} or more accounts, at most {MAX_TRIES} times each:")
+suspects = [ip for ip, users in failures.items() if len(users) >= MIN_ACCOUNTS and max(users.values()) <= MAX_TRIES]
+for ip in suspects:
+    print(f"  {ip}: {len(failures[ip])} accounts, {sum(failures[ip].values())} failures")
+
+RANK = {"SUCCESS": 0, "MFA NOT DONE": 1, "FAILED": 2}
+for ip in suspects:
+    print(f"Everything {ip} did, most serious first:")
+    rows = []
+    for r in (r for r in signins if r["IPAddress"] == ip):
+        outcome = "SUCCESS" if r["ResultType"] == "0" else "MFA NOT DONE" if r["ResultType"] in NEEDED_MFA else "FAILED"
+        rows.append((RANK[outcome], r["TimeGenerated"], outcome, r))
+    for _rank, t, outcome, r in sorted(rows, key=lambda x: (x[0], x[1])):
+        kind = "interactive" if r["IsInteractive"] else "non-interactive"
+        print(f"  {outcome:12} {t[11:19]} {r['UserPrincipalName']:23} {r['ResultType']:>5}  {kind:15} "
+              f"{r['AuthenticationRequirement']}, CA {r['ConditionalAccessStatus']}")
+    # For each account the address got into: the audit log a week before, and what the account did after
+    for r in sorted(signins, key=lambda r: r["TimeGenerated"]):
+        if r["IPAddress"] != ip or r["ResultType"] != "0" or not r["IsInteractive"]:
+            continue
+        t, user = when(r["TimeGenerated"]), r["UserPrincipalName"]
+        print(f"Audit records in the 7 days before {user}'s sign-in that name the account or a Conditional Access policy:")
+        for a in audit:
+            at = when(a["ActivityDateTime"])
+            if t - timedelta(days=7) <= at < t and (user in a["AdditionalDetails"] + a["TargetResources"]
+                                                     or a["LoggedByService"] == "Conditional Access"):
+                print(f"  {a['ActivityDateTime']} {a['ActivityDisplayName']} by {a['InitiatedBy']}: "
+                      f"{a['TargetResources']} ({a['AdditionalDetails']})")
+        print(f"Audit records initiated by {user} after the sign-in:")
+        for a in audit:
+            if a["InitiatedBy"] == user and when(a["ActivityDateTime"]) >= t:
+                print(f"  {a['ActivityDateTime']} {a['ActivityDisplayName']}: {a['TargetResources']} ({a['AdditionalDetails']})")
+PY
+# Run it
+python3 signlog.py
+```
+
+Expected result:
+
+```text
+Addresses that failed on 5 or more accounts, at most 2 times each:
+  203.0.113.50: 5 accounts, 6 failures
+Everything 203.0.113.50 did, most serious first:
+  SUCCESS      03:12:00 mchen@northstar.test        0  interactive     singleFactorAuthentication, CA notApplied
+  SUCCESS      03:20:15 mchen@northstar.test        0  non-interactive singleFactorAuthentication, CA notApplied
+  MFA NOT DONE 03:11:20 jlee@northstar.test     50074  interactive     multiFactorAuthentication, CA failure
+  FAILED       02:51:10 rsingh@northstar.test   50126  interactive     singleFactorAuthentication, CA notApplied
+  FAILED       03:10:00 aokafor@northstar.test  50126  interactive     singleFactorAuthentication, CA notApplied
+  FAILED       03:10:40 hd-ana@northstar.test   50126  interactive     singleFactorAuthentication, CA notApplied
+  FAILED       03:12:40 pwalsh@northstar.test   50126  interactive     singleFactorAuthentication, CA notApplied
+  FAILED       03:13:20 rsingh@northstar.test   50053  interactive     singleFactorAuthentication, CA notApplied
+  FAILED       03:14:00 tkhan@northstar.test    50126  interactive     singleFactorAuthentication, CA notApplied
+Audit records in the 7 days before mchen@northstar.test's sign-in that name the account or a Conditional Access policy:
+  2026-12-04T14:22:09Z Update Conditional Access policy by it-ops@northstar.test: Require MFA for all users (excluded users: added mchen@northstar.test (ticket INC-4471: new phone, authenticator app not set up yet))
+Audit records initiated by mchen@northstar.test after the sign-in:
+  2026-12-08T03:24:51Z Update user: mchen@northstar.test (otherMails: added mchen.files@mailbox-sync.example)
+```
+
+Read it as the playbook does, most serious first.
+
+- **One address, many accounts.** `203.0.113.50` failed on five accounts between 02:51 and 03:14, never more than twice each. rsingh was locked (50053) on the second try. That is a spray, not one user mistyping a password.
+- **One account compromise.** mchen signed in with the right password at 03:12, interactively, with `singleFactorAuthentication` and Conditional Access `notApplied`. Eight minutes later the same address signed in to another app as mchen non-interactively, with no factor typed: the session from the first sign-in, at work.
+- **One password compromise.** jlee's password was also right, but the policy applied (`failure`, `multiFactorAuthentication`) and the attempt stopped at 50074. jlee's password is known to the attacker and must be reset, even though nobody got in.
+- **The cause.** On December 4, it-ops excluded mchen from "Require MFA for all users", with a ticket: a new phone, and no authenticator app yet. Four days later nobody had removed the exclusion, so the policy didn't apply to her, and her password was the only factor.
+- **What the attacker did.** At 03:24 mchen's account added an outside address, `mchen.files@mailbox-sync.example`, to her own contact addresses. That is the change she was notified about, and the response has to undo it along with resetting her password and ending her sessions.
+
+The office sign-ins from `192.0.2.10` are not in the report, because that address failed on no account. mchen's own sign-in at 09:05 from the office is there in the file; the attacker's was six hours earlier, from another country.
+
+### Check your understanding
+
+7. Why does jlee need a password reset even though the attacker's attempt on her account failed?
+8. mchen's 03:12 sign-in shows Conditional Access `notApplied`. Which record explains why, and what should have happened to it?
+
 ## Common mistakes
 
 **Calling Entra ID "AD in the cloud."** It has no OUs, GPOs or LDAP, isn't the Kerberos KDC for your domain (Entra Kerberos covers only a few hybrid cases) and speaks web protocols. Plans that assume otherwise break legacy apps or leave devices unmanaged.
@@ -254,7 +407,7 @@ On a real system those steps are `Disable-ADAccount` and `Set-ADAccountPassword`
 
 ## Try it
 
-This takes about 30 minutes in the WSL2 Ubuntu 24.04 terminal from Module 1 or the Ubuntu lab guest; both behave the same here. You need `python3` only: no extra packages, and the script uses only Python's standard library. Parts 1 to 5 run in `~/m11lab/entra-id` and change `hybridsync.py` with `sed -i`, which edits a file in place: `s/old/new/` replaces the text `old` with `new`. Part 5 puts the script back as the worked example made it. Parts 6 and 7 practise the real Windows and Entra side by reasoning; the course lab has no domain or tenant, so they have no commands.
+This takes about 30 minutes in the WSL2 Ubuntu 24.04 terminal from Module 1 or the Ubuntu lab guest; both behave the same here. You need `python3` only: no extra packages, and the script uses only Python's standard library. Parts 1 to 5 run in `~/m11lab/entra-id` and change `hybridsync.py` with `sed -i`, which edits a file in place: `s/old/new/` replaces the text `old` with `new`. Part 5 puts the script back as the worked example made it. Parts 6 and 7 practise the real Windows and Entra side by reasoning; the course lab has no domain or tenant, so they have no commands. Part 8 runs in `~/m11lab/entra-logs` on the made-up log records from the last worked example, and Part 9 is reasoning again.
 
 **Part 1: Get the model running**
 
@@ -394,6 +547,48 @@ AD + block sign-in and revoke sessions in Entra : new tokens stop 09:06; last to
 - Expected: a four-step list and three answers.
 - If it differs from the answers below: reread "How hybrid users sign in" and the paragraph after the leaver output.
 
+**Part 8: Catch a slower spray**
+
+- Purpose: see how a spray built to stay under `signlog.py`'s thresholds gets past it, and what lowering a threshold costs.
+- Do: in `~/m11lab/entra-logs`, add three failures from a second address, one per account, hours apart, then rerun before and after lowering `MIN_ACCOUNTS` from 5 to 3. If the folder is missing, run the worked example's block in "Reading Entra sign-in and audit logs" first.
+
+**Linux**
+
+```bash
+# Move into the lab folder
+cd ~/m11lab/entra-logs
+# Add a slower spray: one new address, three accounts, one wrong password each, hours apart
+cat >> signins.jsonl <<'JSON'
+{"TimeGenerated": "2026-12-08T04:05:12Z", "UserPrincipalName": "aokafor@northstar.test", "AppDisplayName": "Northstar Portal", "IPAddress": "198.51.100.7", "Location": "DE", "ClientAppUsed": "Browser", "IsInteractive": true, "ResultType": "50126", "ResultDescription": "Invalid username or password", "ConditionalAccessStatus": "notApplied", "AuthenticationRequirement": "singleFactorAuthentication"}
+{"TimeGenerated": "2026-12-08T06:41:03Z", "UserPrincipalName": "pwalsh@northstar.test", "AppDisplayName": "Northstar Portal", "IPAddress": "198.51.100.7", "Location": "DE", "ClientAppUsed": "Browser", "IsInteractive": true, "ResultType": "50126", "ResultDescription": "Invalid username or password", "ConditionalAccessStatus": "notApplied", "AuthenticationRequirement": "singleFactorAuthentication"}
+{"TimeGenerated": "2026-12-08T09:17:48Z", "UserPrincipalName": "tkhan@northstar.test", "AppDisplayName": "Northstar Portal", "IPAddress": "198.51.100.7", "Location": "DE", "ClientAppUsed": "Browser", "IsInteractive": true, "ResultType": "50126", "ResultDescription": "Invalid username or password", "ConditionalAccessStatus": "notApplied", "AuthenticationRequirement": "singleFactorAuthentication"}
+JSON
+# Rerun, save the report and show its first two lines: only the first address is reported
+python3 signlog.py > report.txt && head -2 report.txt
+# Lower the account threshold from 5 to 3
+sed -i 's/^MIN_ACCOUNTS = 5 /MIN_ACCOUNTS = 3 /' signlog.py
+# Rerun and show the first three lines of the new report
+python3 signlog.py > report.txt && head -3 report.txt
+```
+
+```text
+Addresses that failed on 5 or more accounts, at most 2 times each:
+  203.0.113.50: 5 accounts, 6 failures
+Addresses that failed on 3 or more accounts, at most 2 times each:
+  203.0.113.50: 5 accounts, 6 failures
+  198.51.100.7: 3 accounts, 3 failures
+```
+
+- Expected: the first report names only `203.0.113.50`. After the change it names `198.51.100.7` too, with 3 accounts and 3 failures. Is 3 a safe threshold for a company of Northstar's size?
+- If it differs: if `198.51.100.7` never appears, check that the three new lines went into `signins.jsonl` with `tail -3 signins.jsonl`, and that `grep -n MIN_ACCOUNTS signlog.py` shows 3.
+
+**Part 9: Plan the response for mchen and jlee**
+
+- Purpose: turn the two logs into the steps that close what the attacker opened.
+- Do: list, in order, what Northstar should do for mchen and for jlee, and which log record would confirm each step worked. Then say what would have caught the exclusion before December 8.
+- Expected: a short ordered list for each user and one sentence on the exclusion.
+- If it differs from the answers below: reread the bullets after the worked example's output.
+
 ## Summary
 
 - Microsoft Entra ID (formerly Azure AD; rename announced July 2023) is a cloud identity service; each organization has a tenant.
@@ -403,6 +598,7 @@ AD + block sign-in and revoke sessions in Entra : new tokens stop 09:06; last to
 - Password hash sync, pass-through authentication and federation are the three ways hybrid users sign in; PHS needs directory replication rights.
 - The sync server can read every hash and change the cloud, so it's Tier 0; privileged cloud roles should use cloud-only accounts.
 - A hybrid leaver needs action in both directories: disable and reset in AD, then block sign-in and revoke sessions in Entra ID.
+- The Entra sign-in log shows who signed in, from where, with which result code; the audit log shows what changed. A spray's success, a policy exclusion four days earlier, and the account's own change afterwards were only one story when read together.
 
 ### Key terms
 
@@ -418,6 +614,8 @@ AD + block sign-in and revoke sessions in Entra : new tokens stop 09:06; last to
 - **Source anchor:** An unchanging attribute used to match an on-premises object to its cloud copy.
 - **Password hash synchronization (PHS):** Copying a hash derived from each user's AD password hash to Entra ID so the cloud checks passwords itself.
 - **Pass-through authentication (PTA):** Having on-premises agents validate cloud sign-ins against AD DS, so passwords stay on-premises.
+- **Microsoft Entra sign-in log:** Entra ID's record of every sign-in attempt, with the account, address, app, result code and whether Conditional Access and MFA applied (the `SigninLogs` table).
+- **Microsoft Entra audit log:** Entra ID's record of changes to users, groups, roles, applications and policies, with who made each change (the `AuditLogs` table).
 
 ## Check your answers
 
@@ -427,6 +625,8 @@ AD + block sign-in and revoke sessions in Entra : new tokens stop 09:06; last to
 4. **Because it holds directory replication rights that let it read every password hash, and it controls what's written to the cloud tenant.** Either power alone is enough to take over identities, which is what Tier 0 means.
 5. **Password hash synchronization**, because Entra ID checks passwords itself. It requires the sync account to have the *Replicate Directory Changes* and *Replicate Directory Changes All* permissions so it can read password hashes from AD.
 6. **Because the access token issued at 09:00 is valid for its full hour and isn't checked against the directory until it expires.** Blocking sign-in and revoking sessions stops new tokens, not tokens already issued. Continuous access evaluation, in apps that support it, narrows that gap to near real time (Microsoft allows for delays of up to 15 minutes).
+7. **Because the 50074 means her password was right and only MFA stopped the attacker.** Microsoft's playbook calls that a password compromise: the attacker has the password and can try it elsewhere, or wait for MFA to lapse.
+8. **The December 4 "Update Conditional Access policy" record that excluded mchen from "Require MFA for all users".** The exclusion was for a phone that wasn't set up yet; it should have had an end date and been removed as soon as she had the app, instead of being left open with nothing checking it.
 
 **Try it answers.**
 
@@ -437,10 +637,12 @@ AD + block sign-in and revoke sessions in Entra : new tokens stop 09:06; last to
 - Part 5: `revoke sessions` returns `ok`, because it's one of the two emergency actions allowed on synced users, and `department` returns a refusal saying pwalsh is synced and AD is the source of authority. The final run matches Part 1, so the script is back to the worked example's version.
 - Part 6: Device A is Microsoft Entra hybrid joined: Group Policy from the domain, plus a device identity in Entra ID that conditional access can check. Device B is Microsoft Entra joined: managed from the cloud with Intune and evaluated by conditional access. Device C is a personal device with Microsoft Entra registration: the organization knows it exists but doesn't manage it.
 - Part 7: (1) `Disable-ADAccount` on AD DS; (2) `Set-ADAccountPassword` with `-Reset`, twice, on AD DS; (3) `Update-MgUser -AccountEnabled:$false` on Entra ID through Microsoft Graph; (4) `Revoke-MgUserSignInSession` on Entra ID. `Start-ADSyncSyncCycle -PolicyType Delta` on the Entra Connect server is an optional extra, not a replacement for steps 3 and 4. In the outage, password hash sync still works because Entra ID checks the password itself. Pass-through authentication fails because Entra ID can't reach the on-premises agents, and federation fails because the on-premises identity provider (AD FS) is down.
+- Part 8: one address before the change, two after. A threshold of 3 accounts catches this spray but will also fire on ordinary days, for example when a few users at one office mistype after a password change; the playbook's other signs (the same app, user agent or address block, failures at regular intervals) help tell a slow spray from that.
+- Part 9: for mchen, reset the password (an audit "Reset password" record), revoke her sessions, remove the outside contact address (an audit "Update user" record), get her an authenticator method and remove the exclusion (an audit "Update Conditional Access policy" record), then check that her later sign-ins show `multiFactorAuthentication` and `success`. For jlee, reset the password. An alert on any Conditional Access policy change, and an end date or review on every exclusion, would have caught it before December 8.
 
 ## Sources and further reading
 
-Sources and facts checked as of October 30, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
+Sources and facts checked as of October 30, 2026, and for the sign-in and audit log section as of December 12, 2026 (read in a browser on the author's PC; its block ran in WSL2 Ubuntu 24.04 as an ordinary user, and its outputs are copied from that run). Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
 
 
 - CISA, [AA21-008A: Detecting post-compromise threat activity in Microsoft cloud environments](https://www.cisa.gov/news-events/cybersecurity-advisories/aa21-008a): forged SAML tokens after theft of on-premises federation signing material.
@@ -460,3 +662,9 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - Microsoft Learn, [What's new in Microsoft Entra](https://learn.microsoft.com/en-gb/entra/fundamentals/whats-new) (February 2026 entry, read November 8, 2026): the announcement of blocking hard matches onto cloud users that hold Microsoft Entra roles. It gave June 1, 2026; the current Entra Connect pages above give July 1, 2026, the date this lesson uses.
 - Microsoft Learn, [Introduction to Microsoft Entra Kerberos](https://learn.microsoft.com/en-us/entra/identity/authentication/kerberos): Entra ID as a cloud KDC for Windows Hello for Business cloud Kerberos trust, FIDO2 sign-in to on-premises resources and Azure Files.
 - Microsoft Learn, [AD DS tier model](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/tier-model): Microsoft Entra Connect in Tier 0.
+- Microsoft Learn, [SigninLogs table reference](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs) (last updated August 27, 2026; read December 12, 2026): `ResultType`, `IsInteractive`, `ConditionalAccessStatus`, `AuthenticationRequirement`, `Location`. [AuditLogs table reference](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/auditlogs) (last updated August 28, 2026): `ActivityDisplayName`, `LoggedByService`, `InitiatedBy`, `TargetResources`.
+- Microsoft Learn, [Microsoft Entra audit log activity reference](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities) (last updated November 16, 2026): "Update Conditional Access policy", "Update user", "Reset password".
+- Microsoft Learn, [Microsoft Entra authentication and authorization error codes](https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes) (last updated February 3, 2025): 50126, 50053, 50074 and 50076, and the warning that codes and messages change.
+- Microsoft Learn, [Password spray investigation](https://learn.microsoft.com/en-us/security/zero-trust/security-operations-playbook-password-spray): password versus account compromise, the order to sort an attacker address's sign-ins, recording successful passwords with failed MFA, and low and slow sprays.
+- Microsoft Learn, [Block legacy authentication with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-block-legacy-authentication) (last updated March 24, 2026): Conditional Access policies are enforced after first-factor authentication.
+- IETF, [RFC 5737: IPv4 Address Blocks Reserved for Documentation](https://www.rfc-editor.org/rfc/rfc5737): the address ranges the made-up records use.

@@ -550,4 +550,4 @@ Previous: [Delegation settings and the tickets they leave](C-15_delegation-setti
 
 [Elective C overview](00_Module_overview.md)
 
-Next: [Mission C](99_Mission.md)
+Next: [Microsoft 365 mailbox takeover from the logs](C-17_microsoft-365-mailbox-takeover-from-the-logs.md) (Lesson C.17)

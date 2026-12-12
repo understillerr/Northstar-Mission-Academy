@@ -416,6 +416,32 @@
    "answer": 1,
    "explanation": "WinInit event 12 appeared after the second restart; a protected LSA refuses plug-ins not signed by Microsoft.",
    "lesson": "dsrm-and-lsa-packages-on-a-domain-controller"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.17's run, which field tied the attacker's mailbox reading to the session stolen at the proxy?",
+   "options": [
+    "UserId, which named jlee in every record",
+    "SessionId, in the sign-in log and in MailItemsAccessed",
+    "ResultStatus, which was True for every Exchange record",
+    "RecordType, which was 50 for the reading"
+   ],
+   "answer": 1,
+   "explanation": "The same SessionId appeared at the proxy's interactive sign-in, the replay from 198.51.100.23 and the MailItemsAccessed record; UserId named jlee for her own activity too.",
+   "lesson": "microsoft-365-mailbox-takeover-from-the-logs"
+  },
+  {
+   "type": "choice",
+   "prompt": "In Lesson C.17, after the response and the two tenant settings, what stopped the third attack at the sign-in?",
+   "options": [
+    "Forwarding set to Off in the outbound spam policy",
+    "User consent limited to verified publishers",
+    "A passkey with no method left that a proxy could relay",
+    "Revoking jlee's sessions a second time"
+   ],
+   "answer": 2,
+   "explanation": "The proxy could pass the password but not complete MFA, so the sign-in log recorded 50074 and nothing followed.",
+   "lesson": "microsoft-365-mailbox-takeover-from-the-logs"
   }
  ]
 }

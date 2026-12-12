@@ -1,6 +1,6 @@
 # Lesson 10.7: Privileged and conditional access
 
-Module 10: Identity and access · about 105 minutes · status: published · facts checked 2026-10-30
+Module 10: Identity and access · about 135 minutes · status: reviewed · facts checked 2026-12-12
 
 ## Why this matters
 
@@ -23,7 +23,7 @@ This lesson builds on these:
 ## What you'll be able to do
 
 - Explain what privileged access management protects and why privileged accounts need separate handling.
-- Explain just-in-time access and how it differs from standing privilege.
+- Explain just-in-time access and how it differs from standing privilege, and how Entra PIM implements it with eligible roles, activation settings and an audit trail you can review.
 - Explain conditional access and the signals it decides on.
 - Trace a conditional-access decision to allow, step up to MFA, or block.
 - Explain how these three together apply zero trust to identity.
@@ -139,7 +139,7 @@ The last command is a pipeline. `ssh-keygen -L` prints every field of the certif
 
 The approval step matters as much as the expiry. Requiring a second person to approve an elevation, against a stated reason or ticket, means a single compromised account can't quietly grant itself admin, and it creates a reviewable trail of who elevated, when and why. Mature JIT systems tie the grant to a change ticket and alert the security team on every elevation, so privileged access becomes an event someone can see rather than a silent, standing capability. The trade-off is a few seconds of friction before admin work, which is a small price for removing the permanent target that standing privilege represents.
 
-In Microsoft's cloud this is Microsoft Entra Privileged Identity Management (PIM), part of Microsoft Entra ID, the service called Azure Active Directory until Microsoft renamed it in 2023. An admin gets an eligible role assignment rather than an active one: eligible means they can use the role only after activating it, while active means they hold it all the time, which is standing privilege. PIM can require MFA to activate, a justification, and approval, can make assignments time-bound with start and end dates, and sends notifications and keeps an audit history of activations. That's the `jit.py` model with the missing pieces filled in.
+In Microsoft's cloud this is Microsoft Entra Privileged Identity Management (PIM), part of Microsoft Entra ID, the service called Azure Active Directory until Microsoft renamed it in 2023. It is the `jit.py` model with the missing pieces filled in, and the last section of this lesson works through it.
 
 ### Conditional access
 
@@ -216,6 +216,204 @@ Together these three implement zero trust for identity: PAM controls the master 
 2. In the conditional-access example, jlee authenticates correctly but is blocked from an unmanaged device. Why does a correct login not guarantee access here, and what principle is that?
 3. What does administrative separation (a separate admin account from the daily account) protect against?
 
+## Privileged Identity Management in Entra ID
+
+### The problem
+
+Northstar moved its Microsoft cloud admins to just-in-time access last quarter: nobody holds Global Administrator any more, they activate it when a ticket needs it. The auditor's question is the one this lesson started with, asked of the cloud: does anyone still hold the role all the time, and could someone switch the controls off and use the role without anyone noticing? The answers are in two places: the role settings, which say what an activation needs, and the audit log, which says what actually happened.
+
+### Eligible, active and activated
+
+**Privileged Identity Management (PIM)** is the service in Microsoft Entra ID that manages, controls and monitors access to privileged roles in Entra ID, Azure and Microsoft 365. Microsoft's overview lists what it adds to a role: just-in-time access, assignments with start and end dates, approval to activate, MFA to activate, a justification, notifications on activation, access reviews and an audit history. The overview also says using PIM requires licences, which is why this lesson works it as a model on made-up records, not in a tenant.
+
+PIM's terms are worth getting exactly right, because the audit log uses them.
+
+- An **eligible assignment** means the user can use the role only after they activate it. Microsoft's page is careful to say an eligible assignment gives no less access than an active one once it's activated; the difference is the step in between.
+- An **active assignment** needs no action: the user holds the role from the moment it is assigned. Either kind can be permanent or time-bound, with an end date.
+- **Role activation** is the step an eligible user takes to use the role: they pick a duration within the role's maximum and give a reason, and depending on the role's settings PIM checks MFA, asks for a justification or ticket, and waits for an approver. The role then stays active for that duration and ends on its own.
+
+Each role has **role settings**, which Microsoft also calls PIM policies. The role settings page lists them:
+
+- **Activation maximum duration**, from one to 24 hours.
+- **Require MFA on activation.** The page warns that a user who already did MFA in the same session may not be asked again, and points to Conditional Access authentication context to force a fresh check.
+- **Require justification** and **require ticket information**. The ticket field is information only: PIM doesn't check that the ticket exists.
+- **Require approval to activate**, with at least one approver chosen, two recommended. Approvers don't need a role themselves.
+- **Assignment duration**: whether eligible and active assignments may be permanent or must expire.
+
+Two warnings from the same pages matter to a defender. PIM can't enforce MFA when a user uses an active assignment, because there is no activation to check. And activating a role doesn't stop the user from using it from another session, device or location, so the page suggests a second Conditional Access policy for directory roles.
+
+**What PIM writes to the audit log.** Microsoft's audit activity reference lists the PIM activities by name, and the names say which path a role took:
+
+- An activation: "Add member to role requested (PIM activation)", then "Add member to role approval requested (PIM activation)" and "Add member to role request approved (PIM activation)" if approval is needed, then "Add member to role completed (PIM activation)".
+- Its end: "Remove member from role (PIM activation expired)" when the duration runs out, or "Remove member from role completed (PIM deactivate)" when the user ends it early.
+- Standing assignments: "Add member to role outside of PIM (permanent)" for a role given directly, not through PIM, and "Add member to role in PIM completed (permanent)" or "Add eligible member to role in PIM completed (permanent)" for assignments with no end date.
+- "Update role setting in PIM" when someone changes a role's settings.
+
+### Worked example: activating a role
+
+`pim.py` is a model of the activation step, with two roles' settings and three eligible assignments, and six requests against them. It isn't PIM's code; it checks the same things in the same order a defender would expect.
+
+**Linux**
+
+```bash
+# Work in the lab folder (~/m10lab/privileged-access)
+mkdir -p ~/m10lab/privileged-access && cd ~/m10lab/privileged-access
+# Write pim.py: a teaching model of PIM role activation (role settings, eligible assignments, requests), not Microsoft's code
+cat > pim.py <<'PY'
+#!/usr/bin/env python3
+"""A teaching model of activating an eligible role, with role settings like PIM's. Not Microsoft's code."""
+# Role settings, one per role: activation maximum in hours, MFA, justification, and who must approve
+ROLE_SETTINGS = {
+    "Global Administrator":   {"max_hours": 2, "mfa": True, "justification": True, "approvers": ["security-oncall"]},
+    "Exchange Administrator": {"max_hours": 8, "mfa": True, "justification": True, "approvers": []},
+}
+# Eligible assignments: who may activate which role (nobody holds either role until they activate it)
+ELIGIBLE = {("jdoe", "Global Administrator"), ("jdoe", "Exchange Administrator"), ("tkhan", "Exchange Administrator")}
+
+def activate(user, role, hours, justification, mfa_done, approved_by=None):
+    s = ROLE_SETTINGS[role]
+    if (user, role) not in ELIGIBLE:
+        return f"refused: {user} is not eligible for {role}"
+    if s["mfa"] and not mfa_done:
+        return "refused: MFA is required to activate"
+    if s["justification"] and not justification:
+        return "refused: a justification is required"
+    if hours > s["max_hours"]:
+        return f"refused: {hours} h is over the {s['max_hours']} h maximum for {role}"
+    if s["approvers"] and approved_by is None:
+        return f"pending: waiting for approval by {', '.join(s['approvers'])}"
+    if s["approvers"] and approved_by not in s["approvers"]:
+        return f"refused: {approved_by} is not an approver for {role}"
+    by = f", approved by {approved_by}" if approved_by else ""
+    return f"active: {user} holds {role} for {hours} h, then it ends on its own{by}"
+
+# Six requests: (user, role, hours, justification, MFA done, approver)
+REQUESTS = [
+    ("tkhan", "Exchange Administrator", 4, "INC-5120 restore a deleted mailbox", True, None),
+    ("jdoe", "Global Administrator", 8, "INC-5133 tenant setting change", True, None),
+    ("jdoe", "Global Administrator", 2, "INC-5133 tenant setting change", False, None),
+    ("rsingh", "Exchange Administrator", 1, "check a mail flow rule", True, None),
+    ("jdoe", "Global Administrator", 2, "INC-5133 tenant setting change", True, None),
+    ("jdoe", "Global Administrator", 2, "INC-5133 tenant setting change", True, "security-oncall"),
+]
+for user, role, hours, why, mfa, approver in REQUESTS:
+    print(f"{user:6} {role:22} {hours} h  -> {activate(user, role, hours, why, mfa, approver)}")
+PY
+# Run it
+python3 pim.py
+```
+
+Expected result:
+
+```text
+tkhan  Exchange Administrator 4 h  -> active: tkhan holds Exchange Administrator for 4 h, then it ends on its own
+jdoe   Global Administrator   8 h  -> refused: 8 h is over the 2 h maximum for Global Administrator
+jdoe   Global Administrator   2 h  -> refused: MFA is required to activate
+rsingh Exchange Administrator 1 h  -> refused: rsingh is not eligible for Exchange Administrator
+jdoe   Global Administrator   2 h  -> pending: waiting for approval by security-oncall
+jdoe   Global Administrator   2 h  -> active: jdoe holds Global Administrator for 2 h, then it ends on its own, approved by security-oncall
+```
+
+tkhan's Exchange Administrator request needs no approver, so it is active at once, for four hours. jdoe's Global Administrator requests show each setting in turn: eight hours is over the role's two-hour maximum, a request without MFA is refused, and a correct request waits for security-oncall. rsingh holds no eligible assignment for the role, so there is nothing to activate. Only the last request, approved, gives jdoe the role, for two hours. Like `jit.py` earlier in this lesson, nobody holds either role between requests.
+
+### Worked example: reviewing PIM's audit trail
+
+The model shows what PIM checks. The audit log shows whether it was used. `pim-audit.jsonl` holds a week of made-up records named like the activity reference's, and `pimreview.py` lists each activation with its length and approver, then flags the records that undo PIM: a role given outside it, a change to a role's settings, an activation of a role that needs approval with no approval record, and an assignment with no end date.
+
+**Linux**
+
+```bash
+# Work in the lab folder (~/m10lab/privileged-access)
+cd ~/m10lab/privileged-access
+# Write pim-audit.jsonl: made-up PIM records named like the Entra audit log's activities (one JSON object per line)
+cat > pim-audit.jsonl <<'JSON'
+{"ActivityDateTime": "2026-12-01T09:00:02Z", "ActivityDisplayName": "Add member to role requested (PIM activation)", "InitiatedBy": "tkhan", "Target": "tkhan", "Role": "Exchange Administrator", "Details": "justification: INC-5120 restore a deleted mailbox; duration: 4 h"}
+{"ActivityDateTime": "2026-12-01T09:00:06Z", "ActivityDisplayName": "Add member to role completed (PIM activation)", "InitiatedBy": "tkhan", "Target": "tkhan", "Role": "Exchange Administrator", "Details": ""}
+{"ActivityDateTime": "2026-12-01T13:00:06Z", "ActivityDisplayName": "Remove member from role (PIM activation expired)", "InitiatedBy": "system", "Target": "tkhan", "Role": "Exchange Administrator", "Details": ""}
+{"ActivityDateTime": "2026-12-02T10:00:15Z", "ActivityDisplayName": "Add member to role requested (PIM activation)", "InitiatedBy": "jdoe", "Target": "jdoe", "Role": "Global Administrator", "Details": "justification: INC-5133 tenant setting change; duration: 2 h"}
+{"ActivityDateTime": "2026-12-02T10:00:16Z", "ActivityDisplayName": "Add member to role approval requested (PIM activation)", "InitiatedBy": "jdoe", "Target": "jdoe", "Role": "Global Administrator", "Details": ""}
+{"ActivityDateTime": "2026-12-02T10:06:40Z", "ActivityDisplayName": "Add member to role request approved (PIM activation)", "InitiatedBy": "security-oncall", "Target": "jdoe", "Role": "Global Administrator", "Details": ""}
+{"ActivityDateTime": "2026-12-02T10:06:44Z", "ActivityDisplayName": "Add member to role completed (PIM activation)", "InitiatedBy": "jdoe", "Target": "jdoe", "Role": "Global Administrator", "Details": ""}
+{"ActivityDateTime": "2026-12-02T11:10:21Z", "ActivityDisplayName": "Remove member from role completed (PIM deactivate)", "InitiatedBy": "jdoe", "Target": "jdoe", "Role": "Global Administrator", "Details": ""}
+{"ActivityDateTime": "2026-12-05T22:41:09Z", "ActivityDisplayName": "Add member to role outside of PIM (permanent)", "InitiatedBy": "it-ops2", "Target": "svc-backup", "Role": "Global Administrator", "Details": ""}
+{"ActivityDateTime": "2026-12-06T02:13:30Z", "ActivityDisplayName": "Update role setting in PIM", "InitiatedBy": "it-ops2", "Target": "Global Administrator", "Role": "Global Administrator", "Details": "require approval: true -> false; activation maximum: 2 h -> 24 h"}
+{"ActivityDateTime": "2026-12-06T02:15:02Z", "ActivityDisplayName": "Add member to role requested (PIM activation)", "InitiatedBy": "it-ops2", "Target": "it-ops2", "Role": "Global Administrator", "Details": "justification: maintenance; duration: 24 h"}
+{"ActivityDateTime": "2026-12-06T02:15:05Z", "ActivityDisplayName": "Add member to role completed (PIM activation)", "InitiatedBy": "it-ops2", "Target": "it-ops2", "Role": "Global Administrator", "Details": ""}
+{"ActivityDateTime": "2026-12-06T02:20:47Z", "ActivityDisplayName": "Add eligible member to role in PIM completed (permanent)", "InitiatedBy": "it-ops2", "Target": "rsingh", "Role": "Global Administrator", "Details": ""}
+JSON
+# Write pimreview.py: list each activation with its length and approver, then flag the changes that undo PIM
+cat > pimreview.py <<'PY'
+#!/usr/bin/env python3
+"""Review pim-audit.jsonl: activations, standing assignments, role setting changes, missing approvals."""
+import json
+from datetime import datetime
+
+NEEDS_APPROVAL = {"Global Administrator"}    # the role settings the reviewer expects, from the change record
+
+def load(name):
+    return [json.loads(line) for line in open(name) if line.strip()]
+
+def hours(a, b):
+    fmt = "%Y-%m-%dT%H:%M:%SZ"
+    return (datetime.strptime(b, fmt) - datetime.strptime(a, fmt)).total_seconds() / 3600
+
+records = sorted(load("pim-audit.jsonl"), key=lambda r: r["ActivityDateTime"])
+print("Activations:")
+findings = []
+for i, r in enumerate(records):
+    act, t = r["ActivityDisplayName"], r["ActivityDateTime"]
+    if act == "Add member to role completed (PIM activation)":
+        user, role = r["Target"], r["Role"]
+        # The approval and the end of this activation, if the log has them
+        earlier = [x for x in records[:i] if x["Target"] == user and x["Role"] == role]
+        req = [x for x in earlier if x["ActivityDisplayName"] == "Add member to role requested (PIM activation)"][-1]
+        approved = [x["InitiatedBy"] for x in earlier if x["ActivityDisplayName"] == "Add member to role request approved (PIM activation)"
+                    and x["ActivityDateTime"] >= req["ActivityDateTime"]]
+        ends = [x for x in records[i + 1:] if x["Target"] == user and x["Role"] == role
+                and x["ActivityDisplayName"].startswith("Remove member from role")]
+        length = f"{hours(t, ends[0]['ActivityDateTime']):.1f} h, " + ("expired" if "expired" in ends[0]["ActivityDisplayName"]
+                 else "deactivated") if ends else "still active at the end of the log"
+        print(f"  {t[:16]} {user:8} {role:22} {length:36} approved by: {approved[0] if approved else '-'}")
+        if role in NEEDS_APPROVAL and not approved:
+            findings.append(f"ALERT {t[:16]} {user} activated {role} with no approval record")
+    elif act == "Add member to role outside of PIM (permanent)":
+        findings.append(f"ALERT {t[:16]} {r['InitiatedBy']} gave {r['Target']} {r['Role']} outside PIM: standing privilege, no activation")
+    elif act == "Update role setting in PIM":
+        findings.append(f"ALERT {t[:16]} {r['InitiatedBy']} changed the {r['Role']} role settings: {r['Details']}")
+    elif act.startswith("Add eligible member to role in PIM completed (permanent"):
+        findings.append(f"WARN  {t[:16]} {r['InitiatedBy']} made {r['Target']} eligible for {r['Role']} with no end date")
+print("Findings:")
+for f in findings:
+    print("  " + f)
+PY
+# Run it
+python3 pimreview.py
+```
+
+Expected result:
+
+```text
+Activations:
+  2026-12-01T09:00 tkhan    Exchange Administrator 4.0 h, expired                       approved by: -
+  2026-12-02T10:06 jdoe     Global Administrator   1.1 h, deactivated                   approved by: security-oncall
+  2026-12-06T02:15 it-ops2  Global Administrator   still active at the end of the log   approved by: -
+Findings:
+  ALERT 2026-12-05T22:41 it-ops2 gave svc-backup Global Administrator outside PIM: standing privilege, no activation
+  ALERT 2026-12-06T02:13 it-ops2 changed the Global Administrator role settings: require approval: true -> false; activation maximum: 2 h -> 24 h
+  ALERT 2026-12-06T02:15 it-ops2 activated Global Administrator with no approval record
+  WARN  2026-12-06T02:20 it-ops2 made rsingh eligible for Global Administrator with no end date
+```
+
+The first two activations are PIM working: tkhan's ended on its own after four hours, and jdoe's was approved and ended early when the work was done. Then it-ops2's week. Read it in time order. On December 5 at 22:41 the account gave `svc-backup` Global Administrator outside PIM, permanently: standing privilege on a service account, with no activation to check. At 02:13 the next morning it changed Global Administrator's settings, turning off approval and raising the maximum to 24 hours; two minutes later it activated the role itself for 24 hours, with "maintenance" as the reason and no approval record, which the new settings allowed. Five minutes after that it made rsingh permanently eligible. Each record on its own could be an administrator's chore. Together, at that hour, in that order, they are someone making Global Administrator easy to get and hard to lose.
+
+`NEEDS_APPROVAL` is the reviewer's own list of the settings the change record says each role should have. That matters: a reviewer who trusted the role's current settings would see an activation that needed no approval, because the settings had just been changed to say so.
+
+### Check your understanding
+
+4. What is the difference between an eligible and an active assignment, and which one can PIM not enforce MFA on?
+5. it-ops2's activation had no approval record. Why didn't PIM refuse it?
+6. Why does `pimreview.py` keep its own list of roles that need approval instead of reading the current role settings?
+
 ## Common mistakes
 
 **Standing admin rights "for convenience."** Permanent privilege is stealable every hour of every day. Use just-in-time elevation so the rights exist only during approved, time-boxed work.
@@ -230,7 +428,7 @@ Together these three implement zero trust for identity: PAM controls the master 
 
 ## Try it
 
-This takes about 35 minutes. Work in your Ubuntu 24.04 terminal (WSL2 or the lab guest) as your ordinary user, standing in `~/m10lab/privileged-access`, after you've run the three worked-example blocks above. Every part uses only files in that folder, and nothing touches a network. Try each part yourself first; the commands shown are one way to do it. Answers are under "Check your answers".
+This takes about 35 minutes. Work in your Ubuntu 24.04 terminal (WSL2 or the lab guest) as your ordinary user, standing in `~/m10lab/privileged-access`, after you've run the worked-example blocks above. Every part uses only files in that folder, and nothing touches a network. Try each part yourself first; the commands shown are one way to do it. Answers are under "Check your answers".
 
 **Part 1: Check your starting files.**
 
@@ -466,6 +664,49 @@ Expected: every sentence makes a claim you could point to in this lesson or in o
 
 If it differs: if you can't name a habit or a signal, reread "Privileged access management" and "Conditional access" above, then compare with the answer.
 
+**Part 8: Put it back and see what stays.**
+
+Purpose: see what the audit trail keeps when an attacker undoes their own changes.
+
+Do: add the two records it-ops2 wrote next, restoring Global Administrator's settings and ending its own activation, then rerun `pimreview.py` and keep it-ops2's lines.
+
+**Linux**
+
+```bash
+# Work in the lab folder (~/m10lab/privileged-access)
+cd ~/m10lab/privileged-access
+# Add what it-ops2 did next: put the role settings back, then deactivate the role
+cat >> pim-audit.jsonl <<'JSON'
+{"ActivityDateTime": "2026-12-06T03:02:11Z", "ActivityDisplayName": "Update role setting in PIM", "InitiatedBy": "it-ops2", "Target": "Global Administrator", "Role": "Global Administrator", "Details": "require approval: false -> true; activation maximum: 24 h -> 2 h"}
+{"ActivityDateTime": "2026-12-06T03:02:40Z", "ActivityDisplayName": "Remove member from role completed (PIM deactivate)", "InitiatedBy": "it-ops2", "Target": "it-ops2", "Role": "Global Administrator", "Details": ""}
+JSON
+# Rerun and keep it-ops2's lines
+python3 pimreview.py | grep it-ops2
+```
+
+```text
+  2026-12-06T02:15 it-ops2  Global Administrator   0.8 h, deactivated                   approved by: -
+  ALERT 2026-12-05T22:41 it-ops2 gave svc-backup Global Administrator outside PIM: standing privilege, no activation
+  ALERT 2026-12-06T02:13 it-ops2 changed the Global Administrator role settings: require approval: true -> false; activation maximum: 2 h -> 24 h
+  ALERT 2026-12-06T02:15 it-ops2 activated Global Administrator with no approval record
+  WARN  2026-12-06T02:20 it-ops2 made rsingh eligible for Global Administrator with no end date
+  ALERT 2026-12-06T03:02 it-ops2 changed the Global Administrator role settings: require approval: false -> true; activation maximum: 24 h -> 2 h
+```
+
+Expected: the activation now shows 0.8 hours, deactivated, with no approver, and a fifth line for the second settings change. The first four lines are unchanged.
+
+If it differs: if the activation still says "still active", check that both new lines went into `pim-audit.jsonl` with `tail -2 pim-audit.jsonl`. Then answer: after the restore, is anything it-ops2 did still in effect?
+
+**Part 9: Plan the cleanup for it-ops2's week.**
+
+Purpose: turn the findings into actions, in order.
+
+Do: write the steps you would take after reading Part 8's output, with what each one removes, and say which audit record would confirm each step. Then name one setting from "Eligible, active and activated" that would have made the 02:15 activation harder even after the settings change.
+
+Expected: an ordered list of four or five steps and one setting.
+
+If it differs: reread the findings and the paragraph after the review's output.
+
 ## Summary
 
 - Privileged accounts (domain admin, cloud root) can do enormous damage, so attackers hunt them and they need separate handling.
@@ -475,6 +716,7 @@ If it differs: if you can't name a habit or a signal, reread "Privileged access 
 - A correct login does not guarantee access under conditional access: context can require a fresh factor or block the request.
 - Step-up authentication demands a fresh strong factor for sensitive or high-risk actions.
 - Together, PAM, JIT and conditional access apply zero trust to identity: never trust a credential on authentication alone.
+- Entra PIM makes cloud roles eligible instead of active, checks each activation against the role's settings, and names every path in the audit log; a role given outside PIM, a settings change and an activation with no approval record are the signs someone is undoing it.
 
 ### Key terms
 
@@ -484,12 +726,18 @@ If it differs: if you can't name a habit or a signal, reread "Privileged access 
 - **Just-in-time (JIT) access:** Granting privilege only for an approved, time-boxed task, after which it expires automatically.
 - **Conditional access:** Evaluating each request against live signals and returning allow, step-up MFA, or block.
 - **Step-up authentication:** Requiring a fresh strong factor before a sensitive or higher-risk action proceeds.
+- **Privileged Identity Management (PIM):** The Microsoft Entra ID service that makes privileged roles eligible, activated on request against role settings, and recorded in the audit log.
+- **Eligible assignment:** A role assignment the user can use only after activating it, unlike an active assignment, which they hold from the moment it is given.
+- **Role activation:** The step an eligible user takes to use a role for a chosen time within its maximum, with whatever MFA, justification and approval its settings require.
 
 ## Check your answers
 
 1. **Because standing privilege is stealable at all times, while JIT privilege exists only during a short, approved window.** Both can do the same tasks, but a standing admin account is a 24-hour target, so phishing or session theft on any ordinary day yields full admin; with JIT there is usually nothing privileged to steal.
 2. **Because conditional access decides on context, not identity alone.** jlee's login is valid, but the unmanaged device is an untrusted condition, so the request is blocked. That is zero trust applied to the login: the request is judged on current evidence, not trusted just because it authenticated.
 3. **It protects against phishing or compromise of the everyday account handing over admin rights.** If the daily account and the admin account are separate, compromising the routine one (which is used for email, browsing and so on) doesn't grant privileged access, because privilege lives only on the separate, more tightly controlled admin account.
+4. **An eligible assignment has to be activated before it can be used; an active one is held all the time.** PIM can't enforce MFA on an active assignment, because there is no activation step to check.
+5. **Because it-ops2 had changed the role's settings two minutes earlier to stop requiring approval.** PIM checked the activation against the settings as they were then; the "Update role setting in PIM" record is what gives it away.
+6. **Because the current settings can be changed by the same person the review is looking for.** After 02:13 the settings said no approval was needed, so a review that read them would have passed the 02:15 activation. The expected settings have to come from somewhere the attacker can't edit, such as the change record.
 
 **Try it answers.**
 
@@ -500,10 +748,12 @@ If it differs: if you can't name a habit or a signal, reread "Privileged access 
 - Part 5: the run printed `needs approval`, `refused: self-approval`, `refused: ttl 28800 s is over the 3600 s maximum`, then `granted domain-admin for 30 min (approved by security-oncall)` and `jdoe holds domain-admin 10 min later? True`. Only a time-limited request approved by someone else gets through. The original `request_elevation` would have granted the self-approved request and the eight-hour one; only the `None` approver was refused.
 - Part 6: the Key ID line names `jdoe-jit-4822`, the Valid line runs from 14:00 to 15:00 on 30 October 2026 (UTC, because of `TZ=UTC`), and the principal is `jdoe`. The certificate is valid for one hour. An OpenSSH server logs the Key ID when the certificate is used, so the ticket number lands in the audit trail. Before accepting it, the server needs `ca.pub` listed in `TrustedUserCAKeys`, and the account being logged into must be one of the certificate's principals (here `jdoe`).
 - Part 7: PAM keeps the master-key accounts vaulted and brokered rather than in hand, records their sessions and rotates their passwords after use. JIT means privilege is granted only for an approved, time-boxed task and then expires, so on an ordinary day there's nothing privileged to steal. Conditional access re-judges each request on device, network, risk and action, and must treat a missing signal as a reason to block or step up. Together they stop trusting a credential just because it authenticated, which is exactly zero trust for identity.
+- Part 8: it-ops2's activation shows `0.8 h, deactivated` and `approved by: -`, and there are now two settings-change alerts. Restoring the settings and ending the activation didn't undo the rest: `svc-backup` still holds Global Administrator permanently, outside PIM, and rsingh is still permanently eligible. The audit log keeps every change, so the restore hides nothing; it only makes the current settings look normal.
+- Part 9: (1) remove `svc-backup`'s Global Administrator assignment (a "Remove member from role" record), and find out what the account did while it held it; (2) remove rsingh's eligible assignment, or give it an end date if it was meant; (3) check that Global Administrator's settings match the change record (approval on, two-hour maximum), since the restore may not be the whole story; (4) suspend it-ops2 and ask whether the account or its owner made these changes; (5) alert on every "Update role setting in PIM" and "outside of PIM" record from now on. A setting that would have helped: MFA on activation enforced through a Conditional Access authentication context, so the activation needed a fresh MFA check instead of passing on one already done in the session; the settings change removed approval, not that.
 
 ## Sources and further reading
 
-Sources and facts checked as of October 30, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
+Sources and facts checked as of October 30, 2026, and for the PIM section as of December 12, 2026 (read in a browser on the author's PC; its blocks ran in WSL2 Ubuntu 24.04 as an ordinary user, and their outputs are copied from that run). Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
 
 
 - NIST, [SP 800-207: Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final): policy decision and enforcement, deciding each request on context.
@@ -514,6 +764,9 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - OpenBSD manual pages, [ssh-keygen(1)](https://man.openbsd.org/ssh-keygen) and [sshd_config(5)](https://man.openbsd.org/sshd_config): certificate signing options and validity formats, `TrustedUserCAKeys`, `AuthorizedPrincipalsFile` and `RevokedKeys` (current OpenSSH; Ubuntu 24.04 ships 9.6, whose `man ssh-keygen` is the exact reference).
 - CISA, [Zero Trust Maturity Model](https://www.cisa.gov/zero-trust-maturity-model): the identity and device pillars, which conditional access draws its signals from.
 - Microsoft, [Privileged Identity Management (PIM)](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure) and [Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview): a real JIT and conditional-access implementation.
+- Microsoft Learn, [What is Microsoft Entra Privileged Identity Management?](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure) (last updated November 24, 2026; read December 12, 2026): what PIM adds, that it requires licences, and eligible, active, activated, permanent and time-bound.
+- Microsoft Learn, [Configure Microsoft Entra role settings in PIM](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings) (last updated April 23, 2026): activation maximum of one to 24 hours, MFA and its caveat, justification and ticket information, approvers, assignment duration, and no MFA on active assignments.
+- Microsoft Learn, [Microsoft Entra audit log activity reference](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities) (last updated November 16, 2026): the PIM activity names.
 - CISA, [Implementing Phishing-Resistant MFA](https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf) (fact sheet, October 2022): which MFA methods resist phishing, and moving high-value accounts such as help desk and IT administrators first.
 - NIST, [SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html): step-up authentication to raise a session's assurance level, and reauthentication timeouts at each level.
 

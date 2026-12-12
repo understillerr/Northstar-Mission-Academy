@@ -20,6 +20,7 @@ Part: Electives · Level: Intermediate
 14. [Lesson C.14: Group Policy rights and managed passwords](C-14_group-policy-rights-and-managed-passwords.md)
 15. [Lesson C.15: Delegation settings and the tickets they leave](C-15_delegation-settings-and-the-tickets-they-leave.md)
 16. [Lesson C.16: DSRM and LSA packages on a domain controller](C-16_dsrm-and-lsa-packages-on-a-domain-controller.md)
+17. [Lesson C.17: Microsoft 365 mailbox takeover from the logs](C-17_microsoft-365-mailbox-takeover-from-the-logs.md)
 
 ## Mission C
 

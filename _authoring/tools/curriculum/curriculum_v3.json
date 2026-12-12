@@ -1316,7 +1316,9 @@
      "cards": [
       "05.02.02:PAM, JIT and conditional access"
      ],
-     "new": [],
+     "new": [
+      "Privileged Identity Management in Entra ID"
+     ],
      "uses": [
       "zero-trust"
      ],
@@ -1427,7 +1429,9 @@
       "05.01.02:Entra ID versus AD DS",
       "05.01.02:Hybrid synchronization"
      ],
-     "new": [],
+     "new": [
+      "Reading Entra sign-in and audit logs"
+     ],
      "uses": [],
      "number": "11.6",
      "file_id": "11-06"
@@ -4361,6 +4365,23 @@
      ],
      "number": "C.16",
      "file_id": "C-16"
+    },
+    {
+     "slug": "microsoft-365-mailbox-takeover-from-the-logs",
+     "title": "Microsoft 365 mailbox takeover from the logs",
+     "cards": [],
+     "new": [
+      "Following a mailbox takeover through the sign-in, audit and mailbox logs",
+      "Detecting the takeover and closing every door it opened"
+     ],
+     "uses": [
+      "entra-id",
+      "session-replay-past-mfa",
+      "mailbox-risks",
+      "event-search"
+     ],
+     "number": "C.17",
+     "file_id": "C-17"
     }
    ]
   }

@@ -165,7 +165,8 @@ MISSIONS = [
    L('Authorization models', ['05.02.01:RBAC and ABAC', '05.02.01:Least privilege and emergency access'], [], ['01.03']),
    L('Single sign-on and federation', ['05.02.02:SSO and federation', '05.02.02:SAML, OAuth and OIDC']),
    L('Tokens and JWTs', ['05.02.02:Token validation', '14.01.01:JWT and token claims'], [], ['07.03']),
-   L('Privileged and conditional access', ['05.02.02:PAM, JIT and conditional access'], [], ['04.20']),
+   # 10.7 (thread "Add free offline Microsoft cloud labs", December 12, 2026, Owner's option A): PIM model and PIM audit review.
+   L('Privileged and conditional access', ['05.02.02:PAM, JIT and conditional access'], ['Privileged Identity Management in Entra ID'], ['04.20']),
    L('Identity lifecycle and workload identities', ['05.02.02:Lifecycle and external grants', '05.02.02:Workload identities and secrets', '07.01.01:Human and workload identity', '05.01.02:Access reviews and recovery'], [], ['07.06']),
   ]),
   ('Enterprise directories', [
@@ -174,7 +175,8 @@ MISSIONS = [
    L('Kerberos and NTLM', ['05.01.01:DNS, time and Kerberos', '05.01.01:NTLM and legacy dependence', '01.02.02:Kerberos and dependencies'], [], ['04.08', '04.09']),
    L('Service accounts and administrative tiers', ['05.01.01:Service accounts and delegation', '05.01.02:Administrative separation']),
    L('Trusts and certificate services', ['05.01.02:Directory trusts and replication', '05.01.02:AD CS and certificates'], [], ['07.04']),
-   L('Entra ID and hybrid identity', ['05.01.02:Entra ID versus AD DS', '05.01.02:Hybrid synchronization']),
+   # 11.6 (thread "Add free offline Microsoft cloud labs", December 12, 2026, Owner's option A): sign-in and audit log lab on made-up records.
+   L('Entra ID and hybrid identity', ['05.01.02:Entra ID versus AD DS', '05.01.02:Hybrid synchronization'], ['Reading Entra sign-in and audit logs']),
    L('Attacking and defending Active Directory', [], ['Kerberoasting, AS-REP roasting, pass-the-hash and DCSync', 'Attack paths with BloodHound and how to break them'], ['08.11']),
   ]),
  ]),
@@ -558,6 +560,11 @@ MISSIONS = [
    L('Delegation settings and the tickets they leave', [], ['Which accounts can act as another user, and who can set that', 'What a delegating server holds, and the accounts it must never get'], ['05.03', '05.05', '08.09', '08.11', '08.12', '08.15']),
    # C.16 (P6-S59): DSRM logon and the LSA's packages as a defender sees them: two inert settings planted in a snapshot of the DC, swept, a restart to see what loaded, removed, LSA protection on and proved; Skeleton Key from the logs only; no attack tool.
    L('DSRM and LSA packages on a domain controller', [], ['Who can log on to a domain controller as its DSRM administrator', 'What the LSA loads on a domain controller, and keeping it signed'], ['05.05', '05.07', '08.09', '08.11', '08.15']),
+  ]),
+  # C.17 (thread "Add free offline Microsoft cloud labs", December 12, 2026, Owner's option A): a Microsoft 365 mailbox takeover
+  # worked from made-up logs shaped like Microsoft's schemas, in an offline teaching model; no tenant, no account, nothing to pay for.
+  ('Cloud identity and mail', [
+   L('Microsoft 365 mailbox takeover from the logs', [], ['Following a mailbox takeover through the sign-in, audit and mailbox logs', 'Detecting the takeover and closing every door it opened'], ['08.14', 'E3.08', '20.04', '11.04']),
   ]),
  ]),
 ]

@@ -4,7 +4,7 @@ It reads the files in a hand-in folder as data and runs none of them. It checks 
 asks for are present and agree with each other. It cannot check that what you wrote is true: only you, your
 evidence and a reviewer can do that, with the rubric in Check your work.
   missionC.py pairs              list the pairs and what each one's hand-in must hold
-  missionC.py check PAIR FOLDER  check the hand-in in FOLDER for PAIR (C.1 to C.16)
+  missionC.py check PAIR FOLDER  check the hand-in in FOLDER for PAIR (C.1 to C.17)
 """
 import argparse
 import csv
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 # One row per pair. To add a pair, add one row: techniques (ATT&CK IDs the report must name), events (event IDs,
-# or for C.8 the identity provider's event types, that the lesson's run recorded: each must be in evidence.csv or its absence explained in the report), detection
+# or for C.8 the identity provider's event types and for C.17 the model's operations, that the lesson's run recorded: each must be in evidence.csv or its absence explained in the report), detection
 # (file names accepted for the detection), extra (other files the hand-in needs, as glob patterns).
 PAIRS = {
     'C.1': {'title': 'Persistence with scheduled tasks', 'techniques': ['T1053.005'], 'events': ['1', '11', '4698', '8004'],
@@ -49,6 +49,9 @@ PAIRS = {
              'events': ['4742', '4738', '4624'], 'detection': ['delegsweep.ps1', 'detect.ps1', 'detect.jq', 'detect.py'], 'extra': []},
     'C.16': {'title': 'DSRM and LSA packages on a domain controller', 'techniques': ['T1547.005', 'T1556.001'],
              'events': ['4657', '4622', '4794'], 'detection': ['lsasweep.ps1', 'detect.ps1', 'detect.jq', 'detect.py'], 'extra': []},
+    'C.17': {'title': 'Microsoft 365 mailbox takeover from the logs', 'techniques': ['T1564.008', 'T1114.003', 'T1528'],
+             'events': ['New-InboxRule', 'MailItemsAccessed', 'Consent to application'],
+             'detection': ['takeover.py', 'detect.ps1', 'detect.jq', 'detect.py'], 'extra': []},
 }
 COLUMNS = ['time', 'event_id', 'user', 'integrity', 'detail', 'source', 'run']
 RUNS = {'attack', 'blocked', 'task6', 'quiet', 'recorded'}

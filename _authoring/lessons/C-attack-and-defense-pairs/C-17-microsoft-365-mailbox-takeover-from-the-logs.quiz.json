@@ -1,0 +1,173 @@
+{
+ "lesson": "microsoft-365-mailbox-takeover-from-the-logs",
+ "sections": {
+  "Following a mailbox takeover through the sign-in, audit and mailbox logs": [
+   {
+    "type": "choice",
+    "prompt": "In the sign-in log, what made the 10:44:52 record a replay of the 10:41:07 one?",
+    "options": [
+     "The same SessionId, from a second address, non-interactive",
+     "A ResultType of 50074 from an unfamiliar country code",
+     "Conditional Access reported failure for the second sign-in",
+     "The AppDisplayName changed from Outlook to the proxy's app"
+    ],
+    "answer": 0,
+    "explanation": "One session from two addresses, the second presented by a client with no factor typed, is Lesson C.8's signal in Microsoft's field names."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which log records a New-InboxRule made in Outlook on the web?",
+    "options": [
+     "The Entra sign-in log, as a non-interactive sign-in",
+     "The unified audit log, as an Exchange admin record",
+     "The Entra audit log, under application management",
+     "Mail flow, as a message the rule has redirected"
+    ],
+    "answer": 1,
+    "explanation": "Exchange admin records (RecordType 1) name the cmdlet in Operation and its parameters in Parameters."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does a MailItemsAccessed record with OperationCount 37 tell you?",
+    "options": [
+     "37 binds were combined into one record for a short interval",
+     "The account has signed in 37 times during that session",
+     "37 messages were forwarded out by an inbox rule",
+     "The mailbox holds 37 messages that have not been read"
+    ],
+    "answer": 0,
+    "explanation": "Binds within a two-minute interval are aggregated into one record; Microsoft says to assume more was seen than the records show."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why did the attacker's app ask for offline_access with Mail.Read and Mail.Send?",
+    "options": [
+     "To read mail only while jlee's own session stays open",
+     "To get refresh tokens and keep access without jlee",
+     "To let administrators approve the app for the tenant",
+     "To sign in interactively with jlee's MFA method"
+    ],
+    "answer": 1,
+    "explanation": "Refresh tokens let the app get new access tokens without prompting; ATT&CK T1528 calls this potentially long-term access."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which RecordType number holds MailItemsAccessed in the Office 365 Management Activity schema?",
+    "accepted": [
+     "50",
+     "record type 50"
+    ],
+    "explanation": "RecordType 50 is ExchangeItemAggregated, events related to the MailItemsAccessed mailbox auditing action."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which New-InboxRule parameter stops any later rule from acting on a message (one word, as written)?",
+    "accepted": [
+     "StopProcessingRules",
+     "-StopProcessingRules"
+    ],
+    "explanation": "Set to $true, it stops processing more rules, so nothing further down sees the hidden mail."
+   }
+  ],
+  "Detecting the takeover and closing every door it opened": [
+   {
+    "type": "choice",
+    "prompt": "After the response, which step of the December 9 attack did the tenant settings stop?",
+    "options": [
+     "The sign-in through the proxy and the session replay",
+     "The hiding rule that sent mail about money to RSS Subscriptions",
+     "The forward to the outside address and the app consent",
+     "The 37 messages read from the attacker's address"
+    ],
+    "answer": 2,
+    "explanation": "Forwarding Off turned the forward into a 5.7.520 bounce and verified-publisher consent refused the app; the rest worked as before."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does the response revoke sessions after resetting the password?",
+    "options": [
+     "A reset ends sessions only for synchronized accounts",
+     "A reset doesn't end a session that already exists",
+     "Revocation is needed before the reset can be saved",
+     "A reset removes the rules, but not the sessions"
+    ],
+    "answer": 1,
+    "explanation": "Revoke-MgUserSignInSession ends the sessions and invalidates refresh tokens; the replay on December 9 was refused because of it."
+   },
+   {
+    "type": "choice",
+    "prompt": "A tenant limits user consent to verified publishers after a consent attack. What happens to the grant already given?",
+    "options": [
+     "It is removed at once, with an audit record",
+     "It is suspended until an administrator reviews it",
+     "It stays until someone removes it",
+     "It expires when the user next changes the password"
+    ],
+    "answer": 2,
+    "explanation": "Microsoft says changes to consent settings affect only future consent; existing grants remain."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does takeover.py watch Set-InboxRule as well as New-InboxRule?",
+    "options": [
+     "Editing a rule the user already has can hide mail too",
+     "Set-InboxRule is the only cmdlet that can forward mail",
+     "New-InboxRule records are kept for only seven days",
+     "Only Set-InboxRule records carry a ClientIP field"
+    ],
+    "answer": 0,
+    "explanation": "The variant edited jlee's own newsletters rule to delete mail about invoices, payments and wires."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which bounce code does mail flow give for a forward blocked by the forwarding setting?",
+    "accepted": [
+     "5.7.520",
+     "5.7.520 access denied"
+    ],
+    "explanation": "The text is \"5.7.520 Access denied, Your organization does not allow external forwarding.\""
+   },
+   {
+    "type": "fill",
+    "prompt": "Which cmdlet ends a user's sessions and invalidates their refresh tokens?",
+    "accepted": [
+     "Revoke-MgUserSignInSession",
+     "Revoke-MgUserSignInSession -UserId"
+    ],
+    "explanation": "Microsoft's compromised account guide gives it as step 2, after the password."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Prove the detection is quiet, then try the variant": [
+   {
+    "type": "fill",
+    "prompt": "How many alerts did takeover.py raise on the ordinary week alone?",
+    "accepted": [
+     "0",
+     "zero"
+    ],
+    "explanation": "jlee's newsletters rule and the expenses app raise nothing."
+   }
+  ],
+  "Part 2: Find what the folder list misses": [
+   {
+    "type": "fill",
+    "prompt": "What was the count of rule alerts after Conversation History was added?",
+    "accepted": [
+     "3",
+     "three"
+    ],
+    "explanation": "The hiding rule, the forward, and the new Conversation History rule."
+   }
+  ],
+  "Part 3: Write the response for a second account": [
+   {
+    "type": "self",
+    "prompt": "List your response steps for aokafor, in order.",
+    "expected": "Password, then sessions, then MFA methods, consent grants checked even with no alert, rules (hidden included) and mailbox forwarding removed, each with the log record that confirms it.",
+    "explanation": "The order keeps the attacker from signing back in while you clean up."
+   }
+  ]
+ }
+}
