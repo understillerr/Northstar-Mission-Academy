@@ -7,8 +7,8 @@ concepts:
   - Cluster objects
   - API access and authorization
   - Namespaces and service accounts
-minutes: 95
-status: published
+minutes: 125
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -26,7 +26,7 @@ Northstar's shared cluster is about to get a new tenant. jdoe has written the ma
 
 - Complete [How containers isolate](lesson:container-isolation) and [Hardening containers](lesson:container-hardening). A Pod is built from the containers, images and settings you met there.
 - Recall roles and RBAC from [Authorization models](lesson:authorization), service accounts from [Controls and how defenders think](lesson:security-controls) and bearer tokens from [Talking to APIs](lesson:apis).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM as the lab guest) as an ordinary user, with Python 3, PyYAML (Ubuntu's `python3-yaml` package) and curl. No cluster and no `kubectl` are used, and nothing here needs user namespaces, so an Ubuntu VM that restricts them works as well as WSL2. The test system is WSL2 Ubuntu 24.04.5 LTS: every output in this lesson was confirmed there on November 13, 2026, with kernel 6.18.58.1, Python 3.12.3, PyYAML 6.0.1 and curl 8.5.0 (the lesson was first run on Kali Rolling). If `python3 -c 'import yaml'` prints `ModuleNotFoundError: No module named 'yaml'`, or `curl --version` fails, install them with the line below.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM as the lab guest) as an ordinary user, with Python 3, PyYAML (Ubuntu's `python3-yaml` package) and curl. The worked examples and Try it Parts 1 to 4 use no cluster and no `kubectl`, and nothing there needs user namespaces, so an Ubuntu VM that restricts them works as well as WSL2. The test system is WSL2 Ubuntu 24.04.5 LTS: every output in this lesson was confirmed there on November 13, 2026, with kernel 6.18.58.1, Python 3.12.3, PyYAML 6.0.1 and curl 8.5.0 (the lesson was first run on Kali Rolling). If `python3 -c 'import yaml'` prints `ModuleNotFoundError: No module named 'yaml'`, or `curl --version` fails, install them with the line below.
 
 The next line changes the system, needs the internet and your sudo password, and is for WSL2 or the lab guest only:
 
@@ -34,13 +34,15 @@ The next line changes the system, needs the internet and your sudo password, and
 sudo apt install python3-yaml curl
 ```
 
+- For Try it Part 5 only: an internet connection once, about 2.5 GB of free disk space, about 1 GB of free memory, and Podman, which [Single sign-on and federation](lesson:sso) Part 7 installs. Part 5 downloads kind and `kubectl` into `~/.local/bin` and builds a real one-node cluster, with no sudo step. Its outputs were captured on December 13, 2026 in WSL2 Ubuntu 24.04.5 with Podman 4.9.3, kind v0.33.0, `kubectl` v1.37.4 and Kubernetes v1.37.0. If you can't install software, do Part 5 from the outputs shown and in Check your answers.
+
 The manifests, tokens, users and secrets are made up and labeled FAKE. Kubernetes behavior in this lesson comes from the Kubernetes documentation. The evaluator and the API server here implement a stated subset of it and are not Kubernetes.
 
 ## What you'll be able to do
 
 - Read a Kubernetes manifest and name the objects it creates and how they relate.
 - Trace an API request through authentication and authorization, and predict a 401, 403 or 200.
-- Evaluate Roles, ClusterRoles and their bindings to answer "can this identity do this?"
+- Evaluate Roles, ClusterRoles and their bindings to answer "can this identity do this?", and confirm the answer on a real cluster with `kubectl auth can-i`.
 - Explain why a Pod's service account token is a credential an attacker can use, and how to limit it.
 
 ## Cluster objects
@@ -612,7 +614,7 @@ The token was mounted, because nobody set otherwise. With it, the attacker liste
 
 ## Try it
 
-This exercise takes about 25 minutes. Every part runs in `~/m24lab/k8s` and uses files the worked examples made: `rbac.py`, `rbac.yaml` and `rbac-fixed.yaml` (made by the steal-a-token block). If any is missing, or you changed one, rerun the worked examples' blocks in order, from "read a manifest" to "steal and use a pod's token", then come back. No part starts the fake API server, so port 24300 does not matter here. Running a part twice is safe: the parts only read files, and Part 3 rebuilds its own `rbac-try.yaml` from scratch each time.
+This exercise takes about 25 minutes, and Part 5 about 30 more (longer the first time, while kind's node image downloads). Parts 1 to 4 run in `~/m24lab/k8s` and use files the worked examples made: `rbac.py`, `rbac.yaml` and `rbac-fixed.yaml` (made by the steal-a-token block). If any is missing, or you changed one, rerun the worked examples' blocks in order, from "read a manifest" to "steal and use a pod's token", then come back. No part starts the fake API server, so port 24300 does not matter here. Part 5 works in `~/m24lab/kind` and needs only Podman and the internet. Running Parts 1 to 4 twice is safe: they only read files, and Part 3 rebuilds its own `rbac-try.yaml` from scratch each time. Part 5 changes its cluster as it goes, so to run it again, run its last block to delete the cluster, then start again from its second block.
 
 **Part 1: What dana can read**
 
@@ -764,6 +766,341 @@ Expected: under the first heading, one line: `ClusterRoleBinding jdoe-debug -> C
 
 If it differs: a `FileNotFoundError` means a file is missing: rerun the worked examples in order. If the second heading names any binding that lets portal service accounts read `research` secrets, the fix is incomplete, and that belongs in your finding too.
 
+**Part 5: Check the finding on a real cluster with kind**
+
+Purpose: `rbac.py` is a teaching model, and Part 4's finding ends by saying its verdict proves nothing about a real cluster. Here you close that gap. **kind** is a free tool from the Kubernetes project's own developers that runs local Kubernetes clusters with containers as the "nodes"; it was built for testing Kubernetes itself. Here the whole cluster is one container on your machine. You build a one-node cluster with it, load the same `jdoe-debug` binding and the `research-db` secret, and ask the real API server the questions you asked `rbac.py`. Then you take the token out of a real Pod, use it with curl the way the worked example did with the fake server, and apply both fixes.
+
+Do: this part needs the internet once, about 2.5 GB of free disk space (the 943 MB node image, and about 1.2 GB the running node writes) and about 1 GB of free memory while the cluster runs (the node used about 530 MB on the author's PC), and Podman, which [Single sign-on and federation](lesson:sso) Part 7 installs. kind normally uses Docker; its documentation supports rootless Podman too, so everything here runs as your ordinary user with no sudo step, and the API server listens only on `127.0.0.1`. kind's rootless page asks for cgroup v2 (WSL2 Ubuntu 24.04 has it: `podman info --format '{{.Host.CgroupsVersion}}'` prints `v2`) and for systemd to hand the `cpu` controller to user services, which systemd 252 and later do by default (Ubuntu 24.04 has 255).
+
+The first block installs `kind` and `kubectl`, the Kubernetes command-line client, as two single files in `~/.local/bin`. Each download is checked against the checksum its project publishes, as the kind and Kubernetes install pages show.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
+export LC_ALL=C
+# Make a download folder and the folder for your own programs, then work in the download folder
+mkdir -p ~/m24lab/kind/dl ~/.local/bin && cd ~/m24lab/kind/dl
+# Download kind v0.33.0 and the checksum file its project publishes next to it
+curl -fsSLo kind https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64
+# The checksum file for that download
+curl -fsSLo kind.sha256sum https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64.sha256sum
+# Check the download against it (prints "kind: OK"; a mismatch stops the block)
+echo "$(cut -d' ' -f1 kind.sha256sum)  kind" | sha256sum --check
+# Download kubectl v1.37.4: Kubernetes says kubectl must be within one minor version of the cluster, which runs v1.37.0
+curl -fsSLO https://dl.k8s.io/release/v1.37.4/bin/linux/amd64/kubectl
+# The checksum for that download
+curl -fsSLO https://dl.k8s.io/release/v1.37.4/bin/linux/amd64/kubectl.sha256
+# Check kubectl the way the Kubernetes install page does
+echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check
+# Put both in ~/.local/bin, executable (no sudo: it is your own folder)
+install -m 0755 kind kubectl ~/.local/bin/
+# Show the versions
+~/.local/bin/kind version
+# kubectl's own version only (no cluster yet)
+~/.local/bin/kubectl version --client
+)
+```
+```text
+kind: OK
+kubectl: OK
+kind v0.33.0 go1.26.7 linux/amd64
+Client Version: v1.37.4
+Kustomize Version: v5.8.1
+```
+
+The second block makes the cluster. A small kind config file, `m24.yaml`, names it `m24` and fixes the API server's address and port, `127.0.0.1:24443`, so the later blocks can name them; by default kind picks a random port. kind writes kubectl's settings for the new cluster into `~/.kube/config` and switches kubectl to it, which `current-context` confirms. The first run downloads kind's node image, `kindest/node:v1.37.0`, about 390 MB to download and 943 MB once unpacked. On the author's PC that first download took 18 minutes; with the image already there, the block took 45 seconds.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
+export LC_ALL=C
+# Find kind and kubectl in ~/.local/bin
+export PATH=$HOME/.local/bin:$PATH
+# Tell kind to make its node containers with Podman, not Docker
+export KIND_EXPERIMENTAL_PROVIDER=podman
+# Work in the kind lab folder
+cd ~/m24lab/kind
+# Write m24.yaml: one control-plane node, API server on 127.0.0.1 port 24443 only
+cat > m24.yaml <<'YAML'
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: m24
+networking:
+  apiServerAddress: "127.0.0.1"
+  apiServerPort: 24443
+YAML
+# Make the cluster (the first time downloads the node image); kind's progress goes to create.log
+kind create cluster --config m24.yaml > create.log 2>&1
+# Show which cluster kubectl now talks to
+kubectl config current-context
+# Wait until the node reports Ready (at most 3 minutes)
+kubectl wait --for=condition=Ready node/m24-control-plane --timeout=180s
+# List the node with its Kubernetes version
+kubectl get nodes
+# Show the node container in Podman and the port it publishes
+podman ps --filter name=m24 --format '{{.Names}} {{.Ports}}'
+)
+```
+```text
+kind-m24
+node/m24-control-plane condition met
+NAME                STATUS   ROLES           AGE   VERSION
+m24-control-plane   Ready    control-plane   21s   v1.37.0
+m24-control-plane 127.0.0.1:24443->6443/tcp
+```
+
+The third block writes `real.yaml`: the objects from `rbac.yaml` that matter to the finding, now as a real cluster needs them (with `apiVersion` lines, the two namespaces, the service account and a FAKE `research-db` secret). Then it asks the API server, not a model, with `kubectl auth can-i`. You are the cluster's administrator, so `--as` lets you ask on behalf of another user or service account (impersonation, which kubectl's documentation describes for exactly this use).
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
+export LC_ALL=C
+# Find kubectl in ~/.local/bin
+export PATH=$HOME/.local/bin:$PATH
+# Work in the kind lab folder
+cd ~/m24lab/kind
+# Write real.yaml: the namespaces, service account, secret and RBAC objects from rbac.yaml, with the apiVersion lines a real cluster needs
+cat > real.yaml <<'YAML'
+# FAKE objects from rbac.yaml, written for a real cluster (teaching data)
+apiVersion: v1
+kind: Namespace
+metadata: {name: portal}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: research}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {namespace: portal, name: portal-export}
+---
+apiVersion: v1
+kind: Secret
+metadata: {namespace: research, name: research-db}
+stringData: {password: FAKE-research-db-pass-0000}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: debug-read-all}
+rules:
+- {apiGroups: ["*"], resources: ["*"], verbs: [get, list, watch]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: jdoe-debug}
+subjects: [{kind: Group, name: "system:serviceaccounts:portal", apiGroup: rbac.authorization.k8s.io}]
+roleRef: {kind: ClusterRole, name: debug-read-all, apiGroup: rbac.authorization.k8s.io}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {namespace: research, name: data-reader}
+rules:
+- {apiGroups: [""], resources: [secrets], resourceNames: [research-db], verbs: [get]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {namespace: research, name: dana-reader}
+subjects: [{kind: User, name: dana, apiGroup: rbac.authorization.k8s.io}]
+roleRef: {kind: Role, name: data-reader, apiGroup: rbac.authorization.k8s.io}
+YAML
+# Send the objects to the API server
+kubectl apply -f real.yaml
+# Define ask: print who, what and where, then the API server's yes or no (|| true: a "no" exits 1 and must not stop the block)
+ask() { printf '%-44s %-27s %-9s ' "$1" "$2 $3" "$4"; kubectl auth can-i "$2" "$3" -n "$4" --as="$1" || true; }
+# Print a heading
+echo "--- kubectl auth can-i on the real cluster"
+# Can portal-export get research-db?
+ask system:serviceaccount:portal:portal-export get secrets/research-db research
+# Can it list every secret in research?
+ask system:serviceaccount:portal:portal-export list secrets research
+# Can portal's default service account, which nobody gave anything, list them too?
+ask system:serviceaccount:portal:default list secrets research
+# Can portal-export delete research-db?
+ask system:serviceaccount:portal:portal-export delete secrets/research-db research
+# Can dana get research-db?
+ask dana get secrets/research-db research
+# Can dana list research's secrets?
+ask dana list secrets research
+)
+```
+```text
+namespace/portal created
+namespace/research created
+serviceaccount/portal-export created
+secret/research-db created
+clusterrole.rbac.authorization.k8s.io/debug-read-all created
+clusterrolebinding.rbac.authorization.k8s.io/jdoe-debug created
+role.rbac.authorization.k8s.io/data-reader created
+rolebinding.rbac.authorization.k8s.io/dana-reader created
+--- kubectl auth can-i on the real cluster
+system:serviceaccount:portal:portal-export   get secrets/research-db     research  yes
+system:serviceaccount:portal:portal-export   list secrets                research  yes
+system:serviceaccount:portal:default         list secrets                research  yes
+system:serviceaccount:portal:portal-export   delete secrets/research-db  research  no
+dana                                         get secrets/research-db     research  yes
+dana                                         list secrets                research  no
+```
+
+The real API server agrees with `rbac.py` on every question `rbac.py` was asked: portal-export can read `research-db` through `jdoe-debug`, and dana can get her one secret but not list. The third line is the one to remember: portal's `default` service account, which nobody gave anything, can list `research`'s secrets too, because the binding names the whole group `system:serviceaccounts:portal`. `delete` is `no` because `debug-read-all` grants only get, list and watch. kubectl prints `no` and exits with status 1 for a refusal, which is why `ask` ends with `|| true`.
+
+The fourth block plays the worked example's attacker on the real cluster. A Pod named `export-shell` stands in for portal-export: same service account, but a small busybox image with a shell, since portal-export's own image is made up. `kubectl exec` reading the token file is what code execution in the Pod would do. The block then calls the API server three ways, checking its certificate with the cluster's CA from `~/.kube/config` instead of turning checks off.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
+export LC_ALL=C
+# Find kubectl in ~/.local/bin
+export PATH=$HOME/.local/bin:$PATH
+# Work in the kind lab folder
+cd ~/m24lab/kind
+# Write shell-pod.yaml: a stand-in for a portal-export Pod, same service account, a small image with a shell
+cat > shell-pod.yaml <<'YAML'
+apiVersion: v1
+kind: Pod
+metadata: {namespace: portal, name: export-shell}
+spec:
+  serviceAccountName: portal-export
+  containers:
+  - {name: shell, image: docker.io/library/busybox:1.37.0, command: [sleep, "3600"]}
+YAML
+# Start the Pod
+kubectl apply -f shell-pod.yaml
+# Wait until it runs (the first time downloads busybox, about 2 MB)
+kubectl wait -n portal --for=condition=Ready pod/export-shell --timeout=180s
+# Play the attacker with code execution in the Pod: read the mounted token
+T=$(kubectl exec -n portal export-shell -- cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+# Keep a copy for the fix block
+echo "$T" > stolen.token
+# Decode the token's middle part (a JWT payload) and print whose it is, which Pod it is bound to and how long it lasts
+python3 - "$T" <<'PY'
+import base64, json, sys
+p = sys.argv[1].split('.')[1]
+c = json.loads(base64.urlsafe_b64decode(p + '=' * (-len(p) % 4)))
+print('token for', c['sub'], '| bound to pod', c['kubernetes.io']['pod']['name'], '| expires after', (c['exp'] - c['iat']) // 86400, 'days')
+PY
+# Save the cluster's CA certificate from kubectl's settings, so curl can check the API server's certificate
+kubectl config view --raw --minify -o jsonpath='{.clusters[0].cluster.certificate-authority-data}' | base64 -d > ca.crt
+# Define call: GET the URL with curl's extra arguments, then print the HTTP status and the API's message, or the secret it returned
+call() { code=$(curl -s --noproxy '*' --cacert ca.crt -o out.json -w '%{http_code}' "$@"); python3 -c "import base64, json, sys; d = json.load(open('out.json')); print('  HTTP', sys.argv[1], d.get('message') or d['metadata']['name'] + ' password=' + base64.b64decode(d['data']['password']).decode())" "$code"; }
+# Keep the secret's API address in A
+A=https://127.0.0.1:24443/api/v1/namespaces/research/secrets/research-db
+# Print a heading, then ask with no token
+echo "--- no token"; call "$A"
+# Print a heading, then ask with a made-up token
+echo "--- a made-up token"; call -H "Authorization: Bearer FAKE-not-a-real-token" "$A"
+# Print a heading, then ask with the token from the Pod
+echo "--- the token taken from the pod"; call -H "Authorization: Bearer $T" "$A"
+)
+```
+```text
+pod/export-shell created
+pod/export-shell condition met
+token for system:serviceaccount:portal:portal-export | bound to pod export-shell | expires after 365 days
+--- no token
+  HTTP 403 secrets "research-db" is forbidden: User "system:anonymous" cannot get resource "secrets" in API group "" in the namespace "research"
+--- a made-up token
+  HTTP 401 Unauthorized
+--- the token taken from the pod
+  HTTP 200 research-db password=FAKE-research-db-pass-0000
+```
+
+These are the worked example's three answers, now from Kubernetes itself. With no token, the request arrived as `system:anonymous` and authorization refused it: 403. The made-up token was rejected by authentication: 401, with no user named at all. The Pod's own token read the secret's value: 200. Note the token's lifetime. The kubelet asked for a short-lived token, but this API server extends mounted tokens to a year (the `--service-account-extend-token-expiration` behavior from the service accounts section), so waiting an hour does not make a stolen token useless.
+
+The fifth block applies the two fixes from the worked example and checks each one.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
+export LC_ALL=C
+# Find kubectl in ~/.local/bin
+export PATH=$HOME/.local/bin:$PATH
+# Work in the kind lab folder
+cd ~/m24lab/kind
+# Define stolen: call the API with the stolen token and print the HTTP status and the API's message
+stolen() { code=$(curl -s --noproxy '*' --cacert ca.crt -o out.json -w '%{http_code}' -H "Authorization: Bearer $(cat stolen.token)" https://127.0.0.1:24443/api/v1/namespaces/research/secrets/research-db); python3 -c "import json, sys; print('  HTTP', sys.argv[1], json.load(open('out.json'))['message'])" "$code"; }
+# Fix 1: delete the debug binding
+kubectl delete clusterrolebinding jdoe-debug
+# Fix 2: turn off token automount on the service account
+kubectl patch serviceaccount portal-export -n portal -p '{"automountServiceAccountToken": false}'
+# Print a heading, then ask can-i again (|| true: "no" exits 1)
+echo "--- after the fix"; kubectl auth can-i get secrets/research-db -n research --as=system:serviceaccount:portal:portal-export || true
+# Print a heading, then try the stolen token again
+echo "--- the stolen token"; stolen
+# Print a heading, then delete the Pod: automount is decided when a Pod is created
+echo "--- a new Pod"; kubectl delete pod -n portal export-shell
+# Create it again from the same file
+kubectl apply -f shell-pod.yaml
+# Wait until it runs
+kubectl wait -n portal --for=condition=Ready pod/export-shell --timeout=180s
+# Look for the token folder inside the new Pod (|| true: a missing folder must not stop the block)
+kubectl exec -n portal export-shell -- ls /var/run/secrets/kubernetes.io/serviceaccount 2>&1 || true
+# Print a heading, then try the stolen token once more: the Pod it was bound to is gone
+echo "--- the stolen token, its Pod deleted"; stolen
+)
+```
+```text
+clusterrolebinding.rbac.authorization.k8s.io "jdoe-debug" deleted
+serviceaccount/portal-export patched
+--- after the fix
+no
+--- the stolen token
+  HTTP 403 secrets "research-db" is forbidden: User "system:serviceaccount:portal:portal-export" cannot get resource "secrets" in API group "" in the namespace "research"
+--- a new Pod
+pod "export-shell" deleted from portal namespace
+pod/export-shell created
+pod/export-shell condition met
+ls: /var/run/secrets/kubernetes.io/serviceaccount: No such file or directory
+command terminated with exit code 1
+--- the stolen token, its Pod deleted
+  HTTP 401 Unauthorized
+```
+
+Each fix shows up separately. Deleting `jdoe-debug` turned the stolen token's 200 into 403: the token still proves who the caller is, but RBAC no longer allows the read. Turning off automount changed nothing for the running Pod; it applies when a Pod is created, so the new `export-shell` has no token folder at all (the `ls` error and kubectl's `exit code 1` line are the expected result). Deleting the old Pod also killed its token: the same string now gets 401, because the token was bound to that Pod. As the service accounts section said, deleting the Pod is what expires its token.
+
+When you are done, delete the cluster. This removes its node container; the image and `~/m24lab/kind` stay.
+
+**Linux**
+
+```bash
+# Find kind in ~/.local/bin and use Podman, then delete the m24 cluster and its node container
+PATH=$HOME/.local/bin:$PATH KIND_EXPERIMENTAL_PROVIDER=podman kind delete cluster --name m24
+```
+```text
+using podman due to KIND_EXPERIMENTAL_PROVIDER
+enabling experimental podman provider
+Deleting cluster "m24" ...
+Deleted nodes: ["m24-control-plane"]
+```
+
+Expected: the install block prints `kind: OK` and `kubectl: OK`. The cluster block prints `kind-m24`, a `Ready` node running `v1.37.0`, and `127.0.0.1:24443->6443/tcp`: the API server is published on this machine only. The `can-i` block says `yes` for portal-export reading and listing `research`'s secrets, `yes` for portal's `default` service account too, `no` for deleting, and for dana `yes` to get `research-db` but `no` to list. The attack block prints a token for `system:serviceaccount:portal:portal-export`, bound to `export-shell` and lasting 365 days, then `HTTP 403` for no token, `HTTP 401` for the made-up one and `HTTP 200` with the FAKE password for the stolen one. The fix block prints `no`, then `HTTP 403` for the stolen token, a new Pod with no token folder, and finally `HTTP 401` once the old Pod is gone. Then add one line to your Part 4 finding: what the real cluster confirmed, and one thing it showed that `rbac.py` never could.
+
+If it differs: `kind: command not found` or `kubectl: command not found` means the first block did not finish: rerun it. A checksum line that says `FAILED` means a download was damaged or changed: delete `~/m24lab/kind/dl` and rerun the first block, and don't install a file that failed. `running kind with rootless provider requires cgroup controllers` means systemd is not handing the `cpu` controller to your user: kind's rootless page shows the check and the fix, which needs sudo. If the second block stops without printing anything, kind's error is at the end of `~/m24lab/kind/create.log` (`tail -3 ~/m24lab/kind/create.log`). `node(s) already exist for a cluster with the name "m24"` means the cluster is still there from an earlier run: run the last block, then the second again. `bind: address already in use` for `127.0.0.1:24443` means another program has that port: `ss -ltnp | grep 24443` names it; kind cleans up after this failure, so `kind get clusters` (with `KIND_EXPERIMENTAL_PROVIDER=podman`) prints `No kind clusters found.` If `export-shell` never becomes Ready, the Events list at the end of `kubectl describe pod -n portal export-shell` says why, for example an image that could not be downloaded. If the fix block's last line says `HTTP 403` instead of `HTTP 401`, the old Pod was not deleted: `kubectl get pods -n portal` shows it.
+
 ## Summary
 
 - Kubernetes keeps the cluster at the desired state you declare in objects; a Deployment creates a ReplicaSet, which creates Pods.
@@ -773,6 +1110,7 @@ If it differs: a `FileNotFoundError` means a file is missing: rerun the worked e
 - A Kubernetes namespace scopes names and policy; it is not a Linux namespace and not network isolation by itself.
 - Pods get their service account's token by default; anyone with code execution in the Pod can use it.
 - Turn off token automount for Pods that never call the API, and bind roles to named service accounts, not groups.
+- On a real cluster, `kubectl auth can-i --as` asks the API server itself; a Pod's mounted token is bound to that Pod and stops working when the Pod is deleted.
 
 ### Key terms
 
@@ -798,10 +1136,11 @@ If it differs: a `FileNotFoundError` means a file is missing: rerun the worked e
 2. The run printed `RoleBinding portal/jdoe-deployer -> Role deployer: User jdoe` for both questions. **Only jdoe, through his deployer Role.** No service account can change the Deployment, which is what you want after the fix.
 3. The run printed `yes via RoleBinding research/portal-debug` for listing secrets in `research` and `no` for `portal`, and `risky` flagged `debug-read-all` as used by that binding. **The RoleBinding scoped the ClusterRole to `research`, but `research` is exactly what must stay closed.** "Narrower" did not make it right: every portal service account can still read dana's secrets. Refuse it.
 4. Compare your finding with this one. **Rule:** least privilege; no workload identity may read Secrets outside its own namespace, and no binding should go to a whole service-account group. **Evidence:** the worked example printed `get secrets research research-db yes via ClusterRoleBinding jdoe-debug -> ClusterRole debug-read-all` for portal-export, and `risky` printed `ClusterRole debug-read-all: wildcard, reads all secrets`; your Part 4 run shows which bindings let anyone list `research` secrets before and after the fix. **Risk:** anyone with code execution in any `portal` Pod can read every Secret in every namespace, including `research-db`, and on a real cluster one list call returns all their values. **Fix:** delete `jdoe-debug`; if debugging access is needed, bind a narrow Role to the named user in one namespace with an owner and an expiry; set `automountServiceAccountToken: false` on portal-export. **What the verdict proves:** `rbac.py` reads only the objects in this file and a stated subset of the rules. It ignores default and aggregated ClusterRoles, other authorizers and any binding not in the file, so its `no` does not prove `no` on a real cluster; there, someone with access would check every binding on the live cluster.
+5. The run printed `yes` for portal-export and for portal's `default` service account listing `research`'s secrets, a 365-day token bound to `export-shell`, `HTTP 403`, `HTTP 401` and `HTTP 200` for the three calls, and after the fixes `no`, `HTTP 403`, no token folder in the new Pod and `HTTP 401` for the stolen token. **The real cluster confirmed the finding: `jdoe-debug` lets any portal service account read every secret in `research`, and a token taken from a Pod reads them over the API.** It also showed what `rbac.py` could not: a service account nobody granted anything (`default`) gets the same access through the group, the stolen token was valid for a year, not an hour, and deleting the Pod is what finally killed it. Either fix alone stops this read; the review still asks for both, plus deleting any Pod whose token may have been taken.
 
 ## Sources and further reading
 
-Sources checked as of November 19, 2026 (Module 24 review; first checked November 7, 2026); the anonymous-request and default-role facts on November 8, 2026; the Shadowserver figures, anonymous endpoint configuration, `resourceNames` with list, RBAC good practices and service account token lifetimes on November 13, 2026. The manifests, tokens, users and secrets are made-up teaching data, and the evaluator and API server are teaching models, not Kubernetes.
+Sources checked as of November 19, 2026 (Module 24 review; first checked November 7, 2026); the anonymous-request and default-role facts on November 8, 2026; the Shadowserver figures, anonymous endpoint configuration, `resourceNames` with list, RBAC good practices and service account token lifetimes on November 13, 2026; kind, its rootless and configuration pages, the `kubectl` install page and `kubectl auth can-i` on December 13, 2026, when Try it Part 5 was run on the author's PC. The manifests, tokens, users and secrets are made-up teaching data, and the evaluator and API server are teaching models, not Kubernetes.
 
 - The Shadowserver Foundation, [Over 380 000 open Kubernetes API servers](https://www.shadowserver.org/news/over-380-000-open-kubernetes-api-servers/) (May 17, 2022): the `/version` scan method on ports 6443 and 443, 381,645 of 454,729 instances answering 200 OK on May 16, 2022, the non-intrusive caveat and the recommendations.
 - Kubernetes documentation, [Controlling Access to the Kubernetes API](https://kubernetes.io/docs/concepts/security/controlling-access/): authentication, authorization and admission stages, 401 and 403, and the default port.
@@ -814,3 +1153,6 @@ Sources checked as of November 19, 2026 (Module 24 review; first checked Novembe
 - Kubernetes documentation, [Service Accounts](https://kubernetes.io/docs/concepts/security/service-accounts/): service accounts as namespaced non-human identities, the default service account and its permissions, and opting out of automatic credentials.
 - Kubernetes documentation, [Configure Service Accounts for Pods](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/): the token path, `automountServiceAccountToken` on the ServiceAccount and the Pod (Pod wins) and bounded token lifetimes.
 - Kubernetes documentation, [Managing Service Accounts](https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/): TokenRequest tokens expire when the Pod is deleted or after 1 hour by default, the kubelet refreshes them, the extended expiration of up to a year, and the cleanup of legacy Secret-based tokens (from 1.29, stable since 1.30).
+- kind, [Quick Start](https://kind.sigs.k8s.io/docs/user/quick-start/): release binaries from `kind.sigs.k8s.io/dl`, `KIND_EXPERIMENTAL_PROVIDER=podman`, the `kind-<name>` context, `~/.kube/config` and `kind delete cluster`; [Rootless](https://kind.sigs.k8s.io/docs/user/rootless/): Podman 3.0 or later, cgroup v2 and delegation of the `cpu` controller (default from systemd 252); [Configuration](https://kind.sigs.k8s.io/docs/user/configuration/): `apiServerAddress` and `apiServerPort`, and the advice to expose kind only on loopback. kind v0.33.0's default node image is `kindest/node:v1.37.0`.
+- Kubernetes documentation, [Install and Set Up kubectl on Linux](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/): the download and checksum commands, installing to `~/.local/bin` without root, and keeping `kubectl` within one minor version of the cluster.
+- Kubernetes documentation, [kubectl auth can-i](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_can-i/): `VERB TYPE/NAME`, and checking for another user or service account with `--as`, which needs impersonation rights.

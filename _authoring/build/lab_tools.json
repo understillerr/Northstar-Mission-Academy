@@ -1446,7 +1446,7 @@
    "doc": "Reference_Library/Lab_Setup/11_podman.html",
    "first": "sso",
    "match": "sudo apt-get -y install podman",
-   "use": "Lesson 10.5 Part 7 installs Podman in WSL2 Ubuntu and runs the Keycloak identity provider in a container published only on 127.0.0.1. Lesson 19.2 Part 6 runs a MISP server with podman-compose. Lessons 21.3 and 21.17 run OWASP Juice Shop and OWASP WebGoat with it the same way."
+   "use": "Lesson 10.5 Part 7 installs Podman in WSL2 Ubuntu and runs the Keycloak identity provider in a container published only on 127.0.0.1. Lesson 19.2 Part 6 runs a MISP server with podman-compose. Lessons 21.3 and 21.17 run OWASP Juice Shop and OWASP WebGoat with it the same way. Lesson 24.3 Part 5 runs a kind Kubernetes cluster in it."
   },
   {
    "id": "keycloak",
@@ -1512,13 +1512,13 @@
    "id": "kind",
    "name": "kind / local Kubernetes",
    "where": "guest",
-   "url": "https://kind.sigs.k8s.io/docs/user/quick-start/",
+   "url": "https://kind.sigs.k8s.io/",
    "setup": "https://kind.sigs.k8s.io/docs/user/quick-start/",
-   "limits": "Free local software; follow the official license.",
+   "limits": "Free and open source (Apache 2.0), no account. kind v0.33.0 and kubectl v1.37.4 are single files in ~/.local/bin; the cluster runs in one rootless Podman container in WSL2 Ubuntu, with its API server on 127.0.0.1 only: about 2.5 GB of disk and 1 GB of memory.",
    "doc": "Reference_Library/Lab_Setup/17_kind.html",
-   "first": "",
-   "match": "",
-   "use": "Optional: no lesson requires it."
+   "first": "kubernetes-basics",
+   "match": "kind create cluster",
+   "use": "Lesson 24.3 Try it Part 5 builds a one-node Kubernetes v1.37.0 cluster, loads the lesson's over-broad jdoe-debug binding, checks it with kubectl auth can-i, reads a secret with a token taken from a real Pod, then applies both fixes and sees the token stop working when its Pod is deleted."
   },
   {
    "id": "trivy",

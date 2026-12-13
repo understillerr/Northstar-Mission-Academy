@@ -259,6 +259,32 @@
         "expected": "Rule: least privilege; no workload identity may read Secrets outside its own namespace, and no binding should go to a whole service-account group. Evidence: get secrets research research-db yes via ClusterRoleBinding jdoe-debug -> ClusterRole debug-read-all for portal-export, and risky printed ClusterRole debug-read-all: wildcard, reads all secrets; Part 4 shows jdoe-debug before the fix and nothing after. Risk: anyone with code execution in any portal Pod can read every Secret in every namespace, including research-db. Fix: delete jdoe-debug; bind a narrow Role to a named user in one namespace with an owner and an expiry if debugging is needed; set automountServiceAccountToken: false on portal-export. rbac.py reads only this file and a subset of the rules, so its no does not prove no on a real cluster.",
         "explanation": "Names jdoe-debug, says the fix removed it, and limits what rbac.py proves."
       }
+    ],
+    "Part 5: Check the finding on a real cluster with kind": [
+      {
+        "type": "choice",
+        "prompt": "On the real cluster, why could portal's default service account list research's secrets?",
+        "options": [
+          "Every default service account can read secrets",
+          "jdoe-debug binds the whole group system:serviceaccounts:portal",
+          "kind turns RBAC off for local clusters",
+          "dana-reader names it as a subject"
+        ],
+        "answer": 1,
+        "explanation": "A group binding reaches every service account in the namespace, even ones nobody meant to grant."
+      },
+      {
+        "type": "choice",
+        "prompt": "After both fixes, the stolen token got 403. Once the old Pod was deleted it got 401. Why the change?",
+        "options": [
+          "The token was bound to that Pod, which no longer exists",
+          "Turning off automount revokes every token",
+          "The API server restarted and forgot every token",
+          "kubectl auth can-i had cached the earlier answer"
+        ],
+        "answer": 0,
+        "explanation": "403: the token still proved who the caller was, but RBAC refused. 401: authentication no longer accepted the token at all."
+      }
     ]
   }
 }
