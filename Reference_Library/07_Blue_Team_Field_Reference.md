@@ -609,7 +609,7 @@ Three free Linux distributions bundle the tools an analyst needs, so you do not 
 | Distribution | What it is for | Where it fits in the course |
 |---|---|---|
 | SIFT Workstation (SANS) | Free, open-source incident response and forensic tools for detailed examinations: file systems, evidence image formats, memory images and network evidence. Ships as a VM appliance or installs on Ubuntu, including under WSL. | Module 17 (forensics) |
-| REMnux | A Linux toolkit for reverse-engineering and analyzing malicious software: static properties, code analysis, memory forensics, network interactions and malicious documents. Ships as a virtual appliance, an install on Ubuntu, or Docker containers. | Module 26; setup in [REMnux setup](Lab_Setup/30_remnux.md) |
+| REMnux | A Linux toolkit for reverse-engineering and analyzing malicious software: static properties, code analysis, memory forensics, network interactions and malicious documents. Ships as a virtual appliance, an install on Ubuntu, or Docker containers. | Module 26 (Lesson 26.2 Try it Part 5 runs it as a container); setup in [REMnux setup](Lab_Setup/30_remnux.md) |
 | Security Onion | A free and open platform "built by defenders for defenders": network visibility, host visibility, intrusion detection honeypots, log management and case management, set up with a wizard. | Modules 14 to 16; setup in [Security Onion setup](Lab_Setup/38_securityonion.md) |
 
 Treat each one as a lab machine: keep it on the lab network, take a snapshot before you change it, and never run a malware sample outside the isolated setup its course lesson describes.

@@ -1446,7 +1446,7 @@
    "doc": "Reference_Library/Lab_Setup/11_podman.html",
    "first": "sso",
    "match": "sudo apt-get -y install podman",
-   "use": "Lesson 10.5 Part 7 installs Podman in WSL2 Ubuntu and runs the Keycloak identity provider in a container published only on 127.0.0.1. Lesson 19.2 Part 6 runs a MISP server with podman-compose. Lessons 21.3 and 21.17 run OWASP Juice Shop and OWASP WebGoat with it the same way. Lesson 24.3 Part 5 runs a kind Kubernetes cluster in it."
+   "use": "Lesson 10.5 Part 7 installs Podman in WSL2 Ubuntu and runs the Keycloak identity provider in a container published only on 127.0.0.1. Lesson 19.2 Part 6 runs a MISP server with podman-compose. Lessons 21.3 and 21.17 run OWASP Juice Shop and OWASP WebGoat with it the same way. Lesson 24.3 Part 5 runs a kind Kubernetes cluster in it. Lesson 26.2 Part 5 runs the REMnux toolkit in it with no network."
   },
   {
    "id": "keycloak",
@@ -1668,13 +1668,13 @@
    "id": "remnux",
    "name": "REMnux",
    "where": "guest",
-   "url": "https://docs.remnux.org/",
-   "setup": "https://docs.remnux.org/",
-   "limits": "Free local software; follow the official license.",
+   "url": "https://hub.docker.com/r/remnux/remnux-distro",
+   "setup": "https://docs.remnux.org/install-distro/remnux-as-a-container",
+   "limits": "Free, no account; REMnux's own code is GPL v3.0 and each tool keeps its own license. The remnux/remnux-distro:noble container image runs in rootless Podman in WSL2 Ubuntu with no network: about 6 GB to download and about 14 GB of disk.",
    "doc": "Reference_Library/Lab_Setup/30_remnux.html",
-   "first": "",
-   "match": "",
-   "use": "Optional: no lesson requires it."
+   "first": "pe-and-elf",
+   "match": "remnux/remnux-distro",
+   "use": "Lesson 26.2 Try it Part 5 triages the lesson's two harmless training stand-ins in a REMnux container with no network: Detect It Easy names the compilers, XORSearch finds the XOR-hidden beacon address, and capa lists capabilities, two of which the learner checks against the disassembly and rejects."
   },
   {
    "id": "sigma",
