@@ -1629,14 +1629,14 @@
   {
    "id": "cyberchef",
    "name": "CyberChef",
-   "where": "web",
-   "url": "https://gchq.github.io/CyberChef/",
-   "setup": "https://gchq.github.io/CyberChef/",
-   "limits": "Free local software; follow the official license.",
+   "where": "host",
+   "url": "https://github.com/gchq/CyberChef/releases",
+   "setup": "https://github.com/gchq/CyberChef",
+   "limits": "Free and open source (Apache 2.0), no account. A ZIP of about 80 MB that runs in Chrome or Edge on your PC, served from WSL2; nothing you paste leaves the PC.",
    "doc": "Reference_Library/Lab_Setup/28_cyberchef.html",
-   "first": "",
-   "match": "",
-   "use": "Learning source; no lesson requires it."
+   "first": "phishing-analysis",
+   "match": "CyberChef",
+   "use": "Lesson 14.5 Try it Part 7 decodes a reported email's attachment, checks its SHA-256 against the course's analyzer, lists the macro project inside it with Unzip and pulls out the link in defanged form, all offline."
   },
   {
    "id": "ghidra",

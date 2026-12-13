@@ -310,6 +310,29 @@
         "expected": "Phish report from dana, 08:41. Malicious (true positive), P1. Spoofed Northstar IT, link to portal.lab.test[.]account-verify[.]example, macro attachment. Delivered to 5 mailboxes. mpatel visited 08:43:51 and POSTed 08:44:19. Actions: escalated to Tier 2 (owner named), mpatel's password reset and sessions revoked, message purged, domain, host and hash blocked. Next check: mpatel's sign-ins since 08:44. Tuning: DMARC toward p=reject, owned by the email team.",
         "explanation": "Not scored. Someone on the next shift should be able to act on it without asking you."
       }
+    ],
+    "Part 7: Check the attachment and the link in CyberChef, offline": [
+      {
+        "type": "choice",
+        "prompt": "In CyberChef, SHA2 printed a 128-character digest that doesn't match the analyzer's sha256 line. What's wrong?",
+        "options": [
+          "The attachment changed when it was pasted",
+          "SHA2's Size is still 512, its default; set it to 256",
+          "CyberChef hashes the base64 text, not the decoded bytes",
+          "SHA-256 digests differ between tools"
+        ],
+        "answer": 1,
+        "explanation": "SHA-512 digests are 128 hex characters. With Size 256 after From Base64, CyberChef gave the analyzer's exact digest."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which CyberChef operation listed the three files inside the decoded attachment?",
+        "accepted": [
+          "unzip",
+     "the unzip operation"
+        ],
+        "explanation": "Unzip showed [Content_Types].xml, word/document.xml and word/vbaProject.bin, the macro project."
+      }
     ]
   }
 }

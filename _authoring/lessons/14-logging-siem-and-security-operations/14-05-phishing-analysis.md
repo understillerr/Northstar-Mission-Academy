@@ -7,7 +7,7 @@ uses:
   - phishing
 concepts:
   - Reading email headers, URLs and attachments safely
-minutes: 100
+minutes: 125
 status: reviewed
 verified: 2026-11-05
 ---
@@ -29,6 +29,7 @@ This lesson builds on these:
 - Hash functions, from [Encoding, hashing and encryption](lesson:hashing).
 - Alert triage, priority and disposition, from [Alert triage and the SOC workflow](lesson:alert-triage).
 - The terminal is the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, jq 1.7.1; on Ubuntu 24.04 `jq --version` prints `jq-1.7` for that package) in November 2026.
+- For Try it Part 7, CyberChef, a free, open-source tool that GCHQ publishes on GitHub (Apache 2.0 license) and that runs in your web browser. Download and check it as the PC & lab setup page "CyberChef" shows; it's about 80 MB and needs no account. Part 7 ran with CyberChef 11.7.0 in Google Chrome on Windows 11, served from WSL2, in December 2026. Without it, do Part 7 from the outputs in Check your answers.
 - You need `python3` and `jq`. If `jq --version` fails, install it before the labs (about 64 kB); it's the same tool as in [Working with data: CSV, JSON, regex and SQL](lesson:data-formats). This command changes the system and is for WSL2 or the lab guest only:
 
 ```
@@ -40,7 +41,7 @@ sudo apt install jq
 - Handle a reported message safely: as a file, without opening it in a mail client or following its links.
 - Read the headers that matter: From, Reply-To, Return-Path, the Received path and the Authentication-Results verdicts.
 - Compare what a link shows with where it goes, and share links in defanged form.
-- Identify an attachment by its real type and hash without opening it.
+- Identify an attachment by its real type and hash without opening it, with a script and with CyberChef.
 - Find who else received a message and who acted on it, from the mail gateway's message trace and the proxy log, and decide what happens next.
 
 ## Reading email headers, URLs and attachments safely
@@ -566,7 +567,7 @@ Read it honestly. For the `.docm`, olevba recognized an Office Open XML file and
 
 ## Try it
 
-This exercise takes about 45 minutes, in six parts. Stand in `~/m14lab/phishing` for all of them. Parts 1, 3 and 4 need `analyze.py`, Part 1 needs `report-2.eml`, and Part 6 needs `maillog.jsonl` and `proxy.jsonl`, all made by the worked examples. If any is missing (`No such file or directory`), run the three worked-example blocks again in order: they recreate every file, and running them twice is harmless. Running the `analyze.py` block again does undo the fix you make in Part 4. Without `jq`, do Parts 1 to 4 and 6, and read Part 5's answer.
+This exercise takes about 70 minutes, in seven parts: 45 for Parts 1 to 6 and 25 for Part 7. Stand in `~/m14lab/phishing` for all of them. Parts 1, 3 and 4 need `analyze.py`, Part 1 needs `report-2.eml`, Part 7 needs `report-1.eml`, and Part 6 needs `maillog.jsonl` and `proxy.jsonl`, all made by the worked examples. If any is missing (`No such file or directory`), run the three worked-example blocks again in order: they recreate every file, and running them twice is harmless. Running the `analyze.py` block again does undo the fix you make in Part 4. Without `jq`, do Parts 1 to 4 and 6, and read Part 5's answer.
 
 **Part 1: Close or escalate the invoice report**
 
@@ -802,12 +803,59 @@ Expected: a note of six to eight lines that someone on the next shift could act 
 
 If it differs: if you can't tell who received the message from who acted, run the third worked-example block again and compare its two lists.
 
+**Part 7: Check the attachment and the link in CyberChef, offline**
+
+Purpose: get the same answers from a second, independent tool. CyberChef is a free browser tool from GCHQ that decodes, hashes and unpacks data. It does all its work inside your browser, so with a downloaded copy the message never leaves your PC. You'll decode the attachment, hash it, list what's inside it, and pull the link out of the message in defanged form.
+
+Do: first get CyberChef as the PC & lab setup page "CyberChef" shows: the release ZIP from GCHQ's GitHub page, its SHA-256 checked, unzipped to a folder named `CyberChef` in your Windows Downloads folder. Then:
+
+1. Serve that folder to your own browser from WSL2. Open the page from this small local web server rather than by double-clicking the file: opened straight from disk in Chrome in the course's run, the basic operations worked but hashing, unzipping and URL extraction never finished (the **Bake** button stayed on **Cancel**). CyberChef loads those operations from its `modules` folder while it runs, and that load didn't complete from a page opened from disk. Change `<you>` to your Windows user name, the folder under `C:\Users`:
+
+**Linux**
+
+```bash
+# Go to the unzipped CyberChef folder on the Windows drive (change <you> to your Windows user name)
+cd "/mnt/c/Users/<you>/Downloads/CyberChef"
+# Serve this folder on port 8714 to this PC only; leave it running, and use a second terminal for the next steps
+python3 -m http.server 8714 --bind 127.0.0.1
+```
+
+2. In Chrome or Edge on Windows, open `http://localhost:8714/CyberChef_v11.7.0.html` (use the `.html` file name your ZIP holds if the version differs). CyberChef shows four panes: **Operations**, **Recipe**, **Input** and **Output**. A recipe is a list of operations; each one's output feeds the next, and with **Auto Bake** ticked the output updates as you change anything.
+3. In a second WSL2 terminal, copy the attachment's base64 text to the Windows clipboard:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m14lab/phishing
+# Copy the attachment's base64 text to the Windows clipboard: the lines after its Content-Transfer-Encoding line and blank line, up to the closing boundary
+awk '/^Content-Transfer-Encoding: base64/{getline; on=1; next} /^--mix--/{on=0} on' report-1.eml | clip.exe
+```
+
+4. Click in **Input** and paste (Ctrl+V). In the **Operations** search box, type `From Base64` and drag the result into **Recipe**. Then search `SHA2`, drag it under **From Base64**, and set its **Size** to **256**. Compare the output with the `sha256` line the analyzer printed for `MFA_Renewal_Form.docm` in the worked example.
+5. On the **SHA2** step, click its disable button (the circle with a line through it), so the recipe skips it. Search `Unzip` and drag it to the bottom of the recipe. Read the file list, then click `word/vbaProject.bin` to show what it holds.
+6. Clear the recipe (the bin icon on **Recipe**) and the input (the bin icon on **Input**). In the second terminal, copy the whole message:
+
+**Linux**
+
+```bash
+# Copy the whole first report to the Windows clipboard
+clip.exe < report-1.eml
+```
+
+7. Paste it into **Input**. Add **Extract URLs**, then **Defang URL** under it, leaving both at their default settings. Then click the save icon on **Recipe**, copy the **Chef format** text and keep it in your notes, so the next analyst can repeat your exact steps.
+8. Stop the web server with Ctrl+C in its terminal.
+
+Expected: step 4 prints one 64-character hex digest. Step 5 shows `3 file(s) found` with three names and sizes. Step 7 prints two defanged lines. Write down whether the digest matches the analyzer's, which file inside the attachment marks it as macro-enabled, and how CyberChef's defanging differs from the analyzer's.
+
+If it differs: a 128-character digest means **Size** is still **512**, CyberChef's default; set it to 256. If **Bake** stays on **Cancel** and the output stays empty, the page was opened from disk (the address starts with `file://`); open it through `http://localhost:8714` instead. `OSError: [Errno 98] Address already in use` means something else holds port 8714: use another number above 1024 in both the command and the address. `clip.exe: command not found` means you're not in WSL2 (the Ubuntu lab guest has no Windows clipboard): print the lines with the same `awk` command without `| clip.exe`, then select and copy them from the terminal. If **Unzip** reports an error, the paste missed a line or picked up a boundary line: copy and paste again.
+
 ## Summary
 
 - A reported message is evidence. Get the original `.eml`, read it as text, never render it, follow its links or open its attachments.
 - The headers that matter are From, Reply-To, Return-Path, Message-ID, the Received path read from the bottom up, and the Authentication-Results verdicts.
 - Compare each link's text with its real host, read host names from the right, and share links in defanged form.
-- Identify attachments by their first bytes and SHA-256 hash; a name, declared type and real type that disagree are a finding.
+- Identify attachments by their first bytes and SHA-256 hash; a name, declared type and real type that disagree are a finding. A second tool such as CyberChef, run on your own PC, should give the same hash.
 - A flag count isn't a verdict: judge the combination, since legitimate mail trips individual checks.
 - Then scope it: the Message-ID finds every recipient, proxy and sign-in logs find who acted, and the reporter hears back.
 - The gateway's message trace records each copy's sender, recipient, status and sending server. Search it by the server's address as well as the sender, and search outbound mail from any account you suspect.
@@ -836,6 +884,7 @@ If it differs: if you can't tell who received the message from who acted, run th
 4. The flag now names `login[.]lab-test[.]example`, and `report-1.eml` still shows `== Flags (7)`. Rerunning an old input after a change is the regression test from Lesson 8.6. A real mail gateway parses URLs with a full URL parser, not a short regex.
 5. The Message-ID search finds only jdoe, because each recipient got a different Message-ID; the sender search finds four copies: jdoe, mpatel and pwalsh delivered, lab-bench quarantined. pwalsh loaded the page at 10:17:12 with a GET and no POST follows, so there's no sign she submitted anything; mpatel's proxy line is the intranet and unrelated. Decision: purge the three delivered copies and leave the quarantined one where it is; block `lab-test.example` and `login.lab-test.example`; ask pwalsh whether she typed anything and check her sign-ins since 10:17, resetting her password if she did or isn't sure. Collect next: everything `lab-test.example` sent in the last few days, and any visit to its hosts. Note the second Kestrel invoice to pwalsh (`kls-2292`) for whoever confirms KLS-2291 with Kestrel.
 6. A good note: "Phish report from dana, 08:41. Malicious (true positive), P1. Spoofed Northstar IT, link to portal.lab.test[.]account-verify[.]example, macro attachment sha256 951078d0...d32d4. Delivered to 5 mailboxes (dana, jdoe, jlee, mpatel, lab-bench). mpatel visited at 08:43:51 and POSTed at 08:44:19: likely credential submission. Actions: escalated to Tier 2 (owner named), mpatel's password reset and sessions revoked at [time], message purged, domain, host and hash blocked. Next check: mpatel's sign-ins since 08:44, at [time]." One tuning change: the email team moves `lab.test`'s DMARC policy from `p=none` toward `p=quarantine` and then `p=reject`, gradually; until then, a gateway rule marks or quarantines outside mail whose From domain is `lab.test` and whose DMARC result is `fail`. Either would have stopped or marked the MFA phish before Dana saw it.
+7. The course's run (CyberChef 11.7.0, December 13, 2026) gave the same digest as the analyzer, `951078d0eb20d6dc11cbdb3af87338693709e937cb074f9c024f8e7ad42d32d4`: two separate tools agree on the bytes, so the hash is safe to share and block. **Unzip** listed `[Content_Types].xml` (8 bytes), `word/document.xml` (60 bytes) and `word/vbaProject.bin` (65 bytes). `word/vbaProject.bin` is where Word keeps a document's macro project; here it holds only the text `LAB PLACEHOLDER: stands in for a macro project. Contains no code.` You saw inside the "PDF" without saving it as a file or opening it in Word. **Extract URLs** and **Defang URL** printed `hxxps[://]portal[.]lab[.]test[.]account-verify[.]example/mfa?u=dana` and `hxxps[://]portal[.]lab[.]test/mfa`: the real link first, then the shown text. CyberChef also brackets the `://` and changes every `http`, where the analyzer changes only the first `http` and keeps `://`. Both forms can't be clicked; pick one style for your team's tickets. The saved recipe in Chef format is `Extract_URLs(false,false,false)` and `Defang_URL(true,true,true,'Valid domains and full URLs')`, one per line.
 
 ## Sources and further reading
 
@@ -857,3 +906,4 @@ Sources and facts checked as of November 5, 2026.
 - Microsoft Learn, [Get-MessageTraceV2](https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-messagetracev2) (fetched December 3, 2026): the last 48 hours by default, 90 days of data, 10 days per query, and the status values as the cmdlet spells them (`FilteredAsSpam`, `GettingStatus`).
 - oletools, [olevba](https://github.com/decalage2/oletools/wiki/olevba) (fetched November 14, 2026): olevba looks for the OLE files stored in a zip-based Office file, also accepts a text file of VBA source (in olevba.py, `open_text` marks any such file as containing macros without examining it), and its Python API takes `VBA_Parser(myfile, data=filedata)` and `detect_vba_macros()`. Version 0.60.2 was the one installed and run for this lesson's output.
 - Python documentation, [email: An email and MIME handling package](https://docs.python.org/3/library/email.html), and [email.message: Representing an email message](https://docs.python.org/3/library/email.message.html): `get_all`, `walk`, `get_content` and `iter_attachments`.
+- GCHQ, [CyberChef](https://github.com/gchq/CyberChef) (README, release v11.7.0 of December 7, 2026 and the operation source files `FromBase64.mjs`, `SHA2.mjs`, `Unzip.mjs`, `ExtractURLs.mjs` and `DefangURL.mjs`, read December 13, 2026): all processing happens in the browser and nothing is sent to a server; the download can run locally or in a closed network; Defang URL's options (escape dots, http and `://`) and SHA2's sizes, with 512 the default. The release ZIP's SHA-256 was checked against the digest on the release page, and Try it Part 7 ran on December 13, 2026 in Google Chrome on Windows 11, served from WSL2 with Python's `http.server`.
