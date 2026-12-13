@@ -217,6 +217,29 @@
         "expected": "Scope as of 12:31 UTC: three accounts (mpatel, tgray, bcole), two workstations (ws21, ws09) and one outside address, 203.0.113.77; two datasets exported. bcole's sign-in at 12:31 came after our 12:10 detection, so the attacker still has access, and we don't yet know how bcole's password was taken. Next: search the mail logs for the lookalike link to find every recipient.",
         "explanation": "Every timeline line needs a UTC time, a source and a label."
       }
+    ],
+    "Part 7: Ask the endpoints themselves, with a Velociraptor hunt": [
+      {
+        "type": "choice",
+        "prompt": "ws14 finished the hunt with 0 rows. What can you say about ws14?",
+        "options": [
+          "Nothing: zero rows means it never answered the hunt",
+          "No saved file in its users' Downloads has the domain",
+          "It was never phished, so it leaves the incident for good",
+          "The YARA rule failed on ws14, so the hunt must be rerun"
+        ],
+        "answer": 1,
+        "explanation": "FINISHED with 0 rows is a tested negative, limited to what the artifact looked at: Downloads folders, on the day of the hunt."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which Velociraptor role does the command-line identity labapi need, besides investigator, before the API will run its queries?",
+        "accepted": [
+          "api",
+          "the api role"
+        ],
+        "explanation": "The administrator role doesn't include api; labapi gets investigator and api only."
+      }
     ]
   }
 }

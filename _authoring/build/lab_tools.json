@@ -1594,13 +1594,13 @@
    "id": "velociraptor",
    "name": "Velociraptor",
    "where": "guest",
-   "url": "https://docs.velociraptor.app/",
+   "url": "https://docs.velociraptor.app/downloads/",
    "setup": "https://docs.velociraptor.app/docs/deployment/quickstart/",
-   "limits": "Free local software; follow the official license.",
+   "limits": "Free and open source (AGPL), no account. One 80 MB program, run as a server and three lab endpoints in Podman containers in WSL2 Ubuntu, all on 127.0.0.1.",
    "doc": "Reference_Library/Lab_Setup/25_velociraptor.html",
-   "first": "",
-   "match": "",
-   "use": "Optional: no lesson requires it."
+   "first": "incident-scoping",
+   "match": "velociraptor-v0\\.77\\.4-linux-amd64-musl",
+   "use": "Lesson 16.2 Try it Part 7 sets up a Velociraptor server and three endpoints and hunts them for the saved lookalike page, confirming the log-based scope from the machines' side. Lesson 19.3 Try it Part 6 hunts the same endpoints for cron jobs and stacks the results to find the one that runs on a single host."
   },
   {
    "id": "autopsy",

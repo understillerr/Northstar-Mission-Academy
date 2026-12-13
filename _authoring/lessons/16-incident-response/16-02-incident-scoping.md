@@ -6,8 +6,8 @@ uses:
   - dhcp-icmp-ntp
 concepts:
   - Scope and timeline
-minutes: 75
-status: published
+minutes: 105
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -28,11 +28,12 @@ This lesson builds on these:
 - Event time and normalization, from [The collection pipeline](lesson:log-pipeline).
 - Event correlation and correlation keys, from [Searching and correlating events](lesson:event-search).
 - Events, incidents and severity, from [Preparing for incidents](lesson:ir-preparation).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3; nothing in this lesson needs root or the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3; nothing in Try it Parts 1 to 6 needs root or the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
+- For Try it Part 7 only: an internet connection once, a few hundred megabytes of free disk space, and Podman, the free container engine that [Single sign-on and federation](lesson:sso) Part 7 installs. Velociraptor is free and open source and needs no account. Part 7's outputs were captured in December 2026 in WSL2 Ubuntu 24.04.5 with Podman 4.9.3 and Velociraptor 0.77.4. If you can't install software, do Part 7 from the outputs shown and in Check your answers.
 
 ## What you'll be able to do
 
-- Expand an incident's scope by pivoting from known indicators across log sources.
+- Expand an incident's scope by pivoting from known indicators across log sources, and check it on the endpoints themselves with a Velociraptor hunt.
 - Map an internal IP address to the right machine at the right time using DHCP leases.
 - Build a single UTC timeline from sources that record time differently.
 - Calculate dwell time, and state what the timeline does and doesn't show.
@@ -284,7 +285,7 @@ RFC 3227 also tells the collector to "note the difference between the system clo
 
 ## Try it
 
-This exercise takes about 35 minutes. Every part works in `~/m16lab/scoping` with the files the worked example made: `dhcp.csv`, `proxy.csv`, `signins.csv`, `portal.log` and `scope.py`. If they're missing, or you changed them in an earlier attempt, rerun the worked example's block: its `cat >` lines rewrite every file from scratch. In a pipeline, `head -4` keeps only the first four lines of output.
+This exercise takes about 65 minutes. Parts 1 to 6 work in `~/m16lab/scoping` with the files the worked example made: `dhcp.csv`, `proxy.csv`, `signins.csv`, `portal.log` and `scope.py`. If they're missing, or you changed them in an earlier attempt, rerun the worked example's block: its `cat >` lines rewrite every file from scratch. In a pipeline, `head -4` keeps only the first four lines of output. Part 7 works in its own folder, `~/vrlab`, and is the only part that needs the internet and Podman.
 
 **Part 1: Pivot from the attacker's address.**
 
@@ -456,9 +457,166 @@ from first sign-in: 2:57:55
 
 *If it differs:* compare yours with the answer below. If you marked "mpatel's password was captured" as an observation, change it to an inference: the proxy log shows a form was posted, not what was in it.
 
+**Part 7: Ask the endpoints themselves, with a Velociraptor hunt.**
+
+*Purpose:* Parts 1 to 6 scoped the incident from logs, which record what crossed the network. They can't tell you what is sitting on a machine, and they say nothing about a machine that never showed up in them. An endpoint tool asks the machines directly. Velociraptor is a free, open-source endpoint investigation tool: a server, and the same program running as a small client on each endpoint. A hunt sends one collection to every client and gathers the results in one place. Here you hunt three lab endpoints, ws09, ws14 and ws21, for a saved copy of the lookalike page. That checks the log-based scope from the machines' side, and it tests ws14, which no log line mentioned.
+
+*Do:* this part, unlike Parts 1 to 6, needs the internet once, a few hundred megabytes of free disk space and Podman, the free container engine; [Single sign-on and federation](lesson:sso) Part 7 installs it, and the PC & lab setup page "Podman" has the details. Everything runs as your ordinary user and listens only on `127.0.0.1`. The three endpoints are Ubuntu 24.04 containers named after the workstations, so they are Linux stand-ins for what would be Windows machines at Northstar; the hunt works the same way on both. The server runs in a fourth container, so it keeps running after you close the terminal. Lesson 19.3 uses this lab folder again, so keep it.
+
+The first block downloads Velociraptor 0.77.4 and checks its hash, writes the server's configuration, adds the web console's administrator, makes a separate identity for the command line, writes the client configuration the endpoints use, and writes and runs `vrlab.sh`, which starts the four containers. `config generate` makes new keys every time; `--merge` changes two settings in the generated file: the frontend that clients connect to listens on `127.0.0.1` only, and the data store lives in the lab folder. The password `Lab-vr-pass1` is a lab value for a server nobody else can reach; never reuse it. The command-line identity `labapi` gets the `investigator` and `api` roles, enough to run hunts and read results, and nothing more: in Velociraptor the `administrator` role doesn't include `api`, and an identity used by scripts shouldn't be an administrator anyway.
+
+**Linux**
+
+```bash
+# Make the Velociraptor lab folder and move into it (-p: no error if it already exists)
+mkdir -p ~/vrlab && cd ~/vrlab
+# Download Velociraptor 0.77.4, the static Linux build, from the project's GitHub releases (-f fail on HTTP error, -sS quiet but show errors, -L follow redirects)
+curl -fsSL -o velociraptor.gz https://github.com/Velocidex/velociraptor/releases/download/v0.77.4/velociraptor-v0.77.4-linux-amd64-musl.gz
+# Unpack it (-f replaces an earlier copy) and make it executable
+gunzip -f velociraptor.gz && chmod +x velociraptor
+# Hash it, to compare with the hash on Velociraptor's downloads page
+sha256sum velociraptor
+# Show the version (head -2 keeps the first two lines)
+./velociraptor version | head -2
+# Write a new server config: clients connect on 127.0.0.1 only, and the data store lives in this folder
+./velociraptor config generate --merge "{\"Frontend\":{\"bind_address\":\"127.0.0.1\"},\"Datastore\":{\"location\":\"$HOME/vrlab/datastore\",\"filestore_directory\":\"$HOME/vrlab/datastore\"}}" > server.config.yaml
+# The config holds the server's private keys, so only you may read it
+chmod 600 server.config.yaml
+# Add the web console's administrator, with the lab password
+./velociraptor --config server.config.yaml user add --role administrator admin Lab-vr-pass1
+# Make the command line's own identity, labapi, with the investigator and api roles only
+./velociraptor --config server.config.yaml config api_client --name labapi --role investigator,api api.config.yaml
+# Write the endpoints' config: the server's address and certificate, no private keys
+./velociraptor --config server.config.yaml config client > client.config.yaml
+# Write vrlab.sh: starts, lists and stops the server container and the three endpoint containers
+cat > vrlab.sh <<'SH'
+# vrlab.sh: a Velociraptor server and three Linux lab endpoints (ws09, ws14, ws21), each in a Podman container, all on 127.0.0.1
+# Usage: bash vrlab.sh start | status | stop
+set -eu
+cd ~/vrlab
+IMG=docker.io/library/ubuntu:24.04
+up() {  # up NAME ARGS...: start the container if it exists, else create it from the Ubuntu image
+  local name=$1; shift
+  if podman container exists "$name"; then
+    podman start "$name" >/dev/null
+  else
+    podman run -d --name "$name" --hostname "$name" --network host \
+      -v "$HOME/vrlab/velociraptor:/usr/local/bin/velociraptor:ro" "$@" >/dev/null
+  fi
+}
+case "${1:-}" in
+start)
+  up vr-server -v "$HOME/vrlab:$HOME/vrlab" -w "$HOME/vrlab" \
+    "$IMG" velociraptor --config server.config.yaml frontend -v
+  until podman logs vr-server 2>&1 | grep -q 'Frontend is ready'; do sleep 2; done
+  echo "server: GUI https://127.0.0.1:8889/  clients https://127.0.0.1:8000/"
+  for h in ws09 ws14 ws21; do
+    up "$h" -v "$HOME/vrlab/client.config.yaml:/etc/velociraptor/client.config.yaml:ro" \
+      "$IMG" velociraptor --config /etc/velociraptor/client.config.yaml client -v
+    echo "endpoint $h: $(podman inspect -f '{{.State.Status}}' "$h")"
+  done ;;
+status)
+  ./velociraptor --api_config api.config.yaml query --format csv \
+    "SELECT os_info.hostname AS host, client_id, timestamp(epoch=last_seen_at) AS last_seen FROM clients() ORDER BY host" ;;
+stop)
+  podman stop -t 2 ws09 ws14 ws21 vr-server >/dev/null 2>&1 || true
+  echo stopped ;;
+*) echo "usage: bash vrlab.sh start|status|stop"; exit 2 ;;
+esac
+SH
+# Start the server and the three endpoints (the first start downloads the Ubuntu 24.04 image)
+bash vrlab.sh start
+# Give the endpoints 20 seconds to enroll, then list them
+sleep 20 && bash vrlab.sh status
+```
+
+```text
+3d467bf0432ecee8626d50657bab0de43a057f7fe4e2e39f553e5519f12f0f9c  velociraptor
+name: velociraptor
+version: 0.77.4
+
+NOTE: This command changes the underlying data in the data store.
+
+These changes may not be immediately visible to a running server
+so you should restart the server to pick up these changes.
+The recommended way to make these changes is via the API.
+See the following for more information
+
+https://docs.velociraptor.app/docs/server_automation/server_api/
+Creating API client file on api.config.yaml.
+server: GUI https://127.0.0.1:8889/  clients https://127.0.0.1:8000/
+endpoint ws09: running
+endpoint ws14: running
+endpoint ws21: running
+host,client_id,last_seen
+ws09,C.b953642a4715bf93,2026-12-13T02:02:00.909413Z
+ws14,C.2b14158bf81dbab6,2026-12-13T02:02:03.139812Z
+ws21,C.a79426d6cf7a6d2b,2026-12-13T02:02:05.14314Z
+```
+
+The NOTE comes from `user add`: it changed the data store directly, which is fine here because the server isn't running yet. Your client ids and times differ; every client gets its own random id when it first enrolls.
+
+Now put the evidence on the endpoints and hunt for it. The first three lines play the incident: they save the lookalike page into mpatel's Downloads folder on ws21 and tgray's on ws09, dated with `touch -d` at the second each proxy line recorded the form being posted, and put an ordinary file on ws14. `hunt16.vql` is the hunt, in VQL, Velociraptor's query language. `hunt()` starts a hunt of the built-in artifact `Linux.Search.FileFinder` (an artifact is Velociraptor's name for a packaged, reusable collection) with four of its settings: which files to look at, a YARA rule (Lesson 19.4 covers YARA) that matches the lookalike domain in a file's contents, SHA-256 hashes for every match, and `LocalFilesystemOnly='N'`, because a container's files sit on a kind of file system the artifact would otherwise skip. The two queries after the pause read the hunt back: `hunt_flows()` lists what each endpoint did with it, and `hunt_results()` the rows they returned.
+
+**Linux**
+
+```bash
+# Work in the Velociraptor lab folder
+cd ~/vrlab
+# Start the server and the three endpoints (safe if they're already running)
+bash vrlab.sh start
+# Save the lookalike page in mpatel's Downloads on ws21, dated when the proxy saw the POST
+podman exec ws21 bash -c 'mkdir -p /home/mpatel/Downloads && echo "<form action=\"https://portal.lab.test.account-verify.example/login\" method=\"post\">" > /home/mpatel/Downloads/verify-account.html && touch -d 2026-11-04T08:44:19Z /home/mpatel/Downloads/verify-account.html'
+# Save it in tgray's Downloads on ws09 too, dated by ws09's POST
+podman exec ws09 bash -c 'mkdir -p /home/tgray/Downloads && echo "<form action=\"https://portal.lab.test.account-verify.example/login\" method=\"post\">" > "/home/tgray/Downloads/verify-account (1).html" && touch -d 2026-11-04T11:20:58Z "/home/tgray/Downloads/verify-account (1).html"'
+# Give sdiaz on ws14 an ordinary file
+podman exec ws14 bash -c 'mkdir -p /home/sdiaz/Downloads && echo "Quarterly figures, draft 2" > /home/sdiaz/Downloads/q3-figures.txt'
+# Write hunt16.vql: hunt every endpoint for files in a Downloads folder that contain the lookalike domain
+cat > hunt16.vql <<'VQL'
+LET h <= hunt(description='16.2 lookalike page in Downloads',
+  artifacts='Linux.Search.FileFinder',
+  spec=dict(`Linux.Search.FileFinder`=dict(
+    SearchFilesGlob='/home/*/Downloads/*',
+    YaraRule='''rule lookalike_portal { strings: $d = "account-verify.example" nocase condition: $d }''',
+    Calculate_Hash='Y', LocalFilesystemOnly='N')),
+  expires=now() + 3600)
+SELECT h.HuntId AS hunt, h.Request.hunt_description AS description FROM scope()
+VQL
+# Start the hunt as labapi
+./velociraptor --api_config api.config.yaml query --format csv "$(cat hunt16.vql)"
+# Give the endpoints 30 seconds to pick the hunt up and answer
+sleep 30
+# Show what each endpoint did with the hunt: its state and how many rows it returned
+./velociraptor --api_config api.config.yaml query --format csv "LET id <= SELECT hunt_id FROM hunts() WHERE hunt_description = '16.2 lookalike page in Downloads' LIMIT 1 SELECT client_info(client_id=ClientId).os_info.hostname AS host, Flow.state AS state, Flow.total_collected_rows AS rows FROM hunt_flows(hunt_id=id[0].hunt_id) ORDER BY host"
+# Show the matching files: host, path, modification time and SHA-256
+./velociraptor --api_config api.config.yaml query --format csv "LET id <= SELECT hunt_id FROM hunts() WHERE hunt_description = '16.2 lookalike page in Downloads' LIMIT 1 SELECT client_info(client_id=ClientId).os_info.hostname AS host, OSPath AS path, MTime AS modified, Hash.SHA256 AS sha256 FROM hunt_results(hunt_id=id[0].hunt_id, artifact='Linux.Search.FileFinder') ORDER BY modified"
+```
+
+```text
+server: GUI https://127.0.0.1:8889/  clients https://127.0.0.1:8000/
+endpoint ws09: running
+endpoint ws14: running
+endpoint ws21: running
+hunt,description
+H.DCEVREVE2D96O,16.2 lookalike page in Downloads
+host,state,rows
+ws09,FINISHED,1
+ws14,FINISHED,0
+ws21,FINISHED,1
+host,path,modified,sha256
+ws21,/home/mpatel/Downloads/verify-account.html,2026-11-04T08:44:19Z,449a091668416130e79a9a6fb32bd6a13ba3791ce88afe733a6ca7d65b6e33c7
+ws09,/home/tgray/Downloads/verify-account (1).html,2026-11-04T11:20:58Z,449a091668416130e79a9a6fb32bd6a13ba3791ce88afe733a6ca7d65b6e33c7
+```
+
+Then look at the same hunt in the web console. Open `https://127.0.0.1:8889/` in your Windows browser (WSL2 passes `127.0.0.1` through to Ubuntu). The browser warns that the certificate isn't trusted, because the server made its own; that's expected for this lab, so continue to the page and sign in as `admin` with `Lab-vr-pass1`. Choose **Hunt Manager** in the menu on the left and select the hunt: its Overview shows Total scheduled 3 and Finished 3, and the Clients tab lists the three endpoints, each `Completed`, with how many rows it returned. Hunts you start in the console start paused, and Run Hunt sends them. When you're done, stop the lab with `bash ~/vrlab/vrlab.sh stop`; `bash ~/vrlab/vrlab.sh start` brings it back with its data.
+
+*Expected:* the version line `0.77.4` and the hash shown, which is the one Velociraptor's downloads page lists for this build; three endpoints `running` and three clients listed; a hunt id starting `H.`; all three endpoints `FINISHED`, with one row each from ws09 and ws21 and none from ws14; and two matching files with the same SHA-256, dated 08:44:19 and 11:20:58. Your hunt id differs. Compare the two times with the timeline from the worked example, then answer: what does this hunt add to the scope, and what does ws14's `FINISHED` with 0 rows mean that "no row" alone wouldn't?
+
+*If it differs:* if the hash differs, delete `velociraptor` and download it again; don't run a binary whose hash doesn't match. `podman: command not found` means Podman isn't installed: see the setup page "Podman". If `bash vrlab.sh start` never prints its `server:` line, press Ctrl+C and run `podman logs vr-server | tail`; `address already in use` means another program has port 8000 or 8889, and `ss -ltnp | grep -E ':(8000|8889) '` names it. If `status` lists fewer than three hosts, wait 30 seconds and run `bash vrlab.sh status` again. If a host shows `RUNNING`, or the results have fewer rows than shown, the endpoints haven't answered yet: wait and run only the last two commands again. If you run the whole block a second time, it starts a second hunt with the same description; the last two commands read the first one, which already holds the answer.
+
 ## Summary
 
-- An incident's scope is discovered, not known: pivot from confirmed indicators across all sources until a round finds nothing new.
+- An incident's scope is discovered, not known: pivot from confirmed indicators across all sources until a round finds nothing new, and check it on the endpoints, where a hunt also tests machines no log mentioned.
 - Pivoting pulls in innocent context too; add hosts and accounts to scope only on evidence of attacker activity.
 - An internal IP identifies a machine only at a point in time. Map it with the DHCP lease in force then.
 - Normalize every source to UTC before building the incident timeline, and record any corrections.
@@ -485,13 +643,15 @@ from first sign-in: 2:57:55
 4. The real run needed five rounds instead of four: round 4 added `bcole`, and the timeline gained a 13th line, `11-04 12:31:02  signin  bcole signed in to portal from 203.0.113.77 (outside)`. **A third account is in scope, and nothing here shows how its password was taken.** No proxy line ties bcole to the lookalike page, so the phishing explanation that fits mpatel and tgray is unproven for this account, and the sign-in came after the 12:10 detection, so the attacker was still active.
 5. **About 3 hours 26 minutes from the first visit and about 2 hours 58 minutes from the first sign-in** (the real run printed 3:26:09 and 2:57:55). Either start is defensible if you say which you used: the visit is when the compromise began, the sign-in is when the attacker first used the access. bcole's sign-in doesn't change dwell time, which ends at detection; it shows the attacker still had access after detection, which matters for containment (Lesson 16.3).
 6. A good timeline: "08:43 to 08:44 UTC ws21 opened a lookalike portal and posted a form (observation: proxy and DHCP); mpatel was the user (inference: mpatel signed in from ws21 at 08:02). 09:12 to 09:19 mpatel's account signed in from 203.0.113.77 (observation: sign-in log) and exported 48,211 rows of arctic-seq (observation: portal log); the password was very likely captured by the lookalike (inference). 11:20 to 11:44 the same pattern via ws09 and tgray, exporting 9,930 rows of lims-samples (observation; tgray as the user at ws09 is inference). 12:31 bcole's account signed in from the same address, with no export in the portal log (observation: sign-in and portal logs). Unknown: how the link was delivered, other recipients, how bcole's password was obtained, and where the data went." A good message: "Scope as of 12:31 UTC: three accounts (mpatel, tgray, bcole), two workstations (ws21, ws09) and one outside address, 203.0.113.77; two datasets exported. bcole's sign-in at 12:31 came after our 12:10 detection, so the attacker still has access, and we don't yet know how bcole's password was taken. Next: search the mail logs for the lookalike link to find every recipient."
+7. The real run printed `3d467bf0...0f9c` for the binary, the hash Velociraptor's downloads page lists for the static Linux build of 0.77.4, then all three endpoints `FINISHED`: ws09 and ws21 with 1 row, ws14 with 0. **The host evidence confirms the log-based scope:** the lookalike page is on exactly the two workstations the proxy and DHCP logs pointed to, saved by the two users who signed in there, and its modification times, 08:44:19 on ws21 and 11:20:58 on ws09, are the seconds the proxy logged each POST. Both copies have the same SHA-256, `449a0916...33c7`, so it is one page, which is evidence for one campaign. **ws14 is a tested negative, not a gap:** it received the hunt, ran it and finished with 0 rows, so no file in its users' Downloads folders contains the domain. A host missing from `hunt_flows()` would mean it never answered, which says nothing. Even so, the claim stays narrow: Downloads folders only, on the day you hunted; a page opened in the browser and never saved, or deleted afterwards, leaves nothing here. That's the limit to write beside ws14, the way Lesson 19.3 writes coverage beside every negative result.
 
 ## Sources and further reading
 
-Sources and facts checked as of November 13, 2026; additions checked November 14, 2026.
+Sources and facts checked as of November 13, 2026; additions checked November 14, 2026, and December 13, 2026.
 
 - Google Cloud (Mandiant), [M-Trends 2026: Data, insights and strategies from the frontlines](https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2026/) (March 23, 2026): global median dwell time "rose to 14 days from 11 days"; cyber espionage and North Korean IT worker incidents, median 122 days.
 - NIST, [SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final) (April 2025): maps incident response to CSF 2.0, with Govern, Identify and Protect as preparation and Detect, Respond and Recover as the response; RS.AN-08, "An incident's magnitude is estimated and validated", and RS.AN-03, determining the sequence of events; RS.AN-06, actions recorded with "the records' integrity and provenance" preserved, and RS.AN-07, incident data and metadata collected with "their integrity and provenance" preserved, with the note that formal chain-of-custody procedures "might not be performed for every incident" although collected incident data "is still considered evidence" (checked against the PDF, November 14, 2026).
 - IETF, [RFC 2131: Dynamic Host Configuration Protocol](https://www.rfc-editor.org/rfc/rfc2131) (March 1997): clients release leases, servers mark released addresses as not allocated, and expired leases can be reused.
 - IETF, [RFC 3227: Guidelines for Evidence Collection and Archiving](https://www.rfc-editor.org/rfc/rfc3227) (BCP 55, February 2002, checked November 14, 2026): "Note the difference between the system clock and UTC", indicate for each timestamp "whether UTC or local time is used", keep detailed notes with dates and times, "Record the extent of the system's clock drift", consider generating checksums of collected evidence, and the chain of custody (where, when and by whom evidence was collected and handled).
+- Velociraptor, [Quickstart Guide](https://docs.velociraptor.app/docs/deployment/quickstart/), [Downloads](https://docs.velociraptor.app/downloads/) and [The Velociraptor API](https://docs.velociraptor.app/docs/server_automation/server_api/) (read from the documentation's source, github.com/Velocidex/velociraptor-docs, December 13, 2026): one binary for server and client, self-signed mode for non-production use with ports 8000 for clients and 8889 for the GUI, release 0.77.4 and the hash of its static Linux build, AGPL license, and that the `api` role is needed for API queries and that `administrator` doesn't include it. The VQL `hunt()`, `hunt_flows()` and `hunt_results()` reference pages and the `Linux.Search.FileFinder` artifact (shown with `velociraptor artifacts show`) were read the same day. Part 7 was run on the author's PC on December 13, 2026 (WSL2 Ubuntu 24.04.5, Podman 4.9.3, Velociraptor 0.77.4); the web console steps were checked with the same version in the course's test environment.
 - timeanddate.com, [No DST in most of Arizona](https://www.timeanddate.com/time/us/arizona-no-dst.html): Arizona outside the Navajo Nation keeps Mountain Standard Time, UTC-7, all year.

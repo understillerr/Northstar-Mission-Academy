@@ -288,6 +288,32 @@
         "expected": "We hunted for R3's behavior, a scheduled task running PowerShell every 30 minutes, on Northstar's 11 hosts from November 2 to 9, 2026. We found the known PortalSync task on portal01 and jdoe's InvSync task on lab-01 to lab-04, explained by CHG-2026-311 (still to confirm it runs the approved collect.ps1). We found nothing on ws14 and ws21, with Sysmon, the Security log and task-creation auditing on all 8 days. db01 is only partly covered because task creation isn't audited there, lt-12 sent nothing after November 5, and files02 runs Linux. One lead is open: VendorUpdaterSvc on ws09, created by tgray at 03:12 UTC on November 8 with no change record and no Sysmon since November 5; the task's XML, tgray's sign-ins and Sysmon restored will settle it. Tasks created before November 2 show up only through their runs, and only where Sysmon was running.",
         "explanation": "Never say \"nothing found\" without its coverage."
       }
+    ],
+    "Part 6: Hunt three endpoints for scheduled jobs with Velociraptor": [
+      {
+        "type": "choice",
+        "prompt": "In the stack, the two e2scrub_all commands appear on all 3 endpoints and ws09's vendor-updater job on 1. Why does the stack set the e2scrub_all lines aside?",
+        "options": [
+          "Jobs that run as root are always safe",
+          "They came with an installed package and run everywhere, so they're the baseline",
+          "They run at night, outside working hours",
+          "Velociraptor marks them as known good"
+        ],
+        "answer": 1,
+        "explanation": "Stacking (least-frequency analysis): what runs everywhere is usually the build; what runs on one host is the lead."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which scheduled-execution technique can this hunt say nothing about?",
+        "options": [
+          "Cron files in /etc/cron.d",
+          "Scripts in /etc/cron.daily",
+          "systemd timers",
+          "The root user's crontab"
+        ],
+        "answer": 2,
+        "explanation": "Linux.Sys.Crontab reads cron files and the cron.* script folders, not systemd timers (T1053.006)."
+      }
     ]
   }
 }
