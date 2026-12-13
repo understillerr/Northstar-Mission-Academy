@@ -1,6 +1,6 @@
 # Lesson 17.3: Filesystem artifacts and timelines
 
-Module 17: Digital forensics · about 85 minutes · status: published · facts checked 2026-11-05
+Module 17: Digital forensics · about 115 minutes · status: reviewed · facts checked 2026-12-13
 
 ## Why this matters
 
@@ -26,11 +26,13 @@ sudo apt install sleuthkit
 
 If you can't install software, skip it. The teaching timeline tool in the first worked example covers the same times, and the lesson prints The Sleuth Kit's output for you to read.
 
+- For Try it Part 6, Autopsy, a free, open-source forensic suite for Windows from Sleuth Kit Labs (Apache 2.0 license). Install it as the PC & lab setup page "Autopsy" shows; the installer is about 1.3 GB and needs no account. Part 6 ran with Autopsy 4.23.1 on Windows 11, with the image copied from WSL2, in December 2026. Without it, do Part 6 from the outputs in Check your answers.
+
 ## What you'll be able to do
 
 - Read a file's MACB timestamps from a disk image and spot the patterns timestomping leaves.
 - Build a filesystem timeline from an image and turn its entries into careful observations.
-- Explain what deleting a file really removes, and recover data from unallocated space by carving.
+- Explain what deleting a file really removes, and recover data from unallocated space by carving, with a script and with Autopsy.
 - Say when recovery is impossible: overwritten blocks, TRIM on solid-state drives, and wiped metadata.
 
 ## Filesystem metadata and timestamps
@@ -493,7 +495,7 @@ What can jlee now say, and with what confidence?
 
 ## Try it
 
-This exercise takes about 35 minutes. Work in `~/m17lab/fs`, after both worked examples. Parts 3 to 5 need `work.img`, `files02.sha256`, `fstimeline.py` and `carve.py` from the worked examples; if any is missing, rerun the worked examples' **Linux** blocks in order (they rebuild the same image every time). No part needs The Sleuth Kit or `sudo`.
+This exercise takes about 65 minutes, in six parts: 35 for Parts 1 to 5 and 30 for Part 6, plus Autopsy's install. Work in `~/m17lab/fs`, after both worked examples. Parts 3 to 5 need `work.img`, `files02.sha256`, `fstimeline.py` and `carve.py` from the worked examples; if any is missing, rerun the worked examples' **Linux** blocks in order (they rebuild the same image every time). No part needs The Sleuth Kit or `sudo`; Part 6 needs Autopsy on Windows.
 
 **Part 1: Read a raw timestamp by hand**
 
@@ -642,6 +644,66 @@ Expected: `files02-exports.img: OK`, then the same `bc348ced...` digest the carv
 
 If it differs: if `sha256sum -c` reports `FAILED`, stop and don't write the finding: the image has changed since it was hashed. In a real case you'd record the mismatch in your notes and go back to the acquired image; here, rerun the worked examples' blocks to rebuild it. If the carved file is missing, rerun the second worked example's block.
 
+**Part 6: Check your findings in Autopsy**
+
+Purpose: get the same findings from a forensic suite, the way you would on a real case, and see where a tool's view agrees with what you worked out by hand and where it says less. Autopsy is a free, open-source Windows program from Sleuth Kit Labs: a graphical interface to The Sleuth Kit and other open-source forensic tools, with cases, a file tree, a timeline and analysis modules.
+
+Do: first install Autopsy as the PC & lab setup page "Autopsy" shows. Then:
+
+1. Copy the working image to a lab folder on the Windows drive and check the copy. Autopsy doesn't copy a disk image into the case, it only points at it, so the image must stay where you put it. Change `<you>` to your Windows user name, the folder under `C:\Users`:
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m17lab/fs
+# Confirm the evidence image still matches its acquisition hash
+sha256sum -c files02.sha256
+# Put the Windows folder for this part in W (wslpath turns the Windows path into one WSL can use; change <you>)
+W="$(wslpath 'C:\Users\<you>\northstar-lab\m17-autopsy')"
+# Make the folder (-p: no error if it already exists)
+mkdir -p "$W"
+# Copy the working image there, under a name that says what it is
+cp work.img "$W/files02-work.img"
+# Hash the copy: it must match the acquisition hash above
+sha256sum "$W/files02-work.img"
+```
+
+```text
+files02-exports.img: OK
+bc5416c61e61ab536171dfb487ace85b7db861807e92c3d747161c4dcc5bd579  /mnt/c/Users/<you>/northstar-lab/m17-autopsy/files02-work.img
+```
+
+2. Start Autopsy from the Start menu. In **Welcome**, click **New Case**. On **Case Information**, set **Case Name** to `files02-exports` and **Base Directory** to `C:\Users\<you>\northstar-lab\m17-autopsy\cases`, leave **Case Type** on **Single-User**, and click **Next**. If Autopsy asks to create the folder, click **Yes**. On **Optional Information**, set **Case Number** to `M17-files02` and **Examiner Name** to `lab examiner`, then click **Finish**.
+3. The **Add Data Source** wizard opens. On **Select Host**, choose **Specify new host name**, type `files02` and click **Next**. Leave **Disk Image or VM File** selected and click **Next**.
+4. On **Select Data Source**, set **Path** to `C:\Users\<you>\northstar-lab\m17-autopsy\files02-work.img`. Autopsy fills in your PC's own zone for **Time zone**: set it to **(GMT+0:00) UTC**, the zone the case notes use. Autopsy's guide says this setting matters most for FAT file systems, which store times without a zone; ext4 stores UTC, so here it mainly records your choice in the case. Under **Hash Values (optional)**, paste the acquisition hash, `bc5416c61e61ab536171dfb487ace85b7db861807e92c3d747161c4dcc5bd579`, into **SHA-256**. Click **Next**.
+5. On **Configure Ingest**, leave **Run ingest modules on** at **All Files, Directories, and Unallocated Space**. Click **Deselect All**, then tick only **File Type Identification**, **Embedded File Extractor**, **PhotoRec Carver** and **Data Source Integrity**, and click **Next**. When the wizard says the data source has been added, click **Finish**. The four modules then run in the background, with a progress bar at the bottom right until they're done.
+6. Show times in UTC too: click the gear icon above the tree, choose **Use another time zone** under **When displaying times**, and pick **(GMT+0:00) Etc/GMT**. Without it, Autopsy shows every time in your PC's zone.
+7. Open the ingest inbox, the messages icon at the top right beside **Keyword Lists**, and double-click **Integrity of files02-work.img verified**. Note the result and the two hashes it lists.
+8. In the tree, open **Data Sources**, **files02**, **files02-work.img**, then click **exports**. Click `stage-0311.tar` in the list and read the **File Metadata** tab below it. Then click **tools** and read `cleanup.sh`'s four times in the list.
+9. Open **File Views**, **Deleted Files** and click **All**. Then open `$CarvedFiles` under **files02-work.img**, then `1`, and double-click the carved `.tar` file to see what Autopsy found inside it.
+10. Right-click `arctic-seq-20261103.csv` and choose **Extract File(s)**. Keep the folder Autopsy offers, the case's `Export` folder, and click **Save**. Then hash the extracted file in WSL2:
+
+**Linux**
+
+```bash
+# Put the case's Export folder in E (change <you>)
+E="$(wslpath 'C:\Users\<you>\northstar-lab\m17-autopsy\cases\files02-exports\Export')"
+# Hash the file Autopsy extracted; compare it with Part 5's digest
+sha256sum "$E/arctic-seq-20261103.csv"
+```
+
+```text
+bc348ced51cf76b4ed104c08898ca22987e2ca5f5299e4132377c2cfd0af7cc2  /mnt/c/Users/<you>/northstar-lab/m17-autopsy/cases/files02-exports/Export/arctic-seq-20261103.csv
+```
+
+11. Tag the two findings: right-click `arctic-seq-20261103.csv`, choose **Add File Tag**, **Notable Item (Notable)**, and do the same for `stage-0311.tar` under **Deleted Files**, **All**. Then choose **Tools**, **Generate Report**, keep **HTML Report**, click **Next** twice, choose **All Tagged Results** and click **Finish**. When it shows **Complete**, click **Close**. The report is in the case's `Reports` folder: open its `report.html` in your browser, then **Tagged Files (2)** and **Case Summary**.
+12. Close the case with **Case**, **Close Case**, then close Autopsy.
+
+Expected: step 7 shows `Result: verified` and `SHA-256 hash verified`, with the calculated and stored hashes both `bc5416c6...bd579`. In step 8, `stage-0311.tar` has a red X, **Size** `0`, both allocations **Unallocated**, **Modified**, **Accessed** and **Created** `2026-11-03 11:46:05 GMT`, and **Changed** `2026-11-03 11:53:02 GMT`. `cleanup.sh` shows **Modified** `2025-03-14 10:02:41 GMT` but **Created** `2026-11-03 11:51:40 GMT`. In step 9, **Deleted Files**, **All** lists two items, and `$CarvedFiles` holds one carved `.tar` of 11,460,608 bytes with no times, whose only member is `arctic-seq-20261103.csv`, 207 bytes. Step 10 prints Part 5's digest. In the report, **Case Summary** lists the image's **Timezone** as UTC, but the tagged files' times are in your PC's own zone, whatever step 6 says: convert them before you copy one into your notes. Write down which of your earlier findings Autopsy confirmed, what it showed that your scripts didn't, and what it showed less precisely.
+
+If it differs: the integrity message only appears once ingest finishes. A failed check shows a yellow message and adds a **Verification Failed** result under **Analysis Results**: check that you pasted the whole 64-character hash into **SHA-256** and that step 1's copy matched, and don't write findings from that case, just as in Part 5. If the times in the tree are hours off, step 6's display zone is still your PC's own: set it again. If `$CarvedFiles` is missing, **PhotoRec Carver** wasn't ticked: choose **Tools**, **Run Ingest Modules**, and run just that module on the image. If the carved `.tar` has no member, **Embedded File Extractor** wasn't ticked: run it the same way. If `wslpath` reports an error, the path has a typo or `<you>` wasn't changed.
+
 ## Summary
 
 - Filesystems record MACB timestamps: modified, accessed, changed and born. On ext4 they're precise to the nanosecond, and ext4 also keeps a deletion time.
@@ -677,6 +739,8 @@ If it differs: if `sha256sum -c` reports `FAILED`, stop and don't write the find
 4. The run prints the five entries from 11:51:40.218 to 11:53:02.611. A good pair: "Observation: at 2026-11-03 11:53:02.611 UTC the `exports` folder on files02 changed, 21 ms after `tools/cleanup.sh` was read (11:53:02.590)." "Inference (moderate confidence): `cleanup.sh` ran at about 11:53:02 UTC and deleted a file from `exports`, most likely `stage-0311.tar`."
 5. **First, the hash check: only an image that still verifies supports a finding.** A good finding: "Observation: block 1297 of the working copy of files02's export volume, marked unallocated, holds a tar header whose only member, `arctic-seq-20261103.csv` (207 bytes), has the same SHA-256 digest as the live export. Inference (moderate to high confidence): this is the deleted `stage-0311.tar`, based on the deleted entry's timing, the name pattern in `cleanup.sh` and the absence of other tar data." Not shown: who created the archive, or whether it left files02. Reasonable requests: files02's authentication and audit logs for about 11:40 to 11:55 UTC on November 3, held by the server's administrators, which could show which account was logged in and what ran; and network records for files02 from 11:46 UTC on, held by the network team, which could show whether data left the server then.
 
+6. The course's run (Autopsy 4.23.1, December 13, 2026) agreed with every earlier finding. The integrity check printed `Result: verified` with both hashes `bc5416c61e61ab536171dfb487ace85b7db861807e92c3d747161c4dcc5bd579`. `stage-0311.tar` showed as deleted with size 0, both allocations unallocated, created at 11:46:05 and changed at 11:53:02 GMT: the same birth and deletion times `debugfs` gave. `cleanup.sh` showed a 2025 modified time on a file created on November 3, 2026, the timestomping pattern from the first worked example. PhotoRec carved one `.tar` of 11,460,608 bytes, the size of all the image's unallocated space put together, and Embedded File Extractor found `arctic-seq-20261103.csv` inside it: 207 bytes, modified `2026-11-03 09:19:02 GMT`, the same as the live export's modified time, with Part 5's digest `bc348ced...7cc2`. **What Autopsy added: the deleted entry, the carving and the member list in one place, with tags and a report, and no scripts to write.** What it showed less precisely: its times stop at the second, so the nanosecond match between `cleanup.sh` and `readme.txt` is invisible there; the carved file has no name, times or link to `stage-0311.tar`, so that link stays your inference, exactly as in Part 5; and the HTML report printed the tagged times in the PC's own zone while its summary said UTC. Check a suite's output the way you'd check a script's.
+
 ## Sources and further reading
 
 Sources and facts checked as of November 5, 2026.
@@ -693,6 +757,7 @@ Sources and facts checked as of November 5, 2026.
 - Linux kernel documentation, [Multigrain Timestamps](https://docs.kernel.org/filesystems/multigrain-ts.html): the kernel has historically stamped inodes with a coarse clock updated every jiffy.
 - GNU tar manual, [Basic Tar Format](https://www.gnu.org/software/tar/manual/html_node/Standard.html): the ustar header layout, the `ustar` and `00` magic and version, GNU's older `ustar` plus two spaces magic, and the checksum rule.
 - The Sleuth Kit, [mactime](https://www.sleuthkit.org/sleuthkit/man/mactime.html): building a timeline from a body file made by `fls -m`. Run here with sleuthkit 4.12.1 from Ubuntu 24.04 (November 8, 2026).
+- Sleuth Kit Labs, [Autopsy download](https://www.autopsy.com/download/) and [Autopsy 4.23.1 release](https://github.com/sleuthkit/autopsy/releases/tag/autopsy-4.23.1) (May 7, 2026; `autopsy-4.23.1-64bit.msi`, SHA-256 `f0f368e10cf615a805c85248356673a00c88a5e19c3b632859a1c98569ae03b6`), and the Autopsy user guide source at that release (`docs/doxygen-user`: data sources, ingest, PhotoRec carver, data source integrity, reporting and view options; the published guide is at [sleuthkit.org](https://sleuthkit.org/autopsy/docs/user-docs/4.23.0/)), read December 13, 2026: Autopsy is a graphical interface to The Sleuth Kit and other open-source tools under the Apache 2.0 license; a case points at its disk image and doesn't copy it; optional image hashes are checked by the Data Source Integrity module; PhotoRec results appear under `$CarvedFiles`. Try it Part 6 ran on December 13, 2026 with Autopsy 4.23.1 on Windows 11.
 
 ---
 

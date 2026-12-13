@@ -1622,11 +1622,11 @@
    "where": "host",
    "url": "https://www.autopsy.com/download/",
    "setup": "https://www.autopsy.com/download/",
-   "limits": "Free local software; follow the official license.",
+   "limits": "Free and open source (Apache 2.0), no account. A Windows installer of about 1.3 GB; the guide recommends 16 GB of RAM. Use only the course's lab images, never your own disk.",
    "doc": "Reference_Library/Lab_Setup/26_autopsy.html",
-   "first": "",
-   "match": "",
-   "use": "Optional: no lesson requires it."
+   "first": "filesystem-artifacts",
+   "match": "Autopsy 4\\.23\\.1",
+   "use": "Lesson 17.3 Try it Part 6 opens the files02 lab image in Autopsy, verifies its hash, finds the deleted archive and the timestomped script, carves the archive's contents back with PhotoRec and writes a tagged HTML report, then compares each finding with the scripts' results."
   },
   {
    "id": "volatility",

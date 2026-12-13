@@ -280,6 +280,42 @@
         "expected": "Observation: block 1297 of the working copy of files02's export volume, marked unallocated, holds a tar header whose only member, arctic-seq-20261103.csv (207 bytes), has the same SHA-256 digest as the live export. Inference (moderate to high confidence): this is the deleted stage-0311.tar, based on the deleted entry's timing, the name pattern in cleanup.sh and the absence of other tar data. Not shown: who created the archive, or whether it left files02. Requests: files02's authentication and audit logs for about 11:40 to 11:55 UTC on November 3, from the server's administrators, to show which account was logged in and what ran; network records for files02 from 11:46 UTC on, from the network team, to show whether data left the server.",
         "explanation": "Check: observation and inference separate, a confidence level, a stated gap, and for each request who holds it and what it could show."
       }
+    ],
+    "Part 6: Check your findings in Autopsy": [
+      {
+        "type": "choice",
+        "prompt": "Autopsy's carved .tar has no name and no times. What does that mean for your finding?",
+        "options": [
+          "Autopsy failed to carve the archive correctly",
+          "The link between the carved data and stage-0311.tar is still your inference",
+          "The carved file can't be trusted, so drop it from the report",
+          "Autopsy proves the carved data is stage-0311.tar"
+        ],
+        "answer": 1,
+        "explanation": "Carving recovers content, not names or times, in Autopsy just as in carve.py. Say what was carved and its hash, and state the link to the deleted archive separately with a confidence level."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which earlier finding can't you see in Autopsy's file list?",
+        "options": [
+          "That stage-0311.tar was deleted",
+          "That cleanup.sh was modified before it was created",
+          "That cleanup.sh's nanoseconds match readme.txt's exactly",
+          "The SHA-256 of the carved CSV"
+        ],
+        "answer": 2,
+        "explanation": "Autopsy shows times to the second, so the copied nanosecond fraction that betrays touch -r needs debugfs or fstimeline.py."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which Autopsy ingest module checked the image against the SHA-256 you entered?",
+        "accepted": [
+          "data source integrity",
+          "the data source integrity module",
+          "data source integrity module"
+        ],
+        "explanation": "It printed Result: verified with the calculated and stored hashes."
+      }
     ]
   }
 }
