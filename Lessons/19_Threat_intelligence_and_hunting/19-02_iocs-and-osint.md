@@ -1,6 +1,6 @@
 # Lesson 19.2: Indicators and OSINT
 
-Module 19: Threat intelligence and hunting · about 125 minutes · status: reviewed · facts checked 2026-11-06
+Module 19: Threat intelligence and hunting · about 160 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -13,6 +13,7 @@ Think about what that does to a list of bad IP addresses. Each address belonged 
 - Work through [Intelligence that drives decisions](19-01_threat-intelligence.md) (Lesson 19.1) first. This lesson continues with report RSX-2026-114 and its technical items.
 - Recall lookalike domains from [Social engineering and phishing](../12_Threats_attacks_and_threat_modeling/12-01_phishing.md) (Lesson 12.1), enrichment from [Automation and SOAR](../14_Logging_SIEM_and_security_operations/14-06_soar.md) (Lesson 14.6), and MITRE ATT&CK from [Attack frameworks: kill chain and ATT&CK](../12_Threats_attacks_and_threat_modeling/12-07_attack-frameworks.md) (Lesson 12.7).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. Two download blocks need the network: the RDAP and TLP block, and the ATT&CK and TAXII block. The reputation lookups at the end of the second section need the network too, and two free API keys; that section says how to get them. The STIX blocks need the `stix2` and `stix2-patterns` libraries, which Ubuntu doesn't package, so install them once in their own virtual environment, as shown below the list. The blocks that use them run `~/stix2-venv/bin/python3`, the virtual environment's own Python, which is the one that sees those libraries. Tested on Kali 2026.2 with Python 3.13.12 and the Kali packages `python3-stix2` 3.0.1 and `python3-stix2-patterns` 2.0.0, and re-run on Ubuntu 24.04 under WSL2 with Python 3.12.3, stix2 3.0.2 and stix2-patterns 2.1.2: the same output, apart from the hashes of the live downloads. The passive DNS block was added on December 10, 2026 and run on Ubuntu 24.04 under WSL2 (Python 3.12.3) only.
+- For Try it Part 6 only: an internet connection once, about 8 GB of free disk space, about 3 GB of free memory, and Podman, which [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5) Part 7 installs. Part 6 runs a MISP server and has one more sudo step of its own. Its outputs were captured on December 13, 2026 in WSL2 Ubuntu 24.04.5 with Podman 4.9.3, podman-compose 1.6.0 and MISP 3.0.0. If you can't install software, do Part 6 from the outputs shown and in Check your answers.
 
 This command changes the system, so run it only in WSL2 or the lab guest. It asks for your sudo password and needs internet.
 
@@ -36,7 +37,7 @@ The indicators, passive DNS counts and records, sharing plan and lifetime policy
 - Decide whether to block, alert on or retire an indicator, given its age and whether its infrastructure is shared.
 - Look up registration data with RDAP, read what reputation and scan services say about an address or a site, and check a sharing plan against TLP labels.
 - Pivot through passive DNS from an address to the names that used it, and from a name to its earlier addresses.
-- Build and validate a STIX 2.1 bundle, and read collections from a real TAXII 2.1 server.
+- Build and validate a STIX 2.1 bundle, read collections from a real TAXII 2.1 server, and share indicators through a MISP server with their TLP tag and detection flags.
 - Place indicators and behaviors on the Pyramid of Pain and explain which ones cost an attacker the most.
 
 ## IOCs, age and shared infrastructure
@@ -663,7 +664,7 @@ The report has nothing at the Tools level. That's a gap in the report, not evide
 
 ## Try it
 
-This exercise takes about 30 minutes. Stand in the folder each part names. The parts reuse files from the worked examples: `indicators.json`, `passive-dns.json` and `iocage.py` in `~/m19lab/iocs`; `tlp.json`, `share.py` and `rdap-log.txt` in `~/m19lab/iocs/osint`; and the virtual environment from "Before you start". If a file is missing, rerun that worked example's blocks in order. No part needs sudo or the network.
+This exercise takes about 30 minutes. Stand in the folder each part names. The parts reuse files from the worked examples: `indicators.json`, `passive-dns.json` and `iocage.py` in `~/m19lab/iocs`; `tlp.json`, `share.py` and `rdap-log.txt` in `~/m19lab/iocs/osint`; and the virtual environment from "Before you start". If a file is missing, rerun that worked example's blocks in order. Parts 1 to 5 need no sudo or network. Part 6 runs a MISP server in Podman, needs the internet once and takes about 35 minutes more.
 
 **Part 1: Let the lifetimes run out**
 
@@ -784,6 +785,240 @@ Expected: a note that sends only Northstar's own detections, names the AMBER rul
 
 If it differs: if your note quotes or paraphrases any RSX item, take it out; that's the share the check stopped. If it has no date or no named request to RSX, add them, because a decision with no follow-up gets forgotten.
 
+**Part 6: Share the indicators through a MISP server**
+
+Purpose: everything so far kept indicators in your own files. Sharing communities such as RSX run a platform instead: **MISP**, the open-source threat intelligence sharing platform, which collects, stores and shares indicators, and feeds them to detection tools such as network IDS sensors and SIEMs. Here you run a real MISP 3.0.0 server on your own machine and put Northstar's six indicators into it, so you can see four things the earlier parts did by hand: an **event** that holds the indicators with its TLP tag, MISP noticing on its own that two values also appear in an older report, the difference between a draft and a published event, and the **warning lists** that keep values like documentation addresses out of a blocklist.
+
+Do: this part needs the internet once, about 8 GB of free disk space (4.8 GB of container images and 2.5 GB of database), about 3 GB of free memory while it runs, and Podman, which [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5) Part 7 installs. Everything runs as your ordinary user and listens only on `127.0.0.1`. You use MISP's official container setup, the `misp-docker` project, at the commit tested here, and start its seven services (the MISP core, its modules, the web server, a MariaDB database, a Valkey cache, a mail relay, and a one-time setup step) with `podman-compose`, a free tool that reads the project's compose file and runs it with Podman. Then `share19.py`, a short Python script, talks to MISP's REST API with an API key, the way a sharing partner's tools would.
+
+MISP's containers find each other by name on their own Podman network. Ubuntu's Podman 4.9.3 used here has the `cni` network backend, which needs a small plugin for that, so the first block installs it. This command changes the system, so run it only in WSL2 or the lab guest. It asks for your sudo password and needs internet.
+
+**Linux**
+
+```bash
+# Show Podman's network backend (this lab was run with cni)
+podman info --format '{{.Host.NetworkBackend}}'
+# Install the plugin that lets containers on one Podman network find each other by name (the one sudo step)
+sudo apt-get install -y golang-github-containernetworking-plugin-dnsname
+```
+```text
+cni
+```
+
+The block shows `podman info`'s answer; apt's own messages aren't shown.
+
+The second block downloads and starts MISP. The first start takes several minutes while MISP builds its database and loads its taxonomies and warning lists; on the author's PC, with the images already downloaded, the block took just over four minutes. `openssl rand -hex 20` makes a random 40-character API key, which the template file's `ADMIN_KEY` setting gives to the admin user. Treat it like a password: anyone with it can use the API as admin. The port settings publish the web server on `127.0.0.1` only, on ports above 1024, because WSL2 Ubuntu lets an ordinary user's containers publish only ports from 1024 up (`cat /proc/sys/net/ipv4/ip_unprivileged_port_start` prints `1024`). One line is a lab fix: the compose file mounts two temporary folders with `uid=` and `gid=` options that Podman 4.9.3 refuses (`unknown mount option "uid=101"`), so `sed` writes a copy, `lab-compose.yml`, that uses Podman's `U` option instead, which gives the folders to the container's user. Every later `podman-compose` command names that copy with `-f`.
+
+**Linux**
+
+```bash
+# Make a virtual environment for podman-compose, which reads MISP's compose file and starts its containers with Podman
+python3 -m venv ~/misp-venv
+# Install the version this lesson was tested with
+~/misp-venv/bin/pip install -q podman-compose==1.6.0
+# Make the lab folder, get MISP's official container setup and move into it
+mkdir -p ~/misplab && cd ~/misplab && git clone -q https://github.com/MISP/misp-docker.git && cd misp-docker
+# Use the commit this lesson was tested with (December 10, 2026)
+git checkout -q 79320dd70f6e3e3de5c3ebd80d5211a4caef622d
+# Start from the project's template settings
+cp template.env .env
+# Make a random 40-character API key for the admin user, readable only by you
+openssl rand -hex 20 > ~/misplab/admin.key && chmod 600 ~/misplab/admin.key
+# Set the address MISP is reached at and the admin's API key (sed -i edits the file in place)
+sed -i "s|^BASE_URL=.*|BASE_URL=http://localhost:8088|; s|^ADMIN_KEY=.*|ADMIN_KEY=$(cat ~/misplab/admin.key)|" .env
+# Publish the web ports on 127.0.0.1 only, above 1024, and pin the image versions
+cat >> .env <<'ENV'
+NGINX_HTTP_PORT=127.0.0.1:8088
+NGINX_HTTPS_PORT=127.0.0.1:8443
+CORE_RUNNING_TAG=v3.0.0
+MODULES_RUNNING_TAG=v3.1.7
+ENV
+# Copy the compose file for Podman 4.9, which refuses uid= and gid= on tmpfs mounts; U hands them to the container's user
+sed 's/,uid=101,gid=101/,U/' docker-compose.yml > lab-compose.yml
+# Download the images (about 4.8 GB the first time); the details go to pull.log
+~/misp-venv/bin/podman-compose -f lab-compose.yml pull > ~/misplab/pull.log 2>&1
+# Start the seven services in the background; it returns when MISP's core is healthy, a few minutes the first time
+~/misp-venv/bin/podman-compose -f lab-compose.yml up -d > ~/misplab/up.log 2>&1
+# Wait until MISP's API answers (at most 5 minutes more)
+for i in $(seq 30); do curl -sf -o /dev/null -H "Authorization: $(cat ~/misplab/admin.key)" -H 'Accept: application/json' http://127.0.0.1:8088/servers/getVersion && break; sleep 10; done
+# Ask MISP for its version with the API key and print it
+curl -s -H "Authorization: $(cat ~/misplab/admin.key)" -H 'Accept: application/json' http://127.0.0.1:8088/servers/getVersion | python3 -c "import json, sys; print('MISP', json.load(sys.stdin)['version'])"
+# List the running containers
+podman ps --format '{{.Names}}' | grep misp
+# Show that the web ports listen on 127.0.0.1 only
+ss -ltn | grep -E ':(8088|8443) ' | awk '{print $4}'
+```
+```text
+MISP 3.0.0
+misp-docker_mail_1
+misp-docker_redis_1
+misp-docker_db_1
+misp-docker_misp-modules_1
+misp-docker_misp-core_1
+misp-docker_misp-nginx_1
+127.0.0.1:8443
+127.0.0.1:8088
+```
+
+The third block writes `share19.py` and loads two events. The first stands for the older report RSX-2026-087, tagged `tlp:green`, with the two addresses it listed. The second is Northstar's incident, tagged `tlp:amber`, with all six indicators from `~/m19lab/iocs/indicators.json`, so run the first worked example first if that file is missing. Both events have distribution 0, which MISP calls "Your organization only", so nothing would leave this server even if it were connected to others. Each value becomes an **attribute** with a MISP type (`ip-dst`, `domain`, `sha256`, and `uri` for the path) and an IDS flag, `to_ids`: whether the value should go into the exports that detection tools load. The script copies `iocage.py`'s decisions into that flag: I2 (retired) and I4 (shared address) stay in MISP for searching, but with `to_ids` off.
+
+**Linux**
+
+```bash
+# Make the MISP folder and move into it
+mkdir -p ~/m19lab/misp && cd ~/m19lab/misp
+# Write share19.py: loads the indicators into MISP through its REST API and reads them back
+cat > share19.py <<'PY'
+"""Share the six indicators through a local MISP server and read them back (teaching tool, made-up data)."""
+import json, os, sys, urllib.request
+URL = 'http://127.0.0.1:8088'                                  # the lab server, on this machine only
+KEY = open(os.path.expanduser('~/misplab/admin.key')).read().strip()
+MISP_TYPE = {'ipv4': 'ip-dst', 'domain': 'domain', 'sha256': 'sha256', 'path': 'uri'}
+TO_IDS = {'I1': True, 'I2': False, 'I3': True, 'I4': False, 'I5': True, 'I6': True}   # from iocage.py
+NOTE = {'I2': 'retired from blocking, 42 days', 'I4': 'shared address, alert only'}
+INCIDENT = 'Northstar portal incident (made up)'
+
+def call(path, body=None, fmt='application/json'):
+    """POST body as JSON (GET if there is none) with the API key; return parsed JSON or text."""
+    req = urllib.request.Request(URL + path, data=None if body is None else json.dumps(body).encode(),
+                                 headers={'Authorization': KEY, 'Accept': fmt, 'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req) as r:
+        text = r.read().decode()
+    return json.loads(text) if fmt == 'application/json' else text
+
+def event_id(info):
+    """The id MISP gave the event with this title."""
+    return [e['id'] for e in call('/events/index') if e['info'] == info][0]
+
+def feed(**extra):
+    """The plain-text export a firewall or SIEM would pull: values flagged for detection (to_ids)."""
+    return sorted(call('/attributes/restSearch', dict(returnFormat='text', to_ids=1, tags=['tlp:amber'], **extra),
+                       fmt='text/plain').split())
+
+step = sys.argv[1] if len(sys.argv) > 1 else ''
+if step == 'load':
+    old = call('/events/add', {'info': 'RSX-2026-087 (made up)', 'date': '2026-09-28', 'distribution': 0,
+                               'threat_level_id': 2, 'analysis': 2, 'Tag': [{'name': 'tlp:green'}]})['Event']
+    for v in ('203.0.113.84', '198.51.100.20'):
+        call('/attributes/add/%s' % old['id'], {'type': 'ip-dst', 'value': v, 'to_ids': True})
+    ev = call('/events/add', {'info': INCIDENT, 'date': '2026-11-09', 'distribution': 0,
+                              'threat_level_id': 1, 'analysis': 1, 'Tag': [{'name': 'tlp:amber'}]})['Event']
+    for i in json.load(open(os.path.expanduser('~/m19lab/iocs/indicators.json'))):
+        call('/attributes/add/%s' % ev['id'], {'type': MISP_TYPE[i['type']], 'value': i['value'],
+             'to_ids': TO_IDS[i['id']], 'comment': ('%s %s' % (i['id'], NOTE.get(i['id'], ''))).strip()})
+    print('loaded 2 events')
+elif step == 'show':
+    e = call('/events/view/%s' % event_id(INCIDENT))['Event']
+    print('%s | %s | published %s | distribution %s' % (e['info'], ','.join(t['name'] for t in e['Tag']),
+                                                      e['published'], e['distribution']))
+    for a in e['Attribute']:
+        value = a['value'] if len(a['value']) <= 38 else a['value'][:16] + '...'
+        print('  %-7s %-38s to_ids=%-5s %s' % (a['type'], value, a['to_ids'], a['comment']))
+    for r in e['RelatedEvent']:
+        print('correlates with: %s (%s)' % (r['Event']['info'], r['Event']['date']))
+    for v in ('203.0.113.84', '198.51.100.20'):
+        hits = call('/attributes/restSearch', {'value': v})['response']['Attribute']
+        print('%s is in: %s' % (v, '; '.join(sorted(h['Event']['info'] for h in hits))))
+elif step == 'feed':
+    print('feed before publishing:', feed())
+    print('feed counting drafts too:', feed(published=[0, 1]))
+elif step == 'publish':
+    print(call('/events/publish/%s' % event_id(INCIDENT), {})['message'])
+    print('feed after publishing:', feed())
+elif step == 'stix':
+    b = call('/events/restSearch', {'returnFormat': 'stix2', 'eventid': event_id(INCIDENT)})
+    kinds = {}
+    for o in b['objects']:
+        kinds[o['type']] = kinds.get(o['type'], 0) + 1
+    print(b['type'], ', '.join('%s %d' % k for k in sorted(kinds.items())))
+    for o in b['objects']:
+        if o['type'] == 'indicator':
+            print('  ' + o['pattern'])
+elif step == 'warn':
+    for name in ('List of RFC 5735 CIDR blocks', 'List of RFC 6761 Special-Use Domain Names'):
+        print(call('/warninglists/toggleEnable', {'name': name, 'enabled': True})['success'])   # MISP's message
+    values = [i['value'] for i in json.load(open(os.path.expanduser('~/m19lab/iocs/indicators.json')))]
+    hits = call('/warninglists/checkValue', values)
+    for v in values:
+        names = [w['name'] for w in hits.get(v, [])]          # the lists this value is on
+        print('%-38s %s' % (v[:38], '; '.join(names) or 'no warning list'))
+    print('feed with warning lists enforced:', feed(enforceWarninglist=True))
+else:
+    sys.exit('usage: share19.py load | show | feed | publish | stix | warn')
+PY
+# Load two events: the older RSX report and Northstar's six indicators
+python3 share19.py load
+# Show the incident event as MISP stored it, and what MISP correlated it with
+python3 share19.py show
+```
+```text
+loaded 2 events
+Northstar portal incident (made up) | tlp:amber | published False | distribution 0
+  ip-dst  203.0.113.77                           to_ids=True  I1
+  ip-dst  203.0.113.84                           to_ids=False I2 retired from blocking, 42 days
+  domain  portal.lab.test.account-verify.example to_ids=True  I3
+  ip-dst  198.51.100.20                          to_ids=False I4 shared address, alert only
+  sha256  753815418e0ae8a1...                    to_ids=True  I5
+  uri     /portal/img/thumb.aspx                 to_ids=True  I6
+correlates with: RSX-2026-087 (made up) (2026-09-28)
+203.0.113.84 is in: Northstar portal incident (made up); RSX-2026-087 (made up)
+198.51.100.20 is in: Northstar portal incident (made up); RSX-2026-087 (made up)
+```
+
+How `share19.py` works: `call()` sends each request to `http://127.0.0.1:8088` with the key in the `Authorization` header, as JSON (a POST when there's a body, a GET when there isn't), and reads the answer as JSON, or as plain text for the text export. `load` uses `/events/add` and `/attributes/add/<event id>`; `show` reads the event back with `/events/view/<id>`, whose `RelatedEvent` list is MISP's **correlation**: other events that share a value with this one. Nobody told MISP that I2 and I4 also came from RSX-2026-087; it matched the values when they were added. `feed()` asks `/attributes/restSearch` for the text export, one value per line, of attributes with `to_ids` on in events tagged `tlp:amber`, the kind of list a firewall or SIEM pulls on a schedule.
+
+The fourth block asks for that feed before and after publishing, then exports the event as STIX 2.1, the format from the worked example above.
+
+**Linux**
+
+```bash
+# Work in the MISP folder
+cd ~/m19lab/misp
+# Ask for the detection feed while the event is still a draft, and again counting drafts
+python3 share19.py feed
+# Publish the incident event, then ask for the feed again
+python3 share19.py publish
+# Export the published event as a STIX 2.1 bundle and count its objects by type
+python3 share19.py stix
+```
+```text
+feed before publishing: []
+feed counting drafts too: ['/portal/img/thumb.aspx', '203.0.113.77', '753815418e0ae8a1757235581eec20d67f33a034a568da22eead47ebc7169086', 'portal.lab.test.account-verify.example']
+Job queued
+feed after publishing: ['/portal/img/thumb.aspx', '203.0.113.77', '753815418e0ae8a1757235581eec20d67f33a034a568da22eead47ebc7169086', 'portal.lab.test.account-verify.example']
+bundle domain-name 1, file 1, identity 1, indicator 4, ipv4-addr 3, marking-definition 1, network-traffic 3, observed-data 6, relationship 4, report 1, url 1
+  [network-traffic:dst_ref.type = 'ipv4-addr' AND network-traffic:dst_ref.value = '203.0.113.77']
+  [domain-name:value = 'portal.lab.test.account-verify.example']
+  [file:hashes.'SHA-256' = '753815418e0ae8a1757235581eec20d67f33a034a568da22eead47ebc7169086']
+  [url:value = '/portal/img/thumb.aspx']
+```
+
+The fifth block turns on two of MISP's warning lists. A warning list is a list of values that are known not to be attacker infrastructure, or not real at all, such as public DNS resolvers, cloud ranges and reserved addresses. MISP 3.0.0 listed 232 of them in this run, and none was turned on. "List of RFC 5735 CIDR blocks" holds special-use IPv4 ranges, which include the three documentation ranges from RFC 5737, and "List of RFC 6761 Special-Use Domain Names" holds names such as `.example`. `/warninglists/checkValue` says which list each value is on, and `enforceWarninglist` drops listed values from an export.
+
+**Linux**
+
+```bash
+# Work in the MISP folder
+cd ~/m19lab/misp
+# Turn on two of MISP's warning lists, check the six values against them, and ask for the feed with them enforced
+python3 share19.py warn
+```
+```text
+1 warninglist(s) enabled
+1 warninglist(s) enabled
+203.0.113.77                           List of RFC 5735 CIDR blocks
+203.0.113.84                           List of RFC 5735 CIDR blocks
+portal.lab.test.account-verify.example List of RFC 6761 Special-Use Domain Names
+198.51.100.20                          List of RFC 5735 CIDR blocks
+753815418e0ae8a1757235581eec20d67f33a0 no warning list
+/portal/img/thumb.aspx                 no warning list
+feed with warning lists enforced: ['/portal/img/thumb.aspx', '753815418e0ae8a1757235581eec20d67f33a034a568da22eead47ebc7169086']
+```
+
+Expected: MISP 3.0.0 answering on `127.0.0.1:8088` and `127.0.0.1:8443` only; the incident event with its six attributes, I2 and I4 with `to_ids=False`, and one correlation with RSX-2026-087 through both of their addresses; an empty feed while the event is a draft and four values once it's published (I1, I3, I5 and I6, never I2 or I4); a STIX bundle with 4 indicators but 6 observed-data objects; and, with the warning lists on, every lab address and the `.example` domain flagged, leaving only the hash and the path in the feed. To see the same event in MISP's web interface, open `http://localhost:8088` in your Windows browser and sign in with the `misp-docker` README's default account, `admin@admin.test` with the password `admin`; if MISP asks you to choose a new password, do. Leave MISP running if you'll come back to it the same day. To stop it, run `cd ~/misplab/misp-docker && ~/misp-venv/bin/podman-compose -f lab-compose.yml down`, which keeps the database; to start it again later, run the same command with `up -d` in place of `down`. To remove the lab and free the disk space, add `-v` to `down` (it deletes the database), then remove the images with `podman rmi` and the `~/misplab` folder.
+
+If it differs: `Unknown server host 'db'` in `podman logs misp-docker_misp-core_1` means the name-resolution plugin is missing: run the first block, then `down` and the second block's last five commands again. `unknown mount option "uid=101"` in `~/misplab/up.log` means a command used `docker-compose.yml` instead of `lab-compose.yml`. If the version line is missing and `curl` printed nothing, MISP isn't up yet: `podman logs --tail 5 misp-docker_misp-core_1` ends with "MISP is now live" when it is; wait and run the version line again. `address already in use` means another program has port 8088 or 8443 (`ss -ltnp | grep -E ':(8088|8443) '` names it). `HTTP Error 403` from `share19.py` means MISP refused the key: compare `cat ~/misplab/admin.key` with the `ADMIN_KEY=` line in `~/misplab/misp-docker/.env`. Running `load` twice adds two more events, and `show` then lists more correlations; the feed is the same. A `git clone` error that `misp-docker` already exists means you ran the second block before: `cd ~/misplab/misp-docker` and run only its last five commands.
+
 ## Summary
 
 - An IOC is an observable value that points to malicious activity. Give each type a lifetime, then retire it from blocking but keep it for searching older logs.
@@ -792,7 +1027,7 @@ If it differs: if your note quotes or paraphrases any RSX item, take it out; tha
 - OSINT sources such as RDAP are useful and imperfect. An empty answer isn't evidence, and records can disagree with their own primary sources.
 - Reputation services repeat what contributors reported. Read the score, who reported and how many didn't, never send them sensitive data, and let your own logs decide.
 - TLP 2.0 labels limit who may receive information. AMBER covers your organization and its clients, not vendors or peers.
-- STIX describes intelligence as typed, linked, marked objects. TAXII moves it over HTTPS through discovery, API roots and collections.
+- STIX describes intelligence as typed, linked, marked objects. TAXII moves it over HTTPS through discovery, API roots and collections. A sharing platform such as MISP stores indicators in TLP-tagged events with an IDS flag, correlates values across reports, feeds detection tools only from published events, and uses warning lists to keep known non-attacker values out.
 - The Pyramid of Pain ranks indicators by the cost to the attacker. Behavior at the top is worth the most and needs the most care.
 
 ### Key terms
@@ -829,6 +1064,8 @@ If it differs: if your note quotes or paraphrases any RSX item, take it out; tha
 4. In the captured run, the answers came from rdap.apnic.net (203.0.113.77, 404), rdap.arin.net (198.51.100.20, 200), rdap.org itself (the `.example` domain, 404) and rdap.verisign.com (example.com, 200). **None of them says anything about an attacker.** Two are documentation addresses and two are reserved domains; the 404s describe the registries, not the attacker.
 5. A model note: "TLP:AMBER (Northstar's label). To: managed SOC vendor. From: jlee, Northstar SOC. You'll receive Northstar's own alerts for I1 (203.0.113.77, block expires December 6, 2026) and I3 (the lookalike domain, block expires February 2, 2027), from Northstar's own incident. You won't receive RSX-2026-114 or its items: RSX labeled them TLP:AMBER, which covers Northstar and its clients, not providers. We've asked RSX for permission to share items R2 and R4 with you, need-to-know, for monitoring Northstar only, and we'll forward nothing unless RSX agrees in writing. jlee will follow up with RSX on November 16, 2026." **Own data out, RSX data held, a request with a date.** Because Northstar is your client, AMBER on Northstar's own note lets you share it inside your company and back with Northstar, and no further.
 
+6. The real run printed `correlates with: RSX-2026-087 (made up) (2026-09-28)`, `feed before publishing: []`, then four values once the event was published, and, with the warning lists on, `feed with warning lists enforced: ['/portal/img/thumb.aspx', '753815418e0ae8a1757235581eec20d67f33a034a568da22eead47ebc7169086']`. **MISP did three jobs the earlier parts did by hand.** It found on its own that I2 and I4 also came from RSX-2026-087, which is how an analyst learns that today's incident and an old report share infrastructure. Its feed carried only what `iocage.py` said to act on: I2 and I4 stayed in MISP for searches of older logs, with `to_ids` off, and never reached the feed or a STIX indicator (they became observed-data only, so the bundle has 6 observed-data objects and 4 indicators). And nothing left at all while the event was a draft: publishing is the step that releases an event to the tools that consume it, so a half-finished event can't leak into a blocklist. The warning lists flagged every lab address and the `.example` domain, which is right, because they're documentation values that should never be blocked; on a real server the same lists catch the common mistake of sharing a public DNS resolver or a cloud provider's range as an indicator. Two mapping details are worth knowing before you rely on an export: the path I6, stored as a MISP `uri`, became a STIX `url` object with just the path in it, and the published event became a STIX `report` (in a trial run before publishing, the same export used a `grouping` object instead).
+
 ## Sources and further reading
 
 Sources and facts checked as of November 6, 2026.
@@ -850,6 +1087,8 @@ Sources and facts checked as of November 6, 2026.
 - MITRE ATT&CK, [Versions of ATT&CK](https://attack.mitre.org/resources/versions/) (checked November 8, 2026): v20.1 is the current version, dated October 13, 2026.
 - MWR InfoSecurity with CPNI and CERT-UK, [Threat Intelligence: Collecting, Analysing, Evaluating](https://www.ismsforum.es/ficheros/descargas/threat-intelligence--collecting-analysing.pdf) (2015, mirror copy): technical intelligence's short lifetime.
 - IETF, [Passive DNS: Common Output Format](https://datatracker.ietf.org/doc/html/draft-dulaunoy-dnsop-passive-dns-cof) (draft-dulaunoy-dnsop-passive-dns-cof, an Internet-Draft, not a standard; read December 10, 2026): Florian Weimer's 2005 description, sensors recording cache-fill answers without client addresses, the fields `rrname`, `rrtype`, `rdata`, `time_first`, `time_last` and `count`, one JSON object per line, and the limits of what sensors see.
+- MISP Project, [MISP README](https://github.com/MISP/MISP/blob/v3.0.0/README.md) (tag v3.0.0, read December 13, 2026): what MISP is and that it feeds NIDS, log analysis tools and SIEMs; AGPL-3.0 license. [MISP OpenAPI specification](https://github.com/MISP/MISP/blob/v3.0.0/app/webroot/doc/openapi.yaml) (same tag): `/events/add`, `/attributes/add`, `/events/view`, `/events/publish`, `/attributes/restSearch` and `/events/restSearch` with their return formats, the `Authorization` key header, `/warninglists/toggleEnable` and `/warninglists/checkValue`, `enforceWarninglist`, and the distribution levels (0, your organization only). PyMISP, [describeTypes.json](https://github.com/MISP/PyMISP/blob/main/pymisp/data/describeTypes.json): the default category and IDS flag of the `ip-dst`, `domain`, `sha256` and `uri` types.
+- MISP Project, [misp-docker](https://github.com/MISP/misp-docker) (commit 79320dd, December 10, 2026; GPL-3.0): the README's prerequisites (Podman 4.9 or later with Podman Compose), copying `template.env` to `.env`, `pull` and `up`, the default account `admin@admin.test` with password `admin`, `ADMIN_KEY`, `BASE_URL`, the port and image tag settings, and the `docker-compose.yml` with the `misp-nginx` tmpfs options. podman-compose, [PyPI](https://pypi.org/project/podman-compose/) (version 1.6.0). Ubuntu, package `golang-github-containernetworking-plugin-dnsname` 1.3.1+ds1-2ubuntu0.24.04.3 (noble-updates, read with `apt-cache policy`). Part 6 was run on the author's PC on December 13, 2026 (WSL2 Ubuntu 24.04.5, Podman 4.9.3 with the cni backend, podman-compose 1.6.0, MISP 3.0.0, misp-modules 3.1.7): the missing name resolution, the refused `uid=` tmpfs option, the timings, the memory and disk use, the empty draft feed, the correlation, the STIX mapping and the 232 warning lists all come from that run.
 
 ---
 

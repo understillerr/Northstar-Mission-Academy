@@ -656,6 +656,20 @@
   },
   {
    "via": "apt",
+   "name": "golang-github-containernetworking-plugin-dnsname",
+   "first": "iocs-and-osint",
+   "module": "19",
+   "source": "ubuntu"
+  },
+  {
+   "via": "pip",
+   "name": "podman-compose",
+   "first": "iocs-and-osint",
+   "module": "19",
+   "source": "pypi"
+  },
+  {
+   "via": "apt",
    "name": "python3-yara",
    "first": "hunt-to-detection",
    "module": "19",
@@ -1432,7 +1446,7 @@
    "doc": "Reference_Library/Lab_Setup/11_podman.html",
    "first": "sso",
    "match": "sudo apt-get -y install podman",
-   "use": "Lesson 10.5 Part 7 installs Podman in WSL2 Ubuntu and runs the Keycloak identity provider in a container published only on 127.0.0.1. Lessons 21.3 and 21.17 run OWASP Juice Shop and OWASP WebGoat with it the same way."
+   "use": "Lesson 10.5 Part 7 installs Podman in WSL2 Ubuntu and runs the Keycloak identity provider in a container published only on 127.0.0.1. Lesson 19.2 Part 6 runs a MISP server with podman-compose. Lessons 21.3 and 21.17 run OWASP Juice Shop and OWASP WebGoat with it the same way."
   },
   {
    "id": "keycloak",
@@ -1702,13 +1716,13 @@
    "id": "misp",
    "name": "MISP",
    "where": "guest",
-   "url": "https://www.misp-project.org/download/",
-   "setup": "https://www.misp-project.org/download/",
-   "limits": "Free local software; follow the official license.",
+   "url": "https://github.com/MISP/misp-docker",
+   "setup": "https://github.com/MISP/misp-docker#getting-started",
+   "limits": "Free and open source (AGPL), no account. MISP's official container setup, run with podman-compose in WSL2 Ubuntu on 127.0.0.1: about 8 GB of disk and 3 GB of memory.",
    "doc": "Reference_Library/Lab_Setup/34_misp.html",
-   "first": "",
-   "match": "",
-   "use": "No MISP server is needed: Lesson 19.1 downloads MISP's taxonomies only."
+   "first": "iocs-and-osint",
+   "match": "misp-docker",
+   "use": "Lesson 19.2 Try it Part 6 runs a MISP 3.0.0 server, loads the incident's six indicators into a TLP-tagged event, sees MISP correlate them with an older report, exports the detection feed before and after publishing and as STIX 2.1, and turns on warning lists. Lessons 19.1 and 19.2 also download MISP's Admiralty, estimative language and TLP taxonomies."
   },
   {
    "id": "garak",

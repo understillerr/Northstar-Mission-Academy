@@ -376,6 +376,32 @@
         "expected": "TLP:AMBER (Northstar's label). To: managed SOC vendor. From: jlee, Northstar SOC. You'll receive Northstar's own alerts for I1 (203.0.113.77, block expires December 6, 2026) and I3 (the lookalike domain, block expires February 2, 2027), from Northstar's own incident. You won't receive RSX-2026-114 or its items: RSX labeled them TLP:AMBER, which covers Northstar and its clients, not providers. We've asked RSX for permission to share items R2 and R4 with you, need-to-know, for monitoring Northstar only, and we'll forward nothing unless RSX agrees in writing. jlee will follow up with RSX on November 16, 2026.",
         "explanation": "Own data out, RSX data held, a request with a date."
       }
+    ],
+    "Part 6: Share the indicators through a MISP server": [
+      {
+        "type": "choice",
+        "prompt": "Before the incident event was published, the feed came back empty. Why?",
+        "options": [
+          "MISP needs a restart before it exports anything",
+          "The text export leaves out events that aren't published yet",
+          "The API key had no permission to export",
+          "The warning lists removed every value"
+        ],
+        "answer": 1,
+        "explanation": "Publishing releases an event to the tools that consume it; a draft can't leak into a blocklist."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why were I2 and I4 in MISP but never in the feed?",
+        "options": [
+          "MISP rejected them as duplicates of RSX-2026-087",
+          "They were tagged tlp:green",
+          "Their warning list hits removed them",
+          "Their IDS flag (to_ids) was off, following iocage.py"
+        ],
+        "answer": 3,
+        "explanation": "They stay searchable for older logs, but nothing acts on them automatically."
+      }
     ]
   }
 }

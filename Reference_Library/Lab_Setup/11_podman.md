@@ -4,7 +4,7 @@
 
 **Access and cost:** Free. Ubuntu ships Podman in its own package repositories, so there is nothing to download from another site and no account. Installing it is one sudo step; images you pull need disk space (Keycloak's is about 480 MB, Juice Shop's about 360 MB and WebGoat's about 580 MB).
 
-**Where the course uses it:** [Single sign-on and federation](../../Lessons/10_Identity_and_access/10-05_sso.md), Try it Part 7, installs Podman and runs the Keycloak identity provider in a container published only on 127.0.0.1. [Broken access control](../../Lessons/21_Web_and_API_security/21-03_broken-access-control.md), Try it Part 6, runs OWASP Juice Shop with it, and [SAML and JWT signature flaws](../../Lessons/21_Web_and_API_security/21-17_saml-and-jwt-signature-flaws.md), Try it Part 4, runs OWASP WebGoat, both the same way.
+**Where the course uses it:** [Single sign-on and federation](../../Lessons/10_Identity_and_access/10-05_sso.md), Try it Part 7, installs Podman and runs the Keycloak identity provider in a container published only on 127.0.0.1. [Broken access control](../../Lessons/21_Web_and_API_security/21-03_broken-access-control.md), Try it Part 6, runs OWASP Juice Shop with it, and [SAML and JWT signature flaws](../../Lessons/21_Web_and_API_security/21-17_saml-and-jwt-signature-flaws.md), Try it Part 4, runs OWASP WebGoat, both the same way. [Indicators and OSINT](../../Lessons/19_Threat_intelligence_and_hunting/19-02_iocs-and-osint.md), Try it Part 6, runs a MISP server's seven containers with podman-compose; it also needs Ubuntu's small name-resolution plugin for Podman's networks, which that part installs.
 
 [Official download/resource route](https://podman.io/) · [Official instructions](https://podman.io/docs/installation)
 
