@@ -1432,7 +1432,7 @@
    "doc": "Reference_Library/Lab_Setup/11_podman.html",
    "first": "sso",
    "match": "sudo apt-get -y install podman",
-   "use": "Lesson 10.5 Part 7 installs Podman in WSL2 Ubuntu and runs the Keycloak identity provider in a container published only on 127.0.0.1."
+   "use": "Lesson 10.5 Part 7 installs Podman in WSL2 Ubuntu and runs the Keycloak identity provider in a container published only on 127.0.0.1. Lessons 21.3 and 21.17 run OWASP Juice Shop and OWASP WebGoat with it the same way."
   },
   {
    "id": "keycloak",
@@ -1571,12 +1571,12 @@
    "name": "OWASP WebGoat",
    "where": "guest",
    "url": "https://owasp.org/projects/webgoat",
-   "setup": "https://github.com/WebGoat/WebGoat",
-   "limits": "Free local software; follow the official license.",
+   "setup": "https://github.com/WebGoat/WebGoat#1-run-using-docker",
+   "limits": "Free and open source (GPL-2.0-or-later). It runs as a Podman container in WSL2 Ubuntu, published only on 127.0.0.1:8080; the image is about 580 MB.",
    "doc": "Reference_Library/Lab_Setup/23_webgoat.html",
-   "first": "",
-   "match": "",
-   "use": "Optional: no lesson requires it."
+   "first": "saml-and-jwt-signature-flaws",
+   "match": "docker\\.io/webgoat/webgoat:v2026\\.5",
+   "use": "Lesson 21.17 Try it Part 4 runs WebGoat 2026.5 in Podman and gets past its JWT voting page with an unsigned alg none token, because the page checks a signature only when there is one."
   },
   {
    "id": "juice",
@@ -1584,11 +1584,11 @@
    "where": "guest",
    "url": "https://owasp.org/projects/juice-shop",
    "setup": "https://pwning.owasp-juice.shop/companion-guide/latest/part1/running.html",
-   "limits": "Free local software; follow the official license.",
+   "limits": "Free and open source (MIT). It runs as a Podman container in WSL2 Ubuntu, published only on 127.0.0.1:3000; the image is about 360 MB.",
    "doc": "Reference_Library/Lab_Setup/24_juice.html",
-   "first": "",
-   "match": "",
-   "use": "Optional: no lesson requires it."
+   "first": "broken-access-control",
+   "match": "docker\\.io/bkimminich/juice-shop:v20\\.5\\.0",
+   "use": "Lesson 21.3 Try it Part 6 runs Juice Shop 20.5.0 in Podman, reads other shoppers' baskets through its API with an ordinary sign-in token (an IDOR), and reads what its access log kept."
   },
   {
    "id": "velociraptor",

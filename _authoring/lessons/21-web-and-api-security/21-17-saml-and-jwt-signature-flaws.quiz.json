@@ -186,6 +186,30 @@
         "expected": "The identity provider's own log: no sign-in by dana at that time.",
         "explanation": "Correlate service-provider sign-ins with the identity provider's."
       }
+    ],
+    "Part 4: Signature exclusion in a real Java app, OWASP WebGoat": [
+      {
+        "type": "choice",
+        "prompt": "Why is line d's alg none token accepted when line c's is refused?",
+        "options": [
+          "WebGoat trusts tokens issued in the future",
+          "jjwt's parse checks a signature only when the token has one",
+          "The none token used a stronger algorithm",
+          "Line c's signature had expired"
+        ],
+        "answer": 1,
+        "explanation": "parse throws SignatureException only when a JWS signature is found and fails. No signature, no check."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which jjwt 0.9.1 method requires a signed claims JWT?",
+        "accepted": [
+          "parseClaimsJws",
+          "parseClaimsJws()",
+          "Jwts.parser().parseClaimsJws"
+        ],
+        "explanation": "It throws UnsupportedJwtException for anything else, such as an alg none token."
+      }
     ]
   }
 }

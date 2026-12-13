@@ -1,6 +1,6 @@
 # Lesson 21.3: Broken access control
 
-Module 21: Web and API security · about 80 minutes · status: published · facts checked 2026-11-06
+Module 21: Web and API security · about 110 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -13,12 +13,13 @@ Nothing about that flaw needed a clever attacker. The server answered "which doc
 - Recall authentication versus authorization from [Authentication, authorization and accounting](../10_Identity_and_access/10-01_aaa.md) (Lesson 10.1), and roles, attributes and least privilege from [Authorization models](../10_Identity_and_access/10-04_authorization.md) (Lesson 10.4).
 - Recall authorization bypass from [Attack frameworks: kill chain and ATT&CK](../12_Threats_attacks_and_threat_modeling/12-07_attack-frameworks.md) (Lesson 12.7), and replaying a captured request with one change from [Using an intercepting proxy](21-02_intercepting-proxy.md) (Lesson 21.2).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. Nothing needs root or extra packages. Tested on Kali Rolling with Python 3.13.12 and curl 8.20.0, and re-run on Ubuntu 24.04 under WSL2 on November 13, 2026 with Python 3.12.3 and curl 8.5.0, with the same output.
+- For Try it Part 6 only: Podman, which [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5) installs in its Try it Part 7 (the PC & lab setup page "Podman" has the one sudo line), an internet connection for one download, and about 400 MB of free disk space. Podman and OWASP Juice Shop are free. Part 6's outputs were captured on December 13, 2026 in WSL2 Ubuntu 24.04.5 with Podman 4.9.3, Python 3.12.3 and Juice Shop 20.5.0. If you can't run containers, do Part 6 from the outputs shown and in Check your answers.
 
-The record API, users, lab groups, records and session cookies are made up; cookies are labeled `FAKE`. dana's sharing rule is the policy the lab tests. Each app listens on `127.0.0.1` only and stops at the end of its block. Work in `~/m21lab/access`.
+The record API, users, lab groups, records and session cookies are made up; cookies are labeled `FAKE`. dana's sharing rule is the policy the lab tests. Each app listens on `127.0.0.1` only and stops at the end of its block. Work in `~/m21lab/access`. Try it Part 6 uses OWASP Juice Shop, a deliberately insecure training shop whose shoppers and baskets are made up too.
 
 ## What you'll be able to do
 
-- Tell object, function and tenant authorization apart, and find a failure of each.
+- Tell object, function and tenant authorization apart, and find a failure of each, in a lab API and in a real deliberately insecure shop (OWASP Juice Shop).
 - Explain why hiding links or using random IDs doesn't fix an insecure direct object reference.
 - Fix access control on the server by checking the resolved object against the signed-in user.
 - Test an access policy with an authorization matrix and read the result.
@@ -297,7 +298,7 @@ The picture shows the three questions version 2 asks of every signed-in request,
 
 ## Try it
 
-This exercise takes about 25 minutes. Work in `~/m21lab/access`. Every part needs `records_app.py`, `matrix.py` and `lab.sh` from the first worked example. If they're missing, or you're not sure they're unchanged, rerun the block in "Worked example: test the API as found"; it rewrites all three and is safe to run again. Nothing here installs software, needs sudo or uses the network: each part starts its own app on `127.0.0.1`, sends its requests past any proxy set in your environment, and stops the app at the end. If a part prints `Address already in use`, stop the leftover app with `pkill -f records_app.py` and run the part again. Testing your own lab app is fine; testing anyone else's application needs written authorization first, the subject of [Rules of engagement and safety](../22_Authorized_security_testing/22-01_rules-of-engagement.md) (Lesson 22.1).
+This exercise takes about 55 minutes. Work in `~/m21lab/access`. Parts 1 to 5 need `records_app.py`, `matrix.py` and `lab.sh` from the first worked example. If they're missing, or you're not sure they're unchanged, rerun the block in "Worked example: test the API as found"; it rewrites all three and is safe to run again. Parts 1 to 5 install nothing, need no sudo and don't use the network: each starts its own app on `127.0.0.1`, sends its requests past any proxy set in your environment, and stops the app at the end. If a part prints `Address already in use`, stop the leftover app with `pkill -f records_app.py` and run the part again. Part 6 runs OWASP Juice Shop in a Podman container on `127.0.0.1` and downloads its image once. Testing your own lab app is fine; testing anyone else's application needs written authorization first, the subject of [Rules of engagement and safety](../22_Authorized_security_testing/22-01_rules-of-engagement.md) (Lesson 22.1).
 
 In the `curl` lines, `--noproxy '*'` bypasses any proxy, `-s` hides the progress meter, `-m 3` gives up after 3 seconds, `-H` adds the cookie header, `-o /dev/null` throws the body away, and `-w` prints the text you give it after the reply, with `%{http_code}` replaced by the status code.
 
@@ -456,10 +457,113 @@ Expected: a note a developer and dana could act on, comparable with the model no
 
 If it differs: if your note only says the test passed, add the limits. Name the methods and endpoints that weren't sent, the requests with no session, and the policy questions that are dana's to answer.
 
+**Part 6: The same flaw in a real shop, OWASP Juice Shop**
+
+Purpose: Parts 1 to 5 tested an API written for this lesson. Here you find the same object authorization failure in OWASP Juice Shop, a free, open-source and deliberately insecure web shop that OWASP keeps for training, and see what the shop's own access log keeps. Every shopper has a basket with a number, and the shop's API is asked for a basket by that number.
+
+Do: this is the one part of the lesson that downloads anything. Start Juice Shop 20.5.0 in a Podman container that listens only on your own machine (`127.0.0.1`); Podman is the container engine [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5) installed in its Try it Part 7. The first `podman run` downloads the Juice Shop image once (about 360 MB). `shop.py` signs up a made-up shopper, sam, signs in, and asks for sam's own basket and then for baskets 1, 2 and 3, which belong to other shoppers. It asks once more with no token, then reads the shop's score board, which records each training challenge solved. The password `Lab-pass-1` is a lab value for a shop nobody else can reach; never reuse it. Juice Shop is built to be attacked, so never publish its port on any address but `127.0.0.1`.
+
+**Linux**
+
+```bash
+# Show the Podman version (Lesson 10.5 Part 7 installed it; the PC & lab setup page "Podman" shows how)
+podman --version
+# Work in the lab folder
+mkdir -p ~/m21lab/access && cd ~/m21lab/access
+# Start Juice Shop 20.5.0, published only on 127.0.0.1 port 3000 (> /dev/null hides the new container's ID)
+podman run -d --name juice -p 127.0.0.1:3000:3000 docker.io/bkimminich/juice-shop:v20.5.0 > /dev/null
+# Wait until Juice Shop answers, then print ready
+until curl --noproxy '*' -sf -o /dev/null http://127.0.0.1:3000/; do sleep 2; done; echo ready
+# Write shop.py: signs sam up, signs in, then asks the API for four baskets, with and without a token
+cat > shop.py <<'PY'
+# shop.py: sign up and sign in to the lab Juice Shop as sam, then ask its API for baskets
+import base64, json, urllib.error, urllib.request
+J = 'http://127.0.0.1:3000'
+web = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # no proxy for 127.0.0.1
+
+def call(path, body=None, token=None):
+    """Send one request; return the status and the JSON answer (or the first 60 characters of an error)."""
+    req = urllib.request.Request(J + path, data=json.dumps(body).encode() if body else None,
+                                 headers={'Content-Type': 'application/json'})
+    if token:
+        req.add_header('Authorization', 'Bearer ' + token)
+    try:
+        with web.open(req, timeout=5) as r:
+            return r.status, json.load(r)
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode()[:60]
+
+sam = {'email': 'sam@northstar.test', 'password': 'Lab-pass-1'}
+print('a. sign up sam       :', call('/api/Users', dict(sam, passwordRepeat='Lab-pass-1'))[0])
+status, login = call('/rest/user/login', sam)
+token, bid = login['authentication']['token'], login['authentication']['bid']
+p = token.split('.')[1]
+claims = json.loads(base64.urlsafe_b64decode(p + '=' * (-len(p) % 4)))
+print('b. sign in           :', status, 'as user', claims['data']['id'], 'with basket', bid)
+for n in (bid, 1, 2, 3):
+    status, answer = call(f'/rest/basket/{n}', token=token)
+    b = answer['data']
+    print(f'c. basket {n} as sam   : {status}, owner user {b["UserId"]}, product lines {len(b["Products"])}')
+print('d. basket 1, no token:', call('/rest/basket/1')[0])
+status, answer = call('/api/Challenges/?key=basketAccessChallenge')
+c = answer['data'][0]
+print('e. score board       :', c['name'], '(' + c['category'] + ')', 'solved' if c['solved'] else 'not solved')
+PY
+# Run shop.py
+python3 shop.py
+```
+
+```text
+podman version 4.9.3
+ready
+a. sign up sam       : 201
+b. sign in           : 200 as user 26 with basket 6
+c. basket 6 as sam   : 200, owner user 26, product lines 0
+c. basket 1 as sam   : 200, owner user 1, product lines 3
+c. basket 2 as sam   : 200, owner user 2, product lines 1
+c. basket 3 as sam   : 200, owner user 3, product lines 1
+d. basket 1, no token: 401
+e. score board       : View Basket (Broken Access Control) solved
+```
+
+Now read what the shop logged, check what is listening, and remove the container.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m21lab/access
+# Copy Juice Shop's access logs out of the container (the image has no shell to run grep inside it)
+podman cp juice:/juice-shop/logs ./juice-logs
+# Print status, request and client name of every basket request in the access log
+cat juice-logs/access.log.* | grep '/rest/basket/' | awk -F'"' '{split($3, s, " "); print s[1], $2, $6}'
+# Show what Juice Shop wrote when the View Basket challenge was solved
+podman logs juice 2>&1 | grep 'Solved.*basketAccess'
+# Show what listens on port 3000
+ss -ltn | grep 3000
+# Stop and remove the Juice Shop container (the image stays for next time)
+podman stop juice > /dev/null && podman rm juice
+```
+
+```text
+200 GET /rest/basket/6 HTTP/1.1 Python-urllib/3.12
+200 GET /rest/basket/1 HTTP/1.1 Python-urllib/3.12
+200 GET /rest/basket/2 HTTP/1.1 Python-urllib/3.12
+200 GET /rest/basket/3 HTTP/1.1 Python-urllib/3.12
+401 GET /rest/basket/1 HTTP/1.1 Python-urllib/3.12
+info: Solved 2-star basketAccessChallenge (View Basket)
+LISTEN 0      4096        127.0.0.1:3000      0.0.0.0:*
+juice
+```
+
+Expected: `ready`, then `201` for the sign-up and `200` for the sign-in. On a new container sam is user 26 with basket 6; the numbers can differ if you signed up other shoppers first. All four basket lines should be `200`, and only the first is sam's: baskets 1, 2 and 3 belong to users 1, 2 and 3. Line d should be `401` and line e `solved`. The access log should list the five basket requests with their status codes, and `ss` should show Juice Shop only on `127.0.0.1`. Before you read the answer, decide which question from "Three questions on every request" the basket API never asks, and what the access log is missing for a defender who wants to know which shopper read basket 1.
+
+If it differs: If `podman --version` says `command not found`, install Podman as the PC & lab setup page "Podman" shows, then start again. If `podman run` says `address already in use`, another program has port 3000: `ss -ltnp | grep 3000` names it; stop it, or run `podman rm -f juice` if an old lab container holds it. If `podman run` says the name `juice` is already in use, run `podman rm -f juice` and start again. If line a prints `400`, sam already exists from an earlier run in the same container; the other lines still work, and `podman rm -f juice` followed by the block gives a fresh shop, because Juice Shop wipes its database every time it starts. If a basket line prints a `401` error instead of `200`, the token was refused; check that line b printed `200`. If the log block prints nothing, `podman cp` may have put the logs in `juice-logs/logs` because `juice-logs` was there from an earlier try: run `rm -rf juice-logs` and the block again.
+
 ## Summary
 
 - Broken access control means the server doesn't enforce what each user may see or do. It's A01 in the OWASP Top 10:2025.
-- Object authorization asks whether this user may see this object; an IDOR is the failure. Random IDs don't replace the check.
+- Object authorization asks whether this user may see this object; an IDOR is the failure. Random IDs don't replace the check. OWASP Juice Shop's basket API shows it in a real app: any signed-in shopper reads any basket by its number.
 - Function authorization asks whether this role may call this operation at all. Hiding a link isn't a check.
 - Tenant isolation keeps one group's data away from another even in a shared application.
 - Decide from the session and stored data, deny by default, return 404 for objects the user may not see, and log denials.
@@ -487,6 +591,8 @@ If it differs: if your note only says the test passed, add the limits. Name the 
 4. The real run printed `{"error": "sign in"}` and ` HTTP 401` for both requests, then `log lines: 0`. **Authentication comes before authorization.** With no known session there's no user to check, so the app answers 401 at once. It also writes nothing, so a run of unauthenticated attempts leaves no `DENY` trace in this app: a gap worth naming in a review.
 5. A model note: "Tested GET on six targets of the records API `v2` (records 7, 8 and 9, `/api/admin/users`, and the polar and marine group listings) as dana, mpatel, tgray and jdoe, 24 requests, against an expected matrix written from dana's sharing rule. Result: 0 policy violations, and the log has one `DENY` line for each of the 16 refusals. Three ID spellings of record 7 were also refused for mpatel. This shows `v2` enforces that matrix for these users and targets on GET. It doesn't show the policy is right: dana should confirm it, including whether group members should see every record ID in their group's listing, which tells mpatel that record 7 exists. It doesn't cover PUT, POST or DELETE on these paths, exports, search or any other endpoint, or users added later. Requests with no session get 401 and aren't logged. Next: add rows for each new endpoint and method, and rerun the matrix after every change." **A test note states its limits.** Yours passes if it names what was sent, the result with its evidence, and at least three things it doesn't prove.
 
+6. The real run printed `201`, then `200` as user 26 with basket 6, `200` for all four baskets with owners 26, 1, 2 and 3, `401` with no token, and View Basket solved. **The basket API asks only whether there's a valid sign-in, never whether this shopper may see this basket.** Juice Shop 20.5.0's own source shows why: `server.ts` lets a request to `/rest/basket/:id` through when it carries a valid token, and `retrieveBasket` in `routes/basket.ts` then loads the basket by the `id` from the path alone. That's an IDOR, CWE-639, the same flaw as record 7 in `v1`, and the score board files the challenge under Broken Access Control. The fix is the one from "Fixing it on the server": look the basket up by its number and the signed-in user together, and answer 404 when they don't match. The access log has the five requests, their status codes and the client name, but no user, because the token isn't logged. To say which shopper read basket 1, a defender needs an application log that names the user, as `v2`'s `DENY` lines do; in the access log alone, one client reading consecutive basket numbers with `200` is the pattern to alert on.
+
 ## Sources and further reading
 
 Sources and facts checked as of November 19, 2026.
@@ -498,6 +604,8 @@ Sources and facts checked as of November 19, 2026.
 - OWASP, [A01:2025 Broken Access Control](https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/): IDOR, force browsing and missing access controls for POST, PUT and DELETE in the description; logging access control failures in the prevention list; CWE-918 among the mapped CWEs.
 - IETF, [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html) (June 2022): 401 Unauthorized and its required `WWW-Authenticate` header, 403 Forbidden, and 404 for hiding a forbidden resource.
 - MITRE, [CWE-639: Authorization Bypass Through User-Controlled Key](https://cwe.mitre.org/data/definitions/639.html): the weakness behind IDOR, with IDOR listed as an alternate term.
+- OWASP Juice Shop, [Running OWASP Juice Shop](https://pwning.owasp-juice.shop/companion-guide/latest/part1/running.html) (Pwning OWASP Juice Shop companion guide): the `bkimminich/juice-shop` image, `docker run -d -p 127.0.0.1:3000:3000`, the `vX.Y.Z` release tags, the database wiped at every start, and one user per instance. The [README](https://github.com/juice-shop/juice-shop) and the image's own labels give the version and the MIT license.
+- OWASP Juice Shop source for v20.5.0, [`routes/basket.ts`](https://github.com/juice-shop/juice-shop/blob/v20.5.0/routes/basket.ts) and [`server.ts`](https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts) and [`lib/insecurity.ts`](https://github.com/juice-shop/juice-shop/blob/v20.5.0/lib/insecurity.ts): the basket loaded by its ID alone, the token check in front of `/rest/basket/:id` (`isAuthorized`, which verifies the token's signature and nothing else), and the daily access log, written by the morgan logger in its `combined` format, under `logs/`. The outputs in Part 6 come from running it on the author's PC on December 13, 2026 (Podman 4.9.3, Juice Shop 20.5.0), twice, with the same output.
 
 ---
 

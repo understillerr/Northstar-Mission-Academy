@@ -230,6 +230,41 @@
         "expected": "Tested GET on six targets of the records API v2 (records 7, 8 and 9, /api/admin/users, and the polar and marine group listings) as dana, mpatel, tgray and jdoe, 24 requests, against an expected matrix written from dana's sharing rule. Result: 0 policy violations, and the log has one DENY line for each of the 16 refusals. Three ID spellings of record 7 were also refused for mpatel. This shows v2 enforces that matrix for these users and targets on GET. It doesn't show the policy is right: dana should confirm it, including whether group members should see every record ID in their group's listing, which tells mpatel that record 7 exists. It doesn't cover PUT, POST or DELETE, exports, search or any other endpoint, or users added later. Requests with no session get 401 and aren't logged. Next: add rows for each new endpoint and method, and rerun the matrix after every change.",
         "explanation": "What was sent, the result with evidence, and at least three limits."
       }
+    ],
+    "Part 6: The same flaw in a real shop, OWASP Juice Shop": [
+      {
+        "type": "choice",
+        "prompt": "sam's token reads baskets 1, 2 and 3. Which check is missing?",
+        "options": [
+          "Whether the token is validly signed",
+          "Whether this shopper may see this basket",
+          "Whether the request came from 127.0.0.1",
+          "Whether the basket number is a whole number"
+        ],
+        "answer": 1,
+        "explanation": "The token check passed. retrieveBasket loads the basket by its ID alone: an IDOR, CWE-639."
+      },
+      {
+        "type": "choice",
+        "prompt": "What does the access log lack for telling who read basket 1?",
+        "options": [
+          "The status code",
+          "The path",
+          "The signed-in user",
+          "The client name"
+        ],
+        "answer": 2,
+        "explanation": "The token isn't logged, so the log can't say which shopper sent each request."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which status did basket 1 get with no token at all?",
+        "accepted": [
+          "401",
+          "401 Unauthorized"
+        ],
+        "explanation": "With no token there's no sign-in to check, so the request stops at 401."
+      }
     ]
   }
 }
