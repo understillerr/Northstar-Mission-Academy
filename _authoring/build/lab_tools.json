@@ -1424,27 +1424,27 @@
   },
   {
    "id": "podman",
-   "name": "Podman / Podman Desktop",
-   "where": "host",
-   "url": "https://podman.io/downloads",
-   "setup": "https://podman-desktop.io/docs/installation/windows-install",
-   "limits": "Free local software; follow the official license.",
+   "name": "Podman",
+   "where": "guest",
+   "url": "https://podman.io/",
+   "setup": "https://podman.io/docs/installation",
+   "limits": "Free. Installed in WSL2 Ubuntu from Ubuntu's own packages with one sudo step; containers run as your ordinary user.",
    "doc": "Reference_Library/Lab_Setup/11_podman.html",
-   "first": "",
-   "match": "",
-   "use": "Optional: no lesson requires it."
+   "first": "sso",
+   "match": "sudo apt-get -y install podman",
+   "use": "Lesson 10.5 Part 7 installs Podman in WSL2 Ubuntu and runs the Keycloak identity provider in a container published only on 127.0.0.1."
   },
   {
    "id": "keycloak",
    "name": "Keycloak",
    "where": "guest",
    "url": "https://www.keycloak.org/",
-   "setup": "https://www.keycloak.org/getting-started/getting-started-docker",
-   "limits": "Free local software; follow the official license.",
+   "setup": "https://www.keycloak.org/getting-started/getting-started-podman",
+   "limits": "Free. It runs as a Podman container in WSL2 Ubuntu, published only on 127.0.0.1:8080; the image is about 480 MB.",
    "doc": "Reference_Library/Lab_Setup/12_keycloak.html",
-   "first": "",
-   "match": "",
-   "use": "Optional: no lesson requires it."
+   "first": "sso",
+   "match": "quay\\.io/keycloak/keycloak:26\\.8\\.2",
+   "use": "Lesson 10.5 Part 7 runs Keycloak in Podman, signs in with the OIDC authorization-code flow and PKCE, and reads the refused code exchanges in its log. Lesson C.8 runs it again, optionally on its own VM, to replay a stolen session cookie past MFA."
   },
   {
    "id": "wazuh",

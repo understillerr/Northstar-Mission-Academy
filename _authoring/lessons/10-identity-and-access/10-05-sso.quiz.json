@@ -398,6 +398,41 @@
         "expected": "Plain OAuth proves the app got resource access, not who the user is or which app the token was issued to, so an attacker can hand your app a victim's access token obtained through another app and be logged in as the victim. Use OpenID Connect, whose ID token is a signed proof of identity meant for login, and check its aud, iss, exp and nonce.",
         "explanation": "Compare with the Part 6 answer."
       }
+    ],
+    "Part 7: Sign in for real against Keycloak, an identity provider running in Podman": [
+      {
+        "type": "choice",
+        "prompt": "Line d sends the right verifier but gets Code not valid. Why?",
+        "options": [
+          "The code expired while line c ran",
+          "Keycloak burned the code at line c's failed try",
+          "The verifier has to be sent twice",
+          "Line d used the wrong redirect"
+        ],
+        "answer": 1,
+        "explanation": "A code gets one try. Keycloak's log calls it invalid_code and warns the code was already used."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does line e get a code without sending a password?",
+        "options": [
+          "kcflow.sh stored the password in jar.txt",
+          "The portal client has a secret",
+          "Keycloak's session cookie in jar.txt is single sign-on",
+          "PKCE replaces the password"
+        ],
+        "answer": 2,
+        "explanation": "The identity provider remembers the signed-in session and issues a new code for it."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which aud value does the ID token carry?",
+        "accepted": [
+          "portal",
+          "aud portal"
+        ],
+        "explanation": "An ID token's audience is the app it was issued to. The access token's aud is account."
+      }
     ]
   }
 }
