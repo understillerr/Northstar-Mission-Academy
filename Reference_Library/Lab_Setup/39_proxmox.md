@@ -1,38 +1,5 @@
 # Proxmox VE — setup and verification
 
-**Where it runs:** lab VM/service environment; verify manually
-
-**Access and cost:** Free software; optional subscriptions cover enterprise repository/support access.
-
-[Official download/resource route](https://www.proxmox.com/en/products/proxmox-virtual-environment/get-started) · [Official instructions](https://www.proxmox.com/en/products/proxmox-virtual-environment/get-started)
-
-Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
-
-## Set it up
-
-1. Use this only as an advanced alternative on a spare machine or explicitly disposable nested lab VM.
-
-2. Download the official ISO and review installation requirements. Its installer writes to the selected disk; do not use your primary Windows disk.
-
-3. Install on the spare/disposable target, secure management access and create one isolated test VM.
-
-4. Use the documented no-subscription route where appropriate; enterprise repository/support access is separate.
-
-## Verify before starting
-
-The management interface can start and stop your isolated test VM.
-
-## If the check does not pass
-
-Record the exact error and version. Recheck the linked prerequisites, the host-versus-guest location, active network/ports and account/edition. Do not disable machine-wide security settings to force a lab to work. Use the mission's supplied-data/browser alternative while investigating.
-
-## Save and stop
-
-Record your outcome in the mission's My workspace tab and attach exported evidence there. The program handles the destination. Stop this exercise's services/tunnels or sign out of the exercise account as appropriate. Preserve evidence before VM rollback.
-
-[Shared setup, isolation and saving guide](00_Shared_Setup.md)
-
-
 **Where it runs:** a VirtualBox VM on your PC. Proxmox VE is itself a hypervisor, installed from its own ISO; here it runs inside VirtualBox, and the course uses it only for Linux containers, which need no hardware virtualization inside the VM.
 
 **Access and cost:** Free and open source (GNU AGPL v3), published by Proxmox Server Solutions. No account or subscription: the subscription only buys access to Proxmox's enterprise update repository and support. The ISO is about 1.8 GB; the VM takes 4 GB of memory, 2 CPUs and a 32 GB disk that grows to about 5 GB after the install. Put the ISO and the VM on a drive with at least 35 GB free; the course used `D:`.
