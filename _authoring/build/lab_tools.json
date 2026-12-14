@@ -2005,24 +2005,24 @@
    "name": "Azure for Students",
    "where": "web",
    "url": "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0170p",
-   "setup": "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0170p",
-   "limits": "Eligible students: currently $100 credit over 12 months; no card at sign-up. Limited offer, not unlimited free hosting.",
+   "setup": "https://learn.microsoft.com/en-us/azure/cloud-shell/get-started/ephemeral",
+   "limits": "Optional, students only: full-time students at an accredited, degree-granting school, 18 or older, verified by school email. No credit card; $100 of credit within 12 months, and the subscription is disabled, not charged, when either runs out. The lab makes only an empty resource group and an unattached network security group, and deletes both.",
    "doc": "Reference_Library/Lab_Setup/58_azure.html",
-   "first": "",
-   "match": "",
-   "use": "No lesson needs a cloud account: Module 23 runs locally."
+   "first": "cloud-logging",
+   "match": "Azure for Students",
+   "use": "Lesson 23.5 Try it Part 8 (optional) opens and closes a database port in a network security group from Azure Cloud Shell, then reads the change, a refused request and the rule's own request body in the subscription's Activity Log, and deletes everything."
   },
   {
    "id": "aws",
    "name": "AWS Free Plan",
    "where": "web",
-   "url": "https://docs.aws.amazon.com/us_en/awsaccountbilling/latest/aboutv2/free-tier.html",
-   "setup": "https://docs.aws.amazon.com/us_en/awsaccountbilling/latest/aboutv2/free-tier.html",
-   "limits": "Limited credits/time; current free plan ends after six months or exhausted credits. Paid accounts/services can incur charges.",
+   "url": "https://aws.amazon.com/free/",
+   "setup": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html",
+   "limits": "Optional; nothing in the course needs it. New AWS customers only, not a student offer. Free plan: $100 of credit at sign-up (up to $100 more for activities), ending after six months or when the credit is used; the account then closes and is deleted after 90 days unless upgraded. AWS says most sign-ups need no payment method, but it asked the course for a credit card in December 2026.",
    "doc": "Reference_Library/Lab_Setup/59_aws.html",
    "first": "",
    "match": "",
-   "use": "No lesson needs a cloud account: Module 23 runs locally."
+   "use": "Not used by the course's labs: AWS asked for a card at sign-up, so Lesson 23.5's real-cloud practice runs in Azure (Try it Part 8). Lessons 23.3, 23.5 and 23.7 describe optional AWS Free plan extensions that the course hasn't run."
   },
   {
    "id": "tryhackme",

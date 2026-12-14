@@ -1,6 +1,6 @@
 # Lesson 23.5: Cloud logging and posture
 
-Module 23: Cloud security · about 100 minutes · status: published · facts checked 2026-11-07
+Module 23: Cloud security · about 130 minutes · status: reviewed · facts checked 2026-12-14
 
 ## Why this matters
 
@@ -14,6 +14,8 @@ A cloud provider records what happens in its services, but only some of it by de
 - Recall configuration drift and baselines from [Baselines, updates and server roles](../07_Windows/07-07_windows-baselines.md) (Lesson 7.7).
 - Complete [Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3) and [Cloud storage and databases](23-04_cloud-storage.md) (Lesson 23.4); the records here show those decisions being used.
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and the venv from Lesson 23.3's Before you start (moto 5.2.5 and boto3 1.43.126). The outputs in this lesson were confirmed on November 13, 2026 in WSL2 Ubuntu 24.04.5 LTS with Python 3.12.3, moto 5.2.5 and boto3 1.43.126 (both pinned; boto3 releases almost daily, so newer versions exist). The lesson was first tested on Kali Rolling with Python 3.13.12.
+
+Try it Part 8 is optional and runs in the cloud: it needs an Azure for Students subscription, which only full-time students at an accredited school can get, and a browser. The PC & lab setup page "Azure for Students" lists the offer's limits. Without one, do Part 8 from its captured output.
 
 Try it Part 7 alone needs one more thing: sigma-cli with its SQLite backend in `~/sigma-venv`, from [Writing rules: Sigma and YARA](../15_Detection_engineering/15-04_sigma-and-yara.md) (Lesson 15.4), which also taught testing a Sigma rule against positive and negative samples. If you built `~/sigma-venv` there, you have it. If not, these lines build it with the versions Part 7 was tested with on November 14, 2026 (sigma-cli 4.0.1, pySigma 2.1.0, pySigma-backend-sqlite 2.1.1, in WSL2 Ubuntu 24.04.5 with Python 3.12.3). The first line changes the system, asks for your sudo password and is for WSL2 or the lab guest only. The other two change only your home folder. All three need the internet. Without them, read Part 7's captured output.
 
@@ -29,7 +31,7 @@ All records, snapshots and resources are made up and labeled `EXAMPLE` or `FAKE`
 
 - Explain what cloud audit logs and configuration history each record, and why you need both.
 - Run posture checks against a baseline, with exceptions that have owners and expiry dates.
-- Read CloudTrail and Azure Activity Log records: who, from where, what, and whether it worked.
+- Read CloudTrail and Azure Activity Log records, from samples and optionally from your own Azure subscription: who, from where, what, and whether it worked.
 - Say plainly what a local emulator can and cannot show about cloud logging.
 
 ## Logging and configuration history
@@ -448,7 +450,7 @@ moto 5.2.5 accepts and reports the trail's configuration, and it performs the se
 
 ### Real account extension (optional, AWS Free plan)
 
-AWS documents that CloudTrail event history is on by default, free, and holds 90 days of management events. In a Free plan account with the zero spend budget from Lesson 23.3 in place, sign in, open the CloudTrail console, choose Event history, and filter by event name, for example `CreateBucket` if you did the Lesson 23.4 extension, or look at your own `ConsoleLogin`. Open one event to see its JSON record and compare its fields with the list above. If the console lets you download results as JSON, try `ct_read.py` on the file and note any format differences. This course has not run these steps.
+AWS documents that CloudTrail event history is on by default, free, and holds 90 days of management events. In a Free plan account with the zero spend budget from Lesson 23.3 in place, sign in, open the CloudTrail console, choose Event history, and filter by event name, for example `CreateBucket` if you did the Lesson 23.4 extension, or look at your own `ConsoleLogin`. Open one event to see its JSON record and compare its fields with the list above. If the console lets you download results as JSON, try `ct_read.py` on the file and note any format differences. This course has not run these steps. AWS may ask for a payment method at sign-up, and when the course tried in December 2026 it did, so the course's real-account practice runs in Azure instead: Try it Part 8.
 
 ### Check your understanding
 
@@ -470,7 +472,7 @@ AWS documents that CloudTrail event history is on by default, free, and holds 90
 
 ## Try it
 
-This exercise takes about 40 minutes. Work in `~/m23lab/logging`, the folder the worked examples filled. Parts 1, 2, 4 and 5 use `cloudtrail-sample.json`, `ct_read.py`, `inventory.json`, `exceptions.json` and `posture.py`; Part 3 uses `config/` and `confighist.py`; Part 7 uses `cloudtrail-sample.json` and `~/sigma-venv` (Before you start). If any of them is missing, rerun the worked examples' blocks in order (the snapshot block, the posture block and the CloudTrail block); each rewrites its own files, so rerunning is safe. No part needs the Lesson 23.3 venv, sudo or the network.
+This exercise takes about 40 minutes, plus about 30 for the optional Part 8. Work in `~/m23lab/logging`, the folder the worked examples filled. Parts 1, 2, 4 and 5 use `cloudtrail-sample.json`, `ct_read.py`, `inventory.json`, `exceptions.json` and `posture.py`; Part 3 uses `config/` and `confighist.py`; Part 7 uses `cloudtrail-sample.json` and `~/sigma-venv` (Before you start). If any of them is missing, rerun the worked examples' blocks in order (the snapshot block, the posture block and the CloudTrail block); each rewrites its own files, so rerunning is safe. No part needs the Lesson 23.3 venv or sudo. Only Part 8 needs the network: it runs in Azure Cloud Shell in your browser, not in WSL, and needs none of these files.
 
 **Part 1: List the failed calls**
 
@@ -785,6 +787,104 @@ Expected: for each version, `Parsing Sigma rules`, the converted query and five 
 
 If it differs: `Command 'sigma' not found` (Ubuntu's message in an interactive terminal, which may offer a package named sigma-align, an unrelated program: do not install it) or `sigma: command not found` means `~/sigma-venv` is missing: build it (Before you start) or read the captured output. `no such column` means the rule names a field that no sample record has; check its spelling. `expected one SELECT line` means the conversion failed; read the error printed above it. Rerunning the block is safe: it rewrites its own files. To undo, delete `sigmasql.py` and the files starting with `sg-open-v` and `ct-`.
 
+**Part 8: Find your own change in the Azure Activity Log (optional, in the cloud)**
+
+**Purpose:** Everything above used records written by hand. Here you make the same kind of change in a real Azure subscription, open a database port to the internet and close it again, then read what the Activity Log kept: who, from where, what, the result, and the rule itself. You also see what a refused request leaves behind.
+
+**Before you do it:** this part is optional and needs an Azure for Students subscription; the PC & lab setup page "Azure for Students" lists who can get one and its limits (no credit card, $100 of credit for 12 months, full-time students at an accredited, degree-granting school, 18 or older). Without one, read the outputs below and in Check your answers. The part creates only an empty resource group and a network security group (NSG) that nothing is attached to. Azure's public retail price list (prices.azure.com) had no meter for network security groups on December 14, 2026; still, check your credit in the portal afterwards. Step 4 deletes everything. Part 8 ran on December 14, 2026 in Azure Cloud Shell (Bash, Azure CLI 2.91.0).
+
+**Do:**
+
+1. Sign in at https://portal.azure.com with your school account, click the Cloud Shell icon (`>_`) in the top bar, choose **Bash**, then **No storage account required**, pick the **Azure for Students** subscription and **Apply**. That is an ephemeral session: no storage account to pay for, and its files are deleted when the session ends. Every **Linux** block in this part runs in that Cloud Shell window.
+
+2. Make the resource group and the NSG, open TCP 5432 to any IPv4 address, try a rule Azure refuses, then delete the open rule. The first command lists the regions your subscription may use; on the course's subscription a policy allowed five. If `westus2` isn't in your list, use one that is for `LOC`. If Azure says a resource provider "is not registered. We are registering for you.", wait: the first network command in a new subscription can take two minutes while it registers.
+
+**Linux** (Azure Cloud Shell, Bash)
+
+```bash
+# List the regions your subscription may use (Azure for Students subscriptions carry an allowed-regions policy)
+az policy assignment list --query "[].parameters.listOfAllowedLocations.value" -o tsv
+# Note the start time (UTC), name the lab resource group and pick a region from that list
+START=$(date -u '+%Y-%m-%d %H:%M:%S'); RG=rg-ns-m23; LOC=westus2
+# Make the empty resource group, tagged so you can find it later
+az group create -n $RG -l $LOC --tags lab=northstar-m23 --query properties.provisioningState -o tsv
+# Make a network security group (NSG) in it; nothing is attached to it
+az network nsg create -g $RG -n nsg-db --query NewNSG.provisioningState -o tsv
+# The mistake: allow TCP 5432 (PostgreSQL) from any IPv4 address
+az network nsg rule create -g $RG --nsg-name nsg-db -n open-postgres --priority 100 --protocol Tcp --destination-port-ranges 5432 --source-address-prefixes 0.0.0.0/0 --query provisioningState -o tsv
+# A request Azure refuses: priority 50 is below the allowed range
+az network nsg rule create -g $RG --nsg-name nsg-db -n bad-priority --priority 50 --protocol Tcp --destination-port-ranges 22 --source-address-prefixes 0.0.0.0/0 -o none
+# The fix: delete the open rule
+az network nsg rule delete -g $RG --nsg-name nsg-db -n open-postgres
+# Print the time (UTC) so you know when to look
+date -u +%H:%M:%S
+```
+```text
+northcentralus	francecentral	norwayeast	westus2	swedencentral
+Succeeded
+Succeeded
+Succeeded
+(SecurityRuleInvalidPriority) Security rule has invalid Priority. Value provided: 50 Allowed range 100-4096.
+Code: SecurityRuleInvalidPriority
+Message: Security rule has invalid Priority. Value provided: 50 Allowed range 100-4096.
+05:35:18
+```
+
+3. Wait five minutes, then read the log. Microsoft says Activity Log events are usually available within 3 to 20 minutes; in the course's run every event was there after four. If the timeline has fewer lines than below, wait and run the block again.
+
+**Linux** (Azure Cloud Shell, Bash)
+
+```bash
+# Save the resource group's Activity Log since START as JSON (if the shell restarted, use --offset 1h instead of --start-time)
+az monitor activity-log list -g rg-ns-m23 --start-time "$START" -o json > al.json
+# How many events came back
+jq length al.json
+# One line per security rule event, oldest first: time, operation, phase, status, substatus, caller's address
+jq -r 'def d: if . == null or . == "" then "-" else . end; sort_by(.eventTimestamp)[] | select(.operationName.value | test("securityRules")) | [.eventTimestamp[11:19], (.operationName.value | split("/") | .[-2:] | join("/")), .eventName.value, .status.value, (.subStatus.value | d), (.httpRequest.clientIpAddress | d)] | @tsv' al.json | column -t
+# Who made the calls (your sign-in name; the part before @ is replaced here)
+jq -r '[.[].caller // empty] | unique[] | sub("^[^@]+"; "YOU")' al.json
+# What the open rule's request asked for: the request body the BeginRequest event keeps
+jq -r '.[] | select(.eventName.value == "BeginRequest" and (.resourceId | endswith("open-postgres"))) | .properties.requestbody // empty' al.json
+# Why the refused request failed
+jq -r '.[] | select(.subStatus.value == "BadRequest") | .properties.statusMessage' al.json
+```
+```text
+13
+05:35:11  securityRules/write   BeginRequest  Started    -           9.234.210.170
+05:35:11  securityRules/write   EndRequest    Accepted   Created     9.234.210.170
+05:35:11  securityRules/write   EndRequest    Succeeded  -           -
+05:35:14  securityRules/write   BeginRequest  Started    -           9.234.210.170
+05:35:14  securityRules/write   EndRequest    Failed     BadRequest  9.234.210.170
+05:35:17  securityRules/delete  BeginRequest  Started    -           9.234.210.170
+05:35:17  securityRules/delete  EndRequest    Accepted   Accepted    9.234.210.170
+05:35:17  securityRules/delete  EndRequest    Succeeded  -           -
+YOU@gmail.com
+{"name":"open-postgres","properties":{"access":"Allow","destinationAddressPrefix":"*","destinationPortRange":"5432","direction":"Inbound","priority":100,"protocol":"Tcp","sourceAddressPrefix":"0.0.0.0/0","sourcePortRange":"*"}}
+{"error":{"code":"SecurityRuleInvalidPriority","message":"Security rule has invalid Priority. Value provided: 50 Allowed range 100-4096.","details":[]}}
+```
+
+Your times, address and sign-in differ. Compare each line with the made-up `activity-sample.jsonl` record from the worked example: which field names changed, and why?
+
+4. Clean up: delete the resource group with everything in it, and check it's gone.
+
+**Linux** (Azure Cloud Shell, Bash)
+
+```bash
+# Delete the resource group and everything in it (about two minutes)
+az group delete -n rg-ns-m23 --yes
+# Check it is gone: prints false
+az group exists -n rg-ns-m23
+```
+```text
+false
+```
+
+Then close the Cloud Shell window; the ephemeral session and `al.json` go with it. In the portal, **Cost Management** under your subscription shows your remaining credit.
+
+**Expected:** `Succeeded` three times, the priority error, and later a timeline of eight rule events, one request body that names `0.0.0.0/0` and port `5432`, and `false` at the end.
+
+**If it differs:** `jq length` printing `0` or a short timeline means the events haven't arrived yet: wait and rerun step 3. `RequestDisallowedByPolicy` means `LOC` isn't one of your allowed regions. If Cloud Shell restarted between steps, `START` is gone: use `--offset 1h` in place of `--start-time "$START"`. If `az group exists` prints `true`, the delete is still running: run it again in a minute, or delete `rg-ns-m23` in the portal.
+
 ## Summary
 
 - A cloud audit log records control-plane API calls: who, what, when, from where and the result.
@@ -832,9 +932,17 @@ If it differs: `Command 'sigma' not found` (Ubuntu's message in an interactive t
 - SQLite ignores letter case in column names. When this part was tested, a rule spelled `requestParameters.cidrIP` also passed, and one spelled `requestParameters.cidr` stopped with `no such column`. A SIEM that matches field names exactly would miss everything with the first spelling.
 - The rule knows nothing about exceptions: `sg-web`'s approved port 443 rule would alert too. Tuning that belongs in the rule's filters or the alert workflow, with the same owner and expiry the posture check uses.
 
+**Part 8.** The course's run on December 14, 2026 printed the outputs shown in the part. **The real record kept more than the made-up one, under other names.**
+
+- **One change is several lines.** Each write or delete has a `BeginRequest` (`Started`), an `EndRequest` that accepted it (`Created` is HTTP 201, `Accepted` is HTTP 202), and a later `EndRequest` `Succeeded` when the work finished. Count operations, not lines: the eight lines are three requests.
+- **The names differ from the sample.** The CLI returns the portal and REST schema: `eventTimestamp`, `operationName.value`, `status.value`, `subStatus.value`, `caller`, `httpRequest.clientIpAddress`. The worked example's records use the storage-export names: `time`, `operationName`, `resultSignature`, `callerIpAddress` and the `upn` claim. A parser has to know which shape it was given.
+- **"From where" was Cloud Shell, not your PC.** 9.234.210.170 was the address of the Cloud Shell session in the course's run. A call made from Cloud Shell, a build server or another service shows that machine's address, so trace it back through the sign-in, not the address alone. The `Succeeded` lines have no address at all.
+- **The rule itself is in the record.** The `BeginRequest` keeps the request body, with `sourceAddressPrefix` `0.0.0.0/0` and `destinationPortRange` `5432`, as a JSON string inside `properties.requestbody`. A detection rule for Azure would have to parse that string first: the same lesson as Part 7, where the field path decides whether a rule can match at all.
+- **The refused request is there.** The priority-50 rule shows as `Failed` with `BadRequest` and Azure's error message. That doesn't contradict the worked example: Microsoft says requests rejected during authentication or authorization, before the operation starts, leave no entry. This one passed those checks and then failed on a bad value. A `Failed` line shows a mistake or a bad value; a refusal for lack of permission would leave nothing.
+
 ## Sources and further reading
 
-Sources checked as of November 19, 2026. The Microsoft Learn Activity Log and Azure RBAC sources were checked again on November 28, 2026. All records, snapshots, rules, resources and identities are made-up teaching data.
+Sources checked as of November 19, 2026. The Microsoft Learn Activity Log and Azure RBAC sources were checked again on November 28, 2026, and the Activity Log page and the Azure for Students sources on December 14, 2026. All records, snapshots, rules, resources and identities are made-up teaching data.
 
 - CISA and FBI, [Enhanced Monitoring to Detect APT Activity Targeting Outlook Online (AA23-193A)](https://www.cisa.gov/sites/default/files/2023-07/aa23-193a_joint_csa_enhanced_monitoring_to_detect_apt_activity_targeting_outlook_online.pdf) (July 12, 2023): detection through MailItemsAccessed audit events and a baseline, no other known log that would have detected it, and Purview Audit (Premium) needing G5 or E5 licensing. The FBI publishes the same advisory as [a PDF on ic3.gov](https://ic3.gov/CSA/2023/230712.pdf).
 - AWS CloudTrail User Guide, [Working with CloudTrail event history](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html): 90 days of management events, per region, free, on by default.
@@ -858,6 +966,11 @@ Sources checked as of November 19, 2026. The Microsoft Learn Activity Log and Az
 - AWS Security Hub User Guide, [CIS AWS Foundations Benchmark in Security Hub CSPM](https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html): the benchmark versions Security Hub CSPM checks, up to 5.0.0.
 - SigmaHQ rule repository, [Ingress/Egress Security Group Modification](https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/aws/cloudtrail/aws_cloudtrail_security_group_change_ingress_egress.yml) (rule dated July 11, 2024) and [AWS Bucket Block Public Access Weakened](https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/aws/cloudtrail/aws_cloudtrail_bucket_block_public_access_weakened.yml) (rule dated October 21, 2026), both read November 14, 2026: the `product: aws` and `service: cloudtrail` log source, dotted `requestParameters` field names, the authorize and revoke event names with their listed false positives, and the `errorCode` test for a successful call.
 - SigmaHQ, [pySigma-backend-sqlite](https://github.com/SigmaHQ/pySigma-backend-sqlite) and [sigma-cli](https://github.com/SigmaHQ/sigma-cli): Try it Part 7 ran version 2.1.1 of the backend with sigma-cli 4.0.1 and pySigma 2.1.0 on November 14, 2026.
+- Microsoft, [Azure for Students offer details](https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0170p) and [Azure for Students](https://azure.microsoft.com/free/students/), read December 14, 2026: $100 of credit within 12 months, no credit card at sign-up, full-time students at accredited degree-granting schools, 18 or older, verified by school email, the subscription disabled when the credit or the 12 months run out, renewal yearly while a student.
+- Microsoft Learn, [Get started with Azure Cloud Shell ephemeral sessions](https://learn.microsoft.com/en-us/azure/cloud-shell/get-started/ephemeral) (updated May 29, 2024): no storage account, files deleted when the session ends, the choices to pick.
+- Microsoft Learn, [az monitor activity-log](https://learn.microsoft.com/en-us/cli/azure/monitor/activity-log) and [az network nsg rule](https://learn.microsoft.com/en-us/cli/azure/network/nsg/rule) (updated November 16, 2026): the commands and options Try it Part 8 uses; priority must be between 100 and 4096. The Activity Log page above also gives the 3 to 20 minutes before events are usually available, read again December 14, 2026.
+- Microsoft, [Azure Retail Prices API](https://prices.azure.com/api/retail/prices): queried from Cloud Shell on December 14, 2026; no meter for network security groups.
+- Try it Part 8 ran in an Azure for Students subscription on December 14, 2026 (Azure Cloud Shell, Bash, Azure CLI 2.91.0); the outputs shown are from that run, with the sign-in name replaced.
 
 ---
 

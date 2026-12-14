@@ -312,6 +312,41 @@
         "answer": 1,
         "explanation": "Five made-up records test logic, not fit to a real account; it would alert on a denied attempt and on sg-web's 443."
       }
+    ],
+    "Part 8: Find your own change in the Azure Activity Log": [
+      {
+        "type": "choice",
+        "prompt": "Where did the Activity Log keep the open rule's source range, 0.0.0.0/0?",
+        "options": [
+          "In the BeginRequest's properties.requestbody",
+          "In httpRequest.clientIpAddress",
+          "In the caller field",
+          "In the Succeeded event's subStatus"
+        ],
+        "answer": 0,
+        "explanation": "The BeginRequest keeps the request body as a JSON string, with sourceAddressPrefix and destinationPortRange."
+      },
+      {
+        "type": "choice",
+        "prompt": "Azure refused the priority-50 rule. What did the Activity Log keep?",
+        "options": [
+          "Nothing: refused requests leave no entry",
+          "A Failed EndRequest with BadRequest",
+          "A Succeeded event after a retry",
+          "Only a warning in Cloud Shell"
+        ],
+        "answer": 1,
+        "explanation": "It passed authorization and failed on a bad value. Requests rejected during authentication or authorization leave no entry."
+      },
+      {
+        "type": "fill",
+        "prompt": "The calls came from 9.234.210.170. Whose address was that: your PC's or Cloud Shell's?",
+        "accepted": [
+          "Cloud Shell's",
+          "Cloud Shell"
+        ],
+        "explanation": "Calls made from Cloud Shell show the Cloud Shell session's address, not your PC's."
+      }
     ]
   }
 }
