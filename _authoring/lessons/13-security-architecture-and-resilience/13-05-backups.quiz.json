@@ -405,6 +405,41 @@
         "expected": "Fund (a) and (b): one working unreachable copy brings RPO to 37 minutes against 60, and alerts catch a failing job the same day. (c) next, for RTO; meanwhile a paper-form continuity workaround and the system owner's written acceptance. Remaining risk: whoever administers the immutable storage can shorten retention, so separate admins with MFA, and rehearse the restore order and bootstrap.",
         "explanation": "Not scored. Compare with answer 7."
       }
+    ],
+    "Part 8: Snapshot, backup and restore in Proxmox VE": [
+      {
+        "type": "choice",
+        "prompt": "After pct destroy, what was left of container 113's known-good snapshot?",
+        "options": [
+          "It moved into the backup storage",
+          "Nothing: it went with the container's disk",
+          "It stayed on local-lvm until the next prune",
+          "It could still be rolled back to with pct rollback"
+        ],
+        "answer": 1,
+        "explanation": "A snapshot lives on the guest's own storage, so destroying the guest destroyed it too."
+      },
+      {
+        "type": "choice",
+        "prompt": "The backup was marked protected. What stopped the attacker deleting it?",
+        "options": [
+          "Nothing on the host: rm as root deleted it",
+          "The protected flag: rm was refused",
+          "pvesm free asked for a second password",
+          "Proxmox moved it to the PC automatically"
+        ],
+        "answer": 0,
+        "explanation": "Protection only stops Proxmox's own tools and pruning. Only the copy on the PC survived."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which Proxmox command restored the container from the copied backup file?",
+        "accepted": [
+          "pct restore",
+          "pct restore 113"
+        ],
+        "explanation": "pct restore 113 with the file and --storage local-lvm."
+      }
     ]
   }
 }

@@ -1776,13 +1776,13 @@
    "id": "proxmox",
    "name": "Proxmox VE",
    "where": "guest",
-   "url": "https://www.proxmox.com/en/products/proxmox-virtual-environment/get-started",
-   "setup": "https://www.proxmox.com/en/products/proxmox-virtual-environment/get-started",
-   "limits": "Free software; optional subscriptions cover enterprise repository/support access.",
+   "url": "https://www.proxmox.com/en/downloads/proxmox-virtual-environment/iso",
+   "setup": "https://pve.proxmox.com/pve-docs/chapter-pve-installation.html",
+   "limits": "Free and open source (GNU AGPL v3), no account or subscription. A 1.8 GB ISO installed in a VirtualBox VM with 4 GB of RAM, 2 CPUs and a 32 GB disk; the lab uses only containers, so no nested virtualization is needed.",
    "doc": "Reference_Library/Lab_Setup/39_proxmox.html",
-   "first": "",
-   "match": "",
-   "use": "Optional: no lesson requires it."
+   "first": "backups",
+   "match": "Proxmox VE 9\\.3",
+   "use": "Lesson 13.5 Try it Part 8 makes a container in Proxmox VE, snapshots and backs it up, rolls back an overwrite, copies the backup to the PC, destroys the container and deletes the protected backup as root on the host, then restores from the PC's copy and checks the data's hash."
   },
   {
    "id": "windowsserver",

@@ -1,6 +1,6 @@
 # Lesson 13.5: Backups, RTO and RPO
 
-Module 13: Security architecture and resilience · about 135 minutes · status: published · facts checked 2026-11-05
+Module 13: Security architecture and resilience · about 175 minutes · status: reviewed · facts checked 2026-12-13
 
 ## Why this matters
 
@@ -30,11 +30,13 @@ You'll also need:
 sudo apt install jq
 ```
 
+- For Try it Part 8, Proxmox VE, a free, open-source virtualization platform (GNU AGPL v3), installed in a VirtualBox VM as the PC & lab setup page "Proxmox VE" shows. The installer is about 1.8 GB and the VM needs 4 GB of RAM, 2 CPUs and a 32 GB disk; no account or subscription is needed. Part 8 ran with Proxmox VE 9.3 in VirtualBox 7.2 on Windows 11 in December 2026. Without it, do Part 8 from the outputs in Check your answers.
+
 ## What you'll be able to do
 
 - Design a protected backup: the 3-2-1 rule, an offline or immutable copy, separate credentials, encryption and an integrity check.
 - Define RPO and RTO, and calculate the data loss and recovery time actually achieved from a backup catalog and a timed restore test.
-- Explain how full and incremental backups, snapshots, RAID and replication differ, and restore a full plus incremental backup correctly.
+- Explain how full and incremental backups, snapshots, RAID and replication differ, restore a full plus incremental backup correctly, and show on a Proxmox VE host why a snapshot or a protected backup on the same host isn't enough.
 - Work out a safe restore order from a dependency list with `tsort`, and recognize a circular dependency that needs a bootstrap plan.
 - Explain how disaster recovery and business continuity fit together, choose a cold, warm or hot recovery site from an RTO, and tell tabletop, failover, parallel and full-interruption tests apart.
 
@@ -523,7 +525,7 @@ exit 1
 
 ## Try it
 
-This exercise takes about 45 minutes. Stand in `~/m13lab/backups` for every part unless a part says otherwise. You need the files the worked examples made: `catalog.json` (parts 1, 2 and 7), `offsite/full-1105.tar.gpg` and `backup.pass` (part 3), `inc/level0.tar` and `inc/level1.tar` (parts 4 and 5), and `deps.txt` (part 6). If `ls catalog.json backup.pass deps.txt inc/level1.tar` reports a missing file, rerun every worked-example block in this lesson in order, starting with the first one; together they take a few seconds and rebuild everything.
+This exercise takes about 85 minutes, in eight parts: 45 for Parts 1 to 7 and 40 for Part 8, plus Proxmox VE's download and install. Stand in `~/m13lab/backups` for every part unless a part says otherwise; Part 8 works in a Proxmox VE VM and Windows PowerShell instead, and needs none of the earlier files. You need the files the worked examples made: `catalog.json` (parts 1, 2 and 7), `offsite/full-1105.tar.gpg` and `backup.pass` (part 3), `inc/level0.tar` and `inc/level1.tar` (parts 4 and 5), and `deps.txt` (part 6). If `ls catalog.json backup.pass deps.txt inc/level1.tar` reports a missing file, rerun every worked-example block in this lesson in order, starting with the first one; together they take a few seconds and rebuild everything.
 
 **Part 1: Achieved RPO if the same-host copies had survived**
 
@@ -716,6 +718,134 @@ Write a four-line decision note in your notes file: the two changes you'd fund, 
 
 **If it differs:** If you picked (d), look at the catalog again: where are those copies kept, and what did the attacker do to them?
 
+**Part 8: Snapshot, backup and restore in Proxmox VE**
+
+**Purpose:** Do the lesson's snapshot and backup lessons on a real hypervisor: see a snapshot undo damage, see it vanish with the guest, see a "protected" backup removed by anyone with root on the host, and restore from the one copy that wasn't on the host. Proxmox VE is a free, open-source virtualization platform (GNU AGPL v3) from Proxmox Server Solutions; it runs virtual machines and Linux containers and has its own backup tool, `vzdump`.
+
+**Do:** First install Proxmox VE in a VirtualBox VM as the PC & lab setup page "Proxmox VE" shows. Its check ends with Proxmox reachable from Windows PowerShell as `ssh -p 2222 root@127.0.0.1`. Part 8 uses a small Linux container, not a virtual machine: a container needs no hardware virtualization inside the VM, so it works in VirtualBox on any PC that runs the setup page's VM. Then:
+
+1. Open a shell on Proxmox from Windows PowerShell, and type the root password you chose at install when it asks. Every **Linux** block in steps 2 to 5 and 7 runs in that shell, as root on the Proxmox host:
+
+**Windows PowerShell**
+
+```powershell
+# Open a shell on the Proxmox VM through VirtualBox's port forward (2222 on your PC goes to the VM's SSH port 22)
+ssh -p 2222 root@127.0.0.1
+```
+
+2. Download a container template, make container 113 from it and give it some stand-in portal data. The template list changes; if `pveam download` says the file doesn't exist, run `pveam available --section system`, pick the newest `alpine-...amd64` file and use that name in both commands:
+
+**Linux**
+
+```bash
+# Refresh the list of container templates Proxmox offers
+pveam update
+# Download the Alpine Linux 3.24 template to the storage named local
+pveam download local alpine-3.24-default_20261105_amd64.tar.xz
+# Create container 113: unprivileged, 256 MB of RAM, a 1 GB root disk on local-lvm, no network
+pct create 113 local:vztmpl/alpine-3.24-default_20261105_amd64.tar.xz --hostname portal --memory 256 --cores 1 --rootfs local-lvm:1 --unprivileged 1
+# Start it
+pct start 113
+# Inside the container: make the stand-in portal data and print its checksum
+pct exec 113 -- sh -c 'mkdir -p /srv/portal && printf "sample,site,result\nS-101,arctic,ok\nS-102,arctic,ok\n" > /srv/portal/samples.csv && sha256sum /srv/portal/samples.csv'
+```
+
+3. Take a snapshot, then a backup. Proxmox's backups are always full backups of the guest's configuration and data; snapshot mode copies from a temporary snapshot, so the container keeps running:
+
+**Linux**
+
+```bash
+# Take a snapshot of container 113 named known-good
+pct snapshot 113 known-good --description "before the incident"
+# List its snapshots
+pct listsnapshot 113
+# Back up container 113 to the storage named local: snapshot mode (no shutdown), zstd compression
+vzdump 113 --storage local --mode snapshot --compress zstd
+# List the backups on local
+pvesm list local --content backup
+# Print the backup file's checksum
+sha256sum /var/lib/vz/dump/vzdump-lxc-113-*.tar.zst
+```
+
+4. The incident, and the fast fix: overwrite the data, then roll back to the snapshot:
+
+**Linux**
+
+```bash
+# The "incident": overwrite the portal data inside the container, then print its checksum
+pct exec 113 -- sh -c 'echo "ENCRYPTED BY LAB-RANSOM" > /srv/portal/samples.csv && sha256sum /srv/portal/samples.csv'
+# Roll container 113 back to the known-good snapshot and start it again (--start 1)
+pct rollback 113 known-good --start 1
+# Print the data's checksum again
+pct exec 113 -- sha256sum /srv/portal/samples.csv
+```
+
+5. Copy the backup off the host. Open a second Windows PowerShell window (leave the Proxmox shell open) and copy the backup file to a folder on your PC, then hash the copy. `scp` asks for the root password again:
+
+**Windows PowerShell**
+
+```powershell
+# Make a folder on your PC for the off-host copy
+New-Item -ItemType Directory -Force "$HOME\northstar-lab\m13-proxmox" | Out-Null
+# Copy the backup file from the Proxmox VM to that folder (-P 2222 = the port forward)
+scp -P 2222 "root@127.0.0.1:/var/lib/vz/dump/vzdump-lxc-113-*.tar.zst" "$HOME\northstar-lab\m13-proxmox\"
+# Hash the copy: it must match step 3's checksum
+Get-FileHash "$HOME\northstar-lab\m13-proxmox\vzdump-lxc-113-*.tar.zst" | Format-List
+```
+
+6. Now play the attacker who has root on the Proxmox host. Back in the Proxmox shell, protect the backup first, then destroy the container and go after the backup:
+
+**Linux**
+
+```bash
+# Put the backup's volume ID in B (the name pvesm list printed)
+B=$(pvesm list local --content backup | awk '/vzdump-lxc-113/ {print $1}')
+# Show it
+echo "$B"
+# Mark the backup as protected
+pvesh set /nodes/$(hostname)/storage/local/content/"$B" --protected 1
+# The attacker, as root on the host: destroy container 113, its disk and its snapshots (--purge drops it from jobs too)
+pct destroy 113 --force 1 --purge 1
+# Ask for the snapshots of the container that's gone
+pct listsnapshot 113
+# Try to delete the protected backup through Proxmox
+pvesm free "$B"
+# Delete the backup file directly, as any root user on the host can
+rm -v /var/lib/vz/dump/vzdump-lxc-113-*
+# List the backups on local again
+pvesm list local --content backup
+```
+
+7. Restore from the only copy left, the one on your PC. In the second PowerShell window, send it back to the VM; then, in the Proxmox shell, check it and restore it:
+
+**Windows PowerShell**
+
+```powershell
+# Copy the off-host backup back into the Proxmox VM's /var/tmp
+scp -P 2222 "$HOME\northstar-lab\m13-proxmox\vzdump-lxc-113-*.tar.zst" root@127.0.0.1:/var/tmp/
+```
+
+**Linux**
+
+```bash
+# Check the copy that came back from the PC
+sha256sum /var/tmp/vzdump-lxc-113-*.tar.zst
+# Restore it as container 113, with its root disk on local-lvm
+pct restore 113 /var/tmp/vzdump-lxc-113-*.tar.zst --storage local-lvm
+# Start the restored container
+pct start 113
+# Print the data's checksum
+pct exec 113 -- sha256sum /srv/portal/samples.csv
+# List the restored container's snapshots
+pct listsnapshot 113
+```
+
+8. Leave the Proxmox shell with `exit`, and shut the VM down as the setup page's Save and stop section shows.
+
+**Expected:** In step 2, `pveam download` ends with `checksum verified` and `finished`, `pct create` prints `Detected container architecture: amd64`, and the data's checksum is `8d44a3e7e6356ab403c2de75e3eab377b8540e9f8d1dbfb01ad1a18ae4183d58`. In step 3, `pct listsnapshot` shows `known-good` above `current  You are here!`, and `vzdump` ends with `INFO: Backup job finished successfully` after creating `/var/lib/vz/dump/vzdump-lxc-113-<date>_<time>.tar.zst` (about 4 MB). Its checksum is yours alone, because the archive records when it was made; write it down. In step 4, the overwritten file's checksum is `1e37fc0a21b5ebf6839611e7868bca068c13800405e9ba74febae938a5c6b31f`, and after the rollback it's `8d44a3e7...3d58` again. In step 5, `Get-FileHash` prints step 3's checksum in capitals. In step 6, `pct destroy` prints `Logical volume "snap_vm-113-disk-0_known-good" successfully removed`, `pct listsnapshot 113` says `Configuration file 'nodes/pve13/lxc/113.conf' does not exist`, `pvesm free` says `cannot remove protected volume`, `rm` removes three files (the archive, its `.log` and its `.protected` marker) and the last list has only its header line. In step 7, `sha256sum` prints step 3's checksum again, `pct restore` prints `restoring ... now..` and the data's checksum is `8d44a3e7...3d58`, but `pct listsnapshot 113` shows only `current`. Write down which copy saved you, and what the snapshot and the protection were each good for.
+
+**If it differs:** If `pveam download` fails with a name error, the template has been replaced by a newer build: use the name `pveam available --section system` shows, in both commands of step 2. If `pct create` says `unable to create CT 113 - CT 113 already exists`, you're running the part a second time: run `pct destroy 113 --force 1 --purge 1` first. If `ssh` or `scp` times out, the VM isn't running or its port forward is missing: check the setup page. If `ssh` asks whether to continue connecting, type `yes`: that's SSH meeting this VM's key for the first time. If the checksums in steps 5 or 7 don't match step 3's, the copy is damaged: copy it again before you destroy anything.
+
 ## Summary
 
 - A backup is a separate, point-in-time copy that survives the loss of the original and can be restored; the 3-2-1 rule spreads copies across failure domains.
@@ -773,6 +903,7 @@ Write a four-line decision note in your notes file: the two changes you'd fund, 
 5. **You get the old data, with no error.** The second command puts back the level 0 state: tar removes `notes.txt` (it isn't on level 0's directory lists), brings back `report.txt`, and replaces `samples.csv` with its older 35-byte version, so `diff` reports a difference (`diff exit 1`). A wrong restore order fails silently, which is why the order belongs in the written procedure and why a restore test compares the result with known-good data.
 6. The real run printed `5:kms` and `7:portal-db`. If the database were restored first, its files would be there but the service couldn't decrypt them (or couldn't start) until the KMS came back, and the engineer might wrongly conclude the backup was bad.
 7. **A defensible note funds (a) and (b).** Part 2 showed that one working copy the attacker can't reach brings the achieved RPO down to 37 minutes against a 60-minute target; (b) provides that copy, and (a) makes sure a failing job is noticed the same day instead of at the incident. (d) is wasted money: more frequent copies on the same host are destroyed with the host. (c) addresses RTO, where only 0.75 hours of the 4-hour target is left: fund it next, and meanwhile plan the business continuity workaround (paper forms or a standalone laptop) and ask the system owner to accept the RTO risk in writing. Risk that remains: whoever administers the immutable storage can still shorten retention or close the account, so those accounts need MFA and separate administrators, and the restore order and bootstrap steps still have to be rehearsed. Another pair can be right if the note argues from the numbers; (d) can't.
+8. The course's run (Proxmox VE 9.3.1 in VirtualBox, December 13, 2026) printed the data checksum `8d44a3e7e6356ab403c2de75e3eab377b8540e9f8d1dbfb01ad1a18ae4183d58`, the overwritten one `1e37fc0a...b31f`, and `8d44a3e7...3d58` again after `pct rollback`: **the snapshot undid the damage in seconds, which is what snapshots are for.** `vzdump` made `vzdump-lxc-113-2026_12_13-17_51_23.tar.zst`, 4,400,483 bytes, and the copy on the PC had the same SHA-256 (`4add2719...532e`). Then one root account on the host undid everything on the host: `pct destroy` removed the container's disk and the `known-good` snapshot with it, `pvesm free` refused the protected backup, and plain `rm` deleted it anyway. **Proxmox's protection stops Proxmox's own tools and pruning, not someone with write access to the storage**, as Proxmox's documentation says. The restore from the PC's copy brought the data back with the original checksum but no snapshots, because a backup holds the guest's configuration and data, not its snapshots. **The copy that saved you was the one in a different failure domain, reached with a different path**: the 3-2-1 rule in miniature. In a real design that copy would be offline or immutable, held by an account the hypervisor's root can't use, such as a Proxmox Backup Server or an off-site target with its own administrators.
 
 ## Sources and further reading
 
@@ -792,6 +923,7 @@ Sources and facts checked as of November 5, 2026; the NotPetya entries were chec
 - NIST, [SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) (OSCAL catalog from github.com/usnistgov/oscal-content): CP-4 test methods, including "simulations (parallel or full interrupt)", and CP-7 alternate processing sites (geographically distinct, cloud failover allowed, equivalent controls).
 - University of Michigan Safe Computing, [Maintain Your Disaster Recovery Plan](https://safecomputing.umich.edu/protect-the-u/protect-your-unit/disaster-recovery-management/maintain) (read as a WebFetch summary; it points to the FFIEC IT Examination Handbook, whose own site refused the review tools): functional drill or parallel tests mobilize staff to recover critical systems at the alternate processing site; full-interruption tests process data and transactions at the recovery site and need comprehensive planning.
 - CompTIA, [Security+ SY0-801 V8 exam objectives](https://www.comptia.org/en-us/certifications/security/v8/) (Exam Objectives Document Version 2.0): objective 3.4 names hot, warm and cold sites, storage, and failover, simulation and parallel processing tests.
+- Proxmox Server Solutions, [Proxmox VE ISO downloads](https://www.proxmox.com/en/downloads/proxmox-virtual-environment/iso) (Proxmox VE 9.3 ISO Installer, version 9.3-1, November 25, 2026, 1.80 GB, SHA-256 `cc4fc97b9ac3a5712ad5b665195753571923a18e11f5c2ebb113fdc29a50bd36`), [System Requirements](https://pve.proxmox.com/wiki/System_Requirements), and the Proxmox VE 9.3.1 documentation (November 25, 2026): [Installing Proxmox VE](https://pve.proxmox.com/pve-docs/chapter-pve-installation.html), [Backup and Restore](https://pve.proxmox.com/pve-docs/chapter-vzdump.html), [Proxmox Container Toolkit](https://pve.proxmox.com/pve-docs/chapter-pct.html), [pct(1)](https://pve.proxmox.com/pve-docs/pct.1.html) and [Proxmox VE Storage](https://pve.proxmox.com/pve-docs/chapter-pvesm.html), read December 13, 2026: backups are always full backups of the guest's configuration and data; container snapshot mode suspends the container, snapshots its volumes and archives the snapshot; a protected backup can't be removed through Proxmox's UI, CLI or API, but the protection is enforced by Proxmox, not by the file system, so anyone with write access to the backup storage can still delete the file; `pct destroy` deletes all the container's files and `--purge` removes it from backup jobs, replication and HA; the default storages are `local` (directory, `/var/lib/vz`, for ISOs, templates and backups) and `local-lvm` (LVM-thin, for guest disks). Try it Part 8 ran on December 13, 2026 with Proxmox VE 9.3.1 (kernel 7.0.14-30-pve) in VirtualBox 7.2.10 on Windows 11.
 
 ---
 
