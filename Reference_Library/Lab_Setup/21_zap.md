@@ -10,7 +10,7 @@ Publisher pages and requirements can change. Review the current instructions bef
 
 ## What to pick in the installer
 
-No lesson needs this tool, so the course hasn't checked its installer screen by screen. If you install it anyway, follow the official instructions linked above, and don't let it change Npcap or another capture driver you already installed for Wireshark.
+No exercise anywhere in the course runs ZAP itself yet (Lesson 21.2 does the same capture, intercept, repeat and compare steps with mitmproxy), so the course hasn't checked its installer screen by screen. If you install it anyway, follow the official instructions linked above, and don't let it change Npcap or another capture driver you already installed for Wireshark.
 
 ## Set it up
 

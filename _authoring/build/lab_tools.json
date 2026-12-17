@@ -1,5 +1,5 @@
 {
- "note": "Source for the app PC & lab setup view. Extracted once from App/labs-data.js (LABS.tools, LABS.setupDoc) on 2026-11-15, Phase 3 S2, so the view survives the legacy removal (S2b). Edit here; build.py copies it into App/course-v3.js. Phase 4 P3 (November 17, 2026): \"needs\" and each card's \"first\" and \"use\" are curated by hand; \"packages\" is what labneeds.py finds in the lessons and Missions, and test_app checks the two agree.",
+ "note": "Source for the app PC & lab setup view. Extracted once from App/labs-data.js (LABS.tools, LABS.setupDoc) on 2026-11-15, Phase 3 S2, so the view survives the legacy removal (S2b). Edit here; build.py copies it into App/course-v3.js. Phase 4 P3 (November 17, 2026): \"needs\" and each card's \"first\" and \"use\" are curated by hand; \"packages\" is what labneeds.py finds in the lessons and Missions, and test_app checks the two agree. The card pass (December 17, 2026) added \"hands\" and \"handsMatch\" to each card: \"hands\" names the hands-on spot on the card's first page (a Try it part, a Mission's Your tasks, a Hands-on section, or a worked example or section whose code runs the tool) and \"handsMatch\" is text that spot must contain; test_app test_13c checks every card's claim against the page.",
  "setupDoc": "Reference_Library/Lab_Setup/00_Shared_Setup.html",
  "needs": [
   {
@@ -1338,7 +1338,9 @@
    "doc": "Reference_Library/Lab_Setup/02_virtualbox.html",
    "first": "mission-1",
    "match": "VirtualBox",
-   "use": "Mission 1 installs it and builds the lab guest. It is the course's only hypervisor: every VM step in the lessons uses VirtualBox, so you don't need VMware or a second hypervisor."
+   "use": "Mission 1 installs it and builds the lab guest. It is the course's only hypervisor: every VM step in the lessons uses VirtualBox, so you don't need VMware or a second hypervisor.",
+   "hands": "Your tasks",
+   "handsMatch": "VirtualBox"
   },
   {
    "id": "ubuntu",
@@ -1350,7 +1352,9 @@
    "doc": "Reference_Library/Lab_Setup/03_ubuntu.html",
    "first": "mission-1",
    "match": "Ubuntu Desktop 24\\.04",
-   "use": "Mission 1 builds an Ubuntu Desktop 24.04 guest from releases.ubuntu.com/24.04."
+   "use": "Mission 1 builds an Ubuntu Desktop 24.04 guest from releases.ubuntu.com/24.04.",
+   "hands": "Your tasks",
+   "handsMatch": "Ubuntu Desktop 24\\.04"
   },
   {
    "id": "packettracer",
@@ -1362,7 +1366,9 @@
    "doc": "Reference_Library/Lab_Setup/04_packettracer.html",
    "first": "switching",
    "match": "switchport access vlan",
-   "use": "Lesson 4.3 Part 10 builds two VLANs on a simulated Cisco 2960 switch and shows that PCs on one subnet can't reach each other across VLANs."
+   "use": "Lesson 4.3 Part 10 builds two VLANs on a simulated Cisco 2960 switch and shows that PCs on one subnet can't reach each other across VLANs.",
+   "hands": "Try it Part 10",
+   "handsMatch": "switchport access vlan"
   },
   {
    "id": "wireshark",
@@ -1374,7 +1380,9 @@
    "doc": "Reference_Library/Lab_Setup/05_wireshark.html",
    "first": "network-layers",
    "match": "tshark",
-   "use": "Lessons use the tshark package in WSL2 from Module 4. The Windows app is optional."
+   "use": "Lesson 4.1's worked example decodes a captured request with tshark, Wireshark's terminal program, in WSL2, and later lessons keep using it. Installing the Windows app is optional.",
+   "hands": "Worked example: one real request, layer by layer",
+   "handsMatch": "tshark"
   },
   {
    "id": "python",
@@ -1386,7 +1394,9 @@
    "doc": "Reference_Library/Lab_Setup/06_python.html",
    "first": "data-representation",
    "match": "python3",
-   "use": "Lessons use python3 inside WSL2, which Ubuntu includes. Python on Windows is optional."
+   "use": "Lesson 2.1's worked example decodes the portal attack's request with python3 inside WSL2, which Ubuntu includes, and lessons keep using it from there. Python on Windows is optional.",
+   "hands": "Worked example: decoding the portal attack",
+   "handsMatch": "python3"
   },
   {
    "id": "powershell",
@@ -1398,7 +1408,9 @@
    "doc": "Reference_Library/Lab_Setup/07_powershell.html",
    "first": "security-controls",
    "match": "Windows PowerShell",
-   "use": "Lessons use Windows PowerShell, already part of Windows. Installing PowerShell 7 is optional."
+   "use": "Lesson 1.3 Try it Part 5 opens Windows PowerShell, already part of Windows, and counts what is running on your own PC. Installing PowerShell 7 is optional.",
+   "hands": "Try it Part 5",
+   "handsMatch": "PowerShell"
   },
   {
    "id": "git",
@@ -1410,7 +1422,9 @@
    "doc": "Reference_Library/Lab_Setup/08_git.html",
    "first": "git",
    "match": "git init",
-   "use": "Lessons use git inside WSL2 from Lesson 8.7. Git for Windows is optional."
+   "use": "Lessons use git inside WSL2 from Lesson 8.7. Git for Windows is optional.",
+   "hands": "Worked example: putting the log-review script under version control",
+   "handsMatch": "git init"
   },
   {
    "id": "vscode",
@@ -1422,7 +1436,9 @@
    "doc": "Reference_Library/Lab_Setup/09_vscode.html",
    "first": "python-depth",
    "match": "install-extension",
-   "use": "Lesson 8.9 Part 5 opens the Python lab from WSL2 in VS Code, runs its pytest suite in the Test Explorer and finds a planted bug with a breakpoint and Debug Test."
+   "use": "Lesson 8.9 Part 5 opens the Python lab from WSL2 in VS Code, runs its pytest suite in the Test Explorer and finds a planted bug with a breakpoint and Debug Test.",
+   "hands": "Try it Part 5",
+   "handsMatch": "install-extension"
   },
   {
    "id": "sysinternals",
@@ -1434,7 +1450,9 @@
    "doc": "Reference_Library/Lab_Setup/10_sysinternals.html",
    "first": "windows-logging",
    "match": "Sysmon",
-   "use": "Lesson 7.5 installs Sysmon."
+   "use": "Lesson 7.5 Try it Part 6 (optional) installs Sysmon on your PC or a Windows VM with an include-only configuration and proves it records the marker command and skips the others.",
+   "hands": "Try it Part 6",
+   "handsMatch": "Sysmon"
   },
   {
    "id": "podman",
@@ -1446,7 +1464,9 @@
    "doc": "Reference_Library/Lab_Setup/11_podman.html",
    "first": "sso",
    "match": "sudo apt-get -y install podman",
-   "use": "Lesson 10.5 Part 7 installs Podman in WSL2 Ubuntu and runs the Keycloak identity provider in a container published only on 127.0.0.1. Lesson 19.2 Part 6 runs a MISP server with podman-compose. Lessons 21.3 and 21.17 run OWASP Juice Shop and OWASP WebGoat with it the same way. Lesson 24.3 Part 5 runs a kind Kubernetes cluster in it. Lesson 26.2 Part 5 runs the REMnux toolkit in it with no network."
+   "use": "Lesson 10.5 Part 7 installs Podman in WSL2 Ubuntu and runs the Keycloak identity provider in a container published only on 127.0.0.1. Lesson 19.2 Part 6 runs a MISP server with podman-compose. Lessons 21.3 and 21.17 run OWASP Juice Shop and OWASP WebGoat with it the same way. Lesson 24.3 Part 5 runs a kind Kubernetes cluster in it. Lesson 26.2 Part 5 runs the REMnux toolkit in it with no network.",
+   "hands": "Try it Part 7",
+   "handsMatch": "sudo apt-get -y install podman"
   },
   {
    "id": "keycloak",
@@ -1458,7 +1478,9 @@
    "doc": "Reference_Library/Lab_Setup/12_keycloak.html",
    "first": "sso",
    "match": "quay\\.io/keycloak/keycloak:26\\.8\\.2",
-   "use": "Lesson 10.5 Part 7 runs Keycloak in Podman, signs in with the OIDC authorization-code flow and PKCE, and reads the refused code exchanges in its log. Lesson C.8 runs it again, optionally on its own VM, to replay a stolen session cookie past MFA."
+   "use": "Lesson 10.5 Part 7 runs Keycloak in Podman, signs in with the OIDC authorization-code flow and PKCE, and reads the refused code exchanges in its log. Lesson C.8 runs it again, optionally on its own VM, to replay a stolen session cookie past MFA.",
+   "hands": "Try it Part 7",
+   "handsMatch": "quay\\.io/keycloak/keycloak:26\\.8\\.2"
   },
   {
    "id": "wazuh",
@@ -1470,7 +1492,9 @@
    "doc": "Reference_Library/Lab_Setup/13_wazuh.html",
    "first": "siem-and-edr",
    "match": "Wazuh",
-   "use": "Lesson 14.3 builds the Wazuh server VM."
+   "use": "Lesson 14.3 Try it Parts 6 to 9 build the Wazuh server VM, enroll your Linux terminal as an agent, write and tune rules on planted events, and save the queries.",
+   "hands": "Try it Part 6",
+   "handsMatch": "Wazuh"
   },
   {
    "id": "opnsense",
@@ -1482,7 +1506,9 @@
    "doc": "Reference_Library/Lab_Setup/14_opnsense.html",
    "first": "firewalls",
    "match": "Block users to srv01 database port",
-   "use": "Lesson 6.1 Part 8 blocks a server's database port on an OPNsense network firewall between two lab networks and reads the block in its live log."
+   "use": "Lesson 6.1 Part 8 blocks a server's database port on an OPNsense network firewall between two lab networks and reads the block in its live log.",
+   "hands": "Try it Part 8",
+   "handsMatch": "Block users to srv01 database port"
   },
   {
    "id": "ansible",
@@ -1494,7 +1520,9 @@
    "doc": "Reference_Library/Lab_Setup/15_ansible.html",
    "first": "linux-hardening",
    "match": "ansible-playbook",
-   "use": "Lesson 3.6 Part 8 installs ansible-core into a venv in WSL2 and runs a hardening audit playbook against your own machine, with a dry run and an idempotence check."
+   "use": "Lesson 3.6 Part 8 installs ansible-core into a venv in WSL2 and runs a hardening audit playbook against your own machine, with a dry run and an idempotence check.",
+   "hands": "Try it Part 8",
+   "handsMatch": "ansible-playbook"
   },
   {
    "id": "opentofu",
@@ -1506,7 +1534,9 @@
    "doc": "Reference_Library/Lab_Setup/16_opentofu.html",
    "first": "iac-and-serverless",
    "match": "OpenTofu",
-   "use": "Lesson 23.6 downloads it."
+   "use": "Lesson 23.6's worked example runs OpenTofu's init, plan and apply on a local stand-in for a cloud, with no account, to show the same drift, and Try it Part 6 searches the state file it wrote for a password.",
+   "hands": "Worked example: the same drift with OpenTofu",
+   "handsMatch": "tofu "
   },
   {
    "id": "kind",
@@ -1518,7 +1548,9 @@
    "doc": "Reference_Library/Lab_Setup/17_kind.html",
    "first": "kubernetes-basics",
    "match": "kind create cluster",
-   "use": "Lesson 24.3 Try it Part 5 builds a one-node Kubernetes v1.37.0 cluster, loads the lesson's over-broad jdoe-debug binding, checks it with kubectl auth can-i, reads a secret with a token taken from a real Pod, then applies both fixes and sees the token stop working when its Pod is deleted."
+   "use": "Lesson 24.3 Try it Part 5 builds a one-node Kubernetes v1.37.0 cluster, loads the lesson's over-broad jdoe-debug binding, checks it with kubectl auth can-i, reads a secret with a token taken from a real Pod, then applies both fixes and sees the token stop working when its Pod is deleted.",
+   "hands": "Try it Part 5",
+   "handsMatch": "kind create cluster"
   },
   {
    "id": "trivy",
@@ -1530,7 +1562,9 @@
    "doc": "Reference_Library/Lab_Setup/18_trivy.html",
    "first": "mission-24",
    "match": "Trivy",
-   "use": "Mission 24 downloads it."
+   "use": "Mission 24 checks Trivy's release signature with cosign, then scans real public images with it.",
+   "hands": "Your tasks",
+   "handsMatch": "trivy"
   },
   {
    "id": "semgrep",
@@ -1542,7 +1576,9 @@
    "doc": "Reference_Library/Lab_Setup/19_semgrep.html",
    "first": "sast-dast-sca",
    "match": "semgrep",
-   "use": "Lesson 20.3 installs it into a venv from PyPI."
+   "use": "Lesson 20.3 installs it into a venv from PyPI, and its worked example runs a Semgrep rule on Python code.",
+   "hands": "Worked example: a Semgrep rule on Python code",
+   "handsMatch": "semgrep"
   },
   {
    "id": "nmap",
@@ -1554,7 +1590,9 @@
    "doc": "Reference_Library/Lab_Setup/20_nmap.html",
    "first": "capture-security",
    "match": "nmap",
-   "use": "Lessons install the nmap package in WSL2 from Module 17. Nmap on Windows is optional."
+   "use": "Lesson 17.8's worked example installs the nmap package in WSL2 and runs SYN and Xmas scans inside throwaway namespaces with no route out. Nmap on Windows is optional.",
+   "hands": "Worked example: building the lab",
+   "handsMatch": "nmap"
   },
   {
    "id": "zap",
@@ -1590,7 +1628,9 @@
    "doc": "Reference_Library/Lab_Setup/23_webgoat.html",
    "first": "saml-and-jwt-signature-flaws",
    "match": "docker\\.io/webgoat/webgoat:v2026\\.5",
-   "use": "Lesson 21.17 Try it Part 4 runs WebGoat 2026.5 in Podman and gets past its JWT voting page with an unsigned alg none token, because the page checks a signature only when there is one."
+   "use": "Lesson 21.17 Try it Part 4 runs WebGoat 2026.5 in Podman and gets past its JWT voting page with an unsigned alg none token, because the page checks a signature only when there is one.",
+   "hands": "Try it Part 4",
+   "handsMatch": "docker\\.io/webgoat/webgoat:v2026\\.5"
   },
   {
    "id": "juice",
@@ -1602,7 +1642,9 @@
    "doc": "Reference_Library/Lab_Setup/24_juice.html",
    "first": "broken-access-control",
    "match": "docker\\.io/bkimminich/juice-shop:v20\\.5\\.0",
-   "use": "Lesson 21.3 Try it Part 6 runs Juice Shop 20.5.0 in Podman, reads other shoppers' baskets through its API with an ordinary sign-in token (an IDOR), and reads what its access log kept."
+   "use": "Lesson 21.3 Try it Part 6 runs Juice Shop 20.5.0 in Podman, reads other shoppers' baskets through its API with an ordinary sign-in token (an IDOR), and reads what its access log kept.",
+   "hands": "Try it Part 6",
+   "handsMatch": "docker\\.io/bkimminich/juice-shop:v20\\.5\\.0"
   },
   {
    "id": "velociraptor",
@@ -1614,7 +1656,9 @@
    "doc": "Reference_Library/Lab_Setup/25_velociraptor.html",
    "first": "incident-scoping",
    "match": "velociraptor-v0\\.77\\.4-linux-amd64-musl",
-   "use": "Lesson 16.2 Try it Part 7 sets up a Velociraptor server and three endpoints and hunts them for the saved lookalike page, confirming the log-based scope from the machines' side. Lesson 19.3 Try it Part 6 hunts the same endpoints for cron jobs and stacks the results to find the one that runs on a single host."
+   "use": "Lesson 16.2 Try it Part 7 sets up a Velociraptor server and three endpoints and hunts them for the saved lookalike page, confirming the log-based scope from the machines' side. Lesson 19.3 Try it Part 6 hunts the same endpoints for cron jobs and stacks the results to find the one that runs on a single host.",
+   "hands": "Try it Part 7",
+   "handsMatch": "velociraptor-v0\\.77\\.4-linux-amd64-musl"
   },
   {
    "id": "autopsy",
@@ -1626,7 +1670,9 @@
    "doc": "Reference_Library/Lab_Setup/26_autopsy.html",
    "first": "filesystem-artifacts",
    "match": "Autopsy 4\\.23\\.1",
-   "use": "Lesson 17.3 Try it Part 6 opens the files02 lab image in Autopsy, verifies its hash, finds the deleted archive and the timestomped script, carves the archive's contents back with PhotoRec and writes a tagged HTML report, then compares each finding with the scripts' results."
+   "use": "Lesson 17.3 Try it Part 6 opens the files02 lab image in Autopsy, verifies its hash, finds the deleted archive and the timestomped script, carves the archive's contents back with PhotoRec and writes a tagged HTML report, then compares each finding with the scripts' results.",
+   "hands": "Try it Part 6",
+   "handsMatch": "Autopsy"
   },
   {
    "id": "volatility",
@@ -1638,7 +1684,9 @@
    "doc": "Reference_Library/Lab_Setup/27_volatility.html",
    "first": "memory-forensics",
    "match": "volatility3",
-   "use": "Lesson 17.5 has an optional install into a venv from PyPI."
+   "use": "Lesson 17.5 installs Volatility 3 into a venv from PyPI, and Try it Part 5 runs five of its plugins on a memory image of your own Windows 11 lab VM.",
+   "hands": "Try it Part 5",
+   "handsMatch": "vol3/bin/vol"
   },
   {
    "id": "cyberchef",
@@ -1650,7 +1698,9 @@
    "doc": "Reference_Library/Lab_Setup/28_cyberchef.html",
    "first": "phishing-analysis",
    "match": "CyberChef",
-   "use": "Lesson 14.5 Try it Part 7 decodes a reported email's attachment, checks its SHA-256 against the course's analyzer, lists the macro project inside it with Unzip and pulls out the link in defanged form, all offline."
+   "use": "Lesson 14.5 Try it Part 7 decodes a reported email's attachment, checks its SHA-256 against the course's analyzer, lists the macro project inside it with Unzip and pulls out the link in defanged form, all offline.",
+   "hands": "Try it Part 7",
+   "handsMatch": "CyberChef"
   },
   {
    "id": "ghidra",
@@ -1662,7 +1712,9 @@
    "doc": "Reference_Library/Lab_Setup/29_ghidra.html",
    "first": "reverse-engineering-tools",
    "match": "Ghidra",
-   "use": "Lesson 26.6 downloads it."
+   "use": "Lesson 26.6 has you download Ghidra, check its SHA-256 and unpack it to /opt, then runs its decompiler without the window; Try it Part 2 finds a training sample's anti-debugging check in the decompiled code.",
+   "hands": "Try it Part 2",
+   "handsMatch": "Ghidra"
   },
   {
    "id": "remnux",
@@ -1674,7 +1726,9 @@
    "doc": "Reference_Library/Lab_Setup/30_remnux.html",
    "first": "pe-and-elf",
    "match": "remnux/remnux-distro",
-   "use": "Lesson 26.2 Try it Part 5 triages the lesson's two harmless training stand-ins in a REMnux container with no network: Detect It Easy names the compilers, XORSearch finds the XOR-hidden beacon address, and capa lists capabilities, two of which the learner checks against the disassembly and rejects."
+   "use": "Lesson 26.2 Try it Part 5 triages the lesson's two harmless training stand-ins in a REMnux container with no network: Detect It Easy names the compilers, XORSearch finds the XOR-hidden beacon address, and capa lists capabilities, two of which the learner checks against the disassembly and rejects.",
+   "hands": "Try it Part 5",
+   "handsMatch": "remnux/remnux-distro"
   },
   {
    "id": "sigma",
@@ -1686,7 +1740,9 @@
    "doc": "Reference_Library/Lab_Setup/31_sigma.html",
    "first": "sigma-and-yara",
    "match": "sigma-cli",
-   "use": "Lesson 15.4 installs sigma-cli into a venv from PyPI."
+   "use": "Lesson 15.4 installs sigma-cli into a venv from PyPI, and Try it Part 3 converts a rule to a Splunk search and validates rules with sigma check.",
+   "hands": "Try it Part 3",
+   "handsMatch": "sigma"
   },
   {
    "id": "suricata",
@@ -1698,7 +1754,9 @@
    "doc": "Reference_Library/Lab_Setup/32_suricata.html",
    "first": "ids-ips",
    "match": "suricata",
-   "use": "Lesson 6.6 installs the suricata package in WSL2."
+   "use": "Lesson 6.6 installs the suricata package in WSL2; its worked example raises and triages an alert, and Try it Part 8 runs real rules on your own capture.",
+   "hands": "Try it Part 8",
+   "handsMatch": "suricata -r"
   },
   {
    "id": "zeek",
@@ -1710,7 +1768,9 @@
    "doc": "Reference_Library/Lab_Setup/33_zeek.html",
    "first": "ids-ips",
    "match": "zeek",
-   "use": "Lesson 6.6 adds Zeek's package repository and installs it."
+   "use": "Lesson 6.6 Try it Part 9 adds Zeek's package repository with a key that can sign only Zeek's packages, installs Zeek and reads the same capture as connection and protocol logs.",
+   "hands": "Try it Part 9",
+   "handsMatch": "zeek"
   },
   {
    "id": "misp",
@@ -1722,7 +1782,9 @@
    "doc": "Reference_Library/Lab_Setup/34_misp.html",
    "first": "iocs-and-osint",
    "match": "misp-docker",
-   "use": "Lesson 19.2 Try it Part 6 runs a MISP 3.0.0 server, loads the incident's six indicators into a TLP-tagged event, sees MISP correlate them with an older report, exports the detection feed before and after publishing and as STIX 2.1, and turns on warning lists. Lessons 19.1 and 19.2 also download MISP's Admiralty, estimative language and TLP taxonomies."
+   "use": "Lesson 19.2 Try it Part 6 runs a MISP 3.0.0 server, loads the incident's six indicators into a TLP-tagged event, sees MISP correlate them with an older report, exports the detection feed before and after publishing and as STIX 2.1, and turns on warning lists. Lessons 19.1 and 19.2 also download MISP's Admiralty, estimative language and TLP taxonomies.",
+   "hands": "Try it Part 6",
+   "handsMatch": "misp-docker"
   },
   {
    "id": "garak",
@@ -1734,7 +1796,9 @@
    "doc": "Reference_Library/Lab_Setup/35_garak.html",
    "first": "ai-evaluation",
    "match": "garak",
-   "use": "Optional section of Lesson A.5, into a venv from PyPI."
+   "use": "Lesson A.5's optional section \"Run it against a real model\" installs garak into a venv from PyPI and runs one capped probe against a local model in Ollama.",
+   "hands": "Run it against a real model",
+   "handsMatch": "garak"
   },
   {
    "id": "gns3",
@@ -1746,7 +1810,9 @@
    "doc": "Reference_Library/Lab_Setup/36_gns3.html",
    "first": "routing-and-nat",
    "match": "FRRDocker",
-   "use": "Lesson 4.5 Part 6 runs two FRRouting routers and two VPCS PCs on the GNS3 VM and watches OSPF drop and relearn a route when a link is suspended."
+   "use": "Lesson 4.5 Part 6 runs two FRRouting routers and two VPCS PCs on the GNS3 VM and watches OSPF drop and relearn a route when a link is suspended.",
+   "hands": "Try it Part 6",
+   "handsMatch": "FRRDocker"
   },
   {
    "id": "cml",
@@ -1758,7 +1824,9 @@
    "doc": "Reference_Library/Lab_Setup/37_cml.html",
    "first": "routing-and-nat",
    "match": "openconnect",
-   "use": "Lesson 4.5 Part 7 connects to the sandbox over VPN from WSL, reads two routing tables on a Cisco IOS router (one in a management VRF) and breaks and restores a return route between R1 and R2."
+   "use": "Lesson 4.5 Part 7 connects to the sandbox over VPN from WSL, reads two routing tables on a Cisco IOS router (one in a management VRF) and breaks and restores a return route between R1 and R2.",
+   "hands": "Try it Part 7",
+   "handsMatch": "openconnect"
   },
   {
    "id": "securityonion",
@@ -1770,7 +1838,9 @@
    "doc": "Reference_Library/Lab_Setup/38_securityonion.html",
    "first": "alert-triage",
    "match": "Security Onion 3\\.5",
-   "use": "Lesson 14.4 Try it Part 8 uploads a made-up capture to a Security Onion Import node, triages the five Suricata alerts it raises, follows the attack through Zeek's web and DNS logs in Hunt, reads the packets, and shows that the only high alert was a false positive."
+   "use": "Lesson 14.4 Try it Part 8 uploads a made-up capture to a Security Onion Import node, triages the five Suricata alerts it raises, follows the attack through Zeek's web and DNS logs in Hunt, reads the packets, and shows that the only high alert was a false positive.",
+   "hands": "Try it Part 8",
+   "handsMatch": "Security Onion"
   },
   {
    "id": "proxmox",
@@ -1782,7 +1852,9 @@
    "doc": "Reference_Library/Lab_Setup/39_proxmox.html",
    "first": "backups",
    "match": "Proxmox VE 9\\.3",
-   "use": "Lesson 13.5 Try it Part 8 makes a container in Proxmox VE, snapshots and backs it up, rolls back an overwrite, copies the backup to the PC, destroys the container and deletes the protected backup as root on the host, then restores from the PC's copy and checks the data's hash."
+   "use": "Lesson 13.5 Try it Part 8 makes a container in Proxmox VE, snapshots and backs it up, rolls back an overwrite, copies the backup to the PC, destroys the container and deletes the protected backup as root on the host, then restores from the PC's copy and checks the data's hash.",
+   "hands": "Try it Part 8",
+   "handsMatch": "Proxmox VE"
   },
   {
    "id": "windowsserver",
@@ -1794,7 +1866,9 @@
    "doc": "Reference_Library/Lab_Setup/40_windowsserver.html",
    "first": "mission-11",
    "match": "Windows Server 2025 evaluation",
-   "use": "Part 2 of Mission 11 builds the domain controller."
+   "use": "Part 2 of Mission 11 builds the domain controller.",
+   "hands": "Your tasks",
+   "handsMatch": "Windows Server"
   },
   {
    "id": "netacad",
@@ -1806,7 +1880,9 @@
    "doc": "Reference_Library/Lab_Setup/41_netacad.html",
    "first": "switching",
    "match": "Networking Academy account",
-   "use": "Lesson 4.3 Try it Part 10 signs in to Packet Tracer with a Networking Academy account and builds two VLANs on a simulated Cisco switch; you get Packet Tracer by enrolling in the free Getting Started with Cisco Packet Tracer course."
+   "use": "Lesson 4.3 Try it Part 10 signs in to Packet Tracer with a Networking Academy account and builds two VLANs on a simulated Cisco switch; you get Packet Tracer by enrolling in the free Getting Started with Cisco Packet Tracer course.",
+   "hands": "Try it Part 10",
+   "handsMatch": "Networking Academy"
   },
   {
    "id": "mslearn",
@@ -1818,7 +1894,9 @@
    "doc": "Reference_Library/Lab_Setup/42_mslearn.html",
    "first": "event-search",
    "match": "Write your first query with Kusto Query Language",
-   "use": "Lesson 15.1 Try it Part 8 (optional) works through the free Learn module \"Write your first query with Kusto Query Language\": take, project, where and sort on the StormEvents sample table, and its challenge."
+   "use": "Lesson 15.1 Try it Part 8 (optional) works through the free Learn module \"Write your first query with Kusto Query Language\": take, project, where and sort on the StormEvents sample table, and its challenge.",
+   "hands": "Try it Part 8",
+   "handsMatch": "Write your first query with Kusto Query Language"
   },
   {
    "id": "missing",
@@ -1830,7 +1908,9 @@
    "doc": "Reference_Library/Lab_Setup/43_missing.html",
    "first": "git",
    "match": "Missing Semester",
-   "use": "Lesson 8.7 Try it Part 11 (optional) answers the lecture's Git exercises on the class website's real history: who last changed README.md, which commit introduced one line (git blame), and a git graph alias."
+   "use": "Lesson 8.7 Try it Part 11 (optional) answers the lecture's Git exercises on the class website's real history: who last changed README.md, which commit introduced one line (git blame), and a git graph alias.",
+   "hands": "Try it Part 11",
+   "handsMatch": "Missing Semester"
   },
   {
    "id": "pythontutorial",
@@ -1842,7 +1922,9 @@
    "doc": "Reference_Library/Lab_Setup/44_pythontutorial.html",
    "first": "programming-basics",
    "match": "docs\\.python\\.org/3/tutorial",
-   "use": "Lesson 8.1 Try it Part 8 (optional) types the tutorial's sets (5.4) and dictionaries (5.5) examples and ties them to the lesson's blocklist and counter, including the KeyError a missing key raises."
+   "use": "Lesson 8.1 Try it Part 8 (optional) types the tutorial's sets (5.4) and dictionaries (5.5) examples and ties them to the lesson's blocklist and counter, including the KeyError a missing key raises.",
+   "hands": "Try it Part 8",
+   "handsMatch": "docs\\.python\\.org/3/tutorial"
   },
   {
    "id": "messer",
@@ -1854,7 +1936,9 @@
    "doc": "Reference_Library/Lab_Setup/45_messer.html",
    "first": "security-controls",
    "match": "Professor Messer",
-   "use": "Lesson 1.3 Try it Part 6 (optional) watches the free SY0-801 video on security controls and checks your own examples of each control category and type against the lesson and the video."
+   "use": "Lesson 1.3 Try it Part 6 (optional) watches the free SY0-801 video on security controls and checks your own examples of each control category and type against the lesson and the video.",
+   "hands": "Try it Part 6",
+   "handsMatch": "Professor Messer"
   },
   {
    "id": "bandit",
@@ -1866,7 +1950,9 @@
    "doc": "Reference_Library/Lab_Setup/46_bandit.html",
    "first": "linux-shell",
    "match": "OverTheWire Bandit",
-   "use": "Lesson 3.1 Try it Part 10 (optional) plays Bandit levels 0 to 5 over SSH: reading files named -, with spaces, hidden, and picking the one human-readable file."
+   "use": "Lesson 3.1 Try it Part 10 (optional) plays Bandit levels 0 to 5 over SSH: reading files named -, with spaces, hidden, and picking the one human-readable file.",
+   "hands": "Try it Part 10",
+   "handsMatch": "OverTheWire Bandit"
   },
   {
    "id": "pwncollege",
@@ -1878,7 +1964,9 @@
    "doc": "Reference_Library/Lab_Setup/47_pwncollege.html",
    "first": "linux-permissions",
    "match": "Perceiving Permissions",
-   "use": "Lesson 3.2 Try it Part 9 (optional) solves the Linux Luminarium's Perceiving Permissions module: eight challenges on chown, chgrp, chmod and the SUID bit."
+   "use": "Lesson 3.2 Try it Part 9 (optional) solves the Linux Luminarium's Perceiving Permissions module: eight challenges on chown, chgrp, chmod and the SUID bit.",
+   "hands": "Try it Part 9",
+   "handsMatch": "Perceiving Permissions"
   },
   {
    "id": "portswigger",
@@ -1890,7 +1978,9 @@
    "doc": "Reference_Library/Lab_Setup/48_portswigger.html",
    "first": "sql-injection-in-depth",
    "match": "PortSwigger",
-   "use": "Lesson 21.12 Try it Part 5 (optional) solves the Academy lab \"SQL injection vulnerability in WHERE clause allowing retrieval of hidden data\" by making the category filter always true."
+   "use": "Lesson 21.12 Try it Part 5 (optional) solves the Academy lab \"SQL injection vulnerability in WHERE clause allowing retrieval of hidden data\" by making the category filter always true.",
+   "hands": "Try it Part 5",
+   "handsMatch": "PortSwigger"
   },
   {
    "id": "pico",
@@ -1902,7 +1992,9 @@
    "doc": "Reference_Library/Lab_Setup/49_pico.html",
    "first": "data-lifecycle",
    "match": "CyLab Security Academy",
-   "use": "Lesson 25.1 Try it Part 6 (optional) solves the beginner forensics challenge \"information\": exiftool finds a base64 value in a photo's License field, and the part shows why the lesson's scan, which reads only three fields, would miss it."
+   "use": "Lesson 25.1 Try it Part 6 (optional) solves the beginner forensics challenge \"information\": exiftool finds a base64 value in a photo's License field, and the part shows why the lesson's scan, which reads only three fields, would miss it.",
+   "hands": "Try it Part 6",
+   "handsMatch": "CyLab Security Academy"
   },
   {
    "id": "seed",
@@ -1914,7 +2006,9 @@
    "doc": "Reference_Library/Lab_Setup/50_seed.html",
    "first": "memory-safety",
    "match": "SEED Labs",
-   "use": "Lesson 20.2 Try it Part 6 (optional) does the Buffer-Overflow Attack Lab (Set-UID Version) Tasks 1 to 3 in the SEED VM, then turns StackGuard and the non-executable stack back on and watches each stop the attack."
+   "use": "Lesson 20.2 Try it Part 6 (optional) does the Buffer-Overflow Attack Lab (Set-UID Version) Tasks 1 to 3 in the SEED VM, then turns StackGuard and the non-executable stack back on and watches each stop the attack.",
+   "hands": "Try it Part 6",
+   "handsMatch": "SEED"
   },
   {
    "id": "ost2",
@@ -1926,7 +2020,9 @@
    "doc": "Reference_Library/Lab_Setup/51_ost2.html",
    "first": "assembly",
    "match": "Architecture 1001",
-   "use": "Lesson 26.4 Try it Part 6 (optional) takes the first sections of the free class Architecture 1001: x86-64 Assembly (registers, nop, the stack, calling functions, local variables) and maps them onto the lesson's own compiled function."
+   "use": "Lesson 26.4 Try it Part 6 (optional) takes the first sections of the free class Architecture 1001: x86-64 Assembly (registers, nop, the stack, calling functions, local variables) and maps them onto the lesson's own compiled function.",
+   "hands": "Try it Part 6",
+   "handsMatch": "Architecture 1001"
   },
   {
    "id": "cryptohack",
@@ -1938,7 +2034,9 @@
    "doc": "Reference_Library/Lab_Setup/52_cryptohack.html",
    "first": "encryption",
    "match": "CryptoHack",
-   "use": "Lesson 9.2 Try it Part 7 (optional) solves the Introduction course's XOR Starter, XOR Properties and Favourite byte, and links XOR's cancelling to the lesson's reused-nonce recovery."
+   "use": "Lesson 9.2 Try it Part 7 (optional) solves the Introduction course's XOR Starter, XOR Properties and Favourite byte, and links XOR's cancelling to the lesson's reused-nonce recovery.",
+   "hands": "Try it Part 7",
+   "handsMatch": "CryptoHack"
   },
   {
    "id": "nist",
@@ -1950,7 +2048,9 @@
    "doc": "Reference_Library/Lab_Setup/53_nist.html",
    "first": "security-frameworks",
    "match": "Organizational Profile Template",
-   "use": "Lesson 27.4 Try it Part 6 (optional) fills five rows of NIST's CSF 2.0 Organizational Profile Template for Northstar, following SP 1301 steps 3a to 3e: outcomes, Current and Target Profile, Priority."
+   "use": "Lesson 27.4 Try it Part 6 (optional) fills five rows of NIST's CSF 2.0 Organizational Profile Template for Northstar, following SP 1301 steps 3a to 3e: outcomes, Current and Target Profile, Priority.",
+   "hands": "Try it Part 6",
+   "handsMatch": "Organizational Profile Template"
   },
   {
    "id": "cisa",
@@ -1962,7 +2062,9 @@
    "doc": "Reference_Library/Lab_Setup/54_cisa.html",
    "first": "ir-preparation",
    "match": "Tabletop Exercise Packages",
-   "use": "Lesson 16.1 Try it Part 6 (optional) runs CISA's ransomware Tabletop Exercise Package for Northstar: both modules' discussion questions, then a one-page after-action note with owners and dates."
+   "use": "Lesson 16.1 Try it Part 6 (optional) runs CISA's ransomware Tabletop Exercise Package for Northstar: both modules' discussion questions, then a one-page after-action note with owners and dates.",
+   "hands": "Try it Part 6",
+   "handsMatch": "Tabletop Exercise Package"
   },
   {
    "id": "attack",
@@ -1974,7 +2076,9 @@
    "doc": "Reference_Library/Lab_Setup/55_attack.html",
    "first": "malware-types",
    "match": "ATT&CK",
-   "use": "Module 12 downloads ATT&CK data from GitHub."
+   "use": "Lesson 12.5 downloads ATT&CK data from GitHub; its worked example and Try it Part 5 look malware families up in it with jq.",
+   "hands": "Try it Part 5",
+   "handsMatch": "ATT&CK"
   },
   {
    "id": "atlas",
@@ -1986,7 +2090,9 @@
    "doc": "Reference_Library/Lab_Setup/56_atlas.html",
    "first": "prompt-injection",
    "match": "AML\\.CS0035",
-   "use": "Lesson A.2 Try it Part 6 (optional) maps case study AML.CS0035 (Slack AI indirect prompt injection) technique by technique and finds where the lesson's retrieval permissions break the chain."
+   "use": "Lesson A.2 Try it Part 6 (optional) maps case study AML.CS0035 (Slack AI indirect prompt injection) technique by technique and finds where the lesson's retrieval permissions break the chain.",
+   "hands": "Try it Part 6",
+   "handsMatch": "AML\\.CS0035"
   },
   {
    "id": "owaspai",
@@ -1998,7 +2104,9 @@
    "doc": "Reference_Library/Lab_Setup/57_owaspai.html",
    "first": "ai-agents",
    "match": "OWASP FinBot",
-   "use": "Lesson A.4 Try it Part 5 (optional) completes a Beginner Recon challenge in OWASP FinBot, the GenAI Security Project's deliberately vulnerable multi-agent platform, and names the lesson control that limits what the leaked tools could do."
+   "use": "Lesson A.4 Try it Part 5 (optional) completes a Beginner Recon challenge in OWASP FinBot, the GenAI Security Project's deliberately vulnerable multi-agent platform, and names the lesson control that limits what the leaked tools could do.",
+   "hands": "Try it Part 5",
+   "handsMatch": "OWASP FinBot"
   },
   {
    "id": "azure",
@@ -2010,7 +2118,9 @@
    "doc": "Reference_Library/Lab_Setup/58_azure.html",
    "first": "cloud-logging",
    "match": "Azure for Students",
-   "use": "Lesson 23.5 Try it Part 8 (optional) opens and closes a database port in a network security group from Azure Cloud Shell, then reads the change, a refused request and the rule's own request body in the subscription's Activity Log, and deletes everything."
+   "use": "Lesson 23.5 Try it Part 8 (optional) opens and closes a database port in a network security group from Azure Cloud Shell, then reads the change, a refused request and the rule's own request body in the subscription's Activity Log, and deletes everything.",
+   "hands": "Try it Part 8",
+   "handsMatch": "Azure"
   },
   {
    "id": "aws",
@@ -2034,7 +2144,9 @@
    "doc": "Reference_Library/Lab_Setup/60_tryhackme.html",
    "first": "linux-shell",
    "match": "TryHackMe Linux Fundamentals Part 1",
-   "use": "Lesson 3.1 Try it Part 11 (optional) completes the free room Linux Fundamentals Part 1 (Tasks 1 to 5) and finds its access.log flag with your own grep pattern first."
+   "use": "Lesson 3.1 Try it Part 11 (optional) completes the free room Linux Fundamentals Part 1 (Tasks 1 to 5) and finds its access.log flag with your own grep pattern first.",
+   "hands": "Try it Part 11",
+   "handsMatch": "TryHackMe"
   },
   {
    "id": "htb",
@@ -2046,7 +2158,9 @@
    "doc": "Reference_Library/Lab_Setup/61_htb.html",
    "first": "network-layers",
    "match": "Network Foundations",
-   "use": "Lesson 4.1 Try it Part 6 (optional) works through HTB Academy's Network Foundations module and its Skills Assessment, then compares how it places one protocol with the lesson."
+   "use": "Lesson 4.1 Try it Part 6 (optional) works through HTB Academy's Network Foundations module and its Skills Assessment, then compares how it places one protocol with the lesson.",
+   "hands": "Try it Part 6",
+   "handsMatch": "Network Foundations"
   },
   {
    "id": "kali",
@@ -2058,7 +2172,9 @@
    "doc": "Reference_Library/Lab_Setup/64_kali.html",
    "first": "vulnerability-scanning",
    "match": "Kali lab VM",
-   "use": "Lesson 18.2's Greenbone section and the attack parts of Lessons 22.7 to 22.10 run on it. Import Kali's pre-built VirtualBox image as its setup page shows."
+   "use": "Lesson 18.2's Greenbone section and the attack parts of Lessons 22.7 to 22.10 run on it. Import Kali's pre-built VirtualBox image as its setup page shows.",
+   "hands": "Hands-on: Greenbone OpenVAS Community in the lab",
+   "handsMatch": "Kali"
   },
   {
    "id": "metasploitable",
@@ -2070,7 +2186,9 @@
    "doc": "Reference_Library/Lab_Setup/63_metasploitable.html",
    "first": "metasploit-in-the-lab",
    "match": "Metasploitable 2",
-   "use": "Lessons 22.7 to 22.9 run Metasploit's own modules against it from the Kali VM, and in Lesson 22.10 you plant, find and remove harmless markers on it as its administrator; it is the target for the lab lessons of Module 22."
+   "use": "Lessons 22.7 to 22.9 run Metasploit's own modules against it from the Kali VM, and in Lesson 22.10 you plant, find and remove harmless markers on it as its administrator; it is the target for the lab lessons of Module 22.",
+   "hands": "Worked example: scope first, then recon into a workspace",
+   "handsMatch": "Metasploitable"
   }
  ]
 }

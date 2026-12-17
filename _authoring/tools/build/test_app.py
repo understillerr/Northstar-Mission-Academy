@@ -42,6 +42,101 @@ import build  # noqa: E402
 EXPECT_MODULES = 32  # Phase 5 S6 (November 27, 2026): Module 0 added; was 31. Phase 5 S4 (November 26, 2026): Elective C added; was 30
 EXPECT_LESSONS = 262  # December 12, 2026 (thread "Add free offline Microsoft cloud labs"): C.17 added; was 261. Phase 6 P6-S59: C.16 added; was 260. Phase 6 P6-S58: C.15 added; was 259. Phase 6 P6-S57: C.14 added; was 258. Phase 6 P6-S50: 22.21 added; was 257. Phase 6 P6-S49: 20.8 added; was 256. Phase 6 P6-S48: 22.20 added; was 255. Phase 6 P6-S47: 22.19 added; was 254. Phase 6 P6-S46: 22.18 added; was 253. Phase 6 P6-S45: C.13 added; was 252. Phase 6 P6-S44: C.12 added; was 251. Phase 6 P6-S43: C.11 added; was 250. Phase 6 P6-S42: C.10 added; was 249. Phase 6 P6-S41: C.9 added; was 248. Phase 6 P6-S40: 22.17 added; was 247. Phase 6 P6-S39: 22.16 added; was 246. Phase 6 P6-S38: 22.15 added; was 245. Phase 6 P6-S37: 22.14 added; was 244. Phase 6 P6-S36: 22.13 added; was 243. Phase 6 P6-S35: 22.12 added; was 242. Phase 6 P6-S34: 22.11 added; was 241. Phase 6 P6-S33: 22.10 added; was 240. Phase 6 P6-S32: 22.8 and 22.9 added; was 238. Phase 6 P6-S31: 22.7 added; was 237. Phase 6 P6-S29: 14.9 and 14.10 added; was 235. Phase 6 P6-S28: 26.12 added; was 234. Phase 6 P6-S27: 26.10 and 26.11 added; was 232. Phase 6 P6-S26: 26.9 added; was 231. Phase 6 P6-S25: 26.8 added; was 230. Phase 6 P6-S21: 22.6 added; was 229. Phase 6 P6-S20: 21.18 and 21.19 added; was 227. Phase 6 P6-S19: 21.16 and 21.17 added; was 225. Phase 6 P6-S18: 21.14 and 21.15 added; was 223. Phase 6 P6-S17: 21.12 and 21.13 added; was 221. Phase 6 P6-S16: 21.10 and 21.11 added; was 219. Phase 6 P6-S14: 14.8 added; was 218. Phase 6 P6-S13: 14.7 added; was 217. Phase 6 P6-S9: 6.7 added; was 216. Phase 6 P6-S8: 3.7 and 3.8 added; was 214. Phase 6 P6-S7: 8.10 and 8.11 added; was 212. Phase 6 P6-S6: 8.9 added; was 211. Phase 6 P6-S4: 17.8 added; was 210. Phase 6 P6-S3: 5.8 added; was 209. Phase 6 P6-S2: 4.7 added; was 208. Phase 5 S6-6: 12.10 and 27.8 added; was 206. Phase 5 S6-3: 0.4 to 0.6 added; was 203. Phase 5 S6-2: 0.2 and 0.3 added; was 201. Phase 5 S6: 0.1 added; was 200. Phase 5 S5: 18.6 added; was 199; Phase 5 S4E: C.8 added; was 198 (S4D: C.7 added; was 197 (S4C: C.5 and C.6; was 195 (S4B: C.3 and C.4; S4: C.1 and C.2; was 191))
 
+# Card pass (December 17, 2026): every PC & lab setup card's first-use claim must be true. The only cards allowed
+# without a hands-on spot, each with the reason its card and setup page must state. Add a card here only with the
+# owner's yes; take it out when an exercise uses the tool (the test then fails until the card gets "hands").
+NO_HANDS = {
+    'aws': 'AWS asked for a credit card at sign-up, so the owner dropped the AWS lab (December 14, 2026); Lesson 23.5 '
+           'runs its real-cloud practice in Azure.',
+    'zap': 'listed for the owner on December 17, 2026: Lesson 21.2 teaches the steps with mitmproxy and no exercise '
+           'runs ZAP yet.',
+    'burp': 'listed for the owner on December 17, 2026: Lesson 21.2 teaches the steps with mitmproxy and no exercise '
+            'runs Burp Suite yet.',
+}
+# Learner-facing text that judges a tool by lessons alone, or calls a course tool unused (the owner's rule: judge use
+# across the whole course, lessons, Missions, capstones, Reference Library and lab kits).
+UNUSED_WORDING = re.compile(r"(?i)\bno lesson (?:needs|uses|requires) (?:this|it)\b|\bnot used by (?:a|any) lesson"
+                            r"|\bno lesson requires\b|\bnothing in the course (?:needs|uses) (?:this|it)\b"
+                            r"|\bnot used by the course")
+
+
+def page_number(rel):
+    """'17-digital-forensics/17-05-x.md' -> 'Lesson 17.5'; '24-x/mission.md' -> 'Mission 24'."""
+    d, f = rel.split('/')
+    m = d.split('-')[0].lstrip('0') or '0'
+    if f == 'mission.md':
+        return 'Mission ' + m
+    return 'Lesson %s.%s' % (m, f.split('-')[1].lstrip('0') or '0')
+
+
+def hands_region(text, label):
+    """Text of one hands-on spot of a page: 'Try it Part N' (that part of the Try it section, to the next part or
+    ## heading), or a ## or ### heading's exact text (to the next heading of the same or a higher level). None if
+    the page has no such spot."""
+    lines = text.split('\n')
+    m = re.fullmatch(r'Try it Part (\d+)', label)
+    if m:
+        start, h2 = None, ''
+        for i, ln in enumerate(lines):
+            if ln.startswith('## '):
+                if start is not None:
+                    return '\n'.join(lines[start:i])
+                h2 = ln[3:].strip()
+            elif h2.startswith('Try it') and re.match(r'\*\*Part \d+[:.]', ln):
+                if start is not None:
+                    return '\n'.join(lines[start:i])
+                if re.match(r'\*\*Part (\d+)', ln).group(1) == m.group(1):
+                    start = i
+        return '\n'.join(lines[start:]) if start is not None else None
+    for lvl in ('## ', '### '):
+        for i, ln in enumerate(lines):
+            if ln.startswith(lvl) and ln[len(lvl):].strip() == label:
+                j = i + 1
+                while j < len(lines) and not (lines[j].startswith('## ') or (lvl == '### ' and lines[j].startswith('### '))):
+                    j += 1
+                return '\n'.join(lines[i:j])
+    return None
+
+
+def card_claim_problems(t, pages, read, lesson_numbers):
+    """What is false in one card's first-use claim. pages: labneeds.course_pages; read(rel) -> page text;
+    lesson_numbers: every 'Lesson N.M' and 'Mission N' the course has."""
+    out = []
+    order = [p[0] for p in pages]
+    for n in re.findall(r'\bLessons? ((?:(?:\d{1,2}|[A-C])\.\d{1,2}(?:, | and | to | or |,? and )?)+)', t['use']):
+        for x in re.findall(r'(?:\d{1,2}|[A-C])\.\d{1,2}', n):
+            if 'Lesson ' + x not in lesson_numbers:
+                out.append('use names Lesson %s, which the course does not have' % x)
+    for x in re.findall(r'\bMissions? (\d{1,2}|[A-C])\b', t['use']):
+        if 'Mission ' + x not in lesson_numbers:
+            out.append('use names Mission %s, which the course does not have' % x)
+    if t['id'] in NO_HANDS:
+        if t.get('hands') or t.get('handsMatch'):
+            out.append('in NO_HANDS but has a hands-on spot: take it out of NO_HANDS')
+        return out
+    if t.get('first') not in order:
+        return out + ['first page %r is not a lesson or Mission' % t.get('first')]
+    if not t.get('hands') or not t.get('handsMatch'):
+        return out + ['no hands-on spot ("hands" and "handsMatch")']
+    rel = pages[order.index(t['first'])][2]
+    region = hands_region(read(rel), t['hands'])
+    if region is None:
+        return out + ['%s has no %r' % (rel, t['hands'])]
+    if not re.search(t['handsMatch'], region):
+        out.append('%r in %s does not contain %r' % (t['hands'], rel, t['handsMatch']))
+    elif not (t['hands'].startswith(('Try it Part ', 'Hands-on')) or t['hands'] == 'Your tasks'):
+        code = '\n'.join(re.findall(r'```.*?```', region, re.S))
+        if not re.search(t['handsMatch'], code):
+            out.append('%r in %s names the tool only in prose, not in a command the learner runs' % (t['hands'], rel))
+    num = page_number(rel)
+    pat = r'\b' + re.escape(num).replace('Lesson\\ ', r'Lessons?\ ').replace('Mission\\ ', r'Missions?\ ') + r'\b'
+    if not re.search(pat, t['use']) and not re.search(r'\b%s of %s\b' % (r'Part \d+', re.escape(num)), t['use']):
+        out.append('use does not name its first page, %s' % num)
+    pm = re.fullmatch(r'Try it Part (\d+)', t['hands'])
+    if pm and not re.search(r'\bParts? %s\b' % pm.group(1), t['use']):
+        out.append('use does not name Part %s, the hands-on spot' % pm.group(1))
+    return out
+
 
 def course_path():
     return os.path.join(L.COURSE, build.COURSE_JS_REL)
@@ -397,6 +492,58 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
             self.assertTrue(n['url'] == '' or n['url'].startswith('https://'), n['id'])
         for t in src['tools']:
             self.assertTrue(t['use'].strip(), t['id'])
+
+    def test_13c_every_card_claim_is_true(self):
+        """Card pass (December 17, 2026): every PC & lab setup card leads to real hands-on use. Its "hands" spot (a
+        Try it part, a Mission's Your tasks, a Hands-on section, or a worked example or section whose code runs the
+        tool) exists on its first page and contains "handsMatch"; its "use" text names that page and part, and every
+        lesson and Mission it names exists. Only NO_HANDS cards may lack a spot, and they say so and why. No card or
+        setup page calls a course tool unused by lessons alone. Bad cards are refused (self-check)."""
+        import labneeds as N
+        src = json.load(open(build.LAB_TOOLS, encoding='utf-8'))
+        pages = N.course_pages(L)
+        cache = {}
+
+        def read(rel):
+            if rel not in cache:
+                with open(os.path.join(L.LESSONS_DIR, rel), encoding='utf-8') as f:
+                    cache[rel] = f.read()
+            return cache[rel]
+        numbers = {page_number(p[2]) for p in pages}
+        self.assertGreaterEqual(len(numbers), EXPECT_LESSONS + EXPECT_MODULES - 1)
+        ids = [t['id'] for t in src['tools']]
+        self.assertFalse(set(NO_HANDS) - set(ids), 'NO_HANDS names a card that is gone')
+        bad = {t['id']: card_claim_problems(t, pages, read, numbers) for t in src['tools']}
+        bad = {k: v for k, v in bad.items() if v}
+        self.assertFalse(bad, 'cards whose first-use claim is not true: %s' % bad)
+        self.assertGreaterEqual(len([t for t in src['tools'] if t.get('hands')]), len(ids) - len(NO_HANDS))
+        # NO_HANDS cards are honest about it: no first page, and AWS's card says why (a card was asked for).
+        for k in NO_HANDS:
+            t = src['tools'][ids.index(k)]
+            if k == 'aws':
+                self.assertEqual(t['first'], '', k)
+                self.assertRegex(t['use'], r'card', k)
+        # Wording: no card or setup page judges a course tool by lessons alone or calls it unused (AWS's honest
+        # "not used" is the one exception, because its lab was dropped).
+        for t in src['tools']:
+            if t['id'] == 'aws':
+                continue
+            for k in ('use', 'limits', 'name'):
+                self.assertNotRegex(t[k], UNUSED_WORDING, '%s %s' % (t['id'], k))
+            md = os.path.join(L.COURSE, t['doc'][:-len('.html')] + '.md')
+            with open(md, encoding='utf-8') as f:
+                self.assertNotRegex(f.read(), UNUSED_WORDING, md)
+        # Self-check: each kind of false claim is caught.
+        good = dict(src['tools'][ids.index('autopsy')])
+        self.assertEqual(card_claim_problems(good, pages, read, numbers), [])
+        for change in ({'hands': 'Try it Part 99'}, {'handsMatch': 'NoSuchToolName'}, {'use': 'Lesson 17.4 Try it Part 6'},
+                       {'use': 'Lesson 17.3 Try it Part 5'}, {'use': 'Lesson 17.3 Try it Part 6 and Lesson 17.99'},
+                       {'first': 'no-such-page'}, {'hands': ''}):
+            self.assertTrue(card_claim_problems(dict(good, **change), pages, read, numbers), change)
+        prose = dict(src['tools'][ids.index('semgrep')], handsMatch='Semgrep rule')
+        self.assertTrue(card_claim_problems(prose, pages, read, numbers), 'a tool named only in prose passed')
+        self.assertTrue(card_claim_problems(dict(good, id='aws'), pages, read, numbers), 'a NO_HANDS card with a spot passed')
+        self.assertRegex('No lesson needs this tool, so', UNUSED_WORDING)
 
     def test_14_every_view_renders(self):
         node = shutil.which('node')
