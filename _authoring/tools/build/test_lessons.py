@@ -683,6 +683,50 @@ class TryitLeadSpacing(unittest.TestCase):
         self.assertGreater(mutated, 0)
 
 
+class BuildHashNote(unittest.TestCase):
+    """Added December 17, 2026 (Module 26 hash drift): a lesson that compiles a program and prints SHA-256 digests in its
+    captured output must tell learners that their digests depend on their compiler build and say what to compare instead.
+    Ubuntu's gcc-13 13.3.0-6ubuntu2~24.04.2 still reports gcc 13.3.0 but builds updater-train as 33a367b4..., not the
+    e4e5395d... the lessons print, so an unexplained digest reads as a broken lab."""
+    MARK = 'Your hashes will not match the ones printed here'
+    COMPILE = re.compile(r'^\s*(?:[A-Z_]+=\S+\s+)*(?:gcc|g\+\+|cc|clang|(?:x86_64|i686)-w64-mingw32-(?:gcc|g\+\+)|go build)\b', re.M)
+    FENCE = re.compile(r'^```(\w*)\n(.*?)^```', re.M | re.S)
+    HASHING = re.compile(r'sha256sum|sha256\(|hashlib\.sha256|Get-FileHash')
+    DIGEST = re.compile(r'\b[0-9a-fA-F]{16,64}\b')
+
+    @classmethod
+    def needs_note(cls, body):
+        blocks = cls.FENCE.findall(body)
+        shell = [t for k, t in blocks if k in ('bash', 'sh')]
+        return (any(cls.COMPILE.search(t) for t in shell) and any(cls.HASHING.search(t) for t in shell)
+                and any(k == 'text' and cls.DIGEST.search(t) for k, t in blocks))
+
+    @classmethod
+    def problems(cls, body):
+        if not cls.needs_note(body):
+            return []
+        before = dict(L.sections(body, 2)).get('Before you start', '')
+        return [] if cls.MARK in before else ['compiles a program and prints its SHA-256 but Before you start has no "%s" note' % cls.MARK]
+
+    def test_rule_on_fixture(self):
+        good = ('## Before you start\n\n- %s, and that is expected.\n\n## Worked\n\n**Linux**\n\n```bash\n'
+                'gcc -O0 -o t t.c\nsha256sum t\n```\n```text\n%s  t\n```\n' % (self.MARK, 'ab' * 32))
+        self.assertEqual(self.problems(good), [])
+        self.assertNotEqual(self.problems(good.replace(self.MARK, 'Hashes may vary')), [])
+        self.assertNotEqual(self.problems(good.replace('gcc -O0', 'x86_64-w64-mingw32-gcc -O0').replace(self.MARK, 'x')), [])
+        # A downloaded file's digest (no compile step) needs no note
+        self.assertEqual(self.problems(good.replace('gcc -O0 -o t t.c', 'curl -fLo t https://example.invalid/t').replace(self.MARK, 'x')), [])
+
+    def test_real_lessons(self):
+        hit = 0
+        for rel in FILES:
+            body = load(rel)[1]
+            with self.subTest(lesson=rel):
+                self.assertEqual(self.problems(body), [])
+                hit += self.needs_note(body)
+        self.assertGreaterEqual(hit, 8)   # 26.1, 26.2, 26.5, 26.6, 26.8, 26.9, 26.10, 26.11 on December 17, 2026
+
+
 class Pictures(unittest.TestCase):
     """Phase 4 P4 (N5): pictures in lessons and Missions. A line holding only ![alt](assets/<name>.svg|.png) names a file
     in the assets folder beside the source; the build copies it into Lessons and embeds it in the page HTML."""
