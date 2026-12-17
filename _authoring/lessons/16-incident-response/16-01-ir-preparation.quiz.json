@@ -256,6 +256,14 @@
         "expected": "Criteria: critical systems, restricted data, confirmed account takeover, number of systems. Informed: SEV1 executive sponsor and legal within an hour; SEV3 SOC lead. Updates: SEV1 every two hours, SEV3 daily. Override: the incident commander, with the reason recorded.",
         "explanation": "If two people would place the same event differently, the criteria are too vague."
       }
+    ],
+    "Part 6: Run CISA's ransomware tabletop for Northstar": [
+      {
+        "type": "self",
+        "prompt": "Name one gap the CTEP's questions exposed in Northstar's preparation, with an owner and a date.",
+        "expected": "A specific gap tied to the lesson (for example no traffic baseline, or no one with authority to take systems offline), with a named owner and a date.",
+        "explanation": "A gap with no owner and date isn't a finding yet."
+      }
     ]
   }
 }

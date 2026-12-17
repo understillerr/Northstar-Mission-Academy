@@ -1,6 +1,6 @@
 # Lesson 3.1: The shell and the filesystem
 
-Module 3: Linux fundamentals · about 85 minutes · status: published · facts checked 2026-10-29
+Module 3: Linux fundamentals · about 135 minutes · status: reviewed · facts checked 2026-12-17
 
 ## Why this matters
 
@@ -681,6 +681,40 @@ If it differs: if the first line prints `1` and no error, a file named `nolog.tx
 
 Leave both practice folders in place when you finish.
 
+**Part 10: Play OverTheWire Bandit levels 0 to 5 (optional, online)**
+
+**Purpose:** Bandit is a free wargame that runs on someone else's Linux server. Its first levels need exactly this lesson's commands: `ls`, `cd`, `cat`, `file`, `find`, and quoting names the shell would otherwise misread.
+
+**Before you do it:** no account, no payment and nothing to install: you connect with the `ssh` client your WSL2 Ubuntu already has. The Bandit pages, read December 14, 2026, mention no cost or sign-up. Each level page says what the next password is hidden in; it never gives the password. You are a guest on OverTheWire's server: stay inside the game.
+
+**Do:**
+
+1. Read the Level 0 page at `https://overthewire.org/wargames/bandit/bandit0.html`. Connect with `ssh -p 2220 bandit0@bandit.labs.overthewire.org`; the password is `bandit0`, as that page says. Answer `yes` if ssh asks whether to trust the host key.
+2. Open the Level 0 to Level 1 page (`bandit1.html`). The password for the next level is in a file called `readme` in the home directory. Read it, type `exit`, and log in again as `bandit1` with that password.
+3. Repeat for Levels 2 to 5 (`bandit2.html` to `bandit5.html`): a file named `-`, a file named `--spaces in this filename--`, a hidden file in the `inhere` directory, and the only human-readable file in `inhere`.
+4. For each level, write the command that worked and one sentence on why the obvious command failed. Keep the passwords out of your notes: anyone could reuse them.
+
+**Expected:** you log in as `bandit5`. Your notes have five commands and five reasons.
+
+**If it differs:** `Connection refused` or a timeout means you left out `-p 2220`, or your network blocks outgoing SSH: try another network, or read the levels only. If your terminal shows garbage after you read the wrong file, type `reset`, as the Level 5 page suggests. If `cat -` seems to hang, it's waiting for you to type: press Ctrl+C.
+
+**Part 11: TryHackMe Linux Fundamentals Part 1 (optional, online)**
+
+**Purpose:** practise the same commands on a fresh machine with a guided checklist, and compare how another course teaches them.
+
+**Before you do it:** TryHackMe's free-rooms page, read December 14, 2026, says hundreds of rooms are free with no credit card and no Premium subscription; its free learning-path article lists Linux Fundamentals Part 1 among the free rooms. A free TryHackMe account is enough. The room gives you an Ubuntu machine in your browser, so nothing runs on your PC.
+
+**Do:**
+
+1. Open `https://tryhackme.com/room/linuxfundamentalspart1` and sign in or create a free account.
+2. Work through Tasks 1 to 5 (Introduction, Talking to Linux, Finding Your Way Around, Let the Machine Do the Searching, Shell Operators), starting the room's machine when Task 1 asks you to.
+3. In Task 4, before using the room's command, find the flag in `access.log` with a pipeline from this lesson (`grep` with a pattern), and write down your command.
+4. When you finish, terminate the machine from the room page.
+
+**Expected:** the room marks Tasks 1 to 5 complete, and you have your own `grep` command for Task 4.
+
+**If it differs:** if the room shows a Premium label or asks for payment, stop: it has moved out of the free list, and Part 10 covers the same skills.
+
 ## Summary
 
 - The shell reads commands and runs them; on Linux servers it's the main tool for reading evidence, for defenders and attackers alike.
@@ -732,6 +766,10 @@ Leave both practice folders in place when you finish.
 8. **Because the quotes did their job only on the line where you typed them.** They put the whole name, space included, into `F`. On the `ls $F` line the shell replaced `$F` with the name and then split the result at the space, giving `ls` two names that don't exist. `"$F"` stops the split.
 9. `grep -q "Failed password for .* from 198.51.100.24" portal.log && echo "external failure"` prints `external failure`. A simpler `grep -q "198.51.100.24" portal.log && echo "external failure"` also works here, because that address appears only on a failed line; the first version is more precise. For the three lines: the first shows an error and status `2`, so a careful script knows `grep` couldn't search at all, which is different from searching and finding nothing (status 1). The second hides the error, so the status `2` is the only sign of trouble left. The third hides even that: `wc` counts no lines and succeeds, so a script that trusted the count or the status would report zero failed logins from a log it never read.
 
+**Part 10.** The tricks are this lesson's. A file named `-` must be read as `cat ./-`, because many programs read a lone `-` as "standard input". A name with spaces needs quotes or a path: `cat "./--spaces in this filename--"` (the leading `--` would otherwise look like an option). `ls -a` shows the hidden file, whose name starts with a dot. `file ./inhere/*` labels each file, and the one called `ASCII text` is the readable one.
+
+**Part 11.** The room's answers are the room's: TryHackMe checks them. For Task 4, a command like `grep "THM" access.log` finds the line with the flag; the point is that the pattern you chose is narrow enough to return one line.
+
 ## Sources and further reading
 
 Sources and facts checked as of October 29, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
@@ -748,6 +786,8 @@ Sources and facts checked as of October 29, 2026. Versions, defaults, dates and 
 - Linux manual, [grep(1)](https://man7.org/linux/man-pages/man1/grep.1.html) (options `-i`, `-c`, `-n`, `-r`, `-R`, `-F`, `-q`; basic regular expressions as the default pattern syntax; exit statuses 0, 1 and 2).
 - Linux manual, [find(1)](https://man7.org/linux/man-pages/man1/find.1.html) (`-name` and quoting patterns so the shell doesn't expand them).
 - Further reading: [Filesystem Hierarchy Standard 3.0](https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html) from the Linux Foundation, the full standard behind `hier(7)`.
+- OverTheWire, [Bandit](https://overthewire.org/wargames/bandit/) and its Level 0 to Level 5 pages (`bandit0.html` to `bandit5.html`), read December 14, 2026: host `bandit.labs.overthewire.org`, port 2220, user and password `bandit0`, each level's goal and suggested commands; no cost or sign-up named. Used by Try it Part 10 (optional).
+- TryHackMe, [Linux Fundamentals Part 1](https://tryhackme.com/room/linuxfundamentalspart1) (easy, Tasks 1 to 5, browser machine), [Free rooms](https://tryhackme.com/free-rooms) ("No credit card, no Premium subscription required") and [Free TryHackMe Training: The Ultimate Guide for Beginners](https://tryhackme.com/resources/blog/free_path) (lists the room as free), read December 14, 2026. Used by Try it Part 11 (optional).
 
 ---
 

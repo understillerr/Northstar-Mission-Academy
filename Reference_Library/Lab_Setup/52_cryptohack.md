@@ -1,31 +1,33 @@
 # CryptoHack — setup and verification
 
-**Where it runs:** browser / official learning service
+**Where it runs:** in your browser, with `python3` in WSL2 Ubuntu for the working.
 
-**Access and cost:** Free public learning content; account may be required for saved progress.
+**Access and cost:** Free: "CryptoHack is free to play and browse"; a free account is needed to submit flags.
+
+**Where the course uses it:** [Symmetric and asymmetric encryption](../../Lessons/09_Cryptography_and_PKI/09-02_encryption.md), Try it Part 7 (optional) solves XOR Starter, XOR Properties and Favourite byte.
 
 [Official download/resource route](https://cryptohack.org/courses/intro/) · [Official instructions](https://cryptohack.org/courses/intro/)
 
-Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
+Publisher pages and requirements can change. Review the current instructions before you start; record what you actually see, not an assumed version from a screenshot.
+
+## What to pick when you sign up
+
+Register with your own email. Don't post flags anywhere.
 
 ## Set it up
 
-1. Complete the introductory encoding/Python challenges, then a selected symmetric or public-key concept exercise.
-
-2. Read the linked page and use only the selected exercise/course portion. Record its title, date and your own explanation in the mission notebook.
-
-3. Use fictional lab data. Do not copy external answer keys into your evidence; explain what you tested and learned.
+1. Open the Introduction course (official route above) and log in.
 
 ## Verify before starting
 
-You can complete the selected reading/exercise and explain its relevance to this mission.
+The challenge list shows XOR Starter.
 
 ## If the check does not pass
 
-Record the exact error and version. Recheck the linked prerequisites, the host-versus-guest location, active network/ports and account/edition. Do not disable machine-wide security settings to force a lab to work. Use the mission's supplied-data/browser alternative while investigating.
+A flag that isn't accepted usually means the hex wasn't decoded first. Record the exact error. Never pay or start a trial to make a step work: every part that uses this site is optional.
 
 ## Save and stop
 
-Record your outcome in the mission's My workspace tab and attach exported evidence there. The program handles the destination. Stop this exercise's services/tunnels or sign out of the exercise account as appropriate. Preserve evidence before VM rollback.
+Record your outcome in the mission's My workspace tab and attach exported evidence there. Sign out on a shared PC.
 
 [Shared setup, isolation and saving guide](00_Shared_Setup.md)

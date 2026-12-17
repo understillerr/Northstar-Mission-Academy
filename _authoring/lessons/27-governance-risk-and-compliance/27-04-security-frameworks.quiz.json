@@ -261,6 +261,14 @@
         "answer": 3,
         "explanation": "That covers the gap since the report period ended."
       }
+    ],
+    "Part 6: Start a CSF 2.0 Organizational Profile with NIST's template": [
+      {
+        "type": "self",
+        "prompt": "Which of your five profile rows has the biggest gap, and why did you give it that priority?",
+        "expected": "A specific row with concrete Current and Target entries, and a priority justified by risk (for example authentication on internet-facing systems).",
+        "explanation": "The gap between Current and Target is the work plan; priority orders it."
+      }
     ]
   }
 }

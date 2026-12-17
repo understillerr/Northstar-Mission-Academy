@@ -1,6 +1,6 @@
 # Lesson 27.4: Security frameworks
 
-Module 27: Governance, risk and compliance · about 90 minutes · status: published · facts checked 2026-11-07
+Module 27: Governance, risk and compliance · about 135 minutes · status: reviewed · facts checked 2026-12-17
 
 ## Why this matters
 
@@ -1067,6 +1067,23 @@ Expected: a short paragraph that names who tested, which scope, which period and
 
 If it differs: if your paragraph says the report proves the vendor is secure today, read the period line again: the report says nothing about the 138 days after September 30, 2026. If it leaves out the two exceptions, add them: the committee needs to know they exist before anyone has read them.
 
+**Part 6: Start a CSF 2.0 Organizational Profile with NIST's template (optional, online)**
+
+**Purpose:** this lesson defined an Organizational Profile as a description of current and target posture in CSF terms. NIST publishes a free spreadsheet template for writing one, and a quick-start guide (NIST SP 1301) with the steps. Filling a few rows for Northstar shows what a profile is for: the gap between the two columns is the work plan.
+
+**Before you do it:** both are free downloads from nist.gov with no account. You need a spreadsheet program: LibreOffice Calc, Excel or an online one.
+
+**Do:**
+
+1. Open `https://www.nist.gov/cyberframework/profiles` and download the CSF 2.0 Organizational Profile Template (XLSX). Skim NIST SP 1301, the Quick-Start Guide for Creating and Using Organizational Profiles, linked from `https://csrc.nist.gov/pubs/sp/1301/final`.
+2. Follow SP 1301's steps 3a to 3e for a small slice of Northstar: 3b, include the outcomes that apply (pick five subcategories, including PR.AA-03 from this lesson); 3c, write current practice in the Current Profile columns; 3d, write the goal and plan in the Target Profile columns; 3e, set each goal's Priority.
+3. Base the Current Profile on what the course has shown about Northstar, and say "unknown" where it hasn't: unknown is an honest current state.
+4. Write two sentences: which row has the biggest gap, and why its priority is what you set.
+
+**Expected:** a spreadsheet with five filled rows and your two sentences.
+
+**If it differs:** if the template's columns don't match SP 1301's names exactly, follow the template: SP 1301 says to "customize as desired". If the download link has moved, the same page links the template under Organizational Profiles.
+
 ## Summary
 
 - A security framework organizes a security program. CSF 2.0 describes outcomes, and Organizational Profiles state current and target outcomes in its terms; SP 800-53 is a control catalog of specific controls.
@@ -1108,6 +1125,8 @@ If it differs: if your paragraph says the report proves the vendor is secure tod
 4. Read the last word on each line of your run. **A DIFFERENT line means the file changed after the record was made, not that anyone tampered with it.** Part 2 reran `crosswalk.py`, which rewrites `crosswalk-report.txt`, and Part 3 reran `assure.py`, which rewrites `assurance-report.txt`; that is why both lines read DIFFERENT, and it means a reviewer checking EV-274-01 against these files would not be looking at what pwalsh signed off. Keep reviewed files in a dated folder or read-only, and make a new record whenever you rerun a tool.
 5. **Model answer:** "The LIMS vendor's SOC 2 Type 2 report, by an independent CPA firm, covers Security and Availability of the LIMS SaaS production platform Northstar uses, from January 1 to September 30, 2026, and reports two exceptions we have not yet assessed. It says nothing about the 138 days since the period ended, about confidentiality or privacy, which it did not cover, or about the complementary user entity controls (CUECs) Northstar must run itself. We will ask the vendor for a bridge letter, its management's statement covering October 1, 2026 to now." Your words can differ; what matters is who tested, the scope, the period, the exceptions, the limits and one specific request.
 
+**Part 6.** Rows vary. A good row is specific in both columns: "Current: shared admin account on the file server, no MFA" and "Target: named accounts with MFA by Q2, owner IT lead". The biggest gap usually earns high priority when it sits on the path an attacker would use first, such as authentication (PR.AA) on internet-facing systems.
+
 ## Sources and further reading
 
 Sources checked as of November 19, 2026 (Module 27 review; first checked November 7, 2026). Northstar, its controls, mappings, vendors and documents are made-up teaching data, and the scripts are teaching models. ISO/IEC 27001:2022 Annex A numbers come from the standard, which is paid; check them against a licensed copy.
@@ -1130,6 +1149,7 @@ Sources checked as of November 19, 2026 (Module 27 review; first checked Novembe
 - FedRAMP, [Changes in 2026](https://fedramp.gov/2026/providers/updating/changes/): FedRAMP Certification replacing FedRAMP authorization, the Consolidated Rules for 2026 (effective July 4, 2026), and Rev5 dates.
 - Electronic Code of Federal Regulations, [32 CFR part 170, CMMC Program](https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170) (up to date as of November 18, 2026): Level 1 and Level 2 self-assessment and Level 2 certification assessment sections.
 - U.S. Department of Defense CIO, [About CMMC](https://dodcio.defense.gov/CMMC/About/): Level 2 based on SP 800-171 Rev. 2, Phase 1 from November 10, 2025, Phase II suspended July 13, 2026.
+- NIST, [NIST SP 1301, CSF 2.0 Quick-Start Guide for Creating and Using Organizational Profiles](https://csrc.nist.gov/pubs/sp/1301/final) (February 26, 2024; steps 3a to 3e: download the template, include outcomes, Current Profile, Target Profile, Priority; the template is an Excel spreadsheet) and [CSF 2.0 Profiles](https://www.nist.gov/cyberframework/profiles) (updated December 1, 2026; links the CSF 2.0 Organizational Profile Template, XLSX), read December 14, 2026. Used by Try it Part 6 (optional).
 
 ---
 

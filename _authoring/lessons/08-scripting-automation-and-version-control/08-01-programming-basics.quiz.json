@@ -389,6 +389,17 @@
         "expected": "Per learner. The last line should read 7 of 7 passed. The case that held out longest is the one to practise.",
         "explanation": "Compare your code with the sample for what each makes easy to read."
       }
+    ],
+    "Part 8: Try the official tutorial's sets and dictionaries": [
+      {
+        "type": "fill",
+        "prompt": "What does tel['irv'] raise when 'irv' isn't a key?",
+        "accepted": [
+          "KeyError",
+          "KeyError: 'irv'"
+        ],
+        "explanation": "tel.get('irv') returns None instead; Part 3's counter needs the same care."
+      }
     ]
   }
 }

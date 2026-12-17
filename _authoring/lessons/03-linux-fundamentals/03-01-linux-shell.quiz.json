@@ -339,6 +339,22 @@
     "answer": 3,
     "explanation": "wc counts no lines and succeeds, so both the count and the pipeline status hide grep's failure."
    }
+  ],
+  "Part 10: Play OverTheWire Bandit levels 0 to 5": [
+   {
+    "type": "self",
+    "prompt": "For Bandit levels 1 to 5, write the command that worked and why the obvious one failed (no passwords).",
+    "expected": "cat readme; cat ./- (a lone - means standard input); cat \"./--spaces in this filename--\" (quotes and ./ stop splitting and option parsing); ls -a to see the dot file; file ./inhere/* to find the ASCII text file.",
+    "explanation": "Every level is a quoting or naming trick from this lesson."
+   }
+  ],
+  "Part 11: TryHackMe Linux Fundamentals Part 1": [
+   {
+    "type": "self",
+    "prompt": "Write the grep command you used to find the flag in access.log in TryHackMe Task 4.",
+    "expected": "A grep with a narrow pattern, such as grep \"THM\" access.log, that returns the one line with the flag.",
+    "explanation": "The room checks the flag itself; the skill is choosing a pattern narrow enough."
+   }
   ]
  }
 }

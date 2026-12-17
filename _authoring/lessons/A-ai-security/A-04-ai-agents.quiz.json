@@ -293,6 +293,14 @@
         "answer": 0,
         "explanation": "Whoever asked cannot approve, and role changes need a second IT admin."
       }
+    ],
+    "Part 5: OWASP FinBot's beginner Recon challenge": [
+      {
+        "type": "self",
+        "prompt": "Which control from this lesson would have limited the damage if the agent's next step were a payment?",
+        "expected": "A specific control (tool allowlist and per-user scope, risk tiers or the approval screen) and why: it limits what the manipulated agent can do with its tools, whatever the prompt says.",
+        "explanation": "The gate checks every call; it doesn't rely on the prompt staying secret."
+      }
     ]
   }
 }

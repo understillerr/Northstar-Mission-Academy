@@ -361,6 +361,14 @@
         "answer": 2,
         "explanation": "The teammate's main had no commits of its own."
       }
+    ],
+    "Part 11: Answer MIT Missing Semester's Git questions on a real history": [
+      {
+        "type": "self",
+        "prompt": "Which commit gave _config.yml its collections: line, and why does git blame still point there?",
+        "expected": "a88b4ea (January 17, 2020, \"Redo lectures as a collection\"); later commits changed the file but not that line, and blame works line by line.",
+        "explanation": "git log -- FILE answers per file; git blame answers per line."
+      }
     ]
   }
 }

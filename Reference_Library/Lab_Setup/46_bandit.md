@@ -1,31 +1,35 @@
 # OverTheWire Bandit — setup and verification
 
-**Where it runs:** browser / official learning service
+**Where it runs:** on OverTheWire's server, reached with `ssh` from your WSL2 Ubuntu terminal.
 
-**Access and cost:** Free public learning content; account may be required for saved progress.
+**Access and cost:** Free, no account: the Bandit pages (read December 14, 2026) name no cost or sign-up. You are a guest on someone else's server: stay inside the game.
+
+**Where the course uses it:** [The shell and the filesystem](../../Lessons/03_Linux_fundamentals/03-01_linux-shell.md), Try it Part 10 (optional) plays levels 0 to 5.
 
 [Official download/resource route](https://overthewire.org/wargames/bandit/) · [Official instructions](https://overthewire.org/wargames/bandit/)
 
-Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
+Publisher pages and requirements can change. Review the current instructions before you start; record what you actually see, not an assumed version from a screenshot.
+
+## What to pick when you sign up
+
+Nothing to pick.
 
 ## Set it up
 
-1. Follow the official Level 0 SSH instructions, then work through beginner file and permission challenges within its rules.
+1. Read the Level 0 page.
 
-2. Read the linked page and use only the selected exercise/course portion. Record its title, date and your own explanation in the mission notebook.
-
-3. Use fictional lab data. Do not copy external answer keys into your evidence; explain what you tested and learned.
+2. Run `ssh -p 2220 bandit0@bandit.labs.overthewire.org`; the password is `bandit0`, as the Level 0 page says.
 
 ## Verify before starting
 
-You can complete the selected reading/exercise and explain its relevance to this mission.
+You see the Bandit welcome text and a prompt as `bandit0`.
 
 ## If the check does not pass
 
-Record the exact error and version. Recheck the linked prerequisites, the host-versus-guest location, active network/ports and account/edition. Do not disable machine-wide security settings to force a lab to work. Use the mission's supplied-data/browser alternative while investigating.
+`Connection refused` or a timeout means the port is missing or your network blocks outgoing SSH. Don't publish level passwords anywhere. Record the exact error. Never pay or start a trial to make a step work: every part that uses this site is optional.
 
 ## Save and stop
 
-Record your outcome in the mission's My workspace tab and attach exported evidence there. The program handles the destination. Stop this exercise's services/tunnels or sign out of the exercise account as appropriate. Preserve evidence before VM rollback.
+Record your outcome in the mission's My workspace tab and attach exported evidence there. Type `exit` to leave each level.
 
 [Shared setup, isolation and saving guide](00_Shared_Setup.md)

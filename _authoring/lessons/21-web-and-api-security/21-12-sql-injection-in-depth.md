@@ -7,9 +7,9 @@ concepts:
   - Reading data with UNION and errors
   - Blind injection by answers and by time
   - Second-order injection and what the defender sees
-minutes: 150
+minutes: 170
 status: reviewed
-verified: 2026-12-03
+verified: 2026-12-17
 ---
 
 # SQL injection in depth
@@ -821,6 +821,23 @@ Expected: a note of 8 to 12 lines that someone who missed this lesson could act 
 
 If it differs: if your note's fix is a list of blocked characters or "add a firewall", reread Fixing all of it.
 
+**Part 5: PortSwigger's hidden-data SQL injection lab (optional, online)**
+
+**Purpose:** try the attack from the worked examples on a site you're allowed to attack that you didn't build: PortSwigger's free Web Security Academy runs a fresh vulnerable shop just for you.
+
+**Before you do it:** the Academy says it is "100% free"; create a free account to track progress. Each lab is an instance PortSwigger runs for you, and attacking it is the point, so this is the one place outside your own lab where this lesson's techniques are allowed. Burp Suite Community from [Intercepting proxies](lesson:intercepting-proxy) helps but isn't needed: the browser's address bar is enough.
+
+**Do:**
+
+1. Open `https://portswigger.net/web-security/sql-injection/lab-retrieve-hidden-data`, read the description, and click **Access the lab**.
+2. In the shop, choose a product category and look at the address bar: the category is a parameter in the URL.
+3. Change that parameter so the query's `WHERE` clause is always true and the rest is commented out, as the worked examples did with `' OR '1'='1`, here in the form `' OR 1=1--`.
+4. Write down the URL that worked and the SQL you think the shop ran, in the form `SELECT * FROM products WHERE category = '...' AND released = 1`.
+
+**Expected:** the page lists unreleased products and the Academy marks the lab **Solved**.
+
+**If it differs:** if the page shows an error, your quote broke the SQL without commenting out the rest: check that `--` comes at the end. If the lab has expired, access it again for a fresh one.
+
 ## Summary
 
 - An injectable query reaches everything its database account can read. A `UNION SELECT` returns other tables inside the normal answer, after the attacker counts the columns with `ORDER BY` and reads the schema table.
@@ -858,6 +875,8 @@ If it differs: if your note's fix is a list of blocked characters or "add a fire
 3. The real run printed `You can only execute one statement at a time.` and then a row with `"id": 2`, the count of users. **No, it isn't safe.** Python's `sqlite3` module refuses a second statement in `execute()`, which stopped this one shape. That is a property of one driver function, not a fix: the same code using `executescript()`, or another database's driver, could run it, and everything in the worked examples still worked. Before relying on it you would have to check every query call in the code, which is the same work as fixing them.
 4. **A model note.** "The catalog builds SQL by pasting request values into the text. Affected: `/api/datasets` (owner and sort), `/api/count`, `/api/exists`, `/api/track` and `/api/report` (through the team name saved by `/api/profile`). Evidence: a `UNION` on `/api/datasets` returned every user's API token; `/api/exists` leaked the admin token to a script in under 150 requests; a saved team name made `/api/report` return the users table. Impact: anyone who can reach the API can read the whole database. Fix: bind every value with `?` placeholders, including values read back from the database; take `sort` from a list of allowed columns; send clients a generic error. Also: review `profiles` for team names that hold SQL, replace both API tokens, and give the catalog's connection no access to `users`. Retest: rerun the five worked examples and Part 2 against the fixed build; every attack should return an empty list, `false` or an instant `ok`."
 
+**Part 5.** The shop's query filtered on two conditions, category and released. The payload closes the category string, adds `OR 1=1` so every row matches, and `--` comments out `AND released = 1`, so hidden products show too. The fix is the same as the lesson's: bind the category as a parameter, and the payload becomes a category name nothing matches.
+
 ## Sources and further reading
 
 Sources and facts checked as of December 3, 2026.
@@ -870,3 +889,4 @@ Sources and facts checked as of December 3, 2026.
 - MySQL 8.4 Reference Manual, [SELECT ... INTO Statement](https://dev.mysql.com/doc/refman/8.4/en/select-into.html): `INTO OUTFILE` writes rows to a file on the server host and needs the `FILE` privilege; `secure_file_priv` limits where.
 - MITRE, [CWE-89: SQL Injection](https://cwe.mitre.org/data/definitions/89.html) (mitigations: parameterization, least privilege, minimal error messages) and ATT&CK [T1190: Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/).
 - SQLite 3.45.1 through Python 3.12.3, and the Ubuntu 24.04 packages `modsecurity-crs` 3.3.5-2 and `libapache2-mod-security2` 2.9.7-1build3, run on December 3, 2026: every error message, timing and rule ID shown.
+- PortSwigger Web Security Academy, [SQL injection vulnerability in WHERE clause allowing retrieval of hidden data](https://portswigger.net/web-security/sql-injection/lab-retrieve-hidden-data) (solved by displaying unreleased products) and [Web Security Academy](https://portswigger.net/web-security) ("The Web Security Academy is a free online training center"; "100% free"), read December 14, 2026. Used by Try it Part 5 (optional).

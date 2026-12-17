@@ -1,6 +1,6 @@
 # Lesson 15.1: Searching and correlating events
 
-Module 15: Detection engineering · about 205 minutes · status: published · facts checked 2026-11-14
+Module 15: Detection engineering · about 245 minutes · status: reviewed · facts checked 2026-12-17
 
 ## Why this matters
 
@@ -756,6 +756,24 @@ Expected: ten results that match the answer's, and a score. Eight or more on the
 
 If it differs: `Failed to resolve table or column expression named 'Sysmon'` means the table hasn't been created in the database you have selected; the course's own run hit exactly this by running a query before the load. A count of 1,610 means the ingest ran twice: make a new table under another name and load it once. An error at a column name you chose usually means the name is a reserved word; put it in `['...']`. If a string filter returns nothing, check for a missing `@` before a quoted path, which turns `\S` and `\p` into escape sequences.
 
+**Part 8: Microsoft Learn's first-KQL-query module (optional, online)**
+
+**Purpose:** Part 6 ran this lesson's KQL on your own free cluster. Microsoft's free training module "Write your first query with Kusto Query Language" practises the core operators, `take`, `project`, `where` and `sort`, on Microsoft's public sample data, and ends with a challenge.
+
+**Before you do it:** Microsoft Learn's training is free to read. The module's exercises sign in to the Azure Data Explorer web UI and add Microsoft's public `help` cluster. The module lists "An Azure subscription; you can create a free Azure account" as a prerequisite and its first exercise says you need an Azure account; the sign-in you used for your free cluster in Part 6 is a Microsoft account with no subscription. If the web UI asks you to create a subscription or enter a card to continue, stop: this part is optional, and Part 6 already practised the same operators.
+
+**Do:**
+
+1. Open `https://learn.microsoft.com/training/modules/write-first-query-kusto-query-language` and read units 1 and 2.
+2. Unit 3: at `https://dataexplorer.azure.com/` choose **Query**, then **Add**, **Connection**, type `help` as the connection URI and add it. Expand **help**, then the **Samples** database, and find the `StormEvents` table.
+3. Units 4 to 7: run each query the unit gives, starting with `StormEvents | take 5`.
+4. Unit 8, the Challenge: write your own query before you read unit 9's solution, then compare.
+5. Write the `where` line you'd use to keep only Northstar's failed sign-ins in this lesson's `Signins` table, and compare it with the one you wrote for the storm data.
+
+**Expected:** each query returns rows from `StormEvents`; `take 5` returns five arbitrary rows, as unit 4 says, so yours may differ from the screenshot.
+
+**If it differs:** if **help** doesn't appear after you add it, check that you typed `help` alone, not a full address. If sign-in fails, Part 6's notes on the free cluster apply here too.
+
 ## Summary
 
 - Most detection questions are filters, aggregations or correlations. Grouping by different fields reveals different attacks.
@@ -807,6 +825,8 @@ If it differs: `Failed to resolve table or column expression named 'Sysmon'` mea
     9. `Sysmon | where UtcTime >= datetime(2022-08-04) | summarize n = count(), earliest = min(UtcTime), latest = max(UtcTime) by Recording | order by ['earliest'] asc` returned `reg 223` (2:50:43.941 PM to 2:51:12.945 PM), `cmd 275` (3:20:05.599 PM to 3:21:26.520 PM) and `psh 292` (3:36:14.587 PM to 3:37:13.686 PM). The recordings last about 29, 81 and 59 seconds. The three counts add up to 790: the 15 rows left out are the network and DNS events from question 5.
     10. `Sysmon | where EventID == 22 | summarize n = count() by QueryName, Image` returned one row: `checkappexec.microsoft.com`, `C:\Windows\System32\smartscreen.exe`, 9. That is Windows SmartScreen checking the downloaded program's reputation, an ordinary lookup. The payload itself made no DNS query, because it connected to an address, not a name: a hunt that starts from DNS logs alone would never have found it.
 
+**Part 8.** Learn checks nothing; unit 9 shows its solution. The two `where` lines have the same shape: a column, a comparison and a value, such as `| where result == "failure"` for the lesson's sign-ins and `| where State == "TEXAS"` for the storm data. `take` returns arbitrary rows, so never use it to decide what a table contains; `sort` plus `take` (or `top`) is how you get the newest or largest.
+
 ## Sources and further reading
 
 Sources and facts checked as of November 14, 2026.
@@ -826,6 +846,7 @@ Sources and facts checked as of November 14, 2026.
 - OTRF, [Security-Datasets](https://github.com/OTRF/Security-Datasets) (MIT license): the recordings behind the `Sysmon` table, described in Lesson 14.1.
 - Microsoft Learn, [.ingest inline command (push)](https://learn.microsoft.com/azure/kusto/management/data-ingestion/ingest-inline) (fetched November 14, 2026): inline ingestion is "intended for exploration and prototyping" and needs at least Table Ingestor permissions. The `.create table` command, the inline ingest of the 27 rows, `Signins | count` and both KQL queries were run in the Azure Data Explorer web UI on a free cluster on November 14, 2026 (result pane time 2026-11-15 02:57 to 02:59 UTC); the SPL queries were not run.
 - Microsoft Learn, [dcount() (aggregation function)](https://learn.microsoft.com/kusto/query/dcount-aggregation-function), [The timespan data type](https://learn.microsoft.com/kusto/query/scalar-data-types/timespan), [Entity names](https://learn.microsoft.com/kusto/query/schema-entities/entity-names) and [sliding_window_counts plugin](https://learn.microsoft.com/kusto/query/sliding-window-counts-plugin): dcount is an estimate; `time` and `timespan` are equivalent types; quoting names that clash with keywords; sliding-window counts in Azure Data Explorer.
+- Microsoft Learn, [Write your first query with Kusto Query Language](https://learn.microsoft.com/training/modules/write-first-query-kusto-query-language) (11 units, 39 minutes, module updated October 28, 2026; prerequisite "An Azure subscription"; unit 3 adds the `help` cluster in the Azure Data Explorer web UI and opens Samples, StormEvents; unit 4 runs `StormEvents | take 5`), read December 14, 2026. The course has not checked whether the `help` cluster opens with a Microsoft account that has no subscription. Used by Try it Part 8 (optional).
 
 ---
 

@@ -1,31 +1,35 @@
 # MIT Missing Semester — setup and verification
 
-**Where it runs:** browser / official learning service
+**Where it runs:** in your WSL2 Ubuntu terminal (Git) and your browser.
 
-**Access and cost:** Free public learning content; account may be required for saved progress.
+**Access and cost:** Free lecture notes and videos, licensed CC BY-NC-SA; no account. The exercise clones a public GitHub repository, which needs no account either.
 
-[Official download/resource route](https://missing.csail.mit.edu/) · [Official instructions](https://missing.csail.mit.edu/)
+**Where the course uses it:** [Git fundamentals](../../Lessons/08_Scripting_automation_and_version_control/08-07_git.md), Try it Part 11 (optional) answers the 2026 lecture "Version Control and Git" exercises 2 and 5 on the class website's real history.
 
-Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
+[Official download/resource route](https://missing.csail.mit.edu/2026/version-control/) · [Official instructions](https://missing.csail.mit.edu/)
+
+Publisher pages and requirements can change. Review the current instructions before you start; record what you actually see, not an assumed version from a screenshot.
+
+## What to pick when you sign up
+
+Nothing to pick: read the lecture in your browser.
 
 ## Set it up
 
-1. Practice the shell, Git and debugging exercises in your lab environment.
+1. Read the lecture's Exercises (official route above).
 
-2. Read the linked page and use only the selected exercise/course portion. Record its title, date and your own explanation in the mission notebook.
-
-3. Use fictional lab data. Do not copy external answer keys into your evidence; explain what you tested and learned.
+2. In `~/m8lab`, run `git clone https://github.com/missing-semester/missing-semester`.
 
 ## Verify before starting
 
-You can complete the selected reading/exercise and explain its relevance to this mission.
+`git -C ~/m8lab/missing-semester log --oneline | wc -l` prints a number in the hundreds (867 on December 14, 2026).
 
 ## If the check does not pass
 
-Record the exact error and version. Recheck the linked prerequisites, the host-versus-guest location, active network/ports and account/edition. Do not disable machine-wide security settings to force a lab to work. Use the mission's supplied-data/browser alternative while investigating.
+`fatal: unable to access` means no network to GitHub: read the course's run in Part 11 instead. Record the exact error. Never pay or start a trial to make a step work: every part that uses this site is optional.
 
 ## Save and stop
 
-Record your outcome in the mission's My workspace tab and attach exported evidence there. The program handles the destination. Stop this exercise's services/tunnels or sign out of the exercise account as appropriate. Preserve evidence before VM rollback.
+Record your outcome in the mission's My workspace tab and attach exported evidence there. Delete the clone with `rm -rf ~/m8lab/missing-semester`. Remove the `git graph` alias with `git config --global --unset alias.graph` if you don't want it.
 
 [Shared setup, isolation and saving guide](00_Shared_Setup.md)

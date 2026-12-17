@@ -6,9 +6,9 @@ uses: []
 concepts:
   - Why networks use layers
   - Encapsulation and decapsulation
-minutes: 70
-status: published
-verified: 2026-10-30
+minutes: 130
+status: reviewed
+verified: 2026-12-17
 ---
 
 # Layers and encapsulation
@@ -472,6 +472,23 @@ Expected: every item placed, and your list matches the two tables in "Two maps: 
 
 If it differs: reread "Where devices, tools and attacks sit". The usual slip is mixing up the two models' numbers: layer numbers always come from OSI.
 
+**Part 6: Hack The Box Academy's Network Foundations module (optional, online)**
+
+**Purpose:** a second, longer walk through the same layers with a skills assessment at the end, written by people who test networks for a living.
+
+**Before you do it:** a free HTB Academy account. HTB's help article "Introduction to HTB Academy" (dated October 30, 2026) says Tier 0 modules cost no Cubes and that every new account starts with 200 free Cubes; Cubes are the Academy's own points, not money. The module's preview page shows it as Fundamental. If the module asks for Cubes, your free starting Cubes cover it; never buy Cubes for this course.
+
+**Do:**
+
+1. Open `https://academy.hackthebox.com/course/preview/network-foundations`, sign up or log in, and unlock the module.
+2. Work through its sections from Introduction to Networks to Data Flow Example, answering each section's questions.
+3. Do the Skills Assessment.
+4. Pick one section the module explains differently from this lesson (for example, where it puts DNS or NAT) and write two sentences comparing the two.
+
+**Expected:** the module shows every section and the Skills Assessment complete, and you have your comparison.
+
+**If it differs:** if the module asks you to pay money, or more Cubes than your free balance, stop and tell the course maintainers through the course's repository; the free OSI and TCP/IP practice in this lesson's earlier Parts covers the same ground.
+
 ## Summary
 
 - Network software is split into **layers**; each solves one part of the problem and offers a service to the layer above.
@@ -524,6 +541,8 @@ Part 4. A strong sentence: on the workstation's link, the Ethernet addresses wou
 
 Part 5. Bottom up: 1 Physical and 2 Data link (TCP/IP link), 3 Network (internet), 4 Transport (transport), 5 Session, 6 Presentation and 7 Application (all three in TCP/IP application). (a) 2, data link. (b) 4, transport. (c) 4, transport, because it acts on a port; such rules usually check IP addresses at layer 3 as well. (d) 7, application. (e) 3, network. (f) 1, physical. A strong sentence: the router only reads IP headers, and the phishing page is application data inside a connection it allows, so it never looks at the page.
 
+**Part 6.** HTB checks the section answers. A good comparison names the layer each source gives the protocol and says why both can be right: models are teaching tools, and a protocol such as DNS (an application protocol that runs over UDP or TCP) is placed by what it does, not by a rule.
+
 ## Sources and further reading
 
 Sources and facts checked as of October 30, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
@@ -543,3 +562,4 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - openwall oss-security list, [Ubuntu 24.04 unprivileged user namespace restrictions](https://openwall.com/lists/oss-security/2024/04/19/4) (April 19, 2024): `kernel.apparmor_restrict_unprivileged_userns=0` turns the restriction off until reboot and gives up its protection against kernel exploits.
 - Canonical, [Ubuntu WSL noble image manifest](https://cloud-images.ubuntu.com/wsl/releases/noble/current/ubuntu-noble-wsl-amd64-wsl.manifest): the WSL image's package list has `iproute2`, `curl` and `python3` but no `tcpdump`, accessed November 12, 2026.
 - Further reading: [RFC 3439: Some Internet Architectural Guidelines and Philosophy](https://www.rfc-editor.org/rfc/rfc3439), section 3, "Layering Considered Harmful," for why real protocols bend the layer model.
+- Hack The Box, [Introduction to HTB Academy](https://help.hackthebox.com/en/articles/12256202-introduction-to-htb-academy) (dated October 30, 2026: Tier 0 modules cost no Cubes; new accounts start with 200 free Cubes) and the [Network Foundations module preview](https://academy.hackthebox.com/course/preview/network-foundations) (Fundamental, 12 sections ending in a Skills Assessment), read December 14, 2026. Used by Try it Part 6 (optional).

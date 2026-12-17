@@ -1,15 +1,17 @@
 REVIEW RECORD network-layers (Lesson 4.1, Layers and encapsulation)
 DATE: 2026-11-17
-CHECK 1: PASS 24 facts sourced in this chat; nothing wrong found
-CHECK 2: PASS 11 bash blocks run in Owner's WSL2 Ubuntu 24.04 as learner (one bash process, as one terminal): page, hex dump, -v lines, tshark decode and fields, Try it Parts 1, 2 and 4 all as the lesson shows once per-run values (times, sequence numbers, IP id, checksums) are set aside, which the page itself says change; ls prints one name per line when not on a terminal. On the device VM (Ubuntu 22.04, tcpdump 4.99.1) tcpdump -Z root cannot switch IDs inside unshare -r, so capture blocks were judged in WSL2 only. Install lines and the guest sysctl line are plain text, not run
-CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 5, 8 choice and 13 fill items, 1 module-test choice and 1 fill); quiz 0:3 1:2 2:1 3:2 (8 choice), unchanged; module test (this lesson) 0
-CHECK 4: FIXED comments true (checked against the noble man pages); no em dash; links: 98 course URLs requested from the author's PC, this lesson's all 200 except gnu.org (script timeout; opened in WebFetch); minutes 70 plausible (Try it 30); 0 broken '``<code>' spans, list starts at 4; the "native Ubuntu" note after the unshare line now agrees with the guest sysctl step; picture added
-CHECK 5: PASS module check, see packet-capture.txt
-CHECK 6: PASS no carried items for Module 4 in REVIEW-CHECKLIST.txt; nothing newer for Module 4 in PHASE4-LOG.txt
+CHECK 1: PASS 24 facts sourced in this chat; nothing wrong found TOOLS-SITES (2026-12-14): Part 6 "Hack The Box Academy's Network Foundations module" (optional, online) checked on the site's own pages, read in this chat through a page reader (summaries of the pages, quotes kept short): the exercise exists under that name and is free, with what account it needs; see SOURCES
+CHECK 2: PASS 11 bash blocks run in Owner's WSL2 Ubuntu 24.04 as learner (one bash process, as one terminal): page, hex dump, -v lines, tshark decode and fields, Try it Parts 1, 2 and 4 all as the lesson shows once per-run values (times, sequence numbers, IP id, checksums) are set aside, which the page itself says change; ls prints one name per line when not on a terminal. On the device VM (Ubuntu 22.04, tcpdump 4.99.1) tcpdump -Z root cannot switch IDs inside unshare -r, so capture blocks were judged in WSL2 only. Install lines and the guest sysctl line are plain text, not run TOOLS-SITES: the part runs on an outside site and has no course-run output (Bandit, TryHackMe, pwn.college, HTB, CryptoHack, PortSwigger, FinBot and the other sites need the learner's own session); commands it names were checked against the site's pages. The Missing Semester commands (8.7 Part 11) were run in the cloud container on 2026-12-14 (Git 2.43.0) and the expected values are from that run
+CHECK 3: PASS answers re-derived (6 section checks, Try it Parts 1 to 5, 8 choice and 13 fill items, 1 module-test choice and 1 fill); quiz 0:3 1:2 2:1 3:2 (8 choice), unchanged; module test (this lesson) 0 TOOLS-SITES: one self-check box (or fill box) per new part; Check your answers has a Part paragraph for it
+CHECK 4: FIXED comments true (checked against the noble man pages); no em dash; links: 98 course URLs requested from the author's PC, this lesson's all 200 except gnu.org (script timeout; opened in WebFetch); minutes 70 plausible (Try it 30); 0 broken '``<code>' spans, list starts at 4; the "native Ubuntu" note after the unshare line now agrees with the guest sysctl step; picture added TOOLS-SITES: no em dash; the part is labelled optional, online, says what is free and what account it needs, and says to stop if asked for payment; minutes raised
+CHECK 5: PASS module check, see packet-capture.txt TOOLS-SITES: build, test_all (map, lessons, render, package, app, release ok) and both jsdom smokes in the cloud clone
+CHECK 6: PASS no carried items for Module 4 in REVIEW-CHECKLIST.txt; nothing newer for Module 4 in PHASE4-LOG.txt TOOLS-SITES: nothing carried
 FIXES:
+- TOOLS-SITES (2026-12-14): Try it Part 6 "Hack The Box Academy's Network Foundations module" (optional, online): Part, Check your answers paragraph, source, minutes +60, Try it box; lab_tools card first = network-layers
 - 04-01-network-layers.md after the unshare line: "(On a native Ubuntu 24.04 install ... use the WSL2 terminal rather than switching that protection off.)" contradicted Before you start, which tells guest users to switch it off for the labs; now says the guest needs the sysctl step and any other native install should use WSL2
 - 04-01-network-layers.md before "Names for each unit": picture assets/04-01-encapsulation.svg (drawn in this chat), alt text and a lead-in sentence
 SOURCES:
+- TOOLS-SITES: Hack The Box, [Introduction to HTB Academy](https://help.hackthebox.com/en/articles/12256202-introduction-to-htb-academy) (dated October 30, 2026: Tier 0 modules cost no Cubes; new accounts start with 200 free Cubes) and the [Network Foundations module preview](https://academy.hackthebox.com/course/preview/network-foundations) (Fundamental, 12 sections ending in a Skills Assessment), read December 14, 2026. Used by Try it Part 6 (optional).
 - RFC 1122 1.3.1 "generally used as an organizing principle", "strict layering is an imperfect model"; four layers; frame/packet/segment/datagram definitions: rfc-editor.org rfc1122.txt (downloaded on the author's PC, read in full where cited)
 - X.200 July 1994, in force, free; Foreword "The identical text is also published as ISO/IEC International Standard 7498-1": itu.int record page and the PDF (WebFetch)
 - RFC 791 header fields, RFC 9293 data offset, RFC 768 user datagram: rfc-editor.org text files
@@ -23,7 +25,8 @@ SOURCES:
 - WSL noble image has iproute2, curl, python3, no tcpdump or tshark: cloud-images.ubuntu.com WSL manifest (WebFetch)
 - Bash &, &&, set -e, set --, wait: GNU Bash manual pages Lists, The Set Builtin, Job Control Builtins (WebFetch); here-documents and 2>&1 behave as stated in the WSL2 run
 FOR OWNER: none (the guest-only sysctl and install lines are plain text the learner types; Owner's WSL2 already has tcpdump and tshark)
+TOOLS-SITES 2026-12-17: this lesson changed after its sign-off (optional online Try it part, FIXES above); Owner's yes for Modules 1, 3 and 4 (2026-12-17); status reviewed until a release ships it.
 VERIFY LATER: none
 HOW: see packet-capture.txt
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-17

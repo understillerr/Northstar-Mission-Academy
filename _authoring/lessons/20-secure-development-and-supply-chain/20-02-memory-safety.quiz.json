@@ -284,6 +284,14 @@
         "expected": "strcpy(label, argv[1]) copies the whole argument into an eight-byte stack buffer with no size check, so any label of eight or more bytes writes past label (CWE-121). Boundary: 1234567 works; 12345678 needs nine bytes and AddressSanitizer reports a stack-buffer-overflow with a nine-byte write. The fix measures the argument with strlen, rejects it when the length is 8 or more, and copies length + 1 bytes with memcpy. Under AddressSanitizer, north still prints, and northstar and 12345678 are rejected with no sanitizer error. Those runs cover only those inputs on this path; they say nothing about other code, non-ASCII input or exploitability. Please keep 1234567, 12345678 and northstar as regression cases, add 1234567 to the fixed version's tests, and decide whether a rejection should exit non-zero.",
         "explanation": "Buffer, unchecked copy, boundary, fix, tested inputs, limits."
       }
+    ],
+    "Part 6: SEED Labs' Set-UID buffer-overflow lab": [
+      {
+        "type": "self",
+        "prompt": "What did StackGuard and the non-executable stack each do to the Task 3 attack?",
+        "expected": "StackGuard: the overflow overwrote the canary and the program stopped (stack smashing detected). Non-executable stack: the return address changed but the shellcode couldn't run, so it crashed.",
+        "explanation": "Neither fixes the bug; a bounds-checked copy does."
+      }
     ]
   }
 }

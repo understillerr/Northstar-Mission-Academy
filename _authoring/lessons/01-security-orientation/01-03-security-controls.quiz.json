@@ -394,6 +394,14 @@
         "expected": "Look up its exact name, see what it runs (the Services app on Windows, systemctl status NAME on Linux) and ask whoever manages the computer. Switching it off comes only after you know what it does.",
         "explanation": "Not scored: check your method reads before it changes anything."
       }
+    ],
+    "Part 6: Test yourself with Professor Messer's free Security+ material": [
+      {
+        "type": "self",
+        "prompt": "Write one example of your own for each control category and type the video names, then mark any you placed differently from the lesson.",
+        "expected": "One example per category (technical, managerial, operational, physical) and per type, each doing what its type says; disagreements settled with a reason.",
+        "explanation": "One control can do two jobs, such as a camera that deters and detects: name both."
+      }
     ]
   }
 }

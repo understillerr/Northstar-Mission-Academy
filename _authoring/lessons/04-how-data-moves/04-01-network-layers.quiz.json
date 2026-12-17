@@ -286,6 +286,14 @@
     ],
     "explanation": "Physical."
    }
+  ],
+  "Part 6: Hack The Box Academy's Network Foundations module": [
+   {
+    "type": "self",
+    "prompt": "Write two sentences comparing how HTB's Network Foundations and this lesson place one protocol or idea.",
+    "expected": "Names where each source puts it and why both can be right: models are teaching tools; a protocol is placed by what it does.",
+    "explanation": "DNS, for example, is an application protocol that runs over UDP or TCP."
+   }
   ]
  }
 }

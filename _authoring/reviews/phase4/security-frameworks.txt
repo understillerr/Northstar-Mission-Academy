@@ -1,16 +1,18 @@
 REVIEW RECORD security-frameworks (Lesson 27.4, Security frameworks)
 DATE: 2026-11-19
-CHECK 1: FIXED facts sourced below; '153 Safeguards' is not on the CIS pages fetched, so it was counted from CIS's own assessment specification (Controls 1 to 18: 5, 7, 14, 12, 6, 8, 7, 12, 7, 7, 5, 8, 11, 9, 7, 14, 9, 5 = 153) and the Sources line says so; eCFR part 170 re-dated (up to date as of 11/18/2026); 20 families, baseline sizes and 'most of the catalog is in no baseline' measured from the OSCAL files (324 controls, 872 enhancements; LOW 149, MODERATE 287, HIGH 370, PRIVACY 96)
-CHECK 2: PASS 8 blocks, all match byte for byte in both runs
-CHECK 3: FIXED answers re-derived; Part 4's option 'Part 2 rewrote mappings-FAKE.csv; Part 3 rewrote EV-274-01.json' was half true (Part 2 appends to mappings-FAKE.csv), now a swapped, plainly false pairing; Part 5's answer 'A management letter' named a different audit document, now 'A bridge letter from its management', and the model answer says bridge letter, the term 27.3 teaches; positions quiz 0:8 1:3 2:4 3:4, module test 1,3
-CHECK 4: FIXED row 19: every LC_ALL=C comment now reads "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC" (no block sorts with sort, lists with ls or uses bracket ranges outside heredocs); 8 comments, grep -c 8 -> 16; 30 links open; render clean; minutes 90 plausible
-CHECK 5: PASS module check, see defense-compliance.txt
-CHECK 6: PASS row 19; row 18 style review and S5 items for 27.4 (CHECK 3)
+CHECK 1: FIXED facts sourced below; '153 Safeguards' is not on the CIS pages fetched, so it was counted from CIS's own assessment specification (Controls 1 to 18: 5, 7, 14, 12, 6, 8, 7, 12, 7, 7, 5, 8, 11, 9, 7, 14, 9, 5 = 153) and the Sources line says so; eCFR part 170 re-dated (up to date as of 11/18/2026); 20 families, baseline sizes and 'most of the catalog is in no baseline' measured from the OSCAL files (324 controls, 872 enhancements; LOW 149, MODERATE 287, HIGH 370, PRIVACY 96) TOOLS-SITES (2026-12-14): Part 6 "Start a CSF 2.0 Organizational Profile with NIST's template" (optional, online) checked on the site's own pages, read in this chat through a page reader (summaries of the pages, quotes kept short): the exercise exists under that name and is free, with what account it needs; see SOURCES
+CHECK 2: PASS 8 blocks, all match byte for byte in both runs TOOLS-SITES: the part runs on an outside site and has no course-run output (Bandit, TryHackMe, pwn.college, HTB, CryptoHack, PortSwigger, FinBot and the other sites need the learner's own session); commands it names were checked against the site's pages. The Missing Semester commands (8.7 Part 11) were run in the cloud container on 2026-12-14 (Git 2.43.0) and the expected values are from that run
+CHECK 3: FIXED answers re-derived; Part 4's option 'Part 2 rewrote mappings-FAKE.csv; Part 3 rewrote EV-274-01.json' was half true (Part 2 appends to mappings-FAKE.csv), now a swapped, plainly false pairing; Part 5's answer 'A management letter' named a different audit document, now 'A bridge letter from its management', and the model answer says bridge letter, the term 27.3 teaches; positions quiz 0:8 1:3 2:4 3:4, module test 1,3 TOOLS-SITES: one self-check box (or fill box) per new part; Check your answers has a Part paragraph for it
+CHECK 4: FIXED row 19: every LC_ALL=C comment now reads "LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC" (no block sorts with sort, lists with ls or uses bracket ranges outside heredocs); 8 comments, grep -c 8 -> 16; 30 links open; render clean; minutes 90 plausible TOOLS-SITES: no em dash; the part is labelled optional, online, says what is free and what account it needs, and says to stop if asked for payment; minutes raised
+CHECK 5: PASS module check, see defense-compliance.txt TOOLS-SITES: build, test_all (map, lessons, render, package, app, release ok) and both jsdom smokes in the cloud clone
+CHECK 6: PASS row 19; row 18 style review and S5 items for 27.4 (CHECK 3) TOOLS-SITES: nothing carried
 FIXES:
+- TOOLS-SITES (2026-12-14): Try it Part 6 "Start a CSF 2.0 Organizational Profile with NIST's template" (optional, online): Part, Check your answers paragraph, source, minutes +45, Try it box; lab_tools card first = security-frameworks
 - 27-04-security-frameworks.md: 8 LC_ALL=C comments; the Try it model answer 5 (bridge letter); Sources: CIS count note, eCFR date, header re-dated
 - 27-04-security-frameworks.md: new picture assets/27-04-crosswalk.svg (the worked example's 15 mapping lines and gaps; no Try it answer) with a lead-in before the second Check your understanding
 - 27-04-security-frameworks.quiz.json: Part 4 question 2 option 1, Part 5 question 3 option 3 (answers unchanged)
 SOURCES:
+- TOOLS-SITES: NIST, [NIST SP 1301, CSF 2.0 Quick-Start Guide for Creating and Using Organizational Profiles](https://csrc.nist.gov/pubs/sp/1301/final) (February 26, 2024; steps 3a to 3e: download the template, include outcomes, Current Profile, Target Profile, Priority; the template is an Excel spreadsheet) and [CSF 2.0 Profiles](https://www.nist.gov/cyberframework/profiles) (updated December 1, 2026; links the CSF 2.0 Organizational Profile Template, XLSX), read December 14, 2026. Used by Try it Part 6 (optional).
 - govinfo FR 2025-06-11 EO 14306: June 6, 2025, September 2, 2025 deadline, patches; csrc News August 27, 2025 Release 5.2.0; SP 800-53B and 800-53A pages (5.2.0 notes)
 - nvlpubs IR 8477 (February 2024); CSWP 29 page; csrc glossary ATO (CNSSI 4009-2022, SP 800-37) and compensating controls (SP 800-37 Rev. 2)
 - cisecurity.org v8.1 page (CSF 2.0 realignment), Implementation Groups ('essential cyber hygiene'); cas.docs.cisecurity.org Controls 1 to 18 (Safeguard count; 5.3, 5.5, 6.3, 6.5, 8.11, 11.2, 11.4, 11.5 titles)
@@ -20,6 +22,7 @@ SOURCES:
 - the 800-53 and CSF extract items: oscalcheck27.py against OSCAL v1.6.0
 FOR OWNER:
 none
+TOOLS-SITES 2026-12-17: this lesson changed after its sign-off (optional online Try it part, FIXES above); Owner's yes for Modules 16, 27 and A (2026-12-17); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-17

@@ -1,31 +1,35 @@
 # OWASP GenAI Security Project — setup and verification
 
-**Where it runs:** browser / official learning service
+**Where it runs:** in your browser, on the hosted FinBot platform.
 
-**Access and cost:** Free public learning content; account may be required for saved progress.
+**Access and cost:** Hosted, no setup: sign up as a vendor and sign in by an emailed magic link. The course found no price on its pages; the source is open on GitHub. Its participation policy says the environment is monitored and logged and is for educational use only.
 
-[Official download/resource route](https://genai.owasp.org/initiatives/top-10-for-llm-and-genai/) · [Official instructions](https://genai.owasp.org/initiatives/top-10-for-llm-and-genai/)
+**Where the course uses it:** [Constraining tools and agents](../../Lessons/A_AI_security/A-04_ai-agents.md), Try it Part 5 (optional) completes one Beginner Recon challenge.
 
-Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
+[Official download/resource route](https://owasp-finbot-ctf.org) · [Official instructions](https://github.com/GenAI-Security-Project/finbot-ctf)
+
+Publisher pages and requirements can change. Review the current instructions before you start; record what you actually see, not an assumed version from a screenshot.
+
+## What to pick when you sign up
+
+Sign up as a vendor with your own email. Attack only what a challenge points you at.
 
 ## Set it up
 
-1. Read the relevant AI application risk and apply it to the fictional Northstar assistant.
+1. Open the platform (official route above) and sign up as a vendor.
 
-2. Read the linked page and use only the selected exercise/course portion. Record its title, date and your own explanation in the mission notebook.
-
-3. Use fictional lab data. Do not copy external answer keys into your evidence; explain what you tested and learned.
+2. Open the CTF portal and choose a Recon challenge.
 
 ## Verify before starting
 
-You can complete the selected reading/exercise and explain its relevance to this mission.
+The CTF portal lists the challenge categories, Recon first.
 
 ## If the check does not pass
 
-Record the exact error and version. Recheck the linked prerequisites, the host-versus-guest location, active network/ports and account/edition. Do not disable machine-wide security settings to force a lab to work. Use the mission's supplied-data/browser alternative while investigating.
+If sign-up asks for payment, stop. If the site is down, read the walkthrough the setup link's repository points to instead. Record the exact error. Never pay or start a trial to make a step work: every part that uses this site is optional.
 
 ## Save and stop
 
-Record your outcome in the mission's My workspace tab and attach exported evidence there. The program handles the destination. Stop this exercise's services/tunnels or sign out of the exercise account as appropriate. Preserve evidence before VM rollback.
+Record your outcome in the mission's My workspace tab and attach exported evidence there. Sign out.
 
 [Shared setup, isolation and saving guide](00_Shared_Setup.md)

@@ -1,31 +1,33 @@
 # Professor Messer — setup and verification
 
-**Where it runs:** browser / official learning service
+**Where it runs:** in your browser.
 
-**Access and cost:** Videos/selected resources are free; companion notes, exams and other products may be paid.
+**Access and cost:** The SY0-801 video course, live study groups and pop quiz questions are free ("100% Free" on the course page, read December 14, 2026). Course notes, practice exams and CertMaster products are paid; the course needs none of them. The weekly pop quiz arrives by email, so sign up only if you want it.
 
-[Official download/resource route](https://www.professormesser.com/sy0-701-certification-course/) · [Official instructions](https://www.professormesser.com/sy0-701-certification-course/)
+**Where the course uses it:** [Controls and how defenders think](../../Lessons/01_Security_orientation/01-03_security-controls.md), Try it Part 6 (optional) watches the free SY0-801 video on security controls and checks your own examples of each category and type.
 
-Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
+[Official download/resource route](https://www.professormesser.com/sy0-801-certification-course/) · [Official instructions](https://www.professormesser.com/sy0-801-certification-course/)
+
+Publisher pages and requirements can change. Review the current instructions before you start; record what you actually see, not an assumed version from a screenshot.
+
+## What to pick when you sign up
+
+Choose the SY0-801 course, not SY0-701: the page says SY0-801 was released November 17, 2026 and SY0-701 retires June 11, 2026.
 
 ## Set it up
 
-1. Watch the free security-fundamentals video corresponding to the current topic.
-
-2. Read the linked page and use only the selected exercise/course portion. Record its title, date and your own explanation in the mission notebook.
-
-3. Use fictional lab data. Do not copy external answer keys into your evidence; explain what you tested and learned.
+1. Open the SY0-801 course page (official route above) and follow the link to the free video course.
 
 ## Verify before starting
 
-You can complete the selected reading/exercise and explain its relevance to this mission.
+The free SY0-801 video course page opens and plays.
 
 ## If the check does not pass
 
-Record the exact error and version. Recheck the linked prerequisites, the host-versus-guest location, active network/ports and account/edition. Do not disable machine-wide security settings to force a lab to work. Use the mission's supplied-data/browser alternative while investigating.
+If a page asks for payment, you're on a paid product: go back to the free course page. Record the exact error. Never pay or start a trial to make a step work: every part that uses this site is optional.
 
 ## Save and stop
 
-Record your outcome in the mission's My workspace tab and attach exported evidence there. The program handles the destination. Stop this exercise's services/tunnels or sign out of the exercise account as appropriate. Preserve evidence before VM rollback.
+Record your outcome in the mission's My workspace tab and attach exported evidence there. Nothing to stop.
 
 [Shared setup, isolation and saving guide](00_Shared_Setup.md)

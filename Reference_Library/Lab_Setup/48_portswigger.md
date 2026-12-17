@@ -1,31 +1,33 @@
 # PortSwigger Web Security Academy — setup and verification
 
-**Where it runs:** browser / official learning service
+**Where it runs:** in your browser; each lab is an instance PortSwigger runs for you.
 
-**Access and cost:** Free public learning content; account may be required for saved progress.
+**Access and cost:** Free: the Academy says it is "100% free"; a free account tracks progress. Burp Suite Community is optional (PC & lab setup page "Burp Suite"). Attacking the lab instance is the point; attack nothing else.
 
-[Official download/resource route](https://portswigger.net/web-security) · [Official instructions](https://portswigger.net/web-security)
+**Where the course uses it:** [SQL injection in depth](../../Lessons/21_Web_and_API_security/21-12_sql-injection-in-depth.md), Try it Part 5 (optional) solves "SQL injection vulnerability in WHERE clause allowing retrieval of hidden data".
 
-Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
+[Official download/resource route](https://portswigger.net/web-security/sql-injection/lab-retrieve-hidden-data) · [Official instructions](https://portswigger.net/web-security)
+
+Publisher pages and requirements can change. Review the current instructions before you start; record what you actually see, not an assumed version from a screenshot.
+
+## What to pick when you sign up
+
+Create a free account with your own email if the Academy asks you to log in. Don't buy Burp Suite Professional.
 
 ## Set it up
 
-1. Create a free account and select a beginner authentication/access-control or API lab. Use its provided target only.
-
-2. Read the linked page and use only the selected exercise/course portion. Record its title, date and your own explanation in the mission notebook.
-
-3. Use fictional lab data. Do not copy external answer keys into your evidence; explain what you tested and learned.
+1. Open the lab (official route above) and click Access the lab.
 
 ## Verify before starting
 
-You can complete the selected reading/exercise and explain its relevance to this mission.
+A shop page opens in a new tab with product categories.
 
 ## If the check does not pass
 
-Record the exact error and version. Recheck the linked prerequisites, the host-versus-guest location, active network/ports and account/edition. Do not disable machine-wide security settings to force a lab to work. Use the mission's supplied-data/browser alternative while investigating.
+If the lab has expired, access it again for a fresh one. Record the exact error. Never pay or start a trial to make a step work: every part that uses this site is optional.
 
 ## Save and stop
 
-Record your outcome in the mission's My workspace tab and attach exported evidence there. The program handles the destination. Stop this exercise's services/tunnels or sign out of the exercise account as appropriate. Preserve evidence before VM rollback.
+Record your outcome in the mission's My workspace tab and attach exported evidence there. Close the lab tab and sign out on a shared PC.
 
 [Shared setup, isolation and saving guide](00_Shared_Setup.md)

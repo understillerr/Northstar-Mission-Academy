@@ -381,6 +381,14 @@
     "answer": 1,
     "explanation": "That's the point: nobody outside the group can read the research. Restore the snapshot when you're done."
    }
+  ],
+  "Part 9: pwn.college's Perceiving Permissions module": [
+   {
+    "type": "self",
+    "prompt": "Why is a setuid program you don't own dangerous on a real server?",
+    "expected": "It runs with its owner's rights (often root's), so a flaw in it, or a way to make it run something else, hands those rights to whoever starts it.",
+    "explanation": "That's why Part 5 keeps a baseline of setuid files."
+   }
   ]
  }
 }

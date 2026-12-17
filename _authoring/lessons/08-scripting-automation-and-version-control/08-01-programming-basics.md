@@ -7,9 +7,9 @@ concepts:
   - Types and control flow
   - Collections and algorithms
   - Modules, classes and files
-minutes: 135
-status: published
-verified: 2026-10-30
+minutes: 155
+status: reviewed
+verified: 2026-12-17
 ---
 
 # Programming fundamentals
@@ -980,6 +980,23 @@ Expected: the first run ends with `FAIL  there is no guesses.py in this folder y
 
 If it differs: A `FAIL` line prints what your function returned and what the test wanted; fix one case at a time, from the top. If Python reports `AttributeError: module 'guesses' has no attribute ...`, a function name is misspelled. If the count for `admin` is 0, you are splitting on the wrong text: print one line's pieces and look.
 
+**Part 8: Try the official tutorial's sets and dictionaries (optional, online)**
+
+**Purpose:** the official Python tutorial is free, kept current by the people who write Python, and short enough to read section by section. Its sets and dictionaries examples are the same tools Parts 3 and 6 used to count guessers and block addresses.
+
+**Before you do it:** a browser and `python3` in your WSL2 Ubuntu terminal. Nothing to install and no account. The tutorial was at Python 3.15 on December 14, 2026; the examples this part uses work the same on the Python 3.12 that Ubuntu 24.04 ships.
+
+**Do:**
+
+1. Open `https://docs.python.org/3/tutorial/` and go to section 5, Data Structures.
+2. Start `python3` and type the `basket` example from 5.4 Sets: build the set, print it, and test `'orange' in basket`. Then type the `a = set('abracadabra')` and `b = set('alacazam')` lines and try `a - b`, `a | b` and `a & b`.
+3. Type the `tel` example from 5.5 Dictionaries, including `tel['irv']` (the line that fails) and `print(tel.get('irv'))`.
+4. Leave Python with `exit()`. Write one sentence on which of these operations Part 6's blocklist used, and one on why Part 3's counter must not use `counts[user]` for a user it hasn't seen.
+
+**Expected:** `print(basket)` shows four fruits with the duplicates gone; `'orange' in basket` prints `True`; `tel['irv']` stops with `KeyError: 'irv'`, and `tel.get('irv')` prints `None`.
+
+**If it differs:** the fruits and letters may print in another order than the tutorial's: sets have no order, and the tutorial says so. Skip any example the page marks as new in a later Python version than yours: `python3 --version` tells you which you have.
+
 ## Summary
 
 - Every value has a data type. Text from a file is a string until you convert it, and `+` joins strings but adds numbers.
@@ -1104,6 +1121,8 @@ def top_user(counts):
     return best
 ```
 
+**Part 8.** Part 6's blocklist used membership (`in`), the operation sets are fastest at; `a - b` is the same idea as "addresses that guessed but aren't already blocked". Part 3's counter must handle a user it hasn't seen because `counts[user]` on a missing key raises `KeyError`, exactly like `tel['irv']`: use `counts.get(user, 0) + 1` or check `in` first.
+
 ## Sources and further reading
 
 - MITRE ATT&CK, [Brute Force: Password Guessing (T1110.001)](https://attack.mitre.org/techniques/T1110/001/): "repetitive or iterative mechanism," SSH as a targeted service, the 300-attempts-per-hour example and the SSH detection text "repeated failed SSH login attempts followed by a possible success from the same remote host" (ATT&CK v20.1, detection strategy DET0551, analytic AN1522).
@@ -1116,3 +1135,4 @@ def top_user(counts):
 - Python documentation, [Command line and environment](https://docs.python.org/3/using/cmdline.html): the `-I` isolated mode, and `PYTHONHASHSEED` (string hashing is randomized by default).
 - Ubuntu Packages, [python3 in noble (24.04)](https://packages.ubuntu.com/noble/python3): version 3.12.3, as of 2026-10-30.
 - Further reading: the [official Python Tutorial](https://docs.python.org/3/tutorial/index.html), chapters 3 to 9.
+- Python Software Foundation, [The Python Tutorial](https://docs.python.org/3/tutorial/) (Python 3.15.3 documentation, last updated December 13, 2026), sections 5.4 Sets and 5.5 Dictionaries, read December 14, 2026 (examples checked against the tutorial's source, Doc/tutorial/datastructures.rst in the CPython repository). Used by Try it Part 8 (optional).

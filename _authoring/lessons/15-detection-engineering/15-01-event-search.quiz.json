@@ -446,6 +446,14 @@
         "expected": "For example: 8 of 10. Question 8 took longest because ParentImage came back empty until I projected ParentImage1. Question 5's dates would make me check each source's time range before building a timeline.",
         "explanation": "Keep the wrong versions too."
       }
+    ],
+    "Part 8: Microsoft Learn's first-KQL-query module": [
+      {
+        "type": "self",
+        "prompt": "Write the where line that keeps only failed sign-ins in this lesson's Signins table.",
+        "expected": "A column, a comparison and a value, matching the lesson's field names, such as | where result == \"failure\".",
+        "explanation": "take returns arbitrary rows; use where to filter and sort plus take, or top, to rank."
+      }
     ]
   }
 }

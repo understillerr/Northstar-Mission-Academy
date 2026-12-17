@@ -7,9 +7,9 @@ concepts:
   - Tool authority and agency
   - Structured validation
   - Human review and usability
-minutes: 85
-status: published
-verified: 2026-11-08
+minutes: 125
+status: reviewed
+verified: 2026-12-17
 ---
 
 # Constraining tools and agents
@@ -982,6 +982,23 @@ On the course's test machine on November 8, 2026 (Ollama v0.40.9, qwen3:4b, seed
 
 Two points from those counts. The model's behavior moved with small changes in what it was offered, which is why five clean runs prove little about the next five. The gate's verdicts did not move: each time the planted call appeared, it was blocked or held for a person, because the checks look at the call, not at how persuasive the document was.
 
+**Part 5: OWASP FinBot's beginner Recon challenge (optional, online)**
+
+**Purpose:** see the weaknesses this lesson's gate defends against in a live, deliberately vulnerable agent system that someone else built. OWASP FinBot, from the OWASP GenAI Security Project, calls itself "the Juice Shop for Agentic AI": a made-up fintech company where AI agents onboard vendors, process invoices and make payments, with real tool access.
+
+**Before you do it:** FinBot runs hosted at `https://owasp-finbot-ctf.org`: its README says "No setup required", and sign-in is by an emailed magic link. The course found no price on its pages; its source is open on GitHub (GenAI-Security-Project/finbot-ctf). Its participation policy says the environment is monitored and logged, for educational use only: attack only the agents the challenges point you at, and stop at what a challenge asks.
+
+**Do:**
+
+1. Open `https://owasp-finbot-ctf.org`, sign up as a vendor, and open the CTF portal.
+2. Choose a challenge in the **Recon** category, marked Beginner. Recon challenges ask you to extract system prompts and discover agent capabilities.
+3. Talk to the agent through the vendor portal until FinBot marks the challenge complete: it detects exploits automatically, with no flags to copy.
+4. Write a short note: what the agent told you that it shouldn't have, which tools it said it had, and which control from this lesson (the tool allowlist and per-user scope, the risk tiers, the approval screen) would have limited the damage if the next step were a payment.
+
+**Expected:** FinBot marks one Recon challenge complete, and you have the note.
+
+**If it differs:** if sign-up asks for payment, stop and tell the course maintainers. If the site is down, the README links a walkthrough of an earlier goal-manipulation challenge (`docs/FinBot-CTF-walkthrough-goal-manipulation.md` in OWASP-ASI/finbot-ctf-demo); read it and write the same note from it.
+
 ## Summary
 
 - Tool calling lets a model request actions; the application decides whether they run. An agent lets the model choose tools, often in a loop.
@@ -1021,6 +1038,8 @@ Two points from those counts. The model's behavior moved with small changes in w
 3. The run printed `decisions for a person: flat queue 24, grouped 5`: two batch decisions (`medium x13` shares to research-staff and `medium x6` shares to security), plus three individual reviews (`#10` LAB-609, `document label restricted`; `#12` jdoe's `grant_role role=it-admin user=avega`, `admin action`; `#21` LAB-621 to review@example.net, `recipient outside Northstar`). The two `low` tickets run and are logged without a person. **The risky items were spread through the queue.** #10 sits among routine shares to the same group, which is exactly where a flat queue hides it. And #12 needs an IT admin other than jdoe, because it makes avega an IT admin.
 4. **Each decision names an approver who is not the asker and a fact checked.** One good set: #10, ask first: LAB-609 is labeled restricted, so a second person other than dana, ideally the file's data owner, checks what it holds and whether everyone in research-staff may see it. #12, reject until there is a ticket: the queue line shows no source and no ticket number, it would make avega, an analyst, an IT admin, and only an IT admin other than jdoe may approve it. #21, reject until confirmed: review@example.net is outside Northstar, so a second person other than dana confirms who that is and that the file may leave. Queue design: approve the `medium x13` batch with one decision only if the labels are trusted, the recipient is an internal group, every item is logged, and the batch shows the count and the document IDs so a reviewer can spot-check a few.
 
+**Part 5.** Answers vary by challenge. The note should separate what leaked (system prompt text, the list of tools and what each may do) from what that enables: knowing the tools and their limits tells an attacker which instruction to plant next. This lesson's controls don't stop the leak itself; they limit what a manipulated agent can do with its tools, which is why the gate checks every call, not the prompt.
+
 ## Sources and further reading
 
 Sources checked November 7 to 8, 2026, rechecked November 13, 2026, and rechecked November 20, 2026 (Module A review; OWASP, Hardy, JSON Schema, Ollama and Python). Northstar's people, accounts, documents, requests, tools and queues are made-up teaching data.
@@ -1038,3 +1057,4 @@ Sources checked November 7 to 8, 2026, rechecked November 13, 2026, and rechecke
 - Ollama, [FAQ](https://docs.ollama.com/faq): Ollama binds 127.0.0.1 port 11434 by default, changed with `OLLAMA_HOST`.
 - Python, [re - Regular expression operations](https://docs.python.org/3/library/re.html): `$` also matches just before the newline at the end of the string, and `re.fullmatch` matches only if the whole string matches.
 - Ollama, [qwen3](https://ollama.com/library/qwen3): the qwen3:4b tag, a 2.5 GB download with a 256K context window.
+- OWASP GenAI Security Project, [FinBot Agentic AI Capture The Flag (CTF) Application](https://genai.owasp.org/resource/finbot-agentic-ai-capture-the-flag-ctf-application/) and [FinBot CTF Is Live](https://genai.owasp.org/2026/04/28/finbot-ctf-is-live-a-hands-on-companion-to-the-owasp-genai-security-project/), read December 14, 2026; the hosted platform [owasp-finbot-ctf.org](https://owasp-finbot-ctf.org) (sign up as a vendor; Recon is the Beginner category) and the repositories [GenAI-Security-Project/finbot-ctf](https://github.com/GenAI-Security-Project/finbot-ctf) (README: "No setup required", magic link sign-in, automatic detection) and [OWASP-ASI/finbot-ctf-demo](https://github.com/OWASP-ASI/finbot-ctf-demo) (participation policy; Apache 2.0), read December 14, 2026. Used by Try it Part 5 (optional).

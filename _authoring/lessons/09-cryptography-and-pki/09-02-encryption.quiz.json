@@ -411,6 +411,14 @@
         ],
         "explanation": "pkeyutl refuses anything larger."
       }
+    ],
+    "Part 7: CryptoHack's XOR challenges": [
+      {
+        "type": "self",
+        "prompt": "In Part 5, what played the part of the repeated key that XOR Properties cancels?",
+        "expected": "The reused keystream: XORing the two ciphertexts cancelled it and left the two plaintexts XORed together.",
+        "explanation": "A ^ A = 0, so anything used twice under XOR cancels."
+      }
     ]
   }
 }

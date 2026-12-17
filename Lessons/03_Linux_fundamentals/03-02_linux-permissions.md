@@ -1,6 +1,6 @@
 # Lesson 3.2: Users, groups and permissions
 
-Module 3: Linux fundamentals · about 90 minutes · status: published · facts checked 2026-10-29
+Module 3: Linux fundamentals · about 130 minutes · status: reviewed · facts checked 2026-12-17
 
 ## Why this matters
 
@@ -645,6 +645,23 @@ ls /srv/projects/genome
 - **Expected:** `ls -ld` shows `drwxrws---` with owner `root` and group `genome`. The `labtest` line has a UID of 1000 or more and ends with `/bin/bash`. The `genome` line ends with `labtest`. `sudo -u labtest` runs one command as that account, and `touch` creates an empty file, so the new file is owned by `labtest` with group `genome`. The last `ls`, without sudo, is refused: your own account isn't in `genome`, so the others set `---` applies to you.
 - **If it differs:** If `groupadd` or `useradd` says the name already exists, you ran the step before; carry on. If the new file's group isn't `genome`, the `2` is missing from the mode: rerun the `chmod` line. When you're done, restore the snapshot to undo everything.
 
+**Part 9: pwn.college's Perceiving Permissions module (optional, online)**
+
+**Purpose:** set ownership, groups and permission bits on a machine built to check you, and meet the SUID bit from a challenge's side: a program that runs with its owner's rights.
+
+**Before you do it:** pwn.college is run by Arizona State University and says on its home page that it is "open, for free, to participation for interested people around the world". Create a free account to start challenges. Each challenge opens a Linux workspace in your browser (Terminal, a code editor or a desktop), so nothing runs on your PC.
+
+**Do:**
+
+1. Open the Linux Luminarium dojo at `https://pwn.college/linux-luminarium` and choose the **Perceiving Permissions** module.
+2. Solve its eight challenges in order: Changing File Ownership, Groups and Files, Fun With Groups Names, Changing Permissions, Executable Files, Permission Tweaking Practice, Permissions Setting Practice, The SUID Bit. Each one is solved when the dojo accepts the flag it gives you.
+3. For each challenge, write the `chown`, `chgrp` or `chmod` command that solved it, in the numeric or symbolic form you used.
+4. For The SUID Bit, write one sentence on why a setuid program you don't own is dangerous on a real server, using this lesson's setuid baseline (Part 5).
+
+**Expected:** eight solved challenges and eight commands.
+
+**If it differs:** if a command says `Operation not permitted`, read who owns the file with `ls -l` first: only the owner (or root) can change its mode. If the module list looks different, the dojo may have renamed it; Untangling Users, next to it, also practises this lesson's `su` and `sudo`.
+
 ## Summary
 
 - Accounts are listed in `/etc/passwd`, groups in `/etc/group` and password data in `/etc/shadow`; `getent` looks up one entry.
@@ -694,6 +711,8 @@ ls /srv/projects/genome
 7. A one-sentence summary such as "My account may run any command as root after entering my password," or "My account may not use sudo." Either is correct if it matches your output.
 8. The folder is `drwxrws---`, owned by `root` with group `genome`. `labtest` can create files there because it's in `genome`, and each new file gets the group `genome` from the setgid bit. Your own account is shut out without sudo, which is the point: nobody outside the group can read the research.
 
+**Part 9.** The dojo checks the flags. Your commands should use the forms from Changing permissions safely: `chown user file`, `chgrp group file`, `chmod u+x file` or `chmod 644 file`. The SUID sentence should say that the program runs with its owner's rights, often root's, so any flaw in it, or any way to make it run something else, gives that owner's rights to whoever starts it; that's why Part 5 keeps a baseline of setuid files.
+
 ## Sources and further reading
 
 Sources and facts checked as of October 29, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
@@ -716,6 +735,7 @@ Sources and facts checked as of October 29, 2026. Versions, defaults, dates and 
 - Ubuntu manual, [sudoers(5)](https://manpages.ubuntu.com/manpages/noble/en/man5/sudoers.5.html) (Ubuntu 24.04: `timestamp_timeout` default of 15 minutes, per-terminal time stamps, logging through syslog, `/etc/sudoers.d`) and [visudo(8)](https://manpages.ubuntu.com/manpages/noble/en/man8/visudo.8.html) (safe editing with a syntax check), accessed November 12, 2026.
 - Ubuntu, [Questing Quokka Release Notes](https://discourse.ubuntu.com/t/questing-quokka-release-notes/59220) (sudo-rs is the default sudo from Ubuntu 25.10; the original sudo's binaries carry the `.ws` suffix), accessed November 12, 2026.
 - Trifecta Tech Foundation, [sudo-rs sudoers manual](https://github.com/trifectatechfoundation/sudo-rs/blob/main/docs/man/sudoers.5.md) (15-minute default; logs successful and unsuccessful attempts to syslog), accessed November 12, 2026.
+- pwn.college, [home page](https://pwn.college/) ("open, for free, to participation for interested people around the world"), [Linux Luminarium](https://pwn.college/linux-luminarium) and its [Perceiving Permissions](https://pwn.college/linux-luminarium/permissions/) module (eight challenges, browser workspace), read December 13 and 14, 2026. Used by Try it Part 9 (optional).
 
 ---
 

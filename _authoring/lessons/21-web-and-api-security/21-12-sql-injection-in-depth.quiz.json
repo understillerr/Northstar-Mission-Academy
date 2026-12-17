@@ -210,6 +210,14 @@
         "expected": "It lists the five affected routes with one piece of evidence each, the impact (the whole database), the fix (bind every value, allowlist for sort, generic errors), a review of stored team names, new API tokens and a retest.",
         "explanation": "Compare with the model note in the answers."
       }
+    ],
+    "Part 5: PortSwigger's hidden-data SQL injection lab": [
+      {
+        "type": "self",
+        "prompt": "Write the URL that solved the lab and the SQL you think the shop ran.",
+        "expected": "A category parameter ending in ' OR 1=1-- ; the query becomes SELECT * FROM products WHERE category = '...' OR 1=1--' AND released = 1, so the released filter is commented out.",
+        "explanation": "Binding the category as a parameter stops it."
+      }
     ]
   }
 }

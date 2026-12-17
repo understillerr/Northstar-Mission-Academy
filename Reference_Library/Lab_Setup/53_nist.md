@@ -1,31 +1,35 @@
 # NIST CSF 2.0 — setup and verification
 
-**Where it runs:** browser / official learning service
+**Where it runs:** on your PC: a spreadsheet program (LibreOffice Calc or Excel) and a PDF reader.
 
-**Access and cost:** Free public learning content; account may be required for saved progress.
+**Access and cost:** Free downloads from nist.gov, no account.
 
-[Official download/resource route](https://www.nist.gov/itl/smallbusinesscyber/nist-cybersecurity-framework-0) · [Official instructions](https://www.nist.gov/itl/smallbusinesscyber/nist-cybersecurity-framework-0)
+**Where the course uses it:** [Security frameworks](../../Lessons/27_Governance_risk_and_compliance/27-04_security-frameworks.md), Try it Part 6 (optional) fills five rows of the CSF 2.0 Organizational Profile Template for Northstar, following NIST SP 1301.
 
-Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
+[Official download/resource route](https://www.nist.gov/cyberframework/profiles) · [Official instructions](https://csrc.nist.gov/pubs/sp/1301/final)
+
+Publisher pages and requirements can change. Review the current instructions before you start; record what you actually see, not an assumed version from a screenshot.
+
+## What to pick when you sign up
+
+Download the CSF 2.0 Organizational Profile Template (XLSX) from the Profiles page, and SP 1301 from its CSRC page.
 
 ## Set it up
 
-1. Use the Small Business Quick Start Guide to build a fictional company risk register and current/target profile.
+1. Open the Profiles page (official route above) and download the template.
 
-2. Read the linked page and use only the selected exercise/course portion. Record its title, date and your own explanation in the mission notebook.
-
-3. Use fictional lab data. Do not copy external answer keys into your evidence; explain what you tested and learned.
+2. Open SP 1301 (official instructions above) and read its steps 3a to 3e.
 
 ## Verify before starting
 
-You can complete the selected reading/exercise and explain its relevance to this mission.
+The template opens in your spreadsheet program with Current Profile and Target Profile columns.
 
 ## If the check does not pass
 
-Record the exact error and version. Recheck the linked prerequisites, the host-versus-guest location, active network/ports and account/edition. Do not disable machine-wide security settings to force a lab to work. Use the mission's supplied-data/browser alternative while investigating.
+If the link has moved, search nist.gov for "CSF 2.0 Organizational Profile Template". Record the exact error. Never pay or start a trial to make a step work: every part that uses this site is optional.
 
 ## Save and stop
 
-Record your outcome in the mission's My workspace tab and attach exported evidence there. The program handles the destination. Stop this exercise's services/tunnels or sign out of the exercise account as appropriate. Preserve evidence before VM rollback.
+Record your outcome in the mission's My workspace tab and attach exported evidence there. Save the spreadsheet in your My workspace evidence.
 
 [Shared setup, isolation and saving guide](00_Shared_Setup.md)

@@ -1,6 +1,6 @@
 # Lesson 20.2: Memory safety and memory corruption
 
-Module 20: Secure development and supply chain · about 90 minutes · status: published · facts checked 2026-11-06
+Module 20: Secure development and supply chain · about 210 minutes · status: reviewed · facts checked 2026-12-17
 
 ## Why this matters
 
@@ -473,6 +473,24 @@ Expected: a comment that names the eight-byte buffer, the unchecked `strcpy`, th
 
 If it differs: compare yours with the model comment under Check your answers and add whatever it lacks, especially what the runs don't prove.
 
+**Part 6: SEED Labs' Set-UID buffer-overflow lab (optional, online)**
+
+**Purpose:** this lesson's parts found and fixed memory errors from the defender's side. The SEED Buffer-Overflow Attack Lab, from Syracuse University's free SEED project, has you exploit one on purpose, then turn the protections back on one by one and watch each stop you.
+
+**Before you do it:** everything is free: the lab handout is licensed CC BY-NC-SA 4.0, and the SEED VM, a pre-built 64-bit Ubuntu 20.04 image, runs in VirtualBox, the course's only hypervisor. The SEED VM manual asks for the "Ubuntu (64-bit)" type, at least 1 GB of memory (2 GB recommended), VMSVGA graphics and NAT networking. The lab turns off address randomization and other protections, but only inside the SEED VM; never do that on your PC or your lab guests. The lab page plans about 2 hours supervised, or a week as a take-home project.
+
+**Do:**
+
+1. Set up the SEED VM by following the SEED VM manual linked from `https://seedsecuritylabs.org/labs.html`.
+2. Open `https://seedsecuritylabs.org/Labs_20.04/Software/Buffer_Overflow_Setuid/`. Inside the VM, download `Labsetup.zip` and the handout, `Buffer_Overflow_Setuid.pdf`.
+3. Do Task 1 (Getting Familiar with Shellcode), Task 2 (Understanding the Vulnerable Program) and Task 3 (Launching Attack on 32-bit Program, Level 1), following the handout.
+4. Then do Task 9.a (Turn on the StackGuard Protection) and 9.b (Turn on the Non-executable Stack Protection), and write what each one changed.
+5. Shut the SEED VM down. Keep it if you plan the later tasks; otherwise delete it in VirtualBox with **Remove** and **Delete all files**.
+
+**Expected:** Task 3 gives you a root shell inside the SEED VM (`id` shows `euid=0`), and Tasks 9.a and 9.b each stop the same attack.
+
+**If it differs:** if the attack crashes instead of giving a shell, check the handout's advice on the buffer's address and the return address first: the handout explains how to find both with `gdb`. If the VM won't start, recheck the manual's VirtualBox settings.
+
 ## Summary
 
 - Memory accesses must respect both object bounds and lifetime.
@@ -508,6 +526,8 @@ If it differs: compare yours with the model comment under Check your answers and
 4. **The size is the whole copy; the address is the first bad byte.** `WRITE of size 10` and `WRITE of size 9` are the full attempted copies, data plus terminator. The frame line shows `label` spanning eight bytes and says the access at the offset just past its end overflows it, so the report starts at the first byte outside `label` but counts the whole copy.
 5. **A model comment.** "`strcpy(label, argv[1])` copies the whole argument into an eight-byte stack buffer with no size check, so any label of eight or more bytes writes past `label` (CWE-121). Boundary: `1234567` works; `12345678` needs nine bytes and AddressSanitizer reports a stack-buffer-overflow with a nine-byte write. The fix measures the argument with `strlen`, rejects it when the length is 8 or more, and copies `length + 1` bytes with `memcpy`. Under AddressSanitizer, `north` still prints, and `northstar` and `12345678` are rejected with no sanitizer error. Those runs cover only those inputs on this path; they say nothing about other code, non-ASCII input or exploitability. Please keep `1234567`, `12345678` and `northstar` as regression cases, add `1234567` to the fixed version's tests, and decide whether a rejection should exit non-zero."
 
+**Part 6.** The handout grades nothing; your notes are the evidence. StackGuard places a canary value before the return address and checks it before the function returns: the overflow overwrites the canary, and the program stops with "stack smashing detected". The non-executable stack lets the overflow change the return address, but the shellcode on the stack can't run, so the program crashes instead. Neither fixes the bug: the safe answer is still this lesson's, a bounds-checked copy.
+
 ## Sources and further reading
 
 Sources and facts checked as of November 6, 2026 (the Google 2025 post and the Ubuntu runtime note on November 8, 2026; the CWE-120 and CWE-121 entries, the data race definition, the AddressSanitizer production note and the Ubuntu package relationship on November 13, 2026). The labs are original local training examples.
@@ -526,6 +546,7 @@ Sources and facts checked as of November 6, 2026 (the Google 2025 post and the U
 - Microsoft Security, [Defense at AI speed](https://www.microsoft.com/en-us/security/blog/?p=147293) (May 2026): CVE-2026-33824 in ikeext.dll among the vulnerabilities MDASH found.
 - CISA, [Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) (JSON feed version 2026.11.27): CVE-2026-33824 added August 18, 2026.
 - MITRE, [CWE-415: Double Free](https://cwe.mitre.org/data/definitions/415.html) (CWE 5.0): freeing the same memory twice can corrupt the allocator's data and lead to code execution.
+- SEED Labs (Syracuse University), [Buffer-Overflow Attack Lab (Set-UID Version)](https://seedsecuritylabs.org/Labs_20.04/Software/Buffer_Overflow_Setuid/) (Labsetup.zip, handout Buffer_Overflow_Setuid.pdf with Tasks 1 to 9, licensed CC BY-NC-SA 4.0; about 2 hours supervised), [SEED Labs 2.0](https://seedsecuritylabs.org/labs.html) (64-bit Ubuntu 20.04 VM) and the [SEED VM manual](https://github.com/seed-labs/seed-labs/blob/master/manuals/vm/seedvm-manual.md) (VirtualBox, Ubuntu (64-bit), 2 GB recommended, VMSVGA, NAT), read December 14, 2026. Used by Try it Part 6 (optional).
 
 ---
 

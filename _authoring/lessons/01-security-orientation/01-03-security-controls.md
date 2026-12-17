@@ -7,9 +7,9 @@ concepts:
   - Control categories and types
   - Defense in depth and separation of duties
   - Least privilege and least functionality
-minutes: 85
-status: published
-verified: 2026-10-29
+minutes: 105
+status: reviewed
+verified: 2026-12-17
 ---
 
 # Controls and how defenders think
@@ -326,6 +326,23 @@ Record four things in your notebook: how many services are running, one listenin
 
 Don't post this output publicly: it describes your own machine.
 
+**Part 6: Test yourself with Professor Messer's free Security+ material (optional, online)**
+
+**Purpose:** this course maps its lessons to CompTIA Security+ SY0-801. Professor Messer publishes a free video course for that exam and a free weekly pop quiz. Checking yourself against an outside source shows whether the control types from this lesson stick when the wording isn't the course's.
+
+**Before you do it:** nothing to install and no payment. Professor Messer's SY0-801 course page, read December 14, 2026, says the video course, the live study groups and the pop quiz questions are free; his course notes, practice exams and the CertMaster products are paid, and this part needs none of them. The weekly pop quiz comes by email, so join it only if you want that.
+
+**Do:**
+
+1. Open the free SY0-801 course page at `https://www.professormesser.com/sy0-801-certification-course/` and follow the link to the free video course.
+2. Find the video for the exam objective on security controls (the categories and types of control) and watch it.
+3. Without looking back at this lesson, write one example of your own for each control category (technical, managerial, operational, physical) and each control type (preventive, deterrent, detective, corrective, compensating, directive) that the video names.
+4. Compare your list with this lesson's worked examples and with the video. Mark any example you placed differently and decide which placement is right, and why.
+
+**Expected:** a short list, one example per category and type, with at most a few disagreements, each settled with a reason.
+
+**If it differs:** if the page shows a different exam version first, choose SY0-801 in its menu: the page also still lists the SY0-701 course, which retires on June 11, 2026 according to the same page. If a video names a control type this lesson doesn't, add it to your notes rather than forcing it into one of the lesson's.
+
 ## Summary
 
 - A security control is a safeguard that protects confidentiality, integrity and availability. NIST SP 800-53 Rev. 5 is the U.S. government's control catalog.
@@ -393,6 +410,8 @@ Part 4. **Fact 2 is least privilege for a user.** Let each scientist view and ca
 
 Part 5. Your numbers will differ. A strong answer gives the count, one port with its address, the group check and the name of a service, and it describes how to learn about that service before touching it: look up its exact name, see what it runs (the Services app on Windows, `systemctl status NAME` on Linux) and ask whoever manages the computer. Switching services off comes after you know what they do. The service count and the listening port relate to least functionality; the group check relates to least privilege. For comparison, on the Windows 11 PC used to write this course, 156 services were running, the listening ports included 60008 and 49670, and `whoami /groups` listed `BUILTIN\Administrators` in a window running with administrator rights. In the course's WSL2 Ubuntu 24.04 terminal (November 2026), 14 services were running (among them `cron`, `dbus` and `rsyslog`), `ss -tln` showed only port 53, used for name lookups, on local addresses, and `id` showed the account in the `sudo` group. An everyday account with administrator power is exactly what least privilege warns about, which is why Ubuntu asks for your password with `sudo` before acting as administrator.
 
+**Part 6.** Answers vary. What counts is that each example does what its type says: a locked server room is physical and preventive, a log review is operational and detective, an acceptable use policy is managerial and directive. A disagreement is usually one control doing two jobs, such as a camera that deters and also detects; name both.
+
 ## Sources and further reading
 
 - New York State Department of Financial Services, [Twitter Investigation Report](https://www.dfs.ny.gov/Twitter_Report) (2020): attack method, 130 accounts, 45 used to tweet, about $118,000, more than 1,000 employees with tool access, and recommendations on access, approvals and security keys.
@@ -400,3 +419,4 @@ Part 5. Your numbers will differ. A strong answer gives the count, one port with
 - NIST Computer Security Resource Center Glossary: [security control](https://csrc.nist.gov/glossary/term/security_control), [defense-in-depth](https://csrc.nist.gov/glossary/term/defense_in_depth), [least privilege](https://csrc.nist.gov/glossary/term/least_privilege), [separation of duty](https://csrc.nist.gov/glossary/term/separation_of_duty) and [compensating security control](https://csrc.nist.gov/glossary/term/compensating_security_control).
 - CompTIA, [Security+ V7 (SY0-701)](https://www.comptia.org/en-us/certifications/security/v7/); control categories and types as taught for objective 1.1, summarized by [Professor Messer, Security Controls (SY0-701 1.1)](https://www.professormesser.com/security-plus/sy0-701/sy0-701-video/security-controls-sy0-701/).
 - Further reading: the AC and CM families in [SP 800-53 Rev. 5](https://doi.org/10.6028/NIST.SP.800-53r5), especially the discussion sections of AC-5, AC-6 and CM-7.
+- Professor Messer, [SY0-801 CompTIA Security+ certification course](https://www.professormesser.com/sy0-801-certification-course/), read December 14, 2026: the video course, study groups and pop quiz questions are free ("100% Free"); course notes, practice exams and CertMaster products are paid; SY0-801 released November 17, 2026, SY0-701 retiring June 11, 2026. Used by Try it Part 6 (optional).

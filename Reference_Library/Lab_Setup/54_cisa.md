@@ -1,31 +1,33 @@
-# CISA tabletop planning — setup and verification
+# CISA Tabletop Exercise Packages — setup and verification
 
-**Where it runs:** browser / official learning service
+**Where it runs:** on your PC: Word, LibreOffice Writer or a document viewer.
 
-**Access and cost:** Free public learning content; account may be required for saved progress.
+**Access and cost:** Free downloads from cisa.gov, no account. The packages are marked TLP:CLEAR, so they may be shared. CISA's fact sheet says each package includes a Situation Manual, handbooks for planners and facilitators, and templates.
 
-[Official download/resource route](https://www.cisa.gov/sites/default/files/2023-01/2_-_ctep_exercise_planner_handbook_2021_final_508.pdf) · [Official instructions](https://www.cisa.gov/sites/default/files/2023-01/2_-_ctep_exercise_planner_handbook_2021_final_508.pdf)
+**Where the course uses it:** [Preparing for incidents](../../Lessons/16_Incident_response/16-01_ir-preparation.md), Try it Part 6 (optional) runs the ransomware package's two modules for Northstar and writes an after-action note.
 
-Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
+[Official download/resource route](https://www.cisa.gov/cisa-tabletop-exercises-packages) · [Official instructions](https://www.cisa.gov/sites/default/files/2023-02/ransomware-ctep-situation-manual-ncep-072022-508_0.docx)
+
+Publisher pages and requirements can change. Review the current instructions before you start; record what you actually see, not an assumed version from a screenshot.
+
+## What to pick when you sign up
+
+Download the ransomware Situation Manual (official instructions above).
 
 ## Set it up
 
-1. Use the exercise planner structure to define participants, injects, decisions and lessons learned for a fictional incident.
-
-2. Read the linked page and use only the selected exercise/course portion. Record its title, date and your own explanation in the mission notebook.
-
-3. Use fictional lab data. Do not copy external answer keys into your evidence; explain what you tested and learned.
+1. Open the file in your document program.
 
 ## Verify before starting
 
-You can complete the selected reading/exercise and explain its relevance to this mission.
+The document opens with the scenario and Module 1.
 
 ## If the check does not pass
 
-Record the exact error and version. Recheck the linked prerequisites, the host-versus-guest location, active network/ports and account/edition. Do not disable machine-wide security settings to force a lab to work. Use the mission's supplied-data/browser alternative while investigating.
+If the link no longer works, find the current ransomware package on the CISA Tabletop Exercise Packages page (official route above). Record the exact error. Never pay or start a trial to make a step work: every part that uses this site is optional.
 
 ## Save and stop
 
-Record your outcome in the mission's My workspace tab and attach exported evidence there. The program handles the destination. Stop this exercise's services/tunnels or sign out of the exercise account as appropriate. Preserve evidence before VM rollback.
+Record your outcome in the mission's My workspace tab and attach exported evidence there. Save your after-action note in your My workspace evidence.
 
 [Shared setup, isolation and saving guide](00_Shared_Setup.md)

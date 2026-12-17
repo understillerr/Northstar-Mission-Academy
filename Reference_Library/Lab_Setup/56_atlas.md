@@ -1,31 +1,33 @@
 # MITRE ATLAS — setup and verification
 
-**Where it runs:** browser / official learning service
+**Where it runs:** in your browser; nothing is installed.
 
-**Access and cost:** Free public learning content; account may be required for saved progress.
+**Access and cost:** Free, no account. The website needs JavaScript; MITRE also publishes the data as YAML in the public GitHub repository mitre-atlas/atlas-data (release 2026.11 on December 14, 2026).
 
-[Official download/resource route](https://atlas.mitre.org/) · [Official instructions](https://atlas.mitre.org/)
+**Where the course uses it:** [Prompt injection and retrieval](../../Lessons/A_AI_security/A-02_prompt-injection.md), Try it Part 6 (optional) maps case study AML.CS0035 technique by technique.
 
-Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
+[Official download/resource route](https://atlas.mitre.org/studies/AML.CS0035) · [Official instructions](https://atlas.mitre.org/)
+
+Publisher pages and requirements can change. Review the current instructions before you start; record what you actually see, not an assumed version from a screenshot.
+
+## What to pick when you sign up
+
+Nothing to pick.
 
 ## Set it up
 
-1. Study an AI-related technique and record prerequisites, trust boundaries and a testable mitigation.
-
-2. Read the linked page and use only the selected exercise/course portion. Record its title, date and your own explanation in the mission notebook.
-
-3. Use fictional lab data. Do not copy external answer keys into your evidence; explain what you tested and learned.
+1. Open the case study (official route above).
 
 ## Verify before starting
 
-You can complete the selected reading/exercise and explain its relevance to this mission.
+The case study page shows its procedure with technique links.
 
 ## If the check does not pass
 
-Record the exact error and version. Recheck the linked prerequisites, the host-versus-guest location, active network/ports and account/edition. Do not disable machine-wide security settings to force a lab to work. Use the mission's supplied-data/browser alternative while investigating.
+If the page stays blank, allow JavaScript for atlas.mitre.org, or read dist/v6 in the atlas-data repository. Record the exact error. Never pay or start a trial to make a step work: every part that uses this site is optional.
 
 ## Save and stop
 
-Record your outcome in the mission's My workspace tab and attach exported evidence there. The program handles the destination. Stop this exercise's services/tunnels or sign out of the exercise account as appropriate. Preserve evidence before VM rollback.
+Record your outcome in the mission's My workspace tab and attach exported evidence there. Nothing to stop.
 
 [Shared setup, isolation and saving guide](00_Shared_Setup.md)

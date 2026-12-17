@@ -7,9 +7,9 @@ concepts:
   - Roles and authority
   - Events and incidents
   - The incident response lifecycle (NIST SP 800-61)
-minutes: 95
+minutes: 155
 status: reviewed
-verified: 2026-11-05
+verified: 2026-12-17
 ---
 
 # Preparing for incidents
@@ -461,6 +461,24 @@ Then write a note of three to five sentences to the incident commander. Say the 
 
 **If it differs:** If two people would put the same event at different levels, the criteria are too vague: name the systems, the data and the people involved instead.
 
+**Part 6: Run CISA's ransomware tabletop for Northstar (optional, online)**
+
+**Purpose:** a plan nobody has rehearsed fails at the first surprise. A tabletop exercise is a rehearsal in a meeting room: people talk through a made-up incident, step by step, and find the gaps before a real one does. CISA, the US Cybersecurity and Infrastructure Security Agency, publishes free Tabletop Exercise Packages (CTEPs) so organizations can run their own.
+
+**Before you do it:** no account and no payment: the package is a Word document on cisa.gov, marked TLP:CLEAR, which means it may be shared freely. CISA's CTEP fact sheet says each package includes a Situation Manual and handbooks for planners and facilitators. Word, LibreOffice Writer or a browser preview can open it. Work alone or with two or three others playing roles.
+
+**Do:**
+
+1. Download the ransomware Situation Manual: `https://www.cisa.gov/sites/default/files/2023-02/ransomware-ctep-situation-manual-ncep-072022-508_0.docx`.
+2. Replace `<Organization>` in your head with Northstar, and read the scenario: a threat actor targets the system administrator with a phishing email.
+3. Work through Module 1 (events that affect IT users, such as an unsupported operating system, a lost laptop and the phishing email). Answer each discussion question with Northstar's preparation from this lesson: who is called, which playbook applies, what evidence is kept.
+4. Work through Module 2 (data exfiltration, website changes and the ransomware).
+5. Write a one-page after-action note: three things Northstar's plan covered, three gaps the questions exposed, and one owner and date for fixing each gap.
+
+**Expected:** written answers to both modules' questions and the one-page note.
+
+**If it differs:** if the link no longer works, search cisa.gov for "CISA Tabletop Exercise Packages": CISA keeps the packages on that page and updates them. If a question asks about something Northstar doesn't have (a public information officer, for example), that's a gap: write it down rather than inventing an answer.
+
 ## Summary
 
 - An incident response plan, written and approved in advance, names roles, decision authority, classification, communication and playbooks.
@@ -499,6 +517,8 @@ Then write a note of three to five sentences to the incident commander. Say the 
 4. Answers vary. For example: "E2 is rated SEV3 by our model; I recommend SEV2. An attacker signed in to dana's account from 203.0.113.77 and registered their own phone for MFA, so they can sign in again whenever they like. Please approve raising it to SEV2 so the technical lead can disable the account and remove that phone now." A good note leads with the decision you need and keeps the evidence to one sentence.
 5. Answers vary. A good table names the criteria (critical systems, restricted data, confirmed account takeover, number of systems), who is informed (for example, SEV1: executive sponsor and legal within an hour; SEV3: SOC lead), the update cadence (for example, SEV1 every two hours, SEV3 daily), and who may override the model (for example, the incident commander, with the reason recorded).
 
+**Part 6.** Answers vary; the note is the deliverable. Strong notes tie each gap to this lesson: a question such as "How would you be able to distinguish between normal and abnormal traffic?" exposes a missing baseline; a question about who decides to take systems offline exposes unclear authority in the plan. A gap with no owner and date isn't a finding yet.
+
 ## Sources and further reading
 
 Sources and facts checked as of November 5, 2026.
@@ -507,3 +527,4 @@ Sources and facts checked as of November 5, 2026.
 - NIST, [The NIST Cybersecurity Framework (CSF) 2.0](https://www.nist.gov/cyberframework), NIST's CSF home page. The six functions (Govern, Identify, Protect, Detect, Respond, Recover) and category names such as Incident Analysis (RS.AN), Improvement (ID.IM) and Cybersecurity Supply Chain Risk Management (GV.SC, in Govern) are in [NIST CSWP 29, The NIST Cybersecurity Framework (CSF) 2.0](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf) (checked November 19, 2026).
 - FEMA, [National Incident Management System](https://www.fema.gov/emergency-managers/nims) and [Incident Commander](https://emilms.fema.gov/is_0029a/groups/32.html) (FEMA's ICS course IS-29.A): "The Incident Commander is responsible for the overall management of the incident" (checked November 19, 2026).
 - VERIS, [verisframework.org](https://verisframework.org/) and [Incident description](https://verisframework.org/incident-desc.html) (both read December 10, 2026): the schema on GitHub, the VERIS Community Database, the Data Breach Investigations Reports' use of VERIS, the four A's as "the minimum information necessary", the actor and action categories, and the paired attributes "commonly called the 'Parkerian Hexad'", with confidentiality loss meaning data actually observed or disclosed and possession loss meaning lost exclusive control.
+- CISA, [CISA Tabletop Exercise Packages fact sheet](https://www.cisa.gov/sites/default/files/2023-02/ctep_fact_sheet_v._11_16_2021_final.pdf) (November 16, 2021: packages help stakeholders conduct their own exercises; each has a Situation Manual, planner and facilitator handbooks and templates; ransomware scenarios listed) and the [Ransomware CTEP Situation Manual](https://www.cisa.gov/sites/default/files/2023-02/ransomware-ctep-situation-manual-ncep-072022-508_0.docx) (TLP:CLEAR; phishing of a system administrator; Modules 1 and 2 with discussion questions), read December 14, 2026. Used by Try it Part 6 (optional).

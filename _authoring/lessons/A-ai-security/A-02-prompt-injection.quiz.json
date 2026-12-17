@@ -258,6 +258,14 @@
         "answer": 0,
         "explanation": "The gate blocked the call; the filter missed the new wording."
       }
+    ],
+    "Part 6: Map a real indirect prompt injection in MITRE ATLAS": [
+      {
+        "type": "self",
+        "prompt": "Which step of AML.CS0035 does this lesson's retrieval-permission control break, and how?",
+        "expected": "RAG Credential Harvesting (AML.T0082): if retrieval is limited to what the asking user may read in that context, the private key never enters the answer. Blocking rendered links breaks Exfiltration (AML.T0077).",
+        "explanation": "The chain needs every step; one control in the right place stops it."
+      }
     ]
   }
 }

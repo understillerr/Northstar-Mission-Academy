@@ -1,6 +1,6 @@
 # Lesson 9.2: Symmetric and asymmetric encryption
 
-Module 9: Cryptography and PKI · about 120 minutes · status: reviewed · facts checked 2026-10-30
+Module 9: Cryptography and PKI · about 150 minutes · status: reviewed · facts checked 2026-12-17
 
 ## Why this matters
 
@@ -832,6 +832,24 @@ Expected: compare your note with the Part 6 answer.
 
 If it differs: reread "Worked example: hybrid encryption" and the paragraph after the `data too large for key size` error.
 
+**Part 7: CryptoHack's XOR challenges (optional, online)**
+
+**Purpose:** Part 5 recovered a message because one keystream was used twice, which comes down to XOR. CryptoHack's free Introduction course has three short XOR challenges that drill the same rules: XOR with the same value twice cancels out, and the order doesn't matter.
+
+**Before you do it:** CryptoHack says it is "free to play and browse"; submitting a flag needs a free account. Use `python3` in WSL2 Ubuntu. Each flag has the form `crypto{...}`. Don't post the flags anywhere: that spoils the challenges for others.
+
+**Do:**
+
+1. Open `https://cryptohack.org/courses/intro/` and register or log in.
+2. **XOR Starter:** XOR each character of the string `label` with the integer 13 and submit the result as `crypto{...}`. In Python, `chr(ord(c) ^ 13)` does one character.
+3. **XOR Properties:** the page gives four hex strings built from `KEY1`, `KEY2`, `KEY3` and the flag. Decode them with `bytes.fromhex()` and use the rules (A ^ A = 0, order doesn't matter) to peel the keys off.
+4. **Favourite byte:** the flag was XORed with one unknown byte. Try all 256 values and keep the one whose result starts with `crypto{`.
+5. Write two sentences linking XOR Properties to Part 5: what played the part of the keys there?
+
+**Expected:** CryptoHack marks all three solved.
+
+**If it differs:** if your result looks like random bytes, check that you decoded the hex first, as the challenges say: XORing the hex text itself gives nonsense.
+
 ## Summary
 
 - Symmetric encryption (AES) uses one shared key; it's fast and handles any amount of data, but the key must reach the other side safely.
@@ -885,6 +903,8 @@ If it differs: reread "Worked example: hybrid encryption" and the paragraph afte
 - Part 5: the first run prints `b'vault code for jlee is 4417-22'` in full: with the same key and IV, XORing the two ciphertexts cancels the keystream. The second run prints garbage, because a fresh IV gave a different keystream.
 - Part 6: a good note says the file was encrypted with a fresh random symmetric key (the 65-byte `sess.key` turned into an AES key), and only that small secret was encrypted with the partner's RSA public key, giving 384 bytes. The RSA step is slow and ran once; AES handled the 3,893 bytes. RSA alone can't carry the file: with OAEP and SHA-1 a 3072-bit key takes at most 342 bytes, and `pkeyutl` refuses anything larger.
 
+**Part 7.** The flags are CryptoHack's to check. The link to Part 5: there, the reused keystream played the part of a key that appears twice. XORing the two ciphertexts cancelled it, leaving the two messages XORed together, just as `KEY2 ^ KEY1` combined with `KEY1` gives back `KEY2`. That's why a stream cipher's keystream, or GCM's nonce, must never be reused.
+
 ## Sources and further reading
 
 Sources and facts checked as of October 30, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
@@ -912,6 +932,7 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - Wikipedia, [One-time pad](https://en.wikipedia.org/wiki/One-time_pad) (read December 10, 2026): the four conditions, Mauborgne's random key tape, and Shannon's proof (classified 1945 report, published 1949). Shannon's paper, [Communication Theory of Secrecy Systems](https://doi.org/10.1002/j.1538-7305.1949.tb00928.x) (*Bell System Technical Journal*, October 1949), checked for its date and venue only.
 - U.S. Department of Energy OSTI, [The VENONA Intercepts](https://www.osti.gov/opennet/manhattan-project-history/Events/1945-present/venona.htm), and Wikipedia, [Venona project](https://en.wikipedia.org/wiki/Venona_project) (both read December 10, 2026): one-time pads, the Soviet duplicate pages, and the spies exposed.
 - IETF, RFC 8017 sections 3.1, 3.2, 5.1.1, 5.1.2 and 7.1 (read December 10, 2026): λ(n), e × d = 1 (mod λ(n)), RSAEP, RSADP and RSAES-OAEP's security statement.
+- CryptoHack, [Introduction to CryptoHack](https://cryptohack.org/courses/intro/) ("CryptoHack is free to play and browse"; flags need a login), challenges [XOR Starter](https://cryptohack.org/courses/intro/xor0/), [XOR Properties](https://cryptohack.org/courses/intro/xor1/) and [Favourite byte](https://cryptohack.org/courses/intro/xorkey0/), read December 14, 2026. Used by Try it Part 7 (optional).
 
 ---
 
