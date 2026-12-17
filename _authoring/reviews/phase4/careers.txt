@@ -7,6 +7,7 @@ CHECK 4: PASS every Sources link opened (CompTIA Security+, V7 and V8 pages reop
 CHECK 5: PASS module check, see practice-lab.txt (Mission 1 CHECK 5 closed November 20, 2026)
 CHECK 6: FIXED row 21 Security+ SY0-801 closed: 1.2 table, line 193 and Sources agree with CompTIA (DATE CHECK blocks November 19 and 20, reopened November 20 in P4B); quiz names no code, date or experience; no separate Security+ mapping file in Module 1 (the Phase 5 SY0-801 map is separate); lab_tools.json messer card links Professor Messer's SY0-701 course, still the current one on his site (November 20 block) and SY0-701 is offered until June 11, 2027: unchanged
 FIXES:
+- M1-DATE-FREE (2026-12-17): line 193 exam retirement dates (SY0-701 June 11, 2027; CySA+ V3 December 22, 2026; Network+ estimate 2027) replaced by a date-free sentence (versions retire, usually three years after launch per the Network+ page; each exam page gives its date once set); Part 2 answer 1 now says CS0-004 is the current version, not V3 material; the three eol rows for these sentences removed from facts-register.json
 - module-test.json: the two careers questions reordered (no Security+ content in them)
 - 01-02-careers.md: Security+ row, lines 181, 233, 325 and Sources (DATE CHECK block November 19, 2026)
 - 01-02-careers.md: Sources NICCS role-ID line replaced by NIST's v2.2.0 JSON; Further reading line now says NICCS shows v1.0.0 and no IDs (P4B, November 20, 2026)
@@ -20,7 +21,8 @@ SOURCES:
 - IR 8596 initial preliminary draft December 16, 2025, still the latest listed; three focus areas, Defend = AI-enabled cyber defense: https://csrc.nist.gov/pubs/ir/8596/iprd
 - Network+ N10-009, June 20, 2024, max 90 questions, 90 minutes, 720 of 100 to 900, A+ and 9 to 12 months, retirement "usually three years after launch (estimated 2027)": https://www.comptia.org/en-us/certifications/network/
 - CySA+ CS0-004, June 23, 2026, max 85, 165 minutes, 750, about 4 years: https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v4/ ; V3 English retires December 22, 2026: https://www.comptia.org/en-us/certifications/cybersecurity-analyst/
-FOR OWNER: none
+FOR OWNER:
+M1-DATE-FREE 2026-12-17: this lesson changed after its sign-off (FIXES above, no new fact: the three-year line and the CS0-004 code are already sourced below); Owner's yes for Module 1 (2026-12-17); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 (Modules 1 and 2, 13 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P5 chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-17

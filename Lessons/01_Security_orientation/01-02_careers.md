@@ -1,6 +1,6 @@
 # Lesson 1.2: Security roles and career paths
 
-Module 1: Security orientation · about 80 minutes · status: published · facts checked 2026-10-29
+Module 1: Security orientation · about 80 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -179,7 +179,7 @@ Read the last column carefully. These are recommendations, not entry requirement
 
 The size of the gap matters. Security+ is written as a baseline and is commonly named in entry-level postings, so a beginner can reasonably sit it after serious study of networking and operating systems, without the two years. CySA+ assumes you have spent years working alerts and vulnerability findings. A beginner who passes it holds a credential that says "experienced analyst" with nothing behind it, and an interviewer will test exactly that. CySA+ is not a beginner certification, even though beginners often buy it first.
 
-Two more practical notes. The English Security+ SY0-701 exam retires on June 11, 2027, and the English CySA+ V3 exam retires on December 22, 2026. CompTIA gives no exact date for Network+ N10-009 yet, but its page says retirement is usually three years after launch and estimates 2027. Plan to sit an exam before its version retires, or study for the version that replaces it. And certification exams cost money. The tools in this course are free, but exams are not, so check the current price on the vendor's site before you budget.
+Two more practical notes. Every exam version retires after a few years and is replaced by a new one: CompTIA's Network+ page says retirement is usually three years after launch, and each exam's page gives its retirement date once CompTIA sets one. Plan to sit an exam before its version retires, or study for the version that replaces it. And certification exams cost money. The tools in this course are free, but exams are not, so check the current price on the vendor's site before you budget.
 
 ### What employers screen for
 
@@ -331,7 +331,7 @@ Posting A is a mixed posting: one duty is vulnerability tracking and two are aud
 
 **Part 2.**
 
-1. **CySA+.** Priya has about the experience CompTIA recommends for it. Her material should match **CS0-004**, because the older V3 exam retires on December 22, 2026.
+1. **CySA+.** Priya has about the experience CompTIA recommends for it. Her material should match **CS0-004**, the current CySA+ version, not material written for the older V3 exam.
 2. **Network+.** Marcus holds A+ and is close to the 9 to 12 months CompTIA recommends.
 3. **Not yet.** The table shows CySA+ is written for someone with about four years as a SOC or vulnerability analyst. Lena should build networking and operating system fundamentals first and aim at Security+, which is the baseline entry-level postings name. One posting listing CySA+ does not change who the exam is written for.
 4. **The current exam version (its code) and its retirement date.** Checking the price as well is a good third answer.

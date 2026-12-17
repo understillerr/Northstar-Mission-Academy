@@ -46,42 +46,6 @@
    "recheck_after": "2027-01-16",
    "note": ""
   },
-  "01-security-orientation/01-02-careers.md|eol|The English Security+ SY0-701 exam retires on June 11, 2027, and the English CySA+ V3": {
-   "file": "01-security-orientation/01-02-careers.md",
-   "module": "1",
-   "kind": "eol",
-   "text": "The English Security+ SY0-701 exam retires on June 11, 2027, and the English CySA+ V3",
-   "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record careers.txt",
-   "recheck_after": "2026-12-23",
-   "note": "Holds two dates: CySA+ V3 December 22, 2026 and SY0-701 June 11, 2027. Look again after each.",
-   "pinned": true
-  },
-  "01-security-orientation/01-02-careers.md|eol|aterial should match **CS0-004**, because the older V3 exam retires on December 22, 2026": {
-   "file": "01-security-orientation/01-02-careers.md",
-   "module": "1",
-   "kind": "eol",
-   "text": "aterial should match **CS0-004**, because the older V3 exam retires on December 22, 2026",
-   "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record careers.txt",
-   "recheck_after": "2026-12-23",
-   "note": "CySA+ V3 English retires December 22, 2026: after that day the sentence must be past tense.",
-   "pinned": true
-  },
-  "01-security-orientation/01-02-careers.md|eol|exam retires on December 22, 2026": {
-   "file": "01-security-orientation/01-02-careers.md",
-   "module": "1",
-   "kind": "eol",
-   "text": "exam retires on December 22, 2026",
-   "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record careers.txt",
-   "recheck_after": "2026-12-23",
-   "note": "CySA+ V3 English retires December 22, 2026: after that day the sentence must be past tense.",
-   "pinned": true
-  },
   "01-security-orientation/01-02-careers.md|exam|CS0-004": {
    "file": "01-security-orientation/01-02-careers.md",
    "module": "1",
