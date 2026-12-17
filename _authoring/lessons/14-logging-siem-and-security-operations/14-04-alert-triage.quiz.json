@@ -311,6 +311,29 @@
         "expected": "(1) Identify the task's name, command, trigger and creating account; (2) check for a change record or known automation by that account; (3) check the account's sign-in (PAW, expected path, MFA); (4) close as benign true positive if an approved change matches all three; (5) otherwise escalate to Tier 2 at P1 and preserve the task definition.",
         "explanation": "Not scored."
       }
+    ],
+    "Part 8: Triage real IDS alerts in Security Onion": [
+      {
+        "type": "choice",
+        "prompt": "Which of the five Security Onion alerts was labeled high?",
+        "options": [
+          "GPL ATTACK_RESPONSE id check returned root",
+          "ET WEB_SERVER /etc/passwd Detected in URI",
+          "ET HUNTING Suspicious Fake Windows User-Agent in HTTP Header",
+          "ET ATTACK_RESPONSE Output of id command from HTTP server"
+        ],
+        "answer": 2,
+        "explanation": "It fired on the admin workstation's ordinary request with a short user agent: the false positive. The four medium alerts were the attack. The severity label isn't the verdict."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which Hunt dataset showed web03 looking up a name that resolved to the attacker's address? (event.dataset:...)",
+        "accepted": [
+          "zeek.dns",
+          "event.dataset:zeek.dns"
+        ],
+        "explanation": "At 14:13:05 UTC web03 asked for update.lab-test.example and got 203.0.113.66: the server reaching back out to its attacker."
+      }
     ]
   }
 }

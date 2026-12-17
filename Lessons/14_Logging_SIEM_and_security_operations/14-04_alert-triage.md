@@ -1,6 +1,6 @@
 # Lesson 14.4: Alert triage and the SOC workflow
 
-Module 14: Logging, SIEM and security operations · about 100 minutes · status: published · facts checked 2026-11-05
+Module 14: Logging, SIEM and security operations · about 140 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -25,9 +25,11 @@ This lesson builds on these:
 sudo apt install jq
 ```
 
+- For Try it Part 8, Security Onion, a free platform for network security monitoring from Security Onion Solutions, installed in a VirtualBox VM as the PC & lab setup page "Security Onion" shows. It needs no account or subscription; it's under the Elastic License 2.0, which Setup asks you to accept, and the third-party tools in it keep their own open-source licenses. The installer is about 12.8 GB. Its smallest install type, Import, needs at least 2 CPUs, 4 GB of RAM and a 100 GB disk; the course's VM had 4 CPUs and 8 GB, and the install took about 25 minutes plus about 70 for Setup. Part 8 ran with Security Onion 3.5.0 in VirtualBox 7.2 on Windows 11 in December 2026. Without it, do Part 8 from the outputs in Check your answers.
+
 ## What you'll be able to do
 
-- Triage an alert: decide whether it's real, what it affects, and how urgent it is.
+- Triage an alert, from a queue or in a real IDS console such as Security Onion: decide whether it's real, what it affects, and how urgent it is.
 - Rank an alert queue by priority using rule severity, asset criticality and confidence.
 - Close alerts with the right disposition, including benign true positives, and say what evidence supports it.
 - Describe SOC tiers, escalation and playbooks, and measure a queue against its service levels.
@@ -307,7 +309,7 @@ And one closed item needs a follow-up: A-306's temporary admin rights end at 12:
 
 ## Try it
 
-This exercise takes about 45 minutes and has seven parts. Each part says what it's for, what to do, what you should see and what to do if you see something else. Answers are under "Check your answers".
+This exercise takes about 85 minutes, in eight parts: 45 for Parts 1 to 7 and 40 for Part 8, plus Security Onion's download and install. Part 8 works in a Security Onion VM and your browser instead, and needs none of the earlier files. Each part says what it's for, what to do, what you should see and what to do if you see something else. Answers are under "Check your answers".
 
 **Before you start.** Stand in the lab folder and check that the worked-example files are there.
 
@@ -506,6 +508,137 @@ python3 handoff.py worked.jsonl > handoff-final.md
 
 **If it differs:** if a step says "investigate" without saying what to look at, replace it with the specific field, log or record to check.
 
+**Part 8: Triage real IDS alerts in Security Onion.**
+
+**Purpose:** triage alerts that a real IDS raised, using its alerts, its network logs and the packets themselves, and see that a rule's severity label isn't the verdict. Security Onion is a free platform for network security monitoring and log management from Security Onion Solutions. It runs Suricata, an IDS, and Zeek, which writes a log line for each connection, web request and DNS lookup it sees; it stores the results in Elasticsearch and shows them in its web console, SOC. Its Import install type does this for capture files you upload instead of live traffic.
+
+**Do:** first install Security Onion in a VirtualBox VM as the PC & lab setup page "Security Onion" shows, choosing **IMPORT** in Setup. Its check ends with you signed in to SOC at `https://192.168.56.120` in Chrome or Edge on Windows, with **Grid** showing the node as OK. Part 8 needs none of the earlier files. Then:
+
+1. In WSL2, build the capture. The script writes a small, made-up capture: three web requests to a diagnostics page on a lab web server, web03 (10.14.20.15), and one DNS lookup, on December 1, 2026 between 14:05 and 14:14 UTC. No real host is involved, and the script uses only Python's standard library. Change `<you>` to your Windows user name, the folder under `C:\Users`:
+
+**Linux**
+
+```bash
+# Make a folder for Part 8 and move into it
+mkdir -p ~/m14lab/alert-triage/so && cd ~/m14lab/alert-triage/so
+# Write the capture builder
+cat > makepcap.py <<'EOF'
+# Build so-lab.pcap: a small, made-up capture for the Security Onion lab (no real hosts)
+import struct, time, calendar
+
+OUT = "so-lab.pcap"
+T0 = calendar.timegm((2026, 12, 1, 14, 5, 0))   # 2026-12-01 14:05:00 UTC
+MAC_A, MAC_B = bytes.fromhex("020000000a01"), bytes.fromhex("020000000b02")
+pkts = []
+
+def csum(data):
+    if len(data) % 2:
+        data += b"\0"
+    s = sum(struct.unpack("!%dH" % (len(data) // 2), data))
+    while s >> 16:
+        s = (s & 0xFFFF) + (s >> 16)
+    return ~s & 0xFFFF
+
+def ip4(a):
+    return bytes(int(x) for x in a.split("."))
+
+def ip_packet(src, dst, proto, payload, ident):
+    hdr = struct.pack("!BBHHHBBH4s4s", 0x45, 0, 20 + len(payload), ident, 0x4000, 64, proto, 0, ip4(src), ip4(dst))
+    hdr = hdr[:10] + struct.pack("!H", csum(hdr)) + hdr[12:]
+    return hdr + payload
+
+def add(t, src, dst, proto, seg, ident):
+    eth = MAC_B + MAC_A + b"\x08\x00"
+    pkts.append((t, eth + ip_packet(src, dst, proto, seg, ident)))
+
+def tcp(t, src, sport, dst, dport, seq, ack, flags, data=b"", ident=1):
+    off = 5 << 4
+    hdr = struct.pack("!HHIIBBHHH", sport, dport, seq, ack, off, flags, 64240, 0, 0)
+    pseudo = ip4(src) + ip4(dst) + struct.pack("!BBH", 0, 6, len(hdr) + len(data))
+    c = csum(pseudo + hdr + data)
+    hdr = hdr[:16] + struct.pack("!H", c) + hdr[18:]
+    add(t, src, dst, 6, hdr + data, ident)
+
+def udp(t, src, sport, dst, dport, data, ident=1):
+    hdr = struct.pack("!HHHH", sport, dport, 8 + len(data), 0)
+    pseudo = ip4(src) + ip4(dst) + struct.pack("!BBH", 0, 17, len(hdr) + len(data))
+    c = csum(pseudo + hdr + data) or 0xFFFF
+    add(t, src, dst, 17, hdr[:6] + struct.pack("!H", c) + data, ident)
+
+def http(t, cli, cport, srv, request, response):
+    # Three-way handshake, request, response, close: one complete TCP session
+    S, A, P, F = 0x02, 0x10, 0x08, 0x01
+    c, s = 1000, 5000
+    tcp(t, cli, cport, srv, 80, c, 0, S); tcp(t + 0.01, srv, 80, cli, cport, s, c + 1, S | A)
+    tcp(t + 0.02, cli, cport, srv, 80, c + 1, s + 1, A)
+    tcp(t + 0.03, cli, cport, srv, 80, c + 1, s + 1, P | A, request)
+    tcp(t + 0.05, srv, 80, cli, cport, s + 1, c + 1 + len(request), P | A, response)
+    tcp(t + 0.06, cli, cport, srv, 80, c + 1 + len(request), s + 1 + len(response), A)
+    tcp(t + 0.07, srv, 80, cli, cport, s + 1 + len(response), c + 1 + len(request), F | A)
+    tcp(t + 0.08, cli, cport, srv, 80, c + 1 + len(request), s + 2 + len(response), F | A)
+    tcp(t + 0.09, srv, 80, cli, cport, s + 2 + len(response), c + 2 + len(request), A)
+
+def resp(body, ctype="text/plain"):
+    return (b"HTTP/1.1 200 OK\r\nServer: lab-diag/1.0\r\nContent-Type: " + ctype.encode()
+            + b"\r\nContent-Length: " + str(len(body)).encode() + b"\r\nConnection: close\r\n\r\n" + body)
+
+def req(path, host, agent):
+    return ("GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: %s\r\nAccept: */*\r\nConnection: close\r\n\r\n" % (path, host, agent)).encode()
+
+WEB, ADMIN, OUTSIDE = "10.14.20.15", "10.14.10.22", "203.0.113.66"
+# 14:05:00 an admin checks the diagnostics page normally
+http(T0, ADMIN, 51544, WEB, req("/diag.cgi?host=10.14.20.1", "web03.lab.test", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"),
+     resp(b"PING 10.14.20.1: 3 packets transmitted, 3 received, 0% packet loss\n"))
+# 14:12:30 an outside address probes the same page with a command after a semicolon
+http(T0 + 450, OUTSIDE, 40112, WEB, req("/diag.cgi?host=127.0.0.1;id", "203.0.113.10", "curl/8.5.0"),
+     resp(b"PING 127.0.0.1: 3 packets transmitted, 3 received, 0% packet loss\nuid=0(root) gid=0(root) groups=0(root)\n"))
+# 14:12:41 it reads the password file the same way
+http(T0 + 461, OUTSIDE, 40114, WEB, req("/diag.cgi?host=127.0.0.1;cat%20/etc/passwd", "203.0.113.10", "curl/8.5.0"),
+     resp(b"PING 127.0.0.1: 3 packets transmitted, 3 received, 0% packet loss\nroot:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\n"))
+# 14:13:05 the web server looks up a name: DNS query and answer
+q = b"\x13\x37\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00" + b"\x06update\x08lab-test\x07example\x00" + b"\x00\x01\x00\x01"
+a = b"\x13\x37\x81\x80\x00\x01\x00\x01\x00\x00\x00\x00" + q[12:] + b"\xc0\x0c\x00\x01\x00\x01\x00\x00\x01\x2c\x00\x04" + ip4("203.0.113.66")
+udp(T0 + 485, WEB, 53001, "10.14.20.2", 53, q); udp(T0 + 485.01, "10.14.20.2", 53, WEB, 53001, a)
+
+pkts.sort(key=lambda p: p[0])
+with open(OUT, "wb") as f:
+    f.write(struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 1))
+    for t, data in pkts:
+        sec = int(t); usec = int(round((t - sec) * 1e6))
+        f.write(struct.pack("<IIII", sec, usec, len(data), len(data)) + data)
+print("wrote", OUT, len(pkts), "packets")
+EOF
+# Run it: it writes so-lab.pcap
+python3 makepcap.py
+# Print the capture's SHA-256 and MD5 to compare with the expected values
+sha256sum so-lab.pcap && md5sum so-lab.pcap
+# Copy it to your Windows Downloads folder, where the browser can pick it up (change <you>)
+cp so-lab.pcap "/mnt/c/Users/<you>/Downloads/"
+```
+
+2. Upload it. In SOC, open **Grid** in the left menu, expand the `so-import` row and click the upload icon under the node's status (its tooltip is **Upload PCAP/EVTX**). In the form **Upload a PCAP or EVTX File**, pick `so-lab.pcap` from Downloads and click **UPLOAD**. Security Onion runs its `so-import-pcap` tool on the file: Suricata checks every packet against its rules and Zeek writes its logs, all with the capture's original times.
+
+3. See the alerts. Wait a minute, then open **Alerts**. The capture's events keep their December 1, 2026 times, so the default range, the last 24 hours, shows nothing: change the time range above the results to the last 60 months. Alerts groups the alerts by rule name and module, with a count and a severity for each. Note which one is high.
+
+4. Read two alerts closely. Click the rule name **GPL ATTACK_RESPONSE id check returned root** and choose **Drilldown**, then expand the event to see its fields. Read `source.ip` and `destination.ip`, the rule text in `rule.rule` (what it looks for) and `network.data.decoded` (the bytes that matched). Go back and do the same for the high one, **ET HUNTING Suspicious Fake Windows User-Agent in HTTP Header**: which host sent it, and what exactly does its rule look for?
+
+5. Hunt Zeek's logs for the whole story. Open **Hunt**, set the same 60-month range, type each query into the search box and press Enter. The first lists every web request in the capture, the second every DNS lookup:
+
+```text
+event.dataset:zeek.http | groupby source.ip http.method http.uri http.useragent http.status_code
+event.dataset:zeek.dns | groupby source.ip dns.query.name dns.answers.name
+```
+
+6. Pull the packets. Still in **Hunt**, search `event.dataset:suricata.alert`, click the rule name **ET ATTACK_RESPONSE Output of id command from HTTP server** in the events list, then choose **Actions** and **PCAP**. A job page opens with that session's packets; click **Expand All** to see each packet's bytes and read the request and the reply.
+
+7. Decide. Write a disposition for the alerts with its evidence, as in Part 5: which are a true positive and which a false positive, at what priority, what to collect next, and whether to tune anything.
+
+8. Shut the VM down as the setup page's Save and stop section shows.
+
+**Expected:** step 1 prints `wrote so-lab.pcap 29 packets`, the SHA-256 `da4717badb2a0c12913bf0c1614eca9e20363c3ec9105543af7b2e802bfae64e` and the MD5 `4c6c7e0d01d47a34d4d13378e90f6121`. In step 2 a status message appears, then a link to the import's logs. In step 3, Alerts shows 5 alerts in 5 groups, all from Suricata: **ET ATTACK_RESPONSE Output of id command from HTTP server**, **ET ATTACK_RESPONSE Possible /etc/passwd via HTTP (linux style)**, **ET HUNTING Suspicious Fake Windows User-Agent in HTTP Header** (the only high one), **ET WEB_SERVER /etc/passwd Detected in URI** and **GPL ATTACK_RESPONSE id check returned root**. SOC shows times in your browser's time zone: the course's run, at UTC-7, showed 07:05:00 for the first and 07:12:30 to 07:12:41 for the others, which is 14:05:00 and 14:12:30 to 14:12:41 UTC. In step 4 the GPL alert's decoded bytes end with `uid=0(root) gid=0(root) groups=0(root)`, and its fields include `event.imported` true and `import.id`, the capture's MD5. In step 5 the HTTP query gives three rows and the DNS query one. In step 6 the job page shows 9 packets between 203.0.113.66 and 10.14.20.15 port 80. Write down who attacked, what they ran, what came back, what web03 did next, and why the high alert fired.
+
+**If it differs:** if the SHA-256 differs, the script was pasted incompletely: delete `makepcap.py` and paste the whole block again. If `cp` says there's no such directory, `<you>` is wrong: `ls /mnt/c/Users` lists the names. If Alerts shows 0, wait another minute, then check the time range: the events are from December 2026, not today. If Grid shows a fault with "System appears to be restarting", the VM started only minutes ago: in the course's run the services took about 8 minutes after boot, so wait and reload. If the upload says the file was already imported, Security Onion knows it by its MD5 and its alerts are already there. If the browser says the connection isn't private, that's the certificate Setup made for itself: the setup page says what to check. Rule names, IDs and severities come from the rule sets in your version, so a newer one may show different names or counts: compare by what each rule matched.
+
 ## Summary
 
 - Triage is the quick first assessment of an alert: is it real, what does it affect, is it expected, and what happens next.
@@ -515,6 +648,7 @@ python3 handoff.py worked.jsonl > handoff-final.md
 - SOC tiers divide triage, investigation and hunting; escalation transfers ownership with evidence; playbooks make handling consistent.
 - Measuring time to acknowledge against service levels shows where the process breaks.
 - A shift handoff lists every open item with owner, state and next action, and leaves nothing unowned.
+- In a real IDS console the same triage uses the alert, the network logs and the packets together; in Security Onion the only "high" alert was a false positive, and four medium ones were the attack.
 
 ### Key terms
 
@@ -544,6 +678,7 @@ python3 handoff.py worked.jsonl > handoff-final.md
 5. **A-309: true positive, escalate now.** Many accounts, one or two tries each, from one source is password spraying (Lesson 12.2), and two successes mean two accounts are probably compromised. Escalate to Tier 2 at P1, whatever the rule's severity 1 said. Collect what the two accounts did after signing in, which device had 10.20.30.41 at the time (DHCP lease records, Lesson 5.2) and which process sent the sign-ins (EDR). Tune nothing, but the severity of a "many accounts from one source" pattern deserves review, and the unknown address is an inventory gap. **A-310: duplicate** of A-305. Close it with a link to A-305; at-least-once delivery (Lesson 14.2) means some events arrive twice. The fix is in the pipeline or SIEM, deduplicating on the source event ID, not in the rule. **A-311: no disposition yet, escalate.** The change record covers a different program, so it doesn't make this benign. Collect the task definition, the file's hash, where the backup account signed in from when it created the task, and whether other hosts have the same task. Tune nothing.
 6. The real run printed `1` (A-302). A good rewritten handoff gives A-302 a day-shift owner with a note that it breaches at 13:16, reassigns A-301 and A-305 to named owners with their latest actions and next check times, keeps A-303 open with what's been checked so far, and records whether A-306's admin rights were removed at 12:00.
 7. A good playbook: (1) identify the task's name, command, trigger and creating account in the event or EDR; (2) check for a change record or known automation by that account on the jump host; (3) check the creating account's sign-in (from a PAW, through the expected path, with MFA); (4) close as a benign true positive if an approved change matches all three, recording its ID; (5) otherwise escalate to Tier 2 at P1, because persistence on a management-zone host is high risk (Lesson 13.2), and preserve the task definition.
+8. The course's run (Security Onion 3.5.0 in VirtualBox, December 17, 2026) showed the five alerts listed under Expected; the rule IDs were 2019284, 2002034, 2063592 (the high one), 2049400 and 2100498. Zeek's web log tells the story the alerts hint at: 203.0.113.66, using `curl/8.5.0`, sent `GET /diag.cgi?host=127.0.0.1;id` at 14:12:30 UTC and `GET /diag.cgi?host=127.0.0.1;cat /etc/passwd` 11 seconds later, and both got status 200. The packets show the replies: `uid=0(root) gid=0(root) groups=0(root)`, then the start of the password file. That's command injection: the page hands `host` to a shell, the semicolon starts a second command, and it runs as root. At 14:13:05, Zeek's DNS log shows web03 itself looking up `update.lab-test.example` and getting 203.0.113.66, the attacker's address: a web server reaching back out to its attacker is the next step of an attack, such as fetching a tool. **The four medium alerts are one true positive: escalate it at P1** to Tier 2 or incident response with the times, the two requests and the DNS lookup. Collect web03's web server logs, the `diag.cgi` script, every connection web03 made after 14:12, and any other host that talked to 203.0.113.66. Tune nothing. **The only high alert is the false positive.** Rule 2063592 looks for the exact user agent `Mozilla/5.0 (Windows NT 10.0; Win64; x64)` with nothing after it, a fake browser string from an attack tool's profile (its reference is a Brute Ratel profile page). Here it matched the admin workstation, 10.14.10.22, making an ordinary diagnostics request at 14:05 with a tool that sends that short string. Its own rule text says `signature_severity Minor` and confidence Medium. Confirm which tool the admin used and close the alert as a false positive with that evidence; if the tool is approved, a narrow exception for that host and that string is the fix, not turning the rule off. Ranked by severity label alone, the queue would have put the harmless request first.
 
 ## Sources and further reading
 
@@ -557,6 +692,7 @@ Sources and facts checked as of November 5, 2026.
 - Microsoft Learn, [Take response actions on a device](https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts) (updated July 23, 2026; fetched November 14, 2026): isolation disconnects the device from the network but keeps its connection to the Defender for Endpoint service, which goes on monitoring it; the device can be released from isolation at any time.
 - IETF, [RFC 3227: Guidelines for Evidence Collection and Archiving](https://www.rfc-editor.org/rfc/rfc3227) (February 2002; fetched November 14, 2026): section 2.1, the order of volatility (memory before disk), and section 2.2, "Don't shutdown until you've completed evidence collection" and the warning that disconnecting a system from the network may trigger "deadman switches" that wipe evidence.
 - Okta, [Okta Concludes its Investigation Into the January 2022 Compromise](https://www.okta.com/blog/company-and-culture/okta-concludes-its-investigation-into-the-january-2022-compromise/) (David Bradbury, April 2022): control of the Sitel workstation "for 25 consecutive minutes on January 21, 2022", and the threat actor "accessed two active customer tenants."
+- Security Onion Solutions, [Security Onion documentation, version 3](https://docs.securityonion.net/en/3/main/) (source repository `Security-Onion-Solutions/docs`, branch 3/main, commit 3cbd599 of December 9, 2026, read December 13 to 17, 2026): Hardware Requirements (Import, the smallest type, at least 2 CPU cores, 4 GB of RAM, 100 GB of storage and 1 NIC, "the absolute bare minimum requirements"), so-import-pcap (Suricata alerts and Zeek metadata stored with the original timestamps, the capture kept where SOC can find it, uploads through Grid run it automatically, a folder under `/nsm/import/` named by the file's MD5, and the already-imported message), Grid (the upload form, status message and link), VirtualBox (Oracle Linux 9.x, Skip Unattended Installation), Airgap and License (the Elastic License 2.0 applies to Security Onion, accepted during installation; other third-party software in it is under open-source licenses); and Security Onion Solutions, [DOWNLOAD_AND_VERIFY_ISO.md](https://github.com/Security-Onion-Solutions/securityonion/blob/3.5.0-20261208/DOWNLOAD_AND_VERIFY_ISO.md) at tag 3.5.0-20261208 (the ISO's address, SHA-256 and signature). The ISO's SHA-256 and signature were checked, and Try it Part 8 ran on December 17, 2026 with Security Onion 3.5.0 (an Import node) in VirtualBox 7.2.10 on Windows 11, in Google Chrome; rule names, IDs, severities and rule texts are as that version's SOC showed them.
 
 ---
 
