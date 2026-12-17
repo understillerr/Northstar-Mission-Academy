@@ -48,10 +48,6 @@ EXPECT_LESSONS = 262  # December 12, 2026 (thread "Add free offline Microsoft cl
 NO_HANDS = {
     'aws': 'AWS asked for a credit card at sign-up, so the owner dropped the AWS lab (December 14, 2026); Lesson 23.5 '
            'runs its real-cloud practice in Azure.',
-    'zap': 'listed for the owner on December 17, 2026: Lesson 21.2 teaches the steps with mitmproxy and no exercise '
-           'runs ZAP yet.',
-    'burp': 'listed for the owner on December 17, 2026: Lesson 21.2 teaches the steps with mitmproxy and no exercise '
-            'runs Burp Suite yet.',
 }
 # Learner-facing text that judges a tool by lessons alone, or calls a course tool unused (the owner's rule: judge use
 # across the whole course, lessons, Missions, capstones, Reference Library and lab kits).

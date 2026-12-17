@@ -1,6 +1,6 @@
 # Lesson 21.2: Using an intercepting proxy
 
-Module 21: Web and API security · about 80 minutes · status: published · facts checked 2026-11-06
+Module 21: Web and API security · about 125 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -14,18 +14,20 @@ Northstar's export fix, NS-412, limits an export to 1 to 100 rows. The dashboard
 - Recall query strings and APIs from [Talking to APIs](../08_Scripting_automation_and_version_control/08-04_apis.md) (Lesson 8.4), and Northstar's row-count fix from [The secure development lifecycle](../20_Secure_development_and_supply_chain/20-01_secure-sdlc.md) (Lesson 20.1).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and the `~/m21-venv` from the Before you start of [The browser security model](21-01_browser-security.md) (Lesson 21.1), which includes mitmproxy. mitmproxy's own documentation recommends its standalone binaries on Linux, but this lesson's `show.py` and `body.py` import mitmproxy as a Python library, so it goes in the venv; Ubuntu 24.04's `apt` package is mitmproxy 8.1.1, four major versions older. If you skipped that install, do it there first: the venv and pip lines change only your home folder but need internet. After that, nothing in this lesson needs the network, root or sudo. Tested on Kali Rolling with mitmproxy 12.2.3, curl 8.20.0 and Python 3.13.12, and re-run on Ubuntu 24.04 under WSL2 on November 13, 2026 with mitmproxy 12.3.1, curl 8.5.0 and Python 3.12.3, with the same output; Try it Part 3 was added on that run.
 
-The portal app, its records and the session cookies are made up; the cookies are labeled `FAKE`. The proxy is real: mitmproxy, through `mitmdump`, its command-line form. Burp Suite Community 2026.3.2 was installed on the Kali machine the lesson was written on, but it's a graphical tool; this lesson describes it from PortSwigger's documentation and shows no Burp output. On November 19, 2026, PortSwigger's newest Stable release was 2026.11.2, dated November 18, 2026; 2026.11, dated November 13, was an Early Adopter release. ZAP isn't installed and is described from its documentation. Everything listens on `127.0.0.1` only and stops when the block ends. Work in `~/m21lab/proxy`.
+The portal app, its records and the session cookies are made up; the cookies are labeled `FAKE`. The proxy is real: mitmproxy, through `mitmdump`, its command-line form. Try it Parts 6 and 7 make the same moves by hand in ZAP and Burp Suite Community, the two graphical proxies most testers use. Everything listens on `127.0.0.1` only and stops when the block, or Part 7, ends. Work in `~/m21lab/proxy`.
 
 Every block needs `~/m21-venv/bin/mitmdump` or the venv's Python with mitmproxy, and every Try it part does too. The capture block checks first: if `mitmdump` is missing it prints `mitmproxy not found in ~/m21-venv: install it first (see Before you start)` and runs `exit 1`. In a script that just stops the block, but if you pasted the block straight into your terminal, `exit 1` closes that terminal window; open a new one before you go on. The later blocks don't check. Without mitmproxy they print `No such file or directory` for `mitmdump`, then `port 21200 not ready`, and curl prints nothing. If you can't install, don't run the blocks: read each captured output and the text under it. Every question in Check your understanding and every Try it part can be answered from those outputs.
 
 Each block starts the app and `mitmdump` in the background and stops them on its last line. If you interrupt a block with Ctrl+C, they keep running and keep their ports, and the next run prints an `Address already in use` error or talks to the old copy. Run `jobs` to list them and `kill %1 %2` to stop them (or close that terminal), then rerun the block. Rerunning a finished block is safe: it rewrites its files, and `mitmdump -w` replaces an existing capture file.
+
+For Try it Parts 6 and 7, Windows 10 or 11 with WSL2, and two free Windows programs: ZAP, an open-source proxy from the ZAP project that needs a Java runtime, version 17 or later, and Burp Suite Community Edition from PortSwigger. Install them as the PC & lab setup pages "ZAP" and "Burp Suite Community" show; together the downloads are under 1 GB and need no account. Use only Burp's Community Edition, never a Professional trial. Both parts ran on Windows 11 on December 17, 2026, with ZAP 2.17.1 on the Eclipse Temurin 21 Java runtime and Burp Suite Community Edition 2026.12.4, which PortSwigger's downloads page listed that day as its newest Stable release, dated December 16, 2026. Without them, do Parts 6 and 7 from the outputs in each part and in Check your answers.
 
 ## What you'll be able to do
 
 - Capture an application's requests through an intercepting proxy and read them back.
 - Change a request on its way to the server, and explain why a client-side limit isn't a control.
 - Replay a captured request with one change, and compare the two responses.
-- Map those steps to Burp Suite Community and ZAP, and handle captured traffic as sensitive.
+- Make the same three moves by hand in ZAP and Burp Suite Community, and handle captured traffic as sensitive.
 
 ## Burp Suite Community or ZAP: intercept, repeat, compare
 
@@ -41,7 +43,7 @@ An **Intercepting proxy** is a proxy that a tester runs between their own client
 - **Repeat.** Take a request from history, change it, and send it again as many times as you like. Burp calls this Repeater; ZAP's Requester add-on does the same.
 - **Compare.** Put two responses side by side and highlight the differences. Burp's Comparer works on words or bytes; ZAP's Diff add-on compares two requests or two responses.
 
-PortSwigger lists Proxy, Repeater and Comparer in Burp Suite Community Edition, which is free. Burp also runs its own browser preconfigured to use the proxy. This lesson uses mitmproxy, an open-source intercepting proxy whose `mitmdump` command runs without a window, because every step can then be a command with real output you can reproduce. The steps map one to one onto Burp and ZAP.
+PortSwigger lists Proxy, Repeater and Comparer in Burp Suite Community Edition, which is free. Burp also runs its own browser preconfigured to use the proxy. This lesson uses mitmproxy, an open-source intercepting proxy whose `mitmdump` command runs without a window, because every step can then be a command with real output you can reproduce. The steps map one to one onto Burp and ZAP, and Try it Parts 6 and 7 make them in both.
 
 **Client-side validation** is a check that runs in the user's browser or app, such as a form field that refuses numbers over 100. It helps honest users and saves a round trip, and it has no security value, because the user controls the client and anything between it and the server.
 
@@ -305,7 +307,7 @@ A capture file holds whatever crossed the proxy: cookies, bearer tokens, form fi
 
 ## Try it
 
-This exercise takes about 30 minutes. Work in `~/m21lab/proxy`. Every part needs `~/m21-venv` with mitmproxy and the files the worked examples made: `portal_app.py`, `show.py`, `lab.sh`, `repeat.py`, `body.py` and `capture.mitm`. If any is missing, rerun the four worked-example blocks in order first; they rewrite their files, so that's safe. Each part's capture file is replaced when you rerun it, so you can run any part twice. Run Part 1 before Part 2, which reads Part 1's file. Without mitmproxy, read each part's captured output and answer from it.
+This exercise takes about 75 minutes, in seven parts: 30 for Parts 1 to 5 and 45 for Parts 6 and 7, plus the ZAP and Burp installs. Work in `~/m21lab/proxy`. Parts 1 to 5 need `~/m21-venv` with mitmproxy and the files the worked examples made: `portal_app.py`, `show.py`, `lab.sh`, `repeat.py`, `body.py` and `capture.mitm`. If any is missing, rerun the four worked-example blocks in order first; they rewrite their files, so that's safe. Each part's capture file is replaced when you rerun it, so you can run any part twice. Run Part 1 before Part 2, which reads Part 1's file. Without mitmproxy, read each part's captured output and answer from it. Parts 6 and 7 need only `portal_app.py` and `lab.sh`, plus ZAP and Burp on Windows.
 
 **Part 1: Test the lower edge of the row limit**
 
@@ -473,10 +475,120 @@ Expected: your finding names the versions Part 4 showed are affected, and the fi
 
 If it differs: if the listing shows fewer files, a part didn't run; write the note for the files you have. When you've finished, delete the files you listed with `rm` and remove `~/.mitmproxy` as the concept section describes.
 
+**Part 6: Intercept, repeat and compare in ZAP**
+
+Purpose: make the lesson's three moves by hand in ZAP, a free, open-source intercepting proxy with a window, the way you would on a real test. ZAP calls them a breakpoint, the Requester and Diff.
+
+Do: first install ZAP and the Java runtime it needs, as the PC & lab setup page "ZAP" shows. ZAP runs on Windows; the two portal versions run in WSL2, and Windows reaches them on `127.0.0.1` because WSL2 forwards its loopback ports to Windows. The client is `curl.exe`, the curl that ships with Windows. Type `curl.exe`, not `curl`: in Windows PowerShell, `curl` is another name for `Invoke-WebRequest`, which takes different options. ZAP listens on `127.0.0.1:21210`, not its usual 8080, so it can't clash with another lab or with Burp in Part 7. Then:
+
+1. In WSL2, start both versions, and leave this terminal open until the end of Part 7:
+
+**Linux**
+
+```bash
+# Work in the lab folder and load the helpers
+cd ~/m21lab/proxy && . ./lab.sh
+# Start 1.3.0 on port 21201 in the background (OLD keeps its process ID)
+python3 portal_app.py 1.3.0 21201 & OLD=$!
+# Start 1.4.0 on port 21202 in the background (NEW keeps its process ID)
+python3 portal_app.py 1.4.0 21202 & NEW=$!
+# Wait until both answer
+wait_port 21201; wait_port 21202
+```
+
+2. Start ZAP with its proxy on loopback port 21210. ZAP's documentation says command-line options work only through `zap.bat`, not the Start menu shortcut, and `zap.bat` finds ZAP's program file from its own folder, so start it from there. In Windows PowerShell:
+
+**Windows PowerShell**
+
+```powershell
+# Go to ZAP's install folder (zap.bat starts ZAP's .jar file from this folder)
+cd "C:\Program Files\ZAP\Zed Attack Proxy"
+# Start ZAP with its proxy on loopback port 21210 only
+.\zap.bat -host 127.0.0.1 -port 21210
+```
+
+The first time, ZAP asks **Do you want to persist the ZAP Session?** Choose **No, I do not want to persist this session at this moment in time** and click **Start**. Keep **Remember my choice and do not ask me again** ticked if you don't want the question again. When ZAP is ready, the status bar at the bottom says **Main Proxy: 127.0.0.1:21210**. Leave this PowerShell window open: closing it closes ZAP.
+
+3. Send mpatel's two requests through ZAP. In a second Windows PowerShell window:
+
+**Windows PowerShell**
+
+```powershell
+# Through ZAP (-x), fetch record 8 from 1.4.0 with mpatel's fake session cookie (-H); -s hides the progress meter, -m 120 gives up after two minutes
+curl.exe -s -m 120 -x http://127.0.0.1:21210 -H "Cookie: session=sess-FAKE-mpatel-0002" "http://127.0.0.1:21202/api/records/8"
+# Through ZAP, ask 1.3.0 for a 50 row export
+curl.exe -s -m 120 -x http://127.0.0.1:21210 -H "Cookie: session=sess-FAKE-mpatel-0002" "http://127.0.0.1:21201/api/export?dataset=arctic-seq&rows=50"
+```
+
+```text
+{"owner": "mpatel", "title": "mpatel field notes", "id": 8}
+{"version": "1.3.0", "user": "mpatel", "dataset": "arctic-seq", "rows": 50}
+```
+
+Both requests appear in ZAP's **History** tab at the bottom, with **Source** `Proxy` and **Code** `200`.
+
+4. Intercept: in ZAP's toolbar, click the green circle, **Set break on all requests and responses**. It turns red. Run the export line from step 3 again; curl waits. The first time, ZAP says it stays on top of other windows when a breakpoint is hit: click **OK**. The **Break** tab shows the held request, with `rows=50` on its first line. Change `50` to `5000` there, then click **Submit and Continue to Next Breakpoint**, the blue triangle beside the red circle. If ZAP holds the response as well, click it once more. Read what curl prints, then click the red circle to stop breaking.
+5. Repeat: in **History**, right-click the `records/8` request and choose **Open in Requester Tab...**. In the **Requester** tab, change `/api/records/8` to `/api/records/7` on the first line and click **Send**. Read the response body on the right. ZAP adds the request to **History** with **Source** `Manual`.
+6. Compare: in **History**, click the `rows=50` export, hold Ctrl and click the `rows=5000` export, then right-click and choose **Compare 2 Responses**. Read the lines the **Diff** window highlights, then click **Close**.
+7. Close ZAP with **File**, **Exit**. It asks whether to discard the unsaved session: click **OK**.
+
+Expected: in step 4, curl prints `{"version": "1.3.0", "user": "mpatel", "dataset": "arctic-seq", "rows": 5000}`, the same as the worked example's addon. In step 5, the Requester shows `HTTP/1.0 200 OK` and dana's record 7 for mpatel's session. In step 6, the **Diff** window highlights the lines that differ in yellow: the **Date**, **Content-Length** 76 against 78, and the body's `"rows": 50` against `"rows": 5000`. Write down which worked example each step repeats.
+
+If it differs: if PowerShell prints that `java` isn't recognized, or ZAP says its Java is too old, install the Java runtime as the setup page shows and open a new PowerShell window. If ZAP's status bar shows another port, or curl prints nothing at once, ZAP isn't listening on 21210: close it and start it again with step 2's command. If curl prints nothing after two minutes, the request was held in the **Break** tab and timed out: click the red circle, then repeat step 4 and continue sooner. If curl answers `{"error": "not found"}` or can't connect, the WSL2 terminal from step 1 was closed: run step 1 again.
+
+**Part 7: Repeat, compare and intercept in Burp Suite Community**
+
+Purpose: the same three moves in Burp Suite Community Edition, PortSwigger's free edition, in a different order: Repeater for the edge test from Part 3, Comparer for its two answers, and Intercept for the record 7 check from Part 4.
+
+Do: install Burp Suite Community Edition as the PC & lab setup page "Burp Suite Community" shows. Use only the free Community Edition: never start a Professional trial for this course. Keep the WSL2 terminal from Part 6 open with both versions running; if you closed it, run Part 6's step 1 again. Then:
+
+1. Start **Burp Suite** from the Start menu. On the first screen, **Temporary project in memory** is the only choice in Community Edition (project files are Professional only): click **Next**. Leave **Use Burp defaults** selected and click **Start Burp**. Close any welcome tips.
+2. Move Burp's proxy off port 8080: click the gear icon at the top right to open **Settings**, which opens at **Tools**, **Proxy**. Under **Proxy listeners**, select the `127.0.0.1:8080` row and click **Edit**. On the **Binding** tab, set **Bind to port** to `21211`, leave **Bind to address** on **Loopback only**, and click **OK**. The row now reads `127.0.0.1:21211` with **Running** ticked. Close **Settings**.
+3. Send the 50 row export to 1.4.0 through Burp. In Windows PowerShell:
+
+**Windows PowerShell**
+
+```powershell
+# Through Burp (-x) on port 21211, ask 1.4.0 for a 50 row export with mpatel's fake session cookie
+curl.exe -s -m 120 -x http://127.0.0.1:21211 -H "Cookie: session=sess-FAKE-mpatel-0002" "http://127.0.0.1:21202/api/export?dataset=arctic-seq&rows=50"
+```
+
+```text
+{"version": "1.4.0", "user": "mpatel", "dataset": "arctic-seq", "rows": 50}
+```
+
+4. Repeat: in the left sidebar, click **Proxy**, then the **HTTP history** tab. Right-click the export request and choose **Send to Repeater**. Click **Repeater** in the sidebar. In the request, change `rows=50` to `rows=100` and click **Send**. Right-click in the response and choose **Send to Comparer**. Change `rows=100` to `rows=101`, click **Send**, and send that response to Comparer too.
+5. Compare: click **Comparer** in the sidebar. The two responses are listed at the top; the left and right radio buttons pick which two to compare, and Burp has already picked both. Read the **Text** tab.
+6. Intercept: click **Proxy**, then the **Intercept** tab, and click **Intercept off** so it reads **Intercept on**. In PowerShell, request mpatel's record 8 from 1.4.0; curl waits:
+
+**Windows PowerShell**
+
+```powershell
+# Through Burp, fetch record 8 from 1.4.0; with Intercept on, Burp holds the request until you forward it
+curl.exe -s -m 120 -x http://127.0.0.1:21211 -H "Cookie: session=sess-FAKE-mpatel-0002" "http://127.0.0.1:21202/api/records/8"
+```
+
+In Burp, the held request appears in the list with an editor below it. Change `/api/records/8` to `/api/records/7` on its first line, click **Forward**, and read what curl prints. Then click **Intercept on** so it reads **Intercept off** again.
+
+7. Close Burp with the **Burp** menu, **Exit**, and click **Exit** when it warns that the temporary project will be lost.
+
+When you've finished, stop both versions in the WSL2 terminal from Part 6:
+
+**Linux**
+
+```bash
+# Stop both versions and wait for them to exit
+kill $OLD $NEW; wait 2>/dev/null
+```
+
+Expected: in step 4, `rows=100` returns `HTTP/1.0 200 OK` with `"rows":100`, and `rows=101` returns `HTTP/1.0 400 Bad Request` with `"error":"rows must be 1 to 100"`. In step 5, the **Text** tab marks the first response's lines with `-` in red and the second's with `+` in green, and the footer counts `5 differences`: the status line, **Date**, **Content-Length** 77 against 35, and the body. In step 6, curl prints `{"owner": "dana", "title": "arctic-seq sample plan", "id": 7}`. Compare each result with Parts 3 and 4.
+
+If it differs: if curl prints nothing at once in step 3, the listener isn't on 21211: open **Settings** again and check the row is `127.0.0.1:21211` with **Running** ticked. If step 3's curl waits, **Intercept** is on: click it off, or forward the request. If curl prints nothing after two minutes in step 6, the held request timed out: forward sooner. Burp's own browser and the **Open browser** button aren't needed here; curl is the client.
+
 ## Summary
 
 - An intercepting proxy sits between your client and the application so you can record, hold, edit and resend each request.
-- Intercept, repeat and compare cover most manual web testing: Burp's Proxy, Repeater and Comparer, ZAP's breakpoints, Requester and Diff, or mitmproxy's addons, replay and a diff.
+- Intercept, repeat and compare cover most manual web testing: Burp's Proxy, Repeater and Comparer, ZAP's breakpoints, Requester and Diff, or mitmproxy's addons, replay and a diff. The results are the same whichever tool makes them.
 - Client-side validation has no security value. Version 1.3.0 exported 5000 rows when a proxy edited the request; 1.4.0 refused on the server.
 - Replaying a captured request with one change found that mpatel's session could read dana's record.
 - Compare response bodies, not just status codes.
@@ -501,10 +613,12 @@ If it differs: if the listing shows fewer files, a part didn't run; write the no
 3. The real run printed the 100-row export from 1.4.0 against `"error": "rows must be 1 to 100"` for 101, and `diff exit status: 1`. **The limit is exactly 100.** The server accepts the largest allowed value and refuses the next one, which is the edge a developer gets wrong by writing `<` instead of `<=`. Together with 0 in Part 1, that's a boundary test: just past each end of the range, and at the top end itself.
 4. The real run printed `200 {"owner": "dana", "title": "arctic-seq sample plan", "id": 7}` for flow 1 and the 50-row export from 1.4.0 for flow 2. **The finding covers both versions.** In `portal_app.py` the version check sits only in the export branch; the records handler has no owner check in either version. A finding that said "fixed in 1.4.0" would be wrong.
 5. **Request, evidence, impact, fix; contents, place, people, deletion.** A model finding: Request: `GET /api/records/7` with mpatel's session cookie, replayed from her own request for record 8. Evidence: status 200 both times; the diff of the bodies shows owner `dana`, title `arctic-seq sample plan` and ID 7 in place of mpatel's record; the same result on 1.3.0 and, from Part 4, on 1.4.0. Impact: any signed-in user can read any record by changing the number in the path. Fix: in the records handler on the server, check that the record belongs to the session's user (or that the user is allowed to read it) and refuse otherwise; retest with mpatel's session, dana's session and no session. A model handling note: the `.mitm` files hold mpatel's session cookie in every flow (fake here, a live token in a real test) and record contents, including dana's; the JSON files hold record contents. Keep them in the test folder on the test machine only, share only quoted lines with the cookie value removed, never attach them to a ticket, chat or email, and delete them with `rm` once the finding is written and retested, together with `~/.mitmproxy`.
+6. The real run printed `{"version": "1.3.0", "user": "mpatel", "dataset": "arctic-seq", "rows": 5000}` after the edit in the **Break** tab, `HTTP/1.0 200 OK` with `{"owner": "dana", "title": "arctic-seq sample plan", "id": 7}` in the Requester, and a **Diff** with **Content-Length** 76 and 78 and the body's rows 50 and 5000 highlighted. **The same three results by hand.** Step 4 repeats the intercept-and-edit example, step 5 the replay with one change, and step 6 the compare. A tester usually works this way; the addon and scripts in the worked examples do the same thing in a form you can rerun.
+7. The real run printed `HTTP/1.0 200 OK` with `"rows":100` and `HTTP/1.0 400 Bad Request` with `"error":"rows must be 1 to 100"` in Repeater, `5 differences` in Comparer, and `{"owner": "dana", "title": "arctic-seq sample plan", "id": 7}` from curl after the held request was edited and forwarded. **The limit sits at 100, and record 7 leaks on 1.4.0 too.** Repeater and Comparer gave Part 3's boundary result, and Intercept gave Part 4's: the NS-412 fix holds for the export but does nothing for the records handler.
 
 ## Sources and further reading
 
-Sources and facts checked as of November 19, 2026.
+Sources and facts checked as of November 19, 2026; the ZAP, Burp download, Burp settings and Java runtime sources on December 17, 2026.
 
 - PortSwigger, [Burp Suite Community Edition](https://portswigger.net/burp/communitydownload): Proxy and history, Repeater, Decoder, Sequencer and Comparer included; Intruder as a demo.
 - PortSwigger, [Intercepting HTTP traffic](https://portswigger.net/burp/documentation/desktop/tools/proxy/intercept-messages), [Burp Repeater](https://portswigger.net/burp/documentation/desktop/tools/repeater) and [Burp Comparer](https://portswigger.net/burp/documentation/desktop/tools/comparer): Intercept on and off, Forward and Drop, editing held requests; modifying and resending in tabs; word and byte comparison.
@@ -513,6 +627,9 @@ Sources and facts checked as of November 19, 2026.
 - mitmproxy, [Options](https://docs.mitmproxy.org/stable/concepts/options/): `listen_host` (empty by default, so every interface), `server`, `client_replay` and `save_stream_file`.
 - curl, [CURLOPT_NOPROXY explained](https://curl.se/libcurl/c/CURLOPT_NOPROXY.html): an empty no-proxy list enables the proxy for all host names, even if `NO_PROXY` is set; curl's `--noproxy` option sets it.
 - PortSwigger, [Burp Suite releases](https://portswigger.net/burp/releases): Professional and Community release notes, each labeled Stable or Early Adopter.
+- PortSwigger, [Download and install](https://portswigger.net/burp/documentation/desktop/getting-started/download-and-install) and [Proxy settings](https://portswigger.net/burp/documentation/desktop/settings/tools/proxy): one installer for both editions; the default listener on loopback port 8080, and **Bind to port** and **Bind to address** when you edit a listener.
+- ZAP, [Download](https://www.zaproxy.org/download/), [Command line](https://www.zaproxy.org/docs/desktop/cmdline/) and [Break tab](https://www.zaproxy.org/docs/desktop/ui/tabs/break/): Java 17 or later needed for the Windows installer; `-host` and `-port`, and command-line options used only by `zap.bat`, not `zap.exe`; editing a held message and the step, continue and drop buttons.
+- Eclipse Adoptium, [Installation on Windows](https://adoptium.net/installation/windows/): the Temurin MSI installer and its option to add Java to the PATH.
 
 ---
 

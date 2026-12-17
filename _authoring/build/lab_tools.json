@@ -1600,11 +1600,13 @@
    "where": "host",
    "url": "https://www.zaproxy.org/download/",
    "setup": "https://www.zaproxy.org/getting-started/",
-   "limits": "Free local software; follow the official license.",
+   "limits": "Free and open source (Apache 2.0), no account. Needs a Java runtime, version 17 or later (the free Eclipse Temurin runtime works). Point it only at the course's lab apps on 127.0.0.1.",
    "doc": "Reference_Library/Lab_Setup/21_zap.html",
    "first": "intercepting-proxy",
    "match": "ZAP",
-   "use": "Lesson 21.2 runs mitmproxy and maps each step to Burp and ZAP; installing ZAP is optional."
+   "use": "Lesson 21.2 Try it Part 6 runs ZAP as the proxy for the lab portal: a breakpoint edits an export to 5000 rows, the Requester replays mpatel's request for dana's record, and Diff compares two exports.",
+   "hands": "Try it Part 6",
+   "handsMatch": "ZAP"
   },
   {
    "id": "burp",
@@ -1612,11 +1614,13 @@
    "where": "host",
    "url": "https://portswigger.net/burp/communitydownload",
    "setup": "https://portswigger.net/burp/communitydownload",
-   "limits": "Community Edition is free; Professional features are paid.",
+   "limits": "Use only the free Community Edition, no account; never start a Professional trial for this course. Point it only at the course's lab apps on 127.0.0.1.",
    "doc": "Reference_Library/Lab_Setup/22_burp.html",
    "first": "intercepting-proxy",
    "match": "Burp",
-   "use": "Lesson 21.2 runs mitmproxy and maps each step to Burp and ZAP; installing Burp is optional."
+   "use": "Lesson 21.2 Try it Part 7 runs Burp Suite Community as the proxy for the lab portal: Repeater finds the row limit's edge, Comparer shows the two answers, and Intercept edits a held request to read dana's record.",
+   "hands": "Try it Part 7",
+   "handsMatch": "Burp"
   },
   {
    "id": "webgoat",
