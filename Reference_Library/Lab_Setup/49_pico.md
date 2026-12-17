@@ -1,31 +1,37 @@
 # CyLab Security Academy / picoCTF — setup and verification
 
-**Where it runs:** browser / official learning service
+**Where it runs:** in your browser (learn.cylabacademy.org), with `exiftool` and `base64` in your WSL2 Ubuntu terminal.
 
-**Access and cost:** Free public learning content; account may be required for saved progress.
+**Access and cost:** Free: CyLab Security Academy is Carnegie Mellon University's free cybersecurity learning platform, and picoCTF.org now points to it (read December 17, 2026). A free account opens the Challenge Library; picoCTF logins made before May 8, 2026 still work.
 
-[Official download/resource route](https://picoctf.org/) · [Official instructions](https://picoctf.org/)
+**Where the course uses it:** [The data lifecycle](../../Lessons/25_Data_email_and_endpoint_security/25-01_data-lifecycle.md), Try it Part 6 (optional) solves the beginner forensics challenge "information" with exiftool and base64.
 
-Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
+[Official download/resource route](https://picoctf.org/) · [Official instructions](https://learn.cylabacademy.org/library)
+
+Publisher pages and requirements can change. Review the current instructions before you start; record what you actually see, not an assumed version from a screenshot.
+
+## What to pick when you sign up
+
+Create a free account with your own email, or sign in with an old picoCTF login. You don't need a classroom or an event: the Challenge Library is enough.
 
 ## Set it up
 
-1. Follow Carnegie Mellon’s current learning-platform link and select an introductory general-skills or cryptography challenge.
+1. Open the official route above and follow "Login to CyLab Security Academy".
 
-2. Read the linked page and use only the selected exercise/course portion. Record its title, date and your own explanation in the mission notebook.
+2. Sign in or create a free account.
 
-3. Use fictional lab data. Do not copy external answer keys into your evidence; explain what you tested and learned.
+3. Open the Challenge Library from the Learn menu.
 
 ## Verify before starting
 
-You can complete the selected reading/exercise and explain its relevance to this mission.
+The Challenge Library lists challenges and lets you search them.
 
 ## If the check does not pass
 
-Record the exact error and version. Recheck the linked prerequisites, the host-versus-guest location, active network/ports and account/edition. Do not disable machine-wide security settings to force a lab to work. Use the mission's supplied-data/browser alternative while investigating.
+If the library asks for payment, stop: the course needs only free challenges. Record the exact error. Never pay or start a trial to make a step work: every part that uses this site is optional.
 
 ## Save and stop
 
-Record your outcome in the mission's My workspace tab and attach exported evidence there. The program handles the destination. Stop this exercise's services/tunnels or sign out of the exercise account as appropriate. Preserve evidence before VM rollback.
+Record your outcome in the mission's My workspace tab and attach exported evidence there. Sign out on a shared PC.
 
 [Shared setup, isolation and saving guide](00_Shared_Setup.md)

@@ -1897,12 +1897,12 @@
    "name": "CyLab Security Academy / picoCTF",
    "where": "web",
    "url": "https://picoctf.org/",
-   "setup": "https://picoctf.org/",
-   "limits": "Free public learning content; account may be required for saved progress.",
+   "setup": "https://learn.cylabacademy.org/library",
+   "limits": "Free (Carnegie Mellon University's CyLab Security Academy, formerly picoCTF). A free account opens the Challenge Library; picoCTF logins made before May 8, 2026 still work.",
    "doc": "Reference_Library/Lab_Setup/49_pico.html",
-   "first": "",
-   "match": "",
-   "use": "Learning source; no lesson requires it."
+   "first": "data-lifecycle",
+   "match": "CyLab Security Academy",
+   "use": "Lesson 25.1 Try it Part 6 (optional) solves the beginner forensics challenge \"information\": exiftool finds a base64 value in a photo's License field, and the part shows why the lesson's scan, which reads only three fields, would miss it."
   },
   {
    "id": "seed",

@@ -360,6 +360,17 @@
         "expected": "D-117 went to the recycler on January 5 with no sanitization, verification or certificate, after 46 days in the IT cage. We need the recycler to confirm what happened to it, and we need to find out what data it held so we can treat it as a possible exposure.",
         "explanation": "The missing record, the 46 days in the cage, and the next steps."
       }
+    ],
+    "Part 6: Find what a picoCTF image hides in its metadata": [
+      {
+        "type": "fill",
+        "prompt": "Which metadata field of cat.jpg holds the base64 value?",
+        "accepted": [
+          "License",
+          "-License"
+        ],
+        "explanation": "discover.py reads only Comment, Description and Artist, so it would miss License."
+      }
     ]
   }
 }

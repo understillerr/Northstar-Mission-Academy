@@ -7,9 +7,9 @@ concepts:
   - Discovery, ownership and classification
   - Minimization and retention
   - Deletion and sanitization
-minutes: 105
-status: published
-verified: 2026-11-07
+minutes: 125
+status: reviewed
+verified: 2026-12-17
 ---
 
 # The data lifecycle
@@ -909,6 +909,25 @@ Expected: a method with its reason, a field list that matches the certificate of
 
 If it differs: if your method is crypto erase again, reread Cryptographic erase: the problem is the plaintext written before September 2026, not the tool. If your field list is shorter, compare it with Media lifecycle and certificates.
 
+**Part 6: Find what a picoCTF image hides in its metadata (optional, online)**
+
+Purpose: the scan in this lesson found a participant ID in a photo's metadata, not in the picture. picoCTF's beginner forensics challenge "information" hides its answer the same way, and it shows what a scan that reads only a few fields misses. picoCTF is now part of CyLab Security Academy, Carnegie Mellon University's free cybersecurity learning platform.
+
+Before you do it: a free CyLab Security Academy account (picoCTF logins made before May 8, 2026 still work, the site says). No payment: if any page asks for one, stop. You need the internet, plus `exiftool` and `base64` from this lesson's Before you start. The challenge file is a photo, `cat.jpg`, of about 880 KB. Keep the flag you find out of anything you publish: it is the challenge's answer.
+
+Do:
+
+1. Sign in at `https://learn.cylabacademy.org`, open the Challenge Library, search for `information` and open the challenge (Forensics, Easy, picoCTF 2021).
+2. Right-click the `cat.jpg` link and copy its address. In `~/m25lab`, run `wget -O cat.jpg "ADDRESS"`, with the address you copied in place of ADDRESS.
+3. Run `exiftool -s cat.jpg`. Skip the fields about the file and the picture (size, type, resolution, encoding) and read the rest. Which field doesn't hold ordinary text?
+4. A value made only of letters, digits, `+`, `/` and maybe a trailing `=` is often base64. Decode that field with `exiftool -s3 -FIELD cat.jpg | base64 -d; echo`, with the field's name from step 3 in place of FIELD.
+5. Paste the result into the challenge's FLAG box and submit it.
+6. Look again at `discover.py`'s image line, which asks exiftool for Comment, Description and Artist only. Would the scan have found this value? Write one sentence on what that means for a real discovery scan.
+
+Expected: on December 17, 2026, with exiftool 12.76, the copy the course downloaded had `PicoCTF` in its CopyrightNotice and Rights fields and a 44-character base64 value in a third field; decoded, it starts with `academy{`. `discover.py` would not see it.
+
+If it differs: if `wget` reports 403 or 404, download `cat.jpg` in your browser instead and copy it in, for example `cp /mnt/c/Users/YOU/Downloads/cat.jpg ~/m25lab/` with your Windows user name in place of YOU. `base64: invalid input` means you picked a field that isn't base64: look again. If the challenge is no longer in the library, search the Forensics category for another Easy metadata challenge and use the same steps.
+
 ## Summary
 
 - A data inventory records what data exists, where, who owns it, its classification and its retention. Discovery fills it from file contents, not from memory.
@@ -961,6 +980,8 @@ If it differs: if your method is crypto erase again, reread Cryptographic erase:
 4. The run printed `after rm: 1 line(s)`, then `after shred: 0 line(s)` and `e2fsck exit 8: no file system left either`. **The deleted note survived `rm`; one pass over the whole image removed it, and the filesystem with it.** That is the trade-off of overwriting a whole medium: nothing on it survives, which is the point when the drive leaves.
 5. **Destroy, or Purge by another technique, never crypto erase.** S-009 held plaintext from May 2024 until encryption started in September 2026, so erasing the keys leaves that data readable. Since it will not be reused, Destroy is the simplest choice; Purge with a technique for that drive type from IEEE 2883 is the alternative. The certificate names the manufacturer, model and serial number (from the drive label), property number S-009, media type and source (a server disk), optionally its confidentiality category before sanitization, the method, the technique, the tool and version, the verification method (for Destroy, inspecting what is left), and the name, title, date, location, contact details and signature of whoever verified and validated it. Certificate C-2027-002 recorded a technique that was not valid for this drive, so the new certificate replaces it. A note to dana on D-117 could read: "D-117 went to the recycler on January 5 with no sanitization, verification or certificate, after 46 days in the IT cage. We need the recycler to confirm what happened to it, and we need to find out what data it held so we can treat it as a possible exposure."
 
+**Part 6.** The odd field is License. Its value is base64, and `base64 -d` turns it into the flag, which starts with `academy{`. CopyrightNotice and Rights only say `PicoCTF`. `discover.py` asks exiftool for Comment, Description and Artist only, so it would have reported nothing for this photo. A real discovery scan should read every metadata field (for example `exiftool -j` prints them all), or it will miss whatever someone put in a field nobody listed.
+
 ## Sources and further reading
 
 Sources checked as of November 19, 2026 (Module 25 review; first checked November 13, 2026); the data roles, labeling, location and masking, tokenization and de-identification sources were added and checked on November 28, 2026. The share, people, schedule, holds, drives and certificates are made-up teaching data, and the scripts are teaching models.
@@ -983,3 +1004,4 @@ Sources checked as of November 19, 2026 (Module 25 review; first checked Novembe
 - NIST, [SP 800-188, De-Identifying Government Datasets](https://csrc.nist.gov/pubs/sp/800/188/final) (September 2023): masking with a repeating character, keyed and unkeyed hashing, attribute or record swapping and its risks, and the advice to avoid the word anonymization; and [NIST IR 8053, De-Identification of Personal Information](https://csrc.nist.gov/pubs/ir/8053/final) (October 2015): masking loses analytic utility, and obscured data is also called masked or obfuscated (quoting SP 800-122).
 - PCI Security Standards Council, [Information Supplement: PCI DSS Tokenization Guidelines](https://www.pcisecuritystandards.org/documents/Tokenization_Guidelines_Info_Supplement.pdf) (August 2011): tokens as surrogates for the card number, de-tokenization, the card data vault as the most attractive target, and scope reduction.
 - CompTIA, [Security+ SY0-801 V8 exam objectives](https://www.comptia.org/en-us/certifications/security/v8/) (Exam Objectives Document Version 2.0): objective 3.3 lists the data types, methods to secure data (including data transpose), data protection roles (including data operator, which it does not define) and data handling items.
+- CyLab Security Academy (formerly picoCTF), [picoctf.org](https://picoctf.org/) (picoCTF is now CyLab Security Academy, Carnegie Mellon University's free platform; logins made before May 8, 2026 still work) and the Challenge Library challenge "information" (Forensics, Easy, picoCTF 2021, file `cat.jpg`), read December 17, 2026 in a signed-in browser. The course downloaded `cat.jpg` (878,136 bytes, SHA-256 c16dbbff...571ed7) and ran exiftool 12.76 and base64 on it on December 17, 2026. Used by Try it Part 6 (optional).
