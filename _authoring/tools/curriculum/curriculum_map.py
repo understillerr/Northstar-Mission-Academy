@@ -514,7 +514,7 @@ MISSIONS = [
    L('Poisoning, extraction and privacy', ['19.01.01:Data poisoning and supply chains', '19.01.01:Extraction, inversion and privacy']),
   ]),
   ('Building AI safely', [
-   L('Constraining tools and agents', ['19.01.02:Tool authority and agency', '19.01.02:Structured validation', '19.01.02:Human review and usability']),
+   L('Constraining tools and agents', ['19.01.02:Tool authority and agency', '19.01.02:Structured validation', '19.01.02:Human review and usability'], ['Tool servers and the Model Context Protocol']),
    L('Evaluating and monitoring AI systems', ['19.01.02:Evaluations and red teaming', '19.01.02:Monitoring, cost and recovery', '19.01.02:Generated code and automation']),
    L('AI in security operations', [], ['AI assistants in the SOC', 'Dual-use safeguards and verified access'], ['01.04', '11.04', '11.07', '12.07', '17.01', 'E1.01', 'E1.05']),
   ]),

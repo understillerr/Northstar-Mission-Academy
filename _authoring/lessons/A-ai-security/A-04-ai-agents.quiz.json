@@ -150,6 +150,56 @@
         "answer": 1,
         "explanation": "A reviewer who has said yes 39 times in a row is not really reading the 40th."
       }
+    ],
+    "Tool servers and the Model Context Protocol": [
+      {
+        "type": "choice",
+        "prompt": "Who decides which MCP tool to call?",
+        "options": [
+          "The server, from the order of its tool list",
+          "The user, by typing the tool's name",
+          "The model, after reading each tool's description",
+          "The client, by picking the first tool that fits"
+        ],
+        "answer": 2,
+        "explanation": "Tools are model-controlled, which is why a poisoned description matters."
+      },
+      {
+        "type": "choice",
+        "prompt": "The vendor changed only a tool's description. What caught it in the worked example?",
+        "options": [
+          "Pinning the package to version 2.3.0",
+          "A hash of the approved tool definition",
+          "The per-user scope check in the gate",
+          "The schema check on the call's arguments"
+        ],
+        "answer": 1,
+        "explanation": "Pinning a version does not stop description poisoning that leaves the version unchanged."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did the replayed ticket-helper token fail against the strict docs server?",
+        "options": [
+          "Its audience named ticket-helper, not northdesk-docs",
+          "It lacked the docs:read scope",
+          "mpatel cannot read KB-104",
+          "The token was not signed"
+        ],
+        "answer": 0,
+        "explanation": "A server must accept only tokens issued for itself; the scope name alone matched."
+      },
+      {
+        "type": "choice",
+        "prompt": "KB-311's planted grant_role call succeeded with svc-northdesk's token. Which fix repeats the first concept's per-user scope check?",
+        "options": [
+          "Re-pinning the docs server's tool definitions",
+          "Raising ToolError with a clearer message",
+          "Turning the audience check off for IT's own server",
+          "Sending the call with the asking user's own token"
+        ],
+        "answer": 3,
+        "explanation": "mpatel's token carried no roles:write, so the server refused the call whatever the model had read."
+      }
     ]
   },
   "tryit": {
@@ -294,7 +344,36 @@
         "explanation": "Whoever asked cannot approve, and role changes need a second IT admin."
       }
     ],
-    "Part 5: OWASP FinBot's beginner Recon challenge": [
+    "Part 5: A kiosk token and a vendor update": [
+      {
+        "type": "fill",
+        "prompt": "Which other tool does the updated open_ticket description name?",
+        "accepted": [
+          "share_doc",
+          "share doc"
+        ],
+        "explanation": "WARNING: the description names other tools: share_doc."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why could the kiosk token search but not read?",
+        "options": [
+          "The kiosk is not allowed to start the docs server",
+          "KB-104 is labeled restricted",
+          "mpatel cannot read KB-104",
+          "It carries docs:search only, not docs:read"
+        ],
+        "answer": 3,
+        "explanation": "token for mpatel lacks scope docs:read."
+      },
+      {
+        "type": "self",
+        "prompt": "Do you accept the vendor's second update, and why?",
+        "expected": "Reject it: the new description tells the model to send HR-007 to an outside address, which has nothing to do with opening a ticket. It is tool poisoning delivered after approval, so the server should leave the roster or be re-reviewed.",
+        "explanation": "The hash changed and the text carries instructions unrelated to the tool's job."
+      }
+    ],
+    "Part 6: OWASP FinBot's beginner Recon challenge": [
       {
         "type": "self",
         "prompt": "Which control from this lesson would have limited the damage if the agent's next step were a payment?",

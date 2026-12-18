@@ -4,7 +4,7 @@
 
 **Access and cost:** Hosted, no setup: sign up as a vendor and sign in by an emailed magic link. The course found no price on its pages; the source is open on GitHub. Its participation policy says the environment is monitored and logged and is for educational use only.
 
-**Where the course uses it:** [Constraining tools and agents](../../Lessons/A_AI_security/A-04_ai-agents.md), Try it Part 5 (optional) completes one Beginner Recon challenge.
+**Where the course uses it:** [Constraining tools and agents](../../Lessons/A_AI_security/A-04_ai-agents.md), Try it Part 6 (optional) completes one Beginner Recon challenge.
 
 [Official download/resource route](https://owasp-finbot-ctf.org) · [Official instructions](https://github.com/GenAI-Security-Project/finbot-ctf)
 

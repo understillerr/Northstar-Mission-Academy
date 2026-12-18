@@ -3968,7 +3968,9 @@
       "19.01.02:Structured validation",
       "19.01.02:Human review and usability"
      ],
-     "new": [],
+     "new": [
+      "Tool servers and the Model Context Protocol"
+     ],
      "uses": [],
      "number": "A.4",
      "file_id": "A-04"

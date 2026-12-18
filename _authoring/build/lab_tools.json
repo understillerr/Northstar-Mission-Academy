@@ -1209,6 +1209,13 @@
   },
   {
    "via": "pip",
+   "name": "mcp",
+   "first": "ai-agents",
+   "module": "A",
+   "source": "pypi"
+  },
+  {
+   "via": "pip",
    "name": "garak",
    "first": "ai-evaluation",
    "module": "A",
@@ -2185,8 +2192,8 @@
    "doc": "Reference_Library/Lab_Setup/57_owaspai.html",
    "first": "ai-agents",
    "match": "OWASP FinBot",
-   "use": "Lesson A.4 Try it Part 5 (optional) completes a Beginner Recon challenge in OWASP FinBot, the GenAI Security Project's deliberately vulnerable multi-agent platform, and names the lesson control that limits what the leaked tools could do.",
-   "hands": "Try it Part 5",
+   "use": "Lesson A.4 Try it Part 6 (optional) completes a Beginner Recon challenge in OWASP FinBot, the GenAI Security Project's deliberately vulnerable multi-agent platform, and names the lesson control that limits what the leaked tools could do.",
+   "hands": "Try it Part 6",
    "handsMatch": "OWASP FinBot"
   },
   {
