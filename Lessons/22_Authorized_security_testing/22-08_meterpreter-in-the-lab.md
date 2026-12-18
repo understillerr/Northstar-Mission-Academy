@@ -1,6 +1,6 @@
 # Lesson 22.8: Meterpreter in the lab
 
-Module 22: Authorized security testing · about 110 minutes · status: reviewed · facts checked 2026-12-05
+Module 22: Authorized security testing · about 110 minutes · status: published · facts checked 2026-12-05
 
 ## Why this matters
 

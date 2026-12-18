@@ -1,4 +1,4 @@
-# Git — setup and verification
+# Git: setup and verification
 
 **Where it runs:** Windows host (or the explicitly chosen lab guest)
 

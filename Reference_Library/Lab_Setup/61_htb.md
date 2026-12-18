@@ -1,4 +1,4 @@
-# Hack The Box Academy (free modules) — setup and verification
+# Hack The Box Academy (free modules): setup and verification
 
 **Where it runs:** in your browser; HTB Academy's interactive sections give you a Pwnbox (a Linux machine in the browser) when a section needs one.
 

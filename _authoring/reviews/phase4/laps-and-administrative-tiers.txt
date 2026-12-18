@@ -18,5 +18,6 @@ FOR OWNER:
 - Defender shape as carded: no attack tool. LAPS measured before and after on two machines; who can read the passwords; a Tier 0 logon tested type by type with LogonUser (nothing runs as the account); the deny rights, Protected Users, and the gap (batch logons) closed with the other three rights.
 - Real findings you may like: (1) the schema had no LAPS attribute before Update-LapsADSchema, although Microsoft's reference says msLAPS-CurrentPasswordVersion comes with the first Server 2025 DC; (2) Account Operators has GenericAll on the computer object, which Find-LapsADExtendedRights on the OU didn't list; encryption keeps it from reading a password; (3) LAPS changed a disabled account's password; (4) a bad security template fails quietly (SceCli 1001) while gpupdate succeeds; (5) after the console and RDP deny rights, batch logons still worked.
 - The lab password for t0-admin was made on your PC for the run, copied into the VMs and deleted; the VMs were restored, so the account is gone.
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-07

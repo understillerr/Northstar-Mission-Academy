@@ -1,6 +1,6 @@
 # Lesson 22.11: Running an authorized test end to end
 
-Module 22: Authorized security testing · about 100 minutes · status: reviewed · facts checked 2026-12-06
+Module 22: Authorized security testing · about 100 minutes · status: published · facts checked 2026-12-06
 
 ## Why this matters
 

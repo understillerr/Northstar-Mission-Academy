@@ -8,7 +8,7 @@ concepts:
   - Administrative separation
   - Built-in groups and management servers
 minutes: 135
-status: reviewed
+status: published
 verified: 2026-10-30
 ---
 

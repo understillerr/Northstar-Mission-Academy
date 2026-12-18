@@ -1,6 +1,6 @@
 # Lesson 21.2: Using an intercepting proxy
 
-Module 21: Web and API security · about 125 minutes · status: reviewed · facts checked 2026-11-06
+Module 21: Web and API security · about 125 minutes · status: published · facts checked 2026-11-06
 
 ## Why this matters
 

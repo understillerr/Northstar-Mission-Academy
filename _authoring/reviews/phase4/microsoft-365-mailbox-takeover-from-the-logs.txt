@@ -15,5 +15,6 @@ SOURCES:
 FOR OWNER:
 - Everything runs offline in WSL on made-up logs; no learner needs a Microsoft account, tenant, trial or card.
 - What the second attack shows: the two tenant settings stopped the forward and the consent, not the sign-in, the hiding rule or the reading; only a passkey with no relayable fallback stopped the start.
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-12

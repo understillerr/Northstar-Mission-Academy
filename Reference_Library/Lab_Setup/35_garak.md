@@ -1,4 +1,4 @@
-# garak — setup and verification
+# garak: setup and verification
 
 **Where it runs:** lab VM/service environment; verify manually
 

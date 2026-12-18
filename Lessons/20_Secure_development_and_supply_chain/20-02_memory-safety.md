@@ -1,6 +1,6 @@
 # Lesson 20.2: Memory safety and memory corruption
 
-Module 20: Secure development and supply chain · about 210 minutes · status: reviewed · facts checked 2026-12-17
+Module 20: Secure development and supply chain · about 210 minutes · status: published · facts checked 2026-12-17
 
 ## Why this matters
 

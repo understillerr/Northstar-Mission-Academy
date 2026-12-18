@@ -1,6 +1,6 @@
 # Lesson 14.4: Alert triage and the SOC workflow
 
-Module 14: Logging, SIEM and security operations · about 140 minutes · status: reviewed · facts checked 2026-11-05
+Module 14: Logging, SIEM and security operations · about 140 minutes · status: published · facts checked 2026-11-05
 
 ## Why this matters
 

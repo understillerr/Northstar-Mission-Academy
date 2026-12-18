@@ -1,4 +1,4 @@
-# Podman — setup and verification
+# Podman: setup and verification
 
 **Where it runs:** your WSL2 Ubuntu 24.04 terminal, the same one the lessons use. Containers run as your ordinary user, not as root.
 

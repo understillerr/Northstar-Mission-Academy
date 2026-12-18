@@ -1,4 +1,4 @@
-# MISP — setup and verification
+# MISP: setup and verification
 
 **Where it runs:** your WSL2 Ubuntu 24.04 terminal, as your ordinary user: MISP's official container setup, seven services in Podman containers (the MISP core, its modules, the nginx web server, a MariaDB database, a Valkey cache, a mail relay and a one-time setup step), with the web server listening only on 127.0.0.1. Install Podman first (PC & lab setup page "Podman").
 

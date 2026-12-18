@@ -22,6 +22,9 @@ SOURCES:
 - lesson runs: in Owner's WSL2 (Ubuntu 24.04.5, kernel 6.18.58.1, Python 3.12.3) as learner, A.1 to A.6 in order in one throwaway HOME, twice (runblocksA.py, wslrunA.sh, wslrunA2.sh), and again after the fixes (run3)
 FOR OWNER:
 - (optional) Mission A's optional real-model block (optional/real-model.py with your gate.py): needs Ollama and qwen3:4b; counts only. Your word that you skip it closes it.
+AUDIT-FIX FIXES 2026-12-18: Install line pins sigma-cli==4.0.1 pysigma==2.1.0 (the versions this lesson was tested with, line 51); same pinned install checked December 18, 2026 as in Lesson 15.4.
+AUDIT-FIX SIGN-OFF 2026-12-18: Owner's yes for Modules 1, 3, 6, 15, 16, 23, 26 and A (decision card in the audit thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-20
+AUDIT-FIX 2026-12-18: changed after release 6 (see AUDIT-FIX FIXES line); status back to reviewed until a release ships it.
+OWNER: yes 2026-12-18

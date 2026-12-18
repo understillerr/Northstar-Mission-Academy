@@ -8,7 +8,7 @@ concepts:
   - Nmap: host discovery, port and service scans
   - Passive recon at scale
 minutes: 135
-status: reviewed
+status: published
 verified: 2026-11-06
 ---
 

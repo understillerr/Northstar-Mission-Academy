@@ -29,4 +29,5 @@ TOOLS-SITES 2026-12-17: this lesson changed after its sign-off (optional online 
 VERIFY LATER: none
 HOW: see packet-capture.txt
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 OWNER: yes 2026-12-17

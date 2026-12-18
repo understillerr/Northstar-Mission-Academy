@@ -1,4 +1,4 @@
-# Volatility 3 — setup and verification
+# Volatility 3: setup and verification
 
 **Where it runs:** lab VM/service environment; verify manually
 

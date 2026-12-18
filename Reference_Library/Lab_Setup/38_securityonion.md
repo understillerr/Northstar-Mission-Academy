@@ -1,4 +1,4 @@
-# Security Onion — setup and verification
+# Security Onion: setup and verification
 
 **Where it runs:** a VirtualBox VM on your PC, on VirtualBox's host-only network (192.168.56.0/24), so only your PC can reach it. You use it from Chrome or Edge on Windows. The course installs the Import type, which analyzes capture files you upload and doesn't watch live traffic.
 

@@ -206,6 +206,7 @@
         "prompt": "Which two SPIs appear in the AH lines? Give them as the lesson's script sets them, smaller first, separated by a comma.",
         "accepted": [
           "0x3003, 0x4004",
+          "0x3003,0x4004",
           "0x00003003, 0x00004004"
         ],
         "explanation": "One SPI per direction."

@@ -1,6 +1,6 @@
 # Lesson 22.19: Raw packets and Scapy
 
-Module 22: Authorized security testing · about 90 minutes · status: reviewed · facts checked 2026-12-08
+Module 22: Authorized security testing · about 90 minutes · status: published · facts checked 2026-12-08
 
 ## Why this matters
 

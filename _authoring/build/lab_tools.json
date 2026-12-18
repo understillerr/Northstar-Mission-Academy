@@ -678,8 +678,8 @@
   {
    "via": "pip",
    "name": "pysigma",
-   "first": "hunt-to-detection",
-   "module": "19",
+   "first": "sigma-and-yara",
+   "module": "15",
    "source": "pypi"
   },
   {
@@ -2136,7 +2136,7 @@
    "doc": "Reference_Library/Lab_Setup/59_aws.html",
    "first": "",
    "match": "",
-   "use": "Not used by the course's labs: AWS asked for a card at sign-up, so Lesson 23.5's real-cloud practice runs in Azure (Try it Part 8). Lessons 23.3, 23.5 and 23.7 describe optional AWS Free plan extensions that the course hasn't run."
+   "use": "Not used by the course's labs: AWS asked for a card at sign-up, so Lesson 23.5's real-cloud practice runs in Azure (Try it Part 8). Lessons 23.3, 23.5 and 23.7 explain AWS's own tools as reading only, with no account steps."
   },
   {
    "id": "tryhackme",

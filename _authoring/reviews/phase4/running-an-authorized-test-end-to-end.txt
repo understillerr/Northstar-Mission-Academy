@@ -18,5 +18,6 @@ FOR OWNER:
 - The rules of engagement the lesson writes are for the NEXT round and say so: nothing is authorized after the fact (Lesson 22.1's rule), and the schedule line reads NOT SET.
 - The console evidence files are lines copied from the lessons' printed output, not files hashed on the day. The lesson states that as a limitation of its own evidence.
 - The Hack The Box and TryHackMe paragraphs come from summarizing fetches of their rules pages on December 6, 2026; Try it Part 4 tells the learner to follow the page if it has changed.
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-06

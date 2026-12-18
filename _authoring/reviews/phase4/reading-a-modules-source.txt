@@ -19,5 +19,6 @@ FOR OWNER:
 - The 7-second gap Lesson 22.11 called "most likely" stays "most likely": this file hands the connection to handler(s) and the wait is not in it. The lesson says so and names where to look.
 - The source was read from the public repository at the tag, not from Kali's copy. The lesson says hashing Kali's copy would close that gap; nobody did.
 - Line 29's MSF_LICENSE and the exception list were checked; the lesson prints the COPYING notice, conditions and disclaimer at the end.
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-06

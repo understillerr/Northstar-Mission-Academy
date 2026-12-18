@@ -101,6 +101,17 @@
    "recheck_after": "2027-05-16",
    "note": ""
   },
+  "01-security-orientation/01-03-security-controls.md|eol|u: the page also still lists the SY0-701 course, whose exam retires on June 11, 2027 according to the same pag": {
+   "file": "01-security-orientation/01-03-security-controls.md",
+   "module": "1",
+   "kind": "eol",
+   "text": "u: the page also still lists the SY0-701 course, whose exam retires on June 11, 2027 according to the same pag",
+   "newest": false,
+   "checked": "2026-12-18",
+   "checked_by": "facts_due.py --mark",
+   "recheck_after": "2027-06-16",
+   "note": "Professor Messer SY0-801 course page FAQ, read 2026-12-18: SY0-701 retirement date June 11, 2027."
+  },
   "01-security-orientation/01-03-security-controls.md|exam|SY0-701": {
    "file": "01-security-orientation/01-03-security-controls.md",
    "module": "1",
@@ -596,6 +607,17 @@
    "recheck_after": "2027-11-17",
    "note": ""
   },
+  "11-enterprise-directories/11-04-service-accounts.md|kb|KB4490059": {
+   "file": "11-enterprise-directories/11-04-service-accounts.md",
+   "module": "11",
+   "kind": "kb",
+   "text": "KB4490059",
+   "newest": false,
+   "checked": "2026-12-10",
+   "checked_by": "review record service-accounts.txt",
+   "recheck_after": "2027-12-10",
+   "note": ""
+  },
   "11-enterprise-directories/11-05-ad-trusts-and-adcs.md|as-of|as of October 2026": {
    "file": "11-enterprise-directories/11-05-ad-trusts-and-adcs.md",
    "module": "11",
@@ -682,6 +704,17 @@
    "checked": "2026-11-19",
    "checked_by": "review record backups.txt",
    "recheck_after": "2027-02-17",
+   "note": ""
+  },
+  "14-logging-siem-and-security-operations/14-03-siem-and-edr.md|eol|sensor for every domain controller, ATA's final release and end of support on January 13, 2026, EMS E5 or a standa": {
+   "file": "14-logging-siem-and-security-operations/14-03-siem-and-edr.md",
+   "module": "14",
+   "kind": "eol",
+   "text": "sensor for every domain controller, ATA's final release and end of support on January 13, 2026, EMS E5 or a standa",
+   "newest": false,
+   "checked": "2026-12-10",
+   "checked_by": "review record siem-and-edr.txt",
+   "recheck_after": "2027-06-08",
    "note": ""
   },
   "18-vulnerability-management/18-05-remediation-closure.md|eol|04 END OF LIFE since 2023-05-31; extended support to 2028-04": {
@@ -805,6 +838,17 @@
    "recheck_after": "2027-05-18",
    "note": ""
   },
+  "19-threat-intelligence-and-hunting/19-02-iocs-and-osint.md|draft|Internet-Draft": {
+   "file": "19-threat-intelligence-and-hunting/19-02-iocs-and-osint.md",
+   "module": "19",
+   "kind": "draft",
+   "text": "Internet-Draft",
+   "newest": false,
+   "checked": "2026-12-10",
+   "checked_by": "review record iocs-and-osint.txt",
+   "recheck_after": "2027-02-08",
+   "note": ""
+  },
   "25-data-email-and-endpoint-security/25-01-data-lifecycle.md|exam|SY0-801": {
    "file": "25-data-email-and-endpoint-security/25-01-data-lifecycle.md",
    "module": "25",
@@ -903,6 +947,39 @@
    "checked": "2026-11-27",
    "checked_by": "review record kerberoasting-end-to-end.txt",
    "recheck_after": "2027-11-27",
+   "note": ""
+  },
+  "C-attack-and-defense-pairs/C-09-closing-name-fallback-and-ntlm-relay.md|kb|KB5066913": {
+   "file": "C-attack-and-defense-pairs/C-09-closing-name-fallback-and-ntlm-relay.md",
+   "module": "C",
+   "kind": "kb",
+   "text": "KB5066913",
+   "newest": false,
+   "checked": "2026-12-07",
+   "checked_by": "review record closing-name-fallback-and-ntlm-relay.txt",
+   "recheck_after": "2027-12-07",
+   "note": ""
+  },
+  "C-attack-and-defense-pairs/C-13-certificate-templates-and-esc1.md|kb|KB5014754": {
+   "file": "C-attack-and-defense-pairs/C-13-certificate-templates-and-esc1.md",
+   "module": "C",
+   "kind": "kb",
+   "text": "KB5014754",
+   "newest": false,
+   "checked": "2026-12-08",
+   "checked_by": "review record certificate-templates-and-esc1.txt",
+   "recheck_after": "2027-12-08",
+   "note": ""
+  },
+  "C-attack-and-defense-pairs/C-15-delegation-settings-and-the-tickets-they-leave.md|kb|KB5020276": {
+   "file": "C-attack-and-defense-pairs/C-15-delegation-settings-and-the-tickets-they-leave.md",
+   "module": "C",
+   "kind": "kb",
+   "text": "KB5020276",
+   "newest": false,
+   "checked": "2026-12-10",
+   "checked_by": "review record delegation-settings-and-the-tickets-they-leave.txt",
+   "recheck_after": "2027-12-10",
    "note": ""
   }
  }

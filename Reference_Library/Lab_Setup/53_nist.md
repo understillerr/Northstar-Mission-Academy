@@ -1,4 +1,4 @@
-# NIST CSF 2.0 — setup and verification
+# NIST CSF 2.0: setup and verification
 
 **Where it runs:** on your PC: a spreadsheet program (LibreOffice Calc or Excel) and a PDF reader.
 

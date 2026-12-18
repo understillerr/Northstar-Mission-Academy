@@ -1,4 +1,4 @@
-# CISA Tabletop Exercise Packages — setup and verification
+# CISA Tabletop Exercise Packages: setup and verification
 
 **Where it runs:** on your PC: Word, LibreOffice Writer or a document viewer.
 

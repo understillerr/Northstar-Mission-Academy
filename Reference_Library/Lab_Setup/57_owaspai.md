@@ -1,4 +1,4 @@
-# OWASP GenAI Security Project — setup and verification
+# OWASP GenAI Security Project: setup and verification
 
 **Where it runs:** in your browser, on the hosted FinBot platform.
 

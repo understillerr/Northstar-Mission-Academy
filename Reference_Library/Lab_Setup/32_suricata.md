@@ -1,4 +1,4 @@
-# Suricata — setup and verification
+# Suricata: setup and verification
 
 **Where it runs:** lab VM/service environment; verify manually
 

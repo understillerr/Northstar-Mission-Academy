@@ -9,7 +9,7 @@ concepts:
   - Updates and rollback
   - Kernel modules and rootkits
 minutes: 130
-status: reviewed
+status: published
 verified: 2026-10-29
 ---
 

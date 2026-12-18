@@ -1,6 +1,6 @@
 # Lesson 21.3: Broken access control
 
-Module 21: Web and API security · about 110 minutes · status: reviewed · facts checked 2026-11-06
+Module 21: Web and API security · about 110 minutes · status: published · facts checked 2026-11-06
 
 ## Why this matters
 

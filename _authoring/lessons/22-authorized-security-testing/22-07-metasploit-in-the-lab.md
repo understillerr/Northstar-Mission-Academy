@@ -9,7 +9,7 @@ concepts:
   - What the run leaves behind
   - The fix and the retest
 minutes: 150
-status: reviewed
+status: published
 verified: 2026-12-05
 ---
 

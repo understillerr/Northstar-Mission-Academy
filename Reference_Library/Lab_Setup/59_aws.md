@@ -1,4 +1,4 @@
-# AWS Free Plan — setup and verification
+# AWS Free Plan: setup and verification
 
 **Where it runs:** in your browser: the AWS Management Console and AWS CloudShell, a Linux shell AWS runs for you with the AWS CLI already signed in. Nothing is installed on your PC.
 
@@ -10,7 +10,7 @@
 - **When it runs out:** AWS closes the account automatically. It keeps your content for 90 days, then deletes the account and everything in it, unless you upgrade within that time. AWS says the Free plan doesn't incur charges: charges start only if you upgrade to the Paid plan, and an upgrade can't be undone. Some actions upgrade an account automatically, such as joining an AWS Organization or setting up Control Tower: don't.
 - **Avoiding surprises:** create only what a lesson asks for, delete it at the end, and watch your remaining credits on the Free Tier page of Billing and Cost Management. AWS's terms say a Free plan account shouldn't hold sensitive data.
 
-**Where the course uses it:** nowhere you need it. When the course tried to open a Free plan account in December 2026, sign-up asked for a credit card, so the course's real-cloud practice runs in Azure instead ([Cloud logging and posture](../../Lessons/23_Cloud_security/23-05_cloud-logging.md), Try it Part 8, with the "Azure for Students" setup page). Lessons 23.3, 23.5 and 23.7 each end a section with an optional "Real account extension" for an AWS Free plan account; the course hasn't run those steps.
+**Where the course uses it:** nowhere you need it. When the course tried to open a Free plan account in December 2026, sign-up asked for a credit card, so the course's real-cloud practice runs in Azure instead ([Cloud logging and posture](../../Lessons/23_Cloud_security/23-05_cloud-logging.md), Try it Part 8, with the "Azure for Students" setup page). Lessons 23.3, 23.5 and 23.7 explain what AWS's own tools show (the IAM policy simulator, CloudTrail event history, `aws sts get-caller-identity` and the Tag Editor) as reading only, with no account steps, so you learn AWS without an AWS account.
 
 [Official download/resource route](https://aws.amazon.com/free/) · [Official instructions](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html)
 
@@ -36,6 +36,6 @@ If the account is on the **Paid** plan, you can be charged: AWS says an upgrade 
 
 ## Save and stop
 
-Record your outcome in the mission's My workspace tab and attach exported evidence there. The program handles the destination. Delete whatever an extension made, close CloudShell and sign out. If you won't use the account again, closing it yourself is safer than waiting for the plan to end.
+Record your outcome in the mission's My workspace tab and attach exported evidence there. The program handles the destination. Delete whatever you made, close CloudShell and sign out. If you won't use the account again, closing it yourself is safer than waiting for the plan to end.
 
 [Shared setup, isolation and saving guide](00_Shared_Setup.md)

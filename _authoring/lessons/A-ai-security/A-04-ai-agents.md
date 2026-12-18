@@ -8,7 +8,7 @@ concepts:
   - Structured validation
   - Human review and usability
 minutes: 125
-status: reviewed
+status: published
 verified: 2026-12-17
 ---
 

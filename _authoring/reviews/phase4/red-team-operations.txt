@@ -17,5 +17,6 @@ FOR OWNER:
 - Shape as carded: 22.21, last in Module 22, design and detection only; the blocks are a deconfliction check, a timer score on a made-up proxy log, JA4 parts a and b rebuilt from the specification and matched against FoxIO's published examples, the SigmaHQ pipe rule plus a pipe-maker check, and per-step scoring of the operation.
 - Real findings you may like: (1) the trusted agent's script matched the PowerShell alert to the check-in step (nearest in time), which the lesson uses to show deconfliction is not scoring; (2) the antivirus updater scored as a "timer" more perfectly than the attacker; (3) 50% jitter was still caught and 90% was not, at the cost of 897 connections a day; (4) the cipher hash Sliver and Evilginx share in FoxIO's table makes part b alone useless for naming the tool.
 - Weaker than it looks: the logs and alerts are made up; no C2 traffic, real ClientHello or real pipe event was produced or captured, by design.
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-08

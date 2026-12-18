@@ -1,6 +1,6 @@
 # Lesson C.17: Microsoft 365 mailbox takeover from the logs
 
-Elective C: Attack and defense pairs · about 85 minutes · status: reviewed · facts checked 2026-12-12
+Elective C: Attack and defense pairs · about 85 minutes · status: published · facts checked 2026-12-12
 
 ## Why this matters
 

@@ -17,5 +17,6 @@ FOR OWNER:
 - Defender shape as carded: two registry values on DC01 inside a snapshot, no DLL written, nothing in LSASS. The sweep uses Get-ItemProperty, Get-AuthenticodeSignature and Get-WinEvent only.
 - Real findings you may like: (1) LSA protection was off on the lab domain controller (RunAsPPL 0), unlike the Windows 11 VM; (2) the planted package entry loaded nothing and left no event in the System or Security log after a restart, so only the registry sweep found it; (3) RunAsPPL 2 was enforced on Windows Server 2025 (WinInit event 12 at level 4), though Microsoft's page names only Windows 11 22H2 and later; (4) 4657 records only after an audit entry is added to the key itself.
 - The trial run's restart didn't restart: caught by reading the probe's boot time, and fixed before the fresh run.
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-10

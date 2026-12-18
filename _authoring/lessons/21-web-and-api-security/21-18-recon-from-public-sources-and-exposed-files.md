@@ -9,7 +9,7 @@ concepts:
   - Exposed .git and leftover files
   - A recon script with a dated report
 minutes: 120
-status: reviewed
+status: published
 verified: 2026-12-03
 ---
 

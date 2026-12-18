@@ -1,6 +1,6 @@
 # Lesson 22.9: Detecting and removing Meterpreter
 
-Module 22: Authorized security testing · about 90 minutes · status: reviewed · facts checked 2026-12-05
+Module 22: Authorized security testing · about 90 minutes · status: published · facts checked 2026-12-05
 
 ## Why this matters
 

@@ -8,7 +8,7 @@ concepts:
   - What a wordlist and rules decide
   - The fix and the proof
 minutes: 100
-status: reviewed
+status: published
 verified: 2026-12-06
 ---
 

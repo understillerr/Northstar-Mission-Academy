@@ -1,6 +1,6 @@
 # Lesson 25.1: The data lifecycle
 
-Module 25: Data, email and endpoint security · about 125 minutes · status: reviewed · facts checked 2026-12-17
+Module 25: Data, email and endpoint security · about 125 minutes · status: published · facts checked 2026-12-17
 
 ## Why this matters
 

@@ -1,4 +1,4 @@
-# OWASP Juice Shop — setup and verification
+# OWASP Juice Shop: setup and verification
 
 **Where it runs:** a Podman container in your WSL2 Ubuntu 24.04 terminal, published only on 127.0.0.1:3000. Install Podman first (PC & lab setup page "Podman").
 

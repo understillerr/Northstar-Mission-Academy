@@ -1,4 +1,4 @@
-# MIT Missing Semester — setup and verification
+# MIT Missing Semester: setup and verification
 
 **Where it runs:** in your WSL2 Ubuntu terminal (Git) and your browser.
 

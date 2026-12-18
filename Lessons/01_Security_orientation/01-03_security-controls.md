@@ -329,7 +329,7 @@ Don't post this output publicly: it describes your own machine.
 
 **Expected:** a short list, one example per category and type, with at most a few disagreements, each settled with a reason.
 
-**If it differs:** if the page shows a different exam version first, choose SY0-801 in its menu: the page also still lists the SY0-701 course, which retires on June 11, 2026 according to the same page. If a video names a control type this lesson doesn't, add it to your notes rather than forcing it into one of the lesson's.
+**If it differs:** if the page shows a different exam version first, choose SY0-801 in its menu: the page also still lists the SY0-701 course, whose exam retires on June 11, 2027 according to the same page. If a video names a control type this lesson doesn't, add it to your notes rather than forcing it into one of the lesson's.
 
 ## Summary
 
@@ -407,7 +407,7 @@ Part 5. Your numbers will differ. A strong answer gives the count, one port with
 - NIST Computer Security Resource Center Glossary: [security control](https://csrc.nist.gov/glossary/term/security_control), [defense-in-depth](https://csrc.nist.gov/glossary/term/defense_in_depth), [least privilege](https://csrc.nist.gov/glossary/term/least_privilege), [separation of duty](https://csrc.nist.gov/glossary/term/separation_of_duty) and [compensating security control](https://csrc.nist.gov/glossary/term/compensating_security_control).
 - CompTIA, [Security+ V7 (SY0-701)](https://www.comptia.org/en-us/certifications/security/v7/); control categories and types as taught for objective 1.1, summarized by [Professor Messer, Security Controls (SY0-701 1.1)](https://www.professormesser.com/security-plus/sy0-701/sy0-701-video/security-controls-sy0-701/).
 - Further reading: the AC and CM families in [SP 800-53 Rev. 5](https://doi.org/10.6028/NIST.SP.800-53r5), especially the discussion sections of AC-5, AC-6 and CM-7.
-- Professor Messer, [SY0-801 CompTIA Security+ certification course](https://www.professormesser.com/sy0-801-certification-course/), read December 14, 2026: the video course, study groups and pop quiz questions are free ("100% Free"); course notes, practice exams and CertMaster products are paid; SY0-801 released November 17, 2026, SY0-701 retiring June 11, 2026. Used by Try it Part 6 (optional).
+- Professor Messer, [SY0-801 CompTIA Security+ certification course](https://www.professormesser.com/sy0-801-certification-course/), read December 14, 2026 and rechecked December 18, 2026: the video course, study groups and pop quiz questions are free ("100% Free"); course notes, practice exams and CertMaster products are paid; SY0-801 released November 17, 2026, SY0-701 retiring June 11, 2027 (the page's FAQ, December 18, 2026). Used by Try it Part 6 (optional).
 
 ---
 

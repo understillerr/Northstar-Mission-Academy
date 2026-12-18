@@ -8,7 +8,7 @@ concepts:
   - Atomic Red Team in an isolated lab
   - Mapping detection coverage to ATT&CK
 minutes: 125
-status: reviewed
+status: published
 verified: 2026-11-05
 ---
 

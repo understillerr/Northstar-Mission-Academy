@@ -142,7 +142,7 @@
      "xz",
      "the xz one"
     ],
-    "explanation": "xz made 20,828 bytes, against 76,262 for bzip2 and about 153,800 for gzip and zip."
+    "explanation": "xz made 17,264 bytes, against 76,224 for bzip2, 153,810 for gzip and 153,847 for zip."
    }
   ]
  },

@@ -18,5 +18,6 @@ FOR OWNER:
 - NEW in S32d by your card: block b6 (lab cleanup) with real output; finding: workspace -d also deleted the 14 loot files on disk. And Try it Part 3 run as written, with its own capture.
 - The packet header sentence was corrected in S32c from 24 bytes to the documented 32.
 - One claim rests on the block comment, not on a printed line: that workspace -d also removes the hosts, services and credential records (only the workspace list and the loot count were printed).
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-05

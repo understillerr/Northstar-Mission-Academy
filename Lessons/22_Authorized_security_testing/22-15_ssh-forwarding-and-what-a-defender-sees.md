@@ -1,6 +1,6 @@
 # Lesson 22.15: SSH forwarding and what a defender sees
 
-Module 22: Authorized security testing · about 90 minutes · status: reviewed · facts checked 2026-12-06
+Module 22: Authorized security testing · about 90 minutes · status: published · facts checked 2026-12-06
 
 ## Why this matters
 

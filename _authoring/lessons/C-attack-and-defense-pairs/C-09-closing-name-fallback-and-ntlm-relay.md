@@ -13,7 +13,7 @@ concepts:
   - Name fallback and unsigned SMB, measured without an attack tool
   - Turning fallback off and requiring signing, tested before it is applied
 minutes: 80
-status: reviewed
+status: published
 verified: 2026-12-07
 ---
 

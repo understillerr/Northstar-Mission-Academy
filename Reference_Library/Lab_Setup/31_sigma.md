@@ -1,4 +1,4 @@
-# Sigma — setup and verification
+# Sigma: setup and verification
 
 **Where it runs:** lab VM/service environment; verify manually
 

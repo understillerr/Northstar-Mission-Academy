@@ -1,6 +1,6 @@
 # Lesson 6.1: Firewalls
 
-Module 6: Network defenses · about 160 minutes · status: reviewed · facts checked 2026-10-30
+Module 6: Network defenses · about 160 minutes · status: published · facts checked 2026-10-30
 
 ## Why this matters
 

@@ -13,7 +13,7 @@ concepts:
   - AMSI, early launch and protected processes
   - What tampering looks like and how to alert on it
 minutes: 95
-status: reviewed
+status: published
 verified: 2026-12-05
 ---
 

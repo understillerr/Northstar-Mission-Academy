@@ -1,4 +1,4 @@
-# Python official tutorial — setup and verification
+# Python official tutorial: setup and verification
 
 **Where it runs:** in your browser and `python3` in your WSL2 Ubuntu terminal.
 

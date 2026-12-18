@@ -8,7 +8,7 @@ concepts:
   - Service protocols on the wire: DHCP, DNS and SMTP
   - Slow and failing connections
 minutes: 150
-status: reviewed
+status: published
 verified: 2026-12-02
 ---
 

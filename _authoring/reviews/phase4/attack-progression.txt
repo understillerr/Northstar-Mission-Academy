@@ -19,4 +19,5 @@ SOURCES:
 FOR OWNER: none (the lab-guest sysctl route and the jq, graphviz and nftables installs are learner setup; the WSL2 route ran, and all three packages are installed in Owner's WSL per dpkg-query)
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 OWNER: yes 2026-12-10

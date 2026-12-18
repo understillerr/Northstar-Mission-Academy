@@ -1,6 +1,6 @@
 # Lesson A.6: AI in security operations
 
-Elective A: AI security · about 95 minutes · status: published · facts checked 2026-11-14
+Elective A: AI security · about 95 minutes · status: reviewed · facts checked 2026-11-14
 
 ## Why this matters
 
@@ -26,7 +26,7 @@ You need Python 3 and sigma-cli with its SQLite backend. If you did Lesson 15.4,
 
 ```
 python3 -m venv ~/sigma-venv
-~/sigma-venv/bin/pip install sigma-cli
+~/sigma-venv/bin/pip install sigma-cli==4.0.1 pysigma==2.1.0
 ~/sigma-venv/bin/sigma plugin install sqlite
 ```
 

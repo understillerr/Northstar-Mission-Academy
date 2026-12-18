@@ -8,7 +8,7 @@ concepts:
   - From CSV, JSON and an API to a chart
   - Charts that tell the truth
 minutes: 140
-status: reviewed
+status: published
 verified: 2026-12-02
 ---
 

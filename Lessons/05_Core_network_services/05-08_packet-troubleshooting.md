@@ -1,6 +1,6 @@
 # Lesson 5.8: Reading protocols and troubleshooting with packets
 
-Module 5: Core network services · about 150 minutes · status: reviewed · facts checked 2026-12-02
+Module 5: Core network services · about 150 minutes · status: published · facts checked 2026-12-02
 
 ## Why this matters
 

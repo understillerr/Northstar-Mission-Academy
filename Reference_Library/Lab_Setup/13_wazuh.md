@@ -1,4 +1,4 @@
-# Wazuh self-hosted — setup and verification
+# Wazuh self-hosted: setup and verification
 
 **Where it runs:** lab VM/service environment; verify manually
 

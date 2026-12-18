@@ -1,6 +1,6 @@
 # Lesson C.13: Certificate templates and ESC1
 
-Elective C: Attack and defense pairs · about 90 minutes · status: reviewed · facts checked 2026-12-08
+Elective C: Attack and defense pairs · about 90 minutes · status: published · facts checked 2026-12-08
 
 ## Why this matters
 

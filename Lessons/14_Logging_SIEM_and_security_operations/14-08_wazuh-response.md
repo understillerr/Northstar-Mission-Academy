@@ -1,6 +1,6 @@
 # Lesson 14.8: Wazuh in depth: response and integrations
 
-Module 14: Logging, SIEM and security operations · about 200 minutes · status: reviewed · facts checked 2026-12-03
+Module 14: Logging, SIEM and security operations · about 200 minutes · status: published · facts checked 2026-12-03
 
 ## Why this matters
 

@@ -1,4 +1,4 @@
-# OWASP WebGoat — setup and verification
+# OWASP WebGoat: setup and verification
 
 **Where it runs:** a Podman container in your WSL2 Ubuntu 24.04 terminal, published only on 127.0.0.1:8080. Install Podman first (PC & lab setup page "Podman").
 

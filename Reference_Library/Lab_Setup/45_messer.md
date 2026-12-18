@@ -1,4 +1,4 @@
-# Professor Messer — setup and verification
+# Professor Messer: setup and verification
 
 **Where it runs:** in your browser.
 
@@ -12,7 +12,7 @@ Publisher pages and requirements can change. Review the current instructions bef
 
 ## What to pick when you sign up
 
-Choose the SY0-801 course, not SY0-701: the page says SY0-801 was released November 17, 2026 and SY0-701 retires June 11, 2026.
+Choose the SY0-801 course, not SY0-701: the page says SY0-801 was released November 17, 2026 and SY0-701 retires June 11, 2027 (rechecked December 18, 2026).
 
 ## Set it up
 

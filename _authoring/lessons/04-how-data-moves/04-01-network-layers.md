@@ -7,7 +7,7 @@ concepts:
   - Why networks use layers
   - Encapsulation and decapsulation
 minutes: 130
-status: reviewed
+status: published
 verified: 2026-12-17
 ---
 

@@ -1,4 +1,4 @@
-# kind / local Kubernetes — setup and verification
+# kind / local Kubernetes: setup and verification
 
 **Where it runs:** your WSL2 Ubuntu 24.04 terminal, as your ordinary user. kind builds a whole Kubernetes cluster inside one rootless Podman container, and its API server listens only on 127.0.0.1. Install Podman first (PC & lab setup page "Podman").
 

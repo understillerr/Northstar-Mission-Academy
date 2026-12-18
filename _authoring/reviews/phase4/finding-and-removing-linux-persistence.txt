@@ -16,5 +16,6 @@ FOR OWNER:
 - A real finding you may like: the course's own careful removal steps left an empty crontab file, and the baseline comparison caught it. The lesson teaches that as its main point.
 - The learner types the target's login name at a prompt (it is never printed), and the outputs show <hidden> in its place, 11 times.
 - Three statements rest on reasoning, not on a printed line: that a dangling runlevel link would run a new file placed at its path; that a file-times check would have shown rc.local as changed in Try it Part 3; and that someone could set a file's modified time back with touch (the manual page gives the option; the lesson does not demonstrate it).
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-06

@@ -1,6 +1,6 @@
 # Lesson 3.2: Users, groups and permissions
 
-Module 3: Linux fundamentals · about 130 minutes · status: reviewed · facts checked 2026-12-17
+Module 3: Linux fundamentals · about 130 minutes · status: published · facts checked 2026-12-17
 
 ## Why this matters
 

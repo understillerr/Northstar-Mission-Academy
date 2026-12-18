@@ -19,5 +19,6 @@ FOR OWNER:
 - Defender shape as carded: no attack tool. The exposure is measured (packets for one mistyped name; an unsigned session from a client that doesn't insist), closed by one GPO on a one-workstation test ring, widened to the server, and the gap found (a NetBIOS listener the policy left, hidden only by a disabled firewall rule).
 - Real findings you may like: (1) Server 2025 does not require SMB signing inbound by default; (2) the server's requirement took effect with no restart; (3) re-testing the same name right after the policy still sent 36 packets, new names sent 0; (4) nbtstat from outside said "Host not found" whether or not the listener was there; (5) in the stage run the first lookup seconds after gpupdate still sent one NetBIOS broadcast (no LLMNR, no mDNS), and every later lookup none; the lesson says so.
 - NSLAB-SRV01 has no Guest Additions, so its two blocks ran over WinRM from DC01; the lesson tells the learner to run them on the server.
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-07

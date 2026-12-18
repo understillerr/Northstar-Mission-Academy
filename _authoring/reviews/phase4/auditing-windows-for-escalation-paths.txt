@@ -17,5 +17,6 @@ FOR OWNER:
 - Defender shape as carded: an audit of six kinds of setting on Win11-Eval, the baseline's own findings reviewed, five weak settings planted for a disabled account, found, fixed and removed; nothing started or run.
 - Real findings you may like: (1) a clean Windows 11 already has 18 lines a strict audit flags, all Windows' own service identities and built-in groups; (2) icacls /remove on job.exe did nothing because the entry was inherited; (3) removing it at the folder uncovered Authenticated Users Modify, which every folder under C:\ inherits; (4) Get-Acl -LiteralPath finds no registry key in Windows PowerShell 5.1 (the audit uses -Path for keys).
 - The run used Win11-Eval (restored to p6s24-tools-ready, cables off, restored and left off after). Lesson 22.4 gets two sentences changed (they said the course runs no Windows privilege review).
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-07

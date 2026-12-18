@@ -1,6 +1,6 @@
 # Lesson 8.10: Charting security data with matplotlib
 
-Module 8: Scripting, automation and version control · about 140 minutes · status: reviewed · facts checked 2026-12-02
+Module 8: Scripting, automation and version control · about 140 minutes · status: published · facts checked 2026-12-02
 
 ## Why this matters
 

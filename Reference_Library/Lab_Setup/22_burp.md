@@ -1,4 +1,4 @@
-# Burp Suite Community — setup and verification
+# Burp Suite Community: setup and verification
 
 **Where it runs:** your Windows PC. Burp Suite is a desktop program with a graphical interface; the installer brings its own Java runtime.
 

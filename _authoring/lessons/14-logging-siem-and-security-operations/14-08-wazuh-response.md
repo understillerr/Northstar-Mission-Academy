@@ -8,7 +8,7 @@ concepts:
   - Integrations: sending alerts to other tools
   - Asking endpoints questions: commands and osquery
 minutes: 200
-status: reviewed
+status: published
 verified: 2026-12-03
 ---
 

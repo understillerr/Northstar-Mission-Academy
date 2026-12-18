@@ -19,5 +19,6 @@ SOURCES:
 FOR OWNER:
 - Shape as carded: WSL only, six tools, each followed by what it sets off; no command mode in pycat; the scanner rate-limited inside the lab.
 - Real findings you may like: (1) the proxied message was logged by the server as coming from 10.66.50.30; (2) TLS through the proxy: SECRET-7731 never readable, srv.lab readable 4 times (each ClientHello crossed the middle machine twice); (3) the TLS server answered the scanner's empty touch with a fatal decode_error alert (15 03 03 00 02 02 32) and the scanner's kernel reset it; (4) the small, slow second scan passed detect.py at 20 ports but the nftables knockers set caught it.
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-08

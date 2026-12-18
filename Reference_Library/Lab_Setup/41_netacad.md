@@ -1,4 +1,4 @@
-# Cisco Networking Academy — setup and verification
+# Cisco Networking Academy: setup and verification
 
 **Where it runs:** in your browser (netacad.com) and in Cisco Packet Tracer on your PC.
 

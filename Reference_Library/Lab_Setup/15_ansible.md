@@ -1,4 +1,4 @@
-# Ansible community — setup and verification
+# Ansible community: setup and verification
 
 **Where it runs:** WSL2 Ubuntu 24.04 (or your Ubuntu lab guest), installed into a virtual environment in your home folder
 

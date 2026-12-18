@@ -1,6 +1,6 @@
 # Lesson 19.2: Indicators and OSINT
 
-Module 19: Threat intelligence and hunting · about 160 minutes · status: reviewed · facts checked 2026-11-06
+Module 19: Threat intelligence and hunting · about 160 minutes · status: published · facts checked 2026-11-06
 
 ## Why this matters
 

@@ -7,7 +7,7 @@ concepts:
   - PAM, JIT and conditional access
   - Privileged Identity Management in Entra ID
 minutes: 135
-status: reviewed
+status: published
 verified: 2026-12-12
 ---
 

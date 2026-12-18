@@ -9,7 +9,7 @@ concepts:
   - Secret managers and vaults
   - Signed and encrypted email
 minutes: 125
-status: reviewed
+status: published
 verified: 2026-10-30
 ---
 

@@ -1,4 +1,4 @@
-# REMnux — setup and verification
+# REMnux: setup and verification
 
 **Where it runs:** your WSL2 Ubuntu 24.04 terminal, as your ordinary user. The course runs REMnux as a container in rootless Podman, started with no network and with the files to examine mounted read-only. Install Podman first (PC & lab setup page "Podman").
 

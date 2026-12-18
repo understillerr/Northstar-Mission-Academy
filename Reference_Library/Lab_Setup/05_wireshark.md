@@ -1,4 +1,4 @@
-# Wireshark — setup and verification
+# Wireshark: setup and verification
 
 **Where it runs:** Windows host (or the explicitly chosen lab guest)
 

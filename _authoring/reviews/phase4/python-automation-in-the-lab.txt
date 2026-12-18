@@ -20,5 +20,6 @@ SOURCES:
 FOR OWNER:
 - Shape as carded: WSL only; paramiko SSH and a forward, a crawler, a directory tester and a sign-in tester against a course-built app, a Volatility 3 plugin; each followed by what it sets off.
 - Real findings you may like: (1) both version strings, SSH-2.0-paramiko_5.1.0 included, cross the wire in the clear; (2) at VERBOSE sshd logged the refused forward but nothing for the one that worked, and the app saw the tunnel as 127.0.0.1; (3) the directory tester found /private/, the folder robots.txt asked crawlers to skip; (4) the lockout also refused the owner's right password; (5) a Volatility plugin that asks only for a memory layer runs on a non-OS file where regexscan refuses.
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-08

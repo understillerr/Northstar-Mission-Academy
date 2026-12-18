@@ -1,6 +1,6 @@
 # Lesson 17.8: Security in captures
 
-Module 17: Digital forensics · about 120 minutes · status: reviewed · facts checked 2026-12-02
+Module 17: Digital forensics · about 120 minutes · status: published · facts checked 2026-12-02
 
 ## Why this matters
 

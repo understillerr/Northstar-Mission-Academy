@@ -17,5 +17,6 @@ FOR OWNER:
 - Defender shape as carded: a short audit script (setuid and setgid with their package, capabilities with their package, sudo rules, system cron jobs, units, each with a write-chain check), a baseline, five weak settings planted by hand for a locked account, found, fixed, proved by the same finder, removed, and the last audit byte-identical to the baseline. Nothing is exploited; the risk of each setting is in words.
 - Real findings you may like: (1) the obvious fix (owners and modes of the files, the bit, the capability) left three FINDING lines, all naming the folder the lab account owned; (2) after the folder fix the sudo rule, cron job and unit stay, as OK: the rule was never the problem; (3) snap-confine carries ten capabilities, cap_setuid and cap_dac_read_search among them, and is OK because a package installed it.
 - The blocks ran as root in this chat (learner's sudo needs a password). Lesson 22.4 gets one sentence changed (it said the course never inventories setuid files or changes sudo policy).
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-06

@@ -8,7 +8,7 @@ concepts:
   - Packages, virtual environments and pytest
   - Building a file integrity checker
 minutes: 170
-status: reviewed
+status: published
 verified: 2026-12-02
 ---
 

@@ -1,4 +1,4 @@
-# OPNsense — setup and verification
+# OPNsense: setup and verification
 
 **Where it runs:** two VirtualBox VMs on your PC: OPNsense, the firewall, and srv01, a small Alpine Linux server. The lab adds your Kali VM as the client.
 

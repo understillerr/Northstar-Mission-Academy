@@ -8,7 +8,7 @@ concepts:
   - C2 at the design level, and how defenders find it
   - Culmination, reporting and metrics
 minutes: 100
-status: reviewed
+status: published
 verified: 2026-12-08
 ---
 

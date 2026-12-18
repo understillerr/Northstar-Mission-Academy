@@ -14,7 +14,7 @@ concepts:
   - AI assistants in the SOC
   - Dual-use safeguards and verified access
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-11-14
 ---
 
@@ -44,7 +44,7 @@ You need Python 3 and sigma-cli with its SQLite backend. If you did Lesson 15.4,
 
 ```
 python3 -m venv ~/sigma-venv
-~/sigma-venv/bin/pip install sigma-cli
+~/sigma-venv/bin/pip install sigma-cli==4.0.1 pysigma==2.1.0
 ~/sigma-venv/bin/sigma plugin install sqlite
 ```
 

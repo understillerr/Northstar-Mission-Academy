@@ -8,7 +8,7 @@ concepts:
   - XML external entities and XInclude
   - Deserialization formats and signatures
 minutes: 150
-status: reviewed
+status: published
 verified: 2026-12-03
 ---
 

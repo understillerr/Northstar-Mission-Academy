@@ -1,6 +1,6 @@
 # Lesson 27.4: Security frameworks
 
-Module 27: Governance, risk and compliance · about 135 minutes · status: reviewed · facts checked 2026-12-17
+Module 27: Governance, risk and compliance · about 135 minutes · status: published · facts checked 2026-12-17
 
 ## Why this matters
 

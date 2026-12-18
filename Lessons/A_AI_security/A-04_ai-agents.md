@@ -1,6 +1,6 @@
 # Lesson A.4: Constraining tools and agents
 
-Elective A: AI security · about 125 minutes · status: reviewed · facts checked 2026-12-17
+Elective A: AI security · about 125 minutes · status: published · facts checked 2026-12-17
 
 ## Why this matters
 

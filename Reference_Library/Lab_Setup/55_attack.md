@@ -1,4 +1,4 @@
-# MITRE ATT&CK — setup and verification
+# MITRE ATT&CK: setup and verification
 
 **Where it runs:** browser / official learning service
 

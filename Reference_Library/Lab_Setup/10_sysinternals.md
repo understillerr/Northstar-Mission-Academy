@@ -1,4 +1,4 @@
-# Sysinternals / Sysmon — setup and verification
+# Sysinternals / Sysmon: setup and verification
 
 **Where it runs:** Windows host (or the explicitly chosen lab guest)
 

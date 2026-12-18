@@ -1,4 +1,4 @@
-# PowerShell — setup and verification
+# PowerShell: setup and verification
 
 **Where it runs:** Windows host (or the explicitly chosen lab guest)
 

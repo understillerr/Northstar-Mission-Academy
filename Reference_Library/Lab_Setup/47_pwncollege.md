@@ -1,4 +1,4 @@
-# pwn.college — setup and verification
+# pwn.college: setup and verification
 
 **Where it runs:** in your browser: each challenge opens a Linux workspace on pwn.college. Nothing runs on your PC.
 

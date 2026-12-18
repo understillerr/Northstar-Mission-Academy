@@ -1,6 +1,6 @@
 # Lesson C.15: Delegation settings and the tickets they leave
 
-Elective C: Attack and defense pairs · about 90 minutes · status: reviewed · facts checked 2026-12-10
+Elective C: Attack and defense pairs · about 90 minutes · status: published · facts checked 2026-12-10
 
 ## Why this matters
 

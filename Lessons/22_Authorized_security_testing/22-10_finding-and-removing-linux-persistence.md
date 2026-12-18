@@ -1,6 +1,6 @@
 # Lesson 22.10: Finding and removing Linux persistence
 
-Module 22: Authorized security testing · about 100 minutes · status: reviewed · facts checked 2026-12-06
+Module 22: Authorized security testing · about 100 minutes · status: published · facts checked 2026-12-06
 
 ## Why this matters
 

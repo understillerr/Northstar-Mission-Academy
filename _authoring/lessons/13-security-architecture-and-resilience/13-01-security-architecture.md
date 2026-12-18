@@ -7,7 +7,7 @@ concepts:
   - Business requirements
   - Architecture decisions and ownership
 minutes: 115
-status: reviewed
+status: published
 verified: 2026-11-05
 ---
 

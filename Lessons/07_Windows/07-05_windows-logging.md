@@ -1,6 +1,6 @@
 # Lesson 7.5: Windows logging and Sysmon
 
-Module 7: Windows · about 130 minutes · status: reviewed · facts checked 2026-10-30
+Module 7: Windows · about 130 minutes · status: published · facts checked 2026-10-30
 
 ## Why this matters
 

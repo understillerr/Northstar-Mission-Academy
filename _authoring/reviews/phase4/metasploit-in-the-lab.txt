@@ -18,5 +18,6 @@ SOURCES:
 - Metasploit Framework 6.4.135 on Kali 2026.1 and Suricata 7.0.3, TShark 4.2.2, tcpdump 4.99.4, jq 1.7 in WSL2 Ubuntu 24.04: runs saved in reviews\phase6-s31-backup\run and staged\run
 FOR OWNER:
 none
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-05

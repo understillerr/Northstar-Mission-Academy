@@ -8,7 +8,7 @@ concepts:
   - Threats, vulnerabilities and exploits
   - Risk and uncertainty
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-10-29
 ---
 

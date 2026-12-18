@@ -1,6 +1,6 @@
 # Lesson 4.1: Layers and encapsulation
 
-Module 4: How data moves · about 130 minutes · status: reviewed · facts checked 2026-12-17
+Module 4: How data moves · about 130 minutes · status: published · facts checked 2026-12-17
 
 ## Why this matters
 

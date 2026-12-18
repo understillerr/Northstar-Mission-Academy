@@ -42,5 +42,6 @@ SOURCES:
 - every output in the lesson: the run of December 2, 2026 about 00:39 to 00:41 Phoenix in WSL2 (HOME=/home/learner/p6s2home); second full run by runblocks.py about 00:54 (HOME=/home/learner/p6s2run)
 FOR OWNER:
 - none required. Optional: open depth.pcap in the Windows Wireshark app and try the menu items the lesson names (View time formats, Ctrl+T, Statistics windows, Analyze, Decode As, Edit, Configuration Profiles); the course didn't run the Windows app, and those menu names come from the User's Guide
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-02

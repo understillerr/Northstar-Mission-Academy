@@ -29,4 +29,5 @@ FOR OWNER:
 - Optional, Administrator window, read-only: Lesson 9.7 "Worked example: reading BitLocker status": Get-BitLockerVolume -MountPoint C: | Select-Object MountPoint, VolumeStatus, ProtectionStatus, EncryptionMethod. Expect four fields (MountPoint C:, a VolumeStatus, a ProtectionStatus, an EncryptionMethod such as XtsAes128); your values may differ from the lesson's lab PC, and the lesson's Try it Part 6 says how to read them. A normal window prints Access denied, which is what the lesson warns.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 OWNER: yes 2026-12-10

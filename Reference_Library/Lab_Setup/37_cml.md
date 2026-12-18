@@ -1,4 +1,4 @@
-# Cisco Modeling Labs (CML) sandbox — setup and verification
+# Cisco Modeling Labs (CML) sandbox: setup and verification
 
 **Where it runs:** Cisco's DevNet Sandbox, online; you reach it over a VPN from WSL2 Ubuntu
 

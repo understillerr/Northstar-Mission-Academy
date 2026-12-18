@@ -12,7 +12,7 @@ concepts:
   - Unique local administrator passwords with Windows LAPS
   - Keeping Tier 0 credentials off workstations, tested logon type by logon type
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-12-07
 ---
 

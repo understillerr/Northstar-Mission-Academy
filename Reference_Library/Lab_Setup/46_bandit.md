@@ -1,4 +1,4 @@
-# OverTheWire Bandit — setup and verification
+# OverTheWire Bandit: setup and verification
 
 **Where it runs:** on OverTheWire's server, reached with `ssh` from your WSL2 Ubuntu terminal.
 

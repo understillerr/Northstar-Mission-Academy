@@ -8,7 +8,7 @@ concepts:
   - A changed MAC and a conflict
   - A static entry and the proof
 minutes: 75
-status: reviewed
+status: published
 verified: 2026-12-07
 ---
 

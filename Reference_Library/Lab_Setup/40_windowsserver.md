@@ -1,4 +1,4 @@
-# Windows Server evaluation — setup and verification
+# Windows Server evaluation: setup and verification
 
 **Where it runs:** lab VM/service environment; verify manually
 

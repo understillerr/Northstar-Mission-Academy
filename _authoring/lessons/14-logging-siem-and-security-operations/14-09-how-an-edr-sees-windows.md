@@ -12,7 +12,7 @@ concepts:
   - Kernel callbacks
   - Minifilters, named pipes and network filters
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-12-05
 ---
 

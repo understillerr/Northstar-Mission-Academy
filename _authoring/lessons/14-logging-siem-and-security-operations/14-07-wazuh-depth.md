@@ -8,7 +8,7 @@ concepts:
   - Watching hosts: files, configuration and vulnerabilities
   - Network, web and Windows sources
 minutes: 200
-status: reviewed
+status: published
 verified: 2026-12-03
 ---
 

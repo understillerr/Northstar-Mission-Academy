@@ -13,7 +13,7 @@ concepts:
   - Which accounts can act as another user, and who can set that
   - What a delegating server holds, and the accounts it must never get
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-12-10
 ---
 

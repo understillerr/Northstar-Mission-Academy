@@ -1,4 +1,4 @@
-# CyLab Security Academy / picoCTF — setup and verification
+# CyLab Security Academy / picoCTF: setup and verification
 
 **Where it runs:** in your browser (learn.cylabacademy.org), with `exiftool` and `base64` in your WSL2 Ubuntu terminal.
 

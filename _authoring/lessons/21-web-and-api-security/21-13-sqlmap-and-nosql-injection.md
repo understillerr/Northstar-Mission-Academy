@@ -8,7 +8,7 @@ concepts:
   - Operator injection in a document database
   - Blind NoSQL extraction and what the firewall sees
 minutes: 150
-status: reviewed
+status: published
 verified: 2026-12-03
 ---
 

@@ -20,5 +20,6 @@ SOURCES:
 FOR OWNER:
 - Shape as carded: WSL only; a raw sniffer two ways, UDP discovery, Scapy crafting and sniffing, pcap reading, an ARP conflict detector that only reads; each followed by what it sets off.
 - Real findings you may like: (1) the raw socket shows in ss -w as 0.0.0.0:1, the protocol number; (2) the sweep's own kernel produced 37 host unreachables, and the server saw 113 ARP requests (37 x 3 + 2); (3) Scapy's SYN (sport 20, window 8192, no options) against the kernel's (window 64240, mss, sackOK, TS, wscale); (4) Scapy read its own marker as a DNS query because of the default source port 53.
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-08

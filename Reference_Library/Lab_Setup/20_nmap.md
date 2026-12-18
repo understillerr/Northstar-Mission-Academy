@@ -1,4 +1,4 @@
-# Nmap — setup and verification
+# Nmap: setup and verification
 
 **Where it runs:** Windows host (or the explicitly chosen lab guest)
 

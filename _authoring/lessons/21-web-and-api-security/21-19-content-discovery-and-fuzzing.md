@@ -9,7 +9,7 @@ concepts:
   - Login guessing, lockout and rate limits
   - Proxy extensions and what the firewall sees
 minutes: 130
-status: reviewed
+status: published
 verified: 2026-12-03
 ---
 

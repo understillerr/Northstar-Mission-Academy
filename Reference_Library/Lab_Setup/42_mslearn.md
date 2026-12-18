@@ -1,4 +1,4 @@
-# Microsoft Learn — setup and verification
+# Microsoft Learn: setup and verification
 
 **Where it runs:** in your browser: Microsoft Learn and the Azure Data Explorer web UI. Nothing is installed.
 

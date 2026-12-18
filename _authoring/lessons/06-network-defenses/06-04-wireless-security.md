@@ -9,7 +9,7 @@ concepts:
   - WPA2, WPA3 and common Wi-Fi attacks
   - Wi-Fi in a capture
 minutes: 110
-status: reviewed
+status: published
 verified: 2026-12-02
 ---
 

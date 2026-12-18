@@ -1,6 +1,6 @@
 # Lesson 14.9: How an EDR sees Windows
 
-Module 14: Logging, SIEM and security operations · about 90 minutes · status: reviewed · facts checked 2026-12-05
+Module 14: Logging, SIEM and security operations · about 90 minutes · status: published · facts checked 2026-12-05
 
 ## Why this matters
 

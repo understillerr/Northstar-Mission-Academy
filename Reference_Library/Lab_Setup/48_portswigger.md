@@ -1,4 +1,4 @@
-# PortSwigger Web Security Academy — setup and verification
+# PortSwigger Web Security Academy: setup and verification
 
 **Where it runs:** in your browser; each lab is an instance PortSwigger runs for you.
 

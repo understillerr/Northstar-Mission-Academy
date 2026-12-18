@@ -1,4 +1,4 @@
-# Velociraptor — setup and verification
+# Velociraptor: setup and verification
 
 **Where it runs:** your WSL2 Ubuntu 24.04 terminal, as your ordinary user: one server and three lab endpoints (ws09, ws14 and ws21), each in its own Podman container, all listening only on 127.0.0.1. Install Podman first (PC & lab setup page "Podman").
 

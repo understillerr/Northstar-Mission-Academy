@@ -8,7 +8,7 @@ concepts:
   - Command and code injection to code execution
   - SSRF filter bypasses
 minutes: 150
-status: reviewed
+status: published
 verified: 2026-12-03
 ---
 

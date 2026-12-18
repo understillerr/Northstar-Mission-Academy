@@ -8,7 +8,7 @@ concepts:
   - Sector-specific operations
   - Android app packages
 minutes: 110
-status: reviewed
+status: published
 verified: 2026-11-08
 ---
 

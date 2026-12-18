@@ -1,4 +1,4 @@
-# Cisco Packet Tracer — setup and verification
+# Cisco Packet Tracer: setup and verification
 
 **Where it runs:** Windows host
 

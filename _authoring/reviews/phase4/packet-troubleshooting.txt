@@ -34,5 +34,6 @@ SOURCES:
 - every lab behavior the page states (TTL 64 to 63, checksum change of 0x0100, router fragments 1276 + 172 bytes at offset 157, IPv6 Packet Too Big MTU 1280 then source fragments at offset 154, three Solicits about a second apart, AXFR REFUSED for ws and 10 records for rtr, the SMTP dialogue, the .eml export and the decoded attachment, shift 10 and 0, 32 zero windows and window updates of 2,456, scale factor -1 after editcap, the 40 ms wire, 0.30 s server and 0.25 s client gaps, RST for a closed port, SYNs about once a second then ICMP host unreachable, NXDOMAIN): the run of December 2, 2026 about 01:45 Phoenix by runblocks.py (HOME=/home/learner/p6s3run), and the first run about 01:37
 FOR OWNER:
 - none required. Optional: open svc.pcap and slow-ws.pcap in the Windows Wireshark app and look at Statistics, Conversations and the TCP Stream Graphs; the course didn't run the Windows app
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-02

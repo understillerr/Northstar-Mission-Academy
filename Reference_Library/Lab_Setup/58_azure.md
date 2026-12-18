@@ -1,4 +1,4 @@
-# Azure for Students — setup and verification
+# Azure for Students: setup and verification
 
 **Where it runs:** in your browser: the Azure portal and Azure Cloud Shell, a Linux shell Microsoft runs for you with the Azure CLI already signed in. Nothing is installed on your PC.
 

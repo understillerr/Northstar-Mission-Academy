@@ -460,9 +460,9 @@ log files delivered to the trail bucket: 0
 
 moto 5.2.5 accepts and reports the trail's configuration, and it performs the security group change. It does not record any events: `lookup_events` is not implemented, and no log files reach the bucket. That is why every record in this lesson is a sample written by hand in the documented format, not output from an emulator. The emulator is still useful for practicing the configuration calls a reviewer checks, such as whether a trail is multi-region and logging. Real CloudTrail records come only from a real account.
 
-### Real account extension (optional, AWS Free plan)
+### Where real CloudTrail records come from (reading only)
 
-AWS documents that CloudTrail event history is on by default, free, and holds 90 days of management events. In a Free plan account with the zero spend budget from Lesson 23.3 in place, sign in, open the CloudTrail console, choose Event history, and filter by event name, for example `CreateBucket` if you did the Lesson 23.4 extension, or look at your own `ConsoleLogin`. Open one event to see its JSON record and compare its fields with the list above. If the console lets you download results as JSON, try `ct_read.py` on the file and note any format differences. This course has not run these steps. AWS may ask for a payment method at sign-up, and when the course tried in December 2026 it did, so the course's real-account practice runs in Azure instead: Try it Part 8.
+You do not need an AWS account for this course, and nothing here asks you to open one. AWS documents that CloudTrail event history is on by default, free, and holds 90 days of management events. In the CloudTrail console, Event history lists those events and filters them by fields such as event name, so an analyst can look up every `CreateBucket` or `ConsoleLogin` in the last 90 days and open one to see its JSON record, with the same fields as the list above. Anything older than 90 days, or any data event, exists only if someone created a trail beforehand, which is why the reviewer's first question in this lesson is whether a multi-region trail is logging. The hands-on practice stays on the hand-written samples and `ct_read.py`; the course's free real-cloud practice runs in Azure: Try it Part 8.
 
 ### Check your understanding
 

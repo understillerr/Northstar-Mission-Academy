@@ -11,7 +11,7 @@ concepts:
   - Following a mailbox takeover through the sign-in, audit and mailbox logs
   - Detecting the takeover and closing every door it opened
 minutes: 85
-status: reviewed
+status: published
 verified: 2026-12-12
 ---
 

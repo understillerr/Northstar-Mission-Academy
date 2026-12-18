@@ -1,4 +1,4 @@
-# Visual Studio Code — setup and verification
+# Visual Studio Code: setup and verification
 
 **Where it runs:** the editor on your Windows host; with its WSL extension, the files, Python and tests it works on stay in WSL2 Ubuntu
 

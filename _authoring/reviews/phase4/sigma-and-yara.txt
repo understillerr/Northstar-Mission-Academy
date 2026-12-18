@@ -17,6 +17,9 @@ SOURCES:
 - https://pyyaml.org/wiki/PyYAMLDocumentation ; https://www.sqlite.org/lang_expr.html (WebFetch)
 - Course runs: wsl-out\out-15-04-sigma-and-yara.txt; wslinfo15.sh (dpkg: yara 4.5.0-1build2)
 FOR OWNER: none
+AUDIT-FIX FIXES 2026-12-18: Install line pins sigma-cli==4.0.1 pysigma==2.1.0 (the tested versions). Run December 18, 2026 in the cloud container (Python 3.13): pinned install + sigma plugin install splunk/sysmon/sqlite (backend 3.3.0, pipeline 3.1.0, sqlite 2.2.0), pip check clean; every bash block rerun: the Splunk search, the SQLite queries and every PASS/FAIL line and "N failed" summary match the lesson. sigma check could not load MITRE ATT&CK data there (proxy 403), unchanged text. Version note extended with this run.
+AUDIT-FIX SIGN-OFF 2026-12-18: Owner's yes for Modules 1, 3, 6, 15, 16, 23, 26 and A (decision card in the audit thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-20
+AUDIT-FIX 2026-12-18: changed after release 6 (see AUDIT-FIX FIXES line); status back to reviewed until a release ships it.
+OWNER: yes 2026-12-18

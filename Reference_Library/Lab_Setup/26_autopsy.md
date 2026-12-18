@@ -1,4 +1,4 @@
-# Autopsy — setup and verification
+# Autopsy: setup and verification
 
 **Where it runs:** your Windows PC. Autopsy is a Windows program with a graphical interface; it reads disk images you copy to a folder on the Windows drive.
 

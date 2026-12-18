@@ -1,6 +1,6 @@
 # Lesson 9.6: Managing keys and secrets
 
-Module 9: Cryptography and PKI · about 125 minutes · status: reviewed · facts checked 2026-10-30
+Module 9: Cryptography and PKI · about 125 minutes · status: published · facts checked 2026-10-30
 
 ## Why this matters
 

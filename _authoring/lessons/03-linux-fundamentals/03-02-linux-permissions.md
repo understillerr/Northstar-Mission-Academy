@@ -9,7 +9,7 @@ concepts:
   - Special permissions
   - Changing permissions safely
 minutes: 130
-status: reviewed
+status: published
 verified: 2026-12-17
 ---
 

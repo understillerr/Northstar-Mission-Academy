@@ -8,7 +8,7 @@ concepts:
   - The activity log and the evidence
   - The report and the cleanup record
 minutes: 100
-status: reviewed
+status: published
 verified: 2026-12-06
 ---
 

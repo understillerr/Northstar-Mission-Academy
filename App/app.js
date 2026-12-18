@@ -665,6 +665,21 @@
     else h = '<p class="fb self">Compare with: ' + esc(it.expected) + '</p>';
     return h + '<p class="explain">' + esc(it.explanation) + '</p>';
   }
+  // Audit fix (December 18, 2026): choice options are shown in a fixed shuffled order per question, so the right answer
+  // is not usually the first one. Seeded by the block id and question number (FNV-1a + a small LCG + Fisher-Yates):
+  // the same question always shows the same order, and each radio keeps its source index as its value, so grading,
+  // saved answers and the "Answer:" feedback are unchanged.
+  function optionOrder(key, n) {
+    let h = 2166136261;
+    for (let k = 0; k < key.length; k++) { h ^= key.charCodeAt(k); h = Math.imul(h, 16777619) >>> 0; }
+    const order = [];
+    for (let k = 0; k < n; k++) order.push(k);
+    for (let k = n - 1; k > 0; k--) {
+      h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+      const r = h % (k + 1), t = order[k]; order[k] = order[r]; order[r] = t;
+    }
+    return order;
+  }
   // Pure: one block as a form. Explanations and answers appear only after the block is submitted (st.done).
   function quizBlock(block, st, idx) {
     st = st || {};
@@ -676,7 +691,8 @@
       h += '<fieldset class="qitem"><legend>' + (i + 1) + '. ' + esc(it.prompt) + from + '</legend>';
       if (labels) h += '<p><span class="badge qkind ' + BOX_LABEL[it.type][0] + '">' + esc(BOX_LABEL[it.type][1]) + '</span></p>';
       if (it.type === 'choice') {
-        h += it.options.map(function (o, j) {
+        h += optionOrder(block.id + '|' + i, it.options.length).map(function (j) {
+          const o = it.options[j];
           return '<label class="opt"><input type="radio" name="' + esc(block.id + '|' + i) + '" value="' + j + '"' + attrs + (val === String(j) ? ' checked' : '') + (done ? ' disabled' : '') + '> ' + esc(o) + '</label>';
         }).join('');
       } else if (it.type === 'self') {
@@ -2750,7 +2766,7 @@
     MAX_TABLE_TEXT: MAX_TABLE_TEXT, MAX_TABLE_ROWS: MAX_TABLE_ROWS, MAX_TABLE_COLS: MAX_TABLE_COLS, WORK_PAGE: WORK_PAGE,
     moduleStats: moduleStats, nextLesson: nextLesson, splitSections: splitSections, dropBuildNav: dropBuildNav,
     highlightTerms: highlightTerms, termNeedles: termNeedles, searchCourse: searchCourse, deckFor: deckFor,
-    normalize: normalize, gradeItem: gradeItem, scoreBlock: scoreBlock, lessonBlocks: lessonBlocks, moduleBlock: moduleBlock, checkpointBlock: checkpointBlock, setCheckpointScore: setCheckpointScore, checkpointScore: checkpointScore, partLabel: partLabel, partKey: partKey,
+    normalize: normalize, optionOrder: optionOrder, gradeItem: gradeItem, scoreBlock: scoreBlock, lessonBlocks: lessonBlocks, moduleBlock: moduleBlock, checkpointBlock: checkpointBlock, setCheckpointScore: setCheckpointScore, checkpointScore: checkpointScore, partLabel: partLabel, partKey: partKey,
     submitBlock: submitBlock, setQuizScore: setQuizScore, setTestScore: setTestScore, quizBlock: quizBlock, sectionCards: sectionCards,
     cleanWriteup: cleanWriteup, mergeWriteup: mergeWriteup, cleanPortfolio: cleanPortfolio, setPortfolio: setPortfolio, writeupOf: writeupOf,
     setWriteupField: setWriteupField, resetWriteupField: resetWriteupField, setWriteupReady: setWriteupReady, missionTasks: missionTasks,

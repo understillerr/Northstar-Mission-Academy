@@ -17,5 +17,6 @@ FOR OWNER:
 - Defender shape as carded: four namespaces on a bridge, the table, the switch table, a capture and arpwatch; a new gateway card and a claim of the gateway's address made with ip commands; a static entry proved by the same claim. No spoofing tool, no interception.
 - Real findings you may like: (1) arpwatch gives the new card and the claim the same subject, changed ethernet address; (2) during the claim all three pings were answered and the real gateway saw none; (3) with the static entry held, arpwatch still reported two flip flops; (4) a card taken down and up behind the Linux bridge announced nothing the client saw, so the lesson sets a card's MAC to the one it has, which did announce.
 - arpwatch is installed in WSL2 and kept, its own service disabled (your card). lab_tools.json gains it.
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-07

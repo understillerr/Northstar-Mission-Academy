@@ -20,5 +20,6 @@ SOURCES:
 - man pages and files on WSL2 Ubuntu 24.04 (listed in CHECK 1), saved under /home/learner/p6s9/man
 FOR OWNER:
 none
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-02

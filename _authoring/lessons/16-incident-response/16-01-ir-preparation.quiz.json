@@ -100,7 +100,7 @@
           "Protect, Respond and Recover"
         ],
         "answer": 2,
-        "explanation": "Govern, Identify and Protect are preparation."
+        "explanation": "Detect, Respond and Recover are incident response itself; Govern, Identify and Protect are the preparation around it."
       },
       {
         "type": "choice",

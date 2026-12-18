@@ -1,4 +1,4 @@
-# TryHackMe free rooms — setup and verification
+# TryHackMe free rooms: setup and verification
 
 **Where it runs:** in your browser: the room's Ubuntu machine runs on TryHackMe.
 

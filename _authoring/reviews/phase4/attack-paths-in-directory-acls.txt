@@ -18,5 +18,6 @@ FOR OWNER:
 - Defender shape as carded: no attack tool and no BloodHound collection. The sweep uses Get-Acl on AD:, dsacls and Get-ADObject on DC01, and ADSI as an ordinary user on the workstation; the plants were made and removed inside the snapshot.
 - Real findings you may like: (1) the first sweep (explicit entries only) missed plant C while the help desk could still write 363 attributes on DC01; (2) allowedAttributesEffective can't show Reset Password, so an ordinary user's write list looked clean on t0-admin while the help desk could reset its password; (3) a brand-new domain admin keeps Account Operators' GenericAll from the schema default until SDProp first runs (51 entries before, 23 after); (4) C.10's open question answered: the Account Operators entry is in defaultSecurityDescriptor for user, group and computer, and its SDDL rights are exactly MS-ADTS's GenericAll.
 - The lab passwords for t0-admin and hd-ana were made on your PC for the run, copied into DC01 for w1 and deleted there; the VMs were restored, so both accounts are gone.
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-07

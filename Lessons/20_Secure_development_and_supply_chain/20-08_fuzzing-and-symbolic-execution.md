@@ -1,6 +1,6 @@
 # Lesson 20.8: Fuzzing and symbolic execution
 
-Module 20: Secure development and supply chain · about 110 minutes · status: reviewed · facts checked 2026-12-08
+Module 20: Secure development and supply chain · about 110 minutes · status: published · facts checked 2026-12-08
 
 ## Why this matters
 

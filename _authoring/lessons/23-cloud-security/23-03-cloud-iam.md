@@ -7,7 +7,7 @@ uses:
 concepts:
   - Reading and evaluating AWS IAM and Azure RBAC policies offline, without a cloud account
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -369,17 +369,13 @@ s3:GetObject     moto: ALLOWED       offline evaluator: ALLOW (jdoe-portal/Porta
 s3:DeleteObject  moto: AccessDenied  offline evaluator: DENY (implicit: no statement allows it)
 ```
 
-The two agree on both requests. That raises confidence in the evaluator for this simple case, and it is the most it can do. moto is a third implementation of AWS's rules, not AWS. It does not implement the IAM policy simulator API, and its enforcement covers less than the real service. Agreement between two models is evidence, not proof. Anything you would bet production on needs the real service's own tools, as in the extension below.
+The two agree on both requests. That raises confidence in the evaluator for this simple case, and it is the most it can do. moto is a third implementation of AWS's rules, not AWS. It does not implement the IAM policy simulator API, and its enforcement covers less than the real service. Agreement between two models is evidence, not proof. Anything you would bet production on needs the real service's own tools, described below.
 
-### Real account extension (optional, AWS Free plan)
+### How AWS checks a policy with its own engine (reading only)
 
-If you have or create an AWS account on the Free plan, you can check a policy with AWS's own engine without creating anything. AWS's FAQ says Free plan accounts use credits rather than charges; the plan ends after six months or when the credits run out, the account is then suspended, and it is erased after 90 days unless upgraded. Terms change, so read the current FAQ first. Then:
+You do not need an AWS account for this course, and nothing here asks you to open one. It still helps to know the tool a cloud team would use to confirm what `iam_eval.py` and moto told you. AWS's IAM policy simulator runs a policy through AWS's own evaluation engine without sending any real request. AWS announced in July 2026 that the simulator is now part of the IAM console, in its navigation pane, replacing the standalone simulator site. In Custom mode you paste a policy, such as `policies/jdoe-ops.json`, pick an action and a resource, such as `s3:DeleteObject` on `arn:aws:s3:::ns-portal-EXAMPLE/old.html`, and read whether it would be allowed or denied and which statement decided it.
 
-1. Sign in, open Billing and Cost Management, choose Budgets, Create budget, Use a template, Zero spend budget, and create it. AWS documents that this template notifies you when spending goes past Free Tier limits.
-2. Open the IAM console and choose Policy simulator in the navigation pane. AWS announced in July 2026 that the simulator is now part of the IAM console, replacing the standalone simulator site.
-3. Choose Custom mode, paste `policies/jdoe-ops.json`, and simulate `s3:DeleteObject` on `arn:aws:s3:::ns-portal-EXAMPLE/old.html` once with `aws:MultiFactorAuthPresent` set to `false` and once with no value. The course has not confirmed which context keys the console simulator lets you set in Custom mode; if it offers no field for this key, note that and compare only the result you can get.
-
-The simulator does not send real requests, and AWS warns that its results can differ from a live environment. Compare its answers with `iam_eval.py`. This course has not run these steps, so treat them as untested.
+Two limits matter when you read its answers. Because it sends no real request, AWS warns that its results can differ from a live environment. And it is a fourth opinion, not proof: when the simulator, moto and `iam_eval.py` disagree, the disagreement is the finding to write up. In your own work, the free practice for this skill is the one you just did: build a request by hand, predict the answer from the evaluation order, and check it with two independent tools.
 
 ### Check your understanding
 
@@ -597,7 +593,6 @@ Sources checked as of November 19, 2026. All policies, assignments, identities, 
 - Microsoft Learn, [Azure built-in roles for Privileged](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/privileged) and [General](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/general): Owner, Contributor and Reader definitions.
 - Microsoft Learn, [Understand Azure deny assignments](https://learn.microsoft.com/en-us/azure/role-based-access-control/deny-assignments): deny assignments block access and cannot be created directly.
 - moto, [IAM-like access control](https://docs.getmoto.org/en/latest/docs/iam.html): moto's optional IAM enforcement, switched on with INITIAL_NO_AUTH_ACTION_COUNT or the set_initial_no_auth_action_count decorator, and its limits.
-- AWS, [AWS Free Tier FAQs](https://aws.amazon.com/free/free-tier-faqs/) and AWS Billing, [Using a budget template](https://docs.aws.amazon.com/cost-management/latest/userguide/budget-templates.html): Free plan terms and the zero spend budget.
 - AWS IAM User Guide, [Cross-account policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html): a cross-account request is allowed only if both accounts' policies allow it.
 - AWS IAM User Guide, [IAM JSON policy elements: Action](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_action.html), [Resource](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_resource.html) and [Condition operators](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_condition_operators.html): wildcards, case-insensitive action names, wildcards within ARN segments, and StringEquals as case sensitive.
 - AWS What's New, [IAM Policy Simulator moves to the IAM console and adds additional capabilities](https://aws.amazon.com/about-aws/whats-new/2026/07/iam-policy-simulator-iam-console/) (July 30, 2026): the console simulator replaces the standalone site.

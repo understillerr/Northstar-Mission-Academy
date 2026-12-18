@@ -415,6 +415,27 @@ async function folderTests() {
     return it.type !== 'self';
   });
   ok('S4 every real answer grades correct with the app grader', badAns.length === 0);
+  // Audit fix (December 18, 2026): choice options show in a fixed shuffled order; each radio keeps its source index.
+  const OO = App.optionOrder, isPerm = (a, n) => a.length === n && new Set(a).size === n && a.every(x => x >= 0 && x < n);
+  let permOk = true, moved = 0;
+  for (let n = 1; n <= 8; n++) for (let k = 0; k < 50; k++) {
+    const a = OO('key' + k + '|' + n, n);
+    if (!isPerm(a, n) || OO('key' + k + '|' + n, n).join() !== a.join()) permOk = false;
+    if (n > 1 && a[0] !== 0) moved++;
+  }
+  ok('S4 option order: a stable permutation, and not the source order', permOk && moved > 200);
+  const chRadios = [...before.matchAll(/<input type="radio" name="[^"]*" value="(\d+)"[^>]*> ([^<]*)<\/label>/g)];
+  ok('S4 option order: each radio keeps its source index and its own text', chRadios.length === 3 &&
+    chRadios.every(m => chq.options[Number(m[1])] === m[2]) && new Set(chRadios.map(m => m[1])).size === 3);
+  let firstIsAns = 0, chTotal = 0;
+  for (const slug of Object.keys(qz)) for (const b of App.lessonBlocks(idx, slug)) b.items.forEach((it, i) => {
+    if (it.type !== 'choice') return;
+    chTotal++; if (OO(b.id + '|' + i, it.options.length)[0] === it.answer) firstIsAns++;
+  });
+  // (a release fixture holds a few lessons only, where a share means little: the share is checked on 500+ items)
+  ok('S4 option order: the answer is shown first for at most 35% of real choice items (was 39-40% in source order)',
+    chTotal < 500 || firstIsAns / chTotal <= 0.35);
+  out.counts.answerShownFirst = chTotal ? Math.round(1000 * firstIsAns / chTotal) / 10 : null;
   out.counts.quizItems = items.length;
   // the pilot lesson: checks in place, scores into progress
   const correctResp = b => { const r = {}; b.items.forEach((it, i) => { r[i] = it.type === 'choice' ? String(it.answer) : it.type === 'fill' ? it.accepted[0] : it.type === 'format' ? it.example : 'my notes'; }); return r; };

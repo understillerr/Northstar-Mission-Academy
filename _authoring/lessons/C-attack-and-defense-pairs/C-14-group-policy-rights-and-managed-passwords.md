@@ -13,7 +13,7 @@ concepts:
   - Who can change the policy Tier 0 runs, and who can link it
   - Who can read a managed password, and who can add themselves
 minutes: 85
-status: reviewed
+status: published
 verified: 2026-12-10
 ---
 

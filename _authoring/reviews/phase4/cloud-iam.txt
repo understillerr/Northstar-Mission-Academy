@@ -20,6 +20,9 @@ SOURCES:
 - https://pypi.org/pypi/moto/json, https://pypi.org/pypi/boto3/json, https://pypi.org/pypi/botocore/json (curl)
 FOR OWNER:
 none
+AUDIT-FIX FIXES 2026-12-18: Per Owner (December 18, 2026: keep the AWS knowledge, remove any requirement to use AWS): "Real account extension (optional, AWS Free plan)" replaced by "How AWS checks a policy with its own engine (reading only)": no account, sign-up or budget steps; keeps the simulator facts already sourced here (IAM console location, July 2026 move, Custom mode, no real requests, results can differ). Free Tier FAQ and budget-template source line removed (no longer used).
+AUDIT-FIX SIGN-OFF 2026-12-18: Owner's yes for Modules 1, 3, 6, 15, 16, 23, 26 and A (decision card in the audit thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-20
+AUDIT-FIX 2026-12-18: changed after release 6 (see AUDIT-FIX FIXES line); status back to reviewed until a release ships it.
+OWNER: yes 2026-12-18

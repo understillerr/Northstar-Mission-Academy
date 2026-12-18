@@ -1,4 +1,4 @@
-# Proxmox VE — setup and verification
+# Proxmox VE: setup and verification
 
 **Where it runs:** a VirtualBox VM on your PC. Proxmox VE is itself a hypervisor, installed from its own ISO; here it runs inside VirtualBox, and the course uses it only for Linux containers, which need no hardware virtualization inside the VM.
 

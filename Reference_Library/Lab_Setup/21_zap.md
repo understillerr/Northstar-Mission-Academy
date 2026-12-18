@@ -1,4 +1,4 @@
-# ZAP — setup and verification
+# ZAP: setup and verification
 
 **Where it runs:** your Windows PC. ZAP is a Java program with a graphical interface; on Windows it needs a separate Java runtime.
 

@@ -1,6 +1,6 @@
 # Lesson 21.14: Redirects, framing and CSRF bypasses
 
-Module 21: Web and API security · about 140 minutes · status: reviewed · facts checked 2026-12-03
+Module 21: Web and API security · about 140 minutes · status: published · facts checked 2026-12-03
 
 ## Why this matters
 

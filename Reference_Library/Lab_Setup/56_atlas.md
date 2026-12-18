@@ -1,4 +1,4 @@
-# MITRE ATLAS — setup and verification
+# MITRE ATLAS: setup and verification
 
 **Where it runs:** in your browser; nothing is installed.
 

@@ -1,4 +1,4 @@
-# CryptoHack — setup and verification
+# CryptoHack: setup and verification
 
 **Where it runs:** in your browser, with `python3` in WSL2 Ubuntu for the working.
 

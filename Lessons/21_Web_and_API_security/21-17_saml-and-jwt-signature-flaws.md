@@ -1,6 +1,6 @@
 # Lesson 21.17: SAML and JWT signature flaws
 
-Module 21: Web and API security · about 165 minutes · status: reviewed · facts checked 2026-12-03
+Module 21: Web and API security · about 165 minutes · status: published · facts checked 2026-12-03
 
 ## Why this matters
 

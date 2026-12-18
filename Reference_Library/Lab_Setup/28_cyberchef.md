@@ -1,4 +1,4 @@
-# CyberChef — setup and verification
+# CyberChef: setup and verification
 
 **Where it runs:** your Windows PC. You download CyberChef once, unzip it, and open it in Chrome or Edge from a small web server that WSL2 runs for your PC only. After the download it needs no internet.
 

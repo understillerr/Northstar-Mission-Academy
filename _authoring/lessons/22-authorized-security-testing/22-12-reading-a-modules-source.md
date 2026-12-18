@@ -8,7 +8,7 @@ concepts:
   - What the source says it will send
   - Testing the prediction against the evidence
 minutes: 95
-status: reviewed
+status: published
 verified: 2026-12-06
 ---
 

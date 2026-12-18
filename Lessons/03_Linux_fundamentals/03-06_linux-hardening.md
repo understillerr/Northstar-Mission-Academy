@@ -1,6 +1,6 @@
 # Lesson 3.6: Hardening Linux
 
-Module 3: Linux fundamentals · about 130 minutes · status: reviewed · facts checked 2026-10-29
+Module 3: Linux fundamentals · about 130 minutes · status: published · facts checked 2026-10-29
 
 ## Why this matters
 

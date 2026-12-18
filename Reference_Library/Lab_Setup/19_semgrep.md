@@ -1,4 +1,4 @@
-# Semgrep Community Edition — setup and verification
+# Semgrep Community Edition: setup and verification
 
 **Where it runs:** lab VM/service environment; verify manually
 

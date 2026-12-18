@@ -15,5 +15,6 @@ SOURCES:
 - pip freeze, manage.py shell --help, runserver --help, check, check --deploy, curl 8.5.0 (WSL)
 FOR OWNER:
 none
+RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 VERIFY LATER: none
 OWNER: yes 2026-12-02

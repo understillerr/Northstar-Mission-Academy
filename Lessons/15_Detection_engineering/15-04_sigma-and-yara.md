@@ -1,6 +1,6 @@
 # Lesson 15.4: Writing rules: Sigma and YARA
 
-Module 15: Detection engineering · about 105 minutes · status: published · facts checked 2026-11-05
+Module 15: Detection engineering · about 105 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -33,8 +33,8 @@ Ubuntu 24.04 refuses `pip install` into the system Python, so sigma-cli gets its
 ```bash
 # Make a Python virtual environment for sigma-cli in ~/sigma-venv
 python3 -m venv ~/sigma-venv
-# Install sigma-cli into it
-~/sigma-venv/bin/pip install sigma-cli
+# Install sigma-cli and pySigma into it, pinned (==) to the versions this lesson was tested with
+~/sigma-venv/bin/pip install sigma-cli==4.0.1 pysigma==2.1.0
 # Add the Splunk backend (converts rules to Splunk searches)
 ~/sigma-venv/bin/sigma plugin install splunk
 # Add the Sysmon pipeline (maps generic fields to Sysmon's)
@@ -43,7 +43,7 @@ python3 -m venv ~/sigma-venv
 ~/sigma-venv/bin/sigma plugin install sqlite
 ```
 
-This lesson's outputs came from yara 4.5.0 and sigma-cli 4.0.0 (pySigma 2.0.2, Splunk backend and Sysmon pipeline 3.0.0) on Ubuntu 24.04. On November 13, 2026, `pip` installed newer releases, sigma-cli 4.0.1 and pySigma 2.1.0 (with the same Splunk backend and Sysmon pipeline), and the converter printed the same search; a later release may word its messages differently. The SQLite backend that runs the rules for real later in this lesson was pySigma-backend-sqlite 2.1.1, installed with sigma-cli 4.0.1 and pySigma 2.1.0 on November 14, 2026.
+This lesson's outputs came from yara 4.5.0 and sigma-cli 4.0.0 (pySigma 2.0.2, Splunk backend and Sysmon pipeline 3.0.0) on Ubuntu 24.04. On November 13, 2026, `pip` installed newer releases, sigma-cli 4.0.1 and pySigma 2.1.0 (with the same Splunk backend and Sysmon pipeline), and the converter printed the same search; a later release may word its messages differently. The SQLite backend that runs the rules for real later in this lesson was pySigma-backend-sqlite 2.1.1, installed with sigma-cli 4.0.1 and pySigma 2.1.0 on November 14, 2026. The install line pins sigma-cli 4.0.1 and pySigma 2.1.0, so a newer release can't change what you see. On December 18, 2026 that pinned install, with the Splunk backend 3.3.0, Sysmon pipeline 3.1.0 and SQLite backend 2.2.0 that `sigma plugin install` chose, printed the same search and the same test results as this lesson.
 
 ## What you'll be able to do
 

@@ -1,6 +1,6 @@
 # Lesson C.12: Replication rights and the krbtgt key
 
-Elective C: Attack and defense pairs · about 85 minutes · status: reviewed · facts checked 2026-12-07
+Elective C: Attack and defense pairs · about 85 minutes · status: published · facts checked 2026-12-07
 
 ## Why this matters
 

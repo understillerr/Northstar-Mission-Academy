@@ -1,6 +1,6 @@
 # Lesson 23.7: Cloud incident response and cleanup
 
-Module 23: Cloud security · about 110 minutes · status: published · facts checked 2026-11-07
+Module 23: Cloud security · about 110 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -549,9 +549,9 @@ user/ci-uploader       iam-user    global          KEEP (expected)
 
 The attacker's stopped instance and its detached volume are still there, still billed for storage and still a copy of whatever ran on them. An unassociated address from the portal project is idle. The `backup-svc` user still exists. The case snapshot is kept on purpose, with an owner and a deletion condition. A cleanup is finished when this list shows only expected resources and labeled evidence, not when someone says it is done.
 
-### Real account extension (optional, AWS Free plan)
+### How the two final checks look in a real AWS account (reading only)
 
-If you did the earlier extensions, use your Free plan account for two final checks. First, in IAM, create a test user with an access key and no permissions, then deactivate the key and check from a scratch machine that requests signed with it now fail. Because the user has no permissions, test with `aws sts get-caller-identity`, which AWS documents needs no permissions: it should return the user's ARN while the key is active and fail after you deactivate it; then delete the user. Second, open the Resource Groups Tag Editor, choose every region the selector offers and all resource types, and search; AWS documents that Tag Editor can search one or more regions and all resource types. Delete anything left from the 23.4 and 23.5 extensions, and check your Free plan credit balance in Billing. The course has not run these steps. Anything you leave running uses your Free plan credits, so delete what you create the same day.
+You do not need an AWS account for this course, and nothing here asks you to open one. In a real response, two checks close out the cleanup. First, prove a deactivated key is dead: AWS documents that `aws sts get-caller-identity` needs no permissions, so it returns the user's ARN while a key is active and fails once the key is deactivated, even for a user with no permissions at all. That makes it the safe test for a key you have just revoked. Second, sweep for leftovers: AWS documents that the Resource Groups Tag Editor can search one or more regions and all resource types at once, which is how a responder finds resources the attacker created in regions nobody uses. The cleanup list above is what that sweep should end with.
 
 ### Check your understanding
 

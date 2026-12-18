@@ -1,4 +1,4 @@
-# SEED Labs — setup and verification
+# SEED Labs: setup and verification
 
 **Where it runs:** in VirtualBox on your PC: the SEED VM, a pre-built 64-bit Ubuntu 20.04 image.
 
