@@ -8,7 +8,7 @@ concepts:
   - The CPU, registers and instruction sets
   - Memory, storage and caches
 minutes: 65
-status: published
+status: reviewed
 verified: 2026-10-29
 ---
 
@@ -176,6 +176,8 @@ Put it together and you get the **memory hierarchy**: a stack of storage layers 
 | Storage | SSD, HDD, USB | Slowest | Hundreds of gigabytes to terabytes | Yes |
 
 Data moves up the hierarchy when it's needed and down when it isn't. A secret, such as a password or an encryption key, may pass through all four layers while a program uses it.
+
+![The memory hierarchy from storage up through RAM and the caches to the registers, with a secret copied up each layer while a program uses it, and the cold boot attack reading what is left in RAM](assets/02-02-secret-path.svg)
 
 ### Why each layer matters for security
 

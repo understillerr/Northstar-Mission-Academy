@@ -257,6 +257,32 @@
    "answer": 0,
    "explanation": "Comparing two views of the same thing turns hiding from one of them into a visible difference.",
    "lesson": "linux-hardening"
+  },
+  {
+   "type": "choice",
+   "prompt": "A lab script starts a server with & and has no trap or kill. What happens when the script ends?",
+   "options": [
+    "The server stops with the script",
+    "The server keeps listening on its port",
+    "The shell asks whether to stop it",
+    "The server restarts on a new port"
+   ],
+   "answer": 1,
+   "explanation": "A background job runs until something stops it; check with ss -ltn and stop it with kill.",
+   "lesson": "reading-python-and-bash-scripts"
+  },
+  {
+   "type": "choice",
+   "prompt": "Which line in a Python script marks the code that runs only when the file is run directly, not imported?",
+   "options": [
+    "import sys",
+    "def main():",
+    "return 0",
+    "if __name__ == '__main__':"
+   ],
+   "answer": 3,
+   "explanation": "When imported, __name__ is the module's name, so the code under that line doesn't run.",
+   "lesson": "reading-python-and-bash-scripts"
   }
  ]
 }

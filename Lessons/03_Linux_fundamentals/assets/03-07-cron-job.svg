@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="420" viewBox="0 0 860 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Where a personal cron job comes from and what it leaves behind. crontab -e saves the user's crontab in /var/spool/cron/crontabs. The cron service runs each line with sh, not Bash, with HOME and LOGNAME from the account database and PATH from /etc/environment, so nothing from .profile or .bashrc. Output is mailed to the owner unless the line redirects it to a file. Each run leaves a CMD line in the journal, read with journalctl -t CRON.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="420" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">A cron job runs in a different environment from your terminal</text>
+<rect x="30" y="70" width="180" height="100" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="120" y="94" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">You</text>
+<text x="120" y="114" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">crontab -e</text>
+<text x="120" y="132" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">crontab -l lists it</text>
+<line x1="210" y1="120" x2="255" y2="120" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="257" y="70" width="200" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="357" y="94" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">The crontab file</text>
+<text x="357" y="114" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">/var/spool/cron/</text>
+<text x="357" y="132" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">crontabs/NAME</text>
+<text x="357" y="150" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">change it only with crontab</text>
+<line x1="457" y1="120" x2="502" y2="120" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="504" y="60" width="326" height="160" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="667" y="84" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">At the set time, cron runs the line</text>
+<text x="667" y="104" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">with sh, not Bash</text>
+<text x="667" y="122" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">HOME, LOGNAME from the account</text>
+<text x="667" y="140" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">PATH from /etc/environment</text>
+<text x="667" y="158" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">not your .profile or .bashrc:</text>
+<text x="667" y="176" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">use full paths</text>
+<line x1="600" y1="220" x2="520" y2="280" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="740" y1="220" x2="740" y2="280" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="300" y="282" width="300" height="100" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="450" y="306" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Output</text>
+<text x="450" y="326" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">mailed to the owner, or lost</text>
+<text x="450" y="344" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">if no mail system: redirect</text>
+<text x="450" y="362" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">&gt;&gt; job.log 2&gt;&amp;1</text>
+<rect x="620" y="282" width="210" height="100" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="725" y="306" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Traces</text>
+<text x="725" y="326" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">journalctl -t CRON</text>
+<text x="725" y="344" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a CMD line per run</text>
+<text x="725" y="362" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">with the account name</text>
+<rect x="30" y="210" width="240" height="172" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="150" y="234" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Why attackers like it</text>
+<text x="150" y="254" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">persistence: runs again</text>
+<text x="150" y="272" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">and again (ATT&amp;CK</text>
+<text x="150" y="290" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">T1053.003)</text>
+<text x="150" y="308" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">check every account:</text>
+<text x="150" y="326" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">sudo ls /var/spool/</text>
+<text x="150" y="344" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">cron/crontabs/</text>
+</svg>

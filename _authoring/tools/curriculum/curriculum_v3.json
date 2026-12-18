@@ -485,6 +485,23 @@
      ],
      "number": "3.8",
      "file_id": "03-08"
+    },
+    {
+     "slug": "reading-python-and-bash-scripts",
+     "title": "Reading Python and Bash scripts",
+     "cards": [],
+     "new": [
+      "Reading a Bash script",
+      "Reading a Python script",
+      "Run, change one value, predict, check"
+     ],
+     "uses": [
+      "linux-shell",
+      "linux-services",
+      "linux-ops"
+     ],
+     "number": "3.9",
+     "file_id": "03-09"
     }
    ]
   },

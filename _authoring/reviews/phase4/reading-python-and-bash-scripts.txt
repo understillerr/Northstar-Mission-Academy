@@ -1,0 +1,23 @@
+REVIEW RECORD reading-python-and-bash-scripts (Lesson 3.9, Reading Python and Bash scripts)
+DATE: 2026-12-18
+CHECK 1: PASS facts sourced in this chat: GNU Bash Reference Manual pages Shell Scripts, Special Parameters, Shell Parameter Expansion, Command Substitution, Lists of Commands and Redirections (read through Firecrawl, gnu.org is blocked for curl here); Bash 5.2.21 built-in help for set, trap, test, wait and kill; Python 3.12 __main__ page; python3 -m pydoc (Python 3.12.3) for http.server.BaseHTTPRequestHandler (do_SPAM, client_address), open (modes r, w, a), sys.argv and sys.exit; Python 3.12 Lexical analysis page, sections 2.1.3 Comments and 2.1.8 Indentation (re-read as page text December 18, 2026). f-string behavior is shown by the lesson's own runs, not claimed from a page.
+CHECK 2: PASS every bash block (14) run by runblocks.py from a fresh HOME as the unprivileged user learner in the cloud test container (Ubuntu 24.04.5, Python 3.12.3, Bash 5.2.21, iproute2 6.1.0; unshare -rnm for Try it Part 2), all exit 0; output pasted from the 03:50 UTC run; a second run differed only in PIDs, timestamps and stdout/stderr interleaving. Not run on Owner's WSL2.
+CHECK 3: PASS answers re-derived from the run: check questions 1 to 9; Try it 1 (scope.py from Lesson 4.2 verbatim: count 11, the 127.0.0.1 and 203.0.113.50 lines), 2 (Lesson 5.3 lab.sh verbatim: bash -n clean, namespace addresses after sleep 1), 3 (files.example.net added: 3 allowed, all 200), 4 (second gate on 8741: OSError Errno 98 Address already in use; gate.py frames at lines 52 and 48).
+CHECK 4: PASS comments above every command; no em or en dash; links only to earlier lessons (linux-shell, linux-services, linux-ops) and forward links at most one per concept (4.2 and 5.3 named in Try it as the scripts read); 3 key terms (docstring, f-strings, line that matters), none duplicating another lesson's (glossary check passes); picture 03-09-script-reading.svg with alt text.
+CHECK 5: PASS module check: Module 3 test gains 2 questions on this lesson (background server without a trap; if __name__ == '__main__'); Mission 3 unchanged; course map 263 lessons (curriculum_map.py, restructure.py --check passes).
+CHECK 6: PASS expert review Phase B (plan step 3): new lesson, reading only; Lesson 8.1 now says 3.9 covered reading and 8.1 starts writing; Before you start links added in 4.2, 4.5, 5.3, 5.6, 5.8, 6.2, 6.6 and 6.7.
+FIXES:
+- Try it Part 4 first used tail -n 4 (showed library frames); now greps the gate.py frames.
+- Try it Part 2 lists addresses after sleep 1 (ws0 showed DOWN before the link state settled).
+- Python section question 1 options rebalanced for the option-length rule.
+- Five key terms (shebang, positional parameters, shell function, function, entry point) and three more (shell script, trap, traceback) left out of Key terms: Lessons 8.1, 8.2, 8.3, 5.7 and 26.2 already define them; the text still teaches them in bold.
+SOURCES:
+- https://www.gnu.org/software/bash/manual/html_node/Shell-Scripts.html, Special-Parameters.html, Shell-Parameter-Expansion.html, Command-Substitution.html, Lists.html, Redirections.html (Firecrawl)
+- Bash 5.2.21 help set, help trap, help test, help wait, help kill (Ubuntu 24.04.5)
+- https://docs.python.org/3.12/library/__main__.html
+- python3 -m pydoc http.server.BaseHTTPRequestHandler, open, sys (Python 3.12.3)
+- https://docs.python.org/3.12/reference/lexical_analysis.html (Firecrawl, sections 2.1.3 and 2.1.8)
+FOR OWNER:
+none
+VERIFY LATER: none
+OWNER: yes 2026-12-18

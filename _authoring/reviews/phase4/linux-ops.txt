@@ -17,5 +17,7 @@ FOR OWNER:
 none
 AUDIT-FIX FIXES 2026-12-18: Quiz, "Archives, compression and installing from git" fill 4: explanation now gives the byte counts the lesson's Real output shows (xz 17,264, bzip2 76,224, gzip 153,810, zip 153,847); it had older numbers.
 AUDIT-FIX SIGN-OFF 2026-12-18: Owner's yes for Modules 1, 3, 6, 15, 16, 23, 26 and A (decision card in the audit thread); status reviewed until a release ships it.
+PHASE-B FIXES 2026-12-18: new diagram 03-07-cron-job.svg (crontab -e, spool, cron environment, output, traces, T1053.003) in Personal crontabs in practice.
+PHASE-B SIGN-OFF 2026-12-18: Owner's yes for Modules 2, 3, 4, 5, 6 and 8 (decision card in the Phase B thread); changed after release 6 (was reviewed), status reviewed until a release ships it.
 VERIFY LATER: none
 OWNER: yes 2026-12-18

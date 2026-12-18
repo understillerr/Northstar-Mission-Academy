@@ -1,6 +1,6 @@
 # Lesson 8.1: Programming fundamentals
 
-Module 8: Scripting, automation and version control · about 155 minutes · status: published · facts checked 2026-12-17
+Module 8: Scripting, automation and version control · about 155 minutes · status: reviewed · facts checked 2026-12-17
 
 ## Why this matters
 
@@ -12,8 +12,9 @@ MITRE's detection strategy for this technique looks for "repeated failed SSH log
 
 ## Before you start
 
-This lesson builds on no earlier lessons in Module 8, and it assumes you have never programmed.
+This lesson builds on no earlier lessons in Module 8, and it assumes you have never written a program.
 
+- If you did Module 3, [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) taught you to read scripts: find the entry point, the inputs, the outputs and the line that decides, then change one value and predict. You've been reading Python since Module 4. This lesson starts writing it, and explains properly the pieces that lesson only taught you to recognize: types, loops, functions, classes and files.
 - A terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest from [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7). Every block runs as an ordinary user; nothing needs root or an install. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026.
 - The skills from [The shell and the filesystem](../03_Linux_fundamentals/03-01_linux-shell.md) (Lesson 3.1): moving between folders, creating files and running commands.
 - Python 3, which Ubuntu already includes. Check with `python3 --version`.

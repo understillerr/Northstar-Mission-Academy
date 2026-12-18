@@ -1,6 +1,6 @@
 # Lesson 6.7: Anonymity networks for defenders
 
-Module 6: Network defenses · about 100 minutes · status: published · facts checked 2026-12-02
+Module 6: Network defenses · about 100 minutes · status: reviewed · facts checked 2026-12-02
 
 ## Why this matters
 
@@ -19,6 +19,7 @@ This lesson builds on:
 - Zeek's `conn.log` has one line per connection, from [Intrusion detection and prevention](06-06_ids-ips.md) (Lesson 6.6) (its Try it part 9 installs Zeek).
 - Picking fields out of a capture with `tshark -T fields`, from [Wireshark and tshark in depth](../04_How_data_moves/04-07_wireshark-depth.md) (Lesson 4.7).
 - Network namespaces as private virtual hosts, from [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1).
+- How to read a script you didn't write: start at its usage line and entry point, find its inputs, outputs and the one line that decides what it does, then change one value and predict the result, from [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9). Use it on `lookup.py`, `socks5.py` and the other scripts in this lesson before you run them.
 
 Use the WSL2 Ubuntu 24.04 terminal from Module 1, as your ordinary account. Install two packages once: `proxychains4`, which sends a program's connections through a proxy, and `tor`, the Tor client. Installing `tor` also starts it as a system service; this lesson runs its own copy as your account, so stop and disable the system one straight away:
 
@@ -55,6 +56,8 @@ The three positions have names:
 The client agrees a separate set of keys with each hop and wraps everything it sends in one layer of encryption per hop, which is where the name onion routing comes from; each relay removes one layer. Between relays, and between the client and its guard, the traffic travels over TLS connections in fixed-size units called cells: the Tor specification fixes a cell at 514 bytes on current links. A network observer next to the client therefore sees one TLS connection to one address, and nothing about the destination.
 
 Circuits aren't built for every connection. The Tor Project's documentation says Tor reuses a circuit for new connections for about ten minutes, and keeps a long-lived connection on its original circuit for as long as it lasts.
+
+![A Tor circuit from the client through the guard, middle and exit relays to the destination, with what each point knows: the guard sees the client but not the destination, the exit sees the destination but not the client](assets/06-07-tor-circuit.svg)
 
 ### The consensus and guards
 

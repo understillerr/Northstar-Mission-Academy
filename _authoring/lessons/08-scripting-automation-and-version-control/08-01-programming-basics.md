@@ -8,7 +8,7 @@ concepts:
   - Collections and algorithms
   - Modules, classes and files
 minutes: 155
-status: published
+status: reviewed
 verified: 2026-12-17
 ---
 
@@ -24,8 +24,9 @@ MITRE's detection strategy for this technique looks for "repeated failed SSH log
 
 ## Before you start
 
-This lesson builds on no earlier lessons in Module 8, and it assumes you have never programmed.
+This lesson builds on no earlier lessons in Module 8, and it assumes you have never written a program.
 
+- If you did Module 3, [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) taught you to read scripts: find the entry point, the inputs, the outputs and the line that decides, then change one value and predict. You've been reading Python since Module 4. This lesson starts writing it, and explains properly the pieces that lesson only taught you to recognize: types, loops, functions, classes and files.
 - A terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest from [Building a safe practice lab](lesson:practice-lab). Every block runs as an ordinary user; nothing needs root or an install. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026.
 - The skills from [The shell and the filesystem](lesson:linux-shell): moving between folders, creating files and running commands.
 - Python 3, which Ubuntu already includes. Check with `python3 --version`.

@@ -747,6 +747,10 @@
     "current": "Lessons/26_Malware_analysis/26-10_reading-compiled-code-in-ghidra.html",
     "previous": []
   },
+  "reading-python-and-bash-scripts": {
+    "current": "Lessons/03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.html",
+    "previous": []
+  },
   "recon": {
     "current": "Lessons/22_Authorized_security_testing/22-02_recon.html",
     "previous": []

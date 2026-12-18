@@ -35,5 +35,7 @@ SOURCES:
 FOR OWNER:
 - none required. Optional: open svc.pcap and slow-ws.pcap in the Windows Wireshark app and look at Statistics, Conversations and the TCP Stream Graphs; the course didn't run the Windows app
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
+PHASE-B FIXES 2026-12-18: Before you start links Lesson 3.9 for the lab scripts; new diagram 05-08-wire-client-server.svg after Worked example: wire, client or server.
+PHASE-B SIGN-OFF 2026-12-18: Owner's yes for Modules 2, 3, 4, 5, 6 and 8 (decision card in the Phase B thread); changed after release 6 (was published), status reviewed until a release ships it.
 VERIFY LATER: none
-OWNER: yes 2026-12-02
+OWNER: yes 2026-12-18

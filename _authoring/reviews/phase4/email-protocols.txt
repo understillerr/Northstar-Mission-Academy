@@ -21,7 +21,9 @@ SOURCES:
 - nc -C sends CRLF, -d, -N, -w: nc_openbsd(1) noble; tcpdump -A, -Z: tcpdump(8) noble
 - 25, 587, 465 submissions, 143, 993, 110, 995: IANA ports CSV
 FOR OWNER: none
+PHASE-B FIXES 2026-12-18: Before you start links Lesson 3.9 for dnsd.py, smtp_talk.py and the lab script.
+PHASE-B SIGN-OFF 2026-12-18: Owner's yes for Modules 2, 3, 4, 5, 6 and 8 (decision card in the Phase B thread); changed after release 6 (was published), status reviewed until a release ships it.
 VERIFY LATER: none
 HOW: as dns.txt, plus wslextra5.sh for the lab-shell parts.
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-18

@@ -12,6 +12,7 @@ Part: Foundations · Level: Beginner
 6. [Lesson 3.6: Hardening Linux](03-06_linux-hardening.md)
 7. [Lesson 3.7: Shell environment, scheduling and archives](03-07_linux-ops.md)
 8. [Lesson 3.8: Storage, kernel, network and services](03-08_linux-system.md)
+9. [Lesson 3.9: Reading Python and Bash scripts](03-09_reading-python-and-bash-scripts.md)
 
 ## Mission 3
 

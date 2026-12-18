@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="400" viewBox="0 0 860 400" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How a program looks up a name on Linux. The program asks the C library, which reads the hosts line in /etc/nsswitch.conf, usually files dns. It checks /etc/hosts first; if the name is there, that answer is used and DNS is never asked. Only if it isn't does it ask the DNS servers listed in /etc/resolv.conf, up to three, in order. getent hosts NAME looks names up the same way.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="400" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">/etc/hosts answers before DNS is ever asked</text>
+<rect x="30" y="70" width="190" height="90" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="125" y="94" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">A program</text>
+<text x="125" y="114" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">curl, ssh, getent hosts</text>
+<text x="125" y="132" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">asks for a name</text>
+<line x1="220" y1="115" x2="270" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="272" y="60" width="230" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="387" y="84" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Name Service Switch</text>
+<text x="387" y="104" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">/etc/nsswitch.conf</text>
+<text x="387" y="122" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">hosts: files dns</text>
+<text x="387" y="140" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">order: files, then dns</text>
+<line x1="502" y1="95" x2="590" y2="95" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="546" y="88" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">1. files</text>
+<rect x="592" y="55" width="238" height="90" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="711" y="79" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">/etc/hosts</text>
+<text x="711" y="99" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">static table, checked first</text>
+<text x="711" y="117" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">one line here overrides DNS</text>
+<line x1="387" y1="170" x2="387" y2="240" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="450" y="200" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">2. dns, only if</text>
+<text x="450" y="216" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">files had no answer</text>
+<rect x="272" y="242" width="230" height="100" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="387" y="266" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">DNS servers</text>
+<text x="387" y="286" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">/etc/resolv.conf</text>
+<text x="387" y="304" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">nameserver lines</text>
+<text x="387" y="322" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">up to three, in order</text>
+<rect x="592" y="200" width="238" height="142" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="711" y="224" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">What a defender checks</text>
+<text x="711" y="244" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">hash of /etc/hosts</text>
+<text x="711" y="262" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">who changed resolv.conf</text>
+<text x="711" y="280" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">getent hosts NAME shows</text>
+<text x="711" y="298" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">what programs really get</text>
+<text x="711" y="316" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">(Part 3 of Try it)</text>
+<text x="430" y="380" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">On WSL2 and systemd-resolved systems, /etc/resolv.conf is generated: change the tool that writes it.</text>
+</svg>

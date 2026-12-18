@@ -1,6 +1,6 @@
 # Lesson 4.2: IP addressing and subnets
 
-Module 4: How data moves · about 80 minutes · status: published · facts checked 2026-10-30
+Module 4: How data moves · about 80 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -17,6 +17,7 @@ This lesson uses one earlier lesson and assumes the idea of layers from this mod
 - A Linux terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest, as set up in [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7). None of this lesson's Linux blocks needs `sudo`, and nothing outside the lesson folder changes, so you don't need a snapshot. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](04-01_network-layers.md) (Lesson 4.1) explains; WSL2 doesn't need this.
 - Binary, hexadecimal and how 8 bits make a byte, from [How computers represent data](../02_How_computers_work/02-01_data-representation.md) (Lesson 2.1). IP addresses are just binary numbers written in a friendlier way, and subnet math is binary math.
 - The idea that the internet layer carries packets between hosts using IP addresses, from [Layers and encapsulation](04-01_network-layers.md) (Lesson 4.1).
+- How to read a script you didn't write: start at its usage line and entry point, find its inputs, outputs and the one line that decides what it does, then change one value and predict the result, from [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9). Use it on the short Python scripts and the lab script in this lesson before you run them.
 
 You'll run short Python scripts and the `ip` command. Every output is shown in full, so you can follow along even without a terminal.
 

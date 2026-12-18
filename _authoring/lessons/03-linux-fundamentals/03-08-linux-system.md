@@ -8,7 +8,7 @@ concepts:
   - Network settings from the shell
   - Serving a page with Apache and querying MariaDB
 minutes: 100
-status: published
+status: reviewed
 verified: 2026-12-02
 ---
 
@@ -372,6 +372,8 @@ lrwxrwxrwx 1 root root 20 Dec  2 17:03 /etc/resolv.conf -> /mnt/wsl/resolv.conf
 ```
 
 WSL2 writes both `/etc/hosts` and `/etc/resolv.conf` itself (the comments you removed say so, and `/etc/resolv.conf` is a link into `/mnt/wsl`). On Ubuntu Server and Desktop, `/etc/resolv.conf` is usually a link to a file that systemd-resolved manages. Either way, a change you make by hand may be overwritten. For a defender, `/etc/hosts` is the one to watch: one added line such as `203.0.113.66 portal.northstar.lab` silently sends that name to another machine, for every program, before DNS is asked.
+
+![Name lookup order on Linux: a program asks the Name Service Switch, whose hosts line says files then dns, so /etc/hosts answers first and the servers in /etc/resolv.conf are asked only when the name isn't there](assets/03-08-name-lookup-order.svg)
 
 ### Worked example: changing settings in a namespace
 

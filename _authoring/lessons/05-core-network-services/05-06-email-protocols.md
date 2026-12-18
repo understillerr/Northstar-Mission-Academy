@@ -7,7 +7,7 @@ concepts:
   - "Sending mail: SMTP"
   - "Reading mail: IMAP and POP3"
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -30,6 +30,7 @@ This lesson uses ideas from earlier lessons:
 - A capture file records every packet, and `tcpdump -r` reads it back, from [Capturing and reading packets](lesson:packet-capture).
 - Network namespaces let one machine act as several hosts, from [Layers and encapsulation](lesson:network-layers).
 - DNS answers questions such as "which server handles mail for this domain?" with MX records, from [DNS](lesson:dns). This lesson creates its own copy of that lesson's teaching DNS server, `dnsd.py`.
+- How to read a script you didn't write: start at its usage line and entry point, find its inputs, outputs and the one line that decides what it does, then change one value and predict the result, from [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts). Use it on `dnsd.py`, `smtp_talk.py` and the lab script in this lesson before you run them.
 - The lab's test mail server comes from the `python3-aiosmtpd` package, and WSL2 Ubuntu 24.04 doesn't include it. If `python3 -c 'import aiosmtpd'` prints an error, install it once with the command below (this one step needs `sudo`). It adds a Python library and its documentation files, starts nothing at boot, and this lesson runs the server only inside the lab.
 
 ```

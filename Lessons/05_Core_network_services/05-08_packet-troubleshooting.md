@@ -1,6 +1,6 @@
 # Lesson 5.8: Reading protocols and troubleshooting with packets
 
-Module 5: Core network services · about 150 minutes · status: published · facts checked 2026-12-02
+Module 5: Core network services · about 150 minutes · status: reviewed · facts checked 2026-12-02
 
 ## Why this matters
 
@@ -20,6 +20,7 @@ This lesson uses ideas from earlier lessons:
 - The DHCP lease exchange and BusyBox's `udhcpd` and `udhcpc`, and ICMP and ICMPv6 errors such as Packet Too Big, from [DHCP, ICMP and NTP](05-02_dhcp-icmp-ntp.md) (Lesson 5.2).
 - An SMTP conversation, the envelope and the header, and the `python3-aiosmtpd` test server, from [Email protocols](05-06_email-protocols.md) (Lesson 5.6).
 - MTU and fragmentation, from [Routing and translation](../04_How_data_moves/04-05_routing-and-nat.md) (Lesson 4.5).
+- How to read a script you didn't write: start at its usage line and entry point, find its inputs, outputs and the one line that decides what it does, then change one value and predict the result, from [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9). Use it on the lab's servers and clients (`zoned.py`, `appd.py`, `sink.py`, `client.py`, `mail.py`) and its step scripts before you run them.
 
 You need the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest (turn off its user namespace restriction for the session, as [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1) explains). Every tool here was installed by an earlier lesson: `tshark`, `tcpdump`, `busybox` and `python3-aiosmtpd`; `dig` and `nc` come with Ubuntu 24.04, and `curl` was used in Module 4. Nothing in this lesson needs `sudo`, and nothing outside the lesson folder changes. The outputs shown here were captured in WSL2 Ubuntu 24.04 on December 2, 2026, with tshark 4.2.2, BusyBox 1.36.1 and dig 9.18.39.
 
@@ -777,6 +778,8 @@ tshark -r slow-srv.pcap -Y 'http.response' -T fields -e tcp.stream -e tcp.analys
 ```
 
 The same initial round trip at both ends, about 40 ms, because the handshake involves both. The response times differ by that 40 ms, and only `/report` has server time to spare. A client-side capture alone would show `/report` at 0.34 seconds and leave you guessing; the server-side one proves where the 0.30 went.
+
+![Captures at the workstation and the server side by side: the handshake shows about 0.040 seconds of wire time, the server spends about 0.30 seconds on /report, and a 0.25 second pause before the request at both ends is client time](assets/05-08-wire-client-server.svg)
 
 ### Baselines: knowing what normal looks like
 

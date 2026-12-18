@@ -22,7 +22,9 @@ SOURCES:
 - TypeError, ValueError, KeyboardInterrupt-free outputs, __pycache__ creation, -I behaviour: the WSL2 runs above
 FOR OWNER: none
 TOOLS-SITES 2026-12-17: this lesson changed after its sign-off (optional online Try it part, FIXES above); Owner's yes for Modules 8, 9, 15, 20, 21 and 26 (2026-12-17); status reviewed until a release ships it.
+PHASE-B FIXES 2026-12-18: Before you start says Lesson 3.9 covered reading scripts and this lesson starts writing them.
+PHASE-B SIGN-OFF 2026-12-18: Owner's yes for Modules 2, 3, 4, 5, 6 and 8 (decision card in the Phase B thread); changed after release 6 (was published), status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
-OWNER: yes 2026-12-17
+OWNER: yes 2026-12-18

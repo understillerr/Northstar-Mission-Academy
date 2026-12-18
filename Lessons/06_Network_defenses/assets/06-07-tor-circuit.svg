@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="420" viewBox="0 0 860 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>A Tor circuit and who sees what. The client builds a circuit of three relays: guard, middle and exit, with one layer of encryption per hop. The guard sees the client's real address but not the destination. The middle relay sees only the guard and the exit. The exit opens the ordinary connection, so the destination sees the exit's address; the exit can read the traffic if it isn't encrypted end to end. A network observer next to the client sees one TLS connection to a guard and nothing about the destination.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="420" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">No single Tor relay knows both the client and the destination</text>
+<rect x="30" y="110" width="130" height="80" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="95" y="134" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Client</text>
+<text x="95" y="154" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Tor Browser</text>
+<rect x="205" y="110" width="130" height="80" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="270" y="134" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Guard relay</text>
+<text x="270" y="154" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">first hop</text>
+<rect x="380" y="110" width="130" height="80" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="445" y="134" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Middle relay</text>
+<text x="445" y="154" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">second hop</text>
+<rect x="555" y="110" width="130" height="80" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="620" y="134" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Exit relay</text>
+<text x="620" y="154" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">last hop</text>
+<rect x="730" y="110" width="110" height="80" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="785" y="134" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Destination</text>
+<text x="785" y="154" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">web server</text>
+<line x1="160" y1="150" x2="205" y2="150" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="335" y1="150" x2="380" y2="150" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="510" y1="150" x2="555" y2="150" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="685" y1="150" x2="730" y2="150" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="182" y="135" font-size="10" text-anchor="middle" font-weight="normal" fill="#667085">3 layers</text>
+<text x="357" y="135" font-size="10" text-anchor="middle" font-weight="normal" fill="#667085">2 layers</text>
+<text x="532" y="135" font-size="10" text-anchor="middle" font-weight="normal" fill="#667085">1 layer</text>
+<text x="707" y="135" font-size="10" text-anchor="middle" font-weight="normal" fill="#667085">plain</text>
+<rect x="205" y="230" width="130" height="100" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="270" y="254" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">knows the</text>
+<text x="270" y="272" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">client's address,</text>
+<text x="270" y="290" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">not the</text>
+<text x="270" y="308" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">destination</text>
+<rect x="380" y="230" width="130" height="100" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="445" y="254" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">knows only</text>
+<text x="445" y="272" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the guard</text>
+<text x="445" y="290" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">and the exit</text>
+<rect x="555" y="230" width="130" height="100" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="620" y="254" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">knows the</text>
+<text x="620" y="272" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">destination; reads</text>
+<text x="620" y="290" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">it if not HTTPS</text>
+<rect x="730" y="230" width="110" height="100" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="785" y="254" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">sees the</text>
+<text x="785" y="272" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">exit's</text>
+<text x="785" y="290" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">address</text>
+<rect x="30" y="230" width="150" height="100" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="105" y="254" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">an observer here</text>
+<text x="105" y="272" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">sees one TLS</text>
+<text x="105" y="290" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">connection to</text>
+<text x="105" y="308" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a guard</text>
+<text x="430" y="370" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">The exit list labels connections arriving from exits; the relay list labels clients inside</text>
+<text x="430" y="388" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">that connect to guards. Bridges are on neither list.</text>
+</svg>

@@ -1,6 +1,6 @@
 # Lesson 4.5: Routing and translation
 
-Module 4: How data moves · about 140 minutes · status: published · facts checked 2026-10-30
+Module 4: How data moves · about 140 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -20,6 +20,7 @@ This lesson uses ideas from earlier lessons:
 - A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. No Linux block needs `sudo`, and nothing outside the lesson folder changes, so you don't need a snapshot. Every output you need is printed here. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](04-01_network-layers.md) (Lesson 4.1) explains; WSL2 doesn't need this.
 - nftables (`nft`), for the NAT and black-hole steps, and `tracepath`, for the path MTU steps. The WSL2 Ubuntu 24.04 image ships neither, nor `tcpdump`, which the capture steps use, so install all three once with the command below; that install and the one in Try it Part 7 are the only uses of `sudo`, from [Users, groups and permissions](../03_Linux_fundamentals/03-02_linux-permissions.md) (Lesson 3.2). Neither starts anything at boot, and the labs load rules only inside private namespaces, never on the real host.
 - Two Try it parts use free network labs outside WSL. Part 6 uses GNS3 with its GNS3 VM in VirtualBox; the PC & lab setup page "GNS3" walks through the install. Part 7 uses Cisco's free DevNet sandbox for Cisco Modeling Labs (CML), which needs a free Cisco.com account and a reservation of up to 2 days; the setup page "Cisco Modeling Labs (CML) sandbox" explains it. If you can't run one of them yet, work from its outputs in Check your answers.
+- How to read a script you didn't write: start at its usage line and entry point, find its inputs, outputs and the one line that decides what it does, then change one value and predict the result, from [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9). Use it on the lab scripts and `server.py` in this lesson before you run them.
 
 ```
 sudo apt install nftables iputils-tracepath tcpdump

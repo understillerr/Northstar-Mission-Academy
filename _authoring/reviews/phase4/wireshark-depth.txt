@@ -43,5 +43,7 @@ SOURCES:
 FOR OWNER:
 - none required. Optional: open depth.pcap in the Windows Wireshark app and try the menu items the lesson names (View time formats, Ctrl+T, Statistics windows, Analyze, Decode As, Edit, Configuration Profiles); the course didn't run the Windows app, and those menu names come from the User's Guide
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
+PHASE-B FIXES 2026-12-18: new diagram 04-07-tls-keylog.svg (SSLKEYLOGFILE, depth.pcap, tshark -o tls.keylog_file) after Decrypting TLS with a key log file.
+PHASE-B SIGN-OFF 2026-12-18: Owner's yes for Modules 2, 3, 4, 5, 6 and 8 (decision card in the Phase B thread); changed after release 6 (was published), status reviewed until a release ships it.
 VERIFY LATER: none
-OWNER: yes 2026-12-02
+OWNER: yes 2026-12-18

@@ -7,7 +7,7 @@ concepts:
   - Forward proxies
   - Reverse proxies and load balancers
 minutes: 115
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -31,6 +31,7 @@ This lesson builds on Modules 4 and 5 and on the previous lesson:
 - A firewall rule on a router can drop traffic between two networks, from [Firewalls](lesson:firewalls).
 - Network namespaces let you build several practice hosts on one machine, from [Layers and encapsulation](lesson:network-layers).
 - A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The lab runs without `sudo` (the lab section shows how) and uses `ip`, `curl`, `openssl` and `python3`, which it already has, and `tcpdump`, which you installed in Lesson 4.5 ([Routing and translation](lesson:routing-and-nat)). The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026.
+- How to read a script you didn't write: start at its usage line and entry point, find its inputs, outputs and the one line that decides what it does, then change one value and predict the result, from [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts). Use it on `fwdproxy.py`, `lb.py`, `backend.py` and the lab scripts in this lesson before you run them.
 - The router's firewall rule needs nftables (the `nft` command), which the WSL2 Ubuntu 24.04 image doesn't include. You installed it in Lesson 4.5 ([Routing and translation](lesson:routing-and-nat)); if `nft --version` says the command isn't found, install it once with the command below (this one step needs `sudo`). It adds three packages, enables nothing at boot, and the labs load rules only inside private namespaces, never on the real host.
 
 ```

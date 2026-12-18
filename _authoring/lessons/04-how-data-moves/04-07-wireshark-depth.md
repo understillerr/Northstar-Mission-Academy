@@ -8,7 +8,7 @@ concepts:
   - Statistics and expert information
   - Decrypting, cutting and combining captures
 minutes: 130
-status: published
+status: reviewed
 verified: 2026-12-02
 ---
 
@@ -690,6 +690,8 @@ Northstar research portal: OK
 The request and the page, in plain text. In this follow output tshark printed the server as Node 0 and indented the client's chunk instead; check the addresses rather than assuming which node is which. The HTTP list now has a third request, frame 1024, which is the HTTPS one. In Wireshark, the same setting is under the TLS protocol preferences as the "(Pre)-Master-Secret log filename"; Analyze, Follow, TLS Stream then shows decrypted text.
 
 Handle a key log file like the private key it effectively is. Anyone with the capture and the key log can read every session in it. Only record keys for your own traffic on your own machines; a key log written on someone else's machine without their permission is the same interception problem as an unauthorized capture, from [Capturing and reading packets](lesson:packet-capture). Delete it when you're done.
+
+![curl writes TLS session secrets to keys.log while tcpdump records an encrypted capture that shows only the server name; tshark given the capture and keys.log shows the GET request and the 200 reply](assets/04-07-tls-keylog.svg)
 
 ### capinfos: know your file before you share it
 

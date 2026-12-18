@@ -6,8 +6,8 @@ You can copy or move the launcher to your Desktop. Keep the rest of the course f
 The executable opens the academy in an application window of your default browser when that is Edge or Chrome, and in Edge (or Chrome) otherwise. No installation, administrator rights or background service is required. Start_Here.html is the browser fallback. Extract the ZIP before running the launcher.
 
 HOW THE COURSE IS ORGANIZED
-Part, then Module, then Lesson. Start here (Module 0: IT support fundamentals), Modules 1 to 28 and Electives A, B and C: 32 modules and 262 lessons. Every module ends with its Mission: hands-on work you hand in to your portfolio.
-The whole course is long: about 473 hours of lessons before Missions and capstones. A role track is the shorter route: it keeps the 70 to 76 lessons one entry-level job leans on (Pick a track on the Roadmap, or Role tracks in the menu).
+Part, then Module, then Lesson. Start here (Module 0: IT support fundamentals), Modules 1 to 28 and Electives A, B and C: 32 modules and 263 lessons. Every module ends with its Mission: hands-on work you hand in to your portfolio.
+The whole course is long: about 475 hours of lessons before Missions and capstones. A role track is the shorter route: it keeps the 70 to 76 lessons one entry-level job leans on (Pick a track on the Roadmap, or Role tracks in the menu).
 Start here is the first module. The app shows it as Start here, but its files still use the number 0: Lessons 0.1 to 0.6, Mission 0, and the folders Lessons\00_IT_support_fundamentals and My_Work\00_IT_support_fundamentals.
 Numbering: Module 18 holds Lessons 18.1, 18.2 and so on, and ends with the Module 18 Mission.
 

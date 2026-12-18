@@ -1,6 +1,6 @@
 # Lesson 6.6: Intrusion detection and prevention
 
-Module 6: Network defenses · about 160 minutes · status: published · facts checked 2026-11-15
+Module 6: Network defenses · about 160 minutes · status: reviewed · facts checked 2026-11-15
 
 ## Why this matters
 
@@ -20,6 +20,7 @@ This lesson builds on earlier ones:
 - A firewall allows or blocks traffic by address, port and connection state, from [Firewalls](06-01_firewalls.md) (Lesson 6.1).
 - The lab uses network namespaces as virtual hosts, from [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1).
 - A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The lab uses `ip`, `curl` and `python3`, which it already has, and `tcpdump`, which you installed in Lesson 4.5 ([Routing and translation](../04_How_data_moves/04-05_routing-and-nat.md) (Lesson 4.5)). No Linux block before Try it part 8 needs `sudo`, and until then nothing outside the lesson folder changes, so you don't need a snapshot. Suricata itself isn't used in the worked example. Try it parts 8 and 9 install Suricata, the free ET Open rules and Zeek with `sudo`, and read the capture you recorded in part 9 of [Capturing and reading packets](../04_How_data_moves/04-06_packet-capture.md) (Lesson 4.6). The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026.
+- How to read a script you didn't write: start at its usage line and entry point, find its inputs, outputs and the one line that decides what it does, then change one value and predict the result, from [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9). Use it on `portal.py`, `minimatch.py` and the lab scripts in this lesson before you run them.
 
 ## What you'll be able to do
 

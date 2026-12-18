@@ -1,0 +1,177 @@
+{
+ "lesson": "reading-python-and-bash-scripts",
+ "sections": {
+  "Reading a Bash script": [
+   {
+    "type": "choice",
+    "prompt": "A script has PORT=${1:-8731}. What is PORT after running bash lab.sh 8732?",
+    "options": [
+     "8731, the default always wins",
+     "8732, because $1 is set",
+     "Empty, because PORT is unset",
+     "8731 followed by 8732"
+    ],
+    "answer": 1,
+    "explanation": "The default after :- is used only when $1 is unset or empty."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does trap 'kill \"$pid\"' EXIT do in lab.sh?",
+    "options": [
+     "Kills the server as soon as it starts",
+     "Stops the script if the server fails",
+     "Stops the background server when the script exits",
+     "Prints the server's process ID on exit"
+    ],
+    "answer": 2,
+    "explanation": "A command set for EXIT runs when the shell exits, however it exits, so the server never outlives the script."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which Bash option runs a script and prints each command after the variables are filled in? (just the option, like -n)",
+    "accepted": [
+     "-x",
+     "bash -x"
+    ],
+    "explanation": "bash -x traces a script; bash -n only checks its syntax."
+   }
+  ],
+  "Reading a Python script": [
+   {
+    "type": "choice",
+    "prompt": "Where should you start reading a Python script you didn't write?",
+    "options": [
+     "Its docstring, then its entry point",
+     "The first def line, then line by line",
+     "The last import line in the file",
+     "Whichever function is the longest"
+    ],
+    "answer": 0,
+    "explanation": "The docstring gives the inputs, and the entry point shows what runs first; then follow the calls."
+   },
+   {
+    "type": "choice",
+    "prompt": "In a class based on http.server.BaseHTTPRequestHandler, which method answers a GET request?",
+    "options": [
+     "handle_get",
+     "get_request",
+     "on_GET",
+     "do_GET"
+    ],
+    "answer": 3,
+    "explanation": "Python's documentation says a request SPAM is handled by a method named do_SPAM()."
+   },
+   {
+    "type": "fill",
+    "prompt": "In gate.py, which function holds the line that decides whether a name is allowed?",
+    "accepted": [
+     "is_allowed",
+     "is_allowed()"
+    ],
+    "explanation": "Its one line, return name.lower() in allowed, is the line that matters."
+   }
+  ],
+  "Run, change one value, predict, check": [
+   {
+    "type": "choice",
+    "prompt": "Why change only one value before rerunning a script?",
+    "options": [
+     "Scripts refuse more than one change",
+     "So the effect can only come from that change",
+     "Because diff can show only one line",
+     "It makes the script run faster"
+    ],
+    "answer": 1,
+    "explanation": "With one change, any difference in the output can only have come from that line."
+   },
+   {
+    "type": "choice",
+    "prompt": "A traceback ends with IndexError: list index out of range on a sys.argv[1] line. What went wrong?",
+    "options": [
+     "The script ran out of memory",
+     "Python is the wrong version",
+     "The script was run without its first argument",
+     "The list in the allowlist file is empty"
+    ],
+    "answer": 2,
+    "explanation": "sys.argv[1] is the first argument; with none given, the list has nothing at that position."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which line of a traceback names the error's type and message: the first or the last?",
+    "accepted": [
+     "the last",
+     "last"
+    ],
+    "explanation": "Tracebacks list calls oldest first and end with the error; read from the bottom."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Predict a script from Lesson 4.2": [
+   {
+    "type": "format",
+    "prompt": "How many addresses did the count report?",
+    "pattern": "^[0-9]+$",
+    "example": "11",
+    "explanation": "The list on line 2 holds 11 quoted addresses, so scope.py prints 11 lines."
+   },
+   {
+    "type": "self",
+    "prompt": "Which value for 203.0.113.50 differed from what you predicted, if any, and why?",
+    "expected": "private=True for 203.0.113.50, a documentation address that isn't globally reachable.",
+    "explanation": "Lesson 4.2 explains that Python's is_private means not globally reachable."
+   }
+  ],
+  "Part 2: Read the network script from Lesson 5.3": [
+   {
+    "type": "fill",
+    "prompt": "Which host ended up with two addresses, one on each network?",
+    "accepted": [
+     "rtr",
+     "the router"
+    ],
+    "explanation": "rtr has 10.20.30.1/24 on r30 and 10.20.40.1/24 on r40, which is what makes it a router."
+   },
+   {
+    "type": "self",
+    "prompt": "Did each address match your prediction?",
+    "expected": "ws0 10.20.30.70/24, r30 10.20.30.1/24, r40 10.20.40.1/24, p0 10.20.40.10/24, plus lo 127.0.0.1/8 on each.",
+    "explanation": "Each addr add line gives one cable end one address."
+   }
+  ],
+  "Part 3: Change one value in the allowlist": [
+   {
+    "type": "format",
+    "prompt": "How many allowed names did the startup line report?",
+    "pattern": "^[0-9]+$",
+    "example": "3",
+    "explanation": "Two names were loaded before, and you added one."
+   },
+   {
+    "type": "self",
+    "prompt": "Which of the three answers changed, and why?",
+    "expected": "Only files.example.net, from blocked to allowed (log status 403 to 200).",
+    "explanation": "The one line you added is the only thing that changed."
+   }
+  ],
+  "Part 4: Read an error you caused": [
+   {
+    "type": "fill",
+    "prompt": "Paste the error type from the last line (the word before the colon).",
+    "accepted": [
+     "OSError",
+     "oserror:"
+    ],
+    "explanation": "OSError: [Errno 98] Address already in use: the first gate already holds port 8741."
+   },
+   {
+    "type": "format",
+    "prompt": "Which line of gate.py asked for the port? (the number)",
+    "pattern": "^[0-9]+$",
+    "example": "48",
+    "explanation": "Line 48 is the HTTPServer(...) line in main; the frames below it are inside Python's library."
+   }
+  ]
+ }
+}

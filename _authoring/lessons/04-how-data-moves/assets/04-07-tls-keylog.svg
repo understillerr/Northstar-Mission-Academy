@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="430" viewBox="0 0 860 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Decrypting TLS with a key log file. curl, run with SSLKEYLOGFILE naming keys.log, writes each session's secrets to that file while it talks to the portal over HTTPS. The capture, depth.pcap, holds only encrypted records; without keys tshark shows the server name from the Client Hello's SNI and nothing of the content. With -o tls.keylog_file:keys.log, tshark decrypts the session and shows GET / and the 200 OK reply. The key log is a secret. The old RSA private key method fails with (EC)DHE key exchange and with TLS 1.3.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="430" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">A key log file turns an encrypted capture into readable HTTP</text>
+<rect x="30" y="60" width="220" height="100" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="140" y="84" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Client: curl</text>
+<text x="140" y="104" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">SSLKEYLOGFILE=keys.log</text>
+<text x="140" y="122" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">writes session secrets</text>
+<line x1="250" y1="110" x2="610" y2="110" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="430" y="100" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">TLS 1.3 to portal.northstar.test:443</text>
+<rect x="612" y="60" width="218" height="100" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="721" y="84" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Server: the portal</text>
+<text x="721" y="104" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">10.20.40.10:443</text>
+<line x1="140" y1="160" x2="140" y2="220" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="175" y="192" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">secrets</text>
+<rect x="30" y="222" width="220" height="90" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="140" y="246" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">keys.log</text>
+<text x="140" y="266" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">one line per session secret</text>
+<text x="140" y="284" font-size="11" text-anchor="middle" font-weight="normal" fill="#b42318">treat it as a secret</text>
+<line x1="430" y1="116" x2="430" y2="220" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="490" y="172" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">tcpdump captures</text>
+<rect x="300" y="222" width="260" height="76" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="430" y="246" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">depth.pcap</text>
+<text x="430" y="266" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">encrypted records only</text>
+<text x="430" y="284" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">visible: SNI portal.northstar.test</text>
+<line x1="250" y1="306" x2="610" y2="306" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="560" y1="260" x2="610" y2="260" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="612" y="222" width="218" height="120" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="721" y="246" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">tshark -o</text>
+<text x="721" y="266" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">tls.keylog_file:keys.log</text>
+<text x="721" y="284" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">GET / HTTP/1.1</text>
+<text x="721" y="302" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939" font-family="Consolas, Courier New, monospace">HTTP/1.0 200 OK</text>
+<rect x="30" y="340" width="530" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="295" y="364" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">The server's RSA private key does not work for (EC)DHE key exchange or TLS 1.3;</text>
+<text x="295" y="382" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the key log file works in all cases (Wireshark wiki, TLS page).</text>
+</svg>

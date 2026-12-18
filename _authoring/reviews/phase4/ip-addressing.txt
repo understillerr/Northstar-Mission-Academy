@@ -14,7 +14,9 @@ SOURCES:
 - Python ipaddress: is_private means not globally reachable per IANA; 100.64.0.0/10 both False; changed in 3.13: docs.python.org (WebFetch). 3fff::/20 is in Lib/ipaddress.py on the 3.12, 3.13, 3.14 and main branches today (raw.githubusercontent.com), and Ubuntu's 3.12.3 still prints global=True (WSL2 run): "reached Python's lists later" holds
 - fe80:: from a MAC with ff:fe inserted and the local bit flipped: RFC 4291 Appendix A, and the WSL2 run printed fe80::ff:fe00:70 for 02:00:00:00:00:70
 FOR OWNER: none
+PHASE-B FIXES 2026-12-18: Before you start links Lesson 3.9 Reading Python and Bash scripts for the short Python scripts and the lab script.
+PHASE-B SIGN-OFF 2026-12-18: Owner's yes for Modules 2, 3, 4, 5, 6 and 8 (decision card in the Phase B thread); changed after release 6 (was published), status reviewed until a release ships it.
 VERIFY LATER: none
 HOW: see packet-capture.txt
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-18

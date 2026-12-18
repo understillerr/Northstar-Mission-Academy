@@ -8,7 +8,7 @@ concepts:
   - IPv4 and IPv6 address scope
   - CIDR and subnet arithmetic
 minutes: 80
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -29,6 +29,7 @@ This lesson uses one earlier lesson and assumes the idea of layers from this mod
 - A Linux terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest, as set up in [Building a safe practice lab](lesson:practice-lab). None of this lesson's Linux blocks needs `sudo`, and nothing outside the lesson folder changes, so you don't need a snapshot. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](lesson:network-layers) explains; WSL2 doesn't need this.
 - Binary, hexadecimal and how 8 bits make a byte, from [How computers represent data](lesson:data-representation). IP addresses are just binary numbers written in a friendlier way, and subnet math is binary math.
 - The idea that the internet layer carries packets between hosts using IP addresses, from [Layers and encapsulation](lesson:network-layers).
+- How to read a script you didn't write: start at its usage line and entry point, find its inputs, outputs and the one line that decides what it does, then change one value and predict the result, from [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts). Use it on the short Python scripts and the lab script in this lesson before you run them.
 
 You'll run short Python scripts and the `ip` command. Every output is shown in full, so you can follow along even without a terminal.
 

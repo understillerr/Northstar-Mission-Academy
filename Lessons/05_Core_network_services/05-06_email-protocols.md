@@ -1,6 +1,6 @@
 # Lesson 5.6: Email protocols
 
-Module 5: Core network services · about 95 minutes · status: published · facts checked 2026-10-30
+Module 5: Core network services · about 95 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -19,6 +19,7 @@ This lesson uses ideas from earlier lessons:
 - A capture file records every packet, and `tcpdump -r` reads it back, from [Capturing and reading packets](../04_How_data_moves/04-06_packet-capture.md) (Lesson 4.6).
 - Network namespaces let one machine act as several hosts, from [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1).
 - DNS answers questions such as "which server handles mail for this domain?" with MX records, from [DNS](05-01_dns.md) (Lesson 5.1). This lesson creates its own copy of that lesson's teaching DNS server, `dnsd.py`.
+- How to read a script you didn't write: start at its usage line and entry point, find its inputs, outputs and the one line that decides what it does, then change one value and predict the result, from [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9). Use it on `dnsd.py`, `smtp_talk.py` and the lab script in this lesson before you run them.
 - The lab's test mail server comes from the `python3-aiosmtpd` package, and WSL2 Ubuntu 24.04 doesn't include it. If `python3 -c 'import aiosmtpd'` prints an error, install it once with the command below (this one step needs `sudo`). It adds a Python library and its documentation files, starts nothing at boot, and this lesson runs the server only inside the lab.
 
 ```

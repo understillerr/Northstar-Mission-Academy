@@ -283,6 +283,8 @@ The crontab manual adds the details that break real jobs:
 
 Who may use `crontab` is set by `/etc/cron.allow` and `/etc/cron.deny`: if the allow file exists you must be listed in it; otherwise you must not be listed in the deny file. On the Ubuntu 24.04 install used for this lesson neither exists, so every account may use it.
 
+![How a cron job runs: you edit the crontab with crontab -e, the file sits in the cron spool, and at the set time cron runs the line with sh and a short environment, sending output to mail or a redirect and leaving a CMD line in the journal](assets/03-07-cron-job.svg)
+
 ### Worked example: a job you can watch run
 
 This crontab line runs every minute. It appends the time to a log, and saves the environment the job ran with so you can compare it with your shell's:
