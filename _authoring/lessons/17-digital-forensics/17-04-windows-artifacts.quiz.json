@@ -313,6 +313,42 @@
         ],
         "explanation": "1800 seconds is 30 minutes, the task's PT30M trigger, the same gap KQL printed as 00:30:00."
       }
+    ],
+    "Part 7: Triage portal01's event logs with Hayabusa and Chainsaw": [
+      {
+        "type": "choice",
+        "prompt": "Chainsaw's first hunt printed 0 Detections, while Hayabusa flagged the 4698 event as high. What did the 0 show?",
+        "options": [
+          "portal01's logs held nothing suspicious",
+          "None of Chainsaw's loaded rules matched through its mapping file",
+          "Chainsaw couldn't open the EVTX files",
+          "The 4698 event was missing from the Security log"
+        ],
+        "answer": 1,
+        "explanation": "The mapping had no TaskContent entry, so the 4698 rule couldn't see the task's XML. With that entry added, the same rule fired."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which of the lesson's findings did neither tool flag?",
+        "options": [
+          "The schtasks.exe command at 11:38:52",
+          "The PowerShell runs started by svchost.exe",
+          "The task XML's 2024 registration date against the 2026 creation event",
+          "The task's action running PowerShell from C:\\ProgramData"
+        ],
+        "answer": 2,
+        "explanation": "No rule compares a claim in the task file with the time Windows recorded. Hayabusa flagged the other three."
+      },
+      {
+        "type": "fill",
+        "prompt": "The schtasks.exe process and the 4698 event share one value that ties them to the same sign-in. What is that field called in event 4688?",
+        "accepted": [
+          "SubjectLogonId",
+          "logon id",
+          "logon session"
+        ],
+        "explanation": "Both carry SubjectLogonId 0x7c3a91, svc-backup2's logon session, so the same session ran the command and created the task."
+      }
     ]
   }
 }

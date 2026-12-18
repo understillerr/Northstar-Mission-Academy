@@ -1882,6 +1882,34 @@
    "handsMatch": "splunk/splunk:10\\.6\\.2\\.5"
   },
   {
+   "id": "hayabusa",
+   "name": "Hayabusa (EVTX triage)",
+   "where": "guest",
+   "url": "https://github.com/Yamato-Security/hayabusa/releases/tag/v4.5.2",
+   "setup": "https://github.com/Yamato-Security/hayabusa",
+   "limits": "Free and open source, no account: the program is under the Reciprocal Public License 1.5 and its rules under the Detection Rule License 1.1. One Linux program and a rules folder in your WSL2 Ubuntu home, about 18 MB to download; the course pins 4.5.2 and runs it offline.",
+   "doc": "Reference_Library/Lab_Setup/67_hayabusa.html",
+   "first": "windows-artifacts",
+   "match": "hayabusa-4\\.5\\.2-lin-x64-gnu",
+   "use": "Lesson 17.4 Try it Part 7 runs Hayabusa's Sigma-based timeline over portal01's Security and System event logs (real EVTX files from the Module 17 lab kit) and compares what its rules flag with the lesson's own findings.",
+   "hands": "Try it Part 7",
+   "handsMatch": "hayabusa-4\\.5\\.2-lin-x64-gnu"
+  },
+  {
+   "id": "chainsaw",
+   "name": "Chainsaw (EVTX hunting)",
+   "where": "guest",
+   "url": "https://github.com/WithSecureOpenSource/chainsaw/releases/tag/v2.18.1",
+   "setup": "https://github.com/WithSecureOpenSource/chainsaw",
+   "limits": "Free and open source, no account: GNU GPL 3.0, with SigmaHQ rules under the Detection Rule License 1.1. One program with rules and mapping files in your WSL2 Ubuntu home, about 40 MB to download; the course pins 2.18.1 and runs it offline.",
+   "doc": "Reference_Library/Lab_Setup/68_chainsaw.html",
+   "first": "windows-artifacts",
+   "match": "chainsaw_x86_64-unknown-linux-gnu",
+   "use": "Lesson 17.4 Try it Part 7 hunts portal01's event logs with Sigma rules through Chainsaw's mapping file, finds out why the first hunt reports nothing, and searches the full events behind the lesson's findings.",
+   "hands": "Try it Part 7",
+   "handsMatch": "chainsaw_x86_64-unknown-linux-gnu"
+  },
+  {
    "id": "proxmox",
    "name": "Proxmox VE",
    "where": "guest",

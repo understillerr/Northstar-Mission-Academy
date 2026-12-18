@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made-up training artifact: portal01's C:\Windows\System32\Tasks\PortalSync -->
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Date>2024-06-11T09:00:00</Date>
+    <Author>NORTHSTAR\svc-web</Author>
+    <Description>Synchronizes portal thumbnails</Description>
+    <URI>\PortalSync</URI>
+  </RegistrationInfo>
+  <Triggers>
+    <TimeTrigger>
+      <Repetition><Interval>PT30M</Interval></Repetition>
+      <StartBoundary>2026-11-03T11:40:00Z</StartBoundary>
+      <Enabled>true</Enabled>
+    </TimeTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author"><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal>
+  </Principals>
+  <Settings><Hidden>true</Hidden></Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>powershell.exe</Command>
+      <Arguments>-NoProfile -WindowStyle Hidden -File C:\ProgramData\PortalSync\sync.ps1</Arguments>
+    </Exec>
+  </Actions>
+</Task>

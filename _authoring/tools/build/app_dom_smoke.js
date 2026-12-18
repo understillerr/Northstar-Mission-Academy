@@ -51,7 +51,7 @@ vc.on('error', e => errs.push('console.error: ' + e));
   f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await new Promise(r => setTimeout(r, 30));
   R.push(['header search', w.location.hash === '#search/least%20privilege' && /page/.test(txt())]);
   await go('#lab');
-  R.push(['lab view with PC report', /Windows launcher report/.test(txt()) && d.querySelectorAll('.lab-tool').length === 64]);  // 64 cards: Phase C2 (December 18, 2026) added kusto and splunk; was 62
+  R.push(['lab view with PC report', /Windows launcher report/.test(txt()) && d.querySelectorAll('.lab-tool').length === 66]);  // 66 cards: Phase C3 (December 18, 2026) added hayabusa and chainsaw; Phase C2 added kusto and splunk (62 to 64)
   await go('#mission/1'); R.push(['mission view', /hand-in|Hand-in/i.test(txt())]);
   d.querySelector('[data-action="mission-start"]').click(); d.querySelector('[data-action="mission-handin"]').click();
   const st2 = JSON.parse(w.localStorage.getItem('northstar-progress-v4'));

@@ -7,7 +7,7 @@ uses:
 concepts:
   - Registry, browser and application artifacts
   - Processes, services and network artifacts
-minutes: 110
+minutes: 130
 status: reviewed
 verified: 2026-11-05
 ---
@@ -30,12 +30,13 @@ This lesson builds on these:
 - Northstar's portal incident: the lookalike page mpatel opened from ws21, and the persistence found on portal01, from [Scoping and building a timeline](lesson:incident-scoping) and [Eradication and recovery](lesson:eradication).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 (its built-in `sqlite3` module); nothing in Try it Parts 1 to 5 needs root or the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
 - For Try it Part 6 only: the Kusto emulator and Splunk Free containers and the `kql.sh` and `spl.sh` helpers from [Alert triage and the SOC workflow](lesson:alert-triage) Try it Part 9; the PC & lab setup pages "Kusto emulator" and "Splunk Free" give their downloads, licenses and limits. Both are free and need no account. Part 6's outputs were captured on December 18, 2026 in Ubuntu 24.04 with rootless Podman 4.9.3, the Kusto emulator image `kustainer-linux:latest` and Splunk 10.6.2.5.
+- For Try it Part 7 only: the lab kit `Lab_Toolkit/Module17/17-04-portal01-evtx.zip` from the course folder, `jq`, and a one-time download of Hayabusa 4.5.2 (program under the Reciprocal Public License 1.5, rules under the Detection Rule License 1.1) and Chainsaw 2.18.1 (GNU GPL 3.0; its bundled Sigma rules under the Detection Rule License 1.1) from GitHub, about 59 MB. Both are free and need no account or root; the PC & lab setup pages "Hayabusa" and "Chainsaw" give their licenses and limits. Part 7's outputs were captured on December 18, 2026 in Ubuntu 24.04 as an ordinary user, with the network off after the download.
 
 ## What you'll be able to do
 
 - Name the main Windows artifacts, where they live and whether each shows that a program ran or only that a file existed.
 - Read a browser history database read-only and turn its rows into a UTC timeline.
-- Analyze a scheduled task's definition and test its claims against event logs, by script or with KQL and SPL searches.
+- Analyze a scheduled task's definition and test its claims against event logs, by script, with KQL and SPL searches, or with Sigma-based triage tools such as Hayabusa and Chainsaw.
 - Tie a live connection snapshot to the process and service behind it, and say what it does and doesn't show.
 
 ## Registry, browser and application artifacts
@@ -377,7 +378,7 @@ Careful wording keeps this defensible. "The PortalSync task was created at 11:38
 
 **Believing descriptive fields.** Task descriptions, authors and registration dates, file version details and service display names are written by whoever created them. Test them against records the system wrote itself.
 
-**Reading a tool's report aloud.** Parsers make mistakes and artifacts change between Windows versions. When a number matters, check it against the raw rows, and if two tools disagree, find out why before you testify to either.
+**Reading a tool's report aloud.** Parsers make mistakes and artifacts change between Windows versions. When a number matters, check it against the raw rows, and if two tools disagree, find out why before you testify to either. A triage tool's "0 detections" means only that its loaded rules matched nothing through its field mappings, not that the host is clean.
 
 **Opening evidence databases read-write.** SQLite and registry tools can write to the files they open. Work on hashed copies, open them read-only, and copy companion files (`-journal`, `-wal`, `.LOG1`, `.LOG2`) with them.
 
@@ -385,7 +386,7 @@ Careful wording keeps this defensible. "The PortalSync task was created at 11:38
 
 ## Try it
 
-This exercise takes about 60 minutes. Every part works in `~/m17lab/win` and uses files the worked examples made: `History`, `history.sha256`, `portal01.py` and the `portal01` folder. If any is missing, or you aren't sure it's unchanged, rerun the worked examples' three blocks in order; they rebuild everything (your `History` hash will be new, which is fine). Parts that change anything work on a labeled copy, so the originals stay as the worked examples left them. Part 6 asks two questions of the event export in KQL and SPL, in the Kusto emulator and Splunk Free containers from Lesson 14.4.
+This exercise takes about 80 minutes. Every part works in `~/m17lab/win` and uses files the worked examples made: `History`, `history.sha256`, `portal01.py` and the `portal01` folder. If any is missing, or you aren't sure it's unchanged, rerun the worked examples' three blocks in order; they rebuild everything (your `History` hash will be new, which is fine). Parts that change anything work on a labeled copy, so the originals stay as the worked examples left them. Part 6 asks two questions of the event export in KQL and SPL, in the Kusto emulator and Splunk Free containers from Lesson 14.4. Part 7 runs Hayabusa and Chainsaw over portal01's event logs as EVTX files from the course's lab kit.
 
 **Part 1: Convert a browser time by hand**
 
@@ -668,6 +669,123 @@ Expected: step 2 prints the new database, the table and one row for the file loa
 
 If it differs: `General_BadRequest` from the emulator means a typing error in the command or query; it doesn't say where, so compare it with the block character by character. If the emulator was restarted since you loaded the data, its `volatile` database is gone: rerun step 2. If every row appears twice, a load step ran twice: for the emulator, run `echo '.drop database M17' | ~/siemlab/kql.sh NetDefaultDB` and then step 2 once; for Splunk, put `| dedup _raw` after the first line of each search. If SPL's `user` column is empty on every row, the `rex` line is missing or mistyped: in the course's run, Splunk didn't split the `key=value` pairs inside a CSV field by itself. If step 3 prints `Authentication needed, run "splunk login"`, Splunk's first-start setup hadn't finished: wait a minute and run step 3 again. If `podman start` says there's no such container, do Lesson 14.4 Try it Part 9 steps 1 and 2 again.
 
+**Part 7: Triage portal01's event logs with Hayabusa and Chainsaw**
+
+Purpose: run two free triage tools over real Windows event log files (EVTX) and compare what their Sigma rules flag with what you found by hand. Hayabusa and Chainsaw each read EVTX files directly, run thousands of Sigma rules over them and list the events that match. The course's lab kit holds portal01's Security and System logs from the morning of November 3 as real EVTX files: the same events as `events.csv`, with every field Windows records, plus a few ordinary events around them. The course made them with the script in the kit's `generator` folder, following the event layouts Microsoft documents, so they're a teaching copy, not a capture from a real server. You'll see that a tool's silence isn't the same as an all-clear, and that the full events answer a question Part 5's finding left at medium confidence.
+
+Do: work in WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as your ordinary user. Step 2 downloads about 59 MB from GitHub and keeps it, unpacked, in `~/m17lab/tools`, about 220 MB in all; every other step works offline. You need `jq`, installed in [Alert triage and the SOC workflow](lesson:alert-triage) (`sudo apt install jq` if `jq --version` says it isn't found). The PC & lab setup pages "Hayabusa" and "Chainsaw" give each tool's license and limits.
+
+1. Extract the lab kit `Lab_Toolkit/Module17/17-04-portal01-evtx.zip` into `~/m17lab/win/evtx-kit` and check the two logs against the kit's hash list. Replace `<you>` with your Windows user name; the path is the course folder on your Windows Desktop. In a Linux lab guest there is no `wslpath`: copy the zip into the guest and put its path inside the double quotes in place of the whole `$(wslpath ...)` part.
+
+**Linux**
+
+```bash
+# The lab kit in the course folder, as a Linux path
+ZIP="$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\Lab_Toolkit\Module17\17-04-portal01-evtx.zip')"
+# Make a folder for the event log kit
+mkdir -p ~/m17lab/win/evtx-kit
+# Extract the kit with Python's built-in zip tool
+python3 -m zipfile -e "$ZIP" ~/m17lab/win/evtx-kit
+# Check both logs against the kit's hash list
+cd ~/m17lab/win/evtx-kit && sha256sum -c portal01-evtx.sha256
+# Show the Security log's first 8 bytes: the signature every EVTX file starts with
+head -c 8 portal01-evtx/Security.evtx | od -c
+```
+
+2. Download both tools, pinned to the versions the course tested, and check each download against the SHA-256 value its release page publishes.
+
+**Linux**
+
+```bash
+# Make a folder for the two tools and move into it
+mkdir -p ~/m17lab/tools && cd ~/m17lab/tools
+# Download Hayabusa 4.5.2 for 64-bit Linux (-f: fail on an HTTP error, -L: follow redirects, -O: keep the file name)
+curl -fLO https://github.com/Yamato-Security/hayabusa/releases/download/v4.5.2/hayabusa-4.5.2-lin-x64-gnu.zip
+# Download Chainsaw 2.18.1 with its rules, Sigma rules and mapping files
+curl -fLO 'https://github.com/WithSecureOpenSource/chainsaw/releases/download/v2.18.1/chainsaw_all_platforms+rules.zip'
+# Check both downloads against the SHA-256 values on their release pages
+sha256sum -c <<'EOF'
+2e8b61c3ec33bb28648c8449a312a8cf83883052be8994cec6e811a65f12680f  hayabusa-4.5.2-lin-x64-gnu.zip
+d6626cef5f48e93f1b7f93b5e7eccdf39098c07bc1e555553f4e870bb6a4adf8  chainsaw_all_platforms+rules.zip
+EOF
+# Extract Hayabusa into its own folder and Chainsaw here (its ZIP holds a chainsaw folder)
+python3 -m zipfile -e hayabusa-4.5.2-lin-x64-gnu.zip hayabusa && python3 -m zipfile -e 'chainsaw_all_platforms+rules.zip' .
+# Python's zip tool doesn't keep the run permission: give it back to the two Linux programs
+chmod +x hayabusa/hayabusa-4.5.2-lin-x64-gnu chainsaw/chainsaw_x86_64-unknown-linux-gnu
+# Print each tool's version
+hayabusa/hayabusa-4.5.2-lin-x64-gnu help | head -n 1; chainsaw/chainsaw_x86_64-unknown-linux-gnu --version
+```
+
+3. Run Hayabusa over both logs. Its `dfir-timeline` command writes one CSV row per rule match; a short Python script then prints them in time order.
+
+**Linux**
+
+```bash
+# Work in Hayabusa's folder: it reads its rules from ./rules
+cd ~/m17lab/tools/hayabusa
+# Build a timeline from both logs: -w no setup questions, -U times in UTC, -q no banner, -N no summary, -K no colors, -C replace an old CSV, -o save as CSV; its progress messages go to a log file
+./hayabusa-4.5.2-lin-x64-gnu dfir-timeline -d ~/m17lab/win/evtx-kit/portal01-evtx -w -U -q -N -K -C -o ~/m17lab/win/hayabusa-portal01.csv > ~/m17lab/win/hayabusa-run.log 2>&1
+# Print one line per detection in time order: time, level, event ID, record number, rule title
+python3 - ~/m17lab/win/hayabusa-portal01.csv <<'EOF'
+import csv, sys
+rows = sorted(csv.DictReader(open(sys.argv[1], encoding='utf-8')), key=lambda r: (r['Timestamp'], r['RuleTitle']))
+for r in rows:
+    print(r['Timestamp'][11:19], r['Level'].ljust(4), r['EventID'], r['RecordID'], r['RuleTitle'])
+print(len(rows), 'detections')
+EOF
+```
+
+4. Run Chainsaw over the same logs with SigmaHQ's main rule set, the mapping file Chainsaw ships for event logs, and Chainsaw's own rules.
+
+**Linux**
+
+```bash
+# Work in Chainsaw's folder
+cd ~/m17lab/tools/chainsaw
+# Hunt with the main Sigma rule set (-s), the mapping file Chainsaw ships for event logs, and Chainsaw's own rules (-r)
+./chainsaw_x86_64-unknown-linux-gnu hunt ~/m17lab/win/evtx-kit/portal01-evtx -s sigma/rules --mapping mappings/sigma-event-logs-all.yml -r rules/
+```
+
+5. Find out why. A Sigma rule names fields, and Chainsaw only knows where to find a field in an event if its mapping file lists it. The rule Hayabusa flagged as high reads `TaskContent`, the field of event 4698 that holds the task's XML. Look for it in the mapping, add it to a copy, and hunt again.
+
+**Linux**
+
+```bash
+# Work in Chainsaw's folder
+cd ~/m17lab/tools/chainsaw
+# How many lines of the mapping file mention TaskContent, the 4698 field that holds the task's XML
+grep -c 'TaskContent' mappings/sigma-event-logs-all.yml
+# The mapping's entry for TaskName, the field next to it in event 4698
+grep -n -A1 'from: TaskName$' mappings/sigma-event-logs-all.yml
+# Write a copy of the mapping with a TaskContent entry added after TaskName's (sed's a command appends lines)
+sed '/^        to: Event.EventData.TaskName$/a\      - from: TaskContent\n        to: Event.EventData.TaskContent' mappings/sigma-event-logs-all.yml > ~/m17lab/win/mapping-taskcontent.yml
+# Show the only difference between the two files
+diff mappings/sigma-event-logs-all.yml ~/m17lab/win/mapping-taskcontent.yml
+# Hunt again with the copy; -q hides the banner, --jsonl prints one JSON line per detection, jq picks three fields
+./chainsaw_x86_64-unknown-linux-gnu hunt ~/m17lab/win/evtx-kit/portal01-evtx -s sigma/rules --mapping ~/m17lab/win/mapping-taskcontent.yml -r rules/ -q --jsonl | jq -r '[.timestamp, .level, .name] | @tsv'
+```
+
+6. Now read the full events, which `events.csv` cut down to one line each. Chainsaw's `search` command finds events by text or by field. Event 4688 records the logon session of the account that started the process (`SubjectLogonId`); for the `schtasks` command it's `0x7c3a91`.
+
+**Linux**
+
+```bash
+# Work in Chainsaw's folder
+cd ~/m17lab/tools/chainsaw
+# Every event that contains the text 0x7c3a91, the logon session behind the schtasks command: time, event ID, record, process, parent
+./chainsaw_x86_64-unknown-linux-gnu search -q --jsonl 0x7c3a91 ~/m17lab/win/evtx-kit/portal01-evtx | jq -r '[.Event.System.TimeCreated_attributes.SystemTime, .Event.System.EventID, .Event.System.EventRecordID, .Event.EventData.NewProcessName // .Event.EventData.TaskName, .Event.EventData.ParentProcessName // "-"] | map(tostring) | join("\t")'
+# The account that event 4698 says created the task: its SID and name
+./chainsaw_x86_64-unknown-linux-gnu search -q --jsonl -t 'Event.System.EventID: =4698' ~/m17lab/win/evtx-kit/portal01-evtx | jq -r '.Event.EventData | [.SubjectUserSid, .SubjectUserName] | map(tostring) | join("\t")'
+# The service install event: the SID in its System section's Security element, and the service name
+./chainsaw_x86_64-unknown-linux-gnu search -q --jsonl -t 'Event.System.EventID: =7045' ~/m17lab/win/evtx-kit/portal01-evtx | jq -r '[.Event.System.Security_attributes.UserID, .Event.EventData.ServiceName] | map(tostring) | join("\t")'
+```
+
+Then answer: which events did Hayabusa flag, and at what levels? What did Chainsaw's first hunt prove about portal01, and what did step 5 show about why it found nothing? Which of the lesson's own findings did neither tool flag? And what do the full events in step 6 add to Part 5's finding about who installed PortalUpdater?
+
+Expected: step 1 prints `OK` for both logs and the signature `E l f F i l e \0`. Step 2 prints `OK` for both downloads, then `Hayabusa v4.5.2 - December Release` and `chainsaw 2.18.1`. Step 3 prints 15 detections: one `high`, `Suspicious Scheduled Task Creation`, on the 4698 event at 11:38:53; six `low` ones on the `schtasks` process at 11:38:52 and the two PowerShell runs at 11:40:00 and 12:10:00; and eight `info` lines that simply name an event type, such as `Proc Exec`, `Task Created` and `Svc Installed` for the 7045 event at 11:40:03. Step 4 prints a banner, `Loaded 3147 detection rules (149 not loaded)` and `0 Detections found on 0 documents`. In step 5 `grep -c` prints `0`, `diff` shows the two added lines, and the second hunt prints one detection: `high` `Suspicious Scheduled Task Creation` at 11:38:53. Step 6 prints the `schtasks.exe` process (record 48213, parent `cmd.exe`) and the 4698 event for `\PortalSync`, then the same SID, ending `-1004`, twice: once with `svc-backup2` and once with `PortalUpdater`.
+
+If it differs: if `sha256sum -c` says `FAILED` for a download, delete that file and run step 2 again; never run a tool whose hash doesn't match. If step 1's Python stops with `FileNotFoundError` and the zip's path, the user name or the folder is wrong. `Permission denied` when a tool starts means the `chmod` line didn't run. If step 3 prints nothing and `hayabusa-portal01.csv` is missing, read `~/m17lab/win/hayabusa-run.log`: Hayabusa refuses to replace an existing CSV without `-C`, and it must run from its own folder to find its rules. Chainsaw prints `[!]` and some color codes around the "not loaded" count; that's normal, and the 149 rules are ones its Sigma support can't run. If step 5's second hunt prints nothing, the `sed` line was mistyped: `diff` must show exactly the two `TaskContent` lines. Newer releases of either tool ship different rules, so their counts and titles may differ from these: use the pinned versions to match the course's outputs.
+
 ## Summary
 
 - Forensic artifacts are traces systems keep for their own purposes; each records only what its designers needed and changes between versions.
@@ -677,6 +795,7 @@ If it differs: `General_BadRequest` from the emulator means a typing error in th
 - Scheduled task definitions describe what runs, as whom and when, but their author, description and date are claims; events such as 4698, 4688 and 7045 record what Windows saw, if auditing was on.
 - Live snapshots like `netstat -ano` and `tasklist /svc` tie connections to processes and services, but only at the moment they were taken.
 - The same checks run as SIEM searches in KQL and SPL, and a helper's display can still mislead: verify a surprising value against the stored data, as with the CacheBack count.
+- Sigma triage tools such as Hayabusa and Chainsaw read EVTX files directly and flag known patterns fast, but they can't judge claims like a task's date, and "0 detections" can mean a rule couldn't see the field it needs.
 
 ### Key terms
 
@@ -705,10 +824,11 @@ If it differs: `General_BadRequest` from the emulator means a typing error in th
 4. **Only that some process with PID 4412 was attempting a connection to 203.0.113.77:443 at 13:20:41 UTC; which program it was is now unknown.** A PID identifies a process only while it runs. Once it exits, Windows can give the same number to a new process, so a `tasklist` taken later can show a different program under 4412, or none. That's why jdoe ran `tasklist /svc` three seconds after `netstat -ano`. The `grep` also shows the inbound connection from 10.20.30.43 to port 443 on PID 4, which the tool's filter dropped. Here it's the portal's ordinary web traffic, but on another case an internal connection could be the one that matters.
 5. **A strong finding keeps records and conclusions apart.** One model: *Observation:* System log event 7045 at 2026-11-03 11:40:03 UTC records service PortalUpdater installed with image path `C:\ProgramData\PortalSync\updater.exe`, start type auto start, account LocalSystem. Live response by jdoe on 2026-11-04: `netstat -ano` at 13:20:41 UTC shows PID 4412 in `SYN_SENT` from 10.20.40.15:51544 to 203.0.113.77:443, and `tasklist /svc` at 13:20:44 UTC shows PID 4412 is `updater.exe` hosting PortalUpdater. *Inference:* `updater.exe` was running as the PortalUpdater service on November 4 and trying to reach 203.0.113.77 without an answer; it was installed three seconds after the first PortalSync run, from the same folder, as part of the same intrusion. *Confidence:* high that it was running and attempting that connection at that moment (two live commands three seconds apart); medium that the same intruder installed it (timing and the shared folder; this export doesn't name who installed it). *Next evidence:* 4688 events for `updater.exe` from 11:40:03 UTC on November 3, with command lines; a copy of `updater.exe` from the image with its full SHA-256 (Amcache's SHA-1 covers only the first 30 MiB); the PortalUpdater entry under the SYSTEM hive's `Services` key; `EnablePrefetcher` from the same hive, since Prefetch is commonly off on servers; and firewall and proxy records for 203.0.113.77. A weak draft writes "updater.exe beaconed to the attacker" or puts "malicious" on an observation line.
 6. In the real run both languages listed the same three events: 4688 at 11:38:52 (`schtasks.exe /create /tn PortalSync`) and 4698 at 11:38:53, both by `svc-backup2`, and 7045 at 11:40:03 with no account, and both measured the PowerShell runs 30 minutes apart (`00:30:00` in KQL, `1800` seconds in SPL), which is the task's `PT30M` trigger. **Splunk's display was faithful; `kql.sh` doubled the backslash.** The emulator stored 48 characters, the same as the file's line, so the value holds one backslash. `kql.sh` prints rows through jq's `@tsv` filter, and the jq manual says `@tsv` writes a backslash as the escape sequence `\\`. The engine had it right and the helper's display changed it, the same kind of error as the CacheBack count: check a surprising value against the stored data before you report it. **The 7045 event names no account**, because this export's service-install line carries only the service's name, image path, start type and run-as account. It shows PortalUpdater was installed from the PortalSync folder three seconds after the first run, but not who installed it, which is why the Part 5 model finding gives that inference only medium confidence.
+7. In the course's run Hayabusa listed 15 detections. **Its one `high` was `Suspicious Scheduled Task Creation` on the 4698 event,** because that Sigma rule fires when a task's XML holds both a suspicious path and a suspicious command, and PortalSync's action runs `powershell.exe` on a script in `C:\ProgramData\`. The six `low` ones, `Possible LOLBIN`, `Scheduled Task Creation Via Schtasks.EXE` and `Non Interactive PowerShell Process Spawned`, also fire on ordinary administration, and the eight `info` lines only name the event type. **Chainsaw's `0 Detections` proved nothing about portal01, only that none of its loaded rules matched through its mapping.** Step 5 showed why for the 4698 rule: the mapping file has no `TaskContent` entry, so the rule couldn't see the task's XML, and with that one entry added the same rule fired. The same file has no `NewProcessName` entry either: SigmaHQ's process rules name the field `Image`, which the mapping sends to `Event.EventData.Image`, Sysmon's name for it, while event 4688 calls it `NewProcessName`; Hayabusa ships a converted copy of the `schtasks` rule that reads `NewProcessName` from 4688. And `Non Interactive PowerShell` is on the mapping's own exclusions list, so Chainsaw never runs it. **Neither tool flagged the lesson's main finding: the 4698 event's own task XML says it was registered in June 2024 by `NORTHSTAR\svc-web`, while Windows logged its creation on November 3, 2026, by `svc-backup2`.** No rule compares a claim with a record, and neither tool knows that `svc-backup2` is the new account Lesson 16.5 found; the 7045 install three seconds after the first run, from the same folder, got only an `info` line. **The full events tie the chain to one account.** The `schtasks.exe` process and the 4698 event carry the same logon session, `0x7c3a91`, so the account that ran the command in a `cmd.exe` window also created the task a second later. The 7045 event's System section carries a SID in its `Security` element, the security context the Service Control Manager logged it under, which the Windows Forensic Handbook describes as the installer's context, separate from the run-as account in `AccountName`. Here it's the same SID, ending `-1004`, that event 4698 gives for `svc-backup2`. So the Part 5 inference "installed as part of the same intrusion" can move from medium toward high: Windows recorded the install under the same account that created PortalSync. Keep the observation exact ("event 7045's UserID is svc-backup2's SID"), and ask next for the 4624 logon event that opened session `0x7c3a91`, which this kit's Security log doesn't contain (step 6 found only two events for it), to learn when and from where `svc-backup2` signed in.
 
 ## Sources and further reading
 
-Sources and facts checked as of November 5, 2026; Try it Part 6 sources checked December 18, 2026.
+Sources and facts checked as of November 5, 2026; Try it Part 6 and Part 7 sources checked December 18, 2026.
 
 - Lizette Alvarez, The New York Times, "Software Designer Reports Error in Anthony Trial" (July 18, 2011), [as republished by NBC News](https://www.nbcnews.com/id/wbna43807133): sci-spot.com visited once according to NetAnalysis and 84 times according to CacheBack.
 - Microsoft Learn, [Registry hives](https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives) and [RegQueryInfoKeyW](https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-regqueryinfokeyw): hive files in `%SystemRoot%\System32\Config`; a key's last write time.
@@ -727,3 +847,8 @@ Sources and facts checked as of November 5, 2026; Try it Part 6 sources checked 
 - Microsoft Learn, [netstat](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netstat): the `-a`, `-n` and `-o` options; and RFC 9293, [Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293): a reset received in SYN-SENT closes the connection.
 - Microsoft Learn, [prev()](https://learn.microsoft.com/en-us/kusto/query/prev-function) (read December 18, 2026, as a Firecrawl summary of the page): `prev()` returns a column's value from an earlier row of a serialized row set, by default the row before, and null when there is none. Splunk, [delta](https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.2/search-commands/delta) (read December 18, 2026, as a Firecrawl summary of the page): the difference between a numeric field's value in an event and in the previous one, including the time between events.
 - jq, [manual for jq 1.7](https://github.com/jqlang/jq/blob/master/docs/content/manual/v1.7/manual.yml) (read December 18, 2026; `jq --version` printed jq-1.7 in the course's run): `@tsv` outputs line feed, carriage return, tab and backslash as the escape sequences `\n`, `\r`, `\t` and `\\`. Part 6 was run on December 18, 2026 in the course's test environment (Ubuntu 24.04, rootless Podman 4.9.3, Kusto emulator `kustainer-linux:latest`, Splunk 10.6.2.5 under the Free license); the outputs in the Try it answers are from that run.
+- Yamato Security, [Hayabusa v4.5.2 release](https://github.com/Yamato-Security/hayabusa/releases/tag/v4.5.2) (released December 8, 2026; read December 18, 2026, as a Firecrawl copy of the page) for the SHA-256 of `hayabusa-4.5.2-lin-x64-gnu.zip`, and the [README](https://github.com/Yamato-Security/hayabusa) and `LICENSE.txt` at tag v4.5.2: the program is under the Reciprocal Public License 1.5, its rules under the Detection Rule License 1.1, and `dfir-timeline --help` (run December 18, 2026) for `-d`, `-w`, `-U`, `-q`, `-N`, `-K`, `-C` and `-o` as used in Part 7. The converted rule `proc_creation_win_schtasks_creation.yml` in its `rules/sigma/builtin` folder reads `NewProcessName` from event 4688.
+- WithSecure, [Chainsaw v2.18.1 release](https://github.com/WithSecureOpenSource/chainsaw/releases/tag/v2.18.1) (released November 29, 2026; read December 18, 2026, as a Firecrawl copy of the page) for the SHA-256 of `chainsaw_all_platforms+rules.zip`, and the [README](https://github.com/WithSecureOpenSource/chainsaw) and `LICENCE` at tag v2.18.1 (GNU GPL 3.0; the repository moved from WithSecureLabs). In that ZIP, `mappings/sigma-event-logs-all.yml` has no `TaskContent` or `NewProcessName` entry, maps `Image` to `Event.EventData.Image` and lists `Non Interactive PowerShell` under `exclusions`; `sigma/LICENSE` is the Detection Rule License 1.1.
+- SigmaHQ, `win_security_susp_scheduled_task_creation.yml` ("Suspicious Scheduled Task Creation", as shipped in both tools' rule sets, read December 18, 2026): event 4698 whose `TaskContent` contains one of a list of paths (including `C:\ProgramData\`) and one of a list of commands (including `powershell`).
+- Microsoft Learn, [4688(S): A new process has been created](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4688) and the 4698 page above (read December 18, 2026, as Firecrawl copies of the pages): the fields of each event, including `SubjectLogonId`, `NewProcessName`, `ParentProcessName` and `TaskContent`, which the course's EVTX files follow. The files were written by the kit's `generator/make_portal01_evtx.py`, with layouts checked against real sample records from the Chainsaw and Hayabusa sample-log repositories, and parsed without errors by both tools.
+- Psmths, Windows Forensic Handbook, [System/7045: Service Installed](https://github.com/Psmths/windows-forensic-artifacts/blob/main/persistence/evtx-7045-service-install.md) (read December 18, 2026): `System/Security/@UserID` gives the SID of the security context the event was generated under, the installer's context, not the run-as account in `AccountName`. Part 7 was run on December 18, 2026 in the course's test environment (Ubuntu 24.04 as an ordinary user, network off after step 2's download, Hayabusa 4.5.2 and Chainsaw 2.18.1); the outputs in the Expected text and the Try it answers are from that run.
