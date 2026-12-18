@@ -1,6 +1,6 @@
 # Lesson 14.4: Alert triage and the SOC workflow
 
-Module 14: Logging, SIEM and security operations · about 140 minutes · status: published · facts checked 2026-11-05
+Module 14: Logging, SIEM and security operations · about 180 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -26,13 +26,14 @@ sudo apt install jq
 ```
 
 - For Try it Part 8, Security Onion, a free platform for network security monitoring from Security Onion Solutions, installed in a VirtualBox VM as the PC & lab setup page "Security Onion" shows. It needs no account or subscription; it's under the Elastic License 2.0, which Setup asks you to accept, and the third-party tools in it keep their own open-source licenses. The installer is about 12.8 GB. Its smallest install type, Import, needs at least 2 CPUs, 4 GB of RAM and a 100 GB disk; the course's VM had 4 CPUs and 8 GB, and the install took about 25 minutes plus about 70 for Setup. Part 8 ran with Security Onion 3.5.0 in VirtualBox 7.2 on Windows 11 in December 2026. Without it, do Part 8 from the outputs in Check your answers.
+- For Try it Part 9 (optional), Podman in WSL2 Ubuntu as the PC & lab setup page "Podman" shows, then two free container images: Microsoft's Kusto emulator, which runs Kusto Query Language (KQL), and Splunk Enterprise under its Free license, which runs Splunk's Search Processing Language (SPL). Neither needs an account or a card, and both work offline once downloaded; the setup pages "Kusto emulator" and "Splunk Free" give their licenses and sizes (about 3.5 GB and 5.5 GB of images). Part 9 ran with Podman 4.9.3 on Ubuntu 24.04.5 in December 2026. Without them, read Part 9 and compare with the outputs in Check your answers.
 
 ## What you'll be able to do
 
 - Triage an alert, from a queue or in a real IDS console such as Security Onion: decide whether it's real, what it affects, and how urgent it is.
 - Rank an alert queue by priority using rule severity, asset criticality and confidence.
 - Close alerts with the right disposition, including benign true positives, and say what evidence supports it.
-- Describe SOC tiers, escalation and playbooks, and measure a queue against its service levels.
+- Describe SOC tiers, escalation and playbooks, and measure a queue against its service levels, in jq or in the KQL and SPL a SIEM uses.
 - Write a shift handoff that leaves no alert without an owner.
 
 ## Triage and lifecycle
@@ -309,7 +310,7 @@ And one closed item needs a follow-up: A-306's temporary admin rights end at 12:
 
 ## Try it
 
-This exercise takes about 85 minutes, in eight parts: 45 for Parts 1 to 7 and 40 for Part 8, plus Security Onion's download and install. Part 8 works in a Security Onion VM and your browser instead, and needs none of the earlier files. Each part says what it's for, what to do, what you should see and what to do if you see something else. Answers are under "Check your answers".
+This exercise takes about 125 minutes, in nine parts: 45 for Parts 1 to 7, 40 for Part 8 and 40 for Part 9 (optional), plus downloads and Security Onion's install. Part 8 works in a Security Onion VM and your browser instead, and needs none of the earlier files. Part 9 runs two query engines in Podman and needs only the worked examples' queue files. Each part says what it's for, what to do, what you should see and what to do if you see something else. Answers are under "Check your answers".
 
 **Before you start.** Stand in the lab folder and check that the worked-example files are there.
 
@@ -639,6 +640,173 @@ event.dataset:zeek.dns | groupby source.ip dns.query.name dns.answers.name
 
 **If it differs:** if the SHA-256 differs, the script was pasted incompletely: delete `makepcap.py` and paste the whole block again. If `cp` says there's no such directory, `<you>` is wrong: `ls /mnt/c/Users` lists the names. If Alerts shows 0, wait another minute, then check the time range: the events are from December 2026, not today. If Grid shows a fault with "System appears to be restarting", the VM started only minutes ago: in the course's run the services took about 8 minutes after boot, so wait and reload. If the upload says the file was already imported, Security Onion knows it by its MD5 and its alerts are already there. If the browser says the connection isn't private, that's the certificate Setup made for itself: the setup page says what to check. Rule names, IDs and severities come from the rule sets in your version, so a newer one may show different names or counts: compare by what each rule matched.
 
+**Part 9: Ask the queue the same questions in KQL and SPL.**
+
+**Purpose:** ask three questions about this lesson's queue in the two query languages SIEMs use most, run each in a real engine, and check that the answers agree. Kusto Query Language (KQL) is the language of Microsoft Sentinel and Defender; Search Processing Language (SPL) is Splunk's. Both read the same way: a source, then a pipeline of steps joined by `|`. Lesson 15.1, [Event search, joins and time windows](../15_Detection_engineering/15-01_event-search.md) (Lesson 15.1), teaches both properly; here you meet them on a queue you already know, so you can judge every answer. The same question can still come back different, because each engine stores your data in its own way. Spotting that is the skill.
+
+You need two free programs, both run in Podman in WSL2 (the PC & lab setup pages "Kusto emulator" and "Splunk Free" show how to get Podman and what each needs). Microsoft's Kusto emulator is the query engine of Azure Data Explorer in a Linux container; it's free under its own Microsoft license terms, needs no Azure account and works without the internet once downloaded. It needs an Intel or AMD processor with AVX2 (ARM isn't supported) and at least 2 GB of RAM. Splunk Free is Splunk Enterprise under its Free license: no card and no expiry, up to 500 MB of data a day, and no sign-in page, because the Free license has no users. Its official container image needs no account, only that you accept the Splunk General Terms. The two images take about 3.5 GB and 5.5 GB of disk; in the course's run the two containers used about 2 GB of RAM together, and the emulator's `-m 4g` caps it at 4 GB. Parts 1 to 8 aren't needed, only the worked examples' files `queue.jsonl` and `worked.jsonl`.
+
+**Do:**
+
+1. Start both engines. The first run downloads the images, which takes a while. `-p 127.0.0.1:...` publishes each port on this computer only, and `:ro` shares the data folder read-only.
+
+**Linux**
+
+```bash
+# Make a folder the two query engines can read, and copy the queue files into it
+mkdir -p ~/siemlab/data && cp ~/m14lab/alert-triage/queue.jsonl ~/m14lab/alert-triage/worked.jsonl ~/siemlab/data/
+# Start Microsoft's Kusto emulator: ACCEPT_EULA=Y accepts its license terms, and the data folder is shared read-only
+podman run -d --name kusto -e ACCEPT_EULA=Y -m 4g -p 127.0.0.1:8080:8080 -v ~/siemlab/data:/kustodata/lab:ro -t mcr.microsoft.com/azuredataexplorer/kustainer-linux:latest
+# Start Splunk Enterprise under the Free license: the two flags accept the Splunk General Terms, and the random password is never needed
+podman run -d --name splunk -e SPLUNK_START_ARGS=--accept-license -e SPLUNK_GENERAL_TERMS=--accept-sgt-current-at-splunk-com -e SPLUNK_LICENSE_URI=Free -e SPLUNK_PASSWORD="$(openssl rand -base64 18)" -p 127.0.0.1:8000:8000 -v ~/siemlab/data:/lab:ro docker.io/splunk/splunk:10.6.2.5
+```
+
+2. Write two small helpers. The emulator answers over HTTP, so `kql.sh` sends a query to it with `curl` and prints the table from the JSON reply with `jq`. A query that starts with a dot is a management command, such as making a table; everything else is a query. `spl.sh` hands a search to Splunk's own command-line search inside its container, over all time. Both read the query from standard input, so you can paste a query of several lines between `<<'EOF'` and `EOF`. Modules 16 to 19 use them again.
+
+**Linux**
+
+```bash
+# Write kql.sh: sends the KQL it reads to the emulator and prints the answer as a table
+cat > ~/siemlab/kql.sh <<'EOF'
+#!/usr/bin/env bash
+# Usage: kql.sh DATABASE, with the query or command on standard input
+set -o pipefail
+q=$(cat)
+# Commands start with a dot and go to the management endpoint; queries go to the query endpoint
+case "$q" in .*) ep=mgmt ;; *) ep=query ;; esac
+out=$(curl -s -X POST -H 'Content-Type: application/json' \
+  --data "$(jq -n --arg db "$1" --arg csl "$q" '{db: $db, csl: $csl}')" \
+  "http://127.0.0.1:8080/v1/rest/$ep")
+# Print the first result table, or the error text as it came
+echo "$out" | jq -r '.Tables[0] | (.Columns | map(.ColumnName)), (.Rows[] | map(. // "" | tostring)) | @tsv' 2>/dev/null | column -t -s $'\t' || echo "$out"
+EOF
+# Write spl.sh: runs the SPL it reads with Splunk's own command-line search, over all time
+cat > ~/siemlab/spl.sh <<'EOF'
+#!/usr/bin/env bash
+# Usage: spl.sh, with the search on standard input
+podman exec -u splunk splunk /opt/splunk/bin/splunk search "$(cat)" -earliest_time 0 2>&1 | grep -v '^WARNING: Server Certificate'
+EOF
+# Make both runnable
+chmod +x ~/siemlab/kql.sh ~/siemlab/spl.sh
+```
+
+3. Load the data into the emulator. It starts empty: make a database, make two tables with a type for every column, then load each file. `volatile` keeps the database in memory, so it's gone when the container stops. `time` is a KQL keyword, so that column's name is written as `['time']`.
+
+**Linux**
+
+```bash
+# Wait until the emulator answers (its first start takes about a minute)
+until curl -s -o /dev/null http://127.0.0.1:8080/v1/rest/mgmt; do sleep 5; done
+# Make an in-memory database called Lab
+echo '.create database Lab volatile' | ~/siemlab/kql.sh NetDefaultDB
+# Make both tables in one command; time is a KQL keyword, so that column's name goes in ['...']
+echo ".create tables Queue (id: string, ['time']: datetime, rule: string, severity: int, confidence: real, host: string, user: string), Worked (id: string, priority: string, created: datetime, acked: datetime, closed: datetime, disposition: string, owner: string)" | ~/siemlab/kql.sh Lab
+# Load queue.jsonl into its table (multijson reads one JSON object after another)
+echo '.ingest into table Queue (@"/kustodata/lab/queue.jsonl") with (format="multijson")' | ~/siemlab/kql.sh Lab
+# Load worked.jsonl the same way
+echo '.ingest into table Worked (@"/kustodata/lab/worked.jsonl") with (format="multijson")' | ~/siemlab/kql.sh Lab
+```
+
+4. Load the same files into Splunk. Splunk needs no table first: it indexes each line as an event, and the `_json` source type tells it to read the JSON fields. It also takes each event's time from the first time it finds in the event, here `time` and `created`.
+
+**Linux**
+
+```bash
+# Wait until Splunk Web answers (its first start takes two or three minutes)
+until curl -s -o /dev/null http://127.0.0.1:8000; do sleep 10; done
+# Index queue.jsonl once; the _json source type reads one JSON object per event
+podman exec -u splunk splunk /opt/splunk/bin/splunk add oneshot /lab/queue.jsonl -index main -sourcetype _json
+# Index worked.jsonl the same way
+podman exec -u splunk splunk /opt/splunk/bin/splunk add oneshot /lab/worked.jsonl -index main -sourcetype _json
+```
+
+5. Question 1: how many alerts does each host have? In KQL, `summarize ... by host` groups the rows and counts each group; in SPL, `stats count BY host` does the same. Run both and compare.
+
+**Linux**
+
+```bash
+# Question 1 in KQL: how many alerts each host has, most first
+~/siemlab/kql.sh Lab <<'EOF'
+Queue
+| summarize alerts = count() by host
+| sort by alerts desc, host asc
+EOF
+# Question 1 in SPL, first try
+~/siemlab/spl.sh <<'EOF'
+index=main source="/lab/queue.jsonl"
+| stats count AS alerts BY host
+| sort -alerts, host
+EOF
+```
+
+Every Splunk event already has a `host` field: the name of the machine that sent it to Splunk, here the container. When the JSON brings its own `host`, Splunk keeps its own and files the JSON's value as `extracted_host`. Ask again with that field:
+
+**Linux**
+
+```bash
+# Question 1 in SPL again, counting the field Splunk filled from the JSON
+~/siemlab/spl.sh <<'EOF'
+index=main source="/lab/queue.jsonl"
+| stats count AS alerts BY extracted_host
+| sort -alerts, extracted_host
+EOF
+```
+
+6. Question 2: which alerts did nobody acknowledge? In the file, an alert nobody acknowledged has `"acked": null`. KQL's `isnull()` finds it; try the same in SPL, then the way Splunk actually stores it.
+
+**Linux**
+
+```bash
+# Question 2 in KQL: which alerts nobody acknowledged
+~/siemlab/kql.sh Lab <<'EOF'
+Worked
+| where isnull(acked)
+| project id, priority, created, owner
+EOF
+# Question 2 in SPL, first try
+~/siemlab/spl.sh <<'EOF'
+index=main source="/lab/worked.jsonl"
+| where isnull(acked)
+| table id, priority, created, owner
+EOF
+# Question 2 in SPL again: a JSON null arrives in Splunk as the text "null"
+~/siemlab/spl.sh <<'EOF'
+index=main source="/lab/worked.jsonl" acked="null"
+| table id, priority, created, owner
+EOF
+```
+
+7. Question 3: what's the mean time to acknowledge for each priority? This is the per-priority report Part 4's answer recommends. In KQL, subtracting two `datetime` values gives a time span, and dividing by `1m` turns it into minutes. In SPL the times are text, so `strptime` turns each into seconds first.
+
+**Linux**
+
+```bash
+# Question 3 in KQL: mean minutes to acknowledge for each priority, acknowledged alerts only
+~/siemlab/kql.sh Lab <<'EOF'
+Worked
+| where isnotnull(acked)
+| extend minutes = (acked - created) / 1m
+| summarize acknowledged = count(), mtta_min = round(avg(minutes), 1) by priority
+| sort by priority asc
+EOF
+# Question 3 in SPL: strptime turns each time text into seconds, so the difference / 60 is minutes
+~/siemlab/spl.sh <<'EOF'
+index=main source="/lab/worked.jsonl" acked!="null"
+| eval minutes = (strptime(acked, "%Y-%m-%dT%H:%M:%SZ") - strptime(created, "%Y-%m-%dT%H:%M:%SZ")) / 60
+| stats count AS acknowledged, avg(minutes) AS mtta_min BY priority
+| eval mtta_min = round(mtta_min, 1)
+| sort priority
+EOF
+```
+
+8. See the same search in Splunk Web. In Chrome or Edge on Windows, open `http://localhost:8000/en-US/app/search/search`. There's no sign-in. A first-visit window explains that Splunk shares product usage data (not the data you index) and how to turn that off in its Instrumentation settings; click **Got it!**. Paste Question 3's SPL into the search box, set the time range picker to **All time** and click the search button. Then try one change of your own in each language, for example counting by `rule` instead of `host`.
+
+9. Stop both containers when you're done: `podman stop -t 30 kusto splunk`. `podman start kusto splunk` starts them again later; Splunk keeps what it indexed, the emulator's `volatile` database doesn't, so redo step 3 after a restart.
+
+**Expected:** steps 1 and 4 print each container's ID and `Oneshot '/lab/queue.jsonl' added` (and the same for `worked.jsonl`). Step 3 prints one small table per command: the new database, the two tables, then one row per file loaded. In step 5, KQL lists six hosts, `ws07` with 2 alerts and the other five with 1. The first SPL try prints a single row: a 12-character name you've never seen, with 7. The second matches KQL. In step 6, KQL finds A-302, and so does the second SPL search; the first SPL search prints nothing. In step 7 both print the same three rows. Write down the numbers, then decide which of the three questions came back wrong on the first try, why, and what that means for a query copied from a KQL rule into a Splunk search.
+
+**If it differs:** if `podman run` says `address already in use`, another lab still holds port 8080 or 8000: `podman ps` lists running containers; stop the one you don't need. If the emulator prints `General_BadRequest: Request is invalid and cannot be executed.`, the command or query has a typing error; this emulator doesn't say where, so compare it with the block character by character (a missing `['...']` around `time` is the usual one). `jq: command not found` means jq isn't installed: see this lesson's Before you start. If `spl.sh` prints nothing for Question 1 or 3, the files weren't indexed: run step 4 again. If Splunk Web shows no results, the time range picker is still on the last 24 hours; these events are from November 2026. If the emulator stops by itself while loading, it ran out of memory: close other containers and VMs. The container ID and the emulator's version will differ from the course's run; the numbers in the tables must not.
+
 ## Summary
 
 - Triage is the quick first assessment of an alert: is it real, what does it affect, is it expected, and what happens next.
@@ -646,7 +814,7 @@ event.dataset:zeek.dns | groupby source.ip dns.query.name dns.answers.name
 - Every alert closes with a disposition and its evidence; a benign true positive is correct detection of authorized activity, closed with a change reference, not by tuning the rule away.
 - An alert moves from new to acknowledged, in triage, then closed or escalated; escalated cases still need an owner and a next check.
 - SOC tiers divide triage, investigation and hunting; escalation transfers ownership with evidence; playbooks make handling consistent.
-- Measuring time to acknowledge against service levels shows where the process breaks.
+- Measuring time to acknowledge against service levels shows where the process breaks. The same question in KQL and SPL can come back different, because each engine stores the data its own way, so check a query's result on data whose answer you know.
 - A shift handoff lists every open item with owner, state and next action, and leaves nothing unowned.
 - In a real IDS console the same triage uses the alert, the network logs and the packets together; in Security Onion the only "high" alert was a false positive, and four medium ones were the attack.
 
@@ -679,6 +847,28 @@ event.dataset:zeek.dns | groupby source.ip dns.query.name dns.answers.name
 6. The real run printed `1` (A-302). A good rewritten handoff gives A-302 a day-shift owner with a note that it breaches at 13:16, reassigns A-301 and A-305 to named owners with their latest actions and next check times, keeps A-303 open with what's been checked so far, and records whether A-306's admin rights were removed at 12:00.
 7. A good playbook: (1) identify the task's name, command, trigger and creating account in the event or EDR; (2) check for a change record or known automation by that account on the jump host; (3) check the creating account's sign-in (from a PAW, through the expected path, with MFA); (4) close as a benign true positive if an approved change matches all three, recording its ID; (5) otherwise escalate to Tier 2 at P1, because persistence on a management-zone host is high risk (Lesson 13.2), and preserve the task definition.
 8. The course's run (Security Onion 3.5.0 in VirtualBox, December 17, 2026) showed the five alerts listed under Expected; the rule IDs were 2019284, 2002034, 2063592 (the high one), 2049400 and 2100498. Zeek's web log tells the story the alerts hint at: 203.0.113.66, using `curl/8.5.0`, sent `GET /diag.cgi?host=127.0.0.1;id` at 14:12:30 UTC and `GET /diag.cgi?host=127.0.0.1;cat /etc/passwd` 11 seconds later, and both got status 200. The packets show the replies: `uid=0(root) gid=0(root) groups=0(root)`, then the start of the password file. That's command injection: the page hands `host` to a shell, the semicolon starts a second command, and it runs as root. At 14:13:05, Zeek's DNS log shows web03 itself looking up `update.lab-test.example` and getting 203.0.113.66, the attacker's address: a web server reaching back out to its attacker is the next step of an attack, such as fetching a tool. **The four medium alerts are one true positive: escalate it at P1** to Tier 2 or incident response with the times, the two requests and the DNS lookup. Collect web03's web server logs, the `diag.cgi` script, every connection web03 made after 14:12, and any other host that talked to 203.0.113.66. Tune nothing. **The only high alert is the false positive.** Rule 2063592 looks for the exact user agent `Mozilla/5.0 (Windows NT 10.0; Win64; x64)` with nothing after it, a fake browser string from an attack tool's profile (its reference is a Brute Ratel profile page). Here it matched the admin workstation, 10.14.10.22, making an ordinary diagnostics request at 14:05 with a tool that sends that short string. Its own rule text says `signature_severity Minor` and confidence Medium. Confirm which tool the admin used and close the alert as a false positive with that evidence; if the tool is approved, a narrow exception for that host and that string is the fix, not turning the rule off. Ranked by severity label alone, the queue would have put the harmless request first.
+9. The course's run (December 18, 2026) printed these tables. Question 1 in KQL:
+
+```text
+host         alerts
+ws07         2
+dc01         1
+dc02         1
+jump01       1
+lab-printer  1
+ws12         1
+```
+
+The first SPL try printed one row, the container's ID with 7 (`43f48375b324      7` in that run): every event came from the same container, so Splunk's own `host` field has one value. With `extracted_host` the SPL table matched KQL row for row. Question 2: KQL printed `A-302  P3        2026-11-05T09:16:10Z` with an empty owner; the first SPL search printed nothing, because Splunk stored the JSON null as the four letters `null`, which `isnull()` doesn't match; the second printed A-302 with `null` as the owner. Question 3, in both languages:
+
+```text
+priority  acknowledged  mtta_min
+P1        2             20.9
+P2        2             45.9
+P3        2             60.3
+```
+
+Check it by hand: P1 is A-301 (4 minutes 37 seconds, 4.6) and A-306 (37 minutes 7 seconds, 37.1), a mean of 20.9; P2 is 10.35 and 81.5, a mean of 45.9; P3 is 102.5 and 18, a mean of 60.3 (to one decimal place; Part 4 dropped the seconds). Questions 1 and 2 came back wrong on the first SPL try, and Question 3 would have too without `acked!="null"`: Splunk would have counted A-302 as a third acknowledged P3, `count` giving 3 while `avg` silently skipped it. A query translated from one SIEM's language to another's isn't checked until its result matches on data whose answer you know.
 
 ## Sources and further reading
 
@@ -693,6 +883,9 @@ Sources and facts checked as of November 5, 2026.
 - IETF, [RFC 3227: Guidelines for Evidence Collection and Archiving](https://www.rfc-editor.org/rfc/rfc3227) (February 2002; fetched November 14, 2026): section 2.1, the order of volatility (memory before disk), and section 2.2, "Don't shutdown until you've completed evidence collection" and the warning that disconnecting a system from the network may trigger "deadman switches" that wipe evidence.
 - Okta, [Okta Concludes its Investigation Into the January 2022 Compromise](https://www.okta.com/blog/company-and-culture/okta-concludes-its-investigation-into-the-january-2022-compromise/) (David Bradbury, April 2022): control of the Sitel workstation "for 25 consecutive minutes on January 21, 2022", and the threat actor "accessed two active customer tenants."
 - Security Onion Solutions, [Security Onion documentation, version 3](https://docs.securityonion.net/en/3/main/) (source repository `Security-Onion-Solutions/docs`, branch 3/main, commit 3cbd599 of December 9, 2026, read December 13 to 17, 2026): Hardware Requirements (Import, the smallest type, at least 2 CPU cores, 4 GB of RAM, 100 GB of storage and 1 NIC, "the absolute bare minimum requirements"), so-import-pcap (Suricata alerts and Zeek metadata stored with the original timestamps, the capture kept where SOC can find it, uploads through Grid run it automatically, a folder under `/nsm/import/` named by the file's MD5, and the already-imported message), Grid (the upload form, status message and link), VirtualBox (Oracle Linux 9.x, Skip Unattended Installation), Airgap and License (the Elastic License 2.0 applies to Security Onion, accepted during installation; other third-party software in it is under open-source licenses); and Security Onion Solutions, [DOWNLOAD_AND_VERIFY_ISO.md](https://github.com/Security-Onion-Solutions/securityonion/blob/3.5.0-20261208/DOWNLOAD_AND_VERIFY_ISO.md) at tag 3.5.0-20261208 (the ISO's address, SHA-256 and signature). The ISO's SHA-256 and signature were checked, and Try it Part 8 ran on December 17, 2026 with Security Onion 3.5.0 (an Import node) in VirtualBox 7.2.10 on Windows 11, in Google Chrome; rule names, IDs, severities and rule texts are as that version's SOC showed them.
+- Microsoft Learn, [Azure Data Explorer Kusto emulator](https://learn.microsoft.com/en-us/azure/data-explorer/kusto-emulator-overview) (updated December 11, 2025) and [Install the Azure Data Explorer Kusto emulator](https://learn.microsoft.com/en-us/azure/data-explorer/kusto-emulator-install) (updated July 23, 2026), both read December 18, 2026: a free offering under the Microsoft Software License Terms, accepted with `ACCEPT_EULA=Y`; a Linux container image, `mcr.microsoft.com/azuredataexplorer/kustainer-linux:latest`, with a query endpoint over HTTP on port 8080; no internet connection or Azure account needed; at least 2 GB of RAM (4 GB or more recommended), SSE4.2/AVX2, no ARM; no authentication or HTTPS; ingestion with commands from local files, data kept only as long as the container. Microsoft, [Microsoft Software License Terms, Azure Data Explorer Emulator](https://aka.ms/adx.emulator.license), read December 18, 2026: installation for your internal purposes, no live operating environment, no commercial, non-profit or revenue-generating use, no redistribution.
+- Splunk, [About Splunk Free](https://help.splunk.com/en/splunk-enterprise/administer/admin-manual/10.6/configure-splunk-licenses/about-splunk-free) (Splunk Enterprise 10.6 Admin Manual, last updated September 9, 2026; read December 18, 2026): the Free license does not expire, allows 500 MB of indexing a day, has no users or roles and no login, and has no alerting. Splunk, [docker-splunk README and EXAMPLES](https://github.com/splunk/docker-splunk) (branch develop, read December 18, 2026): `SPLUNK_START_ARGS=--accept-license` and, from 10.x images, `SPLUNK_GENERAL_TERMS=--accept-sgt-current-at-splunk-com` to accept the Splunk General Terms; `SPLUNK_LICENSE_URI=Free` for a Splunk Free standalone instance; the container's software is under the Splunk General Terms.
+- Try it Part 9 ran on December 18, 2026 in rootless Podman 4.9.3 on Ubuntu 24.04.5 (the course's cloud test machine, as an ordinary user): the Kusto emulator image pulled that day (`.show version` printed build 1.0.9848.8634, product version 2026.12.18.0439) and `docker.io/splunk/splunk:10.6.2.5` (`splunk version` printed Splunk 10.6.2.5). Every output in answer 9 is from that run, including Splunk filing the JSON `host` as `extracted_host` and a JSON null as the text `null`; Splunk Web opened with no sign-in and showed the usage-data window. KQL syntax is as Lesson 15.1's sources give it.
 
 ---
 

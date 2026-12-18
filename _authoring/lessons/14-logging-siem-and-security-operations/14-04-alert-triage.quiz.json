@@ -334,6 +334,41 @@
         ],
         "explanation": "At 14:13:05 UTC web03 asked for update.lab-test.example and got 203.0.113.66: the server reaching back out to its attacker."
       }
+    ],
+    "Part 9: Ask the queue the same questions in KQL and SPL": [
+      {
+        "type": "choice",
+        "prompt": "Question 1's first SPL try, stats count BY host, printed one row with 7. Why?",
+        "options": [
+          "Splunk merged the six hosts into one because their names were too short",
+          "Splunk's own host field is the sender, the container; the JSON value became extracted_host",
+          "The emulator and Splunk loaded two different files from the data folder",
+          "stats count counts only the first host value it finds in each event"
+        ],
+        "answer": 1,
+        "explanation": "Counting BY extracted_host gives the same six rows as KQL."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did SPL's where isnull(acked) find nothing, when KQL's isnull(acked) found A-302?",
+        "options": [
+          "A-302 was never indexed by Splunk, so no search can find it",
+          "SPL has no isnull function, so the where command quietly fails",
+          "Splunk stored the JSON null as the text null, which isnull doesn't match",
+          "Splunk searched only the last 24 hours, and A-302 is older"
+        ],
+        "answer": 2,
+        "explanation": "Searching acked=\"null\" finds it. Without acked!=\"null\" in Question 3, count would have included A-302 as a third P3."
+      },
+      {
+        "type": "fill",
+        "prompt": "What mean time to acknowledge did both engines give for P1, in minutes to one decimal place?",
+        "accepted": [
+          "20.9",
+          "20.9 minutes"
+        ],
+        "explanation": "A-301 after 4.6 minutes and A-306 after 37.1: (4.6 + 37.1) / 2."
+      }
     ]
   }
 }

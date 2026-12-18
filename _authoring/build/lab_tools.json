@@ -1471,7 +1471,7 @@
    "doc": "Reference_Library/Lab_Setup/11_podman.html",
    "first": "sso",
    "match": "sudo apt-get -y install podman",
-   "use": "Lesson 10.5 Part 7 installs Podman in WSL2 Ubuntu and runs the Keycloak identity provider in a container published only on 127.0.0.1. Lesson 19.2 Part 6 runs a MISP server with podman-compose. Lessons 21.3 and 21.17 run OWASP Juice Shop and OWASP WebGoat with it the same way. Lesson 24.3 Part 5 runs a kind Kubernetes cluster in it. Lesson 26.2 Part 5 runs the REMnux toolkit in it with no network.",
+   "use": "Lesson 10.5 Part 7 installs Podman in WSL2 Ubuntu and runs the Keycloak identity provider in a container published only on 127.0.0.1. Lesson 14.4 Part 9 runs the Kusto emulator and Splunk Free in it to query an alert queue in KQL and SPL. Lesson 19.2 Part 6 runs a MISP server with podman-compose. Lessons 21.3 and 21.17 run OWASP Juice Shop and OWASP WebGoat with it the same way. Lesson 24.3 Part 5 runs a kind Kubernetes cluster in it. Lesson 26.2 Part 5 runs the REMnux toolkit in it with no network.",
    "hands": "Try it Part 7",
    "handsMatch": "sudo apt-get -y install podman"
   },
@@ -1852,6 +1852,34 @@
    "use": "Lesson 14.4 Try it Part 8 uploads a made-up capture to a Security Onion Import node, triages the five Suricata alerts it raises, follows the attack through Zeek's web and DNS logs in Hunt, reads the packets, and shows that the only high alert was a false positive.",
    "hands": "Try it Part 8",
    "handsMatch": "Security Onion"
+  },
+  {
+   "id": "kusto",
+   "name": "Kusto emulator (KQL)",
+   "where": "guest",
+   "url": "https://learn.microsoft.com/en-us/azure/data-explorer/kusto-emulator-overview",
+   "setup": "https://learn.microsoft.com/en-us/azure/data-explorer/kusto-emulator-install",
+   "limits": "Free, no Azure account or card; Microsoft's own license terms (accepted with ACCEPT_EULA=Y) allow personal use but not commercial or non-profit work. A Linux container run with Podman in WSL2 Ubuntu on 127.0.0.1:8080; the image is about 3.5 GB, and it needs a processor with AVX2 and at least 2 GB of RAM.",
+   "doc": "Reference_Library/Lab_Setup/65_kusto.html",
+   "first": "alert-triage",
+   "match": "azuredataexplorer/kustainer-linux",
+   "use": "Lesson 14.4 Try it Part 9 loads the lesson's alert queue into the Kusto emulator and answers three questions about it in Kusto Query Language (KQL), the language of Microsoft Sentinel and Defender, then compares each answer with the same question asked in Splunk.",
+   "hands": "Try it Part 9",
+   "handsMatch": "azuredataexplorer/kustainer-linux"
+  },
+  {
+   "id": "splunk",
+   "name": "Splunk Free (SPL)",
+   "where": "guest",
+   "url": "https://github.com/splunk/docker-splunk",
+   "setup": "https://help.splunk.com/en/splunk-enterprise/administer/admin-manual/10.6/configure-splunk-licenses/about-splunk-free",
+   "limits": "Free, no card and no expiry: Splunk Enterprise under its Free license (500 MB of data a day, no users or sign-in, no alerting), from Splunk's official container image, which needs no account but asks you to accept the Splunk General Terms. Run with Podman in WSL2 Ubuntu, Splunk Web on 127.0.0.1:8000; the image is about 5.5 GB.",
+   "doc": "Reference_Library/Lab_Setup/66_splunk.html",
+   "first": "alert-triage",
+   "match": "splunk/splunk:10\\.6\\.2\\.5",
+   "use": "Lesson 14.4 Try it Part 9 indexes the lesson's alert queue in Splunk Free and asks the same three questions in Splunk's Search Processing Language (SPL) as in KQL, from the terminal and in Splunk Web, and finds where the two engines store the same data differently.",
+   "hands": "Try it Part 9",
+   "handsMatch": "splunk/splunk:10\\.6\\.2\\.5"
   },
   {
    "id": "proxmox",
