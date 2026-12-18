@@ -13,9 +13,9 @@
   "Lab_Toolkit/README.md": "e106df0698b29ffeb4aad1b210ea5db145a7669abe2e257e56172fdc8bc92f65",
   "Reference_Library/03_Curated_Sources.md": "e5cc6cdb6a9fec0f98693301ca65c7eae46e8a604d7c86b0135d39e04fc3b17a",
   "Reference_Library/06_Downloads_and_Templates.md": "19c7f2dcedb872db48466143495d00d541eab66a7d49ee55d2ac84e5c6a549a9",
-  "App/academy-data.js": "ac75006893b6b51222208f38a422a2b4f55d5e5b9f431f52fecd2a26af9852b3",
+  "App/academy-data.js": "d88670c5b237f12d0cbacb43e323d22a542577943eddde7b2accb6bacb04e1f3",
   "App/assets/northstar.ico": "beb843fdf84a68e00f0cf6cb4d85c53d2ad976b0c5457ecdcf45a75673583a42",
-  "App/Verification/Content_Source_Hashes.json": "ff0403d07c43c76c1e8804f5e9f0c8babb879f273a6ca52d2fd6652988cb9f59",
+  "App/Verification/Content_Source_Hashes.json": "e6b62f2b103f27cc59c9f9e91d2cdab2807dcf147a358227d3431008d360e4ac",
   "Reference_Library/Lab_Setup/00_Shared_Setup.md": "9e5d29b7c77e929f8fa3dbbc41d98370e8cdd6bb58d54ea232e1aa1af29242e3",
   "Reference_Library/Lab_Setup/02_virtualbox.md": "a2ecfdf63b5250452031a38851e51dcfb08168d247791505220462bda0f42bc8",
   "Reference_Library/Lab_Setup/03_ubuntu.md": "24c38fda8e53d3fab0e6315b3e9051db058f0be409d2a77f0766f4f8ecc5054c",
@@ -259,7 +259,7 @@
   "Lessons/18_Vulnerability_management/18-02_vulnerability-scanning.md": "cb9610a3dc2096cf9aa17a2b764b73a6057245bbdc37cc9888e8387f65c4d45a",
   "Lessons/18_Vulnerability_management/18-03_cve-and-cvss.md": "acc5f6314138e7b04ca02382923d450812722bdb60f787b012a71de60730c798",
   "Lessons/18_Vulnerability_management/18-04_patching.md": "48d3d03fbd58171a534ecae5d4c5d029b711ab19346506aa738dc77cc91f8128",
-  "Lessons/18_Vulnerability_management/18-05_remediation-closure.md": "73b53cc498ee010dd3ee38d0e99a0f0bd3fca07f17545851d1c8f7215f5fc11e",
+  "Lessons/18_Vulnerability_management/18-05_remediation-closure.md": "868657cec9f1093f2f78a14295563add697367cd323bd063c0f149f28382b396",
   "Lessons/18_Vulnerability_management/99_Mission.md": "2b2b78f33456951997692fbc09c1cd3471bd685283d73e96ddced09f7c9d5262",
   "Lessons/19_Threat_intelligence_and_hunting/19-01_threat-intelligence.md": "c9eba09dd38bdf683cae9208617ac9fb3ea754f474a0bef4b11f2dd9a436ccfd",
   "Lessons/19_Threat_intelligence_and_hunting/19-02_iocs-and-osint.md": "410d90fc8770857d5137c0f048b73853877a31c03a66a16ab0d18d7109e163a1",
@@ -354,7 +354,7 @@
   "Lessons/26_Malware_analysis/26-07_report-to-detection.md": "f26200fd5007cd43c071d400a1330580a036265137e60fe5614f2edc6e62a12c",
   "Lessons/27_Governance_risk_and_compliance/27-07_defense-compliance.md": "af8e247010c9a71ad99098602c280f177ca46e8eb8ec99d9e9b62a9224c51cc5",
   "Lessons/B_Specialist_environments/B-06_fab-security.md": "45f45b61ccbf78d00c9a809129edccb3c2038a54374cfd4810cc25596d5a6769",
-  "App/course-v3.js": "9da87c00e6bbc43f79c2ad8d09cbf9db9226aef48af8fb2d63a9e9486f2848ad",
+  "App/course-v3.js": "3417f51bbee70b36945557173b311acd08d6a4f27bde41d4d70f3fda603ba568",
   "App/app.js": "bc43560bfe5a2d8683d64b9aab8c09f5c230980610f5e0ea4e4b2234654321ef",
   "App/app.css": "76ec9b584d5839af35e0042b4d60920c6de7fa77fbf90f0019db55ad90d51b85",
   "My_Work/01_Security_orientation/00_HAND_IN_HERE.txt": "5f90710027bec213803d4dbd3ce21a2d76b9893fe284f321123ab67ac79bf0d3",
@@ -681,6 +681,6 @@
   "Lessons/06_Network_defenses/assets/06-07-tor-circuit.svg": "eb0ce8c3b92a7ac518d00d248347a6c8ab18659263107310ffa6edaea3e11ae2",
   "Lessons/15_Detection_engineering/15-06_detection-as-code.md": "baf9a2c148526d0569b7c7761f7fadaa24f04aad9c4efd55d129fb708609ef2f",
   "Lessons/15_Detection_engineering/assets/15-06-rule-change-path.svg": "f572dcb74f7f3e8f5bb9e83dc318ae03a26d77615b640fdfb50b04d5d141cd61",
-  "Reference_Library/Lab_Setup/65_kusto.md": "49195c2a6c6d52960cf9417b039804680f6432f47145cee2ad82f2232874e1b4",
-  "Reference_Library/Lab_Setup/66_splunk.md": "ff858e35a0261034fa8b47664f0b2edaaf6723100ef67224d8a44b23f13fa309"
+  "Reference_Library/Lab_Setup/65_kusto.md": "60daea139899c54576983d82e7e7d20f9e1336afac0eeb95d1961149b119d438",
+  "Reference_Library/Lab_Setup/66_splunk.md": "0ff9979fe8c8fcc5a9346ca92393d74dcb34d148f41df6cfb9f0d6fbc909c703"
 }

@@ -142,7 +142,7 @@
   "Lessons/18_Vulnerability_management/18-02_vulnerability-scanning.html": "3edf1b468771d59dfde7480748a1e09ca55cf166bfe66d85188e7801218b23e0",
   "Lessons/18_Vulnerability_management/18-03_cve-and-cvss.html": "8ec911a125652bcb8b1da612732a155eeccdfee3973d597ee55fddc85b998ca8",
   "Lessons/18_Vulnerability_management/18-04_patching.html": "79bf069ffdcd2d1bebde4a9af2ad2da8aa05d0bd9459e14cb29d958a5a675cf0",
-  "Lessons/18_Vulnerability_management/18-05_remediation-closure.html": "c0fb4329d21aa73875ac2fd29b70c267c2643013c078d651bbc7b724b0e1281d",
+  "Lessons/18_Vulnerability_management/18-05_remediation-closure.html": "5488683ede92e32b830090b454fd3b186a14939e5f932517fd923d8e1f08fbed",
   "Lessons/18_Vulnerability_management/18-06_vulnerability-wave-casebook.html": "adb44d977eea525553fe8f6f787ff67746c84147d6d6ce00aebca305a8c461a1",
   "Lessons/19_Threat_intelligence_and_hunting/19-01_threat-intelligence.html": "56de2e66ad585848c55f00c460246b548d46b5e5103ddd74c89915c65304bb79",
   "Lessons/19_Threat_intelligence_and_hunting/19-02_iocs-and-osint.html": "2ceee6c70855d8f958899040e6c189dfe3600f3d3f7252e55d51979833c23cab",
@@ -412,6 +412,6 @@
   "Lessons/C_Attack_and_defense_pairs/C-17_microsoft-365-mailbox-takeover-from-the-logs.html": "4053499e5362f94ea33d5c6320020894189b655c0058167ca300bb9f7a09e00e",
   "Lessons/03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.html": "bc7c61c3de43fa855cb3706973924dee515a8f251be4cb945fe21e5b3b88dea4",
   "Lessons/15_Detection_engineering/15-06_detection-as-code.html": "97a3235608d1c34f1cc26c56f1c6b6a3f669bd166bf2c3b872cc3dc62e06768e",
-  "Reference_Library/Lab_Setup/65_kusto.html": "49195c2a6c6d52960cf9417b039804680f6432f47145cee2ad82f2232874e1b4",
-  "Reference_Library/Lab_Setup/66_splunk.html": "ff858e35a0261034fa8b47664f0b2edaaf6723100ef67224d8a44b23f13fa309"
+  "Reference_Library/Lab_Setup/65_kusto.html": "60daea139899c54576983d82e7e7d20f9e1336afac0eeb95d1961149b119d438",
+  "Reference_Library/Lab_Setup/66_splunk.html": "0ff9979fe8c8fcc5a9346ca92393d74dcb34d148f41df6cfb9f0d6fbc909c703"
 }
