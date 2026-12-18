@@ -146,7 +146,7 @@
   "Lessons/18_Vulnerability_management/18-06_vulnerability-wave-casebook.html": "adb44d977eea525553fe8f6f787ff67746c84147d6d6ce00aebca305a8c461a1",
   "Lessons/19_Threat_intelligence_and_hunting/19-01_threat-intelligence.html": "56de2e66ad585848c55f00c460246b548d46b5e5103ddd74c89915c65304bb79",
   "Lessons/19_Threat_intelligence_and_hunting/19-02_iocs-and-osint.html": "2ceee6c70855d8f958899040e6c189dfe3600f3d3f7252e55d51979833c23cab",
-  "Lessons/19_Threat_intelligence_and_hunting/19-03_threat-hunting.html": "42189180e193cfc36f1d492d60cfd6a707e7b017812af54efc5cfad51a122429",
+  "Lessons/19_Threat_intelligence_and_hunting/19-03_threat-hunting.html": "109785e356b449261b7f09f8f735fbab50fe13ed348bfbb703df158d404cc993",
   "Lessons/19_Threat_intelligence_and_hunting/19-04_hunt-to-detection.html": "e1ebde3e4876ef9028cd861491b34fc8e3fdef41e156f5f72bfbc3a72c534146",
   "Lessons/20_Secure_development_and_supply_chain/20-01_secure-sdlc.html": "563ee8a60853151fed83d13688184aae659194c79a7513c88133527383e9ffc9",
   "Lessons/20_Secure_development_and_supply_chain/20-02_memory-safety.html": "d96d8839dac51638a5be5e120f7c384099ffb53282624356819633d00ea8635e",
@@ -412,6 +412,6 @@
   "Lessons/C_Attack_and_defense_pairs/C-17_microsoft-365-mailbox-takeover-from-the-logs.html": "4053499e5362f94ea33d5c6320020894189b655c0058167ca300bb9f7a09e00e",
   "Lessons/03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.html": "bc7c61c3de43fa855cb3706973924dee515a8f251be4cb945fe21e5b3b88dea4",
   "Lessons/15_Detection_engineering/15-06_detection-as-code.html": "97a3235608d1c34f1cc26c56f1c6b6a3f669bd166bf2c3b872cc3dc62e06768e",
-  "Reference_Library/Lab_Setup/65_kusto.html": "60daea139899c54576983d82e7e7d20f9e1336afac0eeb95d1961149b119d438",
-  "Reference_Library/Lab_Setup/66_splunk.html": "0ff9979fe8c8fcc5a9346ca92393d74dcb34d148f41df6cfb9f0d6fbc909c703"
+  "Reference_Library/Lab_Setup/65_kusto.html": "eb9458a5118bef9ad87dcc90854c350c7904d4253231a813139e49fdb27fd01c",
+  "Reference_Library/Lab_Setup/66_splunk.html": "30513b652448d7443d346cde274cb2174a771865fc63189d2bddd00a3b7852cc"
 }

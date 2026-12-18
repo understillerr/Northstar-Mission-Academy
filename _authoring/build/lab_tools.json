@@ -1863,7 +1863,7 @@
    "doc": "Reference_Library/Lab_Setup/65_kusto.html",
    "first": "alert-triage",
    "match": "azuredataexplorer/kustainer-linux",
-   "use": "Lesson 14.4 Try it Part 9 loads the lesson's alert queue into the Kusto emulator and answers three questions about it in Kusto Query Language (KQL), the language of Microsoft Sentinel and Defender, then compares each answer with the same question asked in Splunk. Lesson 16.2 Try it Part 8 loads an incident's proxy, sign-in and portal logs and runs two scoping pivots in KQL, converting local times to UTC as it searches. Lesson 17.4 Try it Part 6 searches a host's exported event log lines in KQL to test a scheduled task's claims. Lesson 18.5 Try it Part 9 expands nested retest records in KQL to decide which findings can close.",
+   "use": "Lesson 14.4 Try it Part 9 loads the lesson's alert queue into the Kusto emulator and answers three questions about it in Kusto Query Language (KQL), the language of Microsoft Sentinel and Defender, then compares each answer with the same question asked in Splunk. Lesson 16.2 Try it Part 8 loads an incident's proxy, sign-in and portal logs and runs two scoping pivots in KQL, converting local times to UTC as it searches. Lesson 17.4 Try it Part 6 searches a host's exported event log lines in KQL to test a scheduled task's claims. Lesson 18.5 Try it Part 9 expands nested retest records in KQL to decide which findings can close. Lesson 19.3 Try it Part 7 runs a threat hunt and its coverage check in KQL.",
    "hands": "Try it Part 9",
    "handsMatch": "azuredataexplorer/kustainer-linux"
   },
@@ -1877,7 +1877,7 @@
    "doc": "Reference_Library/Lab_Setup/66_splunk.html",
    "first": "alert-triage",
    "match": "splunk/splunk:10\\.6\\.2\\.5",
-   "use": "Lesson 14.4 Try it Part 9 indexes the lesson's alert queue in Splunk Free and asks the same three questions in Splunk's Search Processing Language (SPL) as in KQL, from the terminal and in Splunk Web, and finds where the two engines store the same data differently. Lesson 16.2 Try it Part 8 indexes an incident's proxy, sign-in and portal logs and runs the same two scoping pivots in SPL as in KQL. Lesson 17.4 Try it Part 6 indexes a host's exported event log lines and tests a scheduled task's claims in SPL. Lesson 18.5 Try it Part 9 expands the same nested retest records in SPL and compares what each engine keeps.",
+   "use": "Lesson 14.4 Try it Part 9 indexes the lesson's alert queue in Splunk Free and asks the same three questions in Splunk's Search Processing Language (SPL) as in KQL, from the terminal and in Splunk Web, and finds where the two engines store the same data differently. Lesson 16.2 Try it Part 8 indexes an incident's proxy, sign-in and portal logs and runs the same two scoping pivots in SPL as in KQL. Lesson 17.4 Try it Part 6 indexes a host's exported event log lines and tests a scheduled task's claims in SPL. Lesson 18.5 Try it Part 9 expands the same nested retest records in SPL and compares what each engine keeps. Lesson 19.3 Try it Part 7 runs the same threat hunt and coverage check in SPL.",
    "hands": "Try it Part 9",
    "handsMatch": "splunk/splunk:10\\.6\\.2\\.5"
   },

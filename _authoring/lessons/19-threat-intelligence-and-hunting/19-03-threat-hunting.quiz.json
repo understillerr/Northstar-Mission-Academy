@@ -314,6 +314,41 @@
         "answer": 2,
         "explanation": "Linux.Sys.Crontab reads cron files and the cron.* script folders, not systemd timers (T1053.006)."
       }
+    ],
+    "Part 7: Run the hunt in KQL and SPL": [
+      {
+        "type": "choice",
+        "prompt": "An SPL hunt grouped BY host shows one host, named like a container ID, with 692 InvSync runs. What happened?",
+        "options": [
+          "Splunk's host is the sender; the file's host is extracted_host",
+          "The four laptops really ran the task 692 times from one host",
+          "Splunk dropped every host except the first one it indexed",
+          "The emulator and Splunk disagree about the CSV's columns"
+        ],
+        "answer": 0,
+        "explanation": "Splunk gives every event a host field, the machine that sent it, and keeps the file's own host column as extracted_host; grouping by host merged four laptops."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does neither KQL nor SPL need the CAST that q.py's query needed for every_min?",
+        "options": [
+          "Both engines round every value to whole numbers",
+          "KQL's column is an int; SPL compared the values as numbers",
+          "The CSV file stores every_min as a binary number",
+          "Both engines skip rows whose every_min isn't 30"
+        ],
+        "answer": 1,
+        "explanation": "The emulator stores the declared int type, and in the course's run SPL's every_min<=30 matched 6 of 8 tasks, a numeric comparison."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which host had a task created but no scheduled PowerShell runs in either engine?",
+        "accepted": [
+          "ws09",
+          "host ws09"
+        ],
+        "explanation": "ws09's Sysmon stopped on November 5, so its VendorUpdaterSvc task (4698, Security log) shows no runs: a visibility gap, not a negative."
+      }
     ]
   }
 }

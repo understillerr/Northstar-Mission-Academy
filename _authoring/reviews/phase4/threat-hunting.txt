@@ -7,11 +7,13 @@ CHECK 4: FIXED comments true (test -f, cp, sha256sum, systemctl list-timers --al
 CHECK 5: PASS module check, see hunt-to-detection.txt TOOLS-16/19 (2026-12-13, Velociraptor in Try it Part 6): build, test_all parts 1 and 2 and both jsdom smokes in the cloud clone
 CHECK 6: PASS PHASE3-LOG S5 items (4), (5), (6) and (7) closed for this lesson (CHECK 3); ATT&CK item: T1053.005, T1053.003 and T1053.006 names unchanged on the v20.1 pages; nothing newer in PHASE4-LOG.txt TOOLS-16/19 (2026-12-13, Velociraptor in Try it Part 6): nothing carried
 FIXES:
+- PHASE-C2 FIXES 2026-12-18: Try it Part 7 'Run the hunt in KQL and SPL' (optional): tasks.csv, proc.csv and coverage.csv loaded into the Kusto emulator (database M19, typed tables Tasks, Proc, Coverage) and indexed in Splunk Free (csv), using the 14.4 Part 9 containers and helpers; evidence query 1 (PowerShell tasks every_min <= 30: six), evidence query 2 (scheduled PowerShell runs per host: portal01 52, lab-01..04 173, no ws09), coverage (Sysmon silent: lt-12 4 days, ws09 5 days); no cast needed (KQL int; SPL numeric compare, 6 of 8 proved in the run); Splunk's host vs extracted_host (BY host merged the laptops into 692); emulator rejects columns named first/last. Before you start bullet, outcome 1 widened, Try it intro (Part 7), Summary bullet (7), Try it answer 7, one source line; minutes 155; quiz +3 (Part 7). Cards kusto and splunk and setup pages 65/66 name Lesson 19.3 Part 7. Every block rerun from nothing, extracted from the lesson text, in the cloud clone's container (rootless Podman 4.9.3) on 2026-12-18: outputs match answer 7.
 - TOOLS-16/19 (2026-12-13): Try it Part 6 Velociraptor hunt, Before you start, outcome, Try it intro, Summary bullet, answer, sources, minutes, quiz +2
 - 19-03-threat-hunting.quiz.json: Part 5 question 2, one distractor replaced in place; section Negative results question 1, prompt names the rule (see CHECK 3)
 - 19-03-threat-hunting.md: picture assets/19-03-loop.svg with a lead-in before "There's also a limit no single host shows."
 - module-test.json question 9 (threat-hunting): options reordered only, answer index 1 to 3
 SOURCES:
+- PHASE-C2: lab run in the cloud clone's container (rootless Podman 4.9.3, kustainer-linux:latest, Splunk 10.6.2.5), December 18, 2026: typed columns, extracted_host, numeric compare (6 of 8), first/last rejected, outputs of answer 7. No new web source.
 - TOOLS-16/19: https://github.com/Velocidex/velociraptor-docs (clone 47631dc) ; https://github.com/Velocidex/velociraptor/releases/tag/v0.77.4 (download) ; lab run on the author's PC, 2026-12-13
 - https://www.cisa.gov/sites/default/files/2024-04/CSRB_Review_of_the_Summer_2023_MEO_Intrusion_Final_508c.pdf (WebFetch summary); DHS release April 2, 2024 (WebSearch result for dhs.gov's release page)
 - https://www.inkl.com/news/hero-work-how-a-savvy-digital-tripwire-helped-state-uncover-a-chinese-hack (WebFetch)
@@ -27,4 +29,5 @@ none
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
-OWNER: yes 2026-12-13
+PHASE-C2 SIGN-OFF 2026-12-18: Owner's yes for Module 19 (decision card in the Phase C2 thread); changed after release 7 (was published), status reviewed until a release ships it.
+OWNER: yes 2026-12-18
