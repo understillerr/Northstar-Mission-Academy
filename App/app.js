@@ -157,6 +157,26 @@
     const wu = cleanWriteup(v.writeup); if (wu) out.writeup = wu;
     return Object.keys(out).length ? out : null;
   }
+  // Display settings (December 18, 2026, expert review Phase A): theme and text size are kept with progress, so they are
+  // in the export file and the course-folder save and come back with an import. Only values that differ from the default
+  // (dark theme, normal text) are stored: {settings:{theme:'light'|'sepia', text:'small'|'large'|'larger'}}.
+  const THEMES = ['dark', 'light', 'sepia'], TEXT_SIZES = ['small', 'normal', 'large', 'larger'];
+  function cleanSettings(v) {
+    if (!isObj(v)) return null;
+    const out = {};
+    if (THEMES.indexOf(v.theme) > 0) out.theme = v.theme;
+    if (TEXT_SIZES.indexOf(v.text) >= 0 && v.text !== 'normal') out.text = v.text;
+    return Object.keys(out).length ? out : null;
+  }
+  function settingsOf(progress) { const s = (progress && progress.settings) || {}; return { theme: s.theme || 'dark', text: s.text || 'normal' }; }
+  function setSetting(progress, key, value) {
+    const out = copyProgress(progress), cur = Object.assign({}, progress.settings || {});
+    cur[key] = value;
+    const st = cleanSettings(cur);
+    delete out.settings;
+    if (st) out.settings = st;
+    return out;
+  }
   // Other versions give an empty record; unknown slugs or module numbers, wrong types and out-of-range values are dropped.
   function cleanProgress(raw, idx) {
     const out = emptyProgress();
@@ -183,6 +203,7 @@
       if (Object.keys(cs).length) out.capstones = cs;
     }
     const pf = cleanPortfolio(raw.portfolio); if (pf) out.portfolio = pf;
+    const st = cleanSettings(raw.settings); if (st) out.settings = st;
     return out;
   }
   function mergeScore(a, b) {
@@ -235,6 +256,7 @@
     });
     if (Object.keys(cs).length) out.capstones = cs;
     const pf = cleanPortfolio(Object.assign({}, b.portfolio || {}, a.portfolio || {})); if (pf) out.portfolio = pf; // this browser's text wins
+    const st = cleanSettings(Object.assign({}, b.settings || {}, a.settings || {})); if (st) out.settings = st; // this browser's display wins
     return out;
   }
   function copyProgress(p) {
@@ -242,6 +264,7 @@
     if (p.checkpoints && Object.keys(p.checkpoints).length) out.checkpoints = Object.assign({}, p.checkpoints);
     if (p.capstones && Object.keys(p.capstones).length) out.capstones = Object.assign({}, p.capstones);
     if (p.portfolio) out.portfolio = Object.assign({}, p.portfolio);
+    if (p.settings) out.settings = Object.assign({}, p.settings);
     return out;
   }
   function putLesson(out, slug, cur) { if (Object.keys(cur).length) out.lessons[slug] = cur; else delete out.lessons[slug]; return out; }
@@ -843,10 +866,26 @@
         '<h2>' + s.headingHtml + '</h2>' + body + (ex.inside || '') + '</section>' + (ex.after || '');
     }).join('\n');
   }
+  // Phase A (December 18, 2026): on a phone the chips wrapped to five rows before any content, so under 600 px app.css
+  // shows the same buttons as one folded "Jump to a section" list instead (one or the other is shown, never both).
   function sectionChips(sections) {
-    return '<nav class="chips" aria-label="Sections">' + sections.map(function (s, i) {
+    const btns = sections.map(function (s, i) {
       return '<button type="button" data-action="scroll" data-target="sec-' + (i + 1) + '">' + esc(s.heading) + '</button>';
-    }).join('') + '</nav>';
+    }).join('');
+    return '<nav class="chips" aria-label="Sections">' + btns + '</nav>' +
+      '<details class="jumpto"><summary>Jump to a section</summary><nav class="jumplist" aria-label="Sections">' + btns + '</nav></details>';
+  }
+  // The Display panel in the top bar (Phase A): theme and text size, saved with progress (settingsOf, setSetting).
+  function displayPanel(st) {
+    const group = function (name, label, list) {
+      return '<fieldset class="disp-group"><legend>' + label + '</legend>' + list.map(function (o) {
+        return '<label class="disp-opt"><input type="radio" name="disp-' + name + '" value="' + o[0] + '" data-display-set="' + name + '"' +
+          (o[0] === st[name] ? ' checked' : '') + '>' + o[1] + '</label>';
+      }).join('') + '</fieldset>';
+    };
+    return group('theme', 'Theme', [['dark', 'Dark'], ['light', 'Light'], ['sepia', 'Sepia']]) +
+      group('text', 'Text size', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large'], ['larger', 'Larger']]) +
+      '<p class="small">Kept with your progress in this browser and in backup files.</p>';
   }
 
   // ------------------------------------------------------------------ shared pieces
@@ -887,11 +926,19 @@
     const idx = ctx.idx, p = ctx.progress;
     const totalRead = idx.lessons.filter(function (l) { return isRead(p, l.slug); }).length;
     const next = nextLesson(idx, p);
-    let h = '<div class="home-logo"><img src="assets/northstar-logo.png" alt="Northstar Research" width="880" height="651"></div>' +
+    const allMin = idx.lessons.reduce(function (a, l) { return a + (l.minutes || 0); }, 0), tracks = idx.C.tracks || [];
+    const counts = tracks.map(function (t) { return t.count; });
+    // Phase A: the logo is the company the learner protects, not the course's maker (Lesson 1.1: "Northstar Research, the
+    // small lab you'll be helping to protect throughout this course"); a role track is offered beside the first lesson.
+    let h = '<figure class="home-logo"><img src="assets/northstar-logo.png" alt="Northstar Research" width="880" height="651">' +
+      '<figcaption>Northstar Research: the small lab you help protect throughout this course</figcaption></figure>' +
       '<section class="hero"><div><p class="kicker">Course roadmap</p><h1>Northstar Mission Academy</h1>' +
       '<p class="lead">Parts, then modules, then lessons. Every module ends with its Mission: hands-on work you hand in to your portfolio.</p>' +
       '<p class="actions">' + (next ? link('lesson/' + next.slug, esc((totalRead ? 'Continue: Lesson ' : 'Start: Lesson ') + next.number + ' ' + next.title), 'btn primary') : '<span class="btn">Every lesson is marked read</span>') +
-      link('lab', 'PC &amp; lab setup', 'btn') + link(docRoute(idx.C.course_map), 'Printable course map', 'btn') + '</p></div>' +
+      (tracks.length ? link('tracks', 'Pick a track', 'btn') : '') +
+      link('lab', 'PC &amp; lab setup', 'btn') + link(docRoute(idx.C.course_map), 'Printable course map', 'btn') + '</p>' +
+      '<p class="small size-note">The whole course is long: ' + idx.lessons.length + ' lessons, about ' + Math.round(allMin / 60) + ' hours of lessons before Missions and capstones.' +
+      (tracks.length ? ' A role track is the shorter route: it keeps the ' + Math.min.apply(null, counts) + ' to ' + Math.max.apply(null, counts) + ' lessons one entry-level job leans on.' : '') + '</p></div>' +
       '<div class="stats"><p><b>' + totalRead + ' / ' + idx.lessons.length + '</b> lessons read</p><p><b>' + idx.modules.length + '</b> modules and electives</p>' +
       '<p><b>' + idx.modules.filter(function (m) { return m.mission.doc; }).length + '</b> Missions</p>' + bar({ read: totalRead, total: idx.lessons.length, pct: Math.round(100 * totalRead / idx.lessons.length) }, totalRead + ' of ' + idx.lessons.length + ' lessons read') + '</div></section>';
     for (const part of idx.C.parts) {
@@ -988,7 +1035,7 @@
     return crumbs([['Roadmap', 'home'], [m.label, 'module/' + m.number], ['Lesson ' + l.number, '']]) +
       '<header class="page-head"><p class="kicker">' + esc(m.label + ': ' + m.title) + ' · Lesson ' + (l.index + 1) + ' of ' + m.lessons.length + '</p>' +
       '<h1>' + esc(l.title) + '</h1><p class="meta-line">' + (l.minutes ? 'About ' + l.minutes + ' minutes' : '') +
-      (l.status ? ' · ' + badge(l.status, l.status === 'draft' ? 'draft' : '') : '') + (checked ? ' · facts checked ' + esc(checked[1]) : '') +
+      (l.status === 'draft' ? ' · ' + badge('draft', 'draft') : '') + (checked ? ' · <span class="nowrap">facts checked ' + esc(checked[1]) + '</span>' : '') + // Phase A: reviewed / published is authoring status, not shown to learners
       (read ? ' · ' + badge('read', 'ok') : '') + '</p>' + sectionChips(split.sections) + '</header>' +
       '<article class="lesson">' + sectionCards(split.sections, l.concepts, idx.terms[slug], { last: split.sections.length - 1, extra: extra }) + '</article>' + quizNote +
       '<section class="mynotes"><h2>My notes</h2><label class="small" for="notes-' + esc(slug) + '">Kept with your progress in this browser (up to ' + MAX_NOTE + ' characters), saved as you type, and included in backups and the course-folder save. Never put passwords or other secrets here.</label>' +
@@ -1540,11 +1587,12 @@
   function putWriteup(progress, n, w) {
     const cm = /^c(\d+)$/.exec(String(n));
     if (cm) {
-      const outc = copyProgress(progress), cc = cleanWriteup(w), cs = Object.assign({}, outc.capstones || {}), pf = outc.portfolio;
+      const outc = copyProgress(progress), cc = cleanWriteup(w), cs = Object.assign({}, outc.capstones || {}), pf = outc.portfolio, st = outc.settings;
       if (cc) cs[cm[1]] = { writeup: cc }; else delete cs[cm[1]];
-      delete outc.capstones; delete outc.portfolio; // keeps the key order cleanProgress gives
+      delete outc.capstones; delete outc.portfolio; delete outc.settings; // keeps the key order cleanProgress gives
       if (Object.keys(cs).length) outc.capstones = cs;
       if (pf) outc.portfolio = pf;
+      if (st) outc.settings = st;
       return outc;
     }
     const out = copyProgress(progress), cur = Object.assign({}, out.modules[n] || {}), c = cleanWriteup(w);
@@ -2421,6 +2469,10 @@
         if (left < strip.scrollLeft || left + cur.offsetWidth > strip.scrollLeft + strip.clientWidth - 40) strip.scrollLeft = Math.max(0, left - 16);
       }
       navEdges();
+      applyDisplay();
+      setMenu(false);
+      const mc = doc.querySelector ? doc.querySelector('.menucur') : null;
+      if (mc) mc.textContent = cur ? cur.textContent : '';
       const box = doc.getElementById('header-search');
       if (box && out.route.view !== 'search') box.value = '';
       // On the first page of a visit focus stays at the top of the page, so Tab reaches the skip link, search and menu first.
@@ -2496,6 +2548,52 @@
       return d;
     }
 
+    // Phase A (December 18, 2026, expert review): the Display panel (theme, text size) and the phone menu.
+    // The theme and text size are attributes on <html> (app.css [data-theme], [data-text]); they come from progress, so an
+    // import or another window's save brings them along (render() applies them again).
+    const dispBtn = doc.querySelector ? doc.querySelector('[data-display]') : null, dispPanel = doc.getElementById('display-panel');
+    function applyDisplay() {
+      const st = settingsOf(progress), root = doc.documentElement;
+      if (root && root.setAttribute) { root.setAttribute('data-theme', st.theme); root.setAttribute('data-text', st.text); }
+      if (dispPanel && !dispPanel.hidden) dispPanel.innerHTML = displayPanel(st);
+    }
+    function setPanel(open) {
+      if (!dispBtn || !dispPanel) return;
+      if (open) dispPanel.innerHTML = displayPanel(settingsOf(progress));
+      dispPanel.hidden = !open;
+      dispBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    if (dispBtn) dispBtn.addEventListener('click', function () {
+      const open = dispPanel.hidden;
+      setPanel(open);
+      if (open) { const r = dispPanel.querySelector('input:checked'); if (r) r.focus(); }
+    });
+    if (dispPanel) dispPanel.addEventListener('change', function (e) {
+      const t = e.target, key = t && t.getAttribute && t.getAttribute('data-display-set');
+      if (!key || !t.checked) return;
+      progress = setSetting(progress, key, t.value);
+      store();
+      applyDisplay();
+    });
+    // Phones (under 600 px, app.css): the page links fold behind one Menu button instead of a sideways strip that showed
+    // three of nine links; the menu bar no longer stays pinned at the top while the page scrolls.
+    const menuBtn = doc.querySelector ? doc.querySelector('[data-menu]') : null, mainNav = doc.querySelector ? doc.querySelector('.mainnav') : null;
+    function setMenu(open) {
+      if (!menuBtn || !mainNav) return;
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      mainNav.classList.toggle('menu-open', open);
+    }
+    if (menuBtn) menuBtn.addEventListener('click', function () {
+      const open = menuBtn.getAttribute('aria-expanded') !== 'true';
+      setMenu(open);
+      if (open) { const cur = doc.querySelector('[data-nav][aria-current="page"]') || doc.querySelector('[data-nav]'); if (cur && cur.focus) cur.focus(); }
+    });
+    doc.addEventListener('click', function (e) {
+      const t = e.target;
+      if (menuBtn && menuBtn.getAttribute('aria-expanded') === 'true' && t.closest && (t.closest('[data-nav]') || !t.closest('.mainnav'))) setMenu(false);
+      if (dispPanel && !dispPanel.hidden && t.closest && !t.closest('#display-panel') && !t.closest('[data-display]')) setPanel(false);
+    });
+
     doc.addEventListener('click', function (e) {
       const fb = e.target.closest('.fold-btn');
       if (fb) { setFold(fb.closest('.foldable'), fb.getAttribute('aria-expanded') !== 'true', true); return; }
@@ -2514,6 +2612,7 @@
           const t = doc.getElementById(act.getAttribute('data-target'));
           const fc = t && t.closest('.foldable');
           if (fc && fc.classList.contains('folded')) setFold(fc, true, true);
+          const jl = act.closest('details.jumpto'); if (jl) jl.open = false;
           if (t) { t.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }
           return;
         }
@@ -2729,7 +2828,12 @@
     doc.addEventListener('mouseover', function (e) { const mk = e.target.closest && e.target.closest('mark.kt'); if (mk && !pinned) showPop(mk, false); });
     doc.addEventListener('mouseout', function (e) { const mk = e.target.closest && e.target.closest('mark.kt'); if (mk && !pinned && pop) pop.hidden = true; });
     doc.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { hidePop(); return; }
+      if (e.key === 'Escape') {
+        hidePop();
+        if (menuBtn && menuBtn.getAttribute('aria-expanded') === 'true') { setMenu(false); menuBtn.focus(); }
+        if (dispPanel && !dispPanel.hidden) { setPanel(false); dispBtn.focus(); }
+        return;
+      }
       // Flashcards: F flips, arrows move (not while typing in a box or choosing in a list).
       const tag = e.target && e.target.tagName;
       if (!e.ctrlKey && !e.altKey && !e.metaKey && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && content.querySelector && content.querySelector('.flashcard')) {
@@ -2755,6 +2859,7 @@
   const api = {
     PROGRESS_KEY: PROGRESS_KEY, NAV: NAV, esc: esc, buildIndex: buildIndex, parseRoute: parseRoute, routeOfDoc: routeOfDoc,
     emptyProgress: emptyProgress, cleanProgress: cleanProgress, mergeProgress: mergeProgress, setRead: setRead, isRead: isRead,
+    THEMES: THEMES, TEXT_SIZES: TEXT_SIZES, cleanSettings: cleanSettings, settingsOf: settingsOf, setSetting: setSetting, displayPanel: displayPanel,
     MAX_PROGRESS_BYTES: MAX_PROGRESS_BYTES, MAX_NOTE: MAX_NOTE, MAX_ATTEMPTS: MAX_ATTEMPTS, setNotes: setNotes, notesOf: notesOf,
     startAttempt: startAttempt, handInLatest: handInLatest, attemptsOf: attemptsOf, missionStatus: missionStatus, handInFolder: handInFolder,
     exportProgress: exportProgress, importProgress: importProgress, oldProgressDump: oldProgressDump, safeWrite: safeWrite,

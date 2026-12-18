@@ -482,3 +482,105 @@ pre.tree { white-space: pre; }
 @media (max-width: 480px) { .navscroll:not([hidden]) { display: none; } } /* phones: room for the links; swipe, the scroll bar and the fade remain */
 @media (forced-colors: active) { .navscroll { border-color: ButtonText; } .mainnav .navlinks { -webkit-mask-image: none !important; mask-image: none !important; } }
 @media print { .navscroll { display: none !important; } }
+/* Phase A (December 18, 2026, expert review): light and sepia themes, text size, the phone menu, Jump to list, framed
+   diagrams, the logo caption and the message moved off the text. app.js sets data-theme and data-text on <html> from
+   the learner's saved display settings (the Display button in the top bar). */
+:root { --strong: #8cc4ea; --focus: #8cc4ea; --warn-line: #5a4528; --try-line: #3d3160; --ok-line: #2b5039; --mark-line: #c9a93a; --mark-hot: #6b5a1f; --bad-soft: #3a1d1d; --toast: #0b1219; }
+html[data-theme="light"] {
+  color-scheme: light;
+  --ink: #1c2733; --muted: #4f5b67; --line: #cfd7df; --paper: #eef2f6; --card: #ffffff; --card-alt: #f5f7fa; --field: #ffffff;
+  --accent: #0b5c9e; --accent-strong: #0b5c9e; --accent-soft: #e1edf8; --ok: #17703a; --ok-soft: #e5f3ea;
+  --warn: #8f4f00; --warn-soft: #fdf1df; --try: #5b34a8; --try-soft: #f2edfb; --mark: #fbeeb0; --bad: #b0281c;
+  --chip: #e8edf2; --shadow: 0 1px 3px rgba(20, 35, 50, .12);
+  --strong: #123a5c; --focus: #0b5c9e; --warn-line: #e6c48f; --try-line: #cdbdf0; --ok-line: #a9d6b8; --mark-line: #b08a16; --mark-hot: #f5dc7a; --bad-soft: #fbe3e0; --toast: #ffffff;
+}
+html[data-theme="sepia"] {
+  color-scheme: light;
+  --ink: #3a2e22; --muted: #67563f; --line: #d8c7a3; --paper: #f3ead6; --card: #fbf5e7; --card-alt: #f3e9d2; --field: #fffaf0;
+  --accent: #1d5a85; --accent-strong: #1d5a85; --accent-soft: #e6dfc6; --ok: #2c6a2f; --ok-soft: #e6ebd0;
+  --warn: #874508; --warn-soft: #f5e2c2; --try: #5b3a87; --try-soft: #eee3ec; --mark: #f1dc98; --bad: #a12a1d;
+  --chip: #ebdfc3; --shadow: 0 1px 3px rgba(70, 50, 20, .14);
+  --strong: #2a3f55; --focus: #1d5a85; --warn-line: #dcbb86; --try-line: #cdb9d6; --ok-line: #b5c79a; --mark-line: #9a7a1c; --mark-hot: #eac96a; --bad-soft: #f4d9d2; --toast: #fffaf0;
+}
+/* hard-coded dark colours above now follow the theme */
+.note, .card.warn { border-color: var(--warn-line); }
+.card.try { border-color: var(--try-line); }
+.card.handin { border-color: var(--ok-line); }
+.tryit-boxes { border-top-color: var(--try-line); }
+mark.kt { border-bottom-color: var(--mark-line); }
+mark.kt:hover, mark.kt:focus, mark.kt[aria-expanded="true"] { background: var(--mark-hot); box-shadow: 0 0 0 2px var(--mark-line); }
+.kt-pop { border-color: var(--mark-line); }
+.lesson strong { color: var(--strong); }
+:focus-visible, mark.kt:focus-visible, .fold-btn:focus-visible, .navscroll:focus-visible { outline-color: var(--focus); }
+.k-block { background: var(--bad-soft); }
+.mynotes textarea, .quiz input[type=text], .quiz textarea, .wu-item input[type=text], .wu-item textarea, .filter input, .filter select, .searchbox input { background: var(--field); color: var(--ink); }
+html[data-theme="light"] table.progress tbody tr:hover, html[data-theme="sepia"] table.progress tbody tr:hover { background: rgba(11, 92, 158, .05); }
+/* the top bar stays dark in every theme (the logo mark is drawn for it); the logo on the roadmap gets a dark plate in light themes */
+html[data-theme="light"] .home-logo img, html[data-theme="sepia"] .home-logo img { background: #121a23; border-radius: 14px; padding: .6em 1em; }
+
+/* text size: lessons and the app scale together (sizes are in em) */
+html[data-text="small"] body { font-size: 15px; }
+html[data-text="large"] body { font-size: 19px; }
+html[data-text="larger"] body { font-size: 21px; }
+
+/* the Display button and its panel */
+.topbar .inner { position: relative; }
+.topbar .dispbtn { background: transparent; border: 1px solid #44566a; color: #e9eef3; white-space: nowrap; }
+.topbar .dispbtn:hover, .topbar .dispbtn[aria-expanded="true"] { border-color: #8cc4ea; color: #8cc4ea; }
+.dispbtn span { font-weight: 700; margin-right: .2em; }
+.display-panel { position: absolute; right: 1.2em; top: calc(100% - .3em); z-index: 30; width: min(22em, calc(100vw - 1.6em)); background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0, 0, 0, .35); padding: .8em 1em .6em; font-size: .95rem; }
+.display-panel[hidden] { display: none; }
+.disp-group { border: 0; margin: 0 0 .6em; padding: 0; }
+.disp-group legend { font-weight: 600; padding: 0; margin-bottom: .3em; }
+.disp-opt { display: inline-flex; align-items: center; margin: 0 .9em .3em 0; cursor: pointer; }
+.display-panel .small { margin: .2em 0 0; }
+
+/* the toast: bottom right, in the margin beside the reading column on a wide screen, not over the text */
+.status { left: auto; right: 1.2em; bottom: 1.2em; transform: none; max-width: min(22em, calc(100vw - 2em)); width: auto; background: var(--toast); font-size: .9em; }
+
+/* diagrams: the lessons' SVG diagrams are drawn on white; each sits in its own framed card */
+.lesson img[src^="data:image/svg"], .card img[src^="data:image/svg"] { display: block; margin: 1.2em auto; padding: .9em; background: #ffffff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); }
+html[data-theme="light"] .card img[src^="data:image/svg"], html[data-theme="sepia"] .card img[src^="data:image/svg"] { box-shadow: var(--shadow); }
+
+/* the roadmap: logo caption, course size note */
+.nowrap { white-space: nowrap; }
+figure.home-logo { margin: 0 0 .8em; }
+.home-logo figcaption { margin-top: .35em; font-size: .85em; color: var(--muted); }
+.hero .size-note { margin: .7em 0 0; max-width: 46em; }
+
+/* phones: Menu button, Jump to list (both hidden on wider screens) */
+.menubtn, details.jumpto { display: none; }
+@media (max-width: 600px) {
+  .mainnav { position: static; }
+  .mainnav .inner { flex-wrap: wrap; align-items: center; }
+  .menubtn { display: inline-flex; align-items: center; gap: .5em; font: inherit; font-size: 1em; margin: .35em 0 .35em auto; padding: .35em .8em; min-height: 2.75em; border-radius: 6px; border: 1px solid var(--line); background: var(--card-alt); color: var(--ink); cursor: pointer; }
+  .menubtn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+  .menuicon { width: 1.05em; height: .8em; border-top: 2px solid currentColor; border-bottom: 2px solid currentColor; position: relative; }
+  .menuicon::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid currentColor; transform: translateY(-50%); }
+  .menucur { color: var(--muted); font-size: .9em; }
+  .menucur:not(:empty)::before { content: "\00b7"; margin-right: .5em; }
+  .mainnav .navlinks { display: none; flex: 1 1 100%; flex-direction: column; overflow: visible; -webkit-mask-image: none !important; mask-image: none !important; border-top: 1px solid var(--line); padding: .2em 0 .4em; }
+  .mainnav.menu-open .navlinks { display: flex; }
+  .mainnav .navlinks a { padding: .7em .6em; border-bottom: 0; border-left: 3px solid transparent; }
+  .mainnav .navlinks a[aria-current="page"] { border-left-color: var(--accent); }
+  .navscroll, .navscroll:not([hidden]) { display: none; }
+  .histnav { border-right: 0; }
+  .topbar .inner { gap: .45em .6em; padding: .5em .8em; }
+  .brand { font-size: .9em; }
+  .brand { flex: 1 1 0; order: 1; }
+  .topbar .dispbtn { order: 2; padding: .35em .6em; min-width: 2.75em; }
+  .dispword { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* the button is still named Display */
+  .dispbtn span[aria-hidden] { margin: 0; }
+  .topbar form { order: 3; flex: 1 1 100%; width: auto; }
+  .display-panel { right: .8em; }
+  .home-logo img { width: min(120px, 34%); }
+  nav.chips { display: none; }
+  details.jumpto { display: block; margin-top: .7em; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+  details.jumpto > summary { cursor: pointer; padding: .55em .9em; font-weight: 600; min-height: 2.75em; display: flex; align-items: center; }
+  .jumplist { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+  .jumplist button { font: inherit; font-size: .95em; text-align: left; padding: .6em .9em; min-height: 2.75em; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--accent); cursor: pointer; }
+  .jumplist button:last-child { border-bottom: 0; }
+  .status { right: .8em; left: .8em; max-width: none; bottom: .8em; }
+}
+@media print { .dispbtn, .display-panel, .menubtn, details.jumpto { display: none !important; } .lesson img[src^="data:image/svg"] { box-shadow: none; } }
+@media (forced-colors: active) { .menubtn, .dispbtn, details.jumpto { border-color: ButtonText; } }

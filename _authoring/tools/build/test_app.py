@@ -1126,5 +1126,135 @@ class Mission0GeneratorTests(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.tmp, 'bad')))
 
 
+class PhaseAAppTests(unittest.TestCase):
+    """Expert review Phase A (December 18, 2026): display settings (light and sepia themes, text size) kept with progress,
+    the phone menu, the phone Jump to list, the Pick a track button and course size line on the Roadmap, no authoring
+    status pill on lessons, the logo caption, and themes whose text colours stay readable (WCAG AA 4.5:1)."""
+
+    def read(self, rel):
+        with open(os.path.join(L.COURSE, rel), encoding='utf-8') as f:
+            return f.read()
+
+    def run_app(self, body):
+        node = shutil.which('node')
+        self.assertIsNotNone(node, 'node not found')
+        js = r"""
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const root = process.argv[1], ctx = { console: console }; vm.createContext(ctx);
+for (const f of ['App/academy-data.js', 'App/course-v3.js', 'App/app.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
+vm.runInContext('this.__A = ACADEMY; this.__C = COURSE_V3;', ctx);
+const App = ctx.NorthstarApp, A = ctx.__A, C = ctx.__C, idx = App.buildIndex(C, A), out = {};
+const mk = p => ({ idx: idx, A: A, progress: p, ui: { fc: { deck: 'all', i: 0, flipped: false, order: null } }, pc: null });
+""" + body + "\nconsole.log(JSON.stringify(out));"
+        r = subprocess.run([node, '-e', js, L.COURSE], capture_output=True, text=True, timeout=170)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout.strip().splitlines()[-1])
+
+    def test_a1_settings_kept_with_progress(self):
+        out = self.run_app(r"""
+const e = App.emptyProgress();
+out.def = App.settingsOf(e);
+out.clean = App.cleanSettings({ theme: 'light', text: 'large', extra: 1 });
+out.dropDefaults = App.cleanSettings({ theme: 'dark', text: 'normal' });
+out.bad = [App.cleanSettings({ theme: 'neon', text: 'huge' }), App.cleanSettings('light'), App.cleanSettings(null)];
+let p = App.setSetting(e, 'theme', 'sepia'); p = App.setSetting(p, 'text', 'larger');
+out.set = p.settings;
+out.back = App.setSetting(App.setSetting(p, 'theme', 'dark'), 'text', 'normal').settings || null;
+out.kept = App.setRead(p, idx.lessons[0].slug, true).settings;
+const file = App.exportProgress(p), imp = App.importProgress(file, idx);
+out.imported = imp.progress.settings;
+out.cleanJunk = App.cleanProgress({ version: 4, lessons: {}, settings: { theme: '<script>', text: 5 } }, idx).settings || null;
+out.merged = App.mergeProgress(App.setSetting(e, 'theme', 'light'), p).settings;
+out.mergedOther = App.mergeProgress(e, p).settings;
+out.panel = App.displayPanel(App.settingsOf(p));
+""")
+        self.assertEqual(out['def'], {'theme': 'dark', 'text': 'normal'})
+        self.assertEqual(out['clean'], {'theme': 'light', 'text': 'large'})
+        self.assertIsNone(out['dropDefaults'], 'defaults are not stored')
+        self.assertEqual(out['bad'], [None, None, None])
+        self.assertEqual(out['set'], {'theme': 'sepia', 'text': 'larger'})
+        self.assertIsNone(out['back'], 'back to the defaults leaves no settings record')
+        self.assertEqual(out['kept'], {'theme': 'sepia', 'text': 'larger'}, 'other progress changes keep the settings')
+        self.assertEqual(out['imported'], {'theme': 'sepia', 'text': 'larger'}, 'export file carries the settings')
+        self.assertIsNone(out['cleanJunk'])
+        self.assertEqual(out['merged'], {'theme': 'light', 'text': 'larger'}, "this browser's theme wins a merge")
+        self.assertEqual(out['mergedOther'], {'theme': 'sepia', 'text': 'larger'})
+        for v in ('dark', 'light', 'sepia', 'small', 'normal', 'large', 'larger'):
+            self.assertIn('value="%s"' % v, out['panel'])
+        self.assertEqual(out['panel'].count(' checked'), 2)
+        self.assertIn('value="sepia" data-display-set="theme" checked', out['panel'])
+
+    def test_a2_views(self):
+        out = self.run_app(r"""
+const home = App.renderRoute(mk(App.emptyProgress()), '#home').html;
+out.track = home.indexOf('href="#tracks"') >= 0 && home.indexOf('Pick a track') >= 0;
+out.caption = (home.match(/<figcaption>([^<]*)<\/figcaption>/) || [])[1] || '';
+out.size = (home.match(/<p class="small size-note">([^<]*)<\/p>/) || [])[1] || '';
+out.minutes = idx.lessons.reduce((a, l) => a + (l.minutes || 0), 0);
+out.trackCounts = (C.tracks || []).map(t => t.count);
+out.pills = []; out.jump = [];
+for (const l of idx.lessons) {
+  if (!l.doc) continue;
+  const h = App.renderRoute(mk(App.emptyProgress()), '#lesson/' + l.slug).html, head = h.slice(0, h.indexOf('</header>'));
+  if (/class="badge[^"]*">(published|reviewed)</.test(head)) out.pills.push(l.slug);
+  const chips = (head.match(/<nav class="chips"[\s\S]*?<\/nav>/) || [''])[0], list = (head.match(/<nav class="jumplist"[\s\S]*?<\/nav>/) || [''])[0];
+  if (!chips || chips.replace('class="chips"', '') !== list.replace('class="jumplist"', '')) out.jump.push(l.slug);
+}
+""")
+        self.assertTrue(out['track'], 'Roadmap has no Pick a track button')
+        self.assertIn('Northstar Research', out['caption'])
+        self.assertIn('protect', out['caption'])
+        hours = round(out['minutes'] / 60)
+        lo, hi = min(out['trackCounts']), max(out['trackCounts'])
+        self.assertIn('about %d hours' % hours, out['size'])
+        self.assertIn('%d to %d lessons' % (lo, hi), out['size'])
+        self.assertEqual(out['pills'], [], 'lessons still show an authoring status pill')
+        self.assertEqual(out['jump'], [], 'phone Jump to list differs from the section chips')
+        readme = self.read('Read_Me_First.txt')
+        self.assertIn('about %d hours of lessons before Missions and capstones' % hours, readme, 'Read_Me_First course size is out of date')
+        self.assertIn('the %d to %d lessons one entry-level job' % (lo, hi), readme, 'Read_Me_First track size is out of date')
+
+    def test_a3_phone_menu_and_display_markup(self):
+        page = self.read('Start_Here.html')
+        self.assertRegex(page, r'<button type="button" class="menubtn" data-menu aria-expanded="false" aria-controls="main-menu">')
+        self.assertIn('<span class="navlinks" id="main-menu">', page)
+        self.assertRegex(page, r'<button type="button" class="dispbtn" data-display aria-expanded="false" aria-controls="display-panel"')
+        self.assertIn('<div id="display-panel" class="display-panel" role="group" aria-label="Display settings" hidden></div>', page)
+        css = self.read('App/app.css')
+        phone = css[css.index('@media (max-width: 600px) {'):]
+        phone = phone[:phone.index('\n}\n')]
+        for rule in ('.mainnav { position: static; }', '.mainnav.menu-open .navlinks { display: flex; }', 'nav.chips { display: none; }',
+                     'details.jumpto { display: block;'):
+            self.assertIn(rule, phone, 'phone rule missing: ' + rule)
+        self.assertIn('.menubtn, details.jumpto { display: none; }', css, 'menu button and Jump to list must be hidden on wide screens')
+        js = self.read('App/app.js')
+        for needle in ("root.setAttribute('data-theme', st.theme)", "root.setAttribute('data-text', st.text)", 'setMenu(false);', 'applyDisplay();'):
+            self.assertIn(needle, js)
+
+    def test_a4_theme_contrast(self):
+        css = self.read('App/app.css')
+        def block(sel):
+            i = css.index(sel + ' {')
+            return dict(re.findall(r'--([a-z-]+):\s*(#[0-9a-fA-F]{6})', css[i:css.index('}', i)]))
+        dark = block(':root')
+        names = set(dark)
+        def lum(h):
+            c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+        def ratio(a, b):
+            la, lb = sorted((lum(a), lum(b)), reverse=True)
+            return (la + 0.05) / (lb + 0.05)
+        for theme in ('light', 'sepia'):
+            t = block('html[data-theme="%s"]' % theme)
+            self.assertEqual(sorted(names - set(t)), [], '%s theme leaves dark colours in place' % theme)
+            for fg in ('ink', 'muted', 'accent', 'ok', 'warn', 'try', 'bad', 'strong'):
+                for bg in ('paper', 'card', 'card-alt'):
+                    self.assertGreaterEqual(ratio(t[fg], t[bg]), 4.5, '%s: --%s on --%s' % (theme, fg, bg))
+            for fg, bg in (('ok', 'ok-soft'), ('warn', 'warn-soft'), ('try', 'try-soft'), ('accent', 'accent-soft'), ('ink', 'mark')):
+                self.assertGreaterEqual(ratio(t[fg], t[bg]), 4.5, '%s: --%s on --%s' % (theme, fg, bg))
+            self.assertGreaterEqual(ratio('#ffffff', t['accent-strong']), 4.5, '%s: button text' % theme)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
