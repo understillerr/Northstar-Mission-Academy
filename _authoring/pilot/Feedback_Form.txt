@@ -1,0 +1,96 @@
+NORTHSTAR MISSION ACADEMY: BEGINNER PILOT
+Feedback form
+
+Tester code (T1, T2 or T3, not your name):
+
+Type your answers under each question. Short answers are fine; lists are fine.
+Send the "Before you start" part and the Module 0 part after Module 0, then
+add each module's part as you finish it. Send the "At the end" part last.
+
+
+==============================================================================
+BEFORE YOU START
+==============================================================================
+
+1. Have you worked in IT or studied computing before? (none / a little / some
+   / a lot) What, roughly?
+
+2. Have you ever used a command line (Command Prompt, PowerShell, Terminal)?
+   (never / a few times / often)
+
+3. Have you written any code before, in any language? (never / a little /
+   regularly)
+
+4. What computer are you using? (Windows 10, Windows 11, Mac with Intel, Mac
+   with Apple chip, Linux) How much memory does it have, if you know?
+
+5. About how many hours a week do you expect to spend on the course?
+
+6. Why are you interested in cybersecurity? What would you like to be able to
+   do at the end?
+
+
+==============================================================================
+AFTER EACH MODULE  (copy this block four times: Module 0, 1, 2 and 3)
+==============================================================================
+
+MODULE: ___
+
+1. Stuck points. Where did you get stuck for more than 15 minutes? For each
+   one: lesson and section, what happened, what got you moving again (worked
+   it out, Check your answers, web search, AI chatbot, a friend, asked me,
+   skipped it) and about how long it cost.
+
+2. Skipped. What did you skip or only skim, and why? (too long, too hard,
+   didn't see the point, setup failed, ran out of time)
+
+3. Copied without understanding. Which commands, scripts or answers did you
+   type or run without being able to explain what they do? Name them if you
+   can (for example "the grep line in 3.1's worked example").
+
+4. Words. Which words or ideas did a lesson use before explaining them, or
+   never explain well enough?
+
+5. Too much or too little. Was any part much too long, too repetitive or too
+   easy? Was any part rushed?
+
+6. Setup. Did anything you had to install or turn on fail or confuse you?
+   (WSL2 in Lesson 1.7, VirtualBox and the Ubuntu guest in Mission 1,
+   anything else) What error did you see?
+
+7. Try it, checks and Mission. Were the Try it tasks, the check questions and
+   the Mission fair for what the lessons taught? Was any answer marked wrong
+   when you think it was right?
+
+8. Best and worst. Which lesson in this module helped you most, and which one
+   was hardest to get through?
+
+9. The app. Anything in the app that got in your way? (finding things,
+   reading on your screen, the menu, saving progress) Did you use it on a
+   phone or tablet at all?
+
+10. Keep going? On a scale of 1 (ready to quit) to 5 (keen to continue), how
+    do you feel about starting the next module? Why?
+
+
+==============================================================================
+AT THE END  (or when you stop, wherever that is)
+==============================================================================
+
+1. Where did you stop? (finished Module 3, or the last lesson you finished)
+   If you stopped early, what made you stop?
+
+2. Overall, did the lessons' stated times feel right, too short or too long?
+
+3. Could you now explain, to a friend with no IT background, what a help desk
+   ticket, the CIA triad, a process and file permissions are? Which of those
+   would you struggle with?
+
+4. What one change would have helped you most?
+
+5. Would you recommend this course to a friend who is starting out? Why or
+   why not?
+
+6. Anything else: bugs, typos, broken links, things you liked.
+
+Thank you.

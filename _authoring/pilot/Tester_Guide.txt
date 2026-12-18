@@ -1,0 +1,142 @@
+NORTHSTAR MISSION ACADEMY: BEGINNER PILOT
+Tester guide
+
+Thank you for testing the course. This page tells you what to do, what to write
+down and what to send back. It takes five minutes to read.
+
+
+WHAT THIS PILOT IS FOR
+
+Northstar Mission Academy is a free cybersecurity course for beginners. Every
+lesson says how long it should take, but no beginner has timed it yet. You are
+going to work through the first four modules and record two things:
+
+  1. How long each lesson really takes you.
+  2. Where you got stuck, what you skipped and what you copied without
+     understanding.
+
+Slow is useful. Stuck is useful. If a lesson takes you three times longer than
+it says, that is exactly what the pilot needs to find out. You are testing the
+course, not the course testing you. There are no wrong answers in your log.
+
+
+WHAT YOU WORK THROUGH
+
+Start here (Module 0): IT support fundamentals, Lessons 0.1 to 0.6 and Mission 0
+Module 1: Security orientation, Lessons 1.1 to 1.7 and Mission 1
+Module 2: How computers work, Lessons 2.1 to 2.6 and Mission 2
+Module 3: Linux fundamentals, Lessons 3.1 to 3.8 and Mission 3
+
+That is 27 lessons and 4 Missions. The lessons' own estimates add up to about
+38 hours, not counting the Missions. Expect it to take you longer. Work at your
+own pace, in order, and stop whenever you want. If you only get partway, send
+what you have: a finished Module 0 and 1 is still worth a lot.
+
+
+WHAT YOU NEED
+
+- A computer that you own, or that its owner has said in writing you may
+  install software on. Windows 10 (version 2004 or later) or Windows 11 is
+  best: the course was tested there. A Mac or a Linux computer works too
+  (open Start_Here.html instead of the exe); Lesson 1.7 has notes for both.
+  On Windows, Lesson 1.7 turns on WSL2 (a Linux terminal
+  inside Windows), which needs an administrator account and a restart.
+  Mission 1 installs VirtualBox and builds an Ubuntu virtual machine, which
+  wants about 4 GB of free memory and 25 GB of free disk. If your PC can't do
+  that, Mission 1 has a section that installs nothing; use it and say so.
+- The course folder (I will send it to you as a ZIP).
+- A timer: your phone's stopwatch is fine.
+- The two files that come with this guide: Time_Log.xlsx and
+  Feedback_Form.txt. The time log opens in Excel, LibreOffice Calc or Google
+  Sheets. The feedback form opens in Notepad.
+
+
+GETTING STARTED
+
+1. Extract the ZIP (right-click, Extract All). Don't run anything from inside
+   the ZIP.
+2. In the extracted folder, double-click Northstar Mission Academy.exe. If
+   Windows warns about an unknown publisher, choose More info, then Run anyway.
+   If the exe won't start, double-click Start_Here.html instead.
+3. Read Read_Me_First.txt in the same folder if anything is unclear.
+4. On the home page, click Start: Lesson 0.1.
+
+
+HOW TO TIME A LESSON
+
+1. Start the stopwatch when you open the lesson.
+2. Pause it for breaks, meals and anything that isn't the course.
+3. When you change activity, note the time. The log splits each lesson into
+   four kinds of time:
+     Reading     reading the text and following the worked examples
+     Try it      the Try it section at the end
+     Checks      the Check your understanding questions and the lesson checks
+     Setup       installing things, fixing your PC, or anything that broke
+   A rough split is fine. If you forget to split, put everything under
+   Reading and say so in Notes. The total matters most.
+4. Fill in the lesson's row in Time_Log.xlsx right after you finish, while
+   you still remember. The Total and the "Actual / stated" columns fill in by
+   themselves.
+5. A lesson done over several sittings is fine: add the times up and write
+   how many sittings in the Sittings column.
+
+The stated time for each lesson is already in the log, and the app shows it
+next to each lesson (for example "60 min").
+
+
+WHEN YOU GET STUCK
+
+- Try on your own for 15 minutes first: reread the section, check the lesson's
+  "Common mistakes" and "Check your answers" sections, or search the web.
+- Whatever happens, write it in Notes: which section, what went wrong and what
+  got you moving again.
+- Then do whatever a real learner would do: ask a friend, ask an AI chatbot,
+  skip the step, or message me. Just write down which one you did.
+- If you skip something, mark it in the log and say why. Skipping is data.
+
+"Copied without understanding" means you ran a command or typed an answer
+because the lesson said so, but you couldn't explain what it does. Mark it in
+the log (Yes or No) and name the command in Notes if you can. Be honest:
+everyone does it, and it is one of the main things this pilot is looking for.
+
+Some lessons have optional online parts (for example OverTheWire Bandit in
+Lesson 3.1). Do them only if you want to, and mark in the log whether you did.
+
+
+SAFETY
+
+Lesson 1.4 explains the course rule: you practice only on computers you own or
+have written permission to use. Follow it. Nothing in Modules 0 to 3 attacks
+anything, and nothing asks you to pay for anything. If any step asks for a
+card or a payment, stop and tell me.
+
+
+WHAT TO SEND BACK, AND WHEN
+
+After each module:
+  - Your Time_Log.xlsx (the whole file; just keep filling in the same one).
+  - The section of Feedback_Form.txt for that module.
+
+At the end (or when you stop, wherever that is):
+  - Time_Log.xlsx and Feedback_Form.txt, complete.
+  - Your progress backup: in the app, open Progress & backup and click Export
+    progress file. Send the file it saves.
+
+You don't need to send your Mission hand-ins or lesson notes, unless you want
+to. Your answers will be used only to improve the course.
+
+
+PRIVACY
+
+Use the tester code I gave you (T1, T2 or T3) at the top of each file, not your
+name. Don't put passwords, real names of other people or anything from work
+in your notes. The files you send stay private: they are never put in the
+course or in its public repository. Only the totals and the problems you found
+are used, without your name.
+
+
+THANK YOU
+
+You can stop at any time, for any reason, and you don't need to explain. If you
+finish Module 3, you will have worked through the foundations of IT support,
+security, computers and Linux, which is a real start.
