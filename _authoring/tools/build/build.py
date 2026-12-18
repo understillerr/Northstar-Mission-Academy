@@ -89,6 +89,17 @@ RELEASED = ('reviewed', 'published')   # S6: lesson statuses a release build shi
 RELEASE_REFUSED = 3                    # S6: exit code while no lesson is reviewed or published
 
 
+ENTRY_PAGE = 'Start_Here.html'
+CACHE_TAGGED = ('app.css', 'academy-data.js', 'course-v3.js', 'app.js')   # in App/; Local/pc-readiness.js is the PC's own
+CACHE_TAG_LEN = 12
+CACHE_REF = re.compile(r'((?:href|src)=")(' + '|'.join(re.escape(n) for n in CACHE_TAGGED) + r')(?:\?v=[0-9a-f]*)?(")')
+
+
+def cache_tag(page, tag_of):
+    """Start_Here.html with every CACHE_TAGGED reference set to name?v=tag_of(name) (December 18, 2026)."""
+    return CACHE_REF.sub(lambda m: '%s%s?v=%s%s' % (m.group(1), m.group(2), tag_of(m.group(2)), m.group(3)), page)
+
+
 def held_back(modules, status_of):
     """November 20, 2026 (Owner): modules may be signed off in any order, but a release still ships them in course
     order. Returns the slugs whose status is reviewed or published that a release leaves out all the same, because
@@ -574,6 +585,15 @@ class Build:
             with open(REGISTRY, 'w', encoding='utf-8', newline='\n') as f:
                 json.dump(registry, f, indent=2, sort_keys=True)
                 f.write('\n')
+
+        # 3b. cache keys (December 18, 2026, Owner: a browser kept showing the old app.css after a new release replaced it).
+        # Start_Here.html loads the app files as name?v=<first 12 hex of the file's SHA-256>, so a changed file has a new
+        # address and the browser fetches it fresh. Written here, after the data files, and in DEST for a release.
+        page = q_bytes(ENTRY_PAGE).decode('utf-8')
+        tagged = cache_tag(page, lambda name: sha(q_bytes('App/' + name))[:CACHE_TAG_LEN])
+        if tagged != page:
+            with open(q(ENTRY_PAGE), 'wb') as f:
+                f.write(tagged.encode('utf-8'))
 
         # 4. manifest: the build owns Lessons, the app data, the hashes, the course index and the app entry points
         manifest = json.loads(read_bytes(MANIFEST_REL))

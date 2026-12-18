@@ -393,11 +393,22 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
     def test_11_page(self):
         page = self.read_course('Start_Here.html').decode('utf-8')
         self.assertIn('<base href="App/">', page)
-        self.assertEqual(re.findall(r'<script\b[^>]*\bsrc="([^"]+)"', page),
+        # December 18, 2026: the app files carry a cache key, name?v=<first 12 hex of the file's SHA-256> (build.py
+        # cache_tag); the same four scripts and one style sheet, and each key must match the file on disk
+        def untag(ref):
+            name, _q, ver = ref.partition('?v=')
+            if name in build.CACHE_TAGGED:
+                with open(os.path.join(L.COURSE, 'App', name), 'rb') as f:
+                    want = hashlib.sha256(f.read()).hexdigest()[:build.CACHE_TAG_LEN]
+                self.assertEqual(ver, want, 'stale cache key on %s in Start_Here.html (run build.py)' % name)
+            else:
+                self.assertEqual(_q, '', 'only the app files take a cache key: %s' % ref)
+            return name
+        self.assertEqual([untag(s) for s in re.findall(r'<script\b[^>]*\bsrc="([^"]+)"', page)],
                          ['academy-data.js', 'course-v3.js', 'Local/pc-readiness.js', 'app.js'], 'page must load these four scripts only')
         self.assertEqual(len(re.findall(r'<script\b', page)), 4, 'no inline scripts')
-        self.assertEqual(re.findall(r'<link rel="stylesheet" href="([^"]+)"', page), ['app.css'])
-        for ref in re.findall(r'(?:href|src)="([^"#:]+)"', page):
+        self.assertEqual([untag(s) for s in re.findall(r'<link rel="stylesheet" href="([^"]+)"', page)], ['app.css'])
+        for ref in re.findall(r'(?:href|src)="([^"#:?]+)(?:\?v=[0-9a-f]+)?"', page):
             if ref in ('App/', 'Local/pc-readiness.js'):
                 continue   # base; the launcher writes the PC report on each start
             target = os.path.normpath(os.path.join(L.COURSE, 'App', ref))

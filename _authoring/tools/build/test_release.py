@@ -260,6 +260,10 @@ class Release(unittest.TestCase):
         self.assertEqual([f for f in files if f.startswith('My_Work/') and not (f.startswith('My_Work/templates/')
                           or f == 'My_Work/README.md' or f.endswith('/00_HAND_IN_HERE.txt'))], [])
         for f in build.APP_FILES:
+            if f == build.ENTRY_PAGE:   # December 18, 2026: same page apart from DEST's own cache keys (checked by check_cache_keys)
+                self.assertEqual(untagged(f), untagged(os.path.join(L.COURSE, f)), f)
+                check_cache_keys(self, dest)
+                continue
             self.assertEqual(sha_file(f), sha_file(os.path.join(L.COURSE, f)), f)
         # every app view renders from DEST
         node = shutil.which('node')
@@ -596,6 +600,10 @@ class ReleaseFixture(unittest.TestCase):
         self.assertEqual([f for f in files if f.startswith('My_Work/') and not (f.startswith('My_Work/templates/')
                           or f == 'My_Work/README.md' or f.endswith('/00_HAND_IN_HERE.txt'))], [])
         for f in build.APP_FILES:
+            if f == build.ENTRY_PAGE:   # December 18, 2026: same page apart from DEST's own cache keys (checked by check_cache_keys)
+                self.assertEqual(untagged(f), untagged(os.path.join(L.COURSE, f)), f)
+                check_cache_keys(self, dest)
+                continue
             self.assertEqual(sha_file(f), sha_file(os.path.join(L.COURSE, f)), f)
         # every view renders from DEST (release mode), with the same expectations as test_2 scaled to the first module's lessons
         node = shutil.which('node')
@@ -875,6 +883,23 @@ def answer_fragments(members):
                         if pat.startswith('re:') or ' ' in pat.strip():
                             pieces(pat, 25)
     return out
+
+
+def untagged(path):
+    """Start_Here.html with its cache keys blanked (build.cache_tag), so two copies compare on everything else."""
+    with open(path, encoding='utf-8') as f:
+        return build.cache_tag(f.read(), lambda name: '')
+
+
+def check_cache_keys(test, dest):
+    """December 18, 2026: DEST's Start_Here.html loads each app file by DEST's own key (first 12 hex of its SHA-256)."""
+    with open(os.path.join(dest, build.ENTRY_PAGE), encoding='utf-8') as f:
+        page = f.read()
+    for name in build.CACHE_TAGGED:
+        with open(os.path.join(dest, 'App', name), 'rb') as f:
+            want = hashlib.sha256(f.read()).hexdigest()[:build.CACHE_TAG_LEN]
+        test.assertEqual(re.findall(r'(?:href|src)="%s\?v=([0-9a-f]+)"' % re.escape(name), page), [want],
+                         'release Start_Here.html cache key for %s' % name)
 
 
 def page_texts(base):
