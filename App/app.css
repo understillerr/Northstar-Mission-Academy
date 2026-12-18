@@ -516,7 +516,7 @@ mark.kt:hover, mark.kt:focus, mark.kt[aria-expanded="true"] { background: var(--
 .mynotes textarea, .quiz input[type=text], .quiz textarea, .wu-item input[type=text], .wu-item textarea, .filter input, .filter select, .searchbox input { background: var(--field); color: var(--ink); }
 html[data-theme="light"] table.progress tbody tr:hover, html[data-theme="sepia"] table.progress tbody tr:hover { background: rgba(11, 92, 158, .05); }
 /* the top bar stays dark in every theme (the logo mark is drawn for it); the logo on the roadmap gets a dark plate in light themes */
-html[data-theme="light"] .home-logo img, html[data-theme="sepia"] .home-logo img { background: #121a23; border-radius: 14px; padding: .6em 1em; }
+html[data-theme="light"] .home-logo img, html[data-theme="sepia"] .home-logo img { background: #121a23; border-radius: 14px; padding: .6em 1em; box-sizing: content-box; } /* content-box: the padding goes outside the logo width, so the logo is as wide as in the dark theme (Owner, December 18, 2026) */
 
 /* text size: lessons and the app scale together (sizes are in em) */
 html[data-text="small"] body { font-size: 15px; }
@@ -584,3 +584,14 @@ figure.home-logo { margin: 0 0 .8em; }
 }
 @media print { .dispbtn, .display-panel, .menubtn, details.jumpto { display: none !important; } .lesson img[src^="data:image/svg"] { box-shadow: none; } }
 @media (forced-colors: active) { .menubtn, .dispbtn, details.jumpto { border-color: ButtonText; } }
+/* Wide windows (December 18, 2026, Owner's screenshot after Release 8: at full screen the menu showed scroll arrows and hid
+   "Security+ map", and the subtitle was cut at "32"). From 1200 px wide the top bar and the menu use up to 1600 px of the
+   window, the menu never scrolls or hides a link (it takes a second row only if the links still do not fit, for example
+   at the Larger text size), and the subtitle wraps instead of being cut (at every width above the phone layout).
+   Narrower windows keep the scrolling strip. */
+@media (min-width: 1200px) {
+  .topbar .inner, .mainnav .inner { max-width: 1600px; }
+  .mainnav .navlinks { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none !important; mask-image: none !important; }
+  .navscroll, .navscroll:not([hidden]) { display: none; }
+}
+@media (min-width: 761px) { .brand small { white-space: normal; text-wrap: balance; } }
