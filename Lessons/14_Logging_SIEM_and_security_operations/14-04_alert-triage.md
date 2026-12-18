@@ -712,8 +712,8 @@ echo '.ingest into table Worked (@"/kustodata/lab/worked.jsonl") with (format="m
 **Linux**
 
 ```bash
-# Wait until Splunk Web answers (its first start takes two or three minutes)
-until curl -s -o /dev/null http://127.0.0.1:8000; do sleep 10; done
+# Wait until the image's setup has finished (two or three minutes the first time); Splunk Web answers before the Free license is set
+until podman logs splunk 2>&1 | grep -q 'Ansible playbook complete'; do sleep 10; done
 # Index queue.jsonl once; the _json source type reads one JSON object per event
 podman exec -u splunk splunk /opt/splunk/bin/splunk add oneshot /lab/queue.jsonl -index main -sourcetype _json
 # Index worked.jsonl the same way
@@ -805,7 +805,7 @@ EOF
 
 **Expected:** steps 1 and 4 print each container's ID and `Oneshot '/lab/queue.jsonl' added` (and the same for `worked.jsonl`). Step 3 prints one small table per command: the new database, the two tables, then one row per file loaded. In step 5, KQL lists six hosts, `ws07` with 2 alerts and the other five with 1. The first SPL try prints a single row: a 12-character name you've never seen, with 7. The second matches KQL. In step 6, KQL finds A-302, and so does the second SPL search; the first SPL search prints nothing. In step 7 both print the same three rows. Write down the numbers, then decide which of the three questions came back wrong on the first try, why, and what that means for a query copied from a KQL rule into a Splunk search.
 
-**If it differs:** if `podman run` says `address already in use`, another lab still holds port 8080 or 8000: `podman ps` lists running containers; stop the one you don't need. If the emulator prints `General_BadRequest: Request is invalid and cannot be executed.`, the command or query has a typing error; this emulator doesn't say where, so compare it with the block character by character (a missing `['...']` around `time` is the usual one). `jq: command not found` means jq isn't installed: see this lesson's Before you start. If `spl.sh` prints nothing for Question 1 or 3, the files weren't indexed: run step 4 again. If Splunk Web shows no results, the time range picker is still on the last 24 hours; these events are from November 2026. If the emulator stops by itself while loading, it ran out of memory: close other containers and VMs. The container ID and the emulator's version will differ from the course's run; the numbers in the tables must not.
+**If it differs:** if `podman run` says `address already in use`, another lab still holds port 8080 or 8000: `podman ps` lists running containers; stop the one you don't need. If the emulator prints `General_BadRequest: Request is invalid and cannot be executed.`, the command or query has a typing error; this emulator doesn't say where, so compare it with the block character by character (a missing `['...']` around `time` is the usual one). `jq: command not found` means jq isn't installed: see this lesson's Before you start. If step 4 prints `Authentication needed, run "splunk login"`, it ran before the image's setup finished and switched Splunk to the Free license: wait a minute and run step 4 again. If `spl.sh` prints nothing for Question 1 or 3, the files weren't indexed: run step 4 again. If Splunk Web shows no results, the time range picker is still on the last 24 hours; these events are from November 2026. If the emulator stops by itself while loading, it ran out of memory: close other containers and VMs. The container ID and the emulator's version will differ from the course's run; the numbers in the tables must not.
 
 ## Summary
 

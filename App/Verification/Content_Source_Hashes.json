@@ -112,7 +112,7 @@
   "Lessons/14_Logging_SIEM_and_security_operations/14-01_log-sources.html": "f4fc48b799b1dbd86a7dddaa1b491ac6bee76ff512f6433f569e37acc1f886e5",
   "Lessons/14_Logging_SIEM_and_security_operations/14-02_log-pipeline.html": "64c739af682e3f15344c2fecaa4e5d1cb766be59d08b4de0554872049bc44a9f",
   "Lessons/14_Logging_SIEM_and_security_operations/14-03_siem-and-edr.html": "ab4afb838a8b6150ed40cf84f25570f2dce90759cef5cdc3660b943a56d2b45e",
-  "Lessons/14_Logging_SIEM_and_security_operations/14-04_alert-triage.html": "9d123648f96063c899cc092acde2b6690396dcc7b2797903808a5459ae1c95a4",
+  "Lessons/14_Logging_SIEM_and_security_operations/14-04_alert-triage.html": "a6e1b58d0115c80832bb396d18e7038a999e9a4ca3c001b6a4ebfa4801990c35",
   "Lessons/14_Logging_SIEM_and_security_operations/14-05_phishing-analysis.html": "be08d4a1e4c1c5d3abf1c081c9eb99526b53237d396483a24f3308c961474256",
   "Lessons/14_Logging_SIEM_and_security_operations/14-06_soar.html": "0d69bc69c7c717933e6d84075e61cffcce3c947137ec56b4bae8e96dcacbdb89",
   "Lessons/14_Logging_SIEM_and_security_operations/14-07_wazuh-depth.html": "135bf998f25738aa0440149efcc12604213d226a3d248dbfa4849bc61bb77964",
@@ -125,7 +125,7 @@
   "Lessons/15_Detection_engineering/15-04_sigma-and-yara.html": "5c0c768305b9d44f7d2cb889a1aa267f4108c1d32a5ca6862a23ffc58dbd31ca",
   "Lessons/15_Detection_engineering/15-05_adversary-emulation.html": "6ab3b7f1c34d282198c03b1e5b1a3dc1814850d9104910b594057123b0c85c18",
   "Lessons/16_Incident_response/16-01_ir-preparation.html": "af35e4f68bb2cc35ddad996f1f451ce5e51b809348044779dd1aa47eed694ecf",
-  "Lessons/16_Incident_response/16-02_incident-scoping.html": "c05eb96ccbd619d7a4dedad97f28bc4a5c5206f8cd9e33a0c344709f8155d93f",
+  "Lessons/16_Incident_response/16-02_incident-scoping.html": "5e92a603bc08a71e97460d15ac7e322c0dbb31338e5e0755d7eef795f7a84d23",
   "Lessons/16_Incident_response/16-03_containment.html": "d1921bee9c4c7c0c6fad79872dee4bf5150a022305c2851d7bd6ec89e92f9def",
   "Lessons/16_Incident_response/16-04_incident-communication.html": "866200c71db6ac6dadf5442dcc7d72bb9eed30c21586acff25762a3d2d6f9654",
   "Lessons/16_Incident_response/16-05_eradication.html": "5054e7c3164e8fab2b02f70281923ddc19442f726303d42ef64c862b6714fa73",
@@ -412,6 +412,6 @@
   "Lessons/C_Attack_and_defense_pairs/C-17_microsoft-365-mailbox-takeover-from-the-logs.html": "4053499e5362f94ea33d5c6320020894189b655c0058167ca300bb9f7a09e00e",
   "Lessons/03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.html": "bc7c61c3de43fa855cb3706973924dee515a8f251be4cb945fe21e5b3b88dea4",
   "Lessons/15_Detection_engineering/15-06_detection-as-code.html": "97a3235608d1c34f1cc26c56f1c6b6a3f669bd166bf2c3b872cc3dc62e06768e",
-  "Reference_Library/Lab_Setup/65_kusto.html": "90bd749edef24c06892b35b72cc85c4fa2617f8ca29f783353fe083f20dc9326",
-  "Reference_Library/Lab_Setup/66_splunk.html": "c741222fcad8ded267541586ef1e769f96c92b8814835423db45a903f5d16284"
+  "Reference_Library/Lab_Setup/65_kusto.html": "1a599a3f05f73879abdc0a8af0290bcff2ad84fe159b0b4d153f248138e05fde",
+  "Reference_Library/Lab_Setup/66_splunk.html": "d1b88fd8d95795c73d147507547d3bced5f85868997aaf6d0d623ef21751993b"
 }

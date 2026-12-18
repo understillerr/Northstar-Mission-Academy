@@ -6,8 +6,8 @@ uses:
   - dhcp-icmp-ntp
 concepts:
   - Scope and timeline
-minutes: 105
-status: published
+minutes: 135
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -30,12 +30,13 @@ This lesson builds on these:
 - Events, incidents and severity, from [Preparing for incidents](lesson:ir-preparation).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3; nothing in Try it Parts 1 to 6 needs root or the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
 - For Try it Part 7 only: an internet connection once, a few hundred megabytes of free disk space, and Podman, the free container engine that [Single sign-on and federation](lesson:sso) Part 7 installs. Velociraptor is free and open source and needs no account. Part 7's outputs were captured in December 2026 in WSL2 Ubuntu 24.04.5 with Podman 4.9.3 and Velociraptor 0.77.4. If you can't install software, do Part 7 from the outputs shown and in Check your answers.
+- For Try it Part 8 only: the Kusto emulator and Splunk Free containers and the `kql.sh` and `spl.sh` helpers from [Alert triage and the SOC workflow](lesson:alert-triage) Try it Part 9; the PC & lab setup pages "Kusto emulator" and "Splunk Free" give their downloads, licenses and limits. Both are free and need no account. Part 8's outputs were captured on December 18, 2026 in Ubuntu 24.04 with rootless Podman 4.9.3, the Kusto emulator image `kustainer-linux:latest` and Splunk 10.6.2.5.
 
 ## What you'll be able to do
 
 - Expand an incident's scope by pivoting from known indicators across log sources, and check it on the endpoints themselves with a Velociraptor hunt.
 - Map an internal IP address to the right machine at the right time using DHCP leases.
-- Build a single UTC timeline from sources that record time differently.
+- Build a single UTC timeline from sources that record time differently, by script or with KQL and SPL searches.
 - Calculate dwell time, and state what the timeline does and doesn't show.
 
 ## Scope and timeline
@@ -285,7 +286,7 @@ RFC 3227 also tells the collector to "note the difference between the system clo
 
 ## Try it
 
-This exercise takes about 65 minutes. Parts 1 to 6 work in `~/m16lab/scoping` with the files the worked example made: `dhcp.csv`, `proxy.csv`, `signins.csv`, `portal.log` and `scope.py`. If they're missing, or you changed them in an earlier attempt, rerun the worked example's block: its `cat >` lines rewrite every file from scratch. In a pipeline, `head -4` keeps only the first four lines of output. Part 7 works in its own folder, `~/vrlab`, and is the only part that needs the internet and Podman.
+This exercise takes about 95 minutes. Parts 1 to 6 work in `~/m16lab/scoping` with the files the worked example made: `dhcp.csv`, `proxy.csv`, `signins.csv`, `portal.log` and `scope.py`. If they're missing, or you changed them in an earlier attempt, rerun the worked example's block: its `cat >` lines rewrite every file from scratch. In a pipeline, `head -4` keeps only the first four lines of output. Part 7 works in its own folder, `~/vrlab`, and is the only part that needs the internet. Part 8 asks two of the same questions in KQL and SPL, in the Kusto emulator and Splunk Free containers from Lesson 14.4.
 
 **Part 1: Pivot from the attacker's address.**
 
@@ -614,6 +615,110 @@ Then look at the same hunt in the web console. Open `https://127.0.0.1:8889/` in
 
 *If it differs:* if the hash differs, delete `velociraptor` and download it again; don't run a binary whose hash doesn't match. `podman: command not found` means Podman isn't installed: see the setup page "Podman". If `bash vrlab.sh start` never prints its `server:` line, press Ctrl+C and run `podman logs vr-server | tail`; `address already in use` means another program has port 8000 or 8889, and `ss -ltnp | grep -E ':(8000|8889) '` names it. If `status` lists fewer than three hosts, wait 30 seconds and run `bash vrlab.sh status` again. If a host shows `RUNNING`, or the results have fewer rows than shown, the endpoints haven't answered yet: wait and run only the last two commands again. If you run the whole block a second time, it starts a second hunt with the same description; the last two commands read the first one, which already holds the answer.
 
+**Part 8: Ask the same two questions in KQL and SPL.**
+
+*Purpose:* do the first two pivots of this lesson the way a SOC does them, as searches in a SIEM, in the two languages you met in Lessons 14.4 and 15.1: Kusto Query Language (KQL) and Splunk's Search Processing Language (SPL). Question 1 pivots from the lookalike domain to the internal addresses that visited it. Question 2 pivots from the outside address to everything done from it, on one UTC clock, which means converting the portal's Arizona times as you search.
+
+*Do:* this part reuses the Kusto emulator and Splunk Free containers and the `kql.sh` and `spl.sh` helpers from Lesson 14.4, [Alert triage and the SOC workflow](lesson:alert-triage), Try it Part 9. If you haven't done that part, do its steps 1 and 2 first (the PC & lab setup pages "Kusto emulator" and "Splunk Free" give the downloads and licenses). Then:
+
+1. Copy the logs where both engines can read them, and start the engines. `podman start` prints the name of each container it starts; one that's already running is left alone, and the command prints nothing for it.
+
+**Linux**
+
+```bash
+# Copy the scoping logs where both engines can read them
+mkdir -p ~/siemlab/data/m16 && cp ~/m16lab/scoping/proxy.csv ~/m16lab/scoping/signins.csv ~/m16lab/scoping/portal.log ~/siemlab/data/m16/
+# Start both engines again (nothing changes for one that's already running)
+podman start kusto splunk
+```
+
+2. Load the logs into the emulator. Each CSV file goes into a table with a type for every column; `ignoreFirstRecord=true` skips its header line. The portal log has no columns at all, so it goes into a table with one text column, `line`, and the query splits it later. `ifnotexists` and `.create-merge` mean the commands don't fail if the database or tables are already there, but run the block once: loading a file twice loads its rows twice.
+
+**Linux**
+
+```bash
+# Wait until the emulator answers
+until curl -s -o /dev/null http://127.0.0.1:8080/v1/rest/mgmt; do sleep 5; done
+# Make an in-memory database for this lesson
+echo '.create database M16 volatile ifnotexists' | ~/siemlab/kql.sh NetDefaultDB
+# Make the three tables; time and bytes are KQL keywords, so those names go in ['...']; the portal log gets one text column per line, to be split up by the query
+echo ".create-merge tables Proxy (['time']: datetime, src_ip: string, dest_host: string, method: string, ['bytes']: long), Signins (['time']: datetime, user: string, src_ip: string, result: string, app: string), PortalLog (line: string)" | ~/siemlab/kql.sh M16
+# Load the two CSV files, skipping their header lines
+echo '.ingest into table Proxy (@"/kustodata/lab/m16/proxy.csv") with (format="csv", ignoreFirstRecord=true)' | ~/siemlab/kql.sh M16
+# Load signins.csv the same way
+echo '.ingest into table Signins (@"/kustodata/lab/m16/signins.csv") with (format="csv", ignoreFirstRecord=true)' | ~/siemlab/kql.sh M16
+# Load the portal log one line per row
+echo '.ingest into table PortalLog (@"/kustodata/lab/m16/portal.log") with (format="txt")' | ~/siemlab/kql.sh M16
+```
+
+3. Index the same files in Splunk, once for the same reason. The `csv` source type reads each file's header line as field names. The portal log gets a source type name of your own, `portal_log`; Splunk still finds its timestamp, offset included, and splits its `key=value` pairs into fields by itself.
+
+**Linux**
+
+```bash
+# Wait until Splunk Web answers and the image's first-start setup has finished
+until curl -s -o /dev/null http://127.0.0.1:8000 && podman logs splunk 2>&1 | grep -q 'Ansible playbook complete'; do sleep 10; done
+# Index the two CSV files; the csv source type reads the header line as field names
+podman exec -u splunk splunk /opt/splunk/bin/splunk add oneshot /lab/m16/proxy.csv -index main -sourcetype csv
+# Index signins.csv the same way
+podman exec -u splunk splunk /opt/splunk/bin/splunk add oneshot /lab/m16/signins.csv -index main -sourcetype csv
+# Index the portal log as plain lines
+podman exec -u splunk splunk /opt/splunk/bin/splunk add oneshot /lab/m16/portal.log -index main -sourcetype portal_log
+```
+
+4. Question 1: which internal addresses visited the lookalike domain, and when? `endswith` in KQL and the wildcard `*` in SPL both match the domain and any host name under it.
+
+**Linux**
+
+```bash
+# Question 1 in KQL: every visit to the lookalike domain, oldest first
+~/siemlab/kql.sh M16 <<'EOF'
+Proxy
+| where dest_host endswith "account-verify.example"
+| project ['time'], src_ip, method, dest_host
+| sort by ['time'] asc
+EOF
+# Question 1 in SPL: the same visits
+~/siemlab/spl.sh <<'EOF'
+index=main source="/lab/m16/proxy.csv" dest_host="*account-verify.example"
+| sort _time
+| table time, src_ip, method, dest_host
+EOF
+```
+
+5. Question 2: what was done from the outside address 203.0.113.77, in UTC? The answer is in two sources with two time formats. In KQL, `parse` splits each portal line into named columns by the text between them, `todatetime` reads the local time with its `-07:00` offset and stores it as UTC, and `union` stacks the two results into one table. In SPL, one search can read both sources; Splunk already read each event's own timestamp, offset included, into `_time` when it indexed it, and `_time` is stored as UNIX time (seconds since 1970 in UTC), so it has no time zone to get wrong; `rex` pulls the rest of the portal line into a field called `detail`, and `strftime` turns `_time` back into text; in this container it comes out in UTC, as the course's run showed.
+
+**Linux**
+
+```bash
+# Question 2 in KQL: sign-ins and portal actions from the outside address, on one UTC clock
+~/siemlab/kql.sh M16 <<'EOF'
+let outside = "203.0.113.77";
+let s = Signins | where src_ip == outside | project utc = ['time'], user, what = strcat("signed in to ", app);
+let p = PortalLog
+  | parse line with local_time:string " user=" user:string " ip=" ip:string " action=" action:string " " detail:string
+  | where ip == outside
+  | project utc = todatetime(local_time), user, what = strcat(action, " ", detail);
+union s, p
+| sort by utc asc
+EOF
+# Question 2 in SPL: both sources in one search, sorted on the UTC time Splunk stored
+~/siemlab/spl.sh <<'EOF'
+index=main (source="/lab/m16/signins.csv" src_ip="203.0.113.77") OR (source="/lab/m16/portal.log" ip="203.0.113.77")
+| rex field=_raw "action=\S+ (?<detail>.*)"
+| eval what = if(source="/lab/m16/portal.log", action . " " . detail, "signed in to " . app)
+| eval utc = strftime(_time, "%Y-%m-%dT%H:%M:%SZ")
+| sort _time
+| table utc, user, what
+EOF
+```
+
+6. Compare both answers with the worked example's timeline, then answer: what can neither search tell you about Question 1's address, and which file would you add to the search to fix that? Stop both containers when you're done: `podman stop -t 30 kusto splunk`.
+
+*Expected:* step 2 prints the new database, the three tables and one row for each file loaded. In step 4 both languages list the same four visits from `10.20.30.41`: a GET and a POST at 08:43 to 08:44 and again at 11:20. In step 5 both list five lines, mpatel's sign-in, search and export from 09:12:05 to 09:19:02 and tgray's sign-in and export at 11:41:30 and 11:44:10, all in UTC and matching the worked example's timeline.
+
+*If it differs:* `General_BadRequest` from the emulator means a typing error in the command or query; it doesn't say where, so compare it with the block character by character (an unquoted `time` or `bytes` is the usual one). `BadRequest_TableNotExist` means step 2's table command failed: rerun step 2. If the emulator was restarted since you loaded the data, its `volatile` database is gone: rerun step 2. If the KQL portal times are 7 hours early (02:13 instead of 09:13), the `todatetime` was left out. If every row appears twice, a load step ran twice: for the emulator, run `echo '.drop database M16' | ~/siemlab/kql.sh NetDefaultDB` and then step 2 once; for Splunk, which indexes a file again every time you add it, put `| dedup _raw` after the first line of each search. If step 3 prints `Authentication needed, run "splunk login"`, Splunk's first-start setup hadn't finished: wait a minute and run step 3 again. If `podman start` says there's no such container, you removed it: do Lesson 14.4 Try it Part 9 steps 1 and 2 again.
+
 ## Summary
 
 - An incident's scope is discovered, not known: pivot from confirmed indicators across all sources until a round finds nothing new, and check it on the endpoints, where a hunt also tests machines no log mentioned.
@@ -622,6 +727,7 @@ Then look at the same hunt in the web console. Open `https://127.0.0.1:8889/` in
 - Normalize every source to UTC before building the incident timeline, and record any corrections.
 - Dwell time runs from the earliest attacker activity you've found to detection, and is only as early as your evidence.
 - State confidence for each claim, and say which sources you haven't searched.
+- The same pivots run as SIEM searches: KQL and SPL find the lookalike visits and convert the portal's local times to UTC, but neither knows which machine held an address until the DHCP leases are searched too.
 
 ### Key terms
 
@@ -644,10 +750,11 @@ Then look at the same hunt in the web console. Open `https://127.0.0.1:8889/` in
 5. **About 3 hours 26 minutes from the first visit and about 2 hours 58 minutes from the first sign-in** (the real run printed 3:26:09 and 2:57:55). Either start is defensible if you say which you used: the visit is when the compromise began, the sign-in is when the attacker first used the access. bcole's sign-in doesn't change dwell time, which ends at detection; it shows the attacker still had access after detection, which matters for containment (Lesson 16.3).
 6. A good timeline: "08:43 to 08:44 UTC ws21 opened a lookalike portal and posted a form (observation: proxy and DHCP); mpatel was the user (inference: mpatel signed in from ws21 at 08:02). 09:12 to 09:19 mpatel's account signed in from 203.0.113.77 (observation: sign-in log) and exported 48,211 rows of arctic-seq (observation: portal log); the password was very likely captured by the lookalike (inference). 11:20 to 11:44 the same pattern via ws09 and tgray, exporting 9,930 rows of lims-samples (observation; tgray as the user at ws09 is inference). 12:31 bcole's account signed in from the same address, with no export in the portal log (observation: sign-in and portal logs). Unknown: how the link was delivered, other recipients, how bcole's password was obtained, and where the data went." A good message: "Scope as of 12:31 UTC: three accounts (mpatel, tgray, bcole), two workstations (ws21, ws09) and one outside address, 203.0.113.77; two datasets exported. bcole's sign-in at 12:31 came after our 12:10 detection, so the attacker still has access, and we don't yet know how bcole's password was taken. Next: search the mail logs for the lookalike link to find every recipient."
 7. The real run printed `3d467bf0...0f9c` for the binary, the hash Velociraptor's downloads page lists for the static Linux build of 0.77.4, then all three endpoints `FINISHED`: ws09 and ws21 with 1 row, ws14 with 0. **The host evidence confirms the log-based scope:** the lookalike page is on exactly the two workstations the proxy and DHCP logs pointed to, saved by the two users who signed in there, and its modification times, 08:44:19 on ws21 and 11:20:58 on ws09, are the seconds the proxy logged each POST. Both copies have the same SHA-256, `449a0916...33c7`, so it is one page, which is evidence for one campaign. **ws14 is a tested negative, not a gap:** it received the hunt, ran it and finished with 0 rows, so no file in its users' Downloads folders contains the domain. A host missing from `hunt_flows()` would mean it never answered, which says nothing. Even so, the claim stays narrow: Downloads folders only, on the day you hunted; a page opened in the browser and never saved, or deleted afterwards, leaves nothing here. That's the limit to write beside ws14, the way Lesson 19.3 writes coverage beside every negative result.
+8. The real run printed the same four visits in both languages: GET at 08:43:51, POST at 08:44:19, GET at 11:20:33 and POST at 11:20:58, all from `10.20.30.41` to `portal.lab.test.account-verify.example`. For Question 2 both printed the same five lines: 09:12:05 mpatel signed in to portal, 09:13:40 `search query="sequencing 2026"`, 09:19:02 `export dataset=arctic-seq rows=48211`, 11:41:30 tgray signed in to portal and 11:44:10 `export dataset=lims-samples rows=9930`, all UTC, the same times as the worked example's timeline. **Neither search can say which machine `10.20.30.41` was:** the proxy log records addresses, not hosts, and the DHCP leases show the address was ws21's until 10:31:15 and ws09's after it, so the four visits came from two machines. Add `dhcp.csv` to the search, and match each visit to the lease in force at its time, the way Part 3 did with scope.py, before you name hosts in the scope.
 
 ## Sources and further reading
 
-Sources and facts checked as of November 13, 2026; additions checked November 14, 2026, and December 13, 2026.
+Sources and facts checked as of November 13, 2026; additions checked November 14, 2026, December 13, 2026, and December 18, 2026.
 
 - Google Cloud (Mandiant), [M-Trends 2026: Data, insights and strategies from the frontlines](https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2026/) (March 23, 2026): global median dwell time "rose to 14 days from 11 days"; cyber espionage and North Korean IT worker incidents, median 122 days.
 - NIST, [SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final) (April 2025): maps incident response to CSF 2.0, with Govern, Identify and Protect as preparation and Detect, Respond and Recover as the response; RS.AN-08, "An incident's magnitude is estimated and validated", and RS.AN-03, determining the sequence of events; RS.AN-06, actions recorded with "the records' integrity and provenance" preserved, and RS.AN-07, incident data and metadata collected with "their integrity and provenance" preserved, with the note that formal chain-of-custody procedures "might not be performed for every incident" although collected incident data "is still considered evidence" (checked against the PDF, November 14, 2026).
@@ -655,3 +762,5 @@ Sources and facts checked as of November 13, 2026; additions checked November 14
 - IETF, [RFC 3227: Guidelines for Evidence Collection and Archiving](https://www.rfc-editor.org/rfc/rfc3227) (BCP 55, February 2002, checked November 14, 2026): "Note the difference between the system clock and UTC", indicate for each timestamp "whether UTC or local time is used", keep detailed notes with dates and times, "Record the extent of the system's clock drift", consider generating checksums of collected evidence, and the chain of custody (where, when and by whom evidence was collected and handled).
 - Velociraptor, [Quickstart Guide](https://docs.velociraptor.app/docs/deployment/quickstart/), [Downloads](https://docs.velociraptor.app/downloads/) and [The Velociraptor API](https://docs.velociraptor.app/docs/server_automation/server_api/) (read from the documentation's source, github.com/Velocidex/velociraptor-docs, December 13, 2026): one binary for server and client, self-signed mode for non-production use with ports 8000 for clients and 8889 for the GUI, release 0.77.4 and the hash of its static Linux build, AGPL license, and that the `api` role is needed for API queries and that `administrator` doesn't include it. The VQL `hunt()`, `hunt_flows()` and `hunt_results()` reference pages and the `Linux.Search.FileFinder` artifact (shown with `velociraptor artifacts show`) were read the same day. Part 7 was run on the author's PC on December 13, 2026 (WSL2 Ubuntu 24.04.5, Podman 4.9.3, Velociraptor 0.77.4); the web console steps were checked with the same version in the course's test environment.
 - timeanddate.com, [No DST in most of Arizona](https://www.timeanddate.com/time/us/arizona-no-dst.html): Arizona outside the Navajo Nation keeps Mountain Standard Time, UTC-7, all year.
+- Microsoft Learn, [parse operator](https://learn.microsoft.com/en-us/kusto/query/parse-operator) and [Data ingestion properties](https://learn.microsoft.com/en-us/kusto/ingestion-properties) (read December 18, 2026): `parse` splits a string into calculated columns by the constant text between them, with string the default column type; `ignoreFirstRecord=true` skips the first record of every file, for CSV files whose first line holds the column names. Part 8 was run on December 18, 2026 in the course's test environment (Ubuntu 24.04, rootless Podman 4.9.3, Kusto emulator `kustainer-linux:latest`, Splunk 10.6.2.5 under the Free license); the outputs in Check your answers are from that run, including that both engines stored the portal's `-07:00` times as UTC.
+- Splunk, [Date and Time functions](https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.2/evaluation-functions/date-and-time-functions) (read December 18, 2026): `_time` is stored in UNIX time, and `strftime` renders a UNIX time as a string in the format given. The Kusto emulator's and Splunk Free's licenses and limits are on the PC & lab setup pages "Kusto emulator" and "Splunk Free".

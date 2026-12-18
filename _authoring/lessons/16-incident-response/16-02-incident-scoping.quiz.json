@@ -240,6 +240,42 @@
         ],
         "explanation": "The administrator role doesn't include api; labapi gets investigator and api only."
       }
+    ],
+    "Part 8: Ask the same two questions in KQL and SPL": [
+      {
+        "type": "choice",
+        "prompt": "Both searches list four visits to the lookalike from 10.20.30.41. What can't they tell you on their own?",
+        "options": [
+          "Which machine held that address at each visit",
+          "Whether the visits used GET or POST requests",
+          "What time each of the four visits took place",
+          "Which domain the four visits were made to"
+        ],
+        "answer": 0,
+        "explanation": "The proxy log records addresses. The DHCP leases show 10.20.30.41 was ws21 until 10:31:15 and ws09 after, so dhcp.csv has to join the search."
+      },
+      {
+        "type": "choice",
+        "prompt": "The portal log says 02:19:02-07:00. How does the KQL search put that export on the UTC timeline?",
+        "options": [
+          "parse removes the offset, so the time stays 02:19:02",
+          "union converts every column it stacks into local time",
+          "todatetime reads the offset and stores 09:19:02 UTC",
+          "sort by utc adds seven hours to every portal log line"
+        ],
+        "answer": 2,
+        "explanation": "todatetime reads the time with its -07:00 offset and stores it as UTC, 09:19:02, the same time the worked example's script produced."
+      },
+      {
+        "type": "fill",
+        "prompt": "Every row in Splunk appears twice because a file was added twice. Which SPL command, put after the first line of the search, drops the repeated events?",
+        "accepted": [
+          "dedup _raw",
+          "| dedup _raw",
+          "dedup"
+        ],
+        "explanation": "Splunk indexes a file again each time you add it; dedup _raw keeps one event per identical raw line."
+      }
     ]
   }
 }

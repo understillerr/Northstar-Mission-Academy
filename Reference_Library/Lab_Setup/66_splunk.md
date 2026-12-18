@@ -4,7 +4,7 @@
 
 **Access and cost:** Free, with no card and no expiry. This is Splunk Enterprise running under its Free license, from Splunk's official container image, which needs no account; Splunk's download page needs a free splunk.com account, so the course uses the image instead. Starting the container means accepting the Splunk General Terms with two settings, so read them first. The Free license is for one standalone instance, lets you index 500 MB a day, and has no users, roles, sign-in page or alerting. After three license warnings for going over 500 MB in a rolling 30 days, Splunk keeps indexing but stops searching until you're back under three. The image is about 5.5 GB on disk. Splunk shares product usage data (not the data you index) by default; its first-visit window in Splunk Web says how to turn that off.
 
-**Where the course uses it:** [Alert triage and the SOC workflow](../../Lessons/14_Logging_SIEM_and_security_operations/14-04_alert-triage.md), Try it Part 9, indexes the lesson's alert queue and asks three questions in Splunk's Search Processing Language (SPL), after asking them in KQL in the Kusto emulator, and compares the answers.
+**Where the course uses it:** [Alert triage and the SOC workflow](../../Lessons/14_Logging_SIEM_and_security_operations/14-04_alert-triage.md), Try it Part 9, indexes the lesson's alert queue and asks three questions in Splunk's Search Processing Language (SPL), after asking them in KQL in the Kusto emulator, and compares the answers. [Scoping and building a timeline](../../Lessons/16_Incident_response/16-02_incident-scoping.md), Try it Part 8, indexes an incident's proxy, sign-in and portal logs and runs the same two scoping pivots in SPL.
 
 [Official download/resource route](https://github.com/splunk/docker-splunk) · [Official instructions](https://help.splunk.com/en/splunk-enterprise/administer/admin-manual/10.6/configure-splunk-licenses/about-splunk-free)
 
@@ -42,7 +42,7 @@ Then open `http://localhost:8000/en-US/app/search/search` in Chrome or Edge on W
 
 ## If the check does not pass
 
-`podman logs splunk` shows the setup steps the image runs at start; a line with `failed=` above 0 at the end names what failed. If the image says the license wasn't accepted, check both `--accept-...` settings are in the command. `address already in use` means another program holds port 8000: `ss -ltnp` names it. If Splunk Web doesn't open from Windows, check it answers inside WSL2 with `curl -sI http://127.0.0.1:8000`. Record the exact error and version. Don't publish the port on `0.0.0.0`: under the Free license anyone who reaches Splunk Web is its administrator.
+Add data only once `podman logs splunk` shows `Ansible playbook complete` (the first start, in the course's run): until then the Free license isn't set, and `splunk add oneshot` answers `Authentication needed`. `podman logs splunk` shows the setup steps the image runs at start; a line with `failed=` above 0 at the end names what failed. If the image says the license wasn't accepted, check both `--accept-...` settings are in the command. `address already in use` means another program holds port 8000: `ss -ltnp` names it. If Splunk Web doesn't open from Windows, check it answers inside WSL2 with `curl -sI http://127.0.0.1:8000`. Record the exact error and version. Don't publish the port on `0.0.0.0`: under the Free license anyone who reaches Splunk Web is its administrator.
 
 ## Save and stop
 
