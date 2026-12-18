@@ -6,8 +6,8 @@ uses: []
 concepts:
   - Serverless and events
   - IaC, state and drift
-minutes: 95
-status: published
+minutes: 110
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -26,7 +26,7 @@ The metadata step has a documented defense. Sysdig reports that the attacker use
 - Recall command injection from [Injection: when data becomes code](lesson:injection) and secrets in pipelines from [Secrets in code and pipelines](lesson:secrets-in-code).
 - Recall configuration drift from [Baselines, updates and server roles](lesson:windows-baselines).
 - Complete [Cloud IAM policies](lesson:cloud-iam); a function's execution role is an IAM role, and its identity-based policies decide what the function can do.
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and its standard library. Nothing needs root. Two worked examples use OpenTofu 1.13.9 and checkov 3.4.3, both pinned versions, installed in your home folder with the lines shown there; they need internet once and no sudo. If you can't install them, those two blocks print a reminder and stop cleanly: read their captured outputs, because every other block in the lesson runs without them. Everything else needs no extra packages. The outputs were confirmed on Ubuntu 24.04 under WSL2 on November 13, 2026, with Python 3.12.3, OpenTofu 1.13.9, the `hashicorp/local` provider 2.9.1 and checkov 3.4.3; the first run was on Kali Rolling with Python 3.13.12.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and its standard library. Nothing needs root. Two worked examples use OpenTofu 1.13.9 and checkov 3.4.3, both pinned versions, installed in your home folder with the lines shown there; they need internet once and no sudo. If you can't install them, those two blocks print a reminder and stop cleanly: read their captured outputs, because every other block in the lesson runs without them. Everything else needs no extra packages. The outputs were confirmed on Ubuntu 24.04 under WSL2 on November 13, 2026, with Python 3.12.3, OpenTofu 1.13.9, the `hashicorp/local` provider 2.9.1 and checkov 3.4.3; the first run was on Kali Rolling with Python 3.13.12. Try it Part 7 was added on December 18, 2026 and run as printed with the same checkov 3.4.3 on Ubuntu 24.04.5 LTS with Python 3.12.3.
 
 All files are made up and labeled. The handler runs locally in Python; it imitates the Lambda handler signature and an S3-style event but nothing is deployed and no provider is contacted. The first IaC example uses JSON files and describes Terraform from HashiCorp's documentation. The second runs OpenTofu, the open-source fork of Terraform, against a folder on this machine: its one download is the `hashicorp/local` provider from registry.opentofu.org, with no account and no credentials. The AWS-style file that checkov reads is never applied. The injection proof only echoes a fake marker.
 
@@ -36,6 +36,7 @@ All files are made up and labeled. The handler runs locally in Python; it imitat
 - Show untrusted event data reaching a shell command, then fix it with decoding, validation and no shell.
 - Flag broad grants in an execution role.
 - Detect drift between desired and actual configuration, and find secrets and weak protection around a state file.
+- Scan infrastructure code with checkov, add your own check for a gap, fix the findings and record the ones you accept.
 
 ## Serverless and events
 
@@ -652,7 +653,7 @@ Three findings. The state is not encrypted at rest, versioning is off so a bad a
 
 ## Try it
 
-This exercise takes about 25 minutes. Parts 1, 2, 4 and 5 run in `~/m23lab/serverless`, Part 3 in `~/m23lab/iac`, and Part 6 reads `~/m23lab/tofu`; each block changes into its folder itself. They reuse files the worked examples made. If a part stops with `No such file or directory` or `ModuleNotFoundError`, rerun that section's worked-example blocks in order, then the part. Every part writes its files with `>`, not `>>`, so running a part twice gives the same result. Part 7 is writing only.
+This exercise takes about 40 minutes. Parts 1, 2, 4 and 5 run in `~/m23lab/serverless`, Part 3 in `~/m23lab/iac`, Part 6 reads `~/m23lab/tofu`, and Part 7 runs in `~/m23lab/scan`; each block changes into its folder itself. They reuse files the worked examples made. If a part stops with `No such file or directory` or `ModuleNotFoundError`, rerun that section's worked-example blocks in order, then the part. Every part writes its files with `>`, not `>>`, so running a part twice gives the same result. Part 8 is writing only.
 
 **Part 1: Decode before you use the key**
 
@@ -865,7 +866,229 @@ Expected: four `SECRET IN STATE` lines whose paths start with `resources.` and e
 
 If it differs: if the block prints the OpenTofu reminder, you don't have OpenTofu or skipped that block; read this part's captured output instead. If it prints nothing at all, your `state_check.py` is an older copy that did not look inside lists; rerun the find-drift worked-example block, then this part.
 
-**Part 7: Write the drift decision note for pwalsh**
+**Part 7: Scan a bad configuration, fix it and scan again**
+
+Purpose: run the review loop a pipeline runs on every change: scan, fix, scan again, and decide what is left. The bad configuration has the three classic cloud mistakes in it: a public bucket, a database port open to the internet and an IAM policy that allows everything.
+
+Do: read `bad/main.tf` and `fixed/main.tf` in the block first and list what changed between them. Then run the block. It scans `bad/` with checkov's own checks, scans it again with Northstar's own check from `policies/open_ingress.yaml`, then scans `fixed/` with both. It needs checkov from the checkov worked example; without it, the block prints a reminder and stops. Nothing is applied and no provider is installed: checkov reads the files as text.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Use the C locale (LC_ALL=C) so sort orders lines byte by byte, giving the captured order on every machine
+export LC_ALL=C
+# Keep the path of checkov in its venv in CK
+CK=~/checkov-venv/bin/checkov
+# If checkov is not installed, say so and end the block without an error
+[ -x "$CK" ] || { echo "checkov is not installed: run the install lines in the checkov worked example, then run this block again"; exit 0; }
+# Start from an empty ~/m23lab/scan folder with bad, fixed and policies subfolders, and work in it
+rm -rf ~/m23lab/scan && mkdir -p ~/m23lab/scan/bad ~/m23lab/scan/fixed ~/m23lab/scan/policies && cd ~/m23lab/scan
+# Write bad/main.tf: an export bucket made public, the database group open to the internet, and a policy that allows every action on every resource
+cat > bad/main.tf <<'EOF'
+# EXAMPLE for review only. Never applied: no provider is installed for it and no account exists.
+resource "aws_s3_bucket" "exports" {
+  bucket = "ns-research-exports-example"
+}
+
+resource "aws_s3_bucket_public_access_block" "exports" {
+  bucket                  = aws_s3_bucket.exports.id
+  block_public_acls       = false
+  ignore_public_acls      = false
+  block_public_policy     = false
+  restrict_public_buckets = false
+}
+
+resource "aws_s3_bucket_policy" "exports" {
+  bucket = aws_s3_bucket.exports.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "PublicRead"
+      Effect    = "Allow"
+      Principal = "*"
+      Action    = "s3:GetObject"
+      Resource  = "${aws_s3_bucket.exports.arn}/*"
+    }]
+  })
+}
+
+resource "aws_security_group" "db" {
+  name        = "sg-db"
+  description = "FAKE research database access"
+  vpc_id      = "vpc-0fake0example"
+
+  ingress {
+    description = "added during the outage"
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    description = "admin access"
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_iam_policy" "deployer" {
+  name        = "deployer-temp"
+  description = "FAKE policy left over from a migration"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "*"
+      Resource = "*"
+    }]
+  })
+}
+EOF
+# Write policies/open_ingress.yaml: Northstar's own check; a security group passes only if no ingress rule allows 0.0.0.0/0, whatever the port
+cat > policies/open_ingress.yaml <<'EOF'
+metadata:
+  id: "CKV2_NS_1"
+  name: "Northstar: no security group ingress from 0.0.0.0/0 on any port"
+  category: "NETWORKING"
+definition:
+  not:
+    cond_type: "attribute"
+    resource_types:
+      - "aws_security_group"
+    attribute: "ingress.*.cidr_blocks"
+    operator: "contains"
+    value: "0.0.0.0/0"
+EOF
+# Write fixed/main.tf: all four public access blocks on, the policy limited to one partner account and the share/ prefix, versioning on, the database reachable only from the web tier, and the deployer limited to one bucket; one accepted finding is suppressed with its reason
+cat > fixed/main.tf <<'EOF'
+# EXAMPLE for review only. Never applied: no provider is installed for it and no account exists.
+resource "aws_s3_bucket" "exports" {
+  #checkov:skip=CKV_AWS_144:Research exports stay in one region by policy; pwalsh accepted this on 2026-12-18
+  bucket = "ns-research-exports-example"
+}
+
+resource "aws_s3_bucket_versioning" "exports" {
+  bucket = aws_s3_bucket.exports.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "exports" {
+  bucket                  = aws_s3_bucket.exports.id
+  block_public_acls       = true
+  ignore_public_acls      = true
+  block_public_policy     = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_policy" "exports" {
+  bucket = aws_s3_bucket.exports.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "PartnerReadsShare"
+      Effect    = "Allow"
+      Principal = { AWS = "arn:aws:iam::111122223333:root" }
+      Action    = "s3:GetObject"
+      Resource  = "${aws_s3_bucket.exports.arn}/share/*"
+    }]
+  })
+}
+
+resource "aws_security_group" "db" {
+  name        = "sg-db"
+  description = "FAKE research database access"
+  vpc_id      = "vpc-0fake0example"
+
+  ingress {
+    description     = "portal web tier"
+    from_port       = 5432
+    to_port         = 5432
+    protocol        = "tcp"
+    security_groups = ["sg-0fake0web"]
+  }
+}
+
+resource "aws_iam_policy" "deployer" {
+  name        = "deployer-temp"
+  description = "FAKE policy: the export job reads and writes one bucket"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["s3:GetObject", "s3:PutObject"]
+      Resource = "${aws_s3_bucket.exports.arn}/*"
+    }]
+  })
+}
+EOF
+# Define scan: run checkov on folder $1 (Terraform checks, nothing downloaded, failed checks only, no snippets) plus any extra options, save the report as $1.txt, then print the summary line and the exit code
+scan() { d=$1; shift; "$CK" -d "$d" --framework terraform --skip-download --quiet --compact "$@" > "$d.txt" 2>&1 && rc=0 || rc=$?; grep '^Passed checks' "$d.txt"; echo "exit code $rc"; }
+# Print a heading
+echo "--- bad/ with checkov's own checks"
+# Scan bad/
+scan bad
+# Count the failed checks per resource (uniq -c puts the count first)
+awk '/FAILED for resource:/ {print $NF}' bad.txt | sort | uniq -c
+# Print how many report lines mention 5432 (|| true keeps a count of 0 from stopping the block)
+echo "failed checks that mention port 5432: $(grep -c 5432 bad.txt || true)"
+# Print a heading
+echo "--- bad/ again, with Northstar's check added"
+# Scan bad/ again with the policies folder as extra checks (bad/ is rescanned, so bad.txt is overwritten)
+scan bad --external-checks-dir policies
+# Show Northstar's check and the resource it failed, without the leading tab
+grep -A1 '^Check: CKV2_NS_1' bad.txt | sed 's/^\t//'
+# Print a heading
+echo "--- fixed/ with both"
+# Scan fixed/ with the extra checks
+scan fixed --external-checks-dir policies
+# Print each remaining failed check's resource and title, sorted, cut to 118 characters
+awk '/^Check:/ {c = substr($0, 8)} /FAILED for resource:/ {print $NF "  " c}' fixed.txt | sort | cut -c1-118
+# Run only the suppressed check on fixed/, without --quiet so skipped results show, and print its result and the reason written in the code
+"$CK" -d fixed --framework terraform --skip-download --compact --check CKV_AWS_144 2>&1 | grep -E '^Check:|SKIPPED|Suppress comment' | sed 's/^\t//'
+)
+```
+```text
+--- bad/ with checkov's own checks
+Passed checks: 10, Failed checks: 23, Skipped checks: 0
+exit code 1
+      9 aws_iam_policy.deployer
+      7 aws_s3_bucket.exports
+      1 aws_s3_bucket_policy.exports
+      4 aws_s3_bucket_public_access_block.exports
+      2 aws_security_group.db
+failed checks that mention port 5432: 0
+--- bad/ again, with Northstar's check added
+Passed checks: 10, Failed checks: 24, Skipped checks: 0
+exit code 1
+Check: CKV2_NS_1: "Northstar: no security group ingress from 0.0.0.0/0 on any port"
+FAILED for resource: aws_security_group.db
+--- fixed/ with both
+Passed checks: 28, Failed checks: 5, Skipped checks: 1
+exit code 1
+aws_s3_bucket.exports  CKV2_AWS_61: "Ensure that an S3 bucket has a lifecycle configuration"
+aws_s3_bucket.exports  CKV2_AWS_62: "Ensure S3 buckets should have event notifications enabled"
+aws_s3_bucket.exports  CKV_AWS_145: "Ensure that S3 buckets are encrypted with KMS by default"
+aws_s3_bucket.exports  CKV_AWS_18: "Ensure the S3 bucket has access logging enabled"
+aws_security_group.db  CKV2_AWS_5: "Ensure that Security Groups are attached to another resource"
+Check: CKV_AWS_144: "Ensure that S3 bucket has cross-region replication enabled"
+SKIPPED for resource: aws_s3_bucket.exports
+Suppress comment: Research exports stay in one region by policy; pwalsh accepted this on 2026-12-18
+```
+
+Expected: the lines above. Then answer three questions in your notes: which of the 23 failed checks on `bad/` are the public bucket, the open port and the wildcard policy; why the 5432 rule appears only in the second scan; and whether `fixed/` is ready to merge, given that checkov still exits 1.
+
+If it differs: the reminder line means checkov isn't installed in `~/checkov-venv`; read the captured output instead. If the counts differ, check `checkov 3.4.3` with `~/checkov-venv/bin/checkov --version`: another release ships different checks, so its counts and IDs differ. `No such file or directory` for `policies` means the block was cut short: run it again, since it starts from an empty folder.
+
+**Part 8: Write the drift decision note for pwalsh**
 
 Purpose: practise the part no tool does: turning a drift alert into a decision someone else can make.
 
@@ -883,6 +1106,7 @@ If it differs: if your note only says "remove the rule", add why it was added (t
 - IaC turns configuration into reviewable files; a scheduled plan detects drift from changes made outside the code.
 - State files can hold secrets in plain text; encrypt, version and restrict them, and keep secrets out with ephemeral values.
 - OpenTofu showed both findings for real: exit code 2 on drift and a password in plain text in the state file. checkov failed 13 settings and still missed the open database port.
+- A scanner's list is the start of a review: add your own checks for the gaps that matter to you, fix and rescan, and write down why each remaining finding is accepted.
 
 ### Key terms
 
@@ -907,11 +1131,12 @@ If it differs: if your note only says "remove the rule", add why it was added (t
 4. The run printed two flags: `Resource "*"` for `s3:GetObject, s3:PutObject`, and `dynamodb:*` on the index table. **Both are broader than the job.** Limit the S3 actions to the uploads bucket and the table actions to the few the function calls.
 5. **Statement 0 grants almost everything.** An `Allow` with `NotAction` for `iam:*` allows every action in every other service, on every resource, so it is broader than `s3:*`. The checker skips the `Deny` because it removes permission; a real review still reads it, since an explicit deny wins over any allow, as [Cloud IAM policies](lesson:cloud-iam) showed.
 6. **Real state nests its secrets, and a name-based check also finds look-alikes.** OpenTofu keeps resources in lists, so the password sits several levels down. The run printed four lines. The two of 25 characters, under `input.value` and `output.value`, are the password itself, which matches the `2` from `grep -c`. The two of 6 characters, under `input.type` and `output.type`, are the word `string`: OpenTofu also stores each value's type under the same key name. Because the checker reads key names only, it flags those too, so a person still reads each hit. A checker that walked only objects would have printed nothing, which looks exactly like a clean result.
-7. **Example note.** "Drift: sg-db allows 5432 from 0.0.0.0/0 (drift.py: extra rule, plan: remove; OpenTofu plan exit code 2). Added in the console during the December 10 outage, outside review. Risk: the research database port is open to the internet. Options: revert to the reviewed rule, or adopt a rule limited to what needed access, through a pull request. Question for the person who made the change, before pwalsh decides: what needed access during the outage, and does it still?" The decision belongs to pwalsh; your note makes it an informed one.
+7. The run printed 23 failed checks on `bad/`, 24 with Northstar's check, and 5 failed, 28 passed and 1 skipped on `fixed/`. **The scan found the three mistakes, missed one rule, and the last five are a policy decision.** The public bucket is CKV_AWS_53 to CKV_AWS_56 on the public access block and CKV_AWS_70 on the bucket policy's `Principal "*"`; the open port is CKV_AWS_24, for port 22 only; the wildcard policy is CKV_AWS_62 and CKV_AWS_63 and the other seven IAM checks on `aws_iam_policy.deployer`. Port 5432 open to `0.0.0.0/0` showed up only once Northstar's own check, CKV2_NS_1, was added, because checkov's built-in ingress checks name particular ports, as the checkov worked example found. On `fixed/` the exposure is gone. The five left are lifecycle rules, event notifications, a KMS key instead of S3's default encryption, access logging and the group not yet attached to a database, and the suppressed one is replication to a second region. Checkov still exits 1, so a pipeline that blocks on any failure would stop this merge. Each of the five needs the same treatment as CKV_AWS_144: fix it, or record the reason and who accepted it, in the code, where the next reviewer sees it. A suppression with no reason, or one a person never agreed to, hides a finding instead of deciding it.
+8. **Example note.** "Drift: sg-db allows 5432 from 0.0.0.0/0 (drift.py: extra rule, plan: remove; OpenTofu plan exit code 2). Added in the console during the December 10 outage, outside review. Risk: the research database port is open to the internet. Options: revert to the reviewed rule, or adopt a rule limited to what needed access, through a pull request. Question for the person who made the change, before pwalsh decides: what needed access during the outage, and does it still?" The decision belongs to pwalsh; your note makes it an informed one.
 
 ## Sources and further reading
 
-Sources checked as of November 19, 2026. The handler, events, roles, configurations and state are made-up teaching data. No cloud provider was contacted: OpenTofu managed a local folder, and checkov only read a file.
+Sources checked as of November 19, 2026; the two checkov documentation pages for Try it Part 7 on December 18, 2026. The handler, events, roles, configurations and state are made-up teaching data. No cloud provider was contacted: OpenTofu managed a local folder, and checkov only read a file.
 
 - Sysdig, [SCARLETEEL: Operation leveraging Terraform, Kubernetes, and AWS for data theft](https://sysdig.com/blog/cloud-breach-terraform-data-theft/) (February 28, 2023): credentials in Lambda environment variables, a Terraform state file with a clear-text key, and attempts to stop CloudTrail.
 - AWS Lambda Developer Guide, [Invoking Lambda functions](https://docs.aws.amazon.com/lambda/latest/dg/lambda-invocation.html): triggers, event source mappings, synchronous and asynchronous invocation.
@@ -928,3 +1153,4 @@ Sources checked as of November 19, 2026. The handler, events, roles, configurati
 - AWS Lambda Developer Guide, [Working with Lambda environment variables](https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html) and [Securing Lambda environment variables](https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars-encryption.html): encryption at rest, plain-text values from `get-function-configuration`, and Secrets Manager for credentials.
 - Amazon EC2 User Guide, [Use the Instance Metadata Service to access instance metadata](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-v2-how-it-works.html): IMDSv2 session tokens and the default hop limit of 1.
 - checkov, [CLI Command Reference](https://www.checkov.io/2.Basics/CLI%20Command%20Reference.html): `--skip-download`, `--framework`, `--compact` and `--quiet`; and [AWS Terraform resource checks](https://github.com/bridgecrewio/checkov/tree/main/checkov/terraform/checks/resource/aws): the security group ingress checks for ports 22, 3389, 80 and all ports.
+- checkov, [Create Custom Policy - YAML - Attribute Check and Composite](https://www.checkov.io/3.Custom%20Policies/YAML%20Custom%20Policies.html) (read December 18, 2026): the `metadata` and `definition` sections, `cond_type: attribute`, the `contains` operator, `*` over list items and the `not` block; and [Suppressing and Skipping Policies](https://www.checkov.io/2.Basics/Suppressing%20and%20Skipping%20Policies.html) (read December 18, 2026): the `checkov:skip=<check_id>:<suppression_comment>` comment inside a resource and the `--check` option. Try it Part 7's counts and check names are checkov 3.4.3's own output.

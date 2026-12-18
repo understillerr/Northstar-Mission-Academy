@@ -7,12 +7,14 @@ CHECK 4: FIXED row 19: both LC_ALL=C lines now say why they are set (the tofu bl
 CHECK 5: PASS module check, see cloud-ir.txt
 CHECK 6: PASS row 19 LC_ALL=C reason (CHECK 4; the Mission and kit have no LC_ALL); row 18 style distractor review and PHASE3-LOG STEP S5 (MODULE 23) items (4) to (7) for this lesson closed (CHECK 3); nothing newer in PHASE4-LOG.txt
 FIXES:
+- PHASE-D FIXES 2026-12-18: new Try it Part 7 'Scan a bad configuration, fix it and scan again' (expert review, plan step D: Terraform + scanner in 23.6), old Part 7 renumbered to Part 8 (quiz key renamed): bad/main.tf (public access block all false, Principal "*" bucket policy, sg-db 5432 and 22 from 0.0.0.0/0, IAM Action "*" Resource "*"), policies/open_ingress.yaml (custom YAML check CKV2_NS_1: not ingress.*.cidr_blocks contains 0.0.0.0/0), fixed/main.tf (all four blocks true, partner account 111122223333 on share/*, versioning, 5432 from sg-web only, deployer limited to s3:GetObject/PutObject on the bucket, #checkov:skip=CKV_AWS_144 with reason). checkov 3.4.3: bad 10 passed / 23 failed (IAM 9, bucket 7, BPA 4, policy 1, SG 2; 0 mention 5432); with CKV2_NS_1 24 failed; fixed 28 passed / 5 failed / 1 skipped, exit 1. Scanner choice: checkov kept (already pinned in this lesson, Apache-2.0 on PyPI); Trivy, also checked, is already used with a cosign check in Mission 24 after its March 2026 compromise (GHSA-69fq-xp46-6x23), so 23.6 adds no second scanner. OpenTofu stays the Terraform-compatible tool (no change). Before you start sentence, outcome 5 added (was 4), Try it intro (40 minutes, Parts 7 and 8), Summary bullet, answer 7 (old 7 -> 8), one source line; minutes 95 -> 110; quiz +3 (Part 7). Block rerun from nothing on 2026-12-18 as an ordinary user (learner) in a clean Ubuntu 24.04.5 container (Python 3.12.3, checkov 3.4.3 installed with the lesson's pip line): output matches byte for byte.
 - 23-06-iac-and-serverless.md: Lambda environment variable sentence (the customer-managed-key condition)
 - 23-06-iac-and-serverless.md: both LC_ALL=C comments give the reason
 - 23-06-iac-and-serverless.quiz.json: one wrong option replaced in place (answer unchanged)
 - module-test.json: one wrong option replaced in place (answer unchanged)
 - 23-06-iac-and-serverless.md: Sources header "checked as of November 19, 2026"; picture assets/23-06-plan.svg with a lead-in before "Worked example: scan infrastructure code with checkov"
 SOURCES:
+- PHASE-D: https://www.checkov.io/3.Custom%20Policies/YAML%20Custom%20Policies.html and https://www.checkov.io/2.Basics/Suppressing%20and%20Skipping%20Policies.html (Firecrawl copies, December 18, 2026) ; https://pypi.org/pypi/checkov/json (curl: 3.4.3 uploaded 2026-11-02, Apache License 2.0, newest 3.4.15) ; Mission 24 text for the Trivy advisory (GHSA-69fq-xp46-6x23, CVE-2026-33634) and its pinned v0.76.1.
 - https://sysdig.com/blog/cloud-breach-terraform-data-theft/ (curl)
 - https://docs.aws.amazon.com/lambda/latest/dg/lambda-invocation.html, python-handler.html, lambda-intro-execution-role.html, configuration-envvars.html, configuration-envvars-encryption.html (curl, markdown)
 - https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html and object-keys.md (curl)
@@ -25,4 +27,5 @@ FOR OWNER:
 none
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-20
+PHASE-D SIGN-OFF 2026-12-18: Owner's yes for Module 23 (decision card in the Phase D thread); changed after release 7 (was published), status reviewed until a release ships it.
+OWNER: yes 2026-12-18

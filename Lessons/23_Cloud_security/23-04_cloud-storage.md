@@ -1,6 +1,6 @@
 # Lesson 23.4: Cloud storage and databases
 
-Module 23: Cloud security · about 100 minutes · status: published · facts checked 2026-11-07
+Module 23: Cloud security · about 115 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -13,15 +13,15 @@ Storage is where cloud data actually lives, and its access settings are the last
 - Recall encryption at rest and in transit from [Encryption at rest and in transit](../09_Cryptography_and_PKI/09-07_data-encryption.md) (Lesson 9.7) and key handling from [Managing keys and secrets](../09_Cryptography_and_PKI/09-06_key-management.md) (Lesson 9.6).
 - Complete [Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3): a bucket policy is a resource-based policy, read with the same rules. Its Before you start installs `~/m23lab/venv`, which this lesson uses too.
 - Recall backups, RTO and RPO from [Backups, RTO and RPO](../13_Security_architecture_and_resilience/13-05_backups.md) (Lesson 13.5).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and the venv from Lesson 23.3's Before you start (moto 5.2.5 and boto3 1.43.126). Every captured output below was confirmed byte for byte on Ubuntu 24.04.5 LTS under WSL2 on November 13, 2026, with Python 3.12.3, curl 8.5.0, moto 5.2.5 and boto3 1.43.126 (both pinned; boto3 releases almost daily, so 1.43.126 is not the newest). The lesson was first run on Kali Rolling with Python 3.13.12. The Azure review block was added on November 28, 2026 and run as printed on Ubuntu 22.04.5 LTS with Python 3.10.12; it needs only the system `python3`.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and the venv from Lesson 23.3's Before you start (moto 5.2.5 and boto3 1.43.126). Every captured output below was confirmed byte for byte on Ubuntu 24.04.5 LTS under WSL2 on November 13, 2026, with Python 3.12.3, curl 8.5.0, moto 5.2.5 and boto3 1.43.126 (both pinned; boto3 releases almost daily, so 1.43.126 is not the newest). The lesson was first run on Kali Rolling with Python 3.13.12. The Azure review block was added on November 28, 2026 and run as printed on Ubuntu 22.04.5 LTS with Python 3.10.12; it needs only the system `python3`. The SeaweedFS worked example and Try it Part 5 were added on December 18, 2026: they download SeaweedFS 4.58 once into your home folder (about 54 MB, no sudo, no account) with the lines shown there, and were run as printed on Ubuntu 24.04.5 LTS with Python 3.12.3, curl 8.5.0 and the same venv. Without SeaweedFS those two blocks print a reminder and stop; read their captured output.
 
-All data is fake and labeled. The teaching object store listens only on `127.0.0.1:23400`, starts in its block and stops when the block ends. The S3 calls run against moto's in-process emulator, so no request reaches AWS. The database settings are a JSON description, not a real database.
+All data is fake and labeled. The teaching object store listens only on `127.0.0.1:23400`, starts in its block and stops when the block ends. The S3 calls run against moto's in-process emulator or a SeaweedFS server on `127.0.0.1:8333` that starts and stops in its block, so no request reaches AWS. The database settings are a JSON description, not a real database.
 
 ## What you'll be able to do
 
 - Explain how object storage is exposed: public policies, ACLs and shared links.
 - Show how a signed, expiring link grants access and why tampering and expiry break it.
-- Check a bucket's public status and Block Public Access with real S3 API calls, and state where the emulator differs from AWS.
+- Check a bucket's public status and Block Public Access with real S3 API calls, watch a local S3 server enforce a bucket policy, and state where each differs from AWS.
 - Review an Azure storage account's anonymous access and SAS links, and say how each link would be revoked.
 - Review a managed database's exposure, encryption, backups, deletion protection and snapshot sharing.
 
@@ -232,6 +232,146 @@ X-Amz-Algorithm AWS4-HMAC-SHA256 | X-Amz-Expires 900
 
 Read the output with the emulator's limits in mind. A new bucket has no Block Public Access configuration in moto 5.2.5, while AWS has turned all four settings on for new buckets since April 2023. After the `Principal "*"` policy, `get_bucket_policy_status` reports `IsPublic: True`, the same check a reviewer runs against a real bucket. With `BlockPublicPolicy` on, moto still accepted the public policy; AWS documents that real S3 rejects it. On real S3 the run would have stopped earlier: a new bucket already has `BlockPublicPolicy` on, so the first `put_bucket_policy` with the public policy would have been refused too. So the emulator is useful for practicing the API calls and reading their answers, and wrong as a source of truth about S3's enforcement. The presigned URL parameters are real SigV4: algorithm `AWS4-HMAC-SHA256`, the signer's credential scope, a date, `X-Amz-Expires` of 900 seconds and the signature. The URL was never fetched. In the code, `with mock_aws():` sends every boto3 call inside it to moto, and a refused call raises `ClientError`; the `except` branch prints S3's error code from `e.response['Error']['Code']`, which is how the first line shows `NoSuchPublicAccessBlockConfiguration`.
 
+### Worked example: a local S3 server that enforces the policy
+
+moto answered the API calls but enforced nothing. SeaweedFS is a free, open-source storage server (Apache License 2.0) whose S3 gateway does enforce bucket policies, Block Public Access and presigned URLs, so here an anonymous request really is refused or served. It runs as one program in your home folder, listens only on `127.0.0.1`, and needs no account. The course pins release 4.58, from December 14, 2026. Why not MinIO, the best-known local S3 server? Its own repository now says it is no longer maintained, and its free community edition is distributed as source code only, with no ready-made program to download; SeaweedFS publishes a program with each release. Install it once. These lines change only your home folder (`~/.local/bin` and `~/m23lab/weed-dl`), need no sudo, and need internet once for the download of about 54 MB; if you can't run them, read the captured output of the next block instead.
+
+```
+mkdir -p ~/.local/bin ~/m23lab/weed-dl && cd ~/m23lab/weed-dl
+curl -fsSLO https://github.com/seaweedfs/seaweedfs/releases/download/4.58/linux_amd64.tar.gz
+echo '3cb3b788cd8fee3405599af32ac06a47f19d9087b4beed57239befe765f2b7d7  linux_amd64.tar.gz' | sha256sum -c -
+tar -xzf linux_amd64.tar.gz weed
+install -m 0755 weed ~/.local/bin/weed
+~/.local/bin/weed version | head -1
+```
+
+The `echo` line compares the download with the SHA-256 value GitHub shows for `linux_amd64.tar.gz` on the 4.58 release page, and must print `linux_amd64.tar.gz: OK`. `tar` extracts only the `weed` program, and the last line must print `version 30GB 4.58 de24ffb097c85e6db7facb198439db38c8952b3a linux amd64`. The release also ships an `.md5` file beside each download, but MD5 is broken for security, as [Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1) showed, so use the SHA-256 value.
+
+The block writes `identities.json`, the gateway's list of users: one admin with a FAKE key and secret. Because the file exists, every request without a valid signature counts as anonymous and gets only what a policy grants it. `weed mini` starts every SeaweedFS part in one process; the flags keep it on `127.0.0.1`, turn off the parts this lab doesn't use, and turn off `-master.telemetry`, which is on by default and would send anonymous usage statistics to SeaweedFS. `s3admin.py` makes the admin's boto3 calls, and `anon` fetches a path with `curl` and no credentials at all, printing the HTTP status and either the body or S3's error code.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Put ~/.local/bin (where weed was installed) first in PATH
+export PATH="$HOME/.local/bin:$PATH"
+# If weed is not installed, say so and end the block without an error
+command -v weed >/dev/null || { echo "weed is not installed: run the install lines above, then run this block again"; exit 0; }
+# Stop with a message if the venv from Lesson 23.3's Before you start is missing (-x: the venv's python exists and can run)
+[ -x ~/m23lab/venv/bin/python ] || { echo 'No venv yet: run the install commands from Before you start in Lesson 23.3.'; exit 1; }
+# Start from an empty ~/m23lab/s3real folder and work in it
+rm -rf ~/m23lab/s3real && mkdir -p ~/m23lab/s3real/data && cd ~/m23lab/s3real
+# Write identities.json: the gateway's users, one admin with a FAKE access key and secret
+cat > identities.json <<'EOF'
+{"identities": [
+  {"name": "storage-admin",
+   "credentials": [{"accessKey": "FAKEADMINKEY0000", "secretKey": "FAKE-admin-secret-not-real"}],
+   "actions": ["Admin", "Read", "List", "Tagging", "Write"]}
+]}
+EOF
+# Write public.json: a bucket policy that lets anyone ("Principal": "*") read every object
+cat > public.json <<'EOF'
+{"Version": "2012-10-17",
+ "Statement": [{"Sid": "PublicRead", "Effect": "Allow", "Principal": "*",
+                "Action": "s3:GetObject", "Resource": "arn:aws:s3:::research-exports/*"}]}
+EOF
+# Write s3admin.py: the admin's boto3 calls against the local gateway, one subcommand per call
+cat > s3admin.py <<'EOF'
+"""The storage admin's S3 calls against SeaweedFS on 127.0.0.1:8333. FAKE keys, local only."""
+import sys, boto3, botocore
+from botocore.config import Config
+s3 = boto3.client('s3', endpoint_url='http://127.0.0.1:8333', region_name='us-east-1',
+                  config=Config(signature_version='s3v4'),
+                  aws_access_key_id='FAKEADMINKEY0000', aws_secret_access_key='FAKE-admin-secret-not-real')
+B = 'research-exports'
+cmd = sys.argv[1]
+try:
+    if cmd == 'setup':
+        s3.create_bucket(Bucket=B)
+        s3.put_object(Bucket=B, Key='cohort.csv', Body=b'FAKE,cohort,row\n')
+        s3.put_object(Bucket=B, Key='share/partner-brief.txt', Body=b'FAKE brief for the partner\n')
+        print('bucket', B, 'with', s3.list_objects_v2(Bucket=B)['KeyCount'], 'objects')
+        try:
+            s3.get_public_access_block(Bucket=B)
+            print('new bucket Block Public Access: configured')
+        except botocore.exceptions.ClientError as e:
+            print('new bucket Block Public Access:', e.response['Error']['Code'])
+    elif cmd == 'policy':
+        s3.put_bucket_policy(Bucket=B, Policy=open(sys.argv[2]).read())
+        print('policy attached:', sys.argv[2], '| IsPublic:', s3.get_bucket_policy_status(Bucket=B)['PolicyStatus']['IsPublic'])
+    elif cmd == 'block':
+        s3.put_public_access_block(Bucket=B, PublicAccessBlockConfiguration={k: True for k in
+            ['BlockPublicAcls', 'IgnorePublicAcls', 'BlockPublicPolicy', 'RestrictPublicBuckets']})
+        print('Block Public Access: all four settings on')
+    elif cmd == 'presign':
+        print(s3.generate_presigned_url('get_object', Params={'Bucket': B, 'Key': sys.argv[2]}, ExpiresIn=int(sys.argv[3])))
+except botocore.exceptions.ClientError as e:
+    print(cmd, 'refused:', e.response['Error']['Code'])
+EOF
+# Stop with a message if something already answers on port 8333, such as a server left over from an earlier run
+! curl -s -o /dev/null http://127.0.0.1:8333/ || { echo "Port 8333 is already in use: find the old server with pgrep -a weed, stop it with kill and its number, then run this block again"; exit 1; }
+# Start SeaweedFS in the background on 127.0.0.1 only, without the parts this lab doesn't use and with telemetry off; keep its process ID in PID
+weed mini -dir=data -ip=127.0.0.1 -ip.bind=127.0.0.1 -s3.config=identities.json -master.telemetry=false -admin.ui=false -webdav=false -mq.broker=false -vector=false -s3.port.iceberg=0 -s3.port.lance=0 > weed.log 2>&1 &
+# Keep the server's process ID ($! = the last background job) in PID
+PID=$!
+# Stop the server when the block ends, however it ends
+trap 'kill $PID 2>/dev/null; wait $PID 2>/dev/null || true' EXIT
+# Wait up to 60 seconds for the S3 gateway on port 8333 to answer
+for i in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:8333/ && break; sleep 1; done
+# Define anon: fetch a path with no credentials, print the HTTP status, then the body (200) or the S3 error code
+anon() { code=$(curl -s -o body.txt -w '%{http_code}' "http://127.0.0.1:8333$1"); if [ "$code" = 200 ]; then echo "$code $(head -c 60 body.txt)"; else echo "$code $(grep -o '<Code>[^<]*' body.txt | cut -c7-)"; fi; }
+# Define admin: run s3admin.py with the venv's Python
+admin() { ~/m23lab/venv/bin/python s3admin.py "$@"; }
+# Make the bucket and its two objects, then ask for its Block Public Access settings
+admin setup
+# Fetch cohort.csv anonymously while no policy exists
+echo "--- anonymous, no policy: $(anon /research-exports/cohort.csv)"
+# Make a presigned link for cohort.csv valid for 300 seconds and keep it in LINK
+LINK=$(admin presign cohort.csv 300)
+# Fetch with that link: the part after 127.0.0.1:8333
+echo "--- presigned link: $(anon "${LINK#http://127.0.0.1:8333}")"
+# Reuse the link's signature for the partner brief instead (sed swaps the object name)
+echo "--- same signature, other object: $(anon "$(echo "${LINK#http://127.0.0.1:8333}" | sed 's#/cohort.csv?#/share/partner-brief.txt?#')")"
+# Make a link valid for 1 second and wait 3 seconds
+OLD=$(admin presign cohort.csv 1); sleep 3
+# Fetch with the expired link
+echo "--- link after it expired: $(anon "${OLD#http://127.0.0.1:8333}")"
+# Attach the public policy
+admin policy public.json
+# Fetch cohort.csv anonymously again
+echo "--- anonymous, public policy: $(anon /research-exports/cohort.csv)"
+# Try to list the bucket anonymously (list-type=2 is the ListObjectsV2 call)
+echo "--- anonymous list of the bucket: $(anon '/research-exports?list-type=2')"
+# Turn on all four Block Public Access settings for the bucket
+admin block
+# The same anonymous fetch, with the public policy still attached
+echo "--- anonymous, policy still there, block on: $(anon /research-exports/cohort.csv)"
+# Try to attach the public policy again
+admin policy public.json
+)
+```
+```text
+bucket research-exports with 2 objects
+new bucket Block Public Access: NoSuchPublicAccessBlockConfiguration
+--- anonymous, no policy: 403 AccessDenied
+--- presigned link: 200 FAKE,cohort,row
+--- same signature, other object: 403 SignatureDoesNotMatch
+--- link after it expired: 403 AccessDenied
+policy attached: public.json | IsPublic: True
+--- anonymous, public policy: 200 FAKE,cohort,row
+--- anonymous list of the bucket: 403 AccessDenied
+Block Public Access: all four settings on
+--- anonymous, policy still there, block on: 403 AccessDenied
+policy refused: AccessDenied
+```
+
+Read it in order. With no policy, the anonymous request is refused. The presigned link returns the row, the same signature moved to another object gets `SignatureDoesNotMatch`, and a link past its expiry gets `AccessDenied`. This time the link is real Signature Version 4, checked by a server, not the teaching store's HMAC. After the public policy, `IsPublic` is `True` and the same anonymous request returns the row. Listing the bucket is still refused, because the policy grants only `s3:GetObject`, not `s3:ListBucket`. With all four Block Public Access settings on, the anonymous read was cut off while the public policy was still attached, which is the job AWS gives `RestrictPublicBuckets`. The gateway then refused to attach the public policy again, as AWS documents for `BlockPublicPolicy` and as moto did not.
+
+Two differences from AWS remain. Like moto, SeaweedFS gave the new bucket no Block Public Access configuration at all, while AWS has turned all four settings on for new buckets since April 2023. And SeaweedFS is not AWS: it shows how the controls behave, while evidence about Northstar's real bucket still comes from that bucket. The block stops the server when it ends, and the data folder stays in `~/m23lab/s3real` until the next run deletes it.
+
 ### Azure Blob Storage: anonymous access and SAS
 
 The partner site in this plan runs on Azure, so jlee also reviews a storage account there. The two S3 questions carry over: who can read without signing in, and which signed links exist.
@@ -436,7 +576,7 @@ The picture collects the results of the object-store and database worked example
 
 **Treating a presigned URL or SAS as safe to forward.** It is a bearer credential with the signer's power until it expires; keep expiry short and the signer narrow. In Azure, know how each SAS would be revoked: an ad hoc account or service SAS only by rotating the key that signed it.
 
-**Trusting an emulator's enforcement.** moto is for practicing calls; real enforcement comes from the provider's documentation and tests.
+**Trusting an emulator's enforcement.** moto is for practicing calls, and a local server like SeaweedFS shows how the controls behave; what AWS enforces comes from AWS's documentation and from checks on the real account.
 
 **Planning to turn on database encryption later.** For RDS it is set at creation; later means a snapshot copy and restore, or a blue/green deployment.
 
@@ -444,7 +584,7 @@ The picture collects the results of the object-store and database worked example
 
 ## Try it
 
-This exercise takes about 25 minutes. Every part runs in `~/m23lab/storage`, the folder the worked examples made, and reuses their files (`objstore.py`, `link.py`, `start-store.sh`, `research-db.json`, `db_review.py`). If any are missing, rerun the worked examples' blocks in order, then come back. Without the venv, Parts 1, 2 and 4 run and Part 3 stops with `bash: ../venv/bin/python: No such file or directory`: read its captured output and the answer instead. Answers are under Check your answers.
+This exercise takes about 35 minutes. Parts 1 to 4 run in `~/m23lab/storage`, the folder the worked examples made, and reuse their files (`objstore.py`, `link.py`, `start-store.sh`, `research-db.json`, `db_review.py`). Part 5 runs in `~/m23lab/s3real` and reuses the SeaweedFS worked example's `identities.json` and `s3admin.py`. If any are missing, rerun the worked examples' blocks in order, then come back. Without the venv, Parts 1, 2 and 4 run and Part 3 stops with `bash: ../venv/bin/python: No such file or directory`: read its captured output and the answer instead. Answers are under Check your answers.
 
 **Part 1: Try to extend a signed link**
 
@@ -590,6 +730,72 @@ INFO snapshot research-db-premigration shared with 111122223333: confirm each ac
 
 If it differs: `No such file or directory` for `research-db-2.json` means Part 2 has not run: run it first. If the block prints nothing, `research-db-2.json` was changed after Part 2: rerun Part 2, which rewrites it. The block only reads files, so repeating it is safe.
 
+**Part 5: Narrow the public policy on the real server**
+
+Purpose: find out whether limiting a public policy to one folder-style prefix makes the bucket private.
+
+Do: before you run the block, predict the three `anon` lines and the `IsPublic` value. The block starts SeaweedFS again from an empty data folder, remakes the bucket, attaches `share-only.json`, which lets anyone read only keys under `share/`, and fetches both objects anonymously. It reuses `identities.json` and `s3admin.py` from the worked example, so run that first; without `weed` it prints the same reminder and stops.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Put ~/.local/bin (where weed was installed) first in PATH
+export PATH="$HOME/.local/bin:$PATH"
+# If weed is not installed, say so and end the block without an error
+command -v weed >/dev/null || { echo "weed is not installed: run the install lines in the worked example, then run this block again"; exit 0; }
+# If the worked example's files are missing, say so and end the block without an error
+[ -f ~/m23lab/s3real/s3admin.py ] || { echo "No s3admin.py yet: run the SeaweedFS worked example first"; exit 0; }
+# Work in the lab folder and start from an empty data folder
+cd ~/m23lab/s3real && rm -rf data && mkdir data
+# Write share-only.json: anyone may read objects under share/, and nothing else
+cat > share-only.json <<'EOF'
+{"Version": "2012-10-17",
+ "Statement": [{"Sid": "PublicReadShareOnly", "Effect": "Allow", "Principal": "*",
+                "Action": "s3:GetObject", "Resource": "arn:aws:s3:::research-exports/share/*"}]}
+EOF
+# Stop with a message if something already answers on port 8333, such as a server left over from an earlier run
+! curl -s -o /dev/null http://127.0.0.1:8333/ || { echo "Port 8333 is already in use: find the old server with pgrep -a weed, stop it with kill and its number, then run this block again"; exit 1; }
+# Start SeaweedFS as in the worked example
+weed mini -dir=data -ip=127.0.0.1 -ip.bind=127.0.0.1 -s3.config=identities.json -master.telemetry=false -admin.ui=false -webdav=false -mq.broker=false -vector=false -s3.port.iceberg=0 -s3.port.lance=0 > weed.log 2>&1 &
+# Keep its process ID in PID
+PID=$!
+# Stop the server when the block ends, however it ends
+trap 'kill $PID 2>/dev/null; wait $PID 2>/dev/null || true' EXIT
+# Wait up to 60 seconds for the S3 gateway on port 8333 to answer
+for i in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:8333/ && break; sleep 1; done
+# Define anon as in the worked example
+anon() { code=$(curl -s -o body.txt -w '%{http_code}' "http://127.0.0.1:8333$1"); if [ "$code" = 200 ]; then echo "$code $(head -c 60 body.txt)"; else echo "$code $(grep -o '<Code>[^<]*' body.txt | cut -c7-)"; fi; }
+# Define admin as in the worked example
+admin() { ~/m23lab/venv/bin/python s3admin.py "$@"; }
+# Remake the bucket and its two objects
+admin setup
+# Attach the prefix-only policy and print what S3 says about it
+admin policy share-only.json
+# Fetch cohort.csv anonymously
+echo "--- anonymous cohort.csv: $(anon /research-exports/cohort.csv)"
+# Fetch the partner brief under share/ anonymously
+echo "--- anonymous share/partner-brief.txt: $(anon /research-exports/share/partner-brief.txt)"
+# Try to list the share/ prefix anonymously
+echo "--- anonymous list of share/: $(anon '/research-exports?list-type=2&prefix=share/')"
+)
+```
+```text
+bucket research-exports with 2 objects
+new bucket Block Public Access: NoSuchPublicAccessBlockConfiguration
+policy attached: share-only.json | IsPublic: True
+--- anonymous cohort.csv: 403 AccessDenied
+--- anonymous share/partner-brief.txt: 200 FAKE brief for the partner
+--- anonymous list of share/: 403 AccessDenied
+```
+
+Expected: the lines above. Then answer in one sentence: is the bucket private now?
+
+If it differs: `Port 8333 is already in use` means an earlier server, or another program, still holds the port; the message says how to find and stop it. An empty status after `---` means the server did not start within 60 seconds: read `~/m23lab/s3real/weed.log` and run the block again. `setup refused: BucketAlreadyOwnedByYou` means another server answered instead of this one: stop it as above.
+
 ## Summary
 
 - Object storage keeps whole objects in buckets reached by URL, so access settings decide exposure.
@@ -599,6 +805,7 @@ If it differs: `No such file or directory` for `research-db-2.json` means Part 2
 - In Azure, anonymous access needs both the account setting and a container level; an account or service SAS is signed with an account key and, without a stored access policy, is revoked early only by rotating that key, while a user delegation SAS is revoked by revoking user delegation keys.
 - Managed databases still need customer checks: public access, encryption at creation, backup retention, deletion protection and snapshot sharing.
 - An emulator helps you practice the API; it is not evidence of how the provider enforces settings.
+- A local S3 server such as SeaweedFS enforces bucket policies, Block Public Access and presigned URLs, so you can watch an anonymous request be refused or served; it is still not AWS.
 
 ### Key terms
 
@@ -621,10 +828,11 @@ If it differs: `No such file or directory` for `research-db-2.json` means Part 2
 2. The run printed PASS for public access, backups and deletion protection, `FAIL StorageEncrypted`, and `INFO snapshot research-db-premigration shared with 111122223333`. **Encryption still needs a snapshot copy and restore, and a person must confirm the share.** The tool cannot know whether account 111122223333 should have the research data; dana, as data owner, decides.
 3. The run printed `{'IsPublic': False}`. **Naming one account is not public.** It is still a cross-account grant that the data owner should approve and that should appear in the review.
 4. The block prints the evidence lines from Part 2. **A model answer.** Finding 1. Rule: manual snapshots are shared only with accounts the data owner has approved. Evidence: `INFO snapshot research-db-premigration shared with 111122223333`. Risk: anyone in that account can restore a full copy of the research data outside Northstar's network and logs. Fix: dana confirms the account, the reason and an end date, or the share is removed; once the database is encrypted, an approved share needs a customer managed key whose key policy lets that account use it, because snapshots encrypted with the default key cannot be shared. Ask: dana, the data owner. Finding 2. Rule: the research database is encrypted at rest. Evidence: `FAIL StorageEncrypted`. Risk: the stored data and every new snapshot are unencrypted, and this cannot be switched on in place. Fix: plan a snapshot copy with encryption and a restore, or a blue/green deployment, with a cutover window. Ask: the database's system owner. **Emulator note:** moto reported `IsPublic: False` for a grant to one named account, which matches AWS's documented rule and shows how to make and read the call. It does not prove anything about Northstar's real bucket, its other statements, ACLs or Block Public Access, and moto does not enforce Block Public Access, so the real bucket needs the same call run against AWS by someone authorized to do so.
+5. The run printed `IsPublic: True`, `403 AccessDenied` for `cohort.csv`, `200` with the brief's text for `share/partner-brief.txt`, and `403 AccessDenied` for the listing. **No: the bucket is still public, only less of it.** Anyone on the internet can read every object under `share/`, and S3's own status check says so. A prefix narrows what is exposed; it doesn't change who can read it. For a partner who needs one file, the worked example's presigned link is the narrower answer: it names one object, it expires, and it is cut off when the signer's credentials are.
 
 ## Sources and further reading
 
-Sources checked as of November 19, 2026. The Azure Blob Storage sources (Microsoft Learn) were added and checked on November 28, 2026. Buckets, objects, settings, keys and account IDs are made-up teaching data.
+Sources checked as of November 19, 2026. The Azure Blob Storage sources (Microsoft Learn) were added and checked on November 28, 2026, and the SeaweedFS and MinIO sources on December 18, 2026. Buckets, objects, settings, keys and account IDs are made-up teaching data.
 
 - UpGuard, [Accenture cloud leak report](https://www.upguard.com/breaches/cloud-leak-accenture): the four public buckets found September 17, 2017, what they held and when they were secured.
 - AWS What's New, [Advanced Notice: Amazon S3 will automatically enable S3 Block Public Access and disable access control lists for all new buckets starting in April 2023](https://aws.amazon.com/about-aws/whats-new/2022/12/amazon-s3-automatically-enable-block-public-access-disable-access-control-lists-buckets-april-2023) (December 13, 2022): the announcement of the new defaults.
@@ -653,6 +861,8 @@ Sources checked as of November 19, 2026. The Azure Blob Storage sources (Microso
 - Amazon RDS User Guide, [Encrypting Amazon RDS resources](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html): encryption only at creation, the snapshot copy route and the blue/green deployment route.
 - Amazon RDS User Guide, [Deleting a DB instance](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_DeleteInstance.html): deletion protection and turning it off by modifying the instance.
 - Amazon RDS User Guide, [Backup retention period](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.BackupRetention.html): 0 to 35 days, 0 disables automated backups.
+- SeaweedFS, [release 4.58](https://github.com/seaweedfs/seaweedfs/releases/tag/4.58) (December 14, 2026; marked Latest on December 18, 2026): the `linux_amd64.tar.gz` download and the SHA-256 value GitHub shows for it; the [LICENSE file at 4.58](https://github.com/seaweedfs/seaweedfs/blob/4.58/LICENSE) (Apache License 2.0); `weed help mini` from that build for the `mini` command, its ports and the `-master.telemetry` default; and the example identities file [docker/compose/s3.json](https://github.com/seaweedfs/seaweedfs/blob/4.58/docker/compose/s3.json) for the format of `identities.json`. The enforcement shown above is that build's own output.
+- MinIO, [minio/minio README](https://github.com/minio/minio) (read December 18, 2026): "THIS REPOSITORY IS NO LONGER MAINTAINED", the community edition distributed as source code only, and the GNU AGPL v3.0 license.
 
 ---
 

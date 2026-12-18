@@ -199,9 +199,9 @@
   "Lessons/23_Cloud_security/23-01_shared-responsibility.html": "ad347d63c98cb203631e6eb7fbfaaf6c5eddb47694bb7e89d67b35a0c2951578",
   "Lessons/23_Cloud_security/23-02_cloud-networking.html": "2e08f94ce105d2c6addcd0f746acaaba5cb465e03632b1bac1f78dd812d81902",
   "Lessons/23_Cloud_security/23-03_cloud-iam.html": "d96994d170d878e6fd8bcf5e855d0c7b077adf8b46a11b01877ec4d39429e8d0",
-  "Lessons/23_Cloud_security/23-04_cloud-storage.html": "bb30c92dde456f16abeeefdfca0e57e4354f36c00fb68857177da63def72b93c",
+  "Lessons/23_Cloud_security/23-04_cloud-storage.html": "e032831cf872a1172dc060fc4289c186d8340b6124cbe905e1a2d25921aa9e3a",
   "Lessons/23_Cloud_security/23-05_cloud-logging.html": "1cb5879615be14449485286cd654be4be497fc23c1025aaa174d73d94bda4bd6",
-  "Lessons/23_Cloud_security/23-06_iac-and-serverless.html": "3ffdc368c2275706ef3093b8451bc2f4ee516604a73489d0d15c6dfc71bc5e73",
+  "Lessons/23_Cloud_security/23-06_iac-and-serverless.html": "fb762172f766a9478f1bcab0dd5bb1d77f1f48d25f22275697cfa9ce740d4f9a",
   "Lessons/23_Cloud_security/23-07_cloud-ir.html": "dcaa6e6fb9c29a2976e5ceb891a410af21c293c042b7ed8a955462e4e0566690",
   "Lessons/24_Containers_and_Kubernetes/24-01_container-isolation.html": "17956dc886551eb85df282b4a40e9bb78aa61ebca55c861472452875d694a387",
   "Lessons/24_Containers_and_Kubernetes/24-02_container-hardening.html": "73a40aea439dcd9437993c2cc855aa5b8d99057f11341da358e9e0c2123ff1a5",
@@ -415,5 +415,6 @@
   "Reference_Library/Lab_Setup/65_kusto.html": "eb9458a5118bef9ad87dcc90854c350c7904d4253231a813139e49fdb27fd01c",
   "Reference_Library/Lab_Setup/66_splunk.html": "30513b652448d7443d346cde274cb2174a771865fc63189d2bddd00a3b7852cc",
   "Reference_Library/Lab_Setup/67_hayabusa.html": "82f712849435af6d913c5b52fc51f20270edbffdb30ca8095903491b4c87762e",
-  "Reference_Library/Lab_Setup/68_chainsaw.html": "211223381e44c118cb73533ca8c3a76cc54db702e7e6c5f316fe96b7a36e5568"
+  "Reference_Library/Lab_Setup/68_chainsaw.html": "211223381e44c118cb73533ca8c3a76cc54db702e7e6c5f316fe96b7a36e5568",
+  "Reference_Library/Lab_Setup/69_seaweedfs.html": "fe35dcb2e5c3462e65a50a654bfdf2c1f6cbd03baf7d68f2584d06b608176402"
 }

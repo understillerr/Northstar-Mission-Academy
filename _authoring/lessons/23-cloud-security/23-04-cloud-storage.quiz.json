@@ -177,6 +177,41 @@
         "answer": 1,
         "explanation": "It matches AWS's documented rule and shows how to make and read the call, nothing more."
       }
+    ],
+    "Part 5: Narrow the public policy on the real server": [
+      {
+        "type": "choice",
+        "prompt": "In Part 5 the policy let anyone read only keys under share/. What did get_bucket_policy_status report?",
+        "options": [
+          "IsPublic: False, the policy names a prefix",
+          "IsPublic: True, the policy grants anyone",
+          "An error: SeaweedFS has no policy status",
+          "IsPublic: False until a block is turned on"
+        ],
+        "answer": 1,
+        "explanation": "A Principal \"*\" grant with no limiting condition is public, however small the prefix. The anonymous read of share/partner-brief.txt returned 200."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why was the anonymous listing of share/ refused while the object inside it could be read?",
+        "options": [
+          "The policy grants s3:GetObject only, not s3:ListBucket",
+          "Listing needs a presigned link",
+          "SeaweedFS never allows anonymous listing",
+          "The prefix in the policy is misspelled"
+        ],
+        "answer": 0,
+        "explanation": "Reading an object and listing a bucket are different actions. The policy allowed only the first, so a stranger must already know a key to fetch it."
+      },
+      {
+        "type": "fill",
+        "prompt": "In the worked example, which S3 error code did the gateway return when the presigned link's signature was reused for a different object?",
+        "accepted": [
+          "SignatureDoesNotMatch",
+          "Signature Does Not Match"
+        ],
+        "explanation": "The signature covers the object key, so moving it to share/partner-brief.txt broke it, as in the teaching store."
+      }
     ]
   }
 }

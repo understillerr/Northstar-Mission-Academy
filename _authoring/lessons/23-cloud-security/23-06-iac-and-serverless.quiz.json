@@ -256,7 +256,43 @@
         "explanation": "OpenTofu keeps resources in lists, so the password sits several levels down."
       }
     ],
-    "Part 7: Write the drift decision note for pwalsh": [
+    "Part 7: Scan a bad configuration, fix it and scan again": [
+      {
+        "type": "choice",
+        "prompt": "In Part 7, why did the database port 5432 open to 0.0.0.0/0 fail only in the second scan of bad/?",
+        "options": [
+          "The first scan skipped every security group",
+          "Built-in checks name ports; only CKV2_NS_1 covers all",
+          "The second scan downloaded newer checks",
+          "Port 5432 was added between the two scans"
+        ],
+        "answer": 1,
+        "explanation": "The built-in checks cover 22, 3389, 80 and all ports. CKV2_NS_1 fails any 0.0.0.0/0 ingress, whatever the port."
+      },
+      {
+        "type": "choice",
+        "prompt": "fixed/ still had 5 failed checks and checkov exited 1. What does that mean for the merge?",
+        "options": [
+          "The fixes failed and the bucket is still public",
+          "Nothing: exit code 1 is checkov's success code",
+          "Each finding needs a fix or a recorded, accepted reason",
+          "Skip all five with --skip-check so it passes"
+        ],
+        "answer": 2,
+        "explanation": "The exposure is fixed; what's left is policy. Skipping checks without a reason someone agreed to hides findings instead of deciding them."
+      },
+      {
+        "type": "fill",
+        "prompt": "Write the comment that fixed/main.tf puts inside a resource to suppress one check with a reason, up to the first colon.",
+        "accepted": [
+          "#checkov:skip=CKV_AWS_144",
+          "checkov:skip=CKV_AWS_144",
+          "#checkov:skip"
+        ],
+        "explanation": "The form is checkov:skip=<check_id>:<reason>, and checkov prints the reason as the Suppress comment."
+      }
+    ],
+    "Part 8: Write the drift decision note for pwalsh": [
       {
         "type": "self",
         "prompt": "Write your five-line drift note.",
