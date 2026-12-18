@@ -850,4 +850,4 @@ Previous: [Writing rules: Sigma and YARA](15-04_sigma-and-yara.md) (Lesson 15.4)
 
 [Module 15 overview](00_Module_overview.md)
 
-Next: [Mission 15](99_Mission.md)
+Next: [Detection as code](15-06_detection-as-code.md) (Lesson 15.6)

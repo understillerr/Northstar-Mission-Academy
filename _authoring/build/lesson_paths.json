@@ -287,6 +287,10 @@
     "current": "Lessons/22_Authorized_security_testing/22-09_detecting-and-removing-meterpreter.html",
     "previous": []
   },
+  "detection-as-code": {
+    "current": "Lessons/15_Detection_engineering/15-06_detection-as-code.html",
+    "previous": []
+  },
   "dhcp-icmp-ntp": {
     "current": "Lessons/05_Core_network_services/05-02_dhcp-icmp-ntp.html",
     "previous": []

@@ -12,11 +12,11 @@ Your rule is graded twice: on this week's data, which you can test against as of
 
 Your week is generated from a seed you choose. It's a few CSV files and a standard-library Python script: nothing touches a real system, and nothing is downloaded.
 
-Plan for two to three hours.
+Plan for two to three hours, plus about 20 minutes for the optional task 8.
 
 ## Before you start
 
-This Mission uses the whole module. Reread these if anything below is unfamiliar:
+This Mission uses Lessons 15.1 to 15.5, plus Lesson 15.6 for the optional task 8, and one lesson from Module 12. Reread these if anything below is unfamiliar:
 
 - [Searching and correlating events](15-01_event-search.md) (Lesson 15.1): grouping, correlation keys, windows and thresholds, and the `q.py` tool.
 - [Baselines, anomalies and measurement](15-02_baselines.md) (Lesson 15.2): what normal looks like, per user and per source.
@@ -425,12 +425,35 @@ wrote state: 529 sign-ins, 2 audit events, week of 2026-11-02
 
 7. **Plan the emulation.** In three or four sentences, describe how you'd prove this rule with real sign-ins, as Lesson 15.5 described: only in an isolated, snapshotted lab you own, against a lab identity provider and test accounts you created, never Northstar's real sign-in service or anyone's real account. Say what you'd run, against what, what you'd expect to see, and how you'd clean up. This is a plan only: don't run it. Then write the one paragraph on the trap that nearly caught you, for the hand-in list.
 
+8. **Optional: keep the follow-on detection as code.** Do this task if you've worked through [Detection as code](15-06_detection-as-code.md) (Lesson 15.6), Lesson 15.6 (the SOC analyst track leaves that lesson out, so this task is optional). Your sign-in rule is graded by `mission15.py`, but the attacker's follow-on action from task 3 deserves its own rule in the SIEM, kept the way Lesson 15.6 keeps rules. Add it to that lesson's `~/m15lab/detections` repository, after its worked examples. First turn `audit.csv` into one JSON event per line, so you can see each row as a sample:
+
+    **Linux**
+
+    ```bash
+    # Work in the detections repository from Lesson 15.6
+    cd ~/m15lab/detections
+    # Make the rule's test folder
+    mkdir -p tests/mfa-device-outside
+    # Turn each audit.csv row into one JSON event per line, and look at them
+    python3 -c "import csv, json, sys; [print(json.dumps(row)) for row in csv.DictReader(open(sys.argv[1]))]" ~/mission-15/state/audit.csv
+    ```
+
+    With seed 8 it prints the two rows from task 1:
+
+    ```text
+    {"time": "2026-11-03T10:00:00Z", "user": "jdoe", "action": "mfa_device_registered", "detail": "iPhone (new)", "src_ip": "10.20.30.15"}
+    {"time": "2026-11-08T05:53:50Z", "user": "jdoe", "action": "mfa_device_registered", "detail": "Android (unknown)", "src_ip": "203.0.113.227"}
+    ```
+
+    Now write `rules/mfa-device-outside.yml`: a Sigma rule that matches `action: mfa_device_registered` unless `src_ip` is inside Northstar's own network, `10.20.0.0/16`. Use `logsource` with `product: northstar` and `service: idp_audit`, a new `id` (Lesson 15.4 shows how to make one), and the ATT&CK tag for registering a device to an account (look it up on attack.mitre.org; the runner's `sigma check` rejects a tag that doesn't exist). For the address, use a filter selection with the `cidr` modifier, `src_ip|cidr: 10.20.0.0/16`: sigma-cli 4.0.1's SQLite backend converted that to `src_ip LIKE '10.20.%'` when this task was tested. Put the attack's row in `tests/mfa-device-outside/match.jsonl` and every other row in `nomatch.jsonl`: paste them from the output above, or add `| grep` and `>` to that command. Run `python3 tools/test_rules.py` until it prints `0 failed`, then commit the rule and both sample files together, so the hook runs the tests once more. If `sigma check` fails, read its message: a misspelled tag or a missing field is the usual cause.
+
 ## What to hand in
 
 - `answer.json`, `rule.json`, and the output of `python3 mission15.py check state answer.json rule.json` showing `PASS`.
 - Your notes from tasks 2 and 4: what each burst was, and how each rule change moved the alerts.
 - `detection.md`, written for the SOC review: lead with what the rule catches, what it costs in alerts, and what it can't see.
 - Your emulation plan from task 7.
+- If you did the optional task 8: `rules/mfa-device-outside.yml`, its two sample files, the test runner's output ending `0 failed`, and `git log --oneline -1` showing your commit.
 - One paragraph on the trap that nearly caught you, or that you think would catch most people, and how you spotted it.
 
 **Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-15` in your portfolio repository (a public repository of your own work, described in Lesson 28.3, Building a portfolio). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as Lesson 8.7 taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.

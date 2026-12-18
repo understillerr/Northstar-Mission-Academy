@@ -1,6 +1,6 @@
 # Northstar Mission Academy
 
-A free, offline cybersecurity engineering course: 32 modules and 263 lessons with hands-on labs, Missions and
+A free, offline cybersecurity engineering course: 32 modules and 264 lessons with hands-on labs, Missions and
 capstones, in a desktop app that runs from this folder. Everything it teaches uses free software.
 
 ## Start learning

@@ -123,7 +123,7 @@
   "Lessons/15_Detection_engineering/15-02_baselines.html": "a30afbf5a49694c17f7797ece00616b5c158d6aea9517545f174a0aa18492167",
   "Lessons/15_Detection_engineering/15-03_precision-and-recall.html": "bc3fbb8a8ef89b91bc930a5de5f7ebd54131af119e752612d1763b76e885c56b",
   "Lessons/15_Detection_engineering/15-04_sigma-and-yara.html": "5c0c768305b9d44f7d2cb889a1aa267f4108c1d32a5ca6862a23ffc58dbd31ca",
-  "Lessons/15_Detection_engineering/15-05_adversary-emulation.html": "9f83829af321f298b9468a90a543b6061e81c4a416c4932dd2e74fd673b09bba",
+  "Lessons/15_Detection_engineering/15-05_adversary-emulation.html": "6ab3b7f1c34d282198c03b1e5b1a3dc1814850d9104910b594057123b0c85c18",
   "Lessons/16_Incident_response/16-01_ir-preparation.html": "af35e4f68bb2cc35ddad996f1f451ce5e51b809348044779dd1aa47eed694ecf",
   "Lessons/16_Incident_response/16-02_incident-scoping.html": "c05eb96ccbd619d7a4dedad97f28bc4a5c5206f8cd9e33a0c344709f8155d93f",
   "Lessons/16_Incident_response/16-03_containment.html": "d1921bee9c4c7c0c6fad79872dee4bf5150a022305c2851d7bd6ec89e92f9def",
@@ -295,8 +295,8 @@
   "Lessons/13_Security_architecture_and_resilience/99_Mission.html": "b3c97406750a61704c174bd7c1aecede56da195b1287a8a9025742817d2531b4",
   "Lessons/14_Logging_SIEM_and_security_operations/00_Module_overview.html": "dd21597dff19acc76ea4ae1f61d240a6a6874b1b8474edad6104763383bc700d",
   "Lessons/14_Logging_SIEM_and_security_operations/99_Mission.html": "90059d991b64fe7d2d2777a487b59ce96b59cf6403baca3b5b78f83fe877eaed",
-  "Lessons/15_Detection_engineering/00_Module_overview.html": "d88d90ad47b3f30ea7ef16fd462c2f58f3daf97d5800889249c5e320bedabf9d",
-  "Lessons/15_Detection_engineering/99_Mission.html": "d091f075b60d123cf02209b888656ba2e548eb12c7e21b9f8bfe0b3c58623f4a",
+  "Lessons/15_Detection_engineering/00_Module_overview.html": "3e9913e57799c06dc5f9d1e21a326c4ba6b18f1264e3a4bba1879b46e211d6ab",
+  "Lessons/15_Detection_engineering/99_Mission.html": "87bd0579027309d2936de3b16d2ebe216b713f354af905b95c8ac51268d7a441",
   "Lessons/16_Incident_response/00_Module_overview.html": "169b4055734cdac320ea1db16c79ea00b4ffa4f8e557a34e01122227b0c5d373",
   "Lessons/16_Incident_response/99_Mission.html": "761cdc5764e9817542e2c18f92f62dd850524b5c91c92d25a4790819d432f534",
   "Lessons/17_Digital_forensics/00_Module_overview.html": "74d690310ea7c1a7668bf3fb9f39f0977d686f8fb70778e0e67c87bec29253fb",
@@ -329,7 +329,7 @@
   "Lessons/B_Specialist_environments/99_Mission.html": "bc3ca3b2230870191ab7290e78b3c72cacb114a1bce6ce02a5957032f9f8ee85",
   "Lessons/C_Attack_and_defense_pairs/00_Module_overview.html": "2398366aba73be4e02be1b5a9c7b50bfdce86e68db49449cbeda0129bc431762",
   "Lessons/C_Attack_and_defense_pairs/99_Mission.html": "d0a50a9e37e223ff1b51de9361f01294e0079ee8f582cfd36bff542eb41d062e",
-  "Lessons/00_Course_map.html": "ccd80948b24b4009b7c0445c4682c7bd9c0cbc4d095be2c1992eb795c36ba8c0",
+  "Lessons/00_Course_map.html": "9b116749db27797ba0da73a0786588d980bc4cd545cd59f0f499e46006420699",
   "Capstones/00_Portfolio_Playbook.html": "3a25a1206624c81b565d11dca01f9ae506ecae1f5b419d83a91f8b2a65b473bf",
   "Capstones/01_Enterprise_Identity.html": "985d4b28bb1834e515e9f2449b1a39262edb456e6e6cdc0e8ba166a319d73f8c",
   "Capstones/02_Network_Investigation.html": "3a6336eb8b258497c1e3ac08d1970a64b20c5e921fe0c39828875e954ff98251",
@@ -410,5 +410,6 @@
   "Reference_Library/Lab_Setup/64_kali.html": "ad5b3480d374547b7f905f23c542eb2c9bb4645e1b10f234bba1b71cf09e0643",
   "Reference_Library/09_Publish_your_portfolio_on_GitHub.html": "d3cbc44b25cd8cafa62341ff66e697acd47b9758488774b89897e9eb81c9668a",
   "Lessons/C_Attack_and_defense_pairs/C-17_microsoft-365-mailbox-takeover-from-the-logs.html": "4053499e5362f94ea33d5c6320020894189b655c0058167ca300bb9f7a09e00e",
-  "Lessons/03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.html": "bc7c61c3de43fa855cb3706973924dee515a8f251be4cb945fe21e5b3b88dea4"
+  "Lessons/03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.html": "bc7c61c3de43fa855cb3706973924dee515a8f251be4cb945fe21e5b3b88dea4",
+  "Lessons/15_Detection_engineering/15-06_detection-as-code.html": "97a3235608d1c34f1cc26c56f1c6b6a3f669bd166bf2c3b872cc3dc62e06768e"
 }

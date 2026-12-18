@@ -208,6 +208,45 @@
       "answer": 1,
       "explanation": "A rule that once fired can stop firing when a log source, field or exception changes.",
       "lesson": "adversary-emulation"
+    },
+    {
+      "type": "choice",
+      "lesson": "detection-as-code",
+      "prompt": "A rule in a detection repository has positive samples but no negative samples. What can its tests not tell you?",
+      "options": [
+        "Whether the rule converts to the SIEM's query language",
+        "Whether the rule's YAML is valid",
+        "Whether the rule matches harmless events too",
+        "Whether the rule's ATT&CK tags are real"
+      ],
+      "answer": 2,
+      "explanation": "Negative samples are what test false positives. A rule without both sample files isn't finished."
+    },
+    {
+      "type": "choice",
+      "lesson": "detection-as-code",
+      "prompt": "Why isn't a pre-commit hook enough to keep broken rules out of main?",
+      "options": [
+        "Hooks run only on Windows, not in WSL or Linux",
+        "git commit --no-verify skips it, and a new clone doesn't run it",
+        "Hooks can run Python but not sigma-cli",
+        "A hook runs after the commit, so it can't stop one"
+      ],
+      "answer": 1,
+      "explanation": "Continuous integration runs the same tests on a shared server for every push, where nobody can skip them."
+    },
+    {
+      "type": "choice",
+      "lesson": "detection-as-code",
+      "prompt": "Where should the SIEM's searches for Northstar's Sigma rules come from?",
+      "options": [
+        "Converted from the reviewed rules in main on every build",
+        "Typed into the SIEM's console and copied into the rules later",
+        "Committed to build/ by whoever last changed a rule",
+        "Downloaded from the community repository each week"
+      ],
+      "answer": 0,
+      "explanation": "Then what runs in the SIEM is always what was tested and reviewed."
     }
   ]
 }

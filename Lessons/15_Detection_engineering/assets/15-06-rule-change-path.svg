@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How a rule change travels through a detection repository. 1, edit a rule or add a sample in rules/ or tests/. 2, tools/test_rules.py runs sigma check, converts each rule to SQL and grades it against its match.jsonl and nomatch.jsonl samples. 3, the pre-commit hook runs the same tests and refuses the commit if any fail; it lives on your PC and git commit --no-verify skips it. 4, git push: a GitHub Actions workflow runs the same tests again on a fresh runner, which a skipped hook can&#x27;t avoid. 5, a reviewer reads the diff, including any sample that was deleted, then the branch is merged and sigma convert builds the searches the SIEM gets. Any failure sends the change back to step 1: fix the rule, or add the sample that proves the fix, never delete a sample to make the tests pass.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
+<rect x="0" y="0" width="960" height="400" fill="#ffffff"/>
+<text x="480.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">One rule change, from edit to SIEM: the same tests run three times</text>
+<rect x="30" y="70" width="164" height="190" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="112.0" y="96" font-size="15" text-anchor="middle" font-weight="bold" fill="#175cd3">1  Edit</text>
+<text x="112.0" y="126" font-size="13" text-anchor="middle" fill="#1d2939" font-family="Consolas, Courier New, monospace">a rule in rules/</text>
+<text x="112.0" y="150" font-size="13" text-anchor="middle" fill="#1d2939">or a sample in</text>
+<text x="112.0" y="174" font-size="13" text-anchor="middle" fill="#1d2939" font-family="Consolas, Courier New, monospace">tests/&lt;rule&gt;/</text>
+<text x="112.0" y="198" font-size="13" text-anchor="middle" fill="#1d2939" font-family="Consolas, Courier New, monospace">match.jsonl</text>
+<text x="112.0" y="222" font-size="13" text-anchor="middle" fill="#1d2939" font-family="Consolas, Courier New, monospace">nomatch.jsonl</text>
+<line x1="196" y1="165.0" x2="212" y2="165.0" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="214" y="70" width="164" height="190" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="296.0" y="96" font-size="15" text-anchor="middle" font-weight="bold" fill="#067647">2  Test</text>
+<text x="296.0" y="126" font-size="13" text-anchor="middle" fill="#1d2939" font-family="Consolas, Courier New, monospace">tools/test_rules.py</text>
+<text x="296.0" y="150" font-size="13" text-anchor="middle" fill="#1d2939" font-family="Consolas, Courier New, monospace">sigma check</text>
+<text x="296.0" y="174" font-size="13" text-anchor="middle" fill="#1d2939">convert to SQL</text>
+<text x="296.0" y="198" font-size="13" text-anchor="middle" fill="#1d2939">grade every sample</text>
+<text x="296.0" y="222" font-size="13" text-anchor="middle" fill="#1d2939">exit status 0 or 1</text>
+<line x1="380" y1="165.0" x2="396" y2="165.0" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="398" y="70" width="164" height="190" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="480.0" y="96" font-size="15" text-anchor="middle" font-weight="bold" fill="#067647">3  Commit</text>
+<text x="480.0" y="126" font-size="13" text-anchor="middle" fill="#1d2939">pre-commit hook</text>
+<text x="480.0" y="150" font-size="13" text-anchor="middle" fill="#1d2939">runs the tests</text>
+<text x="480.0" y="174" font-size="13" text-anchor="middle" fill="#1d2939">refuses on a FAIL</text>
+<text x="480.0" y="198" font-size="13" text-anchor="middle" fill="#1d2939">only on your PC;</text>
+<text x="480.0" y="222" font-size="13" text-anchor="middle" fill="#1d2939" font-family="Consolas, Courier New, monospace">--no-verify skips it</text>
+<line x1="564" y1="165.0" x2="580" y2="165.0" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="582" y="70" width="164" height="190" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="664.0" y="96" font-size="15" text-anchor="middle" font-weight="bold" fill="#067647">4  Push</text>
+<text x="664.0" y="126" font-size="13" text-anchor="middle" fill="#1d2939">GitHub Actions</text>
+<text x="664.0" y="150" font-size="13" text-anchor="middle" fill="#1d2939">fresh runner,</text>
+<text x="664.0" y="174" font-size="13" text-anchor="middle" fill="#1d2939">same pinned tools,</text>
+<text x="664.0" y="198" font-size="13" text-anchor="middle" fill="#1d2939">same tests;</text>
+<text x="664.0" y="222" font-size="13" text-anchor="middle" fill="#1d2939" font-family="Consolas, Courier New, monospace">--no-verify can't skip it</text>
+<line x1="748" y1="165.0" x2="764" y2="165.0" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="766" y="70" width="164" height="190" rx="6" fill="#f9f5ff" stroke="#6941c6" stroke-width="2"/>
+<text x="848.0" y="96" font-size="15" text-anchor="middle" font-weight="bold" fill="#6941c6">5  Review, ship</text>
+<text x="848.0" y="126" font-size="13" text-anchor="middle" fill="#1d2939">read the diff,</text>
+<text x="848.0" y="150" font-size="13" text-anchor="middle" fill="#1d2939">deleted samples too</text>
+<text x="848.0" y="174" font-size="13" text-anchor="middle" fill="#1d2939">merge to main</text>
+<text x="848.0" y="198" font-size="13" text-anchor="middle" fill="#1d2939" font-family="Consolas, Courier New, monospace">sigma convert -t</text>
+<text x="848.0" y="222" font-size="13" text-anchor="middle" fill="#1d2939" font-family="Consolas, Courier New, monospace">splunk to build/</text>
+<path d="M664.0,262 L664.0,300 L112.0,300 L112.0,264" fill="none" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="296.0" y1="262" x2="296.0" y2="300" stroke="#b42318" stroke-width="2"/>
+<line x1="480.0" y1="262" x2="480.0" y2="300" stroke="#b42318" stroke-width="2"/>
+<text x="388.0" y="324" font-size="14" text-anchor="middle" font-weight="bold" fill="#b42318">Any FAIL sends the change back to step 1</text>
+<text x="388.0" y="346" font-size="13" text-anchor="middle" fill="#1d2939">Fix the rule, or add the sample that proves the fix. Never delete a sample to make the tests pass.</text>
+</svg>

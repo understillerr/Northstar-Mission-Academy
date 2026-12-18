@@ -1,0 +1,195 @@
+{
+  "lesson": "detection-as-code",
+  "sections": {
+    "A detection repository with tests": [
+      {
+        "type": "choice",
+        "prompt": "In Northstar's repository, where are the samples for rules/office-encoded-powershell.yml?",
+        "options": [
+          "In tests/office-encoded-powershell/, as match.jsonl and nomatch.jsonl",
+          "Inside the rule file, under a samples key next to detection",
+          "In one shared samples.jsonl file at the top of the repository",
+          "In build/, next to the converted searches for the SIEM"
+        ],
+        "answer": 0,
+        "explanation": "The folder name is the rule's file name without .yml, so the runner finds a rule's tests from its name alone."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the runner fail a rule that has match.jsonl but no nomatch.jsonl?",
+        "options": [
+          "sigma check refuses to convert a rule without negative samples",
+          "Without negatives, nothing tests the rule's false positives",
+          "Git can't commit a test folder that holds only one file",
+          "The SQLite table needs at least two files to be created"
+        ],
+        "answer": 1,
+        "explanation": "A rule that matched every PowerShell start would still pass its positives. A rule without both sample files isn't finished."
+      },
+      {
+        "type": "fill",
+        "prompt": "Every false positive from production becomes a new line in which sample file?",
+        "accepted": ["nomatch.jsonl", "nomatch"],
+        "explanation": "Each such line is a regression test: it keeps the fixed false positive from quietly coming back."
+      }
+    ],
+    "Running the tests on every change": [
+      {
+        "type": "choice",
+        "prompt": "What does sigma check do by default when it finds a validation issue, such as two rules sharing one id?",
+        "options": [
+          "It fails with exit status 1 and prints the issue",
+          "It renames the second rule's id and carries on",
+          "It reports the issue but still passes",
+          "It deletes the duplicate rule from the folder"
+        ],
+        "answer": 2,
+        "explanation": "Parsing errors fail by default; validation issues pass unless you add --fail-on-issues, which the runner does."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why did git commit refuse the windash tweak in the worked example?",
+        "options": [
+          "Git blocks any change to a file in rules/ by design",
+          "The rule file had a syntax error after the sed command",
+          "core.hooksPath forbids commits that change a rule's detection",
+          "The pre-commit hook ran the tests, one failed, and it exited 1"
+        ],
+        "answer": 3,
+        "explanation": "A non-zero exit from the pre-commit hook aborts the commit. The /enc positive was no longer matched."
+      },
+      {
+        "type": "fill",
+        "prompt": "Which git commit option skips the pre-commit hook?",
+        "accepted": ["--no-verify", "no-verify", "-n"],
+        "explanation": "That's why a hook is a convenience, not a control: anyone can skip it, and a fresh clone doesn't run it at all."
+      }
+    ],
+    "Reviewing and shipping a rule change": [
+      {
+        "type": "choice",
+        "prompt": "What's the first step when production reports a false positive from a rule?",
+        "options": [
+          "Add the event to nomatch.jsonl and see the tests fail",
+          "Add a filter to the rule and push it straight to main",
+          "Turn the rule off in the SIEM until the noise stops",
+          "Delete the positive samples that look like the event"
+        ],
+        "answer": 0,
+        "explanation": "A test that fails first proves it reproduces the report, and then proves the fix."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why can the CRM filter safely trust the -e in powershell.exe -File \"C:\\Program Files\\CRM\\sync.ps1\" -e prod?",
+        "options": [
+          "PowerShell ignores every option that is only one letter long",
+          "Microsoft says values after -File go to the script, not to PowerShell",
+          "Outlook strips encoded commands before it starts a child process",
+          "The sync script is signed, so PowerShell skips its options"
+        ],
+        "answer": 1,
+        "explanation": "-File must be the last parameter, so -e is the CRM script's own option. The filter also needs the exact path in C:\\Program Files and the Outlook parent."
+      },
+      {
+        "type": "choice",
+        "prompt": "In git diff --stat main, what should make a reviewer stop first?",
+        "options": [
+          "A changed modified date in the rule's header",
+          "A new line added to nomatch.jsonl",
+          "A line removed from a sample file",
+          "A new entry under falsepositives"
+        ],
+        "answer": 2,
+        "explanation": "Samples should only grow. A deleted sample can make tests pass by removing the test that would fail."
+      }
+    ]
+  },
+  "tryit": {
+    "Part 1: Add a rule the repository will accept": [
+      {
+        "type": "choice",
+        "prompt": "Why did the runner fail the schtasks rule after the first block?",
+        "options": [
+          "Its tag attack.t1053.005 isn't in MITRE's ATT&CK data",
+          "Its one positive sample wasn't matched by the query",
+          "sigma check found a duplicate id in rules/",
+          "tests/schtasks-create/nomatch.jsonl was missing"
+        ],
+        "answer": 3,
+        "explanation": "The runner printed nomatch.jsonl is missing or empty and 1 failed, though the positive passed."
+      },
+      {
+        "type": "choice",
+        "prompt": "Does the rule match schtasks -create, written with a dash?",
+        "options": [
+          "No: the converted query needs CommandLine LIKE '%/create%'",
+          "Yes: Sigma treats - and / as the same character",
+          "Yes: SQLite's LIKE ignores punctuation in patterns",
+          "No: the rule only matches when the task is named spawn"
+        ],
+        "answer": 0,
+        "explanation": "Without windash, the rule looks for the slash form only. Add a dash positive and windash if you find schtasks accepting it."
+      }
+    ],
+    "Part 2: Skip the hook and catch it anyway": [
+      {
+        "type": "choice",
+        "prompt": "What did the clone print for core.hooksPath?",
+        "options": [
+          ".githooks, copied from the original repository",
+          "Nothing, and git config's exit status was 1",
+          "An error saying the clone has no .githooks folder",
+          "The path of the original repository's hook folder"
+        ],
+        "answer": 1,
+        "explanation": "A new clone runs no hook until someone runs git config core.hooksPath .githooks."
+      },
+      {
+        "type": "self",
+        "prompt": "What would have to exist for the --no-verify commit to be caught without anyone choosing to run the tests?",
+        "expected": "A check on a shared server, such as a GitHub Actions workflow, that runs the same tests on every push and that a branch must pass before it can be merged into main.",
+        "explanation": "The hook lives in one clone and can be skipped; continuous integration runs for every push."
+      }
+    ],
+    "Part 3: Run the same tests on GitHub Actions": [
+      {
+        "type": "choice",
+        "prompt": "Which run of the detections workflow failed?",
+        "options": [
+          "The push to main, because the runner had no MITRE data",
+          "Both runs, because sigma-cli isn't on the runner's path",
+          "The push to try-ci, with match.jsonl line 5 not matched",
+          "Neither: --no-verify also skips the workflow"
+        ],
+        "answer": 2,
+        "explanation": "The workflow ran the same runner on GitHub's server, where --no-verify has no effect."
+      },
+      {
+        "type": "self",
+        "prompt": "What would make a failed run block a merge into main?",
+        "expected": "A branch protection rule or ruleset on main that requires the detections check to pass before merging. Without it, the failed run is only a warning.",
+        "explanation": "CI reports; the repository's rules decide whether a red result blocks a merge."
+      }
+    ],
+    "Part 4: Review a pull request that passes its tests": [
+      {
+        "type": "choice",
+        "prompt": "Which stat line should have stopped you first?",
+        "options": [
+          "rules/office-encoded-powershell.yml | 2 +-",
+          "2 files changed, 1 insertion(+), 2 deletions(-)",
+          "schtasks-create 3 of 3 samples graded right",
+          "tests/office-encoded-powershell/match.jsonl | 1 -"
+        ],
+        "answer": 3,
+        "explanation": "A positive sample was deleted: the /enc one that fails once windash is removed."
+      },
+      {
+        "type": "self",
+        "prompt": "Write your two- or three-sentence review comment.",
+        "expected": "Request changes. This removes windash and deletes the /enc positive that proves we need it; attackers can write the flag with a slash, so keep windash and the sample. If windash is noisy, show the false positive as a new nomatch sample and we'll filter it narrowly.",
+        "explanation": "Green tests can't catch a change that deletes the test. That's the reviewer's job."
+      }
+    ]
+  }
+}

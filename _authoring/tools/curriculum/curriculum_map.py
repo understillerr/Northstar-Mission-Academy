@@ -240,6 +240,11 @@ MISSIONS = [
    L('How an EDR sees Windows', [], ['User-mode hooks and their limits', 'Kernel callbacks', 'Minifilters, named pipes and network filters'], ['11.03', '05.05', '05.06', '02.04']),
    L('Protecting the sensor', [], ['ETW and the Threat-Intelligence provider', 'AMSI, early launch and protected processes', 'What tampering looks like and how to alert on it'], ['11.14', '05.06', '05.07', '02.06', '11.12']),
   ]),
+  # Expert-review fix plan Phase C1 (December 18, 2026): detection as code. Its own topic, last in mission 11 so no v2 code
+  # moves; restructure.PLAN puts it in Module 15 after 'Detection engineering', so it becomes 15.6.
+  ('Detection as code', [
+   L('Detection as code', [], ['A detection repository with tests', 'Running the tests on every change', 'Reviewing and shipping a rule change'], ['06.07', '11.07', '11.08']),
+  ]),
  ]),
  ('12', 'Incident response and forensics', [
   ('Incident response', [

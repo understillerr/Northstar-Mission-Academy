@@ -1960,6 +1960,23 @@
      ],
      "number": "15.5",
      "file_id": "15-05"
+    },
+    {
+     "slug": "detection-as-code",
+     "title": "Detection as code",
+     "cards": [],
+     "new": [
+      "A detection repository with tests",
+      "Running the tests on every change",
+      "Reviewing and shipping a rule change"
+     ],
+     "uses": [
+      "git",
+      "sigma-and-yara",
+      "adversary-emulation"
+     ],
+     "number": "15.6",
+     "file_id": "15-06"
     }
    ]
   },

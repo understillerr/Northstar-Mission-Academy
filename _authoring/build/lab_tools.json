@@ -551,6 +551,13 @@
   },
   {
    "via": "apt",
+   "name": "gh",
+   "first": "detection-as-code",
+   "module": "15",
+   "source": "ubuntu"
+  },
+  {
+   "via": "apt",
    "name": "sleuthkit",
    "first": "filesystem-artifacts",
    "module": "17",
@@ -958,8 +965,8 @@
   {
    "via": "pip",
    "name": "pysigma-backend-sqlite",
-   "first": "cloud-logging",
-   "module": "23",
+   "first": "detection-as-code",
+   "module": "15",
    "source": "pypi"
   },
   {

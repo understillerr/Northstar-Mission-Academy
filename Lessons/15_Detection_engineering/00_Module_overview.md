@@ -9,6 +9,7 @@ Part: Defensive operations · Level: Intermediate
 3. [Lesson 15.3: Measuring a detection: precision and recall](15-03_precision-and-recall.md)
 4. [Lesson 15.4: Writing rules: Sigma and YARA](15-04_sigma-and-yara.md)
 5. [Lesson 15.5: Testing detections with adversary emulation](15-05_adversary-emulation.md)
+6. [Lesson 15.6: Detection as code](15-06_detection-as-code.md)
 
 ## Mission 15
 

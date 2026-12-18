@@ -31,7 +31,7 @@ PLAN = [
     ('Core security', 'Threats, attacks and threat modeling', '09', None, 'Threat-model Northstar’s research portal and choose its controls.'),
     ('Core security', 'Security architecture and resilience', '10', None, 'Make a secure design measurable and recoverable.'),
     ('Defensive operations', 'Logging, SIEM and security operations', '11', ['Collecting the evidence', 'Security operations'], 'Work a SOC shift: collect the logs and triage the alert queue.'),
-    ('Defensive operations', 'Detection engineering', '11', ['Detection engineering'], 'Investigate a burst of failures followed by success, then write the detection.'),
+    ('Defensive operations', 'Detection engineering', '11', ['Detection engineering', 'Detection as code'], 'Investigate a burst of failures followed by success, then write the detection.'),
     ('Defensive operations', 'Incident response', '12', ['Incident response'], 'Reconstruct the portal incident without overstating the evidence.'),
     ('Defensive operations', 'Digital forensics', '12', ['Digital forensics'], 'Acquire and analyze disk, memory and network evidence you can defend.'),
     ('Defensive operations', 'Vulnerability management', '13', None, 'Prioritize three findings and verify a fix safely.'),
