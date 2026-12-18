@@ -7,9 +7,11 @@ CHECK 4: PASS comments true; no em dash; links 200 except sans.org (connection c
 CHECK 5: PASS module check, see evidence-correlation.txt
 CHECK 6: PASS PHASE3-LOG S5 items (4) (both named distractors sourced false), (5) and (6) (Part 5) closed for this lesson; row 18 closed
 FIXES:
+- PHASE-C2 FIXES 2026-12-18: Try it Part 6 'Ask the event export the same questions in KQL and SPL' (optional): portal01's events.csv loaded into the Kusto emulator (database M17, table Events, csv with ignoreFirstRecord) and indexed in Splunk Free (csv source type), using the 14.4 Part 9 containers and helpers; Q1 PortalSync events with the account pulled out (extract / rex), Q2 gap between the PowerShell runs (prev / delta: 00:30:00 and 1800 = PT30M); step 6 checks kql.sh's doubled backslash against strlen (48) and the file (jq @tsv escapes backslash), tied to the CacheBack opening. Before you start bullet (and 'Parts 1 to 5' for no root/network), outcome 3 widened, Try it intro (60 minutes, Part 6), Summary bullet (7), Try it answer 6, two sources; minutes 110; quiz +3 (Part 6). Cards kusto and splunk and setup pages 65/66 name Lesson 17.4 Part 6. Every block rerun from nothing, extracted from the lesson text, in the cloud clone's container (rootless Podman 4.9.3) on 2026-12-18: outputs match answer 6.
 - 17-04-windows-artifacts.md: Prefetch caution reworded; Check your answers 3 WAL sentence; SQLite Sources line adds the WAL page
 - 17-04-windows-artifacts.quiz.json: true distractor about History-wal replaced
 SOURCES:
+- PHASE-C2: https://learn.microsoft.com/en-us/kusto/query/prev-function ; https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.2/search-commands/delta (both Firecrawl summary, December 18, 2026) ; https://raw.githubusercontent.com/jqlang/jq/master/docs/content/manual/v1.7/manual.yml (curl, @tsv escapes) ; lab run in the cloud clone's container (rootless Podman 4.9.3, kustainer-linux:latest, Splunk 10.6.2.5, jq 1.7), December 18, 2026.
 - https://www.nbcnews.com/id/wbna43807133 (WebFetch) and WebSearch results for the NYT byline and date
 - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4698?accept=text/markdown
 - https://securelist.com/amcache-forensic-artifact/117622/ ; https://www.cybertriage.com/blog/shimcache-and-amcache-forensic-analysis-2025/ ; https://forensics.wiki/prefetch/ ; https://magnetforensics.com/blog/forensic-analysis-of-prefetch-files-in-windows ; https://trustedsec.com/blog/prefetch-the-little-snitch-that-tells-on-you ; https://sans.org/blog/google-chrome-forensics (WebFetch)
@@ -19,4 +21,5 @@ FOR OWNER:
 none
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-20
+PHASE-C2 SIGN-OFF 2026-12-18: Owner's yes for Module 17 (decision card in the Phase C2 thread); changed after release 7 (was published), status reviewed until a release ships it.
+OWNER: yes 2026-12-18

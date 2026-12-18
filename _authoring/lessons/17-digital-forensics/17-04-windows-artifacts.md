@@ -7,8 +7,8 @@ uses:
 concepts:
   - Registry, browser and application artifacts
   - Processes, services and network artifacts
-minutes: 85
-status: published
+minutes: 110
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -28,13 +28,14 @@ This lesson builds on these:
 - Windows event logs and events 4688 (process created) and 7045 (service installed), from [Windows logging and Sysmon](lesson:windows-logging).
 - Live acquisition and the order of volatility, from [Acquiring disks and memory](lesson:acquisition), and filesystem timestamps and timestomping, from [Filesystem artifacts and timelines](lesson:filesystem-artifacts).
 - Northstar's portal incident: the lookalike page mpatel opened from ws21, and the persistence found on portal01, from [Scoping and building a timeline](lesson:incident-scoping) and [Eradication and recovery](lesson:eradication).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 (its built-in `sqlite3` module); nothing in this lesson needs root or the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 (its built-in `sqlite3` module); nothing in Try it Parts 1 to 5 needs root or the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3.
+- For Try it Part 6 only: the Kusto emulator and Splunk Free containers and the `kql.sh` and `spl.sh` helpers from [Alert triage and the SOC workflow](lesson:alert-triage) Try it Part 9; the PC & lab setup pages "Kusto emulator" and "Splunk Free" give their downloads, licenses and limits. Both are free and need no account. Part 6's outputs were captured on December 18, 2026 in Ubuntu 24.04 with rootless Podman 4.9.3, the Kusto emulator image `kustainer-linux:latest` and Splunk 10.6.2.5.
 
 ## What you'll be able to do
 
 - Name the main Windows artifacts, where they live and whether each shows that a program ran or only that a file existed.
 - Read a browser history database read-only and turn its rows into a UTC timeline.
-- Analyze a scheduled task's definition and test its claims against event logs.
+- Analyze a scheduled task's definition and test its claims against event logs, by script or with KQL and SPL searches.
 - Tie a live connection snapshot to the process and service behind it, and say what it does and doesn't show.
 
 ## Registry, browser and application artifacts
@@ -384,7 +385,7 @@ Careful wording keeps this defensible. "The PortalSync task was created at 11:38
 
 ## Try it
 
-This exercise takes about 35 minutes. Every part works in `~/m17lab/win` and uses files the worked examples made: `History`, `history.sha256`, `portal01.py` and the `portal01` folder. If any is missing, or you aren't sure it's unchanged, rerun the worked examples' three blocks in order; they rebuild everything (your `History` hash will be new, which is fine). Parts that change anything work on a labeled copy, so the originals stay as the worked examples left them.
+This exercise takes about 60 minutes. Every part works in `~/m17lab/win` and uses files the worked examples made: `History`, `history.sha256`, `portal01.py` and the `portal01` folder. If any is missing, or you aren't sure it's unchanged, rerun the worked examples' three blocks in order; they rebuild everything (your `History` hash will be new, which is fine). Parts that change anything work on a labeled copy, so the originals stay as the worked examples left them. Part 6 asks two questions of the event export in KQL and SPL, in the Kusto emulator and Splunk Free containers from Lesson 14.4.
 
 **Part 1: Convert a browser time by hand**
 
@@ -564,6 +565,109 @@ Expected: the five template lines the first time; on later runs, your own text, 
 
 If it differs: to start your draft again, run `cp finding-portal01-template.txt finding-portal01.txt`, which overwrites it.
 
+**Part 6: Ask the event export the same questions in KQL and SPL**
+
+Purpose: test the task's claims with searches instead of a script, the way you'd do it in a SIEM that holds portal01's logs, in Kusto Query Language (KQL) and Splunk's Search Processing Language (SPL). Question 1 finds every event that mentions PortalSync and the account behind each. Question 2 measures the gap between the PowerShell runs and compares it with the task's trigger. Then you check one value the helper prints against the stored data, the same habit the CacheBack case at the top of this lesson is about.
+
+Do: this part reuses the Kusto emulator and Splunk Free containers and the `kql.sh` and `spl.sh` helpers from [Alert triage and the SOC workflow](lesson:alert-triage) Try it Part 9. If you haven't done that part, do its steps 1 and 2 first (the PC & lab setup pages "Kusto emulator" and "Splunk Free" give the downloads and licenses). Then:
+
+1. Copy the event export where both engines can read it, and start the engines. `podman start` prints the name of each container it starts; one that's already running is left alone, and the command prints nothing for it.
+
+**Linux**
+
+```bash
+# Copy portal01's event export where both engines can read it
+mkdir -p ~/siemlab/data/m17 && cp ~/m17lab/win/portal01/events.csv ~/siemlab/data/m17/
+# Start both engines again (nothing changes for one that's already running)
+podman start kusto splunk
+```
+
+2. Load the export into the emulator: one table, `Events`, with a type for each of the CSV's four columns. Run the block once: loading a file twice loads its rows twice.
+
+**Linux**
+
+```bash
+# Wait until the emulator answers
+until curl -s -o /dev/null http://127.0.0.1:8080/v1/rest/mgmt; do sleep 5; done
+# Make an in-memory database for this lesson
+echo '.create database M17 volatile ifnotexists' | ~/siemlab/kql.sh NetDefaultDB
+# Make the Events table: the CSV's four columns, each with its type
+echo ".create-merge tables Events (time_utc: datetime, log: string, id: int, detail: string)" | ~/siemlab/kql.sh M17
+# Load events.csv, skipping its header line
+echo '.ingest into table Events (@"/kustodata/lab/m17/events.csv") with (format="csv", ignoreFirstRecord=true)' | ~/siemlab/kql.sh M17
+```
+
+3. Index the same file in Splunk, once for the same reason.
+
+**Linux**
+
+```bash
+# Wait until Splunk Web answers and the image's first-start setup has finished
+until curl -s -o /dev/null http://127.0.0.1:8000 && podman logs splunk 2>&1 | grep -q 'Ansible playbook complete'; do sleep 10; done
+# Index events.csv; the csv source type reads the header line as field names
+podman exec -u splunk splunk /opt/splunk/bin/splunk add oneshot /lab/m17/events.csv -index main -sourcetype csv
+```
+
+4. Question 1: which events mention PortalSync, and which account is behind each? The account is buried in the `detail` text, so each language pulls it out with a regular expression: `extract` in KQL, `rex` in SPL. `\S+` means one or more characters that aren't spaces.
+
+**Linux**
+
+```bash
+# Question 1 in KQL: every PortalSync event, with the account pulled out of the detail text
+~/siemlab/kql.sh M17 <<'EOF'
+Events
+| where detail has "PortalSync"
+| extend user = extract(@"SubjectUserName=(\S+)", 1, detail)
+| project time_utc, id, user, detail
+EOF
+# Question 1 in SPL: the same events, with rex pulling out the same account
+~/siemlab/spl.sh <<'EOF'
+index=main source="/lab/m17/events.csv" "PortalSync"
+| rex field=detail "SubjectUserName=(?<user>\S+)"
+| sort _time
+| table time_utc, id, user, detail
+EOF
+```
+
+5. Question 2: how far apart were the scheduled PowerShell runs? Both languages compare each row with the one before it, so the rows must be in time order first. In KQL, `prev(time_utc)` reads the previous row's time and the subtraction gives a timespan; in SPL, `delta` subtracts the previous event's `_time` and gives seconds.
+
+**Linux**
+
+```bash
+# Question 2 in KQL: the PowerShell process events in order, each with the gap since the one before
+~/siemlab/kql.sh M17 <<'EOF'
+Events
+| where id == 4688 and detail has "powershell.exe"
+| sort by time_utc asc
+| extend gap = time_utc - prev(time_utc)
+| project time_utc, gap
+EOF
+# Question 2 in SPL: the same events, with delta giving the gap in seconds
+~/siemlab/spl.sh <<'EOF'
+index=main source="/lab/m17/events.csv" id=4688 "powershell.exe"
+| sort _time
+| delta _time AS gap
+| table time_utc, gap
+EOF
+```
+
+6. Look again at Question 1's KQL output: the task name is printed as `\\PortalSync`, while Splunk printed `\PortalSync`. Ask the emulator how long the stored value really is, and count the characters in the line `events.csv` holds.
+
+**Linux**
+
+```bash
+# How many characters the emulator stored for the 4698 event's detail
+echo 'Events | where id == 4698 | project len = strlen(detail)' | ~/siemlab/kql.sh M17
+# How many characters the same detail has in the file (printf adds no newline)
+printf '%s' 'SubjectUserName=svc-backup2 TaskName=\PortalSync' | wc -c
+```
+
+Then answer: which engine's display was faithful, and what in `kql.sh` changed the text it printed? Which PortalSync event names no account at all, and what does that leave unproven? Stop both containers when you're done: `podman stop -t 30 kusto splunk`.
+
+Expected: step 2 prints the new database, the table and one row for the file loaded. In step 4 both languages list the same three events: 4688 at 11:38:52 and 4698 at 11:38:53, both by `svc-backup2`, and 7045 at 11:40:03 with an empty `user`. In step 5 both list the runs at 11:40:00 and 12:10:00, with a gap of `00:30:00` in KQL and `1800` (seconds) in SPL; the first row has no gap, because nothing comes before it. In step 6 both commands print 48.
+
+If it differs: `General_BadRequest` from the emulator means a typing error in the command or query; it doesn't say where, so compare it with the block character by character. If the emulator was restarted since you loaded the data, its `volatile` database is gone: rerun step 2. If every row appears twice, a load step ran twice: for the emulator, run `echo '.drop database M17' | ~/siemlab/kql.sh NetDefaultDB` and then step 2 once; for Splunk, put `| dedup _raw` after the first line of each search. If SPL's `user` column is empty on every row, the `rex` line is missing or mistyped: in the course's run, Splunk didn't split the `key=value` pairs inside a CSV field by itself. If step 3 prints `Authentication needed, run "splunk login"`, Splunk's first-start setup hadn't finished: wait a minute and run step 3 again. If `podman start` says there's no such container, do Lesson 14.4 Try it Part 9 steps 1 and 2 again.
+
 ## Summary
 
 - Forensic artifacts are traces systems keep for their own purposes; each records only what its designers needed and changes between versions.
@@ -572,6 +676,7 @@ If it differs: to start your draft again, run `cp finding-portal01-template.txt 
 - Chromium browsers keep history in an SQLite database with times in microseconds since 1601 UTC. Read it from a hashed copy, read-only, and check summary counts against the rows.
 - Scheduled task definitions describe what runs, as whom and when, but their author, description and date are claims; events such as 4698, 4688 and 7045 record what Windows saw, if auditing was on.
 - Live snapshots like `netstat -ano` and `tasklist /svc` tie connections to processes and services, but only at the moment they were taken.
+- The same checks run as SIEM searches in KQL and SPL, and a helper's display can still mislead: verify a surprising value against the stored data, as with the CacheBack count.
 
 ### Key terms
 
@@ -599,10 +704,11 @@ If it differs: to start your draft again, run `cp finding-portal01-template.txt 
 3. The tool prints `CHECK: no event 4698 for this task; the registration date cannot be tested`. **The tool can no longer test the date, but the timeline still contains the 11:38:52 process event for `schtasks.exe /create /tn PortalSync`,** and the scheduled PowerShell runs at 11:40 and 12:10, all on November 3, 2026, which a task registered in 2024 wouldn't explain. The tool doesn't flag any of them: spotting them is your job. Missing auditing removes one witness, not all of them.
 4. **Only that some process with PID 4412 was attempting a connection to 203.0.113.77:443 at 13:20:41 UTC; which program it was is now unknown.** A PID identifies a process only while it runs. Once it exits, Windows can give the same number to a new process, so a `tasklist` taken later can show a different program under 4412, or none. That's why jdoe ran `tasklist /svc` three seconds after `netstat -ano`. The `grep` also shows the inbound connection from 10.20.30.43 to port 443 on PID 4, which the tool's filter dropped. Here it's the portal's ordinary web traffic, but on another case an internal connection could be the one that matters.
 5. **A strong finding keeps records and conclusions apart.** One model: *Observation:* System log event 7045 at 2026-11-03 11:40:03 UTC records service PortalUpdater installed with image path `C:\ProgramData\PortalSync\updater.exe`, start type auto start, account LocalSystem. Live response by jdoe on 2026-11-04: `netstat -ano` at 13:20:41 UTC shows PID 4412 in `SYN_SENT` from 10.20.40.15:51544 to 203.0.113.77:443, and `tasklist /svc` at 13:20:44 UTC shows PID 4412 is `updater.exe` hosting PortalUpdater. *Inference:* `updater.exe` was running as the PortalUpdater service on November 4 and trying to reach 203.0.113.77 without an answer; it was installed three seconds after the first PortalSync run, from the same folder, as part of the same intrusion. *Confidence:* high that it was running and attempting that connection at that moment (two live commands three seconds apart); medium that the same intruder installed it (timing and the shared folder; this export doesn't name who installed it). *Next evidence:* 4688 events for `updater.exe` from 11:40:03 UTC on November 3, with command lines; a copy of `updater.exe` from the image with its full SHA-256 (Amcache's SHA-1 covers only the first 30 MiB); the PortalUpdater entry under the SYSTEM hive's `Services` key; `EnablePrefetcher` from the same hive, since Prefetch is commonly off on servers; and firewall and proxy records for 203.0.113.77. A weak draft writes "updater.exe beaconed to the attacker" or puts "malicious" on an observation line.
+6. In the real run both languages listed the same three events: 4688 at 11:38:52 (`schtasks.exe /create /tn PortalSync`) and 4698 at 11:38:53, both by `svc-backup2`, and 7045 at 11:40:03 with no account, and both measured the PowerShell runs 30 minutes apart (`00:30:00` in KQL, `1800` seconds in SPL), which is the task's `PT30M` trigger. **Splunk's display was faithful; `kql.sh` doubled the backslash.** The emulator stored 48 characters, the same as the file's line, so the value holds one backslash. `kql.sh` prints rows through jq's `@tsv` filter, and the jq manual says `@tsv` writes a backslash as the escape sequence `\\`. The engine had it right and the helper's display changed it, the same kind of error as the CacheBack count: check a surprising value against the stored data before you report it. **The 7045 event names no account**, because this export's service-install line carries only the service's name, image path, start type and run-as account. It shows PortalUpdater was installed from the PortalSync folder three seconds after the first run, but not who installed it, which is why the Part 5 model finding gives that inference only medium confidence.
 
 ## Sources and further reading
 
-Sources and facts checked as of November 5, 2026.
+Sources and facts checked as of November 5, 2026; Try it Part 6 sources checked December 18, 2026.
 
 - Lizette Alvarez, The New York Times, "Software Designer Reports Error in Anthony Trial" (July 18, 2011), [as republished by NBC News](https://www.nbcnews.com/id/wbna43807133): sci-spot.com visited once according to NetAnalysis and 84 times according to CacheBack.
 - Microsoft Learn, [Registry hives](https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives) and [RegQueryInfoKeyW](https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-regqueryinfokeyw): hive files in `%SystemRoot%\System32\Config`; a key's last write time.
@@ -619,3 +725,5 @@ Sources and facts checked as of November 5, 2026.
 - Maxim Suhanov, [Windows registry file format specification](https://github.com/msuhanov/regf/blob/master/Windows%20registry%20file%20format%20specification.md): the `.LOG1` and `.LOG2` transaction log files and the data they hold.
 - Obsidian Forensics, [Hindsight](https://github.com/obsidianforensics/hindsight): installed with `pip install pyhindsight`.
 - Microsoft Learn, [netstat](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netstat): the `-a`, `-n` and `-o` options; and RFC 9293, [Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293): a reset received in SYN-SENT closes the connection.
+- Microsoft Learn, [prev()](https://learn.microsoft.com/en-us/kusto/query/prev-function) (read December 18, 2026, as a Firecrawl summary of the page): `prev()` returns a column's value from an earlier row of a serialized row set, by default the row before, and null when there is none. Splunk, [delta](https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.2/search-commands/delta) (read December 18, 2026, as a Firecrawl summary of the page): the difference between a numeric field's value in an event and in the previous one, including the time between events.
+- jq, [manual for jq 1.7](https://github.com/jqlang/jq/blob/master/docs/content/manual/v1.7/manual.yml) (read December 18, 2026; `jq --version` printed jq-1.7 in the course's run): `@tsv` outputs line feed, carriage return, tab and backslash as the escape sequences `\n`, `\r`, `\t` and `\\`. Part 6 was run on December 18, 2026 in the course's test environment (Ubuntu 24.04, rootless Podman 4.9.3, Kusto emulator `kustainer-linux:latest`, Splunk 10.6.2.5 under the Free license); the outputs in the Try it answers are from that run.

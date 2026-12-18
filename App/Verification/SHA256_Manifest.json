@@ -13,9 +13,9 @@
   "Lab_Toolkit/README.md": "e106df0698b29ffeb4aad1b210ea5db145a7669abe2e257e56172fdc8bc92f65",
   "Reference_Library/03_Curated_Sources.md": "e5cc6cdb6a9fec0f98693301ca65c7eae46e8a604d7c86b0135d39e04fc3b17a",
   "Reference_Library/06_Downloads_and_Templates.md": "19c7f2dcedb872db48466143495d00d541eab66a7d49ee55d2ac84e5c6a549a9",
-  "App/academy-data.js": "4fd1918022603fb74984243824019056b894c8347f6afb9c589c2e218f01193a",
+  "App/academy-data.js": "ac75006893b6b51222208f38a422a2b4f55d5e5b9f431f52fecd2a26af9852b3",
   "App/assets/northstar.ico": "beb843fdf84a68e00f0cf6cb4d85c53d2ad976b0c5457ecdcf45a75673583a42",
-  "App/Verification/Content_Source_Hashes.json": "ee487a79ff84c9cb54db1bb3ee4175a2b380d90d7a21609133655b402667be8c",
+  "App/Verification/Content_Source_Hashes.json": "ff0403d07c43c76c1e8804f5e9f0c8babb879f273a6ca52d2fd6652988cb9f59",
   "Reference_Library/Lab_Setup/00_Shared_Setup.md": "9e5d29b7c77e929f8fa3dbbc41d98370e8cdd6bb58d54ea232e1aa1af29242e3",
   "Reference_Library/Lab_Setup/02_virtualbox.md": "a2ecfdf63b5250452031a38851e51dcfb08168d247791505220462bda0f42bc8",
   "Reference_Library/Lab_Setup/03_ubuntu.md": "24c38fda8e53d3fab0e6315b3e9051db058f0be409d2a77f0766f4f8ecc5054c",
@@ -250,7 +250,7 @@
   "Lessons/17_Digital_forensics/17-01_evidence-handling.md": "c7ec098862afb28c5a9a8e6d359fb372bfb60f68f63d245706c10d9db15b849c",
   "Lessons/17_Digital_forensics/17-02_acquisition.md": "be6c0d1fa062be047a25e86117e98561a3a9053016d46654ca40073ffa9a98a5",
   "Lessons/17_Digital_forensics/17-03_filesystem-artifacts.md": "74465d7105d985072d2e6a16d271421db613ea4b40762e751b1a1559c80c9552",
-  "Lessons/17_Digital_forensics/17-04_windows-artifacts.md": "8acddfc1a6903f6fe94d348a71cbeeab3c7f0f817b4777324428064bf77a8086",
+  "Lessons/17_Digital_forensics/17-04_windows-artifacts.md": "a44d1acf941e05e0b9cb3c131693cb68e5653fed330d968672100a9ddf040b0a",
   "Lessons/17_Digital_forensics/17-05_memory-forensics.md": "a630f5667b29ea64c51cd2698d7b4456725f73c7dd303f451aa336cb74830f1a",
   "Lessons/17_Digital_forensics/17-06_network-forensics.md": "5165d3d03dfcf7eb3128836495ebb614063c270a5719a2497b97cde7ced17a8b",
   "Lessons/17_Digital_forensics/17-07_evidence-correlation.md": "59bea01599f1a7093bd1a6ffc436b25ec7efc6f4c36191332820c61cf04fc326",
@@ -354,7 +354,7 @@
   "Lessons/26_Malware_analysis/26-07_report-to-detection.md": "f26200fd5007cd43c071d400a1330580a036265137e60fe5614f2edc6e62a12c",
   "Lessons/27_Governance_risk_and_compliance/27-07_defense-compliance.md": "af8e247010c9a71ad99098602c280f177ca46e8eb8ec99d9e9b62a9224c51cc5",
   "Lessons/B_Specialist_environments/B-06_fab-security.md": "45f45b61ccbf78d00c9a809129edccb3c2038a54374cfd4810cc25596d5a6769",
-  "App/course-v3.js": "4708c2f5a5ff1b85d8c5fa562a0b3acdc47098a22a3ecc5ccd0853acb437f0de",
+  "App/course-v3.js": "9da87c00e6bbc43f79c2ad8d09cbf9db9226aef48af8fb2d63a9e9486f2848ad",
   "App/app.js": "bc43560bfe5a2d8683d64b9aab8c09f5c230980610f5e0ea4e4b2234654321ef",
   "App/app.css": "76ec9b584d5839af35e0042b4d60920c6de7fa77fbf90f0019db55ad90d51b85",
   "My_Work/01_Security_orientation/00_HAND_IN_HERE.txt": "5f90710027bec213803d4dbd3ce21a2d76b9893fe284f321123ab67ac79bf0d3",
@@ -681,6 +681,6 @@
   "Lessons/06_Network_defenses/assets/06-07-tor-circuit.svg": "eb0ce8c3b92a7ac518d00d248347a6c8ab18659263107310ffa6edaea3e11ae2",
   "Lessons/15_Detection_engineering/15-06_detection-as-code.md": "baf9a2c148526d0569b7c7761f7fadaa24f04aad9c4efd55d129fb708609ef2f",
   "Lessons/15_Detection_engineering/assets/15-06-rule-change-path.svg": "f572dcb74f7f3e8f5bb9e83dc318ae03a26d77615b640fdfb50b04d5d141cd61",
-  "Reference_Library/Lab_Setup/65_kusto.md": "1a599a3f05f73879abdc0a8af0290bcff2ad84fe159b0b4d153f248138e05fde",
-  "Reference_Library/Lab_Setup/66_splunk.md": "d1b88fd8d95795c73d147507547d3bced5f85868997aaf6d0d623ef21751993b"
+  "Reference_Library/Lab_Setup/65_kusto.md": "49195c2a6c6d52960cf9417b039804680f6432f47145cee2ad82f2232874e1b4",
+  "Reference_Library/Lab_Setup/66_splunk.md": "ff858e35a0261034fa8b47664f0b2edaaf6723100ef67224d8a44b23f13fa309"
 }

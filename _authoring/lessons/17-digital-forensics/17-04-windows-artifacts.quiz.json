@@ -277,6 +277,42 @@
         "expected": "Observation: System log event 7045 at 2026-11-03 11:40:03 UTC records service PortalUpdater installed with image path C:\\ProgramData\\PortalSync\\updater.exe, auto start, LocalSystem. Live response by jdoe on 2026-11-04: netstat -ano at 13:20:41 UTC shows PID 4412 in SYN_SENT from 10.20.40.15:51544 to 203.0.113.77:443; tasklist /svc at 13:20:44 UTC shows PID 4412 is updater.exe hosting PortalUpdater. Inference: updater.exe was running as the PortalUpdater service on November 4 and trying to reach 203.0.113.77 without an answer; it was installed three seconds after the first PortalSync run, from the same folder, as part of the same intrusion. Confidence: high that it was running and attempting that connection; medium that the same intruder installed it. Next evidence: 4688 events for updater.exe from 11:40:03 UTC on November 3; a copy of updater.exe with its full SHA-256; the PortalUpdater entry under the SYSTEM hive's Services key; EnablePrefetcher; firewall and proxy records for 203.0.113.77.",
         "explanation": "Check that no inference (\"beaconed\", \"malicious\") slipped into an observation line."
       }
+    ],
+    "Part 6: Ask the event export the same questions in KQL and SPL": [
+      {
+        "type": "choice",
+        "prompt": "kql.sh printed \\\\PortalSync but strlen gave 48, the file's own length. What does that show?",
+        "options": [
+          "The emulator stored the value with two backslashes",
+          "The CSV file had two backslashes before PortalSync",
+          "The helper's display doubled a single stored backslash",
+          "Splunk dropped one of the two backslashes on indexing"
+        ],
+        "answer": 2,
+        "explanation": "kql.sh prints rows through jq's @tsv, which writes a backslash as \\\\. The stored value and the file both have one."
+      },
+      {
+        "type": "choice",
+        "prompt": "The 7045 event shows PortalUpdater installed at 11:40:03. What does it leave unproven?",
+        "options": [
+          "Who installed the service",
+          "Where the service's program file is",
+          "Which account the service runs as",
+          "When the service was installed"
+        ],
+        "answer": 0,
+        "explanation": "This export's 7045 line names the service, image path, start type and run-as account, but no installing account."
+      },
+      {
+        "type": "fill",
+        "prompt": "SPL's delta gave 1800 for the gap between the PowerShell runs. How many minutes is that?",
+        "accepted": [
+          "30",
+          "30 minutes",
+          "thirty"
+        ],
+        "explanation": "1800 seconds is 30 minutes, the task's PT30M trigger, the same gap KQL printed as 00:30:00."
+      }
     ]
   }
 }

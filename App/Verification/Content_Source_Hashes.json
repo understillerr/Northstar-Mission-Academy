@@ -133,7 +133,7 @@
   "Lessons/17_Digital_forensics/17-01_evidence-handling.html": "8d0eb0e9ef84852f6b9c02438fd00c25a7357e3952be79646bd4eedab6988583",
   "Lessons/17_Digital_forensics/17-02_acquisition.html": "fed3b455f69c3b204d49b8d6afd1cb697b088a984703234ac3c272861019d245",
   "Lessons/17_Digital_forensics/17-03_filesystem-artifacts.html": "64fe13c36a97b1588aa8bd80ef1cfd465ce0a830731520298586b974fe8cb874",
-  "Lessons/17_Digital_forensics/17-04_windows-artifacts.html": "a42a5045849fb6ab2a5a34ead20e2651d29bfa449b2072c7ff34aa07da7503a2",
+  "Lessons/17_Digital_forensics/17-04_windows-artifacts.html": "96168a690adef31c8c8a1b3139531b415eb78c7bf1a12cd36757b7937f12835c",
   "Lessons/17_Digital_forensics/17-05_memory-forensics.html": "c2fbb125d9d0a6bdb888b05b910bd313d7714ce20a554eee3c59fdb2acad4bfa",
   "Lessons/17_Digital_forensics/17-06_network-forensics.html": "45cec422b278cd7bad850ebdc38b6ebe27c6efccceb2f34cd6d97349d6cf222b",
   "Lessons/17_Digital_forensics/17-07_evidence-correlation.html": "1020383674730c0837399443fb9c002d552431d3eb9b00da63f125efc1312b5b",
@@ -412,6 +412,6 @@
   "Lessons/C_Attack_and_defense_pairs/C-17_microsoft-365-mailbox-takeover-from-the-logs.html": "4053499e5362f94ea33d5c6320020894189b655c0058167ca300bb9f7a09e00e",
   "Lessons/03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.html": "bc7c61c3de43fa855cb3706973924dee515a8f251be4cb945fe21e5b3b88dea4",
   "Lessons/15_Detection_engineering/15-06_detection-as-code.html": "97a3235608d1c34f1cc26c56f1c6b6a3f669bd166bf2c3b872cc3dc62e06768e",
-  "Reference_Library/Lab_Setup/65_kusto.html": "1a599a3f05f73879abdc0a8af0290bcff2ad84fe159b0b4d153f248138e05fde",
-  "Reference_Library/Lab_Setup/66_splunk.html": "d1b88fd8d95795c73d147507547d3bced5f85868997aaf6d0d623ef21751993b"
+  "Reference_Library/Lab_Setup/65_kusto.html": "49195c2a6c6d52960cf9417b039804680f6432f47145cee2ad82f2232874e1b4",
+  "Reference_Library/Lab_Setup/66_splunk.html": "ff858e35a0261034fa8b47664f0b2edaaf6723100ef67224d8a44b23f13fa309"
 }
