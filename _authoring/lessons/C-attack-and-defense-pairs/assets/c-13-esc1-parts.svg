@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="430" viewBox="0 0 860 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Microsoft Defender for Identity's ESC1 assessment names the parts, each readable from the template object: the requester supplies the subject (msPKI-Certificate-Name-Flag bit 0x1, "Supply in the request"); an extended key usage that signs a user in, such as Client Authentication, Smart Card Logon, PKINIT or Any Purpose, or none at all; a broad group such as Domain Users holds the Enroll right; and nothing stops issue, with no manager approval (enrollment flag 0x2) and no required authorized signatures. Outside the template, a CA must publish it in its certificateTemplates attribute. Microsoft's remediation breaks the chain at any one point.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="430" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">ESC1: four parts in a template, one outside it</text>
+<g>
+<rect x="30" y="70" width="800" height="42" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="44" y="96" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">1 Requester names the subject</text>
+<text x="300" y="96" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">name flag 0x1: "Supply in the request"</text>
+</g>
+<g>
+<rect x="30" y="122" width="800" height="42" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="44" y="148" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">2 A use that signs a user in</text>
+<text x="300" y="148" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">Client Auth, Smart Card Logon, PKINIT, Any Purpose, no EKU</text>
+</g>
+<g>
+<rect x="30" y="174" width="800" height="42" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="44" y="200" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">3 A broad group may enroll</text>
+<text x="300" y="200" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">Enroll right for Domain Users, Authenticated Users, Everyone</text>
+</g>
+<g>
+<rect x="30" y="226" width="800" height="42" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="44" y="252" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">4 Nothing stops issue</text>
+<text x="300" y="252" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">no manager approval (0x2), no required signatures</text>
+</g>
+<g>
+<rect x="30" y="290" width="800" height="42" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="44" y="316" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">And a CA publishes it</text>
+<text x="300" y="316" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">named in the CA's certificateTemplates attribute</text>
+</g>
+<g>
+<rect x="30" y="360" width="800" height="44" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="430" y="386" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Break any one part: turn off the flag, remove the EKUs or the broad enroll, require approval, or unpublish.</text>
+</g>
+</svg>

@@ -1,6 +1,6 @@
 # Lesson C.16: DSRM and LSA packages on a domain controller
 
-Elective C: Attack and defense pairs · about 80 minutes · status: published · facts checked 2026-12-10
+Elective C: Attack and defense pairs · about 80 minutes · status: reviewed · facts checked 2026-12-10
 
 ## Why this matters
 
@@ -48,6 +48,8 @@ The same guide documents one registry value that decides when that account may l
 - **2**: it can log on at any time. Microsoft says this isn't recommended, because the password isn't checked against any password policy.
 
 So value 2 turns a repair account, with a password that may be old and simple, into a local administrator that works whenever the server is up. That is why it is on attackers' lists: someone who has once run as an administrator on a domain controller can set the value, and the DSRM password with it, and keep a way back in that no domain password change removes. Two events matter. 4794 on a domain controller records an attempt to set the DSRM administrator's password, and Microsoft's page for it says to always monitor it and alert when it occurs. A change to the registry value itself is event 4657, but only if the key has an audit entry for it, which the lab adds first.
+
+![DsrmAdminLogonBehavior's three values: 0, the default, the DSRM administrator can't log on normally; 1, only while AD DS is stopped; 2, at any time, a back door no domain password change removes. Event 4794 records an attempt to set the DSRM password and event 4657 a change to the value, if audited.](assets/c-16-dsrm-values.svg)
 
 ### Worked example: the starting state
 

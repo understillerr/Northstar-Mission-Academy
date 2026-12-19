@@ -1,6 +1,6 @@
 # Lesson C.14: Group Policy rights and managed passwords
 
-Elective C: Attack and defense pairs · about 85 minutes · status: published · facts checked 2026-12-10
+Elective C: Attack and defense pairs · about 85 minutes · status: reviewed · facts checked 2026-12-10
 
 ## Why this matters
 
@@ -43,6 +43,8 @@ A GPO is stored twice. Its directory object, `CN={GUID},CN=Policies,CN=System` i
 A GPO does nothing until it is linked. The **link right** is a right on the container, not on the GPO: read and write on its `gPLink` and `gPOptions` attributes, which GPMC calls Link GPOs. By default only Domain Admins and Enterprise Admins hold it. A group that can link GPOs on the Domain Controllers OU and edit any GPO at all can make the domain controllers apply that GPO.
 
 So three rights reach Tier 0: edit a GPO that already applies to Tier 0, write that GPO's files, or link a GPO you control where Tier 0 lives. MITRE ATT&CK lists the abuse as T1484.001, Group Policy Modification. This lesson stops at reading the rights.
+
+![A GPO is stored as a directory object and a SYSVOL folder, and is linked through a container's gPLink attribute. Three rights reach Tier 0: edit a GPO that applies there, write its files, or link a GPO you control where Tier 0 lives.](assets/c-14-three-gpo-rights.svg)
 
 ### Worked example: two rights the help desk should never hold
 

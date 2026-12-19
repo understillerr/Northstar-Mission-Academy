@@ -32,6 +32,8 @@ FOR OWNER:
 - (MC-close) as printed, a long one-line command is cut at the right edge of its box (the app's print style has no wrapping for code: 07_App/app.css @media print); it reads whole in the app, where the box scrolls. One CSS line would fix it for every module; it needs your yes because it changes an app file
 - (MC-B) DONE: Owner, November 27, 2026 (answer 1b): the print fix is applied: 07_App/app.css @media print has 'pre { white-space: pre-wrap; overflow: visible; }'; a long command wraps between words on paper; one unbroken string longer than the line can still pass the edge (the N1 no-word-cutting test forbids overflow-wrap: anywhere)
 - (MC-D) the two tests were started as powershell.exe -NoProfile -Command from an administrator window, not through Invoke-AtomicTest (not installed on the server); the Try it lines keep the framework's form and the lesson says which is which
+PHASE-F FIXES 2026-12-19: new diagram c-02-two-accounts.svg in Detecting recovery deletion and taking away the rights it needs, drawn only from the lesson's own text (no new fact).
+PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 26, 27, B and C (decision card in the Phase F thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A, B and C, 199 lessons) to Desktop\Northstar-release-1 on November 27, 2026; status published after Owner's OK in the P5-RELEASE chat.
-OWNER: yes 2026-11-27
+OWNER: yes 2026-12-19

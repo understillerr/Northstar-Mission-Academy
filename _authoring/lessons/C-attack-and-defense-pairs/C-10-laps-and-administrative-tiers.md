@@ -12,7 +12,7 @@ concepts:
   - Unique local administrator passwords with Windows LAPS
   - Keeping Tier 0 credentials off workstations, tested logon type by logon type
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-12-07
 ---
 
@@ -64,6 +64,8 @@ Windows LAPS is built into Windows (it ships with the Windows 11 and Windows Ser
 The password is stored in one of two ways. With `ADPasswordEncryptionEnabled` set to 1 it goes into `msLAPS-EncryptedPassword`, encrypted so that only the accounts in `ADPasswordEncryptionPrincipal` can decrypt it, the **LAPS encryption principal**. That setting defaults to the Domain Admins group, and Microsoft notes that the permission to read the attribute does not by itself let anyone decrypt it. Encryption needs a domain functional level of 2016 or later; this lab's is 2025. Without encryption the password goes into `msLAPS-Password` in clear text, readable by anyone who can read that attribute.
 
 Windows LAPS reads its settings from four registry roots, in a fixed order, and uses the first one that holds any setting: the policy written by Intune (the LAPS configuration service provider), then Windows LAPS Group Policy, then a local configuration key meant for testing, then the policy of the older Microsoft LAPS. Settings are never mixed between roots.
+
+![Windows LAPS sets a random local administrator password on each machine and stores it on the machine's own computer object, encrypted so only the encryption principal can decrypt it or in clear text otherwise. Setup: extend the schema, let computers write their own, check who can read, set the policy.](assets/c-10-laps.svg)
 
 ### Worked example: the two machines before LAPS
 

@@ -13,7 +13,7 @@ concepts:
   - Which accounts can act as another user, and who can set that
   - What a delegating server holds, and the accounts it must never get
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-12-10
 ---
 
@@ -64,6 +64,8 @@ Each kind of delegation lives in a different place, and that decides who can set
 The first two need the user right "Enable computer and user accounts to be trusted for delegation" (`SeEnableDelegationPrivilege`), which on domain controllers only Administrators hold by default. The third needs no special right at all: whoever can write the attribute on the back end's computer object can set it. That attribute is part of the Account Restrictions property set, so a right on the whole set reaches it too. One more setting turns a write right into a path. A resource-based entry has to name an account with an SPN, and by default every authenticated user can create up to ten computer accounts in the domain, a limit called the **computer account quota** (`ms-DS-MachineAccountQuota`), and computer accounts carry SPNs. A user who can write the back end's attribute and can add a computer holds both halves.
 
 Nothing about this requires an exploit. These are the settings working as designed for an account nobody meant to have them. MITRE ATT&CK files the abuse under T1558, Steal or Forge Kerberos Tickets, and using a stolen TGT under T1550.003, Pass the Ticket. This lesson stops at reading the settings and the tickets they leave.
+
+![Three kinds of delegation in three places: unconstrained and constrained delegation on the front end, both needing SeEnableDelegationPrivilege, and resource-based delegation on the back end, which needs only write access to one attribute; the default computer account quota supplies the account with an SPN it must name.](assets/c-15-three-settings.svg)
 
 ### Worked example: three settings planted in the snapshot
 

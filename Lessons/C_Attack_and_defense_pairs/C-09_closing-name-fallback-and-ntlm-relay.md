@@ -1,6 +1,6 @@
 # Lesson C.9: Closing name fallback and NTLM relay
 
-Elective C: Attack and defense pairs · about 80 minutes · status: published · facts checked 2026-12-07
+Elective C: Attack and defense pairs · about 80 minutes · status: reviewed · facts checked 2026-12-07
 
 ## Why this matters
 
@@ -52,6 +52,8 @@ None of the three has a way to check who is answering. The first reply wins. A p
 The second half is the relay. The victim's computer signs in to the attacker with NTLM, and the attacker forwards each message to a real server, which lets the attacker in as the victim. Lesson 11.3 explained why signing stops this. In a signed SMB session every message carries a signature made with a key that comes out of the real authentication, and the attacker in the middle never learns that key, so they can't sign their own messages.
 
 Signing happens if either end requires it. Microsoft's table for SMB 2 and 3 has two settings that matter, `RequireSecuritySignature` on the client and on the server. The session is signed when either side has it set to 1, and unsigned only when both have 0. Windows 11 24H2 and Windows Server 2025 changed the defaults. Microsoft's SMB hardening page says that, starting with those versions, all outbound and inbound SMB connections must be signed by default, where before it was required only for the `SYSVOL` and `NETLOGON` shares and for clients of domain controllers. The detail matters: its signing-control page says Windows 11 24H2 Pro, Enterprise and Education require signing both ways, but Windows Server 2025 requires it on outbound connections only. A Server 2025 file server, by default, will accept an unsigned session from any client that doesn't insist.
+
+![Name fallback, then a relay: after DNS fails the victim asks the whole segment over LLMNR, mDNS and NBT-NS, a poisoner answers first, the victim offers an NTLM sign-in, and the attacker relays it to a real server. Turning fallback off stops the asking, and required SMB signing on either end stops the relay.](assets/c-09-fallback-relay.svg)
 
 ### Worked example: the workstation's settings and one mistyped name
 

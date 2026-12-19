@@ -12,7 +12,7 @@ concepts:
   - Who may replicate the directory's secrets, and who may grant that right
   - "The krbtgt key: two resets, and what a forged ticket leaves in the logs"
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-12-07
 ---
 
@@ -398,6 +398,8 @@ Lesson 11.3 showed that the krbtgt account's key seals every TGT in the domain. 
 - Wait 10 hours between the two resets. That's the default maximum lifetime of a user ticket and of a service ticket; if your policy sets a longer one, wait longer. The guide's note gives the other reason for care: no domain controller should be left replicating with an old password. Microsoft's krbtgt reset script checks that the new keys have replicated to every writable domain controller, and MITRE's mitigation says to force replication between the two resets.
 
 Microsoft documents this for writable domain controllers. A read-only domain controller has its own krbtgt account (named `krbtgt_` and a number), which this lab doesn't have.
+
+![The krbtgt password history holds two keys, so after one reset the old key still works and only a second reset removes it. Between the resets wait 10 hours, the default maximum ticket lifetime, and check the new key reached every writable domain controller.](assets/c-12-double-reset.svg)
 
 ### Worked example: reading the key
 

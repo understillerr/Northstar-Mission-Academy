@@ -11,7 +11,7 @@ concepts:
   - Reading who controls Tier 0 objects, and removing what doesn't belong
   - Inheritance, AdminSDHolder and defaults the first sweep missed
 minutes: 80
-status: published
+status: reviewed
 verified: 2026-12-07
 ---
 
@@ -64,6 +64,8 @@ Every object in Active Directory has a security descriptor, like a file: an owne
 - **ExtendedRight** Reset Password: set a user's password and then sign in as that user.
 
 An entry can also be inherited. An **inheritable entry** on a container (an OU, or the domain itself) is copied to the objects below it, and those copies show `IsInherited` True. Where it lives and where it takes effect are two different objects, which matters for the fix.
+
+![Six rights that hand over a directory object: GenericAll, WriteDacl, WriteOwner, GenericWrite, WriteProperty on member and the Reset Password extended right. An inheritable entry lives on the OU but takes effect on the copies below it, so the fix goes where it lives.](assets/c-11-six-rights.svg)
 
 ### Worked example: three entries a help desk should never hold
 

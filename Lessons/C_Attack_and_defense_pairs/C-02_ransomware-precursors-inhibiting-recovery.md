@@ -1,6 +1,6 @@
 # Lesson C.2: Ransomware precursors: inhibiting recovery
 
-Elective C: Attack and defense pairs · about 70 minutes · status: published · facts checked 2026-11-27
+Elective C: Attack and defense pairs · about 70 minutes · status: reviewed · facts checked 2026-11-27
 
 ## Why this matters
 
@@ -165,6 +165,8 @@ Five matches: each destructive command twice, once as the `cmd.exe /c` wrapper t
 ATT&CK's mitigations for T1490 include User Account Management (limit the accounts that can reach backups), Execution Prevention (application control for tools a system doesn't need, such as `diskshadow.exe`), Operating System Configuration (keep WinRE enabled) and Data Backup (keep backups off the system, protected from these methods). The first is the cheapest on a workstation: every one of these commands needs administrator rights, so an attacker who only has an ordinary user's session can't run them. That's least privilege, giving each account only the rights its work needs, applied to one technique: no standing local administrator rights for staff, as [Windows identity: users, SIDs and tokens](../07_Windows/07-02_windows-identity.md) (Lesson 7.2) recommended for everyday accounts, and separate admin accounts used only when needed.
 
 First the administrator put things back: test 4's cleanup (it printed `recoveryenabled Yes` and `bootstatuspolicy DisplayAllFailures` afterwards) and a fresh WMI shadow copy (`ReturnValue 0`, ID `{2ef168ea-d77a-40be-a646-093dd58b63bf}`), so the next attempt had something to destroy.
+
+![Inhibiting recovery: as an administrator, vssadmin deletes the shadow copies and bcdedit turns recovery off, leaving Sysmon event 1 records that RULE3 separates from harmless listing; as an ordinary user the same commands can't run, which is why least privilege is the cheapest control.](assets/c-02-two-accounts.svg)
 
 ### Worked example: the same attack as an ordinary user
 

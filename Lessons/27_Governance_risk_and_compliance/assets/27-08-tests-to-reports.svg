@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="450" viewBox="0 0 860 450" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Behavioral testing checks what people actually do in a realistic situation, unlike functional testing, which checks whether a control works as designed. Common behavioral tests are phishing, smishing and vishing simulations, physical tests such as following staff through a badge door, and help desk tests where a caller impersonates an employee. Every test needs written authorization, a defined scope and someone who can stop it. Results go out at different levels: metrics tracked over time, managerial reports with each department's numbers aggregated so no individual stands out (a department of three can't be reported separately), and personnel behavior risk scores that decide who gets extra help first, never who gets disciplined. SP 800-115 says results must improve security, not single out individuals.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="450" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">From behavioral tests to reports that help</text>
+<g>
+<rect x="30" y="70" width="380" height="140" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="220" y="117" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Behavioral tests</text>
+<text x="220" y="136" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">phishing, smishing, vishing simulations</text>
+<text x="220" y="154" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">physical: follow staff through a door</text>
+<text x="220" y="172" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">help desk: a caller asks for a reset</text>
+</g>
+<g>
+<rect x="450" y="70" width="380" height="140" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="640" y="117" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Before any test</text>
+<text x="640" y="136" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">written authorization</text>
+<text x="640" y="154" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a defined scope</text>
+<text x="640" y="172" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">someone who can stop it</text>
+</g>
+<g>
+<rect x="30" y="250" width="250" height="130" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="155" y="292" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Metrics</text>
+<text x="155" y="311" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">completion, simulated</text>
+<text x="155" y="329" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">attack response, reports,</text>
+<text x="155" y="347" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">by department, over time</text>
+</g>
+<g>
+<rect x="305" y="250" width="250" height="130" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="430" y="292" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Managerial reports</text>
+<text x="430" y="311" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">each department aggregated;</text>
+<text x="430" y="329" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a department of three</text>
+<text x="430" y="347" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">can't be shown alone</text>
+</g>
+<g>
+<rect x="580" y="250" width="250" height="130" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="705" y="292" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Behavior risk score</text>
+<text x="705" y="311" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">who gets help first,</text>
+<text x="705" y="329" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">not who is disciplined;</text>
+<text x="705" y="347" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">sensitive personal data</text>
+</g>
+<path d="M220,210 L220,230 L155,230 L155,250" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M220,230 L430,230 L430,250" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M430,230 L705,230 L705,250" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="400" width="800" height="36" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="430" y="422" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">SP 800-115: results improve security and never single out individuals.</text>
+</g>
+</svg>

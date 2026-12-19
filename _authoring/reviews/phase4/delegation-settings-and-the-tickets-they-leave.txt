@@ -18,5 +18,7 @@ FOR OWNER:
 - Real findings you may like: (1) listing a share on the unconstrained server left the administrator's forwarded TGT there, and the lab harness's own Invoke-Command sessions from DC01 left forwarded TGTs too; (2) after the sensitive flag, a session from before it kept its forwarded TGT until the server restarted; (3) labadmin owns NSLAB-SRV01's computer object and keeps the creator's write on its account restrictions (KB5020276's warning about owners); (4) the HelpDesk write right left no event, because Directory Service Changes auditing is off on the lab DC.
 - The lab password for hd-ana was made on your PC, copied into the VM and deleted there; Temp\p6s58\pw-hd.txt is deleted at the end of the chat.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
+PHASE-F FIXES 2026-12-19: new diagram c-15-three-settings.svg in Which accounts can act as another user, and who can set that, drawn only from the lesson's own text (no new fact).
+PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 26, 27, B and C (decision card in the Phase F thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
-OWNER: yes 2026-12-10
+OWNER: yes 2026-12-19

@@ -8,7 +8,7 @@ concepts:
   - Sector-specific operations
   - Android app packages
 minutes: 110
-status: published
+status: reviewed
 verified: 2026-11-08
 ---
 
@@ -69,6 +69,8 @@ A **jailbreak** is an unauthorized modification of iOS (or rooting, on Android) 
 ### Configuration profiles
 
 A property list (plist) is Apple's file format for settings: named keys with typed values (text, numbers, true or false, lists and nested dictionaries), stored as XML or binary. A **configuration profile** is a file, an Apple property list usually ending in .mobileconfig, that carries settings payloads (passcode, restrictions, Wi-Fi, certificates) for Apple devices; an MDM installs it, or a user can install some by hand. It is XML or binary, and Python's `plistlib` reads both. Each payload is one dictionary of settings: `PayloadType` says what kind it is, and `PayloadUUID` is a universally unique identifier, a 128-bit ID written as 32 hex digits in groups, that tells one payload from another (the lab's UUIDs are obviously FAKE). Two payloads matter here. The Passcode payload (`com.apple.mobiledevice.passwordpolicy`) "causes the device to present the user with a passcode entry mechanism"; without it, nothing requires one. The Restrictions payload (`com.apple.applicationaccess`) turns features off, and its allow keys default to true: a key that is missing means allowed. Several of them, including App Store installs, need a supervised device: Apple uses supervision for a device the organization owns, which gives it extra control over configuration and restrictions; a device becomes supervised through Automated Device Enrollment or Apple Configurator. On an iPad that is not supervised those keys do nothing, so a clean lint means little until the MDM report shows the device is supervised. "Shared" iPads here simply means staff share them; Apple's Shared iPad, a multi-user mode, is different and does not accept the Passcode payload. Apple's device-management repository also marks the Passcode payload deprecated from iOS and macOS 27.0, and the same repository defines a declarative passcode configuration (`com.apple.configuration.passcode.settings`); profiles in use still carry the payload, which is why the linter reads it.
+
+![Both iOS and Android confine each app in an app sandbox; sideloading, which skips store review, and jailbreaking or rooting, which removes the security restrictions and can hide itself, weaken it. MDM configuration profiles carry the Passcode and Restrictions payloads, and many restriction keys need a supervised device.](assets/b-03-sandbox-weakened.svg)
 
 ### Worked example: lint the Cold Store iPad profile
 

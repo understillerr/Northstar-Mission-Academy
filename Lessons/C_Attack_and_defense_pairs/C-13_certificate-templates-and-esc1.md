@@ -1,6 +1,6 @@
 # Lesson C.13: Certificate templates and ESC1
 
-Elective C: Attack and defense pairs · about 90 minutes · status: published · facts checked 2026-12-08
+Elective C: Attack and defense pairs · about 90 minutes · status: reviewed · facts checked 2026-12-08
 
 ## Why this matters
 
@@ -151,6 +151,8 @@ A template is an object of class `pKICertificateTemplate` in `CN=Certificate Tem
 - **Nothing stops issue.** No CA certificate manager approval (enrollment flag `0x2`) and no required authorized signatures (`msPKI-RA-Signature` above 0).
 
 And one condition outside the template: a CA must publish it. A **published template** is one named in a CA's `certificateTemplates` attribute under `CN=Enrollment Services`; a template only stored in the directory can't be requested. Microsoft's remediation list breaks the chain at any of these points: turn off "Supply in the request", remove the authentication EKUs, remove the broad enrollment, turn on manager approval, or stop publishing the template.
+
+![ESC1's parts: the requester supplies the subject, an extended key usage signs a user in, a broad group may enroll and nothing stops issue, plus a CA that publishes the template. Breaking any one part closes it.](assets/c-13-esc1-parts.svg)
 
 ### Worked example: one template nobody should have made
 

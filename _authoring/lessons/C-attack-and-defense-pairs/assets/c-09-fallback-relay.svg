@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="450" viewBox="0 0 860 450" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The two halves of the attack. When DNS says a name does not exist, Windows falls back to LLMNR (224.0.0.252, UDP 5355), mDNS (224.0.0.251, UDP 5353) and NBT-NS (broadcast, UDP 137), each sent to the whole segment with no way to check who answers: the first reply wins, so a poisoner answers with its own address and the victim connects and offers an NTLM sign-in. The attacker relays each message to a real server and gets in as the victim. Signing stops the relay, because every signed message needs a key from the real authentication that the attacker never learns; a session is signed when either client or server has RequireSecuritySignature set to 1. Windows Server 2025 by default requires signing on outbound connections only.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="450" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Name fallback, then a relay, and the two settings that stop it</text>
+<g>
+<rect x="30" y="70" width="200" height="100" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="130" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Victim</text>
+<text x="130" y="125" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">DNS: no such name;</text>
+<text x="130" y="143" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">falls back</text>
+</g>
+<g>
+<rect x="290" y="70" width="260" height="100" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="420" y="98" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Asks the whole segment</text>
+<text x="420" y="116" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">LLMNR 224.0.0.252 :5355</text>
+<text x="420" y="133" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">mDNS 224.0.0.251 :5353</text>
+<text x="420" y="150" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">NBT-NS broadcast :137</text>
+</g>
+<g>
+<rect x="610" y="70" width="220" height="100" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="720" y="97" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Poisoner</text>
+<text x="720" y="116" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">first reply wins:</text>
+<text x="720" y="134" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">answers with its</text>
+<text x="720" y="152" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">own address</text>
+</g>
+<line x1="230" y1="120" x2="290" y2="120" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="550" y1="120" x2="610" y2="120" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="220" width="200" height="100" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="130" y="256" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">NTLM sign-in</text>
+<text x="130" y="275" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the victim connects</text>
+<text x="130" y="293" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">to the poisoner</text>
+</g>
+<g>
+<rect x="610" y="220" width="220" height="100" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="720" y="256" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Real server</text>
+<text x="720" y="275" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">lets the attacker</text>
+<text x="720" y="293" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">in as the victim</text>
+</g>
+<g>
+<rect x="290" y="220" width="260" height="100" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="420" y="256" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Relay</text>
+<text x="420" y="275" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the attacker forwards</text>
+<text x="420" y="293" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">each message</text>
+</g>
+<path d="M720,170 L720,195 L130,195 L130,220" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="230" y1="270" x2="290" y2="270" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="550" y1="270" x2="610" y2="270" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="350" width="380" height="80" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="220" y="385" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Stop the asking</text>
+<text x="220" y="404" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">turn off LLMNR, mDNS and NBT-NS fallback</text>
+</g>
+<g>
+<rect x="450" y="350" width="380" height="80" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="640" y="376.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Require signing</text>
+<text x="640" y="394.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">RequireSecuritySignature 1 on either end;</text>
+<text x="640" y="411.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">Server 2025 default: outbound only</text>
+</g>
+</svg>

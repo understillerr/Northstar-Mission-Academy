@@ -20,5 +20,7 @@ FOR OWNER:
 - Real findings you may like: (1) the first sweep (the three GUIDs) never lists Domain Admins or Enterprise Admins: they hold the rights through "all extended rights" and GenericAll; (2) the domain object's default SACL already audits Domain Users' and Administrators' extended rights, so 4662 for a DCSync from an ordinary account needs only Directory Service Access, which was on; (3) Kerberos failure auditing was off by default on this DC (Success only); (4) after the double reset, the refused TGT's 4769 failure (0x1f) has no account name and no service, so an account-name filter misses it; (5) a Windows session that keeps using its TGT renews it between resets, and the renewal re-seals it with the newer key (trial 2), so only idle or forged tickets die at the second reset.
 - The lab passwords for hd-ana and the two resets were made on your PC for the run, copied into the VMs and deleted there; the VMs were restored, so the accounts, groups, grants and new krbtgt keys are gone.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
+PHASE-F FIXES 2026-12-19: new diagram c-12-double-reset.svg in The krbtgt key: two resets, and what a forged ticket leaves in the logs, drawn only from the lesson's own text (no new fact).
+PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 26, 27, B and C (decision card in the Phase F thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
-OWNER: yes 2026-12-07
+OWNER: yes 2026-12-19

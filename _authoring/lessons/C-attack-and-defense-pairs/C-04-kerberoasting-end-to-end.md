@@ -11,7 +11,7 @@ concepts:
   - Requesting service tickets as an attacker and the trail on the domain controller
   - Detecting Kerberoasting and removing what it targets
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-27
 ---
 
@@ -58,6 +58,8 @@ Northstar's directory has an old SQL service account that a vendor once said "ne
 A Kerberoaster doesn't attack the domain controller; they use it exactly as designed. With the user's own ticket-granting ticket, they ask for a service ticket for an SPN. The domain controller finds the account that owns the SPN, encrypts part of the ticket with a key derived from that account's password, and hands it over. Lesson 11.3 showed which key: the one for the **Kerberos encryption type** that the client, the KDC and the account all support. For RC4-HMAC that key is simply the account's NT hash, which Lesson 11.7 called fast to compute. AES keys are derived from the password too, so either kind of ticket can be guessed offline, but Microsoft's guidance singles out RC4 as the weaker encryption.
 
 Lesson 11.3 also described what changed in 2026: domain controllers with July 2026 or later updates assume AES only for accounts with no explicit setting, and an account that still needs RC4 can be given a **per-account RC4 exception** in its `msDS-SupportedEncryptionTypes` attribute, for which Microsoft recommends `0x24` (RC4 tickets with AES session keys). That exception is what the security lead is asking about.
+
+![Kerberoasting uses the domain controller as designed: an ordinary user with a TGT asks for a service ticket for an SPN, and part of the ticket is encrypted with a key from the owning account's password. With RC4 that key is the NT hash, fast to compute; AES keys can still be guessed offline.](assets/c-04-kerberoast-ask.svg)
 
 ### Worked example: the attack as an ordinary user
 

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="420" viewBox="0 0 860 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Both iOS and Android confine every app to its own data and granted resources in an app sandbox enforced by the operating system; Android does it by giving each app its own Linux user ID and process, so it covers native code too. Two things weaken it. Sideloading installs an app from outside the official store, bypassing review; Android allows it per source, and iOS Restrictions have separate keys for App Store, alternative marketplace and web installs. A jailbreak, or rooting on Android, removes the platform's security restrictions; compliance policies check for it, but a jailbroken device can lie. Configuration profiles from an MDM carry the Passcode and Restrictions payloads, and many restriction keys work only on a supervised device.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="420" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">How phones are defended, and what weakens it</text>
+<g>
+<rect x="30" y="70" width="800" height="110" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="430" y="111" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">App sandbox: every app confined to its own data</text>
+<text x="430" y="130" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">iOS: all third-party apps sandboxed</text>
+<text x="430" y="148" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Android: one Linux UID and process per app, enforced in the kernel, native code included</text>
+</g>
+<g>
+<rect x="30" y="220" width="380" height="110" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="220" y="252" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Sideloading</text>
+<text x="220" y="271" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">installs from outside the store, no review</text>
+<text x="220" y="289" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Android: allowed per source</text>
+<text x="220" y="307" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">iOS: Restrictions keys per install route</text>
+</g>
+<g>
+<rect x="450" y="220" width="380" height="110" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="640" y="252" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Jailbreak or root</text>
+<text x="640" y="271" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">removes the security restrictions</text>
+<text x="640" y="289" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">compliance checks for it, but a</text>
+<text x="640" y="307" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">jailbroken device can lie</text>
+</g>
+<line x1="220" y1="220" x2="220" y2="180" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="640" y1="220" x2="640" y2="180" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="430" y="205" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">weakens</text>
+<g>
+<rect x="30" y="360" width="800" height="44" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="430" y="386" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">MDM configuration profiles: Passcode and Restrictions payloads; many restriction keys need a supervised device.</text>
+</g>
+</svg>

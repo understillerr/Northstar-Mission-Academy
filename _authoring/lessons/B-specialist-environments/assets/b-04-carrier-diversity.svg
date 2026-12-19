@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="440" viewBox="0 0 860 440" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Why two links from one carrier are redundancy against a cut cable, not against the carrier: in AT&amp;T's February 22, 2024 outage a site whose fiber, cellular backup, alarm dialer and staff phones all ran on that carrier lost all of them at once. Carrier diversity means primary and backup telecommunications from providers and physical paths that share no equipment, networks or routes. NIST SP 800-53 CP-8 asks for alternate services with a set time to resume; CP-8(2) no shared single point of failure, CP-8(3) providers separated from the primary, CP-8(4) the providers' tested contingency plans. Hidden sharing is found by writing dependencies one level deeper than the contract: a cellular plan resold on the same carrier's network, or two fiber providers in one duct.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="440" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Carrier diversity: two links that can't fail together</text>
+<g>
+<rect x="30" y="70" width="380" height="150" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="220" y="122" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">One carrier</text>
+<text x="220" y="141" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">fiber, cellular backup, alarm dialer,</text>
+<text x="220" y="159" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">staff phones: all on carrier A;</text>
+<text x="220" y="177" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">one carrier failure takes them all</text>
+</g>
+<g>
+<rect x="450" y="70" width="380" height="150" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="640" y="122" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Carrier diversity</text>
+<text x="640" y="141" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">primary and backup from providers</text>
+<text x="640" y="159" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">and paths that share no equipment,</text>
+<text x="640" y="177" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">networks or routes</text>
+</g>
+<g>
+<rect x="30" y="250" width="380" height="150" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="220" y="293" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Hidden sharing</text>
+<text x="220" y="312" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a cellular plan resold on the</text>
+<text x="220" y="330" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">same carrier's network</text>
+<text x="220" y="348" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">two fiber providers in one duct</text>
+<text x="220" y="366" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">find it one level below the contract</text>
+</g>
+<g>
+<rect x="450" y="250" width="380" height="150" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="640" y="293" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">NIST SP 800-53 CP-8</text>
+<text x="640" y="312" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a set time to resume (the RTO)</text>
+<text x="640" y="330" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(2) no shared single point of failure</text>
+<text x="640" y="348" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(3) providers separated from the primary</text>
+<text x="640" y="366" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(4) their tested contingency plans</text>
+</g>
+</svg>

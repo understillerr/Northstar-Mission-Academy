@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="420" viewBox="0 0 860 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The DSRM administrator is the local Administrator used when a domain controller starts in Directory Services Restore Mode with its database offline; its password is set at AD DS install and is not checked against any password policy. It can always log on in DSRM. The registry value DsrmAdminLogonBehavior in the Lsa key decides the normal case: 0, the default, it cannot log on; 1, only while the AD DS service is stopped; 2, at any time, which Microsoft does not recommend. Value 2 turns a repair account into a local administrator that works whenever the server is up and survives every domain password change. Event 4794 records an attempt to set the DSRM password and should always alert; event 4657 records a change to the value, if the key has an audit entry.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="420" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">DsrmAdminLogonBehavior: when the repair account may log on</text>
+<g>
+<rect x="30" y="70" width="800" height="48" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="46" y="101" font-size="16" text-anchor="start" font-weight="bold" fill="#1d2939">0</text>
+<text x="90" y="99" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">default</text>
+<text x="250" y="99" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">can't log on; only domain accounts can</text>
+</g>
+<g>
+<rect x="30" y="130" width="800" height="48" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="46" y="161" font-size="16" text-anchor="start" font-weight="bold" fill="#1d2939">1</text>
+<text x="90" y="159" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">maintenance</text>
+<text x="250" y="159" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">only while AD DS is stopped</text>
+</g>
+<g>
+<rect x="30" y="190" width="800" height="48" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="46" y="221" font-size="16" text-anchor="start" font-weight="bold" fill="#1d2939">2</text>
+<text x="90" y="219" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">not recommended</text>
+<text x="250" y="219" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">any time: a back door no domain password change removes</text>
+</g>
+<g>
+<rect x="30" y="270" width="380" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="220" y="302" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Event 4794</text>
+<text x="220" y="321" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">an attempt to set the DSRM</text>
+<text x="220" y="339" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">administrator's password:</text>
+<text x="220" y="357" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">always alert</text>
+</g>
+<g>
+<rect x="450" y="270" width="380" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="640" y="302" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Event 4657</text>
+<text x="640" y="321" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a change to the registry value,</text>
+<text x="640" y="339" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">only if the Lsa key has</text>
+<text x="640" y="357" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">an audit entry for it</text>
+</g>
+</svg>

@@ -1,6 +1,6 @@
 # Lesson B.4: Physical security and telecom dependencies
 
-Elective B: Specialist environments · about 85 minutes · status: published · facts checked 2026-11-08
+Elective B: Specialist environments · about 85 minutes · status: reviewed · facts checked 2026-11-08
 
 ## Why this matters
 
@@ -362,6 +362,8 @@ On the carrier's side, this is change control with peer review and testing. On t
 **Carrier diversity** means getting primary and backup telecommunications from providers, and over physical paths, that do not share equipment, networks or routes, so one failure cannot take both. NIST SP 800-53 control CP-8 asks for alternate telecommunications services, with enhancements that say exactly this: obtain them so they are unlikely to share a single point of failure with the primary (CP-8(2)), and from providers separated from the primary so they are not exposed to the same threats (CP-8(3)). CP-8(4) adds: ask the providers for their contingency plans and evidence that they test them. CP-8 itself asks you to set the time within which service must resume, which is the RTO from [Backups, RTO and RPO](../13_Security_architecture_and_resilience/13-05_backups.md) (Lesson 13.5) applied to the alarm path.
 
 Diversity is harder than a second contract. A cellular plan can be resold on the same carrier's network, and two fiber providers can share one duct, the buried pipe that carries cables along a street. You find these by writing the dependencies down one level deeper than the contract.
+
+![Carrier diversity: one carrier for fiber, cellular backup, alarm dialer and phones fails all at once, while diverse providers and paths share no equipment, networks or routes. Hidden sharing, such as resold cellular plans or one duct, shows up one level below the contract, and NIST SP 800-53 CP-8 and its enhancements set the requirements.](assets/b-04-carrier-diversity.svg)
 
 ### Worked example: mapping the alarm path
 

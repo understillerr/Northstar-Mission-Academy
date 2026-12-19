@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="420" viewBox="0 0 860 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The krbtgt account's key seals every ticket-granting ticket in the domain. Each password change makes a new key and raises the key version number by one, and the account's password history is 2, so the two most recent passwords both still work: after one reset a ticket sealed with the old key is still accepted. Only a double reset takes the old key out of the history. Microsoft's guide says to wait 10 hours between the resets, the default maximum lifetime of user and service tickets (longer if your policy is longer), and to make sure the new key has replicated to every writable domain controller first.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="420" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Why the krbtgt key is reset twice</text>
+<g>
+<rect x="30" y="70" width="250" height="110" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="155" y="111" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Before</text>
+<text x="155" y="130" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">history (2): key N, key N-1</text>
+<text x="155" y="148" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">both accepted</text>
+</g>
+<g>
+<rect x="305" y="70" width="250" height="110" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="430" y="111" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">After reset 1</text>
+<text x="430" y="130" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">history (2): key N+1, key N</text>
+<text x="430" y="148" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">old key N still works</text>
+</g>
+<g>
+<rect x="580" y="70" width="250" height="110" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="705" y="111" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">After reset 2</text>
+<text x="705" y="130" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">history (2): key N+2, key N+1</text>
+<text x="705" y="148" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">key N is gone</text>
+</g>
+<line x1="280" y1="125" x2="305" y2="125" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="555" y1="125" x2="580" y2="125" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="220" width="525" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="292.5" y="252" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Between the resets</text>
+<text x="292.5" y="271" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">wait 10 hours: the default maximum ticket lifetime</text>
+<text x="292.5" y="289" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(longer if your policy is longer)</text>
+<text x="292.5" y="307" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">check the new key reached every writable DC</text>
+</g>
+<g>
+<rect x="580" y="220" width="250" height="110" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="705" y="261" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Each reset</text>
+<text x="705" y="280" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">new key; key version</text>
+<text x="705" y="298" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">number goes up by one</text>
+</g>
+<g>
+<rect x="30" y="360" width="800" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="430" y="384" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">A read-only DC has its own krbtgt_ account; this lab has none.</text>
+</g>
+</svg>

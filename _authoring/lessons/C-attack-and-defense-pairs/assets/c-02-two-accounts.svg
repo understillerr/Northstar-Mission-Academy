@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="420" viewBox="0 0 860 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The pair in this lesson. As an administrator, atomic test 1 deletes every shadow copy with vssadmin.exe delete shadows /all /quiet and test 4 turns off recovery with bcdedit /set {default} recoveryenabled no and bootstatuspolicy ignoreallfailures; Sysmon event 1 records them at High integrity, beside harmless listing commands, so a rule has to tell deleting from listing (RULE3). Every one of these commands needs administrator rights, so least privilege is the cheapest control on a workstation: no standing local administrator rights for staff, separate admin accounts used only when needed. The same attack as an ordinary user cannot run them.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="420" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Inhibiting recovery: the same commands, two accounts</text>
+<g>
+<rect x="30" y="70" width="380" height="140" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="220" y="108" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">As an administrator</text>
+<text x="220" y="127" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">vssadmin delete shadows /all /quiet</text>
+<text x="220" y="145" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">bcdedit ... recoveryenabled no</text>
+<text x="220" y="163" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">bcdedit ... bootstatuspolicy</text>
+<text x="220" y="181" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">ignoreallfailures</text>
+</g>
+<g>
+<rect x="450" y="70" width="380" height="140" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="640" y="117" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">As an ordinary user</text>
+<text x="640" y="136" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the same commands</text>
+<text x="640" y="154" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">need administrator rights,</text>
+<text x="640" y="172" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">so they can't run</text>
+</g>
+<g>
+<rect x="30" y="240" width="380" height="140" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="220" y="287" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">The trail: Sysmon event 1</text>
+<text x="220" y="306" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">High integrity, as Administrator</text>
+<text x="220" y="324" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">beside harmless list commands:</text>
+<text x="220" y="342" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">RULE3 tells deleting from listing</text>
+</g>
+<g>
+<rect x="450" y="240" width="380" height="140" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="640" y="287" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">The control: least privilege</text>
+<text x="640" y="306" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">no standing local admin rights</text>
+<text x="640" y="324" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">for staff; separate admin accounts</text>
+<text x="640" y="342" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">used only when needed</text>
+</g>
+<line x1="220" y1="210" x2="220" y2="240" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="640" y1="240" x2="640" y2="210" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+</svg>

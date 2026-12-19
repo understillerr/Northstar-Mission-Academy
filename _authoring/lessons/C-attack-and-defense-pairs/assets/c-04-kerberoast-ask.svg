@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="420" viewBox="0 0 860 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Kerberoasting uses the domain controller exactly as designed. With their own ticket-granting ticket, an ordinary user asks for a service ticket for an SPN. The domain controller finds the account that owns the SPN and encrypts part of the ticket with a key derived from that account's password, for an encryption type the client, the KDC and the account all support. For RC4-HMAC that key is the account's NT hash, which is fast to compute; AES keys come from the password too, so either kind can be guessed offline, but RC4 is the weaker. Domain controllers with July 2026 or later updates assume AES only for accounts with no explicit setting, and an account that still needs RC4 can get a per-account exception, 0x24, in msDS-SupportedEncryptionTypes.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="420" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">What a Kerberoaster asks for</text>
+<g>
+<rect x="30" y="70" width="230" height="110" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="145" y="102" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Ordinary user</text>
+<text x="145" y="121" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">has a TGT; asks for a</text>
+<text x="145" y="139" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">service ticket for</text>
+<text x="145" y="157" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">an SPN</text>
+</g>
+<g>
+<rect x="330" y="70" width="230" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="445" y="102" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Domain controller</text>
+<text x="445" y="121" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">finds the account that</text>
+<text x="445" y="139" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">owns the SPN; works</text>
+<text x="445" y="157" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">exactly as designed</text>
+</g>
+<g>
+<rect x="630" y="70" width="200" height="110" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="730" y="102" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Service ticket</text>
+<text x="730" y="121" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">part encrypted with</text>
+<text x="730" y="139" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the account's</text>
+<text x="730" y="157" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">password-based key</text>
+</g>
+<line x1="260" y1="125" x2="330" y2="125" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="560" y1="125" x2="630" y2="125" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="220" width="380" height="110" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="220" y="261" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">RC4-HMAC</text>
+<text x="220" y="280" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">key = the account's NT hash,</text>
+<text x="220" y="298" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">fast to compute: weaker</text>
+</g>
+<g>
+<rect x="450" y="220" width="380" height="110" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="640" y="261" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">AES</text>
+<text x="640" y="280" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">also derived from the password:</text>
+<text x="640" y="298" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">can still be guessed offline</text>
+</g>
+<path d="M730,180 L730,200 L220,200 L220,220" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M640,200 L640,220" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="360" width="800" height="44" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="430" y="386" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">July 2026+ DCs assume AES for accounts with no setting; an RC4 exception is 0x24 in msDS-SupportedEncryptionTypes.</text>
+</g>
+</svg>

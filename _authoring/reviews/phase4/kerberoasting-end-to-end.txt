@@ -37,6 +37,8 @@ FOR OWNER:
 - (MC-B) DONE: Owner, November 27, 2026 (answer 1b): the print fix is applied: 07_App/app.css @media print has 'pre { white-space: pre-wrap; overflow: visible; }'; a long command wraps between words on paper; one unbroken string longer than the line can still pass the edge (the N1 no-word-cutting test forbids overflow-wrap: anywhere)
 - (MC-D) the lesson now contradicts Microsoft's 4769 page on one point (a failure event for code 0x7) for this build only, and says it is this lab's result; if you would rather keep Microsoft's wording and add the lab result as a caution, say so
 - (MC-D) one request of the two was captured (the first capture attempt recorded a batch that failed to type); both were read in the Security log
+PHASE-F FIXES 2026-12-19: new diagram c-04-kerberoast-ask.svg in Requesting service tickets as an attacker and the trail on the domain controller, drawn only from the lesson's own text (no new fact).
+PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 26, 27, B and C (decision card in the Phase F thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A, B and C, 199 lessons) to Desktop\Northstar-release-1 on November 27, 2026; status published after Owner's OK in the P5-RELEASE chat.
-OWNER: yes 2026-11-27
+OWNER: yes 2026-12-19

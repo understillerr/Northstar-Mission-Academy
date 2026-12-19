@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="450" viewBox="0 0 860 450" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The four logs that follow a Microsoft 365 mailbox takeover. The Entra sign-in log records every sign-in: who, from where, which app, ResultType and IsInteractive; a replayed session is non-interactive, and the same SessionId from two addresses ties it to its theft. The Entra audit log records directory changes, such as Consent to application and Add delegated permission grant. The unified audit log holds the services' own records: Exchange admin records (RecordType 1) give each cmdlet such as New-InboxRule with its parameters, and MailItemsAccessed (RecordType 50) records mail being read with ClientIPAddress and SessionId; read-only cmdlets such as Get- are not logged. Mail flow shows what happened to each message, including a blocked external forward.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="450" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Four logs, one account</text>
+<g>
+<rect x="30" y="70" width="185" height="150" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="122.5" y="123" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Entra sign-in log</text>
+<text x="122.5" y="141" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">every sign-in: who, where, app</text>
+<text x="122.5" y="158" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">IsInteractive: a replay is not</text>
+<text x="122.5" y="175" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">same SessionId, two addresses</text>
+</g>
+<g>
+<rect x="235" y="70" width="185" height="150" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="327.5" y="123" font-size="13" text-anchor="middle" font-weight="bold" fill="#5925dc">Entra audit log</text>
+<text x="327.5" y="141" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">directory changes:</text>
+<text x="327.5" y="158" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">Consent to application,</text>
+<text x="327.5" y="175" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">delegated permission grants</text>
+</g>
+<g>
+<rect x="440" y="70" width="185" height="150" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="532.5" y="114.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Unified audit log</text>
+<text x="532.5" y="132.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">RecordType 1: New-InboxRule</text>
+<text x="532.5" y="149.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">and its parameters</text>
+<text x="532.5" y="166.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">RecordType 50:</text>
+<text x="532.5" y="183.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">MailItemsAccessed</text>
+</g>
+<g>
+<rect x="645" y="70" width="185" height="150" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="737.5" y="123" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Mail flow</text>
+<text x="737.5" y="141" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">each message: delivered,</text>
+<text x="737.5" y="158" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">forwarded or bounced</text>
+<text x="737.5" y="175" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">5.7.520 blocks external forwards</text>
+</g>
+<g>
+<rect x="30" y="260" width="800" height="60" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="430" y="285" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">One account, one timeline: jlee</text>
+<text x="430" y="304" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">SessionId ties a replayed session to its theft</text>
+</g>
+<line x1="122" y1="220" x2="122" y2="260" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="327" y1="220" x2="327" y2="260" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="532" y1="220" x2="532" y2="260" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="737" y1="220" x2="737" y2="260" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="350" width="800" height="70" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="430" y="371.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Not logged</text>
+<text x="430" y="389.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">read-only cmdlets such as Get- and Search-: an attacker can list the rules unseen;</text>
+<text x="430" y="406.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">only the change leaves a record</text>
+</g>
+</svg>

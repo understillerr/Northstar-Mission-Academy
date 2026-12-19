@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="440" viewBox="0 0 860 440" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Where each delegation setting lives decides who can set it. Unconstrained delegation is the TRUSTED_FOR_DELEGATION bit, 0x80000, in the front end's userAccountControl: a client sends it a forwarded copy of the user's TGT. Constrained delegation is a list of SPNs in the front end's msDS-AllowedToDelegateTo; the TRUSTED_TO_AUTH_FOR_DELEGATION bit adds protocol transition, a ticket in any user's name without that user signing in. Both need SeEnableDelegationPrivilege, held by default only by Administrators on domain controllers. Resource-based constrained delegation is stored on the back end in msDS-AllowedToActOnBehalfOfOtherIdentity, and needs no special right: whoever can write that attribute can set it, and with the default computer account quota of ten any authenticated user can create the account with an SPN it must name.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="440" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Three kinds of delegation, stored in three places</text>
+<g>
+<rect x="30" y="70" width="250" height="160" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="155" y="109" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Unconstrained</text>
+<text x="155" y="128" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">userAccountControl</text>
+<text x="155" y="146" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">TRUSTED_FOR_DELEGATION</text>
+<text x="155" y="164" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">0x80000 on the front end</text>
+<text x="155" y="182" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">clients send it a copy</text>
+<text x="155" y="200" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">of their TGT</text>
+</g>
+<g>
+<rect x="305" y="70" width="250" height="160" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="430" y="109" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Constrained</text>
+<text x="430" y="128" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">msDS-AllowedToDelegateTo</text>
+<text x="430" y="146" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(SPNs) on the front end</text>
+<text x="430" y="164" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">+0x1000000: protocol</text>
+<text x="430" y="182" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">transition, any user's</text>
+<text x="430" y="200" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">name, no sign-in needed</text>
+</g>
+<g>
+<rect x="580" y="70" width="250" height="160" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="705" y="118" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Resource-based</text>
+<text x="705" y="137" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">on the back end:</text>
+<text x="705" y="155" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">msDS-AllowedToActOn...</text>
+<text x="705" y="173" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">names the front ends</text>
+<text x="705" y="191" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">it accepts</text>
+</g>
+<g>
+<rect x="30" y="260" width="525" height="80" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="292.5" y="295" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Needs SeEnableDelegationPrivilege</text>
+<text x="292.5" y="314" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">on DCs only Administrators hold it by default</text>
+</g>
+<g>
+<rect x="580" y="260" width="250" height="80" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="705" y="286.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Needs no special right</text>
+<text x="705" y="304.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">only write access to</text>
+<text x="705" y="321.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">the back end's attribute</text>
+</g>
+<line x1="155" y1="230" x2="155" y2="260" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="430" y1="230" x2="430" y2="260" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="705" y1="230" x2="705" y2="260" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="370" width="800" height="50" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="430" y="399" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Computer account quota: by default any authenticated user can add up to 10 computers, and computers carry SPNs.</text>
+</g>
+</svg>

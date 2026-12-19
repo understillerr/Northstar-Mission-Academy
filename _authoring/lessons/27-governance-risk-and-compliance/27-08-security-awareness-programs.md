@@ -7,7 +7,7 @@ concepts:
   - Training types, topics and delivery
   - Behavioral testing and effectiveness reporting
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-28
 ---
 
@@ -218,6 +218,8 @@ Results go to different audiences at different levels of detail:
 - **Metrics** are the numbers the program tracks over time: SP 800-50 Rev. 1's examples include completion rates, simulated-attack response tracking, incident-reporting metrics showing staff can recognize and report events, and **performance data by department**. Lesson 27.6's rules for good metrics apply.
 - **Managerial reports** give each manager their department's numbers and trend, aggregated so no individual stands out. A department of three people can't be reported separately: one person's click is a third of the result, and everyone knows who it was.
 - **Personnel behavior risk scoring** combines each person's recent behavior with the risk of their role into a score that decides who gets extra help first. SP 800-50 Rev. 1 says organizations may be able to identify people who pose greater human risk because of their role, the applications they use or because they haven't adopted good practices yet, and that the program should consider ways to encourage behavior change in positive, non-punitive ways. A score like this is sensitive personal data about employees, and the learning team uses it to decide who gets help first, not to rank people for discipline.
+
+![Behavioral tests (phishing simulations, physical and help desk tests) need written authorization, a scope and someone who can stop them; their results go out as metrics, managerial reports aggregated by department, and behavior risk scores that decide who gets help first, never singling out individuals.](assets/27-08-tests-to-reports.svg)
 
 ### Worked example: a managerial report and a behavior risk score
 

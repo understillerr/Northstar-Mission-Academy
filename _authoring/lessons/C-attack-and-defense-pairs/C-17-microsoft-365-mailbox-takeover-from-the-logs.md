@@ -11,7 +11,7 @@ concepts:
   - Following a mailbox takeover through the sign-in, audit and mailbox logs
   - Detecting the takeover and closing every door it opened
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-12-12
 ---
 
@@ -65,6 +65,8 @@ Microsoft's audit activity page says mailbox audit records are kept for 180 days
 **Mail flow.** What happened to each message: delivered, forwarded, bounced. Microsoft's page on external forwarding gives the bounce text a blocked forward produces: "5.7.520 Access denied, Your organization does not allow external forwarding." The model writes one line per forwarded message into `mailflow.log`; it is the one file here that isn't shaped like a Microsoft schema.
 
 **The rules an attacker leaves.** An **email hiding rule** is an inbox rule an attacker makes to keep the user from seeing certain mail, ATT&CK's T1564.008: it moves messages to a folder nobody opens, marks them read, or deletes them, usually filtered on keywords. Here the keywords are about money, so the supplier's questions never reach jlee while the attacker answers them. `New-InboxRule`'s documentation gives the parameters such a rule uses: `-SubjectOrBodyContainsWords`, `-MoveToFolder`, `-MarkAsRead`, `-DeleteMessage` and `-StopProcessingRules`, which stops any later rule from acting on the message. A forwarding rule, T1114.003, uses `-ForwardTo`, `-RedirectTo` or `-ForwardAsAttachmentTo`. Whether a forward to an outside address actually leaves the tenant depends on the outbound spam policy's automatic forwarding setting: Automatic (system-controlled, which Microsoft says has meant Off for new organizations since 2021 but may still be On for older ones), On, or Off.
+
+![Four logs for one account: the Entra sign-in log, where SessionId ties a replay to its theft, the Entra audit log of consents and grants, the unified audit log with inbox rule cmdlets and MailItemsAccessed, and mail flow. Read-only cmdlets aren't logged, so only changes leave a record.](assets/c-17-four-logs.svg)
 
 ### Worked example: the tenant and the attack
 
