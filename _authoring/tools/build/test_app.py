@@ -278,7 +278,16 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
 
     # ------------------------------------------------------------ Phase 3 S2: the app shell
     APP_SHELL = ['App/app.js', 'App/app.css', 'Start_Here.html', 'Read_Me_First.txt',
-                 'LICENSE', 'LICENSE-CONTENT.txt', 'THIRD-PARTY-NOTICES.md', 'README.md']
+                 'LICENSE', 'LICENSE-CONTENT.txt', 'THIRD-PARTY-NOTICES.md', 'README.md',
+                 'index.html', '.nojekyll']   # GitHub Pages entry page and its no-Jekyll marker
+
+    def test_10g_pages_entry(self):
+        """GitHub Pages serves the repo root: index.html must send visitors to Start_Here.html, and .nojekyll must
+        stay (without it the Pages Jekyll build fails, as it did on the first push of index.html)."""
+        html = self.read_course('index.html').decode('utf-8')
+        self.assertIn('url=Start_Here.html', html, 'index.html does not redirect to Start_Here.html')
+        self.assertIn('href="Start_Here.html"', html, 'index.html has no plain link to Start_Here.html')
+        self.assertTrue(os.path.isfile(os.path.join(L.COURSE, '.nojekyll')), '.nojekyll is missing')
 
     def read_course(self, rel):
         with open(os.path.join(L.COURSE, rel), 'rb') as f:

@@ -75,7 +75,8 @@ HAND_ROOTS = (CAPSTONE_ROOT, REFERENCE_ROOT)
 APP_FILES = ['Start_Here.html', 'Read_Me_First.txt', 'App/app.js', 'App/app.css', 'Northstar Mission Academy.exe',
              'App/assets/northstar.ico', 'App/assets/northstar-mark.png',
              'App/assets/northstar-logo.png', 'desktop.ini',
-             'LICENSE', 'LICENSE-CONTENT.txt', 'THIRD-PARTY-NOTICES.md', 'README.md']   # open source licenses ship with every copy
+             'LICENSE', 'LICENSE-CONTENT.txt', 'THIRD-PARTY-NOTICES.md', 'README.md',   # open source licenses ship with every copy
+             'index.html', '.nojekyll']   # GitHub Pages: index.html redirects to Start_Here.html; .nojekyll stops the Jekyll build
 LAB_TOOLS = os.path.join(L.AUTHORING, 'build', 'lab_tools.json')
 TRACKS = os.path.join(L.AUTHORING, 'build', 'tracks.json')             # Phase 5 step 1
 SECPLUS = os.path.join(L.AUTHORING, 'build', 'secplus_sy0-801.json')   # Phase 5 step 2

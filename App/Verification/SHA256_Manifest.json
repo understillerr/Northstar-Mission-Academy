@@ -755,5 +755,7 @@
   "Lessons/C_Attack_and_defense_pairs/assets/c-15-three-settings.svg": "d12ce30227696d35dafe937e04c487caa525f5bc078bc61bfa98715e01dfc91a",
   "Lessons/C_Attack_and_defense_pairs/assets/c-16-dsrm-values.svg": "1336a116b5f342d2043401dfe87bbf7578b5fb836e25e3ee56ac0486e2bdf864",
   "Lessons/C_Attack_and_defense_pairs/assets/c-17-four-logs.svg": "539eaa95bcde00aa508c3fc59c4b3213e5eb9d4430754309f27b0a0f7c04ae2f",
-  "Lessons/26_Malware_analysis/assets/26-10-vtable-call.svg": "54885aba7d89995926449737971a0d5bb56e2df87051f2bd49a3c6728efa46a5"
+  "Lessons/26_Malware_analysis/assets/26-10-vtable-call.svg": "54885aba7d89995926449737971a0d5bb56e2df87051f2bd49a3c6728efa46a5",
+  "index.html": "757424e084bdd18e70828b5171aeaf9bfd895591028882eb944871ceabb5a9df",
+  ".nojekyll": "a23f35e259c3f56fac617c65377d16d7a4f439af917cc176fc7db74d9d39369a"
 }
