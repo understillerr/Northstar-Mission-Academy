@@ -7,7 +7,7 @@ concepts:
   - MDM and device compliance
   - Remote work and personal devices
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -315,7 +315,7 @@ Microsoft documents that this reports, per drive, the conversion status, percent
 
 ### Check your understanding
 
-1. jdoe's laptop failed `checkin_days=34` although nothing on it may have changed. Why does a compliance policy treat an old report as a failure?
+1. jdoe says nothing on their laptop changed, yet it failed with `checkin_days=34`. Explain why a compliance policy treats an old report as a failure.
 2. This machine reported `encrypted=false`, yet its files might be encrypted. Explain both halves, and say what that teaches about any agent's view of a device.
 
 ## Remote work and personal devices
@@ -474,7 +474,7 @@ Lock first, then cut access that does not depend on the device: revoked sessions
 ### Check your understanding
 
 3. On dana's personal phone, why is retire the right action and a full wipe the wrong one? What does a selective app wipe leave that retire removes?
-4. jlee's Mac was set to wipe at 20:40. Why does the runbook still open an incident at 19:40?
+4. A colleague asks why the runbook opens an incident at 19:40 when jlee's Mac is already set to wipe at 20:40. Explain the reasoning.
 
 ## Common mistakes
 

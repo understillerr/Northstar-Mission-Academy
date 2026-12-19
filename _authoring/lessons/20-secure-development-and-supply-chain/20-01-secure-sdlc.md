@@ -10,7 +10,7 @@ concepts:
   - Tickets and acceptance criteria
   - OWASP ASVS as a requirements checklist
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-11-06
 ---
 
@@ -96,8 +96,8 @@ All three requirements lack passing evidence. The count test is only one part of
 
 ### Check your understanding
 
-1. Why is "make exports secure" insufficient as the development requirement?
-2. Can this checker prove that a recorded passing test actually ran?
+1. A product owner writes the requirement "make exports secure" and moves on. Explain to them why that isn't enough for developers.
+2. A colleague treats a recorded passing test in this checker as proof the test ran. Explain whether the checker can show that.
 
 ## Secure coding and review
 
@@ -193,8 +193,8 @@ Passing these tests does not prove authorization, confidentiality or performance
 
 ### Check your understanding
 
-3. Why test the old function with the same cases before trusting the correction?
-4. Which additional review question checks whether the corrected function matters to the real interface?
+3. A developer wants to test only the corrected function. Explain why the old function should face the same cases first.
+4. The corrected function passes its tests. Explain to a reviewer what extra question checks whether it matters to the real interface.
 
 ## Verification and disclosure
 
@@ -243,8 +243,8 @@ The report says the fix was tested locally and release is pending. That wording 
 
 ### Check your understanding
 
-5. Why should this report stay open after the local tests pass?
-6. Does writing this JSON record notify the reporter?
+5. A developer wants to close the report as soon as the local tests pass. Explain why it should stay open.
+6. A colleague assumes writing the JSON record tells the reporter their issue was handled. Explain whether it does.
 
 ## Tickets and acceptance criteria
 
@@ -305,8 +305,8 @@ The picture follows REQ-1 through this lesson's worked examples, from the requir
 
 ### Check your understanding
 
-7. Why list authorization in the ticket's exclusions but keep it in the release requirements?
-8. What is missing from a bare test filename as durable review evidence?
+7. A colleague sees authorization listed under the ticket's exclusions and wants it dropped from the release requirements too. Explain why it stays there.
+8. A reviewer is handed a bare test filename as evidence. Explain what's missing for it to be durable review evidence.
 
 ## OWASP ASVS as a requirements checklist
 
@@ -365,8 +365,8 @@ The file contains 345 requirement rows. The selected identifiers are versioned. 
 
 ### Check your understanding
 
-9. Why include `v5.0.0` in a requirement reference?
-10. Does passing the count tests establish compliance with the whole Input Validation section?
+9. A colleague asks why the requirement reference bothers to say `v5.0.0`. Explain what the version adds.
+10. A manager reads the passing count tests as compliance with the whole Input Validation section. Explain why that's too strong a claim.
 
 ## Common mistakes
 

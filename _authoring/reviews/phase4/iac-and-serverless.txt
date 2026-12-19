@@ -25,7 +25,9 @@ SOURCES:
 - https://pypi.org/pypi/checkov/json (curl); checkov 3.4.3 source in the throwaway venv (extra23.sh); https://www.checkov.io/2.Basics/CLI%20Command%20Reference.html (curl)
 FOR OWNER:
 none
+PHASE-G FIXES 2026-12-19: Check your understanding questions 1, 2, 3, 4 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 20 to 25 (decision card in the Phase G thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 PHASE-D SIGN-OFF 2026-12-18: Owner's yes for Module 23 (decision card in the Phase D thread); changed after release 7 (was published), status reviewed until a release ships it.
-OWNER: yes 2026-12-18
+OWNER: yes 2026-12-19

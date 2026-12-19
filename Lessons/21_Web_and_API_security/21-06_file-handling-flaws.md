@@ -1,6 +1,6 @@
 # Lesson 21.6: Uploads, traversal and deserialization
 
-Module 21: Web and API security · about 90 minutes · status: published · facts checked 2026-11-06
+Module 21: Web and API security · about 90 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -398,7 +398,7 @@ The fix is to never deserialize untrusted data with a format that can build arbi
 
 1. Version 2 accepted `../escaped2.txt` as an upload. Why is that safe, and what would have made it unsafe?
 2. `os.path.join('uploads', name)` looks like it keeps files inside `uploads`. Give two values of `name` that escape it, and explain how version 2's check stops both.
-3. Version 1 returned `settings loaded: None` for the marker pickle. Why is the response the wrong place to look for the problem?
+3. A tester saw `settings loaded: None` for the marker pickle and concluded nothing happened. Explain why the response is the wrong place to look.
 
 ## Common mistakes
 

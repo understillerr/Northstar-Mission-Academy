@@ -7,7 +7,7 @@ concepts:
   - Errors, headers and logs
   - Verification breadth
 minutes: 125
-status: published
+status: reviewed
 verified: 2026-11-06
 ---
 
@@ -576,7 +576,7 @@ The picture shows where each control lives in the fixed service, and the breadth
 
 ### Check your understanding
 
-4. jlee's header test on `/api/records/8` passed. What was wrong with concluding that the service sends security headers?
+4. jlee's header test on `/api/records/8` passed, and they reported that the service sends security headers. Explain what was wrong with that conclusion.
 5. Why did both failures land on the same route, and what does that suggest about where else to look in a real codebase?
 
 ## Common mistakes

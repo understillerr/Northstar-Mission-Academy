@@ -10,7 +10,7 @@ concepts:
   - Ownership and decommissioning
   - Configuration and detection versioning
 minutes: 100
-status: published
+status: reviewed
 verified: 2026-11-06
 ---
 
@@ -103,8 +103,8 @@ The checker is narrower than the rules above. It ignores the `admins` lists, so 
 
 ### Check your understanding
 
-1. Staging and production run the same artifact. Why isn't that enough to make staging safe?
-2. Why promote by digest instead of rebuilding the release for production?
+1. A colleague says staging is safe because it runs the same artifact as production. Explain why that isn't enough.
+2. A colleague wants to rebuild the release for production rather than promote it. Explain why promoting by digest is better.
 
 ## Release notes and change records
 
@@ -195,7 +195,7 @@ The change record check found two problems. There is no rollback plan, and jlee 
 ### Check your understanding
 
 3. Which two lines in the commit list would an operator most need explained, and why?
-4. Why does the change record check reject a self-approved change?
+4. A developer asks why the change record check rejected the change they approved themselves. Explain the reason.
 
 ## Rollback and state
 
@@ -268,7 +268,7 @@ The picture sets the two plans side by side and shows where a rollback stays saf
 
 ### Check your understanding
 
-5. Why did plan A's rollback fail even though the 1.3.0 code was unchanged?
+5. A colleague is puzzled that plan A's rollback failed when the 1.3.0 code hadn't changed. Explain what went wrong.
 6. When is the contract step safe to run, and why is it the only step that can't be rolled back?
 
 ## Ownership and decommissioning
@@ -330,8 +330,8 @@ The live portal items, PortalUpdater and PortalSync, have owners and pass. The d
 
 ### Check your understanding
 
-7. The endpoint was disabled on October 1. Why is the active API token still a risk?
-8. Why does "no owner" matter even for an item that is supposed to be removed?
+7. A colleague says the endpoint was disabled on October 1, so its API token doesn't matter. Explain why the active token is still a risk.
+8. A colleague thinks an item due for removal doesn't need an owner. Explain why "no owner" still matters.
 
 ## Configuration and detection versioning
 
@@ -395,7 +395,7 @@ rule v1 on 1.4.0 event: MISSED (no matching field)
 
 ### Check your understanding
 
-9. Why is a missed detection after a release harder to notice than a failed deployment?
+9. Explain to a release manager why a detection that stops firing after a release is harder to notice than a failed deployment.
 10. What should the 1.4.0 release process have done so this rename couldn't ship silently?
 
 ## Common mistakes

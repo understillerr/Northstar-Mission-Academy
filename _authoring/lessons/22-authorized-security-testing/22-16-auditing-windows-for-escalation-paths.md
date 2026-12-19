@@ -569,7 +569,7 @@ A same-finder proof covers what the finder looks at, so say what that is. `audit
 
 7. After the first fix, why was the SVC line still a FINDING for the lab account?
 8. After the folder fix, why was it still a FINDING, now for Authenticated Users?
-9. The last audit's hash equals the baseline's. What does that prove, and what doesn't it?
+9. A colleague says the matching hashes of the last audit and the baseline prove the machine is clean. Explain what they prove and what they don't.
 
 ## Common mistakes
 

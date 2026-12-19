@@ -8,7 +8,7 @@ concepts:
   - Virtual networking
   - Control and data planes
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -234,9 +234,9 @@ Internet traffic to 5432 is allowed by the priority-300 rule. The deny at 4000 i
 
 ### Check your understanding
 
-1. Name the three conditions `reach.py` requires before the internet can reach an instance.
-2. Why did the web server's access to the database go through the `0.0.0.0/0` rule before the fix?
-3. Why did the NSG deny at priority 4000 not stop internet traffic to 5432?
+1. Explain to a colleague the three conditions `reach.py` needs before the internet can reach an instance.
+2. A colleague assumes the web server reached the database through its own rule before the fix. Explain why the traffic actually matched `0.0.0.0/0`.
+3. A colleague is sure the NSG deny at priority 4000 blocks internet traffic to 5432. Explain why it didn't.
 
 ## Control and data planes
 
@@ -391,9 +391,9 @@ The same token alone now gets 401 and deletes nothing. With the code, a read suc
 
 ### Check your understanding
 
-4. Why did stopping the data service not prevent the snapshot deletion?
+4. A colleague stopped the data service and expected the snapshot to be safe. Explain why the deletion still went through.
 5. Give one example of a control-plane action and one data-plane action for a managed database.
-6. What does the 403 for the data token on the management API show about credential design?
+6. A developer asks why the data token got a 403 from the management API instead of working everywhere. Explain the design idea that refusal shows.
 
 ## Common mistakes
 

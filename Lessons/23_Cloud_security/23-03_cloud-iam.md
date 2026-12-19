@@ -368,9 +368,9 @@ Two limits matter when you read its answers. Because it sends no real request, A
 
 ### Check your understanding
 
-1. What is the difference between an explicit deny and an implicit deny, and which one wins over an allow?
-2. Why could `deployer-temp.json` read the research bucket even though it was written to "exclude" something?
-3. Why can `vendor-svc` write role assignments in the research resource group when nobody assigned it anything there?
+1. Explain to a colleague how an explicit deny differs from an implicit deny, and which one beats an allow.
+2. A colleague wrote `deployer-temp.json` to "exclude" something and is surprised it can read the research bucket. Explain why.
+3. A colleague insists nobody assigned `vendor-svc` anything in the research resource group. Explain how it can still write role assignments there.
 
 ## Common mistakes
 

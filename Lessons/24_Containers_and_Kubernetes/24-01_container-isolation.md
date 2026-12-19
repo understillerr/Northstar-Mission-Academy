@@ -1,6 +1,6 @@
 # Lesson 24.1: How containers isolate
 
-Module 24: Containers and Kubernetes · about 90 minutes · status: published · facts checked 2026-11-07
+Module 24: Containers and Kubernetes · about 90 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -274,7 +274,7 @@ Put together, these features look like a small machine, and that is the trap. Ev
 ### Check your understanding
 
 1. In the second block, `uts` was shared. Which `unshare` flag would give the process its own hostname, and why might a runtime want that?
-2. `pids.py` started only 9 children under a limit of 10. Where did the tenth task go?
+2. A classmate is puzzled that `pids.py` started only 9 children under a limit of 10. Explain where the tenth task went.
 3. Using the first block's output, explain in two sentences why root inside a user namespace could not overwrite a host file that your own user cannot write.
 
 ## Images, layers and registries
@@ -694,8 +694,8 @@ If port 24100 is already in use, for example by a `registry.py` left running aft
 ### Check your understanding
 
 4. The root filesystem had no `app/.env`, yet `layers.py` printed the password. Explain why, and say what jdoe's build should do instead.
-5. After the second push, the registry answered `1.4.0` with a different manifest. Which reference should the deployment record, and what does the digest reference guarantee?
-6. `pull.py` can refuse a body for a digest reference but not for a tag. Why not?
+5. After the second push the registry served `1.4.0` with a different manifest. Explain to a colleague which reference the deployment should record and what the digest guarantees.
+6. Explain to a colleague why `pull.py` can refuse a body fetched by digest but not one fetched by tag.
 
 ## Common mistakes
 

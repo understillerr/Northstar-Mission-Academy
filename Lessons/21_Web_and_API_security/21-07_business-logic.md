@@ -1,6 +1,6 @@
 # Lesson 21.7: Business logic and race conditions
 
-Module 21: Web and API security · about 85 minutes · status: published · facts checked 2026-11-06
+Module 21: Web and API security · about 85 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -270,7 +270,7 @@ The picture lays the ten simultaneous exports side by side for both versions.
 ### Check your understanding
 
 1. mpatel's minus 300 gift passed version 1's check. Which assumption in dana's rule did the code never enforce, and what else in the transfer should the server check?
-2. In the version 1 race, why did tgray's stored total end at 100 rather than 500 or 1,000?
+2. Explain to a developer why tgray's stored total ended at 100 in the version 1 race, not 500 or 1,000.
 3. Why is `UPDATE ... WHERE used + ? <= lim` safe under concurrency when a `SELECT` followed by an `UPDATE` isn't?
 
 ## Common mistakes

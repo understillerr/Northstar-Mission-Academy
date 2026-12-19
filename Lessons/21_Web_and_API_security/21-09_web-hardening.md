@@ -1,6 +1,6 @@
 # Lesson 21.9: Errors, headers and verification
 
-Module 21: Web and API security · about 125 minutes · status: published · facts checked 2026-11-06
+Module 21: Web and API security · about 125 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -565,7 +565,7 @@ The picture shows where each control lives in the fixed service, and the breadth
 
 ### Check your understanding
 
-4. jlee's header test on `/api/records/8` passed. What was wrong with concluding that the service sends security headers?
+4. jlee's header test on `/api/records/8` passed, and they reported that the service sends security headers. Explain what was wrong with that conclusion.
 5. Why did both failures land on the same route, and what does that suggest about where else to look in a real codebase?
 
 ## Common mistakes

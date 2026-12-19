@@ -1,6 +1,6 @@
 # Lesson 21.3: Broken access control
 
-Module 21: Web and API security · about 110 minutes · status: published · facts checked 2026-11-06
+Module 21: Web and API security · about 110 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -281,8 +281,8 @@ The picture shows the three questions version 2 asks of every signed-in request,
 ### Check your understanding
 
 1. jdoe is an administrator. Why does the expected matrix deny him every research record, and which kind of authorization does that test?
-2. A developer proposes replacing record numbers with random UUIDs instead of adding `can_read`. What would still go wrong?
-3. In `v2`, why is a refused record read answered with 404 while a refused admin function gets 403?
+2. A developer wants to swap record numbers for random UUIDs instead of adding `can_read`. Explain what would still go wrong.
+3. Explain to a developer why `v2` answers a refused record read with 404 but a refused admin function with 403.
 
 ## Common mistakes
 

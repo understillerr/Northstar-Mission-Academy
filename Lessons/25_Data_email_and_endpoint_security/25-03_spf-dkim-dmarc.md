@@ -1,6 +1,6 @@
 # Lesson 25.3: Email authentication: SPF, DKIM and DMARC
 
-Module 25: Data, email and endpoint security · about 115 minutes · status: published · facts checked 2026-11-07
+Module 25: Data, email and endpoint security · about 115 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -669,7 +669,7 @@ The picture puts the three messages' verdicts side by side and shows what lab.te
 
 1. msg2 failed SPF but passed DMARC under `p=reject`. Which identifier passed, why was it aligned, and what would have happened if Kestrel had not signed?
 2. An attacker registers `lab-test-billing.example`, publishes a valid SPF record for it, and sends mail with that domain in `MAIL FROM` and `From: payroll@lab.test`. Which of SPF, DKIM and DMARC fails, and why?
-3. Why did lab.test publish `p=none` first and read a report before moving to `reject`?
+3. A manager asks why lab.test didn't publish `p=reject` from day one. Explain why it started at `p=none` and read a report first.
 
 ## SMTP auditing
 

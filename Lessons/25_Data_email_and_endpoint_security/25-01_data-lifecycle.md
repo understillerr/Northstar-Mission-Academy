@@ -1,6 +1,6 @@
 # Lesson 25.1: The data lifecycle
 
-Module 25: Data, email and endpoint security · about 125 minutes · status: published · facts checked 2026-12-17
+Module 25: Data, email and endpoint security · about 125 minutes · status: reviewed · facts checked 2026-12-17
 
 ## Why this matters
 
@@ -493,7 +493,7 @@ Every email now reads the same, so the column is useless for analysis, as IR 805
 ### Check your understanding
 
 3. The November 2 export is 65 days old and the schedule says 30. Why is it still on the share, and what must happen before it can be deleted?
-4. jlee's file has no email addresses or participant IDs. Why is it still data about people, and who can link it back?
+4. jlee says their file holds no email addresses or participant IDs, so it isn't personal data. Explain why it still is and who could link it back.
 
 ## Deletion and sanitization
 
@@ -721,7 +721,7 @@ The picture follows the research data through this lesson's worked examples: the
 ### Check your understanding
 
 5. After `debugfs rm`, the directory no longer listed `export.csv`. Why could `grep` still find both rows, and what finally removed them from the image?
-6. S-009 was crypto-erased and verified with empty key slots. Why does the checker still flag it, and what should happen instead?
+6. S-009 was crypto-erased and verified with empty key slots, yet the checker flags it. Explain to a colleague why, and what should happen instead.
 
 ## Common mistakes
 

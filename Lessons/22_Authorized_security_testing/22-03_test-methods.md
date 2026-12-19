@@ -1,6 +1,6 @@
 # Lesson 22.3: Manual and automated testing
 
-Module 22: Authorized security testing · about 95 minutes · status: published · facts checked 2026-11-06
+Module 22: Authorized security testing · about 95 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -165,8 +165,8 @@ The first three checks pass, while the debug-header check fails. The last line n
 
 ### Check your understanding
 
-1. Why can three passing access-related checks coexist with an authorization flaw?
-2. What useful issue did this checklist identify that a role-only review could miss?
+1. A manager sees three passing access-related checks and assumes there's no authorization flaw. Explain how both can be true.
+2. Explain to a colleague the useful issue this checklist found that a review of roles alone could miss.
 
 ## Authentication and authorization testing
 
@@ -239,8 +239,8 @@ The picture sets the automated checklist's four cases beside the manual matrix r
 
 ### Check your understanding
 
-3. Why is a valid analyst session necessary to test this particular flaw?
-4. Why must the admin request still succeed after the role check is fixed?
+3. A tester tries to reproduce the flaw without logging in. Explain why a valid analyst session is needed for this one.
+4. After the role check is fixed, a developer only retests that analysts are refused. Explain why the admin request must still be shown to succeed.
 
 ## Configuration and privilege review
 
@@ -317,8 +317,8 @@ inline fake secret: False
 
 ### Check your understanding
 
-5. Does a world-writable file by itself prove privilege escalation?
-6. Why does this lab use native Linux temporary storage for its mode demonstration?
+5. A colleague reports privilege escalation because they found a world-writable file. Explain whether that alone proves it.
+6. A classmate asks why the mode demonstration uses native Linux temporary storage. Explain the reason.
 
 ## Common mistakes
 

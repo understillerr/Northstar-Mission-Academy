@@ -1,6 +1,6 @@
 # Lesson 20.5: Secrets in code and pipelines
 
-Module 20: Secure development and supply chain · about 85 minutes · status: published · facts checked 2026-11-06
+Module 20: Secure development and supply chain · about 85 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -115,8 +115,8 @@ After the `.gitignore` commit, `.env` is still tracked, and `git check-ignore` r
 
 ### Check your understanding
 
-1. jlee added `.env` to `.gitignore` after committing it. What did that change, and what did it not change?
-2. After `git rm --cached`, why does Northstar still have to rotate the token?
+1. jlee added `.env` to `.gitignore` after committing it and thinks the secret is safe now. Explain what that changed and what it didn't.
+2. A colleague ran `git rm --cached` on the file and says no rotation is needed. Explain why Northstar still has to rotate the token.
 
 ## Runner secrets and rollback
 
@@ -202,8 +202,8 @@ The rollback model refused to deploy 1.3.0 with the token version it originally 
 
 ### Check your understanding
 
-3. The runner masked the token in the first log line. Why did the log still leak it?
-4. A rollback to 1.3.0 is urgent. What must the rollback plan say about the export token?
+3. A colleague points out that the runner masked the token in the first log line. Explain how the log still leaked it.
+4. Explain to the release manager what the urgent rollback plan to 1.3.0 must say about the export token, and why.
 
 ## Secret scanning before commit
 
@@ -385,7 +385,7 @@ The picture lines up the five commits the worked examples made, where the token 
 
 ### Check your understanding
 
-5. The hook blocked `settings.ini`, yet the token reached history anyway. How, and what catches it?
+5. The pre-commit hook blocked `settings.ini`, yet the token still reached history. Explain to a colleague how, and what would catch it.
 6. Why scan only the added lines of the staged change rather than every file in the repository?
 
 ## Common mistakes

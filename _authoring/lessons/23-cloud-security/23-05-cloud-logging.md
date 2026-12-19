@@ -153,8 +153,8 @@ How `confighist.py` works: `flat()` turns nested settings into keys such as `sg-
 
 ### Check your understanding
 
-1. What does an audit log answer that configuration history does not, and the reverse?
-2. Why does CloudTrail event history alone not show who read a file in a bucket?
+1. A colleague thinks the audit log and configuration history answer the same questions. Explain what each answers that the other doesn't.
+2. An investigator searches CloudTrail event history to find who read a file in a bucket. Explain why it won't show them.
 
 ## CSPM and posture
 
@@ -261,8 +261,8 @@ The HTTPS rule on `sg-web` shows as an exception, approved by pwalsh until mid-2
 
 ### Check your understanding
 
-3. Why did the `ns-portal-example` exception not suppress its failure?
-4. Why should an exception for an open port name the port and not only the security group?
+3. A colleague expected the `ns-portal-example` exception to silence its failure. Explain why it didn't.
+4. A colleague writes an exception naming only the security group. Explain why it should name the open port too.
 
 ## Reading CloudTrail and Azure Activity Log records from sample logs and a local AWS emulator
 
@@ -466,8 +466,8 @@ You do not need an AWS account for this course, and nothing here asks you to ope
 
 ### Check your understanding
 
-5. In the CloudTrail sample, which record should worry jlee most, and why?
-6. Why did the emulator report the trail as logging but deliver no log files?
+5. Explain to jlee which record in the CloudTrail sample should worry them most, and why.
+6. A colleague sees the emulator report the trail as logging but finds no log files. Explain why.
 7. What field tells you a CloudTrail call failed, and when is it present?
 
 ## Common mistakes

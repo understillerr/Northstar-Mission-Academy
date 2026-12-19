@@ -1,6 +1,6 @@
 # Lesson 25.2: Database access and data loss prevention
 
-Module 25: Data, email and endpoint security · about 95 minutes · status: published · facts checked 2026-11-07
+Module 25: Data, email and endpoint security · about 95 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -385,8 +385,8 @@ The `\copy` ran as portal_export, so row security limited it to the three S1 row
 
 ### Check your understanding
 
-3. After `ENABLE ROW LEVEL SECURITY` with no policies, jlee saw no rows but dana saw five. Which documented rule explains each?
-4. Why is a policy that compares `study` with `current_setting('app.study')` weaker than one written `TO portal_export`?
+3. After `ENABLE ROW LEVEL SECURITY` with no policies, jlee saw no rows but dana saw five. Explain to a colleague the documented rule behind each result.
+4. Explain to a developer why a policy comparing `study` with `current_setting('app.study')` is weaker than one written `TO portal_export`.
 
 ## DLP and movement
 
@@ -509,7 +509,7 @@ The picture lines up the controls from this lesson's worked examples, from the d
 
 ### Check your understanding
 
-5. m3 removed one row from the export. Which detector missed it, which caught it, and why?
+5. m3 removed one row from the export. Explain to a colleague which detector missed it, which caught it, and why.
 6. m5 passed as ALLOW. Name one control in this lesson or 25.1 that would still have limited the damage.
 
 ## Common mistakes

@@ -20,6 +20,8 @@ SOURCES:
 - Mission 24: https://api.osv.dev/v1/vulns/GHSA-69fq-xp46-6x23 (OSV's copy of the GitHub advisory; github.com refuses curl and WebFetch); https://trivy.dev/docs/latest/getting-started/signature-verification/ (curl); phase4-m6-backup wsl.manifest, server.manifest, desktop.manifest; python3 mission24.py make/check, probe24.py, near24.py, many24.py in Owner's WSL (files above)
 FOR OWNER:
 - DONE November 20, 2026 20:31 Phoenix (Owner chose to run it; WSL2 as learner, jq-1.7, pasted in chat): task 8 cosign-linux-amd64: OK, GitVersion v3.1.4; task 9 Verified OK, URI ...reusable-release.yaml@refs/tags/v0.76.1, Wed Oct 21 11:14:36 UTC 2026, the sigstore-identity check fails with both Error lines and exit code 1, Version: 0.76.1; task 10 nginx:1.27.0-alpine nginx@sha256:208b70eefac13..., built 2024-06-21, alpine 3.19.3, end of life true, 74 findings CRITICAL 3, HIGH 17, LOW 23, MEDIUM 31 (same as the page); nginx:alpine moved as the page says (nginx@sha256:fb4658584bd9a..., built 2026-11-18, alpine 3.24.4, 12 findings HIGH 1, MEDIUM 11); task 11 both warnings the page names, plus a first WARN 'Using severities from other vendors' (the page does not say those are the only warnings; not a finding); task 12 libexpat 2.6.2-r0 with CVE-2024-45491 CRITICAL fixed in 2.6.3-r0, and libexpat 2.10.0-r0 with no CVE line. As the Mission says
+PHASE-G FIXES 2026-12-19: Check your understanding questions 2, 3, 5, 6, 8 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 20 to 25 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-19

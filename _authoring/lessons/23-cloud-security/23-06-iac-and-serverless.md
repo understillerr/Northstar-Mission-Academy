@@ -219,9 +219,9 @@ With `role-v1`, the injected command above would have had `s3:*` on every bucket
 
 ### Check your understanding
 
-1. Why is an S3 object key untrusted input, even though S3 created the event?
-2. Name the two changes in `handler_v2.py` that each stop the injection.
-3. Why does the execution role matter if the handler code is fixed?
+1. A developer trusts the S3 object key because S3 itself created the event. Explain why it's still untrusted input.
+2. Explain to a reviewer the two changes in `handler_v2.py` that each stop the injection on their own.
+3. A developer says the handler code is fixed, so the execution role no longer matters. Explain why it still does.
 
 ## IaC, state and drift
 
@@ -636,7 +636,7 @@ Three findings. The state is not encrypted at rest, versioning is off so a bad a
 
 ### Check your understanding
 
-4. Why does marking a Terraform value `sensitive` not solve the state finding?
+4. A colleague marked the Terraform value `sensitive` and considers the state finding closed. Explain why it isn't.
 5. What does a scheduled plan with exit code 2 tell you, and who decides what happens next?
 
 ## Common mistakes

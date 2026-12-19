@@ -628,7 +628,7 @@ The lists match: the lab left no namespace, no Python program and no tcpdump beh
 ### Check your understanding
 
 7. Name two fields in which Scapy's SYN differed from the kernel's, and say which one the last tcpdump filter tested.
-8. Why did Scapy show the marker datagram as a DNS query?
+8. A classmate asks why Scapy decoded the marker datagram as a DNS query. Explain what Scapy went by.
 9. The detector reported 10.66.50.20 claimed by three MACs. Which of the three changes was harmless, and what would you check to tell them apart on a real network?
 
 ## Common mistakes

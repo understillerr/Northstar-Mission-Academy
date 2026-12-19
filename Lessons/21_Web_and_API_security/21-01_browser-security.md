@@ -1,6 +1,6 @@
 # Lesson 21.1: The browser security model
 
-Module 21: Web and API security · about 85 minutes · status: published · facts checked 2026-11-06
+Module 21: Web and API security · about 85 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -329,7 +329,7 @@ The picture puts the four runs side by side: what each page could read, and what
 
 1. `https://portal.lab.test/a` and `https://portal.lab.test:443/b` share an origin, but `http://portal.lab.test/a` doesn't. Why does changing only the scheme change two parts of the origin?
 2. With no CORS headers, the API still answered the request from port 21103 with dana's cookie. What does that tell you about using the same-origin policy as a defense for actions that change data?
-3. Why did Firefox refuse the wildcard response but accept the reflected one, and which is more dangerous?
+3. Explain to a developer why Firefox refused the wildcard CORS response but accepted the reflected one, and which of the two is more dangerous.
 
 ## OWASP Top 10 as a map of this module
 
@@ -396,7 +396,7 @@ Seven of the ten categories appear in this module. Three are covered elsewhere: 
 
 ### Check your understanding
 
-4. Why is the Top 10 a poor checklist for declaring an application secure?
+4. A manager wants to call the application secure because it passed an OWASP Top 10 checklist. Explain why the Top 10 is a poor checklist for that.
 5. Which 2025 category does this lesson's CORS misconfiguration belong to, and which category holds cross-site scripting?
 
 ## Common mistakes

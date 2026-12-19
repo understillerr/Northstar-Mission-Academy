@@ -1,6 +1,6 @@
 # Lesson 22.2: Reconnaissance and enumeration
 
-Module 22: Authorized security testing · about 135 minutes · status: published · facts checked 2026-11-06
+Module 22: Authorized security testing · about 135 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -146,7 +146,7 @@ In the curl lines, `--noproxy '*'` ignores any proxy settings so the request goe
 ### Check your understanding
 
 1. Why does an approved response naming another service not authorize connecting to that service?
-2. What can the different fake HTTP bodies establish that a port-number lookup cannot?
+2. A colleague identifies services from port numbers alone. Explain what the different fake HTTP bodies establish that a port lookup can't.
 
 ## Nmap: host discovery, port and service scans
 
@@ -281,7 +281,7 @@ For repeat testing, use the same target list and options and record meaningful e
 ### Check your understanding
 
 3. Why does adding `-sV` require reviewing the allowed technique even when ports stay the same?
-4. Does the closed result for 22202 justify saying the entire host has no exposed services?
+4. A colleague writes that the host has no exposed services because 22202 came back closed. Explain why that's too strong.
 
 ## Passive recon at scale
 

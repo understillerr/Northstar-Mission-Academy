@@ -1,6 +1,6 @@
 # Lesson 21.5: CSRF and SSRF
 
-Module 21: Web and API security · about 85 minutes · status: published · facts checked 2026-11-06
+Module 21: Web and API security · about 85 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -343,7 +343,7 @@ The picture sets the two forged request paths side by side, with each defense's 
 
 ### Check your understanding
 
-1. The forged share in block 1 carried a valid session cookie and valid form fields. What could the server have checked that the attacker's page couldn't supply?
+1. The forged share in block 1 carried a valid session cookie and valid form fields. Explain to a developer what the server could have checked that the attacker's page couldn't supply.
 2. Why did `SameSite=Lax` stop the forged POST, and why isn't it enough on its own?
 3. The blocklist refused `127.0.0.1` but imported from `2130706433`. Why does the allowlist's comparison not have this weakness, and why must it also refuse redirects?
 

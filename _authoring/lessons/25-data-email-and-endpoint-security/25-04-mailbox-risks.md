@@ -9,7 +9,7 @@ concepts:
   - Sharing and delegated apps
   - Phishing reporting and response
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -416,7 +416,7 @@ The expired runbook link is INFO: it no longer works, but delete it anyway. Nort
 ### Check your understanding
 
 3. Research Backup Helper and PDF Toolbox Pro both hold `Files.Read.All`. Whose files can each one read, and why the difference?
-4. mpatel's password is reset this morning. Can PDF Toolbox Pro still read his mail, and what would stop it?
+4. mpatel's password was reset this morning and he thinks PDF Toolbox Pro is locked out. Explain whether it can still read his mail and what would stop it.
 
 ## Phishing reporting and response
 
@@ -787,7 +787,7 @@ The picture puts the scope's audit lines in time order and pairs each path the a
 ### Check your understanding
 
 5. r4 had a different sender and Message-ID from r1. What put it in C1, and what would clustering by sender alone have missed?
-6. Why does the purge list for C1 have 10 rows when the external messages reached only 6 mailboxes?
+6. A colleague asks why C1's purge list has 10 rows when the external messages reached only 6 mailboxes. Explain it.
 
 ## Common mistakes
 

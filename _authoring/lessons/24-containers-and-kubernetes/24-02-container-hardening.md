@@ -7,7 +7,7 @@ concepts:
   - Non-root, capabilities and privileges
   - Minimal images and runtime controls
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -271,7 +271,7 @@ jdoe's file produced six findings and a failing exit code, so a pipeline could b
 
 ### Check your understanding
 
-1. Root in a user namespace showed 41 capabilities. Why is that not the same as 41 capabilities on the host?
+1. A colleague panics after seeing a long capability list for root inside a user namespace. Explain how much power those capabilities really give over the host.
 2. Why did `sudo` refuse to run as root under `setpriv --no-new-privs`, and why is that useful inside a container?
 3. A developer adds `--privileged` because a container cannot write a file in `/sys`. Name three things that flag changes besides that one permission.
 
@@ -432,7 +432,7 @@ The picture lines up each setting from this lesson with what its worked example 
 
 ### Check your understanding
 
-4. The minimal root ran the app but had no shell. Give one thing a minimal image does not protect against.
+4. A colleague thinks the minimal image with no shell is safe from everything. Explain one thing a minimal image doesn't protect against.
 5. Why does a read-only root filesystem usually come with a small writable `/tmp`, and why should that `/tmp` not be on disk?
 6. jdoe set `seccomp:unconfined` after a test failed. What should he have done instead, and what did the seccomp block in this lesson show about the risk?
 

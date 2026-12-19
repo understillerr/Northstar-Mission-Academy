@@ -1,6 +1,6 @@
 # Lesson 24.4: Kubernetes policy and operations
 
-Module 24: Containers and Kubernetes · about 100 minutes · status: published · facts checked 2026-11-07
+Module 24: Containers and Kubernetes · about 100 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -274,8 +274,8 @@ The picture puts the two worked examples' results side by side: what admission l
 ### Check your understanding
 
 1. dana's policies blocked `research-api` from `research-db`. Explain why, using the documented rule for when a Pod becomes isolated.
-2. A cluster has NetworkPolicy objects in every namespace, but every connection still works. What is the most likely cause?
-3. Why did the plain Deployment get admitted with a warning instead of rejected?
+2. Your teammate wrote network policies for every namespace and is baffled that blocked traffic still flows. Explain what is most likely missing from the cluster.
+3. A colleague expected the plain Deployment to be rejected, but it was admitted with a warning. Explain why.
 
 ## Secrets, images and provenance
 
@@ -497,7 +497,7 @@ Many real releases skip long-lived keys altogether. In keyless signing the signe
 ### Check your understanding
 
 4. A teammate says the `portal-db` Secret is safe because "the value is encoded." What two things did the Kubernetes documentation say about who can read it by default?
-5. Why does `sign.py` refuse `portal-export:1.4.0` without even looking for a signature?
+5. A developer asks why `sign.py` refuses `portal-export:1.4.0` without even looking for a signature. Explain the reason.
 
 ## Auditing, runtime visibility and upgrades
 
@@ -628,9 +628,9 @@ The API server runs a supported version, but it enters maintenance mode in Decem
 
 ### Check your understanding
 
-6. The audit log showed `get research/research-db` with code 200. Which fields tell you which identity did it and from where?
+6. A colleague found a successful read of the research database secret in the Kubernetes audit log. Explain which fields of that entry identify the caller and its source address.
 7. Name one thing a compromised container could do that the Kubernetes audit log would never show.
-8. node-b's kubelet is within the skew policy. Why is it still a finding?
+8. A colleague says node-b's kubelet is fine because it's within the skew policy. Explain why it's still a finding.
 
 ## Common mistakes
 

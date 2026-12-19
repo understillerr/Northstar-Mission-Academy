@@ -7,7 +7,7 @@ concepts:
   - Service models and responsibility
   - Hierarchy and failure domains
 minutes: 75
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -228,9 +228,9 @@ Under PaaS the provider now owns portal-web's guest OS and runtime, so those gap
 
 ### Check your understanding
 
-1. In the first run, why did portal-web's guest-os layer show `GAP` while research-db's did not?
-2. What does `jdoe + provider` on a shared layer mean for jdoe?
-3. Which four responsibilities does Microsoft say the customer always keeps?
+1. Explain to a colleague why, in the first run, portal-web's guest-os layer showed `GAP` while research-db's didn't.
+2. jdoe sees `jdoe + provider` on a shared layer and assumes the provider has it covered. Explain what it means for them.
+3. A manager thinks moving to the cloud hands every security duty to Microsoft. Explain the four responsibilities Microsoft says the customer always keeps.
 
 ## Hierarchy and failure domains
 
@@ -324,9 +324,9 @@ The model is deliberately small. It treats any surviving copy as service, which 
 
 ### Check your understanding
 
-4. Why does the multi-zone design still go down in a regional failure?
-5. Why should two accounts use zone IDs rather than zone names when they agree on placement?
-6. Name one assumption the `DEGRADED` result depends on that the model does not test.
+4. A manager believes the multi-zone design survives any outage. Explain why it still goes down in a regional failure.
+5. Two teams agree to place resources in "us-east-1a" in their own accounts. Explain why they should agree on zone IDs instead.
+6. Explain to a colleague one assumption behind the `DEGRADED` result that the model doesn't test.
 
 ## Common mistakes
 

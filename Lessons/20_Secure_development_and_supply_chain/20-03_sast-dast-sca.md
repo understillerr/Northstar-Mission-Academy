@@ -1,6 +1,6 @@
 # Lesson 20.3: Security testing tools: SAST, DAST and SCA
 
-Module 20: Secure development and supply chain · about 90 minutes · status: published · facts checked 2026-11-06
+Module 20: Secure development and supply chain · about 90 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -303,7 +303,7 @@ The picture sets the three families side by side, with what each found in this l
 
 1. The fixed handler passed all five dynamic tests, and a corrected C function produces no analyzer output (you'll see that in Part 1 of the Try it). Why isn't that proof the export change is secure?
 2. Which of the three families would have found the Requests `verify=False` problem in an application whose own code was correct, and what would it need to be given?
-3. An SCA report says "no known vulnerabilities" for an internal library. What does that tell you?
+3. A manager reads "no known vulnerabilities" in an SCA report for an internal library as a clean bill of health. Explain what it really tells them.
 
 ## Fast code review
 

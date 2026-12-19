@@ -9,7 +9,7 @@ concepts:
   - Memory and concurrency safety
   - Buffer overflow walkthrough in a lab
 minutes: 210
-status: published
+status: reviewed
 verified: 2026-12-17
 ---
 
@@ -189,7 +189,7 @@ For native systems, object lifetime can also cross threads: one worker releases 
 ### Check your understanding
 
 3. Why is the first result exactly 1 in this demonstration rather than a random result?
-4. Why must the lock cover the read as well as the write?
+4. A developer locks only the write to the shared counter. Explain why the read needs the lock too.
 
 ## Buffer overflow walkthrough in a lab
 
@@ -294,7 +294,7 @@ Test both sides of the boundary. A repair that rejects everything would also avo
 
 ### Check your understanding
 
-5. Why do eight visible ASCII characters not fit in `char label[8]` as a C string?
+5. A classmate stores eight visible ASCII characters in `char label[8]` and expects a valid C string. Explain why it doesn't fit.
 6. Does the ten-byte write report mean ten bytes were written beyond the end?
 
 ## Common mistakes

@@ -1,6 +1,6 @@
 # Lesson 21.8: API inventory and design
 
-Module 21: Web and API security · about 105 minutes · status: published · facts checked 2026-11-06
+Module 21: Web and API security · about 105 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -224,8 +224,8 @@ Version 2 checks the record's owner and returns `not found`. Version 1 never did
 
 ### Check your understanding
 
-1. Why does each of the three views of the API miss something the others catch?
-2. Version 1 was "only kept for the old mobile app". Why does that make it more dangerous, not less?
+1. A colleague wants to use just one of the three views of the API. Explain what each view catches that the others miss.
+2. A manager says version 1 is harmless because it's "only kept for the old mobile app." Explain why that makes it more dangerous.
 
 ## REST, GraphQL and consumption
 
@@ -451,7 +451,7 @@ The naive consumer accepted everything: a negative row count, an `admin` field i
 ### Check your understanding
 
 3. The service as found returned `password_hash` in the profile. Nothing displays it. Why is that still a finding?
-4. Why can't a GraphQL depth limit stand in for authorization checks?
+4. A developer added a GraphQL depth limit and wants to skip per-field authorization. Explain why the limit can't replace it.
 5. The careful consumer read at most 65,537 bytes. Why read one byte more than the limit?
 
 ## OWASP API Security Top 10
@@ -517,7 +517,7 @@ Eight of ten categories have a finding from this module's labs, and API1 has two
 
 ### Check your understanding
 
-6. API1 and API5 are both authorization failures. What's the difference, using findings from Lesson 21.3?
+6. Explain to a colleague, using findings from Lesson 21.3, how API1 and API5 differ though both are authorization failures.
 7. Why is it useful that the map shows categories with no lab finding?
 
 ## Common mistakes

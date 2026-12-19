@@ -143,7 +143,7 @@ arpwatch reported a **new station** for each of the three pairs it saw: the work
 ### Check your understanding
 
 1. What does the workstation's neighbor table tell you that the switch's table doesn't, and the other way round?
-2. Why did arpwatch report a new station for the workstation's own address?
+2. A colleague is puzzled that arpwatch reported a new station for the workstation's own address. Explain why.
 3. Before arpwatch's reports mean anything on a real network, what has to happen first?
 
 ## A changed MAC and a conflict

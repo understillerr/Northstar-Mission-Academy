@@ -1,6 +1,6 @@
 # Lesson 24.3: Kubernetes objects and access
 
-Module 24: Containers and Kubernetes · about 125 minutes · status: published · facts checked 2026-11-07
+Module 24: Containers and Kubernetes · about 125 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -177,8 +177,8 @@ REJECT portal-export: .spec.selector does not match .spec.template.metadata.labe
 
 ### Check your understanding
 
-1. The Deployment asks for 2 replicas. Which object actually creates the two Pods, according to the documented chain?
-2. Why does the review flag `image: registry.lab.test/portal/portal-export:1.4.0` even though the manifest is otherwise valid?
+1. A classmate thinks the Deployment creates its two Pods directly. Explain which object really does, following the documented chain.
+2. A developer asks why the review flagged `image: registry.lab.test/portal/portal-export:1.4.0` when the manifest is valid. Explain the concern.
 
 ## API access and authorization
 

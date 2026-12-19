@@ -1,6 +1,6 @@
 # Lesson 20.6: Build and release integrity
 
-Module 20: Secure development and supply chain · about 95 minutes · status: published · facts checked 2026-11-06
+Module 20: Secure development and supply chain · about 95 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -86,7 +86,7 @@ Only the test job is flagged, twice. It holds `publish-registry` without needing
 
 ### Check your understanding
 
-1. Why is a publishing permission on the test job worse than the same permission on the publish job?
+1. Explain to a colleague why a publishing permission on the test job is worse than the same permission on the publish job.
 2. What does OIDC federation remove from the pipeline, and what must the cloud side check instead?
 
 ## Build-system trust
@@ -149,7 +149,7 @@ Two limits of this teaching review. It flags only refs that start with `tag`, so
 
 ### Check your understanding
 
-3. The unit tests are Northstar's own. Why is running them with secrets still a problem?
+3. A colleague says running the unit tests with secrets is fine because the tests are Northstar's own. Explain why it's still a problem.
 4. What does pinning the lint action to a commit protect against, and what doesn't it protect against?
 
 ## Registries and artifacts
@@ -229,8 +229,8 @@ If you run this block a second time, first run `rm -rf ~/m20lab/build/src-b`. Ot
 
 ### Check your understanding
 
-5. A deployment manifest says `portal-export:1.4.0`. What can change without the manifest changing?
-6. Why is fetching by digest safe even if the registry itself can't be fully trusted?
+5. A colleague feels safe because every deployment manifest names an exact version tag. Explain how the image they run could differ from yesterday's anyway.
+6. A colleague doesn't fully trust the registry. Explain why fetching by digest is still safe.
 
 ## Signing and provenance
 
@@ -319,8 +319,8 @@ How the block works: `openssl genpkey` makes the private key and `openssl pkey -
 
 ### Check your understanding
 
-7. The rebuilt archive's statement had a valid signature. Why was it rejected?
-8. Why must a verifier check `builder.id` against a list instead of trusting whatever the statement says?
+7. A colleague is confused that the rebuilt archive's statement had a valid signature and was rejected anyway. Explain why.
+8. A developer's verifier trusts whatever `builder.id` the statement contains. Explain why it should check against a list instead.
 
 ## Reproducible builds and releases
 
@@ -401,7 +401,7 @@ The picture puts the whole chain together: source, builder, artifact and signed 
 ### Check your understanding
 
 9. What does it prove if Northstar's builder and an independent builder get the same digest?
-10. Why does the normalized build need `gzip -n` as well as the tar options?
+10. A colleague set the tar options for a normalized build and still gets different archives. Explain why `gzip -n` is needed too.
 
 ## Common mistakes
 

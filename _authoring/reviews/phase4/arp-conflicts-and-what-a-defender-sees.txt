@@ -20,5 +20,7 @@ FOR OWNER:
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 PHASE-F FIXES 2026-12-19: new diagram 22-17-gratuitous-arp.svg in A changed MAC and a conflict, drawn only from the lesson's own text (no new fact).
 PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 21 and 22 (decision card in the Phase F thread); status reviewed until a release ships it (was published).
+PHASE-G FIXES 2026-12-19: Check your understanding question 2 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 20 to 25 (decision card in the Phase G thread); status reviewed until a release ships it.
 VERIFY LATER: none
 OWNER: yes 2026-12-19

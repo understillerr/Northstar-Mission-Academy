@@ -37,8 +37,10 @@ none
 S6-8 2026-11-28: this lesson changed after its sign-off (Owner's yes 2026-11-20; FIXES above, Azure additions from Phase 5 step 6, chat S6-8); Owner's yes for Module 23 in the S6-8 chat (2026-11-28); status reviewed until a release ships it. Shipped in the S6-9 chat's release 1 refresh of November 28, 2026, so the release now has the new text.
 AUDIT-FIX FIXES 2026-12-18: Per Owner (December 18, 2026): "Real account extension (optional, AWS Free plan)" replaced by "How the two final checks look in a real AWS account (reading only)": no account steps, no 23.4/23.5 extension references; keeps the sourced facts (sts get-caller-identity needs no permissions, Tag Editor searches regions and all resource types).
 AUDIT-FIX SIGN-OFF 2026-12-18: Owner's yes for Modules 1, 3, 6, 15, 16, 23, 26 and A (decision card in the audit thread); status reviewed until a release ships it.
+PHASE-G FIXES 2026-12-19: Check your understanding questions 1, 2, 4, 5, 8 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 20 to 25 (decision card in the Phase G thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
 AUDIT-FIX 2026-12-18: changed after release 6 (see AUDIT-FIX FIXES line); status back to reviewed until a release ships it.
-OWNER: yes 2026-12-18
+OWNER: yes 2026-12-19

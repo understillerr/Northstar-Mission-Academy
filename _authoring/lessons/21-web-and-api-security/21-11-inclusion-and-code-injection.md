@@ -379,7 +379,7 @@ Both flaws leave the same trace in the found service's log: the full payload, in
 
 4. The ping helper only ever answers `reachable: true` or `false`. How did the timing results and the listener prove the injection anyway?
 5. The fixed ping checks the host with `ipaddress` and passes a list to `subprocess`. Which of the two stops the `sleep` payload, and why keep both?
-6. Why does `eval(expr, {'rows': 48211})` still let the formula import `os`?
+6. A developer believes `eval(expr, {'rows': 48211})` sandboxes the formula. Explain how it can still import `os`.
 
 ## SSRF filter bypasses
 

@@ -197,7 +197,7 @@ The package database says `passwd` installed `/usr/bin/passwd`, and `stat` shows
 
 1. Why does `audit.sh` check every folder above a script, not only the script?
 2. The baseline marks `/usr/bin/sudo` OK. What exactly has the audit checked about it, and what hasn't it?
-3. Why does `find` in `audit.sh` use `-xdev` in WSL2?
+3. A classmate removed `-xdev` from the `find` in `audit.sh` and it now crawls. Explain why the option matters in WSL2.
 
 ## Five weak settings, planted and found
 
@@ -304,7 +304,7 @@ None of this was tried. The lesson doesn't need to run anything as `m22user` to 
 
 4. Why does the lab account have no password, no home folder and no login shell?
 5. The CAP finding doesn't make anyone root. Why is it still a finding?
-6. Why is the sudo rule checked with `visudo -cf` before it's installed?
+6. A colleague wants to copy the sudo rule straight into place. Explain why it's checked with `visudo -cf` first.
 
 ## The fix and the proof
 

@@ -9,7 +9,7 @@ concepts:
   - SPF, DKIM and DMARC
   - SMTP auditing
 minutes: 115
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -682,7 +682,7 @@ The picture puts the three messages' verdicts side by side and shows what lab.te
 
 1. msg2 failed SPF but passed DMARC under `p=reject`. Which identifier passed, why was it aligned, and what would have happened if Kestrel had not signed?
 2. An attacker registers `lab-test-billing.example`, publishes a valid SPF record for it, and sends mail with that domain in `MAIL FROM` and `From: payroll@lab.test`. Which of SPF, DKIM and DMARC fails, and why?
-3. Why did lab.test publish `p=none` first and read a report before moving to `reject`?
+3. A manager asks why lab.test didn't publish `p=reject` from day one. Explain why it started at `p=none` and read a report first.
 
 ## SMTP auditing
 

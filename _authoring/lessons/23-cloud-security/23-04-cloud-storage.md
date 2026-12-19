@@ -576,9 +576,9 @@ The picture collects the results of the object-store and database worked example
 
 ### Check your understanding
 
-1. In the object-store example, why did moving a valid signature from `cohort.csv` to `index.html` fail?
-2. moto accepted a public bucket policy with `BlockPublicPolicy` on. What should a reviewer conclude from that, and what should they not conclude?
-3. Why is a public database snapshot a data exposure even when the database itself is not publicly accessible?
+1. Explain to a developer why moving a valid signature from `cohort.csv` to `index.html` failed in the object-store example.
+2. moto accepted a public bucket policy even with `BlockPublicPolicy` on. Explain to a reviewer what to conclude from that and what not to.
+3. A colleague says the database isn't publicly accessible, so its public snapshot doesn't matter. Explain why it's still a data exposure.
 
 ## Common mistakes
 

@@ -359,7 +359,7 @@ The API index admitted only `v1`; one level of fuzzing found `v2` as well, a bet
 
 ### Check your understanding
 
-4. Why did the host name fuzz find `dev` without any DNS record for it?
+4. A colleague is surprised the host name fuzz found `dev` with no DNS record for it. Explain how.
 5. The API index listed only `v1`. What does finding `v2` anyway mean for an API inventory?
 
 ## Login guessing, lockout and rate limits

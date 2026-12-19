@@ -298,7 +298,7 @@ Two flaws combined here, and each has its own fix. Binding the value ends the in
 ### Check your understanding
 
 1. Why does an attacker send `ORDER BY 1`, `ORDER BY 2` and so on before trying a `UNION`?
-2. The catalog was written to list dataset names. Why could it return API tokens?
+2. A developer says the catalog query was written only to list dataset names. Explain how it could return API tokens.
 3. On the count route the `UNION` ran but showed nothing useful. What made the error-based request work where the `UNION` didn't?
 
 ## Blind injection by answers and by time

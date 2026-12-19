@@ -312,8 +312,8 @@ The sync job's usual address is 198.51.100.40. At 22:40 the app signed in from 2
 
 ### Check your understanding
 
-1. Why deactivate a leaked access key instead of deleting it?
-2. Why must logs be exported and the instance snapshotted before it is terminated?
+1. A responder wants to delete the leaked access key straight away. Explain why deactivating it is better.
+2. A colleague wants to terminate the compromised instance now. Explain why logs must be exported and the instance snapshotted first.
 3. What did the emulator get wrong, and how should that change your trust in a runbook tested only there?
 
 ## Cloud and identity evidence
@@ -417,8 +417,8 @@ The picture lays the leaked key's records from the worked example on one timelin
 
 ### Check your understanding
 
-4. Why is `backup-svc` the most important finding in the key summary?
-5. If data events were off, what can the report honestly say about the research bucket?
+4. Explain to a manager why `backup-svc` is the most important finding in the key summary.
+5. A manager wants the report to state that nobody read the research bucket, but data event logging was never enabled. Explain what you can honestly write instead.
 6. Suppose the leaked key's records included a `GetSessionToken` call. What does that change about containment, and about the key IDs you search for?
 
 ## Cost, quotas and teardown
@@ -556,7 +556,7 @@ You do not need an AWS account for this course, and nothing here asks you to ope
 ### Check your understanding
 
 7. Why did the billing signal arrive late, and what should catch this kind of misuse sooner?
-8. Why does the teardown check keep `snap-EXAMPLE0007` but remove `vol-EXAMPLE0007`?
+8. A colleague asks why the teardown check keeps `snap-EXAMPLE0007` but removes `vol-EXAMPLE0007`. Explain it.
 
 ## Common mistakes
 

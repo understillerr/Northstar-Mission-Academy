@@ -1,6 +1,6 @@
 # Lesson 22.1: Rules of engagement and safety
 
-Module 22: Authorized security testing · about 95 minutes · status: published · facts checked 2026-11-06
+Module 22: Authorized security testing · about 95 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -126,7 +126,7 @@ The command-line part splits the second argument on commas and accepts only plai
 
 ### Check your understanding
 
-1. Why does ownership of the teaching application not authorize testing every service on its VM?
+1. A tester says owning the teaching application lets them test every service on its VM. Explain why it doesn't.
 2. What does an IN-SCOPE answer prove, and what does it leave unverified?
 
 ## Rules of engagement
@@ -182,8 +182,8 @@ The picture puts the written boundary next to the gate's answers from the first 
 
 ### Check your understanding
 
-3. Why is a comma-separated exact list preferable to a broad range in this lab?
-4. May jlee continue an approved test at the exact exclusive end of its window?
+3. A colleague wants to write the scope as a broad range to save typing. Explain why an exact comma-separated list is better in this lab.
+4. jlee wants to send one last request at the exact exclusive end of the window. Explain whether that's allowed.
 
 ## Safety and proportionality
 
@@ -237,8 +237,8 @@ Proof budget: one fake record, one request, no bulk export
 
 ### Check your understanding
 
-5. Why can a successful one-record proof be sufficient without a bulk export?
-6. Who decides whether testing resumes after degradation in this fictional agreement?
+5. A client asks why the tester stopped at one record instead of exporting everything. Explain why the one-record proof is enough.
+6. Testing degraded the service and the tester wants to carry on. Explain who decides whether it resumes under this fictional agreement.
 
 ## Evidence and privacy
 
@@ -293,8 +293,8 @@ sha256 21beac926c7dbf08a28fb9d2c8ad6769827bc17eebe671aca38f32a395a2dee4
 
 ### Check your understanding
 
-7. Why should the evidence digest be calculated after the redaction step?
-8. Does a matching SHA-256 digest establish that a test was authorized?
+7. A colleague hashed the evidence before redacting it. Explain why the digest should come after the redaction.
+8. A colleague points to a matching SHA-256 digest as proof the test was authorized. Explain what the digest does and doesn't show.
 
 ## Ethics, privacy and authorization
 
@@ -348,7 +348,7 @@ Unlisted target allowed: False
 ### Check your understanding
 
 9. What should jlee do after an approved response names an unlisted service?
-10. Why should the final report list exclusions and coverage gaps?
+10. A client asks why the final report spends space on exclusions and coverage gaps. Explain why they belong there.
 
 ## Common mistakes
 
